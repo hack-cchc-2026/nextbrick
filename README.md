@@ -2,6 +2,15 @@
 
 <p align="center"><img src="docs/marca/nextbrick-marca.png" alt="Paleta y tipografías de NextBrick" width="900"></p>
 
+## Equipo
+
+| Nombre | GitHub |
+|---|---|
+| Felipe Mellado | [@Phiripp](https://github.com/Phiripp) |
+| Gabriela Morales | [@GabaMV](https://github.com/GabaMV) |
+| Nico del Valle | [@nico-del-valle](https://github.com/nico-del-valle) |
+| Vicente Alvear Miranda | [@Vicente-Alvear](https://github.com/Vicente-Alvear) |
+
 ## Paleta de color
 
 | Color | HEX | Uso |
