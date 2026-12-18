@@ -1,5 +1,22 @@
-# NextBrick
+<p align="center"><img src="docs/marca/nextbrick-logo.svg" alt="NextBrick" width="480"></p>
 
-Repositorio del equipo **NextBrick** en el Hack 2026 CChC (18 al 20 de diciembre de 2026).
+<p align="center"><img src="docs/marca/nextbrick-marca.png" alt="Paleta y tipografías de NextBrick" width="900"></p>
 
-**Track:** Agentes para la cadena de valor
+## Paleta de color
+
+| Color | HEX | Uso |
+|---|---|---|
+| Terracota | `#C4502F` | Color de marca: «Brick» y acentos |
+| Grafito | `#1E2227` | Textos y fondos oscuros |
+| Mortero | `#F4EFE8` | Fondo claro |
+| Alerta | `#F2B134` | Señales y avisos |
+| Plano | `#2F6FDE` | Enlaces y detalle técnico |
+
+## Tipografías
+
+| Uso | Fuente | Dónde |
+|---|---|---|
+| Logo y títulos | **JetBrains Mono ExtraBold** | [Google Fonts](https://fonts.google.com/specimen/JetBrains+Mono) · licencia OFL |
+| Textos | **Inter** | [Google Fonts](https://fonts.google.com/specimen/Inter) · licencia OFL |
+
+El logo está en trazos (`docs/marca/`): se ve igual aunque la fuente no esté instalada.
