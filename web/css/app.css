@@ -151,6 +151,9 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--tinta);outlin
 .sel-b{display:inline-flex;align-items:center;gap:10px;min-width:0;max-width:100%;text-align:left}
 .acc .sel-b{padding:12px 18px 12px 20px;font-size:16px}
 .crit .sel-b{padding:6px 14px 6px 16px}
+/* la licitación en la cabecera: del tamaño del texto que reemplaza, sin el subrayado de los botones de la barra */
+.top .sel-b{margin:0;border:1.5px solid var(--linea);border-radius:999px;background:none;padding:3px 12px 3px 14px;font-size:inherit;font-weight:600;text-decoration:none}
+.top .sel-b:hover,.top .sel-b[aria-expanded=true]{border-color:var(--tinta)}
 .sel-v{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* el chevron, también el de <details>: el del selector apunta abajo, el de <details> a la derecha; giran al abrir */
 .sel-b::after,.refpub>summary::before{content:'';display:inline-block;flex:none;width:.42em;height:.42em;border:solid currentColor;border-width:0 2px 2px 0;transition:transform .15s ease}

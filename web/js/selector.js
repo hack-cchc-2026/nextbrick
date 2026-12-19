@@ -47,7 +47,7 @@ function ubicar(b, l, caja) {
   l.style.bottom = sube ? `${html.clientHeight - r.top + AIRE}px` : '';
 }
 
-function abrir(b, caja, o) {
+function abrir(b, caja, o, borde = caja) {
   caja.querySelectorAll('.sel-b[aria-expanded=true]').forEach(otro => { if (otro !== b) cerrar(otro); });
   /* Una entrada en curso con transform (la de .dice) haría que la lista fija se ubique respecto de ese ancestro: se termina.
      Con CSS (animation:none mientras está abierta) la entrada volvía a correr al cerrar. */
@@ -55,7 +55,7 @@ function abrir(b, caja, o) {
   const l = lista(b);
   l.hidden = false;
   b.setAttribute('aria-expanded', 'true');
-  ubicar(b, l, caja);
+  ubicar(b, l, borde);
   mover(b, o || l.querySelector('[aria-selected=true]') || opciones(b)[0]);
 }
 
@@ -89,7 +89,7 @@ function buscar(b, tecla, t) {
   return vuelta.find(o => plano(o.textContent).startsWith(txt)) || (una ? vuelta.find(o => plano(o.textContent).startsWith(txt[0])) : null);
 }
 
-function tecla(e, caja) {
+function tecla(e, caja, borde) {
   const b = e.target.closest?.('.sel-b');
   if (!b || e.altKey || e.ctrlKey || e.metaKey) return;
   const k = e.key, os = opciones(b);
@@ -97,13 +97,13 @@ function tecla(e, caja) {
   if (letra) {
     e.preventDefault();
     const o = buscar(b, k, e.timeStamp);
-    if (!abierto(b)) abrir(b, caja, o);
+    if (!abierto(b)) abrir(b, caja, o, borde);
     else mover(b, o);
     return;
   }
   if (!abierto(b)) {
-    if (['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(k)) abrir(b, caja);
-    else if (k === 'Home' || k === 'End') abrir(b, caja, k === 'Home' ? os[0] : os.at(-1));
+    if (['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(k)) abrir(b, caja, null, borde);
+    else if (k === 'Home' || k === 'End') abrir(b, caja, k === 'Home' ? os[0] : os.at(-1), borde);
     else return;
     e.preventDefault();
     return;
@@ -122,8 +122,10 @@ function tecla(e, caja) {
   e.preventDefault();
 }
 
-/* Una vez por contenedor. Clic fuera o cambio de tamaño cierran la lista abierta. */
-export function conectar(caja) {
+/* Una vez por contenedor. Clic fuera o cambio de tamaño cierran la lista abierta.
+   borde: dentro de qué se abre la lista; por defecto el mismo contenedor (la escena). Uno chico, como la cabecera,
+   pasa la página entera (document.documentElement). */
+export function conectar(caja, borde = caja) {
   const doc = caja.ownerDocument;
   const cerrarTodo = (salvo = null) => caja.querySelectorAll('.sel-b[aria-expanded=true]').forEach(b => {
     if (!salvo || !b.parentElement.contains(salvo)) cerrar(b);
@@ -135,9 +137,9 @@ export function conectar(caja) {
     b.focus();   // Safari no enfoca los botones al hacer clic
     if (o) elegir(b, o);
     else if (abierto(b)) cerrar(b);
-    else abrir(b, caja);
+    else abrir(b, caja, null, borde);
   });
-  caja.addEventListener('keydown', e => tecla(e, caja));
+  caja.addEventListener('keydown', e => tecla(e, caja, borde));
   caja.addEventListener('keyup', e => { if (e.key === ' ' && e.target.closest?.('.sel-b')) e.preventDefault(); });   // sin clic nativo del espacio
   caja.addEventListener('mousedown', e => { if (e.target.closest('.sel-l')) e.preventDefault(); });   // el foco no deja el botón
   caja.addEventListener('mouseover', e => {
@@ -148,7 +150,7 @@ export function conectar(caja) {
      a su botón; solo se cierra cuando el botón sale de la vista. */
   caja.addEventListener('scroll', () => caja.querySelectorAll('.sel-b[aria-expanded=true]').forEach(b => {
     const r = b.getBoundingClientRect(), c = caja.getBoundingClientRect();
-    if (r.bottom < c.top || r.top > c.bottom) cerrar(b); else ubicar(b, lista(b), caja);
+    if (r.bottom < c.top || r.top > c.bottom) cerrar(b); else ubicar(b, lista(b), borde);
   }));
   doc.addEventListener('pointerdown', e => cerrarTodo(e.target));
   doc.defaultView.addEventListener('resize', () => cerrarTodo());

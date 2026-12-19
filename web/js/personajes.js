@@ -49,7 +49,7 @@ export const CUADRILLA = [
     avisa: 'Cuando no reconoce una partida con seguridad. La asume, sigue y te pide confirmarla.' },
   { id: 'compi', nombre: 'Compi', rol: 'Compara cantidades', color: '#F2A900', fondo: '#FFEFBF',
     pasos: ['04'], tipos: ['cantidad_baja', 'cantidad_alta', 'global_sin_desglose', 'omision'], haciendo: 'Midiendo contra los demás',
-    mira: 'La cantidad de cada partida en los 5 oferentes.',
+    mira: 'La cantidad de cada partida en todos los oferentes.',
     fuente: 'Las mismas cotizaciones. No necesita historia: sirve desde la primera licitación.',
     avisa: 'Cuando una cantidad se sale del rango de las demás o una partida viene en global.' },
   { id: 'billi', nombre: 'Billi', rol: 'Compara precios', color: '#149E5C', fondo: '#D5F3E3',
