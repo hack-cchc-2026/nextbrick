@@ -19,6 +19,7 @@ from .formato import lista_es, nombrar_regiones_en, normalizar_region, region_of
 from .licitacion import bloque_resultado, licitacion_de
 from .modelos import REGIMENES
 from .motor import Evaluacion, EvaluacionAmbos, evaluar
+from .verificar import origen_lote
 
 REGIMENES_TODOS = (*REGIMENES, "ambos")
 
@@ -81,6 +82,72 @@ def resumen_lote(lo) -> dict[str, Any]:
             "zona": lo.zona, "centro": {"lon": lo.centro[0], "lat": lo.centro[1]} if lo.centro else None,
             "ancho_calle_m": lo.ancho_calle_m, "ficticio": lo.ficticio,
             "historia": lo.crudo.get("historia") if isinstance(lo.crudo, dict) else None}
+
+
+DEFINITIVOS = ("cabe", "cabe_con_complementos", "no_cabe")
+"""Veredictos que no dependen de un dato que falta ni de una confirmación pendiente."""
+
+
+def vista_demo(datos: Datos, *, regimen: str = "general", solo_reales: bool = False,
+               con_complementos: bool = True) -> dict[str, Any]:
+    """Los cruces vivienda–lote que se pueden mostrar sin asteriscos: los que tienen todos sus datos y por eso
+    dicen «cabe» o «no cabe». Quedan fuera los «faltan datos» y los «sujeto a confirmación», y también los lotes
+    a los que les falta algún dato aunque el veredicto ya sea «no cabe». Nada se inventa ni se cambia: es un filtro
+    sobre lo mismo que responde `comparar_lotes`, y cada exclusión va contada con su motivo.
+
+    Una vivienda entra si le queda al menos un lote. `solo_reales` saca los lotes de ejemplo (ficticios);
+    `con_complementos=False` deja solo «cabe» y «no cabe» a secas."""
+    validar_regimen(regimen)
+    if regimen == "ambos":
+        raise ValueError("La vista de demo va con un régimen a la vez: «general» o «art_6_2_9».")
+    admitidos = tuple(v for v in DEFINITIVOS if con_complementos or v != "cabe_con_complementos")
+    motivos = {"faltan_datos": "faltan datos del lote o de la zona",
+               "cabe_sujeto_a_confirmacion": "depende de una confirmación pendiente",
+               "cabe_con_complementos": "cabe, pero con complementos (se pidió solo «cabe» o «no cabe»)"}
+    viviendas, excluidos = [], []
+    for vit_id, vit in sorted(datos.vits().items()):
+        filas = _comparar(datos, vit_id, None, regimen=regimen)["filas"]
+        lotes = []
+        for f in filas:
+            lo = datos.lote(f["lote"])
+            if solo_reales and lo.ficticio:
+                motivo = "lote de ejemplo, ficticio"
+            elif f["veredicto"] not in admitidos:
+                motivo = motivos.get(f["veredicto"], f["veredicto"])
+            elif f.get("sin_dato") or f.get("por_confirmar"):
+                motivo = "le falta un dato o una confirmación, aunque el veredicto no cambie"
+            else:
+                motivo = None
+            if motivo:
+                excluidos.append({"vit": vit_id, "lote": f["lote"], "veredicto": f["veredicto"], "motivo": motivo})
+                continue
+            lotes.append({"lote": f["lote"], "nombre": lo.nombre, "comuna": lo.comuna, "zona": lo.zona,
+                          "region_codigo": lo.region_codigo, "region": region_oficial(lo.region_codigo),
+                          "ficticio": lo.ficticio, "origen": origen_lote(lo)["etiqueta"],
+                          "veredicto": f["veredicto"], "cabe": f["veredicto"] != "no_cabe",
+                          "titular": f["titular"], "fallas": f.get("fallas") or [],
+                          "costo_complementos_uf": f.get("costo_complementos_uf")})
+        if not lotes:
+            continue
+        lotes.sort(key=lambda x: (not x["cabe"], x["veredicto"] != "cabe", x["ficticio"], x["lote"]))
+        caben = sum(1 for x in lotes if x["cabe"])
+        viviendas.append({**resumen_vit(vit), "lotes": lotes, "caben": caben, "no_caben": len(lotes) - caben})
+    viviendas.sort(key=lambda v: (v["caben"] == 0 or v["no_caben"] == 0, -v["caben"], v["id"]))
+    por_motivo: dict[str, int] = {}
+    for e in excluidos:
+        por_motivo[e["motivo"]] = por_motivo.get(e["motivo"], 0) + 1
+    n = sum(len(v["lotes"]) for v in viviendas)
+    return para_personas({
+        "regimen": regimen, "solo_reales": solo_reales, "con_complementos": con_complementos,
+        "criterio": ("Solo los cruces con todos sus datos: dicen «cabe»"
+                     + (", «cabe con complementos»" if con_complementos else "") + " o «no cabe». "
+                     "Quedan fuera los que dependen de un dato que falta o de una confirmación pendiente."),
+        "resumen": (f"{n} cruce{'s' if n != 1 else ''} en {len(viviendas)} vivienda{'s' if len(viviendas) != 1 else ''} tipo; "
+                    f"{len(excluidos)} quedaron fuera."),
+        "viviendas": viviendas,
+        "lotes": sorted({x["lote"] for v in viviendas for x in v["lotes"]}),
+        "excluidos": {"total": len(excluidos), "por_motivo": por_motivo, "detalle": excluidos},
+    })
 
 
 def listar_lotes(datos: Datos) -> list[dict[str, Any]]:

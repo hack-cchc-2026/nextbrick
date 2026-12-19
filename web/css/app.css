@@ -404,30 +404,62 @@ html,body{height:100dvh}
 .elige .acc{margin-top:14px}
 .elige .acc button:not(.saltar){padding:10px 20px;font-size:16px}
 
-/* Armando, el guía (js/armando.js): oscurece todo menos el sector que explica y le pone al lado su tarjeta. */
+/* Armando, el guía (js/armando.js): un mono más (3D, con el renderer de la cuadrilla) que camina hasta el sector que
+   explica y habla en un globo. Oscurece todo menos el sector; al asomar (la primera vez) no oscurece ni bloquea nada.
+   Los tiempos calzan con CAMINA y CAMBIA de armando.js. */
 #armandoBtn{display:inline-flex;align-items:center;gap:4px}
-#armandoBtn .arm-mini svg{width:22px;height:22px;display:block}
-#armando{position:fixed;inset:0;z-index:1000}
+#armandoBtn .arm-mini :is(svg,img){width:24px;height:24px;display:block}
+#armando{position:fixed;inset:0;z-index:1000;--a:176px;--curva:cubic-bezier(.2,.8,.2,1);--ladrillo:#C4502F}
 #armando[hidden]{display:none}
-#armando .arm-foco{position:fixed;border-radius:14px;box-shadow:0 0 0 3px #fff,0 0 0 9999px rgba(16,16,20,.64);transition:left .35s,top .35s,width .35s,height .35s;pointer-events:none}
-#armando.sin-sector .arm-foco{box-shadow:0 0 0 9999px rgba(16,16,20,.64)}
-#armando .arm-tarjeta{position:fixed;width:min(420px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;background:#fff;color:var(--tinta);border-radius:20px;padding:18px 20px 16px;box-shadow:0 18px 50px rgba(0,0,0,.3);transition:left .35s,top .35s,opacity .2s}
-#armando.moviendo .arm-tarjeta{opacity:.55}
-#armando .arm-cab{display:flex;align-items:center;gap:10px;margin-bottom:8px}
-#armando .arm-mono svg{width:52px;height:52px;display:block;transform-origin:50% 96%;animation:respira 3.2s ease-in-out infinite}
-#armando .arm-cab b{display:block;font-family:var(--titulo);font-weight:800;font-size:20px;letter-spacing:-.02em;line-height:1.1}
-#armando .arm-cab small{color:var(--suave);font-size:13px}
-#armando h2{font-family:var(--titulo);font-weight:800;font-size:19px;line-height:1.2;letter-spacing:-.01em;margin:4px 0 8px;outline:none}
-#armando p{font-size:15.5px}
-#armando .arm-aprende{margin-top:12px;padding:10px 12px;border-radius:12px;background:#F4EFE8;border-left:4px solid #C4502F;font-size:14.5px}
-#armando .arm-aprende b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#9A3A20;margin-bottom:2px}
-#armando .arm-pie{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:16px}
-#armando .arm-pie button{border:1.5px solid var(--tinta);background:none;border-radius:999px;padding:7px 14px;font-weight:600;font-size:14.5px}
+#armando:is(.asoma,.chao){pointer-events:none}
+#armando.asoma :is(.arm-globo,.arm-yo){pointer-events:auto}
+#armando .arm-foco{position:fixed;border-radius:16px;box-shadow:0 0 0 3px #fff,0 0 0 9999px rgba(16,16,20,.6);transition:left .55s var(--curva),top .55s var(--curva),width .55s var(--curva),height .55s var(--curva),opacity .3s ease;pointer-events:none;animation:aparece .3s ease}
+#armando.sin-sector .arm-foco{box-shadow:0 0 0 9999px rgba(16,16,20,.6)}
+#armando:is(.asoma,.chao) .arm-foco{opacity:0}
+#armando .arm-yo{position:fixed;left:0;top:0;width:var(--a);height:var(--a);transition:transform .7s var(--curva),width .3s var(--curva),height .3s var(--curva);will-change:transform}
+#armando.asoma .arm-yo{cursor:pointer}
+#armando .arm-mono{width:100%;height:100%}
+#armando .arm-mono>:is(svg,canvas){display:block;width:100%;height:100%}
+#armando .arm-mono>svg{transform-origin:50% 96%;animation:respira 3.2s ease-in-out infinite}
+/* El globo sale de Armando: la punta apunta a su cabeza (--cola: dónde, medido desde el borde del globo). */
+#armando .arm-globo{position:fixed;left:0;top:0;width:340px;background:#fff;color:var(--tinta);border:2px solid var(--tinta);border-radius:22px;padding:14px 18px 14px;box-shadow:0 14px 40px rgba(16,16,20,.22);transition:opacity .22s ease,transform .4s var(--curva);transform-origin:var(--origen,50% 50%)}
+#armando .arm-globo.cambia{opacity:0;transform:scale(.9);transition:opacity .12s ease,transform .12s ease}
+#armando.chao .arm-globo{opacity:0;transform:scale(.9)}
+#armando .arm-globo::before{content:'';position:absolute;width:16px;height:16px;background:#fff;border:solid var(--tinta);border-width:0}
+#armando .arm-globo.cola-izq{--origen:0 var(--cola)}
+#armando .arm-globo.cola-izq::before{left:-10px;top:var(--cola);transform:translateY(-50%) rotate(45deg);border-width:0 0 2px 2px}
+#armando .arm-globo.cola-der{--origen:100% var(--cola)}
+#armando .arm-globo.cola-der::before{right:-10px;top:var(--cola);transform:translateY(-50%) rotate(45deg);border-width:2px 2px 0 0}
+#armando .arm-globo.cola-abajo{--origen:var(--cola) 100%}
+#armando .arm-globo.cola-abajo::before{bottom:-10px;left:var(--cola);transform:translateX(-50%) rotate(45deg);border-width:0 2px 2px 0}
+#armando .arm-cab{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+#armando .arm-cab b{font-family:var(--titulo);font-weight:800;font-size:13px;letter-spacing:-.01em;color:var(--ladrillo)}
+#armando .arm-globo h2{font-family:var(--titulo);font-weight:800;font-size:21px;line-height:1.15;letter-spacing:-.02em;margin:0 0 6px;outline:none;text-wrap:balance}
+#armando .arm-globo p{font-size:16px;line-height:1.4;text-wrap:pretty}
+#armando .arm-pie{display:flex;align-items:center;gap:8px;margin-top:14px}
+#armando .arm-pie button{border:2px solid var(--tinta);border-radius:999px;padding:8px 16px;font-weight:600;font-size:15px;background:none;transition:transform .15s ease}
+#armando .arm-pie button:hover{transform:scale(1.04)}
 #armando .arm-pie .arm-si{background:var(--tinta);color:#fff}
-#armando .arm-pie .arm-salto{border:0;padding:7px 4px;text-decoration:underline;font-weight:500;color:var(--suave);margin-right:auto}
-#armando .arm-puntos{display:flex;gap:4px;width:100%}
-#armando .arm-puntos i{width:7px;height:7px;border-radius:50%;background:var(--linea)}
-#armando .arm-puntos i.on{background:#C4502F;width:18px;border-radius:4px}
+#armando .arm-pie .arm-ant{padding:8px 13px}
+#armando .arm-pie .arm-salto{border:0;padding:6px 2px;text-decoration:underline;font-weight:500;font-size:14px;color:var(--suave)}
+#armando .arm-pie .arm-salto:hover{transform:none}
+#armando .arm-pie>:first-child{margin-right:auto}
+#armando .arm-puntos{display:flex;gap:4px;margin-left:auto}
+#armando .arm-puntos i{width:7px;height:7px;border-radius:50%;background:var(--linea);transition:width .3s var(--curva)}
+#armando .arm-puntos i.on{background:var(--ladrillo);width:18px;border-radius:4px}
+#armando.asoma .arm-globo h2{font-size:18px}
+#armando.asoma .arm-globo{padding:12px 16px}
+#armando.asoma .arm-globo p{font-size:15px}
+#armando.asoma .arm-pie{margin-top:10px}
+@media (max-width:700px){
+  #armando .arm-globo{padding:11px 13px 12px;border-radius:18px}
+  #armando .arm-globo h2{font-size:17px}
+  #armando .arm-globo p{font-size:14.5px}
+  #armando .arm-pie{margin-top:10px;gap:6px}
+  #armando .arm-pie button{padding:7px 12px;font-size:14px}
+  #armando .arm-pie .arm-ant{padding:7px 10px}
+}
+@media (prefers-reduced-motion:reduce){#armando,#armando *,#armando *::before{transition:none!important;animation:none!important}}
 
 /* Revisión UX (gabriela/ux-mejoras) */
 /* Antes de adjudicar: cuántas decisiones quedan y la confirmación con el nombre del oferente. */

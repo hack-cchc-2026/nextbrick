@@ -693,10 +693,17 @@ class Servicio:
         comercial = criterio_integral.evaluar(r, ajust, ppto, cfg, descartadas)
         rk = ranking(r.cotizaciones, ajust, r.fichas, preset, cfg,
                      extras={o: e.indicadores for o, e in comercial.items()})
+        limpio = ranking(r.cotizaciones, ajust, r.fichas, preset, cfg,
+                         extras={o: criterio_integral.sin_reparos(e.indicadores)
+                                 for o, e in comercial.items()})
+        sin_reparos = {f.oferente: f.puntaje for f in limpio.filas}
         respuesta = respuestas.ranking(rk, cfg.nota_pilares)
         total = presupuestos.total(r, ppto)
         return {**respuesta, "oferentes": [
             {**o, "vs_presupuesto": presupuestos.vs_ranking(o["ofertado"], o["ajustado"], total),
+             # Puntos del total que le cuestan sus condiciones (0 si el preset no las pondera).
+             "puntos_condiciones": max(0, sin_reparos.get(o["oferente"], o["puntaje"])
+                                       - o["puntaje"]),
              "alertas_comerciales": list(comercial[o["oferente"]].alertas)
              if o["oferente"] in comercial else []}
             for o in respuesta["oferentes"]]}

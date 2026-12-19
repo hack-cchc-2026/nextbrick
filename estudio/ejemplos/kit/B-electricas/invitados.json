@@ -1,0 +1,27 @@
+[
+  {
+    "nombre": "Electro Pehuén SpA",
+    "rut": "76.733.904-6",
+    "contacto": "ventas@electropehuen.example"
+  },
+  {
+    "nombre": "Montajes Eléctricos Tumbes Ltda.",
+    "rut": "77.452.610-2",
+    "contacto": "estudios@tumbes.example"
+  },
+  {
+    "nombre": "Instalaciones Quiriquina SpA",
+    "rut": "76.219.085-0",
+    "contacto": "contacto@quiriquina.example"
+  },
+  {
+    "nombre": "Redes y Corrientes Hualpén Ltda.",
+    "rut": "77.905.146-3",
+    "contacto": "ventas@hualpen-redes.example"
+  },
+  {
+    "nombre": "Eléctrica Chiguayante SpA",
+    "rut": "76.640.277-1",
+    "contacto": "ventas@electricachiguayante.example"
+  }
+]

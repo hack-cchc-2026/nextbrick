@@ -25,6 +25,9 @@
     pos: null,      // posición manual {x, y, rotacion_grados}, o null = la que elige el motor
     vista: 'planta', zoom: null, paso: 1, ocupado: false, desdeApi: false,
   };
+  // ?demo=1: solo los cruces con todos sus datos (GET /vista-demo). {vit: Set(lotes)} o null = todo.
+  let DEMO = null;
+  const enDemo = (vit, lote) => !DEMO || !!(DEMO[vit] && DEMO[vit].has(lote));
 
   // ------------------------------------------------------------------ resultados: embebidos y de la API
   function fuente(i) { return i == null ? null : D.F[i]; }
@@ -139,7 +142,7 @@
     return `<svg class="mini-h" viewBox="0 0 32 32" aria-hidden="true"><polygon points="${pts}" fill="#F4EFE8" stroke="#1E2227" stroke-width="1.2"/></svg>`;
   }
   function pintarVits() {
-    $('#vit-lista').innerHTML = D.orden_vits.map(id => {
+    $('#vit-lista').innerHTML = D.orden_vits.filter(id => !DEMO || DEMO[id]).map(id => {
       const v = D.vits[id];
       return `<button type="button" class="vit-btn" role="radio" aria-checked="${id === S.vit}" data-vit="${esc(id)}">${miniHuella(v)}` +
         `<span>${id === D.destacada ? '<span class="destacada">destacada</span><br>' : ''}<b>${esc(v.nombre)}</b>` +
@@ -174,12 +177,13 @@
     const h = [];
     for (const id of D.orden_lotes) {
       const L = D.lotes[id], t = (L.origen || {}).tipo || 'ficticio';
+      if (!enDemo(S.vit, id)) continue;
       if (reales && L.ficticio) continue;
       if (com && L.comuna !== com) continue;
       if (q && !norm([L.nombre, L.comuna, L.zona, id].join(' ')).includes(q)) continue;
       if (t !== ultimo) { h.push(`<li class="grupo-t">${esc(grupos[t] || t)}</li>`); ultimo = t; }
       const r = D.res[S.vit + '|' + id];
-      const luces = REG.map(reg => {
+      const luces = (DEMO ? ['general'] : REG).map(reg => {
         const v = r && r[CLAVE[reg]] ? r[CLAVE[reg]].v : null;
         return `<span class="lz" title="${esc(REG_TXT[reg] + ': ' + (v ? VTXT(v) : 'sin resultado'))}"><span class="luz s-${SEM(v)}"></span>${reg === 'general' ? 'Gen' : '6.2.9'}</span>`;
       }).join('');
@@ -190,7 +194,7 @@
       n++;
     }
     $('#lotes').innerHTML = h.join('') || '<li class="vacio">Ningún lote con ese filtro.</li>';
-    $('#n-lotes').textContent = `(${n} de ${D.orden_lotes.length})`;
+    $('#n-lotes').textContent = `(${n} de ${D.orden_lotes.length}${DEMO ? ' · solo con todos sus datos' : ''})`;
   }
 
   // ------------------------------------------------------------------ planta (SVG propio, para animar la casa)
@@ -396,7 +400,7 @@
     const L = D.lotes[S.lote], vit = D.vits[S.vit];
     if (!L || !S.res) { $('#det').innerHTML = '<p class="vacio">Elija un lote.</p>'; return; }
     const N = S.res[CLAVE[S.reg]];
-    const ver = REG.map(reg => {
+    const ver = (DEMO ? ['general'] : REG).map(reg => {
       const r = S.res[CLAVE[reg]];
       return `<button type="button" class="ver s-${SEM(r.v)}" data-reg="${reg}" aria-pressed="${reg === S.reg}"><span class="reg">${REG_TXT[reg]}</span>` +
         `<span class="vtxt">${esc(VTXT(r.v))}</span><span class="tit">${esc(r.t || '')}</span></button>`;
@@ -411,7 +415,7 @@
       `${L.origen.url ? `<a class="badge" href="${esc(L.origen.url)}" target="_blank" rel="noopener">fuente del lote</a>` : ''}</p>` +
       notaSitio(L) + `</header>` +
       `<div class="veredictos">${ver}</div>` +
-      (S.res.c ? `<p class="comparacion">${esc(S.res.c)}</p>` : '') +
+      (S.res.c && !DEMO ? `<p class="comparacion">${esc(S.res.c)}</p>` : '') +
       `<div class="zona-grande"><div class="vistas"><div class="vistas-barra">` +
       `<button type="button" class="tab" data-vista="planta" aria-pressed="${S.vista === 'planta'}">Planta</button>` +
       `<button type="button" class="tab" data-vista="3d" aria-pressed="${S.vista === '3d'}">3D</button>` +
@@ -742,6 +746,7 @@
   }
   function elegirVit(id) {
     S.vit = id;
+    if (S.lote && !enDemo(id, S.lote)) S.lote = D.orden_lotes.find(l => enDemo(id, l)) || S.lote;
     pintarVits();
     pintarLotes();
     if (S.lote) elegirLote(S.lote); else pintarUrl();
@@ -774,13 +779,29 @@
   $('#a-recorrido').href = D.recorrido;
 
   // ------------------------------------------------------------------ inicio
-  pintarVits();
-  pintarFiltros();
-  const primero = S.lote || D.orden_lotes.find(id => {
-    const r = D.res[S.vit + '|' + id];
-    return r && D.lotes[id].origen.tipo === 'real_minvu' && ['cabe', 'cabe_con_complementos'].includes(r.g.v);
-  }) || D.orden_lotes[0];
-  elegirLote(primero);
+  async function cargarDemo() {
+    if (Q.get('demo') !== '1') return;
+    try {
+      const r = await fetch(API + '/vista-demo' + (Q.get('reales') === '1' ? '?solo_reales=true' : ''), {cache: 'no-store'});
+      if (!r.ok) return;
+      const d = await r.json(), m = {};
+      for (const v of d.viviendas) if (D.vits[v.id]) m[v.id] = new Set(v.lotes.map(x => x.lote));
+      if (!Object.keys(m).length) return;
+      DEMO = m;
+      if (!DEMO[S.vit]) S.vit = D.orden_vits.find(id => DEMO[id]);
+      if (S.lote && !enDemo(S.vit, S.lote)) S.lote = null;
+      S.reg = 'general';
+    } catch (e) { /* sin API (página suelta): se muestra todo */ }
+  }
+  cargarDemo().then(() => {
+    pintarVits();
+    pintarFiltros();
+    const primero = S.lote || D.orden_lotes.find(id => {
+      const r = D.res[S.vit + '|' + id];
+      return enDemo(S.vit, id) && r && D.lotes[id].origen.tipo === 'real_minvu' && ['cabe', 'cabe_con_complementos'].includes(r.g.v);
+    }) || D.orden_lotes.find(id => enDemo(S.vit, id)) || D.orden_lotes[0];
+    elegirLote(primero);
+  });
   pintarLicitacion();
   revisarPuente();
   window.NBMatch = {estado: () => ({vit: S.vit, lote: S.lote, regimen: S.reg, pos: S.pos, veredictos: S.res && {general: S.res.g.v, art_6_2_9: S.res.a.v}, puente: {on: AC.on, abrir: AC.abrir, mover: AC.moverOk}}), Puente};

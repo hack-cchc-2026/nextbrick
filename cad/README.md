@@ -316,6 +316,7 @@ nada a disco.
 | `GET /demo` | la galería HTML; pide el detalle de cada casilla a esta misma API |
 | `GET /recorrido` | el recorrido guiado (HTML autocontenido); su enlace a la galería apunta a `GET /demo` de esta API |
 | `GET /match` | «¿en qué lote cabe esta casa?» (HTML autocontenido); mueve la casa con `POST /verificar` y `/emplazar/sugerir` de esta API; acepta `?vit=&lote=&regimen=&licitacion=&preset=` |
+| `GET /vista-demo` | `?regimen=general\|art_6_2_9&solo_reales=&con_complementos=` → solo los cruces vivienda–lote con todos sus datos: dicen «cabe», «cabe con complementos» o «no cabe». Por vivienda: `lotes` (con `veredicto`, `cabe`, `titular`, `origen`), `caben`, `no_caben`; y `excluidos` con el motivo de cada cruce que quedó fuera. Es un filtro sobre `/comparar`: no cambia ningún veredicto. La página `GET /match?demo=1` muestra solo esos cruces |
 
 `POST /verificar`, `/emplazar/sugerir`, `/comparar` y `GET /svg`, `/dxf` aceptan además `licitacion` y
 `preset` (en el cuerpo o como parámetro): ver «Partir de lo adjudicado».

@@ -1,0 +1,27 @@
+[
+  {
+    "nombre": "Hidráulica Andalué Ltda.",
+    "rut": "76.941.203-4",
+    "contacto": "ventas@andalue.example"
+  },
+  {
+    "nombre": "Instalaciones Biobío Sur SpA",
+    "rut": "77.318.452-6",
+    "contacto": "cotizaciones@biobiosur.example"
+  },
+  {
+    "nombre": "Gasfitería Lomas Coloradas SpA",
+    "rut": "76.502.817-5",
+    "contacto": "presupuestos@lomascoloradas.example"
+  },
+  {
+    "nombre": "Termofusión Penco Ltda.",
+    "rut": "78.120.339-4",
+    "contacto": "contacto@termofusionpenco.example"
+  },
+  {
+    "nombre": "Sanitarios Hualqui SpA",
+    "rut": "76.884.521-2",
+    "contacto": "ventas@sanitarioshualqui.example"
+  }
+]

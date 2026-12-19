@@ -1,0 +1,32 @@
+[
+  {
+    "nombre": "Terminaciones Ñuñoa SpA",
+    "rut": "76.829.547-6",
+    "contacto": "estudios@terminacionesnunoa.example"
+  },
+  {
+    "nombre": "Revestimientos Quilín Ltda.",
+    "rut": "77.543.019-2",
+    "contacto": "ventas@quilin.example"
+  },
+  {
+    "nombre": "Acabados Peñalolén SpA",
+    "rut": "76.390.872-0",
+    "contacto": "propuestas@acabadospenalolen.example"
+  },
+  {
+    "nombre": "Obras Finas Vitacura Ltda.",
+    "rut": "77.812.664-8",
+    "contacto": "contacto@obrasfinasvitacura.example"
+  },
+  {
+    "nombre": "Interiores Macul SpA",
+    "rut": "76.152.938-2",
+    "contacto": "ventas@interioresmacul.example"
+  },
+  {
+    "nombre": "Terminaciones Providencia SpA",
+    "rut": "76.504.713-7",
+    "contacto": "ventas@terminacionesprovidencia.example"
+  }
+]

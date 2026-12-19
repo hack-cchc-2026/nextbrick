@@ -247,6 +247,16 @@ def get_inicio(
     return _llamar(L.inicio, cargar_datos(), licitacion, preset, vit=vit, regimen=regimen)
 
 
+@router.get("/vista-demo", summary="Los cruces vivienda–lote con todos sus datos: dicen «cabe» o «no cabe»")
+def get_vista_demo(
+    regimen: str = Query("general", description="«general» o «art_6_2_9»."),
+    solo_reales: bool = Query(False, description="Sin los lotes de ejemplo (ficticios)."),
+    con_complementos: bool = Query(True, description="Incluye los «cabe con complementos»."),
+) -> dict[str, Any]:
+    return _llamar(S.vista_demo, cargar_datos(), regimen=regimen, solo_reales=solo_reales,
+                   con_complementos=con_complementos)
+
+
 @router.post("/verificar")
 def post_verificar(p: PedidoVerificar) -> dict[str, Any]:
     """Resultado del motor y, en la misma respuesta, el SVG regenerado (`svg`; con «ambos», uno por régimen)."""

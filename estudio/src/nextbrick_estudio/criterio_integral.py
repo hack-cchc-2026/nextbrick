@@ -12,6 +12,11 @@ pide 30 % de anticipo o excluye partidas que el itemizado pide. Aquí cada ofere
 - `alertas_comerciales`: [{tipo, texto, impacto, puntos}] para explicar el ranking en CUALQUIER
   preset; `puntos` es lo que resta al indicador (0 a 100) cuando el preset lo pondera.
 
+Lo que resta del indicador no es lo que baja el puntaje total: el preset `integral` también
+reparte distinto los pesos de los otros criterios, así que una oferta puede perder puntos por
+sus condiciones y quedar con el mismo total que en `equilibrado`. `servicio.ranking` informa
+`puntos_condiciones`: cuánto más tendría el total con las condiciones sin reparos.
+
 Pesos y umbrales en `config.json` (`criterio_integral`, ver su `nota`). Los hallazgos que la
 persona descartó no pesan ni aparecen. No toca el precio ajustado.
 """
@@ -136,6 +141,12 @@ def _presupuesto(ajustado: float, total: float | None, cfg: ConfigIntegral
         return 1.0, [_alerta("sobre_presupuesto", f"Precio ajustado {_g(pct)} % sobre el "
                              "presupuesto", 0.0, cfg)]
     return 1.0, []
+
+
+def sin_reparos(indicadores: Mapping[str, float | None]) -> dict[str, float | None]:
+    """Los mismos indicadores con puntaje máximo: cómo quedaría la oferta sin reparos en sus
+    condiciones ni en el presupuesto (los que no tienen dato siguen sin dato)."""
+    return {k: (None if v is None else 1.0) for k, v in indicadores.items()}
 
 
 def _sin_interna(alertas: list[Json]) -> tuple[Json, ...]:

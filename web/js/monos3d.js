@@ -9,11 +9,16 @@
                                         fresco: true agrega ?t=… a las formas para saltar la caché (dev).
      listo()                          → bool
      fallas()                         → {id: Error}: formas que no cargaron o no construyeron (esas usan SVG).
-     montar(contenedor, id, {tamaño, trota}) → {reaccionar('si'|'no'), estado('espera'|'trabaja'|'listo'),
-                                                entrar(), mover(el), destruir()}
+     montar(contenedor, id, {tamaño, trota, guia}) → {reaccionar('si'|'no'|'salta'), estado('espera'|'trabaja'|'listo'),
+                                                entrar(), mover(el), destruir(), rumbo(-1|0|1), mirar(x, y)}
                                         o null si ese personaje no tiene 3D. Al montarse entra caminando.
                                         trota: false si nunca va a estar en 'trabaja' (encuadra más justo).
+                                        guia: true para Armando (js/armando.js): encuadra con aire para el saltito
+                                        ('salta') y para girarse hacia donde camina (rumbo).
                                         entrar(): repite la entrada caminando.
+                                        rumbo(d): se gira hacia la derecha (1), la izquierda (-1) o al frente (0).
+                                        mirar(x, y): mira ese punto de la pantalla (px) en vez del puntero; sin
+                                        argumentos vuelve a seguir el puntero.
      retrato(id)                      → dataURL fijo de 96 px para el muelle (46 px a doble resolución), sin sombra y
                                         ajustado al cuerpo, o null.
 
@@ -61,6 +66,7 @@
      trabaja:      trota en el lugar: las patas se alternan y el cuerpo sube y baja con cada paso.
      entrada:      llega caminando desde la izquierda, girado hacia donde camina, y se aparece en el primer paso.
      si / no:      asiente o niega con el cuerpo, con los pies quietos.
+     salta:        (solo el guía) se agacha, da un saltito con los pies recogidos y cae amortiguando.
      Siempre:      parpadea y mira al puntero. Con prefers-reduced-motion: un cuadro estático, parado.
 
    Técnica: un solo WebGLRenderer fuera de pantalla. Cada personaje vivo tiene su propio <canvas> 2D;
@@ -70,7 +76,7 @@
    three r187 vive en ../vendor/ (build de jsDelivr; en three.module.min.js se cambió el import de
    ./three.core.js a ./three.core.min.js). */
 
-import { CUADRILLA, integrante } from './personajes.js';
+import { CUADRILLA, GUIA, integrante } from './personajes.js';
 
 const TINTA = '#101014', BLANCO = '#ffffff', PAPEL = '#F7F3E3', LIMA = '#C9F26B';
 
@@ -80,7 +86,7 @@ const GIRO_BASE = -0.38;                                     // rad: girado para
 const GRADIENTE = [70, 160, 255];                            // 3 pasos del sombreado toon (0–255)
 const LUZ = { ambiente: 0.55 * Math.PI, directa: 0.62 * Math.PI, desde: [-2, 3, 4] };
 const SOMBRA = { opacidad: 0.13, franja: 0.08, holgura: 1.15, minimo: 0.12 };   // franja: alto de la base que cuenta, como fracción del alto
-const TIEMPOS = { entrada: 1.15, reaccion: 0.6, parpadeo: 0.14 };
+const TIEMPOS = { entrada: 1.15, reaccion: 0.6, parpadeo: 0.14, salto: 0.62 };
 
 /* Movimiento. Las fracciones «del largo» son del largo de la pata. */
 const REPOSO = {
@@ -101,6 +107,10 @@ const ENTRADA = { desde: 0.6, giro: 0.6, ritmo: 11, aparece: 0.3, borde: 0.3 };
 // desde: unidades a la izquierda; giro: rad hacia donde camina; aparece: fracción de la entrada en que ya se ve entero;
 // borde: ancho (fracción del lienzo) del fundido del borde izquierdo mientras viene llegando, para que no se vea cortado
 const REACCION = { si: 0.32, no: 0.42 };                     // rad: amplitud de asentir y negar
+const SALTO = { alto: 0.2, agacha: 0.1, estira: 0.06, recoge: 0.22, desde: 0.2, hasta: 0.76 };
+// alto: unidades; agacha/estira: cuánto se comprime y se estira; recoge: cuánto sube los pies (fracción del largo);
+// desde/hasta: fracción del salto en que despega y aterriza (antes se agacha, después amortigua)
+const RUMBO = { giro: 0.55, suave: 7 };                      // rad hacia donde camina el guía; 1/s
 
 let THREE = null, renderer = null, gradiente = null, carga = null, quieto = false, raf = 0;
 const vivos = new Set(), retratos = {}, FORMAS = {}, FALLAS = {};
@@ -312,7 +322,7 @@ function ajustar(n, aspecto, dy, aire) {
 const GIROS_VIVO = [-0.3, 0, 0.3].map(d => GIRO_BASE + d);
 const POSES_CUERPO = [[0, 0], [-0.42, 0], [0.42, 0], [0, -REACCION.no], [0, REACCION.no]];   // [rx, ry] sobre la cadera
 
-function crear(id, { trota = true, retrato = false } = {}) {
+function crear(id, { trota = true, retrato = false, guia = false } = {}) {
   const c = integrante(id);
   const modelo = FORMAS[id].construir(contexto(c));
   if (!modelo?.isObject3D) throw new Error(`monos/${id}.js: construir(ctx) no devolvió un THREE.Group`);
@@ -373,11 +383,12 @@ function crear(id, { trota = true, retrato = false } = {}) {
     for (let a = 0; a < Math.PI * 2; a += Math.PI / 8)
       anillo.push(sombra.position.x + Math.cos(a) * sombra.scale.x, sombra.position.y, sombra.position.z + Math.sin(a) * sombra.scale.y);
     const partes = [aCamara(anillo, [{ rx: 0, ry: 0 }])];
-    for (const [rx, ry] of POSES_CUERPO) partes.push(aCamara(posarCuerpo(ptsCuerpo, pivote, rx, ry).concat(ptsPatas), GIROS_VIVO.map(g => ({ rx: 0, ry: g }))));
+    const giros = guia ? [...GIROS_VIVO, GIRO_BASE - RUMBO.giro - 0.3, GIRO_BASE + RUMBO.giro + 0.3] : GIROS_VIVO;
+    for (const [rx, ry] of POSES_CUERPO) partes.push(aCamara(posarCuerpo(ptsCuerpo, pivote, rx, ry).concat(ptsPatas), giros.map(g => ({ rx: 0, ry: g }))));
     nube = new Float32Array(partes.reduce((n, p) => n + p.length, 0));
     partes.reduce((k, p) => (nube.set(p, k), k + p.length), 0);
   }
-  const dy = retrato ? [0, 0] : [0, (trota ? TROTE.sube : 0) + 0.01];
+  const dy = retrato ? [0, 0] : [0, Math.max(trota ? TROTE.sube : 0, guia ? SALTO.alto * (1 + SALTO.estira) : 0) + 0.01];
 
   const camara = new THREE.PerspectiveCamera(CAMARA.fov, 1, 0.1, 80);
   modelo.updateMatrix();
@@ -385,7 +396,8 @@ function crear(id, { trota = true, retrato = false } = {}) {
     piernas, pivote, pies: piernas.map(() => ({ alza: 0, avance: 0 })), mm: new THREE.Matrix4(),
     cad: new THREE.Vector3(), tob: new THREE.Vector3(),
     encuadres: new Map(), caraDe: modelo.userData.cara,
-    sombraBase: sombra.scale.clone(), sombraX: sombra.position.x, fase: CUADRILLA.findIndex(x => x.id === id) * 1.37,
+    sombraBase: sombra.scale.clone(), sombraX: sombra.position.x, fase: ((CUADRILLA.findIndex(x => x.id === id) + 8) % 8) * 1.37,
+    rumbo: 0, rumboAct: 0, mira: null,
     est: 'espera', reac: null, borde: 0, mx: 0, my: 0, parpadeo: -1, proxParpadeo: 1.5 + Math.random() * 3,
     peso: 0, pesoMeta: 0, proxPeso: 1.5 + Math.random() * 2.5, trote: 0, tPrevio: null, alfa: 1,
     inicio: null, ancho: 0, alto: 0 };
@@ -408,19 +420,21 @@ const suave = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a)
 
 function posar(v, t) {
   const { raiz, cuerpo, sombra, caraDe, pies } = v;
-  let x = 0, ry = GIRO_BASE, cx = 0, cy = 0, rx = 0, ryC = 0, rz = 0, sy = 1;
+  let x = 0, y = 0, ry = GIRO_BASE, cx = 0, cy = 0, rx = 0, ryC = 0, rz = 0, sy = 1;
   v.alfa = 1; v.borde = 0;
   for (const p of pies) { p.alza = 0; p.avance = 0; }
   if (!quieto && t != null) {
     const dt = v.tPrevio == null ? 0 : Math.min(0.1, t - v.tPrevio);
     v.tPrevio = t;
-    if (puntero.hay && v.lienzo) {
+    const p = v.mira || (puntero.hay ? puntero : null);
+    if (p && v.lienzo) {
       const r = v.lienzo.getBoundingClientRect();
-      const mx = Math.max(-1, Math.min(1, (puntero.x - (r.left + r.width / 2)) / (innerWidth * 0.5)));
-      const my = Math.max(-1, Math.min(1, (puntero.y - (r.top + r.height / 2)) / (innerHeight * 0.5)));
+      const mx = Math.max(-1, Math.min(1, (p.x - (r.left + r.width / 2)) / (innerWidth * 0.5)));
+      const my = Math.max(-1, Math.min(1, (p.y - (r.top + r.height / 2)) / (innerHeight * 0.5)));
       v.mx += (mx - v.mx) * 0.12; v.my += (my - v.my) * 0.12;
     }
-    ry += Math.sin(t * 0.7 + v.fase) * 0.07 + v.mx * 0.22;
+    v.rumboAct += (v.rumbo * RUMBO.giro - v.rumboAct) * (1 - Math.exp(-dt * RUMBO.suave));
+    ry += Math.sin(t * 0.7 + v.fase) * 0.07 + v.mx * 0.22 + v.rumboAct;
     rx += v.my * 0.12;
 
     /* Reposo: respira y cada tanto carga el peso en una pata. */
@@ -460,20 +474,29 @@ function posar(v, t) {
     }
 
     if (v.reac) {
-      const p = (t - v.reac.t) / TIEMPOS.reaccion;
+      const p = (t - v.reac.t) / (v.reac.tipo === 'salta' ? TIEMPOS.salto : TIEMPOS.reaccion);
       if (p >= 1) v.reac = null;
+      else if (v.reac.tipo === 'salta') {
+        const S = SALTO, q = p;
+        if (q < S.desde) sy *= 1 - Math.sin(Math.PI * q / S.desde) * S.agacha;                   // se agacha
+        else if (q < S.hasta) {                                                                         // en el aire
+          const u = (q - S.desde) / (S.hasta - S.desde), a = Math.sin(Math.PI * u);
+          y = a * S.alto; sy *= 1 + a * S.estira;
+          for (const pie of pies) pie.alza += a * S.recoge;
+        } else sy *= 1 - Math.sin(Math.PI * (q - S.hasta) / (1 - S.hasta)) * S.agacha * 0.8;         // amortigua
+      }
       else if (v.reac.tipo === 'si') rx += Math.sin(p * Math.PI * 3) * REACCION.si * (1 - p);
       else ryC += Math.sin(p * Math.PI * 4) * REACCION.no * (1 - p);
     }
     if (t > v.proxParpadeo) { v.parpadeo = t; v.proxParpadeo = t + 2.5 + Math.random() * 3.5; }
   }
-  raiz.position.set(x, 0, 0);
+  raiz.position.set(x, y, 0);
   raiz.rotation.set(0, ry, 0);
   cuerpo.position.set(cx, v.pivote + cy, 0);
   cuerpo.rotation.set(rx, ryC, rz);
   cuerpo.scale.set(1 / Math.sqrt(sy), sy, 1 / Math.sqrt(sy));
   // Sin patas, el trote lo despega del suelo: la sombra se achica. Con patas, los pies no se despegan.
-  const lejos = v.piernas.length ? 0 : cy * 1.6;
+  const lejos = (v.piernas.length ? 0 : cy * 1.6) + y * 2;
   sombra.scale.set(v.sombraBase.x * (1 - lejos * 0.4), v.sombraBase.y * (1 - lejos * 0.4), 1);
   sombra.material.opacity = SOMBRA.opacidad * (1 - lejos * 0.5);
   sombra.position.x = v.sombraX + x;
@@ -586,7 +609,7 @@ export function preparar({ fresco = false } = {}) {
       });
       renderer.domElement.addEventListener('webglcontextlost', e => e.preventDefault());
       const q = fresco ? `?t=${Date.now()}` : '';
-      await Promise.all(CUADRILLA.map(async c => {
+      await Promise.all([...CUADRILLA, GUIA].map(async c => {
         try {
           const m = await import(`./monos/${c.id}.js${q}`);
           if (typeof m.construir !== 'function') throw new Error(`monos/${c.id}.js no exporta construir(ctx)`);
@@ -618,9 +641,9 @@ function retratar(id, px) {
 
 export const retrato = id => retratos[id] || null;
 
-export function montar(contenedor, id, { tamaño, trota = true } = {}) {
+export function montar(contenedor, id, { tamaño, trota = true, guia = false } = {}) {
   if (!renderer || !FORMAS[id]) return null;
-  const v = crear(id, { trota });
+  const v = crear(id, { trota, guia });
   const lienzo = document.createElement('canvas');
   lienzo.className = 'mono3d';
   lienzo.setAttribute('aria-hidden', 'true');
@@ -644,7 +667,9 @@ export function montar(contenedor, id, { tamaño, trota = true } = {}) {
   if (quieto) dibujar(v); else arrancar();
 
   return {
-    reaccionar(tipo) { if (!quieto) v.reac = { tipo, t: -1 }; },
+    reaccionar(tipo) { if (!quieto) { v.reac = { tipo, t: -1 }; arrancar(); } },
+    rumbo(d) { v.rumbo = Math.sign(d || 0); },
+    mirar(x, y) { v.mira = typeof x === 'number' ? { x, y } : null; if (quieto) dibujar(v); },
     estado(e) {
       if (e === v.est) return;
       if (v.est === 'trabaja' && e === 'listo') v.reac = { tipo: 'si', t: -1 };
