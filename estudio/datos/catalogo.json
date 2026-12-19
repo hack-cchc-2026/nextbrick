@@ -1,0 +1,95 @@
+{
+  "formato": "NB-SISTEMA-MATERIAL-DIMENSION",
+  "codigos": [
+    {
+      "codigo": "NB-EXC-ZAN-000",
+      "nombre": "Excavación de zanjas",
+      "unidad": "m3",
+      "pilar": null
+    },
+    {
+      "codigo": "NB-REL-ZAN-000",
+      "nombre": "Relleno compactado de zanjas",
+      "unidad": "m3",
+      "pilar": null
+    },
+    {
+      "codigo": "NB-ALC-PVC-110",
+      "nombre": "Cañería PVC 110 mm alcantarillado",
+      "unidad": "m",
+      "pilar": null
+    },
+    {
+      "codigo": "NB-ALC-PVC-075",
+      "nombre": "Cañería PVC 75 mm alcantarillado",
+      "unidad": "m",
+      "pilar": null
+    },
+    {
+      "codigo": "NB-APF-PPR-032",
+      "nombre": "Cañería PPR 32 mm agua fría",
+      "unidad": "m",
+      "pilar": null
+    },
+    {
+      "codigo": "NB-APF-PPR-025",
+      "nombre": "Cañería PPR 25 mm agua fría",
+      "unidad": "m",
+      "pilar": null
+    },
+    {
+      "codigo": "NB-APF-PPR-020",
+      "nombre": "Cañería PPR 20 mm agua fría",
+      "unidad": "m",
+      "pilar": null
+    },
+    {
+      "codigo": "NB-APC-PPR-020",
+      "nombre": "Cañería PPR 20 mm agua caliente",
+      "unidad": "m",
+      "pilar": null
+    },
+    {
+      "codigo": "NB-MED-CU-032",
+      "nombre": "Cañería cobre 32 mm batería de medidores",
+      "unidad": "m",
+      "pilar": null
+    },
+    {
+      "codigo": "NB-RSE-ACE-100",
+      "nombre": "Red seca acero 100 mm",
+      "unidad": "m",
+      "pilar": null
+    },
+    {
+      "codigo": "NB-SOP-ACE-000",
+      "nombre": "Soportes y fijaciones metálicas",
+      "unidad": "kg",
+      "pilar": null
+    },
+    {
+      "codigo": "NB-CAM-HOR-060",
+      "nombre": "Cámara de inspección domiciliaria",
+      "unidad": "un",
+      "pilar": null
+    },
+    {
+      "codigo": "NB-ART-INS-000",
+      "nombre": "Artefactos sanitarios instalados",
+      "unidad": "un",
+      "pilar": null
+    },
+    {
+      "codigo": "NB-PRU-HID-000",
+      "nombre": "Pruebas hidráulicas y de estanqueidad",
+      "unidad": "un",
+      "pilar": null
+    },
+    {
+      "codigo": "NB-RES-RET-000",
+      "nombre": "Retiro de residuos a botadero autorizado",
+      "unidad": "m3",
+      "pilar": "medio_ambiente"
+    }
+  ]
+}

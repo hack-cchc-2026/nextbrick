@@ -1,0 +1,56 @@
+"""Fixtures del estudio. Nada sale a la red: UF fija y sin modelo (o un modelo falso)."""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+SRC = Path(__file__).resolve().parents[1] / "src"
+if str(SRC) not in sys.path:
+    sys.path.insert(0, str(SRC))
+
+from nextbrick_estudio.api import crear_router, crear_servicio_demo  # noqa: E402
+from nextbrick_estudio.config import LICITACION_DEMO  # noqa: E402
+from nextbrick_estudio.modelos import Resultado, ValorUF  # noqa: E402
+from nextbrick_estudio.pipeline import Recursos, cargar_recursos, procesar  # noqa: E402
+from nextbrick_estudio.uf import uf_respaldo  # noqa: E402
+
+LICITACION = "mirador-sanitarias"
+COTIZACIONES = LICITACION_DEMO / "cotizaciones"
+
+
+@pytest.fixture(autouse=True)
+def sin_red(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Cualquier intento de abrir una URL en un test falla en voz alta."""
+    def prohibido(*_: object, **__: object) -> None:
+        raise AssertionError("Los tests no deben salir a la red")
+
+    monkeypatch.setattr("urllib.request.urlopen", prohibido)
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+
+
+@pytest.fixture(scope="session")
+def recursos() -> Recursos:
+    return cargar_recursos()
+
+
+@pytest.fixture(scope="session")
+def uf(recursos: Recursos) -> ValorUF:
+    return uf_respaldo(recursos.config.uf)
+
+
+@pytest.fixture(scope="session")
+def resultado(recursos: Recursos, uf: ValorUF) -> Resultado:
+    return procesar(LICITACION_DEMO, recursos, uf)
+
+
+@pytest.fixture
+def cliente(uf: ValorUF) -> TestClient:
+    servicio = crear_servicio_demo(uf=uf)
+    app = FastAPI()
+    app.include_router(crear_router(lambda: servicio), prefix="/api/estudio")
+    return TestClient(app)
