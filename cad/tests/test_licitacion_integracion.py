@@ -19,7 +19,7 @@ import pytest
 from apoyo import MAULE, MIRADOR, VIT_REAL
 
 RAIZ = Path(__file__).resolve().parents[2]
-MSG_MAULE = ("No hay lotes cargados para la región 07 (Maule): se muestran lotes de otras regiones como referencia, "
+MSG_MAULE = ("No hay lotes cargados para la Región del Maule: se muestran lotes de otras regiones como referencia, "
              "y los precios de los complementos no corresponden a la región.")
 
 

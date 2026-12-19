@@ -264,7 +264,7 @@ Licitación desconocida → 404; preset desconocido → 422. Sin `licitacion` na
   "preset": "equilibrado", "adjudicada": false, "adjudicatario": null,
   "fuente": "estudio", "encontrada": true,
   "lote_fuera_de_region": true,
-  "aviso_region": "El lote está en la región 05 (Valparaíso) y la licitación en la 07 (Maule): los precios de los complementos son los de la región 05, no los de la licitación."
+  "aviso_region": "El lote está en la Región de Valparaíso y la licitación en la Región del Maule: los precios de los complementos son los de la Región de Valparaíso, no los de la licitación."
 }
 ```
 
@@ -272,6 +272,14 @@ Licitación desconocida → 404; preset desconocido → 422. Sin `licitacion` na
 - `fuente`: `estudio` (mismo proceso), `url` o `archivo`; `encontrada: false` = no se pudo leer la licitación y los
   precios, la UF y los pesos son los del ejemplo (ficticios); `avisos` dice por qué.
 - En `/comparar` cada fila trae además `region_codigo` y `fuera_de_region`.
+
+#### Regiones en los textos
+
+Todo texto para personas nombra la región por su nombre oficial, con su artículo («Región de Valparaíso», «Región
+Metropolitana de Santiago», «Región del Maule»; `formato.region_oficial`). El código («05») queda solo en campos para
+máquinas (`region`, `region_codigo`, `region_nombre` es el nombre corto). Los textos del motor («la región 05») se
+nombran en la capa de presentación (`servicios.para_personas`), y la fila `cobertura_regional` trae además
+`valor_texto` y `limite_texto` (su `valor` y `limite` siguen siendo códigos).
 
 #### Pesos recibidos y usados (`/comparar`, `/inicio`)
 

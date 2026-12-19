@@ -288,7 +288,7 @@ GET  /api/cad/svg?vit=…&lote=…&regimen=general&licitacion=alto-maule-electri
   `GET /licitaciones/{id}`), la VIT propuesta, los lotes candidatos de su región ordenados como `/comparar`,
   la UF, los pesos que se usarán y `fuente_precios` (cuántos precios son reales —tablas públicas SERVIU— y
   cuántos de ejemplo). Si la región no tiene lotes cargados (hoy la 07, Maule) lo dice («No hay lotes
-  cargados para la región 07 (Maule): se muestran lotes de otras regiones como referencia, y los precios de
+  cargados para la Región del Maule: se muestran lotes de otras regiones como referencia, y los precios de
   los complementos no corresponden a la región») y cada lote va con `fuera_de_region: true`. Si la región
   sí tiene lotes, solo se muestran esos: las regiones nunca se mezclan calladas.
 - **Cada resultado con licitación** trae `licitacion` {id, nombre, region, comuna, preset, adjudicada,
