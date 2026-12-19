@@ -8,6 +8,7 @@ import { evidencia, referenciaPublica, deDonde, aprendido } from './evidencia.js
 import * as cad from './cad.js';
 import * as sub from './subir.js';
 import * as cre from './crear.js';
+import * as reg from './registro.js';
 import { selector, conectar as conectarSelectores } from './selector.js';
 import * as monos from './monos3d.js';
 import { loQueHice, preguntaDe, recomendacionDe, revisadoTxt } from './bitacora-frases.js';
@@ -41,6 +42,8 @@ const S = {
   crear: null,       // la licitación que se está creando: {volver, nombre, obra, region, itemizado, estado: elige | enviando,
                      //   error: {campo, texto}}; null fuera de esa escena. volver null: se dejó la llegada a medias
   borrar: null,      // borrar la licitación (solo las creadas): null | {estado: confirma | borrando, error}
+  registro: null,    // quién decidió qué (Archi): {volver, eventos: GET …/auditoria, error, todo, foco}; null fuera de esa escena
+  sinonimos: null,   // lo que aprendió Uni: {estado: cargando | listo | error, lista, olvidar: id en segundo paso, aviso, error}
   temp: null, timers: []
 };
 
@@ -51,8 +54,11 @@ const pendientes = cid => S.hallazgos.filter(h => h.estado === 'pendiente' && (!
 const porId = id => S.hallazgos.find(h => h.id === id);
 const orden = id => S.hallazgos.findIndex(h => h.id === id);
 
+/* Tras «Ver la primera» de una subida, primero van los hallazgos nuevos que queden (S.nuevos); después, el orden general. */
 function siguiente(id) {
   const p = pendientes().filter(h => h.id !== id), k = orden(id);
+  const nuevo = (S.nuevos || []).find(n => p.some(h => h.id === n));
+  if (nuevo) return nuevo;
   return (p.find(h => orden(h.id) > k) ?? p[0])?.id ?? 'dell';
 }
 
@@ -108,7 +114,14 @@ function vivir() {
 function ladoHTML(c, lugar = 'lado', e = '') {
   return `<div class="lado">${monoHTML(c.id, lugar, e ? `data-e="${esc(e)}"` : '')}<div class="nom">${esc(c.nombre)}</div><div class="rol">${esc(c.rol)}</div>
     <button data-accion="como" aria-expanded="false" aria-controls="como">¿De dónde saca esto ${esc(c.nombre)}?</button>
-    <div class="como" id="como" hidden><div><b>Qué mira</b>${esc(c.mira)}</div><div><b>De dónde saca la información</b>${esc(c.fuente)}</div><div><b>Cuándo te avisa</b>${esc(c.avisa)}</div>${hiceHTML(c)}</div></div>`;
+    <div class="como" id="como" hidden><div><b>Qué mira</b>${esc(c.mira)}</div><div><b>De dónde saca la información</b>${esc(c.fuente)}</div><div><b>Cuándo te avisa</b>${esc(c.avisa)}</div>${hiceHTML(c)}${comoExtra(c)}</div></div>`;
+}
+
+/* En el panel, Uni muestra lo que aprendió (se pide al abrirlo) y Archi lleva al registro de quién decidió qué. */
+function comoExtra(c) {
+  if (c.id === 'uni') return `<div id="aprendi">${reg.aprendidos(S.sinonimos, S.hallazgos, api.autor())}</div>`;
+  if (c.id === 'archi') return `<div><b>Lo que quedó registrado</b>Anoto quién decidió qué y cuándo. <button data-accion="registro">Ver quién decidió qué</button></div>`;
+  return '';
 }
 
 /* Lo que este integrante hizo en la última corrida del agente, dentro del mismo panel. */
@@ -134,6 +147,10 @@ function barra() {
   $('sumar').hidden = !S.listo || !!S.adj;
   $('sumar').disabled = $('rep').disabled = subiendo();
   $('rep').hidden = creada();   // en una creada, reiniciar borraría las cotizaciones que subió la persona
+  /* Quién decide: después de la llegada; lleva al registro, donde se escribe el nombre. */
+  $('quien').textContent = api.autor() ? `Decides como ${api.autor()}` : '¿Quién decide?';
+  $('quien').hidden = !S.listo;
+  $('quien').disabled = subiendo();
 }
 
 /* Con más de una licitación (y la de la URL entre ellas), el nombre de la cabecera es un selector. Con la API lo es aunque
@@ -148,6 +165,7 @@ const creada = () => S.licitaciones?.find(l => l.id === ID)?.demo === false;
 
 function actual() {
   if (S.vista === 'subir' || S.vista === 'crear' || S.vista === 'primera') return 'uni';
+  if (S.vista === 'registro') return 'archi';
   if (S.vista === 'dell' || S.vista === 'cady') return S.vista;
   if (typeof S.vista === 'string' && S.vista.startsWith('vacio:')) return S.vista.slice(6);
   const h = porId(S.vista);
@@ -187,6 +205,7 @@ function ir(v) {
   if (v === 'primera') return escenaPrimera(nueva);
   if (v === 'dell') return escenaDell(pantalla, nueva);
   if (v === 'cady') return escenaCady(pantalla, nueva);
+  if (v === 'registro') return escenaRegistro(pantalla, nueva);
   if (typeof v === 'string' && v.startsWith('vacio:')) return escenaVacia(integrante(v.slice(6)), nueva);
   const h = porId(v);
   if (!h) return ir(siguiente(null));
@@ -248,7 +267,7 @@ function escenaHallazgo(h, nueva) {
 function escenaVacia(c, nueva) {
   fondo(c);
   E.innerHTML = ladoHTML(c) + `<div class="dice"><div class="cod">Sin hallazgos</div>
-    <h1>${esc(cre.nadaQueRevisar(c, S.lic?.n_cotizaciones) || 'Revisé todo y no encontré nada que necesite tu decisión.')}</h1>
+    <h1>${esc(cre.nadaQueRevisar(c, S.lic?.n_cotizaciones) || 'Revisé todo y no encontré nada que necesite tu decisión.')}</h1>${c.id === 'archi' ? reg.enlace() : ''}
     <div class="acc"><button class="saltar" data-accion="despues">Seguir →</button></div></div>`;
   if (nueva) arriba();
   vivir();
@@ -282,7 +301,7 @@ async function escenaDell(pantalla, nueva) {
       <span class="n">${esc(o.oferente)}<small>${esc(o.historial)}${o.posicion_por_precio !== o.posicion ? ` · era ${esc(o.posicion_por_precio)}.º por precio` : ''}</small></span>
       <span class="m">${o.ajustado !== o.ofertado ? `<s>${esc(clp(o.ofertado))}</s>` : ''}${esc(clp(o.ajustado))}</span>
       <span class="pt">${esc(o.puntaje)}</span></div>`).join('')}</div>
-    <div class="pesos">Pesos: ${esc(pesosTxt(r.pesos))}. Monto mostrado: ajustado por cantidad; tachado, el ofertado.</div>${cuadroHTML(api.cuadro(ID, S.preset), S.preset)}
+    <div class="pesos">Pesos: ${esc(pesosTxt(r.pesos))}. Monto mostrado: ajustado por cantidad; tachado, el ofertado.</div>${cuadroHTML(api.cuadro(ID, S.preset), S.preset)}${reg.enlace()}
     ${S.adj
       ? `<div class="resp">Adjudicado a ${esc(S.adj)}, a tu nombre. ${esc(integrante('billi').nombre)} guarda los precios en UF de hoy y ${esc(integrante('archi').nombre)} registrará aumentos y atrasos al cierre.</div>${informeHTML(api.informe(ID, S.preset))}
          <div class="acc"><button class="si" data-accion="cady">Ahora, ¿cabe en el lote? →</button></div>`
@@ -342,11 +361,105 @@ async function escenaCady(pantalla, nueva) {
   pintarCady(cad.informe(k, r, api.plano(VIT, k.lote, k.regimen, k.vista), api.dxf(VIT, k.lote, k.regimen)), nueva && listo);
 }
 
+/* ---------- quién decidió qué (Archi) y lo que aprendió Uni ---------- */
+
+const ctxRegistro = () => ({ hallazgos: S.hallazgos, yo: api.autor() });
+
+/* foco: id del control que queda enfocado (el nombre, si se llegó desde «¿Quién decide?»). */
+function abrirRegistro(foco = null) {
+  if (!S.listo || subiendo()) return;
+  S.registro = { volver: S.vista === 'registro' ? S.registro?.volver : S.vista, eventos: null, error: null, todo: false, foco };
+  ir('registro');
+}
+
+/* Se pinta de inmediato (el nombre se puede escribir mientras tanto) y la lista llega después, sola. */
+async function escenaRegistro(pantalla, nueva) {
+  const r = S.registro;
+  if (!r) return ir(siguiente(null));
+  fondo(integrante('archi'));
+  E.innerHTML = ladoHTML(integrante('archi')) + reg.escena(r, ctxRegistro());
+  if (nueva) arriba();
+  vivir();
+  muelle();
+  if (r.foco) { $(r.foco)?.focus(); r.foco = null; } else if (nueva) enfocarTitulo();
+  if (r.eventos || r.error) return;
+  let eventos = null, fallo = null;
+  try { eventos = await api.auditoria(ID); } catch (e) { fallo = e; console.error(e); }
+  if (S.registro !== r || pantalla !== S.pantalla) return;
+  Object.assign(r, { eventos, error: fallo });
+  pintarRegistro();
+}
+
+/* Solo el título y la lista: no toca el nombre que se está escribiendo. */
+function pintarRegistro() {
+  if (S.vista !== 'registro' || !$('regLista')) return;
+  $('regT').textContent = reg.titulo(S.registro, ctxRegistro());
+  $('regLista').innerHTML = reg.lista(S.registro, ctxRegistro());
+}
+
+function guardarAutor() {
+  const v = api.fijarAutor($('rQuien')?.value);
+  $('rQuien').value = v;
+  $('rQuienOk').textContent = reg.autorTxt(v);
+  pintarRegistro();
+  barra();
+}
+
+/* Lo aprendido se pide cada vez que se abre el panel de Uni. */
+async function cargarSinonimos() {
+  const s = S.sinonimos = { estado: 'cargando', lista: [], olvidar: null, aviso: null };
+  pintarAprendi();
+  try {
+    s.lista = (await api.sinonimos()).aprendidos;
+    s.estado = 'listo';
+  } catch (e) {
+    Object.assign(s, { estado: 'error', error: e });
+    console.error(e);
+  }
+  if (S.sinonimos === s) pintarAprendi();
+}
+
+/* accion (y id): el botón del panel que queda enfocado tras volver a pintar. */
+function pintarAprendi(accion, id) {
+  const el = $('aprendi');
+  if (!el) return;
+  el.innerHTML = reg.aprendidos(S.sinonimos, S.hallazgos, api.autor());
+  if (accion) [...el.querySelectorAll('button')].find(b => b.dataset.accion === accion && (!id || b.dataset.id === id))?.focus();
+}
+
+/* Olvidar en dos pasos: «Olvidar» pregunta, «Sí, olvídala» lo hace. El hallazgo sigue confirmado, sin sinónimo. */
+async function olvidar(sid) {
+  const s = S.sinonimos, x = s?.lista.find(y => y.id === sid);
+  if (!x) return;
+  $('aprendi')?.querySelectorAll('button').forEach(b => { b.disabled = true; });
+  try {
+    await api.olvidarSinonimo(sid);
+  } catch (e) {
+    console.error(e);
+    if (S.sinonimos !== s) return;
+    Object.assign(s, { olvidar: null, aviso: `No pude olvidarla. ${e.message || ''}`.trim() });
+    return pintarAprendi('olvidar', sid);
+  }
+  if (S.sinonimos !== s) return;
+  const texto = S.hallazgos.find(h => h.sinonimo_aprendido?.texto_normalizado === x.texto_normalizado)?.texto_original || x.texto_normalizado;
+  S.hallazgos.forEach(h => { if (h.sinonimo_aprendido?.texto_normalizado === x.texto_normalizado) h.sinonimo_aprendido = null; });
+  Object.assign(s, { lista: s.lista.filter(y => y.id !== sid), olvidar: null, aviso: `Listo, olvidé «${texto}». Si vuelve a aparecer, te pregunto de nuevo.` });
+  /* Si la escena a la vista es esa partida, deja de decir «Aprendí esto»; el panel sigue abierto. */
+  if (porId(S.vista)?.tipo === 'codigo_dudoso') {
+    ir(S.vista);
+    $('como').hidden = false;
+    E.querySelector('[data-accion=como]')?.setAttribute('aria-expanded', 'true');
+  }
+  pintarAprendi();
+  E.querySelector('[data-accion=como]')?.focus();
+}
+
 /* ---------- sumar una cotización (Uni) ---------- */
 
 /* Lo que hace cada integrante mientras la API lee la cotización y corre el agente: los mismos textos de la llegada. */
 const leen = () => CUADRILLA.filter(c => c.pasos.some(p => p in (S.lic?.pasos || {})));
-const haciendo = i => { const c = leen()[i % leen().length]; return c ? `${c.nombre}: ${c.haciendo.toLowerCase()}…` : ''; };
+/* Una vuelta por la cuadrilla y después una frase fija: con el modelo la espera pasa del minuto y repetir la vuelta parece atasco. */
+const haciendo = i => { const c = leen()[i]; return c ? `${c.nombre}: ${c.haciendo.toLowerCase()}…` : 'Ya la leyeron todos. Ahora la cruzan con las demás ofertas; esto es lo que más tarda…'; };
 
 function escenaSubir(nueva) {
   const s = S.subir;
@@ -433,7 +546,7 @@ async function enviarCotizacion() {
   S.hallazgos = hs || [...S.hallazgos.filter(h => !nuevos.has(h.id)), ...r.hallazgos_nuevos];
   if (r.corrida_agente) S.corrida = r.corrida_agente;
   const pend = S.hallazgos.filter(h => nuevos.has(h.id) && h.estado === 'pendiente');
-  Object.assign(s, { estado: 'listo', r, pend: pend.length, primero: pend[0]?.id || null });
+  Object.assign(s, { estado: 'listo', r, pend: pend.length, primero: pend[0]?.id || null, nuevos: pend.map(h => h.id) });
   ir('subir');
   enfocarTitulo();
 }
@@ -657,7 +770,7 @@ async function llegada({ reiniciar = false } = {}) {
   const ronda = ++S.ronda;
   S.pantalla++;
   clearTimeout(S.temp); limpiarTimers(); soltarSubida(); soltarCreacion();
-  Object.assign(S, { lic: null, hallazgos: [], listo: false, vista: 'carga', preset: 'equilibrado', adj: null, estados: {}, consulta: null, cady: cady0(), borrar: null });
+  Object.assign(S, { lic: null, hallazgos: [], listo: false, vista: 'carga', preset: 'equilibrado', adj: null, estados: {}, consulta: null, nuevos: null, cady: cady0(), registro: null, sinonimos: null, borrar: null });
   escenaCarga();
   muelle();
   if (reiniciar) {
@@ -684,6 +797,7 @@ async function decidir(h, d) {
     if (pantalla === S.pantalla) error('No pude guardar tu decisión.', e, () => ir(h.id));
     return;
   }
+  if (h.tipo === 'codigo_dudoso') S.sinonimos = null;   // aprendió u olvidó: se vuelve a pedir al abrir el panel
   if (pantalla !== S.pantalla) { muelle(); return; }
   ir(h.id);
   vivos.get('lado:' + integranteDe(h)?.id)?.reaccionar(d === 'confirmar' ? 'si' : 'no');
@@ -749,6 +863,7 @@ E.addEventListener('click', e => {
       const como = $('como');
       como.hidden = !como.hidden;
       b.setAttribute('aria-expanded', String(!como.hidden));
+      if (!como.hidden && $('aprendi')) cargarSinonimos();
       break;
     }
     case 'decidir': if (h) decidir(h, b.dataset.d); break;
@@ -763,12 +878,18 @@ E.addEventListener('click', e => {
     case 'vista': S.cady.vista = b.dataset.v; ir('cady'); break;
     case 'reintentar': if (S.reintentar) S.reintentar(); break;
     case 'salir-subida': ir(S.subir?.volver ?? siguiente(null)); break;
-    case 'ver-nuevo': ir(S.subir.primero); enfocarTitulo(); break;
+    case 'ver-nuevo': S.nuevos = S.subir.nuevos; ir(S.subir.primero); enfocarTitulo(); break;
     case 'sumar': abrirSubida(); break;
     case 'salir-creacion': if (S.crear?.volver) ir(S.crear.volver); else llegada(); break;
     case 'borrar': S.borrar = { estado: 'confirma' }; pintarBorrar('borrar-no'); break;
     case 'borrar-no': S.borrar = null; pintarBorrar('borrar'); break;
     case 'borrar-si': borrarLicitacion(); break;
+    case 'registro': abrirRegistro(); break;
+    case 'registro-todo': S.registro.todo = true; pintarRegistro(); break;
+    case 'salir-registro': ir(S.registro?.volver ?? siguiente(null)); if (S.vista !== 'dell' && S.vista !== 'cady') enfocarTitulo(); break;
+    case 'olvidar': Object.assign(S.sinonimos, { olvidar: b.dataset.id, aviso: null }); pintarAprendi('olvidar-si'); break;
+    case 'olvidar-no': S.sinonimos.olvidar = null; pintarAprendi('olvidar', b.dataset.id); break;
+    case 'olvidar-si': olvidar(b.dataset.id); break;
   }
 });
 
@@ -789,6 +910,7 @@ E.addEventListener('input', e => {
   }
 });
 E.addEventListener('submit', e => {
+  if (e.target.dataset.accion === 'quien') { e.preventDefault(); guardarAutor(); return; }
   if (e.target.dataset.accion !== 'subir') return;
   e.preventDefault();
   enviarCotizacion();
@@ -838,6 +960,7 @@ $('muelle').addEventListener('click', e => {
 
 $('rep').addEventListener('click', () => llegada({ reiniciar: true }));
 $('sumar').addEventListener('click', abrirSubida);
+$('quien').addEventListener('click', () => abrirRegistro('rQuien'));
 
 /* Elegir otra licitación abre su enlace: ?licitacion= cambia (se conserva ?mock=1) y todo parte de cero. */
 $('obra').addEventListener('change', e => {

@@ -1,8 +1,10 @@
 """Subir una cotización desde la web a una licitación existente (pasos 01–03 para un archivo).
 
 Valida lo que manda el navegador (extensión, tamaño, oferente) y reusa la misma lectura que la
-demo (`pipeline.leer_y_normalizar`: Excel/CSV por heurística, PDF por tablas y, si hace falta,
-el modelo). No guarda el binario: lo que se persiste es la cotización ya leída y normalizada.
+demo (`pipeline.leer_y_normalizar`: Excel/CSV por heurística, solo código; PDF por tablas y, si
+hace falta, el modelo). Si hay modelo, sugiere un código para a lo más `MAX_SUGERENCIAS_MODELO`
+líneas dudosas; la sugerencia la confirma una persona. No guarda el binario: lo que se persiste
+es la cotización ya leída y normalizada.
 """
 
 from __future__ import annotations
@@ -16,7 +18,9 @@ from pathlib import Path
 
 from nextbrick_estudio.historicos import precios_referencia_clp
 from nextbrick_estudio.interprete import Interprete
+from nextbrick_estudio.lectura_pdf import AVISO_SIN_MODELO
 from nextbrick_estudio.modelos import Cotizacion, Recepcion, Resultado, TipoLinea
+from nextbrick_estudio.normaliza import con_tope
 from nextbrick_estudio.pipeline import Recursos, leer_y_normalizar
 
 logger = logging.getLogger("nextbrick.estudio.subida")
@@ -28,6 +32,7 @@ MAX_LARGO_NOMBRE_ARCHIVO = 80
 RUT_DESCONOCIDO = "sin RUT"  # la web no pide RUT: la ficha del proveedor sale «sin historia»
 PARTIDAS = (TipoLinea.PARTIDA, TipoLinea.GLOBAL)
 _SIN_TABLA = "No se encontró una tabla de precios"
+MAX_SUGERENCIAS_MODELO = 20  # líneas dudosas por archivo a las que el modelo sugiere código
 
 
 class SubidaInvalida(ValueError):
@@ -88,12 +93,14 @@ def leer(base: Resultado, oferente: str, nombre_archivo: str, contenido: bytes,
     recepcion = _recepcion(base.licitacion.id, oferente, nombre_archivo, contenido)
     precios_ref = precios_referencia_clp(recursos.historicos, base.licitacion.region,
                                          base.uf.valor_clp)
+    proponer = con_tope(interprete.proponer_codigo if interprete else None,
+                        MAX_SUGERENCIAS_MODELO)
     with tempfile.TemporaryDirectory(prefix="nb-subida-") as tmp:
         carpeta = Path(tmp)
         (carpeta / "cotizaciones").mkdir()
         (carpeta / "cotizaciones" / nombre_archivo).write_bytes(contenido)
         try:
-            cot = leer_y_normalizar(carpeta, recepcion, recursos, interprete, precios_ref)
+            cot = leer_y_normalizar(carpeta, recepcion, recursos, proponer, precios_ref)
         except Exception as e:  # noqa: BLE001 - xlsx dañado, CSV sin separador, otra codificación
             logger.warning("No se pudo leer la cotización subida %s", nombre_archivo,
                            exc_info=True)
@@ -101,6 +108,10 @@ def leer(base: Resultado, oferente: str, nombre_archivo: str, contenido: bytes,
                 f"No se pudo leer {nombre_archivo}: revisa que sea un Excel, CSV (UTF-8, "
                 "separado por ; o ,) o PDF válido.") from e
     if partidas_leidas(cot) == 0:
+        pdf_sin_modelo = next((a for a in cot.avisos_lectura if a.startswith(AVISO_SIN_MODELO)),
+                              None)
+        if pdf_sin_modelo:  # el PDF necesitaba al modelo y no estuvo (o falló): pide el Excel
+            raise ArchivoIlegible(pdf_sin_modelo)
         otros = " ".join(a for a in cot.avisos_lectura if not a.startswith(_SIN_TABLA))
         raise ArchivoIlegible(
             f"{_SIN_TABLA} en {nombre_archivo}. Se espera una tabla con encabezados de "

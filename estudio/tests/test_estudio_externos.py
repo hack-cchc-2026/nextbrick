@@ -10,7 +10,7 @@ import pytest
 
 from nextbrick_estudio.config import ConfigUF
 from nextbrick_estudio.interprete import (
-    InterpreteLLM, MapeoEncabezadoLLM, PropuestaCodigoLLM, crear_interprete,
+    InterpreteLLM, PropuestaCodigoLLM, crear_interprete,
 )
 from nextbrick_estudio.llm import ClaudeLLM
 from nextbrick_estudio.modelos import LineaCruda, Origen, TipoLinea
@@ -113,12 +113,6 @@ def test_interprete_ignora_una_negativa(recursos: Recursos) -> None:
     cliente = ClienteFalso("refusal", None)
     assert InterpreteLLM(ClaudeLLM(cliente, "claude-opus-5-5")).proponer_codigo(
         _linea(), recursos.catalogo) is None
-
-
-def test_interprete_mapea_encabezado() -> None:
-    salida = MapeoEncabezadoLLM(fila_encabezado=2, descripcion=0, cantidad=2, unidad=1, pu=3, total=None)
-    encabezado = InterpreteLLM(ClaudeLLM(ClienteFalso("end_turn", salida), "m")).mapear_encabezado((("a",),))
-    assert encabezado == (2, {"descripcion": 0, "unidad": 1, "cantidad": 2, "pu": 3})
 
 
 def test_sin_clave_no_hay_modelo() -> None:

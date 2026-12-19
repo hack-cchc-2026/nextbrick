@@ -51,7 +51,8 @@ def test_cargar_precios_agrega_un_hallazgo_de_precio_sin_tocar_la_otra_licitacio
     cuerpo = r.json()
     assert (cuerpo["filas_leidas"], cuerpo["filas_cargadas"], cuerpo["n_filas_dudosas"]) == (
         14, 12, 2)
-    assert {d["motivo"].split(" ")[0] for d in cuerpo["filas_dudosas"]} == {"Descripción", "Sin"}
+    assert sorted(d["motivo"].split(":")[0] for d in cuerpo["filas_dudosas"]) == [
+        "Sin código", "Sin precio unitario válido (mayor que cero)."]
     assert [(c["codigo"], c["region"]) for c in cuerpo["codigos_nuevos_cubiertos"]] == [
         ("NB-ENC-CEN-000", "13"), ("NB-TAB-DIS-000", "13")]
     assert cuerpo["uf_aproximada"] is True

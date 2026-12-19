@@ -70,7 +70,7 @@ export function leyendo(s, hace) {
   return `<div class="dice" aria-busy="true"><div class="cod">Sumar una cotización · ${esc(s.archivo?.name)}</div>
     <h1>Estoy leyendo la cotización de ${esc(limpio(s.oferente))}…</h1>
     <p class="hace" id="subirHace">${esc(hace)}</p>
-    <div class="pesos">Después la cuadrilla vuelve a revisar la licitación con la oferta nueva. Puede tardar hasta un minuto.</div></div>`;
+    <div class="pesos">Después la cuadrilla vuelve a revisar la licitación con la oferta nueva. Puede tardar más de un minuto.</div></div>`;
 }
 
 /* s.r: la respuesta de la API; s.pend: cuántos de sus hallazgos siguen pendientes; s.primero: el primero de ellos. */

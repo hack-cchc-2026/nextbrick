@@ -6,7 +6,10 @@ JSON, hasta que llama `terminar`, se cumplen `MAX_ITERACIONES` turnos o se acaba
 tope diario (`gasto`); sin cupo, se corta.
 
 Sin proveedor (o si el modelo no alcanza a dar ni un paso) corre el **modo guion**: las mismas
-herramientas en un orden fijo, para que la demo nunca quede vacía (`modo: "guion"`).
+herramientas en un orden fijo, para que la demo nunca quede vacía (`modo: "guion"`). Si el
+modelo falló (timeout, 429, 5xx, clave inválida, sin saldo) la corrida lo dice en
+`aviso_modelo`; cada turno tiene `llm_fallas.timeout_s()` segundos (12) y como mucho un
+reintento rápido, y con el cortacircuito abierto ni se intenta: va directo al guion.
 
 Cada paso queda en la bitácora `{n, pensamiento_corto, herramienta, argumentos,
 resultado_resumido, personaje}` y la corrida se guarda en el repositorio (`estudio_corridas`).
@@ -22,7 +25,7 @@ from collections.abc import Callable
 from datetime import datetime, timezone
 from typing import Any
 
-from nextbrick_estudio import gasto
+from nextbrick_estudio import gasto, llm_fallas
 from nextbrick_estudio.agente_herramientas import ESPECIFICACIONES, Herramientas, resumir
 from nextbrick_estudio.agente_modelo import Llamada, Motor, crear_motor
 from nextbrick_estudio.consultas import RedactorLLM
@@ -34,7 +37,6 @@ Json = dict[str, Any]
 MAX_ITERACIONES = 15
 TIEMPO_TOTAL_S = 50.0
 TIEMPO_MIN_TURNO_S = 5.0
-TIEMPO_MAX_TURNO_S = 25.0
 
 SYSTEM = """Eres analista de estudios de subcontratos en una constructora en Chile. Revisas las \
 cotizaciones de una licitación antes de que la persona decida.
@@ -77,16 +79,25 @@ def correr_modelo(motor: Motor, caja: Herramientas, *, max_iteraciones: int = MA
         restante = tiempo_total_s - (reloj() - inicio)
         if restante < TIEMPO_MIN_TURNO_S:
             return _fin(pasos, llamadas, "tiempo")
+        if llm_fallas.cortacircuito.abierto():
+            return _fin(pasos, llamadas, "pausa_modelo", aviso_modelo=llm_fallas.aviso("pausa"))
         if not gasto.reservar_llamada():
             return _fin(pasos, llamadas, "tope_diario")
         try:
-            turno = motor.turno(pendientes, timeout=min(TIEMPO_MAX_TURNO_S, restante))
-        except Exception:
-            logger.warning("El modelo falló en el turno %d", llamadas + 1, exc_info=True)
-            return _fin(pasos, llamadas + 1, "error_modelo")
+            turno = llm_fallas.con_reintento(
+                lambda t: motor.turno(pendientes, timeout=t),
+                presupuesto_s=min(llm_fallas.timeout_s(), restante))
+        except Exception as e:
+            motivo = llm_fallas.clasificar(e)
+            logger.warning("El modelo falló en el turno %d (%s)", llamadas + 1, motivo,
+                           exc_info=True)
+            llm_fallas.cortacircuito.falla(motivo)
+            return _fin(pasos, llamadas + 1, "error_modelo", aviso_modelo=llm_fallas.aviso(motivo))
+        llm_fallas.cortacircuito.exito()
         llamadas += 1
-        if not turno.llamadas:
-            return _fin(pasos, llamadas, "sin_terminar", resumen=turno.texto)
+        if not turno.llamadas:  # sin ningún paso, la respuesta no sirve: aviso de formato
+            return _fin(pasos, llamadas, "sin_terminar", resumen=turno.texto,
+                        aviso_modelo=None if pasos else llm_fallas.aviso("formato"))
         pendientes = []
         for ll in turno.llamadas:
             motivo = str(ll.argumentos.get("motivo") or turno.texto or "")[:240]
@@ -102,11 +113,11 @@ def correr_modelo(motor: Motor, caja: Herramientas, *, max_iteraciones: int = MA
 
 
 def _fin(pasos: list[Json], llamadas: int, motivo: str, resumen: str = "",
-         recomendacion: str = "") -> Json:
+         recomendacion: str = "", aviso_modelo: str | None = None) -> Json:
     if not resumen:
         resumen = f"La revisión se cortó ({motivo}) después de {len(pasos)} pasos."
     return {"pasos": pasos, "resumen": resumen, "recomendacion": recomendacion,
-            "llamadas_modelo": llamadas, "terminado_por": motivo}
+            "llamadas_modelo": llamadas, "terminado_por": motivo, "aviso_modelo": aviso_modelo}
 
 
 # --- modo guion ----------------------------------------------------------------------------
@@ -153,7 +164,7 @@ def correr_guion(caja: Herramientas, licitacion_id: str) -> Json:
     resumen, recomendacion = _cierre_guion(oferentes, alertas, dudosas, rk)
     usar("terminar", "Cierro la revisión", resumen=resumen, recomendacion=recomendacion)
     return {"pasos": pasos, "resumen": resumen, "recomendacion": recomendacion,
-            "llamadas_modelo": 0, "terminado_por": "terminar"}
+            "llamadas_modelo": 0, "terminado_por": "terminar", "aviso_modelo": None}
 
 
 def _cierre_guion(oferentes: list[str], alertas: list[Json], dudosas: list[Json],
@@ -181,19 +192,30 @@ def correr(servicio: Servicio, licitacion_id: str, redactor: RedactorLLM | None 
     """Una corrida nueva (con modelo si hay, si no guion), lista para guardar."""
     r = servicio.resultado(licitacion_id)
     inicio = time.monotonic()
+    aviso = None
+    if llm_fallas.cortacircuito.abierto():  # el modelo viene fallando: ni se intenta
+        caja = Herramientas(servicio, None)
+        aviso = "El modelo está en pausa por fallas seguidas; corre el guion"
+        salida = {**correr_guion(caja, licitacion_id), "aviso_modelo": llm_fallas.aviso("pausa")}
+        return _corrida(licitacion_id, None, inicio, salida, caja, aviso)
     caja = Herramientas(servicio, redactor)
     m = fabrica(SYSTEM, pedido_inicial(licitacion_id, r.licitacion.region), ESPECIFICACIONES)
-    aviso = None
     if m is not None:
         salida = correr_modelo(m, caja)
         if not salida["pasos"]:
             aviso = f"El modelo no dio ningún paso ({salida['terminado_por']}); corre el guion"
-            llamadas = salida["llamadas_modelo"]
             caja = Herramientas(servicio, None)
-            salida = {**correr_guion(caja, licitacion_id), "llamadas_modelo": llamadas}
+            salida = {**correr_guion(caja, licitacion_id),
+                      "llamadas_modelo": salida["llamadas_modelo"],
+                      "aviso_modelo": salida["aviso_modelo"]}
             m = None
     else:
         salida = correr_guion(caja, licitacion_id)
+    return _corrida(licitacion_id, m, inicio, salida, caja, aviso)
+
+
+def _corrida(licitacion_id: str, m: Motor | None, inicio: float, salida: Json,
+             caja: Herramientas, aviso: str | None) -> Json:
     return {
         "corrida_id": uuid.uuid4().hex[:12], "licitacion_id": licitacion_id,
         "modo": "modelo" if m is not None else "guion",
