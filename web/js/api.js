@@ -118,6 +118,28 @@
      el front solo la usa para saber las partidas con precio del adjudicado (partidasContrato), que son las del cierre.
    GET  /licitaciones/{id}/agente  →  última corrida del agente (404 si no hay); POST …?nueva=1 corre otra (~40 s). Se muestra en el panel de cada integrante, la pregunta del hallazgo y el párrafo de Dell (app.js + bitacora-frases.js)
 
+   A quién se invitó y el plazo (estudio/src/nextbrick_estudio/invitados.py y api_invitados.py; la escena es invitados.js):
+   GET /licitaciones y GET /licitaciones/{id} traen además {estado: abierta | vencida | cerrada | adjudicada,
+     fecha_cierre: ISO en -03:00 | null, dias_para_cierre: días de calendario (0 hoy, negativo pasó) | null,
+     invitados_pendientes}. vencida: pasó la fecha y nadie la cerró (todavía recibe). Las demo parten con cierre en 7 días.
+   PATCH /licitaciones/{id} {fecha_cierre?: 'aaaa-mm-dd' (cierra a las 18:00 de Chile) | null, estado?: abierta | cerrada}
+     →  el detalle de la licitación. 422 (fecha o estado inválidos)
+   Con la licitación cerrada o adjudicada, POST …/cotizaciones responde 409 (vencida todavía acepta).
+   GET  /licitaciones/{id}/invitados  →  {estado, fecha_cierre, dias_para_cierre,
+     invitados: [{id, nombre, rut, contacto, invitado_en, declino: null | {motivo, registrado_en}, recordatorios,
+                  ultimo_recordatorio, ficticio, estado: invitado | cotizó | declinó, oferente_cotizacion}],
+     resumen: {total, cotizaron, declinaron, faltan}, faltan: [nombre], cotizaron_sin_invitacion: [oferente]}
+     cotizó calza por nombre, nombre corto o RUT. Las demo traen a los que cotizaron más uno ficticio que falta.
+   POST /licitaciones/{id}/invitados [{nombre (2 a 120), rut?, contacto? (hasta 200)}]  →  201 lo mismo que GET más
+     {agregados: [id], repetidos: [nombre]} (mismo nombre o RUT: no se duplica). 422, 429 (10 por minuto por IP)
+   POST /licitaciones/{id}/invitados/{iid}/declino  →  el invitado con estado declinó (sin cuerpo: «Sin motivo informado»)
+   DELETE /licitaciones/{id}/invitados/{iid}  →  {ok, id}
+   POST /licitaciones/{id}/invitados/{iid}/recordatorio  →  borrador, no envía nada: {invitado_id, oferente, para, asunto,
+     cuerpo, generado_por: plantilla | modelo, fecha_cierre, dias_para_cierre, enviado: false, registrado_en, recordatorios}
+     queda como ultimo_recordatorio del invitado. 409 (cerrada, adjudicada, o ya cotizó o declinó), 429 (10 por minuto)
+   El mock guarda en memoria la fecha, el estado y los invitados (parte de mock/invitados.json, con cierre en 7 días desde
+   hoy); el recordatorio necesita la API (lo redacta el modelo o la plantilla del backend).
+
    Quién decidió qué (estudio/src/nextbrick_estudio/auditoria.py y api_auditoria.py):
    GET  /licitaciones/{id}/auditoria  →  [{fecha, licitacion_id, accion, objetivo, antes, despues, autor}], del más antiguo
      al más reciente. accion / objetivo / antes → despues:
@@ -308,14 +330,54 @@ async function licitacionMock(id) {
   return l;
 }
 
+/* Fecha de cierre, estado e invitados del mock: en memoria, como la API recién reiniciada (invitados.py). Las fechas van
+   en la hora de Chile (-03:00) y la demo cierra en 7 días desde hoy, a las 18:00. */
+const ciclos = {}, invitadosM = {};
+const CHILE_MS = 3 * 3600e3;
+const diaChile = (t = Date.now()) => new Date(t - CHILE_MS).toISOString().slice(0, 10);
+const cierreEl = dia => `${dia}T18:00:00-03:00`;
+const cicloDe = id => (ciclos[id] ??= { estado: 'abierta', fecha_cierre: cierreEl(diaChile(Date.now() + 7 * 864e5)) });
+/* Los invitados guardados (sin su estado, que se calcula con las cotizaciones). */
+const invitadosDe = async id => (invitadosM[id] ??= (await leer('invitados')).invitados
+  .map(({ estado: _e, oferente_cotizacion: _o, ...i }) => i));
+const rutPlano = r => String(r ?? '').toUpperCase().replace(/[^0-9K]/g, '');
+/* cotizó si calza con una cotización por nombre, nombre corto o RUT; si no, declinó o sigue invitado. */
+function vistaMock(i, cotizaciones) {
+  const c = cotizaciones.find(x => [x.oferente, x.oferente_corto].some(n => n && normalizar(n) === normalizar(i.nombre))
+    || (i.rut && rutPlano(x.rut) === rutPlano(i.rut)));
+  return { ...i, estado: c ? 'cotizó' : i.declino ? 'declinó' : 'invitado', oferente_cotizacion: c?.oferente ?? null };
+}
+async function listaMock(id) {
+  const l = await licitacionMock(id);
+  const vistos = (await invitadosDe(id)).map(i => vistaMock(i, l.cotizaciones));
+  const invitados = new Set(vistos.map(v => v.oferente_cotizacion).filter(Boolean));
+  const n = e => vistos.filter(v => v.estado === e).length;
+  return { licitacion_id: id, ...derivarMock(id), invitados: structuredClone(vistos),
+    resumen: { total: vistos.length, cotizaron: n('cotizó'), declinaron: n('declinó'), faltan: n('invitado') },
+    faltan: vistos.filter(v => v.estado === 'invitado').map(v => v.nombre),
+    cotizaron_sin_invitacion: l.cotizaciones.map(c => c.oferente).filter(o => !invitados.has(o)).sort() };
+}
+function derivarMock(id) {
+  const c = cicloDe(id), f = c.fecha_cierre ? Date.parse(c.fecha_cierre) : null;
+  return { estado: estado.adjudicacion[id] ? 'adjudicada' : c.estado === 'cerrada' ? 'cerrada' : f != null && f <= Date.now() ? 'vencida' : 'abierta',
+    fecha_cierre: c.fecha_cierre, dias_para_cierre: f == null ? null : Math.round((Date.parse(diaChile(f)) - Date.parse(diaChile())) / 864e5) };
+}
+/* Las claves que suman GET /licitaciones y su detalle. */
+const cicloMock = async id => ({ ...derivarMock(id), invitados_pendientes: (await listaMock(id)).resumen.faltan });
+async function invitadoMock(id, iid) {
+  const i = (await invitadosDe(id)).find(x => x.id === iid);
+  if (!i) throw new ErrorApi(`No existe el invitado ${iid} en ${id}.`, 404);
+  return i;
+}
+
 const mock = {
   async licitaciones() {
     const { id, nombre, obra, region, comuna, ficticio, n_cotizaciones } = await leer('licitacion');
-    return [{ id, nombre, obra, region, comuna, ficticio, n_cotizaciones, adjudicada: !!estado.adjudicacion[id], demo: true }];
+    return [{ id, nombre, obra, region, comuna, ficticio, n_cotizaciones, adjudicada: !!estado.adjudicacion[id], demo: true, ...await cicloMock(id) }];
   },
   async getLicitacion(id) {
     const l = await licitacionMock(id);
-    return { ...l, adjudicacion: estado.adjudicacion[id] || null };
+    return { ...l, adjudicacion: estado.adjudicacion[id] || null, ...await cicloMock(id) };
   },
   async getHallazgos(id) {
     await licitacionMock(id);
@@ -415,6 +477,8 @@ const mock = {
     estado.olvidados.clear();
     anotar(id, 'reiniciar', id, antes, { decisiones: 0, adjudicacion: null, cotizaciones_subidas: 0 });
     delete estado.consultas[id];
+    delete ciclos[id];
+    delete invitadosM[id];
     return { ok: true };
   },
   async auditoria(id) { await licitacionMock(id); return structuredClone(estado.eventos[id] || []); },
@@ -454,7 +518,48 @@ const mock = {
     throw new ErrorApi('En modo ejemplo no se puede cargar el histórico: eso necesita la API.', 404);
   },
   historico: () => leer('historico'),
-  borrarHistorico: async () => ({ ok: true, precios_borrados: 0, proveedores_borrados: 0 })
+  borrarHistorico: async () => ({ ok: true, precios_borrados: 0, proveedores_borrados: 0 }),
+  invitados: id => listaMock(id),
+  async invitar(id, lista) {
+    const l = await licitacionMock(id), guardados = await invitadosDe(id), agregados = [], repetidos = [];
+    for (const x of lista) {
+      const nombre = String(x.nombre ?? '').split(/\s+/).filter(Boolean).join(' ').slice(0, 120);
+      if (nombre.length < 2) throw new ErrorApi('Cada invitado necesita «nombre» (la empresa, mínimo 2 letras).', 422);
+      if (guardados.some(i => normalizar(i.nombre) === normalizar(nombre))) { repetidos.push(nombre); continue; }
+      const base = normalizar(nombre).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'invitado';
+      let iid = base;
+      for (let k = 2; guardados.some(i => i.id === iid); k++) iid = `${base}-${k}`;
+      guardados.push({ id: iid, nombre, rut: null, contacto: String(x.contacto ?? '').trim().slice(0, 200) || null,
+        invitado_en: new Date().toISOString().slice(0, 19) + '+00:00', declino: null, recordatorios: 0, ultimo_recordatorio: null, ficticio: false });
+      agregados.push(iid);
+    }
+    return { ...await listaMock(l.id), agregados, repetidos };
+  },
+  async declinarInvitacion(id, iid) {
+    const i = await invitadoMock(id, iid);
+    i.declino = { motivo: 'Sin motivo informado', registrado_en: new Date().toISOString().slice(0, 19) + '+00:00' };
+    return vistaMock(structuredClone(i), (await licitacionMock(id)).cotizaciones);
+  },
+  async quitarInvitado(id, iid) {
+    await invitadoMock(id, iid);
+    invitadosM[id] = invitadosM[id].filter(i => i.id !== iid);
+    return { ok: true, id: iid };
+  },
+  async recordatorio(id, iid) {
+    await invitadoMock(id, iid);
+    throw new ErrorApi('En modo ejemplo no se redactan recordatorios: eso necesita la API.', 404);
+  },
+  async cambiarCiclo(id, cambios) {
+    await licitacionMock(id);
+    const c = cicloDe(id);
+    if ('estado' in cambios && !['abierta', 'cerrada'].includes(cambios.estado))
+      throw new ErrorApi('estado debe ser «abierta» o «cerrada».', 422);
+    if ('fecha_cierre' in cambios && cambios.fecha_cierre != null && !/^\d{4}-\d{2}-\d{2}$/.test(cambios.fecha_cierre))
+      throw new ErrorApi(`fecha_cierre no es una fecha ISO válida: ${cambios.fecha_cierre}.`, 422);
+    if ('fecha_cierre' in cambios) c.fecha_cierre = cambios.fecha_cierre ? cierreEl(cambios.fecha_cierre) : null;
+    if ('estado' in cambios) c.estado = cambios.estado;
+    return mock.getLicitacion(id);
+  }
 };
 
 /* ---------- API real ---------- */
@@ -515,7 +620,13 @@ const real = {
     return estudio('POST', `/historico/${enc(tipo)}?${query({ modo })}`, f);
   },
   historico: () => estudio('GET', '/historico'),
-  borrarHistorico: () => estudio('DELETE', '/historico/cargado')
+  borrarHistorico: () => estudio('DELETE', '/historico/cargado'),
+  invitados: id => estudio('GET', `/licitaciones/${enc(id)}/invitados`),
+  invitar: (id, lista) => estudio('POST', `/licitaciones/${enc(id)}/invitados`, lista),
+  declinarInvitacion: (id, iid) => estudio('POST', `/licitaciones/${enc(id)}/invitados/${enc(iid)}/declino`),
+  quitarInvitado: (id, iid) => estudio('DELETE', `/licitaciones/${enc(id)}/invitados/${enc(iid)}`),
+  recordatorio: (id, iid) => estudio('POST', `/licitaciones/${enc(id)}/invitados/${enc(iid)}/recordatorio`),
+  cambiarCiclo: (id, cambios) => estudio('PATCH', `/licitaciones/${enc(id)}`, cambios)
 };
 
 const fuente = MOCK ? mock : real;
@@ -597,6 +708,15 @@ export const olvidarSinonimo = sid => fuente.olvidarSinonimo(sid);
 export const cargarHistorico = (tipo, archivo, modo) => fuente.cargarHistorico(tipo, archivo, modo);
 export const historico = () => fuente.historico();
 export const borrarHistorico = () => fuente.borrarHistorico();
+/* A quién se invitó y el plazo (Uni). invitados(): la lista con su resumen y el estado de la licitación. invitar(): lista
+   [{nombre, contacto?}] ya limpia. recordatorio(): el borrador, que la persona copia y manda (en modo ejemplo avisa que
+   necesita la API). cambiarCiclo(): {fecha_cierre?: 'aaaa-mm-dd', estado?: 'abierta' | 'cerrada'}; devuelve el detalle. */
+export const invitados = id => fuente.invitados(id);
+export const invitar = (id, lista) => fuente.invitar(id, lista);
+export const declinarInvitacion = (id, iid) => fuente.declinarInvitacion(id, iid);
+export const quitarInvitado = (id, iid) => fuente.quitarInvitado(id, iid);
+export const recordatorio = (id, iid) => fuente.recordatorio(id, iid);
+export const cambiarCiclo = (id, cambios) => fuente.cambiarCiclo(id, cambios);
 
 /* ---------- AutoCAD: el puente local (otro origen; no depende del backend ni del mock) ---------- */
 
