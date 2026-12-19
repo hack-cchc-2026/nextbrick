@@ -9,6 +9,7 @@ from conftest import LICITACION
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from nextbrick_estudio import sinonimos
 from nextbrick_estudio.api import crear_router, crear_servicio_demo
 from nextbrick_estudio.limite import LimitePorIP
 from nextbrick_estudio.modelos import ValorUF
@@ -176,3 +177,52 @@ def test_listado_separa_catalogo_y_borrar_inexistente_da_404(cliente: TestClient
     assert datos["aprendidos"] == [] and datos["catalogo"]
     assert all(s["origen"] == "catalogo" for s in datos["catalogo"])
     assert cliente.delete(f"{BASE}/sinonimos/no-existe").status_code == 404
+
+
+# --- sinónimos en la auditoría de cada licitación y texto original ---------------
+
+def test_eventos_de_sinonimos_aparecen_en_la_auditoria_de_la_licitacion(
+        cliente: TestClient) -> None:
+    sinonimo = cliente.post(f"{BASE}/sinonimos", json={"texto": TEXTO_DUDOSO,
+                            "codigo": "NB-ALC-PVC-075", "autor": "NdV"}).json()
+    cliente.post(f"{BASE}/sinonimos", json={"texto": "texto que ninguna línea trae",
+                                            "codigo": "NB-ALC-PVC-075", "autor": "NdV"})
+    cliente.request("DELETE", f"{BASE}/sinonimos/{sinonimo['id']}", json={"autor": "FM"})
+
+    de_licitacion = [(e["accion"], e["autor"]) for e in _auditoria(cliente)
+                     if e["accion"].endswith("_sinonimo")]
+    assert de_licitacion == [("agregar_sinonimo", "NdV"), ("borrar_sinonimo", "FM")]
+    globales = [e for e in cliente.get(f"{BASE}/auditoria").json()
+                if e["accion"].endswith("_sinonimo")]
+    assert len(globales) == 3 and all(e["licitacion_id"] is None for e in globales)
+
+
+def test_evento_de_sinonimo_no_aparece_en_licitacion_sin_ese_texto(cliente: TestClient) -> None:
+    cliente.post(f"{BASE}/sinonimos", json={"texto": "texto que ninguna línea trae",
+                                            "codigo": "NB-ALC-PVC-075"})
+    assert [e for e in _auditoria(cliente) if e["accion"] == "agregar_sinonimo"] == []
+
+
+def test_listado_trae_texto_original_y_licitacion_origen(cliente: TestClient) -> None:
+    nuevo = cliente.post(f"{BASE}/sinonimos", json={"texto": f"  {TEXTO_DUDOSO} ",
+                                                    "codigo": "NB-ALC-PVC-075"}).json()
+    assert nuevo["texto_original"] == TEXTO_DUDOSO and nuevo["licitacion_origen"] is None
+
+    h = next(x for x in _hallazgos(cliente) if x["tipo"] == "codigo_dudoso")
+    cliente.post(f"{BASE}/hallazgos/{h['id']}/decision", json={"decision": "confirmar"})
+    aprendidos = cliente.get(f"{BASE}/sinonimos").json()["aprendidos"]
+    desde_hallazgo = next(s for s in aprendidos if s["licitacion_origen"] == LICITACION)
+    assert desde_hallazgo["texto_original"] == h["texto_original"]
+
+
+def test_texto_original_de_un_sinonimo_antiguo_sale_de_las_lineas(uf: ValorUF) -> None:
+    servicio = crear_servicio_demo(uf=uf)
+    servicio.repo.guardar_sinonimo(TEXTO_DUDOSO, "NB-ALC-PVC-075", "NdV")
+    fila = dict(servicio.repo.sinonimos_detalle()[0])
+    antiguo = {**fila, "texto_original": None, "licitacion_origen": None}  # fila previa al cambio
+    servicio.repo.sinonimos_detalle = lambda: (antiguo,)  # type: ignore[method-assign]
+    [sinonimo] = sinonimos.listar(servicio)["aprendidos"]
+    assert sinonimo["texto_original"] == TEXTO_DUDOSO and sinonimo["licitacion_origen"] is None
+    antiguo_sin_lineas = {**antiguo, "texto_normalizado": "texto que ninguna linea trae"}
+    servicio.repo.sinonimos_detalle = lambda: (antiguo_sin_lineas,)  # type: ignore[method-assign]
+    assert sinonimos.listar(servicio)["aprendidos"][0]["texto_original"] is None
