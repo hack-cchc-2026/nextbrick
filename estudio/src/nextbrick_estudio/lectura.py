@@ -171,7 +171,7 @@ def mapear_por_heuristica(grilla: Grilla, exige_precio: bool = True,
         mapeo: Mapeo = {}
         for i, valor in enumerate(fila):
             campo = campo_de(str(valor)) if valor is not None else None
-            if campo and campo not in mapeo:
+            if campo and (campo not in mapeo or _mejor_descripcion(campo, fila, mapeo, i)):
                 mapeo = {**mapeo, campo: i}
         if "descripcion" not in mapeo and "cantidad" in mapeo:
             mapeo = _con_descripcion_deducida(grilla, n, mapeo)
@@ -181,21 +181,41 @@ def mapear_por_heuristica(grilla: Grilla, exige_precio: bool = True,
     return None
 
 
+def _mejor_descripcion(campo: str, fila: Sequence[object], mapeo: Mapeo, i: int) -> bool:
+    """«DESCRIPCIÓN» le gana a otra columna de descripción que no lo diga («PARTIDAS» con el
+    número de capítulo, junto a «ITEM» y «DESCRIPCIÓN»)."""
+    if campo != "descripcion":
+        return False
+    return _dice_descripcion(fila[i]) and not _dice_descripcion(fila[mapeo[campo]])
+
+
+def _dice_descripcion(valor: object) -> bool:
+    return "descrip" in normalizar_texto(str(valor))
+
+
 def _con_descripcion_deducida(grilla: Grilla, n: int, mapeo: Mapeo) -> Mapeo:
     """Elige como descripción la columna con encabezado cuyo contenido es mayormente texto (no
     números ni códigos como «1.2.3»): la llamada «Ítem», o cualquiera si hay columna de unidad.
-    En empate gana la más cercana a la unidad. Sin candidata, el mapeo tal cual."""
+    La columna sin encabezado justo al lado de la unidad también vale (el formulario dejó en
+    blanco el título de la descripción). En empate gana la más cercana a la unidad. Sin
+    candidata, el mapeo tal cual."""
     fila, debajo = grilla[n], grilla[n + 1:n + 1 + MUESTRA_DESCRIPCION]
     usadas = set(mapeo.values())
     ancla = mapeo.get("unidad", mapeo["cantidad"])
     candidatas = [
         (_proporcion_texto(debajo, i), -abs(ancla - i), i)
         for i, valor in enumerate(fila)
-        if i not in usadas and valor is not None and str(valor).strip()
-        and ("unidad" in mapeo or normalizar_texto(str(valor)) in _ALIAS_ITEM)
+        if i not in usadas and _candidata_descripcion(valor, i, mapeo)
     ]
     validas = [c for c in candidatas if c[0] >= MIN_PROPORCION_TEXTO]
     return {**mapeo, "descripcion": max(validas)[2]} if validas else mapeo
+
+
+def _candidata_descripcion(valor: object, i: int, mapeo: Mapeo) -> bool:
+    con_titulo = valor is not None and bool(str(valor).strip())
+    if "unidad" not in mapeo:
+        return con_titulo and normalizar_texto(str(valor)) in _ALIAS_ITEM
+    return con_titulo or abs(mapeo["unidad"] - i) == 1
 
 
 def _proporcion_texto(filas: Grilla, i: int) -> float:

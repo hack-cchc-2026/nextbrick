@@ -33,7 +33,13 @@ VENTANA_MAGIA_PDF = 1024  # la especificación tolera basura antes del encabezad
 MAX_ENTRADAS_ZIP = 2000
 MAX_DESCOMPRIMIDO = 80 * 1024 * 1024  # un xlsx de 5 MB legítimo descomprime a mucho menos
 MAX_HOJAS = 50
-MAX_FILAS = 20_000
+MAX_FILAS = 20_000  # filas con datos por hoja
+# Una hoja puede declarar 1.048.576 filas (formato aplicado a la columna entera) y traer 47 con
+# datos: tras tantas filas vacías seguidas se deja de leer. Y, para que alternar una fila con
+# datos y muchas vacías no sirva para colar una hoja enorme, se recorre a lo más
+# `FACTOR_RECORRIDO` veces el tope de filas con datos.
+MAX_VACIAS_SEGUIDAS = 2_000
+FACTOR_RECORRIDO = 10
 MAX_COLUMNAS = 200
 MAX_LARGO_LINEA_CSV = 64 * 1024
 MAX_PAGINAS_PDF = 40
@@ -147,10 +153,36 @@ def contar_paginas_pdf(contenido: bytes) -> int | None:
 
 
 def tope_filas[T](filas: Iterable[T], maximo: int = MAX_FILAS) -> Iterator[T]:
-    """Deja pasar hasta `maximo` filas; con una más, lanza `ContenidoExcesivo`."""
+    """Deja pasar hasta `maximo` filas con datos (las vacías intermedias pasan y no cuentan);
+    con una más, lanza `ContenidoExcesivo`. Tras `MAX_VACIAS_SEGUIDAS` filas vacías seguidas
+    deja de leer (las vacías del final no se devuelven), y si recorre más de
+    `FACTOR_RECORRIDO × maximo` filas también lanza `ContenidoExcesivo`."""
+    con_datos, pendientes = 0, []
     for n, fila in enumerate(filas, start=1):
-        if n > maximo:
-            raise ContenidoExcesivo(
-                f"El archivo trae más de {maximo:,} filas".replace(",", ".") +
-                ". Divídelo en partes.")
+        if n > maximo * FACTOR_RECORRIDO:
+            raise _excesivo(maximo)
+        if _fila_vacia(fila):
+            pendientes.append(fila)
+            if len(pendientes) >= MAX_VACIAS_SEGUIDAS:
+                return
+            continue
+        con_datos += 1
+        if con_datos > maximo:
+            raise _excesivo(maximo)
+        yield from pendientes
+        pendientes = []
         yield fila
+
+
+def _excesivo(maximo: int) -> ContenidoExcesivo:
+    return ContenidoExcesivo(
+        f"El archivo trae más de {maximo:,} filas".replace(",", ".") + ". Divídelo en partes.")
+
+
+def _fila_vacia(fila: object) -> bool:
+    """Sin ningún valor: todas las celdas None o texto en blanco (una línea vacía de CSV)."""
+    if isinstance(fila, str):
+        return not fila.strip()
+    if isinstance(fila, (tuple, list)):
+        return all(v is None or (isinstance(v, str) and not v.strip()) for v in fila)
+    return False
