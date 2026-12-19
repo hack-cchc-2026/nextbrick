@@ -358,6 +358,8 @@ def _detalle(h: Json) -> str:
     unidad = h.get("unidad") or ""
     valor, ref = _cl(h.get("valor")), _cl(h.get("referencia"))
     if h["tipo"] == "ficha_proveedor":
+        if h.get("resumen_readjudicaciones"):
+            return str(h["resumen_readjudicaciones"])
         return f"PPC {valor} vs referencia {ref}"
     if h["tipo"] == "codigo_dudoso":
         return f"«{h.get('texto_original')}» → candidato {h.get('codigo')}"

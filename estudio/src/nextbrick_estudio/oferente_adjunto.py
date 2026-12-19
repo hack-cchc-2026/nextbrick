@@ -109,6 +109,43 @@ def proveedor_del_adjunto(nombre_archivo: str, contenido: bytes) -> str | None:
         return None
 
 
+_RUT_CABECERA = re.compile(r"\bRUT\b\s*[:.]?\s*(\d{1,2}\.?\d{3}\.?\d{3}-?[\dkK])\b",
+                           re.IGNORECASE)
+
+
+def rut_en_grillas(grillas: list[tuple[str | None, tuple]]) -> str | None:
+    """El RUT escrito arriba de la tabla («RUT 76.722.635-7»), con dígito verificador válido."""
+    from nextbrick_estudio.historico_lectura import normalizar_rut, rut_valido
+
+    for _, grilla in grillas:
+        encabezado = mapear_por_heuristica(grilla)
+        hasta = encabezado[0] if encabezado else MAX_FILAS_CABECERA
+        for fila in grilla[:min(hasta, MAX_FILAS_CABECERA)]:
+            for celda in fila:
+                m = _RUT_CABECERA.search(_limpio(celda))
+                rut = normalizar_rut(m.group(1)) if m else None
+                if rut and rut_valido(rut):
+                    return rut
+    return None
+
+
+def rut_del_adjunto(nombre_archivo: str, contenido: bytes) -> str | None:
+    """El RUT del oferente escrito en la cotización (xlsx o csv), o None. Sirve cuando la
+    cotización llega por correo a una licitación sin invitados: con el RUT se encuentra su
+    historial (Archi)."""
+    sufijo = Path(nombre_archivo).suffix.lower()
+    if sufijo not in EXTENSIONES:
+        return None
+    try:
+        with tempfile.TemporaryDirectory(prefix="nb-rut-") as tmp:
+            archivo = Path(tmp) / f"adjunto{sufijo}"
+            archivo.write_bytes(contenido)
+            return rut_en_grillas(leer_grillas(archivo))
+    except Exception:  # noqa: BLE001 - es solo una pista
+        logger.info("No se pudo buscar el RUT en %s", nombre_archivo, exc_info=True)
+        return None
+
+
 @lru_cache(maxsize=512)
 def _partir(texto: str) -> tuple[str, ...] | None:
     """`tubosdelsur` -> ('tubos', 'del', 'sur'); None si no se puede partir entero."""

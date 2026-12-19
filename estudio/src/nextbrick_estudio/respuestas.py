@@ -14,6 +14,7 @@ from nextbrick_estudio.complementos import con_complementos
 from nextbrick_estudio.modelos import Alerta, FichaProveedor, Fuente, PrecioUF, Resultado
 from nextbrick_estudio.normalizacion import json_normalizacion
 from nextbrick_estudio.ponderar import Ranking
+from nextbrick_estudio.proveedores import adjudicaciones, texto_readjudicaciones
 from nextbrick_estudio.repositorio import Adjudicacion
 from nextbrick_estudio.textos import plural
 
@@ -95,7 +96,8 @@ def hallazgo_alerta(a: Alerta, r: Resultado, estado: str) -> Json:
 
 def ficha_destaca(f: FichaProveedor, ppc_referencia: float) -> bool:
     """La ficha se vuelve hallazgo cuando el historial cambia la lectura de la oferta."""
-    con_problemas = any(c.aumento_pct > 0 or c.atraso_dias > 0 for c in f.contratos)
+    con_problemas = any(c.aumento_pct > 0 or c.atraso_dias > 0 or c.readjudicada
+                        for c in f.contratos)
     return con_problemas or (f.ppc is not None and f.ppc < ppc_referencia - MARGEN_PPC)
 
 
@@ -107,8 +109,15 @@ def hallazgo_ficha(f: FichaProveedor, id_: str, estado: str) -> Json:
         "referencia": len(f.contratos), "delta_pct": None, "unidad": "contratos",
         "fuente": {"archivo": "cierres de contrato", "hoja": None, "fila": None},
         "estado": estado, "rut": f.rut, "ficticio": f.ficticio, "origen_dato": f.origen_dato,
+        # Solo los ejecutados (con aumento y atraso conocidos); las adjudicaciones de datos
+        # públicos van aparte, para no leerlas como «cumplió sin aumentos ni atrasos».
         "contratos": [{"obra": c.obra, "aumento_pct": num(c.aumento_pct), "atraso_dias": c.atraso_dias,
-                       "partidas_con_aumento": list(c.partidas_con_aumento)} for c in f.contratos],
+                       "partidas_con_aumento": list(c.partidas_con_aumento)}
+                      for c in f.contratos if c.ejecutado],
+        "adjudicaciones": [{"obra": c.obra, "readjudicada": c.readjudicada}
+                           for c in adjudicaciones(f.contratos)],
+        "readjudicadas": sum(1 for c in f.contratos if c.readjudicada),
+        "resumen_readjudicaciones": texto_readjudicaciones(f.contratos),
         "ppc": num(f.ppc), "semanas_registradas": f.semanas_registradas,
         "cnc": [f"{c.causa} ({plural(c.semanas, 'semana')})" for c in f.cnc],
         "cnc_detalle": [c.model_dump() for c in f.cnc],

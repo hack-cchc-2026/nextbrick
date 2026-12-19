@@ -322,10 +322,21 @@ class CNC(Inmutable):
 
 
 class Contrato(Inmutable):
+    """Contrato con el proveedor. `solo_adjudicacion`: la fila solo dice que se le adjudicó
+    (datos públicos de Mercado Público), sin aumento ni atraso conocidos: no cuenta para esos
+    indicadores. `readjudicada`: el mandante la readjudicó después a otro proveedor (Mercado
+    Público la publica como licitación aparte con sufijo R1); el motivo no se conoce."""
+
     obra: str
     aumento_pct: float
     atraso_dias: int
     partidas_con_aumento: tuple[str, ...] = ()
+    readjudicada: bool | None = None
+    solo_adjudicacion: bool = False
+
+    @property
+    def ejecutado(self) -> bool:
+        return not self.solo_adjudicacion
 
 
 class Indicador(Inmutable):

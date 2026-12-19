@@ -57,8 +57,27 @@ def indicador_ppc(reg: Mapping[str, Any] | None, cnc: tuple[CNC, ...], config: C
     return _ind("ppc", config, _acotar((valor - PPC_PISO) / (ref - PPC_PISO)), texto, _fuente(ppc))
 
 
+def adjudicaciones(contratos: tuple[Contrato, ...]) -> tuple[Contrato, ...]:
+    """Los contratos con dato de readjudicación (sí o no)."""
+    return tuple(c for c in contratos if c.readjudicada is not None)
+
+
+def texto_readjudicaciones(contratos: tuple[Contrato, ...]) -> str | None:
+    """«3 de sus 13 adjudicaciones se readjudicaron a otro proveedor». Neutro: el dato público
+    no dice por qué (puede ser que no firmó, no entregó la garantía u otra causa)."""
+    con_dato = adjudicaciones(contratos)
+    n = sum(1 for c in con_dato if c.readjudicada)
+    if not n:
+        return None
+    total = len(con_dato)
+    sus = "su única adjudicación" if total == 1 else f"sus {total} adjudicaciones"
+    verbo = "se readjudicó" if n == 1 else "se readjudicaron"
+    return f"{n} de {sus} {verbo} a otro proveedor (el motivo no está en el dato público)"
+
+
 def indicador_aumentos(contratos: tuple[Contrato, ...], fuente: Fuente | None,
                        config: Config) -> Indicador:
+    contratos = tuple(c for c in contratos if c.ejecutado)  # solo adjudicados: sin dato
     if not contratos:
         return _ind("aumentos_de_obra", config, None, "Sin contratos anteriores", None)
     con = [c for c in contratos if c.aumento_pct > 0]
@@ -70,6 +89,7 @@ def indicador_aumentos(contratos: tuple[Contrato, ...], fuente: Fuente | None,
 
 def indicador_atraso(contratos: tuple[Contrato, ...], fuente: Fuente | None,
                      config: Config) -> Indicador:
+    contratos = tuple(c for c in contratos if c.ejecutado)
     if not contratos:
         return _ind("atraso", config, None, "Sin contratos anteriores", None)
     prom = sum(c.atraso_dias for c in contratos) / len(contratos)

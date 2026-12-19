@@ -88,6 +88,13 @@ def _promedio(puntajes: Mapping[str, float | None], pesos: Mapping[str, float],
 def historial(ficha: FichaProveedor | None) -> str:
     if ficha is None or ficha.sin_historia:
         return "Sin historia contigo"
+    readj = sum(1 for c in ficha.contratos if c.readjudicada)
+    if readj:
+        total = sum(1 for c in ficha.contratos if c.readjudicada is not None)
+        return f"{readj} de {total} adjudicaciones readjudicadas a otro"
+    if ficha.contratos and not any(c.ejecutado for c in ficha.contratos):
+        n = len(ficha.contratos)  # solo adjudicaciones públicas: sin aumento ni atraso conocidos
+        return f"{n} adjudicación, sin readjudicar" if n == 1 else f"{n} adjudicaciones, ninguna readjudicada"
     n = len(ficha.contratos)
     con_aumento = sum(1 for c in ficha.contratos if c.aumento_pct > 0)
     atraso = sum(c.atraso_dias for c in ficha.contratos)
