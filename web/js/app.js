@@ -6,6 +6,7 @@ import { CUADRILLA, NEUTRO, integrante, integranteDe, svg } from './personajes.j
 import { esc, clp, ordinal, frasesDe, PRESETS, presetTxt, pesosTxt, recomendacion, resumen } from './frases.js';
 import { evidencia, referenciaPublica, deDonde, aprendido } from './evidencia.js';
 import * as cad from './cad.js';
+import * as sub from './subir.js';
 import { selector, conectar as conectarSelectores } from './selector.js';
 import * as monos from './monos3d.js';
 import { loQueHice, preguntaDe, recomendacionDe, revisadoTxt } from './bitacora-frases.js';
@@ -18,6 +19,8 @@ const LLEGA_MS = 420, TRABAJA_MS = 700, CIERRE_MS = 250;
    La VIT es la de los ejemplos del motor (cad/ejemplos); /api/cad/vit solo le pone nombre. */
 const VIT = 'baumax-pequeno-condominio-3p', LOTE_INICIAL = 'el-quisco-01';
 const cady0 = () => ({ lote: null, regimen: 'general', vista: 'planta', vit: null, lotes: null, r: null });
+/* Sumar una cotización: Uni la recibe. Mientras la API la lee y corre el agente (hasta ~50 s), rota lo que hace la cuadrilla. */
+const FRASE_MS = 3500;
 
 const $ = id => document.getElementById(id);
 const E = $('escena');
@@ -31,12 +34,15 @@ const S = {
   consulta: null,    // {hid, estado: cargando | listo | error, datos, error}
   cady: cady0(),     // lote y régimen elegidos, vista del plano, y r: el /verificar del lote a la vista
   corrida: null,     // última corrida del agente (GET /agente); null si no hay: todo queda con lo fijo
+  subir: null,       // la cotización que se está sumando: {volver, oferente, archivo, estado: elige | enviando | listo,
+                     //   error: {campo, texto}, frase, reloj, y al terminar r, pend, primero}; null fuera de esa escena
   licitaciones: null, // GET /licitaciones: con más de una, la cabecera deja elegir
   temp: null, timers: []
 };
 
 /* ---------- utilidades ---------- */
 
+const subiendo = () => S.subir?.estado === 'enviando';
 const pendientes = cid => S.hallazgos.filter(h => h.estado === 'pendiente' && (!cid || integranteDe(h)?.id === cid));
 const porId = id => S.hallazgos.find(h => h.id === id);
 const orden = id => S.hallazgos.findIndex(h => h.id === id);
@@ -84,17 +90,19 @@ function vivir() {
       let m = vivos.get(clave);
       if (m) m.mover(el);
       else {
-        try { m = monos.montar(el, el.dataset.mono, { trota: el.dataset.lugar === 'carga' }); } catch (e) { console.warn(e); m = null; }
+        try { m = monos.montar(el, el.dataset.mono, { trota: el.dataset.lugar !== 'lado' }); } catch (e) { console.warn(e); m = null; }
         if (m) vivos.set(clave, m);
       }
       if (m && el.dataset.lugar === 'carga') m.estado(S.estados[el.dataset.mono] || 'espera');
+      else if (m && el.dataset.e) m.estado(el.dataset.e);
     });
   }
   for (const [clave, m] of vivos) if (!usados.has(clave)) { m.destruir(); vivos.delete(clave); }
 }
 
-function ladoHTML(c) {
-  return `<div class="lado">${monoHTML(c.id, 'lado')}<div class="nom">${esc(c.nombre)}</div><div class="rol">${esc(c.rol)}</div>
+/* lugar 'lado' (quieto) o 'subir' (Uni trota mientras lee: e = espera | trabaja | listo). */
+function ladoHTML(c, lugar = 'lado', e = '') {
+  return `<div class="lado">${monoHTML(c.id, lugar, e ? `data-e="${esc(e)}"` : '')}<div class="nom">${esc(c.nombre)}</div><div class="rol">${esc(c.rol)}</div>
     <button data-accion="como" aria-expanded="false" aria-controls="como">¿De dónde saca esto ${esc(c.nombre)}?</button>
     <div class="como" id="como" hidden><div><b>Qué mira</b>${esc(c.mira)}</div><div><b>De dónde saca la información</b>${esc(c.fuente)}</div><div><b>Cuándo te avisa</b>${esc(c.avisa)}</div>${hiceHTML(c)}</div></div>`;
 }
@@ -117,6 +125,9 @@ function barra() {
     : S.adj ? `Adjudicada a ${S.adj}`
     : t ? `${t} ${t === 1 ? 'decisión te espera' : 'decisiones te esperan'}`
     : 'Todo revisado';
+  /* Sumar una cotización: después de la llegada y antes de adjudicar. Mientras se lee, nada se repite ni se suma. */
+  $('sumar').hidden = !S.listo || !!S.adj;
+  $('sumar').disabled = $('rep').disabled = subiendo();
 }
 
 /* Con más de una licitación (y la de la URL entre ellas), el nombre de la cabecera es un selector. */
@@ -125,6 +136,7 @@ const licitacionesHTML = ls => selector({ id: 'licSel', etiqueta: 'Licitación',
   opciones: ls.map(l => ({ valor: l.id, texto: [l.nombre, l.obra].filter(Boolean).join(' · ') })) });
 
 function actual() {
+  if (S.vista === 'subir') return 'uni';
   if (S.vista === 'dell' || S.vista === 'cady') return S.vista;
   if (typeof S.vista === 'string' && S.vista.startsWith('vacio:')) return S.vista.slice(6);
   const h = porId(S.vista);
@@ -137,7 +149,7 @@ function muelle() {
     const n = S.listo ? pendientes(c.id).length : 0;
     const etiqueta = n ? `${c.nombre}, ${n} ${n === 1 ? 'pendiente' : 'pendientes'}` : c.nombre;
     return `<button class="m${n ? ' pend' : ''}" data-accion="muelle" data-id="${esc(c.id)}" data-e="${esc(S.estados[c.id] || 'espera')}"
-      aria-current="${act === c.id}" aria-label="${esc(etiqueta)}" ${S.listo ? '' : 'disabled'}>${retratoHTML(c.id)}<span class="gl" aria-hidden="true">${n}</span>${esc(c.nombre)}</button>`;
+      aria-current="${act === c.id}" aria-label="${esc(etiqueta)}" ${S.listo && !subiendo() ? '' : 'disabled'}>${retratoHTML(c.id)}<span class="gl" aria-hidden="true">${n}</span>${esc(c.nombre)}</button>`;
   }).join('');
   barra();
 }
@@ -154,8 +166,10 @@ function arriba() {
 function ir(v) {
   clearTimeout(S.temp);
   const nueva = v !== S.vista;
+  if (nueva && S.vista === 'subir') soltarSubida();
   S.vista = v;
   const pantalla = ++S.pantalla;
+  if (v === 'subir') return escenaSubir(nueva);
   if (v === 'dell') return escenaDell(pantalla, nueva);
   if (v === 'cady') return escenaCady(pantalla, nueva);
   if (typeof v === 'string' && v.startsWith('vacio:')) return escenaVacia(integrante(v.slice(6)), nueva);
@@ -303,6 +317,102 @@ async function escenaCady(pantalla, nueva) {
   pintarCady(cad.informe(k, r, api.plano(VIT, k.lote, k.regimen, k.vista), api.dxf(VIT, k.lote, k.regimen)), nueva && listo);
 }
 
+/* ---------- sumar una cotización (Uni) ---------- */
+
+/* Lo que hace cada integrante mientras la API lee la cotización y corre el agente: los mismos textos de la llegada. */
+const leen = () => CUADRILLA.filter(c => c.pasos.some(p => p in (S.lic?.pasos || {})));
+const haciendo = i => { const c = leen()[i % leen().length]; return c ? `${c.nombre}: ${c.haciendo.toLowerCase()}…` : ''; };
+
+function escenaSubir(nueva) {
+  const s = S.subir;
+  if (!s) return ir(siguiente(null));
+  const c = integrante('uni');
+  fondo(c);
+  const dice = s.estado === 'enviando' ? sub.leyendo(s, haciendo(s.frase))
+    : s.estado === 'listo' ? sub.resultado(s) : sub.formulario(s);
+  E.innerHTML = ladoHTML(c, 'subir', s.estado === 'enviando' ? 'trabaja' : s.estado === 'listo' ? 'listo' : 'espera') + dice;
+  if (nueva) arriba();
+  vivir();
+  muelle();
+}
+
+/* Solo el formulario, sin repetir la entrada de la escena. foco: id del control que queda enfocado. */
+function pintarForm(foco) {
+  const f = $('sForm');
+  if (!f || S.vista !== 'subir') return;
+  f.innerHTML = sub.campos(S.subir);
+  if (foco) $(foco)?.focus();
+}
+
+function abrirSubida() {
+  if (!S.listo || S.adj || subiendo()) return;
+  if (S.subir?.estado !== 'elige')   // ya en el formulario, lo deja como está; si no, uno nuevo que vuelve a donde estaba
+    S.subir = { volver: S.vista === 'subir' ? S.subir?.volver : S.vista, oferente: '', archivo: null, estado: 'elige', error: null };
+  ir('subir');
+  $('sOferente')?.focus();
+}
+
+function soltarSubida() {
+  clearInterval(S.subir?.reloj);
+  S.subir = null;
+}
+
+function elegirArchivo(f) {
+  const s = S.subir;
+  if (!f || s?.estado !== 'elige') return;
+  const mal = sub.errorArchivo(f);
+  s.archivo = mal ? null : f;
+  s.error = mal ? { campo: 'archivo', texto: mal } : null;
+  pintarForm('sArchivo');
+}
+
+/* El detail de la API tal cual. Si no vino (un 413, 429 o 5xx de la plataforma, no de la API), uno para personas. */
+function textoError(e) {
+  if (e?.detalle || !e?.status) return e?.message || 'Error desconocido.';
+  if (e.status === 413) return `El archivo pesa demasiado para subirlo: el máximo es ${sub.MAX_MB} MB.`;
+  if (e.status === 429) return 'Se subieron demasiadas cotizaciones seguidas. Espera un minuto y vuelve a intentarlo.';
+  if (e.status >= 500) return `La API no alcanzó a responder (${e.status}). Vuelve a intentarlo en un momento.`;
+  return e.message;
+}
+
+async function enviarCotizacion() {
+  const s = S.subir;
+  if (s?.estado !== 'elige') return;   // sin doble envío
+  s.error = sub.validar(s);
+  if (s.error) return pintarForm(s.error.campo === 'oferente' ? 'sOferente' : 'sArchivo');
+  const trabajan = leen();
+  Object.assign(s, { estado: 'enviando', frase: 0 });
+  trabajan.forEach(c => { S.estados[c.id] = 'trabaja'; });
+  ir('subir');
+  enfocarTitulo();
+  s.reloj = setInterval(() => { const p = $('subirHace'); if (p) p.textContent = haciendo(++s.frase); }, FRASE_MS);
+  let r = null, fallo = null, lic = null, hs = null;
+  try {
+    r = await api.subirCotizacion(ID, s.archivo, sub.limpio(s.oferente));
+    /* Como en la llegada: la licitación y los hallazgos de nuevo (las decisiones ya tomadas vienen en su estado). */
+    [lic, hs] = await Promise.all([api.getLicitacion(ID), api.getHallazgos(ID)])
+      .catch(e => { console.warn('Sumé la cotización, pero no pude releer la licitación:', e); return [null, null]; });
+  } catch (e) { fallo = e; }
+  clearInterval(s.reloj);
+  trabajan.forEach(c => { S.estados[c.id] = 'listo'; });
+  if (S.subir !== s) return muelle();
+  if (fallo) {
+    console.error(fallo);
+    Object.assign(s, { estado: 'elige', error: { campo: null, texto: textoError(fallo) } });
+    ir('subir');
+    E.querySelector('#sForm [type=submit]')?.focus();
+    return;
+  }
+  if (lic) { S.lic = lic; S.adj = lic.adjudicacion?.oferente || null; }
+  const nuevos = new Set(r.hallazgos_nuevos.map(h => h.id));
+  S.hallazgos = hs || [...S.hallazgos.filter(h => !nuevos.has(h.id)), ...r.hallazgos_nuevos];
+  if (r.corrida_agente) S.corrida = r.corrida_agente;
+  const pend = S.hallazgos.filter(h => nuevos.has(h.id) && h.estado === 'pendiente');
+  Object.assign(s, { estado: 'listo', r, pend: pend.length, primero: pend[0]?.id || null });
+  ir('subir');
+  enfocarTitulo();
+}
+
 /* conMock: al cargar, si la API no responde, ofrece ver la demo con los datos de ejemplo (nunca en silencio). */
 function error(mensaje, e, reintentar, conMock = false) {
   clearTimeout(S.temp);
@@ -402,7 +512,7 @@ async function cargar(ronda) {
 async function llegada({ reiniciar = false } = {}) {
   const ronda = ++S.ronda;
   S.pantalla++;
-  clearTimeout(S.temp); limpiarTimers();
+  clearTimeout(S.temp); limpiarTimers(); soltarSubida();
   Object.assign(S, { lic: null, hallazgos: [], listo: false, vista: 'carga', preset: 'equilibrado', adj: null, estados: {}, consulta: null, cady: cady0() });
   escenaCarga();
   muelle();
@@ -474,7 +584,8 @@ async function adjudicar(oferente) {
     return;
   }
   S.adj = r?.oferente || oferente;
-  ir('dell');
+  await ir('dell');
+  E.querySelector('.resp')?.scrollIntoView?.({ block: 'center' });   // el resultado y el paso siguiente quedan al final de una escena larga
 }
 
 function irAIntegrante(cid) {
@@ -506,11 +617,42 @@ E.addEventListener('click', e => {
     case 'regimen': S.cady.regimen = b.dataset.r; ir('cady'); break;
     case 'vista': S.cady.vista = b.dataset.v; ir('cady'); break;
     case 'reintentar': if (S.reintentar) S.reintentar(); break;
+    case 'salir-subida': ir(S.subir?.volver ?? siguiente(null)); break;
+    case 'ver-nuevo': ir(S.subir.primero); enfocarTitulo(); break;
   }
 });
 
 E.addEventListener('change', e => {
   if (e.target.dataset.accion === 'lote') { S.cady.lote = e.target.dataset.valor; ir('cady'); }
+  if (e.target.dataset.accion === 'archivo') elegirArchivo(e.target.files?.[0]);
+});
+
+/* Sumar una cotización: el nombre se guarda al escribir (y se le quita el aviso); el formulario se envía con Enter o el botón. */
+E.addEventListener('input', e => {
+  if (e.target.dataset.accion !== 'nombre-oferente' || !S.subir) return;
+  S.subir.oferente = e.target.value;
+  if (S.subir.error?.campo === 'oferente') {
+    S.subir.error = null;
+    $('s-oferente-aviso')?.remove();
+    e.target.removeAttribute('aria-invalid');
+    e.target.removeAttribute('aria-describedby');
+  }
+});
+E.addEventListener('submit', e => {
+  if (e.target.dataset.accion !== 'subir') return;
+  e.preventDefault();
+  enviarCotizacion();
+});
+/* Soltar el archivo: en toda la escena (si no, el navegador lo abriría en lugar de la app); se marca la zona. */
+const zonaSoltar = () => (S.vista === 'subir' && S.subir?.estado === 'elige' ? E.querySelector('.soltar') : null);
+E.addEventListener('dragover', e => { const z = zonaSoltar(); if (z) { e.preventDefault(); z.classList.add('encima'); } });
+E.addEventListener('dragleave', e => { if (!E.contains(e.relatedTarget)) zonaSoltar()?.classList.remove('encima'); });
+E.addEventListener('drop', e => {
+  const z = zonaSoltar();
+  if (!z) return;
+  e.preventDefault();
+  z.classList.remove('encima');
+  elegirArchivo(e.dataTransfer?.files?.[0]);
 });
 
 $('muelle').addEventListener('click', e => {
@@ -519,6 +661,7 @@ $('muelle').addEventListener('click', e => {
 });
 
 $('rep').addEventListener('click', () => llegada({ reiniciar: true }));
+$('sumar').addEventListener('click', abrirSubida);
 
 /* Elegir otra licitación abre su enlace: ?licitacion= cambia (se conserva ?mock=1) y todo parte de cero. */
 $('obra').addEventListener('change', e => {
@@ -540,7 +683,7 @@ async function cargarAgente() {
     if (e?.status !== 404) console.warn('Sin la corrida del agente:', e);
     return;
   }
-  if (S.listo && S.vista !== 'carga' && S.vista !== 'cady') ir(S.vista);
+  if (S.listo && !['carga', 'cady', 'subir'].includes(S.vista)) ir(S.vista);
 }
 
 /* Si la lista falla o trae una sola, la cabecera queda con el texto de siempre. */

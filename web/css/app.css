@@ -18,6 +18,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--tinta);outlin
 .top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 28px;font-weight:500;font-size:14.5px}
 .top b{font-family:var(--titulo);font-weight:800;font-size:19px;letter-spacing:-.02em;margin-right:12px}
 .top button{border:0;background:none;text-decoration:underline;font-size:14px;padding:0;margin-left:14px}
+.top button:disabled{opacity:.5}
 
 /* escena */
 .escena{container-type:size;display:grid;grid-template-columns:minmax(220px,36%) minmax(0,1fr);gap:24px 48px;align-items:center;padding:8px 28px 20px;overflow-y:auto;max-width:1280px;width:100%;margin:0 auto}
@@ -27,6 +28,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--tinta);outlin
 .mono>svg,.mono>canvas{display:block;width:100%;height:100%}
 .lado .mono{width:min(260px,26vw);aspect-ratio:1}
 .lado .mono>svg{transform-origin:50% 96%;animation:respira 3.2s ease-in-out infinite}
+.lado .mono[data-e=trabaja]>svg{animation:trota .35s infinite alternate ease-in-out}
 .lado .nom{font-family:var(--titulo);font-weight:800;font-size:38px;letter-spacing:-.03em;line-height:1}
 .lado .rol{font-weight:500;color:var(--suave)}
 .lado button{border:0;background:none;text-decoration:underline;font-size:14px;color:var(--suave)}
@@ -46,8 +48,6 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--tinta);outlin
 .dice>p+p,.dice>.te-pregunto{margin-top:12px}
 .fu{font-size:13.5px;color:var(--suave);margin-top:12px}
 .acc{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;align-items:center}
-/* Las acciones de la escena quedan siempre a la vista, pegadas sobre el muelle, aunque el texto sea largo. */
-.dice>.acc{position:sticky;bottom:-20px;z-index:2;padding:14px 0 20px;margin-bottom:-20px;background:linear-gradient(transparent,var(--bg) 14px)}
 .acc button{border:2px solid var(--tinta);border-radius:999px;padding:13px 26px;font-weight:600;font-size:17px;background:none;transition:transform .15s ease}
 .acc button.si{background:var(--tinta);color:var(--bg)}
 .acc button:hover:not(:disabled){transform:scale(1.04)}
@@ -108,6 +108,23 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--tinta);outlin
 .carga p{font-size:18px;color:var(--suave);min-height:1.5em}
 .carga .acc{justify-content:center;margin-top:0}
 .carga a.ej{font-weight:500;font-size:15px}
+
+/* sumar una cotización (js/subir.js): campos propios. El <input type=file> queda oculto a la vista y su <label> es la zona */
+.subir{display:grid;gap:18px;margin-top:22px;max-width:560px}
+.campo{display:grid;gap:6px;min-width:0}
+.campo-e{font-weight:600;font-size:14px}
+.campo input[type=text]{font:inherit;font-size:19px;font-weight:500;color:inherit;width:100%;padding:10px 16px;background:rgba(255,255,255,.7);border:2px solid var(--tinta);border-radius:14px}
+.campo input[type=text]:focus-visible,.soltar input:focus-visible+label{outline:3px solid var(--tinta);outline-offset:3px}
+.soltar{position:relative;min-width:0}
+.soltar input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.soltar label{display:grid;gap:2px;justify-items:start;padding:20px 22px;border:2px dashed var(--tinta);border-radius:18px;background:rgba(255,255,255,.4);cursor:pointer;transition:background-color .15s}
+.soltar label:hover,.soltar.encima label{background:rgba(255,255,255,.85)}
+.soltar.con label{border-style:solid}
+.soltar b{font-weight:600;font-size:17px;max-width:100%}
+.soltar small{font-size:13.5px;color:var(--suave)}
+.aviso{font-weight:600;font-size:15px;padding-left:10px;border-left:4px solid var(--c);max-width:60ch}
+.subir .acc{margin-top:4px}
+.dice>.hace{color:var(--suave);min-height:1.5em}
 
 /* Dell: la recomendación */
 .rk{margin-top:18px;border-top:2px solid var(--tinta);max-width:760px}
