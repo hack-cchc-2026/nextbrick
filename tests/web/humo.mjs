@@ -68,4 +68,24 @@ export default async function humo(t) {
   check($$('#inicio .rc-rk li').length === n, `recomendación: ${n} ofertas en el ranking`);
   check($('#rcQuien')?.getAttribute('role') === 'combobox', 'recomendación: a quién adjudicar, con el selector propio');
   t.sinNativos('recomendación');
+
+  // Armando: ?guia=1 arranca el recorrido de los seis Brickies; → avanza y, al pasar de página, el paso queda guardado
+  const antes = t.pedidos.length;
+  await t.abrir('&guia=1');
+  await t.modulo('armando');
+  const n0 = await hasta(() => /^1 de \d+$/.test(texto('#armando .arm-n')) && texto('#armando .arm-n'), 8000, 'el saludo de Armando');
+  const total = +n0.split(' de ')[1];
+  check(total >= 10, `Armando: el recorrido tiene ${total} pasos`);
+  const tecla = k => t.w.document.dispatchEvent(new t.w.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+  tecla('ArrowRight');
+  await hasta(() => texto('#armando .arm-n') === `2 de ${total}`, 6000, 'el paso 2 con →');
+  check(texto('#armT').includes(lic.obra || lic.nombre), `Armando: con → señala la obra («${texto('#armT')}»)`);
+  await new Promise(r => setTimeout(r, 400));
+  tecla('PageDown');
+  const r = await hasta(() => JSON.parse(t.w.sessionStorage.getItem('nb.armando.recorrido.v1') || 'null')?.i === 2
+    && JSON.parse(t.w.sessionStorage.getItem('nb.armando.recorrido.v1')), 4000, 'el paso guardado al cambiar de página');
+  check(new URL(r.plan[2].url, 'http://x').searchParams.get('obra') === ID, 'Armando: con AvPág sigue a la ficha de la obra');
+  check(['uni', 'compi', 'billi', 'archi'].every(b => r.plan.some(e => e.b === b)) && ['dell', 'cady', 'fin'].every(id => r.plan.some(e => e.id === id)),
+    'Armando: el plan presenta a los seis Brickies');
+  check(!t.pedidos.slice(antes).some(p => /^(POST|PUT|PATCH|DELETE)/.test(p)), 'Armando: no escribe nada en la API');
 }
