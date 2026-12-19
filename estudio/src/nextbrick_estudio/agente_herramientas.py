@@ -12,7 +12,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
-from nextbrick_estudio import precios_publicos, respuesta_oferente
+from nextbrick_estudio import invitados, precios_publicos, respuesta_oferente
 from nextbrick_estudio.consultas import RedactorLLM, SinConsulta
 from nextbrick_estudio.historicos import precio_uf
 from nextbrick_estudio.servicio import NoEncontrado, Servicio
@@ -60,7 +60,9 @@ OF = {"oferente": _texto("oferente", "Nombre del oferente tal como lo entrega li
 HID = {"hallazgo_id": _texto("hallazgo_id", "Id exacto del hallazgo")}
 
 ESPECIFICACIONES: tuple[Json, ...] = (
-    _spec("listar_cotizaciones", "Oferentes que cotizaron, con su neto ofertado y archivo.", LIC),
+    _spec("listar_cotizaciones", "Oferentes que cotizaron, con su neto ofertado y archivo, más "
+          "el ciclo de la licitación: estado, fecha de cierre, días para el cierre e invitados "
+          "que faltan por cotizar.", LIC),
     _spec("leer_cotizacion", "Resumen de la cotización de un oferente: n.º de líneas, totales, "
           "si cuadra con su total declarado y líneas dudosas (paso 03).", {**LIC, **OF}),
     _spec("comparar_con_oferentes", "Alertas del paso 04 (cantidades, omisiones, globales, "
@@ -199,7 +201,8 @@ class Herramientas:
                 "region": r.licitacion.region, "cotizaciones": [
                     {"oferente": c.oferente, "corto": c.recepcion.corto,
                      "neto_ofertado_clp": c.neto_ofertado, "archivo": c.recepcion.archivo}
-                    for c in r.cotizaciones]}
+                    for c in r.cotizaciones],
+                "ciclo": invitados.resumen_agente(self.servicio, licitacion_id)}
 
     def _h_leer_cotizacion(self, licitacion_id: str, oferente: str) -> Json:
         cot = self._cotizacion(licitacion_id, oferente)
@@ -331,13 +334,28 @@ def paso(n: int, motivo: str, nombre: str, args: Json, resultado: Json,
             "personaje": caja.personaje(nombre, args), "resultado": resultado}
 
 
+def _faltan(r: Json) -> str:
+    """«; falta X, cierra en N días» cuando hay invitados que no han cotizado."""
+    ciclo = r.get("ciclo") or {}
+    nombres = [f["nombre"] for f in ciclo.get("faltan") or []]
+    if not nombres:
+        return ""
+    texto = f"; falta{'n' if len(nombres) > 1 else ''} {', '.join(nombres)}"
+    dias = ciclo.get("dias_para_cierre")
+    if ciclo.get("estado") == "vencida":
+        return f"{texto} (el cierre ya pasó)"
+    if dias is not None:
+        return f"{texto}, cierra en {dias} día{'s' if dias != 1 else ''}"
+    return texto
+
+
 def resumir(nombre: str, resultado: Json) -> str:
     """Una línea legible del resultado, para la bitácora."""
     if "error" in resultado:
         return f"Error: {resultado['error']}"
     r = resultado
     if nombre == "listar_cotizaciones":
-        return f"{len(r['cotizaciones'])} cotizaciones en {r['licitacion']}"
+        return f"{len(r['cotizaciones'])} cotizaciones en {r['licitacion']}{_faltan(r)}"
     if nombre == "leer_cotizacion":
         cuadra = {True: "cuadra", False: "no cuadra", None: "sin total declarado"}[r["cuadra"]]
         neto = f"{r['neto_ofertado_clp']:,.0f}".replace(",", ".")
