@@ -131,6 +131,16 @@ class Repositorio(Protocol):
         """Crea o reemplaza el ciclo de la consulta de ese hallazgo (conserva su lugar)."""
         ...
 
+    def presupuesto_cargado(self, licitacion_id: str) -> Mapping[str, Any] | None:
+        """El presupuesto que cargó la persona (`PUT /presupuesto`): `{partidas: {codigo:
+        pu_clp}, cargado_en, archivo, autor}`, o None. `reiniciar` lo borra."""
+        ...
+
+    def guardar_presupuesto_cargado(self, licitacion_id: str,
+                                    datos: Mapping[str, Any]) -> None:
+        """Crea o reemplaza el presupuesto cargado de esa licitación."""
+        ...
+
 
 def ahora_iso() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -154,6 +164,7 @@ class RepositorioMemoria:
         self._subidas: dict[str, dict[str, Mapping[str, Any]]] = {}
         self._creadas: dict[str, Mapping[str, Any]] = {}
         self._consultas_oferente: dict[str, dict[str, Mapping[str, Any]]] = {}
+        self._presupuestos: dict[str, Mapping[str, Any]] = {}
 
     def decisiones(self, licitacion_id: str) -> Mapping[str, EstadoHallazgo]:
         return dict(self._decisiones.get(licitacion_id, {}))
@@ -183,6 +194,8 @@ class RepositorioMemoria:
             self._subidas = {k: v for k, v in self._subidas.items() if k != licitacion_id}
             self._consultas_oferente = {k: v for k, v in self._consultas_oferente.items()
                                         if k != licitacion_id}
+            self._presupuestos = {k: v for k, v in self._presupuestos.items()
+                                  if k != licitacion_id}
 
     def guardar_sinonimo(self, texto: str, codigo: str, autor: str | None = None) -> None:
         clave = normalizar_texto(texto)
@@ -312,3 +325,12 @@ class RepositorioMemoria:
             self._consultas_oferente = {
                 **self._consultas_oferente,
                 licitacion_id: {**previas, hallazgo_id: MappingProxyType(dict(datos))}}
+
+    def presupuesto_cargado(self, licitacion_id: str) -> Mapping[str, Any] | None:
+        return self._presupuestos.get(licitacion_id)
+
+    def guardar_presupuesto_cargado(self, licitacion_id: str,
+                                    datos: Mapping[str, Any]) -> None:
+        with self._candado:
+            self._presupuestos = {**self._presupuestos,
+                                  licitacion_id: MappingProxyType(dict(datos))}

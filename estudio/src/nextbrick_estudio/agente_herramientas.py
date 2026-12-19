@@ -27,7 +27,7 @@ PERSONAJE_DE_TIPO = {
 PERSONAJE_FIJO = {
     "listar_cotizaciones": "uni", "leer_cotizacion": "uni", "comparar_con_oferentes": "compi",
     "precio_historico": "billi", "ficha_proveedor": "archi", "ranking": "dell", "terminar": "dell",
-    "consultas_registradas": "dell",
+    "consultas_registradas": "dell", "presupuesto": "billi",
 }
 PROHIBIDAS = ("confirmar", "descartar", "adjudicar", "decidir", "aprobar", "enviar")
 MAX_FUENTES = 3
@@ -76,6 +76,9 @@ ESPECIFICACIONES: tuple[Json, ...] = (
     _spec("consultas_registradas", "Consultas al oferente ya registradas (borrador, enviada o "
           "respondida) con el resumen de cada respuesta y las cifras que el oferente corrigió. "
           "Solo lectura.", LIC),
+    _spec("presupuesto", "Cada oferta contra el presupuesto del estudio: total presupuestado, "
+          "diferencia del monto ofertado y ajustado por oferente ($ y %) y partidas donde todos "
+          "se pasan (presupuesto bajo). Dice si el presupuesto es ficticio. Solo lectura.", LIC),
     _spec("preguntar_a_la_persona", "Deja una pregunta pendiente para la persona sobre un "
           "hallazgo. No bloquea: sigue trabajando.",
           {**LIC, **HID, "pregunta": _texto("pregunta", "La pregunta, breve y concreta")}),
@@ -279,6 +282,20 @@ class Herramientas:
             "nota": "Las cifras corregidas ya están aplicadas en hallazgos y ranking; el estado "
                     "del hallazgo lo decide la persona"}
 
+    def _h_presupuesto(self, licitacion_id: str) -> Json:
+        d = self.servicio.presupuesto(licitacion_id)
+        return {"licitacion": licitacion_id, "total_presupuesto_clp": d["total"],
+                "origen": d["origen"], "ficticio": d["ficticio"],
+                "oferentes": [{"oferente": o["oferente"], "corto": o["oferente_corto"],
+                               "ofertado_clp": o["ofertado"], "ajustado_clp": o["ajustado"],
+                               "vs_presupuesto": o["vs_presupuesto"],
+                               "vs_presupuesto_ajustado": o["vs_presupuesto_ajustado"]}
+                              for o in d["oferentes"]],
+                "alertas_presupuesto": [{k: a[k] for k in ("codigo", "partida", "mensaje")}
+                                        for a in d["alertas_presupuesto"]],
+                "notas": d["notas"],
+                "fuente": "Presupuesto del estudio (P.U. estimado × cantidad del itemizado)"}
+
     def _h_preguntar_a_la_persona(self, licitacion_id: str, hallazgo_id: str,
                                   pregunta: str) -> Json:
         h = self._hallazgo(licitacion_id, hallazgo_id)
@@ -345,6 +362,14 @@ def resumir(nombre: str, resultado: Json) -> str:
         return f"{len(r['consultas'])} consultas registradas, {respondidas} respondidas"
     if nombre == "preguntar_a_la_persona":
         return "Pregunta registrada para la persona"
+    if nombre == "presupuesto":
+        if r["total_presupuesto_clp"] is None:
+            return "Sin presupuesto del estudio cargado"
+        partes = ", ".join(f"{o['corto']} {o['vs_presupuesto']['diferencia_pct']:+}%"
+                           for o in r["oferentes"] if o["vs_presupuesto"])
+        marca = " (ficticio)" if r["ficticio"] else ""
+        return (f"Vs presupuesto{marca}: {partes}; "
+                f"{len(r['alertas_presupuesto'])} partidas con presupuesto bajo")
     if nombre == "ranking":
         top = r["oferentes"][0] if r["oferentes"] else None
         return (f"Preset {r['preset']}: lidera {top['oferente']} ({top['puntaje']} pts)"
