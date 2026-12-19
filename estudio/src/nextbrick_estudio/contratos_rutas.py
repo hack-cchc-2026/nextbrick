@@ -131,20 +131,18 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "licitaciones", "Vista previa del botón «Reiniciar toda la demo»",
         "No cambia nada. Devuelve `{ok, reiniciadas, borradas, correos_archivados}`, lo que "
         "haría `POST /demo/reiniciar` ahora: `reiniciadas` `[{id, nombre, punto, base?, "
-        "existe?}]` (Coigües y Lota a `sin_licitacion`; las 4 obras base, `base: true`, a "
-        "`inicial`; Mirador, Alto Maule y las de `origen: ejemplo`, "
-        "como el kit, a `inicial`), `borradas` `[{id, nombre, origen}]` (las licitaciones "
-        "creadas con `origen` `correo`, `web` o `api`) y `correos_archivados` "
-        "`[{id, licitacion_id}]` (correos de la bandeja que apuntan a una licitación que se "
-        "borra)."),
+        "existe?}]` (las 4 obras base, `base: true`, a `inicial`; Lota del correo y Coigües a "
+        "`sin_licitacion`, o sea borradas), `borradas` `[{id, nombre, origen}]` (TODAS las "
+        "demás licitaciones creadas, también el kit y las de `origen: ejemplo`) y "
+        "`correos_archivados` `[{id, licitacion_id}]` (correos de la bandeja que apuntan a una "
+        "licitación que se borra)."),
     "POST /demo/reiniciar": _r(
-        "licitaciones", "Reiniciar toda la demo («sin nada»)",
-        "Un solo botón. Coigües y Lota vuelven a `sin_licitacion` (se borran, para crearlas en "
-        "vivo por correo `[NB:nueva]` con el mismo id); las 4 obras base (3 reales y el "
-        "respaldo de Lota) a `inicial`, con todas sus cotizaciones (se crean si faltan, NUNCA "
-        "se borran); Mirador y Alto Maule a su estado "
-        "inicial; las licitaciones con `origen: ejemplo` (el kit) se reinician como con "
-        "`/reiniciar` y NUNCA se borran; las demás creadas (`correo`, `web`, `api`) se BORRAN. "
+        "licitaciones", "Reiniciar toda la demo (solo las obras base)",
+        "Un solo botón. Deja SOLO las 4 obras base (3 reales y el respaldo de Lota) en "
+        "`inicial`, con todas sus cotizaciones (se crean si faltan, NUNCA se borran). Lota del "
+        "correo vuelve a `sin_licitacion` (se borra, para crearla en vivo por correo "
+        "`[NB:nueva]` con el mismo id) y TODAS las demás licitaciones creadas se BORRAN (las "
+        "ficticias, como Coigües y el kit, y las creadas en la demo). "
         "Los correos de la bandeja que apuntaban a una licitación borrada quedan con "
         "`archivado: true`, `licitacion_id: null` y `licitacion_borrada: <id>`, y "
         "`GET /ingesta/bandeja` ya no los muestra (la bandeja no se borra). Devuelve la misma "

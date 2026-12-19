@@ -60,6 +60,8 @@ def app(monkeypatch: pytest.MonkeyPatch) -> Iterator[object]:
     from nextbrick_estudio.uf import uf_respaldo
 
     monkeypatch.setattr(api_estudio, "obtener_uf", lambda cfg: uf_respaldo(cfg))
+    # Producción ya no procesa las demo ficticias; este ciclo recorre Mirador, así que la carga.
+    monkeypatch.setattr(api_estudio, "LICITACIONES_PRODUCCION", api_estudio.LICITACIONES_DEMO)
     assert cargar_recursos().config.uf  # la config se lee antes de limpiar
     _limpiar_singletons()
     yield aplicacion
