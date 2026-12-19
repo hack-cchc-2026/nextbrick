@@ -1212,7 +1212,7 @@
       "id": "excel-antiguo-xls",
       "grupo": "archivos",
       "titulo": "Excel 97-2003 (.xls)",
-      "deberia": "400 en español que pida guardarlo como .xlsx.",
+      "deberia": "Se lee como un .xlsx: las 19 partidas.",
       "base": true,
       "rapido": true,
       "nota": null,
@@ -1225,10 +1225,11 @@
           "rut": "76.512.340-2",
           "esperado": {
             "status": [
-              400
+              200
             ],
-            "detalle_contiene": [
-              "xls"
+            "partidas_leidas": 19,
+            "sin_hallazgos_tipo": [
+              "codigo_dudoso"
             ]
           }
         }

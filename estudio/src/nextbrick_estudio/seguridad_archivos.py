@@ -3,7 +3,7 @@
 Lo que llega por multipart (o por correo) se revisa con código barato antes de abrirlo con
 openpyxl, csv o pdfplumber:
   - el contenido calza con la extensión (magic bytes: xlsx = zip `PK`, pdf = `%PDF`; un CSV no
-    puede ser binario);
+    puede ser binario; un .xls es OLE, o un xlsx o una tabla HTML con la extensión cambiada);
   - un xlsx no es una bomba zip: tope de entradas y de tamaño descomprimido declarado (zipfile
     nunca descomprime más de lo declarado, así que el tope es real);
   - un CSV no trae líneas absurdamente largas;
@@ -49,8 +49,9 @@ class ContenidoExcesivo(ContenidoInvalido):
 
 
 def revisar(extension: str, contenido: bytes) -> None:
-    """Revisa el contenido según la extensión ya validada (`.xlsx`, `.csv` o `.pdf`)."""
-    revisores = {".xlsx": revisar_xlsx, ".csv": revisar_csv, ".pdf": revisar_pdf}
+    """Revisa el contenido según la extensión ya validada (`.xlsx`, `.xls`, `.csv` o `.pdf`)."""
+    revisores = {".xlsx": revisar_xlsx, ".xls": revisar_xls, ".csv": revisar_csv,
+                 ".pdf": revisar_pdf}
     revisor = revisores.get(extension.lower())
     if revisor is None:
         raise ContenidoInvalido(f"Formato no admitido ({extension or 'sin extensión'}).")
@@ -81,6 +82,29 @@ def revisar_xlsx(contenido: bytes) -> None:
             "Divídelo o quita hojas que no sean la tabla de precios.")
     if not any(e.filename == ENTRADA_LIBRO for e in entradas):
         raise ContenidoInvalido("El archivo es un zip pero no un Excel (.xlsx) válido.")
+
+
+def revisar_xls(contenido: bytes) -> None:
+    """Un .xls puede ser un libro BIFF (OLE), un .xlsx renombrado (zip) o una tabla HTML que el
+    portal exportó «como Excel»: se revisa según lo que de verdad es."""
+    from nextbrick_estudio.lectura_formatos import HTML, XLS, XLSX, es_xls_cifrado, formato_de
+
+    formato = formato_de(contenido)
+    if formato == XLSX:
+        return revisar_xlsx(contenido)
+    if formato == HTML:
+        if b"\x00" in contenido:
+            raise ContenidoInvalido("El archivo dice ser una tabla HTML pero es binario.")
+        return None
+    if formato != XLS:
+        raise ContenidoInvalido(
+            "El archivo dice ser Excel (.xls) pero su contenido no lo es. Súbelo con su "
+            "extensión real (xlsx, csv o pdf).")
+    if MARCA_CIFRADO in contenido or es_xls_cifrado(contenido):
+        raise ContenidoInvalido(
+            "El Excel está protegido con contraseña y no se puede leer. Quítale la contraseña "
+            "(Archivo › Información › Proteger libro) y vuelve a subirlo.")
+    return None
 
 
 def revisar_csv(contenido: bytes) -> None:

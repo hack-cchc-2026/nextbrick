@@ -30,7 +30,7 @@ from nextbrick_estudio.seguridad_archivos import ContenidoExcesivo, ContenidoInv
 
 logger = logging.getLogger("nextbrick.estudio.subida")
 
-EXTENSIONES = (".xlsx", ".csv", ".pdf")
+EXTENSIONES = (".xlsx", ".xls", ".csv", ".pdf")
 MAX_BYTES = 5 * 1024 * 1024
 MAX_LARGO_OFERENTE = 80
 MAX_LARGO_NOMBRE_ARCHIVO = 80
