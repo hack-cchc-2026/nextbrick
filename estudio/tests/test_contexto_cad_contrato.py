@@ -79,7 +79,7 @@ def test_adjudicar_con_criterio_lo_guarda_y_no_depende_del_query(cliente: TestCl
     oferente = _primer_oferente(cliente)
     r = cliente.post(f"{BASE}/licitaciones/{LICITACION}/adjudicacion",
                      json={"oferente": oferente, "criterio": "precio"})
-    assert r.status_code == 200 and r.json()["criterio"] == "precio"
+    assert r.status_code == 200
     adj = _contexto(cliente, preset="cumplimiento")["adjudicacion"]
     assert adj["criterio"] == "precio"
     assert adj["preset"] == "cumplimiento"  # se mantiene: repite el query (compatibilidad)

@@ -428,7 +428,7 @@ class Servicio:
                            criterio=criterio)
         self._repo.guardar_adjudicacion(adj)
         return {"licitacion": licitacion_id, "oferente": oferente,
-                "registrada_en": adj.registrada_en, "criterio": criterio}
+                "registrada_en": adj.registrada_en}
 
     def reiniciar(self, licitacion_id: str) -> respuestas.Json:
         """Vuelve la licitación a su estado inicial: hallazgos pendientes, sin adjudicación
