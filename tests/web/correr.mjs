@@ -12,7 +12,7 @@ import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { opciones } from './lib/opciones.mjs';
 
-export const RECORRIDOS = ['llegada', 'subir', 'crear', 'novedades', 'auditoria', 'respuesta', 'cierre', 'historico', 'cady', 'autocad'];
+export const RECORRIDOS = ['llegada', 'subir', 'crear', 'novedades', 'auditoria', 'respuesta', 'cierre', 'historico', 'cady', 'integral', 'elegir', 'autocad'];
 const SOLO = new Set(['autocad']);   // no se cruza con ningún otro
 
 let op;
