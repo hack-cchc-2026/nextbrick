@@ -41,8 +41,8 @@ export default async function cierre(t) {
   async function validacionesCierre(cot, M) {
     const n0 = postsCierre();
     const ins = [...E().querySelectorAll('#kForm input')];
-    check(ins.length === 4 && ins.every(i => i.type === 'text'), `campos propios de texto (${ins.map(i => i.type).join(',')})`);
-    check(['kMonto', 'kFecha', 'kAtraso'].every(id => $(id).getAttribute('inputmode') === 'numeric'), 'monto, fecha y atraso con teclado numérico');
+    check(ins.length === 5 && $('kPpc') && ins.every(i => i.type === 'text'), `campos propios de texto, con el PPC opcional (${ins.map(i => i.type).join(',')})`);
+    check(['kMonto', 'kFecha', 'kAtraso', 'kPpc'].every(id => $(id).getAttribute('inputmode') === 'numeric'), 'monto, fecha, atraso y PPC con teclado numérico');
     sinNativos('formulario de cierre');
     check($('kMonto-n').textContent === `Adjudicaste ${F.clp(cot.neto_ofertado)}. En pesos, con los aumentos incluidos.`, `el monto adjudicado a la vista: «${$('kMonto-n').textContent}»`);
     check($('kForm').lastElementChild.matches('.acc') && $('kForm').lastElementChild.firstElementChild.type === 'submit' && boton('Volver sin cerrar'), 'las acciones van al final del formulario');
@@ -69,6 +69,9 @@ export default async function cierre(t) {
     escribir('kAtraso', '2,5'); enviarK();
     check(avisoK() === 'Escribe los días de atraso con números, sin decimales.', `atraso con decimales: «${avisoK()}»`);
     escribir('kAtraso', '20');
+    escribir('kPpc', '150'); enviarK();
+    check(avisoK() === 'Escribe un número de 0 a 100, por ejemplo 85. Si no lo sabes, déjalo en blanco.' && t.w.document.activeElement === $('kPpc'), `PPC fuera de rango: «${avisoK()}»`);
+    escribir('kPpc', '');   // opcional: en blanco se puede cerrar
     boton('＋ Agregar un aumento').click();
     check(E().querySelectorAll('.aum').length === 1 && t.w.document.activeElement === $('kA0Descripcion'), 'agregar un aumento: aparece uno y el foco va a «Qué se agregó»');
     check($('kMonto').value === F.num(M, 0) && $('kFecha').value === FECHA && $('kAtraso').value === '20', 'agregar un aumento no borra lo escrito');
