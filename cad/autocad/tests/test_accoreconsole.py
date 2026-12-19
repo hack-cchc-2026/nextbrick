@@ -114,8 +114,12 @@ def estado(doc) -> dict[str, str]:
     return dict(t.value.split("=", 1) for t in xr.tags if t.code == 1)
 
 
+FRANJAS = ("NB-MUEVE", "NB-ESCUCHA")  # las franjas de NBMUEVE y NBESCUCHA: avisos, no son parte de la lámina
+
+
 def conteo(doc) -> collections.Counter:
-    return collections.Counter((e.dxftype(), e.dxf.layer) for e in doc.modelspace() if e.dxf.layer.startswith("NB-"))
+    return collections.Counter((e.dxftype(), e.dxf.layer) for e in doc.modelspace()
+                               if e.dxf.layer.startswith("NB-") and e.dxf.layer not in FRANJAS)
 
 
 OTRO = {"general": "art_6_2_9", "art_6_2_9": "general"}

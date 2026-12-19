@@ -44,7 +44,8 @@ AREAS: MappingProxyType[str, str] = MappingProxyType({
 E404_LICITACION = "La licitación no existe."
 E404_HALLAZGO = "La licitación o el hallazgo no existe."
 E429 = "Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After)."
-E422_CRITERIO = "Criterio o preset desconocido (usa precio, equilibrado o cumplimiento)."
+E422_CRITERIO = ("Criterio o preset desconocido (usa precio, equilibrado, cumplimiento o "
+                 "integral).")
 E413 = "El archivo supera el tamaño máximo."
 E503_BASE = "La base de datos no respondió; reintenta en un momento."
 AUTOR = ("Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento "
@@ -73,15 +74,20 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
     "POST /licitaciones": _r(
         "licitaciones", "Crear una licitación con su itemizado",
         "Multipart: `nombre`, `obra`, `region` (01-16), `especialidad`, `criterio_mandante` "
-        "(precio, equilibrado o cumplimiento) e `itemizado` (xlsx o csv: código o descripción, "
-        "unidad y cantidad; máx. 4 MB y 500 partidas). El itemizado se normaliza sin modelo; "
-        "las partidas sin código confiable quedan dudosas. Máx. 5 por minuto por IP. " + AUTOR,
+        "(precio, equilibrado, cumplimiento o integral) e `itemizado` (xlsx o csv: código o "
+        "descripción, unidad y cantidad; máx. 4 MB y 500 partidas). El itemizado se normaliza "
+        "sin modelo; las partidas sin código confiable quedan dudosas. Máx. 5 por minuto por IP. " + AUTOR,
         e400="Faltan campos o el archivo no es xlsx/csv.", e409="Se alcanzó el tope de "
         "licitaciones creadas.", e413=E413, e422="El itemizado no se pudo leer.", e429=E429,
         e503=E503_BASE),
     "GET /licitaciones/{licitacion_id}": _r(
         "licitaciones", "Ver una licitación y el estado de sus pasos",
-        "Datos de la licitación, oferentes y el estado de cada paso del agente, más `estado` "
+        "Datos de la licitación, oferentes y el estado real de cada paso: `pasos` "
+        "{02..11: pendiente | en_curso | listo} (07-10 CAD: listos al adjudicar; 11 cierre de "
+        "contrato) y `pasos_detalle` {paso: {estado, motivo, nombre}}, calculados de "
+        "cotizaciones, invitados que "
+        "faltan, hallazgos sin decidir, consultas sin responder, adjudicación y cierre. "
+        "Más `estado` "
         "(abierta, vencida, cerrada o adjudicada), `fecha_cierre`, `dias_para_cierre` e "
         "`invitados_pendientes`. Trae `demo` (bool) y `partidas` (int) con los mismos valores "
         "que `GET /licitaciones`.",
@@ -178,12 +184,15 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
     # --- cotizaciones ---
     "POST /licitaciones/{licitacion_id}/cotizaciones": _r(
         "cotizaciones", "Subir la cotización de un oferente",
-        "Multipart `archivo` (xlsx, csv o pdf; máx. 5 MB) y `oferente`. La lee, la suma (o "
-        "reemplaza la del mismo oferente) y corre el agente; devuelve lo leído, los hallazgos "
-        "nuevos y la corrida del agente. Máx. 3 por minuto por IP. Cada subida es una versión "
+        "Multipart `archivo` (xlsx, csv o pdf; máx. 5 MB), `oferente` y `rut` opcional "
+        "(formato 76.123.456-7; sin él, el del invitado que calza con el oferente). La lee, la "
+        "suma (o reemplaza la del mismo oferente) y corre el agente; devuelve lo leído, los "
+        "hallazgos nuevos (solo los que no estaban antes de esta subida) y la corrida del "
+        "agente. Máx. 3 por minuto por IP. Cada subida es una versión "
         "nueva del oferente: `version` es su número y `version_anterior` el de la que regía "
         "(None si es la primera; en las demo, la de la carpeta es la v1). " + AUTOR,
-        e400="Falta el archivo o el oferente, o la extensión no es válida.",
+        e400="Falta el archivo o el oferente, la extensión no es válida o el RUT no tiene "
+             "forma de RUT.",
         e404=E404_LICITACION, e409="La licitación está cerrada o adjudicada.", e413=E413,
         e422="El archivo no se pudo leer.", e429=E429,
         e503=E503_BASE),
@@ -201,7 +210,8 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
     "POST /licitaciones/{licitacion_id}/cotizaciones/{oferente}/versiones/{numero}/vigente": _r(
         "cotizaciones", "Volver a una versión anterior de la cotización",
         "Deja vigente la versión `numero` (hallazgos y ranking se recalculan). " + AUTOR,
-        e404="La licitación, el oferente o la versión no existe."),
+        e404="La licitación, el oferente o la versión no existe.",
+        e409="La licitación está adjudicada: la versión vigente ya no cambia."),
     "POST /licitaciones/{licitacion_id}/cotizaciones/{oferente}/normalizacion": _r(
         "cotizaciones", "Corregir la moneda o el IVA detectados en una cotización",
         "Cuerpo `{moneda?: CLP|UF, iva?: incluido|neto|exento|desconocido}`; lo que no venga se "
@@ -224,7 +234,10 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         e503="Ingesta no configurada (falta INGESTA_SECRETO) o no se pudo procesar."),
     "GET /ingesta/bandeja": _r(
         "ingesta", "Ver la bandeja de correos recibidos",
-        "Correos recibidos con su estado (procesado, sin_licitacion, error...) y motivo."),
+        "Correos recibidos con su estado (procesado, sin_licitacion, error...) y motivo. Es "
+        "pública, así que el `remitente` va enmascarado (`v***@dominio.cl`), el `asunto` "
+        "recortado a 80 caracteres y cada adjunto trae solo `{nombre, tipo, estado}`; nunca "
+        "el cuerpo ni el contenido. Para asignar se usa el `id` del correo."),
     "POST /ingesta/bandeja/{correo_id}/asignar": _r(
         "ingesta", "Asignar un correo a una licitación y oferente",
         "Cuerpo `{licitacion_id, oferente, autor?}`: la persona rutea un correo "
@@ -251,9 +264,13 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         e404=E404_LICITACION),
     "POST /hallazgos/{hallazgo_id}/decision": _r(
         "hallazgos", "Confirmar o descartar un hallazgo",
-        "Cuerpo `{decision: confirmar|descartar, autor?}`. La decisión es de la persona; el "
-        "agente nunca decide. Confirmar una línea dudosa del itemizado con código sugerido "
-        "la suma a la comparación. " + AUTOR, e404="El hallazgo no existe."),
+        "Cuerpo `{decision: confirmar|descartar, codigo?, autor?}`. La decisión es de la "
+        "persona; el agente nunca decide. Confirmar una línea dudosa (de una cotización o del "
+        "itemizado) la deja con su código sugerido o con `codigo` (el que elige la persona, "
+        "del catálogo), la suma a la comparación y aprende el sinónimo; el hallazgo sigue, "
+        "confirmado y con ese `codigo`. Descartarla la vuelve dudosa. " + AUTOR,
+        e404="El hallazgo no existe.",
+        e422="`codigo` no está en el catálogo o el hallazgo no es una línea dudosa."),
     # --- consultas al oferente ---
     "POST /licitaciones/{licitacion_id}/hallazgos/{hallazgo_id}/consulta": _r(
         "consultas", "Redactar el borrador de consulta al oferente",
@@ -295,8 +312,11 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
     # --- adjudicación ---
     "GET /licitaciones/{licitacion_id}/ranking": _r(
         "adjudicación", "Ranking ponderado de oferentes",
-        "Ranking del paso 06 según `preset` (precio, equilibrado o cumplimiento), con pesos, "
-        "puntajes por criterio y por qué cada oferente queda donde queda.",
+        "Ranking del paso 06 según `preset` (precio, equilibrado, cumplimiento o integral), con "
+        "pesos, puntajes por criterio y por qué cada oferente queda donde queda. `integral` "
+        "pondera además el criterio `condiciones` (condiciones comerciales y desvío contra el "
+        "presupuesto). Cada oferente trae `alertas_comerciales: [{tipo, texto, impacto, puntos}]` "
+        "en todo preset (`puntos` restan solo si el preset pondera `condiciones`).",
         e404=E404_LICITACION, e422=E422_CRITERIO),
     "POST /licitaciones/{licitacion_id}/rondas": _r(
         "adjudicación", "Abrir una ronda de mejor oferta",
@@ -320,7 +340,9 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "adjudicación", "Adjudicar a un oferente",
         "Cuerpo `{oferente, criterio?, autor?}`: registra la decisión de la persona y el "
         "criterio (preset) con que se tomó; `preset` vale como sinónimo y sin ninguno se guarda "
-        "`equilibrado`. " + AUTOR,
+        "`equilibrado`. `oferente` acepta el nombre o el corto, sin importar mayúsculas ni "
+        "tildes; se guarda y devuelve el nombre completo. Con la licitación adjudicada ya no "
+        "se reemplazan cotizaciones (409 en la subida, el correo y las versiones). " + AUTOR,
         e404="La licitación o el oferente no existe.", e422=E422_CRITERIO),
     # --- exportes ---
     "GET /licitaciones/{licitacion_id}/cuadro.xlsx": _r(
@@ -376,7 +398,8 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "novedades", "Novedades de una licitación",
         "`?desde=ISO` opcional (sin zona = UTC). Lo que pasó después de `desde`, de la más "
         "antigua a la más nueva: `licitacion_creada`, `cotizacion_recibida` (web o correo), "
-        "`corrida_agente` (resumen y hallazgos nuevos), `consulta_enviada`, "
+        "`corrida_agente` (resumen y hallazgos nuevos; las corridas sin hallazgos nuevos no "
+        "salen), `consulta_enviada`, "
         "`consulta_respondida`, `adjudicacion`, `cierre`. Cada item `{fecha, licitacion_id, "
         "tipo, titulo, detalle, enlace: {hallazgo_id?|corrida_id?}}`. Devuelve también "
         "`no_vistas` y `hasta` (guárdalo como próximo `desde`). Se deriva de lo guardado.",

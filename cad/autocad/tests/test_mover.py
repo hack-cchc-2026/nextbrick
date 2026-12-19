@@ -118,7 +118,9 @@ def test_cuatro_pasos_a_la_izquierda_es_lo_que_dice_el_motor(pu):
         assert Polygon(h).symmetric_difference(ev.emplazamiento.huella).area < 1e-4
     assert r.info["linea"] == ("NO CABE · distancia a los vecinos: a 2,21 m; mín. 4 m; también rasantes · "
                                "quedó a 4 m a la izquierda de la mejor posición")
-    assert fin(r.texto)["lineas"] == [r.info["linea"]]  # una sola línea en la línea de comandos
+    lineas = fin(r.texto)["lineas"]  # el veredicto y qué cambió con el último paso
+    assert lineas[0] == r.info["linea"] and lineas[1] == "  antes → ahora: " + r.info["cambio"]
+    assert "distancia a los vecinos 3,21 m → 2,21 m (mín. 4 m) · no cumple" in r.info["cambio"]
     assert r.info["accion"] == "mover" and r.info["movimiento"] == "1 m a la izquierda"
 
 
@@ -295,3 +297,85 @@ def test_en_un_lote_donde_no_cabe_lo_dice(pu):
     assert nativo(lote).veredicto == "no_cabe"
     r = pu.atender(pedido(lote, {"direccion": "izquierda", "metros": 1}))
     assert r.info["linea"].endswith("en este lote no cabe en ninguna posición")
+
+
+# --------------------------------------------------------------------------- qué cambió, y qué no se arregla moviéndola
+
+
+def mensajes(programa: str) -> list[str]:
+    return [leer(ln)[0][1] for ln in programa.splitlines() if ln.startswith("(nb:mensaje ")]
+
+
+def test_el_quisco_04_no_cabe_en_ninguna_posicion(pu):
+    """Uso de suelo y densidad fallan igual en todas las posiciones: lo dice el motor (no una lista fija). La
+    distancia a los vecinos también falla corrida 3 m, pero cambia con la posición: no es «fija»."""
+    alc = MV.alcance(pu, VIT, "el-quisco-04", "general")
+    assert not alc.cabe_en_alguna and alc.fijas == ("uso de suelo", "densidad") and alc.en_todas == ()
+    assert not alc.otro_cabe
+    assert alc.frase() == ("En este lote no cabe en ninguna posición: uso de suelo y densidad no dependen de dónde "
+                           "esté la vivienda. Pruebe otro lote (NBLOTE): con densificación predial (art. 6.2.9) "
+                           "tampoco cabe.")
+    # al entrar a NBMUEVE: el veredicto de partida y la frase, sin dibujar
+    r = pu.atender(pedido("el-quisco-04", {"ver": True}))
+    assert r.info == {} and "(nb:inicio" not in r.texto and "(nb:fin" not in r.texto
+    m = mensajes(r.texto)
+    assert len(m) == 2 and m[0].startswith("Así está ahora: NO CABE · uso de suelo") and m[1] == alc.frase()
+    # un paso: el veredicto, qué cambió y por qué no cabe en ninguna posición
+    r = pu.atender(pedido("el-quisco-04", {"direccion": "izquierda", "metros": 3}))
+    lineas = fin(r.texto)["lineas"]
+    assert lineas[0].endswith("· en este lote no cabe en ninguna posición")
+    assert lineas[1] == ("  antes → ahora: distancia a los vecinos 6,21 m → 3,21 m (mín. 4 m) · ya no cumple; "
+                         "rasantes: permite 17,06 m → 8,82 m (la casa: 8,21 m) · cumple")
+    assert r.info["fijo"] == alc.frase() and r.info["cabe_en_alguna"] is False
+
+
+def test_el_quisco_01_cambia_con_la_posicion(pu):
+    alc = MV.alcance(pu, VIT, "el-quisco-01", "general")
+    assert alc.cabe_en_alguna and alc.fijas == () and alc.frase().startswith("En este lote sí cabe")
+    m = mensajes(pu.atender(pedido("el-quisco-01", {"ver": True})).texto)
+    assert m == ["Así está ahora: CABE · a 6,21 m del vecino más cercano (mín. 4 m).",
+                 "Cabe donde está; en cada paso el motor la vuelve a verificar."]
+    r = pu.atender(pedido("el-quisco-01", {"direccion": "izquierda", "metros": 3}))
+    assert r.info["veredicto"] == "no_cabe" and r.info["fijo"] is None
+    assert r.info["cambio"].startswith("distancia a los vecinos 6,21 m → 3,21 m (mín. 4 m) · ya no cumple")
+    r = pu.atender(pedido("el-quisco-01", {"direccion": "derecha", "metros": 3}, h=r.info["huella"]))
+    assert r.info["veredicto"] == "cabe"
+    assert r.info["cambio"].startswith("distancia a los vecinos 3,21 m → 6,21 m (mín. 4 m) · ahora cumple")
+    # corrida: al entrar dice dónde está la mejor posición
+    e = nativo("el-quisco-01").emplazamiento
+    h = huella(nativo("el-quisco-01", Posicion(e.origen[0] - 3, e.origen[1], e.rotacion_grados)))
+    m = mensajes(pu.atender(pedido("el-quisco-01", {"ver": True}, h=h)).texto)
+    assert m[1] == "En este lote sí cabe: está a 3 m a la izquierda de la mejor posición; «Mejor» (M) la lleva ahí."
+
+
+def test_lo_barnechea_02_el_regimen_cambia_la_respuesta(pu):
+    """Con la norma general no cabe en ninguna posición (la distancia a los vecinos no alcanza ni en la mejor); con
+    densificación predial (art. 6.2.9) sí: la frase lo dice y nombra NBREGIMEN."""
+    g = MV.alcance(pu, VIT, "lo-barnechea-02", "general")
+    assert not g.cabe_en_alguna and g.en_todas == ("distancia a los vecinos",) and g.otro_cabe
+    assert g.frase() == ("En este lote no cabe en ninguna posición con la norma general: distancia a los vecinos no "
+                         "alcanza ni en la mejor posición que encuentra el motor. Con densificación predial "
+                         "(art. 6.2.9) sí cabe: NBREGIMEN cambia el régimen.")
+    a = MV.alcance(pu, VIT, "lo-barnechea-02", "art_6_2_9")
+    assert a.cabe_en_alguna and a.mejor.veredicto == "cabe_sujeto_a_confirmacion"
+    r = pu.atender(pedido("lo-barnechea-02", {"direccion": "izquierda", "metros": 1}))
+    assert r.info["fijo"] == g.frase() and fin(r.texto)["lineas"][1].startswith("  antes → ahora: ")
+
+
+def test_sin_cambios_lo_dice(pu):
+    """Un paso que no cambia ninguna medida (girar 360°) lo dice: el motor igual la volvió a verificar."""
+    r = pu.atender(pedido("el-quisco-01", {"girar": 360}))
+    assert fin(r.texto)["lineas"][1] == "  antes → ahora: ninguna medida cambió con este paso"
+
+
+def test_la_franja_de_nbmueve(pu):
+    """La franja (capa NB-MUEVE) va dentro del margen de arriba de la lámina; en NBDEMO no (ya está la suya)."""
+    def franjas(texto):
+        return [ln for ln in texto.splitlines() if '"NB-MUEVE"' in ln and '"TEXT"' in ln]
+
+    r = pu.atender(pedido("el-quisco-04", {"direccion": "izquierda", "metros": 3}))
+    assert len(franjas(r.texto)) == 2  # el paso con qué cambió, y por qué no cabe en ninguna posición
+    r = pu.atender(pedido("el-quisco-04", {"direccion": "izquierda", "metros": 3}, en_demo=True))
+    assert franjas(r.texto) == []
+    r = pu.atender(pedido("el-quisco-01", {"direccion": "derecha", "metros": 1}))
+    assert len(franjas(r.texto)) == 1  # cabe en alguna posición: solo la línea del paso

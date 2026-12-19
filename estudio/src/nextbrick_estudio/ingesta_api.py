@@ -4,7 +4,10 @@
                                            Postmark). Exige el secreto `INGESTA_SECRETO` en la
                                            cabecera `X-Ingesta-Secreto` (o como contraseña de
                                            HTTP Basic). Sin la variable: 503.
-  GET  /ingesta/bandeja                    correos recibidos con su estado y motivo
+  GET  /ingesta/bandeja                    correos recibidos con su estado y motivo. Es pública:
+                                           el remitente va enmascarado (`v***@dominio.cl`), el
+                                           asunto recortado y de los adjuntos solo nombre, tipo
+                                           y estado (nunca el cuerpo ni el contenido)
   POST /ingesta/bandeja/{id}/asignar       {licitacion_id, oferente}: la persona rutea un correo
                                            `sin_licitacion` o `error` y se procesa
 """
@@ -16,7 +19,8 @@ import binascii
 import hmac
 import logging
 import os
-from collections.abc import Callable
+import re
+from collections.abc import Callable, Mapping
 from typing import Any
 
 from fastapi import APIRouter, Body, HTTPException, Request
@@ -37,6 +41,32 @@ VARIABLE_SECRETO = "INGESTA_SECRETO"
 CABECERA_SECRETO = "X-Ingesta-Secreto"
 MAX_CORREOS_POR_MINUTO = 20
 MAX_ASIGNACIONES_POR_MINUTO = 3
+MAX_ASUNTO_PUBLICO = 80
+CAMPOS_ADJUNTO_PUBLICO = ("nombre", "tipo", "estado")
+_CORREO = re.compile(r"([^\s<>@\"']+)@([^\s<>@\"']+)")
+
+
+def enmascarar_correo(remitente: str | None) -> str:
+    """`Ventas <ventas@quebradaverde.cl>` -> `v***@quebradaverde.cl`. Sin correo: `***`
+    (o '' si viene vacío): el nombre que acompaña al correo también es de una persona."""
+    encontrado = _CORREO.search(remitente or "")
+    if encontrado:
+        return f"{encontrado.group(1)[0]}***@{encontrado.group(2)}"
+    return "***" if (remitente or "").strip() else ""
+
+
+def _recortar(texto: str | None, largo: int) -> str:
+    limpio = " ".join((texto or "").split())
+    return limpio if len(limpio) <= largo else limpio[:largo - 1].rstrip() + "…"
+
+
+def vista_publica(correo: Mapping[str, Any]) -> dict[str, Any]:
+    """El correo como lo ve cualquiera (la bandeja no pide secreto): mismas claves, remitente
+    enmascarado, asunto recortado y adjuntos sin contenido."""
+    return {**correo, "remitente": enmascarar_correo(correo.get("remitente")),
+            "asunto": _recortar(correo.get("asunto"), MAX_ASUNTO_PUBLICO),
+            "adjuntos": [{c: a.get(c) for c in CAMPOS_ADJUNTO_PUBLICO}
+                         for a in correo.get("adjuntos") or []]}
 
 
 def _secreto_del_pedido(request: Request) -> str:
@@ -104,7 +134,7 @@ def crear_router_ingesta(obtener: Callable[[], Servicio],
 
     @router.get("/ingesta/bandeja")
     def get_bandeja() -> list[dict[str, Any]]:
-        return bandeja().listar()
+        return [vista_publica(c) for c in bandeja().listar()]
 
     @router.post("/ingesta/bandeja/{correo_id}/asignar")
     def post_asignar(correo_id: str, cuerpo: AsignacionCorreo,
@@ -112,8 +142,9 @@ def crear_router_ingesta(obtener: Callable[[], Servicio],
         if not asignaciones.permitir(ip_de(request)):
             raise _demasiados(asignaciones, "correos asignados")
         try:
-            return ingesta_correo.asignar(contexto(), bandeja(), correo_id, cuerpo,
-                                          auditoria.autor_de(request, cuerpo.autor))
+            return vista_publica(ingesta_correo.asignar(
+                contexto(), bandeja(), correo_id, cuerpo,
+                auditoria.autor_de(request, cuerpo.autor)))
         except NoEncontrado as e:
             raise HTTPException(status_code=404, detail=str(e).strip("'")) from e
         except Conflicto as e:

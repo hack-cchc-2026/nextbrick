@@ -287,3 +287,12 @@ def test_segunda_respuesta_tras_el_cambio_de_id_sigue_el_hallazgo_nuevo(uf: Valo
     r = _responder(c, PVC, texto="Perdón, son 40.000 ML", cantidad_corregida=40000).json()
     assert r["cerrado"] is False and r["hallazgo_cambio_id"] is True
     assert r["id_nuevo"] == PVC.replace("cantidad_baja", "cantidad_alta")
+
+
+def test_respuesta_acepta_el_criterio_integral(uf: ValorUF) -> None:
+    c, _ = _app(uf)
+    _enviar(c, PVC)
+    r = c.post(f"{BASE}/hallazgos/{PVC}/consulta/respuesta", params={"criterio": "integral"},
+               json={"texto": RESPUESTA, "cantidad_corregida": 3000}).json()
+    assert r["ranking"]["criterio"] == "integral"
+    assert r["ranking"]["despues"] == _ranking_corto(c, "integral")

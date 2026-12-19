@@ -225,3 +225,39 @@ def test_correo_a_licitacion_adjudicada_no_se_carga(cliente: TestClient) -> None
     correo = cliente.post(WEBHOOK, json=_correo(), headers=CABECERA).json()
     assert correo["estado"] == "error" and "adjudicada" in correo["motivo"]
     assert _n_cotizaciones(cliente) == 5
+
+
+def test_bandeja_no_expone_el_correo_completo_ni_el_contenido(cliente: TestClient) -> None:
+    largo = "Cotización alcantarillado torre norte " + "x" * 200
+    sin = cliente.post(WEBHOOK, headers=CABECERA, json=_correo(asunto=largo)).json()
+    assert sin["estado"] == "sin_licitacion"
+    cliente.post(WEBHOOK, headers=CABECERA, json=_correo())
+    bandeja = cliente.get(BANDEJA)
+    assert bandeja.status_code == 200
+    texto = bandeja.text
+    assert "ventas@quebradaverde.cl" not in texto
+    assert "Adjunto cotización" not in texto  # cuerpo
+    contenido = base64.b64encode(EJEMPLO.read_bytes()).decode()
+    assert contenido[:40] not in texto
+    for correo in bandeja.json():
+        assert correo["remitente"] == "v***@quebradaverde.cl"
+        assert len(correo["asunto"]) <= 80
+        assert {"id", "estado", "motivo", "licitacion_id", "oferente", "adjuntos",
+                "recibido_en"} <= set(correo)
+        assert all(set(a) == {"nombre", "tipo", "estado"} for a in correo["adjuntos"])
+    procesado = next(c for c in bandeja.json() if c["estado"] == "procesado")
+    assert procesado["oferente"] == OFERENTE
+    # asignar sigue funcionando por id del correo y tampoco devuelve el correo completo
+    asignado = cliente.post(f"{BANDEJA}/{sin['id']}/asignar",
+                            json={"licitacion_id": LICITACION, "oferente": OFERENTE})
+    assert asignado.status_code == 200, asignado.text
+    assert asignado.json()["estado"] == "procesado"
+    assert "ventas@quebradaverde.cl" not in asignado.text
+
+
+def test_enmascarar_correo() -> None:
+    from nextbrick_estudio.ingesta_api import enmascarar_correo
+    assert enmascarar_correo("Ventas <ventas@quebradaverde.cl>") == "v***@quebradaverde.cl"
+    assert enmascarar_correo("ana@lumen.cl") == "a***@lumen.cl"
+    assert enmascarar_correo("Sin correo") == "***"
+    assert enmascarar_correo("") == "" and enmascarar_correo(None) == ""
