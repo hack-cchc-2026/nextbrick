@@ -18,6 +18,7 @@ from pathlib import Path
 
 from nextbrick_estudio.historicos import precios_referencia_clp
 from nextbrick_estudio.interprete import Interprete
+from nextbrick_estudio.lectura_pdf import AVISO_SIN_MODELO
 from nextbrick_estudio.modelos import Cotizacion, Recepcion, Resultado, TipoLinea
 from nextbrick_estudio.normaliza import con_tope
 from nextbrick_estudio.pipeline import Recursos, leer_y_normalizar
@@ -107,6 +108,10 @@ def leer(base: Resultado, oferente: str, nombre_archivo: str, contenido: bytes,
                 f"No se pudo leer {nombre_archivo}: revisa que sea un Excel, CSV (UTF-8, "
                 "separado por ; o ,) o PDF válido.") from e
     if partidas_leidas(cot) == 0:
+        pdf_sin_modelo = next((a for a in cot.avisos_lectura if a.startswith(AVISO_SIN_MODELO)),
+                              None)
+        if pdf_sin_modelo:  # el PDF necesitaba al modelo y no estuvo (o falló): pide el Excel
+            raise ArchivoIlegible(pdf_sin_modelo)
         otros = " ".join(a for a in cot.avisos_lectura if not a.startswith(_SIN_TABLA))
         raise ArchivoIlegible(
             f"{_SIN_TABLA} en {nombre_archivo}. Se espera una tabla con encabezados de "

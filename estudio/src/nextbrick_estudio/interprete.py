@@ -59,5 +59,5 @@ class InterpreteLLM:
 
 def crear_interprete(modelo: str) -> Interprete | None:
     """Con clave, el intérprete real; sin clave (o sin SDK), None: todo sigue sin modelo."""
-    llm = crear_cliente(modelo, timeout=30.0)
+    llm = crear_cliente(modelo)
     return InterpreteLLM(llm) if llm is not None else None

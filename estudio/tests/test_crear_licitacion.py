@@ -178,3 +178,37 @@ def test_limite_de_creaciones_por_ip(uf: ValorUF) -> None:
     cliente = _cliente(crear_servicio_demo(uf=uf), LimitePorIP(maximo=2))
     assert [_crear(cliente).status_code for _ in range(3)] == [201, 201, 429]
     assert licitaciones_creadas.MAX_CREACIONES_POR_MINUTO == 5
+
+
+def test_crear_y_borrar_quedan_en_la_auditoria_con_su_autor(cliente: TestClient) -> None:
+    creada = cliente.post(f"{BASE}/licitaciones", data={**CAMPOS, "autor": "NDV"},
+                          files={"itemizado": ("itemizado.csv", ITEMIZADO.read_bytes(),
+                                               "text/csv")})
+    assert creada.status_code == 201
+    lic = creada.json()["id"]
+    assert cliente.request("DELETE", f"{BASE}/licitaciones/{lic}",
+                           headers={"X-Autor": "FM"}).status_code == 200
+    eventos = [e for e in cliente.get(f"{BASE}/auditoria").json() if e["licitacion_id"] == lic]
+    assert [(e["accion"], e["autor"]) for e in eventos] == [
+        ("crear_licitacion", "NDV"), ("borrar_licitacion", "FM")]
+    assert eventos[0]["despues"]["nombre"] == CAMPOS["nombre"]
+    assert eventos[1]["antes"]["nombre"] == CAMPOS["nombre"]
+
+
+def test_borrar_con_autor_en_el_cuerpo_y_sin_autor_queda_sin_nombre(cliente: TestClient) -> None:
+    a = _crear(cliente).json()["id"]
+    b = _crear(cliente, nombre="Otra licitación").json()["id"]
+    assert cliente.request("DELETE", f"{BASE}/licitaciones/{a}",
+                           json={"autor": "GB"}).status_code == 200
+    assert cliente.delete(f"{BASE}/licitaciones/{b}").status_code == 200
+    autores = {(e["licitacion_id"], e["accion"]): e["autor"]
+               for e in cliente.get(f"{BASE}/auditoria").json()}
+    assert autores[(a, "crear_licitacion")] == "sin nombre"
+    assert autores[(a, "borrar_licitacion")] == "GB"
+    assert autores[(b, "borrar_licitacion")] == "sin nombre"
+
+
+def test_borrar_una_demo_no_deja_evento(cliente: TestClient) -> None:
+    assert cliente.delete(f"{BASE}/licitaciones/{LICITACION}").status_code == 403
+    assert not [e for e in cliente.get(f"{BASE}/auditoria").json()
+                if e["accion"] == "borrar_licitacion"]

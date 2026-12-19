@@ -174,7 +174,8 @@ def test_anthropic_mantiene_la_llamada_de_siempre() -> None:
     assert estructurado(None, "hola", Salida, cliente=ClaudeLLM(falso, "claude-opus-5-5")) == Salida(texto="ok")
     (llamada,) = falso.llamadas
     assert llamada == {"model": "claude-opus-5-5", "max_tokens": 2000, "output_config": {"effort": "low"},
-                       "messages": [{"role": "user", "content": "hola"}], "output_format": Salida}
+                       "messages": [{"role": "user", "content": "hola"}], "output_format": Salida,
+                       "timeout": 12.0}
 
 
 def test_anthropic_negativa_devuelve_none() -> None:

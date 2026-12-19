@@ -175,7 +175,7 @@ def redactor_por_defecto() -> RedactorLLM | None:
 def llm_por_defecto() -> ClienteLLM | None:
     """Resume las respuestas de los oferentes; sin clave, None (primeras líneas)."""
     repositorio_por_defecto()
-    return crear_cliente(cargar_recursos().config.modelo, timeout=30.0)
+    return crear_cliente(cargar_recursos().config.modelo)
 
 
 @lru_cache(maxsize=1)
