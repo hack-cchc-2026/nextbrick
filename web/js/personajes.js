@@ -62,7 +62,7 @@ export const CUADRILLA = [
     mira: 'Quién está ofertando.',
     fuente: 'El cierre de contratos anteriores: aumentos de obra y atrasos.',
     avisa: 'Cuando el historial del proveedor cambia la lectura de su oferta.' },
-  { id: 'dell', nombre: 'Dell', rol: 'Pondera y recomienda', color: '#101014', fondo: '#EDECE6',
+  { id: 'dell', nombre: 'Dell', rol: 'Pondera y recomienda', color: '#101014', fondo: '#CCCED6',
     pasos: ['06'], tipos: null, haciendo: 'Ponderando con tu criterio',
     mira: 'Lo que encontraron los otros cuatro.',
     fuente: 'Los criterios que el mandante fijó para esta obra.',
