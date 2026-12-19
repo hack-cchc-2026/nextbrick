@@ -65,8 +65,8 @@ const PASOS = [
   { id: 'cady', sel: ['#muelle .m[data-id="cady"]'], titulo: 'Después de adjudicar: Cady',
     texto: 'Cady toma la vivienda adjudicada y la pone en el lote. Revisa el plan regulador, la OGUC y la aprobación Minvu, te muestra el plano y te deja descargar el DXF.',
     aprende: 'Cuando algo hay que confirmarlo con la Dirección de Obras, Cady lo dice en vez de suponerlo.' },
-  { id: 'fin', sel: ['#armandoBtn'], titulo: 'Listo. Ya puedes partir.',
-    texto: 'Empieza por la primera decisión que te espera. Si te pierdes, haz clic en «Armando» aquí arriba y te vuelvo a mostrar todo.',
+  { id: 'fin', sel: ['#armandoBtn', '#masBtn'], titulo: 'Listo. Ya puedes partir.',
+    texto: 'Empieza por la primera decisión que te espera. Si te pierdes, haz clic en «Armando» aquí arriba (en el teléfono, dentro de «⋯») y te vuelvo a mostrar todo.',
     aprende: '«↻ Repetir» vuelve a mostrar la llegada de las cotizaciones desde cero.' }
 ];
 

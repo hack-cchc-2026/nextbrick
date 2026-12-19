@@ -61,6 +61,7 @@ export default async function integral(t) {
   // adjudicar con Integral
   const nAdj = adjudicaciones().length, nPedAdj = pedidos.filter(p => p.endsWith('/adjudicacion')).length;
   boton('Adjudicar').click();
+  boton('Sí, adjudicar').click();   // adjudicar pide confirmación
   await hasta(() => E().querySelector('.resp'), 4000, 'adjudicación con Integral');
   check(E().querySelector('.resp').textContent.startsWith(`Adjudicado a ${osI[0].oferente}`) && $('sumar').hidden, 'adjudica con Integral; ya no se ofrece sumar');
   if (MOCK) {

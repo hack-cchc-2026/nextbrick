@@ -212,6 +212,7 @@ export default async function llegada(t) {
     check(valorDe('aQuien') === 'Aqua Montaje' && cambios.v === 3, 'oferente: de vuelta a Aqua Montaje con el teclado');
   }
   boton('Adjudicar').click();
+  boton('Sí, adjudicar').click();   // adjudicar pide confirmación
   check($('aQuien')?.disabled, 'al adjudicar, el selector queda deshabilitado mientras responde');
   await hasta(() => E().querySelector('.resp'), 3000, 'adjudicación');
   check(E().querySelector('.resp').textContent.startsWith('Adjudicado a Aqua Montaje, a tu nombre.'), 'adjudica al elegido');

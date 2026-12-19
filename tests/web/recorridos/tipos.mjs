@@ -157,6 +157,7 @@ export default async function tipos(t) {
   // adjudicar, un cierre de contrato y «Repetir la llegada»: el registro cuenta que se borró el cierre
   await hasta(() => $('aQuien'), 8000, 'Dell para adjudicar');
   boton('Adjudicar').click();
+  boton('Sí, adjudicar').click();   // adjudicar pide confirmación
   await hasta(() => boton('Ahora, ¿cabe en el lote? →'), 8000, 'adjudicada');
   const adj = (await apiDirecta(`/licitaciones/${LE}`)).adjudicacion.oferente;
   const dd = n => String(n).padStart(2, '0'), d = new Date(Date.now() - 9 * 864e5);

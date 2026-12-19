@@ -427,3 +427,33 @@ html,body{height:100dvh}
 #armando .arm-puntos{display:flex;gap:4px;width:100%}
 #armando .arm-puntos i{width:7px;height:7px;border-radius:50%;background:var(--linea)}
 #armando .arm-puntos i.on{background:#C4502F;width:18px;border-radius:4px}
+
+/* Revisión UX (gabriela/ux-mejoras) */
+/* Antes de adjudicar: cuántas decisiones quedan y la confirmación con el nombre del oferente. */
+.aviso-pend{margin-top:22px;padding:12px 14px;border-radius:12px;background:#FFF4D6;border-left:4px solid #F2A900;font-size:15.5px;max-width:62ch}
+.aviso-pend .saltar{border:0;background:none;text-decoration:underline;font-weight:600;padding:0;margin-left:4px;font-size:inherit}
+.conf-adj{margin-top:14px;padding:14px 16px;border-radius:14px;border:2px solid var(--tinta);background:var(--blanco);max-width:62ch}
+.conf-adj .acc{margin-top:12px}
+.conf-adj .acc button{padding:10px 20px;font-size:16px}
+.conf-adj .acc button.si{color:var(--blanco)}
+/* La lectura dudosa se ve: es lo que más pesa para confirmar o corregir. */
+.ev-dudosa{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:6px;margin-top:8px;padding:6px 12px;border-radius:12px;background:#FFF4D6;border:1.5px solid #B07A00;font-size:14px}
+.ev-dudosa b{color:#7A4F00;text-transform:uppercase;font-size:12px;letter-spacing:.05em}
+/* Menú «⋯»: en escritorio no existe (sus botones se ven como siempre); en teléfono, desplegable. */
+#masMenu{display:contents}
+#masBtn{display:none}
+@media (max-width:760px){
+  .top>span:last-child{position:relative}
+  #masBtn{display:inline-block;margin-left:auto;text-decoration:none;font-size:22px;line-height:1;padding:2px 10px;border:1.5px solid var(--linea);border-radius:999px}
+  #masMenu{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:50;flex-direction:column;align-items:flex-start;gap:12px;padding:14px 18px;background:var(--blanco);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+  .mas-abierto #masMenu{display:flex}
+  #masMenu button{margin:0}
+  #masMenu button[hidden]{display:none}
+  /* Sin barra fija (regla de tests/web/recorridos/telefono.mjs): los botones suben porque el título y el personaje se
+     achican y la cabecera ya no ocupa cuatro líneas. */
+  .dice h1{font-size:25px;line-height:1.08;margin:6px 0 10px}
+  .dice>p{font-size:16px}
+  .lado .mono{width:84px}
+  .acc{margin-top:16px}
+  .acc button{padding:10px 18px;font-size:16px}
+}

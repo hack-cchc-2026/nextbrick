@@ -11,6 +11,10 @@ const mapa = (de, flecha, a) =>
   `<div class="ev ev-mapa"><span class="ev-de">${esc(de)}</span><span class="ev-fl">${esc(flecha)}</span><span class="ev-a">${esc(a)}</span></div>`;
 
 const nota = txt => txt ? `<div class="ev-nota">${esc(txt)}</div>` : '';
+/* Bajo este umbral la lectura se marca en color: es lo que más pesa para confirmar o corregir. */
+const DUDOSA = 0.6;
+const dudosa = c => c != null && c < DUDOSA
+  ? `<div class="ev-dudosa"><b>Lectura dudosa</b> Uni está ${num(Math.round(c * 100))} % segura: revisa la fila antes de confirmar.</div>` : '';
 
 const urlSegura = u => (typeof u === 'string' && /^https?:\/\//i.test(u) ? u : null);
 export const enlace = (texto, url) => {
@@ -76,8 +80,8 @@ export function evidencia(h) {
   switch (h.tipo) {
     case 'codigo_dudoso':
       if (!h.codigo) return mapa(h.texto_original, 'no calza con', 'ninguna partida');
-      return mapa(h.texto_original, 'la leí como', h.codigo) +
-        nota([h.partida_nombre, h.confianza != null ? `seguridad de la lectura: ${num(Math.round(h.confianza * 100))} %` : null].filter(Boolean).join(' · '));
+      return mapa(h.texto_original, 'la leí como', h.codigo) + dudosa(h.confianza) +
+        nota([h.partida_nombre, h.confianza != null && h.confianza >= DUDOSA ? `seguridad de la lectura: ${num(Math.round(h.confianza * 100))} %` : null].filter(Boolean).join(' · '));
     case 'global_sin_desglose': return mapa(`1 GL · ${clp(h.valor)}`, 'el itemizado pide', `${num(h.referencia)} ${h.unidad}`);
     case 'precio_fuera_de_rango': return precio(h);
     case 'ficha_proveedor': return historial(h);
