@@ -71,6 +71,9 @@ Contrato entre los datos (`cad/data/`) y el motor (`cad/src/nextbrick_cad/`). Qu
 ```
 
 - `distanciamiento` y `rasante`: `{"tipo": "oguc"}` cuando el plan remite a la OGUC, `{"tipo": "valor", "metros": 8.0}` o `{"tipo": "valor", "grados": 60}` cuando fija uno propio, `null` sin dato.
+- **Rasante y distanciamiento en `null` no son «sin dato» para el motor:** la OGUC (art. 2.6.3) rige siempre que el plan no fije algo propio, así que el motor aplica la OGUC y lo dice en la frase («geoide no trae un valor propio del plan; se aplica la OGUC»). El dato se guarda en `null` igual.
+- `altura_max_pisos` suele venir en `null` (geoide no tiene ese campo). Si hay `altura_max_m`, el chequeo de altura se hace en metros y no cuenta como dato faltante.
+- `densidad_hab_ha` es **densidad bruta** en las cuatro comunas.
 - `vivienda_permitida`: `true`/`false` leyendo los usos; `null` si el texto no permite decidir.
 - `crudo` conserva los atributos originales tal cual.
 
@@ -133,7 +136,28 @@ Forma común: `{"version": "...", "fuente": {...}, "datos": {...}}`.
 
 ## `data/handoff/ejemplo-pasos-01-06.json` — lo que viene de los pasos 01–06
 
-La forma de la sección 3 de la nota de diseño: `licitaciones[]`, `precios_uf[]` (`codigo_nb`, `region`, `fecha`, `uf_por_unidad`, `unidad`, `fuente`) y `pesos_mandante`. Todo ficticio hasta acordar el contrato con Nico.
+Forma acordada con Nico el 18-dic (su diseño de los pasos 01–06; la versión cerrada quedará en `docs/contrato-pasos-01-06.json`). Los datos de ejemplo son ficticios.
+
+```json
+{
+  "licitacion": { "id": "…", "nombre": "…", "region": "05", "comuna": "El Quisco" },
+  "proyecto_tipo": { "codigo_vit": "…", "nombre": "Pequeño Condominio 3 pisos", "unidades": 3 },
+  "uf_del_dia": { "fecha": "2026-12-18", "valor_clp": 0.0, "fuente": "mindicador.cl" },
+  "precios_uf": [
+    { "codigo_nb": "NB-FUN-…", "region": "05", "unidad": "m3",
+      "uf_por_unidad": 0.0, "n_registros": 5, "historia_insuficiente": false,
+      "fuentes": ["cotización / contrato …"] }
+  ],
+  "pesos_mandante": { "productividad": 40, "cadena_de_valor": 30, "seguridad": 10,
+                      "trabajadores": 10, "medio_ambiente": 10 }
+}
+```
+
+- `precios_uf` es una lista, un precio por código y región. `uf_por_unidad` es la mediana histórica.
+- Con `historia_insuficiente: true` (menos de 3 registros) **no se costea** con ese precio: el costo queda en `null` y se dice «historia de precios insuficiente».
+- `proyecto_tipo` se carga al crear la licitación; no sale de las cotizaciones.
+- `pesos_mandante`: los pilares CChC, pendiente de decisión del equipo. El motor acepta cualquier conjunto de claves que sume 100.
+- Código NextBrick: `NB-SISTEMA-MATERIAL-DIMENSIÓN` (p. ej. `NB-ALC-PVC-110`). **Unidades con un solo vocabulario: `m`, `m2`, `m3`, `un`, `kg`, `gl`.** Esto vale también para `partidas_nb` en `alternativas.json`.
 
 ## Resultados del motor
 
