@@ -1,0 +1,146 @@
+Histórico de precios pagados (FICTICIO - kit de pruebas NextBrick);;;;;;;;
+fecha;region;rut_proveedor;obra;codigo;descripcion;unidad;precio_unitario;moneda
+2025-03-14;08;76.111.305-4;Edificio Lomas de Chepe;NB-SAN-APO-001;Agua potable fría y caliente (PPR) por departamento;un;54,126;UF
+2025-08-22;08;77.222.418-4;Condominio Andalién;NB-SAN-APO-001;Agua potable fría y caliente (PPR) por departamento;un;55,242;UF
+2026-01-19;08;76.333.529-1;Torre Collao;NB-SAN-APO-001;Agua potable fría y caliente (PPR) por departamento;un;56,358;UF
+2026-06-30;08;77.444.632-K;Condominio Hualqui Alto;NB-SAN-APO-001;Agua potable fría y caliente (PPR) por departamento;un;57,474;UF
+2025-03-14;08;76.111.305-4;Edificio Lomas de Chepe;NB-SAN-ALC-001;Alcantarillado y ventilaciones (PVC sanitario) por departamento;un;33,174;UF
+2025-08-22;08;77.222.418-4;Condominio Andalién;NB-SAN-ALC-001;Alcantarillado y ventilaciones (PVC sanitario) por departamento;un;33,858;UF
+2026-01-19;08;76.333.529-1;Torre Collao;NB-SAN-ALC-001;Alcantarillado y ventilaciones (PVC sanitario) por departamento;un;34,542;UF
+2026-06-30;08;77.444.632-K;Condominio Hualqui Alto;NB-SAN-ALC-001;Alcantarillado y ventilaciones (PVC sanitario) por departamento;un;35,226;UF
+2025-03-14;08;76.111.305-4;Edificio Lomas de Chepe;NB-SAN-ALL-001;Aguas lluvias (bajadas, canaletas, drenes);gl;148,41;UF
+2025-08-22;08;77.222.418-4;Condominio Andalién;NB-SAN-ALL-001;Aguas lluvias (bajadas, canaletas, drenes);gl;151,47;UF
+2026-01-19;08;76.333.529-1;Torre Collao;NB-SAN-ALL-001;Aguas lluvias (bajadas, canaletas, drenes);gl;154,53;UF
+2026-06-30;08;77.444.632-K;Condominio Hualqui Alto;NB-SAN-ALL-001;Aguas lluvias (bajadas, canaletas, drenes);gl;157,59;UF
+2025-03-14;08;76.111.305-4;Edificio Lomas de Chepe;NB-SAN-GAS-001;Red de gas natural interior y medidores;un;20,952;UF
+2025-08-22;08;77.222.418-4;Condominio Andalién;NB-SAN-GAS-001;Red de gas natural interior y medidores;un;21,384;UF
+2026-01-19;08;76.333.529-1;Torre Collao;NB-SAN-GAS-001;Red de gas natural interior y medidores;un;21,816;UF
+2026-06-30;08;77.444.632-K;Condominio Hualqui Alto;NB-SAN-GAS-001;Red de gas natural interior y medidores;un;22,248;UF
+2025-03-14;08;76.111.305-4;Edificio Lomas de Chepe;NB-SAN-CAL-011;Calefont ionizado 11 L tiro forzado;un;8,2935;UF
+2025-08-22;08;77.222.418-4;Condominio Andalién;NB-SAN-CAL-011;Calefont ionizado 11 L tiro forzado;un;8,4645;UF
+2026-01-19;08;76.333.529-1;Torre Collao;NB-SAN-CAL-011;Calefont ionizado 11 L tiro forzado;un;8,6355;UF
+2026-06-30;08;77.444.632-K;Condominio Hualqui Alto;NB-SAN-CAL-011;Calefont ionizado 11 L tiro forzado;un;8,8065;UF
+2025-03-14;08;76.111.305-4;Edificio Lomas de Chepe;NB-ELE-INT-001;Instalación eléctrica interior por departamento (tablero, circuitos, artefactos);un;50,634;UF
+2025-08-22;08;77.222.418-4;Condominio Andalién;NB-ELE-INT-001;Instalación eléctrica interior por departamento (tablero, circuitos, artefactos);un;51,678;UF
+2026-01-19;08;76.333.529-1;Torre Collao;NB-ELE-INT-001;Instalación eléctrica interior por departamento (tablero, circuitos, artefactos);un;52,722;UF
+2026-06-30;08;77.444.632-K;Condominio Hualqui Alto;NB-ELE-INT-001;Instalación eléctrica interior por departamento (tablero, circuitos, artefactos);un;53,766;UF
+2025-03-14;08;76.111.305-4;Edificio Lomas de Chepe;NB-ELE-SCO-001;Servicios comunes: alumbrado, TDA, tablero general y fuerza;gl;419,04;UF
+2025-08-22;08;77.222.418-4;Condominio Andalién;NB-ELE-SCO-001;Servicios comunes: alumbrado, TDA, tablero general y fuerza;gl;427,68;UF
+2026-01-19;08;76.333.529-1;Torre Collao;NB-ELE-SCO-001;Servicios comunes: alumbrado, TDA, tablero general y fuerza;gl;436,32;UF
+2026-06-30;08;77.444.632-K;Condominio Hualqui Alto;NB-ELE-SCO-001;Servicios comunes: alumbrado, TDA, tablero general y fuerza;gl;444,96;UF
+2025-03-14;08;76.111.305-4;Edificio Lomas de Chepe;NB-ELE-CDE-001;Corrientes débiles: citofonía IP, CCTV, datos y TV;un;13,095;UF
+2025-08-22;08;77.222.418-4;Condominio Andalién;NB-ELE-CDE-001;Corrientes débiles: citofonía IP, CCTV, datos y TV;un;13,365;UF
+2026-01-19;08;76.333.529-1;Torre Collao;NB-ELE-CDE-001;Corrientes débiles: citofonía IP, CCTV, datos y TV;un;13,635;UF
+2026-06-30;08;77.444.632-K;Condominio Hualqui Alto;NB-ELE-CDE-001;Corrientes débiles: citofonía IP, CCTV, datos y TV;un;13,905;UF
+2025-03-14;08;76.111.305-4;Edificio Lomas de Chepe;NB-ELE-EMP-001;Empalme definitivo y medidores (incluye aporte a distribuidora);gl;331,74;UF
+2025-08-22;08;77.222.418-4;Condominio Andalién;NB-ELE-EMP-001;Empalme definitivo y medidores (incluye aporte a distribuidora);gl;338,58;UF
+2026-01-19;08;76.333.529-1;Torre Collao;NB-ELE-EMP-001;Empalme definitivo y medidores (incluye aporte a distribuidora);gl;345,42;UF
+2026-06-30;08;77.444.632-K;Condominio Hualqui Alto;NB-ELE-EMP-001;Empalme definitivo y medidores (incluye aporte a distribuidora);gl;352,26;UF
+2025-03-14;13;76.111.305-4;Edificio Plaza Egaña;NB-SAN-APO-001;Agua potable fría y caliente (PPR) por departamento;un;67,9;UF
+2025-08-22;13;77.222.418-4;Torre Irarrázaval;NB-SAN-APO-001;Agua potable fría y caliente (PPR) por departamento;un;69,3;UF
+2026-01-19;13;76.333.529-1;Edificio Los Jardines;NB-SAN-APO-001;Agua potable fría y caliente (PPR) por departamento;un;70,7;UF
+2026-06-30;13;77.444.632-K;Condominio Quilín;NB-SAN-APO-001;Agua potable fría y caliente (PPR) por departamento;un;72,1;UF
+2025-03-14;13;76.111.305-4;Edificio Plaza Egaña;NB-SAN-ALC-001;Alcantarillado y ventilaciones (PVC sanitario) por departamento;un;40,74;UF
+2025-08-22;13;77.222.418-4;Torre Irarrázaval;NB-SAN-ALC-001;Alcantarillado y ventilaciones (PVC sanitario) por departamento;un;41,58;UF
+2026-01-19;13;76.333.529-1;Edificio Los Jardines;NB-SAN-ALC-001;Alcantarillado y ventilaciones (PVC sanitario) por departamento;un;42,42;UF
+2026-06-30;13;77.444.632-K;Condominio Quilín;NB-SAN-ALC-001;Alcantarillado y ventilaciones (PVC sanitario) por departamento;un;43,26;UF
+2025-03-14;13;76.111.305-4;Edificio Plaza Egaña;NB-SAN-ALL-001;Aguas lluvias (bajadas, canaletas, drenes);gl;543,2;UF
+2025-08-22;13;77.222.418-4;Torre Irarrázaval;NB-SAN-ALL-001;Aguas lluvias (bajadas, canaletas, drenes);gl;554,4;UF
+2026-01-19;13;76.333.529-1;Edificio Los Jardines;NB-SAN-ALL-001;Aguas lluvias (bajadas, canaletas, drenes);gl;565,6;UF
+2026-06-30;13;77.444.632-K;Condominio Quilín;NB-SAN-ALL-001;Aguas lluvias (bajadas, canaletas, drenes);gl;576,8;UF
+2025-03-14;13;76.111.305-4;Edificio Plaza Egaña;NB-SAN-GAS-001;Red de gas natural interior y medidores;un;23,28;UF
+2025-08-22;13;77.222.418-4;Torre Irarrázaval;NB-SAN-GAS-001;Red de gas natural interior y medidores;un;23,76;UF
+2026-01-19;13;76.333.529-1;Edificio Los Jardines;NB-SAN-GAS-001;Red de gas natural interior y medidores;un;24,24;UF
+2026-06-30;13;77.444.632-K;Condominio Quilín;NB-SAN-GAS-001;Red de gas natural interior y medidores;un;24,72;UF
+2025-03-14;13;76.111.305-4;Edificio Plaza Egaña;NB-SAN-CAL-011;Calefont ionizado 11 L tiro forzado;un;9,215;UF
+2025-08-22;13;77.222.418-4;Torre Irarrázaval;NB-SAN-CAL-011;Calefont ionizado 11 L tiro forzado;un;9,405;UF
+2026-01-19;13;76.333.529-1;Edificio Los Jardines;NB-SAN-CAL-011;Calefont ionizado 11 L tiro forzado;un;9,595;UF
+2026-06-30;13;77.444.632-K;Condominio Quilín;NB-SAN-CAL-011;Calefont ionizado 11 L tiro forzado;un;9,785;UF
+2025-03-14;13;76.111.305-4;Edificio Plaza Egaña;NB-SAN-BOM-001;Sala de bombas: estanque acumulación + equipo presurizador;gl;2.522;UF
+2025-08-22;13;77.222.418-4;Torre Irarrázaval;NB-SAN-BOM-001;Sala de bombas: estanque acumulación + equipo presurizador;gl;2.574;UF
+2026-01-19;13;76.333.529-1;Edificio Los Jardines;NB-SAN-BOM-001;Sala de bombas: estanque acumulación + equipo presurizador;gl;2.626;UF
+2026-06-30;13;77.444.632-K;Condominio Quilín;NB-SAN-BOM-001;Sala de bombas: estanque acumulación + equipo presurizador;gl;2.678;UF
+2025-03-14;13;76.111.305-4;Edificio Plaza Egaña;NB-SAN-INC-001;Red húmeda y red seca contra incendio;gl;1.649;UF
+2025-08-22;13;77.222.418-4;Torre Irarrázaval;NB-SAN-INC-001;Red húmeda y red seca contra incendio;gl;1.683;UF
+2026-01-19;13;76.333.529-1;Edificio Los Jardines;NB-SAN-INC-001;Red húmeda y red seca contra incendio;gl;1.717;UF
+2026-06-30;13;77.444.632-K;Condominio Quilín;NB-SAN-INC-001;Red húmeda y red seca contra incendio;gl;1.751;UF
+2025-03-14;13;76.111.305-4;Edificio Plaza Egaña;NB-SAN-PEL-001;Planta elevadora de aguas servidas subterráneo;gl;601,4;UF
+2025-08-22;13;77.222.418-4;Torre Irarrázaval;NB-SAN-PEL-001;Planta elevadora de aguas servidas subterráneo;gl;613,8;UF
+2026-01-19;13;76.333.529-1;Edificio Los Jardines;NB-SAN-PEL-001;Planta elevadora de aguas servidas subterráneo;gl;626,2;UF
+2026-06-30;13;77.444.632-K;Condominio Quilín;NB-SAN-PEL-001;Planta elevadora de aguas servidas subterráneo;gl;638,6;UF
+2025-03-14;13;76.111.305-4;Edificio Plaza Egaña;NB-TER-TAB-001;Tabiquería metalcon/volcometal con yeso-cartón (RH en zonas húmedas);m2;0,6768;UF
+2025-08-22;13;77.222.418-4;Torre Irarrázaval;NB-TER-TAB-001;Tabiquería metalcon/volcometal con yeso-cartón (RH en zonas húmedas);m2;0,6907;UF
+2026-01-19;13;76.333.529-1;Edificio Los Jardines;NB-TER-TAB-001;Tabiquería metalcon/volcometal con yeso-cartón (RH en zonas húmedas);m2;0,7047;UF
+2026-06-30;13;77.444.632-K;Condominio Quilín;NB-TER-TAB-001;Tabiquería metalcon/volcometal con yeso-cartón (RH en zonas húmedas);m2;0,7186;UF
+2025-03-14;13;76.111.305-4;Edificio Plaza Egaña;NB-TER-ENL-001;Enlucido de losas y pintura látex cielos;m2;0,4656;UF
+2025-08-22;13;77.222.418-4;Torre Irarrázaval;NB-TER-ENL-001;Enlucido de losas y pintura látex cielos;m2;0,4752;UF
+2026-01-19;13;76.333.529-1;Edificio Los Jardines;NB-TER-ENL-001;Enlucido de losas y pintura látex cielos;m2;0,4848;UF
+2026-06-30;13;77.444.632-K;Condominio Quilín;NB-TER-ENL-001;Enlucido de losas y pintura látex cielos;m2;0,4944;UF
+2025-03-14;13;76.111.305-4;Edificio Plaza Egaña;NB-TER-CFA-001;Cielo falso yeso-cartón RH en baños y cocinas;m2;1,1155;UF
+2025-08-22;13;77.222.418-4;Torre Irarrázaval;NB-TER-CFA-001;Cielo falso yeso-cartón RH en baños y cocinas;m2;1,1385;UF
+2026-01-19;13;76.333.529-1;Edificio Los Jardines;NB-TER-CFA-001;Cielo falso yeso-cartón RH en baños y cocinas;m2;1,1615;UF
+2026-06-30;13;77.444.632-K;Condominio Quilín;NB-TER-CFA-001;Cielo falso yeso-cartón RH en baños y cocinas;m2;1,1845;UF
+2025-03-14;13;76.111.305-4;Edificio Plaza Egaña;NB-TER-POR-060;Porcelanato 60x60 en zonas húmedas;m2;1,6975;UF
+2025-08-22;13;77.222.418-4;Torre Irarrázaval;NB-TER-POR-060;Porcelanato 60x60 en zonas húmedas;m2;1,7325;UF
+2026-01-19;13;76.333.529-1;Edificio Los Jardines;NB-TER-POR-060;Porcelanato 60x60 en zonas húmedas;m2;1,7675;UF
+2026-06-30;13;77.444.632-K;Condominio Quilín;NB-TER-POR-060;Porcelanato 60x60 en zonas húmedas;m2;1,8025;UF
+2025-03-14;13;76.111.305-4;Edificio Plaza Egaña;NB-TER-PFL-001;Piso fotolaminado sobre manto acústico en recintos secos;m2;1,1155;UF
+2025-08-22;13;77.222.418-4;Torre Irarrázaval;NB-TER-PFL-001;Piso fotolaminado sobre manto acústico en recintos secos;m2;1,1385;UF
+2026-01-19;13;76.333.529-1;Edificio Los Jardines;NB-TER-PFL-001;Piso fotolaminado sobre manto acústico en recintos secos;m2;1,1615;UF
+2026-06-30;13;77.444.632-K;Condominio Quilín;NB-TER-PFL-001;Piso fotolaminado sobre manto acústico en recintos secos;m2;1,1845;UF
+2025-03-14;13;76.111.305-4;Edificio Plaza Egaña;NB-TER-POR-001;Porcelanato en pasillos y hall de acceso;m2;1,6975;UF
+2025-08-22;13;77.222.418-4;Torre Irarrázaval;NB-TER-POR-001;Porcelanato en pasillos y hall de acceso;m2;1,7325;UF
+2026-01-19;13;76.333.529-1;Edificio Los Jardines;NB-TER-POR-001;Porcelanato en pasillos y hall de acceso;m2;1,7675;UF
+2026-06-30;13;77.444.632-K;Condominio Quilín;NB-TER-POR-001;Porcelanato en pasillos y hall de acceso;m2;1,8025;UF
+2025-03-14;13;76.111.305-4;Edificio Plaza Egaña;NB-TER-CER-001;Revestimiento cerámico muros de baños h=2,0 m;m2;1,4065;UF
+2025-08-22;13;77.222.418-4;Torre Irarrázaval;NB-TER-CER-001;Revestimiento cerámico muros de baños h=2,0 m;m2;1,4355;UF
+2026-01-19;13;76.333.529-1;Edificio Los Jardines;NB-TER-CER-001;Revestimiento cerámico muros de baños h=2,0 m;m2;1,4645;UF
+2026-06-30;13;77.444.632-K;Condominio Quilín;NB-TER-CER-001;Revestimiento cerámico muros de baños h=2,0 m;m2;1,4935;UF
+2025-03-14;13;76.111.305-4;Edificio Plaza Egaña;NB-TER-PIN-001;Pintura interior muros (esmalte al agua);m2;0,2619;UF
+2025-08-22;13;77.222.418-4;Torre Irarrázaval;NB-TER-PIN-001;Pintura interior muros (esmalte al agua);m2;0,2673;UF
+2026-01-19;13;76.333.529-1;Edificio Los Jardines;NB-TER-PIN-001;Pintura interior muros (esmalte al agua);m2;0,2727;UF
+2026-06-30;13;77.444.632-K;Condominio Quilín;NB-TER-PIN-001;Pintura interior muros (esmalte al agua);m2;0,2781;UF
+2025-03-14;13;76.111.305-4;Edificio Plaza Egaña;NB-TER-FAC-001;Fachada: pasta, imprimante y pintura elastomérica;m2;0,9215;UF
+2025-08-22;13;77.222.418-4;Torre Irarrázaval;NB-TER-FAC-001;Fachada: pasta, imprimante y pintura elastomérica;m2;0,9405;UF
+2026-01-19;13;76.333.529-1;Edificio Los Jardines;NB-TER-FAC-001;Fachada: pasta, imprimante y pintura elastomérica;m2;0,9595;UF
+2026-06-30;13;77.444.632-K;Condominio Quilín;NB-TER-FAC-001;Fachada: pasta, imprimante y pintura elastomérica;m2;0,9785;UF
+2025-03-14;13;76.111.305-4;Edificio Plaza Egaña;NB-TER-VEN-001;Ventanas PVC termopanel con quincallería;m2;6,596;UF
+2025-08-22;13;77.222.418-4;Torre Irarrázaval;NB-TER-VEN-001;Ventanas PVC termopanel con quincallería;m2;6,732;UF
+2026-01-19;13;76.333.529-1;Edificio Los Jardines;NB-TER-VEN-001;Ventanas PVC termopanel con quincallería;m2;6,868;UF
+2026-06-30;13;77.444.632-K;Condominio Quilín;NB-TER-VEN-001;Ventanas PVC termopanel con quincallería;m2;7,004;UF
+2025-03-14;13;76.111.305-4;Edificio Plaza Egaña;NB-TER-PAC-001;Puerta de acceso departamento (madera sólida, cerradura de seguridad);un;10,185;UF
+2025-08-22;13;77.222.418-4;Torre Irarrázaval;NB-TER-PAC-001;Puerta de acceso departamento (madera sólida, cerradura de seguridad);un;10,395;UF
+2026-01-19;13;76.333.529-1;Edificio Los Jardines;NB-TER-PAC-001;Puerta de acceso departamento (madera sólida, cerradura de seguridad);un;10,605;UF
+2026-06-30;13;77.444.632-K;Condominio Quilín;NB-TER-PAC-001;Puerta de acceso departamento (madera sólida, cerradura de seguridad);un;10,815;UF
+2025-03-14;13;76.111.305-4;Edificio Plaza Egaña;NB-TER-PIT-001;Puertas interiores (MDF, marco y quincallería);un;4,656;UF
+2025-08-22;13;77.222.418-4;Torre Irarrázaval;NB-TER-PIT-001;Puertas interiores (MDF, marco y quincallería);un;4,752;UF
+2026-01-19;13;76.333.529-1;Edificio Los Jardines;NB-TER-PIT-001;Puertas interiores (MDF, marco y quincallería);un;4,848;UF
+2026-06-30;13;77.444.632-K;Condominio Quilín;NB-TER-PIT-001;Puertas interiores (MDF, marco y quincallería);un;4,944;UF
+2025-03-14;13;76.111.305-4;Edificio Plaza Egaña;NB-TER-MCO-001;Muebles de cocina (base + mural, cubierta cuarzo);ml;9,7;UF
+2025-08-22;13;77.222.418-4;Torre Irarrázaval;NB-TER-MCO-001;Muebles de cocina (base + mural, cubierta cuarzo);ml;9,9;UF
+2026-01-19;13;76.333.529-1;Edificio Los Jardines;NB-TER-MCO-001;Muebles de cocina (base + mural, cubierta cuarzo);ml;10,1;UF
+2026-06-30;13;77.444.632-K;Condominio Quilín;NB-TER-MCO-001;Muebles de cocina (base + mural, cubierta cuarzo);ml;10,3;UF
+2025-03-14;13;76.111.305-4;Edificio Plaza Egaña;NB-TER-CLO-001;Closets en dormitorios;un;13,58;UF
+2025-08-22;13;77.222.418-4;Torre Irarrázaval;NB-TER-CLO-001;Closets en dormitorios;un;13,86;UF
+2026-01-19;13;76.333.529-1;Edificio Los Jardines;NB-TER-CLO-001;Closets en dormitorios;un;14,14;UF
+2026-06-30;13;77.444.632-K;Condominio Quilín;NB-TER-CLO-001;Closets en dormitorios;un;14,42;UF
+2025-03-14;13;76.111.305-4;Edificio Plaza Egaña;NB-TER-ART-001;Artefactos sanitarios y grifería (set por baño);un;14,55;UF
+2025-08-22;13;77.222.418-4;Torre Irarrázaval;NB-TER-ART-001;Artefactos sanitarios y grifería (set por baño);un;14,85;UF
+2026-01-19;13;76.333.529-1;Edificio Los Jardines;NB-TER-ART-001;Artefactos sanitarios y grifería (set por baño);un;15,15;UF
+2026-06-30;13;77.444.632-K;Condominio Quilín;NB-TER-ART-001;Artefactos sanitarios y grifería (set por baño);un;15,45;UF
+2025-03-14;13;76.111.305-4;Edificio Plaza Egaña;NB-TER-IMP-001;Impermeabilización de cubierta y terrazas (membrana asfáltica);m2;1,3095;UF
+2025-08-22;13;77.222.418-4;Torre Irarrázaval;NB-TER-IMP-001;Impermeabilización de cubierta y terrazas (membrana asfáltica);m2;1,3365;UF
+2026-01-19;13;76.333.529-1;Edificio Los Jardines;NB-TER-IMP-001;Impermeabilización de cubierta y terrazas (membrana asfáltica);m2;1,3635;UF
+2026-06-30;13;77.444.632-K;Condominio Quilín;NB-TER-IMP-001;Impermeabilización de cubierta y terrazas (membrana asfáltica);m2;1,3905;UF
+2025-03-14;13;76.111.305-4;Edificio Plaza Egaña;NB-TER-BAR-001;Barandas metálicas de escaleras y terrazas;ml;2,522;UF
+2025-08-22;13;77.222.418-4;Torre Irarrázaval;NB-TER-BAR-001;Barandas metálicas de escaleras y terrazas;ml;2,574;UF
+2026-01-19;13;76.333.529-1;Edificio Los Jardines;NB-TER-BAR-001;Barandas metálicas de escaleras y terrazas;ml;2,626;UF
+2026-06-30;13;77.444.632-K;Condominio Quilín;NB-TER-BAR-001;Barandas metálicas de escaleras y terrazas;ml;2,678;UF
+2025-03-14;13;76.111.305-4;Edificio Plaza Egaña;NB-TER-SEN-001;Demarcación y señalética estacionamientos;un;1,164;UF
+2025-08-22;13;77.222.418-4;Torre Irarrázaval;NB-TER-SEN-001;Demarcación y señalética estacionamientos;un;1,188;UF
+2026-01-19;13;76.333.529-1;Edificio Los Jardines;NB-TER-SEN-001;Demarcación y señalética estacionamientos;un;1,212;UF
+2026-06-30;13;77.444.632-K;Condominio Quilín;NB-TER-SEN-001;Demarcación y señalética estacionamientos;un;1,236;UF
+2025-03-14;13;76.111.305-4;Edificio Plaza Egaña;NB-TER-AIS-040;Aislación térmica interior muros perimetrales (EPS 40 mm + yeso-cartón);m2;1,0185;UF
+2025-08-22;13;77.222.418-4;Torre Irarrázaval;NB-TER-AIS-040;Aislación térmica interior muros perimetrales (EPS 40 mm + yeso-cartón);m2;1,0395;UF
+2026-01-19;13;76.333.529-1;Edificio Los Jardines;NB-TER-AIS-040;Aislación térmica interior muros perimetrales (EPS 40 mm + yeso-cartón);m2;1,0605;UF
+2026-06-30;13;77.444.632-K;Condominio Quilín;NB-TER-AIS-040;Aislación térmica interior muros perimetrales (EPS 40 mm + yeso-cartón);m2;1,0815;UF

@@ -1,0 +1,32 @@
+[
+  {
+    "nombre": "Sanitarias Cordillera Ltda.",
+    "rut": "76.358.014-8",
+    "contacto": "estudios@sanitariascordillera.example"
+  },
+  {
+    "nombre": "Aguas y Gas Macul SpA",
+    "rut": "77.066.312-1",
+    "contacto": "ventas@aguasygasmacul.example"
+  },
+  {
+    "nombre": "Presión Andina Ltda.",
+    "rut": "76.987.431-3",
+    "contacto": "propuestas@presionandina.example"
+  },
+  {
+    "nombre": "Instalaciones Ñuble Norte SpA",
+    "rut": "77.201.598-4",
+    "contacto": "contacto@nublenorte.example"
+  },
+  {
+    "nombre": "Fluidos Maipo Ltda.",
+    "rut": "76.615.229-5",
+    "contacto": "ventas@fluidosmaipo.example"
+  },
+  {
+    "nombre": "Hidráulica Pudahuel SpA",
+    "rut": "76.473.186-7",
+    "contacto": "ventas@hidraulicapudahuel.example"
+  }
+]
