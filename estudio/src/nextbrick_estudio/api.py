@@ -6,6 +6,7 @@ Rutas (contrato en `web/js/api.js`):
   POST /hallazgos/{id}/decision                {decision: confirmar|descartar}
   GET  /licitaciones/{id}/ranking?preset=      ranking del paso 06
   POST /licitaciones/{id}/adjudicacion         {oferente}: registra la decisión de la persona
+  POST /licitaciones/{id}/reiniciar           borra decisiones y adjudicación (demo)
   GET  /licitaciones/{id}/contexto-cad         contrato con la extensión CAD (pasos 07–10)
 """
 
@@ -102,6 +103,13 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto) -> APIR
     def post_adjudicacion(licitacion_id: str, cuerpo: CuerpoAdjudicacion) -> dict[str, Any]:
         try:
             return obtener().adjudicar(licitacion_id, cuerpo.oferente)
+        except NoEncontrado as e:
+            raise _no_encontrado(e) from e
+
+    @router.post("/licitaciones/{licitacion_id}/reiniciar")
+    def post_reiniciar(licitacion_id: str) -> dict[str, Any]:
+        try:
+            return obtener().reiniciar(licitacion_id)
         except NoEncontrado as e:
             raise _no_encontrado(e) from e
 

@@ -36,6 +36,10 @@ class Repositorio(Protocol):
 
     def guardar_sinonimo(self, texto: str, codigo: str) -> None: ...
 
+    def reiniciar(self, licitacion_id: str) -> None:
+        """Borra decisiones y adjudicación de la licitación (los sinónimos aprendidos quedan)."""
+        ...
+
 
 class RepositorioMemoria:
     """Implementación en memoria. Cada escritura reemplaza el diccionario (no lo muta)."""
@@ -65,6 +69,12 @@ class RepositorioMemoria:
 
     def sinonimos_aprendidos(self) -> Mapping[str, str]:
         return dict(self._sinonimos)
+
+    def reiniciar(self, licitacion_id: str) -> None:
+        with self._candado:
+            self._decisiones = {k: v for k, v in self._decisiones.items() if k != licitacion_id}
+            self._adjudicaciones = {k: v for k, v in self._adjudicaciones.items()
+                                    if k != licitacion_id}
 
     def guardar_sinonimo(self, texto: str, codigo: str) -> None:
         with self._candado:

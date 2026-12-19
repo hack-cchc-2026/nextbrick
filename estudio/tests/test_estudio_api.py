@@ -115,6 +115,18 @@ def test_adjudicacion_la_registra_la_persona(cliente: TestClient) -> None:
                         json={"oferente": "Nadie SpA"}).status_code == 404
 
 
+def test_reiniciar_deja_todo_pendiente_y_sin_adjudicacion(cliente: TestClient) -> None:
+    h = _hallazgos(cliente)[0]
+    cliente.post(f"{BASE}/hallazgos/{h['id']}/decision", json={"decision": "confirmar"})
+    cliente.post(f"{BASE}/licitaciones/{LICITACION}/adjudicacion",
+                 json={"oferente": "Sanitaria Cordillera"})
+    r = cliente.post(f"{BASE}/licitaciones/{LICITACION}/reiniciar")
+    assert r.status_code == 200 and r.json() == {"ok": True}
+    assert all(x["estado"] == "pendiente" for x in _hallazgos(cliente))
+    assert cliente.get(f"{BASE}/licitaciones/{LICITACION}").json()["adjudicacion"] is None
+    assert cliente.post(f"{BASE}/licitaciones/otra/reiniciar").status_code == 404
+
+
 def test_licitacion_desconocida(cliente: TestClient) -> None:
     assert cliente.get(f"{BASE}/licitaciones/otra").status_code == 404
     assert cliente.get(f"{BASE}/licitaciones/otra/hallazgos").status_code == 404

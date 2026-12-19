@@ -7,6 +7,7 @@ dependencies = [
     "anthropic>=2.23.0",
     "fastapi>=0.168.3",
     "openpyxl>=3.1.5",
+    "pdfplumber>=0.11.11",
     "psycopg[binary]>=3.2",
     "pydantic>=2.14.4",
 ]
@@ -19,6 +20,7 @@ entrypoint = "api.index:app"
 
 [dependency-groups]
 dev = [
+    "fpdf2>=2.9.0",
     "httpx>=0.29.0",
     "pytest>=9.2.0",
     "uvicorn>=0.58.0",

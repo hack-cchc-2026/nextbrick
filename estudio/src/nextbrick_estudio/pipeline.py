@@ -19,6 +19,7 @@ from nextbrick_estudio.historicos import cargar_historicos, precios_uf
 from nextbrick_estudio.indice import mediana_cantidad_otros
 from nextbrick_estudio.interprete import Interprete
 from nextbrick_estudio.lectura import leer_cotizacion, leer_itemizado, neto_ofertado
+from nextbrick_estudio.lectura_pdf import leer_pdf
 from nextbrick_estudio.modelos import (
     Alerta, Cotizacion, Fuente, Inmutable, Licitacion, Linea, Recepcion, RegistroPrecio,
     Resultado, TipoAlerta, ValorUF,
@@ -67,10 +68,14 @@ def leer_y_normalizar(carpeta: Path, recepcion: Recepcion, recursos: Recursos,
                       interprete: Interprete | None) -> Cotizacion:
     """Pasos 02 y 03 para una cotización."""
     cfg = recursos.config
-    crudas, declarado, avisos = leer_cotizacion(
-        carpeta / "cotizaciones" / recepcion.archivo, cfg.tolerancia_total_pct,
-        interprete.mapear_encabezado if interprete else None,
-    )
+    archivo = carpeta / "cotizaciones" / recepcion.archivo
+    if archivo.suffix.lower() == ".pdf":
+        crudas, declarado, avisos = leer_pdf(archivo, tolerancia_pct=cfg.tolerancia_total_pct)
+    else:
+        crudas, declarado, avisos = leer_cotizacion(
+            archivo, cfg.tolerancia_total_pct,
+            interprete.mapear_encabezado if interprete else None,
+        )
     lineas = normalizar(crudas, recursos.diccionario, recursos.catalogo,
                         interprete.proponer_codigo if interprete else None,
                         cfg.confianza_minima_codigo)

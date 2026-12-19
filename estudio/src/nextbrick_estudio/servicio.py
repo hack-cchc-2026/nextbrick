@@ -90,6 +90,12 @@ class Servicio:
         return {"licitacion": licitacion_id, "oferente": oferente,
                 "registrada_en": adj.registrada_en}
 
+    def reiniciar(self, licitacion_id: str) -> respuestas.Json:
+        """Vuelve la licitación a su estado inicial: hallazgos pendientes y sin adjudicación."""
+        self._resultado(licitacion_id)
+        self._repo.reiniciar(licitacion_id)
+        return {"ok": True}
+
     def contexto_cad(self, licitacion_id: str, preset: str) -> respuestas.Json:
         r = self._resultado(licitacion_id)
         cfg = self._recursos.config

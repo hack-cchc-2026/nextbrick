@@ -184,6 +184,14 @@ class RepositorioPostgres:
                 (adjudicacion.licitacion, adjudicacion.oferente, adjudicacion.registrada_en),
             )
 
+    def reiniciar(self, licitacion_id: str) -> None:
+        _no_vacio("licitacion_id", licitacion_id)
+        with self._conexion() as conexion, conexion.transaction():
+            conexion.execute("DELETE FROM estudio_decisiones WHERE licitacion_id = %s",
+                             (licitacion_id,))
+            conexion.execute("DELETE FROM estudio_adjudicaciones WHERE licitacion_id = %s",
+                             (licitacion_id,))
+
     # --- sinónimos -------------------------------------------------------
 
     def sinonimos_aprendidos(self) -> Mapping[str, str]:

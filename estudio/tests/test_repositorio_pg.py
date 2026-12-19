@@ -168,6 +168,21 @@ def test_lo_devuelto_no_cambia_con_escrituras_posteriores(repo: Repositorio) -> 
     assert dict(antes) == {"h-1": "confirmada"}
 
 
+def test_reiniciar_borra_decisiones_y_adjudicacion_solo_de_esa_licitacion(
+        repo: Repositorio) -> None:
+    repo.guardar_decision("lic-a", "h-1", "confirmada")
+    repo.guardar_decision("lic-b", "h-1", "descartada")
+    repo.guardar_adjudicacion(Adjudicacion(licitacion="lic-a", oferente="X",
+                                           registrada_en="2026-12-18"))
+    repo.guardar_sinonimo("Codo 90", "IS-03")
+    repo.reiniciar("lic-a")
+    repo.reiniciar("sin-datos")  # no falla si no hay nada que borrar
+    assert dict(repo.decisiones("lic-a")) == {}
+    assert repo.adjudicacion("lic-a") is None
+    assert dict(repo.decisiones("lic-b")) == {"h-1": "descartada"}
+    assert dict(repo.sinonimos_aprendidos()) == {"codo 90": "IS-03"}
+
+
 def test_persiste_entre_instancias(nuevo_repo: Callable[[], Repositorio]) -> None:
     nuevo_repo().guardar_decision("lic-1", "h-1", "confirmada")
     nuevo_repo().guardar_sinonimo("Codo 90", "IS-03")
