@@ -20,27 +20,25 @@ hilo propio; si está corriendo, lo deja a él (cada pedido se toma una sola vez
 from __future__ import annotations
 
 import json
-import os
-import subprocess
+import subprocess  # noqa: F401  (las pruebas reemplazan subprocess.run, que usa teclas.teclear)
 import sys
 import threading
 import time
-import uuid
 from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import entmake as E  # noqa: E402
+import puente as P  # noqa: E402
 from nextbrick_cad.datos import cargar_datos  # noqa: E402
-from puente import Puente, carpeta_defecto, escribir_atomico  # noqa: E402
+from puente import Puente, carpeta_defecto  # noqa: E402
+from teclas import APP_ID, TECLEAR, activado, teclear  # noqa: E402,F401
 
 try:  # mcp ≥ 2: la clase se llama MCPServer
     from mcp.server.mcpserver import MCPServer as _Servidor
 except ImportError:  # mcp 1.x
     from mcp.server.fastmcp import FastMCP as _Servidor
 
-APP_ID = os.environ.get("NEXTBRICK_AUTOCAD_APP_ID", "com.autodesk.AutoCAD2027")
 REGIMENES = ("general", "art_6_2_9")
 
 INSTRUCCIONES = (
@@ -63,7 +61,7 @@ def carpeta() -> Path:
 
 
 def modo() -> str:
-    return "teclas" if os.environ.get("NEXTBRICK_AUTOCAD_TECLAS", "").strip() in ("1", "si", "sí", "true") else "manual"
+    return "teclas" if activado() else "manual"
 
 
 def _leer(ruta: Path) -> str | None:
@@ -97,57 +95,8 @@ def asegurar_puente() -> str:
 
 
 def dejar_pendiente(accion: str, *args: str) -> str:
-    """Escribe pendiente.lsp: una lista de textos ("accion" "id" ...) que nextbrick.lsp lee con read."""
-    c = carpeta()
-    c.mkdir(parents=True, exist_ok=True)
-    id_ = time.strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:6]
-    linea = "(" + " ".join(E.texto_lisp(x) for x in (accion, id_, *args)) + ")\n"
-    escribir_atomico(c / "pendiente.lsp", linea)
-    return id_
-
-
-TECLEAR = r'''
-on run argv
-    set appId to item 1 of argv
-    try
-        if not (application id appId is running) then return "NO_CORRE"
-    on error
-        return "NO_CORRE"
-    end try
-    tell application id appId to activate
-    tell application "System Events"
-        set p to first application process whose bundle identifier is appId
-        repeat 40 times
-            if frontmost of p then exit repeat
-            delay 0.05
-        end repeat
-        delay 0.1
-        key code 53
-        key code 53
-        keystroke (item 2 of argv)
-        key code 36
-    end tell
-    return "OK"
-end run
-'''
-
-
-def teclear(comando: str = "NBRUN") -> str | None:
-    """Escribe `comando` + Enter en AutoCAD (modo «teclas»). Devuelve None o un mensaje de error."""
-    try:
-        p = subprocess.run(["osascript", "-e", TECLEAR, APP_ID, comando], capture_output=True, text=True, timeout=15)
-    except (OSError, subprocess.TimeoutExpired) as e:
-        return f"No se pudo usar osascript: {e}"
-    err = (p.stderr or "").strip()
-    if p.returncode != 0:
-        if any(k in err for k in ("-1719", "-25211", "1002", "not allowed", "no tiene permiso")):
-            return ("macOS no deja escribir en AutoCAD: dé permiso de Accesibilidad a la app que corre este "
-                    "servidor (Ajustes del Sistema → Privacidad y seguridad → Accesibilidad) o use el modo manual. "
-                    f"Detalle: {err}")
-        return f"osascript falló: {err}"
-    if p.stdout.strip() == "NO_CORRE":
-        return f"AutoCAD ({APP_ID}) no está abierto."
-    return None
+    """Escribe pendiente.lsp (ver puente.dejar_pendiente) en la carpeta de intercambio."""
+    return P.dejar_pendiente(carpeta(), accion, *args)
 
 
 def esperar(id_pendiente: str, segundos: float) -> dict[str, Any] | None:
