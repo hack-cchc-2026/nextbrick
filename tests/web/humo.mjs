@@ -80,12 +80,15 @@ export default async function humo(t) {
   tecla('ArrowRight');
   await hasta(() => texto('#armando .arm-n') === `2 de ${total}`, 6000, 'el paso 2 con →');
   check(texto('#armT').includes(lic.obra || lic.nombre), `Armando: con → señala la obra («${texto('#armT')}»)`);
+  check(!/undefined|null|NaN|\[object/.test(texto('#armando .arm-globo')), 'Armando: el globo no muestra undefined, null ni NaN');
+  check(!/cuadrilla/i.test(texto('#armando .arm-globo')), 'Armando: el globo no dice «cuadrilla»');
+  check(!!$('#armando .arm-tapa'), 'Armando: lo oscuro es una tapa aparte (el sector iluminado deja pasar los clics)');
   await new Promise(r => setTimeout(r, 400));
   tecla('PageDown');
-  const r = await hasta(() => JSON.parse(t.w.sessionStorage.getItem('nb.armando.recorrido.v1') || 'null')?.i === 2
-    && JSON.parse(t.w.sessionStorage.getItem('nb.armando.recorrido.v1')), 4000, 'el paso guardado al cambiar de página');
+  const r = await hasta(() => JSON.parse(t.w.sessionStorage.getItem('nb.armando.recorrido.v2') || 'null')?.i === 2
+    && JSON.parse(t.w.sessionStorage.getItem('nb.armando.recorrido.v2')), 4000, 'el paso guardado al cambiar de página');
   check(new URL(r.plan[2].url, 'http://x').searchParams.get('obra') === ID, 'Armando: con AvPág sigue a la ficha de la obra');
-  check(['uni', 'compi', 'billi', 'archi'].every(b => r.plan.some(e => e.b === b)) && ['dell', 'cady', 'fin'].every(id => r.plan.some(e => e.id === id)),
+  check(['uni', 'compi', 'billi', 'archi'].every(b => r.plan.some(e => e.b === b)) && ['dell', 'fin'].every(id => r.plan.some(e => e.id === id)) && r.plan.some(e => /^cady/.test(e.id)),
     'Armando: el plan presenta a los seis Brickies');
   check(!t.pedidos.slice(antes).some(p => /^(POST|PUT|PATCH|DELETE)/.test(p)), 'Armando: no escribe nada en la API');
 }
