@@ -411,7 +411,7 @@ def test_manual_nunca_escribe_y_dice_lo_que_corresponde(armar, monkeypatch):
     s = armar(un_clic=False)
     assert s.saludos is None
     r = s.pedir("dibujar", {"vit": VIT, "lote": "el-quisco-01"})
-    assert r["instruccion"].startswith("Falta cargar NextBrick en AutoCAD: escriba APPLOAD")
+    assert r["instruccion"].startswith("Falta cargar NextBrick en AutoCAD: escribe APPLOAD")
     s.puente.ruta("lisp.txt").write_text("nextbrick.lsp 1.3 cargado en Dibujo1.dwg 1\n")
     assert s.pedir("dibujar", {"vit": VIT, "lote": "el-quisco-02"})["instruccion"] == SL.INSTRUCCION_MANUAL
     s.ac.desde = None
@@ -507,7 +507,7 @@ def test_version_vieja_se_avisa_una_vez_en_la_terminal(tmp_path):
                                                                 "version_lisp": "1.1", "dibujo": "Casa.dwg"}))
         pu.una_vuelta()
     avisos = [ln for ln in registro if "desactualizado" in ln]
-    assert len(avisos) == 1 and "vuelva a cargar con APPLOAD" in avisos[0] and "1.1" in avisos[0]
+    assert len(avisos) == 1 and "vuelve a cargarlo con APPLOAD" in avisos[0] and "1.1" in avisos[0]
     li = pu.lisp()
     assert (li["version"], li["dibujo"], li["desactualizado"]) == ("1.1", "Casa.dwg", True)
 
@@ -648,3 +648,33 @@ def test_nunca_escribe_nbescucha_sin_permiso_aunque_se_lo_pidan(armar):
     with pytest.raises(U._Falla):
         s.saludos._teclear(sal, U.ESCUCHAR, "escuchando", fatal=True)
     assert U.ESCUCHAR not in s.ac.escritos
+
+
+# --------------------------------------------------------------------------- nunca «aprieta el botón que apretaste»
+
+BOTON = "Abrir en AutoCAD"
+
+
+def _textos(r: dict) -> list[str]:
+    return [str(r.get(k) or "") for k in ("instruccion", "que_hacer", "paso_txt", "error")]
+
+
+@pytest.mark.parametrize("modo", ["manual", "teclas", "un_clic"])
+@pytest.mark.parametrize("como", ["cargado", "abierto_sin_nextbrick", "cerrado", "escuchando", "no_abre"])
+@pytest.mark.parametrize("ruta", ["dibujar", "abrir"])
+def test_nunca_pide_apretar_el_boton_que_se_apreto(armar, modo, como, ruta):
+    """Quien llama a /autocad/dibujar o /autocad/abrir ya apretó «Abrir en AutoCAD»: ni la respuesta ni lo que dice
+    /pendiente después le piden que lo apriete (antes, con AutoCAD cerrado: «use "Abrir en AutoCAD"»)."""
+    s = armar(un_clic=modo == "un_clic", teclas=modo == "teclas", abierto=como not in ("cerrado", "no_abre"))
+    if como == "no_abre":  # AutoCAD cerrado y macOS no lo puede abrir (o no está instalado)
+        s.abridor = lambda ruta: "macOS no pudo abrir AutoCAD: x."
+    if como == "cargado":
+        _cargado_al_dia(s)
+    if como == "escuchando":
+        s.puente.ruta("escucha.txt").write_text(P.hora_cdate() + " Dibujo1.dwg")
+    assert s.estado_autocad() == ("cerrado" if como == "no_abre" else como)
+    cuerpo = {"vit": VIT, "lote": "el-quisco-01"}
+    r = s.abrir(cuerpo) if ruta == "abrir" else s.pedir("dibujar", cuerpo)
+    e = s.pendiente(r["pendiente_id"])
+    for t in _textos(r) + _textos(e):
+        assert BOTON not in t and "usted" not in t.lower(), t

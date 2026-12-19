@@ -1,4 +1,4 @@
-"""El puente escribe en AutoCAD por usted: un pedido de la app (/autocad/abrir, /dibujar, /mover…) termina con la
+"""El puente escribe en AutoCAD por ti: un pedido de la app (/autocad/abrir, /dibujar, /mover…) termina con la
 lámina dibujada sin que nadie escriba nada. Dos modos, los dos opcionales (por omisión el puente nunca escribe en
 AutoCAD):
 
@@ -71,11 +71,11 @@ PASOS_TXT = {
 }
 
 A_MANO = {
-    "abriendo": "Abra la lámina en AutoCAD a mano (el archivo que muestra la página), cargue NextBrick (APPLOAD → "
-                "nextbrick.lsp) y escriba NBRUN.",
-    "cargando": "Cargue NextBrick a mano: en AutoCAD, APPLOAD → nextbrick.lsp → Cargar; después escriba NBRUN.",
-    "dibujando": "En AutoCAD, escriba NBRUN y Enter.",
-    "escuchando": "En AutoCAD, escriba NBESCUCHA y Enter.",
+    "abriendo": "Abre la lámina en AutoCAD a mano (el archivo que muestra la página), carga NextBrick (APPLOAD → "
+                "nextbrick.lsp) y escribe NBRUN.",
+    "cargando": "Carga NextBrick a mano: en AutoCAD, APPLOAD → nextbrick.lsp → Cargar; después escribe NBRUN.",
+    "dibujando": "En AutoCAD, escribe NBRUN y Enter.",
+    "escuchando": "En AutoCAD, escribe NBESCUCHA y Enter.",
 }
 
 
@@ -98,7 +98,7 @@ def texto_lisp(s: str) -> str:
     fuera del ASCII (las teclas las escriben mal según la distribución del teclado; chr no)."""
     if any(ord(c) < 32 or ord(c) == 127 for c in s):
         raise ValueError("La ruta de nextbrick.lsp tiene caracteres de control: no se puede escribir en AutoCAD. "
-                         "Mueva el repositorio a otra carpeta.")
+                         "Mueve el repositorio a otra carpeta.")
     partes: list[str] = []
     actual = ""
     for c in s:
@@ -242,7 +242,7 @@ class UnClic:
         self.pu.anotar(f"un clic: {s.paso} · pedido {id_}")
         if reciente:
             self._fallar(s, s.paso, "El intento anterior falló hace un momento y el puente no vuelve a escribir en "
-                                    "AutoCAD tan seguido. Revise AutoCAD y vuelva a hacer clic en unos segundos.")
+                                    "AutoCAD tan seguido. Revisa AutoCAD y vuelve a hacer clic en unos segundos.")
             self._cerrar(s)
             return s
         if self.en_hilo:
@@ -259,7 +259,7 @@ class UnClic:
         except _Falla as f:
             self._fallar(s, f.paso, f.mensaje)
         except Exception as e:  # noqa: BLE001 - el puente no se cae por un apretón de manos
-            self._fallar(s, s.paso, f"Falló el puente ({type(e).__name__}: {e}). Revise la Terminal del puente.")
+            self._fallar(s, s.paso, f"Falló el puente ({type(e).__name__}: {e}). Revisa la Terminal del puente.")
         finally:
             self._cerrar(s)
 
@@ -340,9 +340,9 @@ class UnClic:
             # nextbrick.lsp igual atiende el pedido (y la página lo verá dibujado)
             raise _Falla("cargando",
                          f"AutoCAD no confirmó que cargó NextBrick en {self.t.carga_s:g} s. Si apareció un aviso de "
-                         "seguridad, elija «Cargar» (la lámina se dibuja igual"
-                         + ("; después escriba NBESCUCHA" if s.escuchar else "") + "); para que "
-                         "no vuelva a aparecer, agregue la carpeta de nextbrick.lsp a las ubicaciones de confianza "
+                         "seguridad, elige «Cargar» (la lámina se dibuja igual"
+                         + ("; después escribe NBESCUCHA" if s.escuchar else "") + "); para que "
+                         "no vuelva a aparecer, agrega la carpeta de nextbrick.lsp a las ubicaciones de confianza "
                          "(LEEME, «Un clic»). Si no apareció nada: " + A_MANO["cargando"])
 
     def _teclear(self, s: Saludo, texto: str, paso: str, *, fatal: bool) -> bool:
@@ -396,7 +396,7 @@ class UnClic:
 
     def _esperar_dibujo(self, s: Saludo) -> None:
         if not self._esperar(lambda: self._final(s), self.t.dibujo_s):
-            raise _Falla("dibujando", f"AutoCAD no terminó de dibujar en {self.t.dibujo_s:g} s: mire la línea de "
+            raise _Falla("dibujando", f"AutoCAD no terminó de dibujar en {self.t.dibujo_s:g} s: mira la línea de "
                                       "comandos de AutoCAD y la Terminal del puente. " + A_MANO["dibujando"])
 
     # ---- acuses
@@ -456,7 +456,7 @@ class UnClic:
                 if s.escuchando:
                     s.paso_txt = PASOS_TXT["dibujado"]
                 elif s.escuchar:
-                    s.paso_txt = ("Ya está dibujado, pero AutoCAD no quedó escuchando: escriba NBESCUCHA en AutoCAD "
+                    s.paso_txt = ("Ya está dibujado, pero AutoCAD no quedó escuchando: escribe NBESCUCHA en AutoCAD "
                                   "para que el próximo pedido se dibuje solo.")
                 else:
                     s.paso_txt = PASOS_TXT["libre"]

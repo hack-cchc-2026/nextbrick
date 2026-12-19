@@ -132,9 +132,9 @@ MENSAJES = {
     "NO_CORRE": "AutoCAD no está abierto.",
     "NO_FRENTE": "AutoCAD no quedó al frente (otra ventana tomó el foco): no escribí nada.",
     "SIN_VENTANA": "AutoCAD no tiene ninguna ventana abierta: no escribí nada.",
-    "DIALOGO": "AutoCAD tiene un diálogo o un aviso abierto: no escribí nada. Ciérrelo (o conteste el aviso).",
-    "PERMISO": ("macOS no deja escribir en AutoCAD: dé permiso de Accesibilidad a la app que corre el puente "
-                "(Ajustes del Sistema → Privacidad y seguridad → Accesibilidad) o use el modo manual."),
+    "DIALOGO": "AutoCAD tiene un diálogo o un aviso abierto: no escribí nada. Ciérralo (o contesta el aviso).",
+    "PERMISO": ("macOS no deja escribir en AutoCAD: da permiso de Accesibilidad a la app que corre el puente "
+                "(Ajustes del Sistema → Privacidad y seguridad → Accesibilidad) o usa el modo manual."),
     "FALLO": "No pude usar osascript para escribir en AutoCAD.",
 }
 

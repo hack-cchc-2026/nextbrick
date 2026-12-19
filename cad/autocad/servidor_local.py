@@ -78,6 +78,7 @@ DESTINOS_ENLACE = ("document", "iframe", "frame", "empty")  # Sec-Fetch-Dest: un
 INSTRUCCION_MANUAL = "Escribe NBRUN en AutoCAD"
 INSTRUCCION_ESCUCHANDO = "AutoCAD está en NBESCUCHA: lo dibuja solo en un momento"
 PS_CACHE_S = 1.0  # `ps` a lo más una vez por segundo (la app pregunta el estado seguido)
+VERSION_PUENTE = "1.4"  # sube cuando cambia el contrato HTTP (1.4: /autocad/soltar, pasos, dibuja y suelta)
 
 
 def origen_permitido(origen: str | None) -> bool:
@@ -141,8 +142,8 @@ class Servidor(ThreadingHTTPServer):
         cancelado = self.saludos.no_escuchar() if self.saludos is not None else False
         r = p.soltar()
         estaba = r["escuchaba"]
-        instruccion = ("AutoCAD deja de escuchar en menos de un segundo: vuelve a ser suyo." if estaba else
-                       "AutoCAD no estaba escuchando: ya es suyo." + (" (El puente ya no escribirá NBESCUCHA.)"
+        instruccion = ("AutoCAD deja de escuchar en menos de un segundo: vuelve a ser tuyo." if estaba else
+                       "AutoCAD no estaba escuchando: ya es tuyo." + (" (El puente ya no escribirá NBESCUCHA.)"
                                                                        if cancelado else ""))
         return {"ok": True, "escuchaba": estaba, "estado_autocad": "cargado" if estaba else self.estado_autocad(),
                 "instruccion": instruccion}
@@ -180,6 +181,10 @@ class Servidor(ThreadingHTTPServer):
         out["accion"] = u.get("accion")
         out["no_cumple"] = list(u.get("no_cumple") or [])
         out["dibujado"] = bool(u.get("dibujado"))
+        # tras un movimiento (NBMUEVE o POST /autocad/mover): la línea de NBMUEVE, qué cambió y cuál fue el paso;
+        # null si lo último fue un dibujo o una verificación
+        for k in ("linea", "cambio", "movimiento"):
+            out[k] = u.get(k) or None
         for clave, buscar in (("vit", p.datos.vit), ("lote", p.datos.lote)):
             try:
                 out[f"{clave}_nombre"] = buscar(str(u.get(clave))).nombre
@@ -217,6 +222,8 @@ class Servidor(ThreadingHTTPServer):
             "dibujo_nextbrick": li["dibujo"] if vivo else None,
             "version_lisp": li["version"] if vivo else None,
             "version_archivo": li["version_archivo"],
+            "version_puente": VERSION_PUENTE,
+            "version_lsp": li["version_archivo"],  # el nextbrick.lsp de este puente (el cargado: version_lisp)
             "desactualizado": desactualizado,
             "un_clic": None if s is None else {"pendiente_id": s.id, **s.vista()},
         }
@@ -233,17 +240,16 @@ class Servidor(ThreadingHTTPServer):
             que = ("lo dibuja en AutoCAD (escribe NBRUN, o carga NextBrick si hace falta)"
                    + (" y deja AutoCAD escuchando" if escuchar else "; después AutoCAD queda libre"))
             return (f"Enviado a AutoCAD ({self.modo_txt()}): el puente {que}. AutoCAD tiene que quedar al frente: no "
-                    "escriba en él mientras tanto.", {"paso": s.paso, "paso_txt": s.paso_txt, "pasos": s.pasos()})
+                    "escribas en él mientras tanto.", {"paso": s.paso, "paso_txt": s.paso_txt, "pasos": s.pasos()})
         if estado == "cargado":
             return INSTRUCCION_MANUAL, {}
         if estado == "abierto_sin_nextbrick":
-            return ("Falta cargar NextBrick en AutoCAD: escriba APPLOAD, elija nextbrick.lsp y Cargar; después escriba "
-                    "NBRUN (o NBESCUCHA, para que se dibuje solo)."), {}
-        if accion == "dibujar":
-            return ("AutoCAD está cerrado: use «Abrir en AutoCAD» (lo abre con la lámina dibujada), o ábralo, cargue "
-                    "NextBrick (APPLOAD → nextbrick.lsp) y escriba NBRUN."), {}
-        return ("AutoCAD está cerrado: primero «Abrir en AutoCAD» con una vivienda; después se puede mover o "
-                "verificar."), {}
+            return ("Falta cargar NextBrick en AutoCAD: escribe APPLOAD, elige nextbrick.lsp y Cargar; después escribe "
+                    "NBRUN."), {}
+        if accion == "dibujar":  # quien pide esto ya apretó «Abrir en AutoCAD»: no se le dice que lo apriete
+            return ("AutoCAD está cerrado: ábrelo, carga NextBrick (APPLOAD → nextbrick.lsp) y escribe NBRUN; el "
+                    "pedido te espera."), {}
+        return ("AutoCAD está cerrado: primero abre en AutoCAD una vivienda; después se puede mover o verificar."), {}
 
     def pedir(self, accion: str, cuerpo: dict[str, Any], *, estado: str | None = None) -> dict[str, Any]:
         """Valida y deja el pedido en pendiente.lsp. Lo que no está en el catálogo, se rechaza (400). Si el mismo
@@ -287,11 +293,11 @@ class Servidor(ThreadingHTTPServer):
         p = self.puente
         vit, lote, regimen = cuerpo.get("vit"), cuerpo.get("lote"), cuerpo.get("regimen") or "general"
         if not isinstance(vit, str) or vit not in p.datos.vits():
-            raise ErrorHttp(400, "VIT desconocida: use un id del catálogo.")
+            raise ErrorHttp(400, "VIT desconocida: usa un id del catálogo.")
         if not isinstance(lote, str) or lote not in p.datos.lotes():
-            raise ErrorHttp(400, "Lote desconocido: use un id del catálogo.")
+            raise ErrorHttp(400, "Lote desconocido: usa un id del catálogo.")
         if regimen not in P.REGIMENES:
-            raise ErrorHttp(400, "Régimen desconocido: use general o art_6_2_9.")
+            raise ErrorHttp(400, "Régimen desconocido: usa general o art_6_2_9.")
         try:
             pos = P.posicion_de(cuerpo.get("posicion"))
         except P.ErrorPedido as e:
@@ -420,7 +426,7 @@ class Servidor(ThreadingHTTPServer):
 class Manejador(BaseHTTPRequestHandler):
     server: Servidor
     protocol_version = "HTTP/1.1"
-    server_version = "NextBrickPuente/1.1"
+    server_version = f"NextBrickPuente/{VERSION_PUENTE}"
 
     def log_message(self, format: str, *args: Any) -> None:  # noqa: A002 - silencio: el puente ya anota
         return
@@ -491,7 +497,7 @@ class Manejador(BaseHTTPRequestHandler):
     def _revisar(self) -> None:
         host = self.headers.get("Host", "")
         if not _HOST.match(host):
-            raise ErrorHttp(403, "Host no permitido: use http://127.0.0.1.")
+            raise ErrorHttp(403, "Host no permitido: usa http://127.0.0.1.")
         if not origen_permitido(self.headers.get("Origin")):
             raise ErrorHttp(403, "Origen no permitido.")
 
@@ -518,7 +524,7 @@ class Manejador(BaseHTTPRequestHandler):
             elif ruta == "/autocad/estado" or ruta in RUTAS_POST or ruta.startswith("/autocad/pendiente/"):
                 raise ErrorHttp(405, "Método no permitido.")
             else:
-                raise ErrorHttp(404, "No existe: use /autocad/estado, /autocad/dibujar, /autocad/verificar, "
+                raise ErrorHttp(404, "No existe: usa /autocad/estado, /autocad/dibujar, /autocad/verificar, "
                                      "/autocad/mover, /autocad/abrir, /autocad/soltar o /autocad/pendiente/{id}.")
         except ErrorHttp as e:
             self._json(e.codigo, {"ok": False, "error": str(e)})

@@ -226,7 +226,7 @@ def test_abierto_dibujo_y_franja_de_nbescucha(abierto):
     assert franja == ["AutoCAD está escuchando a la app · Esc para volver a usarlo"]
     despues = ezdxf.readfile(c / "despues.dxf")
     assert not [t for t in despues.modelspace() if t.dxf.layer == "NB-ESCUCHA"]  # al salir se borra
-    assert "Mientras escucha, la línea de comandos está ocupada: para usar otro comando, pulse Esc." in abierto["salida"]
+    assert "Mientras escucha, la línea de comandos está ocupada: para usar otro comando, pulsa Esc." in abierto["salida"]
 
 
 def test_abierto_cerrar_autocad_es_cerrado(abierto):

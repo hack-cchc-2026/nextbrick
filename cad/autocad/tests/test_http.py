@@ -237,7 +237,7 @@ def test_cerrado_no_dice_nbrun(srv):
     srv.reloj["desde"] = None
     st, _, r = pedir(srv, "POST", "/autocad/dibujar", {"vit": VIT, "lote": "el-quisco-01"})
     assert st == 200 and r["estado_autocad"] == "cerrado" and "NBRUN" in r["instruccion"]
-    assert r["instruccion"].startswith("AutoCAD está cerrado: use «Abrir en AutoCAD»")
+    assert r["instruccion"].startswith("AutoCAD está cerrado: ábrelo") and "Abrir en AutoCAD" not in r["instruccion"]
     _, _, r = pedir(srv, "POST", "/autocad/mover", {"mejor": True})
     assert r["instruccion"].startswith("AutoCAD está cerrado") and "NBRUN" not in r["instruccion"]
     e = pedir(srv, "GET", "/autocad/estado")[2]
@@ -251,7 +251,7 @@ def test_abierto_sin_nextbrick_pide_appload_no_nbrun(srv):
     os.utime(srv.puente.ruta("lisp.txt"), (viejo, viejo))
     _, _, r = pedir(srv, "POST", "/autocad/dibujar", {"vit": VIT, "lote": "el-quisco-01"})
     assert r["estado_autocad"] == "abierto_sin_nextbrick"
-    assert r["instruccion"].startswith("Falta cargar NextBrick en AutoCAD: escriba APPLOAD")
+    assert r["instruccion"].startswith("Falta cargar NextBrick en AutoCAD: escribe APPLOAD")
     _, _, e = pedir(srv, "GET", f"/autocad/pendiente/{r['pendiente_id']}")
     assert e["paso"] == "esperando" and "APPLOAD" in e["paso_txt"] and "NBRUN" not in e["paso_txt"]
 
@@ -275,7 +275,7 @@ def test_version_vieja_en_autocad_lo_dice(srv):
     srv.puente.ruta("lisp.txt").write_text("nextbrick.lsp 1.1 cargado en Dibujo1.dwg 46000.5\n")
     e = pedir(srv, "GET", "/autocad/estado")[2]
     assert e["desactualizado"] is True and (e["version_lisp"], e["version_archivo"]) == ("1.1", P.version_en_disco())
-    assert e["que_hacer"].startswith("NextBrick en AutoCAD está desactualizado: vuelva a cargar con APPLOAD")
+    assert e["que_hacer"].startswith("NextBrick en AutoCAD está desactualizado: vuelve a cargarlo con APPLOAD")
     srv.puente.ruta("lisp.txt").write_text(f"nextbrick.lsp {P.version_en_disco()} cargado en X.dwg 1\n")
     assert pedir(srv, "GET", "/autocad/estado")[2]["desactualizado"] is False
 
@@ -348,7 +348,7 @@ def test_dibuja_y_suelta_con_version_vieja_carga(srv):
 def test_soltar_autocad(srv):
     """POST /autocad/soltar: deja soltar.txt (nextbrick.lsp deja NBESCUCHA) y dice si AutoCAD escuchaba."""
     st, _, r = pedir(srv, "POST", "/autocad/soltar")
-    assert st == 200 and r["ok"] and r["escuchaba"] is False and "ya es suyo" in r["instruccion"]
+    assert st == 200 and r["ok"] and r["escuchaba"] is False and "ya es tuyo" in r["instruccion"]
     assert srv.puente.ruta("soltar.txt").exists()
     srv.puente.ruta("soltar.txt").unlink()
     srv.puente.ruta("escucha.txt").write_text("escuchando")
@@ -374,7 +374,7 @@ def test_modo_teclas_sin_permiso_lo_dice(srv):
         _, _, r = pedir(s, "POST", "/autocad/dibujar", {"vit": VIT, "lote": "el-quisco-01"})
         e = _esperar_paso(s, r["pendiente_id"])
         # NextBrick ya cargado: el intento era NBRUN, y lo que hay que hacer a mano es escribirlo
-        assert e["paso"] == "error" and "Accesibilidad" in e["paso_txt"] and "escriba NBRUN" in e["paso_txt"]
+        assert e["paso"] == "error" and "Accesibilidad" in e["paso_txt"] and "escribe NBRUN" in e["paso_txt"]
         assert esc.escritos == ["NBRUN"]  # una vez: nunca reintenta solo
     finally:
         s.shutdown()
@@ -458,3 +458,13 @@ def test_galeria_con_boton_de_autocad():
     assert "NBAutoCAD.montar(document.getElementById('det-autocad')" in html
     for txt in ("Abrir en AutoCAD", "puente apagado", "esperando NBRUN", "dibujado: ", "AutoCAD muestra ahora: "):
         assert txt in html
+
+
+def test_estado_dice_las_versiones(srv):
+    """La app sabe qué puente y qué nextbrick.lsp hay (version_lisp sigue siendo la cargada en AutoCAD)."""
+    st, h, e = pedir(srv, "GET", "/autocad/estado")
+    assert e["version_puente"] == SL.VERSION_PUENTE and e["version_lsp"] == P.version_en_disco() == e["version_archivo"]
+    assert e["version_lisp"] == P.version_en_disco() and h["server"].startswith(f"NextBrickPuente/{SL.VERSION_PUENTE}")
+    for k in ("ok", "puente", "autocad_cargado", "ultimo", "modo", "escuchando", "pendiente", "estado_autocad",
+              "que_hacer", "dibujo_nextbrick", "desactualizado", "un_clic"):  # lo de antes sigue
+        assert k in e, k

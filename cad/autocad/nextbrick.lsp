@@ -1158,7 +1158,7 @@
 
 (defun nb:escuchar (/ r)
   (if (vl-catch-all-error-p (vl-catch-all-apply '(lambda () (command "_.DELAY" 1))))
-    (princ "\nNextBrick: NBESCUCHA necesita el comando DELAY de AutoCAD y aquí no responde: use NBRUN.")
+    (princ "\nNextBrick: NBESCUCHA necesita el comando DELAY de AutoCAD y aquí no responde: usa NBRUN.")
     (progn
       (nb:asegurar-carpeta)
       (nb:borrar (nb:ruta "soltar.txt"))  ; un «soltar» viejo no corta esta escucha
@@ -1168,7 +1168,7 @@
       (redraw)
       (if nb:*escucha-dxf* (vl-catch-all-apply '(lambda () (command "_.DXFOUT" nb:*escucha-dxf* "_V" "2010" "16"))))
       (princ "\nNextBrick: AutoCAD escucha a la app: cada «Abrir en AutoCAD» se dibuja solo, sin escribir nada.")
-      (princ "\n  Mientras escucha, la línea de comandos está ocupada: para usar otro comando, pulse Esc.")
+      (princ "\n  Mientras escucha, la línea de comandos está ocupada: para usar otro comando, pulsa Esc.")
       (princ "\n  También lo suelta «Soltar AutoCAD» en la app")
       (if (and nb:*escucha-libre-s* (> nb:*escucha-libre-s* 0))
         (princ (strcat ", y solo, tras " (itoa (fix nb:*escucha-libre-s*)) " s sin pedidos.")) (princ "."))
@@ -1189,7 +1189,7 @@
         ((= r "maximo") (princ "\nNextBrick: NBESCUCHA llegó a su tiempo máximo."))
         ((and r (/= r "esc")) (princ (strcat "\nNextBrick: NBESCUCHA se detuvo: " r))))
       (princ (strcat "\nNextBrick: dejé de escuchar a la app (" (itoa nb:*escucha-n*) " pedido(s) atendidos). "
-                     "AutoCAD vuelve a ser suyo; NBESCUCHA escucha de nuevo."))))
+                     "AutoCAD vuelve a ser tuyo; NBESCUCHA escucha de nuevo."))))
   T)
 
 ;;; ---------------------------------------------------------------------------

@@ -158,7 +158,7 @@ def movimiento_de(v: Any) -> Movimiento:
     if "direccion" in v:
         d = str(v["direccion"]).strip().lower()
         if d not in DIRECCIONES:
-            raise ErrorPedido(f"Dirección desconocida «{d}»: use izquierda, derecha, fondo o calle.")
+            raise ErrorPedido(f"Dirección desconocida «{d}»: usa izquierda, derecha, fondo o calle.")
         return Movimiento("direccion", direccion=d, metros=_numero(v.get("metros", 1), "El paso (metros)", minimo=0.0))
     if "girar" in v:
         return Movimiento("girar", grados=_numero(v["girar"], "El giro (grados)", maximo=360.0))
@@ -166,7 +166,7 @@ def movimiento_de(v: Any) -> Movimiento:
         return Movimiento("desplazar", dx=_numero(v.get("dx", 0), "dx (metros)"), dy=_numero(v.get("dy", 0), "dy (metros)"))
     if v.get("ver") is True:  # al entrar a NBMUEVE: solo el veredicto de partida y si cabe en alguna posición
         return Movimiento("ver")
-    raise ErrorPedido("Movimiento desconocido: use dirección y metros, giro, dx y dy, o mejor.")
+    raise ErrorPedido("Movimiento desconocido: usa dirección y metros, giro, dx y dy, o mejor.")
 
 
 # --------------------------------------------------------------------------- la línea de comandos
@@ -270,7 +270,7 @@ class Alcance:
             return "En este lote sí cabe: «Mejor» (M) la lleva a la mejor posición que encuentra el motor."
         if self.mejor.veredicto == "faltan_datos":
             return ("En este lote faltan datos del plan regulador para decidir: moverla no cambia el veredicto. "
-                    "Pruebe otro lote (NBLOTE).")
+                    "Prueba otro lote (NBLOTE).")
         razones = []
         if self.fijas:
             razones.append(f"{_y(self.fijas)} no {'dependen' if len(self.fijas) > 1 else 'depende'} de dónde esté "
@@ -284,7 +284,7 @@ class Alcance:
         texto = base + (": " + "; y ".join(razones) if razones else "") + "."
         if self.otro_cabe:
             return texto + f" Con {REGIMEN_TXT[self.otro_regimen]} sí cabe: NBREGIMEN cambia el régimen."
-        return texto + f" Pruebe otro lote (NBLOTE): con {REGIMEN_TXT[self.otro_regimen]} tampoco cabe."
+        return texto + f" Prueba otro lote (NBLOTE): con {REGIMEN_TXT[self.otro_regimen]} tampoco cabe."
 
 
 def alcance(pu: "Puente", vit: str, lote: str, regimen: str) -> Alcance:
@@ -555,7 +555,7 @@ def args_pendiente(cuerpo: dict[str, Any]) -> tuple[list[str], dict[str, Any]]:
     formas = [k for k, campos in (("desplazar", ("dx_m", "dy_m")), ("direccion", ("direccion", "metros")),
                                   ("mejor", ("mejor",))) if any(c in cuerpo for c in campos)]
     if len(formas) != 1:
-        raise ErrorPedido("Use una sola forma: {dx_m, dy_m}, {direccion, metros} o {mejor: true}.")
+        raise ErrorPedido("Usa una sola forma: {dx_m, dy_m}, {direccion, metros} o {mejor: true}.")
     if formas[0] == "mejor":
         if cuerpo["mejor"] is not True:
             raise ErrorPedido("«mejor» debe ser true.")
@@ -563,7 +563,7 @@ def args_pendiente(cuerpo: dict[str, Any]) -> tuple[list[str], dict[str, Any]]:
     if formas[0] == "direccion":
         d = cuerpo.get("direccion")
         if not isinstance(d, str) or d not in DIRECCIONES:
-            raise ErrorPedido("Dirección desconocida: use izquierda, derecha, fondo o calle.")
+            raise ErrorPedido("Dirección desconocida: usa izquierda, derecha, fondo o calle.")
         m = _numero(cuerpo.get("metros", 1), "metros", minimo=0.0)
         return ["direccion", d, f"{m:.4f}"], {"direccion": d, "metros": m}
     dx = _numero(cuerpo.get("dx_m", 0), "dx_m")
