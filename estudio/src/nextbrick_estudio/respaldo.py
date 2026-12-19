@@ -24,7 +24,7 @@ from typing import Any, Literal
 
 from pydantic import ValidationError
 
-from nextbrick_estudio import auditoria
+from nextbrick_estudio import auditoria, invitados
 from nextbrick_estudio import licitaciones_creadas as creadas
 from nextbrick_estudio.cierre_almacen import PREFIJO_ORIGEN, Cierre
 from nextbrick_estudio.modelos import Cotizacion, TipoAlerta
@@ -311,6 +311,23 @@ def _res_auditoria(s: Servicio, lic: str, datos: list[Json], _: str) -> int:
     return len(nuevos)
 
 
+def _exp_ciclo(s: Servicio, lic: str) -> Json:
+    return invitados.para_respaldo(s, lic)
+
+
+def _val_ciclo(_: Servicio, datos: Any) -> None:
+    try:
+        invitados.validar_respaldo(datos)
+    except invitados.DatoInvalido as e:
+        raise DatosInvalidos(str(e)) from e
+
+
+def _res_ciclo(s: Servicio, lic: str, datos: Json, _: str) -> int:
+    """Fecha de cierre, estado manual e invitados (con su declinó y recordatorios). Un respaldo
+    sin esta sección deja la licitación sin ciclo (una demo vuelve a su precarga)."""
+    return invitados.restaurar_respaldo(s, lic, datos)
+
+
 def _sin_validar(_: Servicio, datos: Any) -> None:
     _mapa(datos, "consultas_guardadas")
 
@@ -326,6 +343,7 @@ SECCIONES: tuple[Seccion, ...] = (
     Seccion("presupuesto", _exp_presupuesto, _val_presupuesto, _res_presupuesto),
     Seccion("adjudicacion", _exp_adjudicacion, _val_adjudicacion, _res_adjudicacion),
     Seccion("cierre", _exp_cierre, _val_cierre, _res_cierre),
+    Seccion("ciclo_e_invitados", _exp_ciclo, _val_ciclo, _res_ciclo),
     Seccion("corrida_agente", _exp_corrida, _val_corrida, _res_corrida),
     Seccion("auditoria", _exp_auditoria, _val_auditoria, _res_auditoria),
 )
@@ -414,6 +432,7 @@ def _preparar(s: Servicio, lic: Json, secciones: Json, destino: str) -> tuple[Js
 
 
 def _preparar_destino(s: Servicio, lic: Json, destino: str, modo: Modo) -> None:
+    invitados.reiniciar(s, destino)  # un respaldo viejo (sin ciclo_e_invitados) parte limpio
     if modo == "sobre_demo":
         s.reiniciar(destino)
         return
@@ -432,6 +451,7 @@ def _deshacer(s: Servicio, destino: str, modo: Modo) -> None:
         else:
             s.borrar_licitacion(destino)
             s.cierres.borrar(destino)
+        invitados.reiniciar(s, destino)
     except Exception:
         logger.error("No se pudo deshacer la restauración de %s", destino, exc_info=True)
 

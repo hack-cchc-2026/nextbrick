@@ -8,7 +8,9 @@ Todo es código (sin modelo):
   desde la web; el agente corre una sola vez por correo, después de cargar los adjuntos.
 
 Lo que no se puede rutear queda en la bandeja (`ingesta_bandeja`) para que una persona lo
-asigne. Cada correo deja un evento en la auditoría.
+asigne. Si la licitación está cerrada o adjudicada (la misma regla que da 409 en la subida web,
+`invitados.exigir_abierta`), el correo queda en la bandeja como `error` con el motivo y no se
+carga; al reabrirla se puede asignar. Cada correo deja un evento en la auditoría.
 """
 
 from __future__ import annotations
@@ -286,6 +288,20 @@ def _licitacion_existente(servicio: Servicio, codigo: str | None) -> tuple[str |
     return codigo, ""
 
 
+def _pendientes(registro: Json, adjuntos: Sequence[Json], omitidos: list[Json]) -> Json:
+    return {**registro, "adjuntos": omitidos + [
+        {"nombre": a["nombre"], "tipo": a["tipo"], "estado": "pendiente"} for a in adjuntos]}
+
+
+def _motivo_cerrada(servicio: Servicio, licitacion_id: str) -> str | None:
+    """El motivo si la licitación ya no recibe cotizaciones; None si está abierta."""
+    try:
+        invitados.exigir_abierta(servicio, licitacion_id)
+    except invitados.LicitacionCerrada as e:
+        return f"Licitación cerrada: {e}"
+    return None
+
+
 def recibir(ctx: Contexto, bandeja: Bandeja, correo: CorreoEntrante) -> Json:
     """Procesa un correo entrante y lo deja en la bandeja con su estado."""
     if correo.id_mensaje:
@@ -300,10 +316,13 @@ def recibir(ctx: Contexto, bandeja: Bandeja, correo: CorreoEntrante) -> Json:
         bandeja.guardar(cerrado, None)
     else:
         licitacion_id, motivo = _licitacion_existente(ctx.servicio, codigo_licitacion(correo))
+        cerrada = _motivo_cerrada(ctx.servicio, licitacion_id) if licitacion_id else None
         if licitacion_id is None:
-            cerrado = _cerrar({**registro, "adjuntos": omitidos + [
-                {"nombre": a["nombre"], "tipo": a["tipo"], "estado": "pendiente"}
-                for a in adjuntos]}, "sin_licitacion", motivo)
+            cerrado = _cerrar(_pendientes(registro, adjuntos, omitidos), "sin_licitacion", motivo)
+            bandeja.guardar(cerrado, adjuntos)
+        elif cerrada is not None:
+            cerrado = _cerrar({**_pendientes(registro, adjuntos, omitidos),
+                               "licitacion_id": licitacion_id}, "error", cerrada)
             bandeja.guardar(cerrado, adjuntos)
         else:
             conocidos = [c.oferente for c in ctx.servicio.resultado(licitacion_id).cotizaciones]
@@ -318,7 +337,8 @@ def recibir(ctx: Contexto, bandeja: Bandeja, correo: CorreoEntrante) -> Json:
 def asignar(ctx: Contexto, bandeja: Bandeja, correo_id: str, asignacion: AsignacionCorreo,
             autor: str) -> Json:
     """Una persona dice a qué licitación y oferente va un correo que no se pudo rutear.
-    Lanza `NoEncontrado` (correo o licitación), `Conflicto` o `subida.SubidaInvalida`."""
+    Lanza `NoEncontrado` (correo o licitación), `Conflicto` (también si la licitación está
+    cerrada o adjudicada) o `subida.SubidaInvalida`."""
     registro = bandeja.obtener(correo_id)
     if registro is None:
         raise NoEncontrado(f"No hay un correo {correo_id} en la bandeja")
@@ -328,6 +348,9 @@ def asignar(ctx: Contexto, bandeja: Bandeja, correo_id: str, asignacion: Asignac
     if not adjuntos:
         raise Conflicto("El correo no tiene adjuntos pendientes para cargar.")
     ctx.servicio.resultado(asignacion.licitacion_id)  # NoEncontrado -> 404
+    cerrada = _motivo_cerrada(ctx.servicio, asignacion.licitacion_id)
+    if cerrada is not None:
+        raise Conflicto(cerrada)
     oferente = subida.validar_oferente(asignacion.oferente)
     omitidos = [a for a in registro["adjuntos"] if a.get("estado") == "omitido"]
     antes = {"estado": registro["estado"], "licitacion_id": registro.get("licitacion_id")}

@@ -233,3 +233,36 @@ def test_novedades_muestra_el_cierre_de_contrato(uf: ValorUF) -> None:
     assert cierre["tipo"] == "cierre" and cierre["titulo"] == "Contrato cerrado con Hidro Sur"
     assert cierre["detalle"] == ("Aumento de obra 15.0 %, 20 días de atraso; "
                                  "3 precios al histórico.")
+
+
+def test_copiar_trae_los_invitados_limpios_y_arranca_abierta(cliente: TestClient) -> None:
+    origen = f"{BASE}/licitaciones/{LICITACION}"
+    cliente.patch(origen, json={"fecha_cierre": "2027-01-10T18:00:00-03:00",
+                                "estado": "cerrada"})
+    faltante = "montajes-quebrada-verde"
+    cliente.post(f"{origen}/invitados/{faltante}/declino", json={"motivo": "Sin capacidad"})
+    originales = cliente.get(f"{origen}/invitados").json()["invitados"]
+    assert len(originales) == 6
+
+    r = _copiar(cliente)
+    assert r.status_code == 201, r.text
+    copia = r.json()
+    assert copia["invitados_copiados"] == 6
+    detalle = cliente.get(f"{BASE}/licitaciones/{copia['id']}").json()
+    assert (detalle["estado"], detalle["fecha_cierre"]) == ("abierta", None)
+    datos = cliente.get(f"{BASE}/licitaciones/{copia['id']}/invitados").json()
+    assert sorted((i["nombre"], i["rut"], i["contacto"]) for i in datos["invitados"]) == sorted(
+        (i["nombre"], i["rut"], i["contacto"]) for i in originales)
+    assert {i["estado"] for i in datos["invitados"]} == {"invitado"}  # nadie cotizó ni declinó
+    assert all(i["declino"] is None and i["recordatorios"] == 0
+               and i["ultimo_recordatorio"] is None for i in datos["invitados"])
+    assert _subir(cliente, copia["id"]).status_code == 200  # abierta: recibe cotizaciones
+
+
+def test_copiar_sin_invitados_informa_cero(cliente: TestClient) -> None:
+    creada = cliente.post(f"{BASE}/licitaciones", data={
+        "nombre": "Sanitarias Lircay", "obra": "Edificio Lircay", "region": "8"},
+        files={"itemizado": ("it.csv", ITEMIZADO.read_bytes(), "text/csv")}).json()
+    r = _copiar(cliente, creada["id"])
+    assert r.status_code == 201, r.text
+    assert r.json()["invitados_copiados"] == 0

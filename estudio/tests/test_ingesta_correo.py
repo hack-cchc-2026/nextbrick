@@ -188,3 +188,39 @@ def test_oferente_sale_del_remitente_o_del_dominio() -> None:
     assert oferente_de("Constructora Sur <c@consur.cl>", conocidos) == "Constructora Sur"
     assert oferente_de("ventas@aguas-claras.cl", conocidos) == "Aguas Claras"
     assert oferente_de("x@gmail.com", conocidos) == ""
+
+
+# --- licitación cerrada o adjudicada (misma regla que la subida web) ----------------------
+
+def test_correo_a_licitacion_cerrada_queda_en_bandeja_y_no_se_carga(cliente: TestClient) -> None:
+    lic = f"{BASE}/licitaciones/{LICITACION}"
+    assert cliente.patch(lic, json={"estado": "cerrada"}).json()["estado"] == "cerrada"
+    r = cliente.post(WEBHOOK, json=_correo(), headers=CABECERA)
+    assert r.status_code == 200, r.text
+    correo = r.json()
+    assert correo["estado"] == "error" and correo["licitacion_id"] == LICITACION
+    assert correo["motivo"].startswith("Licitación cerrada") and "cerrada" in correo["motivo"]
+    assert [a["estado"] for a in correo["adjuntos"]] == ["pendiente"]
+    assert _n_cotizaciones(cliente) == 5
+    [en_bandeja] = cliente.get(BANDEJA).json()
+    assert en_bandeja["id"] == correo["id"] and en_bandeja["estado"] == "error"
+
+    asignar = f"{BANDEJA}/{correo['id']}/asignar"
+    cuerpo = {"licitacion_id": LICITACION, "oferente": OFERENTE}
+    r = cliente.post(asignar, json=cuerpo)
+    assert r.status_code == 409 and "cerrada" in r.json()["detail"]
+    assert _n_cotizaciones(cliente) == 5
+
+    cliente.patch(lic, json={"estado": "abierta"})
+    r = cliente.post(asignar, json=cuerpo)
+    assert r.status_code == 200, r.text
+    assert r.json()["estado"] == "procesado" and _n_cotizaciones(cliente) == 6
+
+
+def test_correo_a_licitacion_adjudicada_no_se_carga(cliente: TestClient) -> None:
+    lic = f"{BASE}/licitaciones/{LICITACION}"
+    oferente = cliente.get(f"{lic}/ranking").json()["oferentes"][0]["oferente"]
+    cliente.post(f"{lic}/adjudicacion", json={"oferente": oferente})
+    correo = cliente.post(WEBHOOK, json=_correo(), headers=CABECERA).json()
+    assert correo["estado"] == "error" and "adjudicada" in correo["motivo"]
+    assert _n_cotizaciones(cliente) == 5

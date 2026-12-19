@@ -98,8 +98,8 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "licitaciones", "Respaldar una licitación",
         "JSON versionado (`formato: nextbrick-respaldo`, `version: 1`) con la definición (si es "
         "creada) o la referencia a la demo y una sección por módulo: cotizaciones subidas, "
-        "sinónimos, decisiones, consultas, presupuesto cargado, adjudicación, cierre, corrida "
-        "del agente y auditoría.", e404=E404_LICITACION),
+        "sinónimos, decisiones, consultas, presupuesto cargado, adjudicación, cierre, ciclo e "
+        "invitados (`ciclo_e_invitados`), corrida del agente y auditoría.", e404=E404_LICITACION),
     "POST /licitaciones/respaldo": _r(
         "licitaciones", "Restaurar una licitación desde su respaldo",
         "Cuerpo: el JSON de `GET /respaldo`. Una creada vuelve con id nuevo (`?reemplazar=1`: "
@@ -115,7 +115,9 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "Crea una licitación nueva con el mismo itemizado (y el presupuesto si ya existe: la "
         "columna P.U. del itemizado y lo cargado; el ficticio de las demo no). Lo que no se "
         "manda se hereda. No copia cotizaciones, decisiones, adjudicación, consultas ni "
-        "corridas. Devuelve lo mismo que crear, más `copiada_de` y `presupuesto_copiado`. "
+        "corridas. Copia los invitados (sin cotizó/declinó ni recordatorios) pero no la fecha "
+        "de cierre: la copia arranca abierta. Devuelve lo mismo que crear, más `copiada_de`, "
+        "`presupuesto_copiado` e `invitados_copiados`. "
         "Comparte el límite de 5 por minuto por IP con crear. " + AUTOR,
         e400="Nombre, región, criterio u otro campo inválido.", e404=E404_LICITACION,
         e409="Se alcanzó el tope de licitaciones creadas.", e429=E429, e503=E503_BASE),
@@ -189,7 +191,8 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "cabecera `X-Ingesta-Secreto` o como contraseña de HTTP Basic. La licitación sale "
         "del asunto (`[NB:<id>]`) o de la dirección `cotizaciones+<id>@`. Si reconoce la "
         "licitación y el oferente, procesa los adjuntos como una cotización; si no, el correo "
-        "queda en la bandeja. Máx. 20 por minuto por IP.",
+        "queda en la bandeja. Si la licitación está cerrada o adjudicada no se carga: queda "
+        "como `error` con motivo «Licitación cerrada: ...». Máx. 20 por minuto por IP.",
         e401="Secreto de ingesta inválido.", e422="Correo con formato inválido.", e429=E429,
         e503="Ingesta no configurada (falta INGESTA_SECRETO) o no se pudo procesar."),
     "GET /ingesta/bandeja": _r(
@@ -200,7 +203,8 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "Cuerpo `{licitacion_id, oferente, autor?}`: la persona rutea un correo "
         "`sin_licitacion` o `error` y se procesa como cotización. Máx. 3 por minuto por IP.",
         e400="El adjunto no es una cotización válida.", e404="El correo o la licitación no "
-        "existe.", e409="El correo ya fue procesado.", e429=E429),
+        "existe.", e409="El correo ya fue procesado o la licitación está cerrada o adjudicada.",
+        e429=E429),
     # --- hallazgos ---
     "GET /licitaciones/{licitacion_id}/hallazgos": _r(
         "hallazgos", "Listar los hallazgos de una licitación",
