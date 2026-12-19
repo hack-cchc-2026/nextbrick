@@ -33,6 +33,11 @@ PROHIBIDAS = ("confirmar", "descartar", "adjudicar", "decidir", "aprobar", "envi
 MAX_FUENTES = 3
 
 
+MAX_CONSULTAS_FOCO = 1
+NOMBRES_FOCO = ("leer_cotizacion", "comparar_con_oferentes", "precio_historico",
+                "ficha_proveedor", "redactar_consulta", "terminar")
+
+
 class ErrorHerramienta(ValueError):
     """Argumentos inválidos o dato inexistente: se le devuelve al modelo como `error`."""
 
@@ -83,6 +88,7 @@ ESPECIFICACIONES: tuple[Json, ...] = (
            "recomendacion": _texto("recomendacion", "Qué debería mirar o decidir la persona")}),
 )
 NOMBRES = tuple(e["name"] for e in ESPECIFICACIONES)
+ESPECIFICACIONES_FOCO = tuple(e for e in ESPECIFICACIONES if e["name"] in NOMBRES_FOCO)
 
 
 def _fuente(h: Json) -> Json:
@@ -92,12 +98,20 @@ def _fuente(h: Json) -> Json:
 
 @dataclass
 class Herramientas:
-    """Una caja de herramientas por corrida. `preguntas` junta lo que queda para la persona."""
+    """Una caja de herramientas por corrida. `preguntas` junta lo que queda para la persona.
+
+    Con `foco` (el oferente de una cotización recién subida) la caja solo deja usar
+    `NOMBRES_FOCO`, sobre ese oferente, y a lo más `MAX_CONSULTAS_FOCO` borradores de consulta.
+    El resultado de los pasos 01–05 y los hallazgos se calculan una vez por corrida: dentro de
+    una corrida nada de lo que hace el agente los cambia (no decide ni sube nada)."""
 
     servicio: Servicio
     redactor: RedactorLLM | None = None
     preguntas: list[Json] = field(default_factory=list)
     llamadas_redactor: int = 0
+    foco: str | None = None
+    consultas_redactadas: int = 0
+    _cache: dict[tuple[str, str], Any] = field(default_factory=dict, repr=False)
 
     def ejecutar(self, nombre: str, argumentos: Json) -> Json:
         """Corre la herramienta. Errores de datos vuelven como {"error": ...}; nunca lanza."""
@@ -106,9 +120,29 @@ class Herramientas:
             return {"error": f"No existe la herramienta {nombre}"}
         args = {k: v for k, v in argumentos.items() if k != "motivo"}
         try:
+            self._validar_foco(nombre, args)
             return funcion(**args)
         except (ErrorHerramienta, NoEncontrado, SinConsulta, TypeError, KeyError) as e:
             return {"error": str(e).strip("'") or type(e).__name__}
+
+    def _validar_foco(self, nombre: str, args: Json) -> None:
+        """En una corrida enfocada, solo la cotización nueva (lanza `ErrorHerramienta`)."""
+        if self.foco is None:
+            return
+        if nombre not in NOMBRES_FOCO:
+            raise ErrorHerramienta(f"En esta revisión enfocada en {self.foco} no se usa "
+                                   f"{nombre}. Usa: {', '.join(NOMBRES_FOCO)}")
+        lic = str(args.get("licitacion_id", ""))
+        if "oferente" in args:
+            pedido = self._cotizacion(lic, str(args["oferente"])).oferente
+            if pedido != self._cotizacion(lic, self.foco).oferente:
+                raise ErrorHerramienta(f"Esta revisión es solo de la cotización de {self.foco}")
+        if nombre == "redactar_consulta":
+            h = self._hallazgo(lic, str(args.get("hallazgo_id", "")))
+            if h["oferente"] != self._cotizacion(lic, self.foco).oferente:
+                raise ErrorHerramienta(f"Esta revisión es solo de la cotización de {self.foco}")
+            if self.consultas_redactadas >= MAX_CONSULTAS_FOCO:
+                raise ErrorHerramienta("Ya redactaste la consulta de esta cotización: termina")
 
     def personaje(self, nombre: str, argumentos: Json) -> str:
         if nombre in PERSONAJE_FIJO:
@@ -118,8 +152,19 @@ class Herramientas:
 
     # --- apoyo ---------------------------------------------------------------
 
-    def _hallazgos(self, licitacion_id: str) -> list[Json]:
-        return self.servicio.hallazgos(licitacion_id)
+    def _memo(self, clase: str, licitacion_id: str, calcular: Callable[[str], Any]) -> Any:
+        clave = (clase, licitacion_id)
+        if clave not in self._cache:
+            self._cache = {**self._cache, clave: calcular(licitacion_id)}
+        return self._cache[clave]
+
+    def resultado(self, licitacion_id: str) -> Any:
+        return self._memo("resultado", licitacion_id, self.servicio.resultado)
+
+    def hallazgos(self, licitacion_id: str) -> list[Json]:
+        return self._memo("hallazgos", licitacion_id, self.servicio.hallazgos)
+
+    _hallazgos = hallazgos
 
     def _hallazgo_o_none(self, licitacion_id: Any, hallazgo_id: Any) -> Json | None:
         try:
@@ -135,7 +180,7 @@ class Herramientas:
         return h
 
     def _cotizacion(self, licitacion_id: str, oferente: str) -> Any:
-        r = self.servicio.resultado(licitacion_id)
+        r = self.resultado(licitacion_id)
         cot = next((c for c in r.cotizaciones
                     if oferente in (c.oferente, c.recepcion.corto)), None)
         if cot is None:
@@ -146,7 +191,7 @@ class Herramientas:
     # --- herramientas -----------------------------------------------------------
 
     def _h_listar_cotizaciones(self, licitacion_id: str) -> Json:
-        r = self.servicio.resultado(licitacion_id)
+        r = self.resultado(licitacion_id)
         return {"licitacion": r.licitacion.id, "obra": r.licitacion.obra,
                 "region": r.licitacion.region, "cotizaciones": [
                     {"oferente": c.oferente, "corto": c.recepcion.corto,
@@ -199,7 +244,7 @@ class Herramientas:
 
     def _h_ficha_proveedor(self, licitacion_id: str, oferente: str) -> Json:
         cot = self._cotizacion(licitacion_id, oferente)
-        r = self.servicio.resultado(licitacion_id)
+        r = self.resultado(licitacion_id)
         f = next(x for x in r.fichas if x.oferente == cot.oferente)
         hallazgo = next((h["id"] for h in self._hallazgos(licitacion_id)
                          if h["tipo"] == "ficha_proveedor" and h["oferente"] == cot.oferente), None)
@@ -216,12 +261,13 @@ class Herramientas:
         c = self.servicio.consulta(licitacion_id, hallazgo_id, self.redactor)
         if c.get("generado_por") == "modelo" and not c.get("desde_cache"):
             self.llamadas_redactor += 1
+        self.consultas_redactadas += 1
         return {"hallazgo_id": hallazgo_id, "asunto": c["asunto"], "cuerpo": c["cuerpo"],
                 "generado_por": c["generado_por"], "enviado": False,
                 "nota": "Borrador: lo revisa y envía la persona"}
 
     def _h_consultas_registradas(self, licitacion_id: str) -> Json:
-        self.servicio.resultado(licitacion_id)  # NoEncontrado si no existe
+        self.resultado(licitacion_id)  # NoEncontrado si no existe
         regs = respuesta_oferente.registros(self.servicio.repo, licitacion_id)
         return {"licitacion": licitacion_id, "consultas": [
             {"hallazgo_id": r["hallazgo_id"], "oferente": r["oferente"], "tipo": r["tipo"],
@@ -257,6 +303,15 @@ class Herramientas:
 
     def _h_terminar(self, resumen: str, recomendacion: str) -> Json:
         return {"ok": True}
+
+
+def paso(n: int, motivo: str, nombre: str, args: Json, resultado: Json,
+         caja: Herramientas) -> Json:
+    """Un paso de la bitácora: lo que se pidió, una línea legible y el resultado completo."""
+    return {"n": n, "pensamiento_corto": motivo, "herramienta": nombre,
+            "argumentos": {k: v for k, v in args.items() if k != "motivo"},
+            "resultado_resumido": resumir(nombre, resultado),
+            "personaje": caja.personaje(nombre, args), "resultado": resultado}
 
 
 def resumir(nombre: str, resultado: Json) -> str:

@@ -148,7 +148,8 @@ def correr_agente(servicio: Servicio, licitacion_id: str, corrida: Mapping[str, 
         return
     registrar(servicio.repo, licitacion_id=licitacion_id, accion="correr_agente",
               objetivo=corrida.get("corrida_id"), antes=None,
-              despues={"corrida_id": corrida.get("corrida_id"), "modo": corrida.get("modo")},
+              despues={"corrida_id": corrida.get("corrida_id"), "modo": corrida.get("modo"),
+                       "alcance": corrida.get("alcance")},
               autor=autor)
 
 
