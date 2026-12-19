@@ -66,9 +66,17 @@ def _partida(p: Proyecto, item: str | None) -> dict[str, Any] | None:
     return None
 
 
+_CAT_ZONAS: dict[str, Any] = {}   # las zonas del catálogo en uso (las fija detalles_de)
+
+
 def _espesor_mm(capa: dict[str, Any], p: Proyecto) -> float:
     """El espesor de una capa: un número en mm o el nombre de un parámetro del proyecto en metros («e_ext»)."""
     mm = capa["mm"]
+    if isinstance(mm, dict):   # un espesor por zona térmica: {"D": 95, "E": 110}
+        zona = (_CAT_ZONAS.get(p.id) or {}).get("zona")
+        if zona not in mm:
+            raise ErrorDetalle(f"La capa no trae espesor para la zona térmica «{zona}» de {p.id}.")
+        return float(mm[zona])
     if isinstance(mm, str):
         v = _param(p, mm)
         if v is None:
@@ -91,6 +99,11 @@ def _capas(cat: dict[str, Any], capas: list[dict[str, Any]], p: Proyecto) -> tup
         m = cat["materiales"][c["material"]]
         mm = _espesor_mm(c, p)
         lam = m.get("lambda") if _fuente_ok(cat, m.get("fuente")) else None
+        if m.get("no_cuenta"):   # sin λ con fuente (yeso-cartón, membrana): se dibuja, no suma resistencia
+            fuera.append({"material": c["material"], "nombre": m["nombre"], "mm": mm, "lado": c.get("lado", "muro"),
+                          "lambda": None, "r": None, "color": m.get("color"), "trama": m.get("trama"),
+                          "nuevo": bool(c.get("nuevo")), "no_cuenta": True})
+            continue
         if m.get("camara"):   # una cámara de aire: R fija, no e/λ
             r = m.get("r") if _fuente_ok(cat, m.get("fuente")) else None
         else:
@@ -153,6 +166,12 @@ def _termica(cat: dict[str, Any], det: dict[str, Any], op: dict[str, Any], p: Pr
         return _termica_muro(cat, op, p)
     if det["calculo"] in ("techo", "muro"):
         return _termica_simple(cat, op, p, det["calculo"])
+    if det["calculo"] == "r_aislante":
+        # La resistencia del aislante solo (R100 = R × 100, como se rotula según NCh2251): es la vía de cumplimiento
+        # de la Tabla 2 del art. 4.1.10. No se calcula U: las resistencias superficiales de techo no tienen fuente aquí.
+        capas, _, fuentes = _capas(cat, op["capas"], p)
+        r = sum(c["r"] for c in capas if c.get("trama") == "aislacion" and c["r"] is not None)
+        return {"capas": capas, "r100": round(r * 100), "fuentes": fuentes}
     return None
 
 
@@ -177,6 +196,10 @@ def _costo(cat: dict[str, Any], op: dict[str, Any], base: dict[str, Any] | None,
     c = op.get("costo") or {}
     r: dict[str, Any] = {"orden": c.get("orden"), "orden_txt": ORDEN_COSTO_TXT.get(c.get("orden")),
                          "orden_es": "criterio del equipo, no un precio", "texto": c.get("texto")}
+    ref = c.get("referencia")
+    if ref and _fuente_ok(cat, ref.get("fuente")):   # un precio público de referencia, citado tal cual
+        f = cat["fuentes"][ref["fuente"]]
+        r["referencia"] = {"texto": ref["texto"], "fuente": {"id": ref["fuente"], "titulo": f["titulo"], "url": f["url"]}}
     if c.get("uf_por_unidad") is not None and _fuente_ok(cat, c.get("fuente")):
         r.update(uf_por_unidad=c["uf_por_unidad"], unidad=c.get("unidad"), fuente=c["fuente"], nota=c.get("nota"))
         if cantidad is not None:
@@ -210,7 +233,7 @@ def _mejora(actual: dict[str, Any], op: dict[str, Any]) -> dict[str, Any]:
     """Cuánto mejora respecto de lo actual, en lo que se pudo calcular con fuente."""
     m: dict[str, Any] = {}
     ta, to = actual.get("termica"), op.get("termica")
-    if ta and to and ta["u_medio"] > 0:
+    if ta and to and (ta.get("u_medio") or 0) > 0 and to.get("u_medio") is not None:
         m["perdida_envolvente_pct"] = round((1 - to["u_medio"] / ta["u_medio"]) * 100)
     ca, co = actual.get("carbono"), op.get("carbono")
     if ca and co and ca["kg_por_unidad"] > 0:
@@ -233,6 +256,17 @@ def _optimas(alternativas: list[dict[str, Any]]) -> dict[str, str | None]:
     eco = max(verdes, key=_puntaje_verde, default=None)
     uf = min(baratas, key=lambda a: (ORDEN_COSTO.get(a["costo"].get("orden"), 9), -_puntaje_verde(a)), default=None)
     return {"ecologica": eco["id"] if eco else None, "economica": uf["id"] if uf else None}
+
+
+def _cumple(t: dict[str, Any] | None, ex: dict[str, Any]) -> bool | None:
+    """¿La opción cumple la exigencia de su zona térmica? El U exigido es el del muro (sin el canto de losa, como en
+    las fichas del Listado Oficial); en la cubierta, el R100 mínimo del aislante. None: no se pudo calcular."""
+    if not t:
+        return None
+    if ex["tipo"] == "r100_min":
+        return None if not t.get("r100") else t["r100"] >= ex["valor"]   # sin aislante rotulado: no se puede afirmar
+    u = t.get("u_pano", t.get("u_medio"))
+    return None if u is None else round(u, 2) <= ex["valor"]
 
 
 def _aplica(det: dict[str, Any], p: Proyecto) -> bool:
@@ -261,8 +295,15 @@ def detalle_de(proyecto: Proyecto, det: dict[str, Any], cat: dict[str, Any]) -> 
     z = (cat.get("zonas") or {}).get(p.id)
     if z and det.get("exigencia") and z.get(det["exigencia"]) is not None and _fuente_ok(cat, z.get("fuente")):
         f = cat["fuentes"][z["fuente"]]
-        exigencia = {"zona": z["zona"], "u_max": z[det["exigencia"]], "fuente": {"id": z["fuente"], "titulo": f["titulo"], "url": f["url"]},
-                     "nota": z.get("nota")}
+        tipo = "r100_min" if det["exigencia"].startswith("r100") else "u_max"
+        exigencia = {"zona": z["zona"], "tipo": tipo, "valor": z[det["exigencia"]],
+                     "u_max": z[det["exigencia"]] if tipo == "u_max" else None,
+                     "fuente": {"id": z["fuente"], "titulo": f["titulo"], "url": f["url"]},
+                     "vigencia": z.get("vigencia"), "nota": z.get("nota")}
+        for o in [actual] + alternativas:
+            o["cumple"] = _cumple(o.get("termica"), exigencia)
+            if exigencia["fuente"]["id"] not in [x["id"] for x in o["fuentes"]]:
+                o["fuentes"].append({"id": z["fuente"], **{k: f.get(k) for k in ("titulo", "organismo", "url", "anio", "cita")}})
     return {
         "id": det["id"], "codigo": det["codigo"], "nombre": det["nombre"], "donde": det["donde"],
         "por_que": det["por_que"], "calculo": det["calculo"], "dibujo": det.get("dibujo"),
@@ -275,6 +316,8 @@ def detalle_de(proyecto: Proyecto, det: dict[str, Any], cat: dict[str, Any]) -> 
 def detalles_de(proyecto: Proyecto, raiz: str | Path | None = None) -> dict[str, Any]:
     """Todos los detalles del proyecto con sus alternativas, y el resumen de las mejores de cada enfoque."""
     cat = cargar_catalogo(raiz)
+    _CAT_ZONAS.clear()
+    _CAT_ZONAS.update(cat.get("zonas") or {})
     detalles = [detalle_de(proyecto, d, cat) for d in cat["detalles"] if _aplica(d, proyecto)]
     resumen = {e: [] for e in ENFOQUES}
     for d in detalles:
@@ -296,11 +339,33 @@ def detalles_de(proyecto: Proyecto, raiz: str | Path | None = None) -> dict[str,
     }
 
 
+def texto_exigencia(d: dict[str, Any], op: dict[str, Any]) -> tuple[str, str] | None:
+    """(frase, «ok» | «mal» | «duda») de la opción frente a la exigencia de su zona térmica; None si no hay exigencia."""
+    ex = d.get("exigencia")
+    if not ex:
+        return None
+    t = op.get("termica") or {}
+    if ex["tipo"] == "r100_min":
+        limite = f"R100 del aislante ≥ {ex['valor']} en zona térmica {ex['zona']}"
+        if not t.get("r100"):
+            return (f"Sin aislación rotulada: no se puede verificar la exigencia ({limite}).", "duda")
+        return (f"R100 del aislante {t['r100']}: {'cumple' if op.get('cumple') else 'no cumple'} ({limite}).", "ok" if op.get("cumple") else "mal")
+    limite = f"U ≤ {ex['valor']:.2f} W/m²K en zona térmica {ex['zona']}".replace(".", ",")
+    if op.get("cumple") is None:
+        return None
+    return (f"{'Cumple' if op['cumple'] else 'No cumple'} la exigencia del muro ({limite}).", "ok" if op["cumple"] else "mal")
+
+
 def linea_optima(d: dict[str, Any], a: dict[str, Any]) -> str:
     """Una línea para la línea de comandos de AutoCAD y para el rótulo del dibujo."""
     m = a.get("mejora") or {}
     cifra = (f"{m['perdida_envolvente_pct']} % menos pérdida por la envolvente" if m.get("perdida_envolvente_pct")
              else f"{m['carbono_pct']} % menos carbono incorporado" if m.get("carbono_pct") else a.get("gana") or "")
+    ex = d.get("exigencia")
+    if ex and a.get("cumple") and d["actual"].get("cumple") is False:
+        cifra += f"; pasa a cumplir la exigencia de la zona térmica {ex['zona']}"
+    elif ex and a.get("cumple") and ex["tipo"] == "r100_min":
+        cifra += f"; cumple la exigencia de la zona térmica {ex['zona']}"
     return f"{d['codigo']} {d['nombre']}: {a['letra']} · {a['nombre']} ({cifra}; {a['costo'].get('orden_txt') or 'costo sin estimar'})"
 
 

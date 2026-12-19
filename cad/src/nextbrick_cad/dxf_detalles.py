@@ -25,6 +25,8 @@ from typing import Any
 from shapely.geometry import Polygon
 from shapely.ops import unary_union
 
+from .detalles import texto_exigencia
+
 PREFIJO_DET = "NBDET-"
 PREFIJO_OPT = "NBOPT-"
 CAPA_RELLENO = "NB2D-RELLENO"
@@ -49,7 +51,7 @@ CAPAS = {   # capa: (color, índice ACI, descripción)
 }
 ESTILO = "NB-DET"
 S = 6.0            # los cortes van a 6 veces el tamaño de la planta
-ANCHO, ALTO = 12.5, 10.0   # un panel
+ANCHO, ALTO = 15.5, 11.5   # un panel
 SEP = 1.0
 MARGEN_PLANTA = 6.0
 H_TXT, H_TIT = 0.24, 0.34
@@ -230,10 +232,13 @@ def _lineas_panel(d: dict[str, Any], op: dict[str, Any]) -> list[tuple[str, str]
     if t:
         if t.get("u_pano") is not None:
             lineas.append((f"U muro {_num(t['u_pano'])} · canto de losa {_num(t['u_canto'])} · promedio {_num(t['u_medio'])} W/m²K", "NBDET-TEXTO"))
-        else:
-            lineas.append((f"U = {_num(t['u_medio'])} W/m²K", "NBDET-TEXTO"))
+        elif t.get("u_medio") is not None:
+            lineas.append((f"U = {_num(t['u_medio'])} W/m²K" + (" (vidrio solo)" if t.get("declarado") else ""), "NBDET-TEXTO"))
         if op["actual"] and t.get("perdida_por_canto_pct"):
             lineas.append((f"El canto de losa es el {_num(t['parte_canto_pct'], 1)} % de la fachada y el {t['perdida_por_canto_pct']} % de su pérdida de calor.", "NBDET-FLUJO"))
+    ve = texto_exigencia(d, op)
+    if ve:
+        lineas.append((ve[0], {"ok": "NBDET-NUEVO", "mal": "NBDET-FLUJO", "duda": "NBDET-ACTUAL"}[ve[1]]))
     c = op.get("carbono")
     if c:
         lineas.append((f"{_num(c['kg_por_unidad'], 0)} kg CO2e por {c['unidad']}" + (f" · {_num(c['total_t'], 0)} t en la partida" if "total_t" in c else ""), "NBDET-TEXTO"))
@@ -249,6 +254,8 @@ def _lineas_panel(d: dict[str, Any], op: dict[str, Any]) -> list[tuple[str, str]
             lineas.append((f"Precio de referencia: {_num(co['uf_por_unidad'])} UF/{co['unidad']} · {_num(co['total_uf'], 0)} UF en este proyecto", "NBDET-TEXTO"))
         elif co.get("orden_txt"):
             lineas.append((f"Costo: {co['orden_txt']} (criterio del equipo, no un precio)", "NBDET-TEXTO"))
+        if co.get("referencia"):
+            lineas.append((co["referencia"]["texto"], "NBDET-MARCO"))
     elif op.get("descripcion"):
         lineas.append((op["descripcion"], "NBDET-TEXTO"))
     return lineas
@@ -279,10 +286,10 @@ def _panel(lz: _Lapiz, x: float, y: float, d: dict[str, Any], op: dict[str, Any]
                  "NBDET-NUEVO" if c["nuevo"] else "NBDET-TEXTO")
         ly -= 0.42
     # el texto, a la derecha
-    tx, ancho_tx = x + 7.3, ANCHO - 7.6
+    tx, ancho_tx = x + 6.9, ANCHO - 7.2
     yy -= 0.25
     for txt, capa in _lineas_panel(d, op):
-        yy = lz.parrafo(txt, tx, yy, ancho_tx, H_TXT, capa, max_lineas=4) - 0.12
+        yy = lz.parrafo(txt, tx, yy, ancho_tx, H_TXT, capa, max_lineas=5) - 0.12
     fuentes = [f for f in op.get("fuentes", []) if f.get("titulo")]
     if fuentes:
         fy = y - ALTO + 0.35 + 0.34 * min(len(fuentes), 2) * 2
@@ -346,14 +353,20 @@ def _optimas(lz: _Lapiz, modelo: dict[str, Any], datos: dict[str, Any], marcos: 
             capas = (op.get("termica") or {}).get("capas") or []
             nuevas = [c for c in capas if c["nuevo"]]
             if d["dibujo"] == "muro_canto" and contorno is not None and nuevas and pisos:
-                grosor = max(0.12, sum(c["mm"] for c in nuevas if c["lado"] != "interior") / 1000 * 2)
-                piel = contorno.buffer(grosor, join_style=2)
+                dentro = all(c["lado"] == "interior" for c in nuevas)
+                grosor = max(0.12, sum(c["mm"] for c in nuevas) / 1000 * 2)
+                piel = contorno.buffer(-grosor if dentro else grosor, join_style=2)
+                if piel.is_empty or piel.geom_type != "Polygon":
+                    piel = contorno
                 anillo = list(piel.exterior.coords)
                 z0 = pisos[0]["npt"]
                 if op.get("canto") == "banda":
                     el = d_losa = 0.15
                     tramos = [(n["npt"] - d_losa - 0.12, n["npt"] + 0.12) for n in pisos[1:]] + [(z_techo - el - 0.12, z_techo)]
                     rot = "Banda aislante en el canto de cada losa"
+                elif dentro:   # por dentro no se ve desde afuera: solo la línea en la planta
+                    tramos = []
+                    rot = op["nombre"]
                 else:
                     tramos = [(z0, z_techo)]
                     rot = "Aislación continua por el exterior"

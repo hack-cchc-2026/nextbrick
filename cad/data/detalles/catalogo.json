@@ -1,154 +1,160 @@
 {
- "version": 1,
- "nota": "Catálogo curado de detalles de edificios de hormigón armado y sus alternativas. Una alternativa solo se muestra si todas sus fuentes están aquí con título y dirección. Los valores de λ y de resistencia superficial son los de NCh853 según el documento público citado.",
+ "version": 2,
+ "nota": "Catálogo curado de detalles de edificios de hormigón armado y sus alternativas. Cada cifra se leyó en el documento público citado (19-12-2026). Una alternativa solo se muestra si todas sus fuentes están aquí con título y dirección. Lo que no se pudo verificar no está: λ del yeso-cartón, resistencias superficiales de techo, U de ventana completa, resistencia al fuego de fachadas livianas, plazos de descimbre.",
  "fuentes": {
-  "nch853": {
-   "titulo": "NCh853: Acondicionamiento térmico. Envolvente térmica de edificios. Cálculo de resistencias y transmitancias térmicas",
-   "organismo": "INN",
-   "url": "https://por-confirmar.invalid",
-   "anio": null,
-   "cita": null,
-   "provisional": true
-  },
-  "oguc_4110": {
-   "titulo": "OGUC art. 4.1.10",
-   "organismo": "MINVU",
-   "url": "https://por-confirmar.invalid",
-   "anio": null,
-   "cita": null,
-   "provisional": true
-  },
-  "manual_rt": {
-   "titulo": "Manual de aplicación de la reglamentación térmica",
-   "organismo": "MINVU",
-   "url": "https://por-confirmar.invalid",
-   "anio": null,
-   "cita": null,
-   "provisional": true
-  },
-  "eifs": {
-   "titulo": "EIFS",
-   "organismo": "CDT",
-   "url": "https://por-confirmar.invalid",
-   "anio": null,
-   "cita": null,
-   "provisional": true
-  },
-  "hoja_ruta": {
-   "titulo": "Hoja de ruta cemento y hormigón",
-   "organismo": "FICEM / ICH",
-   "url": "https://por-confirmar.invalid",
-   "anio": null,
-   "cita": null,
-   "provisional": true
-  },
-  "ventanas": {
-   "titulo": "Listado oficial",
-   "organismo": "MINVU",
-   "url": "https://por-confirmar.invalid",
-   "anio": null,
-   "cita": null,
-   "provisional": true
-  },
   "ficha": {
    "titulo": "Ficha de proyecto y memorias técnicas (documento 04 del paquete «Documentación tipo», ficticio)",
    "organismo": "Hack CChC 2026",
    "url": "https://github.com/hack-cchc-2026/nextbrick/tree/main/cad/data/proyectos",
    "anio": 2026,
    "cita": null
+  },
+  "loscat": {
+   "titulo": "Listado Oficial de Soluciones Constructivas para Acondicionamiento Térmico, edición 12 (Res. Ex. 786, 31-05-2024)",
+   "organismo": "MINVU",
+   "url": "https://www.minvu.gob.cl/wp-content/uploads/2024/06/LISTADO-OFICIAL-VIGENTE-LOSCAT-2024.pdf",
+   "anio": 2024,
+   "cita": "Hormigón armado 2400 kg/m³: λ 1,63 W/mK. EPS 15 kg/m³: λ 0,0413 (fichas ICH de muros de hormigón); EPS 30 kg/m³: λ 0,036. Ficha 1.2.G.A8 (hormigón 200 mm, EPS interior): 40 mm → U 0,77; 55 mm → 0,60. Ficha 1.2.G.A6 (EPS exterior): 60 mm → 0,57."
+  },
+  "mop_manual": {
+   "titulo": "Manual de diseño pasivo y eficiencia energética en edificios públicos, parte 1",
+   "organismo": "MOP, Dirección de Arquitectura",
+   "url": "https://arquitectura.mop.gob.cl/uploads/sites/6/2024/11/Manual-de-diseno-pasivo-y-eficiencia-energetica-en-edif-Publicos_Parte1.pdf",
+   "anio": 2012,
+   "cita": "Resistencia superficial: interior Rsi = 0,12 m²K/W, exterior Rse = 0,05 m²K/W. Estuco: λ 1,4 W/mK. Vidrio: DVH claro 4/12 = 2,9 W/m²K; DVH de baja emisividad 4/6 = 2,5."
+  },
+  "ds15": {
+   "titulo": "DS N°15 MINVU: actualiza los estándares de acondicionamiento térmico (OGUC art. 4.1.10), Diario Oficial N°43.860",
+   "organismo": "MINVU / Diario Oficial",
+   "url": "https://www.diariooficial.interior.gob.cl/publicaciones/2024/05/27/43860/01/2494861.pdf",
+   "anio": 2024,
+   "cita": "Tabla 1, uso residencial: zona D, muro U ≤ 0,80 y techo U ≤ 0,38 W/m²K; zona E, muro U ≤ 0,60 y techo U ≤ 0,33. Tabla 2, R100 mínimo del aislante: zona D, techo 263 y muro 125; zona E, techo 303 y muro 167."
+  },
+  "zonas_rt": {
+   "titulo": "Tabla de zonas térmicas por región, provincia y comuna",
+   "organismo": "MINVU / Calificación Energética de Viviendas",
+   "url": "https://www.calificacionenergetica.cl/media/TABLA-ZT_REGIONES_PROVINCIAS-Y-COMUNAS.pdf",
+   "anio": 2025,
+   "cita": "Ñuñoa: zona D. San Pedro de la Paz: zona E."
+  },
+  "ditec_rt": {
+   "titulo": "Actualización de la Reglamentación Térmica: implicancias (presentación DITEC)",
+   "organismo": "MINVU, DITEC",
+   "url": "https://www.minvu.gob.cl/wp-content/uploads/2025/11/Actualizacion-RT_DITEC.pdf",
+   "anio": 2025,
+   "cita": "Rige para permisos de edificación ingresados desde el 28-11-2025. Tabla 3: el porcentaje máximo de ventana por orientación depende del U de la ventana (≤ 2,4 / ≤ 2,8 / ≤ 3,2)."
+  },
+  "ditec_condensacion": {
+   "titulo": "Condensación (presentación DITEC)",
+   "organismo": "MINVU, DITEC",
+   "url": "https://www.minvu.gob.cl/wp-content/uploads/2025/11/Condensacion_DITEC.pdf",
+   "anio": 2025,
+   "cita": "La nueva reglamentación exige verificar que no haya condensación superficial ni intersticial, incluidos los puentes térmicos."
+  },
+  "cte_puentes": {
+   "titulo": "DA DB-HE/3 Puentes térmicos (documento de apoyo al Código Técnico de la Edificación)",
+   "organismo": "Ministerio de Fomento de España",
+   "url": "https://www.codigotecnico.org/pdf/Documentos/HE/DA-DB-HE-3_Puentes_termicos.pdf",
+   "anio": 2014,
+   "cita": "Frente de forjado: con aislación continua por delante del canto, ψe = 0,00–0,02 W/mK; sin continuidad, ψe = 0,62–0,81 W/mK (losas de 25 a 35 cm). Referencia española, no chilena."
+  },
+  "precios_energia": {
+   "titulo": "Índice de Precios para Sistemas de Acondicionamiento Térmico, informe N°3 (licitación 584105-21-LE23)",
+   "organismo": "Ministerio de Energía",
+   "url": "https://indicesdeprecios.energia.gob.cl/Informe%20Final%20ID%20584105-21-LE23%20-%20Acondicionamiento%20Termico.pdf",
+   "anio": 2025,
+   "cita": "Costo total instalado promedio, marzo 2025: EIFS con EPS 50 mm $35.868/m², 100 mm $40.737/m². Aislación interior EPS + yeso-cartón: 50 mm $22.516/m², 100 mm $24.950/m². Precios para viviendas: no incluyen andamios de un edificio en altura."
+  },
+  "hoja_ruta_2019": {
+   "titulo": "Hoja de Ruta Chile-FICEM: hacia una economía baja en carbono",
+   "organismo": "FICEM / ICH",
+   "url": "https://blog.ficem.org/wp-content/uploads/2025/11/Hoja-Ruta-Publicada-2019_.pdf",
+   "anio": 2019,
+   "cita": "581 kg CO₂ por tonelada de cemento (2014). «Una reducción de 12 % en el Factor Clínker equivale aproximadamente a un 10 % de reducción de las emisiones totales de CO₂ en la producción de cemento»."
+  },
+  "hoja_ruta_2050": {
+   "titulo": "Hoja de Ruta Net Zero Cemento y Hormigón Chile 2050",
+   "organismo": "GCCA / FICEM / ICH",
+   "url": "https://blog.ficem.org/wp-content/uploads/2025/11/Hoja-de-Ruta-2050-Chile_Revision-Final_1.pdf",
+   "anio": 2023,
+   "cita": "Clínker en el cemento chileno: 71 % en 2020, meta 63 % en 2050. El hormigón lleva en promedio 354 kg de cemento por m³."
   }
  },
  "resistencias_superficiales": {
   "muro": {
    "rsi": 0.12,
    "rse": 0.05,
-   "fuente": "nch853"
-  },
-  "techo": {
-   "rsi": 0.09,
-   "rse": 0.05,
-   "fuente": "nch853"
+   "fuente": "mop_manual"
   }
  },
  "materiales": {
   "hormigon_armado": {
    "nombre": "Hormigón armado",
    "lambda": 1.63,
-   "fuente": "nch853",
+   "fuente": "loscat",
    "color": "#9BA1A8",
    "trama": "hormigon"
-  },
-  "eps_10": {
-   "nombre": "Poliestireno expandido 10 kg/m³",
-   "lambda": 0.043,
-   "fuente": "nch853",
-   "color": "#F4D35E",
-   "trama": "aislacion"
   },
   "eps_15": {
    "nombre": "Poliestireno expandido 15 kg/m³",
    "lambda": 0.0413,
-   "fuente": "nch853",
-   "color": "#F4D35E",
-   "trama": "aislacion"
-  },
-  "eps_20": {
-   "nombre": "Poliestireno expandido 20 kg/m³",
-   "lambda": 0.0384,
-   "fuente": "nch853",
+   "fuente": "loscat",
    "color": "#F4D35E",
    "trama": "aislacion"
   },
   "eps_30": {
    "nombre": "Poliestireno expandido 30 kg/m³",
-   "lambda": 0.0361,
-   "fuente": "nch853",
+   "lambda": 0.036,
+   "fuente": "loscat",
    "color": "#F4D35E",
    "trama": "aislacion"
   },
-  "lana_mineral": {
-   "nombre": "Lana mineral 40 kg/m³",
-   "lambda": 0.042,
-   "fuente": "nch853",
-   "color": "#E9C46A",
-   "trama": "aislacion"
-  },
   "yeso_carton": {
-   "nombre": "Yeso-cartón",
-   "lambda": 0.24,
-   "fuente": "nch853",
+   "nombre": "Yeso-cartón (no suma)",
+   "lambda": null,
+   "fuente": null,
+   "no_cuenta": true,
    "color": "#EFE7DA",
    "trama": "placa"
   },
   "mortero": {
    "nombre": "Mortero de terminación",
    "lambda": 1.4,
-   "fuente": "nch853",
+   "fuente": "mop_manual",
    "color": "#C9C2B6",
    "trama": "placa"
   },
   "membrana": {
-   "nombre": "Membrana impermeable",
+   "nombre": "Membrana impermeable (no suma)",
    "lambda": null,
    "fuente": null,
+   "no_cuenta": true,
    "color": "#3C434B",
    "trama": "placa"
   }
  },
  "zonas": {
   "mirador-los-aromos": {
-   "zona": "por confirmar",
-   "u_muro": null,
-   "u_techo": null,
-   "u_ventana": null,
-   "fuente": "oguc_4110"
+   "zona": "D",
+   "comuna": "Ñuñoa",
+   "u_muro": 0.8,
+   "u_techo": 0.38,
+   "r100_techo": 263,
+   "fuente": "ds15",
+   "fuente_zona": "zonas_rt",
+   "vigencia": "Rige para permisos de edificación ingresados desde el 28-11-2025.",
+   "nota": null
   },
   "parque-los-boldos": {
-   "zona": "por confirmar",
-   "u_muro": null,
-   "u_techo": null,
-   "u_ventana": null,
-   "fuente": "oguc_4110"
+   "zona": "E",
+   "comuna": "San Pedro de la Paz",
+   "u_muro": 0.6,
+   "u_techo": 0.33,
+   "r100_techo": 303,
+   "fuente": "ds15",
+   "fuente_zona": "zonas_rt",
+   "vigencia": "Rige para permisos de edificación ingresados desde el 28-11-2025.",
+   "nota": "Si la comuna está dentro de un plan de descontaminación (PDA), rigen las exigencias térmicas del plan. No se verificó si San Pedro de la Paz lo está."
   }
  },
  "detalles": [
@@ -161,8 +167,8 @@
    "dibujo": "muro_canto",
    "partida": "4.20",
    "exigencia": "u_muro",
-   "por_que": "Aquí se decide cuánta calefacción pierde el edificio: la aislación va por dentro y la losa la corta en cada piso.",
-   "metodo": "Transmitancia por capas (R = e/λ, método de NCh853) y promedio por área entre el paño de muro y la franja del canto de losa. Es una simplificación: no es un cálculo de puente térmico lineal.",
+   "por_que": "Aquí se decide cuánta calefacción pierde el edificio: la aislación va por dentro y la losa la corta en cada piso. Y desde noviembre de 2025 la exigencia para el muro es más alta.",
+   "metodo": "Transmitancia por capas (R = e/λ más las resistencias superficiales, método de NCh853), con los λ del Listado Oficial del MINVU. El yeso-cartón no se cuenta (sin λ verificado), así que el resultado queda del lado seguro: la ficha oficial 1.2.G.A8 da 0,77 para hormigón de 200 mm con 40 mm por dentro. El promedio con el canto de losa es por área (la franja mide el espesor de la losa en cada piso): es una simplificación, no un cálculo de puente térmico lineal. La exigencia se compara con el U del muro, como en las fichas oficiales.",
    "actual": {
     "nombre": "Hormigón con aislación por dentro",
     "titulo": "Lo que llega",
@@ -187,7 +193,9 @@
     ],
     "canto": "expuesto",
     "fuentes": [
-     "ficha"
+     "ficha",
+     "loscat",
+     "mop_manual"
     ],
     "costo": {
      "orden": "igual"
@@ -199,15 +207,15 @@
      "letra": "A",
      "nombre": "Aislación continua por el exterior",
      "titulo": "Envolvente",
-     "descripcion": "La aislación pasa a la cara exterior (sistema EIFS) y cubre el canto de losa. Se corta el puente térmico sin tocar la estructura.",
+     "descripcion": "La aislación pasa a la cara exterior (sistema EIFS: EPS 60 mm con mortero delgado sobre malla) y cubre el canto de losa. Se corta el puente térmico sin tocar la estructura.",
      "enfoques": [
       "ecologica"
      ],
-     "gana": "Energía en uso",
+     "gana": "Energía en uso: muro y canto de losa quedan aislados de corrido",
      "gana_en": [
       "energia"
      ],
-     "cuesta": "Detalle de ventana y andamios en toda la fachada",
+     "cuesta": "Detalle de vanos y andamios en toda la fachada",
      "capas": [
       {
        "material": "hormigon_armado",
@@ -215,7 +223,7 @@
        "lado": "muro"
       },
       {
-       "material": "eps_20",
+       "material": "eps_15",
        "mm": 60,
        "lado": "exterior",
        "nuevo": true
@@ -231,7 +239,8 @@
      "arrastra": {
       "especialidades": [
        "Arquitectura: detalle de vanos, alféizares y cortagoteras",
-       "Estructura: sin cambios"
+       "Estructura: sin cambios",
+       "Verificar condensación con la solución nueva (lo exige la reglamentación)"
       ],
       "partidas": [
        "4.20 Aislación interior: se reemplaza",
@@ -243,28 +252,32 @@
       ]
      },
      "costo": {
-      "orden": "medio"
+      "orden": "medio",
+      "referencia": {
+       "fuente": "precios_energia",
+       "texto": "Referencia para viviendas, marzo 2025: EIFS con EPS 50 mm $35.868/m²; aislación interior de 50 mm $22.516/m². No incluye andamios de edificio."
+      }
      },
      "fuentes": [
-      "eifs",
-      "manual_rt"
+      "loscat",
+      "cte_puentes",
+      "precios_energia"
      ]
     },
     {
-     "id": "canto",
+     "id": "mas-espesor",
      "letra": "B",
-     "nombre": "Lo actual más una banda aislante en el canto de losa",
-     "titulo": "Corte del puente",
-     "descripcion": "Se mantiene la aislación interior y se suma una banda de EPS en el canto de cada losa, por fuera, bajo la misma terminación de fachada.",
+     "nombre": "Más espesor por dentro",
+     "titulo": "Lo mínimo para cumplir",
+     "descripcion": "Se mantiene el sistema actual (EPS y yeso-cartón por el interior) con más espesor. Es el cambio más barato, pero la losa sigue cortando la aislación en cada piso.",
      "enfoques": [
-      "economica",
-      "ecologica"
+      "economica"
      ],
-     "gana": "Energía en uso, con poco material",
+     "gana": "Cumplir la exigencia del muro con el mismo sistema y la misma cuadrilla",
      "gana_en": [
       "energia"
      ],
-     "cuesta": "Un resalte o rebaje en la fachada a la altura de cada losa",
+     "cuesta": "Unos centímetros de superficie útil por recinto; el puente térmico del canto de losa queda igual",
      "capas": [
       {
        "material": "yeso_carton",
@@ -273,39 +286,43 @@
       },
       {
        "material": "eps_15",
-       "mm": 40,
-       "lado": "interior"
+       "mm": {
+        "D": 55,
+        "E": 60
+       },
+       "lado": "interior",
+       "nuevo": true
       },
       {
        "material": "hormigon_armado",
        "mm": "e_ext",
        "lado": "muro"
-      },
-      {
-       "material": "eps_20",
-       "mm": 30,
-       "lado": "canto",
-       "nuevo": true
       }
      ],
-     "canto": "banda",
+     "canto": "expuesto",
      "arrastra": {
       "especialidades": [
-       "Arquitectura: la banda se ve en fachada o se rebaja el canto en el moldaje"
+       "Arquitectura: superficie útil de los recintos perimetrales",
+       "Verificar condensación en el encuentro del EPS con el hormigón y en el canto de losa"
       ],
       "partidas": [
-       "4.20 Aislación interior: se mantiene",
-       "Partida nueva: banda en canto de losa (metros de fachada por piso)"
+       "4.20 Aislación térmica interior: sube el espesor, misma cantidad de m²"
       ],
       "obra": [
-       "Moldaje de canto con rebaje, o banda adherida antes de la pasta"
+       "Sin cambios de secuencia"
       ]
      },
      "costo": {
-      "orden": "bajo"
+      "orden": "bajo",
+      "referencia": {
+       "fuente": "precios_energia",
+       "texto": "Referencia para viviendas, marzo 2025: aislación interior EPS + yeso-cartón de 50 mm $22.516/m²; de 100 mm $24.950/m²."
+      }
      },
      "fuentes": [
-      "manual_rt"
+      "loscat",
+      "precios_energia",
+      "ditec_condensacion"
      ]
     },
     {
@@ -321,7 +338,7 @@
      "gana_en": [
       "carbono"
      ],
-     "cuesta": "Recalcular: en este proyecto los muros perimetrales son estructurales",
+     "cuesta": "Recalcular: en este proyecto los muros perimetrales son estructurales, y no se verificó la resistencia al fuego exigida a la fachada",
      "capas": [],
      "arrastra": {
       "especialidades": [
@@ -351,7 +368,7 @@
    "calculo": "ninguno",
    "dibujo": "mezcla",
    "partida": "3.9",
-   "por_que": "El hormigón es la mayor parte del carbono incorporado del edificio, y la mezcla se elige en la especificación.",
+   "por_que": "El cemento es casi todo el carbono del hormigón, y cuánto clínker lleva se decide en la especificación.",
    "actual": {
     "nombre": "Hormigón H30 sin exigencia de cemento",
     "titulo": "Lo que llega",
@@ -359,19 +376,26 @@
     "en_el_proyecto": "Memoria estructural: «Hormigón H30 en muros y losas».",
     "capas": [],
     "fuentes": [
-     "ficha"
+     "ficha",
+     "hoja_ruta_2050"
     ],
     "costo": {
      "orden": "igual"
+    },
+    "carbono": {
+     "kg_por_unidad": 206,
+     "unidad": "m³",
+     "fuente": "hoja_ruta_2019",
+     "nota": "354 kg de cemento/m³ × 581 kg CO₂/t; cálculo propio"
     }
    },
    "alternativas": [
     {
      "id": "adiciones",
      "letra": "A",
-     "nombre": "Cemento con más adiciones en losas y muros",
+     "nombre": "Cemento con menos clínker en losas y muros",
      "titulo": "Mezcla",
-     "descripcion": "Se especifica cemento con escoria o puzolana en los elementos donde el plazo de descimbre lo permite. Mismo detalle, menos clínker.",
+     "descripcion": "Se especifica un cemento con más adiciones (puzolana o escoria) y menos clínker, en línea con la meta del propio sector: de 71 % a 63 % de clínker. Mismo detalle, misma cantidad de hormigón.",
      "enfoques": [
       "ecologica"
      ],
@@ -379,7 +403,7 @@
      "gana_en": [
       "carbono"
      ],
-     "cuesta": "Plazos de descimbre más largos",
+     "cuesta": "Confirmar con el calculista y el proveedor la resistencia a edad temprana antes de fijar el plazo de descimbre",
      "capas": [],
      "arrastra": {
       "especialidades": [
@@ -389,21 +413,27 @@
        "3.7, 3.8 y 3.9 Hormigón H30: cambia la especificación, no la cantidad"
       ],
       "obra": [
-       "Ciclo de losas: días por piso",
-       "Curado más cuidado"
+       "Ciclo de losas: confirmar los días por piso con el proveedor"
       ]
      },
      "costo": {
       "orden": "igual"
      },
      "fuentes": [
-      "hoja_ruta"
-     ]
+      "hoja_ruta_2050",
+      "hoja_ruta_2019"
+     ],
+     "carbono": {
+      "kg_por_unidad": 185,
+      "unidad": "m³",
+      "fuente": "hoja_ruta_2019",
+      "nota": "10 % menos, por la equivalencia de la hoja de ruta"
+     }
     },
     {
      "id": "fundaciones",
      "letra": "B",
-     "nombre": "Cemento con más adiciones solo en fundaciones y radier",
+     "nombre": "Cemento con menos clínker solo en fundaciones y radier",
      "titulo": "Mezcla, donde no apura",
      "descripcion": "En fundaciones y radier no hay descimbre que esperar: se especifica ahí el cemento con más adiciones y la elevación queda como está.",
      "enfoques": [
@@ -414,7 +444,7 @@
      "gana_en": [
       "carbono"
      ],
-     "cuesta": "Dos especificaciones de hormigón en la obra",
+     "cuesta": "Dos especificaciones de hormigón en la obra; el ahorro alcanza solo a esas partidas",
      "capas": [],
      "arrastra": {
       "especialidades": [
@@ -431,10 +461,12 @@
       "orden": "igual"
      },
      "fuentes": [
-      "hoja_ruta"
+      "hoja_ruta_2050",
+      "hoja_ruta_2019"
      ]
     }
-   ]
+   ],
+   "metodo": "Carbono del cemento por m³ de hormigón: 354 kg de cemento por m³ (promedio del hormigón en Chile, hoja de ruta 2050) × 581 kg CO₂ por tonelada de cemento (hoja de ruta 2019) = 206 kg CO₂/m³. Es un cálculo propio con dos cifras del sector de años distintos: un orden de magnitud, no la declaración ambiental de un proveedor. La alternativa aplica la equivalencia de la hoja de ruta (12 % menos clínker ≈ 10 % menos CO₂)."
   },
   {
    "id": "ventanas",
@@ -444,18 +476,20 @@
    "calculo": "declarado",
    "dibujo": "ventana",
    "partida": "4.10",
-   "exigencia": "u_ventana",
-   "por_que": "Por cada metro cuadrado, la ventana pierde varias veces más calor que el muro.",
+   "exigencia": null,
+   "por_que": "Por cada metro cuadrado, el vidrio pierde varias veces más calor que el muro, y la nueva reglamentación limita el porcentaje de ventana según su U.",
    "actual": {
     "nombre": "PVC con termopanel 4-12-4",
     "titulo": "Lo que llega",
     "descripcion": "Marco de PVC con doble vidriado hermético 4-12-4, vidrios claros y cámara de aire.",
     "en_el_proyecto": "Ficha 2.2: «Ventanas: PVC con termopanel (DVH 4-12-4)».",
     "capas": [],
-    "u_declarado": null,
-    "u_fuente": "ventanas",
+    "u_declarado": 2.9,
+    "u_fuente": "mop_manual",
     "fuentes": [
-     "ficha"
+     "ficha",
+     "mop_manual",
+     "ditec_rt"
     ],
     "costo": {
      "orden": "igual"
@@ -467,7 +501,7 @@
      "letra": "A",
      "nombre": "Termopanel con vidrio de baja emisividad",
      "titulo": "Vidrio",
-     "descripcion": "El mismo marco y el mismo espesor, con un vidrio de baja emisividad (low-e) en la cámara.",
+     "descripcion": "El mismo marco de PVC, con un vidrio de baja emisividad (low-e) en el termopanel. Con un U más bajo, la reglamentación permite más porcentaje de ventana por orientación.",
      "enfoques": [
       "ecologica",
       "economica"
@@ -478,8 +512,8 @@
      ],
      "cuesta": "Vidrio más caro y plazo de fabricación",
      "capas": [],
-     "u_declarado": null,
-     "u_fuente": "ventanas",
+     "u_declarado": 2.5,
+     "u_fuente": "mop_manual",
      "arrastra": {
       "especialidades": [
        "Arquitectura: aspecto del vidrio"
@@ -495,28 +529,35 @@
       "orden": "bajo"
      },
      "fuentes": [
-      "ventanas"
+      "mop_manual",
+      "ditec_rt"
      ]
     }
-   ]
+   ],
+   "metodo": "Los valores son del vidrio solo (manual del MOP), no de la ventana completa con su marco: la ventana se calcula con NCh3137. El de baja emisividad es el que el manual da para cámara de 6 mm; no se encontró fuente pública para cámara de 12 mm."
   },
   {
    "id": "cubierta",
    "codigo": "D4",
    "nombre": "Cubierta",
    "donde": "Losa de cubierta",
-   "calculo": "techo",
+   "calculo": "r_aislante",
    "dibujo": "capas",
    "partida": "4.16",
-   "exigencia": "u_techo",
+   "exigencia": "r100_techo",
    "por_que": "El último piso pierde por arriba, y la ficha no rotula aislación en la cubierta.",
-   "metodo": "Transmitancia por capas (R = e/λ, método de NCh853). La membrana no se cuenta.",
+   "metodo": "La exigencia de cubierta se compara por la vía del aislante rotulado (Tabla 2 del art. 4.1.10): R100 = espesor ÷ λ × 100. El espesor propuesto es el mínimo que cumple en la zona térmica del proyecto con EPS de 30 kg/m³ (λ 0,036). No se calcula U de la cubierta completa: no hay fuente pública verificada para sus resistencias superficiales.",
    "actual": {
     "nombre": "Losa con membrana, sin aislación rotulada",
     "titulo": "Lo que llega",
     "descripcion": "Losa de hormigón armado con impermeabilización. La ficha y el presupuesto no mencionan aislación térmica en la cubierta: hay que confirmarlo con arquitectura.",
     "en_el_proyecto": "Presupuesto 4.16: impermeabilización de cubierta y terrazas. La ficha 2.2 solo rotula aislación en muros.",
     "capas": [
+     {
+      "material": "membrana",
+      "mm": 5,
+      "lado": "exterior"
+     },
      {
       "material": "hormigon_armado",
       "mm": "e_losa",
@@ -548,8 +589,16 @@
      "cuesta": "Altura de antepechos y evacuación de aguas lluvias",
      "capas": [
       {
+       "material": "membrana",
+       "mm": 5,
+       "lado": "exterior"
+      },
+      {
        "material": "eps_30",
-       "mm": 100,
+       "mm": {
+        "D": 95,
+        "E": 110
+       },
        "lado": "exterior",
        "nuevo": true
       },
@@ -576,7 +625,8 @@
       "orden": "bajo"
      },
      "fuentes": [
-      "manual_rt"
+      "loscat",
+      "ds15"
      ]
     }
    ]
