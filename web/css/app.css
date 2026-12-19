@@ -55,7 +55,8 @@ body.espera3d .mono>svg,body.espera3d .muelle svg{visibility:hidden}
 .como small{display:block;margin-top:4px;color:var(--suave)}
 /* Los personajes están parados: el respaldo plano respira y trota en el lugar, nunca flota ni salta. */
 @keyframes respira{50%{transform:scale(1.012,.985)}}
-.dice{min-width:0;animation:llega .45s cubic-bezier(.2,.8,.2,1)}
+/* Aire bajo lo último de la escena: que el botón final no quede pegado al muelle. */
+.dice{min-width:0;padding-bottom:56px;animation:llega .45s cubic-bezier(.2,.8,.2,1)}
 @keyframes llega{from{opacity:0;transform:translateX(26px)}}
 .cod{font-weight:600;font-size:14px;color:var(--suave)}
 .dice h1{font-family:var(--titulo);font-weight:700;font-size:clamp(30px,4.3vw,58px);line-height:1.04;letter-spacing:-.035em;margin:8px 0 14px;text-wrap:balance;max-width:20ch}
@@ -199,6 +200,17 @@ body.espera3d .mono>svg,body.espera3d .muelle svg{visibility:hidden}
 .asignado{margin-top:10px}
 .asignado .aviso{margin-top:0}
 .lado .apr button{margin-right:8px}
+
+/* versiones de una cotización y ronda de mejor oferta (js/versiones.js y js/rondas.js): «v2 · ver qué cambió» junto al
+   oferente de Dell, la ronda antes de adjudicar (marcada al borde, como .confirma) y la moneda/IVA a mano en su hallazgo */
+.f .n small button{border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px}
+.f .n small button:disabled{opacity:.5}
+.ronda{margin-top:22px;max-width:560px;padding-left:14px;border-left:4px solid var(--c)}
+.ronda>p{font-weight:600;font-size:17px}
+.ronda .acc{margin-top:12px}
+.norm{margin-top:14px}
+.norm>p{font-size:15px;max-width:52ch}
+#normP .resp:focus{outline:none}
 
 /* Dell: la recomendación */
 .rk{margin-top:18px;border-top:2px solid var(--tinta);max-width:760px}
