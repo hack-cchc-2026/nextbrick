@@ -70,7 +70,7 @@ function selectores(k, r = null) {
       opciones: (k.lotes || []).map(x => ({ valor: x.id, texto: nombreLote(x) })) })}
       ${Object.entries(REGIMENES).map(([r, txt]) =>
         `<button id="cR-${esc(r)}" data-accion="regimen" data-r="${esc(r)}" aria-pressed="${r === k.regimen}">${esc(txt)}</button>`).join('')}</div>
-    ${m?.mensaje ? `<div class="${m.hay_en_region === false ? 'aviso' : 'pesos'}">${esc(m.mensaje)}</div>` : ''}
+    ${m?.mensaje ? `<p class="lotes ${m.hay_en_region === false ? 'aviso' : 'pesos'}">${esc(m.mensaje)}</p>` : ''}
     ${l?.historia ? `<div class="pesos una" title="${esc(l.historia)}">${esc(primera(l.historia))}</div>` : ''}
     ${otra ? `<div class="pesos">${esc(otra)}</div>` : ''}`;
 }
