@@ -11,7 +11,8 @@ import math
 from dataclasses import dataclass
 from typing import Any, Iterable
 
-from shapely import affinity
+from shapely import affinity, union_all
+from shapely.errors import GEOSException
 from shapely.geometry import (
     GeometryCollection, LineString, MultiLineString, MultiPoint, MultiPolygon, Point, Polygon, box, mapping,
 )
@@ -200,7 +201,12 @@ def traslaciones_factibles(figura: Polygon, region: BaseGeometry) -> BaseGeometr
                     ]).convex_hull
                     if isinstance(q, Polygon) and q.area > 0:
                         piezas.append(q)
-    suma = unary_union(piezas)
+    try:
+        suma = unary_union(piezas)
+    except GEOSException:
+        # GEOS puede fallar («Ring edge missing») con aristas casi coincidentes, como las de un polígono real con
+        # muchos vértices: se repite la unión en una grilla de 1 µm. Abajo se comprueba igual cada trozo.
+        suma = union_all(piezas, grid_size=1e-6)
     dentro = box(minx - 2 * r, miny - 2 * r, maxx + 2 * r, maxy + 2 * r).difference(suma)
     # El redondeo de la unión puede dejar astillas sin área que no son traslaciones válidas: cada
     # trozo se comprueba colocando la figura en un punto suyo (con 1 mm de holgura) y se descarta si no cabe.

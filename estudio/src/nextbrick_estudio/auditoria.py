@@ -112,7 +112,8 @@ def adjudicar(servicio: Servicio, licitacion_id: str, oferente: str, autor: str,
     registrar(servicio.repo, licitacion_id=licitacion_id, accion="adjudicar",
               objetivo=respuesta["oferente"],
               antes={"oferente": previa.oferente if previa else None},
-              despues={"oferente": respuesta["oferente"]}, autor=autor)
+              despues={"oferente": respuesta["oferente"],
+                       "borro_cierre": respuesta["borro_cierre"]}, autor=autor)
     return respuesta
 
 
@@ -193,7 +194,7 @@ def borrar_licitacion(servicio: Servicio, licitacion_id: str, autor: str) -> Jso
               objetivo=licitacion_id,
               antes={"nombre": previa.get("nombre") if previa else None,
                      "n_cotizaciones": previa.get("n_cotizaciones") if previa else None},
-              despues=None, autor=autor)
+              despues={"borro_cierre": respuesta["borro_cierre"]}, autor=autor)
     return respuesta
 
 

@@ -1,0 +1,2062 @@
+{
+  "nota": "Lotes REALES de polígonos de proyectos y conjuntos de vivienda del Minvu (geoide.minvu.cl: Catastro Nacional de Viviendas Sociales y Subsidios DS19). Los reunió el equipo de datos el 19-12-2026 y se cotejaron uno por uno contra geoide el mismo día. Cada polígono es el sitio de un conjunto completo, no un predio del SII ni un lote individual: el motor prueba en él UNA vivienda tipo. «caso_real» dice qué se construyó ahí y con qué resultado, con su fuente. Licencia: geoide no declara una («licencia.estado = sin_declarar»). Suelo y factibilidad sanitaria son inventados (ficticio), como en lotes-ejemplo.json. Quedaron fuera, por decisión del equipo, los 2 predios de la capa municipal del SIT de Lo Barnechea. Sin datos personales.",
+  "lotes": [
+    {
+      "id": "nueva-imperial-r01",
+      "nombre": "Nueva Imperial · ZH1 · Vista Hermosa 7 (proyecto Minvu)",
+      "ficticio": false,
+      "origen": "minvu_geoide",
+      "escala": "conjunto",
+      "nota_ficticio": "Polígono real de un proyecto Minvu (geoide), no un predio del SII. Suelo y factibilidad sanitaria inventados (marcados ficticio). Ancho de calle ESTIMADO: 2 × 3,2 m, la distancia del medio del frente al eje de «Ernesto Riquelme» mapeado en OSM (way/150120906); no es el ancho oficial entre líneas oficiales.",
+      "fuente": {
+        "texto": "Minvu, Catastro Nacional de Viviendas Sociales (geoide.minvu.cl), OBJECTID 4013 («Vista Hermosa 7»), consultado el 19-12-2026. Polígono del conjunto o proyecto, no un predio del SII: puede abarcar varios sitios y pasajes interiores.",
+        "url": "https://geoide.minvu.cl/server/rest/services/Catastros/Catastro_Nacional_Viviendas_Sociales/MapServer/0/query?where=OBJECTID%3D4013&outFields=%2A&outSR=4326&f=geojson"
+      },
+      "licencia": {
+        "estado": "sin_declarar",
+        "texto": "geoide.minvu.cl publica sin licencia declarada. Se cita al Minvu con el mismo criterio con que el repo ya guarda las zonas de geoide en data/zonas/. Falta confirmarlo con el Minvu antes de republicar."
+      },
+      "fecha_consulta": "2026-12-19",
+      "comuna": "Nueva Imperial",
+      "region_codigo": "09",
+      "centro": {
+        "lon": -72.9421906,
+        "lat": -38.7424694
+      },
+      "origen_local": {
+        "lon": -72.94226297243036,
+        "lat": -38.74258971388895,
+        "rotacion_grados": 0.0,
+        "nota": "Punto geográfico del (0, 0) de «poligono»: esquina suroeste del rectángulo envolvente del polígono original. Plano tangente local WGS84, x al este, y al norte, en metros."
+      },
+      "zona": "ZH1",
+      "zona_fuente": {
+        "texto": "geoide.minvu.cl IPT/PRC_Araucania/MapServer/16 en el punto interior, consultado el 19-12-2026",
+        "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_Araucania/MapServer/16"
+      },
+      "zonas_que_toca": [
+        {
+          "zona": "ZH1",
+          "pct": 100.0
+        }
+      ],
+      "poligono": [
+        [
+          0.14,
+          5.38
+        ],
+        [
+          0.26,
+          0.0
+        ],
+        [
+          16.66,
+          1.22
+        ],
+        [
+          15.86,
+          24.42
+        ],
+        [
+          4.81,
+          24.74
+        ],
+        [
+          0.0,
+          24.35
+        ]
+      ],
+      "frente_arista": 5,
+      "ancho_calle_m": 6.4,
+      "suelo": {
+        "tipo": "C",
+        "ficticio": true
+      },
+      "sanitario": {
+        "agua_potable_red": true,
+        "alcantarillado_red": true,
+        "distancia_red_m": 0,
+        "ficticio": true
+      },
+      "pendiente_pct": null,
+      "altitud_m": 53.0,
+      "altitud_fuente": {
+        "texto": "SRTM 30 m (NASA) vía api.opentopodata.org, consultado 19-12-2026",
+        "url": "https://api.opentopodata.org/v1/srtm30m?locations=-38.742469,-72.942191"
+      },
+      "caso_real": {
+        "tipo": "construido_y_recepcionado",
+        "programa": "Programa Especial para Trabajadores - PET",
+        "n_viviendas": 2,
+        "anio_permiso_edificacion": 2001,
+        "anio_recepcion_final": 2001,
+        "codigo_proyecto": null,
+        "direccion_publica": null,
+        "pisos": null,
+        "huella_m2": null,
+        "altura_m": null,
+        "fuente": {
+          "texto": "geoide.minvu.cl, Catastro Nacional de Viviendas Sociales, OBJECTID 4013: Total_viviendas 2, A_PER_ED 2001, A_RECEP_FINAL 2001 (0 = sin dato). Consultado el 19-12-2026.",
+          "url": "https://geoide.minvu.cl/server/rest/services/Catastros/Catastro_Nacional_Viviendas_Sociales/MapServer/0/query?where=OBJECTID%3D4013&outFields=%2A&outSR=4326&f=geojson"
+        },
+        "nota": "Resultado real: el conjunto tuvo permiso y recepción final (catastro Minvu). La fuente no trae pisos, huella ni altura. La norma que rigió al aprobarse no es la de hoy (OGUC art. 1.1.3): el motor aplica el plan regulador vigente."
+      },
+      "validacion": {
+        "fecha": "2026-12-19",
+        "desvio_max_vs_geoide_m": 0.004,
+        "iou_vs_geoide": 0.99969,
+        "zona_geoide_en_centro": [
+          "ZH1"
+        ],
+        "srtm30m_m": 53.0,
+        "frente": {
+          "arista": 5,
+          "calle_osm": "Ernesto Riquelme",
+          "osm": "way/150120906",
+          "distancia_eje_m": 3.2
+        }
+      },
+      "observaciones": [
+        "Polígono pasado de lon/lat (WGS84) a metros con un plano tangente local con origen en la esquina suroeste de su rectángulo envolvente; x al este, y al norte. Área 387,52 m², 6 lados.",
+        "Cotejado el 19-12-2026 contra la geometría original en geoide: coincide (desvío máximo 0,4 cm; área en geoide reproyectada 387,51 m²).",
+        "Sitio de un conjunto completo (2 viviendas), no un lote individual: el motor prueba UNA vivienda tipo en todo el sitio, así que la ocupación, la constructibilidad y la densidad que calcula no son las del conjunto que se construyó.",
+        "Zona en el centro: ZH1 (geoide en línea y GeoJSON cacheado coinciden). El polígono queda 100 % en ZH1; el motor aplica ZH1 a todo el sitio.",
+        "Frente (arista 5, 18,97 m) hacia «Ernesto Riquelme» (way/150120906, highway=residential); su eje queda a 3,2 m del medio del frente."
+      ]
+    },
+    {
+      "id": "nueva-imperial-r02",
+      "nombre": "Nueva Imperial · ZH1 · Vista Hermosa 6 (proyecto Minvu)",
+      "ficticio": false,
+      "origen": "minvu_geoide",
+      "escala": "conjunto",
+      "nota_ficticio": "Polígono real de un proyecto Minvu (geoide), no un predio del SII. Suelo y factibilidad sanitaria inventados (marcados ficticio). Ancho de calle sin dato: el borde del frente va casi por el eje de «Los Eucaliptus» en OSM (a 0,3 m), así que no se puede medir.",
+      "fuente": {
+        "texto": "Minvu, Catastro Nacional de Viviendas Sociales (geoide.minvu.cl), OBJECTID 4012 («Vista Hermosa 6»), consultado el 19-12-2026. Polígono del conjunto o proyecto, no un predio del SII: puede abarcar varios sitios y pasajes interiores.",
+        "url": "https://geoide.minvu.cl/server/rest/services/Catastros/Catastro_Nacional_Viviendas_Sociales/MapServer/0/query?where=OBJECTID%3D4012&outFields=%2A&outSR=4326&f=geojson"
+      },
+      "licencia": {
+        "estado": "sin_declarar",
+        "texto": "geoide.minvu.cl publica sin licencia declarada. Se cita al Minvu con el mismo criterio con que el repo ya guarda las zonas de geoide en data/zonas/. Falta confirmarlo con el Minvu antes de republicar."
+      },
+      "fecha_consulta": "2026-12-19",
+      "comuna": "Nueva Imperial",
+      "region_codigo": "09",
+      "centro": {
+        "lon": -72.9423368,
+        "lat": -38.7421783
+      },
+      "origen_local": {
+        "lon": -72.9424622088789,
+        "lat": -38.74254885308675,
+        "rotacion_grados": 0.0,
+        "nota": "Punto geográfico del (0, 0) de «poligono»: esquina suroeste del rectángulo envolvente del polígono original. Plano tangente local WGS84, x al este, y al norte, en metros."
+      },
+      "zona": "ZH1",
+      "zona_fuente": {
+        "texto": "geoide.minvu.cl IPT/PRC_Araucania/MapServer/16 en el punto interior, consultado el 19-12-2026",
+        "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_Araucania/MapServer/16"
+      },
+      "zonas_que_toca": [
+        {
+          "zona": "ZH1",
+          "pct": 100.0
+        }
+      ],
+      "poligono": [
+        [
+          20.01,
+          72.09
+        ],
+        [
+          0.0,
+          75.78
+        ],
+        [
+          0.12,
+          70.22
+        ],
+        [
+          4.42,
+          70.14
+        ],
+        [
+          5.77,
+          0.0
+        ],
+        [
+          17.46,
+          0.84
+        ],
+        [
+          17.32,
+          19.81
+        ],
+        [
+          22.13,
+          20.2
+        ]
+      ],
+      "frente_arista": 3,
+      "ancho_calle_m": null,
+      "suelo": {
+        "tipo": "C",
+        "ficticio": true
+      },
+      "sanitario": {
+        "agua_potable_red": true,
+        "alcantarillado_red": true,
+        "distancia_red_m": 0,
+        "ficticio": true
+      },
+      "pendiente_pct": null,
+      "altitud_m": 55.0,
+      "altitud_fuente": {
+        "texto": "SRTM 30 m (NASA) vía api.opentopodata.org, consultado 19-12-2026",
+        "url": "https://api.opentopodata.org/v1/srtm30m?locations=-38.742178,-72.942337"
+      },
+      "caso_real": {
+        "tipo": "construido_y_recepcionado",
+        "programa": "Programa Especial para Trabajadores - PET",
+        "n_viviendas": 7,
+        "anio_permiso_edificacion": 2001,
+        "anio_recepcion_final": 2001,
+        "codigo_proyecto": null,
+        "direccion_publica": null,
+        "pisos": null,
+        "huella_m2": null,
+        "altura_m": null,
+        "fuente": {
+          "texto": "geoide.minvu.cl, Catastro Nacional de Viviendas Sociales, OBJECTID 4012: Total_viviendas 7, A_PER_ED 2001, A_RECEP_FINAL 2001 (0 = sin dato). Consultado el 19-12-2026.",
+          "url": "https://geoide.minvu.cl/server/rest/services/Catastros/Catastro_Nacional_Viviendas_Sociales/MapServer/0/query?where=OBJECTID%3D4012&outFields=%2A&outSR=4326&f=geojson"
+        },
+        "nota": "Resultado real: el conjunto tuvo permiso y recepción final (catastro Minvu). La fuente no trae pisos, huella ni altura. La norma que rigió al aprobarse no es la de hoy (OGUC art. 1.1.3): el motor aplica el plan regulador vigente."
+      },
+      "validacion": {
+        "fecha": "2026-12-19",
+        "desvio_max_vs_geoide_m": 0.005,
+        "iou_vs_geoide": 0.99974,
+        "zona_geoide_en_centro": [
+          "ZH1"
+        ],
+        "srtm30m_m": 55.0,
+        "frente": {
+          "arista": 3,
+          "calle_osm": "Los Eucaliptus",
+          "osm": "way/154200039",
+          "distancia_eje_m": 0.33
+        }
+      },
+      "observaciones": [
+        "Polígono pasado de lon/lat (WGS84) a metros con un plano tangente local con origen en la esquina suroeste de su rectángulo envolvente; x al este, y al norte. Área 1.119,70 m², 8 lados.",
+        "Cotejado el 19-12-2026 contra la geometría original en geoide: coincide (desvío máximo 0,5 cm; área en geoide reproyectada 1.119,60 m²).",
+        "Sitio de un conjunto completo (7 viviendas), no un lote individual: el motor prueba UNA vivienda tipo en todo el sitio, así que la ocupación, la constructibilidad y la densidad que calcula no son las del conjunto que se construyó.",
+        "Zona en el centro: ZH1 (geoide en línea y GeoJSON cacheado coinciden). El polígono queda 100 % en ZH1; el motor aplica ZH1 a todo el sitio.",
+        "Frente (arista 3, 70,15 m) sobre «Los Eucaliptus» (way/154200039, highway=living_street). El borde del polígono va casi por el eje de la calle (a 0,3 m): el deslinde real puede quedar hasta media calle más adentro, así que el antejardín medido desde este borde puede salir optimista. Ancho de calle sin dato: la rasante hacia la calle se mide desde el borde y la densidad usa la superficie neta (las dos, más exigentes)."
+      ]
+    },
+    {
+      "id": "nueva-imperial-r03",
+      "nombre": "Nueva Imperial · ZH1 · Los Altos de Imperial 3 (proyecto Minvu)",
+      "ficticio": false,
+      "origen": "minvu_geoide",
+      "escala": "conjunto",
+      "nota_ficticio": "Polígono real de un proyecto Minvu (geoide), no un predio del SII. Suelo y factibilidad sanitaria inventados (marcados ficticio). Ancho de calle sin dato: el borde del frente va casi por el eje de «Gabriel González Videla» en OSM (a 1,0 m), así que no se puede medir.",
+      "fuente": {
+        "texto": "Minvu, Catastro Nacional de Viviendas Sociales (geoide.minvu.cl), OBJECTID 4018 («Los Altos de Imperial 3»), consultado el 19-12-2026. Polígono del conjunto o proyecto, no un predio del SII: puede abarcar varios sitios y pasajes interiores.",
+        "url": "https://geoide.minvu.cl/server/rest/services/Catastros/Catastro_Nacional_Viviendas_Sociales/MapServer/0/query?where=OBJECTID%3D4018&outFields=%2A&outSR=4326&f=geojson"
+      },
+      "licencia": {
+        "estado": "sin_declarar",
+        "texto": "geoide.minvu.cl publica sin licencia declarada. Se cita al Minvu con el mismo criterio con que el repo ya guarda las zonas de geoide en data/zonas/. Falta confirmarlo con el Minvu antes de republicar."
+      },
+      "fecha_consulta": "2026-12-19",
+      "comuna": "Nueva Imperial",
+      "region_codigo": "09",
+      "centro": {
+        "lon": -72.9437613,
+        "lat": -38.7392392
+      },
+      "origen_local": {
+        "lon": -72.94404624055875,
+        "lat": -38.73938078893956,
+        "rotacion_grados": 0.0,
+        "nota": "Punto geográfico del (0, 0) de «poligono»: esquina suroeste del rectángulo envolvente del polígono original. Plano tangente local WGS84, x al este, y al norte, en metros."
+      },
+      "zona": "ZH1",
+      "zona_fuente": {
+        "texto": "geoide.minvu.cl IPT/PRC_Araucania/MapServer/16 en el punto interior, consultado el 19-12-2026",
+        "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_Araucania/MapServer/16"
+      },
+      "zonas_que_toca": [
+        {
+          "zona": "ZH1",
+          "pct": 75.3
+        }
+      ],
+      "poligono": [
+        [
+          38.11,
+          0.45
+        ],
+        [
+          36.17,
+          104.78
+        ],
+        [
+          17.11,
+          104.46
+        ],
+        [
+          18.87,
+          25.64
+        ],
+        [
+          0.24,
+          25.22
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          19.43,
+          0.23
+        ]
+      ],
+      "frente_arista": 2,
+      "ancho_calle_m": null,
+      "suelo": {
+        "tipo": "C",
+        "ficticio": true
+      },
+      "sanitario": {
+        "agua_potable_red": true,
+        "alcantarillado_red": true,
+        "distancia_red_m": 0,
+        "ficticio": true
+      },
+      "pendiente_pct": null,
+      "altitud_m": 60.0,
+      "altitud_fuente": {
+        "texto": "SRTM 30 m (NASA) vía api.opentopodata.org, consultado 19-12-2026",
+        "url": "https://api.opentopodata.org/v1/srtm30m?locations=-38.739239,-72.943761"
+      },
+      "caso_real": {
+        "tipo": "construido_y_recepcionado",
+        "programa": "Programa Especial para Trabajadores - PET",
+        "n_viviendas": 11,
+        "anio_permiso_edificacion": 2006,
+        "anio_recepcion_final": 2006,
+        "codigo_proyecto": null,
+        "direccion_publica": "Avenida Los Alerces",
+        "pisos": null,
+        "huella_m2": null,
+        "altura_m": null,
+        "fuente": {
+          "texto": "geoide.minvu.cl, Catastro Nacional de Viviendas Sociales, OBJECTID 4018: Total_viviendas 11, A_PER_ED 2006, A_RECEP_FINAL 2006 (0 = sin dato). Consultado el 19-12-2026.",
+          "url": "https://geoide.minvu.cl/server/rest/services/Catastros/Catastro_Nacional_Viviendas_Sociales/MapServer/0/query?where=OBJECTID%3D4018&outFields=%2A&outSR=4326&f=geojson"
+        },
+        "nota": "Resultado real: el conjunto tuvo permiso y recepción final (catastro Minvu). La fuente no trae pisos, huella ni altura. La norma que rigió al aprobarse no es la de hoy (OGUC art. 1.1.3): el motor aplica el plan regulador vigente."
+      },
+      "validacion": {
+        "fecha": "2026-12-19",
+        "desvio_max_vs_geoide_m": 0.005,
+        "iou_vs_geoide": 0.99972,
+        "zona_geoide_en_centro": [
+          "ZH1"
+        ],
+        "srtm30m_m": 60.0,
+        "frente": {
+          "arista": 2,
+          "calle_osm": "Gabriel González Videla",
+          "osm": "way/150120943",
+          "distancia_eje_m": 1.0
+        }
+      },
+      "observaciones": [
+        "Polígono pasado de lon/lat (WGS84) a metros con un plano tangente local con origen en la esquina suroeste de su rectángulo envolvente; x al este, y al norte. Área 2.449,84 m², 7 lados.",
+        "Cotejado el 19-12-2026 contra la geometría original en geoide: coincide (desvío máximo 0,5 cm; área en geoide reproyectada 2.449,42 m²).",
+        "Sitio de un conjunto completo (11 viviendas), no un lote individual: el motor prueba UNA vivienda tipo en todo el sitio, así que la ocupación, la constructibilidad y la densidad que calcula no son las del conjunto que se construyó.",
+        "Zona en el centro: ZH1 (geoide en línea y GeoJSON cacheado coinciden). El polígono queda 75,3 % en ZH1 y 24,7 % fuera de toda zona (calles y pasajes, que en geoide no tienen zona); el motor aplica ZH1 a todo el sitio y no revisa en qué zona queda la casa: si la mueve, cuide que quede dentro de ZH1.",
+        "Frente (arista 2, 78,84 m) sobre «Gabriel González Videla» (way/150120943, highway=living_street). El borde del polígono va casi por el eje de la calle (a 1,0 m): el deslinde real puede quedar hasta media calle más adentro, así que el antejardín medido desde este borde puede salir optimista. Ancho de calle sin dato: la rasante hacia la calle se mide desde el borde y la densidad usa la superficie neta (las dos, más exigentes)."
+      ]
+    },
+    {
+      "id": "nueva-imperial-r04",
+      "nombre": "Nueva Imperial · ZH1 · Huincul 2 (proyecto Minvu)",
+      "ficticio": false,
+      "origen": "minvu_geoide",
+      "escala": "conjunto",
+      "nota_ficticio": "Polígono real de un proyecto Minvu (geoide), no un predio del SII. Suelo y factibilidad sanitaria inventados (marcados ficticio). Ancho de calle sin dato: el borde del frente va casi por el eje de «Elicura» en OSM (a 0,9 m), así que no se puede medir.",
+      "fuente": {
+        "texto": "Minvu, Catastro Nacional de Viviendas Sociales (geoide.minvu.cl), OBJECTID 4000 («Huincul 2»), consultado el 19-12-2026. Polígono del conjunto o proyecto, no un predio del SII: puede abarcar varios sitios y pasajes interiores.",
+        "url": "https://geoide.minvu.cl/server/rest/services/Catastros/Catastro_Nacional_Viviendas_Sociales/MapServer/0/query?where=OBJECTID%3D4000&outFields=%2A&outSR=4326&f=geojson"
+      },
+      "licencia": {
+        "estado": "sin_declarar",
+        "texto": "geoide.minvu.cl publica sin licencia declarada. Se cita al Minvu con el mismo criterio con que el repo ya guarda las zonas de geoide en data/zonas/. Falta confirmarlo con el Minvu antes de republicar."
+      },
+      "fecha_consulta": "2026-12-19",
+      "comuna": "Nueva Imperial",
+      "region_codigo": "09",
+      "centro": {
+        "lon": -72.9571246,
+        "lat": -38.7393259
+      },
+      "origen_local": {
+        "lon": -72.95748874904791,
+        "lat": -38.73976976690138,
+        "rotacion_grados": 0.0,
+        "nota": "Punto geográfico del (0, 0) de «poligono»: esquina suroeste del rectángulo envolvente del polígono original. Plano tangente local WGS84, x al este, y al norte, en metros."
+      },
+      "zona": "ZH1",
+      "zona_fuente": {
+        "texto": "geoide.minvu.cl IPT/PRC_Araucania/MapServer/16 en el punto interior, consultado el 19-12-2026",
+        "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_Araucania/MapServer/16"
+      },
+      "zonas_que_toca": [
+        {
+          "zona": "ZH1",
+          "pct": 49.1
+        },
+        {
+          "zona": "ZE2",
+          "pct": 15.3
+        }
+      ],
+      "poligono": [
+        [
+          38.8,
+          0.0
+        ],
+        [
+          60.08,
+          0.8
+        ],
+        [
+          56.53,
+          115.99
+        ],
+        [
+          0.0,
+          113.69
+        ],
+        [
+          1.34,
+          54.44
+        ],
+        [
+          29.01,
+          54.67
+        ],
+        [
+          29.14,
+          27.2
+        ],
+        [
+          38.35,
+          27.4
+        ]
+      ],
+      "frente_arista": 3,
+      "ancho_calle_m": null,
+      "suelo": {
+        "tipo": "C",
+        "ficticio": true
+      },
+      "sanitario": {
+        "agua_potable_red": true,
+        "alcantarillado_red": true,
+        "distancia_red_m": 0,
+        "ficticio": true
+      },
+      "pendiente_pct": null,
+      "altitud_m": 46.0,
+      "altitud_fuente": {
+        "texto": "SRTM 30 m (NASA) vía api.opentopodata.org, consultado 19-12-2026",
+        "url": "https://api.opentopodata.org/v1/srtm30m?locations=-38.739326,-72.957125"
+      },
+      "caso_real": {
+        "tipo": "construido_y_recepcionado",
+        "programa": "Programa Especial para Trabajadores - PET",
+        "n_viviendas": 14,
+        "anio_permiso_edificacion": 1980,
+        "anio_recepcion_final": 1980,
+        "codigo_proyecto": null,
+        "direccion_publica": "Calle Lord Cochrane",
+        "pisos": null,
+        "huella_m2": null,
+        "altura_m": null,
+        "fuente": {
+          "texto": "geoide.minvu.cl, Catastro Nacional de Viviendas Sociales, OBJECTID 4000: Total_viviendas 14, A_PER_ED 1980, A_RECEP_FINAL 1980 (0 = sin dato). Consultado el 19-12-2026.",
+          "url": "https://geoide.minvu.cl/server/rest/services/Catastros/Catastro_Nacional_Viviendas_Sociales/MapServer/0/query?where=OBJECTID%3D4000&outFields=%2A&outSR=4326&f=geojson"
+        },
+        "nota": "Resultado real: el conjunto tuvo permiso y recepción final (catastro Minvu). La fuente no trae pisos, huella ni altura. La norma que rigió al aprobarse no es la de hoy (OGUC art. 1.1.3): el motor aplica el plan regulador vigente."
+      },
+      "validacion": {
+        "fecha": "2026-12-19",
+        "desvio_max_vs_geoide_m": 0.006,
+        "iou_vs_geoide": 0.99987,
+        "zona_geoide_en_centro": [
+          "ZH1"
+        ],
+        "srtm30m_m": 46.0,
+        "frente": {
+          "arista": 3,
+          "calle_osm": "Elicura",
+          "osm": "way/154198777",
+          "distancia_eje_m": 0.91,
+          "arista_propuesta": 1
+        }
+      },
+      "observaciones": [
+        "Polígono pasado de lon/lat (WGS84) a metros con un plano tangente local con origen en la esquina suroeste de su rectángulo envolvente; x al este, y al norte. Área 4.805,59 m², 8 lados.",
+        "Cotejado el 19-12-2026 contra la geometría original en geoide: coincide (desvío máximo 0,6 cm; área en geoide reproyectada 4.806,06 m²).",
+        "Sitio de un conjunto completo (14 viviendas), no un lote individual: el motor prueba UNA vivienda tipo en todo el sitio, así que la ocupación, la constructibilidad y la densidad que calcula no son las del conjunto que se construyó.",
+        "Zona en el centro: ZH1 (geoide en línea y GeoJSON cacheado coinciden). El polígono queda 49,1 % en ZH1, 15,3 % en ZE2 y 35,6 % fuera de toda zona (calles y pasajes, que en geoide no tienen zona); el motor aplica ZH1 a todo el sitio y no revisa en qué zona queda la casa: si la mueve, cuide que quede dentro de ZH1.",
+        "Frente (arista 3, 59,27 m) sobre «Elicura» (way/154198777, highway=living_street). El borde del polígono va casi por el eje de la calle (a 0,9 m): el deslinde real puede quedar hasta media calle más adentro, así que el antejardín medido desde este borde puede salir optimista. Ancho de calle sin dato: la rasante hacia la calle se mide desde el borde y la densidad usa la superficie neta (las dos, más exigentes). Se tomó como frente la arista 3 porque es la arista más larga que da a una calle mapeada en OSM y deja la casa dentro de la zona; la arista 1 que propuso el equipo de datos dejaba la casa que ubica el motor (en parte) fuera de la zona del plan."
+      ]
+    },
+    {
+      "id": "nueva-imperial-r05",
+      "nombre": "Nueva Imperial · ZH1 · Los Caciques (proyecto Minvu)",
+      "ficticio": false,
+      "origen": "minvu_geoide",
+      "escala": "conjunto",
+      "nota_ficticio": "Polígono real de un proyecto Minvu (geoide), no un predio del SII. Suelo y factibilidad sanitaria inventados (marcados ficticio). Ancho de calle ESTIMADO: 2 × 3,0 m, la distancia del medio del frente al eje de «Lord Cochrane» mapeado en OSM (way/150120892); no es el ancho oficial entre líneas oficiales.",
+      "fuente": {
+        "texto": "Minvu, Catastro Nacional de Viviendas Sociales (geoide.minvu.cl), OBJECTID 3989 («Los Caciques»), consultado el 19-12-2026. Polígono del conjunto o proyecto, no un predio del SII: puede abarcar varios sitios y pasajes interiores.",
+        "url": "https://geoide.minvu.cl/server/rest/services/Catastros/Catastro_Nacional_Viviendas_Sociales/MapServer/0/query?where=OBJECTID%3D3989&outFields=%2A&outSR=4326&f=geojson"
+      },
+      "licencia": {
+        "estado": "sin_declarar",
+        "texto": "geoide.minvu.cl publica sin licencia declarada. Se cita al Minvu con el mismo criterio con que el repo ya guarda las zonas de geoide en data/zonas/. Falta confirmarlo con el Minvu antes de republicar."
+      },
+      "fecha_consulta": "2026-12-19",
+      "comuna": "Nueva Imperial",
+      "region_codigo": "09",
+      "centro": {
+        "lon": -72.9518224,
+        "lat": -38.739801
+      },
+      "origen_local": {
+        "lon": -72.95285984627152,
+        "lat": -38.74014531143294,
+        "rotacion_grados": 0.0,
+        "nota": "Punto geográfico del (0, 0) de «poligono»: esquina suroeste del rectángulo envolvente del polígono original. Plano tangente local WGS84, x al este, y al norte, en metros."
+      },
+      "zona": "ZH1",
+      "zona_fuente": {
+        "texto": "geoide.minvu.cl IPT/PRC_Araucania/MapServer/16 en el punto interior, consultado el 19-12-2026",
+        "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_Araucania/MapServer/16"
+      },
+      "zonas_que_toca": [
+        {
+          "zona": "ZH1",
+          "pct": 86.0
+        },
+        {
+          "zona": "ZE2",
+          "pct": 3.7
+        }
+      ],
+      "poligono": [
+        [
+          111.72,
+          58.8
+        ],
+        [
+          0.0,
+          55.3
+        ],
+        [
+          0.66,
+          33.25
+        ],
+        [
+          71.7,
+          34.84
+        ],
+        [
+          71.68,
+          19.93
+        ],
+        [
+          71.77,
+          0.0
+        ],
+        [
+          112.75,
+          1.34
+        ],
+        [
+          112.22,
+          20.98
+        ]
+      ],
+      "frente_arista": 0,
+      "ancho_calle_m": 5.9,
+      "suelo": {
+        "tipo": "C",
+        "ficticio": true
+      },
+      "sanitario": {
+        "agua_potable_red": true,
+        "alcantarillado_red": true,
+        "distancia_red_m": 0,
+        "ficticio": true
+      },
+      "pendiente_pct": null,
+      "altitud_m": 54.0,
+      "altitud_fuente": {
+        "texto": "SRTM 30 m (NASA) vía api.opentopodata.org, consultado 19-12-2026",
+        "url": "https://api.opentopodata.org/v1/srtm30m?locations=-38.739801,-72.951822"
+      },
+      "caso_real": {
+        "tipo": "construido_y_recepcionado",
+        "programa": "Vivienda Básica: Modalidad SERVIU",
+        "n_viviendas": 22,
+        "anio_permiso_edificacion": 1979,
+        "anio_recepcion_final": 1979,
+        "codigo_proyecto": null,
+        "direccion_publica": "Calle Lord Cochrane",
+        "pisos": null,
+        "huella_m2": null,
+        "altura_m": null,
+        "fuente": {
+          "texto": "geoide.minvu.cl, Catastro Nacional de Viviendas Sociales, OBJECTID 3989: Total_viviendas 22, A_PER_ED 1979, A_RECEP_FINAL 1979 (0 = sin dato). Consultado el 19-12-2026.",
+          "url": "https://geoide.minvu.cl/server/rest/services/Catastros/Catastro_Nacional_Viviendas_Sociales/MapServer/0/query?where=OBJECTID%3D3989&outFields=%2A&outSR=4326&f=geojson"
+        },
+        "nota": "Resultado real: el conjunto tuvo permiso y recepción final (catastro Minvu). La fuente no trae pisos, huella ni altura. La norma que rigió al aprobarse no es la de hoy (OGUC art. 1.1.3): el motor aplica el plan regulador vigente."
+      },
+      "validacion": {
+        "fecha": "2026-12-19",
+        "desvio_max_vs_geoide_m": 0.005,
+        "iou_vs_geoide": 0.99988,
+        "zona_geoide_en_centro": [
+          "ZH1"
+        ],
+        "srtm30m_m": 54.0,
+        "frente": {
+          "arista": 0,
+          "calle_osm": "Lord Cochrane",
+          "osm": "way/150120892",
+          "distancia_eje_m": 2.95,
+          "arista_propuesta": 6
+        }
+      },
+      "observaciones": [
+        "Polígono pasado de lon/lat (WGS84) a metros con un plano tangente local con origen en la esquina suroeste de su rectángulo envolvente; x al este, y al norte. Área 3.923,90 m², 8 lados.",
+        "Cotejado el 19-12-2026 contra la geometría original en geoide: coincide (desvío máximo 0,5 cm; área en geoide reproyectada 3.923,97 m²).",
+        "Sitio de un conjunto completo (22 viviendas), no un lote individual: el motor prueba UNA vivienda tipo en todo el sitio, así que la ocupación, la constructibilidad y la densidad que calcula no son las del conjunto que se construyó.",
+        "Zona en el centro: ZH1 (geoide en línea y GeoJSON cacheado coinciden). El polígono queda 86 % en ZH1, 3,7 % en ZE2 y 10,3 % fuera de toda zona (calles y pasajes, que en geoide no tienen zona); el motor aplica ZH1 a todo el sitio y no revisa en qué zona queda la casa: si la mueve, cuide que quede dentro de ZH1.",
+        "Frente (arista 0, 111,77 m) hacia «Lord Cochrane» (way/150120892, highway=tertiary); su eje queda a 3,0 m del medio del frente. Se tomó como frente la arista 0 porque da a la calle de la dirección pública del conjunto en el catastro Minvu; la arista 6 que propuso el equipo de datos dejaba la casa que ubica el motor (en parte) fuera de la zona del plan."
+      ]
+    },
+    {
+      "id": "puerto-varas-r01",
+      "nombre": "Puerto Varas · ZM · Comité Habitacional de Allegados (proyecto Minvu)",
+      "ficticio": false,
+      "origen": "minvu_geoide",
+      "escala": "conjunto",
+      "nota_ficticio": "Polígono real de un proyecto Minvu (geoide), no un predio del SII. Suelo y factibilidad sanitaria inventados (marcados ficticio). Ancho de calle ESTIMADO: 2 × 4,3 m, la distancia del medio del frente al eje de «Pasaje Los Lagos» mapeado en OSM (way/177181118); no es el ancho oficial entre líneas oficiales.",
+      "fuente": {
+        "texto": "Minvu, Catastro Nacional de Viviendas Sociales (geoide.minvu.cl), OBJECTID 4767 («Comite Habitacional De Allegados»), consultado el 19-12-2026. Polígono del conjunto o proyecto, no un predio del SII: puede abarcar varios sitios y pasajes interiores.",
+        "url": "https://geoide.minvu.cl/server/rest/services/Catastros/Catastro_Nacional_Viviendas_Sociales/MapServer/0/query?where=OBJECTID%3D4767&outFields=%2A&outSR=4326&f=geojson"
+      },
+      "licencia": {
+        "estado": "sin_declarar",
+        "texto": "geoide.minvu.cl publica sin licencia declarada. Se cita al Minvu con el mismo criterio con que el repo ya guarda las zonas de geoide en data/zonas/. Falta confirmarlo con el Minvu antes de republicar."
+      },
+      "fecha_consulta": "2026-12-19",
+      "comuna": "Puerto Varas",
+      "region_codigo": "10",
+      "centro": {
+        "lon": -72.9740726,
+        "lat": -41.3252494
+      },
+      "origen_local": {
+        "lon": -72.97445642817166,
+        "lat": -41.325609479649366,
+        "rotacion_grados": 0.0,
+        "nota": "Punto geográfico del (0, 0) de «poligono»: esquina suroeste del rectángulo envolvente del polígono original. Plano tangente local WGS84, x al este, y al norte, en metros."
+      },
+      "zona": "ZM",
+      "zona_fuente": {
+        "texto": "geoide.minvu.cl IPT/PRC_Los_Lagos/MapServer/13 en el punto interior, consultado el 19-12-2026",
+        "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_Los_Lagos/MapServer/13"
+      },
+      "zonas_que_toca": [
+        {
+          "zona": "ZM",
+          "pct": 100.0
+        }
+      ],
+      "poligono": [
+        [
+          18.45,
+          49.99
+        ],
+        [
+          7.28,
+          55.53
+        ],
+        [
+          0.0,
+          40.54
+        ],
+        [
+          60.9,
+          0.0
+        ],
+        [
+          79.48,
+          29.43
+        ],
+        [
+          26.71,
+          64.43
+        ]
+      ],
+      "frente_arista": 3,
+      "ancho_calle_m": 8.7,
+      "suelo": {
+        "tipo": "C",
+        "ficticio": true
+      },
+      "sanitario": {
+        "agua_potable_red": true,
+        "alcantarillado_red": true,
+        "distancia_red_m": 0,
+        "ficticio": true
+      },
+      "pendiente_pct": null,
+      "altitud_m": 68.0,
+      "altitud_fuente": {
+        "texto": "SRTM 30 m (NASA) vía api.opentopodata.org, consultado 19-12-2026",
+        "url": "https://api.opentopodata.org/v1/srtm30m?locations=-41.325249,-72.974073"
+      },
+      "caso_real": {
+        "tipo": "construido_y_recepcionado",
+        "programa": "Fondo Solidario de Vivienda: Capitulo I (D.S. N°174)",
+        "n_viviendas": 16,
+        "anio_permiso_edificacion": 2009,
+        "anio_recepcion_final": 2010,
+        "codigo_proyecto": "22974",
+        "direccion_publica": "Calle Palena",
+        "pisos": null,
+        "huella_m2": null,
+        "altura_m": null,
+        "fuente": {
+          "texto": "geoide.minvu.cl, Catastro Nacional de Viviendas Sociales, OBJECTID 4767: Total_viviendas 16, A_PER_ED 2009, A_RECEP_FINAL 2010 (0 = sin dato). Consultado el 19-12-2026.",
+          "url": "https://geoide.minvu.cl/server/rest/services/Catastros/Catastro_Nacional_Viviendas_Sociales/MapServer/0/query?where=OBJECTID%3D4767&outFields=%2A&outSR=4326&f=geojson"
+        },
+        "nota": "Resultado real: el conjunto tuvo permiso y recepción final (catastro Minvu). La fuente no trae pisos, huella ni altura. La norma que rigió al aprobarse no es la de hoy (OGUC art. 1.1.3): el motor aplica el plan regulador vigente."
+      },
+      "validacion": {
+        "fecha": "2026-12-19",
+        "desvio_max_vs_geoide_m": 0.006,
+        "iou_vs_geoide": 0.99986,
+        "zona_geoide_en_centro": [
+          "ZM"
+        ],
+        "srtm30m_m": 68.0,
+        "frente": {
+          "arista": 3,
+          "calle_osm": "Pasaje Los Lagos",
+          "osm": "way/177181118",
+          "distancia_eje_m": 4.33
+        }
+      },
+      "observaciones": [
+        "Polígono pasado de lon/lat (WGS84) a metros con un plano tangente local con origen en la esquina suroeste de su rectángulo envolvente; x al este, y al norte. Área 2.380,23 m², 6 lados.",
+        "Cotejado el 19-12-2026 contra la geometría original en geoide: coincide (desvío máximo 0,6 cm; área en geoide reproyectada 2.380,41 m²).",
+        "Sitio de un conjunto completo (16 viviendas), no un lote individual: el motor prueba UNA vivienda tipo en todo el sitio, así que la ocupación, la constructibilidad y la densidad que calcula no son las del conjunto que se construyó.",
+        "Zona en el centro: ZM (geoide en línea y GeoJSON cacheado coinciden). El polígono queda 100 % en ZM; el motor aplica ZM a todo el sitio.",
+        "Frente (arista 3, 34,80 m) hacia «Pasaje Los Lagos» (way/177181118, highway=living_street); su eje queda a 4,3 m del medio del frente."
+      ]
+    },
+    {
+      "id": "puerto-varas-r02",
+      "nombre": "Puerto Varas · ZMT · Comité Habitacional Pablo Neruda (proyecto Minvu)",
+      "ficticio": false,
+      "origen": "minvu_geoide",
+      "escala": "conjunto",
+      "nota_ficticio": "Polígono real de un proyecto Minvu (geoide), no un predio del SII. Suelo y factibilidad sanitaria inventados (marcados ficticio). Ancho de calle sin dato: el borde del frente va casi por el eje de «Ramón Freire» en OSM (a 0,7 m), así que no se puede medir.",
+      "fuente": {
+        "texto": "Minvu, Catastro Nacional de Viviendas Sociales (geoide.minvu.cl), OBJECTID 4770 («Comité Habitacional Pablo Neruda»), consultado el 19-12-2026. Polígono del conjunto o proyecto, no un predio del SII: puede abarcar varios sitios y pasajes interiores.",
+        "url": "https://geoide.minvu.cl/server/rest/services/Catastros/Catastro_Nacional_Viviendas_Sociales/MapServer/0/query?where=OBJECTID%3D4770&outFields=%2A&outSR=4326&f=geojson"
+      },
+      "licencia": {
+        "estado": "sin_declarar",
+        "texto": "geoide.minvu.cl publica sin licencia declarada. Se cita al Minvu con el mismo criterio con que el repo ya guarda las zonas de geoide en data/zonas/. Falta confirmarlo con el Minvu antes de republicar."
+      },
+      "fecha_consulta": "2026-12-19",
+      "comuna": "Puerto Varas",
+      "region_codigo": "10",
+      "centro": {
+        "lon": -72.9655891,
+        "lat": -41.3294842
+      },
+      "origen_local": {
+        "lon": -72.96609849288676,
+        "lat": -41.32990883139355,
+        "rotacion_grados": 0.0,
+        "nota": "Punto geográfico del (0, 0) de «poligono»: esquina suroeste del rectángulo envolvente del polígono original. Plano tangente local WGS84, x al este, y al norte, en metros."
+      },
+      "zona": "ZMT",
+      "zona_fuente": {
+        "texto": "geoide.minvu.cl IPT/PRC_Los_Lagos/MapServer/13 en el punto interior, consultado el 19-12-2026",
+        "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_Los_Lagos/MapServer/13"
+      },
+      "zonas_que_toca": [
+        {
+          "zona": "ZMT",
+          "pct": 98.6
+        },
+        {
+          "zona": "BNUP",
+          "pct": 1.4
+        }
+      ],
+      "poligono": [
+        [
+          2.0,
+          70.47
+        ],
+        [
+          0.0,
+          61.61
+        ],
+        [
+          8.06,
+          57.49
+        ],
+        [
+          5.69,
+          34.76
+        ],
+        [
+          98.83,
+          0.0
+        ],
+        [
+          111.94,
+          39.18
+        ],
+        [
+          112.19,
+          40.71
+        ],
+        [
+          2.42,
+          73.04
+        ]
+      ],
+      "frente_arista": 4,
+      "ancho_calle_m": null,
+      "suelo": {
+        "tipo": "C",
+        "ficticio": true
+      },
+      "sanitario": {
+        "agua_potable_red": true,
+        "alcantarillado_red": true,
+        "distancia_red_m": 0,
+        "ficticio": true
+      },
+      "pendiente_pct": null,
+      "altitud_m": 64.0,
+      "altitud_fuente": {
+        "texto": "SRTM 30 m (NASA) vía api.opentopodata.org, consultado 19-12-2026",
+        "url": "https://api.opentopodata.org/v1/srtm30m?locations=-41.329484,-72.965589"
+      },
+      "caso_real": {
+        "tipo": "construido_y_recepcionado",
+        "programa": "Fondo Solidario de Vivienda: Capitulo I (D.S. N°174)",
+        "n_viviendas": 67,
+        "anio_permiso_edificacion": 2010,
+        "anio_recepcion_final": 2012,
+        "codigo_proyecto": "51338",
+        "direccion_publica": "Calle Lago Encantado / Centenario",
+        "pisos": null,
+        "huella_m2": null,
+        "altura_m": null,
+        "fuente": {
+          "texto": "geoide.minvu.cl, Catastro Nacional de Viviendas Sociales, OBJECTID 4770: Total_viviendas 67, A_PER_ED 2010, A_RECEP_FINAL 2012 (0 = sin dato). Consultado el 19-12-2026.",
+          "url": "https://geoide.minvu.cl/server/rest/services/Catastros/Catastro_Nacional_Viviendas_Sociales/MapServer/0/query?where=OBJECTID%3D4770&outFields=%2A&outSR=4326&f=geojson"
+        },
+        "nota": "Resultado real: el conjunto tuvo permiso y recepción final (catastro Minvu). La fuente no trae pisos, huella ni altura. La norma que rigió al aprobarse no es la de hoy (OGUC art. 1.1.3): el motor aplica el plan regulador vigente."
+      },
+      "validacion": {
+        "fecha": "2026-12-19",
+        "desvio_max_vs_geoide_m": 0.007,
+        "iou_vs_geoide": 0.99986,
+        "zona_geoide_en_centro": [
+          "ZMT"
+        ],
+        "srtm30m_m": 64.0,
+        "frente": {
+          "arista": 4,
+          "calle_osm": "Ramón Freire",
+          "osm": "way/307511260",
+          "distancia_eje_m": 0.67
+        }
+      },
+      "observaciones": [
+        "Polígono pasado de lon/lat (WGS84) a metros con un plano tangente local con origen en la esquina suroeste de su rectángulo envolvente; x al este, y al norte. Área 4.149,14 m², 8 lados.",
+        "Cotejado el 19-12-2026 contra la geometría original en geoide: coincide (desvío máximo 0,7 cm; área en geoide reproyectada 4.149,28 m²).",
+        "Sitio de un conjunto completo (67 viviendas), no un lote individual: el motor prueba UNA vivienda tipo en todo el sitio, así que la ocupación, la constructibilidad y la densidad que calcula no son las del conjunto que se construyó.",
+        "Zona en el centro: ZMT (geoide en línea y GeoJSON cacheado coinciden). El polígono queda 98,6 % en ZMT, 1,4 % en BNUP; el motor aplica ZMT a todo el sitio y no revisa en qué zona queda la casa: si la mueve, cuide que quede dentro de ZMT.",
+        "Frente (arista 4, 41,32 m) sobre «Ramón Freire» (way/307511260, highway=residential). El borde del polígono va casi por el eje de la calle (a 0,7 m): el deslinde real puede quedar hasta media calle más adentro, así que el antejardín medido desde este borde puede salir optimista. Ancho de calle sin dato: la rasante hacia la calle se mide desde el borde y la densidad usa la superficie neta (las dos, más exigentes)."
+      ]
+    },
+    {
+      "id": "puerto-varas-r03",
+      "nombre": "Puerto Varas · ZH4 · Condominio Las Golondrinas (proyecto Minvu)",
+      "ficticio": false,
+      "origen": "minvu_geoide",
+      "escala": "conjunto",
+      "nota_ficticio": "Polígono real de un proyecto Minvu (geoide), no un predio del SII. Suelo y factibilidad sanitaria inventados (marcados ficticio). Ancho de calle sin dato: la calle más cercana al frente («Sergio Altamirano») está a 21,6 m, demasiado lejos para estimarlo.",
+      "fuente": {
+        "texto": "Minvu, capa Subsidios DS19 (polígonos) en geoide.minvu.cl, proyecto 184887 («CONDOMIINIO LAS GOLONDRINAS»), consultado el 19-12-2026. Polígono del conjunto o proyecto, no un predio del SII: puede abarcar varios sitios y pasajes interiores.",
+        "url": "https://geoide.minvu.cl/server/rest/services/Subsidios/Subsidios_DS19/MapServer/1/query?where=COD_PROY%3D%27184887%27&outFields=%2A&outSR=4326&f=geojson"
+      },
+      "licencia": {
+        "estado": "sin_declarar",
+        "texto": "geoide.minvu.cl publica sin licencia declarada. Se cita al Minvu con el mismo criterio con que el repo ya guarda las zonas de geoide en data/zonas/. Falta confirmarlo con el Minvu antes de republicar."
+      },
+      "fecha_consulta": "2026-12-19",
+      "comuna": "Puerto Varas",
+      "region_codigo": "10",
+      "centro": {
+        "lon": -72.9679763,
+        "lat": -41.3393041
+      },
+      "origen_local": {
+        "lon": -72.96985858015465,
+        "lat": -41.33975732492445,
+        "rotacion_grados": 0.0,
+        "nota": "Punto geográfico del (0, 0) de «poligono»: esquina suroeste del rectángulo envolvente del polígono original. Plano tangente local WGS84, x al este, y al norte, en metros."
+      },
+      "zona": "ZH4",
+      "zona_fuente": {
+        "texto": "geoide.minvu.cl IPT/PRC_Los_Lagos/MapServer/13 en el punto interior, consultado el 19-12-2026",
+        "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_Los_Lagos/MapServer/13"
+      },
+      "zonas_que_toca": [
+        {
+          "zona": "ZH4",
+          "pct": 99.5
+        },
+        {
+          "zona": "BNUP",
+          "pct": 0.5
+        }
+      ],
+      "poligono": [
+        [
+          0.0,
+          149.84
+        ],
+        [
+          2.84,
+          121.88
+        ],
+        [
+          16.43,
+          100.05
+        ],
+        [
+          31.18,
+          80.11
+        ],
+        [
+          45.53,
+          62.79
+        ],
+        [
+          66.18,
+          39.49
+        ],
+        [
+          84.78,
+          29.51
+        ],
+        [
+          93.78,
+          27.98
+        ],
+        [
+          117.36,
+          29.52
+        ],
+        [
+          138.96,
+          27.23
+        ],
+        [
+          188.14,
+          18.86
+        ],
+        [
+          219.42,
+          9.02
+        ],
+        [
+          243.15,
+          0.0
+        ],
+        [
+          248.94,
+          3.76
+        ],
+        [
+          252.56,
+          6.01
+        ],
+        [
+          256.21,
+          7.52
+        ],
+        [
+          259.06,
+          12.81
+        ],
+        [
+          271.29,
+          35.69
+        ],
+        [
+          265.08,
+          54.25
+        ],
+        [
+          252.14,
+          107.34
+        ],
+        [
+          255.49,
+          133.39
+        ]
+      ],
+      "frente_arista": 20,
+      "ancho_calle_m": null,
+      "suelo": {
+        "tipo": "C",
+        "ficticio": true
+      },
+      "sanitario": {
+        "agua_potable_red": true,
+        "alcantarillado_red": true,
+        "distancia_red_m": 0,
+        "ficticio": true
+      },
+      "pendiente_pct": null,
+      "altitud_m": 101.0,
+      "altitud_fuente": {
+        "texto": "SRTM 30 m (NASA) vía api.opentopodata.org, consultado 19-12-2026",
+        "url": "https://api.opentopodata.org/v1/srtm30m?locations=-41.339304,-72.967976"
+      },
+      "caso_real": {
+        "tipo": "en_ejecucion",
+        "programa": "Proyectos de Integración Social - DS19",
+        "llamado": "NACIONAL ESPECIAL 2024",
+        "n_viviendas": 288,
+        "tipo_vivienda": "Departamento",
+        "anio_inicio": 2025,
+        "anio_termino": 2026,
+        "estado_obra_geoide": "En ejecución",
+        "pisos": 4,
+        "huella_m2": null,
+        "altura_m": null,
+        "fuente": {
+          "texto": "geoide.minvu.cl, Subsidios DS19 (polígonos), proyecto 184887: N_VIV 288, último estado de obra «En ejecución», años 2025–2026 (0 = sin dato). Consultado el 19-12-2026.",
+          "url": "https://geoide.minvu.cl/server/rest/services/Subsidios/Subsidios_DS19/MapServer/1/query?where=COD_PROY%3D%27184887%27&outFields=%2A&outSR=4326&f=geojson"
+        },
+        "fuente_pisos": {
+          "texto": "Declaración de Impacto Ambiental del proyecto en el SEA (288 departamentos en 4 pisos); informe entregado por el equipo de datos el 19-12-2026, no revisado aquí.",
+          "url": "https://firma.sea.gob.cl/publicaciones/2024/08/14/1723669264_2162893065"
+        },
+        "nota": "Ingresó cuando el sector era rural (cambio de uso de suelo, art. 55 de la LGUC, según el SEA); el plan regulador de Puerto Varas de 2025 lo deja hoy en ZH4, con 7,2 m de altura máxima. La capa municipal UBICACION_PROYECTOS lo marca APROBADO. El motor aplica el plan de hoy."
+      },
+      "validacion": {
+        "fecha": "2026-12-19",
+        "desvio_max_vs_geoide_m": 0.005,
+        "iou_vs_geoide": 0.99995,
+        "zona_geoide_en_centro": [
+          "ZH4"
+        ],
+        "srtm30m_m": 101.0,
+        "frente": {
+          "arista": 20,
+          "calle_osm": "Sergio Altamirano",
+          "osm": "way/814276067",
+          "distancia_eje_m": 21.64
+        }
+      },
+      "observaciones": [
+        "Polígono pasado de lon/lat (WGS84) a metros con un plano tangente local con origen en la esquina suroeste de su rectángulo envolvente; x al este, y al norte. Área 27.552,40 m², 21 lados.",
+        "Cotejado el 19-12-2026 contra la geometría original en geoide: coincide (desvío máximo 0,5 cm; área en geoide reproyectada 27.552,23 m²).",
+        "Sitio de un conjunto completo (288 viviendas), no un lote individual: el motor prueba UNA vivienda tipo en todo el sitio, así que la ocupación, la constructibilidad y la densidad que calcula no son las del conjunto que se construyó.",
+        "Zona en el centro: ZH4 (geoide en línea y GeoJSON cacheado coinciden). El polígono queda 99,5 % en ZH4, 0,5 % en BNUP; el motor aplica ZH4 a todo el sitio.",
+        "Frente (arista 20, 256,02 m): la calle más cercana en OSM es «Sergio Altamirano» (way/814276067), a 21,6 m del medio del frente: el frente no da directo a una calle mapeada. Ancho de calle sin dato. Ninguna arista cumple la regla del frente (a ≤ 15 m de una calle y con la casa dentro de la zona): se dejó la que propuso el equipo de datos."
+      ]
+    },
+    {
+      "id": "puerto-varas-r04",
+      "nombre": "Puerto Varas · ZH5 · Brisas de Puerto Varas II (proyecto Minvu)",
+      "ficticio": false,
+      "origen": "minvu_geoide",
+      "escala": "conjunto",
+      "nota_ficticio": "Polígono real de un proyecto Minvu (geoide), no un predio del SII. Suelo y factibilidad sanitaria inventados (marcados ficticio). Ancho de calle ESTIMADO: 2 × 4,0 m, la distancia del medio del frente al eje de «Pasaje Efvel Krul» mapeado en OSM (way/389274016); no es el ancho oficial entre líneas oficiales.",
+      "fuente": {
+        "texto": "Minvu, capa Subsidios DS19 (polígonos) en geoide.minvu.cl, proyecto R204 («BRISAS DE PUERTO VARAS II»), consultado el 19-12-2026. Polígono del conjunto o proyecto, no un predio del SII: puede abarcar varios sitios y pasajes interiores.",
+        "url": "https://geoide.minvu.cl/server/rest/services/Subsidios/Subsidios_DS19/MapServer/1/query?where=COD_PROY%3D%27R204%27&outFields=%2A&outSR=4326&f=geojson"
+      },
+      "licencia": {
+        "estado": "sin_declarar",
+        "texto": "geoide.minvu.cl publica sin licencia declarada. Se cita al Minvu con el mismo criterio con que el repo ya guarda las zonas de geoide en data/zonas/. Falta confirmarlo con el Minvu antes de republicar."
+      },
+      "fecha_consulta": "2026-12-19",
+      "comuna": "Puerto Varas",
+      "region_codigo": "10",
+      "centro": {
+        "lon": -72.9698772,
+        "lat": -41.3368219
+      },
+      "origen_local": {
+        "lon": -72.97065687791334,
+        "lat": -41.337589253812624,
+        "rotacion_grados": 0.0,
+        "nota": "Punto geográfico del (0, 0) de «poligono»: esquina suroeste del rectángulo envolvente del polígono original. Plano tangente local WGS84, x al este, y al norte, en metros."
+      },
+      "zona": "ZH5",
+      "zona_fuente": {
+        "texto": "geoide.minvu.cl IPT/PRC_Los_Lagos/MapServer/13 en el punto interior, consultado el 19-12-2026",
+        "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_Los_Lagos/MapServer/13"
+      },
+      "zonas_que_toca": [
+        {
+          "zona": "ZH5",
+          "pct": 84.7
+        },
+        {
+          "zona": "BNUP",
+          "pct": 7.9
+        }
+      ],
+      "poligono": [
+        [
+          75.45,
+          155.19
+        ],
+        [
+          68.11,
+          151.65
+        ],
+        [
+          60.98,
+          147.44
+        ],
+        [
+          54.08,
+          142.59
+        ],
+        [
+          47.45,
+          137.13
+        ],
+        [
+          41.12,
+          131.06
+        ],
+        [
+          35.12,
+          124.44
+        ],
+        [
+          29.48,
+          117.28
+        ],
+        [
+          24.23,
+          109.62
+        ],
+        [
+          19.39,
+          101.49
+        ],
+        [
+          14.98,
+          92.94
+        ],
+        [
+          11.03,
+          84.01
+        ],
+        [
+          7.55,
+          74.74
+        ],
+        [
+          4.56,
+          65.17
+        ],
+        [
+          2.08,
+          55.35
+        ],
+        [
+          0.95,
+          47.64
+        ],
+        [
+          0.26,
+          39.84
+        ],
+        [
+          0.0,
+          31.99
+        ],
+        [
+          0.18,
+          24.14
+        ],
+        [
+          0.84,
+          16.05
+        ],
+        [
+          1.96,
+          8.04
+        ],
+        [
+          125.68,
+          0.0
+        ],
+        [
+          152.58,
+          20.3
+        ],
+        [
+          163.6,
+          27.97
+        ],
+        [
+          154.66,
+          40.02
+        ],
+        [
+          138.29,
+          50.97
+        ],
+        [
+          146.03,
+          64.17
+        ],
+        [
+          156.1,
+          93.66
+        ],
+        [
+          161.11,
+          121.07
+        ],
+        [
+          138.12,
+          127.53
+        ],
+        [
+          122.93,
+          129.93
+        ],
+        [
+          107.57,
+          134.62
+        ],
+        [
+          87.25,
+          144.14
+        ]
+      ],
+      "frente_arista": 26,
+      "ancho_calle_m": 8.0,
+      "suelo": {
+        "tipo": "C",
+        "ficticio": true
+      },
+      "sanitario": {
+        "agua_potable_red": true,
+        "alcantarillado_red": true,
+        "distancia_red_m": 0,
+        "ficticio": true
+      },
+      "pendiente_pct": null,
+      "altitud_m": 81.0,
+      "altitud_fuente": {
+        "texto": "SRTM 30 m (NASA) vía api.opentopodata.org, consultado 19-12-2026",
+        "url": "https://api.opentopodata.org/v1/srtm30m?locations=-41.336822,-72.969877"
+      },
+      "caso_real": {
+        "tipo": "terminado",
+        "programa": "Proyectos de Integración Social - DS116",
+        "llamado": "N/A",
+        "n_viviendas": 68,
+        "tipo_vivienda": "Casas",
+        "anio_inicio": null,
+        "anio_termino": null,
+        "estado_obra_geoide": "Terminadas",
+        "pisos": null,
+        "huella_m2": null,
+        "altura_m": null,
+        "fuente": {
+          "texto": "geoide.minvu.cl, Subsidios DS19 (polígonos), proyecto R204: N_VIV 68, último estado de obra «Terminadas», años 0–0 (0 = sin dato). Consultado el 19-12-2026.",
+          "url": "https://geoide.minvu.cl/server/rest/services/Subsidios/Subsidios_DS19/MapServer/1/query?where=COD_PROY%3D%27R204%27&outFields=%2A&outSR=4326&f=geojson"
+        },
+        "nota": "Obras terminadas según geoide. La fuente no trae años, pisos ni huella."
+      },
+      "validacion": {
+        "fecha": "2026-12-19",
+        "desvio_max_vs_geoide_m": 0.006,
+        "iou_vs_geoide": 0.99995,
+        "zona_geoide_en_centro": [
+          "ZH5"
+        ],
+        "srtm30m_m": 81.0,
+        "frente": {
+          "arista": 26,
+          "calle_osm": "Pasaje Efvel Krul",
+          "osm": "way/389274016",
+          "distancia_eje_m": 4.0,
+          "arista_propuesta": 22
+        }
+      },
+      "observaciones": [
+        "Polígono pasado de lon/lat (WGS84) a metros con un plano tangente local con origen en la esquina suroeste de su rectángulo envolvente; x al este, y al norte. Área 18.679,84 m², 33 lados.",
+        "Cotejado el 19-12-2026 contra la geometría original en geoide: coincide (desvío máximo 0,6 cm; área en geoide reproyectada 18.679,68 m²).",
+        "Sitio de un conjunto completo (68 viviendas), no un lote individual: el motor prueba UNA vivienda tipo en todo el sitio, así que la ocupación, la constructibilidad y la densidad que calcula no son las del conjunto que se construyó.",
+        "Zona en el centro: ZH5 (geoide en línea y GeoJSON cacheado coinciden). El polígono queda 84,7 % en ZH5, 7,9 % en BNUP y 7,4 % fuera de toda zona (calles y pasajes, que en geoide no tienen zona); el motor aplica ZH5 a todo el sitio y no revisa en qué zona queda la casa: si la mueve, cuide que quede dentro de ZH5.",
+        "Frente (arista 26, 31,16 m) hacia «Pasaje Efvel Krul» (way/389274016, highway=living_street); su eje queda a 4,0 m del medio del frente. Se tomó como frente la arista 26 porque es la arista más larga que da a una calle mapeada en OSM y deja la casa dentro de la zona; la arista 22 que propuso el equipo de datos dejaba la casa que ubica el motor (en parte) fuera de la zona del plan."
+      ]
+    },
+    {
+      "id": "lo-barnechea-r01",
+      "nombre": "Lo Barnechea · ZEP-8 · Bicentenario Etapa I (proyecto Minvu)",
+      "ficticio": false,
+      "origen": "minvu_geoide",
+      "escala": "conjunto",
+      "nota_ficticio": "Polígono real de un proyecto Minvu (geoide), no un predio del SII. Suelo y factibilidad sanitaria inventados (marcados ficticio). Ancho de calle ESTIMADO: 2 × 6,1 m, la distancia del medio del frente al eje de «Avenida Raúl Labbé» mapeado en OSM (way/556883183); no es el ancho oficial entre líneas oficiales.",
+      "fuente": {
+        "texto": "Minvu, Catastro Nacional de Viviendas Sociales (geoide.minvu.cl), OBJECTID 1738 («Bicentenario Etapa I»), consultado el 19-12-2026. Polígono del conjunto o proyecto, no un predio del SII: puede abarcar varios sitios y pasajes interiores.",
+        "url": "https://geoide.minvu.cl/server/rest/services/Catastros/Catastro_Nacional_Viviendas_Sociales/MapServer/0/query?where=OBJECTID%3D1738&outFields=%2A&outSR=4326&f=geojson"
+      },
+      "licencia": {
+        "estado": "sin_declarar",
+        "texto": "geoide.minvu.cl publica sin licencia declarada. Se cita al Minvu con el mismo criterio con que el repo ya guarda las zonas de geoide en data/zonas/. Falta confirmarlo con el Minvu antes de republicar."
+      },
+      "fecha_consulta": "2026-12-19",
+      "comuna": "Lo Barnechea",
+      "region_codigo": "13",
+      "centro": {
+        "lon": -70.5117786,
+        "lat": -33.3637686
+      },
+      "origen_local": {
+        "lon": -70.51309644666739,
+        "lat": -33.36420079090767,
+        "rotacion_grados": 0.0,
+        "nota": "Punto geográfico del (0, 0) de «poligono»: esquina suroeste del rectángulo envolvente del polígono original. Plano tangente local WGS84, x al este, y al norte, en metros."
+      },
+      "zona": "ZEP-8",
+      "zona_fuente": {
+        "texto": "geoide.minvu.cl IPT/PRC_RM_Norte/MapServer/13 en el punto interior, consultado el 19-12-2026",
+        "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Norte/MapServer/13"
+      },
+      "zonas_que_toca": [
+        {
+          "zona": "ZEP-8",
+          "pct": 96.2
+        },
+        {
+          "zona": "AVN2",
+          "pct": 3.8
+        }
+      ],
+      "poligono": [
+        [
+          0.0,
+          32.9
+        ],
+        [
+          27.21,
+          0.0
+        ],
+        [
+          103.5,
+          37.68
+        ],
+        [
+          145.4,
+          39.88
+        ],
+        [
+          180.32,
+          52.58
+        ],
+        [
+          204.04,
+          67.1
+        ],
+        [
+          198.1,
+          105.44
+        ]
+      ],
+      "frente_arista": 6,
+      "ancho_calle_m": 12.1,
+      "suelo": {
+        "tipo": "C",
+        "ficticio": true
+      },
+      "sanitario": {
+        "agua_potable_red": true,
+        "alcantarillado_red": true,
+        "distancia_red_m": 0,
+        "ficticio": true
+      },
+      "pendiente_pct": null,
+      "altitud_m": 821.0,
+      "altitud_fuente": {
+        "texto": "SRTM 30 m (NASA) vía api.opentopodata.org, consultado 19-12-2026",
+        "url": "https://api.opentopodata.org/v1/srtm30m?locations=-33.363769,-70.511779"
+      },
+      "caso_real": {
+        "tipo": "construido_y_recepcionado",
+        "programa": "Fondo Solidario de Vivienda: Capitulo III (D.S. N°174)",
+        "n_viviendas": 150,
+        "anio_permiso_edificacion": 2008,
+        "anio_recepcion_final": 2010,
+        "codigo_proyecto": "8871",
+        "direccion_publica": "Raúl Labbé 13014",
+        "pisos": null,
+        "huella_m2": null,
+        "altura_m": null,
+        "fuente": {
+          "texto": "geoide.minvu.cl, Catastro Nacional de Viviendas Sociales, OBJECTID 1738: Total_viviendas 150, A_PER_ED 2008, A_RECEP_FINAL 2010 (0 = sin dato). Consultado el 19-12-2026.",
+          "url": "https://geoide.minvu.cl/server/rest/services/Catastros/Catastro_Nacional_Viviendas_Sociales/MapServer/0/query?where=OBJECTID%3D1738&outFields=%2A&outSR=4326&f=geojson"
+        },
+        "nota": "Resultado real: el conjunto tuvo permiso y recepción final (catastro Minvu). La fuente no trae pisos, huella ni altura. La norma que rigió al aprobarse no es la de hoy (OGUC art. 1.1.3): el motor aplica el plan regulador vigente."
+      },
+      "validacion": {
+        "fecha": "2026-12-19",
+        "desvio_max_vs_geoide_m": 0.006,
+        "iou_vs_geoide": 0.99987,
+        "zona_geoide_en_centro": [
+          "ZEP-8"
+        ],
+        "srtm30m_m": 821.0,
+        "frente": {
+          "arista": 6,
+          "calle_osm": "Avenida Raúl Labbé",
+          "osm": "way/556883183",
+          "distancia_eje_m": 6.05,
+          "arista_propuesta": 4
+        }
+      },
+      "observaciones": [
+        "Polígono pasado de lon/lat (WGS84) a metros con un plano tangente local con origen en la esquina suroeste de su rectángulo envolvente; x al este, y al norte. Área 7.671,47 m², 7 lados.",
+        "Cotejado el 19-12-2026 contra la geometría original en geoide: coincide (desvío máximo 0,6 cm; área en geoide reproyectada 7.671,92 m²).",
+        "Sitio de un conjunto completo (150 viviendas), no un lote individual: el motor prueba UNA vivienda tipo en todo el sitio, así que la ocupación, la constructibilidad y la densidad que calcula no son las del conjunto que se construyó.",
+        "Zona en el centro: ZEP-8 (geoide en línea y GeoJSON cacheado coinciden). El polígono queda 96,2 % en ZEP-8, 3,8 % en AVN2; el motor aplica ZEP-8 a todo el sitio y no revisa en qué zona queda la casa: si la mueve, cuide que quede dentro de ZEP-8.",
+        "Frente (arista 6, 210,96 m) hacia «Avenida Raúl Labbé» (way/556883183, highway=secondary); su eje queda a 6,1 m del medio del frente. Se tomó como frente la arista 6 porque da a la calle de la dirección pública del conjunto en el catastro Minvu; la arista 4 que propuso el equipo de datos dejaba la casa que ubica el motor (en parte) fuera de la zona del plan."
+      ]
+    },
+    {
+      "id": "lo-barnechea-r02",
+      "nombre": "Lo Barnechea · ZHP-4.3 · Las Lomas II (proyecto Minvu)",
+      "ficticio": false,
+      "origen": "minvu_geoide",
+      "escala": "conjunto",
+      "nota_ficticio": "Polígono real de un proyecto Minvu (geoide), no un predio del SII. Suelo y factibilidad sanitaria inventados (marcados ficticio). Ancho de calle ESTIMADO: 2 × 5,5 m, la distancia del medio del frente al eje de «Las Lomas» mapeado en OSM (way/204398861); no es el ancho oficial entre líneas oficiales.",
+      "fuente": {
+        "texto": "Minvu, Catastro Nacional de Viviendas Sociales (geoide.minvu.cl), OBJECTID 1737 («Las Lomas II»), consultado el 19-12-2026. Polígono del conjunto o proyecto, no un predio del SII: puede abarcar varios sitios y pasajes interiores.",
+        "url": "https://geoide.minvu.cl/server/rest/services/Catastros/Catastro_Nacional_Viviendas_Sociales/MapServer/0/query?where=OBJECTID%3D1737&outFields=%2A&outSR=4326&f=geojson"
+      },
+      "licencia": {
+        "estado": "sin_declarar",
+        "texto": "geoide.minvu.cl publica sin licencia declarada. Se cita al Minvu con el mismo criterio con que el repo ya guarda las zonas de geoide en data/zonas/. Falta confirmarlo con el Minvu antes de republicar."
+      },
+      "fecha_consulta": "2026-12-19",
+      "comuna": "Lo Barnechea",
+      "region_codigo": "13",
+      "centro": {
+        "lon": -70.5051601,
+        "lat": -33.3626291
+      },
+      "origen_local": {
+        "lon": -70.50643626887896,
+        "lat": -33.3631453276152,
+        "rotacion_grados": 0.0,
+        "nota": "Punto geográfico del (0, 0) de «poligono»: esquina suroeste del rectángulo envolvente del polígono original. Plano tangente local WGS84, x al este, y al norte, en metros."
+      },
+      "zona": "ZHP-4.3",
+      "zona_fuente": {
+        "texto": "geoide.minvu.cl IPT/PRC_RM_Norte/MapServer/13 en el punto interior, consultado el 19-12-2026",
+        "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Norte/MapServer/13"
+      },
+      "zonas_que_toca": [
+        {
+          "zona": "ZHP-4.3",
+          "pct": 83.2
+        },
+        {
+          "zona": "AVI2",
+          "pct": 9.2
+        },
+        {
+          "zona": "AVEP",
+          "pct": 5.8
+        },
+        {
+          "zona": "ZEE-3g",
+          "pct": 1.8
+        }
+      ],
+      "poligono": [
+        [
+          186.68,
+          1.81
+        ],
+        [
+          184.79,
+          55.27
+        ],
+        [
+          183.59,
+          89.15
+        ],
+        [
+          183.4,
+          94.3
+        ],
+        [
+          66.78,
+          90.15
+        ],
+        [
+          26.15,
+          70.12
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "frente_arista": 4,
+      "ancho_calle_m": 11.1,
+      "suelo": {
+        "tipo": "C",
+        "ficticio": true
+      },
+      "sanitario": {
+        "agua_potable_red": true,
+        "alcantarillado_red": true,
+        "distancia_red_m": 0,
+        "ficticio": true
+      },
+      "pendiente_pct": null,
+      "altitud_m": 827.0,
+      "altitud_fuente": {
+        "texto": "SRTM 30 m (NASA) vía api.opentopodata.org, consultado 19-12-2026",
+        "url": "https://api.opentopodata.org/v1/srtm30m?locations=-33.362629,-70.505160"
+      },
+      "caso_real": {
+        "tipo": "construido_y_recepcionado",
+        "programa": "Fondo Solidario de Vivienda: Capitulo I (D.S. N°174)",
+        "n_viviendas": 106,
+        "anio_permiso_edificacion": null,
+        "anio_recepcion_final": 2017,
+        "codigo_proyecto": "70843",
+        "direccion_publica": "Camino las Lomas 13771",
+        "pisos": null,
+        "huella_m2": null,
+        "altura_m": null,
+        "fuente": {
+          "texto": "geoide.minvu.cl, Catastro Nacional de Viviendas Sociales, OBJECTID 1737: Total_viviendas 106, A_PER_ED 0, A_RECEP_FINAL 2017 (0 = sin dato). Consultado el 19-12-2026.",
+          "url": "https://geoide.minvu.cl/server/rest/services/Catastros/Catastro_Nacional_Viviendas_Sociales/MapServer/0/query?where=OBJECTID%3D1737&outFields=%2A&outSR=4326&f=geojson"
+        },
+        "nota": "Resultado real: el conjunto tuvo permiso y recepción final (catastro Minvu). La fuente no trae pisos, huella ni altura. La norma que rigió al aprobarse no es la de hoy (OGUC art. 1.1.3): el motor aplica el plan regulador vigente."
+      },
+      "validacion": {
+        "fecha": "2026-12-19",
+        "desvio_max_vs_geoide_m": 0.006,
+        "iou_vs_geoide": 0.99994,
+        "zona_geoide_en_centro": [
+          "ZHP-4.3"
+        ],
+        "srtm30m_m": 827.0,
+        "frente": {
+          "arista": 4,
+          "calle_osm": "Las Lomas",
+          "osm": "way/204398861",
+          "distancia_eje_m": 5.53,
+          "arista_propuesta": 3
+        }
+      },
+      "observaciones": [
+        "Polígono pasado de lon/lat (WGS84) a metros con un plano tangente local con origen en la esquina suroeste de su rectángulo envolvente; x al este, y al norte. Área 14.917,06 m², 7 lados.",
+        "Cotejado el 19-12-2026 contra la geometría original en geoide: coincide (desvío máximo 0,6 cm; área en geoide reproyectada 14.917,41 m²).",
+        "Sitio de un conjunto completo (106 viviendas), no un lote individual: el motor prueba UNA vivienda tipo en todo el sitio, así que la ocupación, la constructibilidad y la densidad que calcula no son las del conjunto que se construyó.",
+        "Zona en el centro: ZHP-4.3 (geoide en línea y GeoJSON cacheado coinciden). El polígono queda 83,2 % en ZHP-4.3, 9,2 % en AVI2, 5,8 % en AVEP, 1,8 % en ZEE-3g; el motor aplica ZHP-4.3 a todo el sitio y no revisa en qué zona queda la casa: si la mueve, cuide que quede dentro de ZHP-4.3.",
+        "Frente (arista 4, 45,30 m) hacia «Las Lomas» (way/204398861, highway=residential); su eje queda a 5,5 m del medio del frente. Se tomó como frente la arista 4 porque da a la calle de la dirección pública del conjunto en el catastro Minvu; la arista 3 que propuso el equipo de datos dejaba la casa que ubica el motor (en parte) fuera de la zona del plan."
+      ]
+    },
+    {
+      "id": "lo-barnechea-r03",
+      "nombre": "Lo Barnechea · ZHP-4.3 · Esperanza de las Lomas (proyecto Minvu)",
+      "ficticio": false,
+      "origen": "minvu_geoide",
+      "escala": "conjunto",
+      "nota_ficticio": "Polígono real de un proyecto Minvu (geoide), no un predio del SII. Suelo y factibilidad sanitaria inventados (marcados ficticio). Ancho de calle sin dato: el borde del frente va casi por el eje de «Las Lomas» en OSM (a 1,8 m), así que no se puede medir.",
+      "fuente": {
+        "texto": "Minvu, Catastro Nacional de Viviendas Sociales (geoide.minvu.cl), OBJECTID 1736 («Esperanza de las Lomas»), consultado el 19-12-2026. Polígono del conjunto o proyecto, no un predio del SII: puede abarcar varios sitios y pasajes interiores.",
+        "url": "https://geoide.minvu.cl/server/rest/services/Catastros/Catastro_Nacional_Viviendas_Sociales/MapServer/0/query?where=OBJECTID%3D1736&outFields=%2A&outSR=4326&f=geojson"
+      },
+      "licencia": {
+        "estado": "sin_declarar",
+        "texto": "geoide.minvu.cl publica sin licencia declarada. Se cita al Minvu con el mismo criterio con que el repo ya guarda las zonas de geoide en data/zonas/. Falta confirmarlo con el Minvu antes de republicar."
+      },
+      "fecha_consulta": "2026-12-19",
+      "comuna": "Lo Barnechea",
+      "region_codigo": "13",
+      "centro": {
+        "lon": -70.5025574,
+        "lat": -33.3629363
+      },
+      "origen_local": {
+        "lon": -70.50446366912634,
+        "lat": -33.36343944298444,
+        "rotacion_grados": 0.0,
+        "nota": "Punto geográfico del (0, 0) de «poligono»: esquina suroeste del rectángulo envolvente del polígono original. Plano tangente local WGS84, x al este, y al norte, en metros."
+      },
+      "zona": "ZHP-4.3",
+      "zona_fuente": {
+        "texto": "geoide.minvu.cl IPT/PRC_RM_Norte/MapServer/13 en el punto interior, consultado el 19-12-2026",
+        "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Norte/MapServer/13"
+      },
+      "zonas_que_toca": [
+        {
+          "zona": "ZHP-4.3",
+          "pct": 58.7
+        },
+        {
+          "zona": "AVI2",
+          "pct": 31.9
+        },
+        {
+          "zona": "AVEP",
+          "pct": 7.4
+        },
+        {
+          "zona": "ZEE-3g",
+          "pct": 1.8
+        },
+        {
+          "zona": "ZHP-6.2",
+          "pct": 0.3
+        }
+      ],
+      "poligono": [
+        [
+          253.5,
+          89.94
+        ],
+        [
+          210.87,
+          101.93
+        ],
+        [
+          131.0,
+          128.35
+        ],
+        [
+          95.26,
+          132.58
+        ],
+        [
+          0.0,
+          121.77
+        ],
+        [
+          1.2,
+          87.89
+        ],
+        [
+          12.18,
+          1.19
+        ],
+        [
+          71.88,
+          0.0
+        ],
+        [
+          118.36,
+          2.16
+        ],
+        [
+          156.51,
+          5.74
+        ],
+        [
+          206.87,
+          13.76
+        ],
+        [
+          211.27,
+          14.75
+        ],
+        [
+          213.71,
+          15.73
+        ],
+        [
+          236.7,
+          19.25
+        ],
+        [
+          398.72,
+          51.38
+        ],
+        [
+          390.06,
+          82.76
+        ],
+        [
+          307.86,
+          79.47
+        ]
+      ],
+      "frente_arista": 3,
+      "ancho_calle_m": null,
+      "suelo": {
+        "tipo": "C",
+        "ficticio": true
+      },
+      "sanitario": {
+        "agua_potable_red": true,
+        "alcantarillado_red": true,
+        "distancia_red_m": 0,
+        "ficticio": true
+      },
+      "pendiente_pct": null,
+      "altitud_m": 832.0,
+      "altitud_fuente": {
+        "texto": "SRTM 30 m (NASA) vía api.opentopodata.org, consultado 19-12-2026",
+        "url": "https://api.opentopodata.org/v1/srtm30m?locations=-33.362936,-70.502557"
+      },
+      "caso_real": {
+        "tipo": "construido_y_recepcionado",
+        "programa": "Fondo Solidario de Vivienda: Capitulo I (D.S. N°174)",
+        "n_viviendas": 143,
+        "anio_permiso_edificacion": null,
+        "anio_recepcion_final": 2014,
+        "codigo_proyecto": "41412",
+        "direccion_publica": "Raúl Labbé 14451",
+        "pisos": null,
+        "huella_m2": null,
+        "altura_m": null,
+        "fuente": {
+          "texto": "geoide.minvu.cl, Catastro Nacional de Viviendas Sociales, OBJECTID 1736: Total_viviendas 143, A_PER_ED 0, A_RECEP_FINAL 2014 (0 = sin dato). Consultado el 19-12-2026.",
+          "url": "https://geoide.minvu.cl/server/rest/services/Catastros/Catastro_Nacional_Viviendas_Sociales/MapServer/0/query?where=OBJECTID%3D1736&outFields=%2A&outSR=4326&f=geojson"
+        },
+        "nota": "Resultado real: el conjunto tuvo permiso y recepción final (catastro Minvu). La fuente no trae pisos, huella ni altura. La norma que rigió al aprobarse no es la de hoy (OGUC art. 1.1.3): el motor aplica el plan regulador vigente."
+      },
+      "validacion": {
+        "fecha": "2026-12-19",
+        "desvio_max_vs_geoide_m": 0.005,
+        "iou_vs_geoide": 0.99995,
+        "zona_geoide_en_centro": [
+          "ZHP-4.3"
+        ],
+        "srtm30m_m": 832.0,
+        "frente": {
+          "arista": 3,
+          "calle_osm": "Las Lomas",
+          "osm": "way/204398861",
+          "distancia_eje_m": 1.76,
+          "arista_propuesta": 1
+        }
+      },
+      "observaciones": [
+        "Polígono pasado de lon/lat (WGS84) a metros con un plano tangente local con origen en la esquina suroeste de su rectángulo envolvente; x al este, y al norte. Área 34.350,49 m², 17 lados.",
+        "Cotejado el 19-12-2026 contra la geometría original en geoide: coincide (desvío máximo 0,5 cm; área en geoide reproyectada 34.350,99 m²).",
+        "Sitio de un conjunto completo (143 viviendas), no un lote individual: el motor prueba UNA vivienda tipo en todo el sitio, así que la ocupación, la constructibilidad y la densidad que calcula no son las del conjunto que se construyó.",
+        "Zona en el centro: ZHP-4.3 (geoide en línea y GeoJSON cacheado coinciden). El polígono queda 58,7 % en ZHP-4.3, 31,9 % en AVI2, 7,4 % en AVEP, 1,8 % en ZEE-3g, 0,3 % en ZHP-6.2; el motor aplica ZHP-4.3 a todo el sitio y no revisa en qué zona queda la casa: si la mueve, cuide que quede dentro de ZHP-4.3.",
+        "Frente (arista 3, 95,87 m) sobre «Las Lomas» (way/204398861, highway=residential). El borde del polígono va casi por el eje de la calle (a 1,8 m): el deslinde real puede quedar hasta media calle más adentro, así que el antejardín medido desde este borde puede salir optimista. Ancho de calle sin dato: la rasante hacia la calle se mide desde el borde y la densidad usa la superficie neta (las dos, más exigentes). Se tomó como frente la arista 3 porque es la arista más larga que da a una calle mapeada en OSM y deja la casa dentro de la zona; la arista 1 que propuso el equipo de datos dejaba la casa que ubica el motor (en parte) fuera de la zona del plan."
+      ]
+    },
+    {
+      "id": "el-quisco-r01",
+      "nombre": "El Quisco · ZA4 · Portal de Isla Negra (proyecto Minvu)",
+      "ficticio": false,
+      "origen": "minvu_geoide",
+      "escala": "conjunto",
+      "nota_ficticio": "Polígono real de un proyecto Minvu (geoide), no un predio del SII. Suelo y factibilidad sanitaria inventados (marcados ficticio). Ancho de calle sin dato: el frente da a un camino de servicio de OSM (way/1337726041), no a una calle pública con líneas oficiales.",
+      "fuente": {
+        "texto": "Minvu, capa Subsidios DS19 (polígonos) en geoide.minvu.cl, proyecto 159300 («PORTAL DE ISLA NEGRA»), consultado el 19-12-2026. Polígono del conjunto o proyecto, no un predio del SII: puede abarcar varios sitios y pasajes interiores.",
+        "url": "https://geoide.minvu.cl/server/rest/services/Subsidios/Subsidios_DS19/MapServer/1/query?where=COD_PROY%3D%27159300%27&outFields=%2A&outSR=4326&f=geojson"
+      },
+      "licencia": {
+        "estado": "sin_declarar",
+        "texto": "geoide.minvu.cl publica sin licencia declarada. Se cita al Minvu con el mismo criterio con que el repo ya guarda las zonas de geoide en data/zonas/. Falta confirmarlo con el Minvu antes de republicar."
+      },
+      "fecha_consulta": "2026-12-19",
+      "comuna": "El Quisco",
+      "region_codigo": "05",
+      "centro": {
+        "lon": -71.6876839,
+        "lat": -33.4302879
+      },
+      "origen_local": {
+        "lon": -71.6887024045048,
+        "lat": -33.43090591343604,
+        "rotacion_grados": 0.0,
+        "nota": "Punto geográfico del (0, 0) de «poligono»: esquina suroeste del rectángulo envolvente del polígono original. Plano tangente local WGS84, x al este, y al norte, en metros."
+      },
+      "zona": "ZA4",
+      "zona_fuente": {
+        "texto": "geoide.minvu.cl IPT/PRC_Valpara%C3%ADso/MapServer/56 en el punto interior, consultado el 19-12-2026",
+        "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_Valpara%C3%ADso/MapServer/56"
+      },
+      "zonas_que_toca": [
+        {
+          "zona": "ZA4",
+          "pct": 50.5
+        },
+        {
+          "zona": "ZR1",
+          "pct": 39.6
+        }
+      ],
+      "poligono": [
+        [
+          40.63,
+          0.0
+        ],
+        [
+          172.61,
+          44.57
+        ],
+        [
+          165.61,
+          148.67
+        ],
+        [
+          0.0,
+          80.93
+        ]
+      ],
+      "frente_arista": 2,
+      "ancho_calle_m": null,
+      "suelo": {
+        "tipo": "C",
+        "ficticio": true
+      },
+      "sanitario": {
+        "agua_potable_red": true,
+        "alcantarillado_red": true,
+        "distancia_red_m": 0,
+        "ficticio": true
+      },
+      "pendiente_pct": null,
+      "altitud_m": 50.0,
+      "altitud_fuente": {
+        "texto": "SRTM 30 m (NASA) vía api.opentopodata.org, consultado 19-12-2026",
+        "url": "https://api.opentopodata.org/v1/srtm30m?locations=-33.430288,-71.687684"
+      },
+      "caso_real": {
+        "tipo": "recepcionado",
+        "programa": "Proyectos de Integración Social - DS19",
+        "llamado": "NACIONAL 2020",
+        "n_viviendas": 114,
+        "tipo_vivienda": "Departamento",
+        "anio_inicio": 2021,
+        "anio_termino": 2024,
+        "estado_obra_geoide": "Recepción total",
+        "pisos": null,
+        "huella_m2": null,
+        "altura_m": null,
+        "fuente": {
+          "texto": "geoide.minvu.cl, Subsidios DS19 (polígonos), proyecto 159300: N_VIV 114, último estado de obra «Recepción total», años 2021–2024 (0 = sin dato). Consultado el 19-12-2026.",
+          "url": "https://geoide.minvu.cl/server/rest/services/Subsidios/Subsidios_DS19/MapServer/1/query?where=COD_PROY%3D%27159300%27&outFields=%2A&outSR=4326&f=geojson"
+        },
+        "nota": "Recepción total según geoide. No se encontró el número de permiso de edificación."
+      },
+      "validacion": {
+        "fecha": "2026-12-19",
+        "desvio_max_vs_geoide_m": 0.004,
+        "iou_vs_geoide": 0.99995,
+        "zona_geoide_en_centro": [
+          "ZA4"
+        ],
+        "srtm30m_m": 50.0,
+        "frente": {
+          "arista": 2,
+          "calle_osm": null,
+          "osm": "way/1337726041",
+          "distancia_eje_m": 6.46,
+          "arista_propuesta": 3
+        }
+      },
+      "observaciones": [
+        "Polígono pasado de lon/lat (WGS84) a metros con un plano tangente local con origen en la esquina suroeste de su rectángulo envolvente; x al este, y al norte. Área 15.103,10 m², 4 lados.",
+        "Cotejado el 19-12-2026 contra la geometría original en geoide: coincide (desvío máximo 0,4 cm; área en geoide reproyectada 15.102,63 m²).",
+        "Sitio de un conjunto completo (114 viviendas), no un lote individual: el motor prueba UNA vivienda tipo en todo el sitio, así que la ocupación, la constructibilidad y la densidad que calcula no son las del conjunto que se construyó.",
+        "Zona en el centro: ZA4 (geoide en línea y GeoJSON cacheado coinciden). El polígono queda 50,5 % en ZA4, 39,6 % en ZR1 y 9,9 % fuera de toda zona (calles y pasajes, que en geoide no tienen zona); el motor aplica ZA4 a todo el sitio y no revisa en qué zona queda la casa: si la mueve, cuide que quede dentro de ZA4.",
+        "Frente (arista 2, 178,93 m) hacia una calle sin nombre en OSM (way/1337726041, highway=service); su eje queda a 6,5 m del medio del frente. Se tomó como frente la arista 2 porque es la arista más larga que da a un camino mapeado en OSM (un camino de servicio, no una calle pública) y deja la casa dentro de la zona; la arista 3 que propuso el equipo de datos dejaba la casa que ubica el motor (en parte) fuera de la zona del plan."
+      ]
+    },
+    {
+      "id": "el-quisco-r02",
+      "nombre": "El Quisco · ZR4 · P. Tralcamahuida (proyecto Minvu)",
+      "ficticio": false,
+      "origen": "minvu_geoide",
+      "escala": "conjunto",
+      "nota_ficticio": "Polígono real de un proyecto Minvu (geoide), no un predio del SII. Suelo y factibilidad sanitaria inventados (marcados ficticio). Ancho de calle ESTIMADO: 2 × 4,8 m, la distancia del medio del frente al eje de «Avenida Isidoro Dubournais» mapeado en OSM (way/172593419); no es el ancho oficial entre líneas oficiales.",
+      "fuente": {
+        "texto": "Minvu, Catastro Nacional de Viviendas Sociales (geoide.minvu.cl), OBJECTID 1333 («P.Tralcamahuida»), consultado el 19-12-2026. Polígono del conjunto o proyecto, no un predio del SII: puede abarcar varios sitios y pasajes interiores.",
+        "url": "https://geoide.minvu.cl/server/rest/services/Catastros/Catastro_Nacional_Viviendas_Sociales/MapServer/0/query?where=OBJECTID%3D1333&outFields=%2A&outSR=4326&f=geojson"
+      },
+      "licencia": {
+        "estado": "sin_declarar",
+        "texto": "geoide.minvu.cl publica sin licencia declarada. Se cita al Minvu con el mismo criterio con que el repo ya guarda las zonas de geoide en data/zonas/. Falta confirmarlo con el Minvu antes de republicar."
+      },
+      "fecha_consulta": "2026-12-19",
+      "comuna": "El Quisco",
+      "region_codigo": "05",
+      "centro": {
+        "lon": -71.6970112,
+        "lat": -33.4132578
+      },
+      "origen_local": {
+        "lon": -71.6978390659533,
+        "lat": -33.41401809488261,
+        "rotacion_grados": 0.0,
+        "nota": "Punto geográfico del (0, 0) de «poligono»: esquina suroeste del rectángulo envolvente del polígono original. Plano tangente local WGS84, x al este, y al norte, en metros."
+      },
+      "zona": "ZR4",
+      "zona_fuente": {
+        "texto": "geoide.minvu.cl IPT/PRC_Valpara%C3%ADso/MapServer/56 en el punto interior, consultado el 19-12-2026",
+        "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_Valpara%C3%ADso/MapServer/56"
+      },
+      "zonas_que_toca": [
+        {
+          "zona": "ZR4",
+          "pct": 71.3
+        },
+        {
+          "zona": "ZBC2",
+          "pct": 9.1
+        },
+        {
+          "zona": "AV",
+          "pct": 3.4
+        },
+        {
+          "zona": "ZBC3",
+          "pct": 0.8
+        },
+        {
+          "zona": "PU",
+          "pct": 0.6
+        }
+      ],
+      "poligono": [
+        [
+          23.86,
+          55.69
+        ],
+        [
+          8.44,
+          56.52
+        ],
+        [
+          0.0,
+          13.46
+        ],
+        [
+          172.07,
+          0.0
+        ],
+        [
+          210.03,
+          170.85
+        ],
+        [
+          47.61,
+          209.45
+        ]
+      ],
+      "frente_arista": 3,
+      "ancho_calle_m": 9.6,
+      "suelo": {
+        "tipo": "C",
+        "ficticio": true
+      },
+      "sanitario": {
+        "agua_potable_red": true,
+        "alcantarillado_red": true,
+        "distancia_red_m": 0,
+        "ficticio": true
+      },
+      "pendiente_pct": null,
+      "altitud_m": 38.0,
+      "altitud_fuente": {
+        "texto": "SRTM 30 m (NASA) vía api.opentopodata.org, consultado 19-12-2026",
+        "url": "https://api.opentopodata.org/v1/srtm30m?locations=-33.413258,-71.697011"
+      },
+      "caso_real": {
+        "tipo": "construido_y_recepcionado",
+        "programa": null,
+        "n_viviendas": 172,
+        "anio_permiso_edificacion": 1996,
+        "anio_recepcion_final": 1997,
+        "codigo_proyecto": null,
+        "direccion_publica": "Avenida Isidro Dubornais",
+        "pisos": null,
+        "huella_m2": null,
+        "altura_m": null,
+        "fuente": {
+          "texto": "geoide.minvu.cl, Catastro Nacional de Viviendas Sociales, OBJECTID 1333: Total_viviendas 172, A_PER_ED 1996, A_RECEP_FINAL 1997 (0 = sin dato). Consultado el 19-12-2026.",
+          "url": "https://geoide.minvu.cl/server/rest/services/Catastros/Catastro_Nacional_Viviendas_Sociales/MapServer/0/query?where=OBJECTID%3D1333&outFields=%2A&outSR=4326&f=geojson"
+        },
+        "nota": "Resultado real: el conjunto tuvo permiso y recepción final (catastro Minvu). La fuente no trae pisos, huella ni altura. La norma que rigió al aprobarse no es la de hoy (OGUC art. 1.1.3): el motor aplica el plan regulador vigente."
+      },
+      "validacion": {
+        "fecha": "2026-12-19",
+        "desvio_max_vs_geoide_m": 0.005,
+        "iou_vs_geoide": 0.99995,
+        "zona_geoide_en_centro": [
+          "ZR4"
+        ],
+        "srtm30m_m": 38.0,
+        "frente": {
+          "arista": 3,
+          "calle_osm": "Avenida Isidoro Dubournais",
+          "osm": "way/172593419",
+          "distancia_eje_m": 4.81,
+          "arista_propuesta": 1
+        }
+      },
+      "observaciones": [
+        "Polígono pasado de lon/lat (WGS84) a metros con un plano tangente local con origen en la esquina suroeste de su rectángulo envolvente; x al este, y al norte. Área 30.792,39 m², 6 lados.",
+        "Cotejado el 19-12-2026 contra la geometría original en geoide: coincide (desvío máximo 0,5 cm; área en geoide reproyectada 30.792,58 m²).",
+        "Sitio de un conjunto completo (172 viviendas), no un lote individual: el motor prueba UNA vivienda tipo en todo el sitio, así que la ocupación, la constructibilidad y la densidad que calcula no son las del conjunto que se construyó.",
+        "Zona en el centro: ZR4 (geoide en línea y GeoJSON cacheado coinciden). El polígono queda 71,3 % en ZR4, 9,1 % en ZBC2, 3,4 % en AV, 0,8 % en ZBC3, 0,6 % en PU y 14,8 % fuera de toda zona (calles y pasajes, que en geoide no tienen zona); el motor aplica ZR4 a todo el sitio y no revisa en qué zona queda la casa: si la mueve, cuide que quede dentro de ZR4.",
+        "Frente (arista 3, 175,02 m) hacia «Avenida Isidoro Dubournais» (way/172593419, highway=residential); su eje queda a 4,8 m del medio del frente. Se tomó como frente la arista 3 porque es la arista más larga que da a una calle mapeada en OSM y deja la casa dentro de la zona; la arista 1 que propuso el equipo de datos dejaba la casa que ubica el motor (en parte) fuera de la zona del plan."
+      ]
+    }
+  ]
+}

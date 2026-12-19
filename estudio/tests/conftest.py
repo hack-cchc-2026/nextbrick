@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sys
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -20,6 +21,7 @@ from nextbrick_estudio.modelos import Resultado, ValorUF  # noqa: E402
 from nextbrick_estudio.pipeline import Recursos, cargar_recursos, procesar  # noqa: E402
 from nextbrick_estudio.repositorio import RepositorioMemoria  # noqa: E402
 from nextbrick_estudio.uf import limpiar_cache, uf_respaldo  # noqa: E402
+from nextbrick_estudio.uf_historica import UFEnFecha  # noqa: E402
 
 LICITACION = "mirador-sanitarias"
 COTIZACIONES = LICITACION_DEMO / "cotizaciones"
@@ -55,6 +57,11 @@ def gasto_limpio() -> None:
 def cortacircuito_cerrado() -> None:
     """Las fallas del modelo de un test no dejan en pausa al siguiente."""
     llm_fallas.cortacircuito.reiniciar()
+
+
+def sin_uf_historica(dia: date) -> UFEnFecha:
+    """UF por fecha sin red: nunca hay valor (la del día, aproximada)."""
+    return UFEnFecha(uf_respaldo(cargar_recursos().config.uf), True)
 
 
 @pytest.fixture(scope="session")
