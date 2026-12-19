@@ -34,6 +34,8 @@
        malla(geo, mat)                 new THREE.Mesh(geo, mat)
        oscuro(color, f)                mezcla el color con tinta, f de 0 a 1 → '#rrggbb'
        rectRedondo(w, h, r)            THREE.Shape: rectángulo centrado de cantos redondeados
+       poligonoRedondo(pts, Tipo = THREE.Shape)  contorno cerrado desde puntos [x, y, radio]; cada esquina con
+                                       radio > 0 se redondea. Tipo THREE.Path para usarlo como hueco.
        extruir(shape, prof, bisel, segs = 6)  ExtrudeGeometry centrada en z, grosor total prof
        doblar(geo, k)                  curva la geometría: z -= k·x² (corrige normales)
        cara(grupo, {x = 0, y, z, sep, r, bocaY, boca = .85·r, bocaZ = z, bocaColor = TINTA})
@@ -115,11 +117,31 @@ function contexto(c) {
     mat: color => new THREE.MeshToonMaterial({ color, gradientMap: gradiente }),
     plano: color => new THREE.MeshBasicMaterial({ color }),
     malla: (geo, mat) => new THREE.Mesh(geo, mat),
-    oscuro, rectRedondo, extruir, doblar,
+    oscuro, rectRedondo, poligonoRedondo, extruir, doblar,
     cara: (grupo, opciones) => cara(ctx, grupo, opciones),
     patas: (grupo, opciones) => patas(ctx, grupo, opciones)
   };
   return ctx;
+}
+
+/* Contorno cerrado desde puntos [x, y, radio]: cada esquina con radio > 0 se redondea con una curva.
+   Tipo: THREE.Shape (contorno) o THREE.Path (hueco). */
+function poligonoRedondo(pts, Tipo = THREE.Shape) {
+  const s = new Tipo(), n = pts.length, V = (a, b) => new THREE.Vector2(a, b);
+  const esq = pts.map(([px, py, r], i) => {
+    const p = V(px, py), a = V(...pts[(i - 1 + n) % n]), b = V(...pts[(i + 1) % n]);
+    if (!r) return { p };
+    const da = a.clone().sub(p), db = b.clone().sub(p);
+    const t = Math.min(r, da.length() / 2, db.length() / 2);
+    return { p, ent: p.clone().add(da.setLength(t)), sal: p.clone().add(db.setLength(t)) };
+  });
+  esq.forEach((e, i) => {
+    const ini = e.ent || e.p;
+    i ? s.lineTo(ini.x, ini.y) : s.moveTo(ini.x, ini.y);
+    if (e.ent) s.quadraticCurveTo(e.p.x, e.p.y, e.sal.x, e.sal.y);
+  });
+  s.closePath();
+  return s;
 }
 
 /* Rectángulo de cantos redondeados como Shape (para extruir). */
