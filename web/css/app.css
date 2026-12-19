@@ -517,7 +517,12 @@ html,body{height:100dvh}
    textos. Una sola píldora negra por obra; las demás acciones, sobrias y siempre debajo de ella. */
 body.en-inicio{background:#F6F6F4!important}
 body.en-inicio #obra{display:none!important}
-body.en-inicio .escena,body.en-inicio .muelle,body.en-inicio #prog,body.en-inicio #quien,body.en-inicio #sumar,body.en-inicio #rep,body.en-inicio #armandoBtn,body.en-inicio #masBtn{display:none!important}
+body.en-inicio .escena,body.en-inicio .muelle,body.en-inicio #prog,body.en-inicio #quien,body.en-inicio #sumar,body.en-inicio #rep,body.en-inicio #masBtn{display:none!important}
+/* Armando también en las páginas nuevas: el mismo botón, antes de la sesión. Sin «⋯» (aquí no hay más acciones), en
+   teléfono va a la vista, en la misma fila que la sesión. */
+body.en-inicio #masMenu{display:contents!important}
+body.en-inicio #inSesion{order:1;margin-left:18px}
+@media (max-width:760px){body.en-inicio .top>span:last-child{justify-content:space-between}body.en-inicio #inSesion{margin-left:0}}
 .in-home{display:inline-flex;align-items:center;color:inherit;text-decoration:none}
 .inicio{overflow-y:auto;padding:8px 28px 72px;max-width:1280px;width:100%;margin:0 auto}
 .in-cab h1{font-family:var(--titulo);font-weight:800;font-size:clamp(30px,4vw,52px);line-height:1.08;letter-spacing:-.03em;outline:none}
