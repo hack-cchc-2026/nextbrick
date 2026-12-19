@@ -101,13 +101,15 @@ def _llm_activo() -> str | None:
 
 
 def _uso_llm() -> dict:
-    """Llamadas al modelo de hoy y tope diario; None si el módulo del estudio no responde."""
+    """Llamadas al modelo de hoy, tope diario, tokens y costo estimado; None si el módulo del
+    estudio no responde."""
     try:
         from nextbrick_estudio.api import uso_llm
         return uso_llm()
     except Exception:
         logger.warning("No se pudo consultar el uso del modelo", exc_info=True)
-        return {"llm_llamadas_hoy": None, "llm_tope_dia": None}
+        return {"llm_llamadas_hoy": None, "llm_tope_dia": None, "llm_tokens_hoy": None,
+                "llm_costo_hoy_usd": None, "llm_costo_total_usd": None}
 
 
 def _escuchar_llm(metricas: Metricas) -> None:

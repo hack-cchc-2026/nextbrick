@@ -37,9 +37,9 @@ VARIABLE_TEST = "NEXTBRICK_TEST_DATABASE_URL"
 PUERTO_DOCKER = 55432
 DSN_DOCKER = f"postgresql://postgres:test@localhost:{PUERTO_DOCKER}/postgres"
 TABLAS = ("estudio_decisiones", "estudio_adjudicaciones", "estudio_sinonimos",
-          "estudio_consultas", "estudio_llm_respuestas", "estudio_llm_uso", "estudio_corridas",
-          "estudio_cotizaciones_subidas", "estudio_licitaciones_creadas", "estudio_auditoria",
-          "estudio_consultas_oferente")
+          "estudio_consultas", "estudio_llm_respuestas", "estudio_llm_uso", "estudio_llm_tokens",
+          "estudio_corridas", "estudio_cotizaciones_subidas", "estudio_licitaciones_creadas",
+          "estudio_auditoria", "estudio_consultas_oferente")
 
 
 def _esperar_postgres(dsn: str, segundos: float = 30) -> bool:
@@ -284,6 +284,20 @@ def test_contador_del_modelo_respeta_el_tope_entre_instancias(
     assert nuevo_repo().llamadas_llm("2026-12-18") == 2
     assert nuevo_repo().llamadas_llm("2026-12-19") == 0
     assert nuevo_repo().reservar_llamada_llm("2026-12-19", 0) is False
+
+
+def test_tokens_del_modelo_se_suman_por_dia_y_modelo_entre_instancias(
+        nuevo_repo: Callable[[], Repositorio]) -> None:
+    nuevo_repo().sumar_tokens_llm("2026-12-18", "m-1", 100, 20, 5)
+    nuevo_repo().sumar_tokens_llm("2026-12-18", "m-1", 10, 2, 0)
+    nuevo_repo().sumar_tokens_llm("2026-12-19", "m-1", 1, 1, 1)
+    nuevo_repo().sumar_tokens_llm("2026-12-19", "m-2", 7, 3, 0)
+    assert {m: dict(t) for m, t in nuevo_repo().tokens_llm("2026-12-18").items()} == {
+        "m-1": {"entrada": 110, "salida": 22, "cacheados": 5, "llamadas": 2}}
+    assert {m: dict(t) for m, t in nuevo_repo().tokens_llm().items()} == {
+        "m-1": {"entrada": 111, "salida": 23, "cacheados": 6, "llamadas": 3},
+        "m-2": {"entrada": 7, "salida": 3, "cacheados": 0, "llamadas": 1}}
+    assert dict(nuevo_repo().tokens_llm("2026-12-20")) == {}
 
 
 # --- corridas del agente -------------------------------------------------

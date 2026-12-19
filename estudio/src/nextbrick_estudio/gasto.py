@@ -39,6 +39,11 @@ class AlmacenGasto(Protocol):
 
     def llamadas_llm(self, dia: str) -> int: ...
 
+    def sumar_tokens_llm(self, dia: str, modelo: str, entrada: int, salida: int,
+                         cacheados: int) -> None: ...
+
+    def tokens_llm(self, dia: str | None = None) -> Mapping[str, Mapping[str, int]]: ...
+
 
 def _almacen_memoria() -> AlmacenGasto:
     from nextbrick_estudio.repositorio import RepositorioMemoria

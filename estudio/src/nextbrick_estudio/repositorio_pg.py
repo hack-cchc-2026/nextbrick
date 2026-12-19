@@ -78,6 +78,18 @@ ESQUEMA = (
     )
     """,
     """
+    CREATE TABLE IF NOT EXISTS estudio_llm_tokens (
+        dia            date        NOT NULL,
+        modelo         text        NOT NULL,
+        entrada        bigint      NOT NULL DEFAULT 0,
+        salida         bigint      NOT NULL DEFAULT 0,
+        cacheados      bigint      NOT NULL DEFAULT 0,
+        llamadas       integer     NOT NULL DEFAULT 0,
+        actualizado_en timestamptz NOT NULL DEFAULT now(),
+        PRIMARY KEY (dia, modelo)
+    )
+    """,
+    """
     CREATE TABLE IF NOT EXISTS estudio_corridas (
         corrida_id    text        PRIMARY KEY,
         licitacion_id text        NOT NULL,
@@ -395,6 +407,38 @@ class RepositorioPostgres:
                 "SELECT llamadas FROM estudio_llm_uso WHERE dia = %s", (dia,),
             ).fetchone()
         return int(fila[0]) if fila else 0
+
+    def sumar_tokens_llm(self, dia: str, modelo: str, entrada: int, salida: int,
+                         cacheados: int) -> None:
+        _no_vacio("modelo", modelo)
+        with self._conexion() as conexion:
+            conexion.execute(
+                """
+                INSERT INTO estudio_llm_tokens (dia, modelo, entrada, salida, cacheados, llamadas)
+                VALUES (%s, %s, %s, %s, %s, 1)
+                ON CONFLICT (dia, modelo) DO UPDATE SET
+                    entrada = estudio_llm_tokens.entrada + EXCLUDED.entrada,
+                    salida = estudio_llm_tokens.salida + EXCLUDED.salida,
+                    cacheados = estudio_llm_tokens.cacheados + EXCLUDED.cacheados,
+                    llamadas = estudio_llm_tokens.llamadas + 1,
+                    actualizado_en = now()
+                """,
+                (dia, modelo, entrada, salida, cacheados),
+            )
+
+    def tokens_llm(self, dia: str | None = None) -> Mapping[str, Mapping[str, int]]:
+        filtro, parametros = ("WHERE dia = %s", (dia,)) if dia is not None else ("", ())
+        with self._conexion() as conexion:
+            filas = conexion.execute(
+                f"""
+                SELECT modelo, sum(entrada), sum(salida), sum(cacheados), sum(llamadas)
+                FROM estudio_llm_tokens {filtro} GROUP BY modelo
+                """,
+                parametros,
+            ).fetchall()
+        return {modelo: {"entrada": int(e), "salida": int(s), "cacheados": int(c),
+                         "llamadas": int(n)}
+                for modelo, e, s, c, n in filas}
 
     # --- corridas del agente ---------------------------------------------
 

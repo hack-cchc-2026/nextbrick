@@ -44,7 +44,7 @@ from typing import Any
 from fastapi import APIRouter, File, Form, HTTPException, Request, Response, UploadFile
 from pydantic import BaseModel
 
-from nextbrick_estudio import (agente, api_consultas, auditoria, exportar, gasto, informe,
+from nextbrick_estudio import (agente, api_consultas, auditoria, costo, exportar, gasto, informe,
                                licitaciones_creadas, precios_publicos, respuesta_oferente,
                                sinonimos, subida)
 from nextbrick_estudio.agente import FabricaMotor
@@ -174,10 +174,10 @@ def interprete_por_defecto() -> Interprete | None:
     return crear_interprete(cargar_recursos().config.modelo)
 
 
-def uso_llm() -> dict[str, int | None]:
-    """Llamadas al modelo de hoy y tope diario, para `/api/salud`."""
+def uso_llm() -> dict[str, Any]:
+    """Llamadas al modelo de hoy, tope diario, tokens y costo estimado, para `/api/salud`."""
     repositorio_por_defecto()
-    return gasto.uso()
+    return {**gasto.uso(), **costo.resumen()}
 
 
 def _no_encontrado(e: LookupError) -> HTTPException:

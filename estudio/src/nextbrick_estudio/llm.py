@@ -11,7 +11,8 @@ documento. Cualquier falla, corte o negativa devuelve una respuesta vacía con s
 modelo nunca rompe el flujo. El código que llama sigue validando todo lo que el modelo entrega.
 
 Toda llamada pasa por `pedir_con_tope`: primero la caché de respuestas ya pagadas y después el
-tope diario de llamadas (`gasto`, variable `LLM_MAX_LLAMADAS_DIA`).
+tope diario de llamadas (`gasto`, variable `LLM_MAX_LLAMADAS_DIA`). Los tokens de cada llamada
+real (`usage` de la respuesta) se suman en `costo` para estimar cuánto se gasta.
 """
 
 from __future__ import annotations
@@ -29,7 +30,8 @@ from typing import Any, Literal, Protocol
 
 from pydantic import BaseModel
 
-from nextbrick_estudio import gasto
+from nextbrick_estudio import costo, gasto
+from nextbrick_estudio.costo import Tokens
 
 logger = logging.getLogger("nextbrick.estudio.llm")
 
@@ -45,10 +47,12 @@ MAX_RETRIES = 1
 
 @dataclass(frozen=True)
 class Respuesta:
-    """`salida` es la instancia del esquema, o None con el `motivo` en palabras simples."""
+    """`salida` es la instancia del esquema, o None con el `motivo` en palabras simples.
+    `tokens`: lo que informó el proveedor en `usage` (None si no hubo respuesta)."""
 
     salida: BaseModel | None
     motivo: str = ""
+    tokens: Tokens | None = None
 
 
 class ClienteLLM(Protocol):
@@ -94,12 +98,13 @@ class ClaudeLLM:
             logger.warning("El modelo (%s) no respondió; se sigue sin modelo", self.nombre,
                            exc_info=True)
             return SIN_RESPUESTA
+        tokens = costo.tokens_anthropic(r)
         if r.stop_reason != "end_turn":
             logger.warning("El modelo terminó con %s; no se usa su respuesta", r.stop_reason)
-            return Respuesta(None, f"el modelo terminó con «{r.stop_reason}»")
+            return Respuesta(None, f"el modelo terminó con «{r.stop_reason}»", tokens)
         if not isinstance(r.parsed_output, schema):
-            return Respuesta(None, "la respuesta del modelo no tiene el formato esperado")
-        return Respuesta(r.parsed_output)
+            return Respuesta(None, "la respuesta del modelo no tiene el formato esperado", tokens)
+        return Respuesta(r.parsed_output, tokens=tokens)
 
 
 def _negativa(respuesta: Any) -> str | None:
@@ -139,17 +144,18 @@ class OpenAILLM:
             logger.warning("El modelo (%s) no respondió; se sigue sin modelo", self.nombre,
                            exc_info=True)
             return SIN_RESPUESTA
+        tokens = costo.tokens_openai(r)
         if getattr(r, "status", None) == "incomplete":
             razon = getattr(getattr(r, "incomplete_details", None), "reason", None) or "incomplete"
             logger.warning("El modelo terminó incompleto (%s); no se usa su respuesta", razon)
-            return Respuesta(None, f"el modelo terminó con «{razon}»")
+            return Respuesta(None, f"el modelo terminó con «{razon}»", tokens)
         negativa = _negativa(r)
         if negativa is not None:
             logger.warning("El modelo se negó: %s", negativa)
-            return Respuesta(None, "el modelo terminó con «refusal»")
+            return Respuesta(None, "el modelo terminó con «refusal»", tokens)
         if not isinstance(r.output_parsed, schema):
-            return Respuesta(None, "la respuesta del modelo no tiene el formato esperado")
-        return Respuesta(r.output_parsed)
+            return Respuesta(None, "la respuesta del modelo no tiene el formato esperado", tokens)
+        return Respuesta(r.output_parsed, tokens=tokens)
 
 
 def proveedor_activo() -> Proveedor | None:
@@ -227,6 +233,7 @@ def pedir_con_tope(cliente: ClienteLLM, system: str | None, user: str, schema: t
                               max_tokens=max_tokens)
     _avisar(cliente.nombre, (time.perf_counter() - inicio) * 1000,
             ok=isinstance(respuesta.salida, schema))
+    costo.registrar(str(getattr(cliente, "modelo", "") or cliente.nombre), respuesta.tokens)
     if isinstance(respuesta.salida, schema):
         gasto.guardar_respuesta(clave, respuesta.salida)
     return respuesta
