@@ -8,6 +8,8 @@
     "region": "07",
     "comuna": "Talca",
     "ficticio": true,
+    "plazo_dias": 90,
+    "adjudicacion_probable": "2027-01-15",
     "especialidad": "Instalaciones eléctricas"
   },
   "itemizado": "itemizado-estudio.xlsx",

@@ -201,7 +201,7 @@ def test_servicio_con_uf_ficticia_reintenta_cada_minuto_sin_pedir_red_en_cada_re
 
 def test_cada_hallazgo_trae_campos_legibles(cliente: TestClient) -> None:
     datos = _hallazgos(cliente)
-    assert len(datos) == 9
+    assert len(datos) == 13  # 9 de cantidades, precios y fichas + 4 de condiciones comerciales
     assert all(h["oferente_corto"] for h in datos)
     assert all(h["partida_nombre"] for h in datos if h["codigo"])
     cantidades = [h for h in datos if h["tipo"] in ("cantidad_baja", "cantidad_alta", "omision")]

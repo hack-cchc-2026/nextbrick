@@ -13,6 +13,9 @@ Rutas (contrato en `web/js/api.js`):
   GET  /licitaciones/{id}/novedades?desde=     novedades derivadas (ver `api_novedades`)
   GET  /novedades?desde=                       las últimas 50 de todas las licitaciones
   GET  /licitaciones/{id}/hallazgos            hallazgos de los pasos 03, 04 y 05
+  GET  /licitaciones/{id}/condiciones          cuadro de condiciones comerciales por oferente
+                                               (plazo, validez, pago, anticipo, garantías,
+                                               reajuste, IVA, exclusiones; ver `condiciones`)
   POST /licitaciones/{id}/hallazgos/{hid}/consulta  borrador de consulta al oferente (no envía;
                                                se guarda; máx. 10 por minuto por IP -> 429)
   POST /licitaciones/{id}/hallazgos/{hid}/consulta/enviada|respuesta  ciclo de la consulta
@@ -318,6 +321,13 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
     def get_hallazgos(licitacion_id: str) -> list[dict[str, Any]]:
         try:
             return obtener().hallazgos(licitacion_id)
+        except NoEncontrado as e:
+            raise _no_encontrado(e) from e
+
+    @router.get("/licitaciones/{licitacion_id}/condiciones")
+    def get_condiciones(licitacion_id: str) -> dict[str, Any]:
+        try:
+            return obtener().condiciones(licitacion_id)
         except NoEncontrado as e:
             raise _no_encontrado(e) from e
 

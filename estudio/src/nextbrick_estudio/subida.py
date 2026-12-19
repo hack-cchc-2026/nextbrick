@@ -3,8 +3,9 @@
 Valida lo que manda el navegador (extensión, tamaño, oferente) y reusa la misma lectura que la
 demo (`pipeline.leer_y_normalizar`: Excel/CSV por heurística, solo código; PDF por tablas y, si
 hace falta, el modelo). Si hay modelo, sugiere un código para a lo más `MAX_SUGERENCIAS_MODELO`
-líneas dudosas; la sugerencia la confirma una persona. No guarda el binario: lo que se persiste
-es la cotización ya leída y normalizada.
+líneas dudosas; la sugerencia la confirma una persona. Con modelo también interpreta la prosa de
+condiciones comerciales que el código no entendió (`condiciones_modelo`). No guarda el binario:
+lo que se persiste es la cotización ya leída y normalizada.
 """
 
 from __future__ import annotations
@@ -16,6 +17,7 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
+from nextbrick_estudio.condiciones_modelo import interpretar
 from nextbrick_estudio.historicos import precios_referencia_clp
 from nextbrick_estudio.interprete import Interprete
 from nextbrick_estudio.lectura_pdf import AVISO_SIN_MODELO
@@ -131,7 +133,18 @@ def leer(base: Resultado, oferente: str, nombre_archivo: str, contenido: bytes,
         raise ArchivoIlegible(
             f"{_SIN_TABLA} en {nombre_archivo}. Se espera una tabla con encabezados de "
             f"descripción, cantidad, unidad y precio unitario o total.{' ' + otros if otros else ''}")
-    return cot
+    return _con_condiciones_interpretadas(cot, base, interprete)
+
+
+def _con_condiciones_interpretadas(cot: Cotizacion, base: Resultado,
+                                   interprete: Interprete | None) -> Cotizacion:
+    """Si hay modelo y quedó prosa de condiciones sin interpretar, se la pasa (una llamada)."""
+    cond = cot.condiciones
+    if interprete is None or cond is None or not cond.exclusiones_texto:
+        return cot
+    partidas = {i.codigo: base.nombres_partidas.get(i.codigo, i.cruda.descripcion)
+                for i in base.itemizado if i.codigo}
+    return cot.model_copy(update={"condiciones": interpretar(cond, partidas)})
 
 
 def partidas_leidas(cot: Cotizacion) -> int:

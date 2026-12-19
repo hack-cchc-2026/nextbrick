@@ -31,6 +31,11 @@ def test_genera_hallazgos_variados_de_otra_especialidad(cliente: TestClient) -> 
         ("omision", "Voltamar", "NB-TIE-MAL-000"),
         ("precio_fuera_de_rango", "Ohmnia", "NB-TAB-DIS-000"),
         ("ficha_proveedor", "Voltamar", None),
+        # condiciones comerciales (notas de cada cotización)
+        ("exclusion", "Ampere", "NB-PRU-ELE-000"),
+        ("validez_corta", "Voltamar", None),
+        ("plazo_mayor", "Voltamar", None),
+        ("anticipo_alto", "Ohmnia", None),
     }
     assert all(h["id"].startswith(f"{ELECTRICAS}-") for h in hallazgos)
 
