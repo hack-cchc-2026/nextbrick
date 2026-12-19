@@ -259,6 +259,20 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias"
 
 </details>
 
+### Copiar una licitación
+
+`POST /api/estudio/licitaciones/{licitacion_id}/copiar`
+
+Cuerpo JSON `{nombre, obra?, region?, especialidad?, criterio_mandante?, autor?}`. Crea una licitación nueva con el mismo itemizado (y el presupuesto si ya existe: la columna P.U. del itemizado y lo cargado; el ficticio de las demo no). Lo que no se manda se hereda. No copia cotizaciones, decisiones, adjudicación, consultas ni corridas. Devuelve lo mismo que crear, más `copiada_de` y `presupuesto_copiado`. Comparte el límite de 5 por minuto por IP con crear. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** `licitacion_id` (path, string); cuerpo JSON: (libre)
+- **Salida (201):** JSON
+- **Errores:** `400` Nombre, región, criterio u otro campo inválido. · `404` La licitación no existe. · `409` Se alcanzó el tope de licitaciones creadas. · `422` Validation Error · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After). · `503` La base de datos no respondió; reintenta en un momento.
+
+```bash
+curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/copiar"
+```
+
 ### Reiniciar una licitación
 
 `POST /api/estudio/licitaciones/{licitacion_id}/reiniciar`
@@ -2599,6 +2613,20 @@ curl -s -X DELETE "$API/api/estudio/sinonimos/<sinonimo_id>"
 
 </details>
 
+### Valor de la UF de una fecha
+
+`GET /api/estudio/uf`
+
+`?fecha=AAAA-MM-DD`: `{fecha, valor_clp, fuente, aproximada}` (mindicador.cl, con caché). `aproximada` es true si no había valor para ese día exacto.
+
+- **Entrada:** `fecha` (query, string)
+- **Salida (200):** JSON
+- **Errores:** `422` Fecha inválida o fuera de rango. También: cuerpo o parámetros inválidos.
+
+```bash
+curl -s "$API/api/estudio/uf"
+```
+
 ### Códigos con precios públicos
 
 `GET /api/estudio/precios-publicos`
@@ -2798,14 +2826,30 @@ curl -s "$API/api/salud"
 
 ## Otras rutas
 
-### Get Uf
+### Novedades de una licitación
 
-`GET /api/estudio/uf`
+`GET /api/estudio/licitaciones/{licitacion_id}/novedades`
 
-- **Entrada:** `fecha` (query, string)
+`?desde=ISO` opcional (sin zona = UTC). Lo que pasó después de `desde`, de la más antigua a la más nueva: `licitacion_creada`, `cotizacion_recibida` (web o correo), `corrida_agente` (resumen y hallazgos nuevos), `consulta_enviada`, `consulta_respondida`, `adjudicacion`, `cierre`. Cada item `{fecha, licitacion_id, tipo, titulo, detalle, enlace: {hallazgo_id?|corrida_id?}}`. Devuelve también `no_vistas` y `hasta` (guárdalo como próximo `desde`). Se deriva de lo guardado.
+
+- **Entrada:** `licitacion_id` (path, string); `desde` (query, )
 - **Salida (200):** JSON
-- **Errores:** `422` Validation Error
+- **Errores:** `400` `desde` no es una fecha ISO. · `404` La licitación no existe. · `422` Validation Error
 
 ```bash
-curl -s "$API/api/estudio/uf"
+curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/novedades"
+```
+
+### Novedades de todas las licitaciones
+
+`GET /api/estudio/novedades`
+
+Las últimas 50 de todas las licitaciones (cronológicas), mismo formato; `no_vistas` cuenta todas las posteriores a `desde`.
+
+- **Entrada:** `desde` (query, )
+- **Salida (200):** JSON
+- **Errores:** `400` `desde` no es una fecha ISO. · `422` Validation Error
+
+```bash
+curl -s "$API/api/estudio/novedades"
 ```

@@ -193,6 +193,13 @@ class Servicio:
             logger.warning("No se pudieron listar las licitaciones creadas", exc_info=True)
             return []
 
+    def ids_licitaciones(self) -> list[str]:
+        """Ids de todas las licitaciones: primero las demo, luego las creadas."""
+        return [*self._resultados, *self._ids_creadas()]
+
+    def es_demo(self, licitacion_id: str) -> bool:
+        return licitacion_id in self._resultados
+
     def crear_licitacion(self, campos: Mapping[str, str], archivo: str,
                          contenido: bytes) -> respuestas.Json:
         """Lee y normaliza el itemizado, guarda la licitación y devuelve su detalle."""

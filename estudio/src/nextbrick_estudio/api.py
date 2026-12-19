@@ -6,6 +6,12 @@ Rutas (contrato en `web/js/api.js`):
                                                (ver `licitaciones_creadas`; máx. 5/min/IP)
   DELETE /licitaciones/{id}                    borra una licitación creada (las demo: 403)
   GET  /licitaciones/{id}                      licitación y estado de los pasos
+  POST /licitaciones/{id}/copiar               {nombre, obra?, region?, especialidad?,
+                                               criterio_mandante?, autor?}: copia el itemizado
+                                               (sin cotizaciones ni decisiones; ver
+                                               `copiar_licitacion`; comparte el límite de crear)
+  GET  /licitaciones/{id}/novedades?desde=     novedades derivadas (ver `api_novedades`)
+  GET  /novedades?desde=                       las últimas 50 de todas las licitaciones
   GET  /licitaciones/{id}/hallazgos            hallazgos de los pasos 03, 04 y 05
   POST /licitaciones/{id}/hallazgos/{hid}/consulta  borrador de consulta al oferente (no envía;
                                                se guarda; máx. 10 por minuto por IP -> 429)
@@ -55,13 +61,14 @@ from typing import Any
 from fastapi import APIRouter, File, Form, HTTPException, Request, Response, UploadFile
 from pydantic import BaseModel
 
-from nextbrick_estudio import (agente, api_consultas, auditoria, carga_cotizacion, costo, exportar,
-                               gasto, ingesta_api, licitaciones_creadas, precios_publicos,
-                               respuesta_oferente, subida)
+from nextbrick_estudio import (agente, api_consultas, auditoria, carga_cotizacion,
+                               copiar_licitacion, costo, exportar, gasto, ingesta_api,
+                               licitaciones_creadas, precios_publicos, respuesta_oferente, subida)
 from nextbrick_estudio import api_presupuesto
 from nextbrick_estudio.agente import FabricaMotor
 from nextbrick_estudio.agente_modelo import crear_motor
 from nextbrick_estudio.api_auditoria import crear_router_auditoria
+from nextbrick_estudio.api_novedades import crear_router_novedades
 from nextbrick_estudio.cierre_almacen import AlmacenCierres, crear_almacen_cierres
 from nextbrick_estudio.cierre_api import crear_router_cierre
 from nextbrick_estudio.api_respaldo import crear_router_respaldo
@@ -268,7 +275,10 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
     def get_licitaciones() -> list[dict[str, Any]]:
         return obtener().licitaciones()
 
-    licitaciones_creadas.registrar(router, obtener, limite_creaciones)
+    limite_crear = limite_creaciones or LimitePorIP(
+        maximo=licitaciones_creadas.MAX_CREACIONES_POR_MINUTO)
+    licitaciones_creadas.registrar(router, obtener, limite_crear)
+    copiar_licitacion.registrar(router, obtener, limite_crear)
 
     @router.get("/licitaciones/{licitacion_id}")
     def get_licitacion(licitacion_id: str) -> dict[str, Any]:
@@ -464,6 +474,7 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
     router.include_router(crear_router_auditoria(obtener))
     router.include_router(crear_router_cierre(obtener))
     router.include_router(crear_router_respaldo(obtener))
+    router.include_router(crear_router_novedades(obtener))
     return router
 
 
