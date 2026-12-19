@@ -57,8 +57,6 @@ class InterpreteClaude:
         self._modelo = modelo
 
     def _preguntar(self, instruccion: str, formato: type[BaseModel]) -> BaseModel | None:
-        import anthropic
-
         try:
             respuesta = self._cliente.messages.parse(  # type: ignore[attr-defined]
                 model=self._modelo,
@@ -67,7 +65,7 @@ class InterpreteClaude:
                 messages=[{"role": "user", "content": instruccion}],
                 output_format=formato,
             )
-        except anthropic.APIError:
+        except Exception:  # noqa: BLE001 - APIError, httpx, validación o JSON: sin respuesta
             logger.warning("El modelo no respondió; la línea queda para una persona", exc_info=True)
             return None
         if respuesta.stop_reason != "end_turn":

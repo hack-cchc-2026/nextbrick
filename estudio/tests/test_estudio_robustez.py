@@ -1,0 +1,50 @@
+"""Arreglos de la revisión: globales solo con total, falla del modelo, neto 0 e ids estables."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from nextbrick_estudio.comparar import alertas_global
+from nextbrick_estudio.lectura import leer_cotizacion, neto_ofertado
+from nextbrick_estudio.modelos import Cotizacion, Recepcion, Resultado, TipoAlerta, TipoLinea
+from nextbrick_estudio.normaliza import normalizar
+from nextbrick_estudio.pipeline import Recursos
+
+
+def _recepcion(oferente: str = "Global SpA") -> Recepcion:
+    return Recepcion(licitacion_id="x", oferente=oferente, rut="1-9", corto=oferente,
+                     archivo="g.csv", hash="h", recibido_en="2026-01-01")
+
+
+def test_global_solo_con_total_cuenta_en_el_neto_y_alerta(tmp_path: Path, recursos: Recursos,
+                                                          resultado: Resultado) -> None:
+    archivo = tmp_path / "g.csv"
+    archivo.write_text(
+        "Codigo;Descripcion;Unid;Cantidad;P.U.;Total\n"
+        "NB-ALC-PVC-110;PVC sanitario 110;m;10;1.000;10.000\n"
+        "NB-ART-INS-000;Instalación global artefactos;gl;;;12.000.000\n"
+        "NB-RES-RET-000;Retiro global de residuos;;;;500.000\n"
+        ";Total neto;;;;12.510.000\n", encoding="utf-8")
+    lineas, declarado, avisos = leer_cotizacion(archivo)
+    tipos = {l.descripcion: l.tipo for l in lineas}
+    assert tipos["Instalación global artefactos"] == TipoLinea.GLOBAL
+    assert tipos["Retiro global de residuos"] == TipoLinea.GLOBAL
+    assert tipos["Total neto"] == TipoLinea.SUBTOTAL
+    assert neto_ofertado(lineas) == 12_510_000 == declarado and avisos == ()
+    cot = Cotizacion(recepcion=_recepcion(), total_declarado=declarado,
+                     neto_ofertado=neto_ofertado(lineas),
+                     lineas=normalizar(lineas, recursos.diccionario, recursos.catalogo))
+    alertas = alertas_global([cot], resultado.itemizado)
+    assert (TipoAlerta.GLOBAL, "NB-ART-INS-000") in {(a.tipo, a.codigo) for a in alertas}
+
+
+def test_falla_del_mapeador_del_modelo_no_rompe_la_lectura(tmp_path: Path) -> None:
+    archivo = tmp_path / "raro.csv"
+    archivo.write_text("Glosa larga;X;Y;Z;W\nPVC sanitario 110;m;10;1.000;10.000\n", encoding="utf-8")
+
+    def mapeador_roto(_: tuple) -> None:
+        raise ValueError("respuesta inválida del modelo")
+
+    lineas, declarado, avisos = leer_cotizacion(archivo, mapeador=mapeador_roto)
+    assert lineas == () and declarado is None
+    assert "No se encontró una tabla" in avisos[0]
