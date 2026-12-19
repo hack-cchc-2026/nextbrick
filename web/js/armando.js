@@ -267,7 +267,8 @@ function iniciar() {
   const pide = new URLSearchParams(location.search).has('guia');
   /* En la portada de obras (inicio.js) no sale: sale al entrar por primera vez a una licitación. */
   if (document.body.classList.contains('en-inicio') || document.body.classList.contains('en-intro') || !new URLSearchParams(location.search).has('licitacion')) return;
-  if (new URLSearchParams(location.search).has('accion')) return;   // entra a sumar, crear o copiar: no se cruza
+  const accion = document.body.dataset.accion || new URLSearchParams(location.search).get('accion');
+  if (accion && !accion.startsWith('ver-')) return;   // entra a sumar, crear o copiar: no se cruza con el formulario
   if (pide || !visto) abrir();
 }
 

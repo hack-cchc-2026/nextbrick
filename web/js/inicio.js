@@ -77,7 +77,7 @@ function proceso(etapa) {
 function alertas(l) {
   /* Lo pendiente de cada integrante, con su color: lo primero que hay que revisar. Cada ficha entra a la licitación. */
   const fichas = CUADRILLA.filter(c => l.porQuien[c.id]).map(c =>
-    `<li><a class="in-quien" href="${esc(url(l.id, 'ver-' + c.id))}" style="--ac:${c.color};--af:${c.fondo}" title="${esc(c.rol)}"
+    `<li><a class="in-quien" href="${esc(urlFicha(l.id))}#ap-${c.id}" style="--ac:${c.color};--af:${c.fondo}" title="${esc(c.rol)}"
       aria-label="${esc(c.nombre)}, ${esc(c.rol.toLowerCase())}: ${l.porQuien[c.id]} por revisar"><span class="in-mini" aria-hidden="true">${svg(c.id)}</span>${esc(c.nombre)} <b>${l.porQuien[c.id]}</b></a></li>`);
   const a = [];
   if (l.hallazgos === null) a.push('<li class="in-al">No pude leer sus hallazgos: entra para verlos.</li>');
@@ -106,7 +106,7 @@ function tarjeta(l) {
     ${alertas(l)}
     <div class="in-acc">
       <a class="in-si" href="${esc(urlFicha(l.id))}">Ver la obra →</a>
-      <a href="${esc(url(l.id, !l.n_cotizaciones && !l.adjudicada ? 'sumar' : null))}">${esc(principal)}</a>
+      <a href="${esc(!l.n_cotizaciones && !l.adjudicada ? url(l.id, 'sumar') : l.pendientes ? urlFicha(l.id) : url(l.id, l.adjudicada ? 'ver-cady' : 'ver-dell'))}">${esc(principal)}</a>
       ${l.n_cotizaciones && !l.adjudicada ? `<a href="${esc(url(l.id, 'sumar'))}">＋ Sumar cotización</a>` : ''}
       ${api.MOCK ? '' : `<a href="${esc(url(l.id, 'copiar'))}">Copiar</a>`}
     </div>
@@ -168,7 +168,7 @@ function apartado(l, c) {
       : '<p class="fi-nada">Nada pendiente.</p>';
     accion = 'ver-' + c.id; txt = pend.length ? `Revisar ${plural(pend.length, 'pendiente', 'pendientes')}` : `Ver a ${c.nombre}`;
   }
-  return `<section class="fi-ap" style="--ac:${c.color};--af:${c.fondo}" aria-labelledby="fi-${c.id}">
+  return `<section class="fi-ap" id="ap-${c.id}" style="--ac:${c.color};--af:${c.fondo}" aria-labelledby="fi-${c.id}">
     <header><span class="fi-mono" aria-hidden="true">${svg(c.id)}</span>
       <div><h2 id="fi-${c.id}">${esc(c.nombre)}</h2><p>${esc(c.rol)}</p></div>
       ${pend.length ? `<span class="fi-n" aria-label="${plural(pend.length, 'pendiente', 'pendientes')}">${pend.length}</span>` : ''}</header>
@@ -197,11 +197,13 @@ async function pintarFicha(id) {
     <div class="fi-cab"><div><h1 tabindex="-1">${esc(l.obra || l.nombre)}</h1><p class="in-lugar">${esc(sub)}${l.ficticio ? ' · <span class="in-fict">ficticia</span>' : ''}</p>
       <p class="fi-datos">${datos.map(esc).join(' · ')}</p></div>
       <div class="in-acc">${l.n_cotizaciones && !l.adjudicada ? `<a href="${esc(url(l.id, 'sumar'))}">＋ Sumar cotización</a>` : ''}${api.MOCK ? '' : `<a href="${esc(url(l.id, 'copiar'))}">Copiar</a>`}
-      <a class="in-si" href="${esc(url(l.id, l.pendientes ? null : 'ver-dell'))}">${l.pendientes ? 'Empezar a revisar' : 'Ir a la recomendación'} →</a></div></div>
+      <a class="in-si" href="${esc(url(l.id, 'ver-' + (CUADRILLA.find(c => l.porQuien[c.id])?.id || (l.adjudicada ? 'cady' : 'dell'))))}">${l.pendientes ? 'Empezar a revisar' : 'Ir a la recomendación'} →</a></div></div>
     ${proceso(l.etapa)}
     <div class="fi-grid">${CUADRILLA.map(c => apartado(l, c)).join('')}</div>`;
   document.title = `${l.obra || l.nombre} · NextBrick`;
   v.querySelector('h1').focus({ preventScroll: true });
+  const ancla = location.hash && v.querySelector(location.hash);
+  if (ancla) { ancla.scrollIntoView({ block: 'start' }); ancla.classList.add('fi-foco'); }
 }
 
 /* ---------- la llegada de la cuadrilla al entrar ---------- */
@@ -243,6 +245,7 @@ async function hasta(cond, ms = 30000) {
 }
 
 async function ejecutarAccion(accion) {
+  document.body.dataset.accion = accion;   // Armando lo mira: no sale sobre sumar, crear o copiar
   const u = new URL(location.href);
   u.searchParams.delete('accion');
   history.replaceState(null, '', u.pathname + u.search);
@@ -276,8 +279,21 @@ function volverAInicio() {
   a.append(logo, nombre);
 }
 
+/* Dentro de una licitación, «← Ficha de la obra» junto a la marca: de la ficha se entra al detalle y se vuelve a ella. */
+function volverAFicha() {
+  const id = params.get('licitacion');
+  const marca = document.querySelector('.top > span:first-child');
+  if (!id || !marca || $('#aFicha')) return;
+  const a = document.createElement('a');
+  a.id = 'aFicha';
+  a.href = urlFicha(id);
+  a.textContent = '← Ficha de la obra';
+  marca.querySelector('#obra')?.before(a);
+}
+
 function iniciar() {
   volverAInicio();
+  volverAFicha();
   const accion = params.get('accion');
   if (!EN_INICIO) { if (accion) ejecutarAccion(accion); return; }
   const v = document.createElement('main');
