@@ -133,7 +133,7 @@ def test_openai_envia_el_pdf_como_input_file(tmp_path: Path) -> None:
     lectura = leer_con_modelo(pdf, OpenAILLM(falso), tolerancia_pct=1.0)
 
     assert lectura.leido_por_modelo and lectura.declarado == 20
-    archivo = falso.llamadas[0]["input"][0]["content"][0]
+    archivo = falso.llamadas[0]["input"][-1]["content"][0]  # el mensaje del usuario
     assert archivo["type"] == "input_file" and archivo["filename"] == "escaneado.pdf"
     prefijo = "data:application/pdf;base64,"
     assert base64.standard_b64decode(archivo["file_data"].removeprefix(prefijo)) == pdf.read_bytes()

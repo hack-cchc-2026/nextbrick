@@ -9,6 +9,7 @@ configuración regional, así que en un equipo en español de Chile sale con pun
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable, Mapping, Sequence
 from datetime import datetime, timezone
 from io import BytesIO
@@ -53,6 +54,11 @@ TIPOS_DIFERENCIA = {"cantidad_baja", "cantidad_alta", "precio_fuera_de_rango", "
 
 Json = dict[str, Any]
 
+# Inyección de fórmulas (CSV/Excel injection): un texto de terceros que empieza así puede
+# ejecutarse como fórmula al abrir o reeditar la celda. Se le antepone «'».
+INICIOS_FORMULA = ("=", "+", "-", "@", "\t", "\r")
+_NUMERO_EN_TEXTO = re.compile(r"^[+-]?\d[\d.,\s]*%?$")
+
 
 def nombre_archivo(licitacion_id: str, criterio: str) -> str:
     return f"cuadro-{licitacion_id}-{criterio}.xlsx"
@@ -77,9 +83,32 @@ def cuadro_xlsx(servicio: Servicio, licitacion_id: str, criterio: str) -> bytes:
     if lic["ficticio"]:
         for hoja in libro.worksheets:
             _pie(hoja)
+    _neutralizar_formulas(libro)
     salida = BytesIO()
     libro.save(salida)
     return salida.getvalue()
+
+
+def texto_seguro(valor: Any) -> Any:
+    """Neutraliza un texto que Excel tomaría como fórmula; números y textos numéricos («-12,5»,
+    «+3%») quedan iguales."""
+    if not isinstance(valor, str) or not valor.startswith(INICIOS_FORMULA):
+        return valor
+    if _NUMERO_EN_TEXTO.match(valor):
+        return valor
+    return "'" + valor
+
+
+def _neutralizar_formulas(libro: Workbook) -> None:
+    """Ninguna celda del cuadro es fórmula: todo texto (de oferentes, nombres de archivo,
+    respuestas) se escribe como texto."""
+    for hoja in libro.worksheets:
+        for fila in hoja.iter_rows():
+            for celda in fila:
+                seguro = texto_seguro(celda.value)
+                if seguro is not celda.value or celda.data_type == "f":
+                    celda.value = seguro
+                    celda.data_type = "s"
 
 
 # --- Resumen -------------------------------------------------------------------------------

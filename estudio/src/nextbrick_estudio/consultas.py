@@ -8,7 +8,6 @@ y la fuente del hallazgo). Si no, o sin clave, o si la llamada falla: plantilla 
 
 from __future__ import annotations
 
-import json
 import logging
 import re
 from collections import defaultdict
@@ -16,6 +15,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
+from nextbrick_estudio import datos_terceros
 from nextbrick_estudio.llm import ClienteLLM, Respuesta, crear_cliente, pedir_estructurado
 from nextbrick_estudio.numeros import a_numero
 
@@ -143,8 +143,8 @@ def _instruccion(h: Json, citables: list[Json]) -> str:
         "este hallazgo de su cotización. Usa SOLO las cifras entregadas, escritas tal cual; no "
         "agregues ningún otro número (ni plazos, ni fechas, ni porcentajes calculados, ni montos "
         "en pesos que no estén). No acuses ni supongas errores: pide confirmar o aclarar. Empieza "
-        f"con «Estimados {h['oferente']}:» y firma «{FIRMA}». Hallazgo:\n\n"
-        + json.dumps(datos, ensure_ascii=False)
+        "con «Estimados» seguido del valor del campo «oferente» y dos puntos, y firma "
+        f"«{FIRMA}». Hallazgo:\n\n" + datos_terceros.bloque(datos)
     )
 
 
@@ -156,7 +156,8 @@ class RedactorLLM:
 
     def redactar(self, h: Json, citables: list[Json]) -> Respuesta:
         """`salida` es el `BorradorLLM`, o None con el motivo (y `aviso_modelo` si falló)."""
-        respuesta = pedir_estructurado(None, _instruccion(h, citables), BorradorLLM,
+        respuesta = pedir_estructurado(datos_terceros.SISTEMA, _instruccion(h, citables),
+                                       BorradorLLM,
                                        cliente=self._llm, max_tokens=MAX_TOKENS)
         if respuesta.salida is None:
             logger.warning("El modelo no redactó la consulta (%s); se usa la plantilla",

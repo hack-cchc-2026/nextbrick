@@ -14,6 +14,7 @@ from typing import Protocol
 
 from pydantic import BaseModel, Field
 
+from nextbrick_estudio import datos_terceros
 from nextbrick_estudio.llm import ClienteLLM, crear_cliente, estructurado
 from nextbrick_estudio.modelos import LineaCruda
 from nextbrick_estudio.normaliza import Catalogo, Propuesta
@@ -38,7 +39,7 @@ class InterpreteLLM:
         self._llm = llm
 
     def _preguntar(self, instruccion: str, formato: type[BaseModel]) -> BaseModel | None:
-        return estructurado(None, instruccion, formato, cliente=self._llm, max_tokens=MAX_TOKENS)
+        return estructurado(datos_terceros.SISTEMA, instruccion, formato, cliente=self._llm, max_tokens=MAX_TOKENS)
 
     def proponer_codigo(self, linea: LineaCruda, catalogo: Catalogo) -> Propuesta | None:
         opciones = [
@@ -47,9 +48,10 @@ class InterpreteLLM:
         instruccion = (
             "Sugiere para esta línea de una cotización de subcontrato de construcción (Chile) el "
             "código del catálogo NextBrick que corresponda. Si ninguno corresponde con seguridad, "
-            "responde codigo null. No inventes códigos.\n\n"
-            f"Línea: {linea.descripcion!r}, unidad {linea.unidad!r}, cantidad {linea.cantidad}\n"
-            f"Catálogo: {json.dumps(opciones, ensure_ascii=False)}"
+            "responde codigo null. No inventes códigos.\n\nLínea de la cotización:\n"
+            + datos_terceros.bloque({"descripcion": linea.descripcion, "unidad": linea.unidad,
+                                     "cantidad": linea.cantidad})
+            + f"\nCatálogo: {json.dumps(opciones, ensure_ascii=False)}"
         )
         r = self._preguntar(instruccion, PropuestaCodigoLLM)
         if not isinstance(r, PropuestaCodigoLLM):

@@ -14,7 +14,6 @@
 
 from __future__ import annotations
 
-import json
 import logging
 from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime, timezone
@@ -22,6 +21,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
+from nextbrick_estudio import datos_terceros
 from nextbrick_estudio.consultas import SinConsulta, cifras
 from nextbrick_estudio.correccion_oferente import Correccion
 from nextbrick_estudio.llm import ClienteLLM, pedir_estructurado
@@ -207,13 +207,13 @@ def _instruccion(r: Json, texto: str) -> str:
     return ("Eres analista de estudio de propuestas de una constructora en Chile. Resume en una "
             "sola línea la respuesta del oferente a nuestra consulta, sin agregar datos, y propone "
             "si con ella el hallazgo queda resuelto (la decisión final es de una persona).\n\n"
-            + json.dumps(datos, ensure_ascii=False))
+            + datos_terceros.bloque(datos))
 
 
 def resumir(r: Json, texto: str, llm: ClienteLLM | None) -> Json:
     """Resumen del modelo o, sin modelo o si falla, las primeras líneas (`resumen_por: "texto"`,
     con `aviso_modelo` si el modelo falló)."""
-    respuesta = (pedir_estructurado(None, _instruccion(r, texto), ResumenLLM, cliente=llm,
+    respuesta = (pedir_estructurado(datos_terceros.SISTEMA, _instruccion(r, texto), ResumenLLM, cliente=llm,
                                     max_tokens=MAX_TOKENS) if llm is not None else None)
     salida = respuesta.salida if respuesta is not None else None
     if not isinstance(salida, ResumenLLM):
