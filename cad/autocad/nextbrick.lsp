@@ -961,12 +961,16 @@
   (setq nb:*un-paso* nil)
   (and r (null nb:*error-motor*)))
 
-(defun nb:mover-al-entrar (/ est avisos hu lo)
+(defun nb:mover-al-entrar (/ est u espera)
   ;; Al entrar a NBMUEVE: el puente dice el veredicto de partida y si en este lote cabe en alguna posición (lo
-  ;; decide el motor). Sin dibujar ni (command ...): los pasos de DESHACER quedan igual.
-  (setq est (nb:estado) avisos nil
-        hu (car (nb:huella-unica)) lo (nb:lote-opcional) nb:*huella-marcada* (cadr (nb:huella-unica)))
-  (nb:mover-consultar est '("ver") hu lo avisos))
+  ;; decide el motor). Sin dibujar ni (command ...): los pasos de DESHACER quedan igual. Solo si el puente da
+  ;; señales, y esperando a lo más 3 s (si no contesta, el primer paso lo dirá igual).
+  (if (nb:puente-vivo-p)
+    (progn
+      (setq est (nb:estado) u (nb:huella-unica) nb:*huella-marcada* (cadr u)
+            espera nb:*espera-s* nb:*espera-s* (min 3 nb:*espera-s*))
+      (vl-catch-all-apply 'nb:mover-consultar (list est '("ver") (car u) (nb:lote-opcional) nil))
+      (setq nb:*espera-s* espera nb:*sin-respuesta* nil))))
 
 (defun nb:mover-paso (mov / est avisos hu lo)
   ;; Un paso: mov = ("direccion" "izquierda" metros) | ("girar" grados) | ("desplazar" dx dy) | ("mejor").

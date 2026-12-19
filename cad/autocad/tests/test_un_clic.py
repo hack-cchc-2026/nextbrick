@@ -505,3 +505,14 @@ def test_version_vieja_se_avisa_una_vez_en_la_terminal(tmp_path):
     assert len(avisos) == 1 and "vuelva a cargar con APPLOAD" in avisos[0] and "1.1" in avisos[0]
     li = pu.lisp()
     assert (li["version"], li["dibujo"], li["desactualizado"]) == ("1.1", "Casa.dwg", True)
+
+
+def test_lisp_txt_viejo_se_avisa_en_la_terminal(tmp_path):
+    """Un AutoCAD con nextbrick.lsp 1.1 cargado (lisp.txt de la versión vieja), sin pedidos: el estado lo nota y la
+    Terminal del puente lo dice una vez."""
+    registro: list[str] = []
+    pu = P.Puente(tmp_path / "ipc", DATOS, registro=registro.append, colores=False)
+    pu.preparar()
+    pu.ruta("lisp.txt").write_text("nextbrick.lsp 1.1 cargado en Casa.dwg 46000.5\n")
+    assert pu.lisp()["desactualizado"] is True and pu.lisp()["version"] == "1.1"
+    assert len([ln for ln in registro if "desactualizado" in ln]) == 1

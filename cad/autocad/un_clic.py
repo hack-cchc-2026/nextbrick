@@ -246,6 +246,8 @@ class UnClic:
     def _cargar(self, s: Saludo) -> None:
         from puente import escribir_atomico, hora_cdate
 
+        if self.autocad_desde() is None:  # sin AutoCAD no se deja la nota ni se escribe
+            raise _Falla("cargando", f"AutoCAD no está abierto: no escribí nada. {A_MANO['cargando']}")
         s.id_saludo = s.id
         escribir_atomico(self.pu.ruta("un-clic.txt"),
                          f"{hora_cdate()}\n{s.id}\ncargando\n{1 if s.escuchar else 0}\n")

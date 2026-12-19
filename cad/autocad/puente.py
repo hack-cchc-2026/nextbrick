@@ -307,9 +307,19 @@ class Puente:
         dibujo = next((d["dibujo"] for _, d in reversed(senales) if d.get("dibujo")), None)
         version = next((d["version"] for _, d in reversed(senales) if d.get("version")), None)
         disco = self.version_disco()
+        desactualizado = bool(version and disco and version != disco)
+        if desactualizado:
+            self._avisar_version(str(version), disco)
         return {"desde": desde, "carga": t_carga, "dibujo": dibujo, "version": version, "version_archivo": disco,
-                "saludo": carga.get("saludo") or None,
-                "desactualizado": bool(version and disco and version != disco)}
+                "saludo": carga.get("saludo") or None, "desactualizado": desactualizado}
+
+    def _avisar_version(self, v: str, disco: str | None) -> None:
+        """Una vez por versión vieja: la línea en la Terminal del puente."""
+        if not disco or v == disco or self._aviso_version == v:
+            return
+        self._aviso_version = v
+        self.anotar(self._c(f"NextBrick en AutoCAD está desactualizado ({v}; el archivo es {disco}): vuelva a "
+                            f"cargar con APPLOAD → {LSP}", "amarillo"))
 
     def _ver_version(self, pedido: dict[str, Any]) -> None:
         """Cada pedido de AutoCAD trae la versión de nextbrick.lsp que lo hizo: si no es la del disco, se avisa una vez."""
@@ -318,11 +328,7 @@ class Puente:
             return
         with self.cerrojo:
             self._version_pedido = (time.time(), v, str(pedido.get("dibujo") or ""))
-        disco = self.version_disco()
-        if disco and v != disco and self._aviso_version != v:
-            self._aviso_version = v
-            self.anotar(self._c(f"NextBrick en AutoCAD está desactualizado ({v}; el archivo es {disco}): vuelva a "
-                                f"cargar con APPLOAD → {LSP}", "amarillo"))
+        self._avisar_version(v, self.version_disco())
 
     def nuevo_pedido_app(self, id_: str, accion: str, datos: dict[str, Any], args: tuple[str, ...] = ()) -> None:
         """Anota un pedido que la app dejó en pendiente.lsp; el anterior, si no se ejecutó, queda reemplazado."""
