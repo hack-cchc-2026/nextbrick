@@ -688,8 +688,8 @@ function oferenteDe(e, nombres) {
   const id = String(e.objetivo ?? ''), lic = slug(e.licitacion_id) + '-';
   if (!id.startsWith(lic)) return '';
   const resto = id.slice(lic.length).replace(/^[^-]*-/, '');   // sin la licitación ni el tipo
-  let mejor = '';
-  for (const [s, n] of nombres) if ((resto === s || resto.startsWith(s + '-')) && s.length > slug(mejor).length) mejor = n;
+  let mejor = '', largo = 0;   // el slug más largo que calza («redes-del-sur» antes que «redes»)
+  for (const [s, n] of nombres) if ((resto === s || resto.startsWith(s + '-')) && s.length > largo) [mejor, largo] = [n, s.length];
   return mejor;
 }
 const CON_OFERENTE = ['subir_cotizacion', 'cambiar_version_vigente', 'corregir_normalizacion', 'adjudicar', 'cerrar_contrato'];
