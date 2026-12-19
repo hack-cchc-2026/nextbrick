@@ -4,17 +4,19 @@
    monos3d lo centra, lo encuadra, le pone sombra y lo anima (patas incluidas). */
 
 /* Dell (de «delegar»): un martillo de juez con peluca blanca de rulos.
-   La cabeza del mazo, un barril acostado a lo ancho, apenas abombado y de cantos redondos, es el cuerpo:
-   lleva la cara al frente y dos anillos torneados cerca de cada punta. El mango de madera sale por
-   detrás, tumbado hacia su izquierda (la derecha en pantalla) y un poco atrás, por sobre la cascada.
+   Se para como un mazo en T: arriba la cabeza, un barril acostado a lo ancho, apenas abombado y de cantos
+   redondos, que lleva la cara al frente y dos anillos torneados cerca de cada punta; abajo, de frente, el mango
+   de madera baja derecho desde la panza, se ensancha y termina en una perilla achatada de donde salen las patas.
    Peluca: rulos de adelante hacia atrás con la punta a la vista: una fila sobre el lomo (copete) y,
    en cada punta del barril, una cascada de tres que tapa la mitad de arriba de la punta. */
 export const MEDIDAS = {
   cuerpo: { aclara: 0.02 },                               // cuánto se aclara ctx.color hacia blanco para que se lea el volumen
   cabeza: { largo: 1.24, r: 0.46, panza: 0.05, canto: 0.11 },   // panza: cuánto más angosto en las puntas (fracción de r); canto: radio del redondeo de la punta
   anillo: { desde: 0.13, sep: 0.075, grosor: 0.022, color: '#5A5A66' },   // desde: distancia del primer anillo a la punta; sep: entre los dos anillos
-  mango: { largo: 1.08, r: 0.062, atras: 0.42, lado: -0.85, nace: [0.25, 0.15, -0.35], pomo: 0.095, collar: 0.085, color: '#8A5A2B' },
-  // atras/lado: inclinación (rad); nace: punto de partida [x, y, z] en fracciones de r (dentro del barril)
+  mango: { largo: 0.5, r: 0.09, ensancha: 1.3, inclina: 0, collar: 0.13, pomo: { r: 0.18, ancho: 1.25, alto: 0.72 }, color: '#9A6232' },
+  // mango hacia abajo desde el centro del barril: largo visible bajo el barril; r arriba, ensancha: cuánto más grueso abajo;
+  // inclina: rad, gira todo el mazo (cabeza incluida) para que quede en diagonal; collar: anillo torneado bajo la cabeza;
+  // pomo: la perilla de la punta, achatada (ancho en x, alto en y como fracción de r), de donde nacen las patas
   peluca: {
     color: '#FFFFFF',
     ranura: { r: 0.52, grosor: 0.1, color: '#D8D4C8' },   // el aro de la punta de cada rulo, en fracciones del radio del rulo
@@ -23,8 +25,8 @@ export const MEDIDAS = {
     cascada: { rulos: 3, r: 0.115, largo: 0.5, acorta: 0.05, achica: 0.08, arriba: 0.72, paso: 0.2, afuera: 0.05, z: -0.03 }
     // a cada punta: arriba: y del primero (fracción de r); paso: bajada entre rulos; afuera: cuánto sobresale de la punta
   },
-  cara: { y: -0.04, sep: 0.22, r: 0.165, bocaY: -0.255, boca: 0.12, bocaColor: '#FFFFFF' },
-  patas: { sep: 0.27, largo: 0.36 }
+  cara: { y: 0.02, sep: 0.22, r: 0.165, bocaY: -0.2, boca: 0.12, bocaColor: '#FFFFFF' },
+  patas: { sep: 0.15, largo: 0.3 }
 };
 
 export function construir(ctx) {
@@ -65,18 +67,17 @@ export function construir(ctx) {
     g.add(an);
   }
 
-  // Mango: nace dentro del barril, atrás, y sale inclinado hacia atrás y a un lado; collar y pomo torneados.
-  const H = M.mango, madera = ctx.mat(H.color), mango = new THREE.Group();
-  const palo = ctx.malla(new THREE.CylinderGeometry(H.r, H.r * 1.2, H.largo, 20), madera);
-  palo.position.y = H.largo / 2;
-  const collar = ctx.malla(new THREE.SphereGeometry(H.collar, 20, 14), madera);
-  collar.scale.y = 0.55; collar.position.y = K.r * 0.62;
-  const pomo = ctx.malla(new THREE.SphereGeometry(H.pomo, 20, 14), madera);
-  pomo.position.y = H.largo;
-  mango.add(palo, collar, pomo);
-  mango.position.set(H.nace[0] * K.r, H.nace[1] * K.r, H.nace[2] * K.r);
-  mango.rotation.set(-H.atras, 0, H.lado);
-  g.add(mango);
+  // Mango: baja derecho desde la panza del barril, de frente, y se ensancha hasta una perilla achatada.
+  const H = M.mango, madera = ctx.mat(H.color);
+  const palo = ctx.malla(new THREE.CylinderGeometry(H.r, H.r * H.ensancha, H.largo + K.r * 0.5, 24), madera);
+  palo.position.y = -K.r - H.largo / 2 + K.r * 0.25;
+  const collar = ctx.malla(new THREE.SphereGeometry(H.collar, 24, 16), madera);
+  collar.scale.y = 0.5; collar.position.y = -radio(0) + 0.01;
+  const pomo = ctx.malla(new THREE.SphereGeometry(H.pomo.r, 28, 18), madera);
+  pomo.scale.set(H.pomo.ancho, H.pomo.alto, 1);
+  const yPomo = -K.r - H.largo;
+  pomo.position.y = yPomo;
+  g.add(palo, collar, pomo);
 
   // Peluca: todos los rulos son rollos de adelante hacia atrás (eje z) con la punta plana al frente
   // y una ranura en espiral sugerida (un aro gris claro), para que se lean como rulos y no como bolitas.
@@ -116,6 +117,6 @@ export function construir(ctx) {
   const F = M.cara, rs = radio(F.sep), sobre = y => Math.sqrt(Math.max(rs ** 2 - y * y, 0));
   ctx.cara(g, { ...F, z: sobre(F.y) - F.r * 0.22, bocaZ: Math.sqrt(Math.max(K.r ** 2 - F.bocaY ** 2, 0)) - 0.004 });
 
-  ctx.patas(g, { y: -K.r * 0.86, ...M.patas });
+  ctx.patas(g, { y: yPomo - H.pomo.r * H.pomo.alto * 0.6, ...M.patas });
   return g;
 }

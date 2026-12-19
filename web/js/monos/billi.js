@@ -4,24 +4,29 @@
    monos3d lo centra, lo encuadra, le pone sombra y lo anima (patas incluidas). */
 
 /* Billi: una boleta de papel. Tira que cuelga de su rollo, levemente curvada, con corte en zigzag de
-   puntas redondeadas abajo; impreso: dos ítems con su precio, separador punteado y el total con un «$».
+   puntas redondeadas abajo. En modo 'papel' (el elegido): papel claro con canto verde, encabezado verde
+   impreso donde va la cara y rollo con el reverso verde; impreso en verde: dos ítems con su precio,
+   separador punteado y el total con un «$».
    Las patas salen de la 2.ª y 4.ª punta del zigzag, como si la boleta caminara sobre sus puntas. */
 export const MEDIDAS = {
-  cuerpo: 'verde',                         // 'verde': papel del color del personaje · 'papel': papel claro con tinta verde
+  cuerpo: 'papel',                         // 'verde': papel del color del personaje · 'papel': papel claro con tinta verde
+  papel: { tinte: 0.03, canto: 0, dorso: 0.1 },   // modo 'papel': tinte = cuánto verde lleva el papel (0 = PAPEL);
+                                           // canto y dorso: oscurecido del verde en el borde y la cara de atrás
+  encabezado: { y: 0.6, alto: 0.64, margen: 0.07, r: 0.08, grosor: 0.012 },   // franja verde impresa bajo el rollo (y: su borde de arriba)
   ancho: 1.26, alto: 1.58, grosor: 0.12, bisel: 0.03, curva: 0.13,
   dientes: 5, diente: 0.15,                // corte de abajo: cantidad y alto de cada diente
   redondeo: { punta: 0.04, valle: 0.025 }, // radio de las puntas y los valles del zigzag (juguete: sin filos)
   rollo: { r: 0.23, sobra: 0.07, z: -0.03, nucleo: 0.34, vuelta: [0.58, 0.7] },   // sobra: asoma a cada lado; nucleo y vuelta: fracciones del radio
   impreso: { ancho: 0.74 },                // ancho de la columna impresa, centrada
   items: [                                 // ítems: y (desde el centro), largo del detalle (izq.) y del precio (der.)
-    { y: -0.1, detalle: 0.36, precio: 0.17 },
-    { y: -0.22, detalle: 0.26, precio: 0.17 }
+    { y: -0.13, detalle: 0.36, precio: 0.17 },
+    { y: -0.245, detalle: 0.26, precio: 0.17 }
   ],
   linea: 0.068,                            // grosor de una línea impresa normal
-  puntos: { y: -0.33, n: 7 },              // separador punteado antes del total (a lo ancho del impreso)
-  total: { y: -0.505, etiqueta: 0.2, monto: 0.27, grueso: 0.105, signo: 0.18, trazo: 0.044, aire: 0.035 },
+  puntos: { y: -0.35, n: 7 },              // separador punteado antes del total (a lo ancho del impreso)
+  total: { y: -0.515, etiqueta: 0.2, monto: 0.27, grueso: 0.105, signo: 0.18, trazo: 0.044, aire: 0.035 },
   // etiqueta: «TOTAL» a la izq.; a la der. «$» + monto grueso; signo: alto del «$»; trazo: grosor de su línea; aire: entre «$» y monto
-  cara: { y: 0.355, sep: 0.25, r: 0.165, bocaY: 0.13 },
+  cara: { y: 0.37, sep: 0.25, r: 0.165, bocaY: 0.13 },
   patas: { sep: 0.252, largo: 0.36, alto: 0.04 }   // sep: bajo la 2.ª y 4.ª punta (= ancho/5); alto: cuánto suben dentro del papel
 };
 
@@ -29,11 +34,14 @@ export function construir(ctx) {
   const { THREE, color } = ctx, { PAPEL } = ctx.colores;
   const M = MEDIDAS, g = new THREE.Group(), w = M.ancho, h = M.alto, k = M.curva;
   const verde = M.cuerpo === 'verde';
-  const papel = ctx.mat(verde ? color : PAPEL);
+  const papel = ctx.mat(verde ? color : mezclar(PAPEL, color, M.papel.tinte));
   const tinta = ctx.mat(verde ? ctx.oscuro(color, 0.68) : color);
-  const rolloMat = ctx.mat(verde ? ctx.oscuro(color, 0.12) : color);
+  const rolloMat = ctx.mat(verde ? ctx.oscuro(color, 0.12) : color);   // por fuera del rollo se ve el reverso
+  const canto = verde ? papel : ctx.mat(ctx.oscuro(color, M.papel.canto));
+  const dorso = verde ? papel : ctx.mat(ctx.oscuro(color, M.papel.dorso));
 
   // Tira de papel: arriba recta (entra al rollo), abajo en zigzag con puntas y valles redondeados.
+  // Materiales: 0 frente, 1 canto (bisel incluido), 2 dorso.
   const x = -w / 2, y = -h / 2, D = M.diente, R0 = M.redondeo;
   const pts = [[x, y + h, 0], [x, y + D, R0.valle]];
   for (let i = 0; i < M.dientes; i++) {
@@ -42,7 +50,17 @@ export function construir(ctx) {
   }
   pts.push([x + w, y + h, 0]);
   const tira = ctx.extruir(poligonoRedondo(THREE, pts), M.grosor, M.bisel, 3);
-  g.add(ctx.malla(ctx.doblar(subdividir(THREE, tira), k), papel));
+  g.add(ctx.malla(ctx.doblar(subdividir(THREE, tira), k), [papel, canto, dorso]));
+
+  // Encabezado: franja verde impresa arriba del papel, bajo el rollo (solo en modo papel).
+  const z0 = M.grosor / 2, E = M.encabezado;
+  let zCara = z0;
+  if (!verde) {
+    const fr = ctx.extruir(ctx.rectRedondo(w - 2 * E.margen, E.alto, E.r), E.grosor, 0, 1);
+    fr.translate(0, E.y - E.alto / 2, z0);
+    g.add(ctx.malla(ctx.doblar(subdividir(THREE, fr, 0.05, false), k), tinta));
+    zCara = z0 + E.grosor / 2;   // la cara va sobre la franja
+  }
 
   // Rollo arriba: cilindro a lo ancho, tapas con la espiral sugerida (anillo + núcleo).
   const R = M.rollo.r, L = w + 2 * M.rollo.sobra;
@@ -61,7 +79,7 @@ export function construir(ctx) {
   }
 
   // Impreso: relieves gordos y aplastados apoyados en la cara frontal (curvados con el papel).
-  const z0 = M.grosor / 2, A = M.impreso.ancho, izq = -A / 2, der = A / 2;
+  const A = M.impreso.ancho, izq = -A / 2, der = A / 2;
   const relieve = geo => { geo.scale(1, 1, 0.45); geo.translate(0, 0, z0); g.add(ctx.malla(ctx.doblar(geo, k), tinta)); };
   const pildora = (largo, grueso, px, py) => {
     const geo = new THREE.CapsuleGeometry(grueso / 2, Math.max(0.001, largo - grueso), 6, 12, 10);
@@ -81,7 +99,7 @@ export function construir(ctx) {
   pildora(T.monto, T.grueso, der - T.monto / 2, T.y);
   pesos(THREE, T.signo, T.trazo, der - T.monto - T.aire - T.signo * 0.2 - T.trazo / 2, T.y).forEach(relieve);
 
-  ctx.cara(g, { ...M.cara, z: z0 });
+  ctx.cara(g, { ...M.cara, z: zCara });
   const { alto, ...patas } = M.patas;
   ctx.patas(g, { ...patas, y: -h / 2 + alto, z: -k * patas.sep ** 2 });
   return g;
@@ -129,27 +147,52 @@ function pesos(THREE, alto, trazo, cx, cy) {
   return geos;
 }
 
+/* Mezcla lineal de dos colores '#rrggbb' (f = 0 → a, f = 1 → b). */
+function mezclar(a, b, f) {
+  const c = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const A = c(a), B = c(b);
+  return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * f).toString(16).padStart(2, '0')).join('');
+}
+
 /* La extrusión deja caras largas sin vértices intermedios y doblar() no puede curvarlas:
-   se parten los triángulos largos en x hasta que ninguna arista horizontal pase de `max`. */
-function subdividir(THREE, geo, max = 0.08) {
-  geo = geo.index ? geo.toNonIndexed() : geo;
+   se parten los triángulos largos en x hasta que ninguna arista horizontal pase de `max`.
+   Con grupos = true conserva los materiales de la extrusión y separa las tapas:
+   0 = tapa del frente (+z), 1 = canto y bisel, 2 = tapa de atrás. */
+function subdividir(THREE, geo, max = 0.08, grupos = true) {
+  geo = geo.index ? geo.toNonIndexed() : geo;   // toNonIndexed conserva los grupos
+  const gs = grupos ? geo.groups : [];
   const p = geo.attributes.position, n = geo.attributes.normal, uv = geo.attributes.uv;
-  const P = [], N = [], U = [];
+  const cubos = [[], [], []].map(() => ({ P: [], N: [], U: [] }));
+  let C = cubos[0];
   const v = (a, i) => [a.getX(i), a.getY(i), a.getZ(i)];
   const mix = (A, B, t) => A.map((c, j) => c + (B[j] - c) * t);
   const tri = (a, b, c) => {
     const l = [[a, b], [b, c], [c, a]].map(([A, B]) => Math.hypot(A.p[0] - B.p[0], A.p[1] - B.p[1], A.p[2] - B.p[2]));
     const m = Math.max(...l), j = l.indexOf(m);
-    if (m <= max) { for (const q of [a, b, c]) { P.push(...q.p); N.push(...q.n); U.push(...q.u); } return; }
-    const [A, B, C] = j === 0 ? [a, b, c] : j === 1 ? [b, c, a] : [c, a, b];
+    if (m <= max) { for (const q of [a, b, c]) { C.P.push(...q.p); C.N.push(...q.n); C.U.push(...q.u); } return; }
+    const [A, B, D] = j === 0 ? [a, b, c] : j === 1 ? [b, c, a] : [c, a, b];
     const M = { p: mix(A.p, B.p, 0.5), n: mix(A.n, B.n, 0.5), u: mix(A.u, B.u, 0.5) };
-    tri(A, M, C); tri(M, B, C);
+    tri(A, M, D); tri(M, B, D);
   };
   for (let i = 0; i < p.count; i += 3) {
     const q = [i, i + 1, i + 2].map(t => ({ p: v(p, t), n: v(n, t), u: uv ? [uv.getX(t), uv.getY(t)] : [0, 0] }));
+    let m = 0;
+    if (gs.length) {
+      const gr = gs.find(G => i >= G.start && i < G.start + G.count);
+      m = gr ? gr.materialIndex : 0;
+      if (m === 0 && q[0].n[2] + q[1].n[2] + q[2].n[2] < 0) m = 2;
+    }
+    C = cubos[m];
     tri(...q);
   }
   const out = new THREE.BufferGeometry();
+  let ini = 0;
+  cubos.forEach((c, m) => {
+    const cnt = c.P.length / 3;
+    if (cnt && gs.length) out.addGroup(ini, cnt, m);
+    ini += cnt;
+  });
+  const P = cubos.flatMap(c => c.P), N = cubos.flatMap(c => c.N), U = cubos.flatMap(c => c.U);
   out.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
   out.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
   out.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));

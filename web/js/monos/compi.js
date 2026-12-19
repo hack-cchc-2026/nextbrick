@@ -8,15 +8,15 @@
    el platillo izquierdo carga dos bloques lima y baja, el derecho carga uno y sube. Cada platillo cuelga
    de tres varillas que se juntan en un gancho bajo la punta del brazo. */
 export const MEDIDAS = {
-  cuerpo: { r: 0.62, alto: 0.8, forma: 2.3, filete: 0.08 },   // campana: radio, alto, forma (2 = cúpula; más = más gorda), canto de abajo
-  cuello: { r: 0.14, alto: 0.06 },                    // botón redondo donde la columna entra al cuerpo
-  columna: { r: 0.075, alto: 0.5 },                   // desde la cima del cuerpo hasta el eje del brazo
-  brazo: { largo: 1.5, r: 0.065, inclina: 0.1 } ,     // inclina: rad; positivo = baja el platillo izquierdo
-  remate: 0.085,                                      // bolitas en las puntas del brazo
-  perilla: 0.11,
-  platillo: { r: 0.27, hondo: 0.12, grosor: 0.03, cuelga: 0.58, hilo: 0.014, gancho: 0.035 },   // cuelga: de la punta del brazo al borde
-  carga: { lado: 0.15, alto: 0.19, bisel: 0.032, hueco: 0.14, izq: 2, der: 1 }, // bloques lima en cada platillo (1 o 2: caben bajo las varillas)
-  cara: { y: 0.42, sep: 0.21, r: 0.16, bocaY: 0.2, boca: 0.12, asienta: 0.8 },   // asienta: 0 = ojos mirando al frente, 1 = según la superficie
+  cuerpo: { r: 0.5, alto: 0.62, forma: 2.3, filete: 0.07 },   // campana: radio, alto, forma (2 = cúpula; más = más gorda), canto de abajo
+  cuello: { r: 0.15, alto: 0.06 },                    // botón redondo donde la columna entra al cuerpo
+  columna: { r: 0.1, alto: 0.34 },                     // desde la cima del cuerpo hasta el eje del brazo
+  brazo: { largo: 1.82, r: 0.1, inclina: 0.08 } ,      // inclina: rad; positivo = baja el platillo izquierdo
+  remate: 0.13,                                       // bolitas en las puntas del brazo
+  perilla: 0.14,
+  platillo: { r: 0.33, hondo: 0.14, grosor: 0.05, cuelga: 0.66, hilo: 0.024, gancho: 0.05 },   // cuelga: de la punta del brazo al borde
+  carga: { lado: 0.18, alto: 0.22, bisel: 0.04, hueco: 0.16, izq: 2, der: 1 }, // bloques lima en cada platillo (1 o 2: caben bajo las varillas)
+  cara: { y: 0.3, sep: 0.165, r: 0.14, bocaY: 0.15, boca: 0.095, asienta: 0.8 },   // asienta: 0 = ojos mirando al frente, 1 = según la superficie
   patas: { sep: 0.26, largo: 0.36 }
 };
 
