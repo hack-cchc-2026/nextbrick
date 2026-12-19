@@ -77,9 +77,10 @@ export default async function cady(t) {
       // cómo ordena los lotes: pesos.frase, solo si parte del criterio no se mide en un lote (el «integral»)
       const pf = k.ini.pesos?.no_aplican?.length ? k.ini.pesos.frase : null, pv = [...dice.querySelectorAll('.crit ~ p')].some(x => x.textContent === k.ini.pesos?.frase);
       check(pf ? pv : !pv, `${etiqueta}: pesos.frase ${pf ? 'a la vista' : 'ausente (todo el criterio se mide en el lote)'}`);
-      const av = r.licitacion?.aviso_region;
-      check(av ? [...dice.querySelectorAll('.pesos')].some(x => x.textContent === av) : !E().textContent.includes('El lote está en la región'),
-        `${etiqueta}: aviso_region ${av ? 'a la vista' : 'ausente (el lote es de la región)'}`);
+      // aviso_region, salvo que la región no tenga lotes: eso ya lo dice lotes.mensaje (un solo aviso, no dos casi iguales)
+      const av = r.licitacion?.aviso_region, vav = av && m.hay_en_region !== false;
+      check(vav ? [...dice.querySelectorAll('.pesos')].some(x => x.textContent === av) : !E().textContent.includes('El lote está en la ') && !(av && E().textContent.includes(av)),
+        `${etiqueta}: aviso_region ${vav ? 'a la vista' : av ? 'callado (ya lo dice el aviso de que no hay lotes en la región)' : 'ausente (el lote es de la región)'}`);
       check(r.licitacion?.id === lic && r.licitacion?.preset === K.presetAct, `${etiqueta}: el resultado es de ${lic} con ${K.presetAct}`);
     } else if (k.sin) {
       check(ctx?.textContent.startsWith('No pude leer la licitación') && !dice.querySelector('.aviso'), `${etiqueta}: dice que no pudo leer la licitación (lo fijo)`);
@@ -138,7 +139,12 @@ export default async function cady(t) {
       check(ini.licitacion.adjudicada && ini.licitacion.adjudicacion_frase === 'Adjudicada a Aqua Montaje.', `/inicio ve la adjudicación: «${ini.licitacion.adjudicacion_frase}»`);
       check(lotes.length < (await cadLotes()).length && lotes.every(l => !l.fuera_de_region), `Sanitarias: solo los ${lotes.length} lotes de su región`);
     }
-    check(E().querySelector('.pesos.una')?.textContent === primeraOracion(await historiaDe(L0)), 'historia del lote en una línea');
+    {
+      // la historia en una línea, sin repetir el veredicto: si parte con «… cabe …», la oración siguiente
+      const hist = await historiaDe(L0), p1 = primeraOracion(hist), una = E().querySelector('.pesos.una')?.textContent;
+      const esperada = /\bcabe\b/i.test(p1) ? primeraOracion(hist.slice(p1.length).trim()) || p1 : p1;
+      check(una === esperada && (!/\bcabe\b/i.test(p1) || !una.includes(p1)), `historia del lote en una línea, sin el veredicto («${una?.slice(0, 60)}»)`);
+    }
     aria('cLote', 'Lote', lotes.map(l => l.id), L0, 'selector de lote');
     check(E().querySelector('.crit .sel-e')?.textContent === 'Lote' && !E().querySelector('.crit .sel-e').classList.contains('oculta'), 'la etiqueta «Lote» se ve');
     {

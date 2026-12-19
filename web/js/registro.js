@@ -2,7 +2,7 @@
    Funciones puras: el estado vive en app.js (S.registro, S.sinonimos) y las frases en frases.js (registroLineas).
    Todo dato pasa por esc(). */
 
-import { esc, registroLineas } from './frases.js';
+import { esc, registroLineas, NADIE } from './frases.js';
 import { MAX_AUTOR } from './api.js';
 
 const VACIO = 'Todavía no hay nada registrado en esta licitación.';
@@ -61,7 +61,7 @@ export function lista(r, ctx) {
     (corte ? `<div class="fu">${lineas.length ? 'Antes de eso: ' : 'Lo último: '}${esc(corte.texto.charAt(0).toLowerCase() + corte.texto.slice(1))} (${esc(cuando(corte.fecha))}${corte.quien ? ` · ${esc(corte.quien)}` : ''}). Lo de antes sigue guardado: <button type="button" data-accion="registro-todo">verlo también</button>.</div>` : '');
 }
 
-export const autorTxt = a => a ? `Listo. Lo que decidas queda a nombre de ${a}.` : 'Listo. Lo que decidas queda «sin nombre».';
+export const autorTxt = a => a ? `Listo. Lo que decidas queda a nombre de ${a}.` : 'Listo. Lo que decidas queda sin nombre.';
 
 /* La escena entera. r: S.registro; ctx: {hallazgos, yo}. El nombre se guarda en el formulario; la lista vive en #regLista. */
 export function escena(r, ctx) {
@@ -72,7 +72,7 @@ export function escena(r, ctx) {
     <form class="quien" data-accion="quien" novalidate><div class="campo"><label class="campo-e" for="rQuien">Decides como</label>
       <input type="text" id="rQuien" maxlength="${MAX_AUTOR}" autocomplete="name" spellcheck="false" value="${esc(ctx.yo)}" aria-describedby="rQuienN"></div>
       <div class="acc"><button type="submit">Guardar</button></div></form>
-    <div class="pesos" id="rQuienN">Lo guardo solo en este navegador y va con cada decisión. Sin nombre, anoto «sin nombre».</div>
+    <div class="pesos" id="rQuienN">Lo guardo solo en este navegador y va con cada decisión. Si lo dejas en blanco, anoto que alguien decidió sin dejar su nombre.</div>
     <p class="fu" id="rQuienOk" role="status"></p>
     <div class="acc"><button class="si" data-accion="salir-registro">Volver →</button></div></div>`;
 }
@@ -92,7 +92,7 @@ export function aprendidos(s, hallazgos = [], yo = '') {
   const aviso = s.aviso ? `<small role="status">${esc(s.aviso)}</small>` : '';
   if (!s.lista.length) return `${t}Todavía nada. Cuando confirmas una partida que no reconocí, la anoto aquí y la próxima vez la reconozco sola.${aviso}`;
   return `${t}<ul class="apr">${s.lista.map(x => {
-    const quien = x.autor === 'sin nombre' ? 'sin nombre' : yo && x.autor === yo ? 'tú' : x.autor;
+    const quien = !x.autor || x.autor === 'sin nombre' ? NADIE : yo && x.autor === yo ? 'tú' : x.autor;
     const pie = [x.partida_nombre, [quien, cuando(x.creado_en)].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
     const acc = s.olvidar === x.id
       ? `<span class="apr-p">¿La olvido? La próxima vez te vuelvo a preguntar.</span><button type="button" data-accion="olvidar-si" data-id="${esc(x.id)}">Sí, olvídala</button> <button type="button" data-accion="olvidar-no" data-id="${esc(x.id)}">No</button>`

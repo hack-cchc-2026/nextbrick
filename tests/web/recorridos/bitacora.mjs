@@ -61,6 +61,8 @@ export default async function bitacora(t) {
     const k = (o = {}) => ({ corrida: null, estado: 'listo', datos: { ultima: null, corridas: [], total: 0, eventos: [] }, error: null, sigue: false, vistas: {}, ...o });
     check(pinta(k()).querySelector('h1').textContent === 'Todavía no revisé esta licitación por mi cuenta.' && div.querySelector('.acc').textContent === 'Volver →'
       && /subas una cotización o llegue una por correo/.test(div.textContent) && !div.querySelector('.aviso'), 'puro: sin corrida dice qué la llena, sin error, y ofrece volver');
+    check(pinta(k(), { ...ctx, adj: 'Aqua Montaje' }).querySelector('h1').textContent === 'No revisé esta licitación por mi cuenta.'
+      && /Se adjudicó a Aqua Montaje/.test(div.textContent) && !/subas una cotización/.test(div.textContent), 'puro: adjudicada y sin corrida, dice qué pasó (no invita a subir)');
     check(pinta(k({ estado: 'cargando', datos: null })).querySelector('h1').textContent === 'Déjame revisar mis notas.', 'puro: mientras busca');
     const err = pinta(k({ estado: 'error', datos: null, error: { message: 'Se cayó.' } }));
     check(err.querySelector('h1').textContent === 'No pude abrir mis notas.' && err.querySelector('.aviso').textContent === 'Se cayó.' && err.querySelector('[data-accion=bitacora]').textContent === 'Reintentar', 'puro: error sin corrida, con Reintentar');

@@ -40,8 +40,12 @@ export function cuerpo(k, ctx) {
       <div class="fu"><button type="button" data-accion="bitacora"${k.corrida ? ` data-corrida="${esc(k.corrida)}"` : ''}>Reintentar</button></div>${salir}`;
   if (!r) {
     const otra = k.corrida && todas.length;
-    return `<div class="cod">${COD}</div><h1>${otra ? 'No encontré esa revisión en mis notas.' : 'Todavía no revisé esta licitación por mi cuenta.'}</h1>
-      <p>${otra ? 'Te cuento las que sí tengo.' : 'Cuando subas una cotización o llegue una por correo, la cuadrilla la revisa sola y aquí te cuento qué hizo cada uno.'}</p>
+    const vacia = ctx.adj ? ['No revisé esta licitación por mi cuenta.',
+      `Se adjudicó a ${ctx.adj} sin que llegara una cotización nueva, y ya no recibe más: no hubo nada que revisar.`]
+      : ['Todavía no revisé esta licitación por mi cuenta.',
+        'Cuando subas una cotización o llegue una por correo, la cuadrilla la revisa sola y aquí te cuento qué hizo cada uno.'];
+    return `<div class="cod">${COD}</div><h1>${otra ? 'No encontré esa revisión en mis notas.' : esc(vacia[0])}</h1>
+      <p>${otra ? 'Te cuento las que sí tengo.' : esc(vacia[1])}</p>
       ${otra ? anteriores(todas, null, k, d, ctx) : ''}${salir}`;
   }
   /* La última ya está en la mano; una anterior se pide aparte y, mientras llega, se cuenta lo que dice la lista. */
