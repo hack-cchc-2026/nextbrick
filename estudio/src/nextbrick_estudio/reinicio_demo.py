@@ -2,12 +2,13 @@
 
     GET  /licitaciones/{id}/reiniciar-demo           si tiene botón y a qué puntos vuelve
     POST /licitaciones/{id}/reiniciar-demo?punto=…   la deja en ese punto (por omisión
-                                                     `antes_correo`)
+                                                     `antes_correo`; en Lota, `sin_licitacion`)
 
 Solo para obras de demo registradas, así una obra real nunca se borra por aquí:
   - las demo de la carpeta (Mirador, Alto Maule) vuelven a su estado inicial con el mismo
     reinicio de `POST /licitaciones/{id}/reiniciar` (el `punto` no cambia nada: hay uno solo);
-  - las obras con respaldos en `ejemplos/<obra>/respaldos/` (hoy «Conjunto Los Coigües") se
+  - las obras con respaldos en `ejemplos/<obra>/respaldos/` (hoy «Conjunto Los Coigües» y la
+    obra real de Lota, 3017-14-LE26) se
     restauran desde el respaldo del punto (`respaldo.restaurar` en modo `reemplazar`, que
     conserva el id: los enlaces y el `[NB:<id>]` de los correos siguen sirviendo).
 Cualquier otra licitación: 404 si no existe, 409 si existe pero no es de demo. Las obras con
@@ -17,13 +18,15 @@ Punto `sin_licitacion` (sin archivo en el manifiesto): BORRA la licitación y lo
 ella (cotizaciones, versiones, decisiones, adjudicación, cierre, invitados) para crearla en vivo
 mandando su itemizado por correo con `[NB:nueva]`. Ese correo no arma una licitación distinta:
 si el adjunto es el itemizado de la demo (`crear_desde_correo`: mismo nombre de archivo que
-`crear_por_correo.archivos` del manifiesto y los mismos códigos que el respaldo), se restaura el
+`crear_por_correo.archivos` del manifiesto y los mismos códigos que el respaldo o, si el
+itemizado no trae códigos como el de Lota, los mismos ítems, descripciones y cantidades), se restaura el
 respaldo de `crear_por_correo.punto` (`cero`) con `origen = correo`. Así queda con el MISMO id,
 nombre, obra, región, presupuesto e invitados, y las cotizaciones con `[NB:<id>]` le llegan.
 
 Antes de restaurar se olvidan los sinónimos aprendidos con las partidas dudosas de la obra
 (`servicio.reiniciar` y la lista `olvidar_sinonimos` del manifiesto), para que la partida
-dudosa vuelva a salir. Los respaldos los genera `scripts/generar_respaldos_coigues.py`
+dudosa vuelva a salir. Los respaldos los generan `scripts/generar_respaldos_coigues.py` y
+`scripts/generar_respaldos_lota.py`
 (deterministas, con la marca de fecha `FECHA_RESPALDO`, que al restaurar pasa a ser «ahora»).
 Repetirlo deja siempre lo mismo. No gasta modelo. Queda un evento `reiniciar_demo` en la
 auditoría. La bandeja de correo no se toca: un correo nuevo trae otro message_id y se procesa.
@@ -58,7 +61,8 @@ PUNTO_SIN_LICITACION = "sin_licitacion"  # sin archivo: borra la licitación
 FECHA_RESPALDO = "2026-12-01T12:00:00+00:00"  # marca fija de los respaldos (-> ahora)
 MANIFIESTO = "demo.json"
 # Obras con respaldos de demo: carpeta con `respaldos/demo.json` y un JSON por punto.
-CARPETAS_DEMO: tuple[Path, ...] = (RAIZ_ESTUDIO / "ejemplos" / "obra-coigues" / "respaldos",)
+CARPETAS_DEMO: tuple[Path, ...] = (RAIZ_ESTUDIO / "ejemplos" / "obra-coigues" / "respaldos",
+                                   RAIZ_ESTUDIO / "ejemplos" / "obra-lota" / "respaldos")
 
 
 class NoEsDemo(RuntimeError):
@@ -108,6 +112,10 @@ def obras_registradas(carpetas: tuple[Path, ...] = CARPETAS_DEMO) -> dict[str, O
     return {o.licitacion_id: o for o in obras if o is not None}
 
 
+def _punto_por_omision(obra: ObraDemo) -> str:
+    return PUNTO_POR_OMISION if PUNTO_POR_OMISION in obra.puntos else next(iter(obra.puntos))
+
+
 def _es_demo_incorporada(s: Servicio, licitacion_id: str) -> bool:
     return respaldo._es_demo(s, licitacion_id)  # de la carpeta, no creada
 
@@ -122,13 +130,14 @@ def _existe(s: Servicio, licitacion_id: str) -> bool:
 
 def disponibilidad(s: Servicio, licitacion_id: str,
                    obras: Mapping[str, ObraDemo] | None = None) -> Json:
-    """Si la licitación tiene el botón y a qué puntos vuelve (nunca lanza por no ser demo)."""
+    """Si la licitación tiene el botón y a qué puntos vuelve (nunca lanza por no ser demo). El
+    punto por omisión es `antes_correo` si la obra lo tiene; si no, el primero del manifiesto
+    (Lota: `sin_licitacion`)."""
     obras = obras_registradas() if obras is None else obras
     obra = obras.get(licitacion_id)
     if obra is not None:
         return {"id": licitacion_id, "disponible": True, "tipo": "respaldo",
-                "punto_por_omision": PUNTO_POR_OMISION if PUNTO_POR_OMISION in obra.puntos
-                else next(iter(obra.puntos)),
+                "punto_por_omision": _punto_por_omision(obra),
                 "puntos": [{"punto": p, "descripcion": obra.descripciones.get(p, "")}
                            for p in obra.puntos]}
     if not _existe(s, licitacion_id):
@@ -220,14 +229,14 @@ def reiniciar_demo(s: Servicio, licitacion_id: str, punto: str | None, autor: st
     punto = (punto or "").strip().lower()
     obra = obras.get(licitacion_id)
     if obra is not None:
-        respuesta = _reiniciar_desde_respaldo(s, obra, punto or PUNTO_POR_OMISION, autor)
+        respuesta = _reiniciar_desde_respaldo(s, obra, punto or _punto_por_omision(obra), autor)
     elif not _existe(s, licitacion_id):
         raise NoEncontrado(f"No existe la licitación {licitacion_id}")
     elif _es_demo_incorporada(s, licitacion_id):
         respuesta = _reiniciar_incorporada(s, licitacion_id, punto or PUNTO_INICIAL, autor)
     else:
         raise NoEsDemo(f"{licitacion_id} no es una obra de demo: «Reiniciar demo» solo sirve "
-                       "para las demo (Mirador, Alto Maule y Conjunto Los Coigües). Para "
+                       "para las demo (Mirador, Alto Maule, Conjunto Los Coigües y Lota). Para "
                        "volver atrás una obra real usa su respaldo.")
     auditoria.registrar(s.repo, licitacion_id=licitacion_id, accion="reiniciar_demo",
                         objetivo=licitacion_id, antes=respuesta["antes"],
@@ -236,8 +245,25 @@ def reiniciar_demo(s: Servicio, licitacion_id: str, punto: str | None, autor: st
     return respuesta
 
 
-def _codigos_itemizado(archivo: str, contenido: bytes) -> frozenset[str]:
-    """Códigos declarados del itemizado adjunto (vacío si no se puede leer)."""
+Firma = frozenset[tuple[str, ...]]
+
+
+def _firma_lineas(lineas: Any) -> Firma:
+    """Lo que identifica un itemizado: sus códigos declarados o, si no trae códigos (como el de
+    Lota, que solo numera ítems), el número de ítem, la descripción y la cantidad de cada fila.
+    Recibe líneas crudas (`leer_itemizado` o `cruda` del respaldo, como mapeo)."""
+    def campo(l: Any, nombre: str) -> Any:
+        return l.get(nombre) if isinstance(l, Mapping) else getattr(l, nombre, None)
+
+    codigos = frozenset((str(c),) for l in lineas if (c := campo(l, "codigo_declarado")))
+    if codigos:
+        return codigos
+    return frozenset((str(campo(l, "item") or ""), str(campo(l, "descripcion") or ""),
+                      str(campo(l, "cantidad"))) for l in lineas)
+
+
+def _firma_itemizado(archivo: str, contenido: bytes) -> Firma:
+    """Firma del itemizado adjunto (vacía si no se puede leer)."""
     try:
         with tempfile.TemporaryDirectory(prefix="nb-demo-") as tmp:
             ruta = Path(tmp) / Path(archivo).name
@@ -247,27 +273,27 @@ def _codigos_itemizado(archivo: str, contenido: bytes) -> frozenset[str]:
         logger.info("No se pudo leer %s para ver si es el itemizado de la demo", archivo,
                     exc_info=True)
         return frozenset()
-    return frozenset(l.codigo_declarado for l in lineas if l.codigo_declarado)
+    return _firma_lineas(lineas)
 
 
-def _codigos_respaldo(datos: Json) -> frozenset[str]:
+def _firma_respaldo(datos: Json) -> Firma:
     itemizado = datos["licitacion"]["definicion"].get("itemizado") or ()
-    return frozenset(p["codigo"] for p in itemizado if p.get("codigo"))
+    return _firma_lineas([p.get("cruda") or {} for p in itemizado])
 
 
 def obra_del_itemizado(archivo: str, contenido: bytes,
                        obras: Mapping[str, ObraDemo] | None = None) -> tuple[ObraDemo, Json] | None:
-    """La obra de demo cuyo itemizado es este adjunto (mismo nombre de archivo y mismos
-    códigos que su respaldo de `crear_por_correo`), con ese respaldo; None si no es de demo."""
+    """La obra de demo cuyo itemizado es este adjunto (mismo nombre de archivo y misma firma
+    que su respaldo de `crear_por_correo`), con ese respaldo; None si no es de demo."""
     obras = obras_registradas() if obras is None else obras
     nombre = Path(archivo).name.lower()
     candidatas = [o for o in obras.values() if o.punto_correo and nombre in o.archivos_correo]
     if not candidatas:
         return None
-    codigos = _codigos_itemizado(archivo, contenido)
+    firma = _firma_itemizado(archivo, contenido)
     for obra in candidatas:
         datos = _leer_respaldo(obra, obra.punto_correo or "")
-        if codigos and codigos == _codigos_respaldo(datos):
+        if firma and firma == _firma_respaldo(datos):
             return obra, datos
     return None
 

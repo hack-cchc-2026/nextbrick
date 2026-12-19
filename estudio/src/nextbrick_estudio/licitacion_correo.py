@@ -10,7 +10,8 @@ catálogo y mismo evento de auditoría. Lo propio del correo:
     «Región: RM», «Región VIII», «Comuna: Talca»); si no, quedan vacías;
   - `origen = correo` y, en su JSON, `correo.id_mensaje`: si el proveedor reintenta el mismo
     mensaje, se devuelve la licitación ya creada en vez de crear otra.
-  - si el itemizado es el de una obra de demo (Coigües: `itemizado-coigues.xlsx`), no se arma
+  - si el itemizado es el de una obra de demo (Coigües: `itemizado-coigues.xlsx`;
+    Lota: `itemizado-lota.xlsx`), no se arma
     otra: `reinicio_demo.crear_desde_correo` restaura su respaldo `cero` con el mismo id.
 """
 
