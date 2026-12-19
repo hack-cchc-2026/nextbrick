@@ -1,0 +1,180 @@
+"""POST/GET/DELETE /licitaciones: crear una licitación desde la web y usarla de punta a punta."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+from conftest import LICITACION
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from nextbrick_estudio import licitaciones_creadas
+from nextbrick_estudio.api import crear_router, crear_servicio_demo
+from nextbrick_estudio.limite import LimitePorIP
+from nextbrick_estudio.modelos import ValorUF
+from nextbrick_estudio.repositorio import RepositorioMemoria
+from openpyxl import Workbook
+
+BASE = "/api/estudio"
+EJEMPLOS = Path(__file__).resolve().parents[1] / "ejemplos"
+ITEMIZADO = EJEMPLOS / "itemizado-ejemplo.csv"
+COTIZACION = EJEMPLOS / "cotizacion-ejemplo.csv"
+DEMO = Path(__file__).resolve().parents[1] / "demo" / "mirador-sanitarias" / "cotizaciones"
+CAMPOS = {"nombre": "Sanitarias Edificio Lircay", "obra": "Edificio Lircay",
+          "region": "8", "especialidad": "Instalaciones sanitarias"}
+
+
+def _cliente(servicio, limite_creaciones: LimitePorIP | None = None) -> TestClient:
+    app = FastAPI()
+    app.include_router(crear_router(lambda: servicio, redactor=lambda: None,
+                                    interprete=lambda: None,
+                                    limite_subidas=LimitePorIP(maximo=100),
+                                    limite_creaciones=limite_creaciones), prefix=BASE)
+    return TestClient(app)
+
+
+@pytest.fixture
+def repo() -> RepositorioMemoria:
+    return RepositorioMemoria()
+
+
+@pytest.fixture
+def cliente(uf: ValorUF, repo: RepositorioMemoria) -> TestClient:
+    return _cliente(crear_servicio_demo(uf=uf, repo=repo))
+
+
+def _crear(cliente: TestClient, nombre_archivo: str = "itemizado.csv",
+           contenido: bytes | None = None, **campos: str):
+    datos = ITEMIZADO.read_bytes() if contenido is None else contenido
+    return cliente.post(f"{BASE}/licitaciones", data={**CAMPOS, **campos},
+                        files={"itemizado": (nombre_archivo, datos, "text/csv")})
+
+
+def _subir(cliente: TestClient, lic: str, oferente: str, archivo: Path = COTIZACION):
+    return cliente.post(f"{BASE}/licitaciones/{lic}/cotizaciones", data={"oferente": oferente},
+                        files={"archivo": (archivo.name, archivo.read_bytes(), "text/csv")})
+
+
+def test_crear_lee_el_itemizado_y_marca_las_dudosas(cliente: TestClient) -> None:
+    r = _crear(cliente)
+    assert r.status_code == 201, r.text
+    lic = r.json()
+    assert lic["id"].startswith("sanitarias-edificio-lircay-")
+    assert (lic["nombre"], lic["region"], lic["demo"], lic["criterio_mandante"]) == (
+        "Sanitarias Edificio Lircay", "08", False, "equilibrado")
+    assert lic["partidas"] == 13 and lic["partidas_dudosas"] == 1
+    assert lic["dudosas"][0]["texto"] == "Tubería sanitaria tipo pesado"
+    codigos = {p["codigo"] for p in lic["itemizado"]}
+    assert {"NB-ALC-PVC-110", "NB-EXC-ZAN-000"} <= codigos  # por descripción y por código
+    # región 08 sin histórico de la empresa: lo dice en vez de inventar un rango
+    assert lic["precios"]["con_historico"] == 0 and lic["precios"]["sin_historico"] == 13
+    assert "Sin histórico" in lic["precios"]["nota"]
+
+
+def test_dos_licitaciones_con_el_mismo_nombre_tienen_ids_distintos(cliente: TestClient) -> None:
+    assert _crear(cliente).json()["id"] != _crear(cliente).json()["id"]
+
+
+def test_listado_trae_demo_y_creadas(cliente: TestClient) -> None:
+    creada = _crear(cliente, criterio_mandante="precio").json()
+    listado = cliente.get(f"{BASE}/licitaciones").json()
+    por_id = {l["id"]: l for l in listado}
+    assert por_id[LICITACION]["demo"] is True
+    assert por_id[creada["id"]]["demo"] is False
+    assert por_id[creada["id"]]["criterio_mandante"] == "precio"
+    assert por_id[creada["id"]]["n_cotizaciones"] == 0
+    assert listado[0]["id"] == LICITACION  # las demo primero
+
+
+def test_flujo_completo_sobre_la_licitacion_creada(cliente: TestClient) -> None:
+    lic = _crear(cliente).json()["id"]
+    url = f"{BASE}/licitaciones/{lic}"
+    assert cliente.get(url).json()["n_cotizaciones"] == 0
+    assert cliente.get(f"{url}/hallazgos").json() == []
+
+    r = _subir(cliente, lic, "Montajes Quebrada Verde")
+    assert r.status_code == 200, r.text
+    assert r.json()["corrida_agente"]["modo"] == "guion"
+    assert _subir(cliente, lic, "Hidro Norte", DEMO / "HN-2291.csv").status_code == 200
+    assert _subir(cliente, lic, "Sanitaria Cordillera",
+                  DEMO / "COT-SC-2026-118.xlsx").status_code == 200
+
+    hallazgos = cliente.get(f"{url}/hallazgos").json()
+    assert hallazgos and all(h["id"].startswith(f"{lic}-") for h in hallazgos)
+    tipos = {h["tipo"] for h in hallazgos}
+    assert "precio_fuera_de_rango" not in tipos  # sin histórico en la región: no hay rango
+    ranking = cliente.get(f"{url}/ranking?preset=precio").json()
+    assert {o["oferente"] for o in ranking["oferentes"]} == {
+        "Montajes Quebrada Verde", "Hidro Norte", "Sanitaria Cordillera"}
+    h = hallazgos[0]
+    decidido = cliente.post(f"{BASE}/hallazgos/{h['id']}/decision",
+                            json={"decision": "descartar"})
+    assert decidido.status_code == 200 and decidido.json()["estado"] == "descartada"
+    assert cliente.post(f"{url}/hallazgos/{h['id']}/consulta").status_code in (200, 422)
+    adj = cliente.post(f"{url}/adjudicacion", json={"oferente": "Hidro Norte"})
+    assert adj.status_code == 200
+    assert cliente.get(url).json()["adjudicacion"]["oferente"] == "Hidro Norte"
+    assert cliente.get(f"{url}/cuadro.xlsx").status_code == 200
+
+
+def test_otra_instancia_ve_la_licitacion_creada(uf: ValorUF, repo: RepositorioMemoria) -> None:
+    """En serverless la crea una instancia y la usa otra: vive en el repositorio."""
+    una = _cliente(crear_servicio_demo(uf=uf, repo=repo))
+    otra = _cliente(crear_servicio_demo(uf=uf, repo=repo))
+    lic = _crear(una).json()["id"]
+    assert otra.get(f"{BASE}/licitaciones/{lic}").status_code == 200
+    assert _subir(otra, lic, "Montajes Quebrada Verde").status_code == 200
+    assert una.get(f"{BASE}/licitaciones/{lic}").json()["n_cotizaciones"] == 1
+
+
+def test_borrar_solo_las_creadas(cliente: TestClient) -> None:
+    lic = _crear(cliente).json()["id"]
+    _subir(cliente, lic, "Montajes Quebrada Verde")
+    assert cliente.delete(f"{BASE}/licitaciones/{lic}").json() == {"ok": True, "id": lic}
+    assert cliente.get(f"{BASE}/licitaciones/{lic}").status_code == 404
+    assert lic not in {l["id"] for l in cliente.get(f"{BASE}/licitaciones").json()}
+    assert cliente.delete(f"{BASE}/licitaciones/{lic}").status_code == 404
+    assert cliente.delete(f"{BASE}/licitaciones/{LICITACION}").status_code == 403
+    assert cliente.get(f"{BASE}/licitaciones/{LICITACION}").status_code == 200
+
+
+def test_itemizado_xlsx_solo_con_codigos(cliente: TestClient, tmp_path: Path) -> None:
+    libro = Workbook()
+    hoja = libro.active
+    for fila in (("Código", "Unidad", "Cantidad"), ("NB-EXC-ZAN-000", "m3", 100),
+                 ("NB-ALC-PVC-110", "m", 50)):
+        hoja.append(fila)
+    ruta = tmp_path / "itemizado.xlsx"
+    libro.save(ruta)
+    r = _crear(cliente, "itemizado.xlsx", ruta.read_bytes(), region="05")
+    assert r.status_code == 201, r.text
+    assert {p["codigo"] for p in r.json()["itemizado"]} == {"NB-EXC-ZAN-000", "NB-ALC-PVC-110"}
+    assert r.json()["precios"]["con_historico"] == 2 and r.json()["precios"]["nota"] is None
+
+
+@pytest.mark.parametrize("campos", [
+    {"nombre": "ab"}, {"nombre": "x" * 121}, {"nombre": "   "}, {"region": "17"},
+    {"region": "RM"}, {"region": ""}, {"criterio_mandante": "barato"}, {"obra": "o" * 200},
+])
+def test_campos_invalidos_dan_400(cliente: TestClient, campos: dict[str, str]) -> None:
+    r = _crear(cliente, **campos)
+    assert r.status_code == 400, r.text
+    assert r.json()["detail"]
+
+
+def test_archivo_invalido(cliente: TestClient) -> None:
+    assert _crear(cliente, "itemizado.pdf").status_code == 400
+    assert cliente.post(f"{BASE}/licitaciones", data=CAMPOS).status_code == 400
+    assert _crear(cliente, contenido=b"").status_code == 400
+    grande = b"a;b\n" * (licitaciones_creadas.MAX_BYTES // 4 + 1)
+    r = _crear(cliente, contenido=grande)
+    assert r.status_code == 413 and "4 MB" in r.json()["detail"]
+    sin_tabla = _crear(cliente, contenido=b"hola;mundo\n1;2\n")
+    assert sin_tabla.status_code == 422
+    assert cliente.get(f"{BASE}/licitaciones").json()[-1]["demo"] is True  # no se guardó nada
+
+
+def test_limite_de_creaciones_por_ip(uf: ValorUF) -> None:
+    cliente = _cliente(crear_servicio_demo(uf=uf), LimitePorIP(maximo=2))
+    assert [_crear(cliente).status_code for _ in range(3)] == [201, 201, 429]
+    assert licitaciones_creadas.MAX_CREACIONES_POR_MINUTO == 5
