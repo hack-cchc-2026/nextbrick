@@ -273,6 +273,15 @@ Licitación desconocida → 404; preset desconocido → 422. Sin `licitacion` na
   precios, la UF y los pesos son los del ejemplo (ficticios); `avisos` dice por qué.
 - En `/comparar` cada fila trae además `region_codigo` y `fuera_de_region`.
 
+#### Errores
+
+`detail` es siempre una frase en español (texto). 404: «No existe la vivienda tipo «x». Las que hay: a, b y c.» o
+«No existe el lote «x». Los que hay: …, y 18 más.» (más de 8 ids: los primeros 8 y cuántos faltan); licitación
+desconocida, «No existe la licitación «x» en el estudio (pasos 01–06).». 422 de pedido inválido (régimen, preset,
+medidas): la frase del motor. 422 de validación (falta un campo, un número que no es número, JSON mal formado), como
+el estudio: `{"detail": "vit: es obligatorio; n: debe ser menor o igual que 20", "errores": [la lista de FastAPI]}`.
+500: «Los datos cargados tienen una forma que no esperaba: …».
+
 #### Regiones en los textos
 
 Todo texto para personas nombra la región por su nombre oficial, con su artículo («Región de Valparaíso», «Región

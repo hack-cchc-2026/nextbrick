@@ -20,6 +20,10 @@ dentro del JSON y el DXF como descarga. Los datos se leen de NEXTBRICK_CAD_DATA 
     GET  /demo                      galería HTML de todas las VIT × lotes (pide los planos a esta API)
     GET  /recorrido                 recorrido guiado y animado (HTML autocontenido, ?paso=N)
 
+Errores: `{"detail": "<una frase en español>"}` con 404 (VIT, lote o licitación que no existe; la frase dice cuáles
+hay), 422 (pedido inválido) o 500 (datos mal formados). Los 422 de validación (falta un campo, un número que no es
+número) traen además `errores`, la lista original de FastAPI, como en el estudio.
+
 `licitacion` (id del estudio, pasos 01–06) y `preset` (criterio de pesos, por omisión «equilibrado»): con ellos el
 pedido usa la región, la UF, los pesos y los precios de ESA licitación (ver `licitacion.py`) y la respuesta trae un
 bloque `licitacion`. Sin `licitacion` todo es como antes (y `preset` solo no hace nada). Licitación desconocida → 404.
@@ -29,17 +33,119 @@ Este módulo no importa `mcp` ni escribe a disco; el DXF, los SVG y la galería 
 
 from __future__ import annotations
 
+import ast
+import re
+from collections.abc import Mapping, Sequence
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Query, Request
-from fastapi.responses import HTMLResponse, Response
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import HTMLResponse, JSONResponse, Response
+from fastapi.routing import APIRoute
 from pydantic import BaseModel, Field
 
 from . import licitacion as L
 from . import servicios as S
 from .datos import ErrorDatos, cargar_datos
+from .formato import num_es
 
-router = APIRouter(tags=["cad"])
+# --------------------------------------------------------------------------- errores en español
+
+MAX_LISTA = 8  # en un 404, cuántos ids se nombran antes de decir «y N más»
+
+_ORIGENES = {"body", "query", "path", "header", "cookie"}
+_NUMERO, _ENTERO = "debe ser un número", "debe ser un número entero"
+_MENSAJES = {
+    "missing": lambda c: "es obligatorio",
+    "greater_than": lambda c: f"debe ser mayor que {num_es(c.get('gt'), 6)}",
+    "greater_than_equal": lambda c: f"debe ser mayor o igual que {num_es(c.get('ge'), 6)}",
+    "less_than": lambda c: f"debe ser menor que {num_es(c.get('lt'), 6)}",
+    "less_than_equal": lambda c: f"debe ser menor o igual que {num_es(c.get('le'), 6)}",
+    "string_type": lambda c: "debe ser texto",
+    "int_type": lambda c: _ENTERO, "int_parsing": lambda c: _ENTERO, "int_from_float": lambda c: _ENTERO,
+    "float_type": lambda c: _NUMERO, "float_parsing": lambda c: _NUMERO, "finite_number": lambda c: _NUMERO,
+    "bool_type": lambda c: "debe ser verdadero o falso", "bool_parsing": lambda c: "debe ser verdadero o falso",
+    "list_type": lambda c: "debe ser una lista", "dict_type": lambda c: "debe ser un objeto",
+    "model_type": lambda c: "debe ser un objeto", "model_attributes_type": lambda c: "debe ser un objeto",
+    "json_invalid": lambda c: "no es un JSON válido", "json_type": lambda c: "no es un JSON válido",
+    "extra_forbidden": lambda c: "no es un campo permitido",
+    "literal_error": lambda c: f"debe ser uno de: {c.get('expected')}",
+    "enum": lambda c: f"debe ser uno de: {c.get('expected')}",
+}
+
+
+def _campo(loc: Sequence[Any]) -> str:
+    """("body", "emplazamiento", "x") → «emplazamiento.x»; ("body",) → «cuerpo»."""
+    texto = ""
+    for p in list(loc[1:] if loc and loc[0] in _ORIGENES else loc):
+        texto += f"[{p}]" if isinstance(p, int) else (f".{p}" if texto else str(p))
+    return texto or "cuerpo"
+
+
+def texto_errores(errores: Sequence[Mapping[str, Any]]) -> str:
+    """Los errores de validación en una línea en español, como el estudio: «campo: problema; campo: problema»."""
+    if not errores:
+        return "Datos inválidos."
+    partes = []
+    for e in errores:
+        armar = _MENSAJES.get(str(e.get("type", "")))
+        msg = armar(e.get("ctx") or {}) if armar else str(e.get("msg", "valor inválido")).removeprefix("Value error, ")
+        campo = "cuerpo" if e.get("type") == "json_invalid" else _campo(e.get("loc") or ())
+        partes.append(f"{campo}: {msg}")
+    return "; ".join(partes)
+
+
+class _RutaEnEspanol(APIRoute):
+    """Un 422 de validación con `detail` en español (una línea) y la lista original de FastAPI en `errores`, como
+    las rutas del estudio. Va en la ruta misma: vale igual con este router montado en la app raíz o solo."""
+
+    def get_route_handler(self):
+        original = super().get_route_handler()
+
+        async def manejar(request: Request):
+            try:
+                return await original(request)
+            except RequestValidationError as exc:
+                errores = list(exc.errors())
+                return JSONResponse(status_code=422, content={"detail": texto_errores(errores),
+                                                              "errores": jsonable_encoder(errores)})
+
+        return manejar
+
+
+def _lista_corta(ids: Sequence[str]) -> str:
+    """«a, b y c»; con más de MAX_LISTA, los primeros y «y N más»."""
+    ids = [str(i) for i in ids]
+    if len(ids) > MAX_LISTA:
+        return f"{', '.join(ids[:MAX_LISTA])} y {len(ids) - MAX_LISTA} más"
+    return ", ".join(ids[:-1]) + (" y " if len(ids) > 1 else "") + ids[-1] if ids else "ninguna"
+
+
+_NO_EXISTE = re.compile(r"No existe (la VIT|el lote) (['\"])(?P<id>.*?)\2\. Disponibles: (?P<lista>\[.*\])\s*$", re.S)
+
+
+def frase_404(e: KeyError) -> str:
+    """El mensaje de un id desconocido como una frase: «No existe la vivienda tipo «x». Las que hay: a, b y c.»
+    (los datos lo traen con la lista de Python; aquí se dice en palabras, y la lista se corta si es larga)."""
+    msg = str(e.args[0]) if e.args else str(e)
+    m = _NO_EXISTE.match(msg)
+    if m:
+        try:
+            ids = [str(x) for x in ast.literal_eval(m.group("lista"))]
+        except (ValueError, SyntaxError):
+            ids = []
+        vit = m.group(1) == "la VIT"
+        que = f"la vivienda tipo «{m.group('id')}»" if vit else f"el lote «{m.group('id')}»"
+        hay = (f" {'Las' if vit else 'Los'} que hay: {_lista_corta(ids)}." if ids
+               else f" No hay {'viviendas tipo cargadas' if vit else 'lotes cargados'}.")
+        return f"No existe {que}.{hay}"
+    if " " not in msg.strip():  # un KeyError pelado («'x'»): se dice qué no se encontró
+        return f"No encontré «{msg.strip(chr(39) + chr(34))}»."
+    return msg
+
+
+router = APIRouter(tags=["cad"], route_class=_RutaEnEspanol)
 
 
 class Emplazamiento(BaseModel):
@@ -90,9 +196,9 @@ def _llamar(fn, *args, **kw):
     try:
         return fn(*args, **kw)
     except KeyError as e:
-        raise HTTPException(status_code=404, detail=e.args[0] if e.args else str(e)) from e
+        raise HTTPException(status_code=404, detail=frase_404(e)) from e
     except ErrorDatos as e:
-        raise HTTPException(status_code=500, detail=f"Datos con forma inesperada: {e}") from e
+        raise HTTPException(status_code=500, detail=f"Los datos cargados tienen una forma que no esperaba: {e}") from e
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e)) from e
 
@@ -131,7 +237,8 @@ def get_inicio(
     la VIT propuesta, los lotes candidatos de su región ordenados, la UF y los pesos que se usarán, y cuántos
     precios son reales y cuántos de ejemplo. Lee de nuevo cada vez (la adjudicación pudo cambiar recién)."""
     if not licitacion:
-        raise HTTPException(status_code=422, detail="Falta el parámetro licitacion (el id de la licitación del estudio).")
+        raise HTTPException(status_code=422, detail="Falta el parámetro licitacion (el id de la licitación del estudio): "
+                                                    "sin él no sé qué licitación abrir.")
     return _llamar(L.inicio, cargar_datos(), licitacion, preset, vit=vit, regimen=regimen)
 
 
@@ -204,7 +311,8 @@ def get_casos() -> dict[str, Any]:
     try:
         return _llamar(correr_casos, cargar_datos())
     except FileNotFoundError as e:
-        raise HTTPException(status_code=404, detail=str(e)) from e
+        archivo = f" ({e.filename})" if getattr(e, "filename", None) else ""
+        raise HTTPException(status_code=404, detail=f"No encuentro el archivo de casos reales{archivo}.") from e
 
 
 _DEMO: dict[tuple[str, str], str] = {}
