@@ -341,3 +341,35 @@ def test_hora_sin_zona_se_lee_en_hora_de_chile_del_dia() -> None:
     assert leer_fecha("2030-07-15T09:30").isoformat() == "2030-07-15T09:30:00-04:00"
     assert leer_fecha("2030-01-15T09:30").isoformat() == "2030-01-15T09:30:00-03:00"
     assert leer_fecha("2030-07-15T09:30:00Z").utcoffset().total_seconds() == 0
+
+
+def test_rut_con_digito_verificador_malo_se_acepta_con_aviso(cliente: TestClient) -> None:
+    r = cliente.post(f"{LIC}/invitados", json=[
+        {"nombre": "Rut Bueno SpA", "rut": "12.345.678-5"},
+        {"nombre": "Rut Malo SpA", "rut": "12.345.678-9"},
+        {"nombre": "Rut K SpA", "rut": "10000013-k"},
+        {"nombre": "Sin Rut SpA"}])
+    assert r.status_code == 201, r.text  # nunca 422 por el dígito
+    por_nombre = {i["nombre"]: i for i in r.json()["invitados"]}
+    assert por_nombre["Rut Bueno SpA"]["rut_valido"] is True
+    assert por_nombre["Rut Malo SpA"]["rut_valido"] is False
+    assert por_nombre["Rut K SpA"]["rut_valido"] is True
+    assert por_nombre["Sin Rut SpA"]["rut_valido"] is None
+    [aviso] = r.json()["avisos_rut"]
+    assert "12.345.678-9" in aviso and "dígito verificador" in aviso
+    listado = cliente.get(f"{LIC}/invitados").json()["invitados"]
+    assert all("rut_valido" in i for i in listado)
+
+
+def test_subir_con_rut_de_digito_malo_no_se_rechaza(cliente: TestClient) -> None:
+    def subir(rut: str | None):
+        datos = {"oferente": "Constructora Rut", **({"rut": rut} if rut else {})}
+        return cliente.post(f"{LIC}/cotizaciones", data=datos, files={
+            "archivo": ("c.csv", COTIZACION.read_bytes(), "text/csv")})
+    malo = subir("12.345.678-9")
+    assert malo.status_code == 200, malo.text
+    assert malo.json()["rut_valido"] is False and "12.345.678-9" in malo.json()["aviso_rut"]
+    bueno = subir("12.345.678-5").json()
+    assert bueno["rut_valido"] is True and bueno["aviso_rut"] is None
+    assert subir(None).json()["rut_valido"] is None
+    assert subir("abc").status_code == 400  # el formato se sigue exigiendo

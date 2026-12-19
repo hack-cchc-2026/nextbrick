@@ -130,6 +130,30 @@ def formatear_rut(rut: str) -> str:
     return f"{int(cuerpo):,}".replace(",", ".") + f"-{dv}"
 
 
+def digito_verificador(cuerpo: str) -> str:
+    """Módulo 11 del RUT chileno: `76123456` -> `0`; 10 es `K` y 11 es `0`."""
+    suma = sum(int(d) * (2 + i % 6) for i, d in enumerate(reversed(cuerpo)))
+    resto = 11 - suma % 11
+    return {11: "0", 10: "K"}.get(resto, str(resto))
+
+
+def rut_valido(rut: str | None) -> bool | None:
+    """Si el dígito verificador calza (None sin RUT o sin forma de RUT). Solo informa: un RUT
+    con el dígito malo no se rechaza (los de la demo son ficticios); queda `rut_valido: false`."""
+    limpio = normalizar_rut(rut)
+    if not rut or not _RUT.match(str(rut).replace(" ", "")):
+        return None
+    return digito_verificador(limpio[:-1]) == limpio[-1]
+
+
+def aviso_rut(rut: str | None) -> str | None:
+    """Advertencia para mostrar si el dígito verificador no calza; None si calza o no hay."""
+    if rut_valido(rut) is not False:
+        return None
+    return (f"El dígito verificador del RUT {rut} no calza: revisa que esté bien escrito "
+            "(se guardó igual).")
+
+
 def validar_rut(rut: str | None) -> str | None:
     """RUT opcional con el mismo formato que piden los invitados; lo devuelve formateado.
     Lanza `DatoInvalido` si no tiene forma de RUT."""
@@ -367,7 +391,8 @@ def _invitados_crudos(servicio: Any, licitacion_id: str) -> tuple[Mapping[str, A
 
 def _vista(inv: Mapping[str, Any], indice: Mapping[str, str]) -> Json:
     est, oferente = _estado_invitado(inv, indice)
-    return {**dict(inv), "estado": est, "oferente_cotizacion": oferente}
+    return {**dict(inv), "estado": est, "oferente_cotizacion": oferente,
+            "rut_valido": rut_valido(inv.get("rut"))}
 
 
 def lista(servicio: Any, licitacion_id: str) -> Json:
@@ -426,8 +451,9 @@ def invitar(servicio: Any, licitacion_id: str, crudos: Sequence[Mapping[str, Any
         nuevo = _nuevo_invitado(iid, v, momento)
         _almacen(servicio).guardar_invitado(licitacion_id, iid, nuevo)
         agregados, usados, claves = [*agregados, nuevo], usados | {iid}, claves | mias
+    avisos = [a for a in (aviso_rut(n.get("rut")) for n in agregados) if a]
     return {**lista(servicio, licitacion_id), "agregados": [a["id"] for a in agregados],
-            "repetidos": repetidos}
+            "repetidos": repetidos, "avisos_rut": avisos}
 
 
 def _invitado(servicio: Any, licitacion_id: str, invitado_id: str) -> Mapping[str, Any]:

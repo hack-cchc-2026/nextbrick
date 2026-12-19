@@ -89,6 +89,14 @@ def _con_codigo_confirmado(alertas: Sequence[Alerta],
                  if a.id in codigos and a.codigo != codigos[a.id] else a for a in alertas)
 
 
+def _sugerido(h: respuestas.Json, sugeridos: Mapping[str, str | None]) -> respuestas.Json:
+    """En las partidas dudosas: `codigo_sugerido`, el que propuso Uni (aunque se confirme
+    con otro, `codigo` dice con cuál quedó)."""
+    if h["tipo"] != TipoAlerta.CODIGO_DUDOSO.value:
+        return {}
+    return {"codigo_sugerido": sugeridos.get(h["id"], h.get("codigo"))}
+
+
 def _aprendido(h: respuestas.Json, aprendidos: Mapping[str, str]) -> respuestas.Json:
     """En las partidas dudosas: el sinónimo ya aprendido para su texto (o None)."""
     if h["tipo"] != TipoAlerta.CODIGO_DUDOSO.value:
@@ -554,11 +562,21 @@ class Servicio:
             respuestas.hallazgo_alerta(a, r, decisiones.get(a.id, "pendiente"))
             for a in condiciones_hallazgos.alertas_condiciones(
                 r, self._recursos.config.condiciones)]
-        aprendidos = self._repo.sinonimos_aprendidos() if any(
-            a.tipo == TipoAlerta.CODIGO_DUDOSO for a in alertas) else {}
-        return [{**h, **_aprendido(h, aprendidos),
+        hay_dudosas = any(a.tipo == TipoAlerta.CODIGO_DUDOSO for a in alertas)
+        aprendidos = self._repo.sinonimos_aprendidos() if hay_dudosas else {}
+        sugeridos = self._codigos_sugeridos(licitacion_id) if hay_dudosas else {}
+        return [{**h, **_aprendido(h, aprendidos), **_sugerido(h, sugeridos),
                  "referencia_publica": precios_publicos.referencia(h.get("codigo"))}
                 for h in de_alertas + de_fichas + de_condiciones]  # respaldo: no toca el ranking
+
+    def _codigos_sugeridos(self, licitacion_id: str) -> dict[str, str | None]:
+        """Id de línea dudosa -> el código que sugirió Uni (el de la lectura, antes de que una
+        persona lo confirmara con otro)."""
+        crudas = list(self._con_cargado(licitacion_id)[1].alertas)
+        if licitacion_id not in self._resultados:
+            datos = self._datos_creada(licitacion_id)
+            crudas += list(creadas.alertas_itemizado(datos)) if datos is not None else []
+        return {a.id: a.codigo for a in crudas if a.tipo == TipoAlerta.CODIGO_DUDOSO}
 
     def condiciones(self, licitacion_id: str) -> respuestas.Json:
         """Cuadro comparativo de condiciones comerciales por oferente (solo lectura)."""

@@ -95,6 +95,8 @@ def _buscar(servicio: Servicio, sinonimo_id: str) -> Json | None:
 
 
 def agregar(servicio: Servicio, texto: str, codigo: str, autor: str) -> Json:
+    """Guarda (o reemplaza) el sinónimo. `reemplazo` es `{antes: código}` si ese texto ya
+    llevaba a otro código, o None si era nuevo (o ya llevaba al mismo)."""
     texto, codigo = (texto or "").strip(), (codigo or "").strip().upper()
     clave = normalizar_texto(texto)
     if not clave:
@@ -108,7 +110,9 @@ def agregar(servicio: Servicio, texto: str, codigo: str, autor: str) -> Json:
     auditoria.registrar(servicio.repo, licitacion_id=None, accion="agregar_sinonimo",
                         objetivo=clave, antes={"codigo": previo}, despues={"codigo": codigo},
                         autor=autor)
-    return next(s for s in listar(servicio)["aprendidos"] if s["texto_normalizado"] == clave)
+    guardado = next(s for s in listar(servicio)["aprendidos"] if s["texto_normalizado"] == clave)
+    reemplazo = {"antes": previo} if previo is not None and previo != codigo else None
+    return {**guardado, "reemplazo": reemplazo}
 
 
 def borrar(servicio: Servicio, sinonimo_id: str, autor: str) -> Json:

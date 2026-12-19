@@ -39,7 +39,9 @@ def cargar(servicio: Servicio, licitacion_id: str, oferente: str, nombre_archivo
     `invitados.LicitacionCerrada` (cerrada o adjudicada: no se reemplaza nada).
 
     `rut` (ya validado) queda en la recepción; sin él, el del invitado que calza con el
-    oferente (si lo tiene). `hallazgos_nuevos` trae solo los que no estaban antes de esta subida.
+    oferente (si lo tiene). `rut_valido` dice si su dígito verificador calza (None sin RUT) y
+    `aviso_rut` lo explica si no calza: no se rechaza. `hallazgos_nuevos` trae solo los que no
+    estaban antes de esta subida.
 
     `reemplazada` sigue diciendo si ya había una cotización de ese oferente; `version` es el
     número de esta y `version_anterior` el de la que regía (None si es la primera). `ronda`
@@ -72,4 +74,5 @@ def cargar(servicio: Servicio, licitacion_id: str, oferente: str, nombre_archivo
             "version_anterior": guardada["version_anterior"],
             "ronda": guardada.get("ronda"),
             "avisos_lectura": list(cot.avisos_lectura),
-            "hallazgos_nuevos": hallazgos, "corrida_agente": corrida}
+            "hallazgos_nuevos": hallazgos, "corrida_agente": corrida,
+            "rut_valido": invitados.rut_valido(rut), "aviso_rut": invitados.aviso_rut(rut)}
