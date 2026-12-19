@@ -234,7 +234,9 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "del asunto (`[NB:<id>]`) o de la dirección `cotizaciones+<id>@`. Si reconoce la "
         "licitación y el oferente, procesa los adjuntos como una cotización; si no, el correo "
         "queda en la bandeja. Si la licitación está cerrada o adjudicada no se carga: queda "
-        "como `error` con motivo «Licitación cerrada: ...». Máx. 20 por minuto por IP.",
+        "como `error` con motivo «Licitación cerrada: ...». Después corre una sola vez el "
+        "agente enfocado en ese oferente (`alcance: \"cotizacion:<oferente>\"`, como la "
+        "subida web; su id en `corrida_agente_id`). Máx. 20 por minuto por IP.",
         e401="Secreto de ingesta inválido.", e422="Correo con formato inválido.", e429=E429,
         e503="Ingesta no configurada (falta INGESTA_SECRETO) o no se pudo procesar."),
     "GET /ingesta/bandeja": _r(

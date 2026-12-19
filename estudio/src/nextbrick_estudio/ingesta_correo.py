@@ -5,7 +5,9 @@ Todo es código (sin modelo):
 - Oferente: el remitente comparado con los oferentes que ya cotizaron en la licitación (por
   nombre o por dominio); si no calza con ninguno, el nombre del remitente (o su dominio).
 - Cada adjunto xlsx/csv/pdf pasa por `carga_cotizacion.cargar`, el mismo camino que la subida
-  desde la web; el agente corre una sola vez por correo, después de cargar los adjuntos.
+  desde la web; el agente corre una sola vez por correo, después de cargar los adjuntos, y
+  enfocado en el oferente que mandó el correo (`agente_foco`, como la subida web): revisa solo
+  su cotización, con tope corto, en vez de rehacer la licitación completa.
 
 Lo que no se puede rutear queda en la bandeja (`ingesta_bandeja`) para que una persona lo
 asigne. Si la licitación está cerrada o adjudicada (la misma regla que da 409 en la subida web,
@@ -221,7 +223,8 @@ def _decodificar(adjunto: Mapping[str, Any]) -> bytes:
 
 
 def _cargar_adjunto(ctx: Contexto, licitacion_id: str, oferente: str,
-                    adjunto: Mapping[str, Any]) -> Json:
+                    adjunto: Mapping[str, Any]) -> tuple[Json, str | None]:
+    """(resumen del adjunto, oferente con que quedó cargada la cotización o None)."""
     resumen = {"nombre": adjunto["nombre"], "tipo": adjunto.get("tipo", "")}
     try:
         contenido = subida.validar_contenido(adjunto["nombre"], _decodificar(adjunto))
@@ -231,12 +234,12 @@ def _cargar_adjunto(ctx: Contexto, licitacion_id: str, oferente: str,
                                             origen="correo")
     except (subida.SubidaInvalida, subida.ArchivoIlegible, carga_cotizacion.ErrorGuardado,
             invitados.LicitacionCerrada) as e:
-        return {**resumen, "estado": "error", "motivo": str(e)}
+        return {**resumen, "estado": "error", "motivo": str(e)}, None
     return {**resumen, "bytes": len(contenido), "estado": "cargado", "motivo": None,
             "partidas_leidas": respuesta["partidas_leidas"],
             "reemplazada": respuesta["reemplazada"],
             "version": respuesta["version"],
-            "hallazgos_nuevos": len(respuesta["hallazgos_nuevos"])}
+            "hallazgos_nuevos": len(respuesta["hallazgos_nuevos"])}, respuesta["oferente"]
 
 
 def _cerrar(registro: Json, estado: Estado, motivo: str | None) -> Json:
@@ -267,7 +270,9 @@ def _procesar(ctx: Contexto, bandeja: Bandeja, registro: Json, licitacion_id: st
             for a in adjuntos]}, "error", f"No se pudo saber el oferente: {e}")
         bandeja.guardar(cerrado, adjuntos)
         return cerrado
-    resumenes = [_cargar_adjunto(ctx, licitacion_id, nombre_oferente, a) for a in adjuntos]
+    cargas = [_cargar_adjunto(ctx, licitacion_id, nombre_oferente, a) for a in adjuntos]
+    resumenes = [r for r, _ in cargas]
+    foco = next((o for _, o in reversed(cargas) if o), nombre_oferente)
     registro = {**registro, "oferente": nombre_oferente, "adjuntos": omitidos + resumenes,
                 "procesado_en": ahora_iso()}
     if not any(r["estado"] == "cargado" for r in resumenes):
@@ -276,7 +281,7 @@ def _procesar(ctx: Contexto, bandeja: Bandeja, registro: Json, licitacion_id: st
         bandeja.guardar(cerrado, adjuntos)
         return cerrado
     corrida = agente.correr_o_cache(ctx.servicio, licitacion_id, True, ctx.redactor,
-                                    ctx.fabrica_motor, canal="correo")
+                                    ctx.fabrica_motor, foco=foco, canal="correo")
     auditoria.correr_agente(ctx.servicio, licitacion_id, corrida, AUTOR_CORREO)
     con_error = [r for r in resumenes if r["estado"] == "error"]
     motivo = ("; ".join(f"{r['nombre']}: {r['motivo']}" for r in con_error)[:1000]

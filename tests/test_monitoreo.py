@@ -132,3 +132,26 @@ def test_volcado_sube_lo_pendiente_y_si_la_base_falla_lo_conserva():
     Volcador(metricas, sano, en_hilo=False).quizas_volcar()
     assert sano.leer("2026-12-19") == {"GET /api/salud": Agregado(1, 0, 10.0, 10.0)}
     assert metricas.pendientes_de("2026-12-19") == {}
+
+
+def test_salud_dice_que_ruta_dio_5xx_y_con_que_tipo_sin_datos_del_pedido(estudio_falso):
+    estudio_falso.get("/api/estudio/licitaciones/1234-56-LE26")
+    estudio_falso.get("/api/estudio/explota")
+    estudio_falso.get("/api/estudio/falla-http")
+    estudio_falso.get("/api/estudio/falla-http")
+    metricas = estudio_falso.get("/api/salud").json()["metricas_hoy"]
+    assert metricas["errores_5xx"] == 3
+    assert metricas["requests"] == 4  # el detalle no suma requests de más
+    assert metricas["detalle_5xx"] == [
+        {"ruta": "GET /api/estudio/falla-http", "status": 503, "tipo": "respuesta", "n": 2},
+        {"ruta": "GET /api/estudio/explota", "status": 500, "tipo": "RuntimeError", "n": 1},
+    ]
+    assert all(not r["ruta"].startswith("5XX") for r in metricas["rutas_lentas"])
+    assert "supersecreta" not in json.dumps(metricas)
+
+
+def test_log_de_la_excepcion_trae_su_tipo(estudio_falso, caplog):
+    with caplog.at_level(logging.INFO, logger="nextbrick.http"):
+        estudio_falso.get("/api/estudio/explota")
+    linea = next(json.loads(r.getMessage()) for r in caplog.records if r.exc_info)
+    assert linea["tipo"] == "RuntimeError" and linea["ruta"] == "/api/estudio/explota"

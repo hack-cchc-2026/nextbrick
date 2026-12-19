@@ -18,7 +18,7 @@ import sys
 import time
 from typing import Any
 
-from api.metricas import Metricas
+from api.metricas import Metricas, clave_5xx
 
 PREFIJO_API = "/api"
 SIN_RUTA = "(sin ruta)"
@@ -89,23 +89,24 @@ class MiddlewareMonitoreo:
                            "headers": [*mensaje.get("headers", []), *_cabeceras_duracion(ms)]}
             await send(mensaje)
 
-        error_id = None
+        error_id, tipo = None, None
         try:
             await self.app(scope, receive, enviar)
-        except Exception:
-            error_id = nuevo_error_id()
+        except Exception as error:
+            error_id, tipo = nuevo_error_id(), type(error).__name__
             logger.error(json.dumps({"evento": "excepcion", "error_id": error_id,
                                      "metodo": scope.get("method"),
-                                     "ruta": plantilla_de_ruta(scope)}), exc_info=True)
+                                     "ruta": plantilla_de_ruta(scope), "tipo": tipo}),
+                         exc_info=True)
             if estado["iniciada"]:
                 raise
             await _responder_500(enviar, error_id)
         finally:
             self._registrar(scope, estado["status"], (time.perf_counter() - inicio) * 1000,
-                            error_id)
+                            error_id, tipo)
 
     def _registrar(self, scope: dict[str, Any], status: int, ms: float,
-                   error_id: str | None) -> None:
+                   error_id: str | None, tipo: str | None = None) -> None:
         if not scope.get("path", "").startswith(PREFIJO_API):
             return
         try:
@@ -116,6 +117,8 @@ class MiddlewareMonitoreo:
                 linea = {**linea, "error_id": error_id}
             logger.info(json.dumps(linea, ensure_ascii=False))
             self._metricas.registrar(f"{metodo} {ruta}", ms, error=status >= 500)
+            if status >= 500:
+                self._metricas.registrar(clave_5xx(metodo, ruta, status, tipo), ms, error=True)
             if self._volcador is not None:
                 self._volcador.quizas_volcar()
         except Exception:

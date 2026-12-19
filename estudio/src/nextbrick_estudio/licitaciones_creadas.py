@@ -20,7 +20,7 @@ import logging
 import re
 import secrets
 import tempfile
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -321,10 +321,12 @@ def _precios(partidas: list[Json], region: str) -> Json:
             if sin else None}
 
 
-def resumen(datos: Mapping[str, Any], recursos: Recursos, n_cotizaciones: int = 0) -> Json:
-    """Fila del listado (`demo: false`)."""
+def resumen(datos: Mapping[str, Any], recursos: Recursos, n_cotizaciones: int = 0,
+            lineas: Sequence[Linea] | None = None) -> Json:
+    """Fila del listado (`demo: false`). `lineas`: el itemizado vigente (con las dudosas que
+    una persona confirmó ya comparables, ver `itemizado_vigente`); sin él, el guardado."""
     lic = datos["licitacion"]
-    lineas = lineas_de(datos)
+    lineas = lineas_de(datos) if lineas is None else lineas
     return {"id": lic["id"], "nombre": lic["nombre"], "obra": lic["obra"],
             "region": lic["region"], "comuna": lic["comuna"], "ficticio": lic["ficticio"],
             "demo": False, "especialidad": datos.get("especialidad"),
