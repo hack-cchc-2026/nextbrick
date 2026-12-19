@@ -8,8 +8,10 @@ Qué hace, en orden:
      `sin_licitacion`: se borran con todo lo que cuelga de ellas, para crearlas en vivo por correo.
   2. Las demo de la carpeta (Mirador, Alto Maule) vuelven a su estado inicial (el reinicio de
      siempre: sin decisiones, adjudicación ni cotizaciones subidas).
-  3. Las licitaciones creadas con `origen = ejemplo` (el kit) se reinician igual que con
-     `POST /licitaciones/{id}/reiniciar`. NUNCA se borran.
+  3. Las licitaciones creadas con `origen = ejemplo` y las del kit (reconocidas por id, prefijo
+     `sanitarias-los-boldos-kit`, o por «(kit)» en el nombre, digan lo que digan en `origen`:
+     en producción el kit de Parque Los Boldos quedó con `origen: web`) se reinician igual que
+     con `POST /licitaciones/{id}/reiniciar`. NUNCA se borran.
   4. Las demás licitaciones creadas (`origen` `correo`, `web` o `api`: las que se crearon durante
      la demo, por ejemplo copias de Lota por correos extra) se BORRAN.
   5. Los correos de la bandeja que apuntaban a una licitación borrada (en 1 o 4) quedan
@@ -38,6 +40,16 @@ logger = logging.getLogger("nextbrick.estudio.reinicio_total")
 Json = dict[str, Any]
 MAX_CORREOS = 5000  # correos de la bandeja que se revisan para archivar
 ORIGEN_PROTEGIDO = "ejemplo"
+# Obras fijas del kit: se reinician aunque su `origen` diga otra cosa (nunca se borran).
+PREFIJOS_KIT: tuple[str, ...] = ("sanitarias-los-boldos-kit", "electricas-los-boldos-kit")
+MARCA_KIT = "(kit)"
+
+
+def _protegida(c: Json) -> bool:
+    """Si la licitación creada es de ejemplo o del kit: se reinicia, no se borra."""
+    nombre = (c.get("nombre") or "").lower()
+    return (c["origen"] == ORIGEN_PROTEGIDO or c["id"].startswith(PREFIJOS_KIT)
+            or MARCA_KIT in nombre)
 
 
 class CuerpoReinicioTotal(BaseModel):
@@ -63,8 +75,8 @@ def _plan(s: Servicio, bandeja: Bandeja) -> Json:
     incorporadas = [{"id": i, "nombre": s.resultado(i).licitacion.nombre,
                      "punto": reinicio_demo.PUNTO_INICIAL}
                     for i in s.ids_licitaciones() if s.es_demo(i)]
-    ejemplo = [{**c, "punto": "inicial"} for c in creadas if c["origen"] == ORIGEN_PROTEGIDO]
-    borrar = [c for c in creadas if c["origen"] != ORIGEN_PROTEGIDO]
+    ejemplo = [{**c, "punto": "inicial"} for c in creadas if _protegida(c)]
+    borrar = [c for c in creadas if not _protegida(c)]
     sin_licitacion = {o["id"] for o in con_respaldo} | {c["id"] for c in borrar}
     archivar = [{"id": c["id"], "licitacion_id": c.get("licitacion_id")}
                 for c in bandeja.listar(MAX_CORREOS)

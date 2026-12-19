@@ -112,3 +112,19 @@ def test_reinicia_borra_archiva_y_se_puede_repetir(cliente: TestClient) -> None:
     d = _ingesta(cliente, gen.correo_nueva("<lota-2@gmail.example>"))
     assert d["licitacion_id"] == LOTA and d["licitacion_creada"], d
     assert len(cliente.get(f"{BASE}/ingesta/bandeja").json()) == 1
+
+
+def test_kit_con_origen_web_se_reinicia_no_se_borra(cliente: TestClient) -> None:
+    """En producción el kit de Parque Los Boldos quedó con `origen: web`: igual se reinicia."""
+    kit = _crear(cliente, "Sanitarias Los Boldos (kit)", "web")
+    assert kit.startswith("sanitarias-los-boldos-kit")
+    r = cliente.post(f"{BASE}/licitaciones/{kit}/cotizaciones", data={"oferente": "Climatérmica"},
+                     files={"archivo": ("cot.xlsx", (COI / "cot-a-climatermica-cautin.xlsx")
+                                        .read_bytes(), "application/octet-stream")})
+    assert r.status_code == 200, r.text
+    vista = cliente.get(f"{BASE}/demo/reiniciar").json()
+    assert kit not in {b["id"] for b in vista["borradas"]}
+    assert {x["id"]: x["punto"] for x in vista["reiniciadas"]}[kit] == "inicial"
+    assert cliente.post(f"{BASE}/demo/reiniciar").status_code == 200
+    assert kit in _ids(cliente)
+    assert cliente.get(f"{BASE}/licitaciones/{kit}").json()["cotizaciones"] == []
