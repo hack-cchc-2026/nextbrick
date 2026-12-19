@@ -7,7 +7,8 @@
    entra a la licitación con ?accion= y hace el mismo clic que la persona. Las pruebas de tests/web no lo cargan. */
 import * as api from './api.js';
 import { CUADRILLA, integranteDe, svg } from './personajes.js';
-import { frasesDe } from './frases.js';
+import { frasesDe, PRESETS, presetTxt, pesosTxt, recomendacion, resumen } from './frases.js';
+import * as cad from './cad.js';
 import * as monos3d from './monos3d.js';
 import * as sub from './subir.js';
 import * as resp from './respuesta.js';
@@ -19,7 +20,8 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 const params = new URLSearchParams(location.search);
 const EN_INICIO = !params.has('licitacion');
 const OBRA = params.get('obra');   // ?obra=<id>: la ficha de una obra, con un apartado por integrante
-const PEND = params.get('p');   // ?obra=<id>&p=<hallazgo>: la página para revisar un pendiente
+const PEND = params.get('p');
+const ETAPA = params.get('etapa');   // ?obra=<id>&etapa=recomendacion|lote: las páginas de Dell y de Cady   // ?obra=<id>&p=<hallazgo>: la página para revisar un pendiente
 const SESION = 'nb.sesion.v1';   // {nombre, empresa}: la sesión de la demo (sin contraseña), en este navegador
 
 const REGIONES = { '01': 'Tarapacá', '02': 'Antofagasta', '03': 'Atacama', '04': 'Coquimbo', '05': 'Valparaíso', '06': "O'Higgins",
@@ -46,6 +48,7 @@ function url(id, accion = null) {
 }
 /* La página para revisar un pendiente (inicio.js, con el aspecto de la ficha). */
 const urlPend = (id, h) => `${urlFicha(id)}&p=${encodeURIComponent(h.id ?? h)}`;
+const urlEtapa = (id, e) => `${urlFicha(id)}&etapa=${e}`;
 function urlFicha(id) {
   const u = new URL(location.href);
   u.search = '';
@@ -181,7 +184,7 @@ function apartado(l, c) {
       <div><h2 id="fi-${c.id}">${esc(c.nombre)}</h2><p>${esc(c.rol)}</p></div>
       ${pend.length ? `<span class="fi-n" aria-label="${plural(pend.length, 'pendiente', 'pendientes')}">${pend.length}</span>` : ''}</header>
     ${cuerpo}
-    <a class="fi-ir" href="${esc(pend.length ? urlPend(l.id, pend[0]) : url(l.id, accion))}">${esc(txt)} →</a>
+    <a class="fi-ir" href="${esc(pend.length ? urlPend(l.id, pend[0]) : c.id === 'dell' ? urlEtapa(l.id, 'recomendacion') + (l.adjudicada ? '' : '#adjudicar') : c.id === 'cady' ? urlEtapa(l.id, 'lote') : url(l.id, accion))}">${esc(txt)} →</a>
   </section>`;
 }
 
@@ -206,9 +209,9 @@ async function pintarFicha(id) {
       <p class="fi-datos">${datos.map(esc).join(' · ')}</p></div>
       <div class="in-acc">${!l.adjudicada ? `<button type="button" class="in-sumar" aria-expanded="false" aria-controls="fiSumar">＋ Sumar cotización</button>` : ''}${api.MOCK ? '' : `<a href="${esc(url(l.id, 'copiar'))}">Copiar</a>`}
       ${l.pendientes ? `<a class="in-si" href="${esc(urlPend(l.id, cola(l)[0]))}">Empezar a revisar →</a>`
-        : `<a class="in-si" href="${esc(url(l.id, l.adjudicada ? 'ver-cady' : 'ver-dell'))}">${l.adjudicada ? 'Ver el lote' : 'Ir a la recomendación'} →</a>`}</div></div>
+        : `<a class="in-si" href="${esc(urlEtapa(l.id, l.adjudicada ? 'lote' : 'recomendacion'))}">${l.adjudicada ? 'Ver el lote' : 'Ir a la recomendación'} →</a>`}</div></div>
     <section id="fiSumar" class="fi-sumar" hidden aria-labelledby="fiSumarT"></section>
-    ${proceso(l.etapa)}
+    ${linea(l)}
     <div class="fi-grid">${CUADRILLA.map(c => apartado(l, c)).join('')}</div>`;
   document.title = `${l.obra || l.nombre} · NextBrick`;
   formularioSumar(l, v);
@@ -316,6 +319,7 @@ async function pintarRevision(id, hid, { releer = true } = {}) {
     return `<li><a class="rv-li${x.id === h.id ? ' ahora' : ''}" href="${esc(urlPend(l.id, x))}" data-p="${esc(x.id)}"${x.id === h.id ? ' aria-current="page"' : ''}><span class="fi-cod">${esc([fx.codigo, x.oferente_corto || x.oferente].filter(Boolean).join(' · '))}</span>${esc(fx.titular)}</a></li>`;
   }).join('');
   v.innerHTML = `<p class="fi-volver"><a href="${esc(urlFicha(l.id))}">← ${esc(l.obra || l.nombre)}</a></p>
+    ${linea(l, 'revision')}
     <div class="rv" style="--ac:${c.color};--af:${c.fondo};--c:${c.color}">
       <aside class="rv-lado fi-ap" aria-label="Pendientes de ${esc(c.nombre)}">
         <header><span class="fi-mono" aria-hidden="true">${svg(c.id)}</span><div><h2>${esc(c.nombre)}</h2><p>${esc(c.rol)}</p></div>
@@ -382,7 +386,7 @@ function pintarRevisado(l) {
       <header><span class="fi-mono" aria-hidden="true">${svg('dell')}</span><div><h2>${esc(dell.nombre)}</h2><p>${esc(dell.rol)}</p></div></header>
       <div class="rv-fin-c"><h1 tabindex="-1">Revisaste todo lo pendiente de esta obra.</h1>
         <p>Con tus decisiones, mi recomendación queda firme. Cuando quieras, adjudicas.</p>
-        <div class="fm-acc"><a class="fm-si" href="${esc(url(l.id, 'ver-dell'))}">Ver la recomendación y adjudicar →</a><a class="fm-saltar" href="${esc(urlFicha(l.id))}">Volver a la ficha</a></div></div>
+        <div class="fm-acc"><a class="fm-si" href="${esc(urlEtapa(l.id, 'recomendacion'))}">Ver la recomendación y adjudicar →</a><a class="fm-saltar" href="${esc(urlFicha(l.id))}">Volver a la ficha</a></div></div>
     </div>`;
   v.querySelector('h1').focus({ preventScroll: true });
 }
@@ -513,6 +517,147 @@ function escucharRevision(v) {
     if (p.get('obra') && p.get('p') && R.l) pintarRevision(R.l.id, p.get('p'), { releer: false });
     else if (p.get('obra')) location.reload();
   });
+}
+
+/* ---------- la línea de tiempo del proceso, cliqueable, en cada página de la obra ---------- */
+
+/* l.etapa: hasta dónde llegó la obra (hecha / ahora); aqui: la página que se está viendo. Cada paso lleva a su página:
+   cotizaciones (el formulario de la ficha), revisión (el primer pendiente), recomendación y adjudicación (Dell), lote (Cady). */
+function linea(l, aqui = null) {
+  const k = ETAPAS.findIndex(e => e.id === l.etapa);
+  const primero = cola(l)[0];
+  const destino = {
+    recepcion: urlFicha(l.id) + '#sumar',
+    revision: primero ? urlPend(l.id, primero) : urlFicha(l.id),
+    recomendacion: urlEtapa(l.id, 'recomendacion'),
+    adjudicacion: urlEtapa(l.id, 'recomendacion') + '#adjudicar',
+    lote: urlEtapa(l.id, 'lote')
+  };
+  return `<nav class="in-proc in-linea" aria-label="Proceso de la obra"><ol>${ETAPAS.map((e, i) => {
+    const cls = [i < k ? 'hecha' : i === k ? 'ahora' : '', e.id === aqui ? 'aqui' : ''].filter(Boolean).join(' ');
+    return `<li class="${cls}"><a href="${esc(destino[e.id])}"${e.id === aqui ? ' aria-current="page"' : ''}><i aria-hidden="true"></i>${esc(e.txt)}</a></li>`;
+  }).join('')}</ol></nav>`;
+}
+
+async function leerObra(id, v, cargando) {
+  v.innerHTML = `<p class="fi-volver"><a href="${esc(urlFicha(id))}">← Ficha de la obra</a></p><div class="in-cab"><h1 tabindex="-1">${esc(cargando)}</h1></div>`;
+  let ls;
+  try { ls = await api.licitaciones(); } catch (e) { v.querySelector('h1').textContent = `No pude leer la obra. ${e?.message || ''}`; return null; }
+  const base = ls.find(x => x.id === id);
+  if (!base) { v.querySelector('h1').textContent = 'No encontré esa obra.'; return null; }
+  return leer(base);
+}
+
+const banda = (c, extra = '') => `<header class="rc-banda"><span class="fi-mono" aria-hidden="true">${svg(c.id)}</span><div><h2>${esc(c.nombre)}</h2><p>${esc(c.rol)}</p></div>${extra}</header>`;
+const PRESET = 'nb.preset';
+const presetActual = () => { try { return sessionStorage.getItem(PRESET) || 'equilibrado'; } catch { return 'equilibrado'; } };
+
+/* ---------- Recomendación y adjudicación (Dell) ---------- */
+
+async function pintarDell(id, { l = null, conf = null, aviso = '' } = {}) {
+  const v = $('#inicio');
+  l ??= await leerObra(id, v, 'Dell está ponderando las ofertas…');
+  if (!l) return;
+  const preset = presetActual();
+  let r;
+  try { r = await api.getRanking(id, preset); } catch (e) { v.querySelector('h1').textContent = `No pude armar la recomendación. ${e?.message || ''}`; return; }
+  const dell = CUADRILLA.find(c => c.id === 'dell'), billi = CUADRILLA.find(c => c.id === 'billi'), archi = CUADRILLA.find(c => c.id === 'archi');
+  const os = [...(r.oferentes || [])].sort((a, b) => a.posicion - b.posicion);
+  const adj = l.adjudicada ? (await api.getLicitacion(id).catch(() => null))?.adjudicacion?.oferente || '' : '';
+  const n = l.pendientes;
+  const quien = api.autor();
+  const clp = x => '$' + Math.round(x).toLocaleString('es-CL');
+  const adjudicacion = l.adjudicada
+    ? `<div class="fm-resp fm-ok">Adjudicado${adj ? ` a ${esc(adj)}` : ''}${quien ? `, a nombre de ${esc(quien)}` : ''}. ${esc(billi.nombre)} guarda los precios en UF de hoy y ${esc(archi.nombre)} registrará aumentos y atrasos al cierre.</div>
+       <div class="fm-acc"><a class="fm-si" href="${esc(urlEtapa(id, 'lote'))}">Siguiente: ¿cabe en el lote? →</a><a class="fm-saltar" href="${esc(api.informe(id, preset))}">Descargar el informe de adjudicación (PDF)</a></div>`
+    : !os.length ? '<p class="rv-det">Todavía no hay ofertas que adjudicar.</p>'
+    : `${n ? `<p class="aviso-pend" role="note"><b>${n === 1 ? 'Queda 1 decisión' : `Quedan ${n} decisiones`} sin revisar.</b> La recomendación puede cambiar cuando las resuelvas. <a href="${esc(urlPend(id, cola(l)[0]))}">Revisarlas primero →</a></p>` : ''}
+       <form class="rc-adj" novalidate>
+         <label for="rcQuien">Oferente a adjudicar</label>
+         <select id="rcQuien">${os.map(o => `<option value="${esc(o.oferente)}"${conf ? (o.oferente === conf ? ' selected' : '') : o.posicion === 1 ? ' selected' : ''}>${esc(o.posicion)}.º · ${esc(o.oferente)}</option>`).join('')}</select>
+         <button type="submit" class="fm-si"${conf ? ' disabled' : ''}>Adjudicar</button>
+       </form>
+       ${conf ? `<div class="conf-adj" role="alertdialog" aria-labelledby="rcConfT"><p id="rcConfT"><b>¿Adjudicar a ${esc(conf)}?</b> Queda registrada${quien ? ` a nombre de ${esc(quien)}` : ''}${n ? ` con ${n === 1 ? '1 decisión pendiente' : `${n} decisiones pendientes`}` : ''}.</p>
+         <div class="fm-acc"><button type="button" class="fm-si" data-adj="si">Sí, adjudicar</button><button type="button" class="fm-no" data-adj="no">Cancelar</button></div></div>` : ''}
+       ${aviso ? `<p class="fm-resp fm-error" role="alert">${esc(aviso)}</p>` : ''}
+       <p class="rc-nota">Adjudicas tú. La cuadrilla no adjudica ni le escribe a ningún oferente.</p>`;
+  v.innerHTML = `<p class="fi-volver"><a href="${esc(urlFicha(id))}">← ${esc(l.obra || l.nombre)}</a></p>
+    ${linea(l, l.adjudicada ? 'adjudicacion' : 'recomendacion')}
+    <div class="rc" style="--ac:${dell.color};--af:${dell.fondo}">
+      <section class="rc-caja fi-ap" aria-labelledby="rcT">
+        ${banda(dell)}
+        <div class="rc-c">
+          <div class="fm-cod">Recomendación para quien adjudica</div>
+          <h1 id="rcT" tabindex="-1">${esc(os.length ? recomendacion(r) : 'Todavía no hay ofertas para recomendar.')}</h1>
+          ${os.length ? `<p class="rv-det">${esc(resumen(r, l.hallazgos || []))}</p>` : ''}
+          <div class="rc-crit" role="group" aria-label="Criterio"><span>¿Qué pesa más en esta obra?</span>${PRESETS.map(p =>
+            `<button type="button" data-preset="${esc(p)}" aria-pressed="${p === preset}">${esc(presetTxt(p))}</button>`).join('')}</div>
+          <ol class="rc-rk">${os.map(o => `<li${o.posicion === 1 ? ' class="uno"' : ''}><span class="rc-p">${esc(o.posicion)}</span>
+              <span class="rc-n"><b>${esc(o.oferente)}</b><small>${esc(o.historial || (o.sin_historia ? 'Sin historia contigo' : ''))}${o.posicion_por_precio !== o.posicion ? ` · era ${esc(o.posicion_por_precio)}.º por precio` : ''}</small></span>
+              <span class="rc-m">${o.ajustado !== o.ofertado ? `<s>${esc(clp(o.ofertado))}</s>` : ''}${esc(clp(o.ajustado))}</span>
+              <span class="rc-pt" aria-label="${esc(o.puntaje)} puntos">${esc(o.puntaje)}</span></li>`).join('')}</ol>
+          <p class="rc-nota">Pesos: ${esc(pesosTxt(r.pesos))}. Monto mostrado: ajustado por cantidad; tachado, el ofertado.</p>
+          ${os.length ? `<p class="rc-desc"><a href="${esc(api.cuadro(id, preset))}">Descargar el cuadro comparativo (Excel)</a></p>` : ''}
+        </div>
+      </section>
+      <section class="rc-caja fi-ap" id="adjudicar" aria-labelledby="rcAdjT">
+        <div class="rc-c"><h2 id="rcAdjT" class="rc-h2">Adjudicación</h2>${adjudicacion}</div>
+      </section>
+    </div>`;
+  document.title = `Recomendación · ${l.obra || l.nombre} · NextBrick`;
+  v.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
+    try { sessionStorage.setItem(PRESET, b.dataset.preset); } catch { /* sigue */ }
+    pintarDell(id, { l });
+  }));
+  v.querySelector('.rc-adj')?.addEventListener('submit', e => { e.preventDefault(); pintarDell(id, { l, conf: v.querySelector('#rcQuien').value }); });
+  v.querySelector('[data-adj=no]')?.addEventListener('click', () => pintarDell(id, { l }));
+  v.querySelector('[data-adj=si]')?.addEventListener('click', async ev => {
+    ev.target.disabled = true;
+    try { await api.adjudicar(id, conf, preset); }
+    catch (e) { return pintarDell(id, { l, aviso: `No pude adjudicar. ${e?.message || ''}` }); }
+    await pintarDell(id);
+    $('#adjudicar')?.scrollIntoView({ block: 'start' });
+  });
+  if (conf) v.querySelector('[data-adj=si]')?.focus();
+  else if (location.hash === '#adjudicar') v.querySelector('#adjudicar')?.scrollIntoView({ block: 'start' });
+  else v.querySelector('h1').focus({ preventScroll: true });
+}
+
+/* ---------- Lote (Cady) ---------- */
+
+async function pintarCady(id) {
+  const v = $('#inicio');
+  const l = await leerObra(id, v, 'Cady está buscando el lote…');
+  if (!l) return;
+  const cady = CUADRILLA.find(c => c.id === 'cady');
+  let cuerpo;
+  if (!l.adjudicada) {
+    cuerpo = `<div class="fm-cod">Después de adjudicar</div><h1 tabindex="-1">Espero la adjudicación para poner la vivienda en el lote.</h1>
+      <p class="rv-det">Cuando adjudiques con Dell, tomo la vivienda adjudicada, la pongo en el lote y reviso el plan regulador, la OGUC y la aprobación Minvu. Te muestro el plano y te dejo descargar el DXF.</p>
+      <div class="fm-acc"><a class="fm-si" href="${esc(urlEtapa(id, 'recomendacion'))}#adjudicar">Ir a adjudicar con Dell →</a></div>`;
+  } else {
+    let ini = null, error = '';
+    try { ini = await api.cadInicio(id, presetActual()); } catch (e) { error = e?.message || ''; }
+    const vit = ini?.proyecto_tipo?.vit;
+    const cands = (ini?.lotes?.candidatos || []).slice(0, 6);
+    cuerpo = !ini ? `<h1 tabindex="-1">No pude buscar el lote.</h1><p class="rv-det">${esc(error)}</p>`
+      : `<div class="fm-cod">La vivienda en el lote</div>
+        <h1 tabindex="-1">${esc(vit ? `¿Dónde cabe «${vit.nombre}»?` : '¿Dónde cabe la vivienda?')}</h1>
+        ${vit ? `<p class="rv-det">${esc([vit.fabricante, vit.pisos ? `${vit.pisos} pisos` : '', vit.unidades ? `${vit.unidades} unidades` : '', vit.sup_edificada_total_m2 ? `${Math.round(vit.sup_edificada_total_m2)} m² edificados` : ''].filter(Boolean).join(' · '))}${vit.ficticio ? ' · ficticia' : ''}.</p>` : ''}
+        ${ini.lotes?.mensaje ? `<p class="rv-det">${esc(ini.lotes.mensaje)}</p>` : ''}
+        <ol class="rc-rk rc-lotes">${cands.map(c => `<li><span class="rc-p">${esc(c.posicion)}</span>
+            <span class="rc-n"><b>${esc(c.nombre)}</b><small>${esc([c.comuna, c.region_nombre].filter(Boolean).join(' · '))}${c.ficticio ? ' · ficticio' : ''}</small></span>
+            <span class="rc-cabe s-${esc(c.semaforo)}">${esc(cad.CABE[c.semaforo] || c.titular || '')}</span></li>`).join('')}</ol>
+        <div class="fm-acc"><a class="fm-si" href="${esc(url(id, 'ver-cady'))}">Ver el plano y la norma con Cady →</a></div>
+        <p class="rc-nota">En el plano eliges la vivienda, el lote y el régimen, ves la verificación de la norma y descargas el DXF.</p>`;
+  }
+  v.innerHTML = `<p class="fi-volver"><a href="${esc(urlFicha(id))}">← ${esc(l.obra || l.nombre)}</a></p>
+    ${linea(l, 'lote')}
+    <div class="rc" style="--ac:${cady.color};--af:${cady.fondo}">
+      <section class="rc-caja fi-ap">${banda(cady)}<div class="rc-c">${cuerpo}</div></section>
+    </div>`;
+  document.title = `Lote · ${l.obra || l.nombre} · NextBrick`;
+  v.querySelector('h1')?.focus({ preventScroll: true });
 }
 
 /* ---------- la entrada: la llegada de la cuadrilla y un login simple ---------- */
@@ -681,7 +826,7 @@ function iniciar() {
   v.setAttribute('aria-label', OBRA ? 'Ficha de la obra' : 'Tus obras');
   $('#escena').after(v);
   escucharRevision(v);
-  const mostrar = () => { document.body.classList.add('en-inicio'); chipSesion(sesion()); OBRA ? (PEND ? pintarRevision(OBRA, PEND) : pintarFicha(OBRA)) : pintar(); };
+  const mostrar = () => { document.body.classList.add('en-inicio'); chipSesion(sesion()); OBRA ? (PEND ? pintarRevision(OBRA, PEND) : ETAPA === 'recomendacion' ? pintarDell(OBRA) : ETAPA === 'lote' ? pintarCady(OBRA) : pintarFicha(OBRA)) : pintar(); };
   const s = sesion();
   if (s?.nombre) { if (api.autor() !== s.nombre) api.fijarAutor(s.nombre); mostrar(); }
   else entrada(mostrar);
