@@ -11,8 +11,10 @@ Regla del código generado (`NB-<ESP>-<MAT>-<NNN>`, la convención del catálogo
        está, sus 3 primeras letras (sin tildes, mayúsculas). «Terminaciones» → TER.
   MAT  las 3 primeras letras de la primera palabra significativa del nombre (se saltan
        artículos y preposiciones). «Cerámica de piso 30x30» → CER.
-  NNN  la primera medida del nombre con 3 dígitos (como la dimensión del base: 110, 075) o
-       000 si no trae; si ese código ya existe, el siguiente número libre.
+  NNN  la primera medida del nombre con 3 dígitos (como la dimensión del base: 110, 075) o,
+       si no trae, el primer correlativo libre desde 001 (el 000 no se genera: en el base
+       es «sin medida» y una partida agregada lo confundía); si ese código ya existe, el
+       siguiente número libre.
 """
 
 from __future__ import annotations
@@ -138,8 +140,8 @@ def generar_codigo(nombre: str, especialidad: str, catalogo: Catalogo, cfg: Conf
                 if p not in _PALABRAS_VACIAS]
     mat = next((p[:3] for p in palabras if len(p) >= 2), "GEN")
     medida = _MEDIDA.search(normalizar_texto(nombre))
-    inicio = int(medida.group()) if medida and int(medida.group()) < 1000 else 0
-    for n in (*range(inicio, 1000), *range(inicio)):
+    inicio = int(medida.group()) if medida and 0 < int(medida.group()) < 1000 else 1
+    for n in (*range(inicio, 1000), *range(1, inicio)):
         codigo = f"NB-{esp}-{mat}-{n:03d}"
         if codigo not in catalogo:
             return codigo

@@ -16,7 +16,7 @@ from __future__ import annotations
 import logging
 import re
 from collections.abc import Mapping, Sequence
-from datetime import date, datetime, timezone
+from datetime import date, datetime, time, timedelta, timezone, tzinfo
 from typing import TYPE_CHECKING, Any
 
 from pydantic import BaseModel, Field
@@ -75,17 +75,31 @@ def abierta_para(repo: Repositorio, licitacion_id: str, clave: str) -> Json | No
     return r
 
 
+FIN_DEL_DIA = time(23, 59, 59)
+_CHILE_RESPALDO = timezone(timedelta(hours=-3))  # sin tzdata: horario de verano
+
+
+def zona_chile() -> tzinfo:
+    try:
+        from zoneinfo import ZoneInfo
+        return ZoneInfo("America/Santiago")
+    except Exception:  # noqa: BLE001 - sin tzdata en el entorno
+        return _CHILE_RESPALDO
+
+
 def _limite(fecha_limite: str) -> datetime:
-    """Fecha límite como datetime UTC (una fecha sola vale hasta el final de ese día)."""
+    """Fecha límite como datetime con zona. Se lee en hora de Chile: una fecha sola vale
+    hasta las 23:59:59 de ese día en Chile, y una fecha con hora sin zona, a esa hora en
+    Chile (no en UTC: el 24 vencía el 24 a las 20:59)."""
     try:
         if len(fecha_limite) == 10:
             d = date.fromisoformat(fecha_limite)
-            return datetime(d.year, d.month, d.day, 23, 59, 59, tzinfo=timezone.utc)
-        dt = datetime.fromisoformat(fecha_limite)
+            return datetime.combine(d, FIN_DEL_DIA, zona_chile())
+        dt = datetime.fromisoformat(fecha_limite.replace("Z", "+00:00"))
     except ValueError as e:
         raise RondaInvalida(f"fecha_limite inválida ({fecha_limite!r}): usa AAAA-MM-DD o "
                             "AAAA-MM-DDTHH:MM") from e
-    return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+    return dt if dt.tzinfo else dt.replace(tzinfo=zona_chile())
 
 
 def fuera_de_plazo(ronda: Mapping[str, Any], ahora: datetime | None = None) -> bool:

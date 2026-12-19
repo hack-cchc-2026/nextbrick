@@ -42,7 +42,8 @@ def cargar(servicio: Servicio, licitacion_id: str, oferente: str, nombre_archivo
     oferente (si lo tiene). `hallazgos_nuevos` trae solo los que no estaban antes de esta subida.
 
     `reemplazada` sigue diciendo si ya había una cotización de ese oferente; `version` es el
-    número de esta y `version_anterior` el de la que regía (None si es la primera).
+    número de esta y `version_anterior` el de la que regía (None si es la primera). `ronda`
+    es el número de la ronda de mejor oferta abierta en que entró esta versión, o None.
 
     El agente revisa solo esta cotización (corrida enfocada, `agente_foco`): así la subida
     responde rápido. Con `correr_agente=False`, `corrida_agente` queda en None (la ingesta corre el agente una
@@ -64,10 +65,11 @@ def cargar(servicio: Servicio, licitacion_id: str, oferente: str, nombre_archivo
     hallazgos = [h for h in servicio.hallazgos(licitacion_id)
                  if h["oferente"] == cot.oferente and h["id"] not in previos]
     corrida = (agente.correr_o_cache(servicio, licitacion_id, True, redactor, fabrica_motor,
-                                     foco=cot.oferente)
+                                     foco=cot.oferente, canal=origen)
                if correr_agente else None)
     return {"oferente": cot.oferente, "partidas_leidas": subida.partidas_leidas(cot),
             "reemplazada": guardada["reemplazada"], "version": guardada["version"],
             "version_anterior": guardada["version_anterior"],
+            "ronda": guardada.get("ronda"),
             "avisos_lectura": list(cot.avisos_lectura),
             "hallazgos_nuevos": hallazgos, "corrida_agente": corrida}
