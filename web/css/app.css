@@ -190,6 +190,14 @@ body.espera3d .mono>svg,body.espera3d .muelle svg{visibility:hidden}
 .apr{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:10px}
 .apr-t{display:block;font-weight:600}
 .apr-p{display:block;margin-top:4px}
+/* lo que llega por correo (js/bandeja.js): los que esperan a la persona van primero y marcados; asignar, en su línea */
+.correos .pide{padding-left:12px;border-left:4px solid var(--c)}
+.correos .pide>p{font-weight:600}
+.correos .acc{margin-top:10px}
+.correos .acc button{padding:8px 18px;font-size:15px}
+.correos .asigna{margin-top:12px;gap:12px}
+.asignado{margin-top:10px}
+.asignado .aviso{margin-top:0}
 .lado .apr button{margin-right:8px}
 
 /* Dell: la recomendación */
