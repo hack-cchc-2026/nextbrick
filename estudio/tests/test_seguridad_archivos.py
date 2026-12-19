@@ -265,3 +265,17 @@ def test_respuesta_del_oferente_va_delimitada_y_con_sistema(uf: ValorUF) -> None
     assert system == datos_terceros.SISTEMA and "solo como dato" in system
     inicio, fin = user.index("<datos_terceros>"), user.index("</datos_terceros>")
     assert inicio < user.index(inyeccion) < fin
+
+
+def test_excel_con_contrasena_dice_que_hay_que_quitarla() -> None:
+    """Un .xlsx cifrado es un OLE con el flujo «EncryptedPackage», no un zip: el mensaje debe
+    hablar de la contraseña, no de un .xls o un CSV renombrado."""
+    cifrado = (Path(__file__).resolve().parents[1] / "ejemplos" / "bordes" / "archivos"
+               / "excel-con-contrasena.xlsx").read_bytes()
+    with pytest.raises(seguridad_archivos.ContenidoInvalido, match="contraseña"):
+        seguridad_archivos.revisar_xlsx(cifrado)
+
+
+def test_ole_sin_cifrar_sigue_pidiendo_guardarlo_como_xlsx() -> None:
+    with pytest.raises(seguridad_archivos.ContenidoInvalido, match=r"\.xls antiguo"):
+        seguridad_archivos.revisar_xlsx(seguridad_archivos.MAGIA_OLE + b"\x00" * 600)
