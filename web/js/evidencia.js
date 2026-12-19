@@ -22,10 +22,13 @@ function barras(h) {
   const filas = h.comparacion || [];
   if (!filas.length) return '';
   const mx = Math.max(...filas.map(f => f.cantidad), 1);
-  const omitio = h.tipo === 'omision' && !filas.some(f => f.oferente === h.oferente);
+  // La API trae al que omitió con omitio: true; si viniera sin él, se agrega al final.
+  const falta = h.tipo === 'omision' && !filas.some(f => f.oferente === h.oferente);
   return `<div class="ev ev-barras">` +
-    filas.map(f => fila(f.oferente_corto || f.oferente, f.cantidad / mx * 100, `${num(f.cantidad)} ${h.unidad}`, f.oferente === h.oferente)).join('') +
-    (omitio ? fila(corto(h), 0, 'no cotizó', true) : '') +
+    filas.map(f => f.omitio
+      ? fila(f.oferente_corto || f.oferente, 0, 'no cotizó', true)
+      : fila(f.oferente_corto || f.oferente, f.cantidad / mx * 100, `${num(f.cantidad)} ${h.unidad}`, f.oferente === h.oferente)).join('') +
+    (falta ? fila(corto(h), 0, 'no cotizó', true) : '') +
     `</div>`;
 }
 

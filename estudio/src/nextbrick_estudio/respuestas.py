@@ -31,7 +31,9 @@ def unidad(u: str | None) -> str | None:
 
 
 def _fuentes(fuentes: Sequence[Fuente]) -> list[Json]:
-    return [f.model_dump() for f in fuentes]
+    """Sin repetidas (varios indicadores citan la misma fuente), en el orden en que aparecen."""
+    unicas = dict.fromkeys((f.texto, f.url) for f in fuentes)
+    return [{"texto": t, "url": u} for t, u in unicas]
 
 
 def _cortos(r: Resultado) -> dict[str, str]:
@@ -50,7 +52,7 @@ def hallazgo_alerta(a: Alerta, r: Resultado, estado: str) -> Json:
     }
     extras: Json = {
         "comparacion": [{"oferente": c.oferente, "oferente_corto": cortos.get(c.oferente, c.oferente),
-                         "cantidad": num(c.cantidad)} for c in a.comparacion]
+                         "cantidad": num(c.cantidad), "omitio": c.omitio} for c in a.comparacion]
         if a.comparacion is not None else None,
         "diferencia_clp": num(a.diferencia_clp), "pu_ofertado": num(a.pu_ofertado),
         "pu_historico_mediana": num(a.pu_historico_mediana),

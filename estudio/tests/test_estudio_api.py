@@ -183,3 +183,16 @@ def test_confirmar_la_partida_dudosa_la_aprende_y_reiniciar_la_olvida(cliente: T
     otra_vez = _dudoso(cliente)
     assert otra_vez["id"] == h["id"]
     assert otra_vez["estado"] == "pendiente" and otra_vez["sinonimo_aprendido"] is None
+
+
+def test_ficha_no_repite_fuentes(cliente: TestClient) -> None:
+    for ficha in (h for h in _hallazgos(cliente) if h["tipo"] == "ficha_proveedor"):
+        textos = [f["texto"] for f in ficha["fuentes"]]
+        assert len(textos) == len(set(textos)), textos
+
+
+def test_omision_trae_al_que_omitio_en_la_comparacion(cliente: TestClient) -> None:
+    om = next(h for h in _hallazgos(cliente) if h["tipo"] == "omision")
+    suyo = [c for c in om["comparacion"] if c["oferente"] == om["oferente"]]
+    assert suyo == [{"oferente": om["oferente"], "oferente_corto": om["oferente_corto"],
+                     "cantidad": 0, "omitio": True}]

@@ -26,9 +26,9 @@
                               + texto_original, confianza, sinonimo_aprendido: null | {texto, texto_normalizado,
                                 codigo, partida_nombre}
        cantidad_baja|_alta    cantidad del oferente / mediana de los demás / unidad
-                              + comparacion: [{oferente, oferente_corto, cantidad}], diferencia_clp
+                              + comparacion: [{oferente, oferente_corto, cantidad, omitio}], diferencia_clp
        omision                null / mediana de los demás / unidad
-                              + comparacion (sin el oferente que omitió), diferencia_clp
+                              + comparacion (incluye al que omitió: cantidad 0, omitio: true), diferencia_clp
        global_sin_desglose    monto del global (CLP) / cantidad que pide el itemizado / unidad del itemizado
        precio_fuera_de_rango  P.U. ofertado / mediana histórica (CLP por unidad) / unidad
                               + pu_ofertado, pu_historico_mediana, contratos_referencia: [obra]
