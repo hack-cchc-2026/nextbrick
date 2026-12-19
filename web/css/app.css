@@ -11,17 +11,18 @@ html,body{height:100%}
 body{margin:0;font-family:var(--texto);font-size:16px;line-height:1.45;color:var(--tinta);background:var(--bg);transition:background-color .5s ease;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
 h1,h2,p{margin:0}
 h1:focus{outline:none}
-button,select{font:inherit;color:inherit;cursor:pointer}
+button{font:inherit;color:inherit;cursor:pointer}
 button:disabled{cursor:default}
-button:focus-visible,select:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}
 
 .top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 28px;font-weight:500;font-size:14.5px}
 .top b{font-family:var(--titulo);font-weight:800;font-size:19px;letter-spacing:-.02em;margin-right:12px}
 .top button{border:0;background:none;text-decoration:underline;font-size:14px;padding:0;margin-left:14px}
 
 /* escena */
-.escena{display:grid;grid-template-columns:minmax(220px,36%) minmax(0,1fr);gap:24px 48px;align-items:center;padding:8px 28px 20px;overflow-y:auto;max-width:1280px;width:100%;margin:0 auto}
-.lado{display:grid;justify-items:center;gap:10px;text-align:center}
+.escena{container-type:size;display:grid;grid-template-columns:minmax(220px,36%) minmax(0,1fr);gap:24px 48px;align-items:center;padding:8px 28px 20px;overflow-y:auto;max-width:1280px;width:100%;margin:0 auto}
+/* El personaje queda fijo y centrado entre la barra de arriba y el muelle, aunque el texto de la derecha sea largo y haga scroll. */
+.lado{display:grid;justify-items:center;align-content:center;gap:10px;text-align:center;position:sticky;top:0;align-self:start;height:calc(100cqh - 28px)}
 /* personaje: .mono es su caja; adentro va el SVG de respaldo o el canvas del 3D */
 .mono>svg,.mono>canvas{display:block;width:100%;height:100%}
 .lado .mono{width:min(260px,26vw);aspect-ratio:1}
@@ -69,7 +70,8 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--tinta);outline
 
 /* referencia pública (SERVIU): respaldo bajo la evidencia, nunca precio de mercado */
 .refpub{border-top:1.5px solid var(--linea);padding-top:10px}
-.refpub summary{cursor:pointer;font-weight:600;font-size:13.5px}
+.refpub summary{cursor:pointer;font-weight:600;font-size:13.5px;list-style:none}
+.refpub summary::-webkit-details-marker{display:none}
 .refpub-f{font-size:13px;font-weight:600;color:var(--suave);margin-top:10px}
 .refpub-r{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;margin-top:6px}
 .refpub-r span{font-weight:600;font-size:17px}
@@ -118,11 +120,9 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--tinta);outline
 .crit button{border:2px solid var(--tinta);border-radius:999px;padding:6px 16px;background:none;font-weight:600;font-size:15px}
 .crit button[aria-pressed=true]{background:var(--tinta);color:var(--bg)}
 .pesos{font-size:13px;color:var(--suave);margin-top:8px;max-width:70ch}
-.acc select{border:2px solid var(--tinta);border-radius:999px;padding:12px 16px;background:none;font-weight:600;font-size:16px;max-width:100%}
 
 /* Cady: la vivienda en el lote. Informa; no pide decisiones */
 .dice h2{font-family:var(--titulo);font-weight:700;font-size:21px;letter-spacing:-.02em;margin-top:28px}
-.crit select{border:2px solid var(--tinta);border-radius:999px;padding:6px 14px;background:none;font-weight:600;font-size:15px;max-width:100%}
 .una{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .plano{margin:0}
 .plano img{display:block;width:100%;max-width:620px;max-height:78vh;object-fit:contain;object-position:left top;margin-top:12px;border-radius:12px;background:var(--blanco)}
@@ -138,6 +138,31 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--tinta);outline
 .chq .uf small{margin-top:0}
 .refpub .chq{border-top:0;margin-top:6px;padding:0}
 
+/* selector (js/selector.js): la píldora de los botones con el valor y un chevron; la lista, fija y por encima de todo */
+.sel{display:inline-flex;align-items:center;gap:8px;min-width:0;max-width:100%}
+.sel-e{flex:none}
+.crit .sel{max-width:min(100%,30rem)}
+.sel-e.oculta{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.sel-b{display:inline-flex;align-items:center;gap:10px;min-width:0;max-width:100%;text-align:left}
+.acc .sel-b{padding:12px 18px 12px 20px;font-size:16px}
+.crit .sel-b{padding:6px 14px 6px 16px}
+.sel-v{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* el chevron, también el de <details>: el del selector apunta abajo, el de <details> a la derecha; giran al abrir */
+.sel-b::after,.refpub>summary::before{content:'';display:inline-block;flex:none;width:.42em;height:.42em;border:solid currentColor;border-width:0 2px 2px 0;transition:transform .15s ease}
+.sel-b::after{transform:translateY(-.12em) rotate(45deg)}
+.sel-b[aria-expanded=true]::after{transform:translateY(.12em) rotate(225deg)}
+.refpub>summary::before{margin-right:.6em;transform:rotate(-45deg)}
+.refpub[open]>summary::before{transform:translateY(-.15em) rotate(45deg)}
+.sel-l{position:fixed;z-index:20;margin:0;padding:6px;list-style:none;max-height:320px;max-width:min(34rem,calc(100vw - 12px));overflow-y:auto;overscroll-behavior:contain;background:var(--blanco);border:2px solid var(--tinta);border-radius:18px;font-size:15px;font-weight:500;line-height:1.3;animation:aparece .12s ease-out}
+.sel-l[hidden]{display:none}
+.sel-l [role=option]{position:relative;padding:8px 14px 8px 30px;border-radius:12px;cursor:pointer;overflow-wrap:anywhere}
+.sel-l [aria-selected=true]{font-weight:700}
+.sel-l [aria-selected=true]::before{content:'';position:absolute;left:12px;top:calc(8px + .65em - 4px);width:8px;height:8px;border-radius:999px;background:currentColor}
+.sel-l [data-activa]{background:var(--c);color:var(--blanco)}
+@keyframes aparece{from{opacity:0}}
+/* .dice entra con un transform: mientras dura, una lista fija se ubicaría respecto de .dice y no de la ventana */
+.dice:has(.sel-l:not([hidden])){animation:none}
+
 /* muelle: la cuadrilla esperando turno */
 .muelle{display:flex;justify-content:center;gap:clamp(6px,2vw,22px);padding:10px 16px 16px;border-top:1.5px solid var(--linea)}
 .muelle .m{border:0;background:none;display:grid;justify-items:center;gap:2px;padding:6px 10px;border-radius:16px;position:relative;font-size:13px;font-weight:600;opacity:.4;transition:opacity .3s,transform .2s}
@@ -148,5 +173,5 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--tinta);outline
 .muelle .m .gl{position:absolute;top:0;right:4px;min-width:22px;height:22px;border-radius:999px;background:var(--tinta);color:#fff;font-size:12px;display:none;align-items:center;justify-content:center;padding:0 6px}
 .muelle .m.pend .gl{display:flex}
 
-@media (max-width:760px){.escena{grid-template-columns:1fr;align-items:start}.lado .mono{width:120px}.lado .nom{font-size:28px}.ev-f{grid-template-columns:96px 1fr auto}.f{grid-template-columns:26px 1fr 44px}.f .m{display:none}}
+@media (max-width:760px){.escena{grid-template-columns:1fr;align-items:start}.lado{position:static;height:auto}.lado .mono{width:120px}.lado .nom{font-size:28px}.ev-f{grid-template-columns:96px 1fr auto}.f{grid-template-columns:26px 1fr 44px}.f .m{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
