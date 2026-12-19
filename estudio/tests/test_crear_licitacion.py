@@ -157,12 +157,29 @@ def test_itemizado_xlsx_solo_con_codigos(cliente: TestClient, tmp_path: Path) ->
 
 @pytest.mark.parametrize("campos", [
     {"nombre": "ab"}, {"nombre": "x" * 121}, {"nombre": "   "}, {"region": "17"},
-    {"region": "RM"}, {"region": ""}, {"criterio_mandante": "barato"}, {"obra": "o" * 200},
+    {"region": "XX"}, {"region": ""}, {"criterio_mandante": "barato"}, {"obra": "o" * 200},
 ])
 def test_campos_invalidos_dan_400(cliente: TestClient, campos: dict[str, str]) -> None:
     r = _crear(cliente, **campos)
     assert r.status_code == 400, r.text
     assert r.json()["detail"]
+
+
+@pytest.mark.parametrize(("region", "codigo"), [
+    ("RM", "13"), ("Región Metropolitana", "13"), ("metropolitana", "13"), ("XIII", "13"),
+    ("13", "13"), ("7", "07"), ("Biobío", "08"), ("V", "05"), ("Región de Ñuble", "16"),
+])
+def test_region_acepta_alias_y_guarda_el_codigo(cliente: TestClient, region: str,
+                                                codigo: str) -> None:
+    r = _crear(cliente, region=region)
+    assert r.status_code == 201, r.text
+    assert r.json()["region"] == codigo
+
+
+def test_region_desconocida_explica_que_acepta(cliente: TestClient) -> None:
+    r = _crear(cliente, region="Región de Narnia")
+    assert r.status_code == 400
+    assert "XIII" in r.json()["detail"] and "01 a 16" in r.json()["detail"]
 
 
 def test_archivo_invalido(cliente: TestClient) -> None:
@@ -175,6 +192,16 @@ def test_archivo_invalido(cliente: TestClient) -> None:
     sin_tabla = _crear(cliente, contenido=b"hola;mundo\n1;2\n")
     assert sin_tabla.status_code == 422
     assert cliente.get(f"{BASE}/licitaciones").json()[-1]["demo"] is True  # no se guardó nada
+
+
+def test_formulario_de_inversion_sin_partidas_de_obra_da_422(cliente: TestClient) -> None:
+    """Planilla de «inversión inicial» de una concesión (solo «ITEM» y «Valor BRUTO», sin unidad
+    ni cantidad): no es un itemizado de obra y se rechaza con 422, sin guardar nada."""
+    contenido = ("ANEXO N°15;;;\nITEMIZADO INVERSIÓN INICIAL;;;\nITEM;;;Valor BRUTO\n"
+                 "Techo exterior policarbonato;;;\nMesón cafetería interior;;;\nTOTAL;;;\n")
+    r = _crear(cliente, contenido=contenido.encode())
+    assert r.status_code == 422 and "encabezado" in r.json()["detail"]
+    assert cliente.get(f"{BASE}/licitaciones").json()[-1]["demo"] is True
 
 
 def test_limite_de_creaciones_por_ip(uf: ValorUF) -> None:

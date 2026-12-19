@@ -73,7 +73,8 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "Las licitaciones de demo (`demo: true`) y las creadas, con su estado."),
     "POST /licitaciones": _r(
         "licitaciones", "Crear una licitación con su itemizado",
-        "Multipart: `nombre`, `obra`, `region` (01-16), `especialidad`, `criterio_mandante` "
+        "Multipart: `nombre`, `obra`, `region` (01-16; también acepta «RM», «XIII» o el nombre, y "
+        "guarda el código), `especialidad`, `criterio_mandante` "
         "(precio, equilibrado, cumplimiento o integral) e `itemizado` (xlsx o csv: código o "
         "descripción, unidad y cantidad; máx. 4 MB y 500 partidas). El itemizado se normaliza "
         "sin modelo; las partidas sin código confiable quedan dudosas. Máx. 5 por minuto por IP. " + AUTOR,
