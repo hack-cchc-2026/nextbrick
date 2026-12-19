@@ -24,8 +24,9 @@ MAX_FILAS_CABECERA = 12  # filas arriba de la tabla donde se busca la razón soc
 MIN_LARGO, MAX_LARGO = 3, 120
 EXTENSIONES = frozenset({".xlsx", ".csv"})
 
-_ETIQUETA = re.compile(
-    r"^\s*(proveedor|empresa|raz[oó]n\s+social|oferente|contratista|subcontratista)\s*[:.\-]?\s*(.*)$", re.IGNORECASE)
+_ETIQUETA = re.compile(  # «Contratista» no: en una cotización suele ser el cliente
+    r"^\s*(proveedor|empresa|raz[oó]n\s+social|oferente|subcontratista)\b\s*[:.\-]?\s*(.*)$",
+    re.IGNORECASE)
 _FORMA_LEGAL = re.compile(
     r"[\s,]+(spa|s\.?p\.?a\.?|ltda\.?|limitada|s\.\s?a\.?|sa|e\.?i\.?r\.?l\.?)\s*$",
     re.IGNORECASE)

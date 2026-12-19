@@ -40,7 +40,8 @@ def cargar(servicio: Servicio, licitacion_id: str, oferente: str, nombre_archivo
 
     `rut` (ya validado) queda en la recepción; sin él, el del invitado que calza con el
     oferente (si lo tiene). `rut_valido` dice si su dígito verificador calza (None sin RUT) y
-    `aviso_rut` lo explica si no calza: no se rechaza. `hallazgos_nuevos` trae solo los que no estaban antes de esta subida.
+    `aviso_rut` lo explica si no calza: no se rechaza. `hallazgos_nuevos` trae solo los que no
+    estaban antes de esta subida.
 
     `reemplazada` sigue diciendo si ya había una cotización de ese oferente; `version` es el
     número de esta y `version_anterior` el de la que regía (None si es la primera). `ronda`
