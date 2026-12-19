@@ -1,0 +1,1493 @@
+{
+ "DELETE /historico/cargado": {
+  "ok": true,
+  "precios_borrados": 12,
+  "proveedores_borrados": 2
+ },
+ "DELETE /licitaciones/{licitacion_id}": {
+  "id": "edificio-de-prueba-763f74",
+  "ok": true
+ },
+ "DELETE /sinonimos/{sinonimo_id}": {
+  "codigo": "NB-RSE-ACE-100",
+  "id": "1ed316c6ef0e",
+  "ok": true,
+  "texto_normalizado": "zanja excavada a mano"
+ },
+ "GET /auditoria": [
+  {
+   "accion": "crear_licitacion",
+   "antes": null,
+   "autor": "sin nombre",
+   "despues": {
+    "archivo_itemizado": "itemizado-ejemplo.csv",
+    "nombre": "Edificio de prueba",
+    "partidas": 13,
+    "region": "07"
+   },
+   "fecha": "2026-12-19T04:28:10+00:00",
+   "licitacion_id": "edificio-de-prueba-763f74",
+   "objetivo": "edificio-de-prueba-763f74"
+  },
+  {
+   "accion": "subir_cotizacion",
+   "antes": {
+    "reemplazada": false
+   },
+   "autor": "sin nombre",
+   "despues": {
+    "archivo": "cotizacion-ejemplo.csv",
+    "hallazgos_nuevos": 2,
+    "partidas_leidas": 15
+   },
+   "fecha": "2026-12-19T04:28:10+00:00",
+   "licitacion_id": "mirador-sanitarias",
+   "objetivo": "Montajes Quebrada Verde"
+  }
+ ],
+ "GET /historico": {
+  "min_registros_historia": 3,
+  "persistencia": "memoria",
+  "precios": {
+   "cargados": 0,
+   "demo": 180,
+   "modo": "sumar",
+   "por_codigo_region": [
+    {
+     "cargados": 0,
+     "codigo": "NB-ALC-PVC-075",
+     "demo": 5,
+     "partida_nombre": "Cañería PVC 75 mm alcantarillado",
+     "region": "05",
+     "suficiente": true,
+     "total": 5
+    },
+    {
+     "cargados": 0,
+     "codigo": "NB-ALC-PVC-075",
+     "demo": 1,
+     "partida_nombre": "Cañería PVC 75 mm alcantarillado",
+     "region": "13",
+     "suficiente": false,
+     "total": 1
+    }
+   ],
+   "uf_aproximada": false,
+   "vigentes": 180
+  },
+  "proveedores": {
+   "cargados": 0,
+   "demo": 7,
+   "lista": [
+    {
+     "contratos": 3,
+     "nombre": "Sanitaria Cordillera",
+     "origen": "demo",
+     "ppc": 86,
+     "rut": "76.111.111-1"
+    },
+    {
+     "contratos": 3,
+     "nombre": "Redes del Pacífico",
+     "origen": "demo",
+     "ppc": 64,
+     "rut": "76.333.333-3"
+    }
+   ],
+   "modo": "sumar"
+  }
+ },
+ "GET /ingesta/bandeja": [
+  {
+   "adjuntos": [
+    {
+     "estado": "pendiente",
+     "nombre": "cotizacion.csv",
+     "tipo": "text/csv"
+    }
+   ],
+   "asunto": "Cotización",
+   "corrida_agente_id": null,
+   "estado": "sin_licitacion",
+   "fecha": "",
+   "id": "23d6094606584b47",
+   "id_mensaje": null,
+   "licitacion_id": null,
+   "motivo": "El correo no trae el código de la licitación ([NB:<id>] en el asunto o cotizaciones+<id>@ en la dirección).",
+   "oferente": null,
+   "procesado_en": null,
+   "recibido_en": "2026-12-19T04:28:10+00:00",
+   "remitente": "ventas@desconocido.cl"
+  }
+ ],
+ "GET /licitaciones": [
+  {
+   "adjudicada": false,
+   "comuna": "Valparaíso",
+   "creada_en": null,
+   "criterio_mandante": "equilibrado",
+   "demo": true,
+   "especialidad": null,
+   "ficticio": true,
+   "id": "mirador-sanitarias",
+   "n_cotizaciones": 5,
+   "nombre": "Sanitarias",
+   "obra": "Mirador del Puerto",
+   "partidas": 15,
+   "partidas_dudosas": 0,
+   "region": "05"
+  },
+  {
+   "adjudicada": false,
+   "comuna": "Talca",
+   "creada_en": null,
+   "criterio_mandante": "equilibrado",
+   "demo": true,
+   "especialidad": null,
+   "ficticio": true,
+   "id": "alto-maule-electricas",
+   "n_cotizaciones": 4,
+   "nombre": "Eléctricas",
+   "obra": "Alto Maule",
+   "partidas": 15,
+   "partidas_dudosas": 0,
+   "region": "07"
+  }
+ ],
+ "GET /licitaciones/{licitacion_id}": {
+  "adjudicacion": null,
+  "comuna": "Valparaíso",
+  "cotizaciones": [
+   {
+    "archivo": "COT-SC-2026-118.xlsx",
+    "avisos_lectura": [],
+    "hash": "b26f09032590817fdaef4ebad4798cdf97f0d6ef1a9dda09e548af9695bec8df",
+    "lineas_dudosas": 0,
+    "n_lineas": 16,
+    "neto_ofertado": 172815290,
+    "oferente": "Sanitaria Cordillera",
+    "oferente_corto": "Cordillera",
+    "recibido_en": "2026-12-15T09:12:00-03:00",
+    "rut": "76.111.111-1",
+    "total_declarado": 172815290
+   },
+   {
+    "archivo": "HN-2291.csv",
+    "avisos_lectura": [],
+    "hash": "e4c3d0addb459c73d3d6ffd87a9f58ec50f3dc54b63c3a3324821e862d1af491",
+    "lineas_dudosas": 0,
+    "n_lineas": 16,
+    "neto_ofertado": 199762430,
+    "oferente": "Hidro Norte",
+    "oferente_corto": "Hidro Norte",
+    "recibido_en": "2026-12-15T11:40:00-03:00",
+    "rut": "77.222.222-2",
+    "total_declarado": 199762430
+   }
+  ],
+  "ficticio": true,
+  "id": "mirador-sanitarias",
+  "n_cotizaciones": 5,
+  "nombre": "Sanitarias",
+  "obra": "Mirador del Puerto",
+  "pasos": {
+   "02": "listo",
+   "03": "listo",
+   "04": "listo",
+   "05": "listo",
+   "06": "listo"
+  },
+  "region": "05",
+  "uf_del_dia": {
+   "fecha": "2026-12-18",
+   "ficticio": true,
+   "fuente": {
+    "texto": "Valor fijo de respaldo (UF del 18-12-2026 copiada a mano), usado solo si mindicador.cl no responde",
+    "url": null
+   },
+   "valor_clp": 41574.08
+  }
+ },
+ "GET /licitaciones/{licitacion_id}/agente": {
+  "aviso": null,
+  "aviso_modelo": null,
+  "corrida_id": "067d09b3f160",
+  "creada_en": "2026-12-19T04:28:10+00:00",
+  "desde_cache": true,
+  "duracion_s": 0.0,
+  "licitacion_id": "mirador-sanitarias",
+  "llamadas_modelo": 0,
+  "llamadas_redactor": 0,
+  "modelo": null,
+  "modo": "guion",
+  "pasos": [
+   {
+    "argumentos": {
+     "licitacion_id": "mirador-sanitarias"
+    },
+    "herramienta": "listar_cotizaciones",
+    "n": 1,
+    "pensamiento_corto": "Parto viendo quiénes cotizaron",
+    "personaje": "uni",
+    "resultado": {
+     "cotizaciones": [
+      {
+       "archivo": "COT-SC-2026-118.xlsx",
+       "corto": "Cordillera",
+       "neto_ofertado_clp": 172815290.0,
+       "oferente": "Sanitaria Cordillera"
+      },
+      {
+       "archivo": "HN-2291.csv",
+       "corto": "Hidro Norte",
+       "neto_ofertado_clp": 199762430.0,
+       "oferente": "Hidro Norte"
+      }
+     ],
+     "licitacion": "mirador-sanitarias",
+     "obra": "Mirador del Puerto",
+     "region": "05"
+    },
+    "resultado_resumido": "6 cotizaciones en mirador-sanitarias"
+   },
+   {
+    "argumentos": {
+     "licitacion_id": "mirador-sanitarias",
+     "oferente": "Sanitaria Cordillera"
+    },
+    "herramienta": "leer_cotizacion",
+    "n": 2,
+    "pensamiento_corto": "Leo la cotización de Sanitaria Cordillera",
+    "personaje": "uni",
+    "resultado": {
+     "archivo": "COT-SC-2026-118.xlsx",
+     "avisos_lectura": [],
+     "cuadra": true,
+     "lineas_dudosas": [],
+     "n_lineas": 16,
+     "neto_ofertado_clp": 172815290.0,
+     "oferente": "Sanitaria Cordillera",
+     "tolerancia_pct": 1.0,
+     "total_declarado_clp": 172815290.0
+    },
+    "resultado_resumido": "Sanitaria Cordillera: 16 líneas, neto $172.815.290, cuadra, 0 dudosas"
+   }
+  ],
+  "preguntas": [
+   {
+    "estado": "pendiente",
+    "hallazgo_id": "mirador-sanitarias-codigo_dudoso-aqua-montaje-nb-alc-pvc-075-2523e96b",
+    "personaje": "uni",
+    "pregunta": "¿«Tubería sanitaria tipo pesado» corresponde a NB-ALC-PVC-075?"
+   }
+  ],
+  "proveedor": null,
+  "recomendacion": "Con el preset equilibrado, Sanitaria Cordillera queda primero (100 pts). Antes de decidir, resuelve las preguntas pendientes y las consultas a los oferentes. La adjudicación es tuya.",
+  "resumen": "Revisé 6 cotizaciones: 8 alertas del paso 04 y 1 líneas dudosas. Todas las cifras salen de las herramientas.",
+  "terminado_por": "terminar"
+ },
+ "GET /licitaciones/{licitacion_id}/auditoria": [
+  {
+   "accion": "subir_cotizacion",
+   "antes": {
+    "reemplazada": false
+   },
+   "autor": "sin nombre",
+   "despues": {
+    "archivo": "cotizacion-ejemplo.csv",
+    "hallazgos_nuevos": 2,
+    "partidas_leidas": 15
+   },
+   "fecha": "2026-12-19T04:28:10+00:00",
+   "licitacion_id": "mirador-sanitarias",
+   "objetivo": "Montajes Quebrada Verde"
+  },
+  {
+   "accion": "correr_agente",
+   "antes": null,
+   "autor": "sin nombre",
+   "despues": {
+    "corrida_id": "067d09b3f160",
+    "modo": "guion"
+   },
+   "fecha": "2026-12-19T04:28:10+00:00",
+   "licitacion_id": "mirador-sanitarias",
+   "objetivo": "067d09b3f160"
+  }
+ ],
+ "GET /licitaciones/{licitacion_id}/consultas": [
+  {
+   "actualizado_en": "2026-12-19T04:28:10+00:00",
+   "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
+   "borrador": {
+    "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
+    "creado_en": "2026-12-19T04:28:10+00:00",
+    "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
+    "generado_por": "plantilla"
+   },
+   "canal": "manual",
+   "codigo": "NB-ALC-PVC-075",
+   "creado_en": "2026-12-19T04:28:10+00:00",
+   "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
+   "enviada_en": "2026-12-19T04:28:10+00:00",
+   "envio": {
+    "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
+    "canal": "manual",
+    "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
+    "enviada_en": "2026-12-19T04:28:10+00:00"
+   },
+   "estado": "respondida",
+   "hallazgo_id": "mirador-sanitarias-codigo_dudoso-aqua-montaje-nb-alc-pvc-075-2523e96b",
+   "hallazgo_vigente": true,
+   "licitacion_id": "mirador-sanitarias",
+   "oferente": "Aqua Montaje",
+   "origen": {
+    "archivo": "AM_presup_v2.xlsx",
+    "fila": 6,
+    "hoja": "Detalle"
+   },
+   "partida_nombre": "Cañería PVC 75 mm alcantarillado",
+   "pu_original": null,
+   "respuestas": [
+    {
+     "adjunta_partida": false,
+     "aviso_modelo": null,
+     "correccion": null,
+     "motivo_propuesta": null,
+     "propone_resuelto": null,
+     "recibida_en": "2026-12-19T04:28:10+00:00",
+     "resumen": "Revisamos la cantidad: corresponde a lo del plano.",
+     "resumen_por": "texto",
+     "texto": "Revisamos la cantidad: corresponde a lo del plano."
+    }
+   ],
+   "tipo": "codigo_dudoso",
+   "ultima_respuesta": {
+    "adjunta_partida": false,
+    "aviso_modelo": null,
+    "correccion": null,
+    "motivo_propuesta": null,
+    "propone_resuelto": null,
+    "recibida_en": "2026-12-19T04:28:10+00:00",
+    "resumen": "Revisamos la cantidad: corresponde a lo del plano.",
+    "resumen_por": "texto",
+    "texto": "Revisamos la cantidad: corresponde a lo del plano."
+   },
+   "unidad": "ML",
+   "valor_original": 1394
+  }
+ ],
+ "GET /licitaciones/{licitacion_id}/contexto-cad": {
+  "adjudicacion": {
+   "fecha": "2026-12-19T04:28:10+00:00",
+   "oferente": "Sanitaria Cordillera",
+   "oferente_corto": "Cordillera",
+   "preset": "equilibrado"
+  },
+  "licitacion": {
+   "comuna": "Valparaíso",
+   "id": "mirador-sanitarias",
+   "nombre": "Sanitarias",
+   "region": "05"
+  },
+  "pesos_mandante": {
+   "cadena_de_valor": 44,
+   "medio_ambiente": 5,
+   "productividad": 40,
+   "seguridad": 5,
+   "trabajadores": 6
+  },
+  "precios_uf": [
+   {
+    "codigo_nb": "NB-EXC-ZAN-000",
+    "fecha": "2026-05-15",
+    "ficticio": true,
+    "fuentes": [
+     {
+      "texto": "Contrato de subcontrato cerrado · Condominio Los Aromos, 2024-03-15 (dato sintético)",
+      "url": null
+     },
+     {
+      "texto": "Contrato de subcontrato cerrado · Torre Bahía, 2025-04-15 (dato sintético)",
+      "url": null
+     }
+    ],
+    "historia_insuficiente": false,
+    "n_registros": 5,
+    "nota": null,
+    "region": "05",
+    "uf_por_unidad": 0.3413,
+    "unidad": "m3"
+   },
+   {
+    "codigo_nb": "NB-REL-ZAN-000",
+    "fecha": "2026-05-15",
+    "ficticio": true,
+    "fuentes": [
+     {
+      "texto": "Contrato de subcontrato cerrado · Condominio Los Aromos, 2024-03-15 (dato sintético)",
+      "url": null
+     },
+     {
+      "texto": "Contrato de subcontrato cerrado · Torre Bahía, 2025-04-15 (dato sintético)",
+      "url": null
+     }
+    ],
+    "historia_insuficiente": false,
+    "n_registros": 5,
+    "nota": null,
+    "region": "05",
+    "uf_por_unidad": 0.2996,
+    "unidad": "m3"
+   }
+  ],
+  "proyecto_tipo": null,
+  "uf_del_dia": {
+   "fecha": "2026-12-18",
+   "ficticio": true,
+   "fuente": {
+    "texto": "Valor fijo de respaldo (UF del 18-12-2026 copiada a mano), usado solo si mindicador.cl no responde",
+    "url": null
+   },
+   "valor_clp": 41574.08
+  }
+ },
+ "GET /licitaciones/{licitacion_id}/hallazgos": [
+  {
+   "codigo": "NB-ALC-PVC-075",
+   "confianza": 0.43,
+   "delta_pct": 3.7,
+   "estado": "pendiente",
+   "fuente": {
+    "archivo": "AM_presup_v2.xlsx",
+    "fila": 6,
+    "hoja": "Detalle"
+   },
+   "fuentes": [
+    {
+     "texto": "Diccionario de sinónimos NextBrick: sin coincidencia exacta; candidato por sugerencia local (texto más parecido del diccionario y el catálogo)",
+     "url": null
+    }
+   ],
+   "id": "mirador-sanitarias-codigo_dudoso-aqua-montaje-nb-alc-pvc-075-2523e96b",
+   "oferente": "Aqua Montaje",
+   "oferente_corto": "Aqua",
+   "partida_nombre": "Cañería PVC 75 mm alcantarillado",
+   "paso": "03",
+   "pilar": null,
+   "referencia": 1344,
+   "referencia_publica": {
+    "codigo": "NB-ALC-PVC-075",
+    "fuentes": [
+     {
+      "anio": 2026,
+      "documento": "SERVIU Región de Atacama, Res. Ex. N°2953 del 04-09-2026, Tabla de Precios Referenciales DS27 2026",
+      "pagina": "página 14 del PDF",
+      "proxy": false,
+      "region": "03 Atacama",
+      "uf_unidad": 0.2021,
+      "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/09/Resolucion-03R-2026.pdf"
+     },
+     {
+      "anio": 2026,
+      "documento": "SERVIU Región de Coquimbo, Tabla de Precios Referenciales DS27 2026 (publicada en minvu.gob.cl en 07-2026)",
+      "pagina": "página 8 del PDF",
+      "proxy": false,
+      "region": "04 Coquimbo",
+      "uf_unidad": 0.2063,
+      "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/TABLA-DE-PRECIOS-REFERENCIALES-DS27-REGION-DE-COQUIMBO-2026.pdf"
+     }
+    ],
+    "incluye_proxy": false,
+    "max_uf": 0.2925,
+    "mediana_uf": 0.2042,
+    "min_uf": 0.1452,
+    "n": 10,
+    "nota": "Precio referencial MINVU/SERVIU DS27 de vivienda social, costo directo sin GG ni utilidades",
+    "unidad": "m"
+   },
+   "sinonimo_aprendido": null,
+   "texto_original": "Tubería sanitaria tipo pesado",
+   "tipo": "codigo_dudoso",
+   "unidad": "ML",
+   "valor": 1394
+  },
+  {
+   "codigo": "NB-ALC-PVC-110",
+   "comparacion": [
+    {
+     "cantidad": 2409,
+     "oferente": "Sanitaria Cordillera",
+     "oferente_corto": "Cordillera",
+     "omitio": false
+    },
+    {
+     "cantidad": 2568,
+     "oferente": "Hidro Norte",
+     "oferente_corto": "Hidro Norte",
+     "omitio": false
+    }
+   ],
+   "delta_pct": -62.1,
+   "diferencia_clp": 14115213,
+   "estado": "pendiente",
+   "fuente": {
+    "archivo": "COT-RDP-0412.xlsx",
+    "fila": 9,
+    "hoja": "COT 0412"
+   },
+   "fuentes": [
+    {
+     "texto": "Cotizaciones de la licitación: mediana de los otros 5 oferentes",
+     "url": null
+    }
+   ],
+   "id": "mirador-sanitarias-cantidad_baja-redes-del-pacifico-nb-alc-pvc-110",
+   "oferente": "Redes del Pacífico",
+   "oferente_corto": "Redes",
+   "partida_nombre": "Cañería PVC 110 mm alcantarillado",
+   "paso": "04",
+   "pilar": "productividad",
+   "referencia": 2409,
+   "referencia_publica": {
+    "codigo": "NB-ALC-PVC-110",
+    "fuentes": [
+     {
+      "anio": 2026,
+      "documento": "SERVIU Región de Atacama, Res. Ex. N°2953 del 04-09-2026, Tabla de Precios Referenciales DS27 2026",
+      "pagina": "página 14 del PDF",
+      "proxy": false,
+      "region": "03 Atacama",
+      "uf_unidad": 0.3259,
+      "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/09/Resolucion-03R-2026.pdf"
+     },
+     {
+      "anio": 2026,
+      "documento": "SERVIU Región de Coquimbo, Tabla de Precios Referenciales DS27 2026 (publicada en minvu.gob.cl en 07-2026)",
+      "pagina": "página 8 del PDF",
+      "proxy": false,
+      "region": "04 Coquimbo",
+      "uf_unidad": 0.3564,
+      "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/TABLA-DE-PRECIOS-REFERENCIALES-DS27-REGION-DE-COQUIMBO-2026.pdf"
+     }
+    ],
+    "incluye_proxy": false,
+    "max_uf": 0.4821,
+    "mediana_uf": 0.326,
+    "min_uf": 0.1761,
+    "n": 10,
+    "nota": "Precio referencial MINVU/SERVIU DS27 de vivienda social, costo directo sin GG ni utilidades",
+    "unidad": "m"
+   },
+   "tipo": "cantidad_baja",
+   "unidad": "ML",
+   "valor": 912
+  }
+ ],
+ "GET /licitaciones/{licitacion_id}/ranking": {
+  "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudi…",
+  "oferentes": [
+   {
+    "ajustado": 172815290,
+    "historial": "3 contratos · sin aumentos",
+    "oferente": "Sanitaria Cordillera",
+    "oferente_corto": "Cordillera",
+    "ofertado": 172815290,
+    "por_criterio": {
+     "cumplimiento": 100.0,
+     "plazo": 100.0,
+     "precio_ajustado": 100.0,
+     "seguridad_y_residuos": 98.8
+    },
+    "por_pilar": {
+     "cadena_de_valor": 100.0,
+     "medio_ambiente": 100.0,
+     "productividad": 100.0,
+     "seguridad": 97.5,
+     "trabajadores": 100.0
+    },
+    "posicion": 1,
+    "posicion_ajustado": 1,
+    "posicion_por_precio": 2,
+    "puntaje": 100,
+    "sin_historia": false
+   },
+   {
+    "ajustado": 185272863,
+    "historial": "2 contratos · sin aumentos",
+    "oferente": "Aqua Montaje",
+    "oferente_corto": "Aqua",
+    "ofertado": 189460722,
+    "por_criterio": {
+     "cumplimiento": 97.3,
+     "plazo": 100.0,
+     "precio_ajustado": 78.4,
+     "seguridad_y_residuos": 95.0
+    },
+    "por_pilar": {
+     "cadena_de_valor": 98.2,
+     "medio_ambiente": 100.0,
+     "productividad": 78.4,
+     "seguridad": 90.0,
+     "trabajadores": 100.0
+    },
+    "posicion": 2,
+    "posicion_ajustado": 4,
+    "posicion_por_precio": 5,
+    "puntaje": 90,
+    "sin_historia": false
+   }
+  ],
+  "pesos": {
+   "cumplimiento": 30,
+   "plazo": 20,
+   "precio_ajustado": 40,
+   "seguridad_y_residuos": 10
+  },
+  "pilares": {
+   "cadena_de_valor": 44,
+   "medio_ambiente": 5,
+   "productividad": 40,
+   "seguridad": 5,
+   "trabajadores": 6
+  },
+  "preset": "equilibrado",
+  "sin_datos": []
+ },
+ "GET /precios-publicos": {
+  "codigos": [
+   "NB-ALC-CAM-000",
+   "NB-ALC-PVC-075"
+  ],
+  "nota": "Precio referencial MINVU/SERVIU DS27 de vivienda social, costo directo sin GG ni utilidades"
+ },
+ "GET /precios-publicos/{codigo}": {
+  "codigo": "NB-ALC-CAM-000",
+  "fuentes": [
+   {
+    "anio": 2026,
+    "documento": "SERVIU Región de Atacama, Res. Ex. N°2953 del 04-09-2026, Tabla de Precios Referenciales DS27 2026",
+    "pagina": "página 14 del PDF",
+    "proxy": false,
+    "region": "03 Atacama",
+    "uf_unidad": 5.1745,
+    "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/09/Resolucion-03R-2026.pdf"
+   },
+   {
+    "anio": 2026,
+    "documento": "SERVIU Región de Coquimbo, Tabla de Precios Referenciales DS27 2026 (publicada en minvu.gob.cl en 07-2026)",
+    "pagina": "página 8 del PDF",
+    "proxy": false,
+    "region": "04 Coquimbo",
+    "uf_unidad": 5.8447,
+    "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/TABLA-DE-PRECIOS-REFERENCIALES-DS27-REGION-DE-COQUIMBO-2026.pdf"
+   }
+  ],
+  "incluye_proxy": false,
+  "max_uf": 5.8447,
+  "mediana_uf": 4.5774,
+  "min_uf": 2.7226,
+  "n": 10,
+  "nota": "Precio referencial MINVU/SERVIU DS27 de vivienda social, costo directo sin GG ni utilidades",
+  "unidad": "u"
+ },
+ "GET /sinonimos": {
+  "aprendidos": [
+   {
+    "autor": "Ana",
+    "codigo": "NB-ALC-PVC-075",
+    "creado_en": "2026-12-19T04:28:10+00:00",
+    "id": "356be1547ab9",
+    "origen": "aprendido",
+    "partida_nombre": "Cañería PVC 75 mm alcantarillado",
+    "texto_normalizado": "tuberia sanitaria tipo pesado",
+    "usos": 1
+   }
+  ],
+  "catalogo": [
+   {
+    "codigo": "NB-RSE-ACE-100",
+    "origen": "catalogo",
+    "partida_nombre": "Red seca acero 100 mm",
+    "texto_normalizado": "acero galvanizado 100 red seca",
+    "usos": 1
+   },
+   {
+    "codigo": "NB-ALI-CU-016",
+    "origen": "catalogo",
+    "partida_nombre": "Alimentador cobre 16 mm²",
+    "texto_normalizado": "alimentador 16 mm2",
+    "usos": 1
+   }
+  ]
+ },
+ "POST /hallazgos/{hallazgo_id}/decision": {
+  "codigo": "NB-ALC-PVC-075",
+  "confianza": 0.43,
+  "delta_pct": 3.7,
+  "estado": "confirmada",
+  "fuente": {
+   "archivo": "AM_presup_v2.xlsx",
+   "fila": 6,
+   "hoja": "Detalle"
+  },
+  "fuentes": [
+   {
+    "texto": "Diccionario de sinónimos NextBrick: sin coincidencia exacta; candidato por sugerencia local (texto más parecido del diccionario y el catálogo)",
+    "url": null
+   }
+  ],
+  "id": "mirador-sanitarias-codigo_dudoso-aqua-montaje-nb-alc-pvc-075-2523e96b",
+  "oferente": "Aqua Montaje",
+  "oferente_corto": "Aqua",
+  "partida_nombre": "Cañería PVC 75 mm alcantarillado",
+  "paso": "03",
+  "pilar": null,
+  "referencia": 1344,
+  "referencia_publica": {
+   "codigo": "NB-ALC-PVC-075",
+   "fuentes": [
+    {
+     "anio": 2026,
+     "documento": "SERVIU Región de Atacama, Res. Ex. N°2953 del 04-09-2026, Tabla de Precios Referenciales DS27 2026",
+     "pagina": "página 14 del PDF",
+     "proxy": false,
+     "region": "03 Atacama",
+     "uf_unidad": 0.2021,
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/09/Resolucion-03R-2026.pdf"
+    },
+    {
+     "anio": 2026,
+     "documento": "SERVIU Región de Coquimbo, Tabla de Precios Referenciales DS27 2026 (publicada en minvu.gob.cl en 07-2026)",
+     "pagina": "página 8 del PDF",
+     "proxy": false,
+     "region": "04 Coquimbo",
+     "uf_unidad": 0.2063,
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/TABLA-DE-PRECIOS-REFERENCIALES-DS27-REGION-DE-COQUIMBO-2026.pdf"
+    }
+   ],
+   "incluye_proxy": false,
+   "max_uf": 0.2925,
+   "mediana_uf": 0.2042,
+   "min_uf": 0.1452,
+   "n": 10,
+   "nota": "Precio referencial MINVU/SERVIU DS27 de vivienda social, costo directo sin GG ni utilidades",
+   "unidad": "m"
+  },
+  "sinonimo_aprendido": {
+   "codigo": "NB-ALC-PVC-075",
+   "partida_nombre": "Cañería PVC 75 mm alcantarillado",
+   "texto": "Tubería sanitaria tipo pesado",
+   "texto_normalizado": "tuberia sanitaria tipo pesado"
+  },
+  "texto_original": "Tubería sanitaria tipo pesado",
+  "tipo": "codigo_dudoso",
+  "unidad": "ML",
+  "valor": 1394
+ },
+ "POST /historico/precios": {
+  "codigos_nuevos_cubiertos": [
+   {
+    "codigo": "NB-ENC-CEN-000",
+    "partida_nombre": "Centro de enchufe",
+    "region": "13",
+    "registros": 3
+   },
+   {
+    "codigo": "NB-TAB-DIS-000",
+    "partida_nombre": "Tablero de distribución de departamento",
+    "region": "13",
+    "registros": 4
+   }
+  ],
+  "filas_cargadas": 12,
+  "filas_dudosas": [
+   {
+    "codigo_sugerido": null,
+    "fila": 15,
+    "hoja": null,
+    "motivo": "Sin código: corrígelo o agrega el sinónimo (columna «código» o el nombre del catálogo).",
+    "texto": "Trabajos varios de terminación"
+   },
+   {
+    "codigo_sugerido": null,
+    "fila": 16,
+    "hoja": null,
+    "motivo": "Sin precio unitario válido (mayor que cero).",
+    "texto": "Centro de iluminación"
+   }
+  ],
+  "filas_leidas": 14,
+  "modo": "sumar",
+  "n_filas_dudosas": 2,
+  "precios_nuevos": 12,
+  "uf_aproximada": true,
+  "uf_usada": {
+   "fecha": "2026-12-18",
+   "ficticio": true,
+   "valor_clp": 41574.08
+  }
+ },
+ "POST /historico/proveedores": {
+  "filas_cargadas": 4,
+  "filas_dudosas": [
+   {
+    "codigo_sugerido": null,
+    "fila": 6,
+    "hoja": null,
+    "motivo": "El dígito verificador del RUT 11.111.111-2 no calza.",
+    "texto": "Fila con RUT mal escrito"
+   }
+  ],
+  "filas_leidas": 5,
+  "modo": "sumar",
+  "n_filas_dudosas": 1,
+  "proveedores": [
+   {
+    "contratos": 3,
+    "nombre": "Ohmnia Eléctrica",
+    "nuevo": false,
+    "ppc": 64.0,
+    "rut": "77.707.707-7"
+   },
+   {
+    "contratos": 2,
+    "nombre": "Electro Andes SpA (FICTICIO)",
+    "nuevo": true,
+    "ppc": 88.0,
+    "rut": "76.123.456-0"
+   }
+  ]
+ },
+ "POST /ingesta/bandeja/{correo_id}/asignar": {
+  "adjuntos": [
+   {
+    "bytes": 919,
+    "estado": "cargado",
+    "hallazgos_nuevos": 2,
+    "motivo": null,
+    "nombre": "cotizacion.csv",
+    "partidas_leidas": 15,
+    "reemplazada": true,
+    "tipo": "text/csv"
+   }
+  ],
+  "asunto": "Cotización",
+  "corrida_agente_id": "7faf470e5914",
+  "estado": "procesado",
+  "fecha": "",
+  "id": "23d6094606584b47",
+  "id_mensaje": null,
+  "licitacion_id": "mirador-sanitarias",
+  "motivo": null,
+  "oferente": "Montajes Quebrada Verde",
+  "procesado_en": "2026-12-19T04:28:10+00:00",
+  "recibido_en": "2026-12-19T04:28:10+00:00",
+  "remitente": "ventas@desconocido.cl"
+ },
+ "POST /ingesta/correo": {
+  "adjuntos": [
+   {
+    "estado": "pendiente",
+    "nombre": "cotizacion.csv",
+    "tipo": "text/csv"
+   }
+  ],
+  "asunto": "Cotización",
+  "corrida_agente_id": null,
+  "estado": "sin_licitacion",
+  "fecha": "",
+  "id": "23d6094606584b47",
+  "id_mensaje": null,
+  "licitacion_id": null,
+  "motivo": "El correo no trae el código de la licitación ([NB:<id>] en el asunto o cotizaciones+<id>@ en la dirección).",
+  "oferente": null,
+  "procesado_en": null,
+  "recibido_en": "2026-12-19T04:28:10+00:00",
+  "remitente": "ventas@desconocido.cl"
+ },
+ "POST /licitaciones": {
+  "archivo_itemizado": "itemizado-ejemplo.csv",
+  "comuna": "",
+  "creada_en": "2026-12-19T04:28:10+00:00",
+  "criterio_mandante": "equilibrado",
+  "demo": false,
+  "dudosas": [
+   {
+    "cantidad": 300.0,
+    "codigo_sugerido": null,
+    "confianza": 0.0,
+    "fila": 16,
+    "metodo": "sin_codigo",
+    "partida_sugerida": null,
+    "texto": "Tubería sanitaria tipo pesado",
+    "unidad": "m"
+   }
+  ],
+  "especialidad": "sanitarias",
+  "ficticio": false,
+  "id": "edificio-de-prueba-763f74",
+  "itemizado": [
+   {
+    "cantidad": 820.0,
+    "codigo": "NB-EXC-ZAN-000",
+    "con_historico": false,
+    "con_referencia_publica": true,
+    "confianza": 1.0,
+    "fila": 3,
+    "metodo": "diccionario",
+    "partida": "Excavación de zanjas",
+    "texto": "Excavación de zanjas",
+    "unidad": "m3"
+   },
+   {
+    "cantidad": 760.0,
+    "codigo": "NB-REL-ZAN-000",
+    "con_historico": false,
+    "con_referencia_publica": true,
+    "confianza": 1.0,
+    "fila": 4,
+    "metodo": "diccionario",
+    "partida": "Relleno compactado de zanjas",
+    "texto": "Relleno compactado de zanjas",
+    "unidad": "m3"
+   }
+  ],
+  "n_cotizaciones": 0,
+  "nombre": "Edificio de prueba",
+  "obra": "Obra de prueba",
+  "partidas": 13,
+  "partidas_dudosas": 1,
+  "precios": {
+   "con_historico": 1,
+   "con_referencia_publica": 8,
+   "nota": "Sin histórico de la empresa en la región 07 para 12 de 13 partidas: esas no tienen hallazgo de precio (no hay contra qué comparar). Los hallazgos muestran el precio público MINVU/SERVIU como respaldo …",
+   "sin_historico": 12
+  },
+  "region": "07"
+ },
+ "POST /licitaciones/{licitacion_id}/adjudicacion": {
+  "licitacion": "mirador-sanitarias",
+  "oferente": "Sanitaria Cordillera",
+  "registrada_en": "2026-12-19T04:28:10+00:00"
+ },
+ "POST /licitaciones/{licitacion_id}/agente": {
+  "aviso": null,
+  "aviso_modelo": null,
+  "corrida_id": "067d09b3f160",
+  "creada_en": "2026-12-19T04:28:10+00:00",
+  "desde_cache": true,
+  "duracion_s": 0.0,
+  "licitacion_id": "mirador-sanitarias",
+  "llamadas_modelo": 0,
+  "llamadas_redactor": 0,
+  "modelo": null,
+  "modo": "guion",
+  "pasos": [
+   {
+    "argumentos": {
+     "licitacion_id": "mirador-sanitarias"
+    },
+    "herramienta": "listar_cotizaciones",
+    "n": 1,
+    "pensamiento_corto": "Parto viendo quiénes cotizaron",
+    "personaje": "uni",
+    "resultado": {
+     "cotizaciones": [
+      {
+       "archivo": "COT-SC-2026-118.xlsx",
+       "corto": "Cordillera",
+       "neto_ofertado_clp": 172815290.0,
+       "oferente": "Sanitaria Cordillera"
+      },
+      {
+       "archivo": "HN-2291.csv",
+       "corto": "Hidro Norte",
+       "neto_ofertado_clp": 199762430.0,
+       "oferente": "Hidro Norte"
+      }
+     ],
+     "licitacion": "mirador-sanitarias",
+     "obra": "Mirador del Puerto",
+     "region": "05"
+    },
+    "resultado_resumido": "6 cotizaciones en mirador-sanitarias"
+   },
+   {
+    "argumentos": {
+     "licitacion_id": "mirador-sanitarias",
+     "oferente": "Sanitaria Cordillera"
+    },
+    "herramienta": "leer_cotizacion",
+    "n": 2,
+    "pensamiento_corto": "Leo la cotización de Sanitaria Cordillera",
+    "personaje": "uni",
+    "resultado": {
+     "archivo": "COT-SC-2026-118.xlsx",
+     "avisos_lectura": [],
+     "cuadra": true,
+     "lineas_dudosas": [],
+     "n_lineas": 16,
+     "neto_ofertado_clp": 172815290.0,
+     "oferente": "Sanitaria Cordillera",
+     "tolerancia_pct": 1.0,
+     "total_declarado_clp": 172815290.0
+    },
+    "resultado_resumido": "Sanitaria Cordillera: 16 líneas, neto $172.815.290, cuadra, 0 dudosas"
+   }
+  ],
+  "preguntas": [
+   {
+    "estado": "pendiente",
+    "hallazgo_id": "mirador-sanitarias-codigo_dudoso-aqua-montaje-nb-alc-pvc-075-2523e96b",
+    "personaje": "uni",
+    "pregunta": "¿«Tubería sanitaria tipo pesado» corresponde a NB-ALC-PVC-075?"
+   }
+  ],
+  "proveedor": null,
+  "recomendacion": "Con el preset equilibrado, Sanitaria Cordillera queda primero (100 pts). Antes de decidir, resuelve las preguntas pendientes y las consultas a los oferentes. La adjudicación es tuya.",
+  "resumen": "Revisé 6 cotizaciones: 8 alertas del paso 04 y 1 líneas dudosas. Todas las cifras salen de las herramientas.",
+  "terminado_por": "terminar"
+ },
+ "POST /licitaciones/{licitacion_id}/cotizaciones": {
+  "avisos_lectura": [],
+  "corrida_agente": {
+   "aviso": null,
+   "aviso_modelo": null,
+   "corrida_id": "067d09b3f160",
+   "creada_en": "2026-12-19T04:28:10+00:00",
+   "desde_cache": false,
+   "duracion_s": 0.0,
+   "licitacion_id": "mirador-sanitarias",
+   "llamadas_modelo": 0,
+   "llamadas_redactor": 0,
+   "modelo": null,
+   "modo": "guion",
+   "pasos": [
+    {
+     "argumentos": {
+      "licitacion_id": "mirador-sanitarias"
+     },
+     "herramienta": "listar_cotizaciones",
+     "n": 1,
+     "pensamiento_corto": "Parto viendo quiénes cotizaron",
+     "personaje": "uni",
+     "resultado": {
+      "cotizaciones": [
+       {
+        "archivo": "COT-SC-2026-118.xlsx",
+        "corto": "Cordillera",
+        "neto_ofertado_clp": 172815290.0,
+        "oferente": "Sanitaria Cordillera"
+       },
+       {
+        "archivo": "HN-2291.csv",
+        "corto": "Hidro Norte",
+        "neto_ofertado_clp": 199762430.0,
+        "oferente": "Hidro Norte"
+       }
+      ],
+      "licitacion": "mirador-sanitarias",
+      "obra": "Mirador del Puerto",
+      "region": "05"
+     },
+     "resultado_resumido": "6 cotizaciones en mirador-sanitarias"
+    },
+    {
+     "argumentos": {
+      "licitacion_id": "mirador-sanitarias",
+      "oferente": "Sanitaria Cordillera"
+     },
+     "herramienta": "leer_cotizacion",
+     "n": 2,
+     "pensamiento_corto": "Leo la cotización de Sanitaria Cordillera",
+     "personaje": "uni",
+     "resultado": {
+      "archivo": "COT-SC-2026-118.xlsx",
+      "avisos_lectura": [],
+      "cuadra": true,
+      "lineas_dudosas": [],
+      "n_lineas": 16,
+      "neto_ofertado_clp": 172815290.0,
+      "oferente": "Sanitaria Cordillera",
+      "tolerancia_pct": 1.0,
+      "total_declarado_clp": 172815290.0
+     },
+     "resultado_resumido": "Sanitaria Cordillera: 16 líneas, neto $172.815.290, cuadra, 0 dudosas"
+    }
+   ],
+   "preguntas": [
+    {
+     "estado": "pendiente",
+     "hallazgo_id": "mirador-sanitarias-codigo_dudoso-aqua-montaje-nb-alc-pvc-075-2523e96b",
+     "personaje": "uni",
+     "pregunta": "¿«Tubería sanitaria tipo pesado» corresponde a NB-ALC-PVC-075?"
+    }
+   ],
+   "proveedor": null,
+   "recomendacion": "Con el preset equilibrado, Sanitaria Cordillera queda primero (100 pts). Antes de decidir, resuelve las preguntas pendientes y las consultas a los oferentes. La adjudicación es tuya.",
+   "resumen": "Revisé 6 cotizaciones: 8 alertas del paso 04 y 1 líneas dudosas. Todas las cifras salen de las herramientas.",
+   "terminado_por": "terminar"
+  },
+  "hallazgos_nuevos": [
+   {
+    "codigo": "NB-ALC-PVC-110",
+    "comparacion": [
+     {
+      "cantidad": 2409,
+      "oferente": "Sanitaria Cordillera",
+      "oferente_corto": "Cordillera",
+      "omitio": false
+     },
+     {
+      "cantidad": 2568,
+      "oferente": "Hidro Norte",
+      "oferente_corto": "Hidro Norte",
+      "omitio": false
+     }
+    ],
+    "delta_pct": -59.3,
+    "diferencia_clp": 14861600,
+    "estado": "pendiente",
+    "fuente": {
+     "archivo": "cotizacion-ejemplo.csv",
+     "fila": 5,
+     "hoja": null
+    },
+    "fuentes": [
+     {
+      "texto": "Cotizaciones de la licitación: mediana de los otros 5 oferentes",
+      "url": null
+     }
+    ],
+    "id": "mirador-sanitarias-cantidad_baja-montajes-quebrada-verde-nb-alc-pvc-110",
+    "oferente": "Montajes Quebrada Verde",
+    "oferente_corto": "Montajes Quebrada Verde",
+    "partida_nombre": "Cañería PVC 110 mm alcantarillado",
+    "paso": "04",
+    "pilar": "productividad",
+    "referencia": 2409,
+    "referencia_publica": {
+     "codigo": "NB-ALC-PVC-110",
+     "fuentes": [
+      {
+       "anio": 2026,
+       "documento": "SERVIU Región de Atacama, Res. Ex. N°2953 del 04-09-2026, Tabla de Precios Referenciales DS27 2026",
+       "pagina": "página 14 del PDF",
+       "proxy": false,
+       "region": "03 Atacama",
+       "uf_unidad": 0.3259,
+       "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/09/Resolucion-03R-2026.pdf"
+      },
+      {
+       "anio": 2026,
+       "documento": "SERVIU Región de Coquimbo, Tabla de Precios Referenciales DS27 2026 (publicada en minvu.gob.cl en 07-2026)",
+       "pagina": "página 8 del PDF",
+       "proxy": false,
+       "region": "04 Coquimbo",
+       "uf_unidad": 0.3564,
+       "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/TABLA-DE-PRECIOS-REFERENCIALES-DS27-REGION-DE-COQUIMBO-2026.pdf"
+      }
+     ],
+     "incluye_proxy": false,
+     "max_uf": 0.4821,
+     "mediana_uf": 0.326,
+     "min_uf": 0.1761,
+     "n": 10,
+     "nota": "Precio referencial MINVU/SERVIU DS27 de vivienda social, costo directo sin GG ni utilidades",
+     "unidad": "m"
+    },
+    "tipo": "cantidad_baja",
+    "unidad": "ML",
+    "valor": 980
+   },
+   {
+    "codigo": "NB-RSE-ACE-100",
+    "contratos_referencia": [
+     "Condominio Los Aromos",
+     "Torre Bahía"
+    ],
+    "delta_pct": 155.7,
+    "estado": "pendiente",
+    "fuente": {
+     "archivo": "cotizacion-ejemplo.csv",
+     "fila": 12,
+     "hoja": null
+    },
+    "fuentes": [
+     {
+      "texto": "Contrato de subcontrato cerrado · Condominio Los Aromos, 2024-03-15 (dato sintético)",
+      "url": null
+     },
+     {
+      "texto": "Contrato de subcontrato cerrado · Torre Bahía, 2025-04-15 (dato sintético)",
+      "url": null
+     }
+    ],
+    "id": "mirador-sanitarias-precio_fuera_de_rango-montajes-quebrada-verde-nb-rse-ace-100",
+    "oferente": "Montajes Quebrada Verde",
+    "oferente_corto": "Montajes Quebrada Verde",
+    "partida_nombre": "Red seca acero 100 mm",
+    "paso": "04",
+    "pilar": "productividad",
+    "pu_historico_mediana": 52004,
+    "pu_ofertado": 133000,
+    "referencia": 52004,
+    "referencia_publica": null,
+    "tipo": "precio_fuera_de_rango",
+    "unidad": "ML",
+    "valor": 133000
+   }
+  ],
+  "oferente": "Montajes Quebrada Verde",
+  "partidas_leidas": 15,
+  "reemplazada": false
+ },
+ "POST /licitaciones/{licitacion_id}/hallazgos/{hallazgo_id}/consulta": {
+  "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
+  "aviso_modelo": null,
+  "cifras_citadas": [
+   {
+    "etiqueta": "cantidad_cotizada",
+    "texto": "1.394 ML",
+    "valor": 1394
+   }
+  ],
+  "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
+  "desde_cache": false,
+  "generado_por": "plantilla",
+  "hallazgo_id": "mirador-sanitarias-codigo_dudoso-aqua-montaje-nb-alc-pvc-075-2523e96b",
+  "oferente": "Aqua Montaje"
+ },
+ "POST /licitaciones/{licitacion_id}/hallazgos/{hallazgo_id}/consulta/enviada": {
+  "actualizado_en": "2026-12-19T04:28:10+00:00",
+  "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
+  "borrador": {
+   "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
+   "creado_en": "2026-12-19T04:28:10+00:00",
+   "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
+   "generado_por": "plantilla"
+  },
+  "canal": "manual",
+  "codigo": "NB-ALC-PVC-075",
+  "creado_en": "2026-12-19T04:28:10+00:00",
+  "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
+  "enviada_en": "2026-12-19T04:28:10+00:00",
+  "envio": {
+   "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
+   "canal": "manual",
+   "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
+   "enviada_en": "2026-12-19T04:28:10+00:00"
+  },
+  "estado": "enviada",
+  "hallazgo_id": "mirador-sanitarias-codigo_dudoso-aqua-montaje-nb-alc-pvc-075-2523e96b",
+  "licitacion_id": "mirador-sanitarias",
+  "oferente": "Aqua Montaje",
+  "origen": {
+   "archivo": "AM_presup_v2.xlsx",
+   "fila": 6,
+   "hoja": "Detalle"
+  },
+  "partida_nombre": "Cañería PVC 75 mm alcantarillado",
+  "pu_original": null,
+  "respuestas": [],
+  "tipo": "codigo_dudoso",
+  "ultima_respuesta": null,
+  "unidad": "ML",
+  "valor_original": 1394
+ },
+ "POST /licitaciones/{licitacion_id}/hallazgos/{hallazgo_id}/consulta/respuesta": {
+  "consulta": {
+   "actualizado_en": "2026-12-19T04:28:10+00:00",
+   "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
+   "borrador": {
+    "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
+    "creado_en": "2026-12-19T04:28:10+00:00",
+    "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
+    "generado_por": "plantilla"
+   },
+   "canal": "manual",
+   "codigo": "NB-ALC-PVC-075",
+   "creado_en": "2026-12-19T04:28:10+00:00",
+   "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
+   "enviada_en": "2026-12-19T04:28:10+00:00",
+   "envio": {
+    "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
+    "canal": "manual",
+    "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
+    "enviada_en": "2026-12-19T04:28:10+00:00"
+   },
+   "estado": "respondida",
+   "hallazgo_id": "mirador-sanitarias-codigo_dudoso-aqua-montaje-nb-alc-pvc-075-2523e96b",
+   "licitacion_id": "mirador-sanitarias",
+   "oferente": "Aqua Montaje",
+   "origen": {
+    "archivo": "AM_presup_v2.xlsx",
+    "fila": 6,
+    "hoja": "Detalle"
+   },
+   "partida_nombre": "Cañería PVC 75 mm alcantarillado",
+   "pu_original": null,
+   "respuestas": [
+    {
+     "adjunta_partida": false,
+     "aviso_modelo": null,
+     "correccion": null,
+     "motivo_propuesta": null,
+     "propone_resuelto": null,
+     "recibida_en": "2026-12-19T04:28:10+00:00",
+     "resumen": "Revisamos la cantidad: corresponde a lo del plano.",
+     "resumen_por": "texto",
+     "texto": "Revisamos la cantidad: corresponde a lo del plano."
+    }
+   ],
+   "tipo": "codigo_dudoso",
+   "ultima_respuesta": {
+    "adjunta_partida": false,
+    "aviso_modelo": null,
+    "correccion": null,
+    "motivo_propuesta": null,
+    "propone_resuelto": null,
+    "recibida_en": "2026-12-19T04:28:10+00:00",
+    "resumen": "Revisamos la cantidad: corresponde a lo del plano.",
+    "resumen_por": "texto",
+    "texto": "Revisamos la cantidad: corresponde a lo del plano."
+   },
+   "unidad": "ML",
+   "valor_original": 1394
+  },
+  "hallazgo_antes": {
+   "codigo": "NB-ALC-PVC-075",
+   "confianza": 0.43,
+   "delta_pct": 3.7,
+   "estado": "pendiente",
+   "fuente": {
+    "archivo": "AM_presup_v2.xlsx",
+    "fila": 6,
+    "hoja": "Detalle"
+   },
+   "fuentes": [
+    {
+     "texto": "Diccionario de sinónimos NextBrick: sin coincidencia exacta; candidato por sugerencia local (texto más parecido del diccionario y el catálogo)",
+     "url": null
+    }
+   ],
+   "id": "mirador-sanitarias-codigo_dudoso-aqua-montaje-nb-alc-pvc-075-2523e96b",
+   "oferente": "Aqua Montaje",
+   "oferente_corto": "Aqua",
+   "partida_nombre": "Cañería PVC 75 mm alcantarillado",
+   "paso": "03",
+   "pilar": null,
+   "referencia": 1344,
+   "referencia_publica": {
+    "codigo": "NB-ALC-PVC-075",
+    "fuentes": [
+     {
+      "anio": 2026,
+      "documento": "SERVIU Región de Atacama, Res. Ex. N°2953 del 04-09-2026, Tabla de Precios Referenciales DS27 2026",
+      "pagina": "página 14 del PDF",
+      "proxy": false,
+      "region": "03 Atacama",
+      "uf_unidad": 0.2021,
+      "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/09/Resolucion-03R-2026.pdf"
+     },
+     {
+      "anio": 2026,
+      "documento": "SERVIU Región de Coquimbo, Tabla de Precios Referenciales DS27 2026 (publicada en minvu.gob.cl en 07-2026)",
+      "pagina": "página 8 del PDF",
+      "proxy": false,
+      "region": "04 Coquimbo",
+      "uf_unidad": 0.2063,
+      "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/TABLA-DE-PRECIOS-REFERENCIALES-DS27-REGION-DE-COQUIMBO-2026.pdf"
+     }
+    ],
+    "incluye_proxy": false,
+    "max_uf": 0.2925,
+    "mediana_uf": 0.2042,
+    "min_uf": 0.1452,
+    "n": 10,
+    "nota": "Precio referencial MINVU/SERVIU DS27 de vivienda social, costo directo sin GG ni utilidades",
+    "unidad": "m"
+   },
+   "sinonimo_aprendido": null,
+   "texto_original": "Tubería sanitaria tipo pesado",
+   "tipo": "codigo_dudoso",
+   "unidad": "ML",
+   "valor": 1394
+  },
+  "hallazgo_despues": {
+   "codigo": "NB-ALC-PVC-075",
+   "confianza": 0.43,
+   "delta_pct": 3.7,
+   "estado": "pendiente",
+   "fuente": {
+    "archivo": "AM_presup_v2.xlsx",
+    "fila": 6,
+    "hoja": "Detalle"
+   },
+   "fuentes": [
+    {
+     "texto": "Diccionario de sinónimos NextBrick: sin coincidencia exacta; candidato por sugerencia local (texto más parecido del diccionario y el catálogo)",
+     "url": null
+    }
+   ],
+   "id": "mirador-sanitarias-codigo_dudoso-aqua-montaje-nb-alc-pvc-075-2523e96b",
+   "oferente": "Aqua Montaje",
+   "oferente_corto": "Aqua",
+   "partida_nombre": "Cañería PVC 75 mm alcantarillado",
+   "paso": "03",
+   "pilar": null,
+   "referencia": 1344,
+   "referencia_publica": {
+    "codigo": "NB-ALC-PVC-075",
+    "fuentes": [
+     {
+      "anio": 2026,
+      "documento": "SERVIU Región de Atacama, Res. Ex. N°2953 del 04-09-2026, Tabla de Precios Referenciales DS27 2026",
+      "pagina": "página 14 del PDF",
+      "proxy": false,
+      "region": "03 Atacama",
+      "uf_unidad": 0.2021,
+      "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/09/Resolucion-03R-2026.pdf"
+     },
+     {
+      "anio": 2026,
+      "documento": "SERVIU Región de Coquimbo, Tabla de Precios Referenciales DS27 2026 (publicada en minvu.gob.cl en 07-2026)",
+      "pagina": "página 8 del PDF",
+      "proxy": false,
+      "region": "04 Coquimbo",
+      "uf_unidad": 0.2063,
+      "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/TABLA-DE-PRECIOS-REFERENCIALES-DS27-REGION-DE-COQUIMBO-2026.pdf"
+     }
+    ],
+    "incluye_proxy": false,
+    "max_uf": 0.2925,
+    "mediana_uf": 0.2042,
+    "min_uf": 0.1452,
+    "n": 10,
+    "nota": "Precio referencial MINVU/SERVIU DS27 de vivienda social, costo directo sin GG ni utilidades",
+    "unidad": "m"
+   },
+   "sinonimo_aprendido": null,
+   "texto_original": "Tubería sanitaria tipo pesado",
+   "tipo": "codigo_dudoso",
+   "unidad": "ML",
+   "valor": 1394
+  },
+  "nota": null,
+  "ranking": null
+ },
+ "POST /licitaciones/{licitacion_id}/reiniciar": {
+  "ok": true
+ },
+ "POST /sinonimos": {
+  "autor": "sin nombre",
+  "codigo": "NB-RSE-ACE-100",
+  "creado_en": "2026-12-19T04:28:10+00:00",
+  "id": "1ed316c6ef0e",
+  "origen": "aprendido",
+  "partida_nombre": "Red seca acero 100 mm",
+  "texto_normalizado": "zanja excavada a mano",
+  "usos": 0
+ }
+}

@@ -21,6 +21,7 @@ from pathlib import Path
 from fastapi import APIRouter, FastAPI
 from fastapi.responses import JSONResponse
 
+from api import docs_estudio
 from api.metricas import PREFIJO_LLM, Metricas, hoy_utc, resumen, sumar
 from api.metricas_pg import AlmacenPostgres, Volcador, dsn_del_entorno
 from api.monitoreo import MiddlewareMonitoreo, configurar_logger
@@ -163,13 +164,16 @@ def crear_app() -> FastAPI:
 
     _agregar_rutas_src()
     _escuchar_llm(metricas)
+    docs_estudio.instalar(app, prefijo="/api/estudio")
     cargados = {}
     for modulo in MODULOS:
         router = _cargar_router(modulo)
         cargados[modulo.nombre] = router is not None
         app.include_router(router or _router_pendiente(modulo), prefix=modulo.prefijo)
 
-    @app.get("/api/salud")
+    @app.get("/api/salud", tags=["salud"], summary="Estado del servicio",
+             description="Módulos cargados, versión, base de datos, proveedor y uso del "
+                         "modelo (llamadas, tokens y costo del día) y métricas de hoy.")
     def salud() -> dict:
         return {
             "ok": True,
