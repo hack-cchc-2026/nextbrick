@@ -18,6 +18,7 @@ from nextbrick_estudio.comparar import Comparador, comparador_por_region
 from nextbrick_estudio.complementos import cargar_complementos
 from nextbrick_estudio.condiciones import leer_condiciones
 from nextbrick_estudio.config import DATOS, Config, cargar_config, leer_json
+from nextbrick_estudio.desambiguar import desambiguar, grupos_repetidos
 from nextbrick_estudio.historicos import cargar_historicos, precios_referencia_clp, precios_uf
 from nextbrick_estudio.indice import mediana_cantidad_otros
 from nextbrick_estudio.lectura import leer_cotizacion, leer_itemizado, neto_ofertado
@@ -209,6 +210,8 @@ def armar(lic: Licitacion, cots: tuple[Cotizacion, ...], itemizado: tuple[Linea,
           recursos: Recursos, uf: ValorUF, comparador: Comparador | None = None) -> Resultado:
     """Pasos 03–05 sobre cotizaciones ya leídas (las alertas dependen de todas juntas)."""
     comparar = comparador or comparador_por_region(lic.region, _pilares(recursos.catalogo))
+    repetidas = grupos_repetidos(itemizado)
+    cots = tuple(desambiguar(c, repetidas) for c in cots)
     en_clp = tuple(c for c in cots if not c.en_moneda_extranjera)  # USD: no se compara
     alertas = (*alertas_iva_moneda(cots), *alertas_dudosas(cots),
                *comparar(en_clp, itemizado, recursos.historicos, uf, recursos.config))
