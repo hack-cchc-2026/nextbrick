@@ -8,11 +8,19 @@ Todo es código (sin modelo):
   (por nombre, correo o dominio); si no calza con ninguno, la razón social escrita en el
   adjunto (`oferente_adjunto`), el nombre del remitente o, al final, su dominio bien escrito.
 - Cada adjunto xlsx/csv/pdf pasa por `carga_cotizacion.cargar`, el mismo camino que la subida
-  desde la web. Si el correo trae varios adjuntos de cotización (todos son del mismo oferente,
-  el del correo), se combinan en UNA versión (`union_cotizaciones`): una oferta partida por
-  capítulo no deja omisiones falsas ni una versión por adjunto; el agente corre una sola vez por correo, después de cargar los adjuntos, y
-  enfocado en el oferente que mandó el correo (`agente_foco`, como la subida web): revisa solo
-  su cotización, con tope corto, en vez de rehacer la licitación completa.
+  desde la web. Los adjuntos se agrupan por oferente con la razón social escrita en cada
+  archivo (`_grupos_por_oferente`): si traen razones sociales distintas, cada oferente queda
+  con su cotización (una empresa que porta su historia manda todo en un correo); si no, todo
+  es del oferente del correo, como siempre. Los adjuntos de un mismo oferente se combinan en
+  UNA versión (`union_cotizaciones`): una oferta partida por capítulo no deja omisiones falsas
+  ni una versión por adjunto. El agente corre una sola vez por correo, después de cargar los
+  adjuntos: enfocado en el oferente si hubo uno solo (`agente_foco`, como la subida web), o
+  sobre la licitación si hubo varios.
+- Un correo `[NB:nueva]` puede traer, además del itemizado, cotizaciones: el itemizado crea la
+  licitación y cada adjunto con precios queda como cotización de ella (agrupados igual). Un
+  adjunto que parece otro itemizado (sin precios) queda `omitido` («no reconocido»).
+- Cada adjunto dice en `resultado` en qué quedó: «Licitación creada», «Cotización de X» o
+  «No reconocido…» / «No se cargó…».
 
 Antes de rutear se clasifica el correo (`clasificacion_correo`: regla, heurística y, si sigue
 ambiguo, modelo): `cotizacion` sigue el camino de siempre. Una licitación se crea (con el
@@ -69,6 +77,7 @@ MAX_MOTIVO_DESCARTE = 300
 AUTOR_CORREO = "correo"
 MAX_ADJUNTOS = 10
 MAX_LARGO_CAMPO = 200
+MIN_NOMBRE_EN_ARCHIVO = 6  # letras del oferente para reconocerlo en el nombre del archivo
 MAX_BASE64 = subida.MAX_BYTES * 4 // 3 + 8
 
 _CODIGO_ASUNTO = re.compile(r"\[\s*NB\s*:\s*([A-Za-z0-9][\w-]{0,79})\s*\]", re.IGNORECASE)
@@ -287,19 +296,6 @@ def oferente_de(de: str, conocidos: Sequence[str],
     return dominio_legible(raiz) if raiz else ""
 
 
-def proveedor_en_adjuntos(adjuntos: Sequence[Mapping[str, Any]]) -> str | None:
-    """La razón social escrita en el primer adjunto que la traiga (solo una pista)."""
-    for adjunto in adjuntos:
-        try:
-            contenido = subida.validar_contenido(adjunto["nombre"], _decodificar(adjunto))
-        except (subida.SubidaInvalida, subida.ArchivoMuyGrande):
-            continue
-        encontrado = proveedor_del_adjunto(adjunto["nombre"], contenido)
-        if encontrado:
-            return encontrado[:MAX_LARGO_CAMPO]
-    return None
-
-
 # --- procesamiento -------------------------------------------------------------------------
 
 def _corto(texto: str | None) -> str:
@@ -427,37 +423,126 @@ def _auditar(ctx: Contexto, registro: Json, accion: str, autor: str,
         autor=autor)
 
 
-def _procesar(ctx: Contexto, bandeja: Bandeja, registro: Json, licitacion_id: str,
-              oferente: str, adjuntos: list[Json], omitidos: list[Json]) -> Json:
-    registro = {**registro, "licitacion_id": licitacion_id, "oferente": oferente or None}
+Grupo = tuple[str, list[Json]]  # (oferente, sus adjuntos)
+
+
+def _proveedor(adjunto: Mapping[str, Any]) -> str | None:
     try:
-        nombre_oferente = subida.validar_oferente(oferente)
-    except subida.SubidaInvalida as e:
-        cerrado = _cerrar({**registro, "adjuntos": omitidos + [
-            {"nombre": a["nombre"], "tipo": a["tipo"], "estado": "pendiente"}
-            for a in adjuntos]}, "error", f"No se pudo saber el oferente: {e}")
-        bandeja.guardar(cerrado, adjuntos)
-        return cerrado
-    cargas = (_cargar_combinados(ctx, licitacion_id, nombre_oferente, adjuntos)
-              if len(adjuntos) > 1 else
-              [_cargar_adjunto(ctx, licitacion_id, nombre_oferente, a) for a in adjuntos])
-    resumenes = [r for r, _ in cargas]
-    foco = next((o for _, o in reversed(cargas) if o), nombre_oferente)
-    registro = {**registro, "oferente": nombre_oferente, "adjuntos": omitidos + resumenes,
-                "procesado_en": ahora_iso()}
-    if not any(r["estado"] == "cargado" for r in resumenes):
+        contenido = subida.validar_contenido(adjunto["nombre"], _decodificar(adjunto))
+    except (subida.SubidaInvalida, subida.ArchivoMuyGrande):
+        return None
+    encontrado = proveedor_del_adjunto(adjunto["nombre"], contenido)
+    return encontrado[:MAX_LARGO_CAMPO] if encontrado else None
+
+
+def _grupos_por_oferente(ctx: Contexto, de: str, licitacion_id: str,
+                         adjuntos: Sequence[Json]) -> list[Grupo]:
+    """Adjuntos agrupados por oferente. Con una sola razón social escrita (o ninguna), todo es
+    del oferente del correo (`oferente_de`, como siempre). Con varias, cada adjunto va con la
+    suya (comparada con los que cotizaron y los invitados) y los que no la traen, con el
+    oferente del correo. Mismo oferente -> mismo grupo (se combinan en una versión)."""
+    conocidos = [c.oferente for c in ctx.servicio.resultado(licitacion_id).cotizaciones]
+    invitados_ = invitados.para_ingesta(ctx.servicio, licitacion_id)
+    proveedores = [(_proveedor(a), a) for a in adjuntos]
+    escritos = [p for p, _ in proveedores if p]
+    if len({clave_oferente(p) for p in escritos}) <= 1:
+        return [(oferente_de(de, conocidos, invitados_, escritos[0] if escritos else None),
+                 list(adjuntos))]
+    del_correo = oferente_de(de, conocidos, invitados_)
+    candidatos = [*conocidos, *(n for n, _ in invitados_)]
+    grupos: dict[str, Grupo] = {}
+    for p, a in proveedores:
+        nombre = (oferente_de("", conocidos, invitados_, p) if p
+                  else _por_nombre_archivo(a["nombre"], candidatos) or del_correo)
+        clave = clave_oferente(nombre)
+        previo = grupos.get(clave)
+        grupos = {**grupos, clave: (previo[0], [*previo[1], a]) if previo else (nombre, [a])}
+    return list(grupos.values())
+
+
+def _alfanumerico(texto: str) -> str:
+    return re.sub(r"[^0-9a-z]", "", clave_oferente(texto))
+
+
+def _por_nombre_archivo(nombre_archivo: str, candidatos: Sequence[str]) -> str | None:
+    """El candidato cuyo nombre (sin SpA/Ltda.) aparece en el nombre del archivo, para los
+    que no traen la razón social legible (PDF): `cot-e-envolventes-tolten.pdf` -> Toltén."""
+    tronco = _alfanumerico(nombre_archivo.rsplit(".", 1)[0])
+    return next((c for c in candidatos
+                 if len(k := _alfanumerico(sin_forma_legal(c))) >= MIN_NOMBRE_EN_ARCHIVO
+                 and k in tronco), None)
+
+
+def _resultado(resumen: Mapping[str, Any], oferente: str) -> str:
+    if resumen.get("estado") == "cargado":
+        return f"Cotización de {oferente}"
+    return f"No se cargó: {resumen.get('motivo') or 'sin motivo'}"[:MAX_LARGO_CAMPO]
+
+
+def _cargar_grupos(ctx: Contexto, licitacion_id: str,
+                   grupos: Sequence[Grupo]) -> tuple[list[Json], list[str]]:
+    """(resumen de cada adjunto, oferentes con alguna cotización cargada)."""
+    resumenes: list[Json] = []
+    focos: list[str] = []
+    for oferente, adjuntos in grupos:
+        try:
+            nombre = subida.validar_oferente(oferente)
+        except subida.SubidaInvalida as e:
+            resumenes += [{"nombre": a["nombre"], "tipo": a["tipo"], "estado": "error",
+                           "motivo": f"No se pudo saber el oferente: {e}",
+                           "resultado": "No reconocido: no se supo el oferente."}
+                          for a in adjuntos]
+            continue
+        cargas = (_cargar_combinados(ctx, licitacion_id, nombre, adjuntos)
+                  if len(adjuntos) > 1 else
+                  [_cargar_adjunto(ctx, licitacion_id, nombre, a) for a in adjuntos])
+        foco = next((o for _, o in reversed(cargas) if o), nombre)
+        if any(r["estado"] == "cargado" for r, _ in cargas):
+            focos.append(foco)
+        resumenes += [{**r, "oferente": foco, "resultado": _resultado(r, foco)}
+                      for r, _ in cargas]
+    return resumenes, focos
+
+
+def _motivo_errores(resumenes: Sequence[Json]) -> str | None:
+    con_error = [r for r in resumenes if r.get("estado") == "error"]
+    return ("; ".join(f"{r['nombre']}: {r['motivo']}" for r in con_error)[:1000]
+            if con_error else None)
+
+
+def _correr_agente(ctx: Contexto, licitacion_id: str, focos: Sequence[str]) -> Json:
+    """Una corrida por correo: enfocada si hubo un solo oferente; si no, la licitación."""
+    corrida = agente.correr_o_cache(ctx.servicio, licitacion_id, True, ctx.redactor,
+                                    ctx.fabrica_motor,
+                                    foco=focos[0] if len(focos) == 1 else None, canal="correo")
+    auditoria.correr_agente(ctx.servicio, licitacion_id, corrida, AUTOR_CORREO)
+    return corrida
+
+
+def _procesar(ctx: Contexto, bandeja: Bandeja, registro: Json, licitacion_id: str,
+              grupos: Sequence[Grupo], omitidos: list[Json]) -> Json:
+    adjuntos = [a for _, del_grupo in grupos for a in del_grupo]
+    registro = {**registro, "licitacion_id": licitacion_id, "oferente": grupos[0][0] or None}
+    if len(grupos) == 1:
+        try:
+            subida.validar_oferente(grupos[0][0])
+        except subida.SubidaInvalida as e:
+            cerrado = _cerrar({**registro, "adjuntos": omitidos + [
+                {"nombre": a["nombre"], "tipo": a["tipo"], "estado": "pendiente"}
+                for a in adjuntos]}, "error", f"No se pudo saber el oferente: {e}")
+            bandeja.guardar(cerrado, adjuntos)
+            return cerrado
+    resumenes, focos = _cargar_grupos(ctx, licitacion_id, grupos)
+    registro = {**registro, "oferente": "; ".join(focos)[:MAX_LARGO_CAMPO] or registro["oferente"],
+                "adjuntos": omitidos + resumenes, "procesado_en": ahora_iso()}
+    if not focos:
         motivos = "; ".join(f"{r['nombre']}: {r['motivo']}" for r in resumenes)
         cerrado = _cerrar(registro, "error", motivos[:1000])
         bandeja.guardar(cerrado, adjuntos)
         return cerrado
-    corrida = agente.correr_o_cache(ctx.servicio, licitacion_id, True, ctx.redactor,
-                                    ctx.fabrica_motor, foco=foco, canal="correo")
-    auditoria.correr_agente(ctx.servicio, licitacion_id, corrida, AUTOR_CORREO)
-    con_error = [r for r in resumenes if r["estado"] == "error"]
-    motivo = ("; ".join(f"{r['nombre']}: {r['motivo']}" for r in con_error)[:1000]
-              if con_error else None)
+    corrida = _correr_agente(ctx, licitacion_id, focos)
     cerrado = _cerrar({**registro, "corrida_agente_id": corrida.get("corrida_id")},
-                      "procesado", motivo)
+                      "procesado", _motivo_errores(resumenes))
     bandeja.guardar(cerrado, None)  # ya cargado: no se guardan los archivos
     return cerrado
 
@@ -513,6 +598,8 @@ def _crear_licitacion(ctx: Contexto, bandeja: Bandeja, registro: Json, correo: C
                       lecturas: Sequence[clasificacion_correo.LecturaAdjunto]) -> Json:
     """Correo `licitacion`: crea la licitación con el itemizado adjunto. Si no se puede, queda
     `error` con el motivo y sus adjuntos pendientes (no se crea nada)."""
+    if len(adjuntos) > 1 and not lecturas:  # la regla no los leyó: hacen falta para elegir
+        lecturas = clasificacion_correo.lecturas_de(adjuntos, _contenido_o_none)
     try:
         elegido = licitacion_correo.elegir_itemizado(adjuntos, lecturas)
         contenido = _decodificar(elegido)
@@ -526,17 +613,38 @@ def _crear_licitacion(ctx: Contexto, bandeja: Bandeja, registro: Json, correo: C
                           f"No se pudo crear la licitación: {e}"[:1000])
         bandeja.guardar(cerrado, adjuntos)
         return cerrado
-    usados = [{"nombre": a["nombre"], "tipo": a["tipo"], "estado": "cargado", "motivo": None,
-               "bytes": len(contenido), "partidas_leidas": creada.partidas,
-               "hallazgos_nuevos": 0} if a is elegido else
-              {"nombre": a["nombre"], "tipo": a["tipo"], "estado": "omitido",
-               "motivo": f"No se usó: la licitación se creó con {creada.archivo}."}
-              for a in adjuntos]
+    itemizado = {"nombre": elegido["nombre"], "tipo": elegido["tipo"], "estado": "cargado",
+                 "motivo": None, "bytes": len(contenido), "partidas_leidas": creada.partidas,
+                 "hallazgos_nuevos": 0, "resultado": "Licitación creada"}
+    por_nombre = {l.nombre: l for l in lecturas}
+    resto = [a for a in adjuntos if a is not elegido]
+    otros_itemizados = [a for a in resto if _parece_itemizado(por_nombre.get(a["nombre"]))]
+    no_reconocidos = [{"nombre": a["nombre"], "tipo": a["tipo"], "estado": "omitido",
+                       "motivo": f"No se usó: parece otro itemizado (sin precios); la "
+                                 f"licitación se creó con {creada.archivo}.",
+                       "resultado": "No reconocido: parece otro itemizado, sin precios."}
+                      for a in otros_itemizados]
+    cotizaciones = [a for a in resto if a not in otros_itemizados]
+    resumenes: list[Json] = []
+    focos: list[str] = []
+    if cotizaciones:
+        grupos = _grupos_por_oferente(ctx, correo.de, creada.licitacion_id, cotizaciones)
+        resumenes, focos = _cargar_grupos(ctx, creada.licitacion_id, grupos)
+    corrida = _correr_agente(ctx, creada.licitacion_id, focos) if focos else {}
     cerrado = _cerrar({**registro, "licitacion_id": creada.licitacion_id,
-                       "licitacion_creada": True, "adjuntos": omitidos + usados,
-                       "procesado_en": ahora_iso()}, "procesado", None)
+                       "licitacion_creada": True,
+                       "oferente": "; ".join(focos)[:MAX_LARGO_CAMPO] or None,
+                       "corrida_agente_id": corrida.get("corrida_id"),
+                       "adjuntos": omitidos + [itemizado] + no_reconocidos + resumenes,
+                       "procesado_en": ahora_iso()}, "procesado", _motivo_errores(resumenes))
     bandeja.guardar(cerrado, None)
     return cerrado
+
+
+def _parece_itemizado(lectura: clasificacion_correo.LecturaAdjunto | None) -> bool:
+    """Planilla con partidas y sin precios (la misma vara que la heurística)."""
+    return (lectura is not None and (lectura.partidas or 0) >= clasificacion_correo.MIN_PARTIDAS
+            and lectura.proporcion_precio <= clasificacion_correo.MAX_PROPORCION_SIN_PRECIO)
 
 
 def _por_clasificar(bandeja: Bandeja, registro: Json, adjuntos: list[Json],
@@ -582,12 +690,8 @@ def recibir(ctx: Contexto, bandeja: Bandeja, correo: CorreoEntrante) -> Json:
                                "licitacion_id": licitacion_id}, "error", cerrada)
             bandeja.guardar(cerrado, adjuntos)
         else:
-            conocidos = [c.oferente for c in ctx.servicio.resultado(licitacion_id).cotizaciones]
-            oferente = oferente_de(correo.de, conocidos,
-                                   invitados.para_ingesta(ctx.servicio, licitacion_id),
-                                   proveedor_en_adjuntos(adjuntos))
-            cerrado = _procesar(ctx, bandeja, registro, licitacion_id, oferente,
-                                adjuntos, omitidos)
+            grupos = _grupos_por_oferente(ctx, correo.de, licitacion_id, adjuntos)
+            cerrado = _procesar(ctx, bandeja, registro, licitacion_id, grupos, omitidos)
     _auditar(ctx, cerrado, "ingesta_correo", AUTOR_CORREO)
     return cerrado
 
@@ -613,7 +717,7 @@ def asignar(ctx: Contexto, bandeja: Bandeja, correo_id: str, asignacion: Asignac
     omitidos = [a for a in registro["adjuntos"] if a.get("estado") == "omitido"]
     antes = {"estado": registro["estado"], "licitacion_id": registro.get("licitacion_id")}
     cerrado = _procesar(ctx, bandeja, {**registro, "motivo": None}, asignacion.licitacion_id,
-                        oferente, adjuntos, omitidos)
+                        [(oferente, list(adjuntos))], omitidos)
     _auditar(ctx, cerrado, "asignar_correo", autor, antes=antes)
     return cerrado
 

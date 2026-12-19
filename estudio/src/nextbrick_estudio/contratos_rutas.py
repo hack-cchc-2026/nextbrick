@@ -121,8 +121,9 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "licitaciones", "¿Tiene botón «Reiniciar demo»?",
         "`{id, disponible, tipo, punto_por_omision, puntos: [{punto, descripcion}]}`. "
         "`tipo`: `respaldo` (obra de demo con respaldos, hoy Conjunto Los Coigües: puntos "
-        "`antes_correo` y `cero`), `demo_incorporada` (Mirador, Alto Maule: punto `inicial`) o "
-        "null con `disponible: false` (obra real: no mostrar el botón).",
+        "`antes_correo`, `cero` y `sin_licitacion`; responde aunque la licitación no exista), "
+        "`demo_incorporada` (Mirador, Alto Maule: punto `inicial`) o null con `disponible: "
+        "false` (obra real: no mostrar el botón).",
         e404=E404_LICITACION),
     "POST /licitaciones/{licitacion_id}/reiniciar-demo": _r(
         "licitaciones", "Reiniciar una obra de demo a un punto conocido",
@@ -130,7 +131,11 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "Coigües con las 3 cotizaciones subidas a mano (Cautín, Llaima, Toltén) y sin "
         "decisiones, adjudicación ni corridas del agente, lista para que lleguen por correo las "
         "de Ñielol e Imperial; `cero` la deja recién creada (itemizado, presupuesto e "
-        "invitados, sin cotizaciones). Conserva el id (enlaces y `[NB:<id>]` siguen sirviendo) "
+        "invitados, sin cotizaciones); `sin_licitacion` la BORRA con todo lo que cuelga de ella "
+        "(cotizaciones, decisiones, adjudicación, invitados) para crearla en vivo mandando "
+        "`itemizado-coigues.xlsx` por correo con `[NB:nueva]`: ese correo restaura `cero` con el "
+        "mismo id y `origen: correo` (no crea otra). El botón funciona aunque la licitación no "
+        "exista. Conserva el id (enlaces y `[NB:<id>]` siguen sirviendo) "
         "y olvida los sinónimos aprendidos con sus partidas dudosas. En Mirador y Alto Maule "
         "hace lo mismo que `/reiniciar` (punto `inicial`). Sin modelo; repetirlo deja lo mismo. "
         "Devuelve `{ok, id, punto, tipo, antes, despues, secciones}` (`antes`/`despues`: "
@@ -302,7 +307,8 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "sin_adjunto, error o descartado), motivo, `clasificacion` {etiqueta, metodo, razon} y "
         "`licitacion_creada` (true si el correo creó la licitación de `licitacion_id`). Es "
         "pública, así que el `remitente` va enmascarado (`v***@dominio.cl`), el `asunto` "
-        "recortado a 80 caracteres y cada adjunto trae solo `{nombre, tipo, estado}`; nunca "
+        "recortado a 80 caracteres y cada adjunto trae solo `{nombre, tipo, estado, resultado}` "
+        "(`resultado`: «Licitación creada», «Cotización de X» o «No reconocido…»); nunca "
         "el cuerpo ni el contenido. Los procesados traen `resumen` "
         "`{adjuntos_cargados, partidas, hallazgos_nuevos}` (solo conteos; null en los demás). "
         "Para asignar se usa el `id` del correo."),
