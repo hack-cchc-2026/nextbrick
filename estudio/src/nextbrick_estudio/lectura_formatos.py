@@ -10,6 +10,8 @@ Igual que en `lectura`, se leen como mucho `MAX_COLUMNAS` columnas y `MAX_FILAS`
 
 from __future__ import annotations
 
+import io
+from collections.abc import Iterator
 from html.parser import HTMLParser
 
 from nextbrick_estudio.seguridad_archivos import (MAGIA_OLE, MAGIA_ZIP, MAX_COLUMNAS, MAX_HOJAS,
@@ -36,7 +38,23 @@ def formato_de(contenido: bytes) -> str:
 
 
 def grillas_xls(contenido: bytes) -> Grillas:
-    """(hoja, filas) de cada hoja de un libro BIFF; celdas vacías y errores quedan en None."""
+    """(hoja, filas) de cada hoja de un libro BIFF; celdas vacías y errores quedan en None.
+    Si xlrd no puede con el libro (algunos .xls que guardan otros programas traen la tabla de
+    textos mal contada y xlrd falla con un `AssertionError`), se reintenta con calamine."""
+    try:
+        return _grillas_xlrd(contenido)
+    except ContenidoExcesivo:
+        raise
+    except Exception as error:  # noqa: BLE001 - xlrd lanza varios tipos según el daño
+        try:
+            return _grillas_calamine(contenido)
+        except ContenidoExcesivo:
+            raise
+        except Exception:  # noqa: BLE001 - si calamine tampoco puede, manda el error de xlrd
+            raise error from None
+
+
+def _grillas_xlrd(contenido: bytes) -> Grillas:
     import xlrd  # aquí: solo lo paga quien sube un .xls
 
     libro = xlrd.open_workbook(file_contents=contenido, on_demand=True)
@@ -59,6 +77,30 @@ def _filas_xls(hoja: object) -> tuple[Fila, ...]:
         for n in range(hoja.nrows)
     )
     return tuple(tope_filas(filas))
+
+
+def _grillas_calamine(contenido: bytes) -> Grillas:
+    from python_calamine import CalamineWorkbook
+
+    libro = CalamineWorkbook.from_filelike(io.BytesIO(contenido))
+    try:
+        if len(libro.sheet_names) > MAX_HOJAS:
+            raise ContenidoExcesivo(f"El Excel trae {len(libro.sheet_names)} hojas (máximo "
+                                    f"{MAX_HOJAS}).")
+        return [(nombre, tuple(tope_filas(_filas_calamine(libro.get_sheet_by_name(nombre)))))
+                for nombre in libro.sheet_names]
+    finally:
+        libro.close()
+
+
+def _filas_calamine(hoja: object) -> Iterator[Fila]:
+    """Filas desde A1, como las de xlrd: calamine parte en la primera celda con datos
+    (`hoja.start`), así que se rellenan las filas y columnas que se salta."""
+    fila0, columna0 = hoja.start or (0, 0)
+    yield from ((),) * fila0
+    for fila in hoja.iter_rows():
+        celdas = (None,) * columna0 + tuple(None if v == "" else v for v in fila)
+        yield celdas[:MAX_COLUMNAS]
 
 
 def es_xls_cifrado(contenido: bytes) -> bool:

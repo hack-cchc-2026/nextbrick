@@ -5,6 +5,10 @@ publicado por el mandante:
   - Formulario en blanco: una fila con descripción y unidad pero sin cantidad (o con texto en
     la columna cantidad) es una partida igual, con cantidad nula y un aviso (`avisos_itemizado`).
     Las cotizaciones siguen exigiendo cantidad o precio (`lectura.linea_de_fila`).
+  - Formulario sin unidades: si así no sale ninguna partida y la columna unidad viene casi
+    vacía (la traen menos de `MIN_PROPORCION_UNIDAD` de las filas con descripción), toda fila
+    con descripción que no sea total, recargo, pie del formulario ni título de sección (código
+    con hijos: «3.» antes de «3.1») es una partida sin unidad ni cantidad, con su propio aviso.
   - Libro con varias hojas del mismo formato (presupuesto por secciones, un colegio por hoja):
     se leen todas las hojas cuyo encabezado es igual al de la primera reconocida. Las hojas
     con otro formato (resumen, portada) se ignoran.
@@ -14,6 +18,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Sequence
+from itertools import pairwise
 from pathlib import Path
 
 from nextbrick_estudio.lectura import (Encabezado, Grilla, campo_de, clasificar, leer_grillas,
@@ -22,7 +27,13 @@ from nextbrick_estudio.modelos import LineaCruda, Origen, TipoLinea
 from nextbrick_estudio.numeros import a_numero, normalizar_texto, normalizar_unidad
 
 _TOTAL = re.compile(r"^(sub ?total|total|neto|suma|costo directo|valor neto)\b")
+_PIE_DE_FORMULARIO = re.compile(r"^(firma|nombre|fecha|rut|timbre)\b")
 SIN_DESCRIPCION_NI_CODIGO = frozenset({"descripcion", "unidad"})
+MIN_PROPORCION_UNIDAD = 0.2
+_ENCABEZADOS_CODIGO = frozenset({"item", "items", "codigo", "cod", "n", "no", "nro", "n item",
+                                 "no item", "nro item"})
+AVISO_SIN_UNIDAD = ("{n} partida(s) del itemizado no traen unidad (la columna unidad viene en "
+                    "blanco): quedan sin unidad ni cantidad de referencia.")
 AVISO_SIN_CANTIDAD = ("{n} partida(s) del itemizado no traen cantidad (formulario en blanco o "
                       "con texto en la columna cantidad): quedan sin cantidad de referencia.")
 
@@ -73,16 +84,91 @@ def leer_itemizado(archivo: Path) -> tuple[LineaCruda, ...]:
 
 def lineas_de_hoja(archivo: Path, hoja: str | None, grilla: Grilla,
                    encabezado: Encabezado) -> tuple[LineaCruda, ...]:
+    """Partidas con unidad (con o sin cantidad); si no sale ninguna y la columna unidad viene
+    casi vacía, las del formulario sin unidades (`_lineas_sin_unidad`)."""
     fila_encabezado, mapeo = encabezado
+    cuerpo = grilla[fila_encabezado + 1:]
     lineas = []
-    for n, fila in enumerate(grilla[fila_encabezado + 1:], start=fila_encabezado + 2):
+    for n, fila in enumerate(cuerpo, start=fila_encabezado + 2):
         origen = Origen(archivo=archivo.name, hoja=hoja, fila=n)
         linea = linea_de_fila(fila, mapeo, origen) if "cantidad" in mapeo else None
         if linea is None or linea.cantidad is None:
             linea = _linea_sin_cantidad(fila, mapeo, origen)
         if linea is not None:
             lineas.append(linea)
-    return tuple(lineas)
+    if lineas or not _unidad_casi_vacia(cuerpo, mapeo):
+        return tuple(lineas)
+    return _lineas_sin_unidad(archivo, hoja, grilla, encabezado)
+
+
+def _lineas_sin_unidad(archivo: Path, hoja: str | None, grilla: Grilla,
+                       encabezado: Encabezado) -> tuple[LineaCruda, ...]:
+    fila_encabezado, mapeo = encabezado
+    cuerpo = grilla[fila_encabezado + 1:]
+    titulos = _titulos_de_seccion(cuerpo, _columna_codigo(grilla[fila_encabezado], mapeo))
+    lineas = (
+        _linea_sin_unidad(fila, mapeo, Origen(archivo=archivo.name, hoja=hoja,
+                                              fila=k + fila_encabezado + 2))
+        for k, fila in enumerate(cuerpo) if k not in titulos
+    )
+    return tuple(l for l in lineas if l is not None)
+
+
+def _unidad_casi_vacia(cuerpo: Grilla, mapeo: dict[str, int]) -> bool:
+    """¿Menos de `MIN_PROPORCION_UNIDAD` de las filas con descripción traen unidad?"""
+    con_descripcion = [f for f in cuerpo if _texto(_celda(f, mapeo["descripcion"]))]
+    if not con_descripcion:
+        return False
+    con_unidad = sum(1 for f in con_descripcion if _texto(_celda(f, mapeo.get("unidad"))))
+    return con_unidad < MIN_PROPORCION_UNIDAD * len(con_descripcion)
+
+
+def _columna_codigo(encabezado: Sequence[object], mapeo: dict[str, int]) -> int | None:
+    """La columna de código: la del mapeo o la que se titula «Ítem», «N°», «Código»."""
+    if "codigo" in mapeo:
+        return mapeo["codigo"]
+    return next((i for i, v in enumerate(encabezado)
+                 if v is not None and normalizar_texto(str(v)) in _ENCABEZADOS_CODIGO), None)
+
+
+def _titulos_de_seccion(cuerpo: Grilla, columna: int | None) -> frozenset[int]:
+    """Índices (en `cuerpo`) de las filas cuyo código tiene hijos: «3.» o «3» seguido de
+    «3.1», «A.» seguido de «A.1»."""
+    if columna is None:
+        return frozenset()
+    codigos = [(k, c) for k, f in enumerate(cuerpo) if (c := _codigo(_celda(f, columna)))]
+    return frozenset(k for (k, c), (_, siguiente) in pairwise(codigos)
+                     if siguiente.startswith(c + "."))
+
+
+def _codigo(valor: object) -> str:
+    """El código sin el punto ni el «.0» del final («3.», «3.0» y 3.0 quedan en «3»)."""
+    if isinstance(valor, float) and valor.is_integer():
+        valor = int(valor)
+    texto = str(valor).strip() if valor is not None else ""
+    return re.sub(r"(\.0)?\.?$", "", texto)
+
+
+def _texto(valor: object) -> bool:
+    return valor is not None and bool(str(valor).strip())
+
+
+def _linea_sin_unidad(fila: Sequence[object], mapeo: dict[str, int],
+                      origen: Origen) -> LineaCruda | None:
+    """Fila de un formulario sin unidades: basta la descripción, si no es total, recargo ni
+    pie del formulario («FIRMA REPRESENTANTE LEGAL»)."""
+    descripcion = str(_celda(fila, mapeo["descripcion"]) or "").strip()
+    if (not descripcion or _es_total(descripcion)
+            or _PIE_DE_FORMULARIO.match(normalizar_texto(descripcion))):
+        return None
+    pu = a_numero(_celda(fila, mapeo.get("pu")))
+    tipo = clasificar(descripcion, None, 1.0, pu, None)
+    if tipo in (TipoLinea.SUBTOTAL, TipoLinea.RECARGO):
+        return None
+    codigo = _celda(fila, mapeo.get("codigo"))
+    return LineaCruda(descripcion=descripcion, unidad=None, cantidad=None, pu=pu, total=None,
+                      tipo=tipo, origen=origen,
+                      codigo_declarado=str(codigo).strip() if codigo else None)
 
 
 def _celda(fila: Sequence[object], i: int | None) -> object:
@@ -113,5 +199,7 @@ def _es_total(descripcion: str) -> bool:
 
 
 def avisos_itemizado(lineas: Sequence[LineaCruda]) -> tuple[str, ...]:
-    n = sum(1 for l in lineas if l.cantidad is None)
-    return (AVISO_SIN_CANTIDAD.format(n=n),) if n else ()
+    sin_cantidad = sum(1 for l in lineas if l.cantidad is None)
+    sin_unidad = sum(1 for l in lineas if l.unidad is None and l.cantidad is None)
+    return tuple(aviso.format(n=n) for aviso, n in ((AVISO_SIN_UNIDAD, sin_unidad),
+                                                   (AVISO_SIN_CANTIDAD, sin_cantidad)) if n)
