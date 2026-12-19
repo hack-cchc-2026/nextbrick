@@ -1,0 +1,17 @@
+{
+  "From": "ventas@acabadosborde.example",
+  "FromName": "Acabados Borde SpA",
+  "To": "cotizaciones@nextbrick.example",
+  "OriginalRecipient": "cotizaciones@nextbrick.example",
+  "Subject": "Cotización terminaciones [NB:{{LICITACION_ID}}]",
+  "MessageID": "<b9@b.example>",
+  "Date": "Sat, 19 Dec 2026 09:00:00 -0300",
+  "TextBody": "Adjuntamos cotización (correo FICTICIO de los casos borde).",
+  "Attachments": [
+    {
+      "Name": "oferta.xlsx",
+      "ContentType": "application/octet-stream",
+      "Content": "esto no es base64 !!!"
+    }
+  ]
+}

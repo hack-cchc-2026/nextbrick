@@ -105,3 +105,37 @@ def test_itemizado_lee_codigo_opcional_y_cantidades() -> None:
     assert len(lineas) == 15
     assert sum(1 for l in lineas if l.codigo_declarado is None) == 2
     assert all(l.pu is None and l.cantidad for l in lineas)
+
+
+_CSV_TILDES = ("Descripción;Unidad;Cantidad;P.U.;Total\n"
+               "Cerámica muros baño;m2;10;1.000;10.000\nPuerta acceso Ñandú;un;2;50.000;100.000\n")
+
+
+def test_csv_guardado_por_excel_en_windows_latin1_se_lee_con_tildes(tmp_path: Path) -> None:
+    archivo = tmp_path / "windows.csv"
+    archivo.write_bytes(_CSV_TILDES.encode("cp1252"))
+    lineas, _, _ = leer_cotizacion(archivo)
+    assert [l.descripcion for l in lineas] == ["Cerámica muros baño", "Puerta acceso Ñandú"]
+
+
+def test_csv_con_membrete_mas_angosto_que_la_tabla_detecta_el_separador(tmp_path: Path) -> None:
+    """Sin relleno de columnas (otras herramientas no lo ponen): Sniffer se rinde."""
+    archivo = tmp_path / "angosto.csv"
+    archivo.write_text("CONSTRUCTORA EJEMPLO SPA\nRUT 76.000.000-0\n\n" + _CSV_TILDES,
+                       encoding="utf-8")
+    lineas, _, _ = leer_cotizacion(archivo)
+    assert [(l.cantidad, l.total) for l in lineas] == [(10.0, 10000.0), (2.0, 100000.0)]
+
+
+@pytest.mark.parametrize(("texto", "esperado"), [
+    ("$ 1.234.567.-", 1234567.0),
+    ("1.234.567.-", 1234567.0),
+    ("$ 88.413.-", 88413.0),
+    ("1.500-", 1500.0),
+    ("-1.500", -1500.0),
+    ("1,2 MM", 1200000.0),
+    ("$ 42,5 MM", 42500000.0),
+    ("3 MM", 3000000.0),
+])
+def test_montos_escritos_a_la_chilena(texto: str, esperado: float) -> None:
+    assert a_numero(texto) == esperado

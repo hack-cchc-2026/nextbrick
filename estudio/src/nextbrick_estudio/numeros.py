@@ -9,17 +9,27 @@ from collections.abc import Iterable
 
 _NO_NUMERICO = re.compile(r"[^0-9,.\-]")
 _MILES_CHILENO = re.compile(r"-?\d{1,3}(\.\d{3})+")
+_CIERRE_CHILENO = re.compile(r"(?<=\d)[.\-]+$")  # «$ 1.234.567.-»: el «.-» que cierra el monto
+# «1,2 MM» = 1.200.000: solo un monto solo («$ 42,5 MM»), nunca un texto como «PVC 110 MM».
+_MILLONES = re.compile(r"\$?\s*\d[\d.,]*\s*MM\.?")
 
 
 def a_numero(valor: object) -> float | None:
-    """'1.234,50', '$ 12.892.890', 912 o '' → float o None (sin dato, nunca cero)."""
+    """'1.234,50', '$ 12.892.890', '$ 1.234.567.-', '1,2 MM', 912 o '' → float o None (sin
+    dato, nunca cero)."""
     if valor is None or isinstance(valor, bool):
         return None
     if isinstance(valor, (int, float)):
         return float(valor)
-    texto = _NO_NUMERICO.sub("", str(valor).strip())
+    crudo = str(valor).strip()
+    texto = _CIERRE_CHILENO.sub("", _NO_NUMERICO.sub("", crudo))
     if not texto or texto in {"-", ",", "."}:
         return None
+    numero = _a_float(texto)
+    return numero * 1_000_000 if numero is not None and _MILLONES.fullmatch(crudo) else numero
+
+
+def _a_float(texto: str) -> float | None:
     if "," in texto:
         texto = texto.replace(".", "").replace(",", ".")
     elif _MILES_CHILENO.fullmatch(texto):

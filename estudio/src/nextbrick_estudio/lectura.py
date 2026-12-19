@@ -42,9 +42,8 @@ def leer_grillas(archivo: Path) -> list[tuple[str | None, Grilla]]:
     Lee como mucho `MAX_COLUMNAS` columnas y `MAX_FILAS` filas por hoja (más filas:
     `ContenidoExcesivo`); el Excel se abre en modo solo lectura, sin cargarlo entero."""
     if archivo.suffix.lower() == ".csv":
-        texto = archivo.read_text(encoding="utf-8-sig")
-        dialecto = csv.Sniffer().sniff(texto[:2048], delimiters=";,\t")
-        filas = csv.reader(texto.splitlines(), dialecto)
+        texto = texto_csv(archivo.read_bytes())
+        filas = csv.reader(texto.splitlines(), dialecto_csv(texto))
         return [(None, tuple(tuple(f[:MAX_COLUMNAS]) for f in tope_filas(filas)))]
     libro = load_workbook(archivo, data_only=True, read_only=True)
     try:
@@ -58,6 +57,33 @@ def leer_grillas(archivo: Path) -> list[tuple[str | None, Grilla]]:
         ]
     finally:
         libro.close()
+
+
+SEPARADORES_CSV = ";,\t"
+
+
+def texto_csv(contenido: bytes) -> str:
+    """UTF-8 (con o sin BOM) y, si no lo es, Windows-1252: el CSV que guarda Excel en un
+    Windows en español («Guardar como CSV») viene en esa codificación."""
+    try:
+        return contenido.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return contenido.decode("cp1252", errors="replace")
+
+
+def dialecto_csv(texto: str) -> type[csv.Dialect] | csv.Dialect:
+    """El que detecta `csv.Sniffer`; si no puede (filas de distinto ancho, como un membrete de
+    una columna sobre una tabla de seis), el separador que más se repite."""
+    try:
+        return csv.Sniffer().sniff(texto[:2048], delimiters=SEPARADORES_CSV)
+    except csv.Error:
+        conteo = {s: texto.count(s) for s in SEPARADORES_CSV}
+        separador = max(conteo, key=lambda s: conteo[s]) if any(conteo.values()) else ";"
+
+        class _Detectado(csv.excel):
+            delimiter = separador
+
+        return _Detectado
 
 
 def _columnas(hoja: object) -> int | None:

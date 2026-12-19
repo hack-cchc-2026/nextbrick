@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+import threading
+from collections.abc import Mapping, Sequence
+from types import MappingProxyType
 
 from nextbrick_estudio.modelos import Cotizacion, Inmutable, Linea, Origen, TipoLinea
 from nextbrick_estudio.numeros import mediana
@@ -31,20 +33,39 @@ def _sumar(codigo: str, lineas: Sequence[Linea]) -> PartidaOferente:
 
 
 def _por_codigo(cot: Cotizacion, tipo: TipoLinea) -> dict[str, tuple[Linea, ...]]:
-    grupos: dict[str, tuple[Linea, ...]] = {}
+    """Líneas por código. El dict se arma local (antes se copiaba entero por cada línea: con
+    1.000 líneas eran 1.000 copias)."""
+    grupos: dict[str, list[Linea]] = {}
     for l in cot.lineas:
         if l.cruda.tipo == tipo and l.comparable:
-            grupos = {**grupos, l.codigo: grupos.get(l.codigo, ()) + (l,)}
-    return grupos
+            grupos.setdefault(l.codigo, []).append(l)
+    return {c: tuple(ls) for c, ls in grupos.items()}
 
 
-def partidas(cot: Cotizacion) -> dict[str, PartidaOferente]:
-    """Partidas con cantidad (no globales ni dudosas), por código."""
+# `partidas` se pide por cada (oferente, código) desde `de_los_otros`: sin memoria, una
+# licitación de 200 partidas y 15 oferentes rearmaba ~45.000 veces lo mismo por subida (60 s).
+# Las cotizaciones son inmutables: se recuerda el resultado por identidad (se guarda la
+# cotización junto al resultado, así su `id` no se reusa mientras esté en la memoria).
+_MAX_MEMORIA = 256
+_memoria: dict[int, tuple[Cotizacion, Mapping[str, PartidaOferente]]] = {}
+_candado = threading.Lock()
+
+
+def partidas(cot: Cotizacion) -> Mapping[str, PartidaOferente]:
+    """Partidas con cantidad (no globales ni dudosas), por código (solo lectura)."""
+    guardado = _memoria.get(id(cot))
+    if guardado is not None and guardado[0] is cot:
+        return guardado[1]
     grupos = _por_codigo(cot, TipoLinea.PARTIDA)
-    return {
+    resultado = MappingProxyType({
         c: _sumar(c, ls) for c, ls in grupos.items()
         if all(l.cruda.cantidad is not None for l in ls)
-    }
+    })
+    with _candado:
+        if len(_memoria) >= _MAX_MEMORIA:
+            _memoria.clear()
+        _memoria[id(cot)] = (cot, resultado)
+    return resultado
 
 
 def globales(cot: Cotizacion) -> dict[str, Linea]:
@@ -60,7 +81,7 @@ def de_los_otros(cotizaciones: Sequence[Cotizacion], oferente: str,
                  codigo: str) -> tuple[tuple[str, PartidaOferente], ...]:
     return tuple(
         (c.oferente, p) for c in cotizaciones if c.oferente != oferente
-        for cod, p in partidas(c).items() if cod == codigo
+        for p in (partidas(c).get(codigo),) if p is not None
     )
 
 
