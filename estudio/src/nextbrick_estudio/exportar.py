@@ -20,6 +20,7 @@ from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.worksheet import Worksheet
 
+from nextbrick_estudio import respuesta_oferente
 from nextbrick_estudio.indice import cotizo, globales, partidas
 from nextbrick_estudio.modelos import Resultado, TipoLinea
 from nextbrick_estudio.servicio import Servicio
@@ -67,7 +68,8 @@ def cuadro_xlsx(servicio: Servicio, licitacion_id: str, criterio: str) -> bytes:
     libro = Workbook()
     _hoja_resumen(libro.active, lic, rk, hallazgos, criterio, es_respaldo)
     _hoja_partidas(libro.create_sheet("Partidas"), r, hallazgos)
-    _hoja_hallazgos(libro.create_sheet("Hallazgos"), hallazgos)
+    _hoja_hallazgos(libro.create_sheet("Hallazgos"), hallazgos,
+                    respuesta_oferente.estados(servicio.repo, licitacion_id))
     if lic["ficticio"]:
         for hoja in libro.worksheets:
             _pie(hoja)
@@ -249,14 +251,29 @@ def _fuente(h: Json) -> str:
     return " — ".join(x for x in (origen, textos) if x)
 
 
-def _hoja_hallazgos(hoja: Worksheet, hallazgos: Sequence[Json]) -> None:
+def _consulta(c: Mapping[str, Any] | None) -> str:
+    """Estado de la consulta al oferente, con la fecha y el resumen de su respuesta."""
+    if c is None:
+        return "Sin consulta"
+    if c["estado"] == "borrador":
+        return "Borrador"
+    if c["estado"] == "enviada":
+        return f"Enviada {(c.get('envio') or {}).get('enviada_en', '')[:10]}".strip()
+    ultima = (c.get("respuestas") or [{}])[-1]
+    return f"Respondida {ultima.get('recibida_en', '')[:10]}: {ultima.get('resumen', '')}"
+
+
+def _hoja_hallazgos(hoja: Worksheet, hallazgos: Sequence[Json],
+                    consultas: Mapping[str, Mapping[str, Any]]) -> None:
     _encabezado(hoja, 1, ["Tipo", "Oferente", "Partida", "Detalle", "Fuente", "Impacto $",
-                          "Confianza", "Estado", "Decisión de la persona"])
+                          "Confianza", "Estado", "Decisión de la persona",
+                          "Consulta al oferente"])
     for h in hallazgos:
         partida = " · ".join(x for x in (h.get("codigo"), h.get("partida_nombre")) if x)
         hoja.append([TIPO_DE.get(h["tipo"], h["tipo"]), h["oferente"], partida, _detalle(h),
                      _fuente(h), h.get("diferencia_clp"), h.get("confianza"), h["estado"],
-                     DECISION_DE.get(h["estado"], h["estado"])])
+                     DECISION_DE.get(h["estado"], h["estado"]),
+                     _consulta(consultas.get(h["id"]))])
         n = hoja.max_row
         hoja.cell(row=n, column=6).number_format = FMT_CLP
         hoja.cell(row=n, column=7).number_format = FMT_PCT

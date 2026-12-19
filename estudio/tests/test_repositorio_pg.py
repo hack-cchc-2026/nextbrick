@@ -38,7 +38,8 @@ PUERTO_DOCKER = 55432
 DSN_DOCKER = f"postgresql://postgres:test@localhost:{PUERTO_DOCKER}/postgres"
 TABLAS = ("estudio_decisiones", "estudio_adjudicaciones", "estudio_sinonimos",
           "estudio_consultas", "estudio_llm_respuestas", "estudio_llm_uso", "estudio_corridas",
-          "estudio_cotizaciones_subidas", "estudio_licitaciones_creadas", "estudio_auditoria")
+          "estudio_cotizaciones_subidas", "estudio_licitaciones_creadas", "estudio_auditoria",
+          "estudio_consultas_oferente")
 
 
 def _esperar_postgres(dsn: str, segundos: float = 30) -> bool:
@@ -358,3 +359,21 @@ def test_sinonimos_detalle_guarda_autor(repo: Repositorio) -> None:
     assert detalle["tee 110"]["autor"] is None and detalle["codo 90"]["creado_en"]
     repo.olvidar_sinonimos(["codo 90"])
     assert [d["texto_normalizado"] for d in repo.sinonimos_detalle()] == ["tee 110"]
+
+
+def test_ciclo_de_consulta_al_oferente_persiste_y_reiniciar_lo_borra(
+        nuevo_repo: Callable[[], Repositorio]) -> None:
+    nuevo_repo().guardar_consulta_oferente("lic-1", "h-1", {"hallazgo_id": "h-1",
+                                                           "estado": "borrador"})
+    nuevo_repo().guardar_consulta_oferente("lic-1", "h-2", {"hallazgo_id": "h-2",
+                                                           "estado": "enviada"})
+    nuevo_repo().guardar_consulta_oferente("lic-1", "h-1", {"hallazgo_id": "h-1",
+                                                           "estado": "respondida"})
+    nuevo_repo().guardar_consulta_oferente("lic-2", "h-9", {"hallazgo_id": "h-9",
+                                                           "estado": "enviada"})
+    assert [dict(r) for r in nuevo_repo().consultas_oferente("lic-1")] == [
+        {"hallazgo_id": "h-1", "estado": "respondida"},
+        {"hallazgo_id": "h-2", "estado": "enviada"}]
+    nuevo_repo().reiniciar("lic-1")
+    assert nuevo_repo().consultas_oferente("lic-1") == ()
+    assert len(nuevo_repo().consultas_oferente("lic-2")) == 1

@@ -14,9 +14,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
 
-from nextbrick_estudio import consultas, precios_publicos, respuestas
+from nextbrick_estudio import consultas, precios_publicos, respuesta_oferente, respuestas
 from nextbrick_estudio import licitaciones_creadas as creadas
 from nextbrick_estudio.ajuste import ajustados
+from nextbrick_estudio.correccion_oferente import con_correcciones
 from nextbrick_estudio.modelos import Cotizacion, Resultado, TipoAlerta, ValorUF
 from nextbrick_estudio.numeros import normalizar_texto
 from nextbrick_estudio.pipeline import Recursos, clave_oferente, con_subidas, id_ficha, slug
@@ -69,18 +70,22 @@ class Servicio:
 
     def resultado(self, licitacion_id: str) -> Resultado:
         """Salida de los pasos 01–05 (solo lectura: los modelos son inmutables), con las
-        cotizaciones subidas desde la web sumadas. Se recalcula solo si cambian las subidas."""
+        cotizaciones subidas desde la web sumadas y las cifras que los oferentes corrigieron
+        al responder una consulta. Se recalcula solo si cambian las subidas o correcciones."""
         base = self.resultado_base(licitacion_id)
         subidas = self._subidas(licitacion_id)
-        if not subidas:
+        corregidas = respuesta_oferente.correcciones(
+            respuesta_oferente.registros(self._repo, licitacion_id))
+        if not subidas and not corregidas:
             return base
-        huella = hashlib.sha256(json.dumps(subidas, sort_keys=True, default=str)
-                                .encode()).hexdigest()
+        huella = hashlib.sha256(json.dumps([subidas, [c.model_dump() for c in corregidas]],
+                                           sort_keys=True, default=str).encode()).hexdigest()
         guardado = self._combinados.get(licitacion_id)
         if guardado is not None and guardado[0] == huella:
             return guardado[1]
         cots = tuple(Cotizacion.model_validate(d) for d in subidas)
-        combinado = con_subidas(base, cots, self._recursos)
+        combinado = con_correcciones(con_subidas(base, cots, self._recursos), corregidas,
+                                     self._recursos)
         self._combinados = {**self._combinados, licitacion_id: (huella, combinado)}
         return combinado
 

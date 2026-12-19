@@ -1,0 +1,249 @@
+"""Ciclo de la consulta al oferente: borrador → enviada → respondida. No envía correos.
+
+- El borrador queda registrado al pedirlo (`registrar_borrador`).
+- `marcar_enviada` guarda el asunto y cuerpo finales (la persona pudo editarlos) con `canal:
+  "manual"`: el correo lo manda la persona desde su casilla.
+- `registrar_respuesta` guarda lo que contestó el oferente. Si trae una cifra corregida, el
+  `Servicio` la aplica (`correccion_oferente`) y el hallazgo, el precio ajustado y el ranking
+  se recalculan; el valor original queda en el historial. Con modelo, se resume la respuesta en
+  una línea y se propone si el hallazgo queda resuelto, pero el estado lo cambia la persona.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+from collections.abc import Callable, Mapping, Sequence
+from datetime import datetime, timezone
+from typing import Any, Literal
+
+from pydantic import BaseModel, Field
+
+from nextbrick_estudio.consultas import SinConsulta, cifras
+from nextbrick_estudio.correccion_oferente import Correccion
+from nextbrick_estudio.llm import ClienteLLM, estructurado
+from nextbrick_estudio.modelos import Origen
+from nextbrick_estudio.repositorio import Repositorio
+
+logger = logging.getLogger("nextbrick.estudio.respuesta_oferente")
+
+Json = dict[str, Any]
+EstadoConsulta = Literal["borrador", "enviada", "respondida"]
+CANAL = "manual"
+MAX_RESUMEN = 300
+LINEAS_RESUMEN = 2
+MAX_TOKENS = 600
+PRESET_RANKING = "equilibrado"
+
+
+class ConsultaFueraDeOrden(ValueError):
+    """El paso no corresponde al estado de la consulta (p. ej. respuesta sin envío)."""
+
+
+class CorreccionInvalida(ValueError):
+    """La cifra corregida no aplica a ese tipo de hallazgo."""
+
+
+class ResumenLLM(BaseModel):
+    resumen: str = Field(description="La respuesta del oferente en una sola línea, sin inventar")
+    propone_resuelto: bool = Field(description="Si la respuesta aclara el hallazgo")
+    motivo: str = Field(description="Por qué, en una frase")
+
+
+def ahora() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+# --- lectura -------------------------------------------------------------------------------
+
+def registros(repo: Repositorio, licitacion_id: str) -> tuple[Mapping[str, Any], ...]:
+    try:
+        return repo.consultas_oferente(licitacion_id)
+    except Exception:
+        logger.warning("No se pudieron leer las consultas al oferente", exc_info=True)
+        return ()
+
+
+def _registro(repo: Repositorio, licitacion_id: str, hallazgo_id: str) -> Json | None:
+    return next((dict(r) for r in repo.consultas_oferente(licitacion_id)
+                 if r["hallazgo_id"] == hallazgo_id), None)
+
+
+def correcciones(regs: Sequence[Mapping[str, Any]]) -> tuple[Correccion, ...]:
+    """La última corrección numérica de cada consulta respondida, en orden de creación."""
+    salida = []
+    for r in regs:
+        corr = next((x["correccion"] for x in reversed(r.get("respuestas") or [])
+                     if x.get("correccion")), None)
+        if corr is None:
+            continue
+        salida.append(Correccion(
+            hallazgo_id=r["hallazgo_id"], tipo=r["tipo"], oferente=r["oferente"],
+            codigo=r.get("codigo"), origen=Origen.model_validate(r["origen"]),
+            cantidad=(corr.get("cantidad") or {}).get("corregida"),
+            precio=(corr.get("precio") or {}).get("corregida"), fuente=corr["fuente"]))
+    return tuple(salida)
+
+
+def vista(r: Mapping[str, Any], vigentes: set[str] | None = None) -> Json:
+    """Lo que devuelve la API por consulta: el registro y su estado, con lo último a mano."""
+    envio = r.get("envio") or {}
+    borrador = r.get("borrador") or {}
+    respuestas = list(r.get("respuestas") or [])
+    extra = {} if vigentes is None else {"hallazgo_vigente": r["hallazgo_id"] in vigentes}
+    return {**dict(r), "asunto": envio.get("asunto") or borrador.get("asunto"),
+            "cuerpo": envio.get("cuerpo") or borrador.get("cuerpo"),
+            "enviada_en": envio.get("enviada_en"), "canal": envio.get("canal"),
+            "ultima_respuesta": respuestas[-1] if respuestas else None, **extra}
+
+
+def listar(servicio: Any, licitacion_id: str) -> list[Json]:
+    vigentes = {h["id"] for h in servicio.hallazgos(licitacion_id)}
+    return [vista(r, vigentes) for r in registros(servicio.repo, licitacion_id)]
+
+
+def estados(repo: Repositorio, licitacion_id: str) -> dict[str, Mapping[str, Any]]:
+    """Consulta por hallazgo (para el cuadro Excel)."""
+    return {r["hallazgo_id"]: r for r in registros(repo, licitacion_id)}
+
+
+# --- escritura -----------------------------------------------------------------------------
+
+def _hallazgo(servicio: Any, licitacion_id: str, hallazgo_id: str) -> Json:
+    from nextbrick_estudio.servicio import NoEncontrado  # evita el ciclo de imports
+    h = next((x for x in servicio.hallazgos(licitacion_id) if x["id"] == hallazgo_id), None)
+    if h is None:
+        raise NoEncontrado(f"No existe el hallazgo {hallazgo_id} en {licitacion_id}")
+    cifras(h)  # lanza SinConsulta si el tipo no amerita consulta
+    return h
+
+
+def _nuevo(licitacion_id: str, h: Json, fecha: str) -> Json:
+    return {"licitacion_id": licitacion_id, "hallazgo_id": h["id"], "oferente": h["oferente"],
+            "tipo": h["tipo"], "codigo": h.get("codigo"), "partida_nombre": h.get("partida_nombre"),
+            "unidad": h.get("unidad"), "origen": h.get("fuente") or {"archivo": ""},
+            "valor_original": h.get("valor"), "pu_original": h.get("pu_ofertado"),
+            "estado": "borrador", "borrador": None, "envio": None, "respuestas": [],
+            "creado_en": fecha, "actualizado_en": fecha}
+
+
+def registrar_borrador(servicio: Any, licitacion_id: str, borrador: Mapping[str, Any]) -> None:
+    """Anota que hay un borrador. No falla nunca: el borrador ya se entregó."""
+    try:
+        hid = borrador["hallazgo_id"]
+        previo = _registro(servicio.repo, licitacion_id, hid)
+        if previo is not None and previo["estado"] != "borrador":
+            return
+        fecha = ahora()
+        base = previo or _nuevo(licitacion_id, _hallazgo(servicio, licitacion_id, hid), fecha)
+        servicio.repo.guardar_consulta_oferente(licitacion_id, hid, {
+            **base, "actualizado_en": fecha,
+            "borrador": {"asunto": borrador["asunto"], "cuerpo": borrador["cuerpo"],
+                         "generado_por": borrador.get("generado_por"), "creado_en": fecha}})
+    except Exception:
+        logger.warning("No se pudo registrar el borrador de consulta", exc_info=True)
+
+
+def marcar_enviada(servicio: Any, licitacion_id: str, hallazgo_id: str,
+                   asunto: str | None, cuerpo: str | None) -> Json:
+    servicio.resultado(licitacion_id)  # 404 si no existe la licitación
+    previo = _registro(servicio.repo, licitacion_id, hallazgo_id)
+    if previo is not None and previo["estado"] == "respondida":
+        raise ConsultaFueraDeOrden("La consulta ya tiene respuesta del oferente: no se reenvía")
+    fecha = ahora()
+    base = previo or _nuevo(licitacion_id, _hallazgo(servicio, licitacion_id, hallazgo_id), fecha)
+    borrador = base.get("borrador") or {}
+    asunto_final = asunto or borrador.get("asunto")
+    cuerpo_final = cuerpo or borrador.get("cuerpo")
+    if not asunto_final or not cuerpo_final:
+        raise CorreccionInvalida("Falta el asunto o el cuerpo: pide primero el borrador o envíalos")
+    nuevo = {**base, "estado": "enviada", "actualizado_en": fecha,
+             "envio": {"asunto": asunto_final, "cuerpo": cuerpo_final, "enviada_en": fecha,
+                       "canal": CANAL}}
+    servicio.repo.guardar_consulta_oferente(licitacion_id, hallazgo_id, nuevo)
+    return vista(nuevo)
+
+
+def _validar(tipo: str, cantidad: float | None, precio: float | None) -> None:
+    if cantidad is None and precio is None:
+        return
+    if tipo == "omision" and (cantidad is None or precio is None):
+        raise CorreccionInvalida("Para una partida omitida se necesitan cantidad y precio "
+                                 "corregidos")
+    if tipo == "global_sin_desglose" and cantidad is None:
+        raise CorreccionInvalida("Para desglosar un global se necesita la cantidad corregida")
+
+
+def _correccion(r: Json, cantidad: float | None, precio: float | None, fecha: str) -> Json | None:
+    if cantidad is None and precio is None:
+        return None
+    previa = next((x["correccion"] for x in reversed(r["respuestas"]) if x.get("correccion")), {})
+    cant_ant = (previa.get("cantidad") or {}).get("corregida", r.get("valor_original"))
+    pu_ant = (previa.get("precio") or {}).get("corregida", r.get("pu_original"))
+    return {"fuente": f"respuesta del oferente, {fecha[:10]}",
+            "cantidad": {"original": r.get("valor_original"), "anterior": cant_ant,
+                         "corregida": cantidad} if cantidad is not None else None,
+            "precio": {"original": r.get("pu_original"), "anterior": pu_ant,
+                       "corregida": precio} if precio is not None else None}
+
+
+def _primeras_lineas(texto: str) -> str:
+    lineas = [l.strip() for l in texto.splitlines() if l.strip()]
+    return " ".join(lineas[:LINEAS_RESUMEN])[:MAX_RESUMEN]
+
+
+def _instruccion(r: Json, texto: str) -> str:
+    datos = {"tipo_hallazgo": r["tipo"], "partida": r.get("partida_nombre") or r.get("codigo"),
+             "oferente": r["oferente"], "consulta_enviada": (r.get("envio") or {}).get("cuerpo"),
+             "respuesta_del_oferente": texto}
+    return ("Eres analista de estudio de propuestas de una constructora en Chile. Resume en una "
+            "sola línea la respuesta del oferente a nuestra consulta, sin agregar datos, y propone "
+            "si con ella el hallazgo queda resuelto (la decisión final es de una persona).\n\n"
+            + json.dumps(datos, ensure_ascii=False))
+
+
+def resumir(r: Json, texto: str, llm: ClienteLLM | None) -> Json:
+    salida = (estructurado(None, _instruccion(r, texto), ResumenLLM, cliente=llm,
+                           max_tokens=MAX_TOKENS) if llm is not None else None)
+    if salida is None:
+        return {"resumen": _primeras_lineas(texto), "resumen_por": "texto",
+                "propone_resuelto": None, "motivo_propuesta": None}
+    return {"resumen": " ".join(salida.resumen.split())[:MAX_RESUMEN], "resumen_por": "modelo",
+            "propone_resuelto": salida.propone_resuelto,
+            "motivo_propuesta": " ".join(salida.motivo.split())[:MAX_RESUMEN]}
+
+
+def _ranking_corto(servicio: Any, licitacion_id: str) -> list[Json]:
+    rk = servicio.ranking(licitacion_id, PRESET_RANKING)
+    return [{k: o[k] for k in ("oferente", "posicion", "puntaje", "ofertado", "ajustado")}
+            for o in rk["oferentes"]]
+
+
+def registrar_respuesta(servicio: Any, licitacion_id: str, hallazgo_id: str, texto: str,
+                        cantidad: float | None, precio: float | None, adjunta_partida: bool,
+                        llm: Callable[[], ClienteLLM | None]) -> Json:
+    servicio.resultado(licitacion_id)  # 404 si no existe la licitación
+    previo = _registro(servicio.repo, licitacion_id, hallazgo_id)
+    if previo is None or previo["estado"] == "borrador":
+        raise ConsultaFueraDeOrden("Primero marca la consulta como enviada")
+    _validar(previo["tipo"], cantidad, precio)
+    fecha = ahora()
+    correccion = _correccion(previo, cantidad, precio, fecha)
+    antes = _ranking_corto(servicio, licitacion_id) if correccion else None
+    h_antes = next((h for h in servicio.hallazgos(licitacion_id) if h["id"] == hallazgo_id), None)
+    respuesta = {"texto": texto, "recibida_en": fecha, "adjunta_partida": adjunta_partida,
+                 "correccion": correccion, **resumir(previo, texto, llm())}
+    nuevo = {**previo, "estado": "respondida", "actualizado_en": fecha,
+             "respuestas": [*previo["respuestas"], respuesta]}
+    servicio.repo.guardar_consulta_oferente(licitacion_id, hallazgo_id, nuevo)
+    h_despues = next((h for h in servicio.hallazgos(licitacion_id) if h["id"] == hallazgo_id),
+                     None)
+    return {"consulta": vista(nuevo), "hallazgo_antes": h_antes, "hallazgo_despues": h_despues,
+            "nota": None if h_despues or not correccion else
+            "Con la cifra corregida el hallazgo ya no aparece; la persona decide si lo cierra",
+            "ranking": {"preset": PRESET_RANKING, "antes": antes,
+                        "despues": _ranking_corto(servicio, licitacion_id)} if correccion else None}
+
+
+__all__ = ["ConsultaFueraDeOrden", "CorreccionInvalida", "SinConsulta", "correcciones",
+           "estados", "listar", "marcar_enviada", "registrar_borrador", "registrar_respuesta"]
