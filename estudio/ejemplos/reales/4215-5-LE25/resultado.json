@@ -1,0 +1,292 @@
+{
+  "id_licitacion": "4215-5-LE25",
+  "fecha_prueba": "2026-12-19T12:21:09",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.02,
+    "agregadas": 7,
+    "actualizadas": 0,
+    "dudosas": 0
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.02,
+    "id_local": "mejoramiento-vv-ff-pichi-pelluco-en-puerto-montt-d3a9c4",
+    "partidas": 7,
+    "partidas_dudosas": 0,
+    "lineas_itemizado": 7
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-empresa-individual-1.xlsx",
+      "oferente": "Empresa individual 1",
+      "http": 200,
+      "segundos": 0.05,
+      "lineas_en_archivo": 7,
+      "total_en_archivo": 6929979.0,
+      "partidas_leidas": 7,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-2-empresa-individual-2.csv",
+      "oferente": "Empresa individual 2",
+      "http": 200,
+      "segundos": 0.04,
+      "lineas_en_archivo": 7,
+      "total_en_archivo": 6786000.0,
+      "partidas_leidas": 7,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-3-lyl-servicios-integrales-spa.xlsx",
+      "oferente": "LYL SERVICIOS INTEGRALES SPA",
+      "http": 200,
+      "segundos": 0.07,
+      "lineas_en_archivo": 7,
+      "total_en_archivo": 7013000.0,
+      "partidas_leidas": 7,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-4-madecova-ingenieria-construc.csv",
+      "oferente": "MADECOVA INGENIERÍA & CONSTRUCCIÓN SPA",
+      "http": 200,
+      "segundos": 0.04,
+      "lineas_en_archivo": 7,
+      "total_en_archivo": 12285000.0,
+      "partidas_leidas": 7,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-5-sociedad-de-ingenieria-y-con.xlsx",
+      "oferente": "SOCIEDAD DE INGENIERIA Y CONSTRUCCIÓN MARSUR SPA",
+      "http": 200,
+      "segundos": 0.07,
+      "lineas_en_archivo": 7,
+      "total_en_archivo": 7105000.0,
+      "partidas_leidas": 7,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    }
+  ],
+  "hallazgos": {
+    "total": 0,
+    "por_tipo": {},
+    "por_oferente": {},
+    "detalle": []
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "Empresa individual 2",
+        "oferente_corto": "Empresa individual 2",
+        "ofertado": 6786000,
+        "ajustado": 6786000,
+        "puntaje": 100,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "ofertado": 6929979,
+        "ajustado": 6929979,
+        "puntaje": 94,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 93.6,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 93.6,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "LYL SERVICIOS INTEGRALES SPA",
+        "oferente_corto": "LYL SERVICIOS INTEGRALES SPA",
+        "ofertado": 7013000,
+        "ajustado": 7013000,
+        "puntaje": 90,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 90.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 90.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "SOCIEDAD DE INGENIERIA Y CONSTRUCCIÓN MARSUR SPA",
+        "oferente_corto": "SOCIEDAD DE INGENIERIA Y CONSTRUCCIÓN MARSUR SPA",
+        "ofertado": 7105000,
+        "ajustado": 7105000,
+        "puntaje": 86,
+        "posicion_por_precio": 4,
+        "posicion_ajustado": 4,
+        "posicion": 4,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 85.9,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 85.9,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "MADECOVA INGENIERÍA & CONSTRUCCIÓN SPA",
+        "oferente_corto": "MADECOVA INGENIERÍA & CONSTRUCCIÓN SPA",
+        "ofertado": 12285000,
+        "ajustado": 12285000,
+        "puntaje": 0,
+        "posicion_por_precio": 5,
+        "posicion_ajustado": 5,
+        "posicion": 5,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Empresa individual 2",
+        "oferente_corto": "Empresa individual 2",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "LYL SERVICIOS INTEGRALES SPA",
+        "oferente_corto": "LYL SERVICIOS INTEGRALES SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "MADECOVA INGENIERÍA & CONSTRUCCIÓN SPA",
+        "oferente_corto": "MADECOVA INGENIERÍA & CONSTRUCCIÓN SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "SOCIEDAD DE INGENIERIA Y CONSTRUCCIÓN MARSUR SPA",
+        "oferente_corto": "SOCIEDAD DE INGENIERIA Y CONSTRUCCIÓN MARSUR SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

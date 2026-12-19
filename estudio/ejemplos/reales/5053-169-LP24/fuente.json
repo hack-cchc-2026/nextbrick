@@ -1,0 +1,72 @@
+{
+  "id_licitacion": "5053-169-LP24",
+  "nombre": "Reparación de Chiller N°1 N°2 N°3 Nº4 y Nº5 de diferentes Central Térmica",
+  "organismo": "SERVICIO DE SALUD DEL MAULE HOSPITAL DE TALCA",
+  "unidad_compra": "Operaciones",
+  "comuna": "",
+  "region": "Región del Maule",
+  "region_codigo": "07",
+  "tipo": "LP",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2024-11-05",
+  "fecha_cierre": "2024-11-15",
+  "fecha_adjudicacion": "2024-12-06",
+  "monto_estimado_total": 83862893.0,
+  "monto_estimado_visible": false,
+  "numero_oferentes_declarado": "2",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=5053-169-LP24",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2024-11.zip",
+  "archivo_mensual": "lic_2024-11.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "climatizacion",
+  "numero_en_kit": 129,
+  "lineas": 7,
+  "ofertas": [
+    {
+      "archivo": "cot-1-eneval-comercial-spa.xlsx",
+      "oferente": "ENEVAL COMERCIAL SPA",
+      "rut": "76.008.854-4",
+      "persona_natural": false,
+      "fecha_envio": "2024-11-15",
+      "nombre_oferta": "MANTENIMIENTO MAYOR Y REPARACION DE LOS CHILLERS 1234 DE CENTRAL TERMICA HOSPITAL DE TALCA",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 7,
+      "lineas_licitacion": 7,
+      "total_ofertado": 77140284.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ]
+    },
+    {
+      "archivo": "cot-2-oferente-persona-natural-1.csv",
+      "oferente": "Oferente persona natural 1",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural": true,
+      "fecha_envio": "2024-11-07",
+      "nombre_oferta": "[texto libre omitido: oferente persona natural]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 7,
+      "lineas_licitacion": 7,
+      "total_ofertado": 7.0,
+      "lineas_adjudicadas": []
+    }
+  ],
+  "adjudicados": [
+    "ENEVAL COMERCIAL SPA"
+  ],
+  "personas_naturales_anonimizadas": 1,
+  "adjudicado_por_oferente": {
+    "ENEVAL COMERCIAL SPA": 77140284.0
+  },
+  "archivos": {
+    "fuente": "https://transparenciachc.blob.core.windows.net/lic-da/2024-11.zip",
+    "ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=5053-169-LP24"
+  }
+}

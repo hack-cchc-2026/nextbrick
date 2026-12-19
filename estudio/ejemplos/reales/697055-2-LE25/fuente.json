@@ -1,0 +1,114 @@
+{
+  "id_licitacion": "697055-2-LE25",
+  "nombre": "Obras de Habilitación y Mantención de Fiscalías",
+  "organismo": "MINISTERIO PUBLICO",
+  "unidad_compra": "FR COQUIMBO",
+  "comuna": "Combarbalá",
+  "region": "Región de Coquimbo",
+  "region_codigo": "04",
+  "tipo": "LE",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2025-07-14",
+  "fecha_cierre": "2025-07-29",
+  "fecha_adjudicacion": "2025-08-08",
+  "monto_estimado_total": 49700000.0,
+  "monto_estimado_visible": true,
+  "numero_oferentes_declarado": "5",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=697055-2-LE25",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2025-7.zip",
+  "archivo_mensual": "lic_2025-7.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "terminaciones",
+  "numero_en_kit": 119,
+  "lineas": 7,
+  "ofertas": [
+    {
+      "archivo": "cot-1-e-k-proteccion-y-construccio.xlsx",
+      "oferente": "E.K. PROTECCION Y CONSTRUCCION LIMITADA",
+      "rut": "76.754.792-7",
+      "persona_natural": false,
+      "fecha_envio": "2025-07-23",
+      "nombre_oferta": "Proyecto fiscalías EK protección y construcción LTDA",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 7,
+      "lineas_licitacion": 7,
+      "total_ofertado": 36826174.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "5",
+        "6",
+        "7"
+      ]
+    },
+    {
+      "archivo": "cot-2-eco-construccion-limitada.csv",
+      "oferente": "ECO CONSTRUCCION LIMITADA",
+      "rut": "78.044.502-5",
+      "persona_natural": false,
+      "fecha_envio": "2025-07-29",
+      "nombre_oferta": "OFERTA Obras de Habilitación y Mantención de Fiscalías",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 7,
+      "lineas_licitacion": 7,
+      "total_ofertado": 46379000.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-3-grupo-integral-v-p-limitada.xlsx",
+      "oferente": "GRUPO INTEGRAL V&P LIMITADA",
+      "rut": "76.774.092-1",
+      "persona_natural": false,
+      "fecha_envio": "2025-07-24",
+      "nombre_oferta": "Propuesta Obras de mantención fiscalias",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 7,
+      "lineas_licitacion": 7,
+      "total_ofertado": 46602320.0,
+      "lineas_adjudicadas": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "archivo": "cot-4-servicios-electromecanicos-y.csv",
+      "oferente": "SERVICIOS ELECTROMECÁNICOS Y CONSTRUCCIÓN SPA",
+      "rut": "77.283.314-8",
+      "persona_natural": false,
+      "fecha_envio": "2025-07-23",
+      "nombre_oferta": "LICITACION 697055-2-LE25 OBRAS DE HABILITACION Y MANTENCION DE FISCALIAS",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 2,
+      "lineas_licitacion": 7,
+      "total_ofertado": 13209000.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-5-sociedad-comercial-e-ingenie.xlsx",
+      "oferente": "SOCIEDAD COMERCIAL E INGENIERÍA ENTRE CORDILLERA SPA",
+      "rut": "77.791.605-K",
+      "persona_natural": false,
+      "fecha_envio": "2025-07-28",
+      "nombre_oferta": "Servicio de habilitación t mantención de fiscalías",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 3,
+      "lineas_licitacion": 7,
+      "total_ofertado": 11760000.0,
+      "lineas_adjudicadas": []
+    }
+  ],
+  "adjudicados": [
+    "E.K. PROTECCION Y CONSTRUCCION LIMITADA",
+    "GRUPO INTEGRAL V&P LIMITADA"
+  ],
+  "personas_naturales_anonimizadas": 0,
+  "adjudicado_por_oferente": {
+    "E.K. PROTECCION Y CONSTRUCCION LIMITADA": 28491174.0,
+    "GRUPO INTEGRAL V&P LIMITADA": 9328352.0
+  },
+  "archivos": {
+    "fuente": "https://transparenciachc.blob.core.windows.net/lic-da/2025-7.zip",
+    "ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=697055-2-LE25"
+  }
+}

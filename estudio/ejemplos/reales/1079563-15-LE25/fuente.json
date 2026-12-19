@@ -1,0 +1,127 @@
+{
+  "id_licitacion": "1079563-15-LE25",
+  "nombre": "ADQ. MAT. CONSTRUCCIÓN GASFITERÍA Y ELÉCTRICOS.",
+  "organismo": "DIRECCION DE LOGISTICA DE CARABINEROS",
+  "unidad_compra": "SEC DE COMPRAS ZONA DE CARAB LIB BERNARDO OHIGGINS",
+  "comuna": "Rancagua",
+  "region": "Región del Libertador General Bernardo O´Higgins",
+  "region_codigo": "06",
+  "tipo": "LE",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2025-07-28",
+  "fecha_cierre": "2025-08-07",
+  "fecha_adjudicacion": "2025-09-09",
+  "monto_estimado_total": 59029850.0,
+  "monto_estimado_visible": true,
+  "numero_oferentes_declarado": "5",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=1079563-15-LE25",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2025-7.zip",
+  "archivo_mensual": "lic_2025-7.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "sanitarias",
+  "numero_en_kit": 134,
+  "lineas": 31,
+  "ofertas": [
+    {
+      "archivo": "cot-1-empresa-individual-1.xlsx",
+      "oferente": "Empresa individual 1",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural": true,
+      "fecha_envio": "2025-08-07",
+      "nombre_oferta": "[texto libre omitido: oferente persona natural]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 30,
+      "lineas_licitacion": 31,
+      "total_ofertado": 36654243.0,
+      "lineas_adjudicadas": [
+        "8",
+        "10",
+        "11",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "21",
+        "22"
+      ]
+    },
+    {
+      "archivo": "cot-2-inversiones-coes-spa.csv",
+      "oferente": "INVERSIONES COES SPA",
+      "rut": "77.707.976-K",
+      "persona_natural": false,
+      "fecha_envio": "2025-08-05",
+      "nombre_oferta": "1079563-15-LE25",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 1,
+      "lineas_licitacion": 31,
+      "total_ofertado": 5113060.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-3-inversiones-sur-limitada.xlsx",
+      "oferente": "INVERSIONES SUR LIMITADA",
+      "rut": "78.043.535-6",
+      "persona_natural": false,
+      "fecha_envio": "2025-08-06",
+      "nombre_oferta": "MATERIALES",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 2,
+      "lineas_licitacion": 31,
+      "total_ofertado": 9579697.0,
+      "lineas_adjudicadas": [
+        "1"
+      ]
+    },
+    {
+      "archivo": "cot-4-oferente-persona-natural-1.csv",
+      "oferente": "Oferente persona natural 1",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural": true,
+      "fecha_envio": "2025-07-31",
+      "nombre_oferta": "[texto libre omitido: oferente persona natural]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 5,
+      "lineas_licitacion": 31,
+      "total_ofertado": 12962700.0,
+      "lineas_adjudicadas": [
+        "3",
+        "5"
+      ]
+    },
+    {
+      "archivo": "cot-5-sodimac-s-a.xlsx",
+      "oferente": "SODIMAC S.A.",
+      "rut": "96.792.430-K",
+      "persona_natural": false,
+      "fecha_envio": "2025-08-06",
+      "nombre_oferta": "1079563-15-LE25 Oferta Sodimac",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 21,
+      "lineas_licitacion": 31,
+      "total_ofertado": 29716045.0,
+      "lineas_adjudicadas": [
+        "30"
+      ]
+    }
+  ],
+  "adjudicados": [
+    "Empresa individual 1",
+    "INVERSIONES SUR LIMITADA",
+    "Oferente persona natural 1",
+    "SODIMAC S.A."
+  ],
+  "personas_naturales_anonimizadas": 2,
+  "adjudicado_por_oferente": {
+    "INVERSIONES SUR LIMITADA": 5345747.0,
+    "Oferente persona natural 1": 4293050.0,
+    "Empresa individual 1": 11955504.0,
+    "SODIMAC S.A.": 312401.0
+  },
+  "archivos": {
+    "fuente": "https://transparenciachc.blob.core.windows.net/lic-da/2025-7.zip",
+    "ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=1079563-15-LE25"
+  }
+}

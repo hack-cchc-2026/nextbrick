@@ -1,0 +1,527 @@
+{
+  "id_licitacion": "1392-56-LE24",
+  "fecha_prueba": "2026-12-19T12:14:27",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.03,
+    "agregadas": 11,
+    "actualizadas": 0,
+    "dudosas": 9
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.09,
+    "id_local": "servicio-reparaciones-y-remodelaciones-en-bano-d-0bf85d",
+    "partidas": 11,
+    "partidas_dudosas": 9,
+    "lineas_itemizado": 20
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-beplan-spa.xlsx",
+      "oferente": "BEPLAN SPA",
+      "http": 200,
+      "segundos": 0.25,
+      "lineas_en_archivo": 20,
+      "total_en_archivo": 21219500.0,
+      "partidas_leidas": 20,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 9
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "BEPLAN SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "1) Instalacion Faenas, instalaciones provisorias, bodega, baño quimico, etc, según Bases Técnicas que regulan la propuesta.",
+          "fila": 8
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "BEPLAN SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "3) Albañilerias: Excavaciones, que incluye refuerzos de muro norte, fundaciones, albañilerias ladrillo prefabricado, según Bases Técnicas que regulan la propuesta.",
+          "fila": 10
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "BEPLAN SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "6) Radier: sobre capa ripio compactado, mezcla de arena, ripio y cemento, superficie apta para recibir ceramica, según Bases Técnicas que regulan la propuesta.",
+          "fila": 13
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "BEPLAN SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "10) Puertas: Puerta de Duchas: Revisiòn y reposiciòn elementos dañados. Puerta baño varones, Revisión y reposición elementos dañados, según Bases Técnicas que regulan la propuesta.",
+          "fila": 17
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "BEPLAN SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "14) Pinturas, Esmalte al agua: Previo empaste y recorrido muros. (Interior), Esmalte al aceite: Previo empaste y recorrido elementos, según Bases Técnicas que regulan la propuesta.",
+          "fila": 21
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "BEPLAN SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "15) Divisiones en Baños, Divisones WC: Reinstalar existentes, reposición y reparacion de los elementos dañado, Divisones duchas: Reinstalar existentes, reposición y reparacion de los elementos dañados, según Bases Técni…",
+          "fila": 22
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "BEPLAN SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "17) Instalación Alcantarillado, PVC 110mm., según proyecto, acorde lo establecido en las Bases Técnicas y plantas adjuntas del proyecto, anexos que regulan la propuesta.",
+          "fila": 24
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "BEPLAN SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "18) Instalación Agua Potable, instalación de Agua potable. En c.cu. según proyecto y acorde lo establecido en las Bases Técnicas y plantas adjuntas del proyecto, anexos que regulan la propuesta.",
+          "fila": 25
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "BEPLAN SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "19) Instalación Eléctrica, Inst. electricidad (7 centros de fuerza y 7 de alumbrado), según Bases Técnicas que regulan la propuesta.",
+          "fila": 26
+        }
+      ]
+    },
+    {
+      "archivo": "cot-2-renovak-spa.csv",
+      "oferente": "RENOVAK SPA",
+      "http": 200,
+      "segundos": 0.13,
+      "lineas_en_archivo": 20,
+      "total_en_archivo": 17187640.0,
+      "partidas_leidas": 20,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 9
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "RENOVAK SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "1) Instalacion Faenas, instalaciones provisorias, bodega, baño quimico, etc, según Bases Técnicas que regulan la propuesta.",
+          "fila": 3
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "RENOVAK SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "3) Albañilerias: Excavaciones, que incluye refuerzos de muro norte, fundaciones, albañilerias ladrillo prefabricado, según Bases Técnicas que regulan la propuesta.",
+          "fila": 5
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "RENOVAK SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "6) Radier: sobre capa ripio compactado, mezcla de arena, ripio y cemento, superficie apta para recibir ceramica, según Bases Técnicas que regulan la propuesta.",
+          "fila": 8
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "RENOVAK SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "10) Puertas: Puerta de Duchas: Revisiòn y reposiciòn elementos dañados. Puerta baño varones, Revisión y reposición elementos dañados, según Bases Técnicas que regulan la propuesta.",
+          "fila": 12
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "RENOVAK SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "14) Pinturas, Esmalte al agua: Previo empaste y recorrido muros. (Interior), Esmalte al aceite: Previo empaste y recorrido elementos, según Bases Técnicas que regulan la propuesta.",
+          "fila": 16
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "RENOVAK SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "15) Divisiones en Baños, Divisones WC: Reinstalar existentes, reposición y reparacion de los elementos dañado, Divisones duchas: Reinstalar existentes, reposición y reparacion de los elementos dañados, según Bases Técni…",
+          "fila": 17
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "RENOVAK SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "17) Instalación Alcantarillado, PVC 110mm., según proyecto, acorde lo establecido en las Bases Técnicas y plantas adjuntas del proyecto, anexos que regulan la propuesta.",
+          "fila": 19
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "RENOVAK SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "18) Instalación Agua Potable, instalación de Agua potable. En c.cu. según proyecto y acorde lo establecido en las Bases Técnicas y plantas adjuntas del proyecto, anexos que regulan la propuesta.",
+          "fila": 20
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "RENOVAK SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "19) Instalación Eléctrica, Inst. electricidad (7 centros de fuerza y 7 de alumbrado), según Bases Técnicas que regulan la propuesta.",
+          "fila": 21
+        }
+      ]
+    }
+  ],
+  "hallazgos": {
+    "total": 27,
+    "por_tipo": {
+      "codigo_dudoso": 27
+    },
+    "por_oferente": {
+      "BEPLAN SPA": {
+        "codigo_dudoso": 9
+      },
+      "RENOVAK SPA": {
+        "codigo_dudoso": 9
+      },
+      "Itemizado del estudio": {
+        "codigo_dudoso": 9
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "BEPLAN SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "1) Instalacion Faenas, instalaciones provisorias, bodega, baño quimico, etc, según Bases Técnicas que regulan la propuesta.",
+        "fila": 8
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "BEPLAN SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "3) Albañilerias: Excavaciones, que incluye refuerzos de muro norte, fundaciones, albañilerias ladrillo prefabricado, según Bases Técnicas que regulan la propuesta.",
+        "fila": 10
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "BEPLAN SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "6) Radier: sobre capa ripio compactado, mezcla de arena, ripio y cemento, superficie apta para recibir ceramica, según Bases Técnicas que regulan la propuesta.",
+        "fila": 13
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "BEPLAN SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "10) Puertas: Puerta de Duchas: Revisiòn y reposiciòn elementos dañados. Puerta baño varones, Revisión y reposición elementos dañados, según Bases Técnicas que regulan la propuesta.",
+        "fila": 17
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "BEPLAN SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "14) Pinturas, Esmalte al agua: Previo empaste y recorrido muros. (Interior), Esmalte al aceite: Previo empaste y recorrido elementos, según Bases Técnicas que regulan la propuesta.",
+        "fila": 21
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "BEPLAN SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "15) Divisiones en Baños, Divisones WC: Reinstalar existentes, reposición y reparacion de los elementos dañado, Divisones duchas: Reinstalar existentes, reposición y reparacion de los elementos dañados, según Bases Técni…",
+        "fila": 22
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "BEPLAN SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "17) Instalación Alcantarillado, PVC 110mm., según proyecto, acorde lo establecido en las Bases Técnicas y plantas adjuntas del proyecto, anexos que regulan la propuesta.",
+        "fila": 24
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "BEPLAN SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "18) Instalación Agua Potable, instalación de Agua potable. En c.cu. según proyecto y acorde lo establecido en las Bases Técnicas y plantas adjuntas del proyecto, anexos que regulan la propuesta.",
+        "fila": 25
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "BEPLAN SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "19) Instalación Eléctrica, Inst. electricidad (7 centros de fuerza y 7 de alumbrado), según Bases Técnicas que regulan la propuesta.",
+        "fila": 26
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "RENOVAK SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "1) Instalacion Faenas, instalaciones provisorias, bodega, baño quimico, etc, según Bases Técnicas que regulan la propuesta.",
+        "fila": 3
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "RENOVAK SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "3) Albañilerias: Excavaciones, que incluye refuerzos de muro norte, fundaciones, albañilerias ladrillo prefabricado, según Bases Técnicas que regulan la propuesta.",
+        "fila": 5
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "RENOVAK SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "6) Radier: sobre capa ripio compactado, mezcla de arena, ripio y cemento, superficie apta para recibir ceramica, según Bases Técnicas que regulan la propuesta.",
+        "fila": 8
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "RENOVAK SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "10) Puertas: Puerta de Duchas: Revisiòn y reposiciòn elementos dañados. Puerta baño varones, Revisión y reposición elementos dañados, según Bases Técnicas que regulan la propuesta.",
+        "fila": 12
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "RENOVAK SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "14) Pinturas, Esmalte al agua: Previo empaste y recorrido muros. (Interior), Esmalte al aceite: Previo empaste y recorrido elementos, según Bases Técnicas que regulan la propuesta.",
+        "fila": 16
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "RENOVAK SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "15) Divisiones en Baños, Divisones WC: Reinstalar existentes, reposición y reparacion de los elementos dañado, Divisones duchas: Reinstalar existentes, reposición y reparacion de los elementos dañados, según Bases Técni…",
+        "fila": 17
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "RENOVAK SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "17) Instalación Alcantarillado, PVC 110mm., según proyecto, acorde lo establecido en las Bases Técnicas y plantas adjuntas del proyecto, anexos que regulan la propuesta.",
+        "fila": 19
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "RENOVAK SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "18) Instalación Agua Potable, instalación de Agua potable. En c.cu. según proyecto y acorde lo establecido en las Bases Técnicas y plantas adjuntas del proyecto, anexos que regulan la propuesta.",
+        "fila": 20
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "RENOVAK SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "19) Instalación Eléctrica, Inst. electricidad (7 centros de fuerza y 7 de alumbrado), según Bases Técnicas que regulan la propuesta.",
+        "fila": 21
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "1) Instalacion Faenas, instalaciones provisorias, bodega, baño quimico, etc, según Bases Técnicas que regulan la propuesta.",
+        "fila": 3
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "3) Albañilerias: Excavaciones, que incluye refuerzos de muro norte, fundaciones, albañilerias ladrillo prefabricado, según Bases Técnicas que regulan la propuesta.",
+        "fila": 5
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "6) Radier: sobre capa ripio compactado, mezcla de arena, ripio y cemento, superficie apta para recibir ceramica, según Bases Técnicas que regulan la propuesta.",
+        "fila": 8
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "10) Puertas: Puerta de Duchas: Revisiòn y reposiciòn elementos dañados. Puerta baño varones, Revisión y reposición elementos dañados, según Bases Técnicas que regulan la propuesta.",
+        "fila": 12
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "14) Pinturas, Esmalte al agua: Previo empaste y recorrido muros. (Interior), Esmalte al aceite: Previo empaste y recorrido elementos, según Bases Técnicas que regulan la propuesta.",
+        "fila": 16
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "15) Divisiones en Baños, Divisones WC: Reinstalar existentes, reposición y reparacion de los elementos dañado, Divisones duchas: Reinstalar existentes, reposición y reparacion de los elementos dañados, según Bases Técni…",
+        "fila": 17
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "17) Instalación Alcantarillado, PVC 110mm., según proyecto, acorde lo establecido en las Bases Técnicas y plantas adjuntas del proyecto, anexos que regulan la propuesta.",
+        "fila": 19
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "18) Instalación Agua Potable, instalación de Agua potable. En c.cu. según proyecto y acorde lo establecido en las Bases Técnicas y plantas adjuntas del proyecto, anexos que regulan la propuesta.",
+        "fila": 20
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "19) Instalación Eléctrica, Inst. electricidad (7 centros de fuerza y 7 de alumbrado), según Bases Técnicas que regulan la propuesta.",
+        "fila": 21
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "RENOVAK SPA",
+        "oferente_corto": "RENOVAK SPA",
+        "ofertado": 17187640,
+        "ajustado": 17187640,
+        "puntaje": 100,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "BEPLAN SPA",
+        "oferente_corto": "BEPLAN SPA",
+        "ofertado": 21219500,
+        "ajustado": 21219500,
+        "puntaje": 30,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 29.6,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 29.6,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "BEPLAN SPA",
+        "oferente_corto": "BEPLAN SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "RENOVAK SPA",
+        "oferente_corto": "RENOVAK SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

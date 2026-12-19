@@ -1,0 +1,136 @@
+{
+  "id_licitacion": "2080-150-LE25",
+  "nombre": "COMPRA INSUMOS TABLEROS DE FUERZA Y DIST.ELECTRICA",
+  "organismo": "SERVICIO DE SALUD DEL LIBERTADOR B O'HIGGINS HOSPITAL REG RANCAGUA",
+  "unidad_compra": "Hospital Regional Rancagua - HRR",
+  "comuna": "Rancagua",
+  "region": "Región del Libertador General Bernardo O´Higgins",
+  "region_codigo": "06",
+  "tipo": "LE",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2025-04-08",
+  "fecha_cierre": "2025-04-17",
+  "fecha_adjudicacion": "2025-06-03",
+  "monto_estimado_total": 11466269.0,
+  "monto_estimado_visible": false,
+  "numero_oferentes_declarado": "5",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=2080-150-LE25",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2025-4.zip",
+  "archivo_mensual": "lic_2025-4.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "electricas",
+  "numero_en_kit": 137,
+  "lineas": 23,
+  "ofertas": [
+    {
+      "archivo": "cot-1-empresa-individual-1.xlsx",
+      "oferente": "Empresa individual 1",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural": true,
+      "fecha_envio": "2025-04-17",
+      "nombre_oferta": "[texto libre omitido: oferente persona natural]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 23,
+      "lineas_licitacion": 23,
+      "total_ofertado": 10576550.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-2-empresa-individual-2.csv",
+      "oferente": "Empresa individual 2",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural": true,
+      "fecha_envio": "2025-04-17",
+      "nombre_oferta": "[texto libre omitido: oferente persona natural]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 23,
+      "lineas_licitacion": 23,
+      "total_ofertado": 13857900.0,
+      "lineas_adjudicadas": [
+        "5",
+        "6"
+      ]
+    },
+    {
+      "archivo": "cot-3-empresa-individual-3.xlsx",
+      "oferente": "Empresa individual 3",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural": true,
+      "fecha_envio": "2025-04-16",
+      "nombre_oferta": "[texto libre omitido: oferente persona natural]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 23,
+      "lineas_licitacion": 23,
+      "total_ofertado": 6957240.0,
+      "lineas_adjudicadas": [
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "16"
+      ]
+    },
+    {
+      "archivo": "cot-4-oferente-persona-natural-1.csv",
+      "oferente": "Oferente persona natural 1",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural": true,
+      "fecha_envio": "2025-04-17",
+      "nombre_oferta": "[texto libre omitido: oferente persona natural]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 23,
+      "lineas_licitacion": 23,
+      "total_ofertado": 13603000.0,
+      "lineas_adjudicadas": [
+        "13"
+      ]
+    },
+    {
+      "archivo": "cot-5-sociedad-comercial-m-t-spa.xlsx",
+      "oferente": "SOCIEDAD COMERCIAL M&T SPA",
+      "rut": "77.540.301-2",
+      "persona_natural": false,
+      "fecha_envio": "2025-04-17",
+      "nombre_oferta": "COMPRA INSUMOS TABLEROS DE FUERZA Y DIST.ELECTRICA",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 23,
+      "lineas_licitacion": 23,
+      "total_ofertado": 8069693.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "7",
+        "14",
+        "15",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23"
+      ]
+    }
+  ],
+  "adjudicados": [
+    "Empresa individual 2",
+    "Empresa individual 3",
+    "Oferente persona natural 1",
+    "SOCIEDAD COMERCIAL M&T SPA"
+  ],
+  "personas_naturales_anonimizadas": 4,
+  "adjudicado_por_oferente": {
+    "SOCIEDAD COMERCIAL M&T SPA": 2821265.0,
+    "Empresa individual 2": 193800.0,
+    "Empresa individual 3": 1543520.0,
+    "Oferente persona natural 1": 66000.0
+  },
+  "archivos": {
+    "fuente": "https://transparenciachc.blob.core.windows.net/lic-da/2025-4.zip",
+    "ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=2080-150-LE25"
+  }
+}

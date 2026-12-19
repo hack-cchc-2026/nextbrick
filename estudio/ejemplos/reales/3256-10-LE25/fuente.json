@@ -1,0 +1,90 @@
+{
+  "id_licitacion": "3256-10-LE25",
+  "nombre": "MANTENCION MATRIZ AGUA POTABLE POBLACION NAVAL",
+  "organismo": "DIRECCION DE ABASTECIMIENTO DE LA ARMADA",
+  "unidad_compra": "DEPTO. DE OBRAS Y CONSTRUCCIONES DE LA IIa Z.N.",
+  "comuna": "Talcahuano",
+  "region": "Región del Biobío",
+  "region_codigo": "08",
+  "tipo": "LE",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2025-08-18",
+  "fecha_cierre": "2025-08-28",
+  "fecha_adjudicacion": "2025-09-02",
+  "monto_estimado_total": 66000000.0,
+  "monto_estimado_visible": true,
+  "numero_oferentes_declarado": "2",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=3256-10-LE25",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2025-8.zip",
+  "archivo_mensual": "lic_2025-8.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "sanitarias",
+  "numero_en_kit": 123,
+  "lineas": 26,
+  "ofertas": [
+    {
+      "archivo": "cot-1-comercial-integral-jerut-lim.xlsx",
+      "oferente": "COMERCIAL INTEGRAL JERUT LIMITADA",
+      "rut": "77.748.757-4",
+      "persona_natural": false,
+      "fecha_envio": "2025-08-28",
+      "nombre_oferta": "SUMINISTRO DE PRODCUTOS PARA MATRIZ HIDRAULICA JerutMAT",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 26,
+      "lineas_licitacion": 26,
+      "total_ofertado": 23001526.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26"
+      ]
+    },
+    {
+      "archivo": "cot-2-krah-america-latina-s-a.csv",
+      "oferente": "KRAH AMERICA LATINA S.A.",
+      "rut": "76.014.035-K",
+      "persona_natural": false,
+      "fecha_envio": "2025-08-25",
+      "nombre_oferta": "Oferta para Adquisición 3256-10-LE2",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 12,
+      "lineas_licitacion": 26,
+      "total_ofertado": 15533892.0,
+      "lineas_adjudicadas": []
+    }
+  ],
+  "adjudicados": [
+    "COMERCIAL INTEGRAL JERUT LIMITADA"
+  ],
+  "personas_naturales_anonimizadas": 0,
+  "adjudicado_por_oferente": {
+    "COMERCIAL INTEGRAL JERUT LIMITADA": 19628800.0
+  },
+  "archivos": {
+    "fuente": "https://transparenciachc.blob.core.windows.net/lic-da/2025-8.zip",
+    "ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=3256-10-LE25"
+  }
+}

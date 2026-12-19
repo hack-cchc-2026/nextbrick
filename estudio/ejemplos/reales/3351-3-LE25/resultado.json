@@ -1,0 +1,338 @@
+{
+  "id_licitacion": "3351-3-LE25",
+  "fecha_prueba": "2026-12-19T12:33:32",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.02,
+    "agregadas": 36,
+    "actualizadas": 0,
+    "dudosas": 4
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.25,
+    "id_local": "servicio-de-mantenimiento-y-reparacion-laborator-e9b125",
+    "partidas": 36,
+    "partidas_dudosas": 4,
+    "lineas_itemizado": 40
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-mmora-ingenieria-y-construcc.xlsx",
+      "oferente": "MMORA INGENIERIA Y CONSTRUCCION SPA",
+      "http": 200,
+      "segundos": 0.35,
+      "lineas_en_archivo": 40,
+      "total_en_archivo": 17695001.0,
+      "partidas_leidas": 40,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 4
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "MMORA INGENIERIA Y CONSTRUCCION SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "ARMADO DE TABLERO ELECTRICO REALIZAR INSTALACION DE ILUMINACION Y REALIZARA PICADOS PARA CAJAS A PISO , INSTALACION DE CINTAS LED , ARMADO DE TABLERO ELECTRICO CERTIFICADO SEC CON PLANOS",
+          "fila": 30
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "MMORA INGENIERIA Y CONSTRUCCION SPA",
+          "valor": 2,
+          "unidad": "UN",
+          "texto_original": "AIRE ACONDICIONADO CASSETTE DE 18000 BTU INVERTER MARCA CLARK O SUPERIOR, INCLUYE 6 METROS DE CAÑERIA EXTRA PARA SU INSTALACION, SOPORTE A PISO",
+          "fila": 31
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "MMORA INGENIERIA Y CONSTRUCCION SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "RETIRO DE TABIQUERÍA EXISTENTE, MATERIALES PARA NUEVA TABIQUERÍA PERFILES, INSUMOS DE FIJACIÓN, PLANCHAS, AISLACIÓN, PERNOS Y OTROS",
+          "fila": 43
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "codigo": "NB-RL-L117-033",
+          "oferente": "MMORA INGENIERIA Y CONSTRUCCION SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "PINTURA PASILLO ACCESO, HALL DE ACCESO, PINTURA PASILLO ACCESO, HALL DE ACCESO, SALA 1 Y SALA 2 CONTEMPLA PINTURA, LIJADO Y EMPASTADO 165 M2",
+          "fila": 39
+        }
+      ]
+    },
+    {
+      "archivo": "cot-2-moval-pluss-servicios-de-ing.csv",
+      "oferente": "MOVAL PLUSS SERVICIOS DE INGENIERIA SPA",
+      "http": 200,
+      "segundos": 0.34,
+      "lineas_en_archivo": 40,
+      "total_en_archivo": 22800440.0,
+      "partidas_leidas": 40,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 4
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "MOVAL PLUSS SERVICIOS DE INGENIERIA SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "ARMADO DE TABLERO ELECTRICO REALIZAR INSTALACION DE ILUMINACION Y REALIZARA PICADOS PARA CAJAS A PISO , INSTALACION DE CINTAS LED , ARMADO DE TABLERO ELECTRICO CERTIFICADO SEC CON PLANOS",
+          "fila": 25
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "MOVAL PLUSS SERVICIOS DE INGENIERIA SPA",
+          "valor": 2,
+          "unidad": "UN",
+          "texto_original": "AIRE ACONDICIONADO CASSETTE DE 18000 BTU INVERTER MARCA CLARK O SUPERIOR, INCLUYE 6 METROS DE CAÑERIA EXTRA PARA SU INSTALACION, SOPORTE A PISO",
+          "fila": 26
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "MOVAL PLUSS SERVICIOS DE INGENIERIA SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "RETIRO DE TABIQUERÍA EXISTENTE, MATERIALES PARA NUEVA TABIQUERÍA PERFILES, INSUMOS DE FIJACIÓN, PLANCHAS, AISLACIÓN, PERNOS Y OTROS",
+          "fila": 38
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "codigo": "NB-RL-L117-033",
+          "oferente": "MOVAL PLUSS SERVICIOS DE INGENIERIA SPA",
+          "valor": 1,
+          "referencia": 1,
+          "delta_pct": 0.0,
+          "unidad": "UN",
+          "texto_original": "PINTURA PASILLO ACCESO, HALL DE ACCESO, PINTURA PASILLO ACCESO, HALL DE ACCESO, SALA 1 Y SALA 2 CONTEMPLA PINTURA, LIJADO Y EMPASTADO 165 M2",
+          "fila": 34
+        }
+      ]
+    }
+  ],
+  "hallazgos": {
+    "total": 12,
+    "por_tipo": {
+      "codigo_dudoso": 12
+    },
+    "por_oferente": {
+      "MMORA INGENIERIA Y CONSTRUCCION SPA": {
+        "codigo_dudoso": 4
+      },
+      "MOVAL PLUSS SERVICIOS DE INGENIERIA SPA": {
+        "codigo_dudoso": 4
+      },
+      "Itemizado del estudio": {
+        "codigo_dudoso": 4
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "MMORA INGENIERIA Y CONSTRUCCION SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "ARMADO DE TABLERO ELECTRICO REALIZAR INSTALACION DE ILUMINACION Y REALIZARA PICADOS PARA CAJAS A PISO , INSTALACION DE CINTAS LED , ARMADO DE TABLERO ELECTRICO CERTIFICADO SEC CON PLANOS",
+        "fila": 30
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "MMORA INGENIERIA Y CONSTRUCCION SPA",
+        "valor": 2,
+        "unidad": "UN",
+        "texto_original": "AIRE ACONDICIONADO CASSETTE DE 18000 BTU INVERTER MARCA CLARK O SUPERIOR, INCLUYE 6 METROS DE CAÑERIA EXTRA PARA SU INSTALACION, SOPORTE A PISO",
+        "fila": 31
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "MMORA INGENIERIA Y CONSTRUCCION SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "RETIRO DE TABIQUERÍA EXISTENTE, MATERIALES PARA NUEVA TABIQUERÍA PERFILES, INSUMOS DE FIJACIÓN, PLANCHAS, AISLACIÓN, PERNOS Y OTROS",
+        "fila": 43
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "codigo": "NB-RL-L117-033",
+        "oferente": "MMORA INGENIERIA Y CONSTRUCCION SPA",
+        "valor": 1,
+        "referencia": 1,
+        "delta_pct": 0.0,
+        "unidad": "UN",
+        "texto_original": "PINTURA PASILLO ACCESO, HALL DE ACCESO, PINTURA PASILLO ACCESO, HALL DE ACCESO, SALA 1 Y SALA 2 CONTEMPLA PINTURA, LIJADO Y EMPASTADO 165 M2",
+        "fila": 39
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "MOVAL PLUSS SERVICIOS DE INGENIERIA SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "ARMADO DE TABLERO ELECTRICO REALIZAR INSTALACION DE ILUMINACION Y REALIZARA PICADOS PARA CAJAS A PISO , INSTALACION DE CINTAS LED , ARMADO DE TABLERO ELECTRICO CERTIFICADO SEC CON PLANOS",
+        "fila": 25
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "MOVAL PLUSS SERVICIOS DE INGENIERIA SPA",
+        "valor": 2,
+        "unidad": "UN",
+        "texto_original": "AIRE ACONDICIONADO CASSETTE DE 18000 BTU INVERTER MARCA CLARK O SUPERIOR, INCLUYE 6 METROS DE CAÑERIA EXTRA PARA SU INSTALACION, SOPORTE A PISO",
+        "fila": 26
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "MOVAL PLUSS SERVICIOS DE INGENIERIA SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "RETIRO DE TABIQUERÍA EXISTENTE, MATERIALES PARA NUEVA TABIQUERÍA PERFILES, INSUMOS DE FIJACIÓN, PLANCHAS, AISLACIÓN, PERNOS Y OTROS",
+        "fila": 38
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "codigo": "NB-RL-L117-033",
+        "oferente": "MOVAL PLUSS SERVICIOS DE INGENIERIA SPA",
+        "valor": 1,
+        "referencia": 1,
+        "delta_pct": 0.0,
+        "unidad": "UN",
+        "texto_original": "PINTURA PASILLO ACCESO, HALL DE ACCESO, PINTURA PASILLO ACCESO, HALL DE ACCESO, SALA 1 Y SALA 2 CONTEMPLA PINTURA, LIJADO Y EMPASTADO 165 M2",
+        "fila": 34
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "ARMADO DE TABLERO ELECTRICO REALIZAR INSTALACION DE ILUMINACION Y REALIZARA PICADOS PARA CAJAS A PISO , INSTALACION DE CINTAS LED , ARMADO DE TABLERO ELECTRICO CERTIFICADO SEC CON PLANOS",
+        "fila": 25
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 2,
+        "unidad": "UN",
+        "texto_original": "AIRE ACONDICIONADO CASSETTE DE 18000 BTU INVERTER MARCA CLARK O SUPERIOR, INCLUYE 6 METROS DE CAÑERIA EXTRA PARA SU INSTALACION, SOPORTE A PISO",
+        "fila": 26
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "RETIRO DE TABIQUERÍA EXISTENTE, MATERIALES PARA NUEVA TABIQUERÍA PERFILES, INSUMOS DE FIJACIÓN, PLANCHAS, AISLACIÓN, PERNOS Y OTROS",
+        "fila": 38
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "codigo": "NB-RL-L117-033",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "PINTURA PASILLO ACCESO, HALL DE ACCESO, PINTURA PASILLO ACCESO, HALL DE ACCESO, SALA 1 Y SALA 2 CONTEMPLA PINTURA, LIJADO Y EMPASTADO 165 M2",
+        "fila": 34
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "MMORA INGENIERIA Y CONSTRUCCION SPA",
+        "oferente_corto": "MMORA INGENIERIA Y CONSTRUCCION SPA",
+        "ofertado": 17695001,
+        "ajustado": 17695001,
+        "puntaje": 100,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "MOVAL PLUSS SERVICIOS DE INGENIERIA SPA",
+        "oferente_corto": "MOVAL PLUSS SERVICIOS DE INGENIERIA SPA",
+        "ofertado": 22800440,
+        "ajustado": 22800440,
+        "puntaje": 13,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 13.4,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 13.4,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "MMORA INGENIERIA Y CONSTRUCCION SPA",
+        "oferente_corto": "MMORA INGENIERIA Y CONSTRUCCION SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "MOVAL PLUSS SERVICIOS DE INGENIERIA SPA",
+        "oferente_corto": "MOVAL PLUSS SERVICIOS DE INGENIERIA SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

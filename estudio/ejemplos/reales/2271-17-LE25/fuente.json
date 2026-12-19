@@ -1,0 +1,102 @@
+{
+  "id_licitacion": "2271-17-LE25",
+  "nombre": "Mantenimiento general de cámaras eléctricas en Aeropuerto Arturo Merino Benitez",
+  "organismo": "DIRECCION GENERAL DE AERONAUTICA CIVIL",
+  "unidad_compra": "UNIDAD DE COMPRA ZONAL CENTRAL",
+  "comuna": "",
+  "region": "Región Metropolitana de Santiago",
+  "region_codigo": "13",
+  "tipo": "LE",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2025-03-24",
+  "fecha_cierre": "2025-04-07",
+  "fecha_adjudicacion": "2025-04-09",
+  "monto_estimado_total": 11999960.0,
+  "monto_estimado_visible": true,
+  "numero_oferentes_declarado": "4",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=2271-17-LE25",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2025-3.zip",
+  "archivo_mensual": "lic_2025-3.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "electricas",
+  "numero_en_kit": 106,
+  "lineas": 11,
+  "ofertas": [
+    {
+      "archivo": "cot-1-acrilicos-acrilandia-spa.xlsx",
+      "oferente": "ACRÍLICOS ACRILANDIA SPA",
+      "rut": "76.700.764-7",
+      "persona_natural": false,
+      "fecha_envio": "2025-04-06",
+      "nombre_oferta": "Acrilandia: Obras Menores",
+      "estado_oferta": "Rechazada",
+      "lineas_ofertadas": 11,
+      "lineas_licitacion": 11,
+      "total_ofertado": 11000000.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-2-iscimax-limitada.csv",
+      "oferente": "ISCIMAX LIMITADA",
+      "rut": "76.323.214-k",
+      "persona_natural": false,
+      "fecha_envio": "2025-04-07",
+      "nombre_oferta": "Mantenimiento general de cámaras eléctricas en Aeropuerto Arturo Merino Benitez",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 11,
+      "lineas_licitacion": 11,
+      "total_ofertado": 9600000.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-3-koch-ingenieria-y-construcci.xlsx",
+      "oferente": "KOCH INGENIERIA Y CONSTRUCCION LTDA",
+      "rut": "76.826.890-8",
+      "persona_natural": false,
+      "fecha_envio": "2025-04-07",
+      "nombre_oferta": "Mantenimiento general de cámaras eléctricas en Aeropuerto Arturo Merino Benitez",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 11,
+      "lineas_licitacion": 11,
+      "total_ofertado": 9160000.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11"
+      ]
+    },
+    {
+      "archivo": "cot-4-oferente-persona-natural-1.csv",
+      "oferente": "Oferente persona natural 1",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural": true,
+      "fecha_envio": "2025-04-07",
+      "nombre_oferta": "[texto libre omitido: oferente persona natural]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 11,
+      "lineas_licitacion": 11,
+      "total_ofertado": 9770000.0,
+      "lineas_adjudicadas": []
+    }
+  ],
+  "adjudicados": [
+    "KOCH INGENIERIA Y CONSTRUCCION LTDA"
+  ],
+  "personas_naturales_anonimizadas": 1,
+  "adjudicado_por_oferente": {
+    "KOCH INGENIERIA Y CONSTRUCCION LTDA": 9160000.0
+  },
+  "archivos": {
+    "fuente": "https://transparenciachc.blob.core.windows.net/lic-da/2025-3.zip",
+    "ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=2271-17-LE25"
+  }
+}
