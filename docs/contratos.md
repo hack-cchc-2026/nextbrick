@@ -166,7 +166,7 @@ curl -s -X POST "$API/api/estudio/licitaciones" \
 
 `DELETE /api/estudio/licitaciones/{licitacion_id}`
 
-Borra una licitación creada desde la web. Las de demo no se pueden borrar. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+Borra una licitación creada desde la web, con su cierre de contrato y lo que este sumó al histórico y a la ficha (`borro_cierre`). Su auditoría queda solo en `GET /auditoria`. Las de demo no se pueden borrar. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
 
 - **Entrada:** `licitacion_id` (path, string); cuerpo JSON: (libre)
 - **Salida (200):** objeto con `id`, `ok`
@@ -347,7 +347,7 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/reiniciar"
 
 `GET /api/estudio/licitaciones/{licitacion_id}/respaldo`
 
-JSON versionado (`formato: nextbrick-respaldo`, `version: 1`) con la definición (si es creada) o la referencia a la demo y una sección por módulo: cotizaciones subidas, sinónimos, decisiones, consultas, presupuesto cargado, adjudicación, cierre, ciclo e invitados (`ciclo_e_invitados`), corrida del agente y auditoría.
+JSON versionado (`formato: nextbrick-respaldo`, `version: 1`) con la definición (si es creada) o la referencia a la demo y una sección por módulo: cotizaciones subidas, sinónimos, decisiones, consultas, presupuesto cargado, adjudicación, cierre, ciclo e invitados (`ciclo_e_invitados`), versiones de cotización y rondas (`versiones_y_rondas`), corrida del agente y auditoría.
 
 - **Entrada:** `licitacion_id` (path, string)
 - **Salida (200):** JSON
@@ -1976,7 +1976,7 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/ranking"
 
 `POST /api/estudio/licitaciones/{licitacion_id}/adjudicacion`
 
-Cuerpo `{oferente, criterio?, autor?}`: registra la decisión de la persona y el criterio (preset) con que se tomó; `preset` vale como sinónimo y sin ninguno se guarda `equilibrado`. `oferente` acepta el nombre o el corto, sin importar mayúsculas ni tildes; se guarda y devuelve el nombre completo. Con la licitación adjudicada ya no se reemplazan cotizaciones (409 en la subida, el correo y las versiones). Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+Cuerpo `{oferente, criterio?, autor?}`: registra la decisión de la persona y el criterio (preset) con que se tomó; `preset` vale como sinónimo y sin ninguno se guarda `equilibrado`. `oferente` acepta el nombre o el corto, sin importar mayúsculas ni tildes; se guarda y devuelve el nombre completo. Con la licitación adjudicada ya no se reemplazan cotizaciones (409 en la subida, el correo y las versiones). Si había un cierre de contrato con otro oferente, se borra junto con lo que sumó a la memoria: la respuesta lo dice en `borro_cierre`. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
 
 - **Entrada:** `licitacion_id` (path, string); cuerpo JSON: `oferente`, `autor`?, `criterio`?, `preset`?
 - **Salida (200):** objeto con `licitacion`, `oferente`, `registrada_en`
@@ -2493,7 +2493,7 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/cierre"
 
 `GET /api/estudio/historico`
 
-Cuánto viene de la demo y cuánto cargó la empresa (precios y proveedores).
+Cuánto viene de la demo, cuánto cargó la empresa y cuánto sumaron los cierres de contrato (`de_cierres`), por código y región y por proveedor, con `origen_dato` (demo, cargado o mixto).
 
 - **Entrada:** nada
 - **Salida (200):** objeto con `cierres`, `min_registros_historia`, `persistencia`, `precios`, `proveedores`

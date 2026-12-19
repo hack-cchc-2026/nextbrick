@@ -438,7 +438,8 @@ class Servicio:
         return creadas.detalle(datos, recursos)
 
     def borrar_licitacion(self, licitacion_id: str) -> respuestas.Json:
-        """Solo las creadas desde la web; borra también su estado (decisiones, subidas...)."""
+        """Solo las creadas desde la web; borra también su estado (decisiones, subidas...) y su
+        cierre de contrato (`borro_cierre`). Su auditoría queda solo en la global."""
         if licitacion_id in self._resultados:
             raise creadas.LicitacionNoBorrable(
                 f"{licitacion_id} es una licitación demo: no se puede borrar (usa reiniciar).")
@@ -447,7 +448,9 @@ class Servicio:
         self._creadas = {k: v for k, v in self._creadas.items() if k != licitacion_id}
         self._combinados = {k: v for k, v in self._combinados.items() if k != licitacion_id}
         self._confirmados = {k: v for k, v in self._confirmados.items() if k != licitacion_id}
-        return {"ok": True, "id": licitacion_id}
+        # igual que `reiniciar`: su cierre y lo que sumó al histórico y a la ficha se van con ella
+        borro_cierre = self._cierres.borrar(licitacion_id)
+        return {"ok": True, "id": licitacion_id, "borro_cierre": borro_cierre}
 
     def licitaciones(self) -> list[respuestas.Json]:
         """Listado: primero las demo (en el orden en que se cargaron), luego las creadas."""
@@ -718,7 +721,8 @@ class Servicio:
                   criterio: str | None = None) -> respuestas.Json:
         """Registra la decisión y el criterio (preset) con que se tomó; sin criterio, el del
         ranking por defecto. Un criterio desconocido levanta `KeyError`. `oferente` puede ser
-        el nombre o el corto, sin importar mayúsculas ni tildes (como en `versiones`)."""
+        el nombre o el corto, sin importar mayúsculas ni tildes (como en `versiones`). Si había
+        un cierre de contrato con otro oferente, se borra (`borro_cierre` en la respuesta)."""
         criterio = criterio or PRESET_POR_DEFECTO
         if criterio not in self._recursos.config.presets:
             raise KeyError(criterio)
@@ -731,12 +735,25 @@ class Servicio:
         if cot is None:
             raise NoEncontrado(f"{oferente} no cotizó en {licitacion_id}")
         oferente = cot.oferente  # se guarda el nombre completo, como lo cotizó
+        borro_cierre = self._borrar_cierre_de_otro(licitacion_id, oferente)
         adj = Adjudicacion(licitacion=licitacion_id, oferente=oferente,
                            registrada_en=datetime.now(timezone.utc).isoformat(timespec="seconds"),
                            criterio=criterio)
         self._repo.guardar_adjudicacion(adj)
         return {"licitacion": licitacion_id, "oferente": oferente,
-                "registrada_en": adj.registrada_en}
+                "registrada_en": adj.registrada_en, "borro_cierre": borro_cierre}
+
+    def _borrar_cierre_de_otro(self, licitacion_id: str, oferente: str) -> bool:
+        """Readjudicar a otro oferente deja obsoleto el cierre del anterior: se borra (y con él
+        lo que sumó al histórico y a la ficha). Readjudicar al mismo no lo toca."""
+        try:
+            previo = self._cierres.cierre(licitacion_id)
+        except Exception:
+            logger.warning("No se pudo leer el cierre de %s", licitacion_id, exc_info=True)
+            return False
+        if previo is None or previo.oferente == oferente:
+            return False
+        return self._cierres.borrar(licitacion_id)
 
     def reiniciar(self, licitacion_id: str) -> respuestas.Json:
         """Vuelve la licitación a su estado inicial: hallazgos pendientes, sin adjudicación

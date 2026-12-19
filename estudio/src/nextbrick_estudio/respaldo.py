@@ -131,6 +131,61 @@ def _res_subidas(s: Servicio, lic: str, datos: list[Json], _: str) -> int:
     return len(datos)
 
 
+def _claves_con_versiones(s: Servicio, lic: str) -> list[str]:
+    """Oferentes que pueden tener versiones: los de la carpeta, los subidos y los de rondas."""
+    claves = {clave_oferente(c.oferente) for c in s.resultado_base(lic).cotizaciones}
+    claves |= {clave_oferente(d["recepcion"]["oferente"])
+               for d in s.repo.cotizaciones_subidas(lic)}
+    claves |= {clave_oferente(o) for r in s.repo.rondas(lic) for o in r.get("oferentes") or ()}
+    return sorted(claves)
+
+
+def _exp_versiones(s: Servicio, lic: str) -> Json:
+    """Versiones guardadas de cada cotización (#87), la vigente elegida y las rondas."""
+    claves = _claves_con_versiones(s, lic)
+    return {
+        "versiones": [{**dict(v), "clave_oferente": clave}
+                      for clave in claves for v in s.repo.versiones_cotizacion(lic, clave)],
+        "vigentes": {clave: n for clave in claves
+                     if (n := s.repo.version_vigente(lic, clave)) is not None},
+        "rondas": [dict(r) for r in s.repo.rondas(lic)],
+    }
+
+
+def _entero(valor: Any) -> bool:
+    return isinstance(valor, int) and not isinstance(valor, bool) and valor > 0
+
+
+def _val_versiones(_: Servicio, datos: Any) -> None:
+    datos = _mapa(datos, "versiones_y_rondas")
+    for v in _lista(datos.get("versiones", []), "versiones_y_rondas.versiones"):
+        if not isinstance(v.get("clave_oferente"), str) or not _entero(v.get("numero")):
+            raise DatosInvalidos("Cada versión necesita «clave_oferente» y «numero».")
+        if not isinstance(v.get("cotizacion"), dict):
+            raise DatosInvalidos("Cada versión necesita su «cotizacion».")
+    for clave, n in _mapa(datos.get("vigentes", {}), "versiones_y_rondas.vigentes").items():
+        if not _entero(n):
+            raise DatosInvalidos(f"Versión vigente inválida para {clave}: {n!r}")
+    for r in _lista(datos.get("rondas", []), "versiones_y_rondas.rondas"):
+        if not _entero(r.get("numero")) or not isinstance(r.get("estado"), str):
+            raise DatosInvalidos("Cada ronda necesita «numero» y «estado».")
+
+
+def _res_versiones(s: Servicio, lic: str, datos: Json, _: str) -> int:
+    """Un respaldo sin esta sección (anterior a #87) deja la licitación sin versiones ni rondas
+    guardadas: la vigente sigue siendo la de `cotizaciones_subidas`."""
+    versiones = datos.get("versiones", [])
+    for v in versiones:
+        version = {k: x for k, x in v.items() if k not in ("clave_oferente", "numero")}
+        s.repo.guardar_version_cotizacion(lic, v["clave_oferente"], v["numero"], version)
+    for clave, n in datos.get("vigentes", {}).items():
+        s.repo.marcar_version_vigente(lic, clave, n)
+    rondas = datos.get("rondas", [])
+    for r in rondas:
+        s.repo.guardar_ronda(lic, r["numero"], r)
+    return len(versiones) + len(rondas)
+
+
 def _exp_sinonimos(s: Servicio, lic: str) -> list[Json]:
     """Los sinónimos que se aprendieron al confirmar las partidas dudosas de esta licitación."""
     return [{"texto": h["texto_original"], "codigo": h["sinonimo_aprendido"]["codigo"]}
@@ -360,6 +415,7 @@ SECCIONES: tuple[Seccion, ...] = (
     Seccion("cotizaciones_subidas", _exp_subidas, _val_subidas, _res_subidas),
     Seccion("normalizaciones", _exp_normalizaciones, _val_normalizaciones,
             _res_normalizaciones),
+    Seccion("versiones_y_rondas", _exp_versiones, _val_versiones, _res_versiones),
     Seccion("sinonimos", _exp_sinonimos, _val_sinonimos, _res_sinonimos),
     Seccion("decisiones", _exp_decisiones, _val_decisiones, _res_decisiones),
     Seccion("consultas_guardadas", _exp_borradores, _sin_validar, _res_borradores),
@@ -463,7 +519,7 @@ def _preparar_destino(s: Servicio, lic: Json, destino: str, modo: Modo) -> None:
     if modo == "reemplazar":
         if s.repo.licitacion_creada(destino) is not None:
             s.borrar_licitacion(destino)
-        s.cierres.borrar(destino)  # borrar_licitacion no toca el cierre
+        s.cierres.borrar(destino)  # por si quedó un cierre sin su licitación
     definicion = _reubicar(lic["definicion"], lic["id"], destino)
     s.repo.guardar_licitacion_creada(destino, definicion)
 

@@ -6,7 +6,10 @@ guarda en `estudio_licitaciones_creadas`) con el mismo itemizado del estudio. Lo
 manda se hereda de la original. Sirve desde una demo o desde una creada.
 
 NO copia cotizaciones, decisiones, adjudicación, consultas ni corridas del agente: la copia
-parte limpia y las cotizaciones se suben después. La licitación guardada lleva `copiada_de`.
+parte limpia y las cotizaciones se suben después. Tampoco copia las versiones de cotización
+ni las rondas de mejor oferta (#87): sin cotizaciones no hay qué versionar ni a quién pedir
+mejor oferta (el respaldo sí las lleva, en `versiones_y_rondas`). La licitación guardada
+lleva `copiada_de`.
 Sí copia los invitados (quiénes son, sin su cotizó/declinó ni recordatorios: la respuesta trae
 `invitados_copiados`); la fecha de cierre no, porque la copia arranca abierta.
 """

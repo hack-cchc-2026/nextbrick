@@ -673,7 +673,7 @@ async function enviarCierre() {
 /* ---------- sumar una cotización (Uni) ---------- */
 
 /* Lo que hace cada integrante mientras la API lee la cotización y corre el agente: los mismos textos de la llegada. */
-const leen = () => CUADRILLA.filter(c => c.id !== 'cady' && c.pasos.some(p => p in (S.lic?.pasos || {})));   // los 07–10 son de Cady
+const leen = () => CUADRILLA.filter(c => c.id !== 'cady' && c.pasos.some(p => p in (S.lic?.pasos || {})));   // los 07 a 10 son de Cady, que no lee cotizaciones
 /* Una vuelta por la cuadrilla y después una frase fija: con el modelo la espera pasa del minuto y repetir la vuelta parece atasco. */
 const haciendo = i => { const c = leen()[i]; return c ? `${c.nombre}: ${c.haciendo.toLowerCase()}…` : 'Ya la leyeron todos. Ahora la cruzan con las demás ofertas; esto es lo que más tarda…'; };
 
@@ -1298,12 +1298,13 @@ function escenaCarga() {
   vivir();
 }
 
-/* Cady: su estado sale de la adjudicación. Adjudicada, ya puede trabajar y llega con los demás; sin adjudicar, espera.
-   Los demás: desde #101 `pasos` es el avance del flujo (pendiente: aún no se puede; en_curso: hay algo que decidir;
-   listo), no si la cuadrilla sigue leyendo: la API lee al recibir. Con algo que hacer, el integrante ya terminó su
-   parte y llega listo (lo que falta decidir lo cuentan los contadores); 'trabajando' queda para una lectura en curso. */
+/* Cady no tiene pasos en la API del estudio (los 07 a 10 son de /api/cad): su estado sale de la adjudicación.
+   Adjudicada, ya puede trabajar y llega con los demás; sin adjudicar, espera. */
 function estadoDe(c, pasos) {
   if (c.id === 'cady') return S.adj ? 'listo' : 'espera';
+  /* Desde #101 `pasos` es el avance del flujo (pendiente: aún no se puede; en_curso: hay algo que decidir; listo), no si
+     la cuadrilla sigue leyendo: la API lee al recibir. Con algo que hacer, el integrante ya leyó y llega listo (lo que
+     falta decidir lo cuentan los contadores). 'trabajando' queda por si vuelve una lectura en curso. */
   const es = c.pasos.map(p => pasos[p] || 'pendiente');
   if (es.some(e => e === 'trabajando')) return 'trabaja';
   return es.every(e => e === 'pendiente') ? 'espera' : 'listo';
@@ -1359,7 +1360,7 @@ async function cargar(ronda) {
   await llegan(lic);
   if (ronda !== S.ronda) return;
 
-  if (Object.values(lic.pasos || {}).some(e => e === 'trabajando')) {   // una lectura en curso (no un paso por decidir)
+  if (Object.values(lic.pasos || {}).some(e => e === 'trabajando')) {   // una lectura en curso, no un paso por decidir
     const faltan = Object.entries(lic.pasos || {}).filter(([, e]) => e === 'trabajando').map(([p]) => p);
     $('cargaT').textContent = 'La cuadrilla sigue trabajando.';
     $('hace').textContent = `Faltan los pasos ${faltan.join(', ')}.`;
