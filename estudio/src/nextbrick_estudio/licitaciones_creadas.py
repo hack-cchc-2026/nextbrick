@@ -1,0 +1,356 @@
+"""Licitaciones creadas desde la web: el producto no depende de las licitaciones demo.
+
+`POST /licitaciones` recibe los datos de la licitación y el itemizado del estudio (xlsx o csv:
+código o descripción, unidad y cantidad). El itemizado se lee y se normaliza con el mismo motor
+que la demo (`lectura` + `normaliza`, sin modelo: un itemizado largo no gasta llamadas); las
+partidas que no llegan a un código confiable quedan marcadas como dudosas y no se comparan.
+
+Lo que se guarda (repositorio, tabla `estudio_licitaciones_creadas`) es la licitación ya
+normalizada, nunca el binario. El `Resultado` se arma a pedido con `pipeline.armar`, sin
+cotizaciones: después se suben con `POST /licitaciones/{id}/cotizaciones`.
+
+Sin histórico de la empresa para la región, los hallazgos de precio no se calculan (no hay
+contra qué comparar) y la respuesta lo dice; los hallazgos traen el precio público MINVU/SERVIU
+como respaldo cuando existe (`referencia_publica`).
+"""
+
+from __future__ import annotations
+
+import logging
+import re
+import secrets
+import tempfile
+from collections.abc import Callable, Mapping
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
+
+from nextbrick_estudio import precios_publicos
+from nextbrick_estudio.historicos import precios_referencia_clp, registros_de
+from nextbrick_estudio.lectura import (
+    Encabezado,
+    Grilla,
+    campo_de,
+    extraer_lineas,
+    leer_grillas,
+    mapear_por_heuristica,
+)
+from nextbrick_estudio.limite import LimitePorIP, ip_de
+from nextbrick_estudio.modelos import Licitacion, Linea, LineaCruda, Resultado, ValorUF
+from nextbrick_estudio.normaliza import normalizar
+from nextbrick_estudio.pipeline import Recursos, armar, slug
+from nextbrick_estudio.subida import ArchivoMuyGrande, SubidaInvalida
+
+logger = logging.getLogger("nextbrick.estudio.licitaciones_creadas")
+
+Json = dict[str, Any]
+
+EXTENSIONES = (".xlsx", ".csv")
+MAX_BYTES = 4 * 1024 * 1024
+LARGO_NOMBRE = (3, 120)
+MAX_LARGO_TEXTO = 120
+REGIONES = tuple(f"{n:02d}" for n in range(1, 17))
+CRITERIOS = ("precio", "equilibrado", "cumplimiento")
+CRITERIO_POR_DEFECTO = "equilibrado"
+MAX_PARTIDAS = 500
+MAX_LICITACIONES = 100  # tope de licitaciones creadas vivas: barrera barata contra abusos
+MAX_CREACIONES_POR_MINUTO = 5
+LARGO_SLUG = 48
+NOTA_SIN_HISTORICO = ("Sin histórico de la empresa en la región {region} para {n} de {total} "
+                      "partidas: esas no tienen hallazgo de precio (no hay contra qué comparar). "
+                      "Los hallazgos muestran el precio público MINVU/SERVIU como respaldo "
+                      "cuando existe.")
+
+
+class LicitacionNoBorrable(PermissionError):
+    """Las licitaciones demo no se borran (403)."""
+
+
+class ItemizadoIlegible(ValueError):
+    """El archivo llegó bien pero no trae un itemizado con partidas (422)."""
+
+
+class DemasiadasLicitaciones(RuntimeError):
+    """Se llegó a `MAX_LICITACIONES` (409)."""
+
+
+# --- validación de lo que manda el navegador ---------------------------------------------
+
+
+def _limpio(texto: str | None) -> str:
+    return " ".join((texto or "").split())
+
+
+def validar_nombre(nombre: str | None) -> str:
+    limpio = _limpio(nombre)
+    minimo, maximo = LARGO_NOMBRE
+    if not minimo <= len(limpio) <= maximo:
+        raise SubidaInvalida(f"El nombre de la licitación debe tener entre {minimo} y {maximo} "
+                             "caracteres (campo «nombre»).")
+    return limpio
+
+
+def validar_texto(campo: str, valor: str | None) -> str:
+    limpio = _limpio(valor)
+    if len(limpio) > MAX_LARGO_TEXTO:
+        raise SubidaInvalida(f"El campo «{campo}» es muy largo (máximo {MAX_LARGO_TEXTO}).")
+    return limpio
+
+
+def validar_region(region: str | None) -> str:
+    limpio = _limpio(region)
+    codigo = limpio.zfill(2) if limpio.isdigit() else limpio
+    if codigo not in REGIONES:
+        raise SubidaInvalida("La región debe ser un código entre 01 y 16 (campo «region»).")
+    return codigo
+
+
+def validar_criterio(criterio: str | None) -> str:
+    limpio = _limpio(criterio).lower() or CRITERIO_POR_DEFECTO
+    if limpio not in CRITERIOS:
+        raise SubidaInvalida(f"Criterio del mandante desconocido: {limpio}. "
+                             f"Usa uno de {', '.join(CRITERIOS)}.")
+    return limpio
+
+
+def nombre_itemizado(nombre: str | None) -> str:
+    base = Path((nombre or "").replace("\\", "/")).name.strip()
+    extension = Path(base).suffix.lower()
+    if extension not in EXTENSIONES:
+        raise SubidaInvalida(f"Formato de itemizado no admitido ({extension or 'sin extensión'})."
+                             " Sube un archivo xlsx o csv.")
+    tronco = re.sub(r"[^\w.\- ]+", "_", Path(base).stem).strip(" ._")[:80] or "itemizado"
+    return f"{tronco}{extension}"
+
+
+def validar_tamano(contenido: bytes) -> bytes:
+    if not contenido:
+        raise SubidaInvalida("El itemizado viene vacío.")
+    if len(contenido) > MAX_BYTES:
+        raise ArchivoMuyGrande(
+            f"El itemizado pesa más de {MAX_BYTES // (1024 * 1024)} MB. Sube uno más liviano.")
+    return contenido
+
+
+# --- lectura y normalización del itemizado -------------------------------------------------
+
+
+def _encabezado(grilla: Grilla) -> Encabezado | None:
+    """Como el motor (descripción y cantidad); si el archivo solo trae código, el código hace
+    de descripción y se resuelve contra el catálogo."""
+    encabezado = mapear_por_heuristica(grilla, exige_precio=False)
+    if encabezado is not None:
+        return encabezado
+    sin_descripcion = mapear_por_heuristica(
+        tuple(tuple("descripcion" if _es_codigo(v) else v for v in fila) for fila in grilla),
+        exige_precio=False)
+    if sin_descripcion is None:
+        return None
+    fila, mapeo = sin_descripcion
+    return fila, {**mapeo, "codigo": mapeo["descripcion"]}
+
+
+def _es_codigo(valor: object) -> bool:
+    return valor is not None and campo_de(str(valor)) == "codigo"
+
+
+def leer_itemizado(archivo: Path) -> tuple[LineaCruda, ...]:
+    """Partidas con cantidad de la primera hoja que tenga un itemizado reconocible."""
+    for hoja, grilla in leer_grillas(archivo):
+        encabezado = _encabezado(grilla)
+        if encabezado is not None:
+            lineas = extraer_lineas(archivo, hoja, grilla, encabezado)
+            return tuple(l for l in lineas if l.cantidad is not None)
+    return ()
+
+
+def normalizar_itemizado(nombre_archivo: str, contenido: bytes, region: str, uf: ValorUF,
+                         recursos: Recursos, sinonimos: Mapping[str, str]) -> tuple[Linea, ...]:
+    """Lee el itemizado y lo lleva a códigos NextBrick. Lanza `ItemizadoIlegible`."""
+    with tempfile.TemporaryDirectory(prefix="nb-itemizado-") as tmp:
+        archivo = Path(tmp) / nombre_archivo
+        archivo.write_bytes(contenido)
+        try:
+            crudas = leer_itemizado(archivo)
+        except Exception as e:
+            logger.warning("No se pudo leer el itemizado %s", nombre_archivo, exc_info=True)
+            raise ItemizadoIlegible(
+                f"No se pudo leer {nombre_archivo}: revisa que sea un Excel o un CSV (UTF-8, "
+                "separado por ; o ,) válido.") from e
+    if not crudas:
+        raise ItemizadoIlegible(
+            f"No se encontró un itemizado en {nombre_archivo}: se necesita una fila de "
+            "encabezado con código o descripción, unidad y cantidad.")
+    if len(crudas) > MAX_PARTIDAS:
+        raise ItemizadoIlegible(f"El itemizado trae {len(crudas)} partidas (máximo "
+                                f"{MAX_PARTIDAS}). Divide el estudio en licitaciones.")
+    cfg = recursos.config
+    lineas = normalizar(crudas, {**recursos.diccionario, **sinonimos}, recursos.catalogo,
+                        None, cfg.confianza_minima_codigo,
+                        precios_referencia_clp(recursos.historicos, region, uf.valor_clp))
+    if not any(l.codigo or l.dudosa for l in lineas):
+        raise ItemizadoIlegible(f"{nombre_archivo} no trae partidas reconocibles.")
+    return lineas
+
+
+# --- guardar y rearmar -------------------------------------------------------------------
+
+
+def nuevo_id(nombre: str, existe: Callable[[str], bool]) -> str:
+    """Slug del nombre más un sufijo aleatorio corto: único y seguro para URL."""
+    base = slug(nombre)[:LARGO_SLUG].strip("-") or "licitacion"
+    while True:
+        candidato = f"{base}-{secrets.token_hex(3)}"
+        if not existe(candidato):
+            return candidato
+
+
+def datos_licitacion(id_: str, nombre: str, obra: str, region: str, especialidad: str,
+                     criterio: str, itemizado: tuple[Linea, ...], archivo: str,
+                     uf: ValorUF) -> Json:
+    """Lo que se persiste (JSON): la licitación y su itemizado ya normalizado."""
+    lic = Licitacion(id=id_, nombre=nombre, obra=obra, region=region, comuna="", ficticio=False)
+    return {
+        "licitacion": lic.model_dump(mode="json"), "especialidad": especialidad or None,
+        "criterio_mandante": criterio, "archivo_itemizado": archivo,
+        "creada_en": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "itemizado": [l.model_dump(mode="json") for l in itemizado],
+        "uf": uf.model_dump(mode="json"),
+    }
+
+
+def lineas_de(datos: Mapping[str, Any]) -> tuple[Linea, ...]:
+    return tuple(Linea.model_validate(l) for l in datos["itemizado"])
+
+
+def resultado_de(datos: Mapping[str, Any], recursos: Recursos, uf: ValorUF | None) -> Resultado:
+    """La licitación creada como la ve el motor: sin cotizaciones y con las partidas
+    comparables del itemizado (las dudosas no se comparan, igual que en la demo)."""
+    lic = Licitacion.model_validate(datos["licitacion"])
+    itemizado = tuple(l for l in lineas_de(datos) if l.comparable)
+    return armar(lic, (), itemizado, recursos, uf or ValorUF.model_validate(datos["uf"]))
+
+
+# --- respuestas --------------------------------------------------------------------------
+
+
+def _dudosa(l: Linea, recursos: Recursos) -> Json:
+    partida = recursos.catalogo.get(l.codigo) if l.codigo else None
+    return {"fila": l.cruda.origen.fila, "texto": l.cruda.descripcion, "unidad": l.unidad,
+            "cantidad": l.cruda.cantidad, "codigo_sugerido": l.codigo,
+            "partida_sugerida": partida.nombre if partida else None,
+            "confianza": l.confianza, "metodo": l.metodo.value}
+
+
+def _partida(l: Linea, region: str, recursos: Recursos) -> Json:
+    n = len(registros_de(recursos.historicos, l.codigo or "", region))
+    return {"fila": l.cruda.origen.fila, "texto": l.cruda.descripcion, "codigo": l.codigo,
+            "partida": recursos.catalogo[l.codigo].nombre if l.codigo in recursos.catalogo
+            else None, "unidad": l.unidad, "cantidad": l.cruda.cantidad,
+            "confianza": l.confianza, "metodo": l.metodo.value,
+            "con_historico": n >= recursos.config.min_registros_historia,
+            "con_referencia_publica": precios_publicos.referencia(l.codigo) is not None}
+
+
+def _precios(partidas: list[Json], region: str) -> Json:
+    sin = sum(1 for p in partidas if not p["con_historico"])
+    return {"con_historico": len(partidas) - sin, "sin_historico": sin,
+            "con_referencia_publica": sum(1 for p in partidas if p["con_referencia_publica"]),
+            "nota": NOTA_SIN_HISTORICO.format(region=region, n=sin, total=len(partidas))
+            if sin else None}
+
+
+def resumen(datos: Mapping[str, Any], recursos: Recursos, n_cotizaciones: int = 0) -> Json:
+    """Fila del listado (`demo: false`)."""
+    lic = datos["licitacion"]
+    lineas = lineas_de(datos)
+    return {"id": lic["id"], "nombre": lic["nombre"], "obra": lic["obra"],
+            "region": lic["region"], "comuna": lic["comuna"], "ficticio": lic["ficticio"],
+            "demo": False, "especialidad": datos.get("especialidad"),
+            "criterio_mandante": datos["criterio_mandante"], "creada_en": datos["creada_en"],
+            "partidas": sum(1 for l in lineas if l.comparable),
+            "partidas_dudosas": sum(1 for l in lineas if l.dudosa),
+            "n_cotizaciones": n_cotizaciones}
+
+
+def detalle(datos: Mapping[str, Any], recursos: Recursos) -> Json:
+    """Respuesta de `POST /licitaciones`: el resumen más el itemizado leído."""
+    region = datos["licitacion"]["region"]
+    lineas = lineas_de(datos)
+    partidas = [_partida(l, region, recursos) for l in lineas if l.comparable]
+    return {**resumen(datos, recursos),
+            "archivo_itemizado": datos["archivo_itemizado"],
+            "itemizado": partidas,
+            "dudosas": [_dudosa(l, recursos) for l in lineas if l.dudosa],
+            "precios": _precios(partidas, region)}
+
+
+def resumen_demo(r: Resultado) -> Json:
+    l = r.licitacion
+    return {"id": l.id, "nombre": l.nombre, "obra": l.obra, "region": l.region,
+            "comuna": l.comuna, "ficticio": l.ficticio, "demo": True, "especialidad": None,
+            "criterio_mandante": CRITERIO_POR_DEFECTO, "creada_en": None,
+            "partidas": len(r.itemizado), "partidas_dudosas": 0,
+            "n_cotizaciones": len(r.cotizaciones)}
+
+
+# --- rutas -------------------------------------------------------------------------------
+
+
+def _leer_formulario(nombre: str | None, obra: str | None, region: str | None,
+                     especialidad: str | None, criterio: str | None,
+                     itemizado: UploadFile | None) -> tuple[dict[str, str], str, bytes]:
+    campos = {"nombre": validar_nombre(nombre), "obra": validar_texto("obra", obra),
+              "region": validar_region(region),
+              "especialidad": validar_texto("especialidad", especialidad),
+              "criterio": validar_criterio(criterio)}
+    if itemizado is None:
+        raise SubidaInvalida("Falta el itemizado del estudio (campo «itemizado»).")
+    archivo = nombre_itemizado(itemizado.filename)
+    return campos, archivo, validar_tamano(itemizado.file.read(MAX_BYTES + 1))
+
+
+def registrar(router: APIRouter, obtener: Callable[[], Any],
+              limite: LimitePorIP | None = None) -> None:
+    """Agrega `POST /licitaciones` y `DELETE /licitaciones/{id}` al router del estudio.
+    `obtener` devuelve el `Servicio` (se tipa como Any para no importar `servicio` aquí)."""
+    limite_creaciones = limite or LimitePorIP(maximo=MAX_CREACIONES_POR_MINUTO)
+
+    @router.post("/licitaciones", status_code=201)
+    def post_licitacion(request: Request, nombre: str | None = Form(None),
+                        obra: str | None = Form(None), region: str | None = Form(None),
+                        especialidad: str | None = Form(None),
+                        criterio_mandante: str | None = Form(None),
+                        itemizado: UploadFile | None = File(None)) -> Json:
+        try:
+            campos, archivo, contenido = _leer_formulario(
+                nombre, obra, region, especialidad, criterio_mandante, itemizado)
+        except ArchivoMuyGrande as e:
+            raise HTTPException(status_code=413, detail=str(e)) from e
+        except SubidaInvalida as e:
+            raise HTTPException(status_code=400, detail=str(e)) from e
+        if not limite_creaciones.permitir(ip_de(request)):
+            raise HTTPException(status_code=429, headers={"Retry-After": "60"}, detail=(
+                f"Demasiadas licitaciones creadas desde tu conexión (máximo "
+                f"{limite_creaciones.maximo} por minuto). Espera un minuto."))
+        try:
+            return obtener().crear_licitacion(campos, archivo, contenido)
+        except ItemizadoIlegible as e:
+            raise HTTPException(status_code=422, detail=str(e)) from e
+        except DemasiadasLicitaciones as e:
+            raise HTTPException(status_code=409, detail=str(e)) from e
+        except Exception as e:  # la base no respondió al guardar
+            logger.error("No se pudo guardar la licitación creada", exc_info=True)
+            raise HTTPException(status_code=503, detail=(
+                "No se pudo guardar la licitación. Intenta de nuevo en un momento.")) from e
+
+    @router.delete("/licitaciones/{licitacion_id}")
+    def delete_licitacion(licitacion_id: str) -> Json:
+        try:
+            return obtener().borrar_licitacion(licitacion_id)
+        except LicitacionNoBorrable as e:
+            raise HTTPException(status_code=403, detail=str(e)) from e
+        except LookupError as e:
+            raise HTTPException(status_code=404, detail=str(e).strip("'")) from e

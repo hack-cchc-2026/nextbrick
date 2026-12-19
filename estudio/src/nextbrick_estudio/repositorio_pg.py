@@ -98,7 +98,18 @@ ESQUEMA = (
         PRIMARY KEY (licitacion_id, clave_oferente)
     )
     """,
+    """
+    CREATE TABLE IF NOT EXISTS estudio_licitaciones_creadas (
+        licitacion_id text        PRIMARY KEY,
+        datos         jsonb       NOT NULL,
+        creado_en     timestamptz NOT NULL DEFAULT now()
+    )
+    """,
 )
+
+# Al borrar una licitación creada se borra todo lo que cuelga de ella.
+TABLAS_DE_LICITACION = ("estudio_decisiones", "estudio_adjudicaciones",
+                        "estudio_cotizaciones_subidas", "estudio_consultas", "estudio_corridas")
 
 
 class ErrorPersistencia(RuntimeError):
@@ -386,3 +397,42 @@ class RepositorioPostgres:
                 (licitacion_id, clave_oferente, Jsonb(dict(cotizacion))),
             ).fetchone()
         return bool(fila and fila[0])
+
+    # --- licitaciones creadas desde la web ------------------------------------
+
+    def licitaciones_creadas(self) -> tuple[Mapping[str, Any], ...]:
+        with self._conexion() as conexion:
+            filas = conexion.execute(
+                "SELECT datos FROM estudio_licitaciones_creadas "
+                "ORDER BY creado_en, licitacion_id").fetchall()
+        return tuple(MappingProxyType(fila[0]) for fila in filas)
+
+    def licitacion_creada(self, licitacion_id: str) -> Mapping[str, Any] | None:
+        with self._conexion() as conexion:
+            fila = conexion.execute(
+                "SELECT datos FROM estudio_licitaciones_creadas WHERE licitacion_id = %s",
+                (licitacion_id,)).fetchone()
+        return MappingProxyType(fila[0]) if fila else None
+
+    def guardar_licitacion_creada(self, licitacion_id: str, datos: Mapping[str, Any]) -> None:
+        _no_vacio("licitacion_id", licitacion_id)
+        with self._conexion() as conexion:
+            conexion.execute(
+                """
+                INSERT INTO estudio_licitaciones_creadas (licitacion_id, datos) VALUES (%s, %s)
+                ON CONFLICT (licitacion_id) DO UPDATE SET datos = EXCLUDED.datos
+                """,
+                (licitacion_id, Jsonb(dict(datos))))
+
+    def borrar_licitacion_creada(self, licitacion_id: str) -> bool:
+        _no_vacio("licitacion_id", licitacion_id)
+        with self._conexion() as conexion, conexion.transaction():
+            fila = conexion.execute(
+                "DELETE FROM estudio_licitaciones_creadas WHERE licitacion_id = %s "
+                "RETURNING licitacion_id", (licitacion_id,)).fetchone()
+            if fila is None:
+                return False
+            for tabla in TABLAS_DE_LICITACION:  # nombres fijos de este módulo, no del usuario
+                conexion.execute(f"DELETE FROM {tabla} WHERE licitacion_id = %s",
+                                 (licitacion_id,))
+        return True

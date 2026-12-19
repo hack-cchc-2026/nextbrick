@@ -85,6 +85,19 @@ class Repositorio(Protocol):
         """Guarda la cotización; reemplaza la del mismo oferente. True si reemplazó una."""
         ...
 
+    def licitaciones_creadas(self) -> tuple[Mapping[str, Any], ...]:
+        """Licitaciones creadas desde la web (`licitaciones_creadas`), en orden de creación."""
+        ...
+
+    def licitacion_creada(self, licitacion_id: str) -> Mapping[str, Any] | None: ...
+
+    def guardar_licitacion_creada(self, licitacion_id: str, datos: Mapping[str, Any]) -> None: ...
+
+    def borrar_licitacion_creada(self, licitacion_id: str) -> bool:
+        """Borra la licitación y todo su estado (decisiones, adjudicación, subidas, consultas
+        y corridas). False si no existía."""
+        ...
+
 
 class RepositorioMemoria:
     """Implementación en memoria. Cada escritura reemplaza el diccionario (no lo muta)."""
@@ -99,6 +112,7 @@ class RepositorioMemoria:
         self._llamadas_llm: dict[str, int] = {}
         self._corridas: dict[str, tuple[Mapping[str, Any], ...]] = {}
         self._subidas: dict[str, dict[str, Mapping[str, Any]]] = {}
+        self._creadas: dict[str, Mapping[str, Any]] = {}
 
     def decisiones(self, licitacion_id: str) -> Mapping[str, EstadoHallazgo]:
         return dict(self._decisiones.get(licitacion_id, {}))
@@ -186,3 +200,23 @@ class RepositorioMemoria:
             self._subidas = {**self._subidas,
                              licitacion_id: {**previas, clave_oferente: nueva}}
             return clave_oferente in previas
+
+    def licitaciones_creadas(self) -> tuple[Mapping[str, Any], ...]:
+        return tuple(self._creadas.values())
+
+    def licitacion_creada(self, licitacion_id: str) -> Mapping[str, Any] | None:
+        return self._creadas.get(licitacion_id)
+
+    def guardar_licitacion_creada(self, licitacion_id: str, datos: Mapping[str, Any]) -> None:
+        with self._candado:
+            self._creadas = {**self._creadas, licitacion_id: MappingProxyType(dict(datos))}
+
+    def borrar_licitacion_creada(self, licitacion_id: str) -> bool:
+        if licitacion_id not in self._creadas:
+            return False
+        self.reiniciar(licitacion_id)
+        with self._candado:
+            self._creadas = {k: v for k, v in self._creadas.items() if k != licitacion_id}
+            self._consultas = {k: v for k, v in self._consultas.items() if k[0] != licitacion_id}
+            self._corridas = {k: v for k, v in self._corridas.items() if k != licitacion_id}
+        return True

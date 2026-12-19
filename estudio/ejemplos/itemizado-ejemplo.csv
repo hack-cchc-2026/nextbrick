@@ -1,0 +1,16 @@
+Itemizado del estudio (FICTICIO - ejemplo para probar la creación de licitaciones);;;
+Código;Descripción;Unidad;Cantidad
+NB-EXC-ZAN-000;Excavación de zanjas;m3;820
+NB-REL-ZAN-000;Relleno compactado de zanjas;m3;760
+;Cañería PVC 110 mm alcantarillado;m;980
+;Cañería PVC 75 mm alcantarillado;m;1350
+NB-APF-PPR-032;Cañería PPR 32 mm agua fría;m;4300
+NB-APF-PPR-025;Cañería PPR 25 mm agua fría;m;2250
+NB-APF-PPR-020;Cañería PPR 20 mm agua fría;m;3600
+NB-APC-PPR-020;Cañería PPR 20 mm agua caliente;m;3150
+NB-MED-CU-032;Cañería cobre 32 mm batería de medidores;m;62
+NB-RSE-ACE-100;Red seca acero 100 mm;m;180
+NB-CAM-HOR-060;Cámara de inspección domiciliaria;un;48
+NB-ART-INS-000;Artefactos sanitarios instalados;un;412
+NB-RES-RET-000;Retiro de residuos a botadero autorizado;m3;140
+;Tubería sanitaria tipo pesado;m;300
