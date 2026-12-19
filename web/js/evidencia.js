@@ -123,8 +123,8 @@ export function deDonde(h) {
   const partes = [];
   if (h.tipo !== 'ficha_proveedor' && f.archivo) {
     let s = f.archivo;
-    if (f.hoja) s += `, hoja ${f.hoja}`;
-    if (f.fila != null) s += `, ${/\.csv$/i.test(f.archivo) ? 'línea' : 'fila'} ${f.fila}`;
+    if (f.hoja) s += /^página/i.test(f.hoja) ? `, ${f.hoja}` : `, hoja ${f.hoja}`;   // de un PDF llega «página N»
+    if (f.fila != null) s += `, ${/\.(csv|pdf)$/i.test(f.archivo) ? 'línea' : 'fila'} ${f.fila}`;
     partes.push(esc(s));
   }
   const vistas = new Set();

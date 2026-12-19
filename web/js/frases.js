@@ -612,7 +612,14 @@ const VOZ = {
   olvidar: ['Le pediste a Uni que olvidara', 'le pidió a Uni que olvidara', 'Se le pidió a Uni que olvidara'],
   cerrar: ['Cerraste', 'cerró', 'Se cerró'], corregir: ['Corregiste', 'corrigió', 'Se corrigió'],
   preguntar: ['Le preguntaste a', 'le preguntó a', 'Se le preguntó a'], anotar: ['Anotaste', 'anotó', 'Se anotó'],
-  asignar: ['Asignaste', 'asignó', 'Se asignó']
+  asignar: ['Asignaste', 'asignó', 'Se asignó'],
+  reabrir: ['Reabriste', 'reabrió', 'Se reabrió'], mover: ['Moviste', 'movió', 'Se movió'],
+  poner: ['Le pusiste', 'le puso', 'Se le puso'], quitar: ['Quitaste', 'quitó', 'Se quitó'],
+  guardar: ['Guardaste', 'guardó', 'Se guardó'], invitar: ['Invitaste', 'invitó', 'Se invitó'],
+  recordar: ['Le pediste a Uni', 'le pidió a Uni', 'Se le pidió a Uni'], volver: ['Volviste', 'volvió', 'Se volvió'],
+  vigente: ['Dejaste vigente', 'dejó vigente', 'Quedó vigente'], abrir: ['Abriste', 'abrió', 'Se abrió'],
+  cargar: ['Cargaste', 'cargó', 'Se cargó'], recuperar: ['Recuperaste', 'recuperó', 'Se recuperó'],
+  armar: ['Armaste', 'armó', 'Se armó'], crear: ['Creaste', 'creó', 'Se creó'], borrar: ['Borraste', 'borró', 'Se borró']
 };
 const SIN_NOMBRE = 'sin nombre';
 const CORREO = 'correo', CORREOS = ['ingesta_correo', 'asignar_correo'];   // ingesta_correo.AUTOR_CORREO y sus acciones
@@ -644,9 +651,9 @@ function afirmacion(h) {
 }
 
 /* Una decisión sobre un hallazgo. aprendio: el código que Uni aprendió (o undefined) / null si lo olvidó. */
-function decision(e, h, di, aprendio) {
+function decision(e, h, di, aprendio, de = '') {
   const si = e.despues?.estado === 'confirmada';
-  if (!h) return `${di(si ? VOZ.confirmar : VOZ.descartar)} un hallazgo que ya no está en la licitación`;
+  if (!h) return `${di(si ? VOZ.confirmar : VOZ.descartar)} un hallazgo${de ? ` sobre ${de}` : ''} que ya no está en la licitación`;
   if (h.tipo === 'ficha_proveedor') return `${di(si ? VOZ.considerar : VOZ.dejar)} el historial de ${corto(h)}`;
   const uni = aprendio ? `, y ${integrante('uni').nombre} lo aprendió` : aprendio === null ? `, y ${integrante('uni').nombre} lo olvidó` : '';
   if (h.tipo === 'codigo_dudoso' && !h.codigo)   // una línea del itemizado sin partida: confirmarla la deja fuera
@@ -671,11 +678,105 @@ function reinicio(e, di) {
 /* Dos eventos de la misma acción: el segundo llega justo después, del mismo autor. */
 const juntos = (a, b) => b && a.autor === b.autor && Math.abs(new Date(b.fecha) - new Date(a.fecha)) <= 2000;
 
+/* El oferente de un evento sobre un hallazgo que ya no está (una cifra nueva le cambia el id): el que trae el evento o,
+   si no, el que va en el id (pipeline.id_alerta: «<licitación>-<tipo>-<oferente>-<código>…», en slug). nombres: los
+   oferentes conocidos (de los hallazgos y de los eventos), {slug: como se nombran}. '' si no se sabe. */
+const slug = s => String(s ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'x';
+function oferenteDe(e, nombres) {
+  const d = e.despues?.oferente || e.antes?.oferente;
+  if (d) return nombres.get(slug(d)) || d;
+  const id = String(e.objetivo ?? ''), lic = slug(e.licitacion_id) + '-';
+  if (!id.startsWith(lic)) return '';
+  const resto = id.slice(lic.length).replace(/^[^-]*-/, '');   // sin la licitación ni el tipo
+  let mejor = '';
+  for (const [s, n] of nombres) if ((resto === s || resto.startsWith(s + '-')) && s.length > slug(mejor).length) mejor = n;
+  return mejor;
+}
+const CON_OFERENTE = ['subir_cotizacion', 'cambiar_version_vigente', 'corregir_normalizacion', 'adjudicar', 'cerrar_contrato'];
+
+/* «26 de diciembre» de la fecha de cierre ('2026-12-26T18:00:00-03:00', en la hora de Chile: se lee tal como viene);
+   con la hora si se pide: «26 de diciembre a las 18:00». */
+const CIERRE = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/;
+function plazoCierre(iso, conHora) {
+  const m = String(iso ?? '').match(CIERRE);
+  return !m ? '' : diaMes(m[1]) + (conHora ? ` a las ${m[2]}` : '');
+}
+/* Plazo y estado de la recepción (PATCH /licitaciones/{id}): antes → después {estado, fecha_cierre}. */
+function cicloTxt(e, di) {
+  const a = e.antes || {}, d = e.despues || {};
+  const fa = a.fecha_cierre, fd = d.fecha_cierre, movio = fa !== fd;
+  const conHora = !!fa && !!fd && String(fa).slice(0, 10) === String(fd).slice(0, 10);   // mismo día: cambió la hora
+  if (d.estado === 'cerrada' && a.estado !== 'cerrada') return `${di(VOZ.cerrar)} la recepción de cotizaciones`;
+  if (a.estado === 'cerrada' && d.estado !== 'cerrada')
+    return `${di(VOZ.reabrir)} la recepción de cotizaciones` + (movio && fd ? `, hasta el ${plazoCierre(fd, conHora)}` : '');
+  if (!movio) return `${di(VOZ.guardar)} el plazo para cotizar, sin cambios`;
+  if (!fd) return `${di(VOZ.quitar)} la fecha de cierre: la recepción queda abierta sin plazo`;
+  if (!fa) return `${di(VOZ.poner)} plazo a la recepción de cotizaciones: hasta el ${plazoCierre(fd, true)}`;
+  return `${di(VOZ.mover)} el plazo para cotizar del ${plazoCierre(fa, conHora)} al ${plazoCierre(fd, conHora)}`;
+}
+
+/* La moneda y el IVA que dijo la persona (POST …/normalizacion): {moneda: 'CLP'|'UF', iva: 'incluido'|'neto'|'exento'|
+   'desconocido', neto_ofertado}. Se dice lo que cambió (o todo, si no cambió nada). */
+const IVA = { incluido: 'con IVA', neto: 'sin IVA', exento: 'exenta de IVA' };
+function monedaIvaTxt(e, di) {
+  const a = e.antes || {}, d = e.despues || {}, todo = a.moneda === d.moneda && a.iva === d.iva;
+  const venia = [], dudas = (todo || a.iva !== d.iva) && d.iva === 'desconocido';
+  if ((todo || a.moneda !== d.moneda) && d.moneda) venia.push(d.moneda === 'UF' ? 'en UF' : 'en pesos');
+  if ((todo || a.iva !== d.iva) && IVA[d.iva]) venia.push(IVA[d.iva]);
+  const dice = [venia.length ? `venía ${lista(venia)}` : '', dudas ? 'no dice si trae IVA' : ''].filter(Boolean).join(' y ');
+  let t = `${di(VOZ.decir)} que la cotización de ${e.objetivo} ${dice || 'venía como se leyó'}`;
+  if (d.neto_ofertado != null && a.neto_ofertado != null && Math.round(d.neto_ofertado) !== Math.round(a.neto_ofertado))
+    t += `: quedó en ${millones(d.neto_ofertado)} netos`;
+  return t;
+}
+
+/* El presupuesto del estudio (PUT …/presupuesto): cargarlo, reemplazarlo o quitarlo (una lista vacía). */
+function presupuestoTxt(e, di) {
+  const a = e.antes || {}, d = e.despues || {}, n = d.partidas_cargadas || 0;
+  if (!n) return `${di(VOZ.quitar)} el presupuesto que se había cargado y se volvió al de antes`;
+  const ya = a.origen === 'cargado' || a.origen === 'mixto';
+  return `${di(ya ? VOZ.reemplazar : VOZ.cargar)} el presupuesto del estudio: ${num(n)} ${n === 1 ? 'partida' : 'partidas'}` +
+    (d.total != null ? `, ${millones(d.total)} en total` : '') + (d.archivo ? `, desde ${d.archivo}` : '');
+}
+
+/* Una partida del catálogo de Uni (las que conoce): agregarla, corregirla o quitarla. {nombre, unidad, especialidad}. */
+function catalogoTxt(e, di) {
+  const a = e.antes || {}, d = e.despues || {}, cod = e.objetivo;
+  if (e.accion === 'agregar_partida') return `${di(VOZ.ensenar)} una partida nueva: ${cod}, ${minus(d.nombre) || 'sin nombre'}${d.unidad ? ` (en ${d.unidad})` : ''}`;
+  if (e.accion === 'borrar_partida') return `${di(VOZ.quitar)} la partida ${cod}${a.nombre ? ` (${minus(a.nombre)})` : ''} del catálogo`;
+  const cambios = [];
+  if (d.nombre !== a.nombre) cambios.push(`ahora se llama ${minus(d.nombre)}`);
+  if (d.unidad !== a.unidad) cambios.push(`se mide en ${d.unidad}`);
+  if (d.especialidad !== a.especialidad) cambios.push(`es de ${minus(d.especialidad)}`);
+  return `${di(VOZ.corregir)} la partida ${cod} del catálogo${cambios.length ? `: ${lista(cambios)}` : ''}`;
+}
+
+/* La ronda de mejor oferta (rondas.js): abrirla y cerrarla. objetivo: su número. */
+const rondaTxt = n => n > 1 ? `la ${ordinal(n)} ronda de mejor oferta` : 'la ronda de mejor oferta';
+function abrirRondaTxt(e, di) {
+  const d = e.despues || {}, n = Number(e.objetivo) || 1, os = d.oferentes || [];
+  const con = os.length > 3 ? ` con ${palabra(os.length)} oferentes` : os.length ? ` con ${lista(os)}` : '';
+  return `${di(VOZ.abrir)} ${n > 1 ? rondaTxt(n) : 'una ronda de mejor oferta'}${con}` + (d.fecha_limite ? `, hasta el ${diaMes(String(d.fecha_limite).slice(0, 10))}` : '');
+}
+function cerrarRondaTxt(e, di) {
+  const a = e.antes || {}, d = e.despues || {}, r = d.respondieron, ah = d.ahorro_total_clp;
+  const partes = [];
+  if (r != null) partes.push(!r ? 'nadie mejoró su oferta' : `${r === 1 ? 'respondió uno' : `respondieron ${palabra(r)}`}${ah > 0 ? ` y bajaron ${millones(ah)} en total` : ''}`);
+  if (d.lider && a.lider && d.lider !== a.lider) partes.push(`ahora va primero ${d.lider}, antes ${a.lider}`);
+  return `${di(VOZ.cerrar)} ${rondaTxt(Number(e.objetivo) || 1)}${partes.length ? `: ${partes.join('; ')}` : ''}`;
+}
+
+/* El nombre de una licitación para el registro: «Sanitarias de Mirador del Puerto». */
+const licitacionTxt = (id, ls = []) => { const l = ls?.find(x => x.id === id); return l ? (l.obra ? `${l.nombre} de ${l.obra}` : l.nombre) : ''; };
+const RESTAURAR = { reemplazar: ', encima de lo que tenía', sobre_demo: ', encima de la demostración' };
+
 /* El registro en palabras, de lo más reciente a lo más antiguo: [{fecha, texto, autor, quien, reinicio}].
    eventos: los de GET …/auditoria (del más antiguo al más reciente). hallazgos: para nombrarlos como su escena.
    yo: el nombre con que decide quien mira (api.autor()). quien: 'tú', 'sin nombre' o el nombre cuando la frase no lo dice. */
-export function registroLineas(eventos, { hallazgos = [], yo = '' } = {}) {
-  const out = [], uni = integrante('uni').nombre;
+export function registroLineas(eventos, { hallazgos = [], yo = '', licitaciones = [] } = {}) {
+  const out = [], uni = integrante('uni').nombre, nombres = new Map();
+  for (const x of eventos) if (CON_OFERENTE.includes(x.accion) && x.objetivo) nombres.set(slug(x.objetivo), x.objetivo);
+  for (const h of hallazgos) if (h.oferente) nombres.set(slug(h.oferente), corto(h));
   for (let i = 0; i < eventos.length; i++) {
     const e = eventos[i], sig = eventos[i + 1], v = vozDe(e.autor, yo);
     const di = voz => v === 1 ? `${e.autor} ${voz[1]}` : voz[v];
@@ -689,7 +790,7 @@ export function registroLineas(eventos, { hallazgos = [], yo = '' } = {}) {
           aprendio = sig.despues?.codigo ?? null;
           i++;
         }
-        texto = decision(e, h, di, aprendio);
+        texto = decision(e, h, di, aprendio, h ? '' : oferenteDe(e, nombres));
         break;
       }
       case 'corregir_codigo': {
@@ -706,7 +807,8 @@ export function registroLineas(eventos, { hallazgos = [], yo = '' } = {}) {
       case 'reiniciar': texto = reinicio(e, di); break;
       case 'subir_cotizacion': {
         const d = e.despues || {}, p = d.partidas_leidas, n = d.hallazgos_nuevos || 0;
-        texto = `${di(e.antes?.reemplazada ? VOZ.reemplazar : VOZ.sumar)} la cotización de ${e.objetivo}`;
+        texto = d.version > 1 ? `${di(VOZ.sumar)} la ${ordinal(d.version)} versión de la cotización de ${e.objetivo}`
+          : `${di(e.antes?.reemplazada ? VOZ.reemplazar : VOZ.sumar)} la cotización de ${e.objetivo}`;
         if (p != null) texto += `: ${uni} leyó ${num(p)} ${p === 1 ? 'partida' : 'partidas'}` + (n ? ` y la cuadrilla encontró ${num(n)} ${n === 1 ? 'cosa' : 'cosas'} para revisar` : '');
         if (sig?.accion === 'correr_agente' && juntos(e, sig)) i++;   // la revisión que sigue a la subida ya está dicha
         break;
@@ -724,17 +826,21 @@ export function registroLineas(eventos, { hallazgos = [], yo = '' } = {}) {
       /* La consulta al oferente: el hallazgo puede ya no estar (una cifra nueva lo cierra o le cambia el id). */
       case 'enviar_consulta': {
         const h = hallazgos.find(x => x.id === e.objetivo);
-        texto = `${di(VOZ.preguntar)} ${h ? `${corto(h)} por ${nombreDe(h)}` : 'un oferente por uno de sus hallazgos'}`;
+        texto = `${di(VOZ.preguntar)} ${h ? `${corto(h)} por ${nombreDe(h)}` : `${oferenteDe(e, nombres) || 'un oferente'} por uno de sus hallazgos`}`;
         break;
       }
       case 'registrar_respuesta': {
         const h = hallazgos.find(x => x.id === e.objetivo), d = e.despues || {};
-        texto = `${di(VOZ.anotar)} la respuesta de ${h ? corto(h) : 'un oferente'}`;
+        texto = `${di(VOZ.anotar)} la respuesta de ${h ? corto(h) : oferenteDe(e, nombres) || 'un oferente'}`;
         if (d.cantidad_corregida != null) texto += `: corrigió la cantidad a ${num(d.cantidad_corregida)}${h?.unidad ? ' ' + unidades(h.unidad, d.cantidad_corregida) : ''}`;
         else if (d.precio_corregido != null) texto += `: corrigió el precio unitario a ${clp(d.precio_corregido)}`;
         break;
       }
-      case 'agregar_sinonimo': texto = `${di(VOZ.ensenar)} que «${e.objetivo}» es ${e.despues?.codigo}`; break;
+      case 'agregar_sinonimo': {
+        const antes = e.antes?.codigo;
+        texto = `${di(VOZ.ensenar)} que «${e.objetivo}» es ${e.despues?.codigo}` + (antes && antes !== e.despues?.codigo ? ` (antes lo leía como ${antes})` : '');
+        break;
+      }
       case 'borrar_sinonimo': texto = `${di(VOZ.olvidar)} «${e.objetivo}»`; break;
       case 'cerrar_contrato': {   // «Cerraste el contrato con Sanitaria Cordillera: +15 % y 20 días de atraso»
         const d = e.despues || {}, otra = e.antes?.reemplaza_cierre_previo;
@@ -742,6 +848,51 @@ export function registroLineas(eventos, { hallazgos = [], yo = '' } = {}) {
         if (d.aumento_obra_pct != null) texto += `: ${pctTxt(d.aumento_obra_pct)} y ${atrasoTxt(d.atraso_dias || 0)}`;
         break;
       }
+      /* El plazo y los invitados (invitados.js). */
+      case 'cambiar_ciclo_licitacion': texto = cicloTxt(e, di); break;
+      case 'invitar_oferente': {   // invitar a varios de una vez deja un evento por cada uno: van en una línea
+        const os = [e.objetivo];
+        while (eventos[i + 1]?.accion === 'invitar_oferente' && juntos(eventos[i], eventos[i + 1])) os.push(eventos[++i].objetivo);
+        texto = `${di(VOZ.invitar)} a cotizar a ${lista(os)}`;
+        break;
+      }
+      case 'declinar_invitacion': {
+        const m = String(e.despues?.motivo ?? '').trim();
+        texto = `${di(VOZ.anotar)} que ${e.objetivo} no va a cotizar` + (m && m !== 'Sin motivo informado' ? `: «${m.length > 140 ? m.slice(0, 139) + '…' : m}»` : '');
+        break;
+      }
+      case 'quitar_invitado': texto = `${di(VOZ.quitar)} a ${e.objetivo} de los invitados`; break;
+      case 'registrar_recordatorio': {
+        const n = e.despues?.recordatorios || 1;
+        texto = `${di(VOZ.recordar)} un recordatorio para ${e.objetivo}` + (n > 1 ? `, y ya van ${palabra(n)}` : '');
+        break;
+      }
+      /* Versiones de una cotización, ronda de mejor oferta y moneda/IVA (versiones.js y rondas.js). */
+      case 'cambiar_version_vigente': {
+        const a = e.antes?.version, d = e.despues?.version;
+        texto = a != null && d < a ? `${di(VOZ.volver)} a la ${ordinal(d)} versión de la cotización de ${e.objetivo}`
+          : `${di(VOZ.vigente)} la ${ordinal(d)} versión de la cotización de ${e.objetivo}`;
+        break;
+      }
+      case 'abrir_ronda': texto = abrirRondaTxt(e, di); break;
+      case 'cerrar_ronda': texto = cerrarRondaTxt(e, di); break;
+      case 'corregir_normalizacion': texto = monedaIvaTxt(e, di); break;
+      case 'cargar_presupuesto': texto = presupuestoTxt(e, di); break;
+      /* La licitación misma: crearla, copiarla, recuperarla de una copia guardada o borrarla. */
+      case 'crear_licitacion': {
+        const d = e.despues || {}, p = d.partidas;
+        texto = `${di(VOZ.crear)} esta licitación` + (d.archivo_itemizado ? ` con el itemizado ${d.archivo_itemizado}` : '') +
+          (p ? `: ${num(p)} ${p === 1 ? 'partida' : 'partidas'}` : '');
+        break;
+      }
+      case 'copiar_licitacion': {
+        const p = e.despues?.partidas, de = licitacionTxt(e.objetivo, licitaciones);
+        texto = `${di(VOZ.armar)} esta licitación como copia de ${de || 'otra licitación'}` + (p ? `, con ${num(p)} ${p === 1 ? 'partida' : 'partidas'}` : '');
+        break;
+      }
+      case 'restaurar_respaldo': texto = `${di(VOZ.recuperar)} esta licitación desde una copia guardada${RESTAURAR[e.antes?.modo] || ''}`; break;
+      case 'borrar_licitacion': texto = `${di(VOZ.borrar)} la licitación${e.antes?.nombre ? ` ${e.antes.nombre}` : ''}`; break;
+      case 'agregar_partida': case 'actualizar_partida': case 'borrar_partida': texto = catalogoTxt(e, di); break;
       default: texto = `Quedó registrado: ${String(e.accion).replace(/_/g, ' ')}`; enLaFrase = false;
     }
     out.push({ fecha: e.fecha, texto, autor: e.autor, quien: enLaFrase && v === 1 ? '' : quienEs, reinicio: e.accion === 'reiniciar' });
