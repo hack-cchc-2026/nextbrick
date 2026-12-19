@@ -122,7 +122,7 @@ function tecla(e, caja) {
   e.preventDefault();
 }
 
-/* Una vez por contenedor. Clic fuera, scroll de la escena o cambio de tamaño cierran la lista abierta. */
+/* Una vez por contenedor. Clic fuera o cambio de tamaño cierran la lista abierta. */
 export function conectar(caja) {
   const doc = caja.ownerDocument;
   const cerrarTodo = (salvo = null) => caja.querySelectorAll('.sel-b[aria-expanded=true]').forEach(b => {
@@ -144,7 +144,12 @@ export function conectar(caja) {
     const o = e.target.closest('.sel-l [role=option]');
     if (o) mover(o.closest('.sel').querySelector('.sel-b'), o, false);
   });
-  caja.addEventListener('scroll', () => cerrarTodo());
+  /* Si la escena se mueve con la lista abierta (pasa sola al enfocar un botón que quedaba bajo el borde), la lista sigue
+     a su botón; solo se cierra cuando el botón sale de la vista. */
+  caja.addEventListener('scroll', () => caja.querySelectorAll('.sel-b[aria-expanded=true]').forEach(b => {
+    const r = b.getBoundingClientRect(), c = caja.getBoundingClientRect();
+    if (r.bottom < c.top || r.top > c.bottom) cerrar(b); else ubicar(b, lista(b), caja);
+  }));
   doc.addEventListener('pointerdown', e => cerrarTodo(e.target));
   doc.defaultView.addEventListener('resize', () => cerrarTodo());
 }
