@@ -8,6 +8,7 @@
 **Archivo:** `lota-pmu-2026_27-licitaciones_ofertas-por-linea.csv` (UTF-8, 11.088 filas). Cada fila es una oferta de un oferente para una línea. Trae la cantidad pedida y la ofertada, el precio unitario, el total, la cantidad y el monto adjudicados, y si la oferta fue seleccionada.
 - Se quitaron 32 filas que el CSV de origen trae corridas por saltos de línea dentro de los campos.
 - Hay 3 personas naturales; su nombre y RUT se reemplazaron por «[persona natural omitida]».
+- Hay 2 empresas individuales (E.I.R.L. o con nombre de persona); su RUT se reemplazó por «XX.XXX.XXX-X» y su nombre y razón social por «Empresa individual N».
 
 ## Qué encuentra cada agente
 
