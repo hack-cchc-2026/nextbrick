@@ -1,33 +1,18 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>NextBrick</title>
-  <style>
-    body { font-family: Inter, system-ui, sans-serif; background: #F4EFE8; color: #1E2227; margin: 0; padding: 3rem 1.5rem; }
-    main { max-width: 40rem; margin: 0 auto; }
-    h1 { font-family: "JetBrains Mono", monospace; font-weight: 800; }
-    h1 span { color: #C4502F; }
-    pre { background: #1E2227; color: #F4EFE8; padding: 1rem; border-radius: 6px; overflow-x: auto; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NextBrick · la cuadrilla</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<script type="module" src="js/app.js"></script>
 </head>
 <body>
-  <main>
-    <h1>Next<span>Brick</span></h1>
-    <p>Página provisoria. El frontend real reemplaza la carpeta <code>web/</code>.</p>
-    <h2>Estado de la API</h2>
-    <pre id="salud">Consultando /api/salud…</pre>
-  </main>
-  <script>
-    const salida = document.getElementById("salud");
-    fetch("/api/salud")
-      .then((r) => {
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        return r.json();
-      })
-      .then((datos) => { salida.textContent = JSON.stringify(datos, null, 2); })
-      .catch((error) => { salida.textContent = "No se pudo consultar la API: " + error.message; });
-  </script>
+<header class="top"><span><b>NextBrick</b><span id="obra"></span></span><span><span id="prog" role="status">La cuadrilla está trabajando</span><button id="rep" type="button">↻ Repetir la llegada</button></span></header>
+<main class="escena" id="escena"></main>
+<nav class="muelle" id="muelle" aria-label="La cuadrilla"></nav>
 </body>
 </html>

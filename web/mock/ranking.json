@@ -1,0 +1,170 @@
+{
+  "precio": {
+    "preset": "precio",
+    "pesos": {
+      "precio_ajustado": 70,
+      "cumplimiento": 15,
+      "plazo": 10,
+      "seguridad_y_residuos": 5
+    },
+    "oferentes": [
+      {
+        "oferente": "Sanitaria Cordillera",
+        "ofertado": 201010354,
+        "ajustado": 204074166,
+        "puntaje": 97,
+        "posicion_por_precio": 2,
+        "posicion": 1,
+        "historial": "3 contratos · sin aumentos"
+      },
+      {
+        "oferente": "Redes del Pacífico",
+        "ofertado": 176739479,
+        "ajustado": 206852056,
+        "puntaje": 83,
+        "posicion_por_precio": 1,
+        "posicion": 2,
+        "historial": "2 de 3 con aumento de obra"
+      },
+      {
+        "oferente": "Instala Sur",
+        "ofertado": 214331190,
+        "ajustado": 214331190,
+        "puntaje": 80,
+        "posicion_por_precio": 3,
+        "posicion": 3,
+        "historial": "1 contrato · 12 días de atraso"
+      },
+      {
+        "oferente": "Aqua Montaje",
+        "ofertado": 238140603,
+        "ajustado": 238140603,
+        "puntaje": 75,
+        "posicion_por_precio": 5,
+        "posicion": 4,
+        "historial": "2 contratos · sin aumentos"
+      },
+      {
+        "oferente": "Hidro Norte",
+        "ofertado": 229403441,
+        "ajustado": 229403441,
+        "puntaje": 71,
+        "posicion_por_precio": 4,
+        "posicion": 5,
+        "historial": "Sin historia contigo"
+      }
+    ]
+  },
+  "equilibrado": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "oferentes": [
+      {
+        "oferente": "Sanitaria Cordillera",
+        "ofertado": 201010354,
+        "ajustado": 204074166,
+        "puntaje": 94,
+        "posicion_por_precio": 2,
+        "posicion": 1,
+        "historial": "3 contratos · sin aumentos"
+      },
+      {
+        "oferente": "Aqua Montaje",
+        "ofertado": 238140603,
+        "ajustado": 238140603,
+        "puntaje": 80,
+        "posicion_por_precio": 5,
+        "posicion": 2,
+        "historial": "2 contratos · sin aumentos"
+      },
+      {
+        "oferente": "Instala Sur",
+        "ofertado": 214331190,
+        "ajustado": 214331190,
+        "puntaje": 73,
+        "posicion_por_precio": 3,
+        "posicion": 3,
+        "historial": "1 contrato · 12 días de atraso"
+      },
+      {
+        "oferente": "Redes del Pacífico",
+        "ofertado": 176739479,
+        "ajustado": 206852056,
+        "puntaje": 69,
+        "posicion_por_precio": 1,
+        "posicion": 4,
+        "historial": "2 de 3 con aumento de obra"
+      },
+      {
+        "oferente": "Hidro Norte",
+        "ofertado": 229403441,
+        "ajustado": 229403441,
+        "puntaje": 65,
+        "posicion_por_precio": 4,
+        "posicion": 5,
+        "historial": "Sin historia contigo"
+      }
+    ]
+  },
+  "cumplimiento": {
+    "preset": "cumplimiento",
+    "pesos": {
+      "precio_ajustado": 20,
+      "cumplimiento": 50,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "oferentes": [
+      {
+        "oferente": "Sanitaria Cordillera",
+        "ofertado": 201010354,
+        "ajustado": 204074166,
+        "puntaje": 93,
+        "posicion_por_precio": 2,
+        "posicion": 1,
+        "historial": "3 contratos · sin aumentos"
+      },
+      {
+        "oferente": "Aqua Montaje",
+        "ofertado": 238140603,
+        "ajustado": 238140603,
+        "puntaje": 85,
+        "posicion_por_precio": 5,
+        "posicion": 2,
+        "historial": "2 contratos · sin aumentos"
+      },
+      {
+        "oferente": "Instala Sur",
+        "ofertado": 214331190,
+        "ajustado": 214331190,
+        "puntaje": 68,
+        "posicion_por_precio": 3,
+        "posicion": 3,
+        "historial": "1 contrato · 12 días de atraso"
+      },
+      {
+        "oferente": "Hidro Norte",
+        "ofertado": 229403441,
+        "ajustado": 229403441,
+        "puntaje": 60,
+        "posicion_por_precio": 4,
+        "posicion": 4,
+        "historial": "Sin historia contigo"
+      },
+      {
+        "oferente": "Redes del Pacífico",
+        "ofertado": 176739479,
+        "ajustado": 206852056,
+        "puntaje": 57,
+        "posicion_por_precio": 1,
+        "posicion": 5,
+        "historial": "2 de 3 con aumento de obra"
+      }
+    ]
+  }
+}
