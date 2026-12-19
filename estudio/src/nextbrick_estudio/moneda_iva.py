@@ -37,7 +37,12 @@ FACTOR_IVA = 1 + IVA_CHILE
 # Un P.U. mediano sobre esto no es UF (serían más de ~190 millones de pesos por unidad).
 MAX_PU_MEDIANO_UF = 5000.0
 
-_INCLUIDO = re.compile(r"iva\s*incl|inclu\w*\s+(el\s+)?iva|con\s+iva\b|\bbrutos?\b")
+# «Bruto» solo dice IVA si califica un monto («precio bruto», «valor unitario bruto», «montos
+# brutos») o es la celda entera (encabezado «Bruto»); en una descripción («madera en bruto»,
+# «PINO … MT BRUTO») es el material sin cepillar.
+_INCLUIDO = re.compile(r"iva\s*incl|inclu\w*\s+(el\s+)?iva|con\s+iva\b"
+                       r"|\b(precio|valor|monto|importe|total)\w*\s+(\w+\s+)?brutos?\b"
+                       r"|^brutos?$")
 _NETO = re.compile(r"(valor|precio|monto)\w*\s+neto|\+\s*iva|\bmas\s+iva|no\s+inclu\w*\s+(el\s+)?iva"
                    r"|\bsin\s+iva|iva\s+no\s+incl|netos?\s+de\s+iva")
 _EXENTO = re.compile(r"\bexent[oa]s?\b|\bno\s+afect[oa]s?\b")

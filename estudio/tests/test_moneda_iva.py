@@ -332,3 +332,31 @@ def test_reajuste_segun_uf_no_vuelve_uf_una_cotizacion_en_pesos(cliente: TestCli
     c = _cotizacion(cliente, OFERENTE)
     assert (c["moneda_original"], c["iva_original"], c["neto_ofertado"]) == (
         "CLP", "neto", NETO_EJEMPLO)
+
+
+# --- «bruto»: IVA solo si habla de un monto, no de la madera ------------------------------------
+
+def _detectar_iva(tmp_path: Path, encabezado_pu: str, descripcion: str) -> str:
+    from nextbrick_estudio.moneda_iva import detectar
+    archivo = tmp_path / "cot.csv"
+    archivo.write_text(f"Descripcion;Unid;Cantidad;{encabezado_pu};Total\n"
+                       f"{descripcion};m;100;1.500;150.000\n"
+                       "Clavo corriente 4 pulgadas;kg;10;2.000;20.000\n"
+                       "TOTAL;;;;170.000\n", encoding="utf-8")
+    lineas, _, _ = leer_cotizacion(archivo, 1.0)
+    return detectar(archivo, lineas, 1.0).iva
+
+
+@pytest.mark.parametrize("descripcion", ["PINO 2X4 MT BRUTO", "Madera en bruto 2x3",
+                                         "Pino brutos dimensionado"])
+def test_bruto_en_la_descripcion_de_una_partida_no_es_iva(tmp_path: Path,
+                                                          descripcion: str) -> None:
+    """Real (1638-32-LE25): «PINO … MT BRUTO» descontaba 19 % a todas las ofertas."""
+    assert _detectar_iva(tmp_path, "P.U.", descripcion) == "desconocido"
+
+
+@pytest.mark.parametrize("encabezado", ["Precio bruto", "Valor unitario bruto", "Bruto",
+                                        "Montos brutos"])
+def test_bruto_en_un_encabezado_de_precio_si_es_iva_incluido(tmp_path: Path,
+                                                             encabezado: str) -> None:
+    assert _detectar_iva(tmp_path, encabezado, "Pino dimensionado 2x4") == "incluido"
