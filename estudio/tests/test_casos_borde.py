@@ -33,7 +33,6 @@ FALLAN_HOY: dict[str, str] = {
                              "nueva): queda el último y salen 15 omisiones",
     "itemizado-codigos-repetidos": "el código repetido se acepta sin marcar (20 partidas, 0 "
                                    "dudosas)",
-    "excel-con-contrasena": "el mensaje habla de .xls o CSV renombrado, no de la contraseña",
 }
 
 

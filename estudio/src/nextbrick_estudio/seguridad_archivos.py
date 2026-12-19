@@ -25,6 +25,10 @@ logger = logging.getLogger("nextbrick.estudio.seguridad_archivos")
 
 MAGIA_ZIP = b"PK\x03\x04"
 MAGIA_PDF = b"%PDF-"
+# Un .xlsx con contraseña no es un zip: es un contenedor OLE con el libro cifrado adentro, en
+# un flujo que se llama «EncryptedPackage» (el nombre va en UTF-16 en el directorio del OLE).
+MAGIA_OLE = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"
+MARCA_CIFRADO = "EncryptedPackage".encode("utf-16-le")
 VENTANA_MAGIA_PDF = 1024  # la especificación tolera basura antes del encabezado
 MAX_ENTRADAS_ZIP = 2000
 MAX_DESCOMPRIMIDO = 80 * 1024 * 1024  # un xlsx de 5 MB legítimo descomprime a mucho menos
@@ -54,6 +58,10 @@ def revisar(extension: str, contenido: bytes) -> None:
 
 
 def revisar_xlsx(contenido: bytes) -> None:
+    if contenido.startswith(MAGIA_OLE) and MARCA_CIFRADO in contenido:
+        raise ContenidoInvalido(
+            "El Excel está protegido con contraseña y no se puede leer. Quítale la contraseña "
+            "(Archivo › Información › Proteger libro) y vuelve a subirlo.")
     if not contenido.startswith(MAGIA_ZIP):
         raise ContenidoInvalido(
             "El archivo dice ser Excel (.xlsx) pero su contenido no lo es. Si es un .xls antiguo "
