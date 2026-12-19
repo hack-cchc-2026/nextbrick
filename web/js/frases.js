@@ -350,7 +350,7 @@ export function subida(r, pend, previos = null) {
   if (!n && r.reemplazada && previos?.n) return {
     titular: `${leidas} y no encontré nada nuevo.`,
     detalle: reemplazo + (!previos.pend ? 'Lo que ya había encontrado en su cotización sigue como lo decidiste.'
-      : `Lo que ya había encontrado en su cotización sigue ahí: ${previos.pend === 1 ? 'queda una cosa' : `quedan ${palabra(previos.pend)} cosas`} por decidir.`)
+      : `De lo que ya había encontrado en su cotización, ${previos.pend === 1 ? 'queda una cosa' : `quedan ${palabra(previos.pend)} cosas`} por decidir.`)
   };
   return {
     titular: n ? `${leidas}. Encontré ${n} ${n === 1 ? 'cosa' : 'cosas'} para ti.` : `${leidas} y no encontré nada que revisar.`,
@@ -394,12 +394,15 @@ export const consultaEnviada = (k, h) => ({
   texto: `Le mandaste la consulta a ${corto(h)}${k.enviada_en ? ` el ${fecha(k.enviada_en)}` : ''}. Cuando te responda, cuéntame qué dijo y vuelvo a revisar.`
 });
 
+/* Lo que respondió, tal cual, entre comillas; el punto de la frase solo si no trae uno (sin «….».). */
+const dicho = u => { const t = String(u.resumen || u.texto || '').trim(); return `«${t}»${/[.!?…]$/.test(t) ? '' : '.'}`; };
+
 export function consultaRespondida(k, h) {
   const u = k.ultima_respuesta || {}, c = u.correccion;
   const corr = c ? ` Corrigió ${c.cantidad && c.precio ? 'la partida a' : c.cantidad ? 'la cantidad a' : 'el precio unitario a'} ${cifraTxt(h.unidad, c.cantidad?.corregida, c.precio?.corregida)}.` : '';
   return {
     titulo: `Respondida${u.recibida_en ? ` el ${fecha(u.recibida_en)}` : ''}`,
-    texto: `${corto(h)} respondió: «${u.resumen || u.texto || ''}».${corr}`
+    texto: `${corto(h)} respondió: ${dicho(u)}${corr}`
   };
 }
 
@@ -438,7 +441,7 @@ export function respuestaOferente(r, h) {
   }
   const propuesta = d && u.resumen_por === 'modelo' && u.propone_resuelto != null
     ? `Leyendo su respuesta, creo que ${u.propone_resuelto ? 'lo aclara' : 'no lo aclara'}${u.motivo_propuesta ? `: ${minus(u.motivo_propuesta).replace(/\.$/, '')}` : ''}. Decides tú.` : '';
-  return { dice, ranking, cita: `${C} respondió: «${u.resumen || u.texto || ''}».`, propuesta };
+  return { dice, ranking, cita: `${C} respondió: ${dicho(u)}`, propuesta };
 }
 
 /* ---------- Uni: una licitación creada desde la web ---------- */

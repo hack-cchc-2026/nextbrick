@@ -19,6 +19,8 @@ export const familia = e => FAMILIAS[e] || (e ? e.charAt(0).toUpperCase() + e.sl
 
 const UNIDADES = { m: 'm', ml: 'ml', m2: 'm²', m3: 'm³', un: 'un', gl: 'gl', kg: 'kg' };
 const unidad = u => UNIDADES[u] || u;
+/* «se mide en m», «se mide por unidad», «se mide como global»: «un» y «gl» no se leen bien dentro de una frase. */
+const medida = u => u === 'un' ? 'por unidad' : u === 'gl' ? 'como global' : `en ${unidad(u)}`;
 const UNIDAD_LARGA = { m: 'metro', m2: 'metro cuadrado', m3: 'metro cúbico', un: 'unidad', gl: 'global', kg: 'kilo' };
 /* Las unidades que acepta la API, sin «ml» (la API la guarda como «m»). */
 const opcionesUnidad = us => us.filter(u => u !== 'ml' || !us.includes('m'))
@@ -76,7 +78,7 @@ const nSin = n => n ? `la reconozco escrita de ${num(n)} ${n === 1 ? 'forma' : '
 function pie(p, yo) {
   const quien = p.autor && p.autor !== 'sin nombre' ? (yo && p.autor === yo ? 'tú' : p.autor) : null;
   const origen = p.origen === 'agregada' ? `la agregó ${quien || 'alguien sin nombre'}` : quien ? `nombre corregido por ${quien}` : '';
-  return [p.codigo, `se mide en ${unidad(p.unidad)}`, nSin(p.n_sinonimos), origen].filter(Boolean).join(' · ');
+  return [p.codigo, `se mide ${medida(p.unidad)}`, nSin(p.n_sinonimos), origen].filter(Boolean).join(' · ');
 }
 
 /* campo: 'nombre' | 'unidad' | 'familia' | 'otra' | null (lo que respondió la API). pre: el del formulario ('ed' | 'nv'). */
@@ -159,7 +161,7 @@ export function escena(k, yo = '') {
   return `<div class="dice"><div class="cod">Las partidas que conozco</div>
     <h1 id="ptT">${esc(titulo(k))}</h1>
     <p>Cada línea de una cotización la llevo a una de estas partidas para compararla con las demás. Si falta una, agrégala; si un nombre no te dice nada, corrígelo.</p>
-    ${lista0 && k.persistencia === 'memoria' ? '<p class="pesos">Por ahora guardo los cambios solo mientras la API esté encendida: si se reinicia, vuelvo a mi catálogo base.</p>' : ''}
+    ${lista0 && k.persistencia === 'memoria' ? '<p class="pesos">Por ahora no guardo estos cambios para siempre: si me apagan, vuelvo a mi catálogo base.</p>' : ''}
     ${lista0 ? `<div class="campo pt-busca"><label class="campo-e" for="ptBuscar">Buscar una partida</label>
       <input type="text" id="ptBuscar" data-accion="pt-campo" data-f="q" autocomplete="off" spellcheck="false" enterkeyhint="search" value="${esc(k.q)}" aria-controls="ptLista"></div>` : ''}
     <div id="ptLista">${lista(k, yo)}</div>
@@ -186,7 +188,7 @@ export function cambios(f, p) {
 }
 
 export function corregidaTxt(c, p) {
-  const t = [c.nombre ? `ahora la llamo «${p.nombre}»` : '', c.unidad ? `la mido en ${unidad(p.unidad)}` : ''].filter(Boolean).join(' y ');
+  const t = [c.nombre ? `ahora la llamo «${p.nombre}»` : '', c.unidad ? `la mido ${medida(p.unidad)}` : ''].filter(Boolean).join(' y ');
   return `Listo, ${t}.`;
 }
 
@@ -207,7 +209,7 @@ export function validarNueva(f) {
 /* El cuerpo de POST /catalogo (sin código: lo genera la API). */
 export const cuerpoNueva = f => ({ nombre: limpio(f.nombre), unidad: f.unidad, especialidad: f.familia === OTRA ? limpio(f.otra) : f.familia });
 
-export const agregadaTxt = p => `La agregué en ${familia(p.especialidad)} con el código ${p.codigo}. Se mide en ${unidad(p.unidad)}.`;
+export const agregadaTxt = p => `La agregué en ${familia(p.especialidad)} con el código ${p.codigo}. Se mide ${medida(p.unidad)}.`;
 
 /* El id del control de cada campo, para devolverle el foco. */
 export const CONTROL = { editar: { nombre: 'ptEdNombre', unidad: 'ptEdUnidad' },
@@ -245,6 +247,8 @@ export function camposSinonimo(s) {
     <div class="acc"><button class="si" type="submit"${ocupado}>${s.estado === 'enviando' ? 'Anotándolo…' : 'Enseñárselo'}</button><button class="saltar" type="button" data-accion="salir-ensenar"${ocupado}>Volver sin enseñar</button></div>`;
 }
 
+/* «Cañería PVC 110 mm» → «cañería PVC 110 mm» dentro de una frase (respeta siglas). */
+const minus = t => t && !/^.[A-ZÁÉÍÓÚÑ]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t || '';
 const nombreDe = (s, codigo) => s.partidas?.find(p => p.codigo === codigo)?.nombre || codigo;
 
 /* s: S.ensenar. cargando | error | elige y enviando (el formulario) | listo (lo aprendido). */
@@ -257,7 +261,7 @@ export function escenaSinonimo(s) {
   if (s.estado === 'listo') {
     const r = s.r, antes = s.antes && s.antes !== r.codigo ? ` Antes lo llevaba a «${nombreDe(s, s.antes)}».` : s.antes ? ' Ya lo reconocía así: quedó anotado a tu nombre.' : '';
     return `<div class="dice">${cod}
-      <h1>Listo. Cuando un oferente escriba «${esc(r.texto_original || r.texto_normalizado)}», lo leo como ${esc(r.partida_nombre || r.codigo)}.</h1>
+      <h1>Listo. Cuando un oferente escriba «${esc(r.texto_original || r.texto_normalizado)}», lo leo como ${esc(minus(r.partida_nombre) || r.codigo)}.</h1>
       <p>${esc(`Lo uso en las cotizaciones que subas desde ahora.${antes}`)}</p>
       <p class="pesos">Queda en «Lo que aprendí», en mi panel, y desde ahí lo puedes olvidar.</p>
       <div class="acc"><button class="si" data-accion="sn-otro">Enseñarle otro</button><button class="saltar" data-accion="salir-ensenar">Volver a donde estaba</button></div></div>`;
