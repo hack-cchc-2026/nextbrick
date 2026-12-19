@@ -83,3 +83,39 @@ def test_sin_modelo_sugiere_candidato_parecido_pero_sigue_dudoso(recursos: Recur
 def test_sugerencia_local_exige_las_mismas_medidas(recursos: Recursos) -> None:
     linea = _normalizar(recursos, _linea("Tubería sanitaria 90 tipo pesado"))
     assert linea.codigo is None and linea.dudosa
+
+
+PRECIOS_REF = {"NB-ALC-PVC-075": 6650.0, "NB-ALC-PVC-110": 9560.0}
+
+
+def test_sin_diametro_el_modelo_seguro_no_alcanza_la_confianza_minima(recursos: Recursos) -> None:
+    linea = normalizar_linea(_linea("Tubería sanitaria tipo pesado"), recursos.diccionario,
+                             recursos.catalogo, lambda c, k: ("NB-ALC-PVC-110", 0.97),
+                             recursos.config.confianza_minima_codigo, PRECIOS_REF)
+    assert linea.dudosa and linea.confianza < recursos.config.confianza_minima_codigo
+    assert linea.codigo == "NB-ALC-PVC-075"  # el P.U. ofertado (1000) queda más cerca del 75
+
+
+def test_con_diametro_el_modelo_seguro_si_asigna(recursos: Recursos) -> None:
+    linea = _normalizar(recursos, _linea("Tubería sanitaria 110 tipo pesado"),
+                        lambda c, k: ("NB-ALC-PVC-110", 0.97))
+    assert (linea.codigo, linea.dudosa) == ("NB-ALC-PVC-110", False)
+
+
+def test_sin_medida_pero_codigo_unico_el_modelo_si_asigna(recursos: Recursos) -> None:
+    linea = _normalizar(recursos, _linea("Retiro de escombros varios", "m3"),
+                        lambda c, k: ("NB-RES-RET-000", 0.9))
+    assert (linea.codigo, linea.dudosa) == ("NB-RES-RET-000", False)
+
+
+def test_sin_modelo_ni_diametro_sugiere_por_precio_de_referencia(recursos: Recursos) -> None:
+    cruda = _linea("Tubería sanitaria tipo pesado").model_copy(update={"pu": 7041.0})
+    linea = normalizar_linea(cruda, recursos.diccionario, recursos.catalogo, None,
+                             recursos.config.confianza_minima_codigo, PRECIOS_REF)
+    assert linea.codigo == "NB-ALC-PVC-075" and linea.dudosa
+    assert 0 < linea.confianza < recursos.config.confianza_minima_codigo
+
+
+def test_sin_diametro_ni_precio_de_referencia_no_adivina(recursos: Recursos) -> None:
+    linea = _normalizar(recursos, _linea("Tubería sanitaria tipo pesado"))
+    assert linea.codigo is None and linea.dudosa

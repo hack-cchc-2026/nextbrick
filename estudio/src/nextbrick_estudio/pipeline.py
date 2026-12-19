@@ -15,7 +15,7 @@ from typing import Any
 
 from nextbrick_estudio.comparar import Comparador, comparador_por_region
 from nextbrick_estudio.config import DATOS, Config, cargar_config, leer_json
-from nextbrick_estudio.historicos import cargar_historicos, precios_uf
+from nextbrick_estudio.historicos import cargar_historicos, precios_referencia_clp, precios_uf
 from nextbrick_estudio.indice import mediana_cantidad_otros
 from nextbrick_estudio.interprete import Interprete
 from nextbrick_estudio.lectura import leer_cotizacion, leer_itemizado, neto_ofertado
@@ -25,7 +25,7 @@ from nextbrick_estudio.modelos import (
     Resultado, TipoAlerta, ValorUF,
 )
 from nextbrick_estudio.normaliza import (
-    Catalogo, PartidaCatalogo, cargar_catalogo, cargar_diccionario, normalizar,
+    Catalogo, PartidaCatalogo, PreciosReferencia, cargar_catalogo, cargar_diccionario, normalizar,
 )
 from nextbrick_estudio.numeros import delta_pct, sin_tildes
 from nextbrick_estudio.proveedores import cargar_proveedores, ficha
@@ -65,7 +65,8 @@ def recibir(carpeta: Path, licitacion_id: str, dato: Mapping[str, Any]) -> Recep
 
 
 def leer_y_normalizar(carpeta: Path, recepcion: Recepcion, recursos: Recursos,
-                      interprete: Interprete | None) -> Cotizacion:
+                      interprete: Interprete | None,
+                      precios_ref: PreciosReferencia | None = None) -> Cotizacion:
     """Pasos 02 y 03 para una cotización."""
     cfg = recursos.config
     archivo = carpeta / "cotizaciones" / recepcion.archivo
@@ -78,7 +79,7 @@ def leer_y_normalizar(carpeta: Path, recepcion: Recepcion, recursos: Recursos,
         )
     lineas = normalizar(crudas, recursos.diccionario, recursos.catalogo,
                         interprete.proponer_codigo if interprete else None,
-                        cfg.confianza_minima_codigo)
+                        cfg.confianza_minima_codigo, precios_ref)
     return Cotizacion(recepcion=recepcion, lineas=lineas, total_declarado=declarado,
                       neto_ofertado=round(neto_ofertado(crudas)), avisos_lectura=avisos)
 
@@ -152,8 +153,9 @@ def procesar(carpeta: Path, recursos: Recursos, uf: ValorUF,
              comparador: Comparador | None = None) -> Resultado:
     datos = leer_json(carpeta / "licitacion.json")
     lic = Licitacion.model_validate(datos["licitacion"])
+    precios_ref = precios_referencia_clp(recursos.historicos, lic.region, uf.valor_clp)
     cots = tuple(
-        leer_y_normalizar(carpeta, recibir(carpeta, lic.id, d), recursos, interprete)
+        leer_y_normalizar(carpeta, recibir(carpeta, lic.id, d), recursos, interprete, precios_ref)
         for d in datos["cotizaciones"]
     )
     itemizado = tuple(l for l in normalizar(leer_itemizado(carpeta / datos["itemizado"]),

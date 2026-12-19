@@ -28,9 +28,11 @@ Catalogo = Mapping[str, PartidaCatalogo]
 Diccionario = Mapping[str, str]
 Propuesta = tuple[str | None, float]
 Proponedor = Callable[[LineaCruda, Catalogo], Propuesta | None]
+PreciosReferencia = Mapping[str, float]  # código → P.U. de referencia en CLP
 
 SIMILITUD_MINIMA_LOCAL = 0.6  # parecido mínimo para sugerir un candidato sin modelo
 FACTOR_CONFIANZA_LOCAL = 0.6  # la sugerencia local nunca alcanza la confianza mínima
+EMPATE_LOCAL = 0.01  # diferencia de parecido bajo la cual dos candidatos se consideran empatados
 _NUMEROS = re.compile(r"\d+(?:\.\d+)?")
 
 
@@ -61,26 +63,94 @@ def _con_codigo(cruda: LineaCruda, codigo: str, catalogo: Catalogo, confianza: f
                  metodo=metodo, dudosa=False)
 
 
-def candidato_local(cruda: LineaCruda, diccionario: Diccionario,
-                    catalogo: Catalogo) -> Propuesta | None:
+def _medidas(texto: str) -> frozenset[str]:
+    return frozenset(_NUMEROS.findall(texto))
+
+
+def _sin_medidas(texto: str) -> str:
+    return " ".join(_NUMEROS.sub(" ", texto).split())
+
+
+def _familia(codigo: str) -> str:
+    """`NB-ALC-PVC-075` → `NB-ALC-PVC`: mismo sistema y material, cualquier dimensión."""
+    return codigo.rsplit("-", 1)[0]
+
+
+def ambigua_por_medida(cruda: LineaCruda, codigo: str, catalogo: Catalogo) -> bool:
+    """La descripción no trae dimensión y el catálogo tiene el mismo material en varias medidas.
+
+    Ej.: «Tubería sanitaria tipo pesado» puede ser PVC 75 o PVC 110: nadie puede decidirlo
+    con seguridad leyendo el texto, ni una persona ni el modelo.
+    """
+    if _medidas(normalizar_texto(cruda.descripcion)) or codigo not in catalogo:
+        return False
+    hermanos = {c for c in catalogo if _familia(c) == _familia(codigo)}
+    return len(hermanos) > 1
+
+
+def _mas_cercano_en_precio(codigos: Sequence[str], pu: float | None,
+                           precios_ref: PreciosReferencia | None) -> str | None:
+    """Desempata por el P.U. de referencia más cercano; sin datos para comparar, no elige."""
+    if len(codigos) == 1:
+        return codigos[0]
+    if not pu or not precios_ref:
+        return None
+    con_precio = [c for c in codigos if precios_ref.get(c)]
+    if not con_precio:
+        return None
+    return min(con_precio, key=lambda c: abs(precios_ref[c] - pu) / precios_ref[c])
+
+
+def candidato_local(cruda: LineaCruda, diccionario: Diccionario, catalogo: Catalogo,
+                    precios_ref: PreciosReferencia | None = None) -> Propuesta | None:
     """Sugerencia sin modelo: el texto conocido más parecido, con las mismas medidas y unidad.
 
-    Solo orienta a la persona: la confianza queda bajo el umbral y la línea sigue dudosa.
+    Si la descripción no trae medidas, compara sin ellas y, entre los igual de parecidos,
+    elige el de P.U. de referencia más cercano. Solo orienta a la persona: la confianza
+    queda bajo el umbral y la línea sigue dudosa.
     """
     texto = normalizar_texto(cruda.descripcion)
-    medidas = set(_NUMEROS.findall(texto))
+    medidas = _medidas(texto)
     conocidos = [*diccionario.items(),
                  *((normalizar_texto(p.nombre), c) for c, p in catalogo.items())]
-    mejor: Propuesta | None = None
+    parecidos: dict[str, float] = {}
     for conocido, codigo in conocidos:
-        if codigo not in catalogo or medidas != set(_NUMEROS.findall(conocido)):
+        if codigo not in catalogo:
+            continue
+        if medidas and medidas != _medidas(conocido):
             continue
         if cruda.unidad and cruda.unidad != catalogo[codigo].unidad:
             continue
-        parecido = SequenceMatcher(None, texto, conocido).ratio()
-        if parecido >= SIMILITUD_MINIMA_LOCAL and (mejor is None or parecido > mejor[1]):
-            mejor = (codigo, parecido)
-    return (mejor[0], round(mejor[1] * FACTOR_CONFIANZA_LOCAL, 2)) if mejor else None
+        comparado = conocido if medidas else _sin_medidas(conocido)
+        parecido = SequenceMatcher(None, texto, comparado).ratio()
+        if parecido >= SIMILITUD_MINIMA_LOCAL and parecido > parecidos.get(codigo, 0.0):
+            parecidos = {**parecidos, codigo: parecido}
+    if not parecidos:
+        return None
+    mejor = max(parecidos.values())
+    if medidas:  # la medida ya distingue: gana el texto más parecido
+        codigo: str | None = max(parecidos, key=parecidos.__getitem__)
+    else:
+        empatados = sorted(c for c, p in parecidos.items() if mejor - p < EMPATE_LOCAL)
+        codigo = _mas_cercano_en_precio(empatados, cruda.pu, precios_ref)
+    return (codigo, round(mejor * FACTOR_CONFIANZA_LOCAL, 2)) if codigo else None
+
+
+def _acotar_ambigua(cruda: LineaCruda, propuesta: Propuesta, diccionario: Diccionario,
+                    catalogo: Catalogo, precios_ref: PreciosReferencia | None,
+                    confianza_minima: float) -> Propuesta:
+    """Sin dimensión en el texto, ninguna propuesta del modelo alcanza la confianza mínima.
+
+    El candidato lo elige la sugerencia local (precio de referencia) si la hay dentro de la
+    misma familia; si no, queda el del modelo. Así la línea siempre espera a una persona.
+    """
+    codigo, confianza = propuesta
+    if codigo is None or not ambigua_por_medida(cruda, codigo, catalogo):
+        return propuesta
+    local = candidato_local(cruda, diccionario, catalogo, precios_ref)
+    if local and local[0] and _familia(local[0]) == _familia(codigo):
+        codigo = local[0]
+    return codigo, min(confianza, round(confianza_minima * FACTOR_CONFIANZA_LOCAL, 2))
 
 
 def _dudosa(cruda: LineaCruda, propuesta: Propuesta | None, catalogo: Catalogo) -> Linea:
@@ -105,7 +175,8 @@ def _proponer_seguro(proponer: Proponedor | None, cruda: LineaCruda,
 
 
 def normalizar_linea(cruda: LineaCruda, diccionario: Diccionario, catalogo: Catalogo,
-                     proponer: Proponedor | None, confianza_minima: float) -> Linea:
+                     proponer: Proponedor | None, confianza_minima: float,
+                     precios_ref: PreciosReferencia | None = None) -> Linea:
     if cruda.tipo in (TipoLinea.SUBTOTAL, TipoLinea.RECARGO):
         return _sin_codigo(cruda)
     if cruda.codigo_declarado in catalogo:
@@ -114,16 +185,21 @@ def normalizar_linea(cruda: LineaCruda, diccionario: Diccionario, catalogo: Cata
     if codigo in catalogo:
         return _con_codigo(cruda, codigo, catalogo, 1.0, Metodo.DICCIONARIO)
     propuesta = _proponer_seguro(proponer, cruda, catalogo)
+    if propuesta and propuesta[0] in catalogo:
+        propuesta = _acotar_ambigua(cruda, propuesta, diccionario, catalogo, precios_ref,
+                                    confianza_minima)
     if propuesta and propuesta[0] in catalogo and propuesta[1] >= confianza_minima:
         return _con_codigo(cruda, propuesta[0], catalogo, propuesta[1], Metodo.MODELO)
     if not (propuesta and propuesta[0] in catalogo):
-        propuesta = candidato_local(cruda, diccionario, catalogo)
+        propuesta = candidato_local(cruda, diccionario, catalogo, precios_ref)
     return _dudosa(cruda, propuesta, catalogo)
 
 
 def normalizar(lineas: Sequence[LineaCruda], diccionario: Diccionario, catalogo: Catalogo,
                proponer: Proponedor | None = None,
-               confianza_minima: float = 0.75) -> tuple[Linea, ...]:
+               confianza_minima: float = 0.75,
+               precios_ref: PreciosReferencia | None = None) -> tuple[Linea, ...]:
     return tuple(
-        normalizar_linea(l, diccionario, catalogo, proponer, confianza_minima) for l in lineas
+        normalizar_linea(l, diccionario, catalogo, proponer, confianza_minima, precios_ref)
+        for l in lineas
     )
