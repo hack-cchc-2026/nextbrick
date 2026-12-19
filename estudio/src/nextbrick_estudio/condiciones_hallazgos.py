@@ -23,10 +23,12 @@ from nextbrick_estudio.modelos import (
 )
 from nextbrick_estudio.numeros import delta_pct
 from nextbrick_estudio.pipeline import id_alerta
+from nextbrick_estudio.textos import plural, porcentaje
 
 Json = dict[str, Any]
 PASO = "04"
-LEIDO_POR = {"codigo": "leído por código", "modelo": "interpretado por el modelo"}
+LEIDO_POR = {"codigo": "tal como lo escribe el oferente",
+             "modelo": "según cómo interpretamos sus notas"}
 NOTA = ("Condiciones leídas de las notas de cada cotización: los números (plazo, validez, "
         "porcentajes) los saca el código; el modelo solo interpreta prosa que ningún patrón "
         "entiende. La validez en días se cuenta desde la recepción de la cotización.")
@@ -71,8 +73,8 @@ def _exclusiones(cot: Cotizacion, itemizado: dict[str, Any]) -> list[Alerta]:
             item = itemizado[codigo]
             alertas = {**alertas, codigo: _alerta(
                 cot, TipoAlerta.EXCLUSION, ex,
-                f"Condiciones de la cotización: excluye «{ex.texto}» "
-                f"({LEIDO_POR[ex.interpretado_por]}); el itemizado del estudio pide la partida",
+                f"Condiciones de la cotización: excluye «{ex.texto}», "
+                f"{LEIDO_POR[ex.interpretado_por]}; el itemizado del estudio pide la partida",
                 codigo=codigo, referencia=item.cruda.cantidad, unidad=item.unidad)}
     return list(alertas.values())
 
@@ -87,11 +89,13 @@ def _validez(cot: Cotizacion, adjudicacion: date | None, minimo: int) -> list[Al
     antes = adjudicacion is not None and vence < adjudicacion
     if not antes and dias >= minimo:
         return []
-    motivo = (f"vence el {_cl(vence)}, antes de la adjudicación probable ({_cl(adjudicacion)})"
-              if antes else f"dura {dias} días, menos que el mínimo de {minimo}")
+    motivo = (f"vence el {_cl(vence)}, antes de la adjudicación probable del {_cl(adjudicacion)}"
+              if antes else f"dura {plural(dias, 'día')}, menos que el mínimo de "
+                            f"{plural(minimo, 'día')}")
     referencia = (adjudicacion - recibida).days if antes else minimo
     return [_alerta(cot, TipoAlerta.VALIDEZ_CORTA, dato,
-                    f"Validez de la oferta: {motivo} (días contados desde la recepción)",
+                    f"Validez de la oferta: {motivo}. Los días se cuentan desde que llegó la "
+                    "cotización",
                     valor=dias, referencia=referencia, unidad="días")]
 
 
@@ -100,7 +104,8 @@ def _anticipo(cot: Cotizacion, maximo: float) -> list[Alerta]:
     if dato is None or float(dato.valor) <= maximo:
         return []
     return [_alerta(cot, TipoAlerta.ANTICIPO_ALTO, dato,
-                    f"Anticipo pedido sobre el máximo de {maximo:g}% (config)",
+                    f"Anticipo pedido sobre el máximo de {porcentaje(maximo)} que acepta la "
+                    "empresa",
                     valor=float(dato.valor), referencia=maximo, unidad="%")]
 
 

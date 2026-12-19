@@ -100,6 +100,7 @@ def test_sin_codigo_queda_sin_licitacion_y_asignar_lo_procesa(cliente: TestClien
     correo = r.json()
     assert r.status_code == 200 and correo["estado"] == "sin_licitacion"
     assert "código" in correo["motivo"] and _n_cotizaciones(cliente) == 5
+    assert "NB:" not in correo["motivo"] and "<id>" not in correo["motivo"]
 
     asignado = cliente.post(f"{BANDEJA}/{correo['id']}/asignar",
                             json={"licitacion_id": LICITACION, "oferente": OFERENTE})

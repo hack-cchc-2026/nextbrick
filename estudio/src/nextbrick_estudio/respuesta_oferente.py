@@ -28,6 +28,7 @@ from nextbrick_estudio.llm import ClienteLLM, pedir_estructurado
 from nextbrick_estudio.modelos import Origen
 from nextbrick_estudio.ponderar import PresetDesconocido
 from nextbrick_estudio.repositorio import Repositorio
+from nextbrick_estudio.textos import tipo_hallazgo
 
 logger = logging.getLogger("nextbrick.estudio.respuesta_oferente")
 
@@ -40,8 +41,8 @@ MAX_TOKENS = 600
 PRESET_RANKING = "equilibrado"
 NOTA_CERRADO = "Con la corrección, el hallazgo ya no aparece en la lista de hallazgos"
 NOTA_SIGUE = "Con la corrección, el hallazgo sigue abierto"
-NOTA_CAMBIO_ID = ("Con la corrección, el hallazgo sigue abierto, ahora como {tipo} y con otro "
-                  "id (id_nuevo)")
+NOTA_CAMBIO_ID = ("Con la corrección, el hallazgo sigue abierto, ahora como «{tipo}», y queda "
+                  "como un hallazgo nuevo en la lista")
 
 
 class ConsultaFueraDeOrden(ValueError):
@@ -256,7 +257,7 @@ def _nota(correccion: Json | None, despues: Json | None, cambio_id: bool) -> str
     if despues is None:
         return NOTA_CERRADO
     if cambio_id:
-        return NOTA_CAMBIO_ID.format(tipo=despues["tipo"])
+        return NOTA_CAMBIO_ID.format(tipo=tipo_hallazgo(despues["tipo"]))
     return NOTA_SIGUE
 
 

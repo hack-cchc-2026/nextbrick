@@ -19,6 +19,7 @@ from nextbrick_estudio.modelos import LineaCruda, Origen, TipoLinea
 from nextbrick_estudio.numeros import a_numero, normalizar_texto, normalizar_unidad
 from nextbrick_estudio.seguridad_archivos import (MAX_COLUMNAS, MAX_HOJAS, ContenidoExcesivo,
                                                   tope_filas)
+from nextbrick_estudio.textos import cifra
 
 Grilla = tuple[tuple[object, ...], ...]
 Mapeo = dict[str, int]
@@ -179,7 +180,8 @@ def validar(lineas: Sequence[LineaCruda], declarado: float | None,
     ]
     suma = neto_ofertado(lineas)
     if declarado and abs(suma - declarado) > tol * declarado:
-        avisos.append(f"La suma de las líneas ({suma:,.0f}) no da el neto declarado ({declarado:,.0f})")
+        avisos.append(f"La suma de las líneas ({cifra(suma)}) no da el neto declarado "
+                      f"({cifra(declarado)})")
     return tuple(avisos)
 
 
