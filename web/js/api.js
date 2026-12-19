@@ -477,6 +477,9 @@ const mock = {
     return { ok: true, id, punto: 'inicial', tipo: 'demo_incorporada', antes, despues: { decisiones: 0, adjudicacion: null, cotizaciones_subidas: 0 } };
   },
   cadInicio: async () => null,
+  /* «Limpiar demo» (toda la demo) no existe en el modo ejemplo: null y el enlace no aparece. */
+  demoTotal: async () => null,
+  limpiarDemo: async () => null,
   async verificar(vit, lote) {
     const r = await leer('cad/verificar');
     if (lote !== r.lote) throw new ErrorApi(`En modo ejemplo solo está El Quisco (${r.lote}): para ver los demás lotes hace falta la versión conectada.`, 404);
@@ -512,6 +515,8 @@ const real = {
   reiniciar: id => estudio('POST', `/licitaciones/${enc(id)}/reiniciar`),
   reinicioDemo: id => estudio('GET', `/licitaciones/${enc(id)}/reiniciar-demo`),
   reiniciarDemo: (id, punto) => estudio('POST', `/licitaciones/${enc(id)}/reiniciar-demo`, punto ? { punto } : {}),
+  demoTotal: () => estudio('GET', '/demo/reiniciar'),
+  limpiarDemo: () => estudio('POST', '/demo/reiniciar', {}),
   subirCotizacion(id, archivo, oferente, rut) {
     const f = new FormData();
     f.append('oferente', oferente);
@@ -566,6 +571,12 @@ export const adjudicar = (id, oferente, criterio = null) => fuente.adjudicar(id,
    422 si el punto no es de esa obra. */
 export const reinicioDemo = id => fuente.reinicioDemo(id);
 export const reiniciarDemo = (id, punto) => fuente.reiniciarDemo(id, punto);
+/* «Limpiar demo» (reinicio_total.py): GET /demo/reiniciar no cambia nada y dice lo que haría el POST:
+   {ok, reiniciadas: [{id, nombre, punto, existe?}], borradas: [{id, nombre, origen}], correos_archivados: [{id, licitacion_id}]}
+   (punto sin_licitacion: la obra se borra hasta que llegue su correo del guion; existe false: ya no estaba). El POST lo hace
+   y devuelve lo mismo con lo hecho; es idempotente y un 500 se puede repetir. En el modo ejemplo, null. */
+export const demoTotal = () => fuente.demoTotal();
+export const limpiarDemo = () => fuente.limpiarDemo();
 /* archivo: un File (el front ya validó extensión y tamaño); rut: '' o ya validado (con dígito verificador) y con
    puntos. Tarda lo que tarda la corrida del agente. */
 export const subirCotizacion = (id, archivo, oferente, rut = '') => fuente.subirCotizacion(id, archivo, oferente, rut);
