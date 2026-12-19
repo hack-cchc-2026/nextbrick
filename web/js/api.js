@@ -133,8 +133,31 @@
      409 (no está adjudicada), 400 (fecha futura, partida que no es del contrato), 422 (validación)
    GET  /licitaciones/{id}/cierre  →  lo mismo, sin reemplaza_cierre_previo; 404 si aún no tiene cierre.
      «Repetir la llegada» (POST …/reiniciar) lo borra, con lo que sumó a la ficha y al histórico.
-   GET  /licitaciones/{id}/presupuesto  →  {partidas: [{codigo, partida, oferentes: [{oferente, estado: 'partida'|'global'|…}]}], …}
-     el front solo la usa para saber las partidas con precio del adjudicado (partidasContrato), que son las del cierre.
+   GET  /licitaciones/{id}/presupuesto  →  el presupuesto del estudio contra las ofertas (estudio/…/presupuesto.py):
+     {total, origen: 'cargado'|'itemizado'|'demo_ficticio'|'mixto'|null, ficticio, partidas_con_presupuesto, partidas_itemizado,
+      cargado: null | {archivo, autor, cargado_en}, notas: [texto], umbral_alerta_pct,
+      oferentes: [{oferente, oferente_corto, ofertado, ajustado, vs_presupuesto, vs_presupuesto_ajustado}]   vs: null | {diferencia_clp, diferencia_pct}
+      partidas: [{codigo, partida, unidad, cantidad, pu_estimado_clp, total_estimado_clp, origen, ficticio,
+                  oferentes: [{oferente, oferente_corto, estado: 'partida'|'global'|'dudosa'|'no_cotizo', pu_clp, total_clp, desviacion_pct}]}],
+      alertas_presupuesto: [{codigo, partida, n_oferentes, desviacion_min_pct, …}]}   partidas donde TODOS se pasan del umbral
+     Lo cargado manda partida por partida; la base es la columna P.U. del itemizado (creadas) o un ficticio (demo). Billi
+     (presupuesto.js) solo compara contra el de la persona (cargado, itemizado o mixto), nunca contra el ficticio. También da
+     las partidas con precio del adjudicado (partidasContrato), que son las del cierre. GET /licitaciones/{id} trae el
+     resumen {total, origen, ficticio} en `presupuesto`, y GET …/ranking trae vs_presupuesto por oferente.
+   PUT  /licitaciones/{id}/presupuesto  multipart: archivo (xlsx o csv: código o descripción y «P.U. presupuesto», en $ o UF)
+     o JSON [{codigo, pu_estimado_clp}]: reemplaza lo cargado; [] lo quita (vuelve a la base).
+     → lo mismo que GET más {partidas_cargadas, ignoradas: [{fila, texto, codigo?, motivo}]}
+     400 (falta el archivo, extensión), 413, 422 (no trae precios para partidas del itemizado), 429 (más de 5 por minuto), 503.
+     «Repetir la llegada» (POST …/reiniciar) lo borra.
+   Respaldo de una licitación completa (estudio/…/respaldo.py y api_respaldo.py):
+   GET  /licitaciones/{id}/respaldo  →  {formato: 'nextbrick-respaldo', version: 1, generado_en, licitacion: {id, nombre, demo,
+     definicion}, secciones: {cotizaciones_subidas, normalizaciones, versiones_y_rondas, sinonimos, decisiones, consultas_guardadas,
+     consultas_oferente, presupuesto, adjudicacion, cierre, ciclo_e_invitados, corrida_agente, auditoria}}; va en un <a download>.
+   POST /licitaciones/respaldo?sobre_demo=1 | ?reemplazar=1  cuerpo: ese JSON. El destino lo dice el archivo (licitacion.id): una
+     demo se reinicia y carga la copia encima (sobre_demo); una creada vuelve con su mismo id (reemplazar: borra la que hubiera).
+     201 {ok, id, origen, modo, secciones: {nombre: cuántos}, secciones_ignoradas}
+     400 (no es un respaldo), 409 (demo sin sobre_demo, reemplazar sobre una demo), 413 (más de 5 MB), 422 (versión o datos), 429.
+   Presupuesto y respaldo no están en el mock: presupuesto() y respaldo() dan null (no se ofrecen) y cargar o recuperar avisan.
    GET  /licitaciones/{id}/agente  →  última corrida del agente (404 si no hay); POST …?nueva=1 corre otra (~40 s). Se muestra en el panel de cada integrante, la pregunta del hallazgo y el párrafo de Dell (app.js + bitacora-frases.js)
 
    A quién se invitó y el plazo (estudio/src/nextbrick_estudio/invitados.py y api_invitados.py; la escena es invitados.js):
@@ -491,6 +514,20 @@ const mock = {
     throw new ErrorApi('En modo ejemplo no se puede cerrar el contrato: eso necesita la API.', 404);
   },
   async partidasContrato(id) { await licitacionMock(id); return []; },
+  /* Sin presupuesto ni respaldos en modo ejemplo: no se ofrecen, y si se piden, avisan. */
+  presupuesto: async () => null,
+  async cargarPresupuesto(id) {
+    await licitacionMock(id);
+    throw new ErrorApi('En modo ejemplo no se puede cargar el presupuesto: eso necesita la API.', 404);
+  },
+  async quitarPresupuesto(id) {
+    await licitacionMock(id);
+    throw new ErrorApi('En modo ejemplo no se puede quitar el presupuesto: eso necesita la API.', 404);
+  },
+  respaldo: () => null,
+  async restaurarRespaldo() {
+    throw new ErrorApi('En modo ejemplo no se pueden recuperar copias: eso necesita la API.', 404);
+  },
   async reiniciar(id) {
     await licitacionMock(id);
     const antes = { decisiones: Object.keys(estado.decisiones[id] || {}).length, adjudicacion: estado.adjudicacion[id]?.oferente ?? null, cotizaciones_subidas: 0 };
@@ -625,6 +662,15 @@ const real = {
   cerrarContrato: (id, cierre) => estudio('POST', `/licitaciones/${enc(id)}/cierre`, cierre),
   partidasContrato: async (id, oferente) => (await estudio('GET', `/licitaciones/${enc(id)}/presupuesto`)).partidas
     .filter(p => p.oferentes?.some(o => o.oferente === oferente && o.estado === 'partida')).map(p => ({ codigo: p.codigo, partida: p.partida })),
+  presupuesto: id => estudio('GET', `/licitaciones/${enc(id)}/presupuesto`),
+  cargarPresupuesto(id, archivo) {
+    const f = new FormData();
+    f.append('archivo', archivo, archivo.name);
+    return estudio('PUT', `/licitaciones/${enc(id)}/presupuesto`, f);
+  },
+  quitarPresupuesto: id => estudio('PUT', `/licitaciones/${enc(id)}/presupuesto`, []),
+  respaldo: id => `/api/estudio/licitaciones/${enc(id)}/respaldo`,
+  restaurarRespaldo: (datos, demo) => estudio('POST', `/licitaciones/respaldo?${query(demo ? { sobre_demo: 1 } : { reemplazar: 1 })}`, datos),
   cadVit: () => cad('GET', '/vit'),
   cadLotes: () => cad('GET', '/lotes'),
   cadInicio: (licitacion, preset) => cad('GET', `/inicio?${query({ licitacion, preset })}`),
@@ -696,6 +742,15 @@ export const cierre = id => fuente.cierre(id);
 export const cerrarContrato = (id, cierre) => fuente.cerrarContrato(id, cierre);
 /* Las partidas con precio unitario del adjudicado [{codigo, partida}]: a cuál se le puede cargar un aumento. [] en modo ejemplo. */
 export const partidasContrato = (id, oferente) => fuente.partidasContrato(id, oferente);
+/* El presupuesto del estudio (Billi): GET …/presupuesto (null en modo ejemplo), cargar una planilla (archivo: un File ya
+   validado; reemplaza lo cargado) y quitar lo cargado. Cargar y quitar devuelven el presupuesto que queda. */
+export const presupuesto = id => fuente.presupuesto(id);
+export const cargarPresupuesto = (id, archivo) => fuente.cargarPresupuesto(id, archivo);
+export const quitarPresupuesto = id => fuente.quitarPresupuesto(id);
+/* La copia de la licitación (Archi): la URL de la descarga (null en modo ejemplo) y recuperarla. datos: el JSON ya leído
+   del archivo; demo: la copia es de una demo (se reinicia y se carga encima); si no, vuelve con su mismo id. */
+export const respaldo = id => fuente.respaldo(id);
+export const restaurarRespaldo = (datos, demo) => fuente.restaurarRespaldo(datos, demo);
 
 /* Cady: lo que calcula el motor no cambia mientras corre la demo. Se guarda la promesa de cada pedido (también
    la que va en camino) y se olvida si falla, para que Reintentar vuelva a pedir. Un /verificar por lote trae
