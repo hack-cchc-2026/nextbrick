@@ -1,0 +1,202 @@
+{
+ "nota": "Sitios reales donde la norma vigente admite edificios de vivienda en altura (≥ 14 m), buscados el 19-12-2026 para el edificio Baumax de 5 pisos (ver datawarehouse/notes/2026-12-19-lotes-en-altura.md). «origen: minvu_geoide» = polígono de un proyecto del Catastro Nacional de Viviendas Sociales (geoide.minvu.cl): el sitio de un conjunto completo, no un lote individual, con 22 viviendas ya construidas. Sin «origen» y con fuente OSM = sitio mapeado en OpenStreetMap (ODbL), no un predio del SII. En todos, el suelo y la factibilidad sanitaria son inventados (marcados ficticio) y el ancho de calle es una estimación desde OSM. Sin datos personales: no se nombra a ningún dueño.",
+ "lotes": [
+  {
+   "id": "nueva-imperial-r06",
+   "nombre": "Nueva Imperial · ZM2 · Población Cholchol (proyecto Minvu)",
+   "ficticio": false,
+   "origen": "minvu_geoide",
+   "escala": "conjunto",
+   "nota_ficticio": "Polígono real de un proyecto Minvu (geoide), no un predio del SII. Suelo y factibilidad sanitaria inventados (marcados ficticio). Ancho de calle ESTIMADO: 2 × 2,0 m, la distancia del medio del frente al eje de «Chol Chol» mapeado en OSM (way/150118412); no es el ancho oficial entre líneas oficiales. El borde del polígono va casi por el eje de la calle: el antejardín puede salir optimista.",
+   "fuente": {
+    "texto": "Minvu, Catastro Nacional de Viviendas Sociales (geoide.minvu.cl), OBJECTID 3993 («Poblacion Cholchol»), consultado el 19-12-2026. Polígono del conjunto o proyecto, no un predio del SII: puede abarcar varios sitios y pasajes interiores.",
+    "url": "https://geoide.minvu.cl/server/rest/services/Catastros/Catastro_Nacional_Viviendas_Sociales/MapServer/0/query?where=OBJECTID%3D3993&outFields=%2A&outSR=4326&f=geojson"
+   },
+   "licencia": {
+    "estado": "sin_declarar",
+    "texto": "geoide.minvu.cl publica sin licencia declarada. Se cita al Minvu con el mismo criterio con que el repo ya guarda las zonas de geoide en data/zonas/. Falta confirmarlo con el Minvu antes de republicar."
+   },
+   "fecha_consulta": "2026-12-19",
+   "comuna": "Nueva Imperial",
+   "region_codigo": "09",
+   "centro": {
+    "lon": -72.9568823,
+    "lat": -38.7454433
+   },
+   "origen_local": {
+    "lon": -72.9572407,
+    "lat": -38.7459533,
+    "rotacion_grados": 0.0,
+    "nota": "Punto geográfico del (0, 0) de «poligono»: esquina suroeste del rectángulo envolvente del polígono original. Plano tangente local WGS84, x al este, y al norte, en metros."
+   },
+   "zona": "ZM2",
+   "zona_fuente": {
+    "texto": "geoide.minvu.cl IPT/PRC_Araucania/MapServer/16 en el punto interior, consultado el 19-12-2026",
+    "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_Araucania/MapServer/16"
+   },
+   "zonas_que_toca": [
+    {
+     "zona": "ZM2",
+     "pct": 78.1
+    }
+   ],
+   "poligono": [
+    [
+     0.0,
+     111.68
+    ],
+    [
+     2.48,
+     0.0
+    ],
+    [
+     62.23,
+     2.13
+    ],
+    [
+     59.77,
+     113.02
+    ]
+   ],
+   "frente_arista": 0,
+   "ancho_calle_m": 4.1,
+   "suelo": {
+    "tipo": "C",
+    "ficticio": true
+   },
+   "sanitario": {
+    "agua_potable_red": true,
+    "alcantarillado_red": true,
+    "distancia_red_m": 0,
+    "ficticio": true
+   },
+   "pendiente_pct": null,
+   "altitud_m": 23.0,
+   "altitud_fuente": {
+    "texto": "SRTM 30 m (NASA) vía api.opentopodata.org, consultado 19-12-2026",
+    "url": "https://api.opentopodata.org/v1/srtm30m?locations=-38.745443,-72.956882"
+   },
+   "caso_real": {
+    "tipo": "construido_y_recepcionado",
+    "programa": "Vivienda Básica: Modalidad SERVIU",
+    "n_viviendas": 22,
+    "anio_permiso_edificacion": 1969,
+    "anio_recepcion_final": 1969,
+    "codigo_proyecto": null,
+    "direccion_publica": "Avenida Chol Chol",
+    "pisos": null,
+    "huella_m2": null,
+    "altura_m": null,
+    "fuente": {
+     "texto": "geoide.minvu.cl, Catastro Nacional de Viviendas Sociales, OBJECTID 3993: Total_viviendas 22, A_PER_ED 1969, A_RECEP_FINAL 1969, PROG «Vivienda Básica: Modalidad SERVIU», DIRECCION «Avenida Chol Chol». Consultado el 19-12-2026.",
+     "url": "https://geoide.minvu.cl/server/rest/services/Catastros/Catastro_Nacional_Viviendas_Sociales/MapServer/0/query?where=OBJECTID%3D3993&outFields=%2A&outSR=4326&f=geojson"
+    },
+    "nota": "Resultado real: el conjunto tuvo permiso y recepción final (catastro Minvu). La fuente no trae pisos, huella ni altura. La norma que rigió al aprobarse no es la de hoy (OGUC art. 1.1.3): el motor aplica el plan regulador vigente. Hay 22 viviendas construidas desde 1969: el sitio no está libre; el motor solo dice si la norma de hoy admitiría el edificio en ese terreno."
+   },
+   "validacion": {
+    "fecha": "2026-12-19",
+    "desvio_max_vs_geoide_m": 0.007,
+    "iou_vs_geoide": 0.99986,
+    "zona_geoide_en_centro": [
+     "ZM2"
+    ],
+    "srtm30m_m": 23.0,
+    "frente": {
+     "arista": 0,
+     "calle_osm": "Chol Chol",
+     "osm": "way/150118412",
+     "distancia_eje_m": 2.05
+    }
+   },
+   "observaciones": [
+    "Polígono pasado de lon/lat (WGS84) a metros con un plano tangente local con origen en la esquina suroeste de su rectángulo envolvente; x al este, y al norte. Área 6.654,52 m², 4 lados (una manzana entera entre Chol Chol, José Manuel Balmaceda, Castellón y Vicuña Mackenna, según OSM).",
+    "Cotejado el 19-12-2026 contra una segunda bajada de geoide (consulta de «fuente»): coincide (IoU 0,99986, desvío máximo 0,7 cm; área en geoide reproyectada 6.654,52 m²).",
+    "El motor ubica el edificio de 5 pisos y la VIT de 3 pisos enteros dentro de ZM2 (100 % de la huella, revisado con el GeoJSON cacheado).",
+    "Sitio de un conjunto completo (22 viviendas), no un lote individual: el motor prueba UNA vivienda tipo en todo el sitio, así que la ocupación, la constructibilidad y la densidad que calcula no son las del conjunto que se construyó.",
+    "Zona en el centro: ZM2 (geoide en línea y GeoJSON cacheado coinciden). El polígono queda 78,1 % en ZM2 y el resto fuera de toda zona (calles, que en geoide no tienen zona: el borde del polígono va a 2-3 m del eje de las cuatro calles); el motor aplica ZM2 a todo el sitio.",
+    "ZM2 cotejada con la ordenanza (D.O. 26-07-2025, p. 14, «ZM 2 - Zona Mixta Borde Centro»): vivienda permitida, COS 0,6, CC 2,4, altura 14 m, antejardín 3 m, distancia a medianeros «Aplica OGUC», densidad bruta 250 hab/ha. La ordenanza no fija pisos.",
+    "Áreas de riesgo del plan (AR-1 y AR-2, inundación; art. 7 de la ordenanza): la capa IPT/IPT_AREA_RIESGO de geoide no tiene ningún polígono que toque este sitio (consulta por rectángulo envolvente, 19-12-2026). El motor no carga esas áreas.",
+    "Frente (arista 0, 111,71 m) hacia «Chol Chol» (way/150118412, highway=residential), la calle de la dirección pública del catastro; su eje queda a 2,0 m del medio del frente."
+   ]
+  },
+  {
+   "id": "nueva-imperial-03",
+   "nombre": "Nueva Imperial · ZM2 · sitio eriazo mapeado en OSM (ex Liceo Industrial)",
+   "ficticio": false,
+   "fuente": {
+    "texto": "Polígono real de OpenStreetMap, vía 154201671 (landuse=brownfield, versión 7 del 09-11-2026), © colaboradores de OpenStreetMap, licencia ODbL 1.0 (https://www.openstreetmap.org/copyright). Es un sitio mapeado en OSM, no un predio del catastro del SII.",
+    "url": "https://www.openstreetmap.org/way/154201671"
+   },
+   "nota_ficticio": "Geometría real (OSM). Suelo y factibilidad sanitaria inventados (marcados ficticio). Ancho de calle ESTIMADO: 2 × 7,0 m, la distancia del medio del frente al eje de «Bernardo O'Higgins» en OSM (way/862772065); no es el ancho oficial. No sabemos de quién es el terreno ni si está disponible.",
+   "comuna": "Nueva Imperial",
+   "region_codigo": "09",
+   "centro": {
+    "lon": -72.9505464,
+    "lat": -38.7481295
+   },
+   "origen_local": {
+    "lon": -72.9511336,
+    "lat": -38.7483903,
+    "rotacion_grados": 0.0,
+    "nota": "Punto geográfico del (0, 0) de «poligono»: esquina suroeste del rectángulo envolvente de la vía OSM 154201671. Plano tangente local WGS84, x al este, y al norte, en metros."
+   },
+   "zona": "ZM2",
+   "zona_fuente": {
+    "texto": "geoide.minvu.cl IPT/PRC_Araucania/MapServer/16 en el punto interior, consultado el 19-12-2026",
+    "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_Araucania/MapServer/16"
+   },
+   "zonas_que_toca": [
+    {
+     "zona": "ZM2",
+     "pct": 90.9
+    }
+   ],
+   "poligono": [
+    [
+     1.62,
+     0.0
+    ],
+    [
+     101.85,
+     2.96
+    ],
+    [
+     100.22,
+     57.99
+    ],
+    [
+     0.0,
+     55.04
+    ]
+   ],
+   "frente_arista": 0,
+   "ancho_calle_m": 14.1,
+   "suelo": {
+    "tipo": "C",
+    "ficticio": true
+   },
+   "sanitario": {
+    "agua_potable_red": true,
+    "alcantarillado_red": true,
+    "distancia_red_m": 0,
+    "ficticio": true
+   },
+   "pendiente_pct": null,
+   "altitud_m": 26.0,
+   "altitud_fuente": {
+    "texto": "SRTM 30 m (NASA) vía api.opentopodata.org, consultado 19-12-2026",
+    "url": "https://api.opentopodata.org/v1/srtm30m?locations=-38.748130,-72.950546"
+   },
+   "observaciones": [
+    "Polígono convertido de lon/lat a metros con un plano tangente local con origen en la esquina suroeste de su rectángulo envolvente; x al este, y al norte. Área 5.520,70 m², 4 lados: una manzana entera entre Bernardo O'Higgins, General Pedro Lagos, Juan Antonio Concha y Sotomayor (según OSM).",
+    "OSM lo marca landuse=brownfield con la nota «Se incendió en 2019. ya no está operando» (antes era amenity=school, «Liceo Industrial»). No se verificó en terreno ni con imágenes; no sabemos su dueño, su rol SII ni si está a la venta.",
+    "Zona en el centro: ZM2 (geoide en línea y GeoJSON cacheado coinciden). El polígono queda 90,9 % en ZM2 y el resto fuera de toda zona (borde de calle); el motor aplica ZM2 a todo el sitio.",
+    "ZM2 cotejada con la ordenanza (D.O. 26-07-2025, p. 14): vivienda permitida, COS 0,6, CC 2,4, altura 14 m, antejardín 3 m, distancia a medianeros «Aplica OGUC», densidad bruta 250 hab/ha. La ordenanza no fija pisos.",
+    "El motor ubica el edificio de 5 pisos y la VIT de 3 pisos enteros dentro de ZM2 (100 % de la huella, revisado con el GeoJSON cacheado).",
+    "Áreas de riesgo del plan (AR-1 y AR-2, inundación): la capa IPT/IPT_AREA_RIESGO de geoide no tiene ningún polígono que toque este sitio (consulta por rectángulo envolvente, 19-12-2026). El motor no carga esas áreas.",
+    "Frente: arista 0 (100,27 m) hacia «Bernardo O'Higgins» (way/862772065, highway=primary); su eje queda a 7,0 m del medio del frente. Se eligió con la regla de lotes-reales.json: la calle de la dirección (Sotomayor 646, arista 3, eje a 3,4 m) dejaba el edificio que ubica el motor un 12,6 % fuera de ZM2 (en ese costado el límite de la zona queda unos metros adentro del borde OSM), así que se tomó la arista más larga que da a una calle. Las otras aristas también dan a calles (General Pedro Lagos, Juan Antonio Concha, Sotomayor), pero el motor las trata como deslindes: es lo más exigente para la rasante y los distanciamientos."
+   ],
+   "historia": "Un sitio eriazo en el borde del centro de Nueva Imperial (zona ZM2, 14 m de altura): una manzana de unos 5.500 m² que OSM marca como brownfield. Es el primer sitio real del repo donde la norma de la zona admite un edificio de 5 pisos y 20 departamentos: altura 13,62 m ≤ 14 m, densidad 56 habitantes sobre la superficie bruta (tope 250 hab/ha). Suelo y sanitario son inventados."
+  }
+ ]
+}

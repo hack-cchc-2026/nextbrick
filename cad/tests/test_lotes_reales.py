@@ -40,7 +40,7 @@ def test_carga_los_14_y_los_12_de_antes_siguen(datos, crudos):
     antes = {"el-quisco-01", "el-quisco-02", "el-quisco-03", "el-quisco-04", "lo-barnechea-01", "lo-barnechea-02",
              "lo-barnechea-03", "lo-barnechea-04", "puerto-varas-01", "puerto-varas-02", "nueva-imperial-01",
              "nueva-imperial-02"}
-    assert antes <= set(lotes) and len(lotes) == 26
+    assert antes <= set(lotes) and len(lotes) == 28  # + 2 sitios en altura de lotes-en-altura.json
 
 
 def test_sin_los_predios_del_sit_municipal(crudos):
@@ -87,9 +87,12 @@ def test_rotulos_fuente_licencia_y_lo_inventado(datos, crudos):
             assert "ESTIMADO" in x["nota_ficticio"], x["id"]
         else:
             assert "sin dato" in x["nota_ficticio"].lower() or "sin dato" in " ".join(x["observaciones"]).lower(), x["id"]
-    # los demás no cambian de rótulo ni ganan la clave «escala»
+    # los demás no cambian de rótulo ni ganan la clave «escala» (el polígono Minvu de lotes-en-altura.json se
+    # revisa en test_lotes_en_altura.py)
+    otros_minvu = {x["id"] for x in json.loads((REALES / "lotes" / "lotes-en-altura.json").read_text(encoding="utf-8"))["lotes"]
+                   if x.get("origen") == "minvu_geoide"}
     for lid, lo in datos.lotes().items():
-        if lid not in {x["id"] for x in crudos}:
+        if lid not in {x["id"] for x in crudos} | otros_minvu:
             ol = origen_lote(lo)
             assert ol["tipo"] in ("ficticio", "real_osm") and "escala" not in ol, lid
 
