@@ -1,7 +1,7 @@
 [project]
 name = "nextbrick"
 version = "0.1.0"
-description = "NextBrick - Hack CChC 2026"
+description = "Brickies by NextBrick - Hack CChC 2026"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "anthropic>=2.23.0",

@@ -133,7 +133,7 @@ def _monedas(dir_: Path) -> list[Json]:
                 "Validez de la oferta: 30 días.")
     return [
         caso("oferta-usd", G, "Oferta en dólares (USD)",
-             "NextBrick no convierte dólares: debería avisar la moneda (hallazgo de moneda) o "
+             "Brickies no convierte dólares: debería avisar la moneda (hallazgo de moneda) o "
              "rechazar con un mensaje claro; nunca leer los dólares como pesos.",
              [subir(_xlsx(dir_, "oferta-usd.xlsx", usd, ("Valores en dólares (USD), netos.",),
                           encab_usd),

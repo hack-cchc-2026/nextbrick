@@ -167,7 +167,7 @@ def _metricas_hoy(metricas: Metricas, volcador: Volcador | None) -> dict:
 
 
 def crear_app() -> FastAPI:
-    app = FastAPI(title="NextBrick", docs_url="/api/docs", openapi_url="/api/openapi.json")
+    app = FastAPI(title="Brickies by NextBrick", docs_url="/api/docs", openapi_url="/api/openapi.json")
     configurar_logger()
     metricas = Metricas()
     volcador = _volcador(metricas)

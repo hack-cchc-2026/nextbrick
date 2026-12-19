@@ -623,7 +623,7 @@ class Servicio:
         if h["tipo"] != TipoAlerta.CODIGO_DUDOSO.value:
             raise CodigoInvalido("Solo una línea dudosa (codigo_dudoso) acepta «codigo».")
         if limpio not in self.recursos_demo.catalogo:
-            raise CodigoInvalido(f"El código {codigo.strip()} no está en el catálogo NextBrick.")
+            raise CodigoInvalido(f"El código {codigo.strip()} no está en el catálogo Brickies.")
         return limpio
 
     def decidir(self, hallazgo_id: str, decision: Decision,

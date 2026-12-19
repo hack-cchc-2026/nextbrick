@@ -640,7 +640,7 @@
       "id": "oferta-usd",
       "grupo": "contenido",
       "titulo": "Oferta en dólares (USD)",
-      "deberia": "NextBrick no convierte dólares: debería avisar la moneda (hallazgo de moneda) o rechazar con un mensaje claro; nunca leer los dólares como pesos.",
+      "deberia": "Brickies no convierte dólares: debería avisar la moneda (hallazgo de moneda) o rechazar con un mensaje claro; nunca leer los dólares como pesos.",
       "base": true,
       "rapido": true,
       "nota": null,

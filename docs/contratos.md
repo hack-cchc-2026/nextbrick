@@ -437,7 +437,7 @@ Cuerpo: el JSON de `GET /respaldo`. Una creada vuelve con id nuevo (`?reemplazar
 
 - **Entrada:** `reemplazar` (query, boolean, por defecto `False`); `sobre_demo` (query, boolean, por defecto `False`)
 - **Salida (201):** JSON
-- **Errores:** `400` No es JSON o no es un respaldo de NextBrick. · `409` Es una demo sin `sobre_demo=1`, `reemplazar` sobre una demo o tope de creadas. · `413` El respaldo pesa más de 5 MB. · `422` Versión de respaldo desconocida o una sección trae datos inválidos. También: cuerpo o parámetros inválidos. · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After).
+- **Errores:** `400` No es JSON o no es un respaldo de Brickies. · `409` Es una demo sin `sobre_demo=1`, `reemplazar` sobre una demo o tope de creadas. · `413` El respaldo pesa más de 5 MB. · `422` Versión de respaldo desconocida o una sección trae datos inválidos. También: cuerpo o parámetros inválidos. · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After).
 
 ```bash
 curl -s -X POST "$API/api/estudio/licitaciones/respaldo"
@@ -930,7 +930,7 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/cotizaciones/{oferente
 
 `GET /api/estudio/licitaciones/{licitacion_id}/cotizaciones/{oferente}/versiones/diff`
 
-`?de=1&a=2` (por omisión, la vigente contra la anterior). Diferencias por código NextBrick: cantidad, precio unitario, partidas agregadas o quitadas y total; y los hallazgos que se resolvieron o aparecieron con la nueva versión.
+`?de=1&a=2` (por omisión, la vigente contra la anterior). Diferencias por código Brickies: cantidad, precio unitario, partidas agregadas o quitadas y total; y los hallazgos que se resolvieron o aparecieron con la nueva versión.
 
 - **Entrada:** `licitacion_id` (path, string); `oferente` (path, string); `de` (query, ); `a` (query, )
 - **Salida (200):** JSON
@@ -1154,7 +1154,7 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/hallazgos"
     },
     "fuentes": [
       {
-        "texto": "Diccionario de sinónimos NextBrick: sin coincidencia exacta; se propone la partida cuyo nombre más se parece al de la línea",
+        "texto": "Diccionario de sinónimos Brickies: sin coincidencia exacta; se propone la partida cuyo nombre más se parece al de la línea",
         "url": null
       }
     ],
@@ -1323,7 +1323,7 @@ curl -s -X POST "$API/api/estudio/hallazgos/<hallazgo_id>/decision" \
   },
   "fuentes": [
     {
-      "texto": "Diccionario de sinónimos NextBrick: sin coincidencia exacta; se propone la partida cuyo nombre más se parece al de la línea",
+      "texto": "Diccionario de sinónimos Brickies: sin coincidencia exacta; se propone la partida cuyo nombre más se parece al de la línea",
       "url": null
     }
   ],
@@ -1827,7 +1827,7 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/hallazgos/<hal
     },
     "fuentes": [
       {
-        "texto": "Diccionario de sinónimos NextBrick: sin coincidencia exacta; se propone la partida cuyo nombre más se parece al de la línea",
+        "texto": "Diccionario de sinónimos Brickies: sin coincidencia exacta; se propone la partida cuyo nombre más se parece al de la línea",
         "url": null
       }
     ],
@@ -1888,7 +1888,7 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/hallazgos/<hal
     },
     "fuentes": [
       {
-        "texto": "Diccionario de sinónimos NextBrick: sin coincidencia exacta; se propone la partida cuyo nombre más se parece al de la línea",
+        "texto": "Diccionario de sinónimos Brickies: sin coincidencia exacta; se propone la partida cuyo nombre más se parece al de la línea",
         "url": null
       }
     ],
@@ -3047,7 +3047,7 @@ curl -s "$API/api/estudio/uf"
 
 `GET /api/estudio/precios-publicos`
 
-Códigos NextBrick con precios públicos MINVU/SERVIU. Son respaldo: no entran al cálculo.
+Códigos Brickies con precios públicos MINVU/SERVIU. Son respaldo: no entran al cálculo.
 
 - **Entrada:** nada
 - **Salida (200):** objeto con `codigos`, `nota`
@@ -3074,7 +3074,7 @@ curl -s "$API/api/estudio/precios-publicos"
 
 `GET /api/estudio/precios-publicos/{codigo}`
 
-Rango y fuentes públicas (con URL) de un código NextBrick.
+Rango y fuentes públicas (con URL) de un código Brickies.
 
 - **Entrada:** `codigo` (path, string)
 - **Salida (200):** objeto con `codigo`, `fuentes`, `incluye_proxy`, `max_uf`, `mediana_uf`, `min_uf`, `n`, `nota`, `unidad`

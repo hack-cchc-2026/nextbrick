@@ -180,7 +180,7 @@ def _hoja_resumen(hoja: Worksheet, lic: Json, rk: Json, hallazgos: Sequence[Json
     _anchos(hoja, desde=fila_enc)
     hoja.append([])
     hoja.append(["El monto ajustado suma lo omitido o mal cuantificado según los hallazgos no "
-                 "descartados. NextBrick no adjudica: la decisión es de la persona."])
+                 "descartados. Brickies no adjudica: la decisión es de la persona."])
     hoja.cell(row=hoja.max_row, column=1).font = GRIS
     hoja.append([NOTA_MONEDA_IVA])
     hoja.cell(row=hoja.max_row, column=1).font = GRIS
@@ -261,7 +261,7 @@ def _marcas(hallazgos: Iterable[Json]) -> dict[tuple[str, str], str]:
 
 def _hoja_partidas(hoja: Worksheet, r: Resultado, hallazgos: Sequence[Json]) -> None:
     cotizaciones = r.cotizaciones
-    fijas = ["Código NextBrick", "Descripción", "Unidad", "Cantidad estudio"]
+    fijas = ["Código Brickies", "Descripción", "Unidad", "Cantidad estudio"]
     por_oferente = [f"{c.recepcion.corto} · {campo}" for c in cotizaciones
                     for campo in ("cantidad", "P.U.", "total")]
     _encabezado(hoja, 1, fijas + por_oferente)
