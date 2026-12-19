@@ -302,3 +302,8 @@ details.seccion.cumplen > summary{font-family:var(--texto);font-weight:600;font-
   .lotes{max-height:min(560px,70vh)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+
+/* El logo mira de lado a lado. */
+.logo circle[r="2.1"][fill="#101014"]{animation:logo-ojos 5s ease-in-out infinite}
+@keyframes logo-ojos{0%,12%{transform:translateX(0)}30%,48%{transform:translateX(-2.6px)}66%,88%{transform:translateX(.5px)}100%{transform:translateX(0)}}
+@media (prefers-reduced-motion:reduce){.logo circle[r="2.1"]{animation:none}}
