@@ -113,9 +113,9 @@ def chequeo_uso_llm(cliente: httpx.Client) -> str:
 
 def chequeo_front(cliente: httpx.Client) -> str:
     html = pedir(cliente, "GET", "/").text
-    if 'src="js/app.js"' not in html:
-        raise Falla("la página no trae el script principal js/app.js")
-    return f"{len(html)} bytes, carga js/app.js"
+    if 'src="js/inicio.js"' not in html:
+        raise Falla("la página no trae el script principal js/inicio.js")
+    return f"{len(html)} bytes, carga js/inicio.js"
 
 
 # --- Estudio (pasos 01–06) -----------------------------------------------------------------

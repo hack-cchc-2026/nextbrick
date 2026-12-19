@@ -283,7 +283,7 @@ html,body{height:100dvh}
 /* Menú «⋯»: en escritorio no existe (sus botones se ven como siempre); en teléfono, desplegable. */
 @media (max-width:760px){
   .top>span:last-child{position:relative}
-  /* Sin barra fija (regla de tests/web/recorridos/telefono.mjs): los botones suben porque el título y el personaje se
+  /* Sin barra fija: los botones suben porque el título y el personaje se
      achican y la cabecera ya no ocupa cuatro líneas. */
   .dice h1{font-size:19px;line-height:1.2;margin:6px 0 10px}
   .dice>p{font-size:16px}
