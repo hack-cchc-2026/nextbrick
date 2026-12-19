@@ -32,7 +32,8 @@ import { svg, CUADRILLA, integranteDe } from './personajes.js';
 const VISTO = 'nb.armando.visto.v1';
 const RECORRE = 'nb.armando.recorrido.v2';   // {obra, plan, i, cola, pos, hs, correo, hecho, preset0, presetX, antes}
 const PRESET = 'nb.preset';                  // el criterio de Dell (inicio.js)
-const LOTA = 'licitacion-materiales-proyecto-807-pmu-e-lota-66b9ac';   // id fijo de la obra real (reinicio_demo)
+const LOTA = 'licitacion-materiales-proyecto-807-pmu-e-lota-66b9ac';
+const LOTA_RESPALDO = 'lota-807-respaldo';   // copia ya cargada, por si falla el correo en vivo   // id fijo de la obra real (reinicio_demo)
 const ITEMIZADO = 'Itemizado del estudio';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -617,7 +618,8 @@ async function armarPlan() {
     cots: (k.adjuntos || []).filter(a => /^cotizaci[oó]n/i.test(a.resultado || '') && a.estado === 'cargado').length
   } : null;
   const nombre = l.obra || l.nombre;
-  const obra = { id, nombre, lota: id === LOTA, material: id === LOTA || /\bmateriales?\b/.test(normal(`${l.obra || ''} ${l.nombre || ''}`)),
+  const esLota = id === LOTA || id === LOTA_RESPALDO;   // la que llega por correo o su copia de respaldo: los mismos datos reales
+  const obra = { id, nombre, lota: esLota, material: esLota || /\bmateriales?\b/.test(normal(`${l.obra || ''} ${l.nombre || ''}`)),
     ficticio: !!l.ficticio };
 
   const f = url({ obra: id }), rc = url({ obra: id, etapa: 'recomendacion' }), lt = url({ obra: id, etapa: 'lote' });
