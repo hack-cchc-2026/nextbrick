@@ -9,12 +9,13 @@ su razón: la suite queda verde y el fallo documentado. Regenerar: `scripts/gene
 
 from __future__ import annotations
 
+import time
 from collections.abc import Iterator
 
 import pytest
 from fastapi.testclient import TestClient
 
-from scripts.bordes.corredor import BORDES, Contexto, cargar_casos
+from scripts.bordes.corredor import BORDES, Contexto, cargar_casos, ejecutar
 from scripts.bordes.memoria import (SECRETO, SIN_MODELO, cargar_memoria, cliente_memoria,
                                     preparar_entorno)
 from scripts.bordes.revision import correr_caso
@@ -80,3 +81,18 @@ def test_casos_bien_formados() -> None:
         for paso in caso["pasos"]:
             assert paso.get("archivo") is None or (BORDES / paso["archivo"]).exists(), paso
 
+
+def test_subida_con_200_partidas_y_8_oferentes_no_se_vuelve_lenta(cliente: TestClient) -> None:
+    """Antes, cada subida recalculaba las partidas de todos los oferentes por cada código
+    (`indice.de_los_otros`): la 8.ª oferta de 200 partidas tardaba ~18 s y la 15.ª ~68 s."""
+    caso = next(c for c in CASOS["casos"] if c["id"] == "escala-200-partidas-15-oferentes")
+    ctx = Contexto(cliente, SECRETO)
+    subidas = [p for p in caso["pasos"] if p["accion"] == "subir"][:8]
+    for paso in [p for p in caso["pasos"] if p["accion"] != "subir"][:2] + subidas[:-1]:
+        assert ejecutar(ctx, BORDES, paso, CASOS).status_code in (200, 201)
+    inicio = time.perf_counter()
+    r = ejecutar(ctx, BORDES, subidas[-1], CASOS)
+    segundos = time.perf_counter() - inicio
+    cliente.delete(f"/api/estudio/licitaciones/{ctx.lic_id}")
+    assert r.status_code == 200 and r.json()["partidas_leidas"] == 200
+    assert segundos < 5, f"la 8.ª subida tardó {segundos:.1f} s"
