@@ -257,6 +257,21 @@ def test_importar_csv_con_filas_malas(cliente: TestClient) -> None:
     assert sinonimos["hormigon g25"] == "NB-EST-HOR-025"
 
 
+def test_importar_csv_con_punto_y_coma_y_comas_en_el_nombre(cliente: TestClient) -> None:
+    """Modelado en estudio/ejemplos/reales/1237849-9-LR25: el nombre trae más comas que
+    puntos y comas tiene la fila, y antes la coma ganaba como separador (422)."""
+    nombre = ("Centro comunitario modular de 50 m², terraza de 40 m², accesibilidad universal, "
+              "climatización, baños químicos, mobiliario, red eléctrica e internet")
+    contenido = "Código;Nombre;Unidad;Especialidad;Sinónimos\n" + "".join(
+        f"NB-RL-L42-00{n};{nombre} {n};un;obra-civil;Línea {n}\n" for n in range(1, 4))
+    r = cliente.post(f"{BASE}/catalogo/importar",
+                     files={"archivo": ("catalogo.csv", contenido.encode(), "text/csv")})
+    assert r.status_code == 200, r.text
+    assert r.json()["agregadas"] == 3
+    partidas = {p["codigo"]: p for p in cliente.get(f"{BASE}/catalogo").json()["partidas"]}
+    assert partidas["NB-RL-L42-001"]["nombre"] == f"{nombre} 1"
+
+
 def test_importar_dos_veces_no_duplica(cliente: TestClient) -> None:
     archivo = {"archivo": ("catalogo.csv", CSV_IMPORTACION.encode(), "text/csv")}
     cliente.post(f"{BASE}/catalogo/importar", files=archivo)

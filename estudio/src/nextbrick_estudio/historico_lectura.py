@@ -14,7 +14,7 @@ from collections.abc import Callable, Mapping
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-from nextbrick_estudio.lectura import Grilla, leer_grillas
+from nextbrick_estudio.lectura import Grilla, leer_grillas, separador_csv
 from nextbrick_estudio.numeros import a_numero, normalizar_texto
 from nextbrick_estudio.seguridad_archivos import (MAX_COLUMNAS, ContenidoExcesivo,
                                                   ContenidoInvalido, revisar, tope_filas)
@@ -72,7 +72,12 @@ def _decodificar(contenido: bytes) -> str:
 
 
 def _separador(lineas: list[str]) -> str:
-    """El separador más frecuente en las primeras líneas (`;` gana empates: Excel en Chile)."""
+    """El que da columnas parejas (`lectura.separador_csv`: no se confunde con las comas de
+    una descripción en un CSV con «;»); si ninguno convence, el más frecuente en las primeras
+    líneas (`;` gana empates: Excel en Chile)."""
+    parejo = separador_csv(lineas)
+    if parejo is not None:
+        return parejo
     muestra = "\n".join(lineas[:MAX_FILAS_ENCABEZADO])
     return max(_SEPARADORES, key=muestra.count)
 
