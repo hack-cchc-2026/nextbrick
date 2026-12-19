@@ -9,6 +9,7 @@ import * as api from './api.js';
 import { CUADRILLA, integranteDe, svg } from './personajes.js';
 import { frasesDe } from './frases.js';
 import { evidencia, deDonde } from './evidencia.js';
+import * as monos3d from './monos3d.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -314,26 +315,42 @@ function animarCuadrilla(raiz) {
   const ms = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hace = raiz.querySelector('.en-hace');
   const monos = CUADRILLA.map(c => raiz.querySelector(`[data-m="${c.id}"]`));
-  if (ms) { monos.forEach(m => m.classList.add('l')); hace.textContent = 'Cada integrante revisa una parte; tú decides.'; return () => {}; }
+  /* Los mismos personajes 3D de la escena de carga (monos3d.js); si no hay WebGL quedan los dibujos planos. */
+  const vivos3d = {};
+  monos3d.preparar().then(ok => {
+    if (!ok || !raiz.isConnected) return;
+    CUADRILLA.forEach((c, k) => {
+      try { const m = monos3d.montar(monos[k], c.id, { trota: true }); if (m) { vivos3d[c.id] = m; m.estado(estado(monos[k])); } }
+      catch (e) { console.warn(`${c.nombre} sigue en plano en la entrada.`, e); }
+    });
+  }, () => {});
+  const estado = el => el.classList.contains('t') ? 'trabaja' : el.classList.contains('l') ? 'listo' : 'espera';
+  const marcar = (k, e) => {
+    monos[k].classList.remove('t', 'l');
+    if (e !== 'espera') monos[k].classList.add(e === 'trabaja' ? 't' : 'l');
+    vivos3d[CUADRILLA[k].id]?.estado(e);
+  };
+  const destruir3d = () => Object.values(vivos3d).forEach(m => { try { m.destruir(); } catch { /* sigue */ } });
+  if (ms) { CUADRILLA.forEach((c, k) => marcar(k, 'listo')); hace.textContent = 'Cada integrante revisa una parte; tú decides.'; return destruir3d; }
   let vivo = true, t = [];
   const esperar = n => new Promise(r => t.push(setTimeout(r, n)));
   (async () => {
     while (vivo) {
-      monos.forEach(m => m.classList.remove('t', 'l'));
+      CUADRILLA.forEach((c, k) => marcar(k, 'espera'));
       hace.textContent = 'Nadie tuvo que pedírselo.';
       await esperar(900);
       for (const [k, c] of CUADRILLA.entries()) {
         if (!vivo) return;
-        monos[k].classList.add('t');
+        marcar(k, 'trabaja');
         hace.textContent = `${c.nombre}: ${String(c.haciendo || c.rol).toLowerCase()}…`;
         await esperar(700);
-        monos[k].classList.replace('t', 'l');
+        marcar(k, 'listo');
       }
       hace.textContent = 'Listo. Te esperan las decisiones que solo tú puedes tomar.';
       await esperar(3200);
     }
   })();
-  return () => { vivo = false; t.forEach(clearTimeout); };
+  return () => { vivo = false; t.forEach(clearTimeout); destruir3d(); };
 }
 
 function entrada(mostrar) {
