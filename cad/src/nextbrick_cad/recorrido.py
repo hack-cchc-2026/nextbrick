@@ -992,6 +992,7 @@ def generar_recorrido(datos: Datos, salida: str | Path | None = None, *, modo: s
         raise ValueError("modo debe ser «estatico» o «api»")
     D = datos_recorrido(datos)
     D["galeria"] = f"{base_api}/demo" if modo == "api" else "index.html"
+    D["match"] = f"{base_api}/match" if modo == "api" else "match.html"
     D["modo"] = modo
     css = (ACTIVOS / "recorrido.css").read_text(encoding="utf-8")
     js = (ACTIVOS / "recorrido.js").read_text(encoding="utf-8")

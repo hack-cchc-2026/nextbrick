@@ -793,6 +793,7 @@ def generar_demo(datos: Datos, salida: str | Path | None = None, *, modo: str = 
         f'<template id="svg__{_e(clave)}__{vista}">{svg}</template>\n'
         for clave, por_vista in sorted(svgs.items()) for vista, svg in sorted(por_vista.items())
     )
+    enlace_match = _e(f"{base_api.rstrip('/')}/match" if modo == "api" else "match.html")
     pagina = f"""<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -805,7 +806,8 @@ def generar_demo(datos: Datos, salida: str | Path | None = None, *, modo: str = 
 <body>
 <main>
 <header><h1>VIT en el lote</h1>
-<p class="suave">¿Cabe esta vivienda industrializada en este terreno? Galería del motor de NextBrick (Hack CChC 2026).</p></header>
+<p class="suave">¿Cabe esta vivienda industrializada en este terreno? Galería del motor de NextBrick (Hack CChC 2026).</p>
+<p class="suave"><a href="{enlace_match}">¿En qué lote cabe esta casa? (match casa ↔ lote, mover la casa y abrir en AutoCAD)</a></p></header>
 {_intro(glos, modo)}
 {_leyenda(datos, celdas, glos)}
 {_matriz(datos, celdas)}

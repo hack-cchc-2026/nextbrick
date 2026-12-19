@@ -427,6 +427,7 @@
     if (!caja) return;
     const h = [];
     if (D.dxf && D.dxf.b64) h.push(`<button type="button" class="accion primario" id="bajar-dxf">⤓ Descargar el DXF <small>${esc(D.dxf.nombre)}</small></button>`);
+    if (D.match) h.push(`<a class="accion" href="${esc(D.match)}">⇄ Buscar lote para una casa <small>la casa en cada lote, con el puente de AutoCAD</small></a>`);
     h.push(`<a class="accion" href="${esc(D.galeria)}">▦ Abrir la galería <small>todas las VIT en todos los lotes</small></a>`);
     h.push('<button type="button" class="accion" id="otra-vez">↺ Ver el recorrido otra vez <small>(tecla R)</small></button>');
     caja.innerHTML = h.join('');

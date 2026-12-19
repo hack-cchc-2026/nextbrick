@@ -21,6 +21,7 @@ cd cad
 uv sync                                   # 1. instalar (Python ≥ 3.11)
 uv run nextbrick-cad demo                 # 2. galería: abre demo/salida/index.html en el navegador
 uv run nextbrick-cad recorrido            #    recorrido guiado: abre demo/salida/recorrido.html
+uv run nextbrick-cad match                #    ¿en qué lote cabe esta casa?: abre demo/salida/match.html
 uv run nextbrick-cad verificar --vit baumax-pequeno-condominio-3p --lote puerto-varas-01 \
     --regimen ambos --salida salida/      # 3. un caso: resultado.json, planos SVG (planta y 3D) y DXF
 uv run nextbrick-cad sugerir --vit baumax-pequeno-condominio-3p --lote el-quisco-01 --regimen ambos
@@ -120,6 +121,45 @@ objeto `Puente` de `activos_recorrido/recorrido.js`, para ajustarlo en un solo l
 El puente debe responder CORS (`Access-Control-Allow-Origin`, y `Access-Control-Allow-Headers: Content-Type`
 para el `OPTIONS` del POST; si la página se sirve por https, también `Access-Control-Allow-Private-Network: true`).
 Para probar con otro puerto: `recorrido.html?puente=http://127.0.0.1:8799` (solo acepta 127.0.0.1 o localhost).
+
+## Match casa ↔ lote: «¿en qué lote cabe esta casa?»
+
+`uv run nextbrick-cad match` escribe `demo/salida/match.html` (≈ 1,6 MB, sin internet ni servidor) y los DXF en
+`demo/salida/dxf/`; también se sirve en `GET /api/cad/match`. La galería y el último paso del recorrido la
+enlazan. Tres columnas:
+
+- **La casa**: «Pequeño Condominio 3 pisos» (Baumax) viene elegida y destacada, con sus cifras (pisos, altura,
+  viviendas, superficie, huella, sistema) y la fuente de su aprobación; se puede cambiar a cualquiera de las 5 VIT.
+- **Los lotes**: primero los 14 polígonos de proyectos Minvu (geoide), después los 4 sitios mapeados en
+  OpenStreetMap y al final los lotes ficticios; cada fila con su origen, comuna, zona, superficie y un semáforo
+  por régimen (norma general y art. 6.2.9). Filtros: comuna, «solo reales» y buscar.
+- **El lote elegido**: el veredicto grande en los dos regímenes; lo que falla o falta confirmar, una línea por
+  chequeo (cifra contra límite, con su fuente; «sin dato» cuando falta); «N chequeos cumplen» desplegable; los
+  complementos con su costo y la etiqueta de precios (de ejemplo o reales, según `fuente_precios`); lo que el
+  motor no revisa; planta y 3D con el entorno de OSM; descarga del DXF.
+
+**Mover la casa** (con la API): flechas izquierda, derecha, fondo y calle (paso de 0,5 a 5 m), girar 15°,
+«★ mejor posición» (`POST /emplazar/sugerir`) y «motor» (volver a donde la ubica el motor). Cada clic vuelve a
+preguntarle al motor (`POST /verificar` con la posición) y la casa se anima a su nuevo lugar. Abierta como
+archivo, la página muestra lo que el motor calculó al generarla y deja las flechas apagadas con una nota.
+
+Enlaces directos: `?vit=…&lote=…&regimen=general|art_6_2_9`; con `&licitacion=…&preset=…` la página los pasa a
+la API (precios y región de la licitación) y muestra la línea de la licitación arriba.
+
+**AutoCAD.** Arriba, el estado del puente local (`http://127.0.0.1:8765`, en una sola constante: `PUENTE` de
+`match.py`; `?puente=http://127.0.0.1:PUERTO` para probar, solo 127.0.0.1 o localhost). «Abrir en AutoCAD»:
+
+- si AutoCAD está cargado y escuchando (NBESCUCHA), `POST /autocad/dibujar` y espera el pedido
+  (`GET /autocad/pendiente/{id}`), mostrando la instrucción del puente;
+- si no, abre en otra pestaña el enlace `GET /autocad/abrir?vit=…&lote=…&regimen=…[&posicion=x,y,giro]
+  [&licitacion=…&preset=…][&volver=<esta página>]`, que abre AutoCAD si está cerrado o deja el pedido;
+- si el puente es antiguo (sin `/autocad/abrir`: 404), usa el `POST` sin decir nada.
+
+Debajo del botón va el enlace en texto, con «Copiar enlace» (sirve para un correo o una presentación). «AutoCAD
+muestra ahora: …» dice qué dibujó AutoCAD por última vez, con «Traer lo que está en AutoCAD». Si AutoCAD muestra
+la misma casa en el mismo lote, las flechas también la mueven allá (`POST /autocad/mover` con `{direccion,
+metros}` o `{mejor: true}`); un puente sin esa ruta (404) simplemente no lo ofrece. Con el puente apagado, todo lo
+demás funciona y arriba dice «AutoCAD: puente apagado».
 
 ## Entorno de OpenStreetMap bajo cada dibujo
 
@@ -221,6 +261,7 @@ nada a disco.
 | `GET /casos` | el motor contra los casos calculados a mano (404 si no hay archivo de casos) |
 | `GET /demo` | la galería HTML; pide el detalle de cada casilla a esta misma API |
 | `GET /recorrido` | el recorrido guiado (HTML autocontenido); su enlace a la galería apunta a `GET /demo` de esta API |
+| `GET /match` | «¿en qué lote cabe esta casa?» (HTML autocontenido); mueve la casa con `POST /verificar` y `/emplazar/sugerir` de esta API; acepta `?vit=&lote=&regimen=&licitacion=&preset=` |
 
 `POST /verificar`, `/emplazar/sugerir`, `/comparar` y `GET /svg`, `/dxf` aceptan además `licitacion` y
 `preset` (en el cuerpo o como parámetro): ver «Partir de lo adjudicado».
