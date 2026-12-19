@@ -45,7 +45,7 @@ Lo mínimo para TODO caso, además de lo de la tabla: nunca un 5xx; si se rechaz
 | `excel-con-contrasena` | Excel protegido con contraseña | 400 que diga que el Excel tiene contraseña y hay que quitarla. | sí |
 | `excel-combinadas-encabezado-fila-7` | Excel con celdas combinadas y encabezado de dos niveles en la fila 7 | Encuentra el encabezado en la fila 7 («Precio» combinado sobre Unitario y Total) y lee las 19 partidas. | sí |
 | `excel-buena-en-tercera-hoja` | Excel de 3 hojas: la tabla está en la tercera | Ignora Portada y Resumen y lee la hoja Detalle. | sí |
-| `excel-antiguo-xls` | Excel 97-2003 (.xls) | 400 en español que pida guardarlo como .xlsx. | sí |
+| `excel-antiguo-xls` | Excel 97-2003 (.xls) | Se lee como un .xlsx: las 19 partidas. | sí |
 | `csv-latin1` | CSV en latin-1 (Excel de Windows) | Se lee igual que en UTF-8: tildes bien, sin códigos dudosos. | sí |
 | `csv-bom` | CSV UTF-8 con BOM | El BOM no rompe el encabezado. | sí |
 | `csv-coma-decimal` | CSV con «;» y coma decimal (1.234,56) | Formato chileno: se lee entero. | sí |

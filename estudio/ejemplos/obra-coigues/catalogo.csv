@@ -1,0 +1,8 @@
+Código;Nombre;Unidad;Especialidad;Sinónimos
+NB-CLI-CAL-008;Calefactor a pellet 8 kW con ducto de evacuación;un;climatizacion;Estufa a pellet 8 kW + kit de ducto
+NB-CLI-VEN-001;Extractor de baño y cocina con ducto a la cubierta;un;climatizacion;Extractor forzado baño/cocina con ducto
+NB-CLI-AIS-160;Aislación térmica de cielo, lana mineral 160 mm;m2;climatizacion;Lana mineral 160 mm en entretecho
+NB-CLI-EIF-050;Sistema EIFS 50 mm en muros perimetrales;m2;climatizacion;Revestimiento EIFS e=50 mm muros exteriores
+NB-CLI-VTP-001;Ventana termopanel de PVC (suministro e instalación);m2;climatizacion;Ventanas PVC con DVH instaladas
+NB-CLI-HER-001;Sellos de infiltración y prueba de hermeticidad por vivienda;un;climatizacion;Sellado de infiltraciones + blower door por depto
+NB-CLI-TER-001;Termostato programable y puesta en marcha;un;climatizacion;Termostato programable con puesta en marcha

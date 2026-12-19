@@ -1,0 +1,125 @@
+{
+  "nota": "Obra de demo Los Coigües (FICTICIA). La carga scripts/cargar_obra_coigues.py.",
+  "uf_generacion": 41574.08,
+  "nombre": "Climatización y envolvente térmica · Conjunto Los Coigües",
+  "obra": "Conjunto Habitacional Los Coigües (Nueva Imperial)",
+  "region": "09",
+  "especialidad": "climatizacion",
+  "criterio_mandante": "equilibrado",
+  "marca_licitacion": "{{LICITACION_ID}}",
+  "ofertas": [
+    {
+      "clave": "A",
+      "archivo": "cot-a-climatermica-cautin.xlsx",
+      "oferente": "Climatérmica Cautín SpA",
+      "rut": "76.418.235-9",
+      "contacto": "ventas@climatermicacautin.example",
+      "formato": "xlsx-estandar",
+      "por_correo": false,
+      "correo": null,
+      "neto_clp_esperado": 240649986,
+      "espera": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RES-RET-000"
+        },
+        {
+          "tipo": "exclusion",
+          "codigo": "NB-RES-RET-000"
+        },
+        {
+          "tipo": "validez_corta",
+          "codigo": null
+        },
+        {
+          "tipo": "anticipo_alto",
+          "codigo": null
+        },
+        {
+          "tipo": "ficha_proveedor",
+          "codigo": null
+        }
+      ]
+    },
+    {
+      "clave": "B",
+      "archivo": "cot-b-termica-llaima.csv",
+      "oferente": "Térmica Llaima Ltda.",
+      "rut": "77.562.104-4",
+      "contacto": "cotizaciones@termicallaima.example",
+      "formato": "csv-puntoycoma",
+      "por_correo": false,
+      "correo": null,
+      "neto_clp_esperado": 282395785,
+      "espera": [
+        {
+          "tipo": "iva_o_moneda",
+          "codigo": null
+        }
+      ]
+    },
+    {
+      "clave": "C",
+      "archivo": "cot-c-aislaciones-nielol-uf.xlsx",
+      "oferente": "Aislaciones Ñielol SpA",
+      "rut": "76.935.417-4",
+      "contacto": "ventas@aislacionesnielol.example",
+      "formato": "xlsx-uf",
+      "por_correo": true,
+      "correo": "correo-c.json",
+      "neto_clp_esperado": 255170894,
+      "espera": [
+        {
+          "tipo": "iva_o_moneda",
+          "codigo": null
+        },
+        {
+          "tipo": "ficha_proveedor",
+          "codigo": null
+        }
+      ]
+    },
+    {
+      "clave": "D",
+      "archivo": "cot-d-ventanas-imperial.xlsx",
+      "oferente": "Ventanas y Climas del Imperial Ltda.",
+      "rut": "77.840.926-7",
+      "contacto": "presupuestos@ventanasimperial.example",
+      "formato": "xlsx-estandar",
+      "por_correo": true,
+      "correo": "correo-d.json",
+      "neto_clp_esperado": 335359316,
+      "espera": [
+        {
+          "tipo": "precio_fuera_de_rango",
+          "codigo": "NB-CLI-VTP-001"
+        },
+        {
+          "tipo": "global_sin_desglose",
+          "codigo": "NB-CLI-HER-001"
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "codigo": null
+        }
+      ]
+    },
+    {
+      "clave": "E",
+      "archivo": "cot-e-envolventes-tolten.pdf",
+      "oferente": "Envolventes Toltén SpA",
+      "rut": "76.207.358-7",
+      "contacto": "contacto@envolventestolten.example",
+      "formato": "pdf",
+      "por_correo": false,
+      "correo": null,
+      "neto_clp_esperado": 237466878,
+      "espera": [
+        {
+          "tipo": "cantidad_baja",
+          "codigo": "NB-CLI-EIF-050"
+        }
+      ]
+    }
+  ]
+}
