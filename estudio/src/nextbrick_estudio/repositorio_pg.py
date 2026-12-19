@@ -482,6 +482,14 @@ class RepositorioPostgres:
             ).fetchone()
         return MappingProxyType(fila[0]) if fila else None
 
+    def corridas(self, licitacion_id: str) -> tuple[Mapping[str, Any], ...]:
+        with self._conexion() as conexion:
+            filas = conexion.execute(
+                "SELECT datos FROM estudio_corridas WHERE licitacion_id = %s "
+                "ORDER BY creado_en", (licitacion_id,),
+            ).fetchall()
+        return tuple(MappingProxyType(f[0]) for f in filas)
+
     # --- cotizaciones subidas desde la web ------------------------------------
 
     def cotizaciones_subidas(self, licitacion_id: str) -> tuple[Mapping[str, Any], ...]:
