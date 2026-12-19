@@ -53,6 +53,8 @@ body.espera3d .mono>svg,body.espera3d .muelle svg{visibility:hidden}
 .lado:has(.como:not([hidden])){position:static;height:auto;min-height:calc(100cqh - 28px)}
 .como b{display:block;font-weight:600}
 .como small{display:block;margin-top:4px;color:var(--suave)}
+/* la copia de la licitación (js/respaldo.js): la descarga se ve como los botones del panel */
+.como a{color:var(--suave);text-decoration:underline;text-underline-offset:2px}
 /* Los personajes están parados: el respaldo plano respira y trota en el lugar, nunca flota ni salta. */
 @keyframes respira{50%{transform:scale(1.012,.985)}}
 /* Aire bajo lo último de la escena: que el botón final no quede pegado al muelle. */

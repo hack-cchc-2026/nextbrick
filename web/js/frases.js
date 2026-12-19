@@ -41,7 +41,7 @@ const UNIDADES = {
 };
 const unidades = (u, n) => (UNIDADES[u] ? UNIDADES[u][n === 1 ? 0 : 1] : u);
 const unaUnidad = u => (UNIDADES[u] ? UNIDADES[u][0] : u);
-const porUnidad = u => (UNIDADES[u] ? UNIDADES[u][2] : `por ${u}`);
+export const porUnidad = u => (UNIDADES[u] ? UNIDADES[u][2] : `por ${u}`);
 const unos = u => (UNIDADES[u]?.[2].startsWith('la ') ? 'unas' : 'unos');   // «unas 2 unidades», «unos 120 metros»
 
 const PALABRAS = ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'];
