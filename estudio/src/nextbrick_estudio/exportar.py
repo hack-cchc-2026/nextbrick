@@ -30,6 +30,7 @@ MIME_XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 FMT_CLP = '"$" #,##0'
 FMT_CANT = "#,##0.##"
 FMT_PCT = "0%"
+FMT_PCT1 = "0.0%"
 NEGRITA = Font(bold=True)
 GRIS = Font(italic=True, color="666666")
 RELLENO_OMISION = PatternFill("solid", start_color="F8D7DA")
@@ -64,10 +65,13 @@ def cuadro_xlsx(servicio: Servicio, licitacion_id: str, criterio: str) -> bytes:
     hallazgos = servicio.hallazgos(licitacion_id)
     r = servicio.resultado(licitacion_id)
     es_respaldo = r.uf == uf_respaldo(servicio.recursos.config.uf)
+    pp = servicio.presupuesto(licitacion_id)
 
     libro = Workbook()
     _hoja_resumen(libro.active, lic, rk, hallazgos, criterio, es_respaldo)
+    _presupuesto_resumen(libro.active, rk, pp)
     _hoja_partidas(libro.create_sheet("Partidas"), r, hallazgos)
+    _presupuesto_partidas(libro["Partidas"], r, pp)
     _hoja_hallazgos(libro.create_sheet("Hallazgos"), hallazgos,
                     respuesta_oferente.estados(servicio.repo, licitacion_id))
     if lic["ficticio"]:
@@ -142,6 +146,40 @@ def _hoja_resumen(hoja: Worksheet, lic: Json, rk: Json, hallazgos: Sequence[Json
     hoja.cell(row=hoja.max_row, column=1).font = GRIS
 
 
+def _pct(valor: float | None) -> float | None:
+    return None if valor is None else valor / 100
+
+
+def _presupuesto_resumen(hoja: Worksheet, rk: Json, pp: Json) -> None:
+    """Columnas nuevas al final de la tabla del ranking: diferencia contra el presupuesto."""
+    fila_enc = next((c.row for c in hoja["B"] if c.value == "Oferente"), None)
+    if fila_enc is None:
+        return
+    col = max(c.column for c in hoja[fila_enc] if c.value is not None) + 1
+    for i, titulo in enumerate(("Dif. vs presupuesto $", "Dif. vs presupuesto %")):
+        celda = hoja.cell(row=fila_enc, column=col + i, value=titulo)
+        celda.font, celda.fill = NEGRITA, RELLENO_ENCABEZADO
+        celda.alignment = Alignment(wrap_text=True, vertical="center")
+    por_oferente = {o["oferente"]: o for o in pp["oferentes"]}
+    for n, o in enumerate(rk["oferentes"], start=fila_enc + 1):
+        vs = (por_oferente.get(o["oferente"]) or {}).get("vs_presupuesto")
+        hoja.cell(row=n, column=col, value=vs["diferencia_clp"] if vs else None
+                  ).number_format = FMT_CLP
+        hoja.cell(row=n, column=col + 1, value=_pct(vs["diferencia_pct"]) if vs else None
+                  ).number_format = FMT_PCT1
+    hoja.append([])
+    if pp["total"] is None:
+        hoja.append(["Presupuesto del estudio", "Sin presupuesto cargado"])
+    else:
+        marca = " (FICTICIO, demo)" if pp["ficticio"] else ""
+        hoja.append(["Presupuesto del estudio", pp["total"], f"origen: {pp['origen']}{marca}"])
+        hoja.cell(row=hoja.max_row, column=2).number_format = FMT_CLP
+    hoja.cell(row=hoja.max_row, column=1).font = NEGRITA
+    for a in pp["alertas_presupuesto"]:
+        hoja.append(["Alerta de presupuesto", a["mensaje"]])
+        hoja.cell(row=hoja.max_row, column=1).font = NEGRITA
+
+
 # --- Partidas ------------------------------------------------------------------------------
 
 def _marcas(hallazgos: Iterable[Json]) -> dict[tuple[str, str], str]:
@@ -200,6 +238,35 @@ def _hoja_partidas(hoja: Worksheet, r: Resultado, hallazgos: Sequence[Json]) -> 
     hoja.append(["Leyenda: rojo = omisión; amarillo = diferencia de cantidad, precio o partida "
                  "dudosa (hallazgos no descartados)."])
     hoja.cell(row=hoja.max_row, column=1).font = GRIS
+
+
+def _presupuesto_partidas(hoja: Worksheet, r: Resultado, pp: Json) -> None:
+    """Columnas nuevas al final: P.U. y total del presupuesto y la desviación de cada oferente."""
+    col = 4 + 3 * len(r.cotizaciones) + 1
+    titulos = ["P.U. presupuesto", "Total presupuesto"] + [
+        f"{c.recepcion.corto} · vs presupuesto %" for c in r.cotizaciones]
+    for i, titulo in enumerate(titulos):
+        celda = hoja.cell(row=1, column=col + i, value=titulo)
+        celda.font, celda.fill = NEGRITA, RELLENO_ENCABEZADO
+        celda.alignment = Alignment(wrap_text=True, vertical="center")
+    por_codigo = {p["codigo"]: p for p in pp["partidas"]}
+    for fila in hoja.iter_rows(min_row=2):
+        p = por_codigo.get(fila[0].value)
+        if p is None:
+            if fila[1].value == "Neto ofertado" and pp["total"] is not None:
+                celda = hoja.cell(row=fila[0].row, column=col + 1, value=pp["total"])
+                celda.number_format, celda.font = FMT_CLP, NEGRITA
+            continue
+        n = fila[0].row
+        hoja.cell(row=n, column=col, value=p["pu_estimado_clp"]).number_format = FMT_CLP
+        hoja.cell(row=n, column=col + 1, value=p["total_estimado_clp"]).number_format = FMT_CLP
+        desv = {o["oferente"]: o["desviacion_pct"] for o in p["oferentes"]}
+        for i, c in enumerate(r.cotizaciones):
+            hoja.cell(row=n, column=col + 2 + i, value=_pct(desv.get(c.oferente))
+                      ).number_format = FMT_PCT1
+    if pp["ficticio"]:
+        hoja.append(["Presupuesto FICTICIO de la demo (mediana del histórico demo × cantidad)."])
+        hoja.cell(row=hoja.max_row, column=1).font = GRIS
 
 
 def _fila_totales(hoja: Worksheet, cotizaciones: Sequence[Any], n_fijas: int) -> None:

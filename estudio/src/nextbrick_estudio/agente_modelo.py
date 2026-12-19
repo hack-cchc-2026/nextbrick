@@ -8,10 +8,15 @@ El loop vive en `agente`; aquí solo se traduce al formato de cada SDK.
     `previous_response_id`; cada resultado vuelve como ítem `function_call_output`.
   - Anthropic: `messages.create` con `tools`; el turno del asistente se reenvía tal cual y los
     resultados vuelven como bloques `tool_result` en un mensaje `user`.
+
+`con_esfuerzo` devuelve una copia del motor que razona menos (la corrida enfocada que dispara
+una subida). Si el modelo rechaza ese esfuerzo (400), el motor vuelve al de siempre y reintenta
+una vez.
 """
 
 from __future__ import annotations
 
+import copy
 import json
 import logging
 import os
@@ -25,6 +30,9 @@ from nextbrick_estudio.llm_fallas import timeout_s
 logger = logging.getLogger("nextbrick.estudio.agente")
 
 MAX_TOKENS_TURNO = 2500
+ESFUERZO_OPENAI = "low"
+ESFUERZO_FOCO_OPENAI = "minimal"
+ESFUERZO_FOCO_ANTHROPIC = "low"  # sin esfuerzo explícito, Anthropic usa el suyo por defecto
 
 
 @dataclass(frozen=True)
@@ -65,6 +73,32 @@ def _json(resultado: dict[str, Any]) -> str:
     return json.dumps(resultado, ensure_ascii=False, default=str)
 
 
+def _rechaza_esfuerzo(error: Exception) -> bool:
+    """400 del proveedor que menciona el esfuerzo de razonamiento (el modelo no lo soporta)."""
+    texto = str(error).lower()
+    return getattr(error, "status_code", None) == 400 and ("effort" in texto
+                                                          or "reasoning" in texto)
+
+
+def _con_esfuerzo(motor: Any, esfuerzo: str | None) -> Any:
+    copia = copy.copy(motor)
+    copia._esfuerzo = esfuerzo
+    return copia
+
+
+def _llamar_con_respaldo(motor: Any, llamar: Any, respaldo: str | None) -> Any:
+    """Llama con el esfuerzo del motor; si el modelo lo rechaza, queda en `respaldo`."""
+    try:
+        return llamar(motor._esfuerzo)
+    except Exception as e:
+        if motor._esfuerzo == respaldo or not _rechaza_esfuerzo(e):
+            raise
+        logger.warning("El modelo no acepta el esfuerzo %s; sigue con %s", motor._esfuerzo,
+                       respaldo)
+        motor._esfuerzo = respaldo
+        return llamar(respaldo)
+
+
 class MotorOpenAI:
     proveedor = "openai"
 
@@ -77,6 +111,14 @@ class MotorOpenAI:
         self._tools = [{"type": "function", "name": h["name"], "description": h["description"],
                         "parameters": h["parameters"], "strict": True} for h in herramientas]
         self._anterior: str | None = None
+        self._esfuerzo: str | None = ESFUERZO_OPENAI
+
+    @property
+    def esfuerzo(self) -> str | None:
+        return self._esfuerzo
+
+    def con_esfuerzo(self, esfuerzo: str | None = ESFUERZO_FOCO_OPENAI) -> MotorOpenAI:
+        return _con_esfuerzo(self, esfuerzo)
 
     def turno(self, resultados: list[tuple[Llamada, dict[str, Any]]], timeout: float) -> Turno:
         if self._anterior is None:
@@ -85,9 +127,11 @@ class MotorOpenAI:
             entrada = [{"type": "function_call_output", "call_id": ll.id, "output": _json(res)}
                        for ll, res in resultados]
         extra = {"previous_response_id": self._anterior} if self._anterior else {}
-        r = self._cliente.with_options(timeout=timeout).responses.create(
-            model=self.modelo, instructions=self._system, input=entrada, tools=self._tools,
-            reasoning={"effort": "low"}, max_output_tokens=MAX_TOKENS_TURNO, **extra)
+        r = _llamar_con_respaldo(self, lambda esfuerzo: self._cliente.with_options(
+            timeout=timeout).responses.create(
+                model=self.modelo, instructions=self._system, input=entrada, tools=self._tools,
+                parallel_tool_calls=True, reasoning={"effort": esfuerzo},
+                max_output_tokens=MAX_TOKENS_TURNO, **extra), ESFUERZO_OPENAI)
         costo.registrar(self.modelo, costo.tokens_openai(r))
         self._anterior = r.id
         llamadas = tuple(Llamada(o.call_id, o.name, _argumentos(o.arguments))
@@ -106,6 +150,14 @@ class MotorAnthropic:
         self._tools = [{"name": h["name"], "description": h["description"],
                         "input_schema": h["parameters"], "strict": True} for h in herramientas]
         self._mensajes: list[dict[str, Any]] = [{"role": "user", "content": pedido}]
+        self._esfuerzo: str | None = None
+
+    @property
+    def esfuerzo(self) -> str | None:
+        return self._esfuerzo
+
+    def con_esfuerzo(self, esfuerzo: str | None = ESFUERZO_FOCO_ANTHROPIC) -> MotorAnthropic:
+        return _con_esfuerzo(self, esfuerzo)
 
     def turno(self, resultados: list[tuple[Llamada, dict[str, Any]]], timeout: float) -> Turno:
         mensajes = self._mensajes
@@ -113,9 +165,11 @@ class MotorAnthropic:
             bloques = [{"type": "tool_result", "tool_use_id": ll.id, "content": _json(res)}
                        for ll, res in resultados]
             mensajes = [*mensajes, {"role": "user", "content": bloques}]
-        r = self._cliente.with_options(timeout=timeout).messages.create(
-            model=self.modelo, max_tokens=MAX_TOKENS_TURNO, system=self._system,
-            tools=self._tools, messages=mensajes)
+        r = _llamar_con_respaldo(self, lambda esfuerzo: self._cliente.with_options(
+            timeout=timeout).messages.create(
+                model=self.modelo, max_tokens=MAX_TOKENS_TURNO, system=self._system,
+                tools=self._tools, messages=mensajes,
+                **({"output_config": {"effort": esfuerzo}} if esfuerzo else {})), None)
         costo.registrar(self.modelo, costo.tokens_anthropic(r))
         self._mensajes = [*mensajes, {"role": "assistant", "content": r.content}]
         texto = " ".join(b.text for b in r.content if getattr(b, "type", None) == "text")

@@ -18,13 +18,16 @@ Rutas (contrato en `web/js/api.js`):
                                                y cotizaciones subidas (demo)
   POST /licitaciones/{id}/cotizaciones         multipart `archivo` (xlsx/csv/pdf, máx. 5 MB) y
                                                `oferente`: la lee, la suma (o reemplaza la del
-                                               mismo oferente) y corre el agente (máx. 3/min/IP)
+                                               mismo oferente) y corre el agente enfocado en esa
+                                               cotización (máx. 3/min/IP)
   POST /licitaciones/{id}/agente?nueva=1       corre el agente con herramientas (sin `nueva`
                                                devuelve la corrida guardada; nueva: máx. 3/min/IP)
   GET  /licitaciones/{id}/agente               última corrida del agente (404 si no hay)
   GET  /licitaciones/{id}/cuadro.xlsx?criterio=  cuadro comparativo en Excel (Resumen, Partidas,
                                                Hallazgos) para adjuntar a la adjudicación
   GET  /licitaciones/{id}/informe.pdf?criterio=  informe de adjudicación en PDF para firmar
+  GET|PUT /licitaciones/{id}/presupuesto      ofertas contra el presupuesto del estudio (ver
+                                               `api_presupuesto`)
   GET  /licitaciones/{id}/contexto-cad         contrato con la extensión CAD (pasos 07–10)
   GET  /precios-publicos                       códigos NB con precios públicos MINVU/SERVIU
   GET  /precios-publicos/{codigo}              rango y fuentes públicas de un código (respaldo)
@@ -52,6 +55,7 @@ from pydantic import BaseModel
 from nextbrick_estudio import (agente, api_consultas, auditoria, carga_cotizacion, costo, exportar,
                                gasto, informe, ingesta_api, licitaciones_creadas, precios_publicos,
                                respuesta_oferente, subida)
+from nextbrick_estudio import api_presupuesto
 from nextbrick_estudio.agente import FabricaMotor
 from nextbrick_estudio.agente_modelo import crear_motor
 from nextbrick_estudio.api_auditoria import crear_router_auditoria
@@ -273,6 +277,7 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
 
     api_consultas.agregar_rutas(router, obtener, llm_respuestas,
                                 limite_respuestas or LimitePorIP())
+    api_presupuesto.agregar_rutas(router, obtener)
 
     @router.post("/hallazgos/{hallazgo_id}/decision")
     def post_decision(hallazgo_id: str, cuerpo: CuerpoDecision,

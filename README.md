@@ -32,14 +32,17 @@ El agente decide solo qué revisar: usa herramientas (leer, comparar, consultar 
 | Motor de estudio, pasos 01–06 | En producción, con base de datos (Neon). Dos licitaciones de demo: `mirador-sanitarias` y `alto-maule-electricas` (`GET /api/estudio/licitaciones`) | #5, #19, #32 |
 | Crear y borrar licitaciones con su itemizado (`POST/GET/DELETE /api/estudio/licitaciones`; ejemplo en `estudio/ejemplos/itemizado-ejemplo.csv`) | En producción (API); sin pantalla | #39 |
 | Informe de adjudicación en PDF: ranking, por qué la más barata no quedó primera, hallazgos con la decisión de la persona y bitácora del agente (`GET …/informe.pdf?criterio=`) | En producción, con botón en Dell | #40, #50 |
-| Auditoría de quién decidió qué y administración de sinónimos aprendidos | En `main` (API) | #43 |
+| Auditoría de quién decidió qué y administración de sinónimos aprendidos | En producción, con pantalla con Archi (línea de tiempo en frases, desde Dell y la cabecera) | #43, #55, #59 |
+| Cierre de contrato (paso 11): monto final, aumentos y atraso del adjudicado alimentan la ficha del proveedor y el histórico de precios | En `main` (API) | #61 |
+| Ingesta de cotizaciones por correo: webhook protegido con secreto, bandeja y asignación a licitación | En producción, cerrada (503 «no configurada») hasta configurar el secreto | #56 |
+| Si el modelo falla, la app sigue: corte a los 12 s, un reintento, cortacircuito y `aviso_modelo`; `llm_estado` en `/api/salud` | En producción. Para la demo conviene subir Excel o CSV, no PDF escaneado | #55 |
 | Subir una cotización (xlsx, csv o pdf) a una licitación y que el agente la revise al llegar (`POST …/licitaciones/{id}/cotizaciones`; ejemplo en `estudio/ejemplos/`) | En producción, con pantalla «Sumar una cotización» | #28, #49 |
 | Cuadro comparativo en Excel, con hojas de resumen, partidas y hallazgos (`GET …/licitaciones/{id}/cuadro.xlsx?criterio=`) | En producción, con botón en Dell | #31, #45 |
 | Monitoreo: `metricas_hoy` en `/api/salud` (requests, errores 5xx, rutas lentas), cabecera `X-Duracion-ms` y prueba de humo post-deploy (`scripts/humo.py`) | En producción | #36, #38 |
 | Cerrar la consulta al oferente: marcarla enviada a mano y registrar su respuesta, con el hallazgo y el ranking antes y después (`POST …/hallazgos/{hid}/consulta/enviada` y `…/respuesta`) | En producción (API); pantalla en curso | #44 |
 | Tokens y costo estimado del modelo en `/api/salud`; adjudicación en `contexto-cad` para que Cady parta de lo adjudicado | En `main` | #48, #52 |
 | Cargar el histórico de la empresa (precios pagados y fichas de proveedores) | En `main` (API); pantalla en curso | #42 |
-| En curso: cierre de contrato (paso 11), oferentes invitados y plazos, ingesta por correo (`nico/*`); Cady desde la licitación adjudicada (`vicente/cad-desde-adjudicado`) | En curso | — |
+| En curso: ciclo de vida de la licitación con invitados y plazos (#58), agente enfocado en la cotización subida (#60), timeout por flujo (#62), condiciones comerciales, IVA y moneda, versiones y rondas (`nico/*`); Cady desde la licitación adjudicada (`vicente/cad-desde-adjudicado`) | En curso | — |
 | UF del día real desde mindicador.cl, con respaldo rotulado si falla | En producción | #27, #30, #33 |
 | Agente con herramientas: recorre la licitación solo, pregunta lo dudoso, redacta consultas y recomienda sin adjudicar; deja bitácora (`GET /api/estudio/licitaciones/{id}/agente`) | En producción; se muestra en el front | #17, #22, #24 |
 | Precios públicos MINVU/SERVIU como respaldo (sanitarias y eléctricas DS27) | En producción; no entran al cálculo | #7, #37 |

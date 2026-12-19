@@ -53,6 +53,9 @@ class Config(BaseModel):
     criterios: dict[str, dict[str, float]]
     presets: dict[str, dict[str, float]]
     nota_pilares: str
+    # Partida con TODOS los oferentes sobre el P.U. estimado por más de esto -> alerta de
+    # presupuesto bajo (`presupuesto.alertas_presupuesto`).
+    umbral_presupuesto_pct: float = 10.0
 
 
 def leer_json(ruta: Path) -> Any:
