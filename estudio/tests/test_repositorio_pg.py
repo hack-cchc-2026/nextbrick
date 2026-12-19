@@ -53,7 +53,7 @@ def _esperar_postgres(dsn: str, segundos: float = 30) -> bool:
 def _docker_disponible() -> bool:
     if shutil.which("docker") is None:
         return False
-    return subprocess.run(["docker", "info"], capture_output=True).returncode == 0
+    return subprocess.run(["docker", "info"], capture_output=True, check=False).returncode == 0
 
 
 @pytest.fixture(scope="session")
@@ -71,7 +71,7 @@ def dsn_prueba() -> Iterator[str]:
     arranque = subprocess.run(
         ["docker", "run", "--rm", "-d", "--name", nombre, "-p", f"{PUERTO_DOCKER}:5432",
          "-e", "POSTGRES_PASSWORD=test", "postgres:16"],
-        capture_output=True, text=True,
+        capture_output=True, text=True, check=False,
     )
     if arranque.returncode != 0:
         pytest.skip(f"No se pudo levantar Postgres en Docker: {arranque.stderr.strip()[:200]}")
@@ -80,7 +80,7 @@ def dsn_prueba() -> Iterator[str]:
             pytest.skip("Postgres en Docker no respondió a tiempo")
         yield DSN_DOCKER
     finally:
-        subprocess.run(["docker", "stop", nombre], capture_output=True)
+        subprocess.run(["docker", "stop", nombre], capture_output=True, check=False)
 
 
 def _borrar_tablas(dsn: str) -> None:
