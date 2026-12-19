@@ -36,4 +36,4 @@ Tarda un par de segundos y sale con código 1 si algo falló. `VER=1` lista tamb
   cotización, crear o copiar, asignar un correo, adjudicar) no llega a ninguna API. Eso se prueba a mano contra un
   backend local.
 - **El navegador real**: layout, foco visible, el 3D de los monos, el teléfono. Se miran con capturas.
-- **Crear, correos, el lote de Cady, la entrada y la guía de Armando**: no están en el recorrido.
+- **Crear, correos, el lote de Cady y la guía de Armando**: no están en el recorrido.
