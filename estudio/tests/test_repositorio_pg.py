@@ -151,6 +151,14 @@ def test_sinonimos_se_guardan_normalizados(repo: Repositorio) -> None:
     assert dict(repo.sinonimos_aprendidos()) == {"tuberia pvc d=110": "IS-02"}
 
 
+def test_olvidar_sinonimos_borra_solo_esos_textos(repo: Repositorio) -> None:
+    repo.guardar_sinonimo("Tubería sanitaria 75 tipo pesado", "NB-ALC-PVC-075")
+    repo.guardar_sinonimo("Codo 90", "IS-03")
+    repo.olvidar_sinonimos(["TUBERÍA sanitaria 75  tipo pesado"])
+    repo.olvidar_sinonimos([])  # no falla sin textos
+    assert dict(repo.sinonimos_aprendidos()) == {"codo 90": "IS-03"}
+
+
 def test_licitaciones_aisladas(repo: Repositorio) -> None:
     repo.guardar_decision("lic-a", "h-1", "confirmada")
     repo.guardar_decision("lic-b", "h-1", "descartada")

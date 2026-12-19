@@ -14,6 +14,7 @@ from typing import Literal
 from nextbrick_estudio import precios_publicos, respuestas
 from nextbrick_estudio.ajuste import ajustados
 from nextbrick_estudio.modelos import Resultado, TipoAlerta
+from nextbrick_estudio.numeros import normalizar_texto
 from nextbrick_estudio.pipeline import Recursos, id_ficha
 from nextbrick_estudio.ponderar import pesos_indicadores, pesos_pilares, ranking
 from nextbrick_estudio.repositorio import Adjudicacion, EstadoHallazgo, Repositorio
@@ -25,6 +26,21 @@ Procesador = Callable[[Path, Recursos], Resultado]
 
 class NoEncontrado(LookupError):
     pass
+
+
+def _sinonimo(h: respuestas.Json) -> respuestas.Json:
+    """Paso 09: lo que entró al diccionario al confirmar una partida dudosa."""
+    return {"texto": h["texto_original"], "texto_normalizado": normalizar_texto(h["texto_original"]),
+            "codigo": h["codigo"], "partida_nombre": h.get("partida_nombre")}
+
+
+def _aprendido(h: respuestas.Json, aprendidos: Mapping[str, str]) -> respuestas.Json:
+    """En las partidas dudosas: el sinónimo ya aprendido para su texto (o None)."""
+    if h["tipo"] != TipoAlerta.CODIGO_DUDOSO.value:
+        return {}
+    clave = normalizar_texto(h.get("texto_original") or "")
+    return {"sinonimo_aprendido": ({**_sinonimo(h), "codigo": aprendidos[clave]}
+                                   if clave in aprendidos else None)}
 
 
 class Servicio:
@@ -54,7 +70,10 @@ class Servicio:
             respuestas.hallazgo_ficha(f, id_, decisiones.get(id_, "pendiente"))
             for f in fichas for id_ in (id_ficha(licitacion_id, f.oferente),)
         ]
-        return [{**h, "referencia_publica": precios_publicos.referencia(h.get("codigo"))}
+        aprendidos = self._repo.sinonimos_aprendidos() if any(
+            a.tipo == TipoAlerta.CODIGO_DUDOSO for a in r.alertas) else {}
+        return [{**h, **_aprendido(h, aprendidos),
+                 "referencia_publica": precios_publicos.referencia(h.get("codigo"))}
                 for h in de_alertas + de_fichas]  # solo respaldo: no toca alertas ni ranking
 
     def _ubicar(self, hallazgo_id: str) -> tuple[str, respuestas.Json]:
@@ -68,9 +87,13 @@ class Servicio:
         licitacion_id, h = self._ubicar(hallazgo_id)
         estado = ESTADO_DE[decision]
         self._repo.guardar_decision(licitacion_id, hallazgo_id, estado)
-        if h["tipo"] == TipoAlerta.CODIGO_DUDOSO.value and estado == "confirmada" and h["codigo"]:
+        es_dudoso = h["tipo"] == TipoAlerta.CODIGO_DUDOSO.value
+        if es_dudoso and estado == "confirmada" and h["codigo"]:
             self._repo.guardar_sinonimo(h["texto_original"], h["codigo"])  # paso 09
-        return {**h, "estado": estado}
+            return {**h, "estado": estado, "sinonimo_aprendido": _sinonimo(h)}
+        if es_dudoso:
+            self._repo.olvidar_sinonimos([h["texto_original"]])
+        return {**h, "estado": estado, **({"sinonimo_aprendido": None} if es_dudoso else {})}
 
     def ranking(self, licitacion_id: str, preset: str) -> respuestas.Json:
         r = self._resultado(licitacion_id)
@@ -92,9 +115,13 @@ class Servicio:
                 "registrada_en": adj.registrada_en}
 
     def reiniciar(self, licitacion_id: str) -> respuestas.Json:
-        """Vuelve la licitación a su estado inicial: hallazgos pendientes y sin adjudicación."""
-        self._resultado(licitacion_id)
+        """Vuelve la licitación a su estado inicial: hallazgos pendientes, sin adjudicación
+        y sin los sinónimos que se aprendieron con sus partidas dudosas (demo repetible)."""
+        r = self._resultado(licitacion_id)
         self._repo.reiniciar(licitacion_id)
+        self._repo.olvidar_sinonimos(
+            a.texto_original for a in r.alertas
+            if a.tipo == TipoAlerta.CODIGO_DUDOSO and a.texto_original)
         return {"ok": True}
 
     def contexto_cad(self, licitacion_id: str, preset: str) -> respuestas.Json:

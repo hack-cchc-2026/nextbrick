@@ -35,7 +35,8 @@ def test_redes_midio_menos_pvc_110_y_ppr_32(resultado: Resultado) -> None:
 
 def test_cada_oferente_recibe_solo_su_hallazgo(resultado: Resultado) -> None:
     a = resultado.alertas
-    assert _de(a, "Aqua Montaje") == [(TipoAlerta.CANTIDAD_ALTA, "NB-MED-CU-032")]
+    assert _de(a, "Aqua Montaje") == [(TipoAlerta.CODIGO_DUDOSO, "NB-ALC-PVC-075"),
+                                      (TipoAlerta.CANTIDAD_ALTA, "NB-MED-CU-032")]
     assert _de(a, "Instala Sur") == [(TipoAlerta.GLOBAL, "NB-ART-INS-000")]
     assert _de(a, "Hidro Norte") == [(TipoAlerta.PRECIO, "NB-RSE-ACE-100")]
     assert (TipoAlerta.OMISION, "NB-RES-RET-000") in _de(a, "Redes del Pacífico")
@@ -43,7 +44,24 @@ def test_cada_oferente_recibe_solo_su_hallazgo(resultado: Resultado) -> None:
 
 def test_oferta_limpia_no_tiene_falsas_alarmas(resultado: Resultado) -> None:
     assert _de(resultado.alertas, "Sanitaria Cordillera") == []
-    assert len(resultado.alertas) == 6
+    assert len(resultado.alertas) == 7  # 1 del paso 03 + 6 del paso 04
+
+
+def test_la_demo_tiene_una_partida_dudosa_sin_modelo(resultado: Resultado) -> None:
+    """El momento «el agente pregunta»: texto fuera del diccionario, candidato con baja confianza."""
+    dudosas = [a for a in resultado.alertas if a.tipo == TipoAlerta.CODIGO_DUDOSO]
+    assert len(dudosas) == 1
+    d = dudosas[0]
+    assert (d.paso, d.oferente, d.codigo) == ("03", "Aqua Montaje", "NB-ALC-PVC-075")
+    assert d.texto_original == "Tubería sanitaria 75 tipo pesado"
+    assert d.confianza is not None and 0 < d.confianza < 0.75
+
+
+def test_la_partida_dudosa_no_mueve_los_totales(resultado: Resultado, recursos: Recursos) -> None:
+    filas = {f.oferente: f for f in _ranking(resultado, recursos.config, "precio").filas}
+    assert (filas["Redes del Pacífico"].ofertado, filas["Redes del Pacífico"].ajustado) == (
+        151_148_918, 174_073_983)
+    assert filas["Sanitaria Cordillera"].ajustado == 172_815_290
 
 
 def test_alerta_de_precio_cita_los_contratos_y_la_uf(resultado: Resultado) -> None:
@@ -125,7 +143,7 @@ def test_comparador_es_enchufable(recursos: Recursos, uf: ValorUF) -> None:
         return ()
 
     r = procesar(LICITACION_DEMO, recursos, uf, comparador=comparador_externo)
-    assert llamadas == [5] and r.alertas == ()
+    assert llamadas == [5] and all(a.paso == "03" for a in r.alertas)  # solo quedan las dudosas
 
 
 def test_umbral_mas_estricto_encuentra_mas(recursos: Recursos, uf: ValorUF) -> None:

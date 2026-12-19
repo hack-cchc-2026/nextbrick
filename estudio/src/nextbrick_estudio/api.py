@@ -6,7 +6,7 @@ Rutas (contrato en `web/js/api.js`):
   POST /hallazgos/{id}/decision                {decision: confirmar|descartar}
   GET  /licitaciones/{id}/ranking?preset=      ranking del paso 06
   POST /licitaciones/{id}/adjudicacion         {oferente}: registra la decisión de la persona
-  POST /licitaciones/{id}/reiniciar           borra decisiones y adjudicación (demo)
+  POST /licitaciones/{id}/reiniciar           borra decisiones, adjudicación y sinónimos aprendidos (demo)
   GET  /licitaciones/{id}/contexto-cad         contrato con la extensión CAD (pasos 07–10)
   GET  /precios-publicos                       códigos NB con precios públicos MINVU/SERVIU
   GET  /precios-publicos/{codigo}              rango y fuentes públicas de un código (respaldo)
@@ -46,11 +46,13 @@ class CuerpoAdjudicacion(BaseModel):
 
 def crear_servicio_demo(uf: ValorUF | None = None, interprete: Interprete | None = None,
                         repo: Repositorio | None = None) -> Servicio:
-    """Carga la memoria de la empresa y procesa la licitación demo."""
+    """Carga la memoria de la empresa y procesa la licitación demo.
+
+    La demo se procesa con el diccionario semilla (no con los sinónimos aprendidos) para que
+    su partida dudosa salga siempre, en cualquier instancia: lo aprendido queda en el
+    repositorio (paso 09) y se ve en `sinonimo_aprendido` del hallazgo."""
     repo = repo or RepositorioMemoria()
-    base = cargar_recursos()
-    recursos = base.model_copy(update={
-        "diccionario": {**base.diccionario, **repo.sinonimos_aprendidos()}})
+    recursos = cargar_recursos()
     uf = uf or obtener_uf(recursos.config.uf)
     resultado = procesar(LICITACION_DEMO, recursos, uf, interprete)
     return Servicio(recursos, repo, {resultado.licitacion.id: resultado})

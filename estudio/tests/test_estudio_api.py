@@ -38,8 +38,6 @@ def test_hallazgos_tienen_las_claves_del_mock_por_tipo(cliente: TestClient) -> N
     for h_mock in _mock("hallazgos"):
         tipo = "cantidad_alta" if (h_mock["delta_pct"] or 0) > 0 and h_mock["tipo"] == "cantidad_baja" \
             else h_mock["tipo"]
-        if tipo == "codigo_dudoso":
-            continue  # la demo offline no tiene líneas dudosas (todo está en el diccionario)
         assert set(h_mock) <= set(por_tipo[tipo]), tipo
         assert set(h_mock["fuente"]) == set(por_tipo[tipo]["fuente"])
 
@@ -156,3 +154,32 @@ def test_servicio_por_defecto_con_base_caida_sirve_la_demo_desde_memoria(
         assert servicio.hallazgos(LICITACION)
     finally:
         api.servicio_por_defecto.cache_clear()
+
+
+def test_cada_hallazgo_trae_campos_legibles(cliente: TestClient) -> None:
+    datos = _hallazgos(cliente)
+    assert len(datos) == 9
+    assert all(h["oferente_corto"] for h in datos)
+    assert all(h["partida_nombre"] for h in datos if h["codigo"])
+    cantidades = [h for h in datos if h["tipo"] in ("cantidad_baja", "cantidad_alta", "omision")]
+    assert cantidades and all(h["diferencia_clp"] > 0 for h in cantidades)
+
+
+def _dudoso(cliente: TestClient) -> dict:
+    return next(h for h in _hallazgos(cliente) if h["tipo"] == "codigo_dudoso")
+
+
+def test_confirmar_la_partida_dudosa_la_aprende_y_reiniciar_la_olvida(cliente: TestClient) -> None:
+    h = _dudoso(cliente)
+    assert (h["oferente_corto"], h["partida_nombre"]) == ("Aqua", "Cañería PVC 75 mm alcantarillado")
+    assert h["estado"] == "pendiente" and h["sinonimo_aprendido"] is None
+    r = cliente.post(f"{BASE}/hallazgos/{h['id']}/decision", json={"decision": "confirmar"}).json()
+    assert r["estado"] == "confirmada"
+    assert r["sinonimo_aprendido"]["codigo"] == "NB-ALC-PVC-075"
+    assert r["sinonimo_aprendido"]["texto"] == "Tubería sanitaria 75 tipo pesado"
+    assert _dudoso(cliente)["sinonimo_aprendido"]["codigo"] == "NB-ALC-PVC-075"
+
+    cliente.post(f"{BASE}/licitaciones/{LICITACION}/reiniciar")
+    otra_vez = _dudoso(cliente)
+    assert otra_vez["id"] == h["id"]
+    assert otra_vez["estado"] == "pendiente" and otra_vez["sinonimo_aprendido"] is None
