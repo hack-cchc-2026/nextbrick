@@ -1122,3 +1122,13 @@ export function normalizadaTxt(cot, netoAntes) {
   const plata = neto == null ? '' : ` Su oferta neta queda en ${clp(neto)}${netoAntes != null && Math.round(netoAntes) !== Math.round(neto) ? `; antes, ${clp(netoAntes)}` : ''}.`;
   return `Listo: ahora la leo ${leidaTxt(cot?.moneda_original, cot?.iva_original)}.${plata} Recalculé los hallazgos y el ranking.`;
 }
+/* Cuando la corrección hace desaparecer el hallazgo (en pesos y sin IVA que sacar): lo que quedó, en vez de lo que se había leído. */
+export function normalizadaCierre(corto, cot, netoAntes) {
+  const neto = cot?.neto_ofertado;
+  const plata = neto == null ? '' : `Su oferta neta queda en ${clp(neto)}${netoAntes != null && Math.round(netoAntes) !== Math.round(neto) ? `; antes, ${clp(netoAntes)}` : ''}. `;
+  return {
+    titular: `Ahora leo la cotización de ${corto} ${leidaTxt(cot?.moneda_original, cot?.iva_original)}: queda tal como viene`,
+    detalle: `${plata}Recalculé los hallazgos y el ranking, y quedó anotado a tu nombre.`,
+    listo: 'Con esto ya no hay nada que revisar en su moneda ni en su IVA.'
+  };
+}

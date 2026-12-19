@@ -3,7 +3,7 @@
    Uni leyó una cotización (en el hallazgo iva_o_moneda). Funciones puras que devuelven HTML: el estado vive en app.js
    (S.version, S.norm) y las frases en frases.js. Todo dato pasa por esc(). */
 
-import { esc, versionSubida, diffTxt, masPartidas, volverPregunta, volverHecho, ordinal, MONEDAS, IVAS, leidaTxt, normalizadaTxt } from './frases.js';
+import { esc, versionSubida, diffTxt, masPartidas, volverPregunta, volverHecho, ordinal, MONEDAS, IVAS, leidaTxt, normalizadaTxt, normalizadaCierre } from './frases.js';
 import { selector } from './selector.js';
 
 export { quienDiff } from './frases.js';   // quién cuenta el diff: Billi si cambia algún precio, Compi si solo cantidades
@@ -85,6 +85,12 @@ export function escena(k) {
 /* La moneda y el IVA con que se leyó: del hallazgo (moneda_iva) o, si no lo trae, de la cotización en GET /licitaciones/{id}. */
 export const leida = (h, cot) => ({ moneda: h.moneda_iva?.moneda_original ?? cot?.moneda_original ?? 'CLP', iva: h.moneda_iva?.iva_original ?? cot?.iva_original ?? 'desconocido' });
 
+/* El formulario está abierto: mientras tanto es lo único principal de la escena (los botones de decidir se esconden). */
+export const abierta = n => n?.estado === 'elige' || n?.estado === 'enviando';
+
+/* La corrección hizo desaparecer el hallazgo: el titular y el detalle de lo que quedó. */
+export const cerrada = (h, n) => normalizadaCierre(h.oferente_corto || h.oferente, n.cot, n.netoAntes);
+
 /* El primer problema antes de enviar ({campo, texto}), o null. */
 export const validar = (n, antes) => n.moneda === antes.moneda && n.iva === antes.iva
   ? { campo: null, texto: 'Es lo mismo con que la leí: cambia la moneda o el IVA.' } : null;
@@ -97,8 +103,10 @@ export const cuerpo = (n, antes) => Object.fromEntries([['moneda', n.moneda], ['
 export function normalizacion(h, n, cot) {
   const antes = leida(h, cot), corto = h.oferente_corto || h.oferente;
   const entrada = `<div class="fu">La leí ${esc(leidaTxt(antes.moneda, antes.iva))}. ¿La leí mal? <button type="button" data-accion="norm" data-foco="nMoneda">Está en otra moneda</button> · <button type="button" data-accion="norm" data-foco="nIva">El IVA es otro</button></div>`;
-  if (n?.estado === 'listo') return `<div class="resp" id="normOk" tabindex="-1">${esc(normalizadaTxt(n.cot, n.netoAntes))}</div>
-    ${n.cerrado ? `<p>Con esto ya no hay nada que revisar en su moneda ni en su IVA.</p><div class="acc"><button class="si" data-accion="seguir-norm">Seguir →</button></div>` : entrada}`;
+  /* Si el hallazgo desapareció, el titular y el detalle ya dicen lo que quedó (normalizadaCierre): aquí solo el cierre. */
+  if (n?.estado === 'listo') return n.cerrado
+    ? `<div class="resp" id="normOk" tabindex="-1">${esc(normalizadaCierre(corto, n.cot, n.netoAntes).listo)}</div><div class="acc"><button class="si" data-accion="seguir-norm">Seguir →</button></div>`
+    : `<div class="resp" id="normOk" tabindex="-1">${esc(normalizadaTxt(n.cot, n.netoAntes))}</div>${entrada}`;
   if (!n) return entrada;
   const off = n.estado === 'enviando' ? ' disabled' : '';
   return `<form class="subir norm" data-accion="normalizar" novalidate aria-label="Corregir la moneda o el IVA">
