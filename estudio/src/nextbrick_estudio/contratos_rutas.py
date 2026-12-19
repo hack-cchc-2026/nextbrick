@@ -44,7 +44,8 @@ AREAS: MappingProxyType[str, str] = MappingProxyType({
 E404_LICITACION = "La licitación no existe."
 E404_HALLAZGO = "La licitación o el hallazgo no existe."
 E429 = "Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After)."
-E422_CRITERIO = "Criterio o preset desconocido (usa precio, equilibrado o cumplimiento)."
+E422_CRITERIO = ("Criterio o preset desconocido (usa precio, equilibrado, cumplimiento o "
+                 "integral).")
 E413 = "El archivo supera el tamaño máximo."
 E503_BASE = "La base de datos no respondió; reintenta en un momento."
 AUTOR = ("Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento "
@@ -73,9 +74,9 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
     "POST /licitaciones": _r(
         "licitaciones", "Crear una licitación con su itemizado",
         "Multipart: `nombre`, `obra`, `region` (01-16), `especialidad`, `criterio_mandante` "
-        "(precio, equilibrado o cumplimiento) e `itemizado` (xlsx o csv: código o descripción, "
-        "unidad y cantidad; máx. 4 MB y 500 partidas). El itemizado se normaliza sin modelo; "
-        "las partidas sin código confiable quedan dudosas. Máx. 5 por minuto por IP. " + AUTOR,
+        "(precio, equilibrado, cumplimiento o integral) e `itemizado` (xlsx o csv: código o "
+        "descripción, unidad y cantidad; máx. 4 MB y 500 partidas). El itemizado se normaliza "
+        "sin modelo; las partidas sin código confiable quedan dudosas. Máx. 5 por minuto por IP. " + AUTOR,
         e400="Faltan campos o el archivo no es xlsx/csv.", e409="Se alcanzó el tope de "
         "licitaciones creadas.", e413=E413, e422="El itemizado no se pudo leer.", e429=E429,
         e503=E503_BASE),
@@ -224,7 +225,10 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         e503="Ingesta no configurada (falta INGESTA_SECRETO) o no se pudo procesar."),
     "GET /ingesta/bandeja": _r(
         "ingesta", "Ver la bandeja de correos recibidos",
-        "Correos recibidos con su estado (procesado, sin_licitacion, error...) y motivo."),
+        "Correos recibidos con su estado (procesado, sin_licitacion, error...) y motivo. Es "
+        "pública, así que el `remitente` va enmascarado (`v***@dominio.cl`), el `asunto` "
+        "recortado a 80 caracteres y cada adjunto trae solo `{nombre, tipo, estado}`; nunca "
+        "el cuerpo ni el contenido. Para asignar se usa el `id` del correo."),
     "POST /ingesta/bandeja/{correo_id}/asignar": _r(
         "ingesta", "Asignar un correo a una licitación y oferente",
         "Cuerpo `{licitacion_id, oferente, autor?}`: la persona rutea un correo "
@@ -295,8 +299,11 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
     # --- adjudicación ---
     "GET /licitaciones/{licitacion_id}/ranking": _r(
         "adjudicación", "Ranking ponderado de oferentes",
-        "Ranking del paso 06 según `preset` (precio, equilibrado o cumplimiento), con pesos, "
-        "puntajes por criterio y por qué cada oferente queda donde queda.",
+        "Ranking del paso 06 según `preset` (precio, equilibrado, cumplimiento o integral), con "
+        "pesos, puntajes por criterio y por qué cada oferente queda donde queda. `integral` "
+        "pondera además el criterio `condiciones` (condiciones comerciales y desvío contra el "
+        "presupuesto). Cada oferente trae `alertas_comerciales: [{tipo, texto, impacto, puntos}]` "
+        "en todo preset (`puntos` restan solo si el preset pondera `condiciones`).",
         e404=E404_LICITACION, e422=E422_CRITERIO),
     "POST /licitaciones/{licitacion_id}/rondas": _r(
         "adjudicación", "Abrir una ronda de mejor oferta",
@@ -376,7 +383,8 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "novedades", "Novedades de una licitación",
         "`?desde=ISO` opcional (sin zona = UTC). Lo que pasó después de `desde`, de la más "
         "antigua a la más nueva: `licitacion_creada`, `cotizacion_recibida` (web o correo), "
-        "`corrida_agente` (resumen y hallazgos nuevos), `consulta_enviada`, "
+        "`corrida_agente` (resumen y hallazgos nuevos; las corridas sin hallazgos nuevos no "
+        "salen), `consulta_enviada`, "
         "`consulta_respondida`, `adjudicacion`, `cierre`. Cada item `{fecha, licitacion_id, "
         "tipo, titulo, detalle, enlace: {hallazgo_id?|corrida_id?}}`. Devuelve también "
         "`no_vistas` y `hasta` (guárdalo como próximo `desde`). Se deriva de lo guardado.",

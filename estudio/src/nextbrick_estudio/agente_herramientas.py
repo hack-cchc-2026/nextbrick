@@ -97,7 +97,8 @@ ESPECIFICACIONES: tuple[Json, ...] = (
           {**LIC, **HID, "pregunta": _texto("pregunta", "La pregunta, breve y concreta")}),
     _spec("ranking", "Ranking del paso 06 con el preset del mandante (precio ajustado y "
           "puntaje).", {**LIC, "preset": {"type": "string", "enum": [
-              "precio", "equilibrado", "cumplimiento"], "description": "Preset de pesos"}}),
+              "precio", "equilibrado", "cumplimiento", "integral"],
+              "description": "Preset de pesos"}}),
     _spec("terminar", "Cierra la revisión con un resumen y una recomendación para la persona "
           "(nunca una adjudicación).",
           {"resumen": _texto("resumen", "Qué revisaste y qué encontraste, con cifras citadas"),

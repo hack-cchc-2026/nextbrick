@@ -53,6 +53,32 @@ class UmbralesCondiciones(BaseModel):
     anticipo_maximo_pct: float = 20  # anticipo mayor que esto: `anticipo_alto`
 
 
+class ConfigIntegral(BaseModel):
+    """Pesos del preset `integral` (criterio `condiciones`, ver `criterio_integral`). Las
+    penalizaciones son fracciones del indicador (0,3 = 30 puntos de 100). Documentado en
+    `criterio_integral.nota` de `config.json`."""
+
+    model_config = ConfigDict(frozen=True)
+
+    nota: str = ""
+    validez_corta: float = 0.3
+    anticipo_alto: float = 0.2
+    plazo_por_pct: float = 0.01
+    plazo_tope: float = 0.3
+    exclusion_factor: float = 3.0
+    exclusion_minima: float = 0.05
+    exclusion_sin_valor: float = 0.15
+    retencion_minima_pct: float = 5.0
+    retencion_baja: float = 0.1
+    garantia_minima_pct: float = 5.0
+    garantia_baja: float = 0.1
+    baja_temeraria_pct: float = 15.0
+    baja_temeraria_por_pct: float = 0.05
+    sobre_presupuesto_pct: float = 15.0
+    impacto_alto: float = 0.2
+    impacto_medio: float = 0.1
+
+
 class Config(BaseModel):
     """Umbrales y pesos. Inmutable: para probar otro umbral se crea una copia con `model_copy`."""
 
@@ -77,6 +103,7 @@ class Config(BaseModel):
     umbral_presupuesto_pct: float = 10.0
     catalogo: ConfigCatalogo = ConfigCatalogo()
     condiciones: UmbralesCondiciones = UmbralesCondiciones()
+    criterio_integral: ConfigIntegral = ConfigIntegral()
 
 
 def leer_json(ruta: Path) -> Any:

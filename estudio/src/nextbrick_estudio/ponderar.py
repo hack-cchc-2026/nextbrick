@@ -1,12 +1,16 @@
 """Paso 06 · Pondera con los criterios del mandante.
 
-Los presets (`precio`, `equilibrado`, `cumplimiento`) dan pesos a 4 criterios visibles; debajo,
-cada criterio se reparte en indicadores de los pilares CChC (ver `config.json`). Gobernanza no
-se pondera (es la trazabilidad); comunidad queda fuera.
+Los presets (`precio`, `equilibrado`, `cumplimiento`, `integral`) dan pesos a criterios
+visibles; debajo, cada criterio se reparte en indicadores de los pilares CChC (ver
+`config.json`). Gobernanza no se pondera (es la trazabilidad); comunidad queda fuera.
 
 Productividad = 1 − penalización × (precio ajustado / el más bajo − 1), acotado a [0, 1]:
 con penalización 3, cada 1 % sobre el ajustado más bajo resta 3 puntos. El resto sale de la
 ficha (paso 05). Puntaje = Σ peso × puntaje, re-normalizado sobre los indicadores con dato.
+
+El preset `integral` suma el criterio `condiciones` (condiciones comerciales y desvío contra el
+presupuesto); sus indicadores llegan ya calculados en `extras` (ver `criterio_integral`). Un
+preset que no los pondera no los ve: su puntaje y su orden no cambian.
 """
 
 from __future__ import annotations
@@ -99,11 +103,17 @@ def puntaje_precio(ajustado: float, minimo: float, penalizacion: float) -> float
 
 
 def _puntajes(oferente: str, ajustados: Mapping[str, float], ficha: FichaProveedor | None,
-              config: Config) -> dict[str, float | None]:
+              config: Config, extras: Mapping[str, float | None]) -> dict[str, float | None]:
     minimo = min(ajustados.values())
     base = {"precio_ajustado": puntaje_precio(ajustados[oferente], minimo,
                                               config.penalizacion_precio)}
-    return {**base, **{i.clave: i.puntaje for i in (ficha.indicadores if ficha else ())}}
+    return {**base, **{i.clave: i.puntaje for i in (ficha.indicadores if ficha else ())},
+            **extras}
+
+
+def _pilares_visibles(pesos_ind: Mapping[str, float], config: Config) -> list[str]:
+    """Pilares con algún indicador ponderado (los presets antiguos ven los mismos 5 de siempre)."""
+    return sorted({config.indicadores[i] for i, p in pesos_ind.items() if p > 0})
 
 
 def _posiciones(valores: Mapping[str, float], ascendente: bool) -> dict[str, int]:
@@ -112,7 +122,10 @@ def _posiciones(valores: Mapping[str, float], ascendente: bool) -> dict[str, int
 
 
 def ranking(cotizaciones: Sequence[Cotizacion], ajustados: Mapping[str, float],
-            fichas: Sequence[FichaProveedor], preset: str, config: Config) -> Ranking:
+            fichas: Sequence[FichaProveedor], preset: str, config: Config,
+            extras: Mapping[str, Mapping[str, float | None]] | None = None) -> Ranking:
+    """`extras`: indicadores calculados afuera por oferente (p. ej. los del criterio
+    `condiciones`); solo cuentan si el preset les da peso."""
     if preset not in config.presets:
         raise PresetDesconocido(preset)
     sin_datos = tuple(
@@ -130,7 +143,8 @@ def ranking(cotizaciones: Sequence[Cotizacion], ajustados: Mapping[str, float],
     pesos = config.presets[preset]
     pesos_ind = pesos_indicadores(pesos, config)
     por_oferente = {f.oferente: f for f in fichas}
-    puntajes = {c.oferente: _puntajes(c.oferente, ajustados, por_oferente.get(c.oferente), config)
+    puntajes = {c.oferente: _puntajes(c.oferente, ajustados, por_oferente.get(c.oferente), config,
+                                      (extras or {}).get(c.oferente, {}))
                 for c in cotizaciones}
     totales = {o: _promedio(p, pesos_ind, list(pesos_ind)) or 0.0 for o, p in puntajes.items()}
     desempate = {o: totales[o] - ajustados[o] * 1e-12 for o in totales}
@@ -148,7 +162,7 @@ def ranking(cotizaciones: Sequence[Cotizacion], ajustados: Mapping[str, float],
                           for k in pesos},
             por_pilar={p: _promedio(puntajes[c.oferente], pesos_ind,
                                     [i for i, q in config.indicadores.items() if q == p])
-                       for p in sorted(set(config.indicadores.values()))},
+                       for p in _pilares_visibles(pesos_ind, config)},
         )
         for c in cotizaciones
     )
