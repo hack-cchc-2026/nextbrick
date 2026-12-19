@@ -17,6 +17,7 @@ import * as inv from './invitados.js';
 import { selector, conectar as conectarSelectores } from './selector.js';
 import * as monos from './monos3d.js';
 import { loQueHice, preguntaDe, recomendacionDe, revisadoTxt } from './bitacora-frases.js';
+import * as res from './respaldo.js';
 
 const ID = new URLSearchParams(location.search).get('licitacion') || 'mirador-sanitarias';
 const AVANCE_MS = 1500, AVANCE_APRENDI_MS = 2600;
@@ -30,6 +31,9 @@ const cady0 = () => ({ lote: null, regimen: 'general', vista: 'planta', vit: nul
   vitId: VIT, ini: null, inicio: null, lic: null });
 /* Sumar una cotización: Uni la recibe. Mientras la API la lee y corre el agente (hasta ~50 s), rota lo que hace la cuadrilla. */
 const FRASE_MS = 3500;
+/* Respaldo: si una decisión o la adjudicación no continúan en TOPE_MS (o la llegada en TOPE_LLEGADA_MS), aparece una salida
+   al final de la escena. Las novedades, que son un extra, esperan a lo más NOVEDADES_MS después de la llegada. */
+const TOPE_MS = 12000, TOPE_LLEGADA_MS = 15000, NOVEDADES_MS = 4000;
 
 const $ = id => document.getElementById(id);
 const E = $('escena');
@@ -74,6 +78,12 @@ const S = {
 
 /* ---------- utilidades ---------- */
 
+/* Lo decorativo (personajes 3D, reacciones, animaciones, novedades, contadores) nunca detiene el flujo: si falla, se
+   avisa en consola con qué fue y se sigue sin eso. Devuelve lo que devuelve fn o, si falla, respaldo. */
+function sinDetener(que, fn, respaldo) {
+  try { return fn(); } catch (e) { console.warn(`${que} falló; sigo sin eso.`, e); return respaldo; }
+}
+
 const subiendo = () => S.subir?.estado === 'enviando' || S.crear?.estado === 'enviando'   // una cotización o un itemizado
   || S.historico?.estado === 'enviando' || S.historico?.borrar === 'borrando'   // o un histórico
   || S.cierre?.estado === 'enviando';   // o un cierre
@@ -112,13 +122,14 @@ const monoHTML = (id, lugar, attrs = '') =>
 
 /* El muelle usa retratos fijos del 3D (o el SVG si no hay). */
 function retratoHTML(id) {
-  const src = monos.retrato(id);
+  const src = sinDetener('El retrato 3D del muelle', () => monos.retrato(id), null);
   return src ? `<img src="${esc(src)}" alt="" aria-hidden="true" width="46" height="46">` : svg(id);
 }
 
 /* Monta o reutiliza los personajes 3D de la escena actual y suelta los que ya no están. */
 const vivos = new Map();   // 'lugar:id' → personaje 3D
-function vivir() {
+function vivir() { sinDetener('Los personajes 3D', montarVivos); }
+function montarVivos() {
   const usados = new Set();
   if (monos.listo()) {
     E.querySelectorAll('[data-mono]').forEach(el => {
@@ -156,9 +167,9 @@ function comoExtra(c) {
 
 /* Lo que este integrante hizo en la última corrida del agente, dentro del mismo panel. */
 function hiceHTML(c) {
-  const lineas = loQueHice(S.corrida, c.id);
+  const lineas = sinDetener('Lo que hizo en la corrida del agente', () => loQueHice(S.corrida, c.id), []);
   if (!lineas.length) return '';
-  return `<div><b>En esta licitación hice</b>${lineas.map(l => esc(l)).join('<br>')}<small>${esc(revisadoTxt(S.corrida))}</small></div>`;
+  return `<div><b>En esta licitación hice</b>${lineas.map(l => esc(l)).join('<br>')}<small>${esc(sinDetener('Cuándo revisó el agente', () => revisadoTxt(S.corrida), ''))}</small></div>`;
 }
 
 /* ---------- barra superior y muelle ---------- */
@@ -204,7 +215,9 @@ function actual() {
   return h ? integranteDe(h)?.id : null;
 }
 
-function muelle() {
+/* Los contadores del muelle y la cabecera: si fallan, la escena sigue (con aviso en consola). */
+function muelle() { sinDetener('El muelle y la cabecera', pintarMuelle); }
+function pintarMuelle() {
   const act = actual();
   $('muelle').innerHTML = CUADRILLA.map(c => {
     const n = S.listo ? pendientes(c.id).length : 0;
@@ -225,8 +238,8 @@ function arriba() {
 }
 
 function ir(v) {
-  clearTimeout(S.temp);
   const nueva = v !== S.vista;
+  if (nueva) clearTimeout(S.temp);   // volver a pintar la misma escena (llega la corrida del agente, la memoria) no corta el avance
   if (nueva && S.vista === 'subir') soltarSubida();
   if (nueva && S.vista === 'cady') soltarAcad();
   if (nueva && S.vista === 'crear') soltarCreacion();
@@ -297,7 +310,7 @@ function escenaHallazgo(h, nueva) {
   const cerrado = !porId(h.id);
   const hecho = h.estado !== 'pendiente';
   const aprendio = h.tipo === 'codigo_dudoso' && h.estado === 'confirmada' && h.sinonimo_aprendido;
-  const q = hecho || cerrado ? null : preguntaDe(S.corrida, h.id);   // la pregunta del agente; contesta la persona con sus botones
+  const q = hecho || cerrado ? null : sinDetener('La pregunta del agente', () => preguntaDe(S.corrida, h.id), null);   // la pregunta del agente; contesta la persona con sus botones
   const preguntar = f.consulta && !enCurso(h)
     ? `<button data-accion="consulta" aria-controls="consultaP" aria-expanded="${S.consulta?.hid === h.id}">Preguntarle al oferente</button>` : '';
   E.innerHTML = ladoHTML(c) + `<div class="dice">
@@ -344,7 +357,7 @@ async function escenaDell(pantalla, nueva) {
     return muelle();
   }
   const os = [...r.oferentes].sort((a, b) => a.posicion - b.posicion);
-  const rec = recomendacionDe(S.corrida, S.preset);
+  const rec = sinDetener('La recomendación del agente', () => recomendacionDe(S.corrida, S.preset), null);
   E.innerHTML = ladoHTML(c) + `<div class="dice"><div class="cod">Recomendación para quien adjudica</div>
     <h1 style="max-width:22ch">${esc(recomendacion(r))}</h1><p>${esc(resumen(r, S.hallazgos))}</p>${rec ? `<p>${esc(rec)}</p>` : ''}${S.adj ? '' : inv.entrada(S.lic)}
     <div class="crit" role="group" aria-label="Criterio"><span>¿Qué pesa más en esta obra?</span>${PRESETS.map(p =>
@@ -584,6 +597,7 @@ async function olvidar(sid) {
   Object.assign(s, { lista: s.lista.filter(y => y.id !== sid), olvidar: null, aviso: `Listo, olvidé «${texto}». Si vuelve a aparecer, te pregunto de nuevo.` });
   /* Si la escena a la vista es esa partida, deja de decir «Aprendí esto»; el panel sigue abierto. */
   if (porId(S.vista)?.tipo === 'codigo_dudoso') {
+    clearTimeout(S.temp);   // olvidando desde el panel: el avance automático no la saca de aquí
     ir(S.vista);
     $('como').hidden = false;
     E.querySelector('[data-accion=como]')?.setAttribute('aria-expanded', 'true');
@@ -761,13 +775,19 @@ async function enviarCotizacion() {
     E.querySelector('#sForm [type=submit]')?.focus();
     return;
   }
-  if (lic) { S.lic = lic; S.adj = lic.adjudicacion?.oferente || null; }
-  const nuevos = new Set(r.hallazgos_nuevos.map(h => h.id));
-  S.hallazgos = hs || [...S.hallazgos.filter(h => !nuevos.has(h.id)), ...r.hallazgos_nuevos];
-  if (r.corrida_agente) S.corrida = r.corrida_agente;
-  const pend = S.hallazgos.filter(h => nuevos.has(h.id) && h.estado === 'pendiente');
-  Object.assign(s, { estado: 'listo', r, pend: pend.length, primero: pend[0]?.id || null, nuevos: pend.map(h => h.id) });
-  ir('subir');
+  /* Ya se sumó: si algo falla al mostrarlo, no queda leyendo para siempre (con la cabecera apagada): se vuelve a mirar. */
+  try {
+    if (lic) { S.lic = lic; S.adj = lic.adjudicacion?.oferente || null; }
+    const nuevos = new Set(r.hallazgos_nuevos.map(h => h.id));
+    S.hallazgos = hs || [...S.hallazgos.filter(h => !nuevos.has(h.id)), ...r.hallazgos_nuevos];
+    if (r.corrida_agente) S.corrida = r.corrida_agente;
+    const pend = S.hallazgos.filter(h => nuevos.has(h.id) && h.estado === 'pendiente');
+    Object.assign(s, { estado: 'listo', r, pend: pend.length, primero: pend[0]?.id || null, nuevos: pend.map(h => h.id) });
+    ir('subir');
+  } catch (e) {
+    console.warn('Sumé la cotización, pero no pude mostrar lo que encontró la cuadrilla; vuelvo a mirar la licitación.', e);
+    return llegada();
+  }
   enfocarTitulo();
 }
 
@@ -800,7 +820,12 @@ function abrirCreacion(copia = false) {
   if (S.vista !== 'crear')
     S.crear = { volver: S.listo ? S.vista : null, nombre: '', obra: '', region: '', itemizado: null, estado: 'elige', error: null };
   modoCreacion(copia);
-  ir('crear');
+  try { ir('crear'); } catch (e) {   // a media llegada ya se dejó: sin la escena, se vuelve a donde estaba (o a la llegada)
+    console.warn('No pude abrir la escena para crear la licitación; vuelvo a donde estaba.', e);
+    const v = S.crear?.volver;
+    if (v) ir(v); else llegada();
+    return false;
+  }
   $('cNombre')?.focus();
   return true;
 }
@@ -1110,11 +1135,19 @@ async function pedirNovedades() {
 
 /* Al terminar la llegada: si pasó algo desde la última visita, se cuenta antes del destino (el primer hallazgo). */
 async function llegar(ronda, novedades, destino) {
-  const r = await novedades;
+  /* Son un extra: si no llegan a tiempo o traen algo que no se puede contar, la llegada sigue sin ellas. */
+  const r = await Promise.race([novedades, new Promise(ok => setTimeout(ok, NOVEDADES_MS, 'tarde'))]);
   if (ronda !== S.ronda) return;
-  if (!r) return ir(destino);
-  S.novedades = { lista: r.novedades, hasta: r.hasta, destino, quien: nov.quien(r.novedades, S.hallazgos) };
-  ir('novedades');
+  if (r === 'tarde') console.warn(`Las novedades no llegaron en ${NOVEDADES_MS / 1000} s; sigo sin ellas.`);
+  if (!r || r === 'tarde') return ir(destino);
+  try {
+    S.novedades = { lista: r.novedades, hasta: r.hasta, destino, quien: nov.quien(r.novedades, S.hallazgos) };
+    ir('novedades');
+  } catch (e) {
+    console.warn('No pude contar las novedades; sigo sin ellas.', e);
+    S.novedades = null;   // no se dan por vistas
+    ir(destino);
+  }
 }
 
 function escenaNovedades(nueva) {
@@ -1384,7 +1417,7 @@ function estadoDe(c, pasos) {
 }
 
 function limpiarTimers() { S.timers.forEach(clearTimeout); S.timers = []; }
-const despues = (ms, fn) => new Promise(ok => { S.timers.push(setTimeout(() => { fn?.(); ok(); }, ms)); });
+const despues = (ms, fn) => new Promise(ok => { S.timers.push(setTimeout(() => { sinDetener('La llegada de un personaje', () => fn?.()); ok(); }, ms)); });
 
 function marcar(c, e) {
   S.estados[c.id] = e;
@@ -1392,7 +1425,7 @@ function marcar(c, e) {
   const g = $('g-' + c.id);
   g?.classList.toggle('t', e === 'trabaja');
   g?.classList.toggle('l', e === 'listo');
-  vivos.get('carga:' + c.id)?.estado(e);
+  sinDetener('El personaje 3D de la llegada', () => vivos.get('carga:' + c.id)?.estado(e));
   const trabajan = CUADRILLA.filter(x => S.estados[x.id] === 'trabaja');
   if (trabajan.length) $('hace').textContent = trabajan.map(x => `${x.nombre}: ${x.haciendo.toLowerCase()}…`).join(' · ');
   muelle();
@@ -1464,6 +1497,7 @@ async function llegada({ reiniciar = false } = {}) {
   Object.assign(S, { lic: null, hallazgos: [], listo: false, vista: 'carga', preset: 'equilibrado', adj: null, estados: {}, consulta: null, consultas: {}, nuevos: null, cady: cady0(), registro: null, sinonimos: null, borrar: null, cierre: null });
   escenaCarga();
   muelle();
+  vigilar('carga', 'La llegada', TOPE_LLEGADA_MS, () => !!E.querySelector('.carga button:not([disabled])'));   // ya ofrece cómo seguir
   if (reiniciar) {
     try {
       await api.reiniciar(ID);
@@ -1480,20 +1514,49 @@ async function llegada({ reiniciar = false } = {}) {
 
 async function decidir(h, d) {
   E.querySelectorAll('#acciones button').forEach(b => { b.disabled = true; });
-  const pantalla = S.pantalla;
+  /* Manda que la persona siga en este hallazgo (y en esta llegada): volver a pintarlo mientras se guarda (llega la corrida
+     del agente o la memoria) sube S.pantalla, pero no cuenta como irse. */
+  const ronda = S.ronda, aqui = () => ronda === S.ronda && S.vista === h.id;
+  vigilar('decision', 'Guardar la decisión', TOPE_MS, () => !E.querySelector('#acciones') || !!E.querySelector('#acciones button:not([disabled])'));
   try {
     const r = await api.decidir(h.id, d, ID);
     Object.assign(h, r || {}, { estado: r?.estado || (d === 'confirmar' ? 'confirmada' : 'descartada') });
   } catch (e) {
-    if (pantalla === S.pantalla) error('No pude guardar tu decisión.', e, () => ir(h.id));
+    if (aqui()) error('No pude guardar tu decisión.', e, () => ir(h.id));
     return;
   }
   if (h.tipo === 'codigo_dudoso') S.sinonimos = null;   // aprendió u olvidó: se vuelve a pedir al abrir el panel
-  if (pantalla !== S.pantalla) { muelle(); return; }
-  ir(h.id);
-  vivos.get('lado:' + integranteDe(h)?.id)?.reaccionar(d === 'confirmar' ? 'si' : 'no');
+  if (!aqui()) { muelle(); return; }
   const aprendio = h.tipo === 'codigo_dudoso' && h.estado === 'confirmada' && h.sinonimo_aprendido;
+  /* El avance se programa antes de pintar: ni la escena ni la reacción del personaje lo pueden impedir. */
+  clearTimeout(S.temp);
   S.temp = setTimeout(() => ir(siguiente(h.id)), aprendio ? AVANCE_APRENDI_MS : AVANCE_MS);
+  try { ir(h.id); } catch (e) { console.warn('Guardé tu decisión, pero no pude mostrarla; sigo al siguiente igual.', e); }
+  sinDetener('La reacción del personaje 3D', () => vivos.get('lado:' + integranteDe(h)?.id)?.reaccionar(d === 'confirmar' ? 'si' : 'no'));
+}
+
+/* ---------- respaldo: nunca una pantalla quieta ---------- */
+
+/* Si lo que se pidió no continúa en ms (la API no responde o algo se cortó entre un cambio y lo que venía después),
+   aparece una salida al final de la escena. tipo: carga | decision | adjudicacion (res.salida); que: para la consola.
+   sigue(): true si ya continuó o si la escena ya ofrece cómo seguir. Si la persona se fue a otra escena, nada. */
+function vigilar(tipo, que, ms, sigue) {
+  const ronda = S.ronda, vista = S.vista;
+  setTimeout(() => {
+    if (ronda !== S.ronda || S.vista !== vista || $('respaldo') || sigue()) return;
+    console.warn(`${que} no continuó en ${ms / 1000} s; ofrezco una salida.`);
+    const enCarga = tipo === 'carga';
+    const html = res.salida(tipo, enCarga ? { seguir: S.listo, mirar: !S.listo } : { seguir: tipo === 'decision' });
+    (E.querySelector(enCarga ? '.carga' : '.dice') || E).insertAdjacentHTML('beforeend', html);
+  }, ms);
+}
+
+/* «Volver a mirar»: en la llegada, la parte de nuevo; en otra escena, la vuelve a pintar (los botones quedan como
+   corresponde al estado de ahora). «Seguir →»: al siguiente hallazgo (o, en la llegada, al primero). */
+function respaldo(r) {
+  if (S.vista === 'carga') return S.listo ? ir(siguiente(null)) : llegada();
+  if (r === 'seguir') return ir(siguiente(porId(S.vista)?.id ?? null));
+  ir(S.vista);
 }
 
 async function pedirConsulta(h) {
@@ -1613,6 +1676,7 @@ async function registrarRespuesta(h) {
 
 async function adjudicar(oferente) {
   E.querySelectorAll('.acc button').forEach(b => { b.disabled = true; });
+  vigilar('adjudicacion', 'Registrar la adjudicación', TOPE_MS, () => !E.querySelector('[data-accion=adjudicar]:disabled'));
   let r;
   try {
     r = await api.adjudicar(ID, oferente);
@@ -1624,7 +1688,7 @@ async function adjudicar(oferente) {
   if (S.estados.cady !== 'trabaja') S.estados.cady = 'listo';   // con la adjudicación, Cady deja de esperar en el muelle
   alDia();
   await ir('dell');
-  E.querySelector('.resp')?.scrollIntoView?.({ block: 'center' });   // el resultado y el paso siguiente quedan al final de una escena larga
+  sinDetener('Bajar al resultado', () => E.querySelector('.resp')?.scrollIntoView?.({ block: 'center' }));   // el resultado y el paso siguiente quedan al final de una escena larga
 }
 
 function irAIntegrante(cid) {
@@ -1662,6 +1726,7 @@ E.addEventListener('click', e => {
     case 'vista': S.cady.vista = b.dataset.v; ir('cady'); break;
     case 'autocad': abrirEnAutocad(); break;
     case 'reintentar': if (S.reintentar) S.reintentar(); break;
+    case 'respaldo': respaldo(b.dataset.r); break;
     case 'salir-subida': ir(S.subir?.volver ?? siguiente(null)); break;
     case 'ver-nuevo': S.nuevos = S.subir.nuevos; ir(S.subir.primero); enfocarTitulo(); break;
     case 'sumar': abrirSubida(); break;
