@@ -58,6 +58,7 @@ def hallazgo_alerta(a: Alerta, r: Resultado, estado: str) -> Json:
         "pu_historico_mediana": num(a.pu_historico_mediana),
         "contratos_referencia": list(a.contratos_referencia) if a.contratos_referencia else None,
         "texto_original": a.texto_original, "confianza": a.confianza,
+        "origen_dato": a.origen_dato,
     }
     return {**base, **{k: v for k, v in extras.items() if v is not None}}
 
@@ -75,7 +76,7 @@ def hallazgo_ficha(f: FichaProveedor, id_: str, estado: str) -> Json:
         "valor": sum(1 for c in f.contratos if c.aumento_pct > 0),
         "referencia": len(f.contratos), "delta_pct": None, "unidad": "contratos",
         "fuente": {"archivo": "cierres de contrato", "hoja": None, "fila": None},
-        "estado": estado, "rut": f.rut, "ficticio": f.ficticio,
+        "estado": estado, "rut": f.rut, "ficticio": f.ficticio, "origen_dato": f.origen_dato,
         "contratos": [{"obra": c.obra, "aumento_pct": num(c.aumento_pct), "atraso_dias": c.atraso_dias,
                        "partidas_con_aumento": list(c.partidas_con_aumento)} for c in f.contratos],
         "ppc": num(f.ppc), "semanas_registradas": f.semanas_registradas,
