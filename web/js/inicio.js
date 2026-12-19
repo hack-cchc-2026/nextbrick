@@ -8,8 +8,9 @@
 import * as api from './api.js';
 import { CUADRILLA, integranteDe, svg } from './personajes.js';
 import { frasesDe } from './frases.js';
-import { evidencia, deDonde } from './evidencia.js';
 import * as monos3d from './monos3d.js';
+import * as sub from './subir.js';
+import { subida } from './frases.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -40,6 +41,8 @@ function url(id, accion = null) {
   if (accion) u.searchParams.set('accion', accion);
   return u.pathname + u.search;
 }
+/* La página de un pendiente: el detalle de app.js entra directo en ese hallazgo. */
+const urlPend = (id, h) => `${url(id, 'revisar')}&h=${encodeURIComponent(h.id)}`;
 function urlFicha(id) {
   const u = new URL(location.href);
   u.search = '';
@@ -108,8 +111,8 @@ function tarjeta(l) {
     ${alertas(l)}
     <div class="in-acc">
       <a class="in-si" href="${esc(urlFicha(l.id))}">Ver la obra →</a>
-      <a href="${esc(!l.n_cotizaciones && !l.adjudicada ? url(l.id, 'sumar') : l.pendientes ? urlFicha(l.id) : url(l.id, l.adjudicada ? 'ver-cady' : 'ver-dell'))}">${esc(principal)}</a>
-      ${l.n_cotizaciones && !l.adjudicada ? `<a href="${esc(url(l.id, 'sumar'))}">＋ Sumar cotización</a>` : ''}
+      <a href="${esc(!l.n_cotizaciones && !l.adjudicada ? urlFicha(l.id) + '#sumar' : l.pendientes ? urlFicha(l.id) : url(l.id, l.adjudicada ? 'ver-cady' : 'ver-dell'))}">${esc(principal)}</a>
+      ${l.n_cotizaciones && !l.adjudicada ? `<a href="${esc(urlFicha(l.id) + '#sumar')}">＋ Sumar cotización</a>` : ''}
       ${api.MOCK ? '' : `<a href="${esc(url(l.id, 'copiar'))}">Copiar</a>`}
     </div>
   </article>`;
@@ -165,7 +168,7 @@ function apartado(l, c) {
   } else {
     cuerpo = pend.length
       ? `<ul class="fi-items">${pend.slice(0, 4).map(h => { const f = frasesDe(h, todos);
-          return `<li><button type="button" class="fi-item" data-h="${esc(h.id)}"><span class="fi-cod">${esc([f.codigo, h.oferente_corto || h.oferente].filter(Boolean).join(' · '))}</span>${esc(f.titular)}</button></li>`; }).join('')}</ul>`
+          return `<li><a class="fi-item" href="${esc(urlPend(l.id, h))}"><span class="fi-cod">${esc([f.codigo, h.oferente_corto || h.oferente].filter(Boolean).join(' · '))}</span>${esc(f.titular)}</a></li>`; }).join('')}</ul>`
         + (pend.length > 4 ? `<p class="fi-mas">y ${plural(pend.length - 4, 'más', 'más')}</p>` : '')
       : '<p class="fi-nada">Nada pendiente.</p>';
     accion = 'ver-' + c.id; txt = pend.length ? `Revisar ${plural(pend.length, 'pendiente', 'pendientes')}` : `Ver a ${c.nombre}`;
@@ -175,16 +178,13 @@ function apartado(l, c) {
       <div><h2 id="fi-${c.id}">${esc(c.nombre)}</h2><p>${esc(c.rol)}</p></div>
       ${pend.length ? `<span class="fi-n" aria-label="${plural(pend.length, 'pendiente', 'pendientes')}">${pend.length}</span>` : ''}</header>
     ${cuerpo}
-    ${pend.length ? `<button type="button" class="fi-ir" data-h="${esc(pend[0].id)}">${esc(txt)} →</button>`
-      : `<a class="fi-ir" href="${esc(url(l.id, accion))}">${esc(txt)} →</a>`}
+    <a class="fi-ir" href="${esc(pend.length ? urlPend(l.id, pend[0]) : url(l.id, accion))}">${esc(txt)} →</a>
   </section>`;
 }
 
-let FICHA = null;
-
-async function pintarFicha(id, repintar = false) {
+async function pintarFicha(id) {
   const v = $('#inicio');
-  if (!repintar) v.innerHTML = `<p class="fi-volver"><a href="${esc(urlInicio())}">← Tus obras</a></p><div class="in-cab"><h1 tabindex="-1">Cargando la obra…</h1></div>`;
+  v.innerHTML = `<p class="fi-volver"><a href="${esc(urlInicio())}">← Tus obras</a></p><div class="in-cab"><h1 tabindex="-1">Cargando la obra…</h1></div>`;
   let ls;
   try { ls = await api.licitaciones(); } catch (e) { v.querySelector('h1').textContent = `No pude leer la obra. ${e?.message || ''}`; return; }
   const base = ls.find(x => x.id === id);
@@ -201,110 +201,77 @@ async function pintarFicha(id, repintar = false) {
   v.innerHTML = `<p class="fi-volver"><a href="${esc(urlInicio())}">← Tus obras</a></p>
     <div class="fi-cab"><div><h1 tabindex="-1">${esc(l.obra || l.nombre)}</h1><p class="in-lugar">${esc(sub)}${l.ficticio ? ' · <span class="in-fict">ficticia</span>' : ''}</p>
       <p class="fi-datos">${datos.map(esc).join(' · ')}</p></div>
-      <div class="in-acc">${l.n_cotizaciones && !l.adjudicada ? `<a href="${esc(url(l.id, 'sumar'))}">＋ Sumar cotización</a>` : ''}${api.MOCK ? '' : `<a href="${esc(url(l.id, 'copiar'))}">Copiar</a>`}
-      ${l.pendientes ? `<button type="button" class="in-si" data-h="${esc(cola(l)[0].id)}">Empezar a revisar →</button>`
+      <div class="in-acc">${!l.adjudicada ? `<button type="button" class="in-sumar" aria-expanded="false" aria-controls="fiSumar">＋ Sumar cotización</button>` : ''}${api.MOCK ? '' : `<a href="${esc(url(l.id, 'copiar'))}">Copiar</a>`}
+      ${l.pendientes ? `<a class="in-si" href="${esc(urlPend(l.id, cola(l)[0]))}">Empezar a revisar →</a>`
         : `<a class="in-si" href="${esc(url(l.id, l.adjudicada ? 'ver-cady' : 'ver-dell'))}">${l.adjudicada ? 'Ver el lote' : 'Ir a la recomendación'} →</a>`}</div></div>
+    <section id="fiSumar" class="fi-sumar" hidden aria-labelledby="fiSumarT"></section>
     ${proceso(l.etapa)}
     <div class="fi-grid">${CUADRILLA.map(c => apartado(l, c)).join('')}</div>`;
   document.title = `${l.obra || l.nombre} · NextBrick`;
-  v.querySelectorAll('[data-h]').forEach(b => b.addEventListener('click', () => abrirModal(l, b.dataset.h)));
-  FICHA = l;
-  if (repintar) return;
+  formularioSumar(l, v);
   v.querySelector('h1').focus({ preventScroll: true });
-  const ancla = location.hash && v.querySelector(location.hash);
+  const ancla = location.hash && location.hash !== '#sumar' && v.querySelector(location.hash);
   if (ancla) { ancla.scrollIntoView({ block: 'start' }); ancla.classList.add('fi-foco'); }
 }
 
-/* ---------- el modal: lo que debes aprobar ---------- */
+/* ---------- sumar una cotización: un formulario en la ficha ---------- */
+
+/* Los mismos campos y avisos que la escena de Uni (subir.js), dentro de la página de la obra. Al terminar, la ficha se
+   vuelve a leer y arriba queda lo que encontró la cuadrilla. */
+function formularioSumar(l, v) {
+  const caja = v.querySelector('#fiSumar'), btn = v.querySelector('.in-sumar');
+  if (!caja || !btn) return;
+  const s = { oferente: '', rut: '', archivo: null, error: null, estado: 'elige' };
+  const pintarF = () => {
+    caja.innerHTML = `<div class="fi-sumar-cab"><h2 id="fiSumarT">Sumar una cotización</h2>
+        <p>Uni la lee junto a las demás y la cuadrilla la revisa sola. Si ese oferente ya cotizó, reemplazo su cotización.</p></div>
+      <form class="subir" novalidate>${sub.campos(s)}</form>`;
+    const f = caja.querySelector('form');
+    f.querySelector('#sOferente').addEventListener('input', e => { s.oferente = e.target.value; });
+    f.querySelector('#sRut').addEventListener('input', e => { s.rut = e.target.value; });
+    const elegir = file => { s.archivo = file || null; if (s.error?.campo === 'archivo') s.error = null; pintarF(); caja.querySelector('#sArchivo + label')?.focus?.(); };
+    f.querySelector('#sArchivo').addEventListener('change', e => elegir(e.target.files?.[0]));
+    const z = f.querySelector('.soltar');
+    z.addEventListener('dragover', e => { e.preventDefault(); z.classList.add('encima'); });
+    z.addEventListener('dragleave', () => z.classList.remove('encima'));
+    z.addEventListener('drop', e => { e.preventDefault(); elegir(e.dataTransfer?.files?.[0]); });
+    f.querySelector('[data-accion="salir-subida"]')?.addEventListener('click', () => cerrar());
+    f.addEventListener('submit', e => { e.preventDefault(); enviar(); });
+  };
+  const abrir = () => { caja.hidden = false; btn.setAttribute('aria-expanded', 'true'); pintarF(); caja.scrollIntoView({ block: 'start', behavior: 'smooth' }); caja.querySelector('#sOferente')?.focus({ preventScroll: true }); };
+  const cerrar = () => { caja.hidden = true; btn.setAttribute('aria-expanded', 'false'); btn.focus(); };
+  btn.addEventListener('click', () => (caja.hidden ? abrir() : cerrar()));
+
+  const enviar = async () => {
+    s.error = sub.validar(s);
+    if (s.error) { pintarF(); caja.querySelector('#' + sub.CONTROL[s.error.campo])?.focus(); return; }
+    const oferente = sub.limpio(s.oferente);
+    caja.innerHTML = `<div class="fi-sumar-cab" aria-busy="true"><h2 id="fiSumarT">Estoy leyendo la cotización de ${esc(oferente)}…</h2>
+      <p>${esc(s.archivo.name)}. Después la cuadrilla vuelve a revisar la licitación con la oferta nueva; puede tardar más de un minuto.</p></div>`;
+    let r;
+    try {
+      r = await api.subirCotizacion(l.id, s.archivo, oferente, sub.rutFormato(s.rut) || '');
+    } catch (e) {
+      s.error = { campo: e?.status === 400 && /\bRUT\b/.test(e?.detalle || '') ? 'rut' : null, texto: e?.message || api.FALLO_NUESTRO };
+      pintarF();
+      caja.querySelector('#fiSumarT')?.scrollIntoView({ block: 'start' });
+      return;
+    }
+    const nuevos = r?.hallazgos_nuevos || [];
+    const pend = nuevos.filter(h => !h.estado || h.estado === 'pendiente').length;
+    const primero = nuevos.find(h => h?.id && (!h.estado || h.estado === 'pendiente'));
+    let frase = { titular: `Sumé la cotización de ${r?.oferente || oferente}.`, detalle: '' };
+    try { frase = subida(r, pend); } catch { /* con el titular de respaldo */ }
+    await pintarFicha(l.id);
+    const v2 = $('#inicio');
+    v2.querySelector('.fi-cab')?.insertAdjacentHTML('afterend', `<div class="fi-listo" role="status" tabindex="-1"><b>${esc(frase.titular)}</b>${frase.detalle ? ` ${esc(frase.detalle)}` : ''}${primero ? ` <a href="${esc(urlPend(l.id, primero))}">Revisar ${pend === 1 ? 'la' : 'la primera'} →</a>` : ''}</div>`);
+    v2.querySelector('.fi-listo')?.focus();
+  };
+  if (location.hash === '#sumar') abrir();
+}
 
 /* Los pendientes de la obra en el orden de la cuadrilla (Uni, Compi, Billi, Archi). */
 const cola = l => CUADRILLA.flatMap(c => (l.hallazgos || []).filter(h => h.estado === 'pendiente' && integranteDe(h)?.id === c.id));
-
-/* Se decide sin salir de la ficha: la frase, la evidencia y de dónde sale, con los mismos botones que la escena. Lo que
-   pide más que confirmar o descartar (la moneda o el IVA) se abre en el detalle. */
-function abrirModal(l, hid) {
-  const q = cola(l);
-  let i = Math.max(0, q.findIndex(h => h.id === hid));
-  let cambio = false;
-  const d = document.createElement('dialog');
-  d.className = 'fi-modal';
-  d.setAttribute('aria-labelledby', 'fmT');
-  document.body.append(d);
-  const cerrar = () => d.close();
-  d.addEventListener('close', () => { d.remove(); if (cambio) pintarFicha(l.id, true); });
-  d.addEventListener('click', e => { if (e.target === d) cerrar(); });   // clic fuera del modal
-
-  const pintarH = () => {
-    const h = q[i];
-    if (!h) return pintarFin();
-    const c = integranteDe(h);
-    const f = frasesDe(h, l.hallazgos || []);
-    const soloDetalle = h.tipo === 'iva_o_moneda';
-    d.style.cssText = `--ac:${c.color};--af:${c.fondo};--c:${c.color}`;
-    d.innerHTML = `<header><span class="fi-mono" aria-hidden="true">${svg(c.id)}</span>
-        <div><b>${esc(c.nombre)}</b><span>${esc(c.rol)}</span></div>
-        <span class="fm-n">${i + 1} de ${q.length}</span>
-        <button type="button" class="fm-x" aria-label="Cerrar">✕</button></header>
-      <div class="fm-cuerpo">
-        <div class="fm-cod">${esc([f.codigo, h.oferente_corto || h.oferente].filter(Boolean).join(' · '))}</div>
-        <h2 id="fmT">${esc(f.titular)}</h2>
-        ${f.detalle ? `<p>${esc(f.detalle)}</p>` : ''}
-        <div class="fm-ev">${evidencia(h)}</div>
-        <div class="fm-de">${deDonde(h)}</div>
-      </div>
-      <footer><div class="fm-resp" role="status"></div>
-        <div class="fm-acc">${soloDetalle
-          ? `<a class="fm-si" href="${esc(url(l.id, 'ver-' + c.id))}">Corregirla en el detalle →</a>`
-          : `<button type="button" class="fm-si" data-d="confirmar">${esc(f.ok || 'Confirmar')}</button><button type="button" class="fm-no" data-d="descartar">${esc(f.no || 'Descartar')}</button>`}
-          <button type="button" class="fm-saltar">${i + 1 < q.length ? 'Verlo después →' : 'Cerrar'}</button></div>
-        <a class="fm-det" href="${esc(url(l.id, 'ver-' + c.id))}">Ver el detalle completo de ${esc(c.nombre)}</a></footer>`;
-    d.querySelector('.fm-x').addEventListener('click', cerrar);
-    d.querySelector('.fm-saltar').addEventListener('click', () => { if (i + 1 < q.length) { i++; pintarH(); } else cerrar(); });
-    d.querySelectorAll('[data-d]').forEach(b => b.addEventListener('click', () => decidirEn(h, b.dataset.d, f)));
-    d.querySelector('.fm-si, .fm-x')?.focus();
-  };
-
-  const decidirEn = async (h, dec, f) => {
-    const bs = d.querySelectorAll('.fm-acc button');
-    bs.forEach(b => { b.disabled = true; });
-    const resp = d.querySelector('.fm-resp');
-    try {
-      const r = await api.decidir(h.id, dec, l.id);
-      h.estado = r?.estado || (dec === 'confirmar' ? 'confirmada' : 'descartada');
-      cambio = true;
-    } catch (e) {
-      resp.className = 'fm-resp fm-error';
-      resp.textContent = `No pude guardar tu decisión. ${e?.message || ''}`;
-      bs.forEach(b => { b.disabled = false; });
-      return;
-    }
-    resp.className = 'fm-resp fm-ok';
-    resp.textContent = (dec === 'confirmar' ? f.rok : f.rno) || 'Listo, quedó anotado.';
-    d.querySelector('.fm-acc').innerHTML = `<button type="button" class="fm-si">${i + 1 < q.length ? 'Siguiente →' : 'Terminar'}</button>`;
-    const sig = d.querySelector('.fm-acc .fm-si');
-    sig.focus();
-    let ido = false;
-    const seguir = () => { if (ido || !d.open) return; ido = true; i++; pintarH(); };
-    sig.addEventListener('click', seguir);
-    setTimeout(seguir, matchMedia('(prefers-reduced-motion: reduce)').matches ? 2600 : 1600);
-  };
-
-  const pintarFin = () => {
-    const dell = CUADRILLA.find(c => c.id === 'dell');
-    d.style.cssText = `--ac:${dell.color};--af:${dell.fondo};--c:${dell.color}`;
-    d.innerHTML = `<header><span class="fi-mono" aria-hidden="true">${svg('dell')}</span><div><b>${esc(dell.nombre)}</b><span>${esc(dell.rol)}</span></div>
-        <button type="button" class="fm-x" aria-label="Cerrar">✕</button></header>
-      <div class="fm-cuerpo"><h2 id="fmT">Revisaste todo lo pendiente de esta obra.</h2>
-        <p>Con tus decisiones, mi recomendación queda firme. Cuando quieras, adjudicas.</p></div>
-      <footer><div class="fm-acc"><a class="fm-si" href="${esc(url(l.id, 'ver-dell'))}">Ver la recomendación y adjudicar →</a><button type="button" class="fm-saltar">Volver a la ficha</button></div></footer>`;
-    d.querySelector('.fm-x').addEventListener('click', cerrar);
-    d.querySelector('.fm-saltar').addEventListener('click', cerrar);
-    d.querySelector('.fm-si').focus();
-  };
-
-  pintarH();
-  d.showModal();
-}
 
 /* ---------- la entrada: la llegada de la cuadrilla y un login simple ---------- */
 
