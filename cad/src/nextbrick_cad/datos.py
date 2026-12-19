@@ -813,9 +813,12 @@ def handoff_desde_dict(d: dict[str, Any], ruta: str | None = None) -> Handoff:
     for i, p in enumerate(_lista(d.get("precios_uf"), f"{r}.precios_uf", opcional=True) or []):
         w = f"{r}.precios_uf[{i}]"
         p = _dict(p, w)
-        unidad = _unidad_precio(_txt(_req(p, "unidad", w), f"{w}.unidad"))  # type: ignore[arg-type]
-        if unidad is not None and unidad not in UNIDADES_PRECIO:
-            raise ErrorDatos(f"{w}.unidad: {unidad!r} no está en el vocabulario {UNIDADES_PRECIO}")
+        # Una compra de materiales (la de Lota) trae precios sin unidad o en unidades que Cady no usa (saco, par,
+        # tineta): no son un error del traspaso. Cady solo valoriza complementos en su vocabulario, así que los salta.
+        cruda = p.get("unidad")  # type: ignore[union-attr]
+        unidad = _unidad_precio(cruda) if isinstance(cruda, str) else None
+        if not unidad or unidad not in UNIDADES_PRECIO:
+            continue
         fuentes = []
         for k, f in enumerate(_lista(p.get("fuentes"), f"{w}.fuentes", opcional=True) or []):  # type: ignore[union-attr]
             fu = _fuente(f, f"{w}.fuentes[{k}]")

@@ -488,7 +488,8 @@ const mock = {
   },
   plano: (vit, lote, regimen, vista) => `mock/cad/${vista}-${regimen}.svg`,
   dxf: () => null,
-  cadMatch: () => null
+  cadMatch: () => null,
+  cadDetalles: () => null, cadPatio: () => null, cadProyectos: async () => ({ proyectos: [] })
 };
 
 /* ---------- API real ---------- */
@@ -540,7 +541,12 @@ const real = {
   verificar: (vit, lote, lic) => cad('POST', '/verificar', { vit, lote, regimen: 'ambos', svg: false, isometrico: false, ...lic }),
   plano: (vit, lote, regimen, vista, lic) => `/api/cad/svg?${query({ vit, lote, regimen, vista, ...lic })}`,
   dxf: (vit, lote, regimen, lic) => `/api/cad/dxf?${query({ vit, lote, regimen, ...lic })}`,
-  cadMatch: (vit, lote, regimen, lic) => `/api/cad/match?${query({ vit, lote, regimen, ...lic })}`
+  cadMatch: (vit, lote, regimen, lic) => `/api/cad/match?${query({ vit, lote, regimen, ...lic })}`,
+  /* La demostración de Cady: los detalles constructivos de un proyecto del paquete de la Hack (página servida por
+     cad), el patio de pruebas (mover una vivienda en un lote) y la lista de esos proyectos. */
+  cadDetalles: (proyecto, volver) => `/api/cad/detalles?${query({ proyecto, ...(volver ? { volver } : {}) })}`,
+  cadPatio: volver => `/api/cad/match${volver ? `?${query({ volver })}` : ''}`,
+  cadProyectos: () => cad('GET', '/proyectos')
 };
 
 const fuente = MOCK ? mock : real;
@@ -612,6 +618,9 @@ export const plano = (vit, lote, regimen, vista, lic = null) => fuente.plano(vit
 export const dxf = (vit, lote, regimen, lic = null) => fuente.dxf(vit, lote, regimen, lic);
 /* URL de la página de cruce de cad con lo que Cady tiene a la vista (para un <a target=_blank>); null en modo ejemplo. */
 export const cadMatch = (vit, lote, regimen, lic = null) => fuente.cadMatch(vit, lote, regimen, lic);
+export const cadDetalles = (proyecto, volver = null) => fuente.cadDetalles(proyecto, volver);
+export const cadPatio = (volver = null) => fuente.cadPatio(volver);
+export const cadProyectos = () => fuente.cadProyectos();
 
 /* ---------- AutoCAD: el puente local (otro origen; no depende del backend ni del mock) ---------- */
 

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import html
 import json
+from urllib.parse import quote
 from typing import Any
 
 from .detalles import ENFOQUE_TXT, detalles_de, texto_exigencia
@@ -206,6 +207,7 @@ def generar_pagina(proyecto: Proyecto, *, base_api: str = "", volver: str | None
             .replace("@@VOLVER@@", f'<a class="pil" href="{_e(volver)}">← Volver a la obra</a>' if volver else '<a class="pil" href="/">Tus obras</a>')
             .replace("@@FICHA@@", " · ".join(_e(x) for x in (f.get("comuna"), f.get("tipologia"), f.get("estructura")) if x))
             .replace("@@AVISO@@", _e(datos["aviso"])).replace("@@REGLA@@", _e(datos["regla"]))
+            .replace("@@PATIO@@", f"{_e(base)}/match" + (f"?volver={_e(quote(volver, safe='/'))}" if volver else ""))
             .replace("@@VISOR@@", f"{_e(base)}/proyectos/{_e(proyecto.id)}/3d").replace("@@DXF@@", f"{_e(base)}/proyectos/{_e(proyecto.id)}/dxf3d?vista=2d")
             .replace("@@DETALLES@@", "".join(_detalle(d, e_muro, e_losa) for d in datos["detalles"])))
 
@@ -224,7 +226,7 @@ PLANTILLA = """<!DOCTYPE html>
 <div class="app">
 <header class="cabeza">
   <a class="marca" href="/">@@LOGO@@<span class="nombre"><b>Brickies</b><small>by NextBrick</small></span></a>
-  <nav class="enlaces">@@VOLVER@@<span id="puente" class="puente apagado">AutoCAD: buscando…</span></nav>
+  <nav class="enlaces">@@VOLVER@@<a class="pil" href="@@PATIO@@">Patio de pruebas: mover una vivienda en un lote</a><span id="puente" class="puente apagado">AutoCAD: buscando…</span></nav>
 </header>
 <div class="cab-txt">@@CADY@@<div>
   <p class="kicker"><b>Cady</b> · el detalle constructivo</p>

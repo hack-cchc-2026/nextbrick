@@ -1258,7 +1258,7 @@ async function pintarDell(id, { l = null, conf = null, aviso = '' } = {}) {
 /* A la izquierda la vivienda, el régimen y los lotes ordenados por /inicio; a la derecha, el lote elegido: el veredicto,
    el plano (planta o 3D), lo que revisó de la norma, los complementos y el DXF; si el puente local
    con AutoCAD responde, también su enlace. */
-const K = { id: null, l: null, ini: null, vit: null, lote: null, regimen: 'general', vista: 'planta', r: null, error: '' };
+const K = { id: null, l: null, ini: null, vit: null, lote: null, regimen: 'general', vista: 'planta', r: null, error: '', proyectos: null };
 const uf = v => v == null ? 'sin precio' : `${Number(v).toLocaleString('es-CL', { maximumFractionDigits: 2 })} UF`;
 
 async function pintarCady(id) {
@@ -1267,6 +1267,7 @@ async function pintarCady(id) {
   if (!l) return;
   Object.assign(K, { id, l, ini: null, r: null, error: '' });
   try { K.ini = await api.cadInicio(id, presetActual()); } catch (e) { K.error = e?.message || ''; }
+  if (!K.proyectos) K.proyectos = await api.cadProyectos().then(r => r?.proyectos || []).catch(() => []);
   if (l.adjudicada && !sinVivienda()) {
     K.vit = K.ini?.proyecto_tipo?.vit || null;
     K.lote = K.ini?.lotes?.lote_inicial || K.ini?.lotes?.candidatos?.[0]?.lote || null;
@@ -1308,6 +1309,26 @@ const sinVivienda = () => {
   return K.ini.licitacion?.encontrada === false || (!K.l?.obra && K.ini.relacion?.es_proyecto_de_vivienda !== true);
 };
 
+/* La demostración de Cady, para cuando la obra no trae una vivienda ni un lote (la compra de materiales de Lota) o Cady
+   no pudo leerla: los dos edificios del paquete «Documentación tipo» de la Hack (ficticios), cada uno con sus detalles
+   constructivos y sus alternativas más económicas o más ecológicas, y el patio de pruebas para mover una vivienda en un
+   lote. Las dos son páginas servidas por cad; vuelven a esta obra. */
+function demoCadyHTML() {
+  const volver = location.pathname + location.search;
+  const fichas = (K.proyectos || []).map(p => {
+    const url = api.cadDetalles(p.id, volver);
+    return url ? `<li><a class="lt-demo" href="${esc(url)}"><b>${esc(p.nombre)}</b>
+      <small>${esc([p.comuna, p.tipologia].filter(Boolean).join(' · '))}</small>
+      <span>Ver sus detalles y abrirlo en AutoCAD →</span></a></li>` : '';
+  }).join('');
+  const patio = api.cadPatio(volver);
+  if (!fichas && !patio) return '';
+  return `<h2 class="lt-h2">Mientras tanto, mira lo que hago en dos edificios de demostración</h2>
+    <p class="rv-det">Son los dos proyectos del paquete «Documentación tipo» de la Hack CChC 2026, ficticios. Tomo el detalle constructivo que cada uno ya trae (el muro con su aislación, el hormigón, las ventanas, la cubierta) y te muestro alternativas más económicas o más ecológicas, cada una con lo que gana, lo que cuesta y su fuente. Tú eliges.</p>
+    ${fichas ? `<ul class="lt-demos">${fichas}</ul>` : ''}
+    ${patio ? `<p class="rv-det">También tengo un patio de pruebas: mueve una vivienda dentro de un lote y te digo al tiro si cumple la norma. <a href="${esc(patio)}">Abrir el patio de pruebas →</a></p>` : ''}`;
+}
+
 function pintarLote() {
   const v = $('#inicio'), l = K.l, id = K.id;
   const cady = CUADRILLA.find(c => c.id === 'cady');
@@ -1315,13 +1336,15 @@ function pintarLote() {
   if (sinVivienda()) {
     main = `<div class="rc-c"><div class="fm-cod">${esc(l.adjudicada ? 'Adjudicada' : 'Después de adjudicar')}</div><h1 tabindex="-1">En esta licitación no hay una vivienda que revisar en su lote.</h1>
       <p class="rv-det">Reviso la vivienda de un proyecto en su lote: la norma, los complementos que faltan, el plano y el DXF. Esta licitación no trae una vivienda ni un lote, así que no invento uno ni te muestro uno de ejemplo.</p>
-      <div class="fm-acc"><a class="fm-si" href="${esc(urlFicha(id))}">Volver a la obra</a>${l.adjudicada ? '' : `<a class="fm-saltar" href="${esc(urlEtapa(id, 'recomendacion'))}#adjudicar">Ir a adjudicar con Dell →</a>`}</div></div>`;
+      <div class="fm-acc"><a class="fm-si" href="${esc(urlFicha(id))}">Volver a la obra</a>${l.adjudicada ? '' : `<a class="fm-saltar" href="${esc(urlEtapa(id, 'recomendacion'))}#adjudicar">Ir a adjudicar con Dell →</a>`}</div>
+      ${demoCadyHTML()}</div>`;
   } else if (!l.adjudicada) {
     main = `<div class="rc-c"><div class="fm-cod">Después de adjudicar</div><h1 tabindex="-1">Espero la adjudicación para revisar la vivienda del proyecto en su lote.</h1>
       <p class="rv-det">La licitación adjudica partidas, no la vivienda. La vivienda del proyecto ya está definida y su sistema está aprobado por el Minvu, así que no la muevo ni le cambio piezas. Cuando adjudiques con Dell, reviso qué le pide el lote según el plan regulador, la OGUC y la aprobación Minvu, y qué materiales o complementos hacen falta: fundación, aislación o conexión sanitaria. Te muestro el plano y te dejo descargar el DXF.</p>
       <div class="fm-acc"><a class="fm-si" href="${esc(urlEtapa(id, 'recomendacion'))}#adjudicar">Ir a adjudicar con Dell →</a></div></div>`;
   } else if (!K.ini) {
-    main = `<div class="rc-c"><h1 tabindex="-1">No pude buscar el lote.</h1><p class="rv-det">${esc(K.error)}</p></div>`;
+    main = `<div class="rc-c"><h1 tabindex="-1">No pude buscar el lote de esta obra.</h1><p class="rv-det">${esc(K.error)}</p>
+      <div class="fm-acc"><a class="fm-si" href="${esc(urlFicha(id))}">Volver a la obra</a></div>${demoCadyHTML()}</div>`;
   } else {
     const vit = K.vit, cands = K.ini.lotes?.candidatos || [];
     lado = `<aside class="rc-caja fi-ap lt-lado" aria-label="Vivienda, régimen y lotes">${banda(cady)}
