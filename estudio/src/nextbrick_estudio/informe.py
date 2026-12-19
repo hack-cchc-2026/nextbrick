@@ -38,8 +38,8 @@ ESPACIO_FIJO = "\u00a0"  # Latin-1: evita que «$» quede solo al final de una l
 Json = dict[str, Any]
 
 
-def nombre_archivo(licitacion_id: str) -> str:
-    return f"informe-{licitacion_id}.pdf"
+def nombre_archivo(licitacion_id: str, criterio: str) -> str:
+    return f"informe-{licitacion_id}-{criterio}.pdf"
 
 
 def clp(valor: float | None) -> str:

@@ -27,6 +27,7 @@ MAX_LARGO_OFERENTE = 80
 MAX_LARGO_NOMBRE_ARCHIVO = 80
 RUT_DESCONOCIDO = "sin RUT"  # la web no pide RUT: la ficha del proveedor sale «sin historia»
 PARTIDAS = (TipoLinea.PARTIDA, TipoLinea.GLOBAL)
+_SIN_TABLA = "No se encontró una tabla de precios"
 
 
 class SubidaInvalida(ValueError):
@@ -100,8 +101,10 @@ def leer(base: Resultado, oferente: str, nombre_archivo: str, contenido: bytes,
                 f"No se pudo leer {nombre_archivo}: revisa que sea un Excel, CSV (UTF-8, "
                 "separado por ; o ,) o PDF válido.") from e
     if partidas_leidas(cot) == 0:
-        detalle = " ".join(cot.avisos_lectura) or "no trae filas con descripción y precio."
-        raise ArchivoIlegible(f"No se encontró una tabla de precios en {nombre_archivo}. {detalle}")
+        otros = " ".join(a for a in cot.avisos_lectura if not a.startswith(_SIN_TABLA))
+        raise ArchivoIlegible(
+            f"{_SIN_TABLA} en {nombre_archivo}. Se espera una tabla con encabezados de "
+            f"descripción, cantidad, unidad y precio unitario o total.{' ' + otros if otros else ''}")
     return cot
 
 

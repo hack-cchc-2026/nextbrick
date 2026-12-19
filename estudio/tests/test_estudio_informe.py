@@ -29,7 +29,9 @@ def _descargar(cliente: TestClient, **params: str) -> bytes:
     r = cliente.get(f"{BASE}/licitaciones/{LICITACION}/informe.pdf", params=params)
     assert r.status_code == 200
     assert r.headers["content-type"] == "application/pdf"
-    assert r.headers["content-disposition"] == f'attachment; filename="informe-{LICITACION}.pdf"'
+    criterio = params.get("criterio", "equilibrado")
+    assert r.headers["content-disposition"] == (
+        f'attachment; filename="informe-{LICITACION}-{criterio}.pdf"')
     assert r.content.startswith(b"%PDF")
     return r.content
 
