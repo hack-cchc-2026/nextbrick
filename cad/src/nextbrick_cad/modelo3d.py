@@ -316,7 +316,91 @@ def construir(proyecto: Proyecto) -> dict[str, Any]:
                  "y1": _r(max(dy + en[3], p.subterraneo.envolvente[3] if p.subterraneo else 0)),
                  "z0": _r(niveles[0]["npt"]), "z1": _r(techo + e)},
         "avisos": list(p.avisos),
+        "entorno": entorno_de(proyecto),
     }
+
+
+# --------------------------------------------------------------------------- terreno y entorno
+
+def terreno_de(proyecto: Proyecto) -> dict[str, Any] | None:
+    """El terreno como rectángulo: el paquete no trae su plano, solo la superficie y el perímetro (hoja «Parámetros»).
+    Con esos dos números el rectángulo es único. El edificio se centra en él. Es un supuesto y se declara."""
+    import math
+
+    a = (proyecto.parametros.get("a_terreno") or {}).get("valor")
+    per = (proyecto.parametros.get("p_terreno") or {}).get("valor")
+    if not a or not per:
+        return None
+    s = per / 2
+    disc = s * s - 4 * a
+    if disc < 0:
+        return None
+    largo, corto = (s + math.sqrt(disc)) / 2, (s - math.sqrt(disc)) / 2
+    x0, y0, x1, y1 = _caja_planta(proyecto.planos)
+    bx, by = x1 - x0, y1 - y0
+    ancho, fondo = (largo, corto) if bx >= by else (corto, largo)
+    if bx > ancho or by > fondo:
+        ancho, fondo = fondo, ancho
+    cabe = bx <= ancho + 1e-6 and by <= fondo + 1e-6
+    return {"ancho": _r(ancho, 2), "fondo": _r(fondo, 2), "x0": _r((x0 + x1) / 2 - ancho / 2, 2),
+            "y0": _r((y0 + y1) / 2 - fondo / 2, 2), "cabe": cabe}
+
+
+def _caja_planta(p: Planos) -> tuple[float, float, float, float]:
+    dx, dy = (p.subterraneo.proyeccion_torre[:2] if p.subterraneo and p.subterraneo.proyeccion_torre else (0.0, 0.0))
+    en = p.envolvente
+    se = p.subterraneo.envolvente if p.subterraneo else None
+    return (min(0.0, dx + en[0]), min(0.0, dy + en[1]), max(dx + en[2], se[2] if se else 0), max(dy + en[3], se[3] if se else 0))
+
+
+def _anillos(geom: dict[str, Any]) -> list[list[list[float]]]:
+    t, c = geom["type"], geom["coordinates"]
+    if t == "Polygon":
+        return [c[0]]
+    if t == "MultiPolygon":
+        return [pol[0] for pol in c]
+    if t == "LineString":
+        return [c]
+    if t == "MultiLineString":
+        return list(c)
+    return []
+
+
+def entorno_de(proyecto: Proyecto) -> dict[str, Any] | None:
+    """El terreno y, si está descargado (`contexto.json`, ver scripts/descargar_contexto_proyecto.py), su entorno de
+    OpenStreetMap en las coordenadas del modelo: calles, edificios vecinos con su altura, áreas verdes y agua."""
+    import json
+
+    t = terreno_de(proyecto)
+    if t is None:
+        return None
+    x0, y0 = t["x0"], t["y0"]
+    e: dict[str, Any] = {
+        "terreno": {"puntos": [[x0, y0], [_r(x0 + t["ancho"], 2), y0], [_r(x0 + t["ancho"], 2), _r(y0 + t["fondo"], 2)],
+                               [x0, _r(y0 + t["fondo"], 2)]], "ancho": t["ancho"], "fondo": t["fondo"]},
+        "calles": [], "edificios": [], "verdes": [], "agua": [], "ilustrativa": True, "calle_frente": None,
+        "nota": "Terreno rectangular supuesto: sale de la superficie y el perímetro del presupuesto, no de un plano.",
+        "licencia": None,
+    }
+    ruta = proyecto.carpeta / "contexto.json"
+    if not ruta.exists():
+        return e
+    ctx = json.loads(ruta.read_text(encoding="utf-8"))
+    for f in ctx["features"]:
+        pr = f["properties"]
+        for anillo in _anillos(f["geometry"]):
+            pts = [[_r(x + x0, 2), _r(y + y0, 2)] for x, y in anillo]
+            if pr["tipo"] == "calle":
+                e["calles"].append({"puntos": pts, "nombre": pr.get("nombre"), "ancho": pr.get("ancho_m") or 6.0,
+                                    "clase": pr.get("highway")})
+            elif pr["tipo"] == "edificio":
+                e["edificios"].append({"puntos": pts[:-1] if pts[0] == pts[-1] else pts, "alto": pr.get("altura_m") or 3.0,
+                                       "alto_supuesto": bool(pr.get("altura_supuesta")), "nombre": pr.get("nombre")})
+            elif pr["tipo"] in ("verde", "agua") and len(pts) >= 4:
+                e["verdes" if pr["tipo"] == "verde" else "agua"].append({"puntos": pts[:-1] if pts[0] == pts[-1] else pts})
+    e.update(calle_frente=ctx.get("calle_frente"), licencia=ctx.get("licencia"), origen=ctx.get("origen"),
+             radio=ctx.get("radio_m"), nota=e["nota"] + " " + " ".join(ctx.get("notas", [])))
+    return e
 
 
 def piezas_absolutas(modelo: dict[str, Any]):

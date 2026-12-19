@@ -122,14 +122,67 @@ export function iniciar(THREE) {
   colgar(techo, geometrias(M.sueltas), null); escena.add(techo);
 
   // terreno: una placa bajo el ±0,00 con una grilla, para que el edificio no flote
-  const suelo = new THREE.Mesh(new THREE.PlaneGeometry(radio * 5, radio * 5),
+  const suelo = new THREE.Mesh(new THREE.PlaneGeometry(Math.max(radio * 5, M.entorno ? 600 : 0), Math.max(radio * 5, M.entorno ? 600 : 0)),
     new THREE.MeshBasicMaterial({ color: '#1B1F24', transparent: true, opacity: caja.z0 < 0 ? 0.55 : 1, side: THREE.DoubleSide, depthWrite: false }));
   suelo.rotation.x = -Math.PI / 2; suelo.position.y = -0.03; escena.add(suelo);
   const grilla = new THREE.GridHelper(Math.ceil(radio * 5 / 10) * 10, Math.ceil(radio * 5 / 10) * 2, '#3A4048', '#262B31');
   grilla.position.y = -0.02; escena.add(grilla);
 
+  /* ---------- entorno: el terreno y, si está, el barrio de OpenStreetMap (no entra en el rayo del mouse) ---------- */
+  const entorno = new THREE.Group(); escena.add(entorno);
+  const E = M.entorno;
+  if (E) {
+    const plano = (color, op = 1) => new THREE.MeshLambertMaterial({ color, transparent: op < 1, opacity: op, side: THREE.DoubleSide });
+    const malla = (lista, z0, z1, mat, aristas) => {
+      const pos = [], idx = [];
+      for (const pts of lista) if (pts.length >= 3) prisma(pts, z0, z1, pos, idx);
+      if (!idx.length) return;
+      let geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx);
+      geo = geo.toNonIndexed(); geo.computeVertexNormals();
+      const m = new THREE.Mesh(geo, mat); entorno.add(m);
+      if (aristas) m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 30), new THREE.LineBasicMaterial({ color: '#0E1114', transparent: true, opacity: 0.5 })));
+    };
+    const franja = (pts, w) => {
+      const res = [];
+      for (let i = 0; i + 1 < pts.length; i++) {
+        const [a, b] = [pts[i], pts[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        if (l < 0.05) continue;
+        const nx = -(b[1] - a[1]) / l * w / 2, ny = (b[0] - a[0]) / l * w / 2, ex = (b[0] - a[0]) / l * w / 2, ey = (b[1] - a[1]) / l * w / 2;
+        res.push([[a[0] - ex + nx, a[1] - ey + ny], [b[0] + ex + nx, b[1] + ey + ny], [b[0] + ex - nx, b[1] + ey - ny], [a[0] - ex - nx, a[1] - ey - ny]]);
+      }
+      return res;
+    };
+    // con subterráneo, el terreno es una lámina translúcida para verlo debajo
+    malla([E.terreno.puntos], 0.0, 0.06, plano('#5E7B4E', caja.z0 < 0 ? 0.45 : 1), true);
+    malla(E.verdes.map((v) => v.puntos), 0.0, 0.02, plano('#3F5A3C'));
+    malla(E.agua.map((v) => v.puntos), 0.0, 0.03, plano('#2F5F85'));
+    malla(E.calles.flatMap((c) => franja(c.puntos, c.ancho)), 0.0, 0.05, plano('#4B525C'));
+    for (const e of E.edificios) malla([e.puntos], 0, e.alto, plano('#B9B4AA', 0.92), true);
+    // nombres de calle: una etiqueta por nombre, en el tramo más largo
+    const mejor = new Map();
+    for (const c of E.calles) {
+      if (!c.nombre) continue;
+      for (let i = 0; i + 1 < c.puntos.length; i++) {
+        const [a, b] = [c.puntos[i], c.puntos[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        if (!mejor.has(c.nombre) || mejor.get(c.nombre).l < l) mejor.set(c.nombre, { l, a, b });
+      }
+    }
+    for (const [nombre, { a, b }] of mejor) {
+      const lz = document.createElement('canvas'); lz.width = 512; lz.height = 64;
+      const g = lz.getContext('2d'); g.font = '600 34px system-ui, sans-serif'; g.fillStyle = '#E8EAED'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(nombre, 256, 32, 500);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(lz), depthTest: true, transparent: true }));
+      sp.scale.set(26, 3.25, 1); sp.position.set(...P((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 1.5)); sp.renderOrder = 5; entorno.add(sp);
+    }
+    const hay = E.calles.length + E.edificios.length > 0;
+    $('#notaEntorno').textContent = (hay ? `Entorno: ${E.licencia}. ` : '') + E.nota;
+    $('#filaEntorno').style.display = '';
+    $('#cEntorno').addEventListener('change', (e) => { entorno.visible = e.target.checked; });
+  }
+
   /* ---------- cámara ---------- */
-  const persp = new THREE.PerspectiveCamera(38, 1, 0.1, radio * 40);
+  const persp = new THREE.PerspectiveCamera(38, 1, 0.1, Math.max(radio * 40, 1500));
   const orto = new THREE.OrthographicCamera(-1, 1, 1, -1, -radio * 20, radio * 20);
   let camara = persp;
   const vista = { az: -0.62, el: 0.42, dist: radio * (window.innerWidth > 1100 ? 4.2 : 3.2), ox: 0, oy: alto / 2 + caja.z0, oz: 0, zoom2d: 1, px: 0, pz: 0 };
@@ -210,7 +263,7 @@ export function iniciar(THREE) {
     techo.visible = modo === '3d' && hasta === niveles.length;
     techo.position.y = modo === '3d' ? niveles.length * separar : 0;
     for (const [mat, ms] of porMaterial) for (const m of ms) m.visible = !apagados.has(mat);
-    grilla.visible = suelo.visible = modo === '3d';
+    suelo.visible = modo === '3d'; grilla.visible = modo === '3d' && !(E && E.calles.length);
     const n = niveles[modo === '3d' ? hasta - 1 : piso2d].n;
     $('#oNivel').textContent = modo === '3d' ? (hasta === niveles.length ? 'todos' : 'hasta ' + n.id) : n.nombre;
     $('#eNivel').textContent = modo === '3d' ? 'Mostrar' : 'Planta de';

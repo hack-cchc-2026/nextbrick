@@ -224,7 +224,7 @@ def dibujar_3d(proyecto_id: str, carpeta: str | None = None) -> dict[str, Any]:
 def exportar_dxf_3d(proyecto_id: str, vista: str = "3d", carpeta: str | None = None) -> dict[str, Any]:
     dxf = S.dxf_3d(proyecto_id, vista=vista)
     ruta = S.guardar(dxf, _carpeta(carpeta), f"{proyecto_id}-3d.dxf")
-    return {"ruta": str(ruta), "bytes": len(dxf), "vista": vista, "comandos_autocad": ["NB2DMODE", "NB3DMODE"]}
+    return {"ruta": str(ruta), "bytes": len(dxf), "vista": vista, "comandos_autocad": ["NB2DMODE", "NB3DMODE", "NBRAYOSX"]}
 
 
 def main() -> None:

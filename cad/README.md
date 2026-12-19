@@ -264,7 +264,17 @@ uv run python -c "from nextbrick_cad import servidor as s; print(s.dibujar_3d('p
 5. **Lo muestra**: una página 3D (`visor3d.py`) con un color por material, capas que se prenden y apagan,
    corte piso a piso, pisos separados, **Vista 2D / Vista 3D** y la comparación al lado; y un **DXF para
    AutoCAD** (`dxf3d.py`) con la planta en sus capas de origen y el edificio en capas `NB3D-*`, una por
-   material, que se alterna con los comandos `NB2DMODE` y `NB3DMODE`.
+   material, que se alterna con los comandos `NB2DMODE` y `NB3DMODE` (y `NBRAYOSX` para ver las instalaciones a través de los muros).
+
+**Terreno y barrio.** El modelo trae `entorno`: el terreno y, si está descargado (`contexto.json` en la carpeta
+del proyecto), su entorno de OpenStreetMap en las mismas coordenadas: calles con nombre y ancho, edificios vecinos
+con su altura, áreas verdes y agua. La página lo dibuja bajo el edificio (casilla «Terreno y barrio») y el DXF lo
+trae en capas `NBCTX-…`. Dos supuestos que se declaran: el terreno es el rectángulo que tiene la superficie y el
+perímetro del presupuesto (`a_terreno`, `p_terreno`; el paquete no trae su plano), y la ubicación es
+**ilustrativa**, porque los proyectos son ficticios: el terreno se pone con su frente sobre una calle real de la
+comuna, sin cruzar otras calles y con la menor superficie de edificios encima. Se descarga con
+`uv run python scripts/descargar_contexto_proyecto.py` (una consulta a Overpass por proyecto, con caché); la demo
+no necesita red. Datos © colaboradores de OpenStreetMap (ODbL).
 
 **Lo que el plano no trae y se supone para dibujar** (el modelo lo declara en `supuestos` y la página lo
 muestra): el alto de las ventanas (antepecho a 0,50 m y dintel a 2,10 m; no hay elevaciones), el alto de las

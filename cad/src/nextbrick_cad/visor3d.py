@@ -71,8 +71,10 @@ def generar_visor(proyecto: Proyecto, *, three_url: str | None = None, modelo: d
   <div class="cuerpo">
     <div class="fila"><label id="eNivel" for="rNivel">Mostrar</label><input id="rNivel" type="range" min="1" max="1" step="1"><output id="oNivel">todos</output></div>
     <div class="fila" id="filaSeparar"><label for="rSeparar">Separar pisos</label><input id="rSeparar" type="range" min="0" max="4" step="0.5" value="0"><output id="oSeparar">no</output></div>
+    <div class="fila" id="filaEntorno" style="display:none"><label for="cEntorno">Terreno y barrio</label><input id="cEntorno" type="checkbox" checked><output></output></div>
     <div id="materiales"></div>
     <details><summary>Cómo se cubican los materiales</summary><p class="sub" id="notaMat"></p></details>
+    <p class="sub" id="notaEntorno"></p>
   </div>
 </aside>
 <aside class="panel" id="der">

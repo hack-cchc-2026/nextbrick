@@ -302,4 +302,75 @@ def test_herramientas_mcp(tmp_path):
     assert sv.cubicar_materiales(BOLDOS)["resumen"]["frase"]
     assert Path(sv.dibujar_3d(BOLDOS, carpeta=str(tmp_path))["ruta"]).read_text(encoding="utf-8").startswith("<!DOCTYPE html>")
     r = sv.exportar_dxf_3d(BOLDOS, carpeta=str(tmp_path))
-    assert r["comandos_autocad"] == ["NB2DMODE", "NB3DMODE"] and ezdxf.readfile(r["ruta"]).layers.has_entry("NB3D-TABIQUE")
+    assert r["comandos_autocad"] == ["NB2DMODE", "NB3DMODE", "NBRAYOSX"] and ezdxf.readfile(r["ruta"]).layers.has_entry("NB3D-TABIQUE")
+
+
+# --------------------------------------------------------------------------- terreno y entorno (OpenStreetMap)
+
+@pytest.mark.parametrize("pid, ancho, fondo", [(BOLDOS, 36.0, 26.0), (AROMOS, 40.0, 42.0)])
+def test_terreno_sale_de_la_superficie_y_el_perimetro_del_presupuesto(pid, ancho, fondo):
+    pr = cargar_proyecto(pid)
+    t = M.terreno_de(pr)
+    assert (t["ancho"], t["fondo"]) == (ancho, fondo) and t["cabe"]
+    assert t["ancho"] * t["fondo"] == pr.parametros["a_terreno"]["valor"]
+    assert 2 * (t["ancho"] + t["fondo"]) == pr.parametros["p_terreno"]["valor"]
+    # el edificio queda centrado en el terreno
+    c = M.construir(pr)["caja"]
+    assert t["x0"] + t["ancho"] / 2 == pytest.approx((c["x0"] + c["x1"]) / 2, abs=0.02)
+    assert t["y0"] + t["fondo"] / 2 == pytest.approx((c["y0"] + c["y1"]) / 2, abs=0.02)
+
+
+@pytest.mark.parametrize("pid", [BOLDOS, AROMOS])
+def test_entorno_de_openstreetmap_declarado_como_ilustrativo(pid):
+    pr = cargar_proyecto(pid)
+    e = M.construir(pr)["entorno"]
+    assert e["calles"] and e["edificios"] and e["ilustrativa"] is True
+    assert "OpenStreetMap" in e["licencia"] and "ficticio" in e["nota"] and "supuesto" in e["nota"]
+    assert e["calle_frente"] and any(c["nombre"] == e["calle_frente"] for c in e["calles"])
+    # ningún vecino dibujado encima del terreno, y la calle del frente pasa por delante (y menor que el terreno)
+    from shapely.geometry import LineString, Polygon
+
+    terreno = Polygon(e["terreno"]["puntos"])
+    assert all(Polygon(b["puntos"]).intersection(terreno).area <= 1.0 for b in e["edificios"] if len(b["puntos"]) >= 3)
+    frente = [LineString(c["puntos"]) for c in e["calles"] if c["nombre"] == e["calle_frente"]]
+    assert min(f.distance(terreno) for f in frente) < 8.0
+    ctx = json.loads((pr.carpeta / "contexto.json").read_text(encoding="utf-8"))
+    assert ctx["ubicacion_ilustrativa"] is True and ctx["origen"]["lat"] < -33
+
+
+def test_sin_contexto_descargado_queda_solo_el_terreno(tmp_path):
+    import shutil
+
+    from nextbrick_cad.proyectos import Proyecto
+
+    origen = cargar_proyecto(BOLDOS)
+    shutil.copytree(origen.carpeta, tmp_path / "p", ignore=shutil.ignore_patterns("contexto.json"))
+    e = M.entorno_de(Proyecto(BOLDOS, tmp_path / "p", origen.datos))
+    assert e["terreno"]["ancho"] == 36.0 and e["calles"] == [] and e["licencia"] is None
+
+
+@pytest.mark.parametrize("pid", [BOLDOS, AROMOS])
+def test_dxf_trae_el_barrio_en_capas_propias_y_el_encuadre_del_edificio(pid):
+    pr = cargar_proyecto(pid)
+    doc = documento(pr)
+    assert not doc.audit().errors
+    capas = {c.dxf.name for c in doc.layers}
+    assert {"NBCTX-TERRENO", "NBCTX-CALLE", "NBCTX-EDIFICIO", "NBCTX-TEXTO"} <= capas
+    msp = doc.modelspace()
+    assert sum(1 for x in msp if x.dxf.layer == "NBCTX-CALLE") == 1            # las calles, una sola lámina
+    assert any(x.dxftype() == "TEXT" and "OpenStreetMap" in x.dxf.text and "ficticio" in x.dxf.text for x in msp)
+    assert not [x for x in msp if x.dxf.layer == "0" and x.dxftype() != "INSERT"]   # las cotas, con la planta
+    assert not doc.layers.get("NBCTX-CALLE").is_off() and doc.layers.get("A-COTAS").is_off()
+    # el encuadre que lee nextbrick.lsp: el centro de la caja del edificio y un alto de vista mayor que el edificio
+    c = M.construir(pr)["caja"]
+    h = doc.header
+    assert h["$USERI1"] == 3 and h["$USERR1"] == pytest.approx((c["x0"] + c["x1"]) / 2)
+    assert h["$USERR4"] > c["z1"] - c["z0"] and h["$USERR5"] > c["y1"] - c["y0"]
+    # las aristas de la triangulación quedan ocultas: en la lámina de calles hay índices negativos
+    calle = next(x for x in msp if x.dxf.layer == "NBCTX-CALLE")
+    assert any(v.dxf.get(f"vtx{k}", 0) < 0 for v in calle.vertices if v.is_face_record for k in range(3))
+
+
+def test_visor_trae_el_interruptor_del_barrio():
+    html = generar_visor(cargar_proyecto(AROMOS))
+    assert 'id="cEntorno"' in html and "Dublé Almeyda" in html and "notaEntorno" in html

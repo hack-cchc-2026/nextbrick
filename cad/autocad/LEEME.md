@@ -158,8 +158,23 @@ Para un proyecto con juego de planos (hoy, los dos ficticios del paquete de la H
 5. Escriba **`NB3DMODE`** y Enter: vuelve el edificio, en isométrica y sombreado. Para girarlo, Mayús + rueda
    del mouse apretada (o el comando `3DORBIT`).
 
-`NB2D` y `NB3D` son los mismos comandos, más cortos. No dibujan ni borran nada (solo capas, vista y estilo
-visual) y no necesitan el puente. Para ver un solo material, apague las demás capas `NB3D-…` en el panel Capas.
+6. Escriba **`NBRAYOSX`** y Enter para ver las instalaciones (agua, alcantarillado, electricidad) a través de los
+   muros; otra vez `NBRAYOSX` y los muros vuelven a ser macizos.
+
+`NB2D` y `NB3D` son los mismos comandos, más cortos. No necesitan el puente y no tocan la geometría: cambian
+capas, vista y estilo visual. Lo único que `NB3DMODE` agrega al dibujo, la primera vez, son tres luces (se llaman
+`NB-LUZ-…`): sin ellas AutoCAD muestra los colores a menos de la mitad de su brillo. Para ver un solo material,
+apague las demás capas `NB3D-…` en el panel Capas.
+
+**El terreno y el barrio.** El mismo DXF trae, en capas `NBCTX-…` que se ven en las dos vistas, el terreno y su
+entorno de OpenStreetMap: calles con su nombre, edificios vecinos con su altura y áreas verdes. Dos cosas que hay
+que decir al mostrarlo: el **terreno es un rectángulo supuesto** (sale de la superficie y el perímetro del
+presupuesto; el paquete no trae su plano) y la **ubicación es ilustrativa** (el proyecto es ficticio: se puso
+sobre una calle real de su comuna). El dibujo lo dice en un texto. Para verlo sin el barrio, apague las capas
+`NBCTX-…`.
+
+Recién abierto, antes de `NB3DMODE`, el dibujo se ve «transparente»: es el estilo de AutoCAD, que por omisión
+dibuja las aristas tapadas. `NB3DMODE` lo corrige.
 
 Si el sombreado diera problemas en su AutoCAD, escriba `(setq nb:*sin-sombra* T)` y Enter: los dos comandos
 siguen cambiando capas y vista, sin tocar el estilo visual (el sombreado se pone a mano con `VSCURRENT`).

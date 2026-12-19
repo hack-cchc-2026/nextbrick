@@ -1306,6 +1306,53 @@
 (defun nb:intenta (args)   ; un (command ...) que, si esa versión de AutoCAD no lo conoce, no corta lo demás
   (vl-catch-all-apply '(lambda () (apply 'command args))))
 
+;; Sombreado: el estilo de AutoCAD dibuja por omisión las aristas tapadas (se ve todo a través de los muros) y su
+;; luz por omisión deja los colores a menos de la mitad. Aquí se apagan las aristas tapadas y se ponen tres luces
+;; distantes propias (una vez por dibujo): así cada material se ve macizo y con su color. Probado en AutoCAD 2027
+;; para Mac con ventana; nada de esto corre con nb:*sin-sombra*.
+(defun nb:pone (var valor) (vl-catch-all-apply 'setvar (list var valor)))
+
+(defun nb:aristas-ocultas (ver)
+  (nb:pone "VSOBSCUREDEDGES" (if ver 1 0))
+  (nb:pone "VSINTERSECTIONEDGES" 0))
+
+(defun nb:hay-luces-p (/ ss i hay)
+  (if (setq ss (ssget "_X" '((0 . "LIGHT"))))
+    (progn
+      (setq i 0)
+      (while (and (< i (sslength ss)) (not hay))
+        (if (wcmatch (strcase (cdr (assoc 1 (entget (ssname ss i))))) "NB-LUZ*") (setq hay T))
+        (setq i (1+ i)))))
+  hay)
+
+(defun nb:luz (nombre hacia fuerza / antes e ed)
+  (setq antes (entlast))
+  (nb:intenta (list "_.DISTANTLIGHT" '(0.0 0.0 0.0) hacia ""))
+  (setq e (entlast))
+  (if (and e (not (eq e antes)) (= (cdr (assoc 0 (setq ed (entget e)))) "LIGHT"))
+    (entmod (subst (cons 1 nombre) (assoc 1 ed) (subst (cons 40 fuerza) (assoc 40 ed) ed)))))
+
+(defun nb:luces ()
+  (nb:pone "LIGHTINGUNITS" 0)      ; con unidades fotométricas AutoCAD apaga las luces distantes
+  (nb:pone "DEFAULTLIGHTING" 0)
+  (if (not (nb:hay-luces-p))
+    (progn
+      (nb:luz "NB-LUZ-SOL" '(0.6 1.0 -0.9) 1.6)        ; desde el suroeste y arriba: la fachada que se ve al abrir
+      (nb:luz "NB-LUZ-LADO" '(1.0 0.35 -0.5) 0.95)      ; el costado
+      (nb:luz "NB-LUZ-RELLENO" '(-0.7 -0.8 -0.5) 0.6)  ; para que la cara de atrás no quede negra al orbitar
+      (setvar "CLAYER" "0"))))
+
+;; Encuadre: el dibujo puede traer el barrio (capas NBCTX-*), mucho más grande que el edificio, y «zoom extensión»
+;; dejaría el edificio chico. El DXF 3D trae el encuadre del edificio en variables del dibujo (USERI1 = 3 lo marca):
+;; USERR1..3 el centro, USERR4 el alto de la vista en 3D y USERR5 en planta (dxf3d.py).
+(defun nb:encuadra (tres)
+  (if (and (= (getvar "USERI1") 3) (> (getvar "USERR4") 0.0))
+    (nb:intenta (list "_.ZOOM" "_C"
+                      (if tres (list (getvar "USERR1") (getvar "USERR2") (getvar "USERR3"))
+                               (list (getvar "USERR1") (getvar "USERR2")))
+                      (getvar (if tres "USERR4" "USERR5"))))
+    (nb:intenta (list "_.ZOOM" "_E"))))
+
 (defun nb:modo-vista (tres / eco hay3 hay2)
   (vl-catch-all-apply 'nb:latido nil)
   (setq eco (getvar "CMDECHO") hay3 (nb:hay-capas-p "NB3D-*") hay2 (nb:hay-capas-p nb:*capas-planta*))
@@ -1317,14 +1364,17 @@
       (nb:intenta (list "_.-LAYER" (if tres "_ON" "_OFF") "NB3D-*" ""))
       (if hay2 (nb:intenta (list "_.-LAYER" (if tres "_OFF" "_ON") nb:*capas-planta* "")))))
   (nb:intenta (list "_.-VIEW" (if tres "_SWISO" "_TOP")))
-  (nb:intenta (list "_.ZOOM" "_E"))
+  (nb:encuadra tres)
   ;; El estilo visual va al final: si falla, las capas y la vista ya quedaron. AcCoreConsole (AutoCAD sin
   ;; ventana, el de las pruebas) no tiene gráficos y se cae con VSCURRENT: allí se pone nb:*sin-sombra* en T.
   (if (not nb:*sin-sombra*)
-    (nb:intenta (list "_.VSCURRENT" (if tres "_E" "_2"))))   ; sombreado con aristas / estructura alámbrica 2D
+    (progn
+      (nb:intenta (list "_.VSCURRENT" (if tres "_E" "_2")))   ; sombreado con aristas / estructura alámbrica 2D
+      (if tres (progn (nb:luces) (setq nb:*rayos* nil) (nb:aristas-ocultas nil)))
+      (nb:encuadra tres)))   ; otra vez: cambiar de estilo visual o crear las luces mueve el encuadre
   (setvar "CMDECHO" eco)
   (princ (strcat "\nNextBrick: "
-                 (cond ((and tres hay3) "vista 3D: una capa por material (NB3D-...). Orbite con Mayus + rueda del mouse. NB2DMODE vuelve a la planta.")
+                 (cond ((and tres hay3) "vista 3D: una capa por material (NB3D-...). Orbite con Mayus + rueda del mouse. NBRAYOSX deja ver las instalaciones; NB2DMODE vuelve a la planta.")
                        (tres "vista 3D. Este dibujo no trae el edificio levantado (capas NB3D-...): abra el DXF 3D de un proyecto.")
                        (hay3 "vista 2D: la planta con sus capas. NB3DMODE vuelve al edificio en 3D.")
                        (T "vista 2D, en planta."))))
@@ -1332,6 +1382,14 @@
 
 (defun c:NB3DMODE () (nb:modo-vista T))
 (defun c:NB2DMODE () (nb:modo-vista nil))
+(defun c:NBRAYOSX ()   ; ver las instalaciones a través de los muros (aristas tapadas a la vista), y volver
+  (vl-catch-all-apply 'nb:latido nil)
+  (setq nb:*rayos* (not nb:*rayos*))
+  (if (not nb:*sin-sombra*) (nb:aristas-ocultas nb:*rayos*))
+  (princ (strcat "\nNextBrick: "
+                 (if nb:*rayos* "rayos X: se ven las instalaciones a través de los muros. NBRAYOSX otra vez lo apaga."
+                                "muros macizos.")))
+  (princ))
 (defun c:NB3D () (c:NB3DMODE))          ; los mismos comandos, más cortos
 (defun c:NB2D () (c:NB2DMODE))
 
@@ -1357,6 +1415,7 @@
       "  NBDEMO      demo guiada: Enter avanza escena por escena; NBDEMO 4 parte en la 4"
       "  NB3DMODE    el edificio en 3D, una capa por material (en el DXF 3D de un proyecto)"
       "  NB2DMODE    de vuelta a la planta en 2D"
+      "  NBRAYOSX    en 3D, deja ver las instalaciones a través de los muros (y otra vez, lo apaga)"
       "  NBAYUDA     esta ayuda"
       "Rojo (capa NB-FALLA) = lo que no cumple; el cuadro de rótulos dice el veredicto y qué mirar."
       "Cmd+Z deshace un comando NextBrick entero."
