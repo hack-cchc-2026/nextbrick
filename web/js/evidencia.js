@@ -80,7 +80,7 @@ export function evidencia(h) {
   switch (h.tipo) {
     case 'codigo_dudoso':
       if (!h.codigo) return mapa(h.texto_original, 'no calza con', 'ninguna partida');
-      return mapa(h.texto_original, 'la leí como', h.codigo) + dudosa(h.confianza) +
+      return mapa(h.texto_original, 'la leí como', h.codigo) + (h.estado && h.estado !== 'pendiente' ? '' : dudosa(h.confianza)) +
         nota([h.partida_nombre, h.confianza != null && h.confianza >= DUDOSA ? `seguridad de la lectura: ${num(Math.round(h.confianza * 100))} %` : null].filter(Boolean).join(' · '));
     case 'global_sin_desglose': return mapa(`1 GL · ${clp(h.valor)}`, 'el itemizado pide', `${num(h.referencia)} ${h.unidad}`);
     case 'precio_fuera_de_rango': return precio(h);
