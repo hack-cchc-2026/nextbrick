@@ -1,0 +1,14 @@
+{
+  "name": "nextbrick-web-pruebas",
+  "private": true,
+  "description": "Pruebas de flujo del front web/ con jsdom",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "mock": "node correr.mjs --mock",
+    "api": "node correr.mjs --api http://127.0.0.1:8000"
+  },
+  "dependencies": {
+    "jsdom": "31.3.0"
+  }
+}
