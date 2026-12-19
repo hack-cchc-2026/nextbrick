@@ -21,6 +21,7 @@ cd cad
 uv sync                                   # 1. instalar (Python ≥ 3.11)
 uv run nextbrick-cad demo                 # 2. galería: abre demo/salida/index.html en el navegador
 uv run nextbrick-cad recorrido            #    recorrido guiado: abre demo/salida/recorrido.html
+uv run nextbrick-cad match                #    ¿en qué lote cabe esta casa?: abre demo/salida/match.html
 uv run nextbrick-cad verificar --vit baumax-pequeno-condominio-3p --lote puerto-varas-01 \
     --regimen ambos --salida salida/      # 3. un caso: resultado.json, planos SVG (planta y 3D) y DXF
 uv run nextbrick-cad sugerir --vit baumax-pequeno-condominio-3p --lote el-quisco-01 --regimen ambos
@@ -31,7 +32,17 @@ uv run pytest -q                          # 5. todos los tests
 En la galería, cada casilla es una VIT en un lote, con dos semáforos (norma general y art. 6.2.9). Un
 clic abre la planta, la vista 3D, cada chequeo con su frase y su fuente, los complementos con su costo y
 los DXF para abrir en AutoCAD. Las marcas «dimensiones inferidas» y «altura no publicada» avisan de VIT con
-datos incompletos; «lote real (OpenStreetMap)» y «lote ficticio» dicen de dónde salió cada lote.
+datos incompletos; «lote real (OpenStreetMap)», «polígono de proyecto Minvu (geoide)» y «lote ficticio» dicen de
+dónde salió cada lote.
+
+**Qué lotes hay (26):** 8 **ficticios** (casos de enseñanza, rotulados así), 4 **sitios mapeados en
+OpenStreetMap** y 14 **polígonos de proyectos Minvu** de geoide.minvu.cl (`data/lotes/lotes-reales.json`), cada
+uno con su fuente, cotejado contra geoide el 19-12-2026 y con lo que pasó de verdad (permiso, recepción o
+aprobación). Estos 14 son **sitios de conjuntos completos, no lotes individuales**: el motor prueba una sola
+vivienda en todo el sitio y lo dice en cada veredicto. En todos, el suelo y la factibilidad sanitaria son de
+ejemplo. `data/casos/casos-documentados.json` compara los resultados reales con lo que dice el motor, sin decir
+que lo «reproduce» cuando la regla que decidió el caso es otra (detalle en
+`datawarehouse/notes/2026-12-19-predios-minvu-y-casos-documentados.md`).
 
 ## Instalar y correr
 
@@ -91,7 +102,8 @@ Los pasos: la casa (VIT) → el lote → las reglas una por una → la rasante e
 **¿y si la corro 4 m?** (centrada cabe; corrida hacia un vecino no cabe, con la cota en rojo y la rasante
 cortando la casa en 3D; el motor prueba posiciones y vuelve a la mejor, como `NBMEJOR`) → un sitio mapeado en
 OpenStreetMap con la norma general y con el **art. 6.2.9** → otra vivienda en otro sitio mapeado → complementos
-→ **¿dónde más cabe esta casa?** (los 12 lotes, de mejor a peor) → cierre con el DXF y los comandos de AutoCAD.
+→ **¿dónde más cabe esta casa?** (los 12 lotes de la cartera, de mejor a peor; los 14 sitios de proyectos Minvu
+no se comparan ahí, se ven en la página de match) → cierre con el DXF y los comandos de AutoCAD.
 El Quisco es un **caso de enseñanza** (lote ficticio, rotulado así, en una ubicación ilustrativa); Puerto Varas
 y Nueva Imperial son sitios mapeados en OpenStreetMap. Respeta «reducir movimiento» del sistema y se lee bien
 de 1280×720 a 1920×1080. También se sirve en `GET /api/cad/recorrido`.
@@ -110,6 +122,45 @@ El puente debe responder CORS (`Access-Control-Allow-Origin`, y `Access-Control-
 para el `OPTIONS` del POST; si la página se sirve por https, también `Access-Control-Allow-Private-Network: true`).
 Para probar con otro puerto: `recorrido.html?puente=http://127.0.0.1:8799` (solo acepta 127.0.0.1 o localhost).
 
+## Match casa ↔ lote: «¿en qué lote cabe esta casa?»
+
+`uv run nextbrick-cad match` escribe `demo/salida/match.html` (≈ 1,6 MB, sin internet ni servidor) y los DXF en
+`demo/salida/dxf/`; también se sirve en `GET /api/cad/match`. La galería y el último paso del recorrido la
+enlazan. Tres columnas:
+
+- **La casa**: «Pequeño Condominio 3 pisos» (Baumax) viene elegida y destacada, con sus cifras (pisos, altura,
+  viviendas, superficie, huella, sistema) y la fuente de su aprobación; se puede cambiar a cualquiera de las 5 VIT.
+- **Los lotes**: primero los 14 polígonos de proyectos Minvu (geoide), después los 4 sitios mapeados en
+  OpenStreetMap y al final los lotes ficticios; cada fila con su origen, comuna, zona, superficie y un semáforo
+  por régimen (norma general y art. 6.2.9). Filtros: comuna, «solo reales» y buscar.
+- **El lote elegido**: el veredicto grande en los dos regímenes; lo que falla o falta confirmar, una línea por
+  chequeo (cifra contra límite, con su fuente; «sin dato» cuando falta); «N chequeos cumplen» desplegable; los
+  complementos con su costo y la etiqueta de precios (de ejemplo o reales, según `fuente_precios`); lo que el
+  motor no revisa; planta y 3D con el entorno de OSM; descarga del DXF.
+
+**Mover la casa** (con la API): flechas izquierda, derecha, fondo y calle (paso de 0,5 a 5 m), girar 15°,
+«★ mejor posición» (`POST /emplazar/sugerir`) y «motor» (volver a donde la ubica el motor). Cada clic vuelve a
+preguntarle al motor (`POST /verificar` con la posición) y la casa se anima a su nuevo lugar. Abierta como
+archivo, la página muestra lo que el motor calculó al generarla y deja las flechas apagadas con una nota.
+
+Enlaces directos: `?vit=…&lote=…&regimen=general|art_6_2_9`; con `&licitacion=…&preset=…` la página los pasa a
+la API (precios y región de la licitación) y muestra la línea de la licitación arriba.
+
+**AutoCAD.** Arriba, el estado del puente local (`http://127.0.0.1:8765`, en una sola constante: `PUENTE` de
+`match.py`; `?puente=http://127.0.0.1:PUERTO` para probar, solo 127.0.0.1 o localhost). «Abrir en AutoCAD»:
+
+- si AutoCAD está cargado y escuchando (NBESCUCHA), `POST /autocad/dibujar` y espera el pedido
+  (`GET /autocad/pendiente/{id}`), mostrando la instrucción del puente;
+- si no, abre en otra pestaña el enlace `GET /autocad/abrir?vit=…&lote=…&regimen=…[&posicion=x,y,giro]
+  [&licitacion=…&preset=…][&volver=<esta página>]`, que abre AutoCAD si está cerrado o deja el pedido;
+- si el puente es antiguo (sin `/autocad/abrir`: 404), usa el `POST` sin decir nada.
+
+Debajo del botón va el enlace en texto, con «Copiar enlace» (sirve para un correo o una presentación). «AutoCAD
+muestra ahora: …» dice qué dibujó AutoCAD por última vez, con «Traer lo que está en AutoCAD». Si AutoCAD muestra
+la misma casa en el mismo lote, las flechas también la mueven allá (`POST /autocad/mover` con `{direccion,
+metros}` o `{mejor: true}`); un puente sin esa ruta (404) simplemente no lo ofrece. Con el puente apagado, todo lo
+demás funciona y arriba dice «AutoCAD: puente apagado».
+
 ## Entorno de OpenStreetMap bajo cada dibujo
 
 La planta y la vista 3D muestran, de fondo y en tonos suaves, las calles con su nombre, los edificios vecinos,
@@ -120,6 +171,8 @@ referencia visual**: ningún chequeo lo usa y el veredicto es idéntico con o si
 
 - **Sitios mapeados en OpenStreetMap**: el entorno es el de su lugar exacto (el origen del polígono se recuperó ajustando la
   vía OSM, con error bajo 1 cm).
+- **Polígonos de proyectos Minvu**: el entorno es el de su lugar exacto (el origen viene con el polígono). Las
+  edificaciones del conjunto ya construido no se dibujan: el motor supone el sitio libre.
 - **Lotes ficticios**: no existen, así que se dibujan en una **ubicación ilustrativa**: un lugar real dentro de
   su zona del plan regulador, con el frente sobre una calle real y sin edificios encima. Todo dibujo con
   entorno de un lote así dice **«ubicación ilustrativa: lote ficticio»**, y la flecha del norte gira con él.
@@ -208,6 +261,7 @@ nada a disco.
 | `GET /casos` | el motor contra los casos calculados a mano (404 si no hay archivo de casos) |
 | `GET /demo` | la galería HTML; pide el detalle de cada casilla a esta misma API |
 | `GET /recorrido` | el recorrido guiado (HTML autocontenido); su enlace a la galería apunta a `GET /demo` de esta API |
+| `GET /match` | «¿en qué lote cabe esta casa?» (HTML autocontenido); mueve la casa con `POST /verificar` y `/emplazar/sugerir` de esta API; acepta `?vit=&lote=&regimen=&licitacion=&preset=` |
 
 `POST /verificar`, `/emplazar/sugerir`, `/comparar` y `GET /svg`, `/dxf` aceptan además `licitacion` y
 `preset` (en el cuerpo o como parámetro): ver «Partir de lo adjudicado».
@@ -482,6 +536,11 @@ Cada criterio lleva la lectura alternativa, para discutirlo con la DOM.
   donde se cotejaron con la ordenanza. En El Quisco el campo DIST de geoide es la distancia de
   adosamiento a la línea oficial, no el distanciamiento a los vecinos; por eso ahí se aplica la OGUC.
 - **Lotes, suelos y factibilidad sanitaria de ejemplo son ficticios** (lo dicen sus fichas y cada frase).
+- **Los polígonos de proyectos Minvu son sitios de conjuntos, no predios del SII**: la ocupación de suelo, la
+  constructibilidad y la densidad son las de una sola vivienda en todo el sitio. El motor aplica la zona del
+  centro a todo el sitio y no revisa en qué zona queda la casa (varios tocan áreas verdes o equipamiento).
+  Su ancho de calle es una estimación desde OSM (7, rotulada «ESTIMADO») o sin dato (7). No modela el tope DFL 2 del art. 6.1.8
+  ni las áreas de riesgo del plan (art. 2.1.17).
 - El veredicto es una ayuda para decidir, no un permiso: la Dirección de Obras Municipales tiene la última
   palabra.
 

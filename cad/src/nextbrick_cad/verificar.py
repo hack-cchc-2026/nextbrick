@@ -210,17 +210,36 @@ def avisos_vit(vit: Vit) -> list[dict[str, str]]:
     return out
 
 
+ETIQUETA_MINVU = "polígono de proyecto Minvu (geoide)"
+NOTA_CONJUNTO = "sitio de un conjunto completo, no un lote individual"
+
+
+def es_conjunto(lote: Lote) -> bool:
+    """El polígono es el sitio de un conjunto habitacional entero (`escala: "conjunto"`), no un predio."""
+    return isinstance(lote.crudo, dict) and lote.crudo.get("escala") == "conjunto"
+
+
 def origen_lote(lote: Lote) -> dict[str, Any]:
-    """«lote real (OpenStreetMap)» o «lote ficticio», con su fuente."""
+    """«polígono de proyecto Minvu (geoide)», «lote real (OpenStreetMap)» o «lote ficticio», con su fuente.
+
+    `tipo`: real_minvu | real_osm | real | ficticio. Si el polígono es el sitio de un conjunto entero, además
+    `escala: "conjunto"` y `nota_escala` (en palabras); si no, esas claves no van.
+    """
     crudo = lote.crudo if isinstance(lote.crudo, dict) else {}
     f = crudo.get("fuente") if isinstance(crudo.get("fuente"), dict) else {}
     txt_f = str(f.get("texto") or "")
-    if not lote.ficticio:
-        tipo = "real_osm" if "openstreetmap" in (txt_f + str(f.get("url") or "")).lower() else "real"
-        etiqueta = "lote real (OpenStreetMap)" if tipo == "real_osm" else "lote real"
-    else:
+    if lote.ficticio:
         tipo, etiqueta = "ficticio", "lote ficticio"
-    return {"tipo": tipo, "etiqueta": etiqueta, "nota": lote.nota_ficticio, "fuente": txt_f or None, "url": f.get("url")}
+    elif crudo.get("origen") == "minvu_geoide":
+        tipo, etiqueta = "real_minvu", ETIQUETA_MINVU
+    elif "openstreetmap" in (txt_f + str(f.get("url") or "")).lower():
+        tipo, etiqueta = "real_osm", "lote real (OpenStreetMap)"
+    else:
+        tipo, etiqueta = "real", "lote real"
+    out = {"tipo": tipo, "etiqueta": etiqueta, "nota": lote.nota_ficticio, "fuente": txt_f or None, "url": f.get("url")}
+    if es_conjunto(lote):  # solo entonces: la respuesta de los demás lotes queda byte a byte igual que antes
+        out.update(escala="conjunto", nota_escala=NOTA_CONJUNTO)
+    return out
 
 
 def chequeo_dentro_lote(vit: Vit, lote: Lote, zona: Zona | None, e: Emplazamiento, nv: Normativa) -> Chequeo:
@@ -1066,6 +1085,17 @@ def condiciones_629(vit: Vit, lote: Lote, zona: Zona | None, e: Emplazamiento, n
 # --------------------------------------------------------------------------- verificar
 
 
+_POR_SUPERFICIE = ("ocupacion_suelo", "constructibilidad", "densidad")
+
+
+def _en_conjunto(c: Chequeo) -> Chequeo:
+    """En el sitio de un conjunto, los chequeos que dividen por la superficie lo dicen en la frase."""
+    if c.id in _POR_SUPERFICIE and c.estado in ("cumple", "no_cumple"):
+        c.frase = (f"{c.frase.rstrip().removesuffix('.')} (una sola vivienda en todo el sitio del conjunto, no el "
+                   "conjunto construido).")
+    return c
+
+
 def _verificar_uno(vit: Vit, lote: Lote, zona: Zona | None, normativa: Normativa, emp: Emplazamiento,
                    regimen: str) -> Verificacion:
     obs = []
@@ -1087,6 +1117,13 @@ def _verificar_uno(vit: Vit, lote: Lote, zona: Zona | None, normativa: Normativa
                    "densificación predial para beneficiarios de programas del Estado, con financiamiento estatal.")
     if lote.ficticio:
         obs.append(f"Lote ficticio: {(lote.nota_ficticio or 'dibujado para la demo').rstrip('.')}.")
+    if es_conjunto(lote):
+        n_viv = (lote.crudo.get("caso_real") or {}).get("n_viviendas")
+        obs.append(f"Polígono de un proyecto Minvu (geoide): {NOTA_CONJUNTO}"
+                   + (f" ({n_viv} viviendas construidas)" if n_viv else "")
+                   + ". El motor prueba UNA vivienda tipo en todo el sitio: la ocupación de suelo, la constructibilidad "
+                     "y la densidad salen de esa sola casa sobre todo el sitio, no del conjunto que se construyó.")
+        chs = [_en_conjunto(c) for c in chs]
     if vit.ficticio:
         obs.append(f"VIT ficticia: {(vit.nota_ficticio or 'datos de prueba').rstrip('.')}.")
     if regimen == "general" and zona is not None and zona.agrupamiento and normalizar(zona.agrupamiento) not in ("aislado", "aislada"):
