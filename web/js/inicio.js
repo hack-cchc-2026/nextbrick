@@ -143,18 +143,8 @@ function fila(l, i) {
     ${quienes(l)}
     <div class="in-acc">
       <a class="in-si" href="${esc(l.adjudicada ? urlEtapa(l.id, 'lote') : l.pendientes ? urlPend(l.id, cola(l)[0]) : !l.n_cotizaciones ? urlFicha(l.id) + '#sumar' : urlEtapa(l.id, 'recomendacion'))}">${esc(principal)} →</a>
-      <p class="in-otras"><a href="${esc(urlFicha(l.id))}">Ver la obra</a>${l.n_cotizaciones && !l.adjudicada ? `<a href="${esc(urlFicha(l.id) + '#sumar')}">＋ Sumar cotización</a>` : ''}${api.MOCK ? '' : `<a href="${esc(url(l.id, 'copiar'))}">Copiar</a>`}</p>
+      <p class="in-otras"><a href="${esc(urlFicha(l.id))}">Ver la obra</a>${l.n_cotizaciones && !l.adjudicada ? `<a href="${esc(urlFicha(l.id) + '#sumar')}">＋ Sumar cotización</a>` : ''}</p>
     </div>
-  </li>`;
-}
-
-function filaNueva(primera, i) {
-  if (api.MOCK || !primera) return '';
-  return `<li class="in-obra in-nueva" style="--i:${i}">
-    <p class="in-num" aria-hidden="true">＋</p>
-    <div class="in-que"><h2>Una licitación nueva</h2>
-      <p class="in-lugar">Sube el itemizado del estudio y Uni prepara la licitación para recibir cotizaciones.</p></div>
-    <div class="in-acc"><a class="in-no" href="${esc(url(primera, 'crear'))}">Crear una licitación →</a></div>
   </li>`;
 }
 
@@ -169,27 +159,89 @@ function vestir(v) {
   }, () => { /* sin 3D: siguen los dibujos */ });
 }
 
+/* ---------- buscar obras ---------- */
+
+/* Sin tildes ni mayúsculas. */
+const normal = t => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/* Todo lo que se puede buscar de una obra: su nombre, especialidad, lugar, oferentes y en qué estado está. */
+function indice(l) {
+  const ofs = new Set((l.hallazgos || []).flatMap(h => [h.oferente, h.oferente_corto]).filter(Boolean));
+  const estado = [
+    l.adjudicada ? 'adjudicada' : '', l.estado === 'vencida' && !l.adjudicada ? 'vencida vencio' : '',
+    l.estado === 'abierta' ? 'abierta' : '', l.pendientes ? 'pendientes pendiente con pendientes por revisar' : 'al dia revisada',
+    l.estado === 'abierta' && l.dias_para_cierre != null && l.dias_para_cierre <= 7 ? 'cierra pronto vence pronto urgente' : '',
+    !l.n_cotizaciones ? 'sin cotizaciones nueva' : '', l.ficticio ? 'ficticia ejemplo demo' : '',
+    ETAPAS.find(e => e.id === l.etapa)?.txt || ''
+  ];
+  return normal([l.obra, l.nombre, l.especialidad, l.comuna, REGIONES[l.region], region(l.region), ...ofs, ...estado].join(' '));
+}
+
+/* ¿A lo más una letra de diferencia? (un error de tipeo en palabras de 5 letras o más) */
+function casi(a, b) {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0, dif = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i++; j++; continue; }
+    if (++dif > 1) return false;
+    if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; }
+  }
+  return dif + (a.length - i) + (b.length - j) <= 1;
+}
+
+/* Cada palabra buscada tiene que estar: como parte de una palabra o, si es larga, con un error de tipeo. */
+function calza(texto, q) {
+  const palabras = texto.split(/[^a-z0-9ñ]+/).filter(Boolean);
+  return normal(q).split(/\s+/).filter(Boolean).every(t =>
+    texto.includes(t) || (t.length >= 5 && palabras.some(w => casi(t, w) || casi(t, w.slice(0, t.length)))));
+}
+
+/* Por fecha de vencimiento: primero lo abierto que cierra antes; sin fecha después; al final lo vencido y lo adjudicado. */
+function porVencimiento(a, b) {
+  const grupo = l => (l.adjudicada ? 3 : l.estado === 'vencida' ? 2 : l.dias_para_cierre == null ? 1 : 0);
+  return grupo(a) - grupo(b) || (a.dias_para_cierre ?? 9999) - (b.dias_para_cierre ?? 9999)
+    || String(a.fecha_cierre || '').localeCompare(String(b.fecha_cierre || '')) || b.pendientes - a.pendientes;
+}
+
 async function pintar() {
   const v = $('#inicio');
-  v.innerHTML = `<div class="in-cab"><h1 tabindex="-1">Tus obras</h1><p class="in-res" role="status">Leyendo las licitaciones…</p></div><ol class="in-lista" aria-busy="true"></ol>`;
+  v.innerHTML = `<div class="in-cab in-cab-fila"><div><h1 tabindex="-1">Tus obras</h1><p class="in-res" role="status">Leyendo las licitaciones…</p></div>
+      <div class="in-cab-acc">
+        <div class="in-buscar" role="search"><label class="sr" for="inBuscar">Buscar obras</label>
+          <input type="search" id="inBuscar" placeholder="Buscar obra, comuna u oferente…" autocomplete="off" spellcheck="false" disabled></div>
+        <span class="in-crear"></span>
+      </div></div>
+    <p class="in-hallados" id="inHallados" role="status" aria-live="polite"></p>
+    <ol class="in-lista" aria-busy="true"></ol>`;
   let ls;
   try { ls = await api.licitaciones(); } catch (e) {
     v.querySelector('.in-res').textContent = `No pude leer las licitaciones. ${e?.message || ''}`;
     return;
   }
   const todas = await Promise.all(ls.map(leer));
-  /* Primero lo que espera decisión, después lo que cierra antes y al final lo adjudicado. */
-  const peso = l => (l.adjudicada ? 2 : l.pendientes ? 0 : 1);
-  todas.sort((a, b) => peso(a) - peso(b) || b.pendientes - a.pendientes || (a.dias_para_cierre ?? 99) - (b.dias_para_cierre ?? 99));
+  todas.sort(porVencimiento);
   const total = todas.reduce((s, l) => s + l.pendientes, 0);
   const conPend = todas.filter(l => l.pendientes).length;
   v.querySelector('.in-res').textContent = total
-    ? `${total} ${total === 1 ? 'decisión te espera' : 'decisiones te esperan'} en ${conPend} de ${todas.length} ${todas.length === 1 ? 'licitación' : 'licitaciones'}. Empieza por la primera.`
-    : `${todas.length} ${todas.length === 1 ? 'licitación' : 'licitaciones'}, nada pendiente por ahora.`;
+    ? `${total} ${total === 1 ? 'decisión te espera' : 'decisiones te esperan'} en ${conPend} de ${todas.length} ${todas.length === 1 ? 'licitación' : 'licitaciones'}. Ordenadas por fecha de cierre.`
+    : `${todas.length} ${todas.length === 1 ? 'licitación' : 'licitaciones'}, nada pendiente por ahora. Ordenadas por fecha de cierre.`;
+  if (!api.MOCK && todas[0]) v.querySelector('.in-crear').innerHTML = `<a class="in-no" href="${esc(url(todas[0].id, 'crear'))}">＋ Crear una licitación</a>`;
   const g = v.querySelector('.in-lista');
-  g.innerHTML = todas.map(fila).join('') + filaNueva(todas[0]?.id, todas.length);
+  const indices = todas.map(indice);
+  const input = v.querySelector('#inBuscar');
+  const hallados = v.querySelector('#inHallados');
+  const filtrar = () => {
+    const q = input.value.trim();
+    const ok = q ? todas.filter((l, k) => calza(indices[k], q)) : todas;
+    g.innerHTML = ok.map(fila).join('');
+    hallados.textContent = !q ? '' : ok.length ? `${ok.length} de ${todas.length} ${todas.length === 1 ? 'obra' : 'obras'} con «${q}».` : `Ninguna obra calza con «${q}». Prueba con el nombre de la obra, la comuna o un oferente.`;
+    vestir(v);
+  };
+  input.disabled = false;
+  input.addEventListener('input', filtrar);
+  input.addEventListener('keydown', e => { if (e.key === 'Escape' && input.value) { input.value = ''; filtrar(); } });
+  filtrar();
   g.removeAttribute('aria-busy');
-  vestir(v);
   v.querySelector('h1').focus({ preventScroll: true });
 }
 
@@ -246,7 +298,7 @@ async function pintarFicha(id) {
   v.innerHTML = `<p class="fi-volver"><a href="${esc(urlInicio())}">← Tus obras</a></p>
     <div class="fi-cab"><div><h1 tabindex="-1">${esc(l.obra || l.nombre)}</h1><p class="in-lugar">${esc(sub)}${l.ficticio ? ' · <span class="in-fict">ficticia</span>' : ''}</p>
       <p class="fi-datos">${datos.map(esc).join(' · ')}</p></div>
-      <div class="in-acc">${!l.adjudicada ? `<button type="button" class="in-sumar" aria-expanded="false" aria-controls="fiSumar">＋ Sumar cotización</button>` : ''}${api.MOCK ? '' : `<a href="${esc(url(l.id, 'copiar'))}">Copiar</a>`}
+      <div class="in-acc">${!l.adjudicada ? `<button type="button" class="in-sumar" aria-expanded="false" aria-controls="fiSumar">＋ Sumar cotización</button>` : ''}
       ${l.pendientes ? `<a class="in-si" href="${esc(urlPend(l.id, cola(l)[0]))}">Empezar a revisar →</a>`
         : `<a class="in-si" href="${esc(urlEtapa(l.id, l.adjudicada ? 'lote' : 'recomendacion'))}">${l.adjudicada ? 'Ver el lote' : 'Ir a la recomendación'} →</a>`}</div></div>
     <section id="fiSumar" class="fi-sumar" hidden aria-labelledby="fiSumarT"></section>
