@@ -620,6 +620,18 @@ async function puente(metodo, ruta, cuerpo, ms = 3000) {
 }
 /* Una pregunta corta: si no contesta en menos de un segundo, se da por que no está. */
 export const autocadEstado = (ms = 800) => puente('GET', '/estado', undefined, ms);
+/* Desde una página publicada (https), Chrome pregunta antes de dejarla hablar con 127.0.0.1 («acceso a la red local»),
+   y mientras la persona no contesta la llamada queda esperando: el sondeo corto se rinde antes. Esto dice en qué está ese
+   permiso: 'granted', 'prompt' o 'denied'; null si el navegador no lo sabe o la página ya corre en este computador. */
+export async function autocadPermiso() {
+  if (!navigator.permissions?.query || /^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname)) return null;
+  for (const name of ['loopback-network', 'local-network-access', 'local-network']) {
+    try { return (await navigator.permissions.query({ name })).state; } catch { /* este navegador no conoce ese nombre */ }
+  }
+  return null;
+}
+/* Deja el puente como recién encendido: descarta lo que esperaba, olvida la última lámina y suelta AutoCAD. */
+export const autocadReiniciar = () => puente('POST', '/reiniciar', {});
 /* El enlace del puente (GET /autocad/abrir, cad/autocad/LEEME.md «El enlace»): la misma lámina, como dirección para un <a>.
    Deja la lámina en AutoCAD esté como esté (escuchando, abierto o cerrado) y su página ofrece volver a «volver». */
 export function autocadEnlace(vit, lote, regimen, { licitacion, preset, volver } = {}) {

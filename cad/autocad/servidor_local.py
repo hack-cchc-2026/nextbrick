@@ -39,7 +39,8 @@ después de dibujar, el puente deja AutoCAD en NBESCUCHA.
 
 Errores: {ok: false, error: "…"} con 400 (pedido inválido), 403 (origen no permitido), 404 o 413.
 
-Navegadores permitidos (CORS): https://nextbrick-tawny.vercel.app, http://localhost:*, http://127.0.0.1:* y
+Navegadores permitidos (CORS): https://brickies.app, https://www.brickies.app, https://nextbrick-tawny.vercel.app,
+http://localhost:*, http://127.0.0.1:* y
 `null` (una página abierta como archivo, como la galería de `nextbrick-cad demo`). Responde el preflight
 OPTIONS y, si el navegador lo pide, `Access-Control-Allow-Private-Network: true` (una página https que llama a
 127.0.0.1). Un Host que no sea 127.0.0.1 o localhost se rechaza (contra el «DNS rebinding»).
@@ -69,7 +70,7 @@ if TYPE_CHECKING:
 
 PUERTO = 8765
 MAX_CUERPO = 4096
-ORIGENES = ("https://nextbrick-tawny.vercel.app", "null")
+ORIGENES = ("https://brickies.app", "https://www.brickies.app", "https://nextbrick-tawny.vercel.app", "null")
 _LOCAL = re.compile(r"^http://(localhost|127\.0\.0\.1)(:\d{1,5})?$")
 _HOST = re.compile(r"^(localhost|127\.0\.0\.1)(:\d{1,5})?$")
 _ID = re.compile(r"^[0-9A-Za-z-]{1,64}$")
