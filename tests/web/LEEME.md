@@ -30,7 +30,9 @@ reinician las demos (al empezar y al terminar cada recorrido, así que las demos
 solo aceptan un backend local (`127.0.0.1`, `localhost`); `--forzar` salta ese resguardo.
 
 **Límites por minuto de la API.** El backend acepta, por IP y por minuto, 3 subidas de cotización, 5 creaciones o
-copias de licitación, 10 borradores de consulta, 10 marcas de enviada o respuesta y 5 cargas de histórico. El entorno
+copias de licitación, 10 borradores de consulta, 10 marcas de enviada o respuesta, 5 cargas de histórico, 3 corridas
+nuevas del agente, 10 invitaciones o recordatorios, 10 rondas, 5 presupuestos, 5 restauraciones de una copia, 10
+cambios al catálogo, 20 correos que llegan y 3 asignaciones de la bandeja. El entorno
 lleva la cuenta (en un archivo de `os.tmpdir()`, compartido entre recorridos y corridas seguidas) y espera antes de
 pedir de más. Cuando espera lo avisa: `(espero 48 s: la API acepta 3 por minuto en «subidas»)`. Las respuestas
 simuladas no gastan cupo. Por eso, contra la API los recorridos van uno tras otro; en modo ejemplo van de a cuatro en
