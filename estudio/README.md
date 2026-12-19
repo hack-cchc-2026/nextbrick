@@ -43,9 +43,10 @@ no cambian.
 
 ## Modelo (opcional)
 
-`interprete.py` es el único módulo que llama a Claude (`claude-opus-5-5`, `messages.parse` con
-salida estructurada). Sin `ANTHROPIC_API_KEY`, o si la llamada falla o el modelo se niega, la línea
-queda dudosa para una persona. La demo funciona sin modelo: todo está en el diccionario.
+Todas las llamadas al modelo pasan por `llm.py` (salida estructurada). El proveedor se elige con
+`LLM_PROVIDER` (`anthropic` | `openai`); si no viene, el primero con clave: `ANTHROPIC_API_KEY`
+(`claude-opus-5-5`) o `OPENAI_API_KEY` (modelo en `OPENAI_MODEL`, por defecto `gpt-6.3-astra`).
+Sin clave, o si la llamada falla o el modelo se niega, la línea queda dudosa para una persona. La demo funciona sin modelo: todo está en el diccionario.
 
 ## Estado
 

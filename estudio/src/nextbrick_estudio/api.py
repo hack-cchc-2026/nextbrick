@@ -24,7 +24,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from nextbrick_estudio import precios_publicos
-from nextbrick_estudio.consultas import RedactorClaude, SinConsulta, crear_redactor
+from nextbrick_estudio.consultas import RedactorLLM, SinConsulta, crear_redactor
 from nextbrick_estudio.config import LICITACION_DEMO
 from nextbrick_estudio.interprete import Interprete, crear_interprete
 from nextbrick_estudio.modelos import ValorUF
@@ -68,8 +68,8 @@ def servicio_por_defecto() -> Servicio:
 
 
 @lru_cache(maxsize=1)
-def redactor_por_defecto() -> RedactorClaude | None:
-    """Con `ANTHROPIC_API_KEY` el modelo redacta las consultas; sin ella, plantilla."""
+def redactor_por_defecto() -> RedactorLLM | None:
+    """Con clave del modelo (Anthropic u OpenAI) redacta las consultas; sin ella, plantilla."""
     return crear_redactor(cargar_recursos().config.modelo)
 
 
@@ -78,7 +78,7 @@ def _no_encontrado(e: LookupError) -> HTTPException:
 
 
 def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
-                 redactor: Callable[[], RedactorClaude | None] = redactor_por_defecto) -> APIRouter:
+                 redactor: Callable[[], RedactorLLM | None] = redactor_por_defecto) -> APIRouter:
     router = APIRouter(tags=["estudio"])
 
     @router.get("/licitaciones/{licitacion_id}")

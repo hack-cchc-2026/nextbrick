@@ -7,8 +7,9 @@ from types import SimpleNamespace
 
 from nextbrick_estudio.config import ConfigUF
 from nextbrick_estudio.interprete import (
-    InterpreteClaude, MapeoEncabezadoLLM, PropuestaCodigoLLM, crear_interprete,
+    InterpreteLLM, MapeoEncabezadoLLM, PropuestaCodigoLLM, crear_interprete,
 )
+from nextbrick_estudio.llm import ClaudeLLM
 from nextbrick_estudio.modelos import LineaCruda, Origen, TipoLinea
 from nextbrick_estudio.pipeline import Recursos
 from nextbrick_estudio.uf import obtener_uf
@@ -52,7 +53,7 @@ def _linea() -> LineaCruda:
 def test_interprete_propone_codigo_con_salida_estructurada(recursos: Recursos) -> None:
     cliente = ClienteFalso("end_turn", PropuestaCodigoLLM(codigo="NB-APF-PPR-032", confianza=0.71,
                                                           razon="PPR 32 agua fría"))
-    propuesta = InterpreteClaude(cliente, "claude-opus-5-5").proponer_codigo(_linea(), recursos.catalogo)
+    propuesta = InterpreteLLM(ClaudeLLM(cliente, "claude-opus-5-5")).proponer_codigo(_linea(), recursos.catalogo)
     assert propuesta == ("NB-APF-PPR-032", 0.71)
     llamada = cliente.llamadas[0]
     assert llamada["model"] == "claude-opus-5-5" and llamada["output_format"] is PropuestaCodigoLLM
@@ -60,13 +61,13 @@ def test_interprete_propone_codigo_con_salida_estructurada(recursos: Recursos) -
 
 def test_interprete_ignora_una_negativa(recursos: Recursos) -> None:
     cliente = ClienteFalso("refusal", None)
-    assert InterpreteClaude(cliente, "claude-opus-5-5").proponer_codigo(
+    assert InterpreteLLM(ClaudeLLM(cliente, "claude-opus-5-5")).proponer_codigo(
         _linea(), recursos.catalogo) is None
 
 
 def test_interprete_mapea_encabezado() -> None:
     salida = MapeoEncabezadoLLM(fila_encabezado=2, descripcion=0, cantidad=2, unidad=1, pu=3, total=None)
-    encabezado = InterpreteClaude(ClienteFalso("end_turn", salida), "m").mapear_encabezado((("a",),))
+    encabezado = InterpreteLLM(ClaudeLLM(ClienteFalso("end_turn", salida), "m")).mapear_encabezado((("a",),))
     assert encabezado == (2, {"descripcion": 0, "unidad": 1, "cantidad": 2, "pu": 3})
 
 
