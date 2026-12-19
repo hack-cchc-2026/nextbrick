@@ -53,10 +53,21 @@ class Servicio:
         self._repo = repo
         self._resultados = dict(resultados)
 
-    def _resultado(self, licitacion_id: str) -> Resultado:
+    @property
+    def recursos(self) -> Recursos:
+        return self._recursos
+
+    @property
+    def repo(self) -> Repositorio:
+        return self._repo
+
+    def resultado(self, licitacion_id: str) -> Resultado:
+        """Salida de los pasos 01–05 (solo lectura: los modelos son inmutables)."""
         if licitacion_id not in self._resultados:
             raise NoEncontrado(f"No existe la licitación {licitacion_id}")
         return self._resultados[licitacion_id]
+
+    _resultado = resultado
 
     def licitacion(self, licitacion_id: str) -> respuestas.Json:
         r = self._resultado(licitacion_id)

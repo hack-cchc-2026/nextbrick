@@ -76,6 +76,18 @@ ESQUEMA = (
         actualizado_en timestamptz NOT NULL DEFAULT now()
     )
     """,
+    """
+    CREATE TABLE IF NOT EXISTS estudio_corridas (
+        corrida_id    text        PRIMARY KEY,
+        licitacion_id text        NOT NULL,
+        datos         jsonb       NOT NULL,
+        creado_en     timestamptz NOT NULL DEFAULT now()
+    )
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS estudio_corridas_licitacion
+        ON estudio_corridas (licitacion_id, creado_en DESC)
+    """,
 )
 
 
@@ -312,3 +324,26 @@ class RepositorioPostgres:
                 "SELECT llamadas FROM estudio_llm_uso WHERE dia = %s", (dia,),
             ).fetchone()
         return int(fila[0]) if fila else 0
+
+    # --- corridas del agente ---------------------------------------------
+
+    def guardar_corrida(self, licitacion_id: str, corrida_id: str,
+                        corrida: Mapping[str, Any]) -> None:
+        _no_vacio("licitacion_id", licitacion_id)
+        _no_vacio("corrida_id", corrida_id)
+        with self._conexion() as conexion:
+            conexion.execute(
+                """
+                INSERT INTO estudio_corridas (corrida_id, licitacion_id, datos)
+                VALUES (%s, %s, %s) ON CONFLICT (corrida_id) DO NOTHING
+                """,
+                (corrida_id, licitacion_id, Jsonb({**dict(corrida), "corrida_id": corrida_id})),
+            )
+
+    def ultima_corrida(self, licitacion_id: str) -> Mapping[str, Any] | None:
+        with self._conexion() as conexion:
+            fila = conexion.execute(
+                "SELECT datos FROM estudio_corridas WHERE licitacion_id = %s "
+                "ORDER BY creado_en DESC LIMIT 1", (licitacion_id,),
+            ).fetchone()
+        return MappingProxyType(fila[0]) if fila else None

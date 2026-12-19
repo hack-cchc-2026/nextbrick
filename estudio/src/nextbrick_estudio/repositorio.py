@@ -68,6 +68,13 @@ class Repositorio(Protocol):
 
     def llamadas_llm(self, dia: str) -> int: ...
 
+    def guardar_corrida(self, licitacion_id: str, corrida_id: str,
+                        corrida: Mapping[str, Any]) -> None:
+        """Bitácora de una corrida del agente. `reiniciar` no la borra: la demo no vuelve a pagar."""
+        ...
+
+    def ultima_corrida(self, licitacion_id: str) -> Mapping[str, Any] | None: ...
+
 
 class RepositorioMemoria:
     """Implementación en memoria. Cada escritura reemplaza el diccionario (no lo muta)."""
@@ -80,6 +87,7 @@ class RepositorioMemoria:
         self._consultas: dict[tuple[str, str], Mapping[str, Any]] = {}
         self._respuestas_llm: dict[str, Mapping[str, Any]] = {}
         self._llamadas_llm: dict[str, int] = {}
+        self._corridas: dict[str, tuple[Mapping[str, Any], ...]] = {}
 
     def decisiones(self, licitacion_id: str) -> Mapping[str, EstadoHallazgo]:
         return dict(self._decisiones.get(licitacion_id, {}))
@@ -143,3 +151,14 @@ class RepositorioMemoria:
 
     def llamadas_llm(self, dia: str) -> int:
         return self._llamadas_llm.get(dia, 0)
+
+    def guardar_corrida(self, licitacion_id: str, corrida_id: str,
+                        corrida: Mapping[str, Any]) -> None:
+        with self._candado:
+            previas = self._corridas.get(licitacion_id, ())
+            nueva = MappingProxyType({**dict(corrida), "corrida_id": corrida_id})
+            self._corridas = {**self._corridas, licitacion_id: (*previas, nueva)}
+
+    def ultima_corrida(self, licitacion_id: str) -> Mapping[str, Any] | None:
+        corridas = self._corridas.get(licitacion_id, ())
+        return corridas[-1] if corridas else None

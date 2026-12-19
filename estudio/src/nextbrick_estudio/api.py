@@ -9,6 +9,9 @@ Rutas (contrato en `web/js/api.js`):
   GET  /licitaciones/{id}/ranking?preset=      ranking del paso 06
   POST /licitaciones/{id}/adjudicacion         {oferente}: registra la decisión de la persona
   POST /licitaciones/{id}/reiniciar           borra decisiones, adjudicación y sinónimos aprendidos (demo)
+  POST /licitaciones/{id}/agente?nueva=1       corre el agente con herramientas (sin `nueva`
+                                               devuelve la corrida guardada; nueva: máx. 3/min/IP)
+  GET  /licitaciones/{id}/agente               última corrida del agente (404 si no hay)
   GET  /licitaciones/{id}/contexto-cad         contrato con la extensión CAD (pasos 07–10)
   GET  /precios-publicos                       códigos NB con precios públicos MINVU/SERVIU
   GET  /precios-publicos/{codigo}              rango y fuentes públicas de un código (respaldo)
@@ -24,7 +27,9 @@ from typing import Any
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
-from nextbrick_estudio import gasto, precios_publicos
+from nextbrick_estudio import agente, gasto, precios_publicos
+from nextbrick_estudio.agente import FabricaMotor
+from nextbrick_estudio.agente_modelo import crear_motor
 from nextbrick_estudio.consultas import RedactorLLM, SinConsulta, crear_redactor
 from nextbrick_estudio.config import LICITACION_DEMO
 from nextbrick_estudio.interprete import Interprete, crear_interprete
@@ -38,6 +43,8 @@ from nextbrick_estudio.servicio import Decision, NoEncontrado, Servicio
 from nextbrick_estudio.uf import obtener_uf
 
 logger = logging.getLogger("nextbrick.estudio.api")
+
+MAX_CORRIDAS_POR_MINUTO = 3
 
 
 class CuerpoDecision(BaseModel):
@@ -98,9 +105,12 @@ def _no_encontrado(e: LookupError) -> HTTPException:
 
 def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
                  redactor: Callable[[], RedactorLLM | None] = redactor_por_defecto,
-                 limite: LimitePorIP | None = None) -> APIRouter:
+                 limite: LimitePorIP | None = None,
+                 fabrica_motor: FabricaMotor = crear_motor,
+                 limite_agente: LimitePorIP | None = None) -> APIRouter:
     router = APIRouter(tags=["estudio"])
     limite_consultas = limite or LimitePorIP()
+    limite_corridas = limite_agente or LimitePorIP(maximo=MAX_CORRIDAS_POR_MINUTO)
 
     @router.get("/licitaciones/{licitacion_id}")
     def get_licitacion(licitacion_id: str) -> dict[str, Any]:
@@ -160,6 +170,29 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
             return obtener().reiniciar(licitacion_id)
         except NoEncontrado as e:
             raise _no_encontrado(e) from e
+
+    @router.post("/licitaciones/{licitacion_id}/agente")
+    def post_agente(licitacion_id: str, request: Request, nueva: bool = False) -> dict[str, Any]:
+        if nueva and not limite_corridas.permitir(ip_de(request)):
+            raise HTTPException(status_code=429, headers={"Retry-After": "60"}, detail=(
+                f"Demasiadas corridas del agente desde tu conexión (máximo "
+                f"{limite_corridas.maximo} por minuto). Espera un minuto."))
+        try:
+            return agente.correr_o_cache(obtener(), licitacion_id, nueva, redactor,
+                                         fabrica_motor)
+        except NoEncontrado as e:
+            raise _no_encontrado(e) from e
+
+    @router.get("/licitaciones/{licitacion_id}/agente")
+    def get_agente(licitacion_id: str) -> dict[str, Any]:
+        try:
+            corrida = agente.ultima(obtener(), licitacion_id)
+        except NoEncontrado as e:
+            raise _no_encontrado(e) from e
+        if corrida is None:
+            raise HTTPException(status_code=404, detail=(
+                f"El agente aún no revisa {licitacion_id}: usa POST para correrlo"))
+        return {**corrida, "desde_cache": True}
 
     @router.get("/licitaciones/{licitacion_id}/contexto-cad")
     def get_contexto_cad(licitacion_id: str, preset: str = "equilibrado") -> dict[str, Any]:

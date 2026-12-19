@@ -37,7 +37,7 @@ VARIABLE_TEST = "NEXTBRICK_TEST_DATABASE_URL"
 PUERTO_DOCKER = 55432
 DSN_DOCKER = f"postgresql://postgres:test@localhost:{PUERTO_DOCKER}/postgres"
 TABLAS = ("estudio_decisiones", "estudio_adjudicaciones", "estudio_sinonimos",
-          "estudio_consultas", "estudio_llm_respuestas", "estudio_llm_uso")
+          "estudio_consultas", "estudio_llm_respuestas", "estudio_llm_uso", "estudio_corridas")
 
 
 def _esperar_postgres(dsn: str, segundos: float = 30) -> bool:
@@ -282,3 +282,17 @@ def test_contador_del_modelo_respeta_el_tope_entre_instancias(
     assert nuevo_repo().llamadas_llm("2026-12-18") == 2
     assert nuevo_repo().llamadas_llm("2026-12-19") == 0
     assert nuevo_repo().reservar_llamada_llm("2026-12-19", 0) is False
+
+
+# --- corridas del agente -------------------------------------------------
+
+def test_corrida_del_agente_persiste_y_sobrevive_a_reiniciar(
+        nuevo_repo: Callable[[], Repositorio]) -> None:
+    assert nuevo_repo().ultima_corrida("lic-1") is None
+    nuevo_repo().guardar_corrida("lic-1", "c-1", {"modo": "guion", "pasos": [{"n": 1}]})
+    time.sleep(0.01)
+    nuevo_repo().guardar_corrida("lic-1", "c-2", {"modo": "modelo", "pasos": []})
+    nuevo_repo().reiniciar("lic-1")
+    ultima = nuevo_repo().ultima_corrida("lic-1")
+    assert ultima is not None and ultima["corrida_id"] == "c-2" and ultima["modo"] == "modelo"
+    assert nuevo_repo().ultima_corrida("lic-2") is None
