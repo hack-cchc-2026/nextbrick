@@ -280,6 +280,23 @@ class Puente:
         e = edad_archivo(self.ruta("escucha.txt"))
         return e is not None and e < LATIDO_ESCUCHA_S
 
+    def soltar(self, motivo: str = "«Soltar AutoCAD» en la app") -> dict[str, Any]:
+        """Pide a NBESCUCHA que suelte AutoCAD: soltar.txt, que nextbrick.lsp 1.4 mira en cada vuelta (0,2 s). Si en
+        AutoCAD hay un nextbrick.lsp más viejo y no hay un pedido esperando, deja además «fin-escucha» en
+        pendiente.lsp (lo que ese entiende). Siempre se escribe: un latido atrasado no impide soltar."""
+        estaba = self.escuchando()
+        escribir_atomico(self.ruta("soltar.txt"), hora_cdate() + "\n")
+        li = self.lisp()
+        viejo = bool(li.get("version") and li.get("version") != li.get("version_archivo"))
+        fin = False
+        if estaba and viejo and not self.ruta("pendiente.lsp").exists():  # no reemplaza un pedido que espera
+            dejar_pendiente(self.carpeta, "fin-escucha")
+            fin = True
+        self.anotar(self._c(f"soltar AutoCAD ({motivo})" + (": AutoCAD escuchaba, deja de escuchar en menos de un "
+                                                            "segundo" if estaba else ": AutoCAD no estaba escuchando"),
+                            "amarillo"))
+        return {"escuchaba": estaba, "fin_escucha": fin}
+
     def version_disco(self) -> str | None:
         """La versión de nextbrick.lsp en el disco (se vuelve a leer si el archivo cambió)."""
         try:
@@ -307,9 +324,19 @@ class Puente:
         dibujo = next((d["dibujo"] for _, d in reversed(senales) if d.get("dibujo")), None)
         version = next((d["version"] for _, d in reversed(senales) if d.get("version")), None)
         disco = self.version_disco()
+        desactualizado = bool(version and disco and version != disco)
+        if desactualizado:
+            self._avisar_version(str(version), disco)
         return {"desde": desde, "carga": t_carga, "dibujo": dibujo, "version": version, "version_archivo": disco,
-                "saludo": carga.get("saludo") or None,
-                "desactualizado": bool(version and disco and version != disco)}
+                "saludo": carga.get("saludo") or None, "desactualizado": desactualizado}
+
+    def _avisar_version(self, v: str, disco: str | None) -> None:
+        """Una vez por versión vieja: la línea en la Terminal del puente."""
+        if not disco or v == disco or self._aviso_version == v:
+            return
+        self._aviso_version = v
+        self.anotar(self._c(f"NextBrick en AutoCAD está desactualizado ({v}; el archivo es {disco}): vuelve a "
+                            f"cargarlo con APPLOAD → {LSP}", "amarillo"))
 
     def _ver_version(self, pedido: dict[str, Any]) -> None:
         """Cada pedido de AutoCAD trae la versión de nextbrick.lsp que lo hizo: si no es la del disco, se avisa una vez."""
@@ -318,11 +345,7 @@ class Puente:
             return
         with self.cerrojo:
             self._version_pedido = (time.time(), v, str(pedido.get("dibujo") or ""))
-        disco = self.version_disco()
-        if disco and v != disco and self._aviso_version != v:
-            self._aviso_version = v
-            self.anotar(self._c(f"NextBrick en AutoCAD está desactualizado ({v}; el archivo es {disco}): vuelva a "
-                                f"cargar con APPLOAD → {LSP}", "amarillo"))
+        self._avisar_version(v, self.version_disco())
 
     def nuevo_pedido_app(self, id_: str, accion: str, datos: dict[str, Any], args: tuple[str, ...] = ()) -> None:
         """Anota un pedido que la app dejó en pendiente.lsp; el anterior, si no se ejecutó, queda reemplazado."""
@@ -426,7 +449,7 @@ class Puente:
                 r = self._fallo(pedido, str(e.args[0] if e.args else e))
             except Exception as e:  # el puente no se cae por un pedido: lo cuenta y sigue
                 traceback.print_exc()
-                r = self._fallo(pedido, f"El motor falló ({type(e).__name__}: {e}). Revise la Terminal del puente.")
+                r = self._fallo(pedido, f"El motor falló ({type(e).__name__}: {e}). Revisa la Terminal del puente.")
             escribir_atomico(self.ruta(f"res-{id_}.lsp"), r.texto)
             tomado.unlink(missing_ok=True)
             dt = time.perf_counter() - t0
@@ -507,10 +530,10 @@ class Puente:
     def atender(self, pedido: dict[str, Any]) -> Respuesta:
         accion = pedido.get("accion")
         if accion not in ACCIONES:
-            raise ErrorPedido(f"Acción desconocida «{accion}»: use una de {', '.join(ACCIONES)}.")
+            raise ErrorPedido(f"Acción desconocida «{accion}»: usa una de {', '.join(ACCIONES)}.")
         regimen = pedido.get("regimen") or "general"
         if accion != "leer" and regimen not in REGIMENES:
-            raise ErrorPedido(f"Régimen desconocido «{regimen}»: use general o art_6_2_9.")
+            raise ErrorPedido(f"Régimen desconocido «{regimen}»: usa general o art_6_2_9.")
         return getattr(self, f"_{accion}")(pedido, regimen)
 
     def _evaluar_en(self, ev: Evaluacion, regimen: str) -> Evaluacion:
@@ -543,7 +566,7 @@ class Puente:
         """La casa donde la pone el motor (o en `posicion`, o en la del pedido), con el otro régimen y los avisos."""
         vit, lote = pedido.get("vit"), pedido.get("lote")
         if not vit or not lote:
-            raise ErrorPedido("Falta la VIT o el lote: use NBDIBUJA para elegirlos.")
+            raise ErrorPedido("Falta la VIT o el lote: usa NBDIBUJA para elegirlos.")
         pos = posicion if posicion is not None else (None if mejor else posicion_de(pedido.get("posicion")))
         ev = evaluar(self.datos, vit, lote, regimen=regimen, posicion=pos)
         assert isinstance(ev, Evaluacion)
@@ -595,13 +618,13 @@ class Puente:
             cands = sorted((_parecido(lote_pts, lo.poligono), lo.id) for lo in self.datos.lotes().values()
                            if len(lo.poligono) == len(lote_pts))
             if not cands or cands[0][0] > 0.01:
-                raise ErrorPedido("El lote dibujado no coincide con ningún lote cargado: use NBDIBUJA para elegir uno.")
+                raise ErrorPedido("El lote dibujado no coincide con ningún lote cargado: usa NBDIBUJA para elegir uno.")
             lote = cands[0][1]
         if not vit:
             area = Polygon(huella_pts).area
             cands = sorted((abs(Polygon(v.huella).area - area) / max(area, 1e-9), v.id) for v in self.datos.vits().values())
             if not cands or cands[0][0] > 0.02:
-                raise ErrorPedido("La huella dibujada no coincide con ninguna VIT cargada: use NBVIT para elegir una.")
+                raise ErrorPedido("La huella dibujada no coincide con ninguna VIT cargada: usa NBVIT para elegir una.")
             vit = cands[0][1]
         return vit, lote
 
@@ -687,9 +710,10 @@ def main(argv: list[str] | None = None) -> int:
                     help="modo un clic: cuando la app pide algo, el puente abre AutoCAD si hace falta, carga NextBrick "
                          "escribiendo (load \"…nextbrick.lsp\") en la línea de comandos, lo dibuja y escribe NBESCUCHA "
                          "(necesita permiso de Accesibilidad; también con NEXTBRICK_AUTOCAD_UN_CLIC=1)")
-    ap.add_argument("--teclas", action="store_true",
-                    help="como --un-clic, pero sin dejar AutoCAD escuchando: carga NextBrick y dibuja (también con "
-                         "NEXTBRICK_AUTOCAD_TECLAS=1)")
+    ap.add_argument("--dibuja-y-suelta", "--teclas", dest="teclas", action="store_true",
+                    help="el modo recomendado para una demo: cada clic en la app dibuja en AutoCAD (escribe NBRUN, o "
+                         "carga NextBrick si falta o está desactualizado) y AutoCAD queda libre; necesita permiso de "
+                         "Accesibilidad (también con NEXTBRICK_AUTOCAD_TECLAS=1)")
     ap.add_argument("--autocad-app", help="la app que abre el enlace /autocad/abrir cuando AutoCAD está cerrado (por "
                                           "omisión, la versión más nueva en /Applications/Autodesk, o "
                                           "NEXTBRICK_AUTOCAD_APP)")
@@ -718,24 +742,26 @@ def main(argv: list[str] | None = None) -> int:
             servidor = iniciar(p, puerto=a.puerto, teclas=teclas, un_clic=un_clic)
         except OSError as e:
             print(p._c(f"  app web: no pude abrir el puerto {a.puerto} ({e.strerror or e}). ¿Hay otro puente "
-                       "corriendo? Use --puerto o --sin-http.", "rojo"))
+                       "corriendo? Usa --puerto o --sin-http.", "rojo"))
         except ValueError as e:  # la ruta de nextbrick.lsp no se puede escribir con el teclado
             print(p._c(f"  {e}", "rojo"))
             return 2
         else:
-            modo = {"un_clic": "un clic (abre AutoCAD, carga NextBrick, dibuja y escribe NBESCUCHA)",
-                    "teclas": "teclas (carga NextBrick y dibuja; no deja AutoCAD escuchando)",
+            modo = {"un_clic": "un clic (abre AutoCAD si hace falta, dibuja y deja AutoCAD en NBESCUCHA; se suelta "
+                               "con Esc, «Soltar AutoCAD» o solo tras 60 s sin pedidos)",
+                    "teclas": "dibuja y suelta (cada clic dibuja en AutoCAD y AutoCAD queda libre)",
                     "manual": "manual (NBRUN o NBESCUCHA en AutoCAD)"}[servidor.modo_nombre()]
             puerto = servidor.server_address[1]
             print(f"  app web:                http://127.0.0.1:{puerto}/autocad/estado · modo {modo}")
             if servidor.teclas:
-                print(f"  escribe en AutoCAD solo esto (con permiso de Accesibilidad): {servidor.saludos.texto_carga}"
-                      + ("  y luego  NBESCUCHA" if servidor.un_clic else ""))
+                print("  escribe en AutoCAD solo esto (con permiso de Accesibilidad): NBRUN si NextBrick ya está "
+                      f"cargado y al día; si no, {servidor.saludos.texto_carga}"
+                      + ("; y luego  NBESCUCHA" if servidor.un_clic else ""))
             import abrir as AB
 
             app = AB.buscar_autocad()
             print(f"  enlace:                 http://127.0.0.1:{puerto}/autocad/abrir?vit=…&lote=…  (abre "
-                  f"{app.name if app else 'AutoCAD: no lo encontré; use --autocad-app'})")
+                  f"{app.name if app else 'AutoCAD: no lo encontré; usa --autocad-app o NEXTBRICK_AUTOCAD_APP'})")
     print("  Ctrl+C para salir.\n", flush=True)
     try:
         p.bucle(a.intervalo)
@@ -744,6 +770,11 @@ def main(argv: list[str] | None = None) -> int:
     finally:
         if servidor is not None:
             servidor.shutdown()
+        try:  # que AutoCAD no quede escuchando a un puente que ya no está
+            if p.escuchando():
+                p.soltar("el puente se apagó")
+        except OSError:
+            pass
     return 0
 
 

@@ -62,19 +62,43 @@ class ErrorEnlace(ValueError):
 # --------------------------------------------------------------------------- AutoCAD en este Mac
 
 
-def buscar_autocad() -> Path | None:
+def _mdfind() -> list[str]:
+    """Las apps de AutoCAD que conoce Spotlight, estén donde estén (solo lee el índice; no abre nada)."""
+    try:
+        p = subprocess.run(["mdfind", "kMDItemCFBundleIdentifier == 'com.autodesk.AutoCAD*'"], capture_output=True,
+                           text=True, timeout=5)
+    except (OSError, subprocess.TimeoutExpired):
+        return []
+    return [ln.strip() for ln in p.stdout.splitlines() if ln.strip()]
+
+
+def buscar_autocad(*, mdfind: Callable[[], list[str]] = _mdfind, raices: tuple[Path, ...] | None = None) -> Path | None:
     """La app de AutoCAD: NEXTBRICK_AUTOCAD_APP (o `puente.py --autocad-app`) si se dio; si no, la versión más
-    nueva en /Applications/Autodesk (o ~/Applications/Autodesk)."""
+    nueva en /Applications/Autodesk, ~/Applications/Autodesk, /Applications o ~/Applications; si no está en ninguna,
+    la que encuentre Spotlight (mdfind, por su identificador com.autodesk.AutoCAD…), esté donde esté. None: no hay."""
     dada = os.environ.get("NEXTBRICK_AUTOCAD_APP", "").strip()
     if dada:
         return Path(dada).expanduser()
     halladas: list[tuple[int, Path]] = []
-    for raiz in (Path("/Applications/Autodesk"), Path.home() / "Applications" / "Autodesk"):
-        for app in raiz.glob("AutoCAD */AutoCAD *.app"):
+    if raices is None:
+        raices = (Path("/Applications/Autodesk"), Path.home() / "Applications" / "Autodesk", Path("/Applications"),
+                  Path.home() / "Applications")
+    for raiz in raices:
+        for app in [*raiz.glob("AutoCAD */AutoCAD *.app"), *raiz.glob("AutoCAD *.app")]:
             m = _APP.search(str(app))
             if m:
                 halladas.append((int(m.group(1)), app))
+    if not halladas:
+        for ruta in mdfind():
+            m = _APP.search(ruta)
+            if m and Path(ruta).exists():
+                halladas.append((int(m.group(1)), Path(ruta)))
     return max(halladas)[1] if halladas else None
+
+
+NO_ENCONTRADO = ("No encontré AutoCAD en este Mac (busqué en /Applications, en ~/Applications y con Spotlight). "
+                 "Ábrelo tú y abre el archivo con la lámina a mano; o dime dónde está: NEXTBRICK_AUTOCAD_APP="
+                 "\"/ruta/AutoCAD 2027.app\" (o puente.py --autocad-app).")
 
 
 def abrir_con_autocad(ruta: Path, app: Path | None = None) -> str | None:
@@ -82,8 +106,10 @@ def abrir_con_autocad(ruta: Path, app: Path | None = None) -> str | None:
     aceptó; si no, qué pasó, en castellano. La ruta la arma el puente (nunca viene en el pedido)."""
     app = app or buscar_autocad()
     if app is None:
-        return ("No encontré AutoCAD en /Applications/Autodesk: ábralo y abra el archivo a mano, o indique dónde "
-                "está con NEXTBRICK_AUTOCAD_APP (o puente.py --autocad-app).")
+        return NO_ENCONTRADO
+    if not app.exists():
+        return (f"No encontré AutoCAD donde me dijeron: {app} no existe. Corrige NEXTBRICK_AUTOCAD_APP (o "
+                "puente.py --autocad-app), o ábrelo tú y abre el archivo con la lámina a mano.")
     try:
         p = subprocess.run(["open", "-a", str(app), str(ruta)], capture_output=True, text=True, timeout=20)
     except (OSError, subprocess.TimeoutExpired) as e:
@@ -156,7 +182,7 @@ def documento(ev: Evaluacion, otro: Evaluacion | None = None) -> Drawing:
     doc.rootdict.add_xrecord("NEXTBRICK_DETALLE").reset(tags)
     casa = [e for e in msp if e.dxf.layer.upper() == V.CAPA_HUELLA]
     if casa:
-        g = doc.groups.new("NB_VIVIENDA", description="Vivienda NextBrick: muévala entera y escriba NBVERIFICA")
+        g = doc.groups.new("NB_VIVIENDA", description="Vivienda NextBrick: muévela entera y escribe NBVERIFICA")
         g.set_data(casa)
     if not doc.appids.has_entry(APPID):
         doc.appids.new(APPID)
@@ -210,7 +236,7 @@ def cuerpo_de_enlace(consulta: str) -> tuple[dict[str, Any], dict[str, str]]:
     vistos: dict[str, str] = {}
     for k, val in pares:
         if k not in CAMPOS_GET:
-            raise ErrorEnlace(f"Parámetro desconocido: {k[:40]}. Use vit, lote, regimen y posicion.")
+            raise ErrorEnlace(f"Parámetro desconocido: {k[:40]}. Usa vit, lote, regimen y posicion.")
         if k in vistos:
             raise ErrorEnlace(f"El parámetro {k} viene dos veces.")
         vistos[k] = val
@@ -261,29 +287,46 @@ def quiere_html(aceptar: str | None, formato: str | None) -> bool:
 
 
 QUE_HACER = {
-    "escuchando": "AutoCAD está en NBESCUCHA: la lámina aparece sola en un momento. Si no aparece, mire que AutoCAD "
+    "escuchando": "AutoCAD está en NBESCUCHA: la lámina aparece sola en un momento. Si no aparece, mira que AutoCAD "
                   "siga escuchando (la línea de comandos dice «escuchando la app»).",
-    "cargado": "En AutoCAD, escriba NBRUN y Enter: la lámina se dibuja. Para que la próxima vez se dibuje sola, deje "
-               "AutoCAD en NBESCUCHA.",
-    "abierto_sin_nextbrick": "AutoCAD está abierto, pero NextBrick no está cargado: cargue NextBrick (en AutoCAD, "
-                             "APPLOAD → nextbrick.lsp → Cargar) y escriba NBESCUCHA; desde ahí, cada pedido se dibuja "
+    "cargado": "En AutoCAD, escribe NBRUN y Enter: la lámina se dibuja.",
+    "abierto_sin_nextbrick": "AutoCAD está abierto, pero NextBrick no está cargado: carga NextBrick (en AutoCAD, "
+                             "APPLOAD → nextbrick.lsp → Cargar) y escribe NBESCUCHA; desde ahí, cada pedido se dibuja "
                              "solo.",
     "cerrado": "AutoCAD está cerrado: «Abrir en AutoCAD» lo abre con la lámina ya dibujada (tarda unos segundos). "
-               "Para moverla o verificarla, cargue NextBrick (APPLOAD → nextbrick.lsp) y escriba NBESCUCHA.",
+               "Para moverla o verificarla, carga NextBrick (APPLOAD → nextbrick.lsp) y escribe NBESCUCHA.",
 }
 QUE_HACER_ABIERTO = ("AutoCAD se abre con la lámina ya dibujada (tarda unos segundos si estaba cerrado). Si NextBrick "
                      "se carga al abrir AutoCAD, queda viva (NBMUEVE, NBVERIFICA); si no, APPLOAD → nextbrick.lsp y "
-                     "NBESCUCHA. Si AutoCAD no se abre, abra el archivo a mano.")
+                     "NBESCUCHA. Si AutoCAD no se abre, abre el archivo a mano.")
 QUE_HACER_UN_CLIC = {
     "escuchando": QUE_HACER["escuchando"],
     "cargado": "Modo un clic: al pedir, el puente vuelve a cargar NextBrick en AutoCAD, lo dibuja y deja AutoCAD "
                "escuchando. AutoCAD tiene que poder quedar al frente, sin diálogos abiertos.",
     "abierto_sin_nextbrick": "Modo un clic: al pedir, el puente abre la lámina en AutoCAD, carga NextBrick (escribe en "
-                             "la línea de comandos) y deja AutoCAD escuchando. No escriba en AutoCAD mientras tanto.",
+                             "la línea de comandos) y deja AutoCAD escuchando. No escribas en AutoCAD mientras tanto.",
     "cerrado": "Modo un clic: al pedir, el puente abre AutoCAD con la lámina, carga NextBrick y deja AutoCAD "
-               "escuchando (tarda unos segundos; no escriba en AutoCAD mientras tanto).",
+               "escuchando (tarda unos segundos; no escribas en AutoCAD mientras tanto).",
 }
-DESACTUALIZADO = "NextBrick en AutoCAD está desactualizado: vuelva a cargar con APPLOAD"
+QUE_HACER_SUELTA = {  # puente --dibuja-y-suelta (= --teclas): el modo recomendado para una demo
+    "escuchando": QUE_HACER["escuchando"],
+    "cargado": "Modo dibuja y suelta: al pedir, el puente escribe NBRUN en AutoCAD (o vuelve a cargar NextBrick si "
+               "hace falta) y lo dibuja; después AutoCAD queda libre. AutoCAD tiene que poder quedar al frente, sin "
+               "diálogos abiertos.",
+    "abierto_sin_nextbrick": "Modo dibuja y suelta: al pedir, el puente carga NextBrick en AutoCAD (escribe en la "
+                             "línea de comandos) y lo dibuja; después AutoCAD queda libre. No escribas en AutoCAD "
+                             "mientras tanto.",
+    "cerrado": "Modo dibuja y suelta: al pedir, el puente abre AutoCAD con la lámina y carga NextBrick; después "
+               "AutoCAD queda libre (tarda unos segundos; no escribas en AutoCAD mientras tanto).",
+}
+SOLTAR = ("Mientras AutoCAD escucha no se puede usar: Esc en AutoCAD, o «Soltar AutoCAD» en la app, lo devuelve "
+          "(y solo, tras 60 s sin pedidos).")
+# después de apretar «Abrir en AutoCAD» (o de un pedido que ya espera) no se dice que se apriete otra vez
+QUE_HACER_PEDIDO_CERRADO = ("AutoCAD está cerrado: ábrelo, carga NextBrick (APPLOAD → nextbrick.lsp) y escribe NBRUN; "
+                            "el pedido te espera.")
+QUE_HACER_SIN_ABRIR = ("No pude abrir AutoCAD: ábrelo tú y abre a mano el archivo con la lámina (abajo); para moverla "
+                       "o verificarla, carga NextBrick (APPLOAD → nextbrick.lsp).")
+DESACTUALIZADO = "NextBrick en AutoCAD está desactualizado: vuelve a cargarlo con APPLOAD"
 
 
 def que_hacer(estado: str, modo: str = "manual", *, accion: str | None = None, desactualizado: bool = False) -> str:
@@ -291,11 +334,18 @@ def que_hacer(estado: str, modo: str = "manual", *, accion: str | None = None, d
     «escriba NBRUN» si NextBrick no está cargado."""
     if accion == "abierto" and modo == "manual":
         texto = QUE_HACER_ABIERTO
+    elif accion == "error_al_abrir":
+        texto = QUE_HACER_SIN_ABRIR
+    elif accion == "pendiente" and estado == "cerrado":
+        texto = QUE_HACER_PEDIDO_CERRADO
     elif accion in ("abierto", "un_clic"):
-        texto = ("El puente lo hace solo: abre la lámina si hace falta, carga NextBrick, la dibuja y deja AutoCAD "
-                 "escuchando. Esta página muestra cada paso; si uno falla, dice qué hacer a mano.")
+        fin = "deja AutoCAD escuchando" if modo == "un_clic" else "después AutoCAD queda libre"
+        texto = (f"El puente lo hace solo: abre la lámina si hace falta, carga NextBrick, la dibuja y {fin}. Esta "
+                 "página muestra cada paso; si uno falla, dice qué hacer a mano.")
     else:
-        texto = (QUE_HACER_UN_CLIC if modo in ("un_clic", "teclas") else QUE_HACER)[estado]
+        texto = {"un_clic": QUE_HACER_UN_CLIC, "teclas": QUE_HACER_SUELTA}.get(modo, QUE_HACER)[estado]
+    if estado == "escuchando" or (modo == "un_clic" and accion in ("abierto", "un_clic")):
+        texto += " " + SOLTAR
     if desactualizado:
         cola = " (si está escuchando, primero Esc)" if estado == "escuchando" else ""
         texto = f"{DESACTUALIZADO}{cola} → nextbrick.lsp → Cargar. " + texto
@@ -321,19 +371,37 @@ h1{{font-size:1.25em;margin:0 0 .6em}}
 .estado{{padding:.7em 1em;border-radius:8px;background:#FFF;border-left:6px solid #E8A33D}}
 .estado.listo{{border-left-color:#2E7D32}}.estado.error{{border-left-color:#C62828}}
 .chica{{font-size:.9em;color:#555}}code{{word-break:break-all}}
+button{{font:inherit;padding:.4em 1em;border-radius:6px;border:1px solid #1E2227;background:#FFF;cursor:pointer}}
 </style></head><body>
 <h1>{e(titulo)}</h1>
 <p id=estado class=estado>{e(r['instruccion'])}</p>
 <p id=paso class=chica></p>
 <p>{e(que)}</p>
 {archivo}{nota}
+<p><button id=soltar type=button hidden>Soltar AutoCAD</button> <span id=soltado class=chica></span></p>
 <p class=chica>Este enlace se puede copiar y pegar en otra página o en una presentación:<br><code>{e(enlace)}</code></p>
 {vuelta}
 <script type="application/json" id=nb>{datos}</script>
 <script>
 (function(){{
   var d = JSON.parse(document.getElementById('nb').textContent), caja = document.getElementById('estado'),
-      paso = document.getElementById('paso'), t0 = Date.now();
+      paso = document.getElementById('paso'), t0 = Date.now(), soltar = document.getElementById('soltar'),
+      soltado = document.getElementById('soltado');
+  // «Soltar AutoCAD»: visible mientras AutoCAD escucha (o va a quedar escuchando); AutoCAD vuelve a ser tuyo
+  function mirarEscucha(){{
+    fetch('/autocad/estado', {{cache: 'no-store'}}).then(function(r){{ return r.json(); }}).then(function(e){{
+      var u = e.un_clic, va = u && u.en_curso && e.modo === 'un_clic';
+      soltar.hidden = !(e.escuchando || va);
+      if(Date.now() - t0 < 600000){{ setTimeout(mirarEscucha, 2000); }}
+    }}, function(){{}});
+  }}
+  soltar.addEventListener('click', function(){{
+    soltar.disabled = true;
+    fetch('/autocad/soltar', {{method: 'POST'}}).then(function(r){{ return r.json(); }}).then(function(r){{
+      soltado.textContent = r.instruccion || ''; soltar.disabled = false;
+    }}, function(){{ soltado.textContent = 'No se pudo hablar con el puente.'; soltar.disabled = false; }});
+  }});
+  mirarEscucha();
   function vuelta(){{
     fetch('/autocad/pendiente/' + encodeURIComponent(d.id), {{cache: 'no-store'}}).then(function(r){{ return r.json(); }}).then(function(p){{
       var sigue = p.paso && p.paso !== 'dibujado' && p.paso !== 'error' && p.paso !== 'esperando';

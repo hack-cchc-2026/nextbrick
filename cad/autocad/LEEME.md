@@ -54,7 +54,10 @@ app web (navegador) ──HTTP 127.0.0.1:8765──▶ puente.py ──pendiente
      APPLOAD (opcional; ver «Cargar NextBrick al abrir AutoCAD»).
 
    Si todo va bien, la línea de comandos dice:
-   `NextBrick 1.1 cargado. Escriba NBAYUDA para ver los comandos (puente corriendo).`
+   `NextBrick 1.4 cargado (incluye NBMUEVE, NBESCUCHA con Soltar AutoCAD y los modos un clic y dibuja y suelta). Escriba NBAYUDA para ver los comandos (puente corriendo).`
+   Si dice otra versión (por ejemplo `1.3`), ese AutoCAD tiene un `nextbrick.lsp` viejo: vuelva a cargarlo
+   con APPLOAD. El puente también lo nota y lo dice («NextBrick en AutoCAD está desactualizado: vuelva a
+   cargar con APPLOAD», en su ventana y en `/autocad/estado`).
 
 3. **Dibuje.** Abra un dibujo nuevo (mejor uno vacío), escriba `NBDIBUJA` y elija de las listas.
 
@@ -63,7 +66,7 @@ app web (navegador) ──HTTP 127.0.0.1:8765──▶ puente.py ──pendiente
 | Comando | Qué hace | Qué se ve |
 |---|---|---|
 | `NBDIBUJA` | Pide la VIT, el lote y el régimen (General o Art629). El motor ubica la casa y dibuja todo. | Una lista numerada de VIT y otra de lotes: se contesta con el número o el id, y Enter acepta el valor entre `< >`. Luego «consultando el motor» y, en menos de un segundo, el dibujo completo encuadrado. En la línea de comandos queda el veredicto, por ejemplo `NextBrick [general] El Quisco · ZR1 …: CABE`, con una línea por cada cosa que no cumple. |
-| `NBMUEVE` (también `MOVEBUILDING` o `NBMOVER`) | Mueve la casa por pasos, con el teclado, y el motor la verifica en cada paso. **Es el centro de la demo.** Pregunta `Mover la vivienda (S sale): [Izquierda/Derecha/Fondo/Calle/Girar/Paso/Mejor/cLic/Salir] <Izquierda>:` y se contesta con una letra y Enter: `I` izquierda, `D` derecha, `F` fondo, `C` calle (un paso, 1 m por omisión); `G` la gira 90° en torno a su centro; `P` cambia el paso (`0,5`, `1`, `2`, `4`; con coma o punto); `M` la mejor posición (como NBMEJOR); `L` un clic donde quiere el centro de la casa; `S` o Esc termina. **Enter solo repite el último movimiento.** Izquierda y derecha van a lo largo del frente del lote (como se ve desde la calle), fondo y calle perpendiculares a él: en un lote girado siguen al lote, no a los ejes X e Y; en uno de esquina, el frente principal. | Después de cada paso, el dibujo al día (en rojo lo que falla) y **una sola línea**: `CABE · a 4,21 m del vecino más cercano (mín. 4 m)` o `NO CABE · distancia a los vecinos: a 2,21 m; mín. 4 m; también rasantes · quedó a 4 m a la izquierda de la mejor posición`. No cambia el zoom, salvo que la casa se salga de la vista. Cada paso se deshace con un `U`. |
+| `NBMUEVE` (también `MOVEBUILDING` o `NBMOVER`) | Mueve la casa por pasos, con el teclado, y el motor la verifica en cada paso. **Es el centro de la demo.** Pregunta `Mover la vivienda (S sale): [Izquierda/Derecha/Fondo/Calle/Girar/Paso/Mejor/cLic/Salir] <Izquierda>:` y se contesta con una letra y Enter: `I` izquierda, `D` derecha, `F` fondo, `C` calle (un paso, 1 m por omisión); `G` la gira 90° en torno a su centro; `P` cambia el paso (`0,5`, `1`, `2`, `4`; con coma o punto); `M` la mejor posición (como NBMEJOR); `L` un clic donde quiere el centro de la casa; `S` o Esc termina. **Enter solo repite el último movimiento.** Izquierda y derecha van a lo largo del frente del lote (como se ve desde la calle), fondo y calle perpendiculares a él: en un lote girado siguen al lote, no a los ejes X e Y; en uno de esquina, el frente principal. | **Al entrar**, dos líneas: cómo está la casa ahora y si en ese lote cabe en alguna posición (lo decide el motor probando la mejor posición y otras corridas 3 m). Por ejemplo, en `el-quisco-04`: «En este lote no cabe en ninguna posición: uso de suelo y densidad no dependen de dónde esté la vivienda. Pruebe otro lote (NBLOTE)…». **Después de cada paso**, el dibujo al día (en rojo lo que falla), el veredicto, `CABE · a 4,21 m del vecino más cercano (mín. 4 m)` o `NO CABE · distancia a los vecinos: a 2,21 m; mín. 4 m; también rasantes · quedó a 4 m a la izquierda de la mejor posición`, y **qué cambió con ese paso**: `antes → ahora: distancia a los vecinos 4,21 m → 3,21 m (mín. 4 m) · ya no cumple`. Lo mismo aparece en una franja corta arriba de la lámina (capa NB-MUEVE), que se borra con el próximo dibujo de NextBrick. No cambia el zoom, salvo que la casa se salga de la vista. Cada paso se deshace con un `U`. |
 | `NBVERIFICA` | Lee la casa (capa NB-HUELLA) y el lote (NB-LOTE) tal como están dibujados, se los manda al motor y redibuja. Para cuando movió o giró la casa a mano (MOVE, ROTATE, arrastrando). | Si la casa quedó mal ubicada: achurado rojo (NB-FALLA) donde falla, la cota que no cumple en rojo, el cuadro de rótulos con el nuevo veredicto y una línea corta por falla («Distancia a los vecinos: a 2,21 m; mín. 4 m»). En la línea de comandos, la frase exacta: «queda a 2,21 m del vecino de la izquierda y se exigen 4 m: le faltan 1,79 m». Si en otra posición sí cabe, lo dice y sugiere NBMEJOR. |
 | `NBREGIMEN` | Cambia entre la norma general (plan regulador + OGUC) y la densificación predial (OGUC art. 6.2.9), y vuelve a verificar la casa donde está. | `NextBrick: régimen → densificación predial (OGUC art. 6.2.9).` y el nuevo veredicto. |
 | `NBLOTE` | Otro lote de la lista, con la misma VIT y el mismo régimen. | La lista de lotes y el dibujo nuevo. |
@@ -71,7 +74,7 @@ app web (navegador) ──HTTP 127.0.0.1:8765──▶ puente.py ──pendiente
 | `NBMEJOR` | El motor busca la mejor posición válida y deja la casa allí. | El dibujo con la casa en su lugar y «La casa se movió 4 m hasta la mejor posición…». Si en ese lote no cabe en ninguna posición, la deja donde indica el motor (hoy, centrada sobre la línea de antejardín) y lo dice. |
 | `NBDETALLE` | Muestra u oculta el detalle: cada chequeo con su estado, su frase y su fuente (OGUC, plan regulador, ficha de la VIT). | La primera vez: enciende la capa NB-DETALLE (un texto largo a la derecha de la lámina), encuadra lámina y detalle, y escribe el detalle en la línea de comandos (F2 para leerlo entero). La segunda: apaga la capa y vuelve a encuadrar la lámina. No dibuja ni borra nada. |
 | `NBRUN` | Ejecuta lo que se pidió desde la app web («Abrir en AutoCAD») o desde un agente (Claude, MCP); ver más abajo. | «pedido pendiente (app web o agente): dibujar», etc. Si no hay: «no hay pedidos pendientes de la app web ni de un agente». |
-| `NBESCUCHA` | AutoCAD queda escuchando a la app web: cada «Abrir en AutoCAD» se dibuja solo, sin NBRUN. Esc para salir. | «escuchando la app... (Esc para salir)» y, por cada pedido, el dibujo y el veredicto. Al salir: «dejé de escuchar a la app (N pedido(s) atendidos)». |
+| `NBESCUCHA` | AutoCAD queda escuchando a la app web: cada «Abrir en AutoCAD» se dibuja solo, sin NBRUN. **Mientras escucha, AutoCAD no se puede usar.** Sale con Esc, con «Soltar AutoCAD» en la app, solo tras 60 s sin pedidos o si el puente se apaga (ver «Soltar AutoCAD»). En modo un clic lo escribe el puente; en dibuja y suelta, nunca. | «escuchando la app... (Esc para volver a usar AutoCAD)», «Mientras escucha, la línea de comandos está ocupada: para usar otro comando, pulsa Esc. También lo suelta «Soltar AutoCAD» en la app, y solo, tras 60 s sin pedidos.» y una franja grande arriba de la lámina, «AutoCAD está escuchando a la app · Esc para volver a usarlo» (capa NB-ESCUCHA). Por cada pedido, el dibujo y el veredicto. Al salir: la franja se borra y dice por qué salió y «dejé de escuchar a la app (N pedido(s) atendidos). AutoCAD vuelve a ser tuyo». |
 | `NBDEMO` | La demo guiada: Enter avanza escena por escena (ver «Demo guiada»). `NBDEMO` y luego `4` parte en la escena 4. | Arriba de la lámina, una franja naranja «DEMO NEXTBRICK · ESCENA N DE 9» con qué mirar; en la línea de comandos, una sola línea que termina en «Enter sigue · S sale». |
 | `NBAYUDA` | La ayuda. | La lista de comandos y si el puente está corriendo. |
 
@@ -119,6 +122,8 @@ se lee igual un lote de 14 m que uno de 100 m.
 | NB-NOTA | 7 | 0,18 mm | rótulos, calle, norte, escala, títulos, cuadro de rótulos y marco |
 | NB-DETALLE | 8, **apagada** | 0,13 mm | el detalle de cada chequeo con su fuente |
 | NB-DEMO | 30 (naranja) | 0,25 mm | solo durante `NBDEMO`: la franja de la escena y las miniaturas; se borra al terminar o con Esc |
+| NB-MUEVE | 30 (naranja) | 0,25 mm | después de un paso de `NBMUEVE`: el paso, el veredicto y qué cambió (y, si no cabe en ninguna posición, por qué); se borra con el próximo dibujo de NextBrick |
+| NB-ESCUCHA | 30 (naranja) | 0,25 mm | solo mientras `NBESCUCHA` escucha: «AutoCAD está escuchando a la app · Esc para volver a usarlo», un texto grande (MTEXT con fondo; TEXT si el MTEXT no se puede crear); se borra al salir |
 
 Los colores se eligieron para leerse sobre el fondo oscuro de AutoCAD y también impresos en blanco.
 Los grosores se ven con LWDISPLAY activado (botón «Grosor de línea»): NextBrick lo activa solo si el
@@ -211,22 +216,132 @@ El puente abre un pequeño servidor solo para este Mac (`127.0.0.1`, puerto 8765
 
 **Ida y vuelta, paso a paso:**
 1. Terminal: `cd cad && uv run python autocad/puente.py` (dice «app web: http://127.0.0.1:8765/…»).
-2. AutoCAD: `APPLOAD` → `nextbrick.lsp`; luego `NBESCUCHA` (o deje `NBRUN` para cada pedido).
+2. AutoCAD: `APPLOAD` → `nextbrick.lsp`; luego `NBRUN` para cada pedido (o `NBESCUCHA`). Con el puente
+   en modo **dibuja y suelta** (`--dibuja-y-suelta`, recomendado para la demo), este paso lo hace el puente
+   en cada clic y AutoCAD queda libre (ver «Dibuja y suelta»).
 3. App web o galería: abra una casilla y pulse **Abrir en AutoCAD**. La pastilla pasa de «puente
    listo» a «esperando NBRUN» (o «enviado a AutoCAD») y a «dibujado: CABE».
-4. En AutoCAD, Esc sale de `NBESCUCHA`; mueva la casa con `NBMUEVE` (o a mano y `NBVERIFICA`), y la app lo ve
+4. Si AutoCAD quedó en `NBESCUCHA`: Esc, o «Soltar AutoCAD» en la página del enlace (ver «Soltar AutoCAD»); mueva la casa con `NBMUEVE` (o a mano y `NBVERIFICA`), y la app lo ve
    en unos segundos.
 
 **Con un enlace** (sin botón ni NBRUN): `http://127.0.0.1:8765/autocad/abrir?vit=…&lote=…` abre la
 lámina en AutoCAD, esté como esté (ver «El enlace "Abrir en AutoCAD"» más abajo).
 
-Tres maneras de que AutoCAD tome el pedido:
+Maneras de que AutoCAD tome el pedido:
 
 | Modo | Cómo | Límites |
 |---|---|---|
 | Manual (por omisión) | se escribe `NBRUN` en AutoCAD | un paso más por pedido |
-| `NBESCUCHA` (**recomendado para la demo**) | AutoCAD revisa la carpeta 4 veces por segundo hasta Esc y dibuja cada pedido solo | mientras escucha, la línea de comandos está ocupada: para usar otros comandos, Esc y después `NBESCUCHA` otra vez. Usa el comando DELAY de AutoCAD (si no responde, NBESCUCHA no parte y lo dice). Probado en AutoCAD sin ventana; en la ventana falta ver que Esc y el refresco respondan bien |
-| Teclas (opcional) | `uv run python autocad/puente.py --teclas` (o `NEXTBRICK_AUTOCAD_TECLAS=1`): el puente trae AutoCAD al frente y escribe `NBRUN` | necesita permiso de Accesibilidad para la Terminal; pulsa Esc dos veces antes (cancela lo que estuviera a medias, también NBDEMO); no se probó en vivo |
+| **Dibuja y suelta** (**recomendado para la demo**) | `uv run python autocad/puente.py --dibuja-y-suelta` (= `--teclas`, o `NEXTBRICK_AUTOCAD_TECLAS=1`): en cada clic el puente escribe `NBRUN` (o carga NextBrick si falta o está desactualizado), AutoCAD lo dibuja y **queda libre** (ver «Dibuja y suelta») | necesita permiso de Accesibilidad para la Terminal; pulsa Esc dos veces antes de escribir (cancela lo que estuviera a medias); AutoCAD tiene que poder quedar al frente |
+| `NBESCUCHA` | AutoCAD revisa la carpeta 5 veces por segundo y dibuja cada pedido solo | **mientras escucha, AutoCAD no se puede usar**: en una prueba en vivo dejó atrapada a una persona (Esc no la sacó y tuvo que forzar la salida de AutoCAD). Desde la 1.4 sale también con «Soltar AutoCAD», tras 60 s sin pedidos y si el puente se apaga (ver «Soltar AutoCAD»). Usa el comando DELAY de AutoCAD (si no responde, NBESCUCHA no parte y lo dice). Probado solo en AutoCAD sin ventana |
+| Un clic (opcional) | `uv run python autocad/puente.py --un-clic` (o `NEXTBRICK_AUTOCAD_UN_CLIC=1`): como dibuja y suelta, pero además deja AutoCAD en `NBESCUCHA` (ver «Un clic») | lo de dibuja y suelta más lo de `NBESCUCHA`; no se probó en la ventana de AutoCAD |
+
+### Dibuja y suelta (recomendado para la demo)
+
+Cada clic en «Abrir en AutoCAD» (o en el enlace) termina con la lámina dibujada y **AutoCAD libre**: nunca queda
+escuchando, nunca hay que salir de nada. Es lo que se eligió para la demo después de que `NBESCUCHA` atrapara
+AutoCAD en una prueba en vivo.
+
+```
+cd <carpeta del repo>/cad && uv run python autocad/puente.py --dibuja-y-suelta
+```
+
+Al partir dice exactamente lo que escribirá: `NBRUN` si NextBrick ya está cargado y al día en el dibujo que se ve;
+si no, `(load "…/cad/autocad/nextbrick.lsp")` (una línea). En cada clic:
+- AutoCAD cerrado: abre la lámina (`open -a`), espera la ventana y escribe la carga; nextbrick.lsp la dibuja.
+- Abierto sin NextBrick, o con uno desactualizado, u otro dibujo al frente: escribe la carga, una vez.
+- Con NextBrick 1.4 cargado en el dibujo que muestra la ventana: escribe solo `NBRUN`. Si NBRUN no toma el pedido
+  en 4 s, carga NextBrick una vez.
+- **Nunca escribe `NBESCUCHA`**, ni aunque la app mande `escuchar: true` (se acepta y se ignora). La lista de
+  pasos que ve la app (`pasos` en `/autocad/pendiente/{id}`) nunca trae «escuchando».
+
+La página y la app ven «Cargando NextBrick…» / «Dibujando…» → **«Ya está dibujado · AutoCAD quedó libre»**. Si
+un paso falla, lo dice (y `paso_fallido`) y no reintenta solo. Lo demás (permiso de Accesibilidad, aviso de
+seguridad, por qué teclas) es igual que en «Un clic», abajo.
+
+### Soltar AutoCAD: cómo sale NBESCUCHA
+
+`NBESCUCHA` (nextbrick.lsp 1.4) deja AutoCAD libre con cualquiera de estas, y al salir borra la franja y el latido
+pase lo que pase:
+
+| Salida | Cómo | Probado |
+|---|---|---|
+| «Soltar AutoCAD» | el botón de la página del enlace, o `POST /autocad/soltar`: el puente deja `soltar.txt`, que NBESCUCHA mira cada 0,2 s. Si un apretón de manos de un clic iba a escribir `NBESCUCHA`, ya no lo escribe. Con un nextbrick.lsp viejo (1.3) escuchando, deja además «fin-escucha» | en AutoCAD sin ventana (AcCoreConsole, `test_accore_escucha.py`): `Puente.soltar` → `soltar.txt` → sale en menos de un segundo; y el pedido «fin-escucha» (`test_accore_un_clic.py`) |
+| el puente se apaga | Ctrl+C en la Terminal deja `soltar.txt`; y si el latido del puente (`puente.txt`, vale 10 s) se detiene, NBESCUCHA lo nota en menos de 13 s | el latido detenido, en AcCoreConsole; que Ctrl+C deje `soltar.txt`, no (no hay prueba del apagado de `puente.py`) |
+| 60 s sin pedidos | `nb:*escucha-libre-s*` (60 por omisión; 0: nunca) | en AcCoreConsole, con 2 s |
+| Esc | el error de cancelación; o DELAY que vuelve antes de tiempo (se mide cuánto duró: en la ventana, Esc puede cortar DELAY sin que AutoLISP reciba un error) | **no probado**: sin una ventana de AutoCAD de verdad no se puede saber si Esc sale de NBESCUCHA. Por eso existen las otras salidas |
+
+### Un clic: la app abre AutoCAD, carga NextBrick y lo deja escuchando
+
+Para quien no quiere escribir comandos: un clic en «Abrir en AutoCAD» (o en el enlace) y AutoCAD termina
+con la lámina dibujada y escuchando a la app. Es **opcional**: sin `--un-clic`, el puente nunca escribe en
+AutoCAD.
+
+**Cómo empezar (una vez por sesión):**
+1. Terminal: `cd <carpeta del repo>/cad && uv run python autocad/puente.py --un-clic`. Al partir dice
+   exactamente lo que escribirá en AutoCAD: `(load "…/cad/autocad/nextbrick.lsp")` y luego `NBESCUCHA`.
+2. La primera vez, macOS pide permiso de **Accesibilidad** para la Terminal (Ajustes del Sistema →
+   Privacidad y seguridad → Accesibilidad → active Terminal, o la app desde donde corre el puente). Sin
+   ese permiso, la página lo dice y no se escribe nada.
+3. La primera vez, si `cad/autocad` no es una ubicación de confianza, AutoCAD muestra un aviso de
+   seguridad al cargar `nextbrick.lsp` (ver abajo).
+
+**Qué se ve en la página (y en la app):** cada paso, a medida que AutoCAD lo confirma:
+«Abriendo AutoCAD…» (solo si estaba cerrado o sin NextBrick: abre la lámina en un dibujo) → «Cargando
+NextBrick en AutoCAD…» (escribe la carga) → «Dibujando…» → «Ya está dibujado · dejando AutoCAD
+escuchando…» (escribe `NBESCUCHA`) → **«Ya está dibujado · AutoCAD quedó escuchando»**. Desde ahí, cada
+clic se dibuja solo, sin escribir nada. Mientras tanto no escriba en AutoCAD ni cambie de ventana.
+
+**Cómo parar:** «Soltar AutoCAD» en la página del enlace (o `POST /autocad/soltar`), Esc en AutoCAD (no probado
+en la ventana), o esperar 60 s sin pedidos: sale de `NBESCUCHA`, borra la franja y dice «AutoCAD vuelve a ser
+tuyo» (ver «Soltar AutoCAD»). Ctrl+C en la Terminal apaga el puente y también suelta AutoCAD. Para no volver a
+quedar escuchando, use `--dibuja-y-suelta`; para el modo manual, inicie el puente sin opciones.
+
+**El apretón de manos** (cada paso espera su confirmación, con un tiempo máximo; nunca se reintenta solo):
+
+| Paso | Qué hace el puente | Qué confirma AutoCAD | Tiempo máximo |
+|---|---|---|---|
+| abriendo | `open -a` con la lámina (DXF) y mira, sin tocar, que AutoCAD corra y que su ventana sea la del DXF y no un diálogo (dos veces seguidas) | la ventana del dibujo, o `nextbrick.lsp` que se anuncia solo en ese dibujo («Cargar al inicio»: entonces no escribe la carga) | 120 s |
+| cargando | deja `un-clic.txt` y escribe `(load "<ruta de nextbrick.lsp>")` + Enter | `lisp.txt` con `saludo=<id>`: se cargó y atiende el pedido en ese dibujo | 20 s |
+| dibujando | espera | el «hecho» del dibujo | 45 s |
+| escuchando | escribe `NBESCUCHA` + Enter | el latido `escucha.txt` | 10 s |
+
+Con NextBrick ya cargado también escribe la carga: así queda la versión del disco, en el dibujo que está
+al frente (cada dibujo tiene su propio AutoLISP). Si AutoCAD ya está escuchando, no escribe nada.
+
+**Si un paso falla**, el puente deja de escribir y la página dice qué paso falló y qué hacer a mano:
+- «AutoCAD no quedó al frente» / «tiene un diálogo o un aviso abierto»: ciérrelo y haga clic de nuevo (un
+  segundo clic antes de 10 s no escribe: espera que usted revise).
+- «no confirmó que cargó NextBrick»: casi siempre el **aviso de seguridad** (abajo). Elija «Cargar»: la
+  lámina se dibuja igual (durante 90 s) y después escriba `NBESCUCHA`.
+- «no confirmó que quedó escuchando»: la lámina ya está; escriba `NBESCUCHA`.
+- «macOS no deja escribir en AutoCAD»: falta el permiso de Accesibilidad (paso 2).
+
+**El aviso de seguridad (SECURELOAD).** NextBrick no cambia la configuración de AutoCAD. Para que no
+aparezca, una de estas, una sola vez:
+1. Agregue la carpeta `cad/autocad` a las **ubicaciones de confianza** (Preferencias de AutoCAD →
+   Archivos de aplicación → Ubicaciones de confianza; es la variable `TRUSTEDPATHS`). Recomendado.
+2. O deje `nextbrick.lsp` en «Cargar al inicio» (abajo): AutoCAD pregunta una vez por sesión, y el puente
+   ya no escribe la carga.
+3. O, en el aviso, elija la opción de cargar siempre (si su AutoCAD la ofrece).
+
+**Seguridad.** Con `--un-clic`, cualquier página abierta en este Mac que llame al puente (como el botón de
+la galería) puede hacer que el puente traiga AutoCAD al frente y escriba en él. Pero lo que escribe es
+**siempre lo mismo**: `(load "<ruta de nextbrick.lsp de este puente>")` y `NBESCUCHA`. Nada del pedido
+(ids, nombres, posiciones) se escribe nunca: los ids se validan contra el catálogo y viajan por la
+carpeta de intercambio, como siempre. La ruta va solo en ASCII (una tilde o una eñe se escribe como
+`(chr 241)`), para que no dependa de la distribución del teclado. Antes de escribir, revisa que AutoCAD
+esté al frente y que su ventana no sea un diálogo; si algo no calza, no escribe. Nunca escribe en otra
+aplicación.
+
+**Por qué teclas y no el portapapeles:** pegar con Cmd+V en AutoCAD, si el foco no está en la línea de
+comandos, pega el texto como un objeto en el dibujo; y devolverle al usuario su portapapeles no es
+confiable (imágenes, archivos, gestores de portapapeles). Las teclas no tocan el portapapeles.
+
+**Por qué no un solo paso:** AutoCAD para Mac no tiene un enlace propio (URL), ni reactores, ni ActiveX:
+lo único que puede cargar `nextbrick.lsp` en un AutoCAD abierto es escribir en su línea de comandos. Y
+`nextbrick.lsp` no se queda escuchando al cargarse (un bucle durante la carga de un dibujo la congela):
+por eso son dos pasos, carga y `NBESCUCHA`, cada uno con su confirmación.
 
 ### Contrato HTTP (estable)
 
@@ -234,13 +349,14 @@ Base `http://127.0.0.1:8765` (`--puerto N` lo cambia; `--sin-http` lo apaga). To
 
 | Pedido | Respuesta |
 |---|---|
-| `GET /autocad/estado` | `{ok, puente: true, autocad_cargado, ultimo: {vit, lote, regimen, veredicto, veredicto_txt, hora, …} \| null, modo: "manual" \| "teclas", escuchando, pendiente}` |
-| `POST /autocad/dibujar` con `{vit, lote, regimen?, posicion?}` | `{ok, pendiente_id, modo, instruccion}`; en modo manual `instruccion` es «Escribe NBRUN en AutoCAD» |
+| `GET /autocad/estado` | `{ok, puente: true, autocad_cargado, ultimo: {vit, lote, regimen, veredicto, veredicto_txt, hora, linea, cambio, movimiento, …} \| null, modo: "manual" \| "teclas" \| "un_clic", escuchando, pendiente, estado_autocad: "cerrado" \| "abierto_sin_nextbrick" \| "cargado" \| "escuchando", que_hacer, dibujo_nextbrick, version_lisp, version_archivo, desactualizado, version_puente, version_lsp, un_clic: {pendiente_id, paso, paso_txt, paso_fallido, pasos, escuchando, en_curso} \| null}` |
+| `POST /autocad/dibujar` con `{vit, lote, regimen?, posicion?, escuchar?}` | `{ok, pendiente_id, modo, instruccion, estado_autocad, paso?, paso_txt?, repetido?}`; en modo manual, con NextBrick cargado, `instruccion` es «Escribe NBRUN en AutoCAD»; sin NextBrick, «Falta cargar NextBrick en AutoCAD: escriba APPLOAD…»; con AutoCAD cerrado, «AutoCAD está cerrado: use «Abrir en AutoCAD»…». En modo un clic empieza por «Enviado a AutoCAD (un clic)»; en dibuja y suelta, por «Enviado a AutoCAD (dibuja y suelta)». Nunca le pide a quien ya apretó «Abrir en AutoCAD» que lo apriete: con AutoCAD cerrado (modo manual) dice «AutoCAD está cerrado: ábrelo, carga NextBrick (APPLOAD → nextbrick.lsp) y escribe NBRUN; el pedido te espera.» |
 | `POST /autocad/verificar` (sin cuerpo o `{}`) | igual que dibujar: verifica la casa tal como está dibujada |
 | `POST /autocad/mover` con `{direccion, metros?}`, `{dx_m, dy_m}` o `{mejor: true}` | igual que dibujar: mueve la casa dibujada y la verifica donde queda, como un paso de `NBMUEVE` |
 | `GET /autocad/abrir?vit=…&lote=…&regimen=…[&posicion=x,y,giro][&volver=URL]` | un enlace: la lámina en AutoCAD según su estado (ver «El enlace»). Con `Accept: text/html` (un clic en el navegador), una página; con `Accept: application/json` o `&formato=json`, JSON como el de abajo |
-| `POST /autocad/abrir` con `{vit, lote, regimen?, posicion?}` | `{ok, pendiente_id, modo, instruccion, estado_autocad: "escuchando" \| "cargado" \| "cerrado", accion: "pendiente" \| "teclas" \| "abierto" \| "error_al_abrir", archivo, vit, lote, regimen, vit_nombre, lote_nombre, veredicto, veredicto_txt, repetido?, nota?}` |
-| `GET /autocad/pendiente/{id}` | `{ok, id, accion, estado: "pendiente" \| "dibujado" \| "error", resultado: {vit, lote, regimen, veredicto, veredicto_txt, no_cumple, hora, linea?} \| null, error}` |
+| `POST /autocad/abrir` con `{vit, lote, regimen?, posicion?, escuchar?}` | `{ok, pendiente_id, modo, instruccion, estado_autocad, accion: "pendiente" \| "un_clic" \| "abierto" \| "error_al_abrir", archivo, vit, lote, regimen, vit_nombre, lote_nombre, veredicto, veredicto_txt, que_hacer, un_clic?, paso?, paso_txt?, repetido?, nota?}` |
+| `GET /autocad/pendiente/{id}` | `{ok, id, accion, estado: "pendiente" \| "dibujado" \| "error", resultado: {vit, lote, regimen, veredicto, veredicto_txt, no_cumple, hora, linea?, cambio?, fijo?, cabe_en_alguna?} \| null, error, paso: "esperando" \| "abriendo" \| "cargando" \| "dibujando" \| "escuchando" \| "dibujado" \| "error", paso_txt, paso_fallido, pasos: [{id, estado}], modo, escuchando}` |
+| `POST /autocad/soltar` (sin cuerpo) | `{ok, escuchaba, estado_autocad, instruccion}`: AutoCAD deja `NBESCUCHA` en menos de un segundo (ver «Soltar AutoCAD»); si no escuchaba, no pasa nada |
 
 - `regimen`: `general` (por omisión) o `art_6_2_9`. `posicion`: `{x, y, rotacion_grados}` en metros y
   grados, en las coordenadas del lote; sin ella, el motor ubica la casa.
@@ -248,12 +364,38 @@ Base `http://127.0.0.1:8765` (`--puerto N` lo cambia; `--sin-http` lo apaga). To
   (por omisión 1 m; las direcciones siguen el frente del lote, como en `NBMUEVE`); `{dx_m, dy_m}` (en
   metros, en los ejes X e Y del dibujo); o `{mejor: true}` (la mejor posición). Hasta 500 m. Si AutoCAD
   no tiene una casa de NextBrick dibujada, el pedido termina en `error` («Primero dibuje con
-  NBDIBUJA…»). Su `resultado` trae además `linea`, la misma línea que imprime NBMUEVE.
-- `ultimo` trae además `accion`, `no_cumple`, `dibujado`, `vit_nombre` y `lote_nombre`; `estado` trae
-  además `actividad_autocad_hace_s`. `autocad_cargado` dice que `nextbrick.lsp` se cargó alguna vez con
-  esta carpeta (o que AutoCAD está escuchando), no que AutoCAD siga abierto.
+  NBDIBUJA…»). Su `resultado` trae además `linea`, la misma línea que imprime NBMUEVE; `cambio`, qué
+  cambió con el paso («distancia a los vecinos 4,21 m → 3,21 m (mín. 4 m) · ya no cumple»); `fijo`, la
+  frase de por qué no cabe en ninguna posición (o null), y `cabe_en_alguna`.
+- `ultimo` trae además `accion`, `no_cumple`, `dibujado`, `vit_nombre` y `lote_nombre`; y, tras un movimiento
+  (`NBMUEVE` o `POST /autocad/mover`), `linea` (la línea de NBMUEVE), `cambio` (qué cambió) y `movimiento` (el
+  paso, por ejemplo «4 m a la izquierda»); `null` si lo último fue un dibujo o una verificación. `estado` trae
+  además `actividad_autocad_hace_s`, `version_puente` (el contrato HTTP de este puente: 1.4 tiene
+  `/autocad/soltar`, `pasos` y dibuja y suelta) y `version_lsp` (el `nextbrick.lsp` de este puente, el que
+  carga; el cargado en AutoCAD es `version_lisp`).
+- `pasos` (en `/autocad/pendiente/{id}`, en `un_clic` del estado y en la respuesta de un POST que empezó un
+  apretón de manos): los pasos con trabajo, en orden, de `abriendo`, `cargando`, `dibujando` y `escuchando`, cada
+  uno `hecho`, `en_curso`, `error`, `pendiente` u `omitido` (no se hizo porque otro falló). `escuchando` aparece
+  solo en modo un clic. `paso_fallido`: cuál falló (o `null`); sin apretón de manos (modo manual), `dibujando`.
+  `escuchando`: si AutoCAD quedó escuchando después de este pedido.
+- `estado_autocad` es el estado **real**: `cerrado` (la app AutoCAD no corre, según `ps`),
+  `abierto_sin_nextbrick` (corre, pero `nextbrick.lsp` no dio señales desde que se abrió), `cargado`
+  (dio señales: se cargó, `lisp.txt`; corrió un comando NB*, `latido-lisp.txt`; o mandó un pedido) o
+  `escuchando` (el latido de `NBESCUCHA` tiene menos de 4 s). `autocad_cargado` es verdadero solo con
+  `cargado` o `escuchando`: con AutoCAD cerrado es falso. `que_hacer` dice, en castellano y según el estado
+  y el modo, qué hacer ahora (nunca «escriba NBRUN» si NextBrick no está cargado). `dibujo_nextbrick`: en
+  qué dibujo dio la última señal. `desactualizado`: la versión cargada en AutoCAD (`version_lisp`) no es la
+  del archivo (`version_archivo`); entonces `que_hacer` empieza por «NextBrick en AutoCAD está
+  desactualizado: vuelva a cargar con APPLOAD».
 - Hay un solo pedido pendiente: uno nuevo reemplaza al anterior, que queda en `error` («Lo reemplazó
-  un pedido más nuevo…»). Tras reiniciar el puente, los ids viejos dan 404.
+  un pedido más nuevo…»). Pero **un pedido igual** al que sigue esperando (misma acción, VIT, lote,
+  régimen y posición, o el mismo movimiento) no crea otro: devuelve el mismo `pendiente_id` con
+  `repetido: true` (la app reenviaba el mismo dibujo varias veces seguidas). Tras reiniciar el puente,
+  los ids viejos dan 404.
+- `escuchar` (`true`/`false`; en el enlace, `&escuchar=1` o `0`): en modo un clic, si después de dibujar
+  el puente escribe `NBESCUCHA` (por omisión, sí). En dibuja y suelta y en manual se acepta y se ignora: nunca
+  se escribe `NBESCUCHA`. `paso`/`paso_txt`: en qué va el pedido; sin un clic,
+  `esperando` con lo que hay que hacer, `dibujando` y `dibujado`.
 - Errores: `{ok: false, error}` con 400 (id fuera del catálogo, campo desconocido, posición inválida, no
   es JSON), 403 (origen u Host no permitido), 404, 405 o 413 (más de 4 KB). Un pedido rechazado no deja
   nada en la carpeta.
@@ -280,7 +422,8 @@ Base `http://127.0.0.1:8765` (`--puerto N` lo cambia; `--sin-http` lo apaga). To
 rutas ni código, y lo único que hace es dejar un pedido que AutoCAD ejecuta cuando alguien escribe
 `NBRUN` (o está en `NBESCUCHA`). Aceptar el origen `null` permite que cualquier archivo HTML local o
 iframe aislado pida un dibujo: es el precio de que funcione la galería abierta como archivo. Con
-`--teclas`, eso incluye traer AutoCAD al frente y escribir NBRUN: por eso viene apagado.
+`--un-clic` (o `--teclas`), eso incluye traer AutoCAD al frente y escribir en él dos textos fijos (la carga
+de `nextbrick.lsp` y `NBESCUCHA`; nada del pedido): por eso viene apagado (ver «Un clic»).
 
 ### El enlace «Abrir en AutoCAD»
 
@@ -298,12 +441,16 @@ Lo que hace depende de AutoCAD (el puente tiene que estar corriendo):
 | AutoCAD | Qué hace el enlace | Sin «Cargar al inicio» | Con «Cargar al inicio» |
 |---|---|---|---|
 | en `NBESCUCHA` | deja el pedido, como «Abrir en AutoCAD» | se dibuja solo | igual |
-| abierto, con `nextbrick.lsp` cargado | deja el pedido | hay que escribir `NBRUN` (con `--teclas`, lo escribe el puente) | igual |
+| abierto, con `nextbrick.lsp` cargado | deja el pedido | hay que escribir `NBRUN` (con `--un-clic`, el puente vuelve a cargar NextBrick, lo dibuja y escribe `NBESCUCHA`) | igual |
 | cerrado, o abierto sin `nextbrick.lsp` | arma la lámina en un DXF (`~/nextbrick-cad/abrir/`) y se lo pasa a AutoCAD (`open -a`) | AutoCAD se abre con la lámina dibujada (es la de la web: se ve, se imprime, se mide). Con `APPLOAD` → `nextbrick.lsp` queda viva: `NBMUEVE`, `NBVERIFICA` y `NBMEJOR` funcionan sin redibujar, porque el DXF trae la VIT, el lote, el régimen y la marca de la casa | además, `nextbrick.lsp` atiende solo el pedido del enlace en ese dibujo: queda viva sin escribir nada y la página dice «Ya está dibujado». Para seguir atendiendo la app: `NBESCUCHA` |
 
-- AutoCAD se busca en `/Applications/Autodesk` (la versión más nueva); otra app: `puente.py
-  --autocad-app "/ruta/AutoCAD 2027.app"` o `NEXTBRICK_AUTOCAD_APP`. «Abierto» se sabe con `ps`; «con
-  nextbrick.lsp» quiere decir que se cargó después de abrir AutoCAD (lo anota `lisp.txt`).
+- AutoCAD se busca en `/Applications/Autodesk`, `~/Applications/Autodesk`, `/Applications` y `~/Applications`
+  (la versión más nueva) y, si no está en ninguna, con Spotlight (`mdfind`, por su identificador
+  `com.autodesk.AutoCAD…`), esté donde esté; otra app: `puente.py --autocad-app "/ruta/AutoCAD 2027.app"` o
+  `NEXTBRICK_AUTOCAD_APP`. Si no lo encuentra (o esa ruta no existe), lo dice claro y no intenta abrir nada. «Abierto» se sabe con `ps`; «con
+  nextbrick.lsp» quiere decir que dio señales después de abrir AutoCAD (`lisp.txt`, `latido-lisp.txt` o
+  un pedido). Con `--un-clic`, después de abrir la lámina el puente carga NextBrick en ese dibujo y lo deja
+  escuchando (ver «Un clic»): la página muestra cada paso.
 - El pedido que deja el enlace con AutoCAD cerrado lleva una nota (`abrir.txt`): `nextbrick.lsp` lo
   atiende solo si se carga en **ese** dibujo y antes de 3 minutos. En otro dibujo, o más tarde, queda para
   `NBRUN`. Para apagarlo: `(setq nb:*no-atender-al-cargar* T)` antes de cargar.
@@ -329,7 +476,7 @@ Es un ajuste de su AutoCAD (NextBrick no lo cambia por usted). Se hace una vez:
 4. Si la carpeta no es de confianza, AutoCAD preguntará al abrir cada dibujo (o dirá «Carga de archivos
    cancelada»): agregue `cad/autocad` a las ubicaciones de confianza (paso 2 de «Puesta en marcha»).
 5. Pruebe: cierre AutoCAD, ábralo con un dibujo nuevo; la línea de comandos debe decir
-   `NextBrick 1.1 cargado…`.
+   `NextBrick 1.4 cargado…`.
 
 Otra forma, para quien ya usa archivos de inicio: un `acaddoc.lsp` en una carpeta de la ruta de soporte
 con la línea `(load "<carpeta del repo>/cad/autocad/nextbrick.lsp")`.
@@ -345,7 +492,9 @@ apagado» y el botón queda desactivado.
 /* NextBrick · cliente del puente local de AutoCAD (cad/autocad/puente.py, http://127.0.0.1:8765).
    Autocontenido: se pega tal cual en cualquier página. Otra dirección: window.NB_AUTOCAD_URL = '...'.
    NBAutoCAD.montar(elemento, () => ({vit, lote, regimen})) pone el botón «Abrir en AutoCAD», el estado
-   del puente y la línea «AutoCAD muestra ahora: …». Si el puente está apagado, solo dice «puente apagado». */
+   del puente y la línea «AutoCAD muestra ahora: …». Si el puente está apagado, solo dice «puente apagado».
+   Mientras AutoCAD trabaja, muestra cada paso (paso_txt: «Abriendo AutoCAD… → Cargando NextBrick… →
+   Dibujando… → Ya está dibujado · AutoCAD quedó escuchando», con puente.py --un-clic). */
 (function(g){
 'use strict';
 var VER = {cabe:'CABE', cabe_con_complementos:'CABE CON COMPLEMENTOS', cabe_sujeto_a_confirmacion:'CABE, SUJETO A CONFIRMAR',
@@ -386,13 +535,16 @@ var A = {
     return u;
   },
   pendiente: function(id){ return pedir('GET', '/autocad/pendiente/' + encodeURIComponent(id)); },
-  esperar: function(id, max){
+  /* esperar: hasta que AutoCAD lo dibuje (o falle); alPaso(p) recibe cada vuelta, con p.paso y p.paso_txt. Si ya
+     está dibujado pero el puente todavía deja AutoCAD escuchando (paso «escuchando»), sigue un poco más. */
+  esperar: function(id, max, alPaso){
     var t0 = Date.now();
     return new Promise(function(ok, mal){
       (function vuelta(){
         A.pendiente(id).then(function(p){
-          if(p.estado !== 'pendiente') ok(p);
-          else if(Date.now() - t0 > (max || 300000)) mal(new Error('AutoCAD todavía no lo toma'));
+          if(alPaso) alPaso(p);
+          if(p.estado !== 'pendiente' && p.paso !== 'escuchando') ok(p);
+          else if(Date.now() - t0 > (max || 300000)) mal(new Error(p.paso_txt || 'AutoCAD todavía no lo toma'));
           else setTimeout(vuelta, 800);
         }, mal);
       })();
@@ -423,8 +575,10 @@ var A = {
       A.estado().then(function(s){
         boton.disabled = false; escuchando = !!s.escuchando; poner_enlace();
         if(!esperando) pill_(s.ultimo ? 'dibujado' : 'listo', s.ultimo ? 'dibujado: ' + A.veredicto(s.ultimo.veredicto) : 'puente listo');
-        ahora.textContent = s.ultimo ? 'AutoCAD muestra ahora: ' + A.texto(s.ultimo) :
-          (s.autocad_cargado ? 'AutoCAD todavía no muestra nada de NextBrick.' : 'Falta cargar nextbrick.lsp en AutoCAD (APPLOAD).');
+        pill.title = s.que_hacer || '';
+        ahora.textContent = (s.desactualizado ? s.que_hacer + ' ' : '') + (s.ultimo ? 'AutoCAD muestra ahora: ' + A.texto(s.ultimo) :
+          (s.autocad_cargado ? 'AutoCAD todavía no muestra nada de NextBrick.' :
+           (s.que_hacer || 'Falta cargar nextbrick.lsp en AutoCAD (APPLOAD).')));
       }, function(){
         boton.disabled = true; esperando = null; pill_('apagado', 'puente apagado'); ahora.textContent = '';
         enlace.hidden = true;
@@ -436,25 +590,33 @@ var A = {
       boton.disabled = true;
       /* AutoCAD escuchando: el pedido de siempre; si no, abrir (que abre AutoCAD con la lámina si hace falta) */
       (escuchando ? A.dibujar : A.abrir)(q.vit, q.lote, q.regimen, q.posicion).then(function(r){
-        var abierto = r.estado_autocad === 'cerrado';
+        var abierto = r.accion === 'abierto', solo = !!r.un_clic;  /* abrió la lámina / el puente carga NextBrick */
         esperando = r.pendiente_id;
-        pill_('esperando', abierto ? 'abriendo AutoCAD' :
-              (/NBESCUCHA|Enviado/.test(r.instruccion) ? 'enviado a AutoCAD' : 'esperando NBRUN'));
-        ahora.textContent = r.instruccion + '.';
+        pill_('esperando', solo ? 'enviado a AutoCAD' : abierto ? 'abriendo AutoCAD' :
+              (/NBESCUCHA|Enviado/.test(r.instruccion) ? 'enviado a AutoCAD' :
+               (r.estado_autocad === 'cargado' ? 'esperando NBRUN' : 'falta NextBrick')));
+        ahora.textContent = String(r.paso_txt || r.instruccion).replace(/\.?$/, '.');
         boton.disabled = false;
-        return A.esperar(r.pendiente_id, abierto ? 90000 : 300000).then(function(p){
+        return A.esperar(r.pendiente_id, abierto && !solo ? 90000 : 300000, function(p){
+          if(esperando !== r.pendiente_id || !p.paso_txt) return;
+          if(p.paso === 'error') pill_('error', 'no se pudo');
+          ahora.textContent = p.paso_txt;
+        }).then(function(p){
           if(esperando !== r.pendiente_id) return;
           esperando = null;
-          if(p.estado === 'dibujado') pill_('dibujado', 'dibujado: ' + A.veredicto((p.resultado || {}).veredicto));
+          if(p.estado === 'dibujado'){
+            pill_('dibujado', 'dibujado: ' + A.veredicto((p.resultado || {}).veredicto));
+            if(p.paso_txt) ahora.textContent = p.paso_txt + '.';
+          }
           else { pill_('error', 'no se dibujó'); ahora.textContent = p.error || ''; }
-          refrescar();
+          setTimeout(refrescar, 4000);
         }, function(e){
           if(esperando !== r.pendiente_id) return;
           esperando = null;
-          if(!abierto) throw e;
+          if(!abierto || solo){ pill_('error', 'no se pudo'); ahora.textContent = e.message; return; }
           pill_('dibujado', 'abierto en AutoCAD');
           ahora.textContent = 'AutoCAD abrió la lámina (' + A.veredicto(r.veredicto) + '). Para moverla y verificarla ahí, ' +
-            'cargue nextbrick.lsp (APPLOAD) y use NBMUEVE.';
+            'cargue nextbrick.lsp (APPLOAD), escriba NBESCUCHA y use NBMUEVE.';
         });
       }).catch(function(e){ boton.disabled = false; esperando = null; pill_('error', 'error'); ahora.textContent = e.message; });
     });
@@ -509,6 +671,14 @@ claude mcp add nextbrick-autocad -- uv run --directory <carpeta del repo>/cad py
 | Está en una presentación (layout) | NextBrick pasa solo al espacio modelo. |
 | La app dice «puente apagado» | El puente no corre, o corre con `--sin-http` o en otro puerto (`window.NB_AUTOCAD_URL`). Si al iniciarlo dice «no pude abrir el puerto 8765», ya hay otro puente: ciérrelo o use `--puerto`. |
 | La app dice «esperando NBRUN» y no avanza | Escriba `NBRUN` en AutoCAD, o deje AutoCAD en `NBESCUCHA`. |
+| La app dice «Falta cargar NextBrick en AutoCAD» | AutoCAD está abierto pero `nextbrick.lsp` no está cargado en esta sesión: `APPLOAD` → `nextbrick.lsp` → Cargar, y `NBESCUCHA`. O inicie el puente con `--un-clic`. |
+| La app dice «AutoCAD está cerrado» | Abra AutoCAD, cargue NextBrick y escriba `NBRUN`; o inicie el puente con `--dibuja-y-suelta`, que lo abre con la lámina. |
+| AutoCAD quedó en `NBESCUCHA` y no se puede usar | «Soltar AutoCAD» en la página del enlace (o `curl -X POST http://127.0.0.1:8765/autocad/soltar`); o espere 60 s sin pedidos; o Ctrl+C en el puente. Si nada de eso, Esc. Para que no pase, `--dibuja-y-suelta`. |
+| «NextBrick en AutoCAD está desactualizado» | El `nextbrick.lsp` cargado en AutoCAD es más viejo que el del repo: si está en `NBESCUCHA`, Esc; después `APPLOAD` → `nextbrick.lsp` → Cargar. La línea de carga debe decir `NextBrick 1.4 cargado (incluye NBMUEVE…`. |
+| Un clic: «No se pudo (cargando NextBrick…)» | Casi siempre el aviso de seguridad: elija «Cargar» (se dibuja igual) y escriba `NBESCUCHA`. Para que no vuelva: ubicaciones de confianza (ver «Un clic»). |
+| Un clic: «AutoCAD no quedó al frente» o «tiene un diálogo abierto» | Cierre el diálogo (o el aviso), deje AutoCAD a la vista y haga clic de nuevo después de unos segundos. |
+| Un clic: «macOS no deja escribir en AutoCAD» | Ajustes del Sistema → Privacidad y seguridad → Accesibilidad: active la Terminal (o la app que corre el puente) y reinicie el puente. |
+| Un clic: «Ya está dibujado, pero AutoCAD no quedó escuchando» | Escriba `NBESCUCHA` en AutoCAD. |
 | «NBESCUCHA necesita el comando DELAY» | Use `NBRUN` por cada pedido. |
 | Quedó la franja naranja de NBDEMO | `NBDEMO` y `S`: la borra. O cualquier `NBDIBUJA`. |
 | El enlace dice «Abriendo AutoCAD…» y AutoCAD no aparece | Mire la Terminal del puente (dice qué app abrió). Abra a mano el archivo que muestra la página (`~/nextbrick-cad/abrir/…dxf`), o indique la app con `--autocad-app`. |
@@ -518,6 +688,7 @@ claude mcp add nextbrick-autocad -- uv run --directory <carpeta del repo>/cad py
 | NBMUEVE: «el puente no da señales» | El puente no corre: iniciarlo (paso 1) y repetir `NBMUEVE`. Si se apaga a mitad, el paso espera unos segundos, lo dice y NBMUEVE termina; la casa queda donde estaba. |
 | NBMUEVE: «no encuentro la vivienda» o «hay 2 polilíneas…» | La casa se borró o se copió: `M` (Mejor) dentro de NBMUEVE la vuelve a poner, y desde ahí se puede mover. |
 | NBMUEVE: «… fuera del lote; «Mejor» la devuelve» | La casa salió del lote (por ejemplo, con un paso largo). El motor igual la verifica; `M` la devuelve a la mejor posición, o `U` vuelve un paso. |
+| NBMUEVE dice «En este lote no cabe en ninguna posición: …» y nada cambia al moverla | Es lo esperado: lo que falla (por ejemplo, uso de suelo y densidad en `el-quisco-04`) no depende de dónde esté la casa. Pruebe otro lote (`NBLOTE`) o, si la frase lo dice, el otro régimen (`NBREGIMEN`). La línea «antes → ahora» muestra lo que sí cambia con cada paso. |
 | NBMUEVE: U deshizo más de lo esperado | Cada paso es un U; si escribió `U` después de terminar, el primero deshace el último paso. Para volver a antes de NBMUEVE: `DESHACER` → Retorno. |
 
 ## Qué NO hace
@@ -580,7 +751,27 @@ Son dos grupos:
   - deja AutoCAD en NBESCUCHA y, por HTTP como la app, pide dos dibujos y una verificación: los tres
     se dibujan solos (menos de un segundo cada uno) y `/autocad/estado` dice lo que AutoCAD muestra;
   - verifica en AutoCAD una casa movida en un lote de esquina (dos calles).
-- `test_abrir.py` (sin AutoCAD; el «abrir AutoCAD» es un grabador): los tres estados, la validación y sus
+- `test_un_clic.py` (sin AutoCAD): el apretón de manos con un AutoCAD falso que contesta como
+  `nextbrick.lsp` y un reloj falso: lo que se escribe es exactamente `(load "…")` y `NBESCUCHA` (nada del
+  pedido); sin confirmación no se reintenta; sin AutoCAD al frente, con un diálogo o sin permiso, no se
+  escribe más; los tiempos máximos de cada paso; «Cargar al inicio» solo escribe `NBESCUCHA`; un pedido
+  durante el apretón de manos se suma; el modo manual no escribe nunca; las rutas con espacios, tildes y
+  comillas; osascript simulado (el texto va como argumento). `conftest.py` impide que cualquier prueba
+  corra `osascript` u `open` de verdad, o vea el AutoCAD real con `ps`. Dibuja y suelta: `/autocad/abrir` y
+  `/autocad/dibujar`, con AutoCAD cargado, sin NextBrick o cerrado, y con `escuchar` omitido o `true`, nunca
+  escriben `NBESCUCHA` ni muestran un paso «escuchando»; con NextBrick al día escribe solo `NBRUN`. Ninguna
+  respuesta a `/dibujar` o `/abrir` (ni su `/pendiente`), en ningún modo ni estado, pide apretar «Abrir en
+  AutoCAD» ni trata de usted.
+- `test_accore_escucha.py`, en AutoCAD sin ventana (unos 25 s): tres `NBESCUCHA` seguidos con el puente
+  corriendo; el primero sale solo sin pedidos, el segundo con `Puente.soltar` (`soltar.txt`), el tercero
+  cuando el puente se apaga. Esc no se puede probar sin ventana.
+- `test_accore_un_clic.py`, en AutoCAD sin ventana (unos 15 s): lo que «escribe» el puente se le da a
+  AcCoreConsole en el mismo orden y solo cuando el puente lo escribió. Con AutoCAD abierto sin NextBrick:
+  la carga contesta el saludo, atiende el pedido en ese dibujo, `NBESCUCHA` muestra la franja y dibuja un
+  pedido más, y al salir la borra; `lisp.txt` y `latido-lisp.txt` dicen la versión y el dibujo; al cerrar
+  AutoCAD el estado pasa a «cerrado». Con AutoCAD cerrado: abre la lámina y carga en ESE dibujo. Con una
+  nota vieja y `nextbrick.lsp` en una carpeta con espacios y tildes: se carga, pero no atiende nada.
+- `test_abrir.py` (sin AutoCAD; el «abrir AutoCAD» es un grabador): los cuatro estados, la validación y sus
   400, HTML o JSON, la repetición en 3 s, `volver`, `Sec-Fetch-Dest`, y que el DXF es la lámina del motor
   con el estado de NextBrick.
 - `test_accore_abrir.py`, en AutoCAD sin ventana (unos 20 s): AcCoreConsole abre el DXF del enlace y
@@ -595,7 +786,11 @@ Son dos grupos:
     de NBMUEVE;
   - los errores: dibujo vacío, casa borrada o copiada (`M` la repone), puente apagado y puente mudo;
   - un sitio de OpenStreetMap girado (Lo Barnechea) y un lote de esquina: los pasos siguen el frente;
-  - AutoCAD en NBESCUCHA y la app pidiendo `POST /autocad/mover` (izquierda 4 m, `dx_m` 4, `mejor`).
+  - AutoCAD en NBESCUCHA y la app pidiendo `POST /autocad/mover` (izquierda 4 m, `dx_m` 4, `mejor`);
+  - al entrar, el veredicto de partida y si cabe en alguna posición; en cada paso, «antes → ahora» y la
+    franja NB-MUEVE. (`test_mover.py` prueba sin AutoCAD `el-quisco-04`, que no cabe en ninguna posición
+    por uso de suelo y densidad; `el-quisco-01`, que cambia con la posición, y `lo-barnechea-02`, donde el
+    régimen 6.2.9 cambia la respuesta.)
 
   Corre con un perfil aislado (`/isolate`), así que no cambia la configuración de su AutoCAD. Para
   conservar los DXF y lo que imprimió AutoCAD, agregue `NEXTBRICK_ACCORE_SALIDA=/una/carpeta`.
@@ -608,14 +803,24 @@ Son dos grupos:
 - cómo se lee en el proyector (sobre todo las líneas del cuadro de rótulos);
 - los grosores de línea en pantalla (LWDISPLAY) y la máscara bajo los rótulos;
 - que NBDETALLE encuadre bien en la ventana;
-- el modo teclas;
+- el modo un clic en la ventana de AutoCAD: que System Events escriba bien la carga y `NBESCUCHA` con
+  la distribución de teclado del presentador; el subrol y el título que macOS da a la ventana de AutoCAD
+  (el puente espera ver el nombre del DXF; si no, escribe pasados 25 s con una ventana normal); que un
+  aviso de seguridad o un diálogo se detecten como diálogo; que la carga escrita a mano en la línea de
+  comandos atienda el pedido en el dibujo que está al frente; el permiso de Accesibilidad; la franja de
+  NBESCUCHA en pantalla;
 - en NBDEMO: «Hazlo tú» con el mouse (`L`: la línea elástica desde el centro de la casa), el tamaño de
   la franja en el proyector, Esc a media escena;
 - en NBMUEVE: que el dibujo se refresque en cada paso (en AcCoreConsole no hay pantalla), que las
   opciones del prompt se puedan pulsar con el mouse, Cmd+Z en la ventana (un paso por vez, como U) y
   Esc a mitad de una consulta;
-- en NBESCUCHA: que Esc corte enseguida, que el dibujo se refresque mientras escucha y que se pueda
-  hacer zoom con la rueda;
+- en NBESCUCHA: **que Esc lo deje** (en una prueba en vivo no lo dejó: la persona tuvo que forzar la salida de
+  AutoCAD; la 1.4 trata un DELAY que vuelve antes de tiempo como Esc, pero eso tampoco se probó en una ventana),
+  que «Soltar AutoCAD», los 60 s sin pedidos y el puente apagado lo suelten también en la ventana (en
+  AcCoreConsole se probaron los tres y el pedido «fin-escucha»), que la franja MTEXT se vea, que el dibujo se refresque mientras
+  escucha y que se pueda hacer zoom con la rueda;
+- dibuja y suelta en la ventana: que `NBRUN` escrito por el puente dibuje en el dibujo que se ve, y que el
+  título de la ventana traiga el nombre del dibujo (si no, carga NextBrick);
 - la app publicada (https) llamando al puente en Chrome y en Safari;
 - el enlace: que `open -a` abra AutoCAD cuando está cerrado y que, abierto, traiga el DXF como un dibujo
   más; que «Cargar al inicio» cargue `nextbrick.lsp` en ese dibujo y que `S::STARTUP` lo atienda solo
@@ -630,7 +835,10 @@ Son dos grupos:
 - `mover.py` · NBMUEVE del lado del puente: las direcciones del lote, el paso, la línea y `POST /autocad/mover`.
 - `abrir.py` · el enlace `/autocad/abrir`: el estado de AutoCAD, el DXF con estado, `open -a` y la página.
 - `servidor_local.py` · el servidor HTTP de 127.0.0.1 para la app web.
-- `teclas.py` · el modo teclas (osascript), compartido por el puente y el MCP.
+- `un_clic.py` · el apretón de manos del modo un clic: abrir, cargar, dibujar y escuchar, cada paso con
+  su confirmación.
+- `teclas.py` · escribir en AutoCAD con osascript (un clic, teclas y el MCP): revisa que AutoCAD esté al
+  frente y sin diálogos, y no escribe si algo no calza.
 - `vivo.py` · arma el dibujo en vivo: la lámina del DXF del motor, entidad por entidad, y el detalle.
 - `entmake.py` · traduce entidades de ezdxf a listas de `entmake`.
 - `mcp_autocad.py` · las herramientas MCP.

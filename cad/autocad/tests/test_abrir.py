@@ -295,7 +295,7 @@ def test_pagina_html_en_castellano_que_sigue_el_pedido(ab):
     assert st == 200 and h["content-type"].startswith("text/html") and h["cache-control"] == "no-store"
     assert "default-src 'none'" in h["content-security-policy"] and h["x-frame-options"] == "DENY"
     assert "Enviado a AutoCAD: Pequeño Condominio 3 pisos en " in texto and "· CABE</h1>" in texto
-    assert "Abriendo AutoCAD con la lámina ya dibujada" in texto and "abra el archivo a mano" in texto
+    assert "Abriendo AutoCAD con la lámina ya dibujada" in texto and "abre el archivo a mano" in texto
     assert "/autocad/pendiente/" in texto and "Ya está dibujado" in texto
     pid = json.loads(re.search(r'<script type="application/json" id=nb>(.*?)</script>', texto).group(1))["id"]
     assert pid == pendiente_lsp(ab)[1]
@@ -354,6 +354,9 @@ def test_autocad_desde_lee_ps_y_no_confunde_accoreconsole(monkeypatch):
 def test_la_app_de_autocad_se_puede_indicar(monkeypatch, tmp_path):
     monkeypatch.setenv("NEXTBRICK_AUTOCAD_APP", str(tmp_path / "Mi AutoCAD.app"))
     assert AB.buscar_autocad() == tmp_path / "Mi AutoCAD.app"
+    # si no existe, se dice claro (y no se llama a open)
+    assert AB.abrir_con_autocad(tmp_path / "x.dxf").startswith(f"No encontré AutoCAD donde me dijeron: {tmp_path}")
+    (tmp_path / "Mi AutoCAD.app").mkdir()
     llamadas = []
     monkeypatch.setattr(AB.subprocess, "run",
                         lambda args, **k: llamadas.append(args) or subprocess.CompletedProcess(args, 0, "", ""))
@@ -373,3 +376,33 @@ def test_la_app_por_omision_es_la_version_mas_nueva(monkeypatch, tmp_path):
     assert encontrada is not None and encontrada.name.startswith("AutoCAD 20")
     if not real.exists():
         assert encontrada == tmp_path / "Applications/Autodesk/AutoCAD 2027/AutoCAD 2027.app"
+
+
+def test_autocad_fuera_de_applications_autodesk(monkeypatch, tmp_path):
+    """Instalado en otra parte: /Applications/AutoCAD 2027.app directo, o donde lo encuentre Spotlight (mdfind)."""
+    monkeypatch.delenv("NEXTBRICK_AUTOCAD_APP", raising=False)
+    apps = tmp_path / "Applications"
+    (apps / "AutoCAD 2027.app").mkdir(parents=True)
+    assert AB.buscar_autocad(mdfind=lambda: [], raices=(apps,)) == apps / "AutoCAD 2027.app"
+    (apps / "AutoCAD 2027.app").rmdir()
+    otra = tmp_path / "Datos" / "Autodesk" / "AutoCAD 2028" / "AutoCAD 2028.app"
+    otra.mkdir(parents=True)
+    raro = tmp_path / "Datos" / "Remove AutoCAD 2028.app"
+    raro.mkdir(parents=True)
+    assert AB.buscar_autocad(mdfind=lambda: [str(raro), str(otra), "/no/existe/AutoCAD 2029.app"],
+                             raices=(apps,)) == otra
+    assert AB.buscar_autocad(mdfind=lambda: [], raices=(apps,)) is None
+
+
+def test_sin_autocad_lo_dice_claro(monkeypatch, tmp_path):
+    monkeypatch.setattr(AB, "buscar_autocad", lambda: None)
+    t = AB.abrir_con_autocad(tmp_path / "x.dxf")
+    assert t.startswith("No encontré AutoCAD en este Mac") and "NEXTBRICK_AUTOCAD_APP" in t and "usted" not in t
+
+
+def test_mdfind_solo_lee_spotlight(monkeypatch):
+    llamadas = []
+    monkeypatch.setattr(AB.subprocess, "run", lambda args, **k: llamadas.append(args) or subprocess.CompletedProcess(
+        args, 0, "/Apps/AutoCAD 2027.app\n\n", ""))
+    assert AB._mdfind() == ["/Apps/AutoCAD 2027.app"]
+    assert llamadas[0][0] == "mdfind" and "com.autodesk.AutoCAD" in llamadas[0][1]

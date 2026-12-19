@@ -109,6 +109,19 @@ def test_cuatro_pasos_a_la_izquierda_con_enter(mueve):
     assert sum(" mover " in r and "1 m a la izquierda en el-quisco-01" in r for r in mueve.registro) >= 4
 
 
+def test_nbmueve_dice_como_parte_y_que_cambio(mueve):
+    """Al entrar: el veredicto de partida y si cabe en alguna posición. En cada paso: qué cambió (lo recalcula el
+    motor) y la franja NB-MUEVE en la lámina, que no se cuenta como parte de la lámina."""
+    t = mueve.pasos["izq4"]
+    assert "NextBrick: Así está ahora: CABE · a 6,21 m del vecino más cercano (mín. 4 m)." in t
+    assert "NextBrick: Cabe donde está; en cada paso el motor la vuelve a verificar." in t
+    assert "antes → ahora: distancia a los vecinos 4,21 m → 3,21 m (mín. 4 m) · ya no cumple" in t
+    assert t.count("antes → ahora: ") == 4
+    franja = [e.dxf.text for e in mueve.doc("izq4").modelspace().query("TEXT") if e.dxf.layer == "NB-MUEVE"]
+    assert franja == ["NBMUEVE · 1 m a la izquierda · NO CABE · rasantes: permite 8,82 m → 6,07 m (la casa: 8,21 m) · "
+                      "ya no cumple; distancia a los vecinos 3,21 m → 2,21 m (mín. 4 m) · no cumple"]
+
+
 def test_mover_no_cambia_el_zoom(mueve):
     assert vista(mueve.doc("izq4")) == vista(mueve.doc("dibujado"))
 

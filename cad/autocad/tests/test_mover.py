@@ -282,6 +282,9 @@ def test_post_mover_vuelve_con_la_linea(srv):  # noqa: F811
     assert e["resultado"]["linea"].startswith("NO CABE · distancia a los vecinos: a 2,21 m")
     u = pedir(srv, "GET", "/autocad/estado")[2]["ultimo"]
     assert (u["accion"], u["veredicto"], u["dibujado"]) == ("mover", "no_cabe", True)
+    # lo que ya calcula el puente para NBMUEVE, también en `ultimo` (la app lo cuenta sin seguir el pedido)
+    assert u["linea"] == e["resultado"]["linea"] and u["cambio"] == e["resultado"]["cambio"]
+    assert "distancia a los vecinos" in u["cambio"] and u["movimiento"] and "izquierda" in u["movimiento"]
 
 
 def test_faltan_datos_no_habla_de_la_mejor_posicion(pu):
@@ -313,7 +316,7 @@ def test_el_quisco_04_no_cabe_en_ninguna_posicion(pu):
     assert not alc.cabe_en_alguna and alc.fijas == ("uso de suelo", "densidad") and alc.en_todas == ()
     assert not alc.otro_cabe
     assert alc.frase() == ("En este lote no cabe en ninguna posición: uso de suelo y densidad no dependen de dónde "
-                           "esté la vivienda. Pruebe otro lote (NBLOTE): con densificación predial (art. 6.2.9) "
+                           "esté la vivienda. Prueba otro lote (NBLOTE): con densificación predial (art. 6.2.9) "
                            "tampoco cabe.")
     # al entrar a NBMUEVE: el veredicto de partida y la frase, sin dibujar
     r = pu.atender(pedido("el-quisco-04", {"ver": True}))
