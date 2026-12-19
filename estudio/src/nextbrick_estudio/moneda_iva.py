@@ -55,6 +55,17 @@ class Celda(NamedTuple):
     texto: str
 
 
+class Cita(NamedTuple):
+    """Una celda del archivo y lo que dice (p. ej. «valores en UF»). Dos citas de la misma celda
+    se juntan en una sola fuente (`unir_citas`)."""
+
+    celda: Celda
+    que: str
+
+
+Evidencia = Fuente | Cita
+
+
 class Deteccion(NamedTuple):
     moneda: Moneda
     iva: EstadoIVA
@@ -71,14 +82,33 @@ def _texto(valor: str) -> str:
     return " ".join(sin_tildes(valor.lower()).split())
 
 
+def _hoja(hoja: str | None) -> str | None:
+    """«hoja Resumen»; de un PDF la hoja ya es «página N» y no se le antepone nada."""
+    if not hoja:
+        return None
+    return hoja if hoja.lower().startswith("página") else f"hoja {hoja}"
+
+
 def _cita(origen: Origen) -> str:
-    partes = (origen.archivo, f"hoja {origen.hoja}" if origen.hoja else None,
+    partes = (origen.archivo, _hoja(origen.hoja),
               f"fila {origen.fila}" if origen.fila else None)
     return ", ".join(p for p in partes if p)
 
 
 def _fuente(celda: Celda, que: str) -> Fuente:
     return Fuente(texto=f"{_cita(celda.origen)}: «{celda.texto.strip()[:80]}» ({que})")
+
+
+def unir_citas(evidencias: Sequence[Evidencia]) -> tuple[Fuente, ...]:
+    """Una fuente por celda: si la misma celda respalda la moneda y el IVA, sale una vez con
+    ambas lecturas («valores en UF; IVA neto»), en el lugar de su primera aparición."""
+    por_celda: dict[Celda, list[str]] = {}
+    for e in evidencias:
+        if isinstance(e, Cita) and e.que not in por_celda.setdefault(e.celda, []):
+            por_celda[e.celda].append(e.que)
+    fuentes = (e if isinstance(e, Fuente) else _fuente(e.celda, "; ".join(por_celda.pop(e.celda)))
+               for e in evidencias if isinstance(e, Fuente) or e.celda in por_celda)
+    return tuple(dict.fromkeys(fuentes))
 
 
 # --- Textos del archivo -----------------------------------------------------------------------
@@ -173,12 +203,12 @@ def iva_por_totales(lineas: Sequence[LineaCruda], tol: float
 
 
 def _decidir_iva(lineas: Sequence[LineaCruda], celdas: Sequence[Celda], tol: float
-                 ) -> tuple[EstadoIVA, tuple[Fuente, ...], tuple[str, ...]]:
+                 ) -> tuple[EstadoIVA, tuple[Evidencia, ...], tuple[str, ...]]:
     por_texto = _iva_por_texto(celdas)
     por_totales = iva_por_totales(lineas, tol)
     if por_totales is not None:
         estado, fuente = por_totales
-        apoyo = tuple(_fuente(c, "texto") for c in por_texto.get(estado, ())[:1])
+        apoyo = tuple(Cita(c, f"IVA {estado}") for c in por_texto.get(estado, ())[:1])
         contra = [k for k in por_texto if k != estado and {k, estado} == {"incluido", "neto"}]
         avisos = tuple(f"El texto dice IVA {k} pero los totales indican IVA {estado}: se usó "
                        f"lo de los totales." for k in contra)
@@ -189,7 +219,7 @@ def _decidir_iva(lineas: Sequence[LineaCruda], celdas: Sequence[Celda], tol: flo
                                    f"({citas}): no se pudo saber si trae IVA.",)
     for estado in ("incluido", "exento", "neto"):
         if estado in por_texto:
-            return estado, (_fuente(por_texto[estado][0], f"IVA {estado}"),), ()
+            return estado, (Cita(por_texto[estado][0], f"IVA {estado}"),), ()
     return "desconocido", (), ("No se encontró si los valores traen IVA (ni texto ni filas de "
                                "neto, IVA y total): se comparan tal como vienen.",)
 
@@ -197,17 +227,17 @@ def _decidir_iva(lineas: Sequence[LineaCruda], celdas: Sequence[Celda], tol: flo
 # --- Moneda -------------------------------------------------------------------------------------
 
 def _decidir_moneda(lineas: Sequence[LineaCruda], celdas: Sequence[Celda]
-                    ) -> tuple[Moneda, tuple[Fuente, ...], tuple[str, ...]]:
+                    ) -> tuple[Moneda, tuple[Evidencia, ...], tuple[str, ...]]:
     textos = [(c, _texto(c.texto)) for c in celdas]
     uf = [c for c, t in textos if _UF.search(t) and not _UF_REFERENCIA.search(t)]
     clp = [c for c, t in textos if _CLP.search(t)]
     if not uf:
-        return "CLP", tuple(_fuente(c, "pesos") for c in clp[:1]), ()
+        return "CLP", tuple(Cita(c, "pesos") for c in clp[:1]), ()
     pu_mediano = mediana(l.pu for l in lineas if l.tipo == TipoLinea.PARTIDA and l.pu)
     if pu_mediano is not None and pu_mediano > MAX_PU_MEDIANO_UF:
         return "CLP", (), (f"{_cita(uf[0].origen)} menciona UF, pero los P.U. (mediana "
                            f"{_cl(pu_mediano)}) son de pesos: se tomaron como CLP.",)
-    return "UF", (_fuente(uf[0], "valores en UF"),), ()
+    return "UF", (Cita(uf[0], "valores en UF"),), ()
 
 
 def detectar(archivo: Path, lineas: Sequence[LineaCruda], tolerancia_pct: float) -> Deteccion:
@@ -215,7 +245,7 @@ def detectar(archivo: Path, lineas: Sequence[LineaCruda], tolerancia_pct: float)
     celdas = celdas_de(archivo)
     moneda, ev_moneda, av_moneda = _decidir_moneda(lineas, celdas)
     iva, ev_iva, av_iva = _decidir_iva(lineas, celdas, tolerancia_pct / 100)
-    evidencias = tuple(dict.fromkeys((*ev_moneda, *ev_iva)))
+    evidencias = unir_citas((*ev_moneda, *ev_iva))
     return Deteccion(moneda, iva, evidencias, (*av_moneda, *av_iva))
 
 
