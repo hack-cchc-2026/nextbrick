@@ -49,7 +49,7 @@ def test_servidor_mcp_tiene_las_herramientas(monkeypatch, tmp_path):
     nombres = {t.name for t in asyncio.run(servidor.mcp.list_tools())}
     assert nombres == {"listar_vit", "cargar_vit", "listar_lotes", "buscar_lote", "emplazar", "verificar", "complementar",
                        "comparar_lotes", "buscar_zonas", "exportar_dxf", "dibujar_svg", "verificar_dxf",
-                       "sugerir_emplazamientos", "generar_demo", "correr_casos"}
+                       "sugerir_emplazamientos", "generar_demo", "correr_casos", "inicio_licitacion"}
     r = servidor.verificar("vit-prueba", "prueba-01", regimen="ambos")
     assert r["veredictos"]["general"] == "cabe"
     ruta = servidor.dibujar_svg("vit-prueba", "prueba-01", carpeta=str(tmp_path))["ruta"]
