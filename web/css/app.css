@@ -610,6 +610,47 @@ body.en-inicio .escena,body.en-inicio .muelle,body.en-inicio #prog,body.en-inici
   .in-nueva>.in-acc{grid-row:2;margin-top:14px}
   .in-otras{gap:8px 18px}
 }
+/* Portada densa: pensada para una empresa con muchas obras. Cada obra es una franja baja: el nombre y el lugar en una
+   línea, su estado en otra, los monos chicos con su número encima y las acciones en una sola línea. */
+.inicio .in-cab h1{font-size:clamp(26px,3vw,38px)}
+.inicio .in-res{font-size:15.5px;margin-top:4px}
+.inicio .in-lista{margin-top:18px;column-gap:clamp(14px,2.2vw,32px);grid-template-columns:minmax(34px,auto) minmax(0,1fr) auto auto}
+.inicio .in-obra{padding:11px 0 12px;align-items:center;animation-delay:calc(min(var(--i,0),12) * 40ms)}
+.inicio .in-num{font-size:clamp(22px,2vw,28px);line-height:1}
+.inicio .in-que{grid-template-columns:auto minmax(0,1fr);column-gap:12px;row-gap:2px;align-items:baseline}
+.inicio .in-que h2{font-size:clamp(17px,1.5vw,20px);max-width:34ch;padding-bottom:1px}
+.inicio .in-obra .in-lugar{font-size:13.5px}
+.in-estado{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:1px 14px;min-width:0;font-size:13px;color:var(--suave)}
+.in-estado .in-cifras{margin:0;font-size:13px;font-weight:600;color:var(--tinta)}
+.in-estado .in-etapa{font-size:13px;gap:4px 8px}
+.in-estado .in-avisos{margin:0;font-size:13px;gap:1px 14px}
+.in-estado .in-tramos{grid-template-columns:repeat(5,12px)}
+.inicio .in-obra .in-quienes{grid-template-columns:repeat(4,38px);gap:8px}
+.inicio .in-obra .in-quien{position:relative;padding:0;gap:0}
+.inicio .in-obra .in-mono{width:38px;height:38px}
+.inicio .in-obra .in-mono img,.inicio .in-obra .in-mono svg{width:32px;height:32px}
+.inicio .in-obra .in-nom{position:absolute;top:-5px;right:-6px;font-size:0;gap:0}
+.inicio .in-obra .in-nom b{min-width:17px;height:17px;padding:0 4px;font-size:11px;box-shadow:0 0 0 2px #F6F6F4}
+.inicio .in-obra .in-acc{display:flex;flex-wrap:nowrap;align-items:center;gap:14px}
+.inicio .in-obra .in-acc a.in-si{padding:7px 14px;font-size:13.5px}
+.inicio .in-obra .in-acc a.in-no{padding:6px 14px;font-size:13.5px;border-width:1.5px}
+.inicio .in-otras{flex-wrap:nowrap;gap:4px 12px;font-size:13px;margin:0}
+.inicio .in-nueva h2{font-size:clamp(16px,1.4vw,18px)}
+@media (max-width:1100px){
+  .inicio .in-lista{grid-template-columns:minmax(30px,auto) minmax(0,1fr) auto}
+  .inicio .in-obra>.in-quienes{grid-column:3;grid-row:1;margin-top:0}
+  .inicio .in-obra>.in-acc{grid-column:2/-1;grid-row:2;margin-top:8px;flex-wrap:wrap}
+  .inicio .in-que{grid-template-columns:minmax(0,1fr)}
+  .inicio .in-que h2{max-width:none}
+}
+@media (max-width:640px){
+  .inicio .in-lista{grid-template-columns:auto minmax(0,1fr);margin-top:14px}
+  .inicio .in-obra{padding:12px 0 14px;align-items:start}
+  .inicio .in-obra>.in-quienes{grid-column:2;grid-row:2;margin-top:10px}
+  .inicio .in-obra>.in-acc{grid-column:2;grid-row:3;margin-top:10px}
+  .inicio .in-obra .in-acc a.in-si,.inicio .in-obra .in-acc a.in-no{min-height:0;padding:9px 14px}
+  .inicio .in-otras{flex-wrap:wrap}
+}
 /* Ficha de una obra (?obra=): cabecera limpia y un apartado por integrante; el color es solo de cada integrante. */
 .fi-volver{margin:4px 0 10px;font-size:14px}
 .fi-volver a{color:var(--suave)}
