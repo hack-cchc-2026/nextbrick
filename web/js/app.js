@@ -2839,9 +2839,7 @@ async function cargar(ronda) {
   S.consultas = porHallazgo(cs);
   S.listo = true;
   const p = pendientes();
-  /* ?h=<hallazgo>: desde la ficha de la obra (js/inicio.js) se entra a revisar ese pendiente. */
-  const pedido = new URLSearchParams(location.search).get('h');
-  llegar(ronda, novedades, pedido && hs.some(h => h.id === pedido) ? pedido : p.length ? p[0].id : 'dell');
+  llegar(ronda, novedades, p.length ? p[0].id : 'dell');
 }
 
 /* reiniciar: «Repetir la llegada» vuelve la demo a su estado inicial en la API antes de cargar. */

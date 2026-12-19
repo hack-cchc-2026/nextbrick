@@ -10,6 +10,8 @@ import { CUADRILLA, integranteDe, svg } from './personajes.js';
 import { frasesDe } from './frases.js';
 import * as monos3d from './monos3d.js';
 import * as sub from './subir.js';
+import * as resp from './respuesta.js';
+import { evidencia, deDonde } from './evidencia.js';
 import { subida } from './frases.js';
 
 const $ = s => document.querySelector(s);
@@ -17,6 +19,7 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 const params = new URLSearchParams(location.search);
 const EN_INICIO = !params.has('licitacion');
 const OBRA = params.get('obra');   // ?obra=<id>: la ficha de una obra, con un apartado por integrante
+const PEND = params.get('p');   // ?obra=<id>&p=<hallazgo>: la página para revisar un pendiente
 const SESION = 'nb.sesion.v1';   // {nombre, empresa}: la sesión de la demo (sin contraseña), en este navegador
 
 const REGIONES = { '01': 'Tarapacá', '02': 'Antofagasta', '03': 'Atacama', '04': 'Coquimbo', '05': 'Valparaíso', '06': "O'Higgins",
@@ -41,8 +44,8 @@ function url(id, accion = null) {
   if (accion) u.searchParams.set('accion', accion);
   return u.pathname + u.search;
 }
-/* La página de un pendiente: el detalle de app.js entra directo en ese hallazgo. */
-const urlPend = (id, h) => `${url(id, 'revisar')}&h=${encodeURIComponent(h.id)}`;
+/* La página para revisar un pendiente (inicio.js, con el aspecto de la ficha). */
+const urlPend = (id, h) => `${urlFicha(id)}&p=${encodeURIComponent(h.id ?? h)}`;
 function urlFicha(id) {
   const u = new URL(location.href);
   u.search = '';
@@ -273,6 +276,245 @@ function formularioSumar(l, v) {
 /* Los pendientes de la obra en el orden de la cuadrilla (Uni, Compi, Billi, Archi). */
 const cola = l => CUADRILLA.flatMap(c => (l.hallazgos || []).filter(h => h.estado === 'pendiente' && integranteDe(h)?.id === c.id));
 
+/* ---------- revisar un pendiente: una página con el aspecto de la ficha ---------- */
+
+/* La frase del integrante, la evidencia y de dónde sale; Confirmar / Descartar con api.decidir; «Preguntarle al oferente»
+   con el ciclo completo (borrador, «Ya la envié», la respuesta y lo que cambió: respuesta.js). Al decidir, pasa al
+   siguiente pendiente de la obra. Moneda e IVA se corrigen en el detalle de app.js. */
+const R = { l: null, hid: null, consultas: {}, consulta: null, temp: 0 };
+
+async function pintarRevision(id, hid, { releer = true } = {}) {
+  const v = $('#inicio');
+  clearTimeout(R.temp);
+  if (releer || !R.l || R.l.id !== id) {
+    v.innerHTML = `<p class="fi-volver"><a href="${esc(urlFicha(id))}">← Ficha de la obra</a></p><div class="in-cab"><h1 tabindex="-1">Cargando el pendiente…</h1></div>`;
+    let ls;
+    try { ls = await api.licitaciones(); } catch (e) { v.querySelector('h1').textContent = `No pude leer la obra. ${e?.message || ''}`; return; }
+    const base = ls.find(x => x.id === id);
+    if (!base) { v.querySelector('h1').textContent = 'No encontré esa obra.'; return; }
+    const [l, cs] = await Promise.all([leer(base), api.consultas(id).catch(() => [])]);
+    R.l = l;
+    R.consultas = Object.fromEntries((cs || []).map(k => [k.hallazgo_id, k]));
+  }
+  const l = R.l, todos = l.hallazgos || [];
+  const q = cola(l);
+  const h = todos.find(x => x.id === hid) || q[0];
+  if (h && R.hid !== h.id) R.consulta = null;
+  R.hid = h?.id || null;
+  if (!h) return pintarRevisado(l);
+  const c = integranteDe(h) || CUADRILLA[0];
+  const f = frasesDe(h, todos);
+  const hecho = h.estado && h.estado !== 'pendiente';
+  const iq = q.findIndex(x => x.id === h.id);
+  const suyos = q.filter(x => integranteDe(x)?.id === c.id);
+  const sig = q[iq + 1] || q.find(x => x.id !== h.id) || null;
+  const ant = iq > 0 ? q[iq - 1] : null;
+  const k = R.consultas[h.id];
+  const enCurso = ['enviada', 'respondida'].includes(k?.estado);
+  const lista = (suyos.length ? suyos : [h]).map(x => {
+    const fx = frasesDe(x, todos);
+    return `<li><a class="rv-li${x.id === h.id ? ' ahora' : ''}" href="${esc(urlPend(l.id, x))}" data-p="${esc(x.id)}"${x.id === h.id ? ' aria-current="page"' : ''}><span class="fi-cod">${esc([fx.codigo, x.oferente_corto || x.oferente].filter(Boolean).join(' · '))}</span>${esc(fx.titular)}</a></li>`;
+  }).join('');
+  v.innerHTML = `<p class="fi-volver"><a href="${esc(urlFicha(l.id))}">← ${esc(l.obra || l.nombre)}</a></p>
+    <div class="rv" style="--ac:${c.color};--af:${c.fondo};--c:${c.color}">
+      <aside class="rv-lado fi-ap" aria-label="Pendientes de ${esc(c.nombre)}">
+        <header><span class="fi-mono" aria-hidden="true">${svg(c.id)}</span><div><h2>${esc(c.nombre)}</h2><p>${esc(c.rol)}</p></div>
+          ${suyos.length ? `<span class="fi-n">${suyos.length}</span>` : ''}</header>
+        <ul class="fi-items">${lista}</ul>
+      </aside>
+      <article class="rv-main">
+        <div class="rv-top"><span>${hecho ? 'Revisado' : `Pendiente ${iq + 1} de ${q.length} de la obra`}</span>
+          <span class="rv-nav">${ant ? `<a href="${esc(urlPend(l.id, ant))}" data-p="${esc(ant.id)}">← Anterior</a>` : ''}${sig ? `<a href="${esc(urlPend(l.id, sig))}" data-p="${esc(sig.id)}">Siguiente →</a>` : ''}</span></div>
+        <div class="fm-cod">${esc([f.codigo, h.oferente_corto || h.oferente].filter(Boolean).join(' · '))}</div>
+        <h1 tabindex="-1">${esc(f.titular)}</h1>
+        ${f.detalle ? `<p class="rv-det">${esc(f.detalle)}</p>` : ''}
+        <div class="rv-ev">${evidencia(h)}</div>
+        <div class="fm-de">${deDonde(h)}</div>
+        ${hecho && h.estado !== 'respondida' ? `<div class="fm-resp fm-ok" role="status">${esc(h.estado === 'confirmada' ? f.rok : f.rno)}</div>` : '<div class="fm-resp" role="status"></div>'}
+        <div class="fm-acc rv-acc">${hecho
+          ? h.estado === 'respondida' ? '' : (sig ? `<a class="fm-si" href="${esc(urlPend(l.id, sig))}" data-p="${esc(sig.id)}">Siguiente pendiente →</a>` : `<a class="fm-si" href="${esc(urlFicha(l.id))}">Volver a la ficha</a>`)
+          : h.tipo === 'iva_o_moneda'
+            ? `<a class="fm-si" href="${esc(url(l.id, 'ver-' + c.id))}">Corregir la moneda o el IVA →</a>`
+            : `<button type="button" class="fm-si" data-d="confirmar">${esc(f.ok || 'Confirmar')}</button><button type="button" class="fm-no" data-d="descartar">${esc(f.no || 'Descartar')}</button>`}
+          ${!hecho && f.consulta && !enCurso ? `<button type="button" class="fm-no" data-r="consulta" aria-controls="rvConsulta" aria-expanded="${R.consulta?.hid === h.id}">Preguntarle al oferente</button>` : ''}
+          ${!hecho && sig ? `<a class="fm-saltar" href="${esc(urlPend(l.id, sig))}" data-p="${esc(sig.id)}">Verlo después →</a>` : ''}</div>
+        <div id="rvConsulta" class="rv-consulta">${consultaRv(h)}</div>
+      </article>
+    </div>`;
+  document.title = `${f.titular.slice(0, 60)} · ${l.obra || l.nombre} · NextBrick`;
+  v.querySelector('h1').focus({ preventScroll: true });
+}
+
+function consultaRv(h) {
+  const c = R.consulta;
+  if (!c || c.hid !== h.id) return resp.estado(R.consultas[h.id], h, api.MOCK);
+  if (c.estado === 'responde' || c.estado === 'registrando') return resp.formulario(c, h);
+  if (c.estado === 'respondida') return resp.resultado(c, !(R.l.hallazgos || []).some(x => x.id === h.id && x.estado === 'pendiente'));
+  if (c.estado === 'cargando') return '<div class="consulta" aria-busy="true"><p>Redactando el borrador…</p></div>';
+  if (c.estado === 'error') return `<div class="consulta" role="alert"><p>No pude redactar la consulta. ${esc(c.error?.message || '')}</p>
+    <div class="acc"><button class="si" data-r="consulta">Reintentar</button><button data-accion="cerrar-consulta">Cerrar</button></div></div>`;
+  const d = c.datos || {};
+  return `<section class="consulta" aria-label="Borrador de consulta al oferente">
+    <div class="consulta-t">Borrador de consulta. NextBrick no envía nada: lo revisas, lo copias y lo mandas tú.</div>
+    <dl><dt>Para</dt><dd>${esc(d.oferente)}</dd><dt>Asunto</dt><dd>${esc(d.asunto)}</dd></dl>
+    <div class="consulta-c">${esc(d.cuerpo)}</div>
+    <div class="consulta-n">${d.generado_por === 'modelo' ? 'Lo redactó la inteligencia artificial; cada cifra se verificó contra el hallazgo.' : 'Plantilla con las cifras del hallazgo.'}</div>
+    <div class="consulta-n">La cuadrilla no le escribe a ningún oferente: la mandas tú desde tu correo. Cuando la mandes, avísame y quedo esperando su respuesta.</div>
+    ${c.aviso ? `<p class="aviso" role="alert">${esc(c.aviso)}</p>` : ''}
+    <div class="acc"><button class="si" data-r="copiar">Copiar</button><button data-r="enviada"${c.estado === 'marcando' ? ' disabled' : ''}>Ya la envié</button><button data-accion="cerrar-consulta"${c.estado === 'marcando' ? ' disabled' : ''}>Cerrar</button><span class="copiado" id="rvCopiado" role="status"></span></div>
+  </section>`;
+}
+
+function pintarConsultaRv() {
+  const h = (R.l?.hallazgos || []).find(x => x.id === R.hid);
+  const slot = $('#rvConsulta');
+  if (!h || !slot) return;
+  slot.innerHTML = consultaRv(h);
+  const b = document.querySelector('[data-r=consulta]');
+  if (b) { b.disabled = R.consulta?.estado === 'cargando'; b.setAttribute('aria-expanded', String(R.consulta?.hid === h.id)); }
+}
+
+function pintarRevisado(l) {
+  const v = $('#inicio');
+  const dell = CUADRILLA.find(c => c.id === 'dell');
+  v.innerHTML = `<p class="fi-volver"><a href="${esc(urlFicha(l.id))}">← ${esc(l.obra || l.nombre)}</a></p>
+    <div class="rv-fin fi-ap" style="--ac:${dell.color};--af:${dell.fondo}">
+      <header><span class="fi-mono" aria-hidden="true">${svg('dell')}</span><div><h2>${esc(dell.nombre)}</h2><p>${esc(dell.rol)}</p></div></header>
+      <div class="rv-fin-c"><h1 tabindex="-1">Revisaste todo lo pendiente de esta obra.</h1>
+        <p>Con tus decisiones, mi recomendación queda firme. Cuando quieras, adjudicas.</p>
+        <div class="fm-acc"><a class="fm-si" href="${esc(url(l.id, 'ver-dell'))}">Ver la recomendación y adjudicar →</a><a class="fm-saltar" href="${esc(urlFicha(l.id))}">Volver a la ficha</a></div></div>
+    </div>`;
+  v.querySelector('h1').focus({ preventScroll: true });
+}
+
+/* Ir a otro pendiente sin recargar: la URL cambia (se puede volver con «atrás»). */
+function irA(hid, { releer = false } = {}) {
+  history.pushState({ p: hid }, '', urlPend(R.l.id, hid));
+  pintarRevision(R.l.id, hid, { releer });
+  scrollTo({ top: 0 });
+}
+
+async function decidirRv(d) {
+  const h = (R.l.hallazgos || []).find(x => x.id === R.hid);
+  if (!h) return;
+  const v = $('#inicio');
+  v.querySelectorAll('.rv-acc button').forEach(b => { b.disabled = true; });
+  const caja = v.querySelector('.fm-resp');
+  try {
+    const r = await api.decidir(h.id, d, R.l.id);
+    Object.assign(h, r || {}, { estado: r?.estado || (d === 'confirmar' ? 'confirmada' : 'descartada') });
+  } catch (e) {
+    caja.className = 'fm-resp fm-error';
+    caja.textContent = `No pude guardar tu decisión. ${e?.message || ''}`;
+    v.querySelectorAll('.rv-acc button').forEach(b => { b.disabled = false; });
+    return;
+  }
+  const l = R.l;
+  l.pendientes = cola(l).length;
+  const sig = cola(l).find(x => integranteDe(x)?.id === integranteDe(h)?.id) || cola(l)[0] || null;
+  pintarRevision(l.id, h.id, { releer: false });
+  if (h.tipo === 'codigo_dudoso') return;   // aprendió una palabra: que se alcance a leer, sin avanzar solo
+  R.temp = setTimeout(() => { if (R.hid === h.id) (sig ? irA(sig.id) : (history.pushState({}, '', urlFicha(l.id) + `&p=fin`), pintarRevisado(l))); },
+    matchMedia('(prefers-reduced-motion: reduce)').matches ? 2600 : 1600);
+}
+
+async function pedirConsultaRv() {
+  const hid = R.hid;
+  R.consulta = { hid, estado: 'cargando' };
+  pintarConsultaRv();
+  let nuevo;
+  try { nuevo = { hid, estado: 'listo', datos: await api.consulta(R.l.id, hid) }; }
+  catch (e) { nuevo = { hid, estado: 'error', error: e }; }
+  if (R.consulta?.hid !== hid) return;
+  R.consulta = nuevo;
+  pintarConsultaRv();
+  $('#rvConsulta .consulta')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
+async function marcarEnviadaRv() {
+  const c = R.consulta;
+  if (!c || c.estado !== 'listo') return;
+  Object.assign(c, { estado: 'marcando', aviso: null });
+  pintarConsultaRv();
+  try {
+    R.consultas[c.hid] = await api.marcarConsultaEnviada(R.l.id, c.hid, c.datos.asunto, c.datos.cuerpo);
+    R.consulta = null;
+    pintarRevision(R.l.id, c.hid, { releer: false });
+    $('#rvConsulta .consulta')?.focus({ preventScroll: true });
+  } catch (e) {
+    Object.assign(c, { estado: 'listo', aviso: e?.message || api.FALLO_NUESTRO });
+    pintarConsultaRv();
+  }
+}
+
+async function registrarRv() {
+  const c = R.consulta;
+  const h = (R.l.hallazgos || []).find(x => x.id === c?.hid);
+  if (!c || !h || c.estado !== 'responde') return;
+  c.error = resp.validar(c, h);
+  if (c.error) { pintarConsultaRv(); $('#' + resp.campoId(c.error.campo))?.focus(); return; }
+  c.estado = 'registrando';
+  pintarConsultaRv();
+  let r;
+  try { r = await api.responderConsulta(R.l.id, h.id, resp.cuerpo(c, h, null)); }
+  catch (e) { Object.assign(c, { estado: 'responde', error: { campo: null, texto: e?.message || api.FALLO_NUESTRO } }); pintarConsultaRv(); return; }
+  const antes = { ...h, ...(r.hallazgo_antes || {}) };
+  /* La respuesta pudo cambiar cifras, cerrar el hallazgo o cambiarle el id (p. ej. de cantidad baja a alta). */
+  const ls = await api.licitaciones().catch(() => null);
+  const base = ls?.find(x => x.id === R.l.id);
+  if (base) R.l = await leer(base);
+  const cs = await api.consultas(R.l.id).catch(() => null);
+  if (cs) R.consultas = Object.fromEntries(cs.map(k => [k.hallazgo_id, k]));
+  const nuevoId = r.hallazgo_cambio_id && r.id_nuevo && (R.l.hallazgos || []).some(x => x.id === r.id_nuevo) ? r.id_nuevo : null;
+  const hid = nuevoId || h.id;
+  if (!(R.l.hallazgos || []).some(x => x.id === hid))   // cerrado: se ve como estaba, sin botones, con lo que cambió
+    R.l.hallazgos = [...(R.l.hallazgos || []), { ...antes, estado: 'respondida' }];
+  if (nuevoId) history.replaceState({}, '', urlPend(R.l.id, nuevoId));
+  await pintarRevision(R.l.id, hid, { releer: false });
+  R.consulta = { hid, estado: 'respondida', r, antes };
+  pintarConsultaRv();
+  $('#rResultado')?.focus({ preventScroll: true });
+}
+
+/* Los clics, formularios y campos de la página de revisión (delegados en #inicio). */
+function escucharRevision(v) {
+  v.addEventListener('click', e => {
+    if (!PEND && !new URLSearchParams(location.search).has('p')) return;
+    const a = e.target.closest('a[data-p]');
+    if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); irA(a.dataset.p); return; }
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.d) return decidirRv(b.dataset.d);
+    if (b.dataset.r === 'consulta') return pedirConsultaRv();
+    if (b.dataset.r === 'copiar') {
+      const d = R.consulta?.datos;
+      if (!d) return;
+      navigator.clipboard.writeText(`Para: ${d.oferente}\nAsunto: ${d.asunto}\n\n${d.cuerpo}`)
+        .then(() => true, () => false).then(ok => { const s = $('#rvCopiado'); if (s) s.textContent = ok ? 'Copiado.' : 'No pude copiar: selecciona el texto y cópialo a mano.'; });
+      return;
+    }
+    if (b.dataset.r === 'enviada') return marcarEnviadaRv();
+    const acc = b.dataset.accion;
+    if (acc === 'cerrar-consulta') { R.consulta = null; pintarRevision(R.l.id, R.hid, { releer: false }); return; }
+    if (acc === 'llego-respuesta') { R.consulta = { hid: R.hid, estado: 'responde', texto: '', cantidad: '', precio: '', error: null }; pintarConsultaRv(); $('#rTexto')?.focus(); return; }
+    if (acc === 'seguir-consulta') { const yo = integranteDe((R.l.hallazgos || []).find(x => x.id === R.hid) || {})?.id; const sig = cola(R.l).find(x => integranteDe(x)?.id === yo) || cola(R.l)[0]; R.consulta = null; sig ? irA(sig.id) : pintarRevisado(R.l); }
+  });
+  v.addEventListener('input', e => {
+    const t = e.target;
+    if (t.dataset.accion === 'respuesta' && R.consulta) R.consulta[t.dataset.campo] = t.value;
+  });
+  v.addEventListener('submit', e => {
+    if (e.target.id !== 'rForm') return;
+    e.preventDefault();
+    registrarRv();
+  });
+  addEventListener('popstate', () => {
+    const p = new URLSearchParams(location.search);
+    if (p.get('obra') && p.get('p') && R.l) pintarRevision(R.l.id, p.get('p'), { releer: false });
+    else if (p.get('obra')) location.reload();
+  });
+}
+
 /* ---------- la entrada: la llegada de la cuadrilla y un login simple ---------- */
 
 const sesion = () => { try { return JSON.parse(localStorage.getItem(SESION)) || null; } catch { return null; } };
@@ -438,7 +680,8 @@ function iniciar() {
   v.className = 'inicio';
   v.setAttribute('aria-label', OBRA ? 'Ficha de la obra' : 'Tus obras');
   $('#escena').after(v);
-  const mostrar = () => { document.body.classList.add('en-inicio'); chipSesion(sesion()); OBRA ? pintarFicha(OBRA) : pintar(); };
+  escucharRevision(v);
+  const mostrar = () => { document.body.classList.add('en-inicio'); chipSesion(sesion()); OBRA ? (PEND ? pintarRevision(OBRA, PEND) : pintarFicha(OBRA)) : pintar(); };
   const s = sesion();
   if (s?.nombre) { if (api.autor() !== s.nombre) api.fijarAutor(s.nombre); mostrar(); }
   else entrada(mostrar);
