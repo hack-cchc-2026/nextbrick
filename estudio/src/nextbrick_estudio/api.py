@@ -1,6 +1,7 @@
 """Router FastAPI del estudio (pasos 01–06). `api/index.py` lo monta en `/api/estudio`.
 
 Rutas (contrato en `web/js/api.js`):
+  GET  /licitaciones                           listado de licitaciones (id, nombre, obra, región)
   GET  /licitaciones/{id}                      licitación y estado de los pasos
   GET  /licitaciones/{id}/hallazgos            hallazgos de los pasos 03, 04 y 05
   POST /licitaciones/{id}/hallazgos/{hid}/consulta  borrador de consulta al oferente (no envía;
@@ -37,7 +38,7 @@ from nextbrick_estudio import agente, gasto, precios_publicos, subida
 from nextbrick_estudio.agente import FabricaMotor
 from nextbrick_estudio.agente_modelo import crear_motor
 from nextbrick_estudio.consultas import RedactorLLM, SinConsulta, crear_redactor
-from nextbrick_estudio.config import LICITACION_DEMO
+from nextbrick_estudio.config import LICITACIONES_DEMO
 from nextbrick_estudio.interprete import Interprete, crear_interprete
 from nextbrick_estudio.limite import LimitePorIP, ip_de
 from nextbrick_estudio.modelos import ValorUF
@@ -64,7 +65,7 @@ class CuerpoAdjudicacion(BaseModel):
 
 def crear_servicio_demo(uf: ValorUF | None = None, interprete: Interprete | None = None,
                         repo: Repositorio | None = None) -> Servicio:
-    """Carga la memoria de la empresa y procesa la licitación demo.
+    """Carga la memoria de la empresa y procesa las licitaciones demo (`LICITACIONES_DEMO`).
 
     La demo se procesa con el diccionario semilla (no con los sinónimos aprendidos) para que
     su partida dudosa salga siempre, en cualquier instancia: lo aprendido queda en el
@@ -72,8 +73,8 @@ def crear_servicio_demo(uf: ValorUF | None = None, interprete: Interprete | None
     repo = repo or RepositorioMemoria()
     recursos = cargar_recursos()
     uf = uf or obtener_uf(recursos.config.uf)
-    resultado = procesar(LICITACION_DEMO, recursos, uf, interprete)
-    return Servicio(recursos, repo, {resultado.licitacion.id: resultado})
+    resultados = (procesar(carpeta, recursos, uf, interprete) for carpeta in LICITACIONES_DEMO)
+    return Servicio(recursos, repo, {r.licitacion.id: r for r in resultados})
 
 
 @lru_cache(maxsize=1)
@@ -171,6 +172,10 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
     limite_consultas = limite or LimitePorIP()
     limite_corridas = limite_agente or LimitePorIP(maximo=MAX_CORRIDAS_POR_MINUTO)
     limite_cotizaciones = limite_subidas or LimitePorIP(maximo=MAX_CORRIDAS_POR_MINUTO)
+
+    @router.get("/licitaciones")
+    def get_licitaciones() -> list[dict[str, Any]]:
+        return obtener().licitaciones()
 
     @router.get("/licitaciones/{licitacion_id}")
     def get_licitacion(licitacion_id: str) -> dict[str, Any]:

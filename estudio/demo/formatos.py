@@ -9,6 +9,9 @@ from typing import NamedTuple
 from openpyxl import Workbook
 
 GG_PCT, UTILIDAD_PCT, IVA_PCT = 0.08, 0.07, 0.19
+# Textos por defecto (la licitación «Mirador del Puerto»); otra licitación los pasa en `oferente`.
+OBRA, ESPECIALIDAD = "Mirador del Puerto", "Instalaciones sanitarias"
+SIN_CODIGO = frozenset({"NB-SOP-ACE-000", "NB-PRU-HID-000"})
 
 
 class Linea(NamedTuple):
@@ -44,13 +47,14 @@ def con_titulos(ruta: Path, oferente: dict, lineas: Sequence[Linea]) -> None:
     """Redes del Pacífico: filas de título, otros nombres de columna y secciones en mayúscula."""
     libro = Workbook()
     hoja = libro.active
-    hoja.title = "COT 0412"
-    hoja.append(["REDES DEL PACÍFICO LTDA."])
-    hoja.append(["Cotización N° 0412 · Instalaciones sanitarias"])
-    hoja.append(["Obra: Mirador del Puerto", None, None, "Validez: 30 días"])
+    numero, especialidad = oferente.get("numero", "0412"), oferente.get("especialidad", ESPECIALIDAD)
+    hoja.title = f"COT {numero}"
+    hoja.append([oferente.get("razon_social", "REDES DEL PACÍFICO LTDA.")])
+    hoja.append([f"Cotización N° {numero} · {especialidad}"])
+    hoja.append([f"Obra: {oferente.get('obra', OBRA)}", None, None, "Validez: 30 días"])
     hoja.append([])
     hoja.append(["N°", "Partida", "Und.", "Cant.", "Precio Unit. $", "Valor Total $"])
-    hoja.append([None, "INSTALACIONES SANITARIAS"])
+    hoja.append([None, especialidad.upper()])
     for i, l in enumerate(lineas, start=1):
         hoja.append([i, l.descripcion, l.unidad, l.cantidad, l.pu, l.total])
     hoja.append([None, "TOTAL", None, None, None, _neto(lineas)])
@@ -65,7 +69,8 @@ def _cl(valor: float, decimales: int = 0) -> str:
 
 def csv_chileno(ruta: Path, oferente: dict, lineas: Sequence[Linea]) -> None:
     """Hidro Norte: CSV con `;` y números a la chilena (puntos de miles, coma decimal)."""
-    filas = ["Hidro Norte SpA;Presupuesto N° 2291;;;",
+    filas = [f"{oferente.get('razon_social', 'Hidro Norte SpA')};"
+             f"Presupuesto N° {oferente.get('numero', '2291')};;;",
              "Descripcion;Unid;Cantidad;P.U.;Total"]
     filas += [f"{l.descripcion};{l.unidad};{_cl(l.cantidad)};{_cl(l.pu, 2)};{_cl(l.total)}"
               for l in lineas]
@@ -79,8 +84,9 @@ def con_recargos(ruta: Path, oferente: dict, lineas: Sequence[Linea]) -> None:
     libro = Workbook()
     hoja = libro.active
     hoja.title = "Presupuesto"
-    hoja.append(["INSTALA SUR SpA"])
-    hoja.append(["Presupuesto instalaciones sanitarias · Mirador del Puerto"])
+    hoja.append([oferente.get("razon_social", "INSTALA SUR SpA")])
+    hoja.append([f"Presupuesto {oferente.get('especialidad', ESPECIALIDAD).lower()} · "
+                 f"{oferente.get('obra', OBRA)}"])
     hoja.append([])
     hoja.append(["Ítem", "Designación", "Ud", "Cantidad", "Precio unitario", "Importe"])
     for i, l in enumerate(lineas, start=1):
@@ -101,13 +107,13 @@ def por_secciones(ruta: Path, oferente: dict, lineas: Sequence[Linea]) -> None:
     libro = Workbook()
     resumen = libro.active
     resumen.title = "Resumen"
-    resumen.append(["Aqua Montaje Ltda.", "Presupuesto v2"])
+    resumen.append([oferente.get("razon_social", "Aqua Montaje Ltda."), "Presupuesto v2"])
     resumen.append(["Total neto ofertado", _neto(lineas)])
     hoja = libro.create_sheet("Detalle")
     hoja.append(["Código interno", "Detalle", "Unid", "Cant.", "Valor unitario", "Valor total"])
     mitad = len(lineas) // 2
-    for nombre, grupo in (("REDES Y MOVIMIENTO DE TIERRAS", lineas[:mitad]),
-                          ("TERMINACIONES Y PRUEBAS", lineas[mitad:])):
+    secciones = oferente.get("secciones", ("REDES Y MOVIMIENTO DE TIERRAS", "TERMINACIONES Y PRUEBAS"))
+    for nombre, grupo in zip(secciones, (lineas[:mitad], lineas[mitad:])):
         hoja.append([None, nombre])
         for i, l in enumerate(grupo, start=1):
             hoja.append([f"AM-{i:02d}", l.descripcion, l.unidad, l.cantidad, l.pu, l.total])
@@ -116,14 +122,15 @@ def por_secciones(ruta: Path, oferente: dict, lineas: Sequence[Linea]) -> None:
     _guardar(libro, ruta)
 
 
-def escribir_itemizado(ruta: Path, partidas: Sequence[tuple]) -> None:
+def escribir_itemizado(ruta: Path, partidas: Sequence[tuple], obra: str = OBRA,
+                       especialidad: str = ESPECIALIDAD,
+                       sin_codigo: frozenset[str] = SIN_CODIGO) -> None:
     """Itemizado del estudio: código (opcional, dos van sin código), partida, unidad, cantidad."""
     libro = Workbook()
     hoja = libro.active
     hoja.title = "Itemizado"
-    hoja.append(["Itemizado del estudio · Mirador del Puerto · Instalaciones sanitarias"])
+    hoja.append([f"Itemizado del estudio · {obra} · {especialidad}"])
     hoja.append(["Código", "Partida", "Unidad", "Cantidad"])
-    sin_codigo = {"NB-SOP-ACE-000", "NB-PRU-HID-000"}
     for codigo, nombre, unidad, cantidad, *_ in partidas:
         hoja.append([None if codigo in sin_codigo else codigo, nombre, unidad, cantidad])
     _guardar(libro, ruta)
@@ -132,3 +139,12 @@ def escribir_itemizado(ruta: Path, partidas: Sequence[tuple]) -> None:
 ESCRITORES: dict[str, Callable[[Path, dict, Sequence[Linea]], None]] = {
     "SC": limpia, "RDP": con_titulos, "HN": csv_chileno, "IS": con_recargos, "AM": por_secciones,
 }
+FORMATOS: dict[str, Callable[[Path, dict, Sequence[Linea]], None]] = {
+    "limpia": limpia, "con_titulos": con_titulos, "csv_chileno": csv_chileno,
+    "con_recargos": con_recargos, "por_secciones": por_secciones,
+}
+
+
+def escritor_de(oferente: dict) -> Callable[[Path, dict, Sequence[Linea]], None]:
+    """El formato que pide el oferente (`formato`) o, en la demo de sanitarias, el de su clave."""
+    return FORMATOS[oferente["formato"]] if "formato" in oferente else ESCRITORES[oferente["clave"]]

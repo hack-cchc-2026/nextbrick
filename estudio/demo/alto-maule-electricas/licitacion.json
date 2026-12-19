@@ -1,0 +1,43 @@
+{
+  "ficticio": true,
+  "nota_ficticio": "Datos sintéticos para la demo del Hack CChC 2026; no son de ninguna empresa real.",
+  "licitacion": {
+    "id": "alto-maule-electricas",
+    "nombre": "Eléctricas",
+    "obra": "Alto Maule",
+    "region": "07",
+    "comuna": "Talca",
+    "ficticio": true
+  },
+  "itemizado": "itemizado-estudio.xlsx",
+  "cotizaciones": [
+    {
+      "oferente": "Faradio Montajes",
+      "corto": "Faradio",
+      "rut": "76.606.606-6",
+      "archivo": "FM-cotizacion-0087.xlsx",
+      "recibido_en": "2026-12-16T10:05:00-03:00"
+    },
+    {
+      "oferente": "Ohmnia Eléctrica",
+      "corto": "Ohmnia",
+      "rut": "77.707.707-7",
+      "archivo": "OHMNIA-P-1120.csv",
+      "recibido_en": "2026-12-16T15:48:00-03:00"
+    },
+    {
+      "oferente": "Voltamar Instalaciones",
+      "corto": "Voltamar",
+      "rut": "76.808.808-8",
+      "archivo": "VOLTAMAR COT 77.xlsx",
+      "recibido_en": "2026-12-17T09:30:00-03:00"
+    },
+    {
+      "oferente": "Ampere Lontué",
+      "corto": "Ampere",
+      "rut": "78.909.909-9",
+      "archivo": "ampere_lontue_ppto.xlsx",
+      "recibido_en": "2026-12-18T12:15:00-03:00"
+    }
+  ]
+}

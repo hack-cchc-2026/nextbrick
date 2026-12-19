@@ -1,6 +1,6 @@
 """Une el motor (pasos 01–06) con el repositorio y arma las respuestas de la API.
 
-La licitación demo se procesa una vez, al primer uso, desde `estudio/demo/`.
+Las licitaciones demo se procesan una vez, al primer uso, desde `estudio/demo/`.
 El agente nunca adjudica: `adjudicar` solo registra la decisión de la persona.
 """
 
@@ -105,6 +105,11 @@ class Servicio:
         return ya_estaba
 
     _resultado = resultado
+
+    def licitaciones(self) -> list[respuestas.Json]:
+        """Listado corto, en el orden en que se cargaron (con las cotizaciones subidas)."""
+        return [respuestas.resumen_licitacion(self._resultado(i), self._repo.adjudicacion(i))
+                for i in self._resultados]
 
     def licitacion(self, licitacion_id: str) -> respuestas.Json:
         r = self._resultado(licitacion_id)
