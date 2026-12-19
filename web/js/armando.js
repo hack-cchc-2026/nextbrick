@@ -26,6 +26,7 @@
 
 import * as monos from './monos3d.js';
 import * as api from './api.js';
+import { corto } from './frases.js';
 import { svg, CUADRILLA, integranteDe } from './personajes.js';
 
 const VISTO = 'nb.armando.visto.v1';
@@ -150,7 +151,8 @@ function empresa(n) {
   for (let k = 0; k < 2; k++) s = s.replace(SOCIEDAD, '').trim();
   return s || String(n || '').trim();
 }
-const oferenteDe = h => { const n = empresa(h?.oferente); return n && n.length <= 40 ? n : empresa(h?.oferente_corto || h?.oferente); };
+/* El mismo nombre que muestra la página (frases.js): corto y legible, no la razón social en mayúsculas. */
+const oferenteDe = h => corto(h) || empresa(h?.oferente);
 
 /* El nombre de una partida para una frase: si viene todo en mayúsculas, en minúsculas salvo siglas cortas y medidas
    («CONCRETO ASFÁLTICO CA 24» → «Concreto asfáltico CA 24»); si es muy largo, cortado en una palabra. */
