@@ -128,7 +128,7 @@ export default async function autocad(t) {
   await t.arrancar();
   await t.llegar(t.esperado.hallazgos);
   await K.adjudicar('Aqua Montaje');
-  t.boton('Ahora, ¿cabe en el lote? →').click();
+  t.boton('Ahora, ¿qué le pide el lote? →').click();
   await hasta(() => E().querySelector('.plano'), 8000, 'Cady');
   // ---- el puente real con una carpeta propia, el Mac inyectado y un AutoCAD falso ----
   const PY = pythonDelPuente();
@@ -563,10 +563,10 @@ export default async function autocad(t) {
     await espera(300);
     const e0 = nPuente('GET', 'estado');
     await nbmueve({ direccion: 'izquierda', metros: 30 });
-    await hasta(() => acadE()?.startsWith('Moviste la casa 30 m a la izquierda en AutoCAD'), 5000, 'movida en AutoCAD');
+    await hasta(() => acadE()?.startsWith('Probaste la casa 30 m a la izquierda en AutoCAD'), 5000, 'movida en AutoCAD');
     const u = (await puenteDirecto('/estado')).ultimo;
     check(u?.accion === 'mover' && u.movimiento === '30 m a la izquierda', `el puente anotó el movimiento (${u?.accion}, ${u?.movimiento})`);
-    check(/^Moviste la casa 30 m a la izquierda en AutoCAD: ahora (no cabe|cabe|me faltan)/.test(acadE()), `tras mover: «${acadE()}»`);
+    check(/^Probaste la casa 30 m a la izquierda en AutoCAD: ahora (no cabe|cabe|me faltan)/.test(acadE()), `tras mover: «${acadE()}»`);
     check(u?.cambio ? acadE().includes(`Lo que cambió: ${u.cambio}`) : acadE().includes('Con ese paso no cambió ninguna medida.'),
       `tras mover: lo que cambió, como lo dice el puente (${u?.cambio})`);
     check(nPuente('GET', 'estado') - e0 <= 5, `mientras está dibujado, mira el estado cada ~2 s (${nPuente('GET', 'estado') - e0})`);
@@ -631,7 +631,7 @@ export default async function autocad(t) {
     check(pe.estado === 'dibujado' && !pe.pasos.some(x => x.id === 'escuchando') && pe.escuchando === false, `dibuja y suelta: /pendiente sin paso «escuchando» (${JSON.stringify(pe.pasos)})`);
     await espera(300);
     await nbmueve({ mejor: true });
-    await hasta(() => acadE()?.startsWith('Moviste la casa a la mejor posición en AutoCAD'), 5000, 'a la mejor posición');
+    await hasta(() => acadE()?.startsWith('Probaste la casa a la mejor posición en AutoCAD'), 5000, 'a la mejor posición');
     check(/(mejor posición|ninguna posición|donde menos falla)\.$/.test(acadE()), `tras «Mejor»: dónde quedó, de la línea de NBMUEVE («${acadE()}»)`);
     await apagarPuente();
   }

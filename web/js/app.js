@@ -486,7 +486,7 @@ async function escenaDell(pantalla, nueva, vuelta = null) {
     <div class="pesos">Pesos: ${esc(pesosTxt(r.pesos))}. Monto mostrado: ajustado por cantidad; tachado, el ofertado.</div>${cond.desdeDell()}${cuadroHTML(api.cuadro(ID, S.preset), S.preset)}${reg.enlace()}
     ${S.adj
       ? `<div class="resp">Adjudicado a ${esc(S.adj)}${api.autor() ? `, a nombre de ${esc(api.autor())}` : ''}. ${esc(integrante('billi').nombre)} guarda los precios en UF de hoy y ${esc(integrante('archi').nombre)} registrará aumentos y atrasos al cierre.</div>${informeHTML(api.informe(ID, S.preset))}
-         <div class="acc"><button class="si" data-accion="cady">Ahora, ¿cabe en el lote? →</button><button class="saltar" data-accion="cierre">Cerrar el contrato</button></div>`
+         <div class="acc"><button class="si" data-accion="cady">Ahora, ¿qué le pide el lote? →</button><button class="saltar" data-accion="cierre">Cerrar el contrato</button></div>`
       : `${ron.lugar(ron.enDell(S.rondas, nombres(), hoy()))}${avisoPendHTML()}${api.autor() ? '' : `<div class="fu" id="aNombre">Todavía no sé tu nombre: <button type="button" data-accion="nombre">déjamelo</button> y la adjudicación queda a tu nombre. Si no, la anoto igual.</div>`}<div class="acc">${selector({ id: 'aQuien', etiqueta: 'Oferente a adjudicar', oculta: true, accion: 'oferente',
           opciones: os.map(o => ({ valor: o.oferente, texto: o.oferente })) })}<button class="si" data-accion="adjudicar">Adjudicar</button></div><div id="confAdj"></div>
          <div class="pesos">Adjudicas tú. Los Brickies no adjudican ni le escriben a ningún oferente.</div>`}${borrarSlot()}

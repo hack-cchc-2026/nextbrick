@@ -105,8 +105,8 @@ export default async function cierre(t) {
     boton('¿De dónde saca esto Archi?').click();
     check(!$('como').hidden && !E().querySelector('[data-accion=cierre]'), 'sin adjudicar: el panel de Archi no ofrece cerrar el contrato');
     await adjudicarDesdeDell(ADJ);
-    const cady = boton('Ahora, ¿cabe en el lote? →'), enlace = boton('Cerrar el contrato');
-    check(!!enlace && enlace.closest('.acc') === cady.closest('.acc') && enlace.previousElementSibling === cady && enlace.classList.contains('saltar'), 'Dell: «Cerrar el contrato» discreto, después de «Ahora, ¿cabe en el lote? →»');
+    const cady = boton('Ahora, ¿qué le pide el lote? →'), enlace = boton('Cerrar el contrato');
+    check(!!enlace && enlace.closest('.acc') === cady.closest('.acc') && enlace.previousElementSibling === cady && enlace.classList.contains('saltar'), 'Dell: «Cerrar el contrato» discreto, después de «Ahora, ¿qué le pide el lote? →»');
     // desde el panel de Archi
     muelleBtn('archi').click(); await espera(30);
     const desde = h1();

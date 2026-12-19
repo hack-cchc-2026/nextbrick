@@ -50,7 +50,7 @@ const PASOS = [
   { id: 'dell', sel: ['.escena .dice > .cod', '.escena .dice > h1', '.escena .dice > p:not(.aviso-pend)', '.escena .dice > .crit', '.escena .dice > .rk > .f:first-child'], antes: () => integranteEnPantalla('dell'), titulo: 'Dell recomienda. Tú adjudicas.',
     texto: 'Ordena las ofertas con el criterio del mandante y te explica por qué. Adjudicar es cosa tuya.' },
   { id: 'cady', sel: ['#muelle .m[data-id="cady"]'], titulo: 'Después de adjudicar, Cady.',
-    texto: 'Pone la vivienda en el lote y revisa la norma. Lo que haya que confirmar, te lo marca.' },
+    texto: 'Revisa la vivienda del proyecto en su lote. No la mueve: te marca la norma y los materiales o complementos que faltan.' },
   { id: 'fin', sel: ['#armandoBtn', '#masBtn'], titulo: 'Eso es todo.',
     texto: () => telefono() ? 'Parte por la primera decisión. Si me necesitas, estoy en «⋯», aquí arriba.'
       : 'Parte por la primera decisión. Si me necesitas, estoy aquí arriba.' }
@@ -117,21 +117,21 @@ const GUIONES = {
       texto: 'Con el criterio del mandante, y te explica por qué. Si cambias lo que pesa más, vuelve a ordenar.' },
     { id: 'adjudica', buscar: () => [$('#inicio #adjudicar')],
       titulo: () => $('#inicio #adjudicar .rc-adj') ? 'Adjudicar es cosa tuya.' : 'Adjudicaste tú.',
-      texto: () => $('#inicio #adjudicar .rc-adj') ? 'Eliges el oferente y confirmas. Cuando adjudiques, Cady sigue con el lote.'
+      texto: () => $('#inicio #adjudicar .rc-adj') ? 'Eliges el oferente y confirmas. Cuando adjudiques, Cady revisa el lote.'
         : $('#inicio #adjudicar a[href*="etapa=lote"]') ? 'Queda a tu nombre. Ni Dell ni nadie adjudica por ti.'
         : 'Cuando haya ofertas, eliges una y confirmas. Ni Dell ni nadie adjudica por ti.' },
     { id: 'cady', buscar: () => [$('#inicio #adjudicar a[href*="etapa=lote"]')], ir: () => $('#inicio #adjudicar a[href*="etapa=lote"]'),
-      titulo: 'Ahora, Cady.', texto: 'Te muestra si la vivienda adjudicada cabe en el lote.' }
+      titulo: 'Ahora, Cady.', texto: 'Te muestra qué le pide el lote a la vivienda del proyecto.' }
   ],
   lote: [
     { id: 'lote', buscar: () => $('#inicio .lt-plano') ? [$('#inicio .rc-c > h1'), $('#inicio .lt-plano')] : [$('#inicio .rc .rc-caja:last-child')],
-      titulo: () => $('#inicio .lt-plano') ? 'Cady pone la vivienda en el lote.' : 'Después de adjudicar, Cady.',
+      titulo: () => $('#inicio .lt-plano') ? 'Cady revisa la vivienda en su lote.' : 'Después de adjudicar, Cady.',
       texto: () => $('#inicio .lt-plano') ? 'Y revisa el plan regulador y la norma. Arriba te dice si cabe.'
-        : 'Pone la vivienda en el lote y revisa la norma. Lo que haya que confirmar, te lo marca.' },
+        : 'Revisa la vivienda del proyecto en su lote. No la mueve: te marca la norma y los materiales o complementos que faltan.' },
     { id: 'norma', buscar: () => [$('#inicio .lt-dos')], titulo: 'Lo que hay que confirmar.',
       texto: 'Lo que no cumple sale primero, con la norma de donde viene. Al lado, lo que el lote le pide a la vivienda.' },
     { id: 'dxf', buscar: () => [$('#inicio .rc-c > .fm-acc a[download]')], titulo: 'Y te lo llevas en DXF.',
-      texto: 'Lo abres en AutoCAD con la vivienda ya puesta. Si me necesitas, estoy aquí arriba.' },
+      texto: 'Lo abres en AutoCAD con la vivienda en su lote. Si me necesitas, estoy aquí arriba.' },
     { id: 'fin', buscar: () => $('#inicio .lt-dos') ? [] : [$('#armandoBtn')], titulo: 'Eso es todo.',
       texto: 'Ya conoces el camino de una obra. Si me necesitas, estoy aquí arriba.' }
   ]
