@@ -33,20 +33,20 @@ const medida = (v, u) => {
 const primera = s => String(s || '').split(/(?<=\.)\s+(?=[A-ZÁÉÍÓÚÑ¿«])/)[0];
 const nombreLote = l => (l.nombre.startsWith(l.comuna) ? l.nombre : `${l.nombre} (${l.comuna})`)
   + (l.fuera_de_region ? ` · otra región (${l.region_nombre})` : '');
-/* Los textos del motor pueden nombrar una ruta de la API entre paréntesis («(pídelos con /comparar)»): no es para personas. */
-const sinRutas = s => String(s || '').replace(/\s*\([^()]*\/[a-z][^()]*\)/g, '');
 
 /* Los lotes de /inicio como los de /lotes, en su orden y marcados si son de otra región. lotes: GET /lotes, solo para la historia. */
 export const lotesDeInicio = (ini, lotes = []) => (ini.lotes?.candidatos || []).map(c => ({ id: c.lote, nombre: c.nombre,
   comuna: c.comuna, historia: lotes.find(l => l.id === c.lote)?.historia, fuera_de_region: c.fuera_de_region, region_nombre: c.region_nombre }));
 
-/* Bajo el título, en breve: si la licitación está adjudicada y qué tiene que ver con una vivienda (su primera oración; la
-   frase entera va en el panel). Si /inicio no respondió, que se sepa que no son su región ni sus precios. */
+/* Bajo el título, en breve y en primera persona: si la licitación está adjudicada, qué tiene que ver con una vivienda y
+   con qué vivienda trabajo (las frase_corta de /inicio; la frase entera de la relación va en el panel). Si /inicio no
+   respondió, que se sepa que no son su región ni sus precios. */
 function contexto(k) {
   if (k.ini?.caido) return '<div class="pesos">No pude leer la licitación: uso la vivienda y los lotes de siempre, sin su región ni sus precios.</div>';
   const i = k.inicio;
   if (!i) return '';
-  const t = [i.licitacion?.adjudicacion_frase, primera(i.relacion?.frase), ...(i.avisos || [])].filter(Boolean).join(' ');
+  const t = [i.licitacion?.adjudicacion_frase, i.relacion?.frase_corta ?? primera(i.relacion?.frase),
+    i.proyecto_tipo?.frase_corta, ...(i.avisos || [])].filter(Boolean).join(' ');
   return t ? `<div class="pesos">${esc(t)}</div>` : '';
 }
 
@@ -70,7 +70,7 @@ function selectores(k, r = null) {
       opciones: (k.lotes || []).map(x => ({ valor: x.id, texto: nombreLote(x) })) })}
       ${Object.entries(REGIMENES).map(([r, txt]) =>
         `<button id="cR-${esc(r)}" data-accion="regimen" data-r="${esc(r)}" aria-pressed="${r === k.regimen}">${esc(txt)}</button>`).join('')}</div>
-    ${m?.mensaje ? `<p class="${m.hay_en_region === false ? 'aviso' : 'pesos'}">${esc(sinRutas(m.mensaje))}</p>` : ''}
+    ${m?.mensaje ? `<p class="${m.hay_en_region === false ? 'aviso' : 'pesos'}">${esc(m.mensaje)}</p>` : ''}
     ${l?.historia ? `<div class="pesos una" title="${esc(l.historia)}">${esc(primera(l.historia))}</div>` : ''}
     ${otra ? `<div class="pesos">${esc(otra)}</div>` : ''}`;
 }

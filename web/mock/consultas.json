@@ -116,5 +116,66 @@
     "texto": "$135.200 por ML"
    }
   ]
+ },
+ "mirador-sanitarias-exclusion-redes-del-pacifico-nb-res-ret-000": {
+  "hallazgo_id": "mirador-sanitarias-exclusion-redes-del-pacifico-nb-res-ret-000",
+  "oferente": "Redes del Pacífico",
+  "asunto": "Consulta por exclusión: Retiro de residuos a botadero autorizado",
+  "cuerpo": "Estimados Redes del Pacífico:\n\nEn las condiciones de su cotización indican «retiro de escombros», y el itemizado pide la partida Retiro de residuos a botadero autorizado (140 M3). ¿Pueden confirmar si la partida queda fuera de su oferta o si está incluida?\n\nSaludos cordiales,\nEquipo de Estudio de Propuestas",
+  "generado_por": "plantilla",
+  "cifras_citadas": [
+   {
+    "etiqueta": "cantidad_itemizado",
+    "valor": 140,
+    "texto": "140 M3"
+   }
+  ]
+ },
+ "mirador-sanitarias-validez_corta-redes-del-pacifico-sin-codigo": {
+  "hallazgo_id": "mirador-sanitarias-validez_corta-redes-del-pacifico-sin-codigo",
+  "oferente": "Redes del Pacífico",
+  "asunto": "Consulta por validez de la oferta",
+  "cuerpo": "Estimados Redes del Pacífico:\n\nSu cotización indica una validez de 7 días, que vence antes de la fecha en que esperamos adjudicar. ¿Pueden extender la validez de la oferta?\n\nSaludos cordiales,\nEquipo de Estudio de Propuestas",
+  "generado_por": "plantilla",
+  "cifras_citadas": [
+   {
+    "etiqueta": "validez_dias",
+    "valor": 7,
+    "texto": "7 días"
+   }
+  ]
+ },
+ "mirador-sanitarias-plazo_mayor-instala-sur-sin-codigo": {
+  "hallazgo_id": "mirador-sanitarias-plazo_mayor-instala-sur-sin-codigo",
+  "oferente": "Instala Sur",
+  "asunto": "Consulta por plazo de ejecución",
+  "cuerpo": "Estimados Instala Sur:\n\nSu cotización indica un plazo de 150 días y el estudio considera 120 días. ¿Pueden ajustarse a ese plazo o indicar qué lo condiciona?\n\nSaludos cordiales,\nEquipo de Estudio de Propuestas",
+  "generado_por": "plantilla",
+  "cifras_citadas": [
+   {
+    "etiqueta": "plazo_ofertado",
+    "valor": 150,
+    "texto": "150 días"
+   },
+   {
+    "etiqueta": "plazo_estudio",
+    "valor": 120,
+    "texto": "120 días"
+   }
+  ]
+ },
+ "mirador-sanitarias-anticipo_alto-aqua-montaje-sin-codigo": {
+  "hallazgo_id": "mirador-sanitarias-anticipo_alto-aqua-montaje-sin-codigo",
+  "oferente": "Aqua Montaje",
+  "asunto": "Consulta por anticipo",
+  "cuerpo": "Estimados Aqua Montaje:\n\nSu cotización pide un anticipo de 30%. ¿Pueden evaluar un anticipo menor o indicar qué garantía lo respalda?\n\nSaludos cordiales,\nEquipo de Estudio de Propuestas",
+  "generado_por": "plantilla",
+  "cifras_citadas": [
+   {
+    "etiqueta": "anticipo_pct",
+    "valor": 30,
+    "texto": "30%"
+   }
+  ]
  }
 }

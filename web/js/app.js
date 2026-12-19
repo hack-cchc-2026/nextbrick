@@ -81,7 +81,7 @@ function siguiente(id) {
   const p = pendientes().filter(h => h.id !== id), k = orden(id);
   const nuevo = (S.nuevos || []).find(n => p.some(h => h.id === n));
   if (nuevo) return nuevo;
-  return (p.find(h => orden(h.id) > k) ?? p[0])?.id ?? 'dell';
+  return (p.find(h => orden(h.id) > k) ?? p[0])?.id ?? (S.lic && !S.lic.n_cotizaciones ? 'primera' : 'dell');   // sin cotizaciones: sumar la primera
 }
 
 function fondo(c) {
@@ -164,7 +164,7 @@ function barra() {
   const t = pendientes().length;
   $('prog').textContent = !S.listo ? 'La cuadrilla está trabajando'
     : S.adj ? `Adjudicada a ${S.adj}`
-    : S.lic && !S.lic.n_cotizaciones ? 'Sin cotizaciones todavía'
+    : S.lic && !S.lic.n_cotizaciones && !t ? 'Sin cotizaciones todavía'
     : t ? `${t} ${t === 1 ? 'decisión te espera' : 'decisiones te esperan'}`
     : 'Todo revisado';
   /* Sumar una cotización: después de la llegada y antes de adjudicar. Mientras se lee, nada se repite ni se suma. */
@@ -1194,9 +1194,11 @@ async function cargar(ronda) {
   S.adj = lic.adjudicacion?.oferente || null;
   if ($('cargaT') && lic.n_cotizaciones) $('cargaT').textContent = `Llegó la ${ordinal(lic.n_cotizaciones)} cotización. La cuadrilla partió sola.`;
   muelle();
-  if (!lic.n_cotizaciones) {   // recién creada: no hay nada que revisar, así que nadie entra a trabajar
-    Object.assign(S, { hallazgos: [], listo: true });
-    return llegar(ronda, novedades, 'primera');
+  if (!lic.n_cotizaciones) {   // recién creada: nadie entra a trabajar, pero Uni muestra las líneas dudosas del itemizado
+    const hs = await api.getHallazgos(ID).catch(e => { console.warn('Sin las líneas dudosas del itemizado:', e); return []; });
+    if (ronda !== S.ronda) return;
+    Object.assign(S, { hallazgos: hs, listo: true });
+    return llegar(ronda, novedades, pendientes()[0]?.id || 'primera');
   }
 
   const hallazgos = api.getHallazgos(ID).then(hs => ({ hs }), e => ({ e }));
@@ -1350,7 +1352,7 @@ async function registrarRespuesta(h) {
   pintarConsulta(h);
   let r, hs = null, cs = null;
   try {
-    r = await api.responderConsulta(ID, h.id, resp.cuerpo(c, h));
+    r = await api.responderConsulta(ID, h.id, resp.cuerpo(c, h, S.preset));
     [hs, cs] = await Promise.all([api.getHallazgos(ID), api.consultas(ID)])
       .catch(e => { console.warn('Registré la respuesta, pero no pude releer los hallazgos:', e); return [null, null]; });
   } catch (e) {
@@ -1367,9 +1369,11 @@ async function registrarRespuesta(h) {
   if (cs) S.consultas = porHallazgo(cs); else S.consultas[h.id] = r.consulta;
   if (S.consulta !== c) return muelle();
   Object.assign(c, { estado: 'respondida', r, antes: { ...h, ...(r.hallazgo_antes || {}) }, sigue });
+  /* Con otro id (p. ej. de cantidad baja a alta) no se cerró: lo que cambió se cuenta en el hallazgo nuevo. */
+  if (r.hallazgo_cambio_id && porId(r.id_nuevo)) c.hid = r.id_nuevo;
   if (S.vista !== h.id) return muelle();
-  const ahora = porId(h.id);
-  if (ahora) ir(h.id);
+  const ahora = porId(c.hid);
+  if (ahora) ir(c.hid);
   else {
     escenaHallazgo(c.antes, false);
     vivos.get('lado:' + integranteDe(c.antes)?.id)?.reaccionar('si');
@@ -1396,7 +1400,7 @@ async function adjudicar(oferente) {
 
 function irAIntegrante(cid) {
   if (cid === 'dell' || cid === 'cady') return ir(cid);
-  if (cid === 'uni' && S.lic && !S.lic.n_cotizaciones) return ir('primera');
+  if (cid === 'uni' && S.lic && !S.lic.n_cotizaciones && !pendientes('uni').length) return ir('primera');
   const p = pendientes(cid);
   const h = p[0] || S.hallazgos.find(x => integranteDe(x)?.id === cid);
   ir(h ? h.id : 'vacio:' + cid);
