@@ -190,3 +190,22 @@ def pasos_vigentes(pasos: list[dict] | None) -> list[dict] | None:
         return pasos
     return [{**p, "resultado_resumido": resumen_vigente(p.get("resultado_resumido"))}
             if isinstance(p, dict) else p for p in pasos]
+
+
+# Unidades del catálogo NextBrick (ya normalizadas por `numeros`) dichas para personas.
+_POR_UNIDAD = {"m": "por metro", "m2": "por metro cuadrado", "m3": "por metro cúbico",
+               "un": "por unidad", "kg": "por kilo", "gl": "por global"}
+
+
+def por_unidad(unidad: str | None) -> str:
+    """'m' → «por metro»; una unidad desconocida va tal cual («por saco»)."""
+    clave = (unidad or "").strip().lower()
+    return _POR_UNIDAD.get(clave, f"por {unidad}" if clave else "")
+
+
+def precio_por_unidad(clp: float, unidad: str | None, uf: float | None = None) -> str:
+    """Un precio unitario para personas: en pesos y, si se nombra la UF, junto al peso.
+
+    (52014, 'm', 1.251) → «$52.014 por metro (1,251 UF)»."""
+    texto = f"${cifra(clp)} {por_unidad(unidad)}".rstrip()
+    return f"{texto} ({cifra(uf, 3)} UF)" if uf is not None else texto

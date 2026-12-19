@@ -14,11 +14,13 @@ from typing import Any
 
 from nextbrick_estudio import invitados, precios_publicos, respuesta_oferente, versiones
 from nextbrick_estudio.consultas import RedactorLLM, SinConsulta
-from nextbrick_estudio.historicos import precio_uf
+from nextbrick_estudio.historicos import precio_uf, registros_de
 from nextbrick_estudio.licitaciones_creadas import OFERENTE_ITEMIZADO
+from nextbrick_estudio.numeros import mediana
 from nextbrick_estudio.servicio import NoEncontrado, Servicio
+from nextbrick_estudio.subida import partidas_leidas
 from nextbrick_estudio.textos import (
-    frente_al_presupuesto, plural, porcentaje_dato, tipo_hallazgo, variacion,
+    frente_al_presupuesto, plural, porcentaje_dato, precio_por_unidad, tipo_hallazgo, variacion,
 )
 
 Json = dict[str, Any]
@@ -262,7 +264,9 @@ class Herramientas:
         dudosas = [_dudosa(h) for h in self._hallazgos(licitacion_id)
                    if h["tipo"] == "codigo_dudoso" and h["oferente"] == cot.oferente]
         return {"oferente": cot.oferente, "archivo": cot.recepcion.archivo,
-                "n_lineas": len(cot.lineas), "neto_ofertado_clp": cot.neto_ofertado,
+                # Partidas reales, sin «TOTAL NETO» ni subtotales: la misma cifra que
+                # `partidas_leidas` de la subida (Uni dice lo mismo en la escena y la bitácora).
+                "n_lineas": partidas_leidas(cot), "neto_ofertado_clp": cot.neto_ofertado,
                 "total_declarado_clp": dec, "cuadra": cuadra, "tolerancia_pct": tol,
                 "avisos_lectura": list(cot.avisos_lectura), "lineas_dudosas": dudosas}
 
@@ -313,8 +317,17 @@ class Herramientas:
         p = precio_uf(codigo, partida.unidad, region, recursos.historicos,
                       recursos.config.min_registros_historia)
         pub = precios_publicos.referencia(codigo)
+        uf = self.servicio.uf
+        # En pesos de hoy, con la misma cuenta que la alerta de precio del paso 04 (Billi en su
+        # escena): mediana en UF sin redondear × UF del día.
+        clp = (None if p.uf_por_unidad is None else round(mediana(
+            r.precio_uf for r in registros_de(recursos.historicos, codigo, region))
+            * uf.valor_clp))
         return {"codigo": codigo, "partida": partida.nombre, "region": region,
                 "unidad": partida.unidad, "mediana_uf": p.uf_por_unidad,
+                "mediana_clp": clp, "uf_clp": uf.valor_clp,
+                "mediana_texto": None if clp is None else precio_por_unidad(
+                    clp, partida.unidad, p.uf_por_unidad),
                 "n_registros": p.n_registros, "historia_insuficiente": p.historia_insuficiente,
                 "fuentes": [f.texto for f in p.fuentes[:MAX_FUENTES]],
                 "referencia_publica": {k: pub[k] for k in (
@@ -479,10 +492,11 @@ def resumir(nombre: str, resultado: Json) -> str:
     if nombre == "condiciones_comerciales":
         return _resumir_condiciones(r)
     if nombre == "precio_historico":
-        med = r["mediana_uf"]
-        hist = f"mediana {med} UF/{r['unidad']}" if med is not None else "historia insuficiente"
+        texto = r.get("mediana_texto")
+        hist = f"mediana {texto}" if texto else "historia insuficiente"
         pub = " · con referencia pública" if r["referencia_publica"] else ""
-        return f"{r['codigo']} región {r['region']}: {hist} ({r['n_registros']} registros){pub}"
+        return (f"{r['codigo']} región {r['region']}: {hist}, en "
+                f"{plural(r['n_registros'], 'registro')}{pub}")
     if nombre == "ficha_proveedor":
         con = sum(1 for c in r["contratos"] if c["aumento_pct"] > 0)
         cierres = r.get("cierres_reales") or []

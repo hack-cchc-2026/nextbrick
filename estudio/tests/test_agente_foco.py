@@ -153,6 +153,17 @@ def test_subida_sin_modelo_corre_el_guion_enfocado(servicio: Servicio) -> None:
     assert completa["pasos"][0]["herramienta"] == "listar_cotizaciones"
 
 
+def test_uni_cuenta_las_mismas_partidas_en_la_subida_y_en_la_bitacora(servicio: Servicio) -> None:
+    """El ejemplo trae 15 partidas y una fila «TOTAL NETO»: ambos números dicen 15."""
+    cliente = _app(servicio, lambda *_: None)
+    subida = _subir(cliente).json()
+    leida = next(p["resultado"] for p in subida["corrida_agente"]["pasos"]
+                 if p["herramienta"] == "leer_cotizacion")
+    assert subida["partidas_leidas"] == 15
+    assert leida["n_lineas"] == subida["partidas_leidas"]
+    assert "15 líneas" in subida["corrida_agente"]["resumen"]
+
+
 def test_si_el_modelo_falla_en_la_subida_corre_el_guion_enfocado(servicio: Servicio) -> None:
     class Roto:
         proveedor, modelo = "openai", "roto"
