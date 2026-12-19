@@ -46,10 +46,15 @@ TIPO_DE = {
     "cantidad_alta": "Cantidad alta", "omision": "Omisión",
     "global_sin_desglose": "Global sin desglose", "precio_fuera_de_rango": "Precio fuera de rango",
     "ficha_proveedor": "Ficha del proveedor",
+    "exclusion": "Exclusión", "validez_corta": "Validez corta", "anticipo_alto": "Anticipo alto",
+    "plazo_mayor": "Plazo mayor",
 }
 # Hallazgos que marcan una celda de la hoja Partidas como «diferencia».
 TIPOS_DIFERENCIA = {"cantidad_baja", "cantidad_alta", "precio_fuera_de_rango", "codigo_dudoso",
                     "global_sin_desglose"}
+
+TIPOS_CONDICIONES = {"exclusion", "validez_corta", "anticipo_alto", "plazo_mayor"}
+SI_NO = {True: "Incluido", False: "No incluido (neto)"}
 
 Json = dict[str, Any]
 
@@ -74,6 +79,7 @@ def cuadro_xlsx(servicio: Servicio, licitacion_id: str, criterio: str) -> bytes:
     _presupuesto_partidas(libro["Partidas"], r, pp)
     _hoja_hallazgos(libro.create_sheet("Hallazgos"), hallazgos,
                     respuesta_oferente.estados(servicio.repo, licitacion_id))
+    _hoja_condiciones(libro.create_sheet("Condiciones"), servicio.condiciones(licitacion_id))
     if lic["ficticio"]:
         for hoja in libro.worksheets:
             _pie(hoja)
@@ -302,6 +308,8 @@ def _detalle(h: Json) -> str:
         return f"No cotizó; los demás cotizan {ref} {unidad}".strip()
     if h["tipo"] == "global_sin_desglose":
         return f"Global por ${valor} sin desglose; el estudio pide {ref} {unidad}".strip()
+    if h["tipo"] in TIPOS_CONDICIONES:
+        return f"«{h.get('texto_original')}» ({valor} vs {ref} {unidad.lower()})"
     if h["tipo"] == "precio_fuera_de_rango":
         return (f"P.U. ${_cl(h.get('pu_ofertado'))} vs mediana histórica "
                 f"${_cl(h.get('pu_historico_mediana'))}")
@@ -347,6 +355,47 @@ def _hoja_hallazgos(hoja: Worksheet, hallazgos: Sequence[Json],
         for col in (4, 5):
             hoja.cell(row=n, column=col).alignment = Alignment(wrap_text=True, vertical="top")
     hoja.freeze_panes = "A2"
+    _anchos(hoja, desde=1)
+
+
+# --- Condiciones ---------------------------------------------------------------------------
+
+def _valor(d: Json | None, sufijo: str = "") -> object:
+    return None if d is None else (f"{_cl(d['valor'])}{sufijo}" if sufijo else d["valor"])
+
+
+def _fila_condiciones(o: Json) -> list[object]:
+    validez = o.get("validez") or {}
+    iva = o.get("iva_incluido")
+    excl = "; ".join(f"{e['texto']}" + (f" (itemizado: {', '.join(e['pide_el_itemizado'])})"
+                                        if e["pide_el_itemizado"] else "")
+                     for e in o["exclusiones"])
+    fuentes = {f"{x['fuente']['archivo']}" + (f" · {x['fuente']['hoja']}" if x["fuente"].get("hoja")
+                                               else "")
+               for x in (o.get(k) for k in ("plazo_dias", "validez", "anticipo_pct")) if x}
+    return [o["oferente"], _valor(o.get("plazo_dias")), validez.get("dias"),
+            validez.get("vence_el"), _valor(o.get("forma_pago")),
+            _valor(o.get("anticipo_pct"), "%"), _valor(o.get("retencion_pct"), "%"),
+            _valor(o.get("garantia_pct"), "%"), _valor(o.get("reajuste")),
+            SI_NO.get(iva["valor"]) if iva else None, excl or None,
+            "; ".join(n["texto"] for n in o["exclusiones_texto"]) or None,
+            o.get("interpretado_por"), ", ".join(sorted(fuentes)) or None]
+
+
+def _hoja_condiciones(hoja: Worksheet, cuadro: Json) -> None:
+    _encabezado(hoja, 1, ["Oferente", "Plazo (días)", "Validez (días)", "Vence el",
+                          "Forma de pago", "Anticipo", "Retención", "Boleta de garantía",
+                          "Reajuste", "IVA", "Exclusiones", "Texto sin interpretar",
+                          "Interpretado por", "Fuente"])
+    for o in cuadro["oferentes"]:
+        hoja.append(_fila_condiciones(o))
+        for col in (5, 11, 12):
+            hoja.cell(row=hoja.max_row, column=col).alignment = Alignment(wrap_text=True,
+                                                                          vertical="top")
+    hoja.append([])
+    hoja.append([cuadro["nota"]])
+    hoja.cell(row=hoja.max_row, column=1).font = GRIS
+    hoja.freeze_panes = "B2"
     _anchos(hoja, desde=1)
 
 

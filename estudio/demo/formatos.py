@@ -31,6 +31,18 @@ def _guardar(libro: Workbook, ruta: Path) -> None:
     libro.save(ruta)
 
 
+def _condiciones(oferente: dict) -> list[list[object]]:
+    """Filas de notas bajo la tabla (columna A, fuera de la descripción): condiciones comerciales.
+    No traen cifras en las columnas de la tabla, así que la lectura de precios las ignora."""
+    notas = oferente.get("condiciones", ())
+    return [[], ["Condiciones comerciales"], *([n] for n in notas)] if notas else []
+
+
+def _con_notas(hoja, oferente: dict) -> None:  # noqa: ANN001 - hoja de openpyxl
+    for fila in _condiciones(oferente):
+        hoja.append(fila)
+
+
 def limpia(ruta: Path, oferente: dict, lineas: Sequence[Linea]) -> None:
     """Sanitaria Cordillera: Excel limpio, encabezado en la fila 1 y total neto al final."""
     libro = Workbook()
@@ -40,6 +52,7 @@ def limpia(ruta: Path, oferente: dict, lineas: Sequence[Linea]) -> None:
     for i, l in enumerate(lineas, start=1):
         hoja.append([i, l.descripcion, l.unidad, l.cantidad, l.pu, l.total])
     hoja.append([None, "Total neto", None, None, None, _neto(lineas)])
+    _con_notas(hoja, oferente)
     _guardar(libro, ruta)
 
 
@@ -51,13 +64,14 @@ def con_titulos(ruta: Path, oferente: dict, lineas: Sequence[Linea]) -> None:
     hoja.title = f"COT {numero}"
     hoja.append([oferente.get("razon_social", "REDES DEL PACÍFICO LTDA.")])
     hoja.append([f"Cotización N° {numero} · {especialidad}"])
-    hoja.append([f"Obra: {oferente.get('obra', OBRA)}", None, None, "Validez: 30 días"])
+    hoja.append([f"Obra: {oferente.get('obra', OBRA)}", None, None, oferente.get("validez", "Validez: 30 días")])
     hoja.append([])
     hoja.append(["N°", "Partida", "Und.", "Cant.", "Precio Unit. $", "Valor Total $"])
     hoja.append([None, especialidad.upper()])
     for i, l in enumerate(lineas, start=1):
         hoja.append([i, l.descripcion, l.unidad, l.cantidad, l.pu, l.total])
     hoja.append([None, "TOTAL", None, None, None, _neto(lineas)])
+    _con_notas(hoja, oferente)
     _guardar(libro, ruta)
 
 
@@ -75,6 +89,7 @@ def csv_chileno(ruta: Path, oferente: dict, lineas: Sequence[Linea]) -> None:
     filas += [f"{l.descripcion};{l.unidad};{_cl(l.cantidad)};{_cl(l.pu, 2)};{_cl(l.total)}"
               for l in lineas]
     filas.append(f"TOTAL NETO;;;;{_cl(_neto(lineas))}")
+    filas += [";".join(str(c) for c in f) for f in _condiciones(oferente)]
     ruta.parent.mkdir(parents=True, exist_ok=True)
     ruta.write_text("\n".join(filas) + "\n", encoding="utf-8")
 
@@ -99,6 +114,7 @@ def con_recargos(ruta: Path, oferente: dict, lineas: Sequence[Linea]) -> None:
                          ("Utilidades 7%", utilidad), ("Total neto", neto),
                          ("IVA 19%", iva), ("Total", neto + iva)):
         hoja.append([None, texto, None, None, None, valor])
+    _con_notas(hoja, oferente)
     _guardar(libro, ruta)
 
 
@@ -109,6 +125,7 @@ def por_secciones(ruta: Path, oferente: dict, lineas: Sequence[Linea]) -> None:
     resumen.title = "Resumen"
     resumen.append([oferente.get("razon_social", "Aqua Montaje Ltda."), "Presupuesto v2"])
     resumen.append(["Total neto ofertado", _neto(lineas)])
+    _con_notas(resumen, oferente)
     hoja = libro.create_sheet("Detalle")
     hoja.append(["Código interno", "Detalle", "Unid", "Cant.", "Valor unitario", "Valor total"])
     mitad = len(lineas) // 2

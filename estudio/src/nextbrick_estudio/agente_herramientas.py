@@ -22,12 +22,13 @@ Json = dict[str, Any]
 PERSONAJE_DE_TIPO = {
     "codigo_dudoso": "uni", "cantidad_baja": "compi", "cantidad_alta": "compi",
     "omision": "compi", "global_sin_desglose": "compi", "precio_fuera_de_rango": "billi",
-    "ficha_proveedor": "archi",
+    "ficha_proveedor": "archi", "exclusion": "compi", "validez_corta": "dell",
+    "anticipo_alto": "dell", "plazo_mayor": "dell",
 }
 PERSONAJE_FIJO = {
     "listar_cotizaciones": "uni", "leer_cotizacion": "uni", "comparar_con_oferentes": "compi",
     "precio_historico": "billi", "ficha_proveedor": "archi", "ranking": "dell", "terminar": "dell",
-    "consultas_registradas": "dell", "presupuesto": "billi",
+    "consultas_registradas": "dell", "presupuesto": "billi", "condiciones_comerciales": "dell",
 }
 PROHIBIDAS = ("confirmar", "descartar", "adjudicar", "decidir", "aprobar", "enviar")
 MAX_FUENTES = 3
@@ -67,6 +68,10 @@ ESPECIFICACIONES: tuple[Json, ...] = (
           "si cuadra con su total declarado y líneas dudosas (paso 03).", {**LIC, **OF}),
     _spec("comparar_con_oferentes", "Alertas del paso 04 (cantidades, omisiones, globales, "
           "precios) de ese oferente contra los demás.", {**LIC, **OF}),
+    _spec("condiciones_comerciales", "Condiciones comerciales de cada oferente leídas de sus "
+          "notas (plazo, validez, anticipo, retención, boleta de garantía, reajuste, IVA, "
+          "exclusiones) y sus hallazgos (exclusión, validez corta, anticipo alto, plazo mayor). "
+          "Solo lectura.", LIC),
     _spec("precio_historico", "Mediana en UF de lo que la empresa ya pagó por un código NB en "
           "una región, y la referencia pública MINVU/SERVIU si existe.",
           {"codigo": _texto("codigo", "Código NB, p. ej. NB-RSE-ACE-100"),
@@ -232,6 +237,28 @@ class Herramientas:
                 "fuente": "Paso 04: cantidades contra la mediana de los demás oferentes y "
                           "precios contra lo ya pagado"}
 
+    def _h_condiciones_comerciales(self, licitacion_id: str) -> Json:
+        cuadro = self.servicio.condiciones(licitacion_id)
+
+        def valor(d: Json | None) -> Any:
+            return d["valor"] if d else None
+
+        return {"licitacion": cuadro["licitacion"],
+                "plazo_estudio_dias": cuadro["plazo_estudio_dias"],
+                "adjudicacion_probable": cuadro["adjudicacion_probable"],
+                "oferentes": [{
+                    "oferente": o["oferente"], "plazo_dias": valor(o["plazo_dias"]),
+                    "validez": o["validez"] and {k: o["validez"][k] for k in ("dias", "vence_el")},
+                    "anticipo_pct": valor(o["anticipo_pct"]),
+                    "retencion_pct": valor(o["retencion_pct"]),
+                    "garantia_pct": valor(o["garantia_pct"]), "reajuste": valor(o["reajuste"]),
+                    "iva_incluido": valor(o["iva_incluido"]),
+                    "exclusiones": [{"texto": e["texto"], "pide_el_itemizado": e["pide_el_itemizado"],
+                                     "fuente": e["fuente"]} for e in o["exclusiones"]],
+                    "texto_sin_interpretar": [n["texto"] for n in o["exclusiones_texto"]],
+                    "hallazgos": o["hallazgos"]} for o in cuadro["oferentes"]],
+                "fuente": "Notas de cada cotización (celda o página); números leídos por código"}
+
     def _h_precio_historico(self, codigo: str, region: str) -> Json:
         recursos = self.servicio.recursos
         partida = recursos.catalogo.get(codigo)
@@ -364,6 +391,9 @@ def resumir(nombre: str, resultado: Json) -> str:
     if nombre == "comparar_con_oferentes":
         tipos = ", ".join(sorted({a["tipo"] for a in r["alertas"]})) or "sin alertas"
         return f"{r['oferente']}: {r['n_alertas']} alertas ({tipos})"
+    if nombre == "condiciones_comerciales":
+        n = sum(len(o["hallazgos"]) for o in r["oferentes"])
+        return f"Condiciones de {len(r['oferentes'])} oferentes: {n} hallazgos de condiciones"
     if nombre == "precio_historico":
         med = r["mediana_uf"]
         hist = f"mediana {med} UF/{r['unidad']}" if med is not None else "historia insuficiente"

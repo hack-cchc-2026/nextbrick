@@ -14,7 +14,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
 
-from nextbrick_estudio import consultas, precios_publicos, respuesta_oferente, respuestas
+from nextbrick_estudio import condiciones_hallazgos, consultas, precios_publicos
+from nextbrick_estudio import respuesta_oferente, respuestas
 from nextbrick_estudio import presupuesto as presupuestos
 from nextbrick_estudio import presupuesto_carga
 from nextbrick_estudio import licitaciones_creadas as creadas
@@ -331,11 +332,19 @@ class Servicio:
             respuestas.hallazgo_ficha(f, id_, decisiones.get(id_, "pendiente"))
             for f in fichas for id_ in (id_ficha(licitacion_id, f.oferente),)
         ]
+        de_condiciones = [  # condiciones comerciales: no tocan alertas ni ranking
+            respuestas.hallazgo_alerta(a, r, decisiones.get(a.id, "pendiente"))
+            for a in condiciones_hallazgos.alertas_condiciones(r, cfg.condiciones)]
         aprendidos = self._repo.sinonimos_aprendidos() if any(
             a.tipo == TipoAlerta.CODIGO_DUDOSO for a in r.alertas) else {}
         return [{**h, **_aprendido(h, aprendidos),
                  "referencia_publica": precios_publicos.referencia(h.get("codigo"))}
-                for h in de_alertas + de_fichas]  # solo respaldo: no toca alertas ni ranking
+                for h in de_alertas + de_fichas + de_condiciones]  # respaldo: no toca el ranking
+
+    def condiciones(self, licitacion_id: str) -> respuestas.Json:
+        """Cuadro comparativo de condiciones comerciales por oferente (solo lectura)."""
+        r = self._resultado(licitacion_id)
+        return condiciones_hallazgos.cuadro(r, self._recursos.config.condiciones)
 
     def _ubicar(self, hallazgo_id: str) -> tuple[str, respuestas.Json]:
         candidatas = [*self._resultados,

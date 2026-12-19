@@ -64,6 +64,14 @@ def cifras(h: Json) -> list[Json]:
         lista = [_cifra("precio_unitario_cotizado", h.get("pu_ofertado", v), "${n} por {u}", u)]
     elif tipo == "codigo_dudoso":
         lista = [_cifra("cantidad_cotizada", v, u=u)]
+    elif tipo == "exclusion":
+        lista = [_cifra("cantidad_itemizado", ref, u=u)]
+    elif tipo == "validez_corta":
+        lista = [_cifra("validez_dias", v, "{n} días")]
+    elif tipo == "anticipo_alto":
+        lista = [_cifra("anticipo_pct", v, "{n}%")]
+    elif tipo == "plazo_mayor":
+        lista = [_cifra("plazo_ofertado", v, "{n} días"), _cifra("plazo_estudio", ref, "{n} días")]
     else:
         raise SinConsulta(f"El hallazgo {h['id']} ({tipo}) no amerita consulta al oferente")
     return [c for c in lista if c is not None]
@@ -96,6 +104,27 @@ def citadas(cuerpo: str, citables: list[Json]) -> list[Json]:
     return [c for c in citables if any(_calza(n, c["valor"]) for n in nums)]
 
 
+PLANTILLAS_CONDICIONES = {  # hallazgos de condiciones comerciales (`condiciones_hallazgos`)
+    "exclusion": lambda h, c, partida: (
+        f"Consulta por exclusión: {partida}",
+        f"En las condiciones de su cotización indican «{h.get('texto_original')}», y el "
+        f"itemizado pide la partida {partida} ({c['cantidad_itemizado']}). ¿Pueden confirmar si "
+        "la partida queda fuera de su oferta o si está incluida?"),
+    "validez_corta": lambda h, c, partida: (
+        "Consulta por validez de la oferta",
+        f"Su cotización indica una validez de {c['validez_dias']}, que vence antes de la fecha en "
+        "que esperamos adjudicar. ¿Pueden extender la validez de la oferta?"),
+    "anticipo_alto": lambda h, c, partida: (
+        "Consulta por anticipo",
+        f"Su cotización pide un anticipo de {c['anticipo_pct']}. ¿Pueden evaluar un anticipo "
+        "menor o indicar qué garantía lo respalda?"),
+    "plazo_mayor": lambda h, c, partida: (
+        "Consulta por plazo de ejecución",
+        f"Su cotización indica un plazo de {c['plazo_ofertado']} y el estudio considera "
+        f"{c['plazo_estudio']}. ¿Pueden ajustarse a ese plazo o indicar qué lo condiciona?"),
+}
+
+
 def plantilla(h: Json) -> tuple[str, str]:
     """Texto determinista por tipo: lo que se usa sin modelo o si el modelo no pasa la revisión."""
     c = defaultdict(lambda: "(sin dato)", {x["etiqueta"]: x["texto"] for x in cifras(h)})
@@ -123,6 +152,8 @@ def plantilla(h: Json) -> tuple[str, str]:
         texto = (f"En la partida {partida}{donde} cotizaron un precio unitario de "
                  f"{c['precio_unitario_cotizado']}, que queda sobre el rango que manejamos para "
                  "esta partida. ¿Pueden confirmarlo e indicar qué incluye?")
+    elif tipo in PLANTILLAS_CONDICIONES:
+        asunto, texto = PLANTILLAS_CONDICIONES[tipo](h, c, partida)
     else:  # codigo_dudoso
         asunto = f"Consulta por la línea «{h.get('texto_original')}»"
         texto = (f"En su cotización{donde} aparece la línea «{h.get('texto_original')}» por "
