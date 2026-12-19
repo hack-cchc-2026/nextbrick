@@ -27,9 +27,12 @@ El agente decide solo qué revisar: usa herramientas (leer, comparar, consultar 
 
 | Módulo | Estado | PR |
 |---|---|---|
-| Front «la cuadrilla» con personajes 3D, conectado a `/api/estudio` (con `?mock=1` para ensayar sin red) | En producción, con Cady conectada a `/api/cad` (veredicto, selector de lote y régimen, plano en planta o 3D, chequeos con fuente, complementos y descarga del DXF) y la bitácora del agente dentro de cada personaje («En esta licitación hice», su pregunta antes de los botones y la recomendación en Dell). Selector propio con teclado, en curso (`felipe/web-selector`) | #1, #4, #18, #21, #22, #24 |
+| Front «la cuadrilla» con personajes 3D, conectado a `/api/estudio` (con `?mock=1` para ensayar sin red) | En producción, con Cady conectada a `/api/cad` (veredicto, selector de lote y régimen, plano en planta o 3D, chequeos con fuente, complementos y descarga del DXF) y la bitácora del agente dentro de cada personaje («En esta licitación hice», su pregunta antes de los botones y la recomendación en Dell). Selector propio manejable con teclado en Dell y Cady. Botón para subir una cotización, en curso | #1, #4, #18, #21, #22, #24, #26, #29 |
 | Deploy (Vercel + FastAPI) | En producción | #2, #3, #6 |
-| Motor de estudio, pasos 01–06 | En producción, con base de datos (Neon) | #5, #19 |
+| Motor de estudio, pasos 01–06 | En producción, con base de datos (Neon). Dos licitaciones de demo: `mirador-sanitarias` y `alto-maule-electricas` (`GET /api/estudio/licitaciones`) | #5, #19, #32 |
+| Subir una cotización (xlsx, csv o pdf) a una licitación y que el agente la revise al llegar (`POST …/licitaciones/{id}/cotizaciones`; ejemplo en `estudio/ejemplos/`) | En producción (API); falta el botón en el front | #28 |
+| Cuadro comparativo en Excel, con hojas de resumen, partidas y hallazgos (`GET …/licitaciones/{id}/cuadro.xlsx?criterio=`) | En `main` | #31 |
+| UF del día real desde mindicador.cl, con respaldo rotulado si falla | En producción | #27, #30, #33 |
 | Agente con herramientas: recorre la licitación solo, pregunta lo dudoso, redacta consultas y recomienda sin adjudicar; deja bitácora (`GET /api/estudio/licitaciones/{id}/agente`) | En producción; se muestra en el front | #17, #22, #24 |
 | Precios públicos MINVU/SERVIU como respaldo | En producción; no entran al cálculo | #7 |
 | Partida dudosa en la demo (el agente pregunta y aprende) | En producción | #8, #12 |
@@ -37,7 +40,7 @@ El agente decide solo qué revisar: usa herramientas (leer, comparar, consultar 
 | Proveedor del modelo configurable (Anthropic u OpenAI), con caché y tope de gasto diario | En producción | #10, #13 |
 | CAD, pasos 07–10 («VIT en el lote») | En producción (`/api/cad`), 358 tests del motor y 110 del puente con AutoCAD. Precios de complementos desde `contexto-cad` (163, cada uno con `ficticio` y fecha; 9 públicos del SERVIU). El DXF y AutoCAD entregan una lámina de emplazamiento (planta, cortes A-A y B-B, viñeta con el veredicto y los chequeos que fallan, norte y escala); `NBDETALLE` muestra todos los chequeos con su fuente. Demo guiada en curso (`vicente/cad-recorrido`) | merge directo `6c774c3` y `6e68d3a`, #14, #16 |
 
-**Datos.** La licitación de la demo (Edificio Mirador del Puerto) es **ficticia**. En `cad/`, los lotes de ejemplo incluyen 4 reales (OpenStreetMap); el suelo, la factibilidad sanitaria y los precios de los complementos son ficticios y van rotulados. Los precios públicos son reales, cada uno con su URL, pero son precios de vivienda social sin gastos generales ni utilidades: se muestran como referencia, no como precio de mercado.
+**Datos.** Las dos licitaciones de la demo (Edificio Mirador del Puerto, sanitarias, y Alto Maule, eléctricas) son **ficticias**, igual que sus oferentes y RUT. La UF es la real del día. En `cad/`, los lotes de ejemplo incluyen 4 reales (OpenStreetMap); el suelo, la factibilidad sanitaria y los precios de los complementos son ficticios y van rotulados. Los precios públicos son reales, cada uno con su URL, pero son precios de vivienda social sin gastos generales ni utilidades: se muestran como referencia, no como precio de mercado.
 
 ## Equipo
 
