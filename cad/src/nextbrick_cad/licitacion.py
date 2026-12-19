@@ -52,6 +52,9 @@ TIMEOUT_HTTP_S = 8.0
 # La VIT con que parte Cady cuando la licitación no nombra una (la misma de cad/ejemplos y de la web).
 VIT_POR_OMISION = "baumax-pequeno-condominio-3p"
 
+# Lo mismo, corto y en la voz de Cady, para una pantalla que no deja cambiar la vivienda.
+QUE_TOMO = "De ella tomo la región, la UF, los pesos y los precios."
+
 QUE_USA_CADY = ("Cady usa de la licitación: región, UF, pesos del mandante y precios de partidas; "
                 "la vivienda tipo y el lote se eligen aquí.")
 
@@ -500,13 +503,16 @@ def _relacion(lic: Licitacion, resumen: dict[str, Any]) -> dict[str, Any]:
     if not lic.encontrada:
         return {"es_proyecto_de_vivienda": None, "ficha_parecida": None,
                 "frase": f"No pude leer la licitación «{lic.id}»: no sé si es un proyecto de vivienda o un paquete de "
-                         f"partidas. {QUE_USA_CADY}"}
+                         f"partidas. {QUE_USA_CADY}",
+                "frase_corta": "No pude leer la licitación: no sé si es un proyecto de vivienda o un paquete de partidas."}
     nombre = f"«{lic.nombre}»" + (f" ({lic.obra})" if lic.obra else "") if lic.nombre else f"«{lic.id}»"
     if lic.proyecto_tipo:
         pt = lic.proyecto_tipo
         return {"es_proyecto_de_vivienda": True, "ficha_parecida": None,
                 "frase": f"La licitación {nombre} nombra la vivienda tipo «{pt.get('nombre') or pt.get('codigo_vit')}»: "
-                         f"Cady parte de ella. {QUE_USA_CADY}"}
+                         f"Cady parte de ella. {QUE_USA_CADY}",
+                "frase_corta": f"La licitación nombra la vivienda tipo «{pt.get('nombre') or pt.get('codigo_vit')}»: parto "
+                               f"de ella. {QUE_TOMO}"}
     parecida = None
     esp = lic.especialidad or ""
     for patron, fid, titulo in _PARECIDAS:
@@ -528,7 +534,8 @@ def _relacion(lic: Licitacion, resumen: dict[str, Any]) -> dict[str, Any]:
             partes.append(f"Sus {reg['precios']} precios de la región {lic.region} son del paquete: ninguno es de un "
                           "complemento de vivienda.")
     partes.append(QUE_USA_CADY)
-    return {"es_proyecto_de_vivienda": False, "ficha_parecida": parecida, "frase": " ".join(partes)}
+    return {"es_proyecto_de_vivienda": False, "ficha_parecida": parecida, "frase": " ".join(partes),
+            "frase_corta": f"Esta licitación es un paquete de partidas{de_esp}, no un proyecto de vivienda. {QUE_TOMO}"}
 
 
 def _proyecto_tipo(datos, lic: Licitacion, vit: str | None) -> tuple[dict[str, Any], str]:
@@ -538,20 +545,26 @@ def _proyecto_tipo(datos, lic: Licitacion, vit: str | None) -> tuple[dict[str, A
     codigo = (pt or {}).get("codigo_vit")
     if vit is not None:
         elegido, frase = vit, "VIT elegida en Cady: «{nombre}» ({fabricante})."
+        corta = "Trabajo con «{nombre}» ({fabricante})."
     elif codigo and codigo in datos.vits():
         elegido, frase = codigo, "La licitación nombra la vivienda tipo «{nombre}» ({fabricante}): Cady parte de ella."
+        corta = "La licitación nombra la vivienda tipo «{nombre}» ({fabricante}): parto de ella."
     elif codigo:
         elegido = VIT_POR_OMISION
         frase = (f"La licitación nombra la vivienda tipo «{codigo}», que Cady no tiene cargada: propongo la VIT por "
                  "omisión, «{nombre}» ({fabricante}). La puedes cambiar.")
+        corta = (f"La licitación nombra la vivienda tipo «{codigo}», que no tengo cargada: uso "
+                 "«{nombre}» ({fabricante}).")
     else:
         elegido = VIT_POR_OMISION
         frase = ("La licitación no nombra una vivienda tipo: se elige aquí. Propongo la VIT por omisión, "
                  "«{nombre}» ({fabricante}); la puedes cambiar.")
+        corta = "La licitación no nombra una vivienda tipo: uso «{nombre}» ({fabricante})."
     v = datos.vit(elegido)  # KeyError (404) si la VIT pedida no existe
     return {"de_la_licitacion": pt, "vit": S.resumen_vit(v), "elegida_por": (
         "pedido" if vit is not None else "licitacion" if elegido == codigo else "omision"),
-        "frase": frase.format(nombre=v.nombre, fabricante=v.fabricante)}, elegido
+        "frase": frase.format(nombre=v.nombre, fabricante=v.fabricante),
+        "frase_corta": corta.format(nombre=v.nombre, fabricante=v.fabricante)}, elegido
 
 
 def _lotes(datos, lic: Licitacion, vit_id: str, regimen: str) -> dict[str, Any]:
@@ -584,7 +597,7 @@ def _lotes(datos, lic: Licitacion, vit_id: str, regimen: str) -> dict[str, Any]:
         if lic.comuna and not any(x["misma_comuna"] for x in filas):
             mensaje += f" Ninguno en {lic.comuna}, la comuna de la licitación."
         if otras:
-            mensaje += (f" Hay {len(otras)} más en otras regiones: no se mezclan aquí (pídelos con /comparar).")
+            mensaje += (f" Hay {len(otras)} más en otras regiones: no se mezclan aquí.")
     else:
         mensaje = (f"No hay lotes cargados para la región {region_txt(lic.region)}: se muestran lotes de otras "
                    "regiones como referencia, y los precios de los complementos no corresponden a la región.")

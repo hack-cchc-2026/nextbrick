@@ -218,12 +218,14 @@ def _cargar_adjunto(ctx: Contexto, licitacion_id: str, oferente: str,
         contenido = subida.validar_contenido(adjunto["nombre"], _decodificar(adjunto))
         respuesta = carga_cotizacion.cargar(ctx.servicio, licitacion_id, oferente,
                                             adjunto["nombre"], contenido, ctx.interprete,
-                                            ctx.redactor, ctx.fabrica_motor, correr_agente=False)
+                                            ctx.redactor, ctx.fabrica_motor, correr_agente=False,
+                                            origen="correo")
     except (subida.SubidaInvalida, subida.ArchivoIlegible, carga_cotizacion.ErrorGuardado) as e:
         return {**resumen, "estado": "error", "motivo": str(e)}
     return {**resumen, "bytes": len(contenido), "estado": "cargado", "motivo": None,
             "partidas_leidas": respuesta["partidas_leidas"],
             "reemplazada": respuesta["reemplazada"],
+            "version": respuesta["version"],
             "hallazgos_nuevos": len(respuesta["hallazgos_nuevos"])}
 
 

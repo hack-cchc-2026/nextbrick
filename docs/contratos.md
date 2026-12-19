@@ -559,7 +559,7 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/invitados/{inv
 
 `POST /api/estudio/licitaciones/{licitacion_id}/cotizaciones`
 
-Multipart `archivo` (xlsx, csv o pdf; máx. 5 MB) y `oferente`. La lee, la suma (o reemplaza la del mismo oferente) y corre el agente; devuelve lo leído, los hallazgos nuevos y la corrida del agente. Máx. 3 por minuto por IP. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+Multipart `archivo` (xlsx, csv o pdf; máx. 5 MB) y `oferente`. La lee, la suma (o reemplaza la del mismo oferente) y corre el agente; devuelve lo leído, los hallazgos nuevos y la corrida del agente. Máx. 3 por minuto por IP. Cada subida es una versión nueva del oferente: `version` es su número y `version_anterior` el de la que regía (None si es la primera; en las demo, la de la carpeta es la v1). Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
 
 - **Entrada:** `licitacion_id` (path, string); cuerpo multipart: `archivo`?, `oferente`?, `autor`?
 - **Salida (200):** objeto con `avisos_lectura`, `corrida_agente`, `hallazgos_nuevos`, `oferente`, `partidas_leidas`, `reemplazada`
@@ -787,6 +787,48 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/cotizaciones" 
 ```
 
 </details>
+
+### Versiones de la cotización de un oferente
+
+`GET /api/estudio/licitaciones/{licitacion_id}/cotizaciones/{oferente}/versiones`
+
+v1, v2...: fecha, origen (`subida`, `correo` o `demo`), ronda, totales y cuál está vigente. El oferente va por nombre (sin importar mayúsculas ni tildes) o nombre corto.
+
+- **Entrada:** `licitacion_id` (path, string); `oferente` (path, string)
+- **Salida (200):** JSON
+- **Errores:** `404` La licitación no existe o el oferente no cotizó. · `422` Validation Error
+
+```bash
+curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/cotizaciones/{oferente}/versiones"
+```
+
+### Qué cambió entre dos versiones de una cotización
+
+`GET /api/estudio/licitaciones/{licitacion_id}/cotizaciones/{oferente}/versiones/diff`
+
+`?de=1&a=2` (por omisión, la vigente contra la anterior). Diferencias por código NextBrick: cantidad, precio unitario, partidas agregadas o quitadas y total; y los hallazgos que se resolvieron o aparecieron con la nueva versión.
+
+- **Entrada:** `licitacion_id` (path, string); `oferente` (path, string); `de` (query, ); `a` (query, )
+- **Salida (200):** JSON
+- **Errores:** `404` La licitación, el oferente o la versión no existe. · `422` Validation Error
+
+```bash
+curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/cotizaciones/{oferente}/versiones/diff"
+```
+
+### Volver a una versión anterior de la cotización
+
+`POST /api/estudio/licitaciones/{licitacion_id}/cotizaciones/{oferente}/versiones/{numero}/vigente`
+
+Deja vigente la versión `numero` (hallazgos y ranking se recalculan). Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** `licitacion_id` (path, string); `oferente` (path, string); `numero` (path, integer); cuerpo JSON: (libre)
+- **Salida (200):** JSON
+- **Errores:** `404` La licitación, el oferente o la versión no existe. · `422` Validation Error
+
+```bash
+curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/cotizaciones/{oferente}/versiones/{numero}/vigente"
+```
 
 ### Recibir un correo con cotización (webhook)
 
@@ -1925,6 +1967,50 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/adjudicacion" 
 ```
 
 </details>
+
+### Listar las rondas de mejor oferta
+
+`GET /api/estudio/licitaciones/{licitacion_id}/rondas`
+
+Cada ronda con sus oferentes, fecha límite, borrador de solicitud y quién respondió.
+
+- **Entrada:** `licitacion_id` (path, string)
+- **Salida (200):** JSON
+- **Errores:** `404` La licitación no existe. · `422` Validation Error
+
+```bash
+curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/rondas"
+```
+
+### Abrir una ronda de mejor oferta
+
+`POST /api/estudio/licitaciones/{licitacion_id}/rondas`
+
+Cuerpo `{oferentes?, fecha_limite, nota?, preset?, autor?}`. Por omisión invita a los 3 primeros del ranking con el criterio del mandante. Guarda la foto del ranking y un borrador de la solicitud (modelo o plantilla; no se envía). Mientras está abierta, las subidas de esos oferentes quedan como versión de la ronda. Máx. 10 por minuto por IP. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** `licitacion_id` (path, string); cuerpo JSON: `oferentes`?, `fecha_limite`, `nota`?, `preset`?, `autor`?
+- **Salida (200):** JSON
+- **Errores:** `400` Fecha límite inválida o pasada, oferente que no cotizó o preset desconocido. · `404` La licitación no existe. · `409` Ya hay una ronda abierta. · `422` Validation Error · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After).
+
+```bash
+curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/rondas" \
+  -H 'Content-Type: application/json' \
+  -d '{"fecha_limite": "..."}'
+```
+
+### Cerrar una ronda de mejor oferta
+
+`POST /api/estudio/licitaciones/{licitacion_id}/rondas/{numero}/cerrar`
+
+Devuelve el ranking antes y después de la ronda, el ahorro por oferente y el ahorro total contra la ronda anterior. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** `licitacion_id` (path, string); `numero` (path, integer); cuerpo JSON: (libre)
+- **Salida (200):** JSON
+- **Errores:** `404` La licitación o la ronda no existe. · `409` La ronda ya está cerrada. · `422` Validation Error
+
+```bash
+curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/rondas/{numero}/cerrar"
+```
 
 ## 7. Informe y exportes
 

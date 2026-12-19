@@ -176,7 +176,8 @@ def test_post_cotizaciones_sigue_igual(cliente: TestClient) -> None:
                      files={"archivo": ("c.csv", EJEMPLO.read_bytes(), "text/csv")})
     assert r.status_code == 200
     assert set(r.json()) == {"oferente", "partidas_leidas", "reemplazada", "avisos_lectura",
-                             "hallazgos_nuevos", "corrida_agente"}
+                             "hallazgos_nuevos", "corrida_agente",
+                             "version", "version_anterior"}  # claves nuevas (versiones)
     assert r.json()["corrida_agente"]["corrida_id"]
 
 

@@ -177,11 +177,28 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "cotizaciones", "Subir la cotización de un oferente",
         "Multipart `archivo` (xlsx, csv o pdf; máx. 5 MB) y `oferente`. La lee, la suma (o "
         "reemplaza la del mismo oferente) y corre el agente; devuelve lo leído, los hallazgos "
-        "nuevos y la corrida del agente. Máx. 3 por minuto por IP. " + AUTOR,
+        "nuevos y la corrida del agente. Máx. 3 por minuto por IP. Cada subida es una versión "
+        "nueva del oferente: `version` es su número y `version_anterior` el de la que regía "
+        "(None si es la primera; en las demo, la de la carpeta es la v1). " + AUTOR,
         e400="Falta el archivo o el oferente, o la extensión no es válida.",
         e404=E404_LICITACION, e409="La licitación está cerrada o adjudicada.", e413=E413,
         e422="El archivo no se pudo leer.", e429=E429,
         e503=E503_BASE),
+    "GET /licitaciones/{licitacion_id}/cotizaciones/{oferente}/versiones": _r(
+        "cotizaciones", "Versiones de la cotización de un oferente",
+        "v1, v2...: fecha, origen (`subida`, `correo` o `demo`), ronda, totales y cuál está "
+        "vigente. El oferente va por nombre (sin importar mayúsculas ni tildes) o nombre corto.",
+        e404="La licitación no existe o el oferente no cotizó."),
+    "GET /licitaciones/{licitacion_id}/cotizaciones/{oferente}/versiones/diff": _r(
+        "cotizaciones", "Qué cambió entre dos versiones de una cotización",
+        "`?de=1&a=2` (por omisión, la vigente contra la anterior). Diferencias por código "
+        "NextBrick: cantidad, precio unitario, partidas agregadas o quitadas y total; y los "
+        "hallazgos que se resolvieron o aparecieron con la nueva versión.",
+        e404="La licitación, el oferente o la versión no existe."),
+    "POST /licitaciones/{licitacion_id}/cotizaciones/{oferente}/versiones/{numero}/vigente": _r(
+        "cotizaciones", "Volver a una versión anterior de la cotización",
+        "Deja vigente la versión `numero` (hallazgos y ranking se recalculan). " + AUTOR,
+        e404="La licitación, el oferente o la versión no existe."),
     # --- ingesta por correo ---
     "POST /ingesta/correo": _r(
         "ingesta", "Recibir un correo con cotización (webhook)",
@@ -264,6 +281,24 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "Ranking del paso 06 según `preset` (precio, equilibrado o cumplimiento), con pesos, "
         "puntajes por criterio y por qué cada oferente queda donde queda.",
         e404=E404_LICITACION, e422=E422_CRITERIO),
+    "POST /licitaciones/{licitacion_id}/rondas": _r(
+        "adjudicación", "Abrir una ronda de mejor oferta",
+        "Cuerpo `{oferentes?, fecha_limite, nota?, preset?, autor?}`. Por omisión invita a los "
+        "3 primeros del ranking con el criterio del mandante. Guarda la foto del ranking y un "
+        "borrador de la solicitud (modelo o plantilla; no se envía). Mientras está abierta, las "
+        "subidas de esos oferentes quedan como versión de la ronda. Máx. 10 por minuto por "
+        "IP. " + AUTOR,
+        e400="Fecha límite inválida o pasada, oferente que no cotizó o preset desconocido.",
+        e404=E404_LICITACION, e409="Ya hay una ronda abierta.", e429=E429),
+    "GET /licitaciones/{licitacion_id}/rondas": _r(
+        "adjudicación", "Listar las rondas de mejor oferta",
+        "Cada ronda con sus oferentes, fecha límite, borrador de solicitud y quién respondió.",
+        e404=E404_LICITACION),
+    "POST /licitaciones/{licitacion_id}/rondas/{numero}/cerrar": _r(
+        "adjudicación", "Cerrar una ronda de mejor oferta",
+        "Devuelve el ranking antes y después de la ronda, el ahorro por oferente y el ahorro "
+        "total contra la ronda anterior. " + AUTOR,
+        e404="La licitación o la ronda no existe.", e409="La ronda ya está cerrada."),
     "POST /licitaciones/{licitacion_id}/adjudicacion": _r(
         "adjudicación", "Adjudicar a un oferente",
         "Cuerpo `{oferente, criterio?, autor?}`: registra la decisión de la persona y el "
