@@ -833,7 +833,7 @@
   "cnc": [
    "falta de mano de obra (5 semanas)",
    "falta de material (3 semanas)",
-   "falta de información (1 semanas)"
+   "falta de información (1 semana)"
   ],
   "cnc_detalle": [
    {
@@ -977,7 +977,7 @@
   "semanas_registradas": 12,
   "cnc": [
    "falta de equipos (2 semanas)",
-   "clima (1 semanas)"
+   "clima (1 semana)"
   ],
   "cnc_detalle": [
    {
@@ -1105,7 +1105,7 @@
   "estado": "pendiente",
   "fuentes": [
    {
-    "texto": "Condiciones de la cotización: excluye «retiro de escombros» (leído por código); el itemizado del estudio pide la partida",
+    "texto": "Condiciones de la cotización: excluye «retiro de escombros», tal como lo escribe el oferente; el itemizado del estudio pide la partida",
     "url": null
    }
   ],
@@ -1225,7 +1225,7 @@
   "estado": "pendiente",
   "fuentes": [
    {
-    "texto": "Validez de la oferta: vence el 23-12-2026, antes de la adjudicación probable (08-01-2027) (días contados desde la recepción)",
+    "texto": "Validez de la oferta: vence el 23-12-2026, antes de la adjudicación probable del 08-01-2027. Los días se cuentan desde que llegó la cotización",
     "url": null
    }
   ],
@@ -1281,7 +1281,7 @@
   "estado": "pendiente",
   "fuentes": [
    {
-    "texto": "Anticipo pedido sobre el máximo de 20% (config)",
+    "texto": "Anticipo pedido sobre el máximo de 20 % que acepta la empresa",
     "url": null
    }
   ],

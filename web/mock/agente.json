@@ -172,7 +172,7 @@
    },
    "herramienta": "leer_cotizacion",
    "pensamiento_corto": "Revisar cuadre.",
-   "resultado_resumido": "Aqua Montaje: 19 líneas, neto $189.460.722, cuadra, 1 dudosas"
+   "resultado_resumido": "Aqua Montaje: 19 líneas, neto $189.460.722, cuadra, 1 dudosa"
   },
   {
    "n": 7,
@@ -189,7 +189,7 @@
    },
    "herramienta": "comparar_con_oferentes",
    "pensamiento_corto": "Detectar alertas.",
-   "resultado_resumido": "Sanitaria Cordillera: 0 alertas (sin alertas)"
+   "resultado_resumido": "Sanitaria Cordillera: sin alertas"
   },
   {
    "n": 8,
@@ -223,7 +223,7 @@
    },
    "herramienta": "comparar_con_oferentes",
    "pensamiento_corto": "Detectar alertas.",
-   "resultado_resumido": "Hidro Norte: 1 alertas (precio_fuera_de_rango)"
+   "resultado_resumido": "Hidro Norte: 1 alerta: precio fuera de rango"
   },
   {
    "n": 9,
@@ -289,7 +289,7 @@
    },
    "herramienta": "comparar_con_oferentes",
    "pensamiento_corto": "Detectar alertas.",
-   "resultado_resumido": "Redes del Pacífico: 3 alertas (cantidad_baja, omision)"
+   "resultado_resumido": "Redes del Pacífico: 3 alertas: cantidad baja, partida omitida"
   },
   {
    "n": 10,
@@ -323,7 +323,7 @@
    },
    "herramienta": "comparar_con_oferentes",
    "pensamiento_corto": "Detectar alertas.",
-   "resultado_resumido": "Instala Sur: 1 alertas (global_sin_desglose)"
+   "resultado_resumido": "Instala Sur: 1 alerta: global sin desglose"
   },
   {
    "n": 11,
@@ -357,7 +357,7 @@
    },
    "herramienta": "comparar_con_oferentes",
    "pensamiento_corto": "Detectar alertas.",
-   "resultado_resumido": "Aqua Montaje: 1 alertas (cantidad_alta)"
+   "resultado_resumido": "Aqua Montaje: 1 alerta: cantidad alta"
   },
   {
    "n": 12,
@@ -425,7 +425,7 @@
    },
    "herramienta": "ranking",
    "pensamiento_corto": "Revisar puntajes y ajustes.",
-   "resultado_resumido": "Preset equilibrado: lidera Sanitaria Cordillera (100 pts)"
+   "resultado_resumido": "Criterio equilibrado: lidera Sanitaria Cordillera (100 pts)"
   },
   {
    "n": 13,
@@ -924,7 +924,7 @@
     "ok": true
    },
    "argumentos": {
-    "resumen": "Todas las cotizaciones cuadran (paso 03). Cordillera lidera con 100 puntos y $172.815.290 ajustados; Redes pasa de $151.148.918 a $174.073.983 (ranking equilibrado, paso 06). Las partidas bajas de Redes (COT-RDP-0412.xlsx, filas 9 y 11) registraron aumentos en Condominio Los Aromos. Quedaron borradores sin enviar y una consulta interna sobre Aqua (AM_presup_v2.xlsx, fila 6).",
+    "resumen": "Todas las cotizaciones cuadran. Cordillera lidera con 100 puntos y $172.815.290 ajustados; Redes pasa de $151.148.918 a $174.073.983 con el criterio equilibrado. Las partidas bajas de Redes (COT-RDP-0412.xlsx, filas 9 y 11) registraron aumentos en Condominio Los Aromos. Quedaron borradores sin enviar y una consulta interna sobre Aqua (AM_presup_v2.xlsx, fila 6).",
     "recomendacion": "Priorizar la revisión final de Cordillera por precio ajustado, ausencia de alertas y contratos sin aumentos ni atrasos. Validar cubicaciones y retiro de residuos de Redes antes de decidir."
    },
    "herramienta": "terminar",
@@ -933,7 +933,7 @@
   }
  ],
  "modelo": "gpt-6.3-astra",
- "resumen": "Todas las cotizaciones cuadran (paso 03). Cordillera lidera con 100 puntos y $172.815.290 ajustados; Redes pasa de $151.148.918 a $174.073.983 (ranking equilibrado, paso 06). Las partidas bajas de Redes (COT-RDP-0412.xlsx, filas 9 y 11) registraron aumentos en Condominio Los Aromos. Quedaron borradores sin enviar y una consulta interna sobre Aqua (AM_presup_v2.xlsx, fila 6).",
+ "resumen": "Todas las cotizaciones cuadran. Cordillera lidera con 100 puntos y $172.815.290 ajustados; Redes pasa de $151.148.918 a $174.073.983 con el criterio equilibrado. Las partidas bajas de Redes (COT-RDP-0412.xlsx, filas 9 y 11) registraron aumentos en Condominio Los Aromos. Quedaron borradores sin enviar y una consulta interna sobre Aqua (AM_presup_v2.xlsx, fila 6).",
  "creada_en": "2026-12-19T02:25:02+00:00",
  "preguntas": [
   {

@@ -155,8 +155,8 @@ function lineas(r, os, hallazgos) {
     conFecha.forEach(o => t.push(`${quien(o)} la da hasta el ${diaMes(o.validez.vence_el)}.`));
     const salen = os.filter(o => tiene(o, 'validez_corta').length);
     const antes = salen.filter(o => adj && o.validez?.vence_el && o.validez.vence_el < adj);
-    if (antes.length === 1) t.push(`La oferta de ${quien(antes[0])} vence el ${diaMes(antes[0].validez.vence_el)}, antes de la adjudicación probable (${diaMes(adj)}).`);
-    else if (antes.length) t.push(`Las de ${y(antes.map(quien))} vencen antes de la adjudicación probable (${diaMes(adj)}).`);
+    if (antes.length === 1) t.push(`La oferta de ${quien(antes[0])} vence el ${diaMes(antes[0].validez.vence_el)}, antes de la adjudicación probable del ${diaMes(adj)}.`);
+    else if (antes.length) t.push(`Las de ${y(antes.map(quien))} vencen antes de la adjudicación probable del ${diaMes(adj)}.`);
     if (salen.length > antes.length && u.validez_minima_dias != null) t.push(`Tu empresa pide al menos ${dias(u.validez_minima_dias)}.`);
     return t.filter(Boolean).join(' ');
   })();

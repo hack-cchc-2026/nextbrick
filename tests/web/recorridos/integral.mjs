@@ -46,11 +46,11 @@ export default async function integral(t) {
   check(porque.startsWith(`${osI[0].oferente_corto} no tiene reparos en sus condiciones y queda ${F.num(Math.abs(vs), 1)} % ${vs > 0 ? 'sobre' : 'bajo'} el presupuesto.`),
     `por qué el primero, con condiciones y presupuesto («${porque.slice(0, 90)}…»)`);
   const barata = osI.find(o => o.posicion_por_precio === 1), suyas = barata.alertas_comerciales.filter(a => a.puntos > 0);
-  check(barata !== osI[0] && suyas.length && porque.includes(`${barata.oferente_corto}, la oferta más baja, pierde puntos por sus condiciones.`) && suyas.every(a => porque.includes(a.texto.split(' (')[0])),
-    `y por qué no la oferta más baja: ${suyas.map(a => a.tipo).join(', ')}`);
+  check(barata !== osI[0] && suyas.length && porque.includes(`${barata.oferente_corto}, la oferta más baja, pierde puntos por sus condiciones.`) && suyas.every(a => porque.includes(a.texto.split(/ \(|\d{2}-\d{2}-\d{4}/)[0])) && !/\d{2}-\d{2}-\d{4}/.test(porque),
+    `y por qué no la oferta más baja, con las fechas como en el resto de la app: ${suyas.map(a => a.tipo).join(', ')}`);
   const cuadro = [...E().querySelectorAll('a')].find(a => a.textContent.startsWith('Descargar el cuadro'));
   if (MOCK) check(!cuadro, 'modo ejemplo: sin cuadro');
-  else check(new URL(cuadro.href).searchParams.get('criterio') === 'integral' && cuadro.parentElement.textContent.includes('con el criterio Integral'), 'el cuadro se descarga con el criterio Integral');
+  else check(new URL(cuadro.href).searchParams.get('criterio') === 'integral' && cuadro.parentElement.textContent.includes('con el criterio integral'), 'el cuadro se descarga con el criterio Integral');
 
   // Precio: vuelve a lo de siempre; Integral otra vez
   await criterio('precio');
