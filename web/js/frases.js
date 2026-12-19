@@ -1107,7 +1107,8 @@ export function rondaCerrada(res, nombres) {
     return { nombre: f.oferente, texto: f.respondio ? `Mandó su ${ordinal(f.version_despues)} versión y ${cuanto}. ${pos}.` : `No mandó una oferta nueva. ${pos}.` };
   });
   const mejor = res.ahorro_mejor_oferta_clp > 0 ? `La oferta más baja pasó de ${clp(res.mejor_oferta_antes_clp)} a ${clp(res.mejor_oferta_despues_clp)}.` : '';
-  return { titular: total + lider, detalle: `${res.respondieron === res.invitados ? (res.invitados === 1 ? 'Respondió el invitado.' : 'Respondieron todos los invitados.') : `${res.respondieron === 1 ? 'Respondió uno' : `Respondieron ${palabra(res.respondieron)}`} de ${palabra(res.invitados)}.`}${mejor ? ` ${mejor}` : ''}`, filas };
+  return { titular: total + lider, detalle: `${res.respondieron === res.invitados ? (res.invitados === 1 ? 'Respondió el invitado.' : 'Respondieron todos los invitados.')
+    : !res.respondieron ? (res.invitados === 1 ? 'El invitado no respondió.' : `Ninguno de los ${palabra(res.invitados)} invitados respondió.`) : `${res.respondieron === 1 ? 'Respondió uno' : `Respondieron ${palabra(res.respondieron)}`} de ${palabra(res.invitados)}.`}${mejor ? ` ${mejor}` : ''}`, filas };
 }
 
 /* Moneda e IVA: cómo se nombra cada valor y lo que se dice al corregirlos. */

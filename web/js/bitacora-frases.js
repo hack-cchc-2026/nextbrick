@@ -53,7 +53,8 @@ function fichas(pasos) {
   const out = [`Revisé el historial de ${plural(ps.length, 'proveedor', 'proveedores')}.`];
   ps.map(res).filter(r => (r.contratos || []).some(c => c.aumento_pct > 0)).slice(0, 2).forEach(r => {
     const n = r.contratos.filter(c => c.aumento_pct > 0).length;
-    out.push(`${r.oferente}: ${n} de ${r.contratos.length} contratos terminaron con aumento de obra.`);
+    out.push(r.contratos.length === 1 ? `${r.oferente}: su único contrato terminó con aumento de obra.`
+      : `${r.oferente}: ${n} de ${r.contratos.length} contratos ${n === 1 ? 'terminó' : 'terminaron'} con aumento de obra.`);
   });
   return out;
 }
@@ -101,7 +102,7 @@ export function recomendacionDe(corrida, preset) {
 
 /* Quién revisó: «Revisado por el agente con openai · gpt-…» o en modo guion. */
 export function revisadoTxt(c) {
-  if (c?.modo !== 'modelo') return 'Revisado por el agente en modo guion, sin modelo.';
+  if (c?.modo !== 'modelo') return 'Revisado por el agente en el orden de siempre, sin modelo de lenguaje.';
   const quien = [c.proveedor, c.modelo].filter(Boolean).join(' · ');
   return `Revisado por el agente${quien ? ` con ${quien}` : ' con el modelo'}.`;
 }
@@ -174,7 +175,8 @@ function archiTodo(ps) {
   if (rs.length > 1) return [`Revisé el historial de ${cuenta(rs.length, 'proveedor', 'proveedores', 'un')}.`, ...fichas(ps).slice(1, 3)];
   const r = rs[0], cs = r.contratos || [], con = cs.filter(c => c.aumento_pct > 0).length, cierre = (r.cierres_reales || [])[0];
   const out = [r.sin_historia || !cs.length ? `No tengo contratos anteriores con ${r.oferente}.`
-    : `Revisé el historial de ${r.oferente}: ${con ? `${con} de ${cs.length}` : `ninguno de sus ${cs.length}`} contratos terminó con aumento de obra.`];
+    : cs.length === 1 ? `Revisé el historial de ${r.oferente}: su único contrato ${con ? 'terminó' : 'no terminó'} con aumento de obra.`
+    : `Revisé el historial de ${r.oferente}: ${con ? `${con} de ${cs.length} contratos ${con === 1 ? 'terminó' : 'terminaron'}` : `ninguno de sus ${cs.length} contratos terminó`} con aumento de obra.`];
   if (cierre) out.push(`El último que cerramos con ellos, ${cierre.obra}, terminó con ${num(cierre.aumento_obra_pct, 1)} % de aumento y ${plural(cierre.atraso_dias || 0, 'día', 'días')} de atraso.`);
   return out;
 }
@@ -184,7 +186,7 @@ function dellTodo(ps, corrida) {
   de(ps, 'condiciones_comerciales').map(res).forEach(r => {
     const os = r.oferentes || [], con = os.filter(o => (o.hallazgos || []).length);
     out.push(`Leí las condiciones de ${os.length === 1 ? os[0].oferente : `las ${palabra(os.length)} ofertas`}: `
-      + (con.length ? `${lista(con.map(o => `${lista(o.hallazgos.map(h => ETIQUETA[h.tipo] || h.tipo.replace(/_/g, ' ')))} en ${o.oferente}`))}.` : 'nada fuera de lo normal.'));
+      + (con.length ? `${lista(con.map(o => `${lista(o.hallazgos.map(h => ETIQUETA[h.tipo] || h.tipo.replace(/_/g, ' ')))}${os.length === 1 ? '' : ` en ${o.oferente}`}`))}.` : 'nada fuera de lo normal.'));
   });
   de(ps, 'consultas_registradas').map(res).forEach(r => {
     const cs = r.consultas || [], n = cs.filter(c => c.estado === 'respondida').length;
