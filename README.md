@@ -6,7 +6,9 @@
 
 NextBrick es un agente para el área de Estudios y Subcontratos de una constructora. Hack CChC 2026, Track 01: Agentes para el desarrollo del proyecto.
 
-Cuando llega una cotización, el agente la lee tal como viene (Excel, CSV o PDF) y lleva cada línea a un código único de partidas, el código NextBrick. Después la compara contra dos verdades: lo que cotizaron los demás oferentes (¿midió lo mismo?) y lo que la empresa ya pagó, en UF del día (¿el precio es real?). Suma la ficha del proveedor y pondera con los criterios del mandante. Cada hallazgo trae su fuente. **El agente no adjudica**: una persona confirma o descarta cada hallazgo y elige al oferente.
+Cuando llega una cotización, el agente la lee tal como viene (Excel, CSV o PDF) y lleva cada línea a un código único de partidas, el código NextBrick. Después la compara contra dos verdades: lo que cotizaron los demás oferentes (¿midió lo mismo?) y lo que la empresa ya pagó, en UF del día (¿el precio es real?). Suma la ficha del proveedor y pondera con los criterios del mandante. Cada hallazgo trae su fuente.
+
+El agente decide solo qué revisar: usa herramientas (leer, comparar, consultar la ficha, rankear, redactar consultas al oferente) y deja una bitácora paso a paso con lo que pensó y lo que encontró. Esa bitácora es la que cuenta cada integrante de la cuadrilla en el front. El modelo interpreta y decide qué mirar; **los números salen de código** y se pueden reproducir. **El agente no adjudica**: una persona confirma o descarta cada hallazgo y elige al oferente.
 
 **Producción:** <https://nextbrick-tawny.vercel.app> · estado en [`/api/salud`](https://nextbrick-tawny.vercel.app/api/salud)
 
@@ -25,14 +27,15 @@ Cuando llega una cotización, el agente la lee tal como viene (Excel, CSV o PDF)
 
 | Módulo | Estado | PR |
 |---|---|---|
-| Front «la cuadrilla» con personajes 3D | En `main` con datos de ejemplo; la conexión a la API real está en curso (`felipe/web-api-real`) | #1, #4 |
+| Front «la cuadrilla» con personajes 3D, conectado a `/api/estudio` (con `?mock=1` para ensayar sin red) | En `main`; entra a producción con el próximo deploy. Cady, sexto integrante para CAD, en curso (`felipe/web-cady`) | #1, #4, #18 |
 | Deploy (Vercel + FastAPI) | En producción | #2, #3, #6 |
-| Motor de estudio, pasos 01–06 | En producción, con base de datos (Neon) | #5 |
+| Motor de estudio, pasos 01–06 | En producción, con base de datos (Neon) | #5, #19 |
+| Agente con herramientas: recorre la licitación solo, pregunta lo dudoso, redacta consultas y recomienda sin adjudicar; deja bitácora (`GET /api/estudio/licitaciones/{id}/agente`) | En producción | #17 |
 | Precios públicos MINVU/SERVIU como respaldo | En producción; no entran al cálculo | #7 |
 | Partida dudosa en la demo (el agente pregunta y aprende) | En producción | #8, #12 |
 | Borrador de consulta al oferente | En `main`; una persona lo aprueba, nada se envía solo | #9 |
 | Proveedor del modelo configurable (Anthropic u OpenAI), con caché y tope de gasto diario | En producción | #10, #13 |
-| CAD, pasos 07–10 («VIT en el lote») | En `main` con 357 tests; `/api/cad` se activa con el próximo deploy (dependencias en #14). El sexto integrante de la cuadrilla, en curso | merge directo `6c774c3`, #14 |
+| CAD, pasos 07–10 («VIT en el lote») | En producción (`/api/cad`), 357 tests. Precios de complementos desde `contexto-cad` (163, cada uno con `ficticio` y fecha; 9 públicos del SERVIU). Demo guiada y estilo AutoCAD en curso | merge directo `6c774c3`, #14, #16 |
 
 **Datos.** La licitación de la demo (Edificio Mirador del Puerto) es **ficticia**. En `cad/`, los lotes de ejemplo incluyen 4 reales (OpenStreetMap); el suelo, la factibilidad sanitaria y los precios de los complementos son ficticios y van rotulados. Los precios públicos son reales, cada uno con su URL, pero son precios de vivienda social sin gastos generales ni utilidades: se muestran como referencia, no como precio de mercado.
 
