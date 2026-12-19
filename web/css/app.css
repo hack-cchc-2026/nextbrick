@@ -408,6 +408,9 @@ html,body{height:100dvh}
    explica y habla en un globo. Oscurece todo menos el sector; al asomar (la primera vez) no oscurece ni bloquea nada.
    Los tiempos calzan con CAMINA y CAMBIA de armando.js. */
 #armandoBtn{display:inline-flex;align-items:center;gap:4px}
+/* En la cabecera ancha es una píldora de tutorial (amarillo casco), no un enlace subrayado. */
+@media (min-width:761px){#armandoBtn{gap:7px;padding:5px 14px 5px 7px;border:1.5px solid var(--tinta);border-radius:999px;background:#F2C230;color:var(--tinta);font-weight:700;font-size:13.5px;text-decoration:none;line-height:1;transition:transform .15s ease,box-shadow .15s ease}
+  #armandoBtn:hover{transform:translateY(-1px);box-shadow:0 2px 0 var(--tinta)}#armandoBtn:active{transform:none;box-shadow:none}}
 #armandoBtn .arm-mini :is(svg,img){width:24px;height:24px;display:block}
 #armando{position:fixed;inset:0;z-index:1000;--a:176px;--curva:cubic-bezier(.2,.8,.2,1);--ladrillo:#C4502F}
 #armando[hidden]{display:none}

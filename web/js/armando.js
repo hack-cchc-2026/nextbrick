@@ -543,8 +543,8 @@ function boton() {
   const b = document.createElement('button');
   b.id = 'armandoBtn';
   b.type = 'button';
-  b.setAttribute('aria-label', 'Armando: te muestra a los Brickies en un minuto');
-  b.innerHTML = `<span class="arm-mini" aria-hidden="true">${svg('armando')}</span>Armando`;
+  b.setAttribute('aria-label', 'Tutorial: Armando te muestra a los Brickies en un minuto');
+  b.innerHTML = `<span class="arm-mini" aria-hidden="true">${svg('armando')}</span>Tutorial`;
   b.addEventListener('click', abrir);
   const rep = $('#rep');
   rep ? rep.before(b) : $('.top > span:last-child')?.append(b);
