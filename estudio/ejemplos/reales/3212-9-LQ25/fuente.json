@@ -1,0 +1,79 @@
+{
+  "id_licitacion": "3212-9-LQ25",
+  "nombre": "CONTRATO SUMINISTRO SERVICIO DE MANTENCIÓN Y REPARACIÓN BIENES INMUEBLES DE LA MUNICIPALIDAD DE COLLIPULLI",
+  "organismo": "I MUNICIPALIDAD DE COLLIPULLI",
+  "unidad_compra": "Departamento de Educación",
+  "comuna": "",
+  "region": "Región de la Araucanía",
+  "region_codigo": "09",
+  "tipo": "LQ",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2025-05-08",
+  "fecha_cierre": "2025-05-28",
+  "fecha_adjudicacion": "2025-08-22",
+  "monto_estimado_total": 208632700.0,
+  "monto_estimado_visible": true,
+  "numero_oferentes_declarado": "3",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=3212-9-LQ25",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2025-5.zip",
+  "archivo_mensual": "lic_2025-5.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "obra-civil",
+  "numero_en_kit": 404,
+  "lineas": 9,
+  "ofertas": [
+    {
+      "archivo": "cot-1-constructora-feval-spa.xlsx",
+      "oferente": "CONSTRUCTORA FEVAL SPA",
+      "rut": "77.503.848-9",
+      "persona_natural_o_eirl": false,
+      "fecha_envio": "2025-05-28",
+      "nombre_oferta": "SUMINISTRO SERVICIO DE MANTENCIÓN Y REPARACIÓN DE BIENES INMUEBLES DE LA MUNICIPALIDAD DE COLLIPULLI DEPARTAMENTO DE EDUCACION Y DEPARTAMENTO DE SALUD",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 9,
+      "lineas_licitacion": 9,
+      "total_ofertado": 9.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-2-constructora-ingeconst-limit.csv",
+      "oferente": "CONSTRUCTORA INGECONST LIMITADA",
+      "rut": "76.199.751-3",
+      "persona_natural_o_eirl": false,
+      "fecha_envio": "2025-05-27",
+      "nombre_oferta": "Contrato suministro servicio de mantención y reparación bienes inmuebles de la municipalidad de Collipulli",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 6,
+      "lineas_licitacion": 9,
+      "total_ofertado": 6.0,
+      "lineas_adjudicadas": [
+        "1",
+        "3",
+        "5",
+        "6",
+        "8"
+      ]
+    },
+    {
+      "archivo": "cot-3-persona-1.xlsx",
+      "oferente": "Oferente persona natural 1",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural_o_eirl": true,
+      "fecha_envio": "2025-05-27",
+      "nombre_oferta": "",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 1,
+      "lineas_licitacion": 9,
+      "total_ofertado": 1.0,
+      "lineas_adjudicadas": [
+        "7"
+      ]
+    }
+  ],
+  "adjudicados": [
+    "CONSTRUCTORA INGECONST LIMITADA",
+    "Oferente persona natural 1"
+  ],
+  "personas_naturales_anonimizadas": 1
+}

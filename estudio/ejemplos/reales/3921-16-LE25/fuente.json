@@ -1,0 +1,89 @@
+{
+  "id_licitacion": "3921-16-LE25",
+  "nombre": "MEJORAMIENTO INFRAESTRUCTURA CENTRO DE SALUD DSM V",
+  "organismo": "I MUNICIPALIDAD DE VILLARRICA",
+  "unidad_compra": "salud",
+  "comuna": "Villarrica",
+  "region": "Región de la Araucanía",
+  "region_codigo": "09",
+  "tipo": "LE",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2025-05-23",
+  "fecha_cierre": "2025-06-06",
+  "fecha_adjudicacion": "2025-06-24",
+  "monto_estimado_total": 45367209.0,
+  "monto_estimado_visible": true,
+  "numero_oferentes_declarado": "4",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=3921-16-LE25",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2025-5.zip",
+  "archivo_mensual": "lic_2025-5.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "obra-civil",
+  "numero_en_kit": 416,
+  "lineas": 3,
+  "ofertas": [
+    {
+      "archivo": "cot-1-constructora-mendoza-spa.xlsx",
+      "oferente": "CONSTRUCTORA MENDOZA SPA",
+      "rut": "77.984.358-0",
+      "persona_natural_o_eirl": false,
+      "fecha_envio": "2025-06-06",
+      "nombre_oferta": "MEJORAMIENTO INFRAESTRUCTURA CENTRO DE SALUD DSM V",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 3,
+      "lineas_licitacion": 3,
+      "total_ofertado": 34455198.0,
+      "lineas_adjudicadas": [
+        "1"
+      ]
+    },
+    {
+      "archivo": "cot-2-persona-1.csv",
+      "oferente": "Oferente persona natural 1",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural_o_eirl": true,
+      "fecha_envio": "2025-06-04",
+      "nombre_oferta": "",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 3,
+      "lineas_licitacion": 3,
+      "total_ofertado": 37701898.0,
+      "lineas_adjudicadas": [
+        "2",
+        "3"
+      ]
+    },
+    {
+      "archivo": "cot-3-sau-construcciones-spa.xlsx",
+      "oferente": "SAU CONSTRUCCIONES SPA",
+      "rut": "76.713.982-9",
+      "persona_natural_o_eirl": false,
+      "fecha_envio": "2025-06-06",
+      "nombre_oferta": "MEJORAMIENTO INFRAESTRUCTURA CENTRO DE SALUD DSM V",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 3,
+      "lineas_licitacion": 3,
+      "total_ofertado": 34053540.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-4-zconstrucciones-spa.csv",
+      "oferente": "ZCONSTRUCCIONES SPA",
+      "rut": "77.810.196-3",
+      "persona_natural_o_eirl": false,
+      "fecha_envio": "2025-06-06",
+      "nombre_oferta": "MEJORAMIENTO INFRAESTRUCTURA CENTRO DE SALUD DSM V",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 3,
+      "lineas_licitacion": 3,
+      "total_ofertado": 33743039.53,
+      "lineas_adjudicadas": []
+    }
+  ],
+  "adjudicados": [
+    "CONSTRUCTORA MENDOZA SPA",
+    "Oferente persona natural 1"
+  ],
+  "personas_naturales_anonimizadas": 1
+}

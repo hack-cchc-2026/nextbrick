@@ -1,0 +1,234 @@
+{
+ "3520-3-LE25": {
+  "corto": "Agua potable rural a precio unitario: 31 partidas (excavación, PVC, bombas, casetas), 5 oferentes",
+  "resumen": "Convenio de suministro de mano de obra para proyectos de agua potable rural en Dalcahue (Chiloé): excavación de zanjas, tendido de PVC hidráulico, instalación hidráulica y eléctrica de bombas, casetas. 31 partidas con unidad (ml, m2, un) y cantidad 1: son precios unitarios. Adjudicación repartida por línea entre 5 oferentes; dos ofertas parciales.",
+  "ofertas": {
+   "cot-1-comercializadora-inmobiliari.xlsx": "Total 0.80x la mediana de las completas; línea 22 a 3.00x la mediana de esa línea; adjudicada en 6 línea(s).",
+   "cot-2-horizonte-integral-spa.csv": "Oferta 9 de 31 líneas; línea 23 a 0.28x la mediana de esa línea; adjudicada en 2 línea(s).",
+   "cot-3-persona-1.xlsx": "Total 1.00x la mediana de las completas; línea 11 a 8.33x la mediana de esa línea; adjudicada en 10 línea(s).",
+   "cot-4-rakahue-construcciones-spa.csv": "Total 1.72x la mediana de las completas; línea 17 a 5.45x la mediana de esa línea; adjudicada en 2 línea(s).",
+   "cot-5-servicios-nazareno-spa.xlsx": "Oferta 24 de 31 líneas; línea 27 a 0.11x la mediana de esa línea; adjudicada en 11 línea(s)."
+  }
+ },
+ "3519-3-LE25": {
+  "corto": "127 partidas de mano de obra y solo una oferta completa: omisiones masivas",
+  "resumen": "Convenio de suministro de trabajos de mano de obra (Dalcahue): carpintería, ventanas de aluminio, sala de baño, tableros eléctricos, conexión de agua. 127 partidas a precio unitario. Solo un oferente cotiza todo; los demás cotizan entre 18 y 115 líneas, y hay P.U. hasta 75 veces la mediana. Mucha persona natural (maestros), anonimizados.",
+  "ofertas": {
+   "cot-1-horizonte-integral-spa.xlsx": "Oferta 53 de 127 líneas; adjudicada en 10 línea(s).",
+   "cot-2-persona-1.csv": "Total 1.00x la mediana de las completas; adjudicada en 48 línea(s).",
+   "cot-3-persona-2.xlsx": "Oferta 78 de 127 líneas; línea 69 a 75.00x la mediana de esa línea; adjudicada en 36 línea(s).",
+   "cot-4-persona-3.csv": "Oferta 85 de 127 líneas; línea 36 a 8.00x la mediana de esa línea; adjudicada en 14 línea(s).",
+   "cot-5-persona-4.xlsx": "Oferta 18 de 127 líneas; línea 104 a 0.36x la mediana de esa línea; adjudicada en 7 línea(s).",
+   "cot-6-persona-5.csv": "Oferta 37 de 127 líneas; línea 107 a 0.30x la mediana de esa línea; adjudicada en 12 línea(s).",
+   "cot-7-servicios-y-construcciones-u.xlsx": "Oferta 115 de 127 líneas; línea 54 a 24.00x la mediana de esa línea."
+  }
+ },
+ "2409-164-LE25": {
+  "corto": "Climatización: aire acondicionado en 9 escuelas, 11 oferentes",
+  "resumen": "Suministro e instalación de equipos de aire acondicionado en 9 escuelas de Los Ángeles, una línea global por escuela. 11 oferentes, 9 con oferta completa y totales parejos (0,6x a 1,3x la mediana). En la línea 8 tres ofertas cobran ~5 % de la mediana: sospecha de partida mal entendida.",
+  "ofertas": {
+   "cot-1-comercial-jbm-spa.xlsx": "Total 0.99x la mediana de las completas; adjudicada en 2 línea(s).",
+   "cot-2-eirl-1.csv": "Total 0.70x la mediana de las completas; línea 8 a 0.06x la mediana de esa línea.",
+   "cot-3-eirl-2.xlsx": "Total 1.00x la mediana de las completas; adjudicada en 5 línea(s).",
+   "cot-4-group-espacio-clima-spa.csv": "Oferta 8 de 9 líneas; adjudicada en 2 línea(s).",
+   "cot-5-h-y-p-refrigeracion-spa.xlsx": "Total 0.70x la mediana de las completas; línea 8 a 0.06x la mediana de esa línea.",
+   "cot-6-ingenieria-y-construccion-pa.csv": "Total 1.17x la mediana de las completas.",
+   "cot-7-persona-1.xlsx": "Total 1.04x la mediana de las completas.",
+   "cot-8-pellet-energy-spa.csv": "Oferta 8 de 9 líneas.",
+   "cot-9-servicios-industriales-integ.xlsx": "Total 1.15x la mediana de las completas.",
+   "cot-10-sociedad-ingenieria-y-manten.csv": "Total 0.59x la mediana de las completas; línea 8 a 0.05x la mediana de esa línea.",
+   "cot-11-tb-servicios-integrales-spa.xlsx": "Total 1.30x la mediana de las completas."
+  }
+ },
+ "3212-9-LQ25": {
+  "corto": "Mantención de inmuebles por especialidad (gasfitería, hojalatería, pintura…), $209 millones",
+  "resumen": "Contrato de suministro de mantención y reparación de inmuebles municipales de Collipulli, una línea por especialidad (gasfitería, hojalatería, carpintería, hormigones, pintura, estructuras metálicas…). 3 oferentes, solo 1 completo; adjudicación repartida.",
+  "ofertas": {
+   "cot-1-constructora-feval-spa.xlsx": "Total 1.00x la mediana de las completas.",
+   "cot-2-constructora-ingeconst-limit.csv": "Oferta 6 de 9 líneas; adjudicada en 5 línea(s).",
+   "cot-3-persona-1.xlsx": "Oferta 1 de 9 líneas; adjudicada en 1 línea(s)."
+  }
+ },
+ "2332-162-LE24": {
+  "corto": "Edificación menor (box vacunatorio) con una oferta de $1 por línea",
+  "resumen": "Restauración y habilitación de un box vacunatorio en Puerto Montt: obras de infraestructura más muebles clínicos (escritorio, mueble con lavamanos, mueble con camilla). 3 ofertas completas y parejas (±2 %) y una de persona natural con $1 en todas las líneas (el precio real estaría en el anexo, que no es público sin reCAPTCHA).",
+  "ofertas": {
+   "cot-1-constructora-caicaen-limitad.xlsx": "Total 1.02x la mediana de las completas; adjudicada en 7 línea(s).",
+   "cot-2-inmobiliaria-cygnus-spa.csv": "Total 0.99x la mediana de las completas.",
+   "cot-3-persona-1.xlsx": "Total 0.00x la mediana de las completas; línea 1 a 0.00x la mediana de esa línea.",
+   "cot-4-risba-spa.csv": "Total 1.01x la mediana de las completas."
+  }
+ },
+ "2332-192-LE24": {
+  "corto": "Box clínico de posta rural: obras interiores y equipamiento, una oferta parcial",
+  "resumen": "Restauración de un box clínico de posta de salud rural (Puerto Montt): obras interiores, muebles, silla, jabonera, toallero. Dos constructoras completas y un distribuidor ortopédico que solo cotiza 3 muebles.",
+  "ofertas": {
+   "cot-1-comercial-y-distribuidora-or.xlsx": "Oferta 3 de 6 líneas; línea 3 a 0.43x la mediana de esa línea.",
+   "cot-2-constructora-caicaen-limitad.csv": "Total 0.92x la mediana de las completas; adjudicada en 6 línea(s).",
+   "cot-3-volcano-construcciones-spa.xlsx": "Total 1.08x la mediana de las completas."
+  }
+ },
+ "630424-8-LE25": {
+  "corto": "Calefacción: mantención de calderas en escuelas rurales, con P.U. de $1",
+  "resumen": "Reparación y mantención de calderas (leña y petróleo) con red de radiadores en escuelas de Lago Ranco. Una empresa pone $1 en todas las líneas y otra en varias: en el portal el precio real va en el formulario adjunto. Buen caso para «precio simbólico o no informado». Las tres quedaron adjudicadas (contrato de suministro).",
+  "ofertas": {
+   "cot-1-inversiones-2em-spa.xlsx": "Total 1.00x la mediana de las completas; adjudicada en 7 línea(s).",
+   "cot-2-persona-1.csv": "Total 1.97x la mediana de las completas; línea 1 a 1386555.00x la mediana de esa línea; adjudicada en 7 línea(s).",
+   "cot-3-surclima-spa.xlsx": "Total 0.00x la mediana de las completas; línea 3 a 0.00x la mediana de esa línea; adjudicada en 7 línea(s)."
+  }
+ },
+ "2281-313-L124": {
+  "corto": "Eléctricas: luces ornamentales en 6 puntos de Valdivia, 5 ofertas completas",
+  "resumen": "Instalación de luces ornamentales en 6 espacios públicos de Valdivia. 5 ofertas completas con totales entre 0,74x y 1,34x la mediana: caso limpio de comparación entre oferentes.",
+  "ofertas": {
+   "cot-1-anmani-servicios-spa.xlsx": "Total 0.96x la mediana de las completas.",
+   "cot-2-ciclo-construccion-spa.csv": "Total 1.00x la mediana de las completas; adjudicada en 6 línea(s).",
+   "cot-3-eirl-1.xlsx": "Total 1.03x la mediana de las completas.",
+   "cot-4-gescom-ingenieria-y-gestion-.csv": "Total 1.34x la mediana de las completas.",
+   "cot-5-persona-1.xlsx": "Total 0.74x la mediana de las completas."
+  }
+ },
+ "4457-41-L125": {
+  "corto": "Muebles clínicos y lavadero para posta (Hualqui), 4 ofertas completas",
+  "resumen": "Confección de muebles a medida, reposición de puertas e instalación de lavadero con grifería en la posta Quilacoya y el SAPU de Hualqui. 4 ofertas completas; la adjudicada en una línea casi duplica la mediana en total.",
+  "ofertas": {
+   "cot-1-eirl-1.xlsx": "Total 1.03x la mediana de las completas; línea 4 a 0.30x la mediana de esa línea; adjudicada en 2 línea(s).",
+   "cot-2-gp-ingenieria-limitada.csv": "Total 0.93x la mediana de las completas.",
+   "cot-3-persona-1.xlsx": "Total 0.97x la mediana de las completas; línea 5 a 0.44x la mediana de esa línea.",
+   "cot-4-sociedad-orion-spa.csv": "Total 1.89x la mediana de las completas; línea 5 a 2.12x la mediana de esa línea; adjudicada en 1 línea(s)."
+  }
+ },
+ "2363-20-LE24": {
+  "corto": "Mantención de edificios por especialidad (Punta Arenas), una oferta de $1",
+  "resumen": "Reparaciones y mantenimiento de edificios municipales de Punta Arenas en 4 líneas por especialidad (agua y gas, revestimientos y pintura, electricidad, cerrajería). Una oferta a $1 por línea y otra casi 3 veces la mediana.",
+  "ofertas": {
+   "cot-1-constructora-imperio-spa.xlsx": "Total 0.96x la mediana de las completas; adjudicada en 4 línea(s).",
+   "cot-2-persona-1.csv": "Total 2.83x la mediana de las completas; línea 3 a 4.12x la mediana de esa línea.",
+   "cot-3-persona-2.xlsx": "Total 1.04x la mediana de las completas.",
+   "cot-4-r-a-ingenieria-spa.csv": "Total 0.00x la mediana de las completas; línea 4 a 0.00x la mediana de esa línea."
+  }
+ },
+ "2348-40-LP25": {
+  "corto": "Servicios eléctricos y de mantención por cantidad (Punta Arenas), P.U. de $1",
+  "resumen": "Contratación de servicios y suministros diversos (luminarias, circuitos eléctricos, cerrajería, aire acondicionado, bajadas de agua) en Punta Arenas. Cantidades reales (13, 56, 22…). Dos oferentes ponen $1 de P.U.: el precio está en el anexo; el tercero sí declara P.U. pero solo en 2 líneas.",
+  "ofertas": {
+   "cot-1-eirl-1.xlsx": "Total 1.00x la mediana de las completas.",
+   "cot-2-hyc-patagonia-group-spa.csv": "Total 1.00x la mediana de las completas; adjudicada en 6 línea(s).",
+   "cot-3-soluciones-integrales-spynet.xlsx": "Oferta 2 de 6 líneas; línea 2 a 79691.00x la mediana de esa línea."
+  }
+ },
+ "691944-1-LE25": {
+  "corto": "Materiales eléctricos: 68 líneas, 6 ofertas completas, P.U. de hasta 55x",
+  "resumen": "Adquisición de insumos eléctricos (tubería EMT, cajas, barras de cobre, cables) de la Municipalidad de Curanilahue. 6 ofertas completas con dispersión de P.U. enorme (0,03x a 55x la mediana en alguna línea): bueno para precio fuera de rango entre oferentes.",
+  "ofertas": {
+   "cot-1-construcciones-y-servicios-l.xlsx": "Total 1.51x la mediana de las completas; línea 25 a 42.67x la mediana de esa línea.",
+   "cot-2-eirl-1.csv": "Total 1.17x la mediana de las completas; línea 24 a 2.24x la mediana de esa línea.",
+   "cot-3-inversiones-sur-limitada.xlsx": "Total 0.99x la mediana de las completas; línea 25 a 55.77x la mediana de esa línea.",
+   "cot-4-la-solucion-spa.csv": "Total 1.01x la mediana de las completas; línea 7 a 16.78x la mediana de esa línea.",
+   "cot-5-mosil-limitada.xlsx": "Total 0.72x la mediana de las completas; línea 30 a 0.03x la mediana de esa línea.",
+   "cot-6-persona-1.csv": "Total 0.67x la mediana de las completas; línea 54 a 26.63x la mediana de esa línea; adjudicada en 68 línea(s)."
+  }
+ },
+ "2324-379-L124": {
+  "corto": "Materiales para reparar una sede social: 62 líneas, 3 oferentes",
+  "resumen": "Materiales para la reparación de una sede social (Puerto Montt): canaletas, puertas, marcos, bisagras, herramientas. 62 líneas; dos ferreterías omiten 4 a 12 líneas y una cotiza todo; adjudicación repartida.",
+  "ofertas": {
+   "cot-1-ferreterias-weitzler-s-a.xlsx": "Oferta 50 de 62 líneas; línea 48 a 2.13x la mediana de esa línea; adjudicada en 37 línea(s).",
+   "cot-2-harro-ingenieria-consultores.csv": "Oferta 58 de 62 líneas; línea 19 a 2.15x la mediana de esa línea; adjudicada en 25 línea(s).",
+   "cot-3-issocom-spa.xlsx": "Total 1.00x la mediana de las completas; línea 61 a 15.54x la mediana de esa línea."
+  }
+ },
+ "3017-63-LE25": {
+  "corto": "Materiales y arriendo de maquinaria para un PMU (Lota): 161 líneas",
+  "resumen": "Materiales de construcción y arriendo de maquinaria para un proyecto PMU-E de Lota. 161 líneas y 6 ofertas completas. Una oferta (MACOV) suma solo 8 % de la mediana: líneas con P.U. absurdamente bajos o cantidades distintas. Adjudicada completa a una sola empresa.",
+  "ofertas": {
+   "cot-1-comercializadora-nuevo-dia-s.xlsx": "Total 1.25x la mediana de las completas; línea 66 a 8.01x la mediana de esa línea.",
+   "cot-2-eirl-1.csv": "Oferta 1 de 161 líneas.",
+   "cot-3-macov-spa.xlsx": "Total 0.08x la mediana de las completas; línea 119 a 2.82x la mediana de esa línea.",
+   "cot-4-mosil-limitada.csv": "Total 0.95x la mediana de las completas; línea 57 a 3.32x la mediana de esa línea.",
+   "cot-5-multicomercial-chillan-limit.xlsx": "Total 1.30x la mediana de las completas; línea 71 a 9.24x la mediana de esa línea.",
+   "cot-6-osan-spa.csv": "Total 1.05x la mediana de las completas; línea 71 a 6.25x la mediana de esa línea; adjudicada en 161 línea(s).",
+   "cot-7-persona-1.xlsx": "Total 0.95x la mediana de las completas; línea 132 a 5.94x la mediana de esa línea."
+  }
+ },
+ "5041-22-LE24": {
+  "corto": "Materiales de construcción para habitabilidad (Quillón): 99 líneas, 5 completas",
+  "resumen": "Materiales de construcción del programa de mejoramiento de viviendas (PMHM) de Quillón: cemento, áridos, alambre, electrodos, maderas… 99 líneas con cantidades reales; 5 ofertas completas muy parejas en total, con líneas a 9x la mediana.",
+  "ofertas": {
+   "cot-1-em-co-spa.xlsx": "Total 1.01x la mediana de las completas; línea 24 a 4.07x la mediana de esa línea.",
+   "cot-2-eirl-1.csv": "Total 1.18x la mediana de las completas; línea 83 a 9.55x la mediana de esa línea.",
+   "cot-3-ferreteria-el-maestro-constr.xlsx": "Oferta 1 de 99 líneas; línea 1 a 0.00x la mediana de esa línea.",
+   "cot-4-ferreteria-multicomercial-lt.csv": "Total 1.00x la mediana de las completas; línea 55 a 2.37x la mediana de esa línea.",
+   "cot-5-mosil-limitada.xlsx": "Total 0.99x la mediana de las completas; línea 2 a 2.38x la mediana de esa línea; adjudicada en 99 línea(s).",
+   "cot-6-persona-1.csv": "Total 1.00x la mediana de las completas; línea 83 a 9.37x la mediana de esa línea.",
+   "cot-7-punto-constructor-spa.xlsx": "Oferta 1 de 99 líneas; línea 1 a 0.00x la mediana de esa línea."
+  }
+ },
+ "3921-16-LE25": {
+  "corto": "Mejoras en 3 CESFAM (Villarrica), 4 ofertas completas y muy parejas",
+  "resumen": "Mejoramiento de infraestructura en tres centros de salud de Villarrica (esterilización, puertas, ventanas, baños, luminarias), una línea global por centro. 4 ofertas completas a ±10 % de la mediana.",
+  "ofertas": {
+   "cot-1-constructora-mendoza-spa.xlsx": "Total 1.01x la mediana de las completas; adjudicada en 1 línea(s).",
+   "cot-2-persona-1.csv": "Total 1.10x la mediana de las completas; adjudicada en 2 línea(s).",
+   "cot-3-sau-construcciones-spa.xlsx": "Total 0.99x la mediana de las completas.",
+   "cot-4-zconstrucciones-spa.csv": "Total 0.99x la mediana de las completas."
+  }
+ },
+ "3870-16-LE24": {
+  "corto": "Eléctrica y climatización en 3 escuelas (Pemuco), 2 ofertas",
+  "resumen": "Mejoramiento de sistema eléctrico y climatización en tres escuelas de Pemuco, una línea global por escuela. Dos ofertas a ±1 %.",
+  "ofertas": {
+   "cot-1-constructora-macrid-spa.xlsx": "Total 1.01x la mediana de las completas; adjudicada en 3 línea(s).",
+   "cot-2-ingenieria-y-construcciones-.csv": "Total 0.99x la mediana de las completas."
+  }
+ },
+ "2409-125-LP25": {
+  "corto": "Climatización en 3 establecimientos, $289 millones, una oferta parcial",
+  "resumen": "Mejoramiento del sistema de climatización en tres establecimientos educacionales de Los Ángeles, una línea global por establecimiento. Dos ofertas completas casi idénticas en total y una empresa individual que solo oferta una línea.",
+  "ofertas": {
+   "cot-1-eirl-1.xlsx": "Oferta 1 de 3 líneas.",
+   "cot-2-ingenieria-y-construccion-pa.csv": "Total 1.00x la mediana de las completas; adjudicada en 1 línea(s).",
+   "cot-3-sociedad-de-ventas-y-servici.xlsx": "Total 1.00x la mediana de las completas; adjudicada en 2 línea(s)."
+  }
+ },
+ "2910-75-LE24": {
+  "corto": "Obras menores en CESFAM (Futrono), 2 ofertas",
+  "resumen": "Cierre de hall de acceso, reparación de frontis y techo cortafuego para estanque de petróleo en el CESFAM de Futrono. Dos ofertas completas a ±4 %.",
+  "ofertas": {
+   "cot-1-cima-spa.xlsx": "Total 0.96x la mediana de las completas; adjudicada en 3 línea(s).",
+   "cot-2-construcciones-fegobra-spa.csv": "Total 1.04x la mediana de las completas."
+  }
+ },
+ "3143-10-LE25": {
+  "corto": "Obras menores a precio unitario, 18 oferentes que no entendieron la unidad igual",
+  "resumen": "Contrato de suministro de obras menores 2025 de Lago Ranco (DAEM, municipalidad, salud). La línea es «1 unidad» pero unos cotizan el valor hora (~$13.000) y otros el contrato completo (hasta $89 millones): totales de 0,7x a 2.000x la mediana. Caso extremo para unidad mal interpretada.",
+  "ofertas": {
+   "cot-1-2p-ingenieria-y-construccion.xlsx": "Oferta 1 de 3 líneas; línea 1 a 4160.94x la mediana de esa línea.",
+   "cot-2-constructora-del-caulle-spa.csv": "Total 0.83x la mediana de las completas; adjudicada en 3 línea(s).",
+   "cot-3-constructora-e-inmobiliaria-.xlsx": "Total 0.87x la mediana de las completas; adjudicada en 3 línea(s).",
+   "cot-4-control-de-plagas-kako-rat-s.csv": "Oferta 1 de 3 líneas; línea 3 a 36.71x la mediana de esa línea.",
+   "cot-5-eirl-1.xlsx": "Total 66.67x la mediana de las completas; línea 2 a 54.79x la mediana de esa línea; adjudicada en 3 línea(s).",
+   "cot-6-eirl-2.csv": "Total 0.87x la mediana de las completas; adjudicada en 3 línea(s).",
+   "cot-7-eirl-3.xlsx": "Total 32.24x la mediana de las completas; línea 2 a 26.50x la mediana de esa línea.",
+   "cot-8-eirl-4.csv": "Total 1034.09x la mediana de las completas; línea 2 a 849.94x la mediana de esa línea.",
+   "cot-9-eirl-5.xlsx": "Total 2002.05x la mediana de las completas; línea 2 a 1883.31x la mediana de esa línea.",
+   "cot-10-felec-spa.csv": "Total 0.74x la mediana de las completas; adjudicada en 3 línea(s).",
+   "cot-11-persona-1.xlsx": "Oferta 2 de 3 líneas; línea 2 a 36.16x la mediana de esa línea; adjudicada en 2 línea(s).",
+   "cot-12-persona-2.csv": "Total 1.43x la mediana de las completas; adjudicada en 3 línea(s).",
+   "cot-13-persona-3.xlsx": "Total 0.90x la mediana de las completas.",
+   "cot-14-persona-4.csv": "Oferta 1 de 3 líneas; línea 1 a 2391.19x la mediana de esa línea.",
+   "cot-15-persona-5.xlsx": "Total 1.00x la mediana de las completas; adjudicada en 3 línea(s).",
+   "cot-16-persona-6.csv": "Total 1.00x la mediana de las completas.",
+   "cot-17-persona-7.xlsx": "Total 2.33x la mediana de las completas.",
+   "cot-18-servi-lafquen-spa.csv": "Oferta 1 de 3 líneas; línea 1 a 0.00x la mediana de esa línea."
+  }
+ },
+ "4457-87-L124": {
+  "corto": "Aleros, vidrios y techumbre (Hualqui), una oferta incompleta",
+  "resumen": "Fabricación e instalación de aleros, vidrios de protección y techumbre para módulos clínicos en Hualqui. Dos oferentes; uno omite la techumbre.",
+  "ofertas": {
+   "cot-1-arcaya-spa.xlsx": "Oferta 2 de 3 líneas.",
+   "cot-2-eirl-1.csv": "Total 1.00x la mediana de las completas; adjudicada en 3 línea(s)."
+  }
+ }
+}

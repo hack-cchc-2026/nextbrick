@@ -1,0 +1,61 @@
+{
+  "id_licitacion": "2910-75-LE24",
+  "nombre": "SERVICIOS DE CONSTRUCCION",
+  "organismo": "I MUNICIPALIDAD DE FUTRONO",
+  "unidad_compra": "Departamento de Salud",
+  "comuna": "Futrono",
+  "region": "Región de Los Ríos",
+  "region_codigo": "14",
+  "tipo": "LE",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2024-11-11",
+  "fecha_cierre": "2024-11-21",
+  "fecha_adjudicacion": "2024-12-02",
+  "monto_estimado_total": 20103257.0,
+  "monto_estimado_visible": false,
+  "numero_oferentes_declarado": "2",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=2910-75-LE24",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2024-11.zip",
+  "archivo_mensual": "lic_2024-11.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "obra-civil",
+  "numero_en_kit": 419,
+  "lineas": 3,
+  "ofertas": [
+    {
+      "archivo": "cot-1-cima-spa.xlsx",
+      "oferente": "CIMA SPA",
+      "rut": "77.943.521-0",
+      "persona_natural_o_eirl": false,
+      "fecha_envio": "2024-11-21",
+      "nombre_oferta": "SERVICIOS DE CONSTRUCCION",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 3,
+      "lineas_licitacion": 3,
+      "total_ofertado": 15212600.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    {
+      "archivo": "cot-2-construcciones-fegobra-spa.csv",
+      "oferente": "CONSTRUCCIONES FEGOBRA SPA",
+      "rut": "77.781.801-5",
+      "persona_natural_o_eirl": false,
+      "fecha_envio": "2024-11-18",
+      "nombre_oferta": "SERVICIOS DE CONSTRUCCION",
+      "estado_oferta": "Rechazada",
+      "lineas_ofertadas": 3,
+      "lineas_licitacion": 3,
+      "total_ofertado": 16420586.0,
+      "lineas_adjudicadas": []
+    }
+  ],
+  "adjudicados": [
+    "CIMA SPA"
+  ],
+  "personas_naturales_anonimizadas": 0
+}

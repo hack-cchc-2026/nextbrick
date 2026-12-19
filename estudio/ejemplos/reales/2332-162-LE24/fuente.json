@@ -1,0 +1,91 @@
+{
+  "id_licitacion": "2332-162-LE24",
+  "nombre": "RESTAURACION Y HABILITACION BOX VACUNATORIO ANGELM",
+  "organismo": "I MUNICIPALIDAD DE PUERTO MONTT",
+  "unidad_compra": "Oficina de Adquisiciones del Departamento de Salud",
+  "comuna": "Puerto Montt",
+  "region": "Región de los Lagos",
+  "region_codigo": "10",
+  "tipo": "LE",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2024-10-03",
+  "fecha_cierre": "2024-10-15",
+  "fecha_adjudicacion": "2024-11-12",
+  "monto_estimado_total": 13100000.0,
+  "monto_estimado_visible": false,
+  "numero_oferentes_declarado": "4",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=2332-162-LE24",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2024-10.zip",
+  "archivo_mensual": "lic_2024-10.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "obra-civil",
+  "numero_en_kit": 405,
+  "lineas": 7,
+  "ofertas": [
+    {
+      "archivo": "cot-1-constructora-caicaen-limitad.xlsx",
+      "oferente": "CONSTRUCTORA CAICAEN LIMITADA",
+      "rut": "77.569.304-5",
+      "persona_natural_o_eirl": false,
+      "fecha_envio": "2024-10-15",
+      "nombre_oferta": "RESTAURACION Y HABILITACION BOX VACUNATORIO ANGELMO",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 7,
+      "lineas_licitacion": 7,
+      "total_ofertado": 10500000.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ]
+    },
+    {
+      "archivo": "cot-2-inmobiliaria-cygnus-spa.csv",
+      "oferente": "INMOBILIARIA CYGNUS SPA",
+      "rut": "77.360.633-1",
+      "persona_natural_o_eirl": false,
+      "fecha_envio": "2024-10-15",
+      "nombre_oferta": "RESTAURACION Y HABILITACION BOX VACUNATORIO ANGELMO",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 7,
+      "lineas_licitacion": 7,
+      "total_ofertado": 10171200.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-3-persona-1.xlsx",
+      "oferente": "Oferente persona natural 1",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural_o_eirl": true,
+      "fecha_envio": "2024-10-13",
+      "nombre_oferta": "",
+      "estado_oferta": "Rechazada",
+      "lineas_ofertadas": 7,
+      "lineas_licitacion": 7,
+      "total_ofertado": 8.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-4-risba-spa.csv",
+      "oferente": "RISBA SPA",
+      "rut": "77.129.671-8",
+      "persona_natural_o_eirl": false,
+      "fecha_envio": "2024-10-15",
+      "nombre_oferta": "RESTAURACION Y HABILITACION BOX VACUNATORIO ANGELMO",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 7,
+      "lineas_licitacion": 7,
+      "total_ofertado": 10373461.0,
+      "lineas_adjudicadas": []
+    }
+  ],
+  "adjudicados": [
+    "CONSTRUCTORA CAICAEN LIMITADA"
+  ],
+  "personas_naturales_anonimizadas": 1
+}

@@ -1,0 +1,61 @@
+{
+  "id_licitacion": "4457-87-L124",
+  "nombre": "ADQUISICION, FABRICACION E INSTALACION DE ALEROS PARA EXTERIOR, VIDRIOS PARA MÓDULOS DE TRABAJO Y TECHUMBRE PARA EXTERIOR.",
+  "organismo": "I MUNICIPALIDAD DE HUALQUI",
+  "unidad_compra": "Direccion de Salud",
+  "comuna": "Hualqui",
+  "region": "Región del Biobío",
+  "region_codigo": "08",
+  "tipo": "L1",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2024-10-07",
+  "fecha_cierre": "2024-10-14",
+  "fecha_adjudicacion": "2024-10-18",
+  "monto_estimado_total": 5300000.0,
+  "monto_estimado_visible": true,
+  "numero_oferentes_declarado": "2",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=4457-87-L124",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2024-10.zip",
+  "archivo_mensual": "lic_2024-10.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "obra-civil",
+  "numero_en_kit": 421,
+  "lineas": 3,
+  "ofertas": [
+    {
+      "archivo": "cot-1-arcaya-spa.xlsx",
+      "oferente": "ARCAYA SPA",
+      "rut": "76.988.781-4",
+      "persona_natural_o_eirl": false,
+      "fecha_envio": "2024-10-14",
+      "nombre_oferta": "ARCAYA SPA",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 2,
+      "lineas_licitacion": 3,
+      "total_ofertado": 3069790.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-2-eirl-1.csv",
+      "oferente": "Empresa individual 1",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural_o_eirl": true,
+      "fecha_envio": "2024-10-14",
+      "nombre_oferta": "",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 3,
+      "lineas_licitacion": 3,
+      "total_ofertado": 4258938.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3"
+      ]
+    }
+  ],
+  "adjudicados": [
+    "Empresa individual 1"
+  ],
+  "personas_naturales_anonimizadas": 1
+}

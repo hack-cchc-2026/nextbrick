@@ -1,0 +1,416 @@
+{
+  "id_licitacion": "3212-9-LQ25",
+  "fecha_prueba": "2026-12-19T12:29:31",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.02,
+    "agregadas": 7,
+    "actualizadas": 0,
+    "dudosas": 2
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.02,
+    "id_local": "contrato-suministro-servicio-de-mantencion-y-rep-5d05fb",
+    "partidas": 7,
+    "partidas_dudosas": 2,
+    "lineas_itemizado": 9
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-constructora-feval-spa.xlsx",
+      "oferente": "CONSTRUCTORA FEVAL SPA",
+      "http": 200,
+      "segundos": 0.07,
+      "lineas_en_archivo": 9,
+      "total_en_archivo": 9.0,
+      "partidas_leidas": 9,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 2
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "CONSTRUCTORA FEVAL SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "LINEA N°4, SERVICIOS DE HORMIGONES Y PREFABRICADO DE HORMIGÓN,SEGUN DETALLE ANEXO TECNICO D,DE LAS BASES ADMINISTRATIVAS ADJUNTAS.",
+          "fila": 11
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "CONSTRUCTORA FEVAL SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "LINEA N°6, SERVICIOS DE ESTRUCTURAS METALICAS Y ALUMINIO SEGUN DETALLE ANEXO TECNICO F, DE LAS BASES ADMINISTRATIVAS ADJUNTAS.",
+          "fila": 13
+        }
+      ]
+    },
+    {
+      "archivo": "cot-2-constructora-ingeconst-limit.csv",
+      "oferente": "CONSTRUCTORA INGECONST LIMITADA",
+      "http": 200,
+      "segundos": 0.06,
+      "lineas_en_archivo": 6,
+      "total_en_archivo": 6.0,
+      "partidas_leidas": 6,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 1,
+        "omision": 2
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "CONSTRUCTORA INGECONST LIMITADA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "LINEA N°6, SERVICIOS DE ESTRUCTURAS METALICAS Y ALUMINIO SEGUN DETALLE ANEXO TECNICO F, DE LAS BASES ADMINISTRATIVAS ADJUNTAS.",
+          "fila": 7
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L404-007",
+          "oferente": "CONSTRUCTORA INGECONST LIMITADA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L404-009",
+          "oferente": "CONSTRUCTORA INGECONST LIMITADA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-3-persona-1.xlsx",
+      "oferente": "Oferente persona natural 1",
+      "http": 200,
+      "segundos": 0.06,
+      "lineas_en_archivo": 1,
+      "total_en_archivo": 1.0,
+      "partidas_leidas": 1,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 6
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L404-001",
+          "oferente": "Oferente persona natural 1",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L404-002",
+          "oferente": "Oferente persona natural 1",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L404-003",
+          "oferente": "Oferente persona natural 1",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L404-005",
+          "oferente": "Oferente persona natural 1",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L404-008",
+          "oferente": "Oferente persona natural 1",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L404-009",
+          "oferente": "Oferente persona natural 1",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    }
+  ],
+  "hallazgos": {
+    "total": 13,
+    "por_tipo": {
+      "codigo_dudoso": 5,
+      "omision": 8
+    },
+    "por_oferente": {
+      "CONSTRUCTORA FEVAL SPA": {
+        "codigo_dudoso": 2
+      },
+      "CONSTRUCTORA INGECONST LIMITADA": {
+        "codigo_dudoso": 1,
+        "omision": 2
+      },
+      "Oferente persona natural 1": {
+        "omision": 6
+      },
+      "Itemizado del estudio": {
+        "codigo_dudoso": 2
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "CONSTRUCTORA FEVAL SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "LINEA N°4, SERVICIOS DE HORMIGONES Y PREFABRICADO DE HORMIGÓN,SEGUN DETALLE ANEXO TECNICO D,DE LAS BASES ADMINISTRATIVAS ADJUNTAS.",
+        "fila": 11
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "CONSTRUCTORA FEVAL SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "LINEA N°6, SERVICIOS DE ESTRUCTURAS METALICAS Y ALUMINIO SEGUN DETALLE ANEXO TECNICO F, DE LAS BASES ADMINISTRATIVAS ADJUNTAS.",
+        "fila": 13
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "CONSTRUCTORA INGECONST LIMITADA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "LINEA N°6, SERVICIOS DE ESTRUCTURAS METALICAS Y ALUMINIO SEGUN DETALLE ANEXO TECNICO F, DE LAS BASES ADMINISTRATIVAS ADJUNTAS.",
+        "fila": 7
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L404-007",
+        "oferente": "CONSTRUCTORA INGECONST LIMITADA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L404-009",
+        "oferente": "CONSTRUCTORA INGECONST LIMITADA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L404-001",
+        "oferente": "Oferente persona natural 1",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L404-002",
+        "oferente": "Oferente persona natural 1",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L404-003",
+        "oferente": "Oferente persona natural 1",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L404-005",
+        "oferente": "Oferente persona natural 1",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L404-008",
+        "oferente": "Oferente persona natural 1",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L404-009",
+        "oferente": "Oferente persona natural 1",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "LINEA N°4, SERVICIOS DE HORMIGONES Y PREFABRICADO DE HORMIGÓN,SEGUN DETALLE ANEXO TECNICO D,DE LAS BASES ADMINISTRATIVAS ADJUNTAS.",
+        "fila": 6
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "LINEA N°6, SERVICIOS DE ESTRUCTURAS METALICAS Y ALUMINIO SEGUN DETALLE ANEXO TECNICO F, DE LAS BASES ADMINISTRATIVAS ADJUNTAS.",
+        "fila": 8
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "Oferente persona natural 1",
+        "oferente_corto": "Oferente persona natural 1",
+        "ofertado": 1,
+        "ajustado": 7,
+        "puntaje": 100,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "CONSTRUCTORA INGECONST LIMITADA",
+        "oferente_corto": "CONSTRUCTORA INGECONST LIMITADA",
+        "ofertado": 6,
+        "ajustado": 8,
+        "puntaje": 57,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 57.1,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 57.1,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "CONSTRUCTORA FEVAL SPA",
+        "oferente_corto": "CONSTRUCTORA FEVAL SPA",
+        "ofertado": 9,
+        "ajustado": 9,
+        "puntaje": 14,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 14.3,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 14.3,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "CONSTRUCTORA FEVAL SPA",
+        "oferente_corto": "CONSTRUCTORA FEVAL SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "CONSTRUCTORA INGECONST LIMITADA",
+        "oferente_corto": "CONSTRUCTORA INGECONST LIMITADA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Oferente persona natural 1",
+        "oferente_corto": "Oferente persona natural 1",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

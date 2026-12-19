@@ -1,0 +1,1023 @@
+{
+  "id_licitacion": "3520-3-LE25",
+  "fecha_prueba": "2026-12-19T12:21:08",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.04,
+    "agregadas": 0,
+    "actualizadas": 26,
+    "dudosas": 5
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.2,
+    "id_local": "convenio-suministro-mano-de-obra-y-proyectos-de-154535",
+    "partidas": 26,
+    "partidas_dudosas": 5,
+    "lineas_itemizado": 31
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-comercializadora-inmobiliari.xlsx",
+      "oferente": "COMERCIALIZADORA, INMOBILIARIA Y ASESORÍAS PUERTO NUEVO SPA",
+      "http": 200,
+      "segundos": 0.3,
+      "lineas_en_archivo": 31,
+      "total_en_archivo": 3022500.0,
+      "partidas_leidas": 31,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 5
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "COMERCIALIZADORA, INMOBILIARIA Y ASESORÍAS PUERTO NUEVO SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "MANO DE OBRA VENDIDA PARA INSTALACIÓN HIDRÁULICA DE BOMBA (INCLUYE INSTALACIÓN DE VÁLVULA DE RETENCIÓN, COPLAS, UNIÓN AMERICANA, NIPLE, VÁLVULA DE COMPUERTA Y TERMINAL)",
+          "fila": 10
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "COMERCIALIZADORA, INMOBILIARIA Y ASESORÍAS PUERTO NUEVO SPA",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "CONSTRUCCIÓN CASETA DE MADERA FORRADA CON ZINC PARA BOMBA DE AGUA (INCLUYE RADIER, TABIQUE, TIJERALES, COSTANERAS Y REVESTIMIENTO EXTERIOR) SOLO MANO DE OBRA",
+          "fila": 13
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "COMERCIALIZADORA, INMOBILIARIA Y ASESORÍAS PUERTO NUEVO SPA",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "TRABAJOS DE MANO DE OBRA VENDIDA EN CONSTRUCCIÓN DE MURO DE CONTENCIÓN DE MADERA CON LUMILLA DE 6\" Y TABLONES DE COIGÜE DE 2X8\". PROFUNDIDAD DE LUMILLAS SOTERRADA IGUAL A ALTURA DE MURO, DISTANCIA ENTRE LUMILLAS 1,8 MET…",
+          "fila": 19
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "COMERCIALIZADORA, INMOBILIARIA Y ASESORÍAS PUERTO NUEVO SPA",
+          "valor": 1,
+          "unidad": "ML",
+          "texto_original": "TRABAJOS DE MANO DE OBRA VENDIDA PARA PROVEER E INSTALAR CERCO PERIMETRAL EN POLINES DE DIÁMETRO 4\" CADA 1,6 METROS CON 6 HEBRAS DE ALAMBRE DE PÚA. INCLUIR PROTECCIÓN DE 0,5 METROS CON CARBONILEO. ALTURA CIERRE DE 1,6 M…",
+          "fila": 20
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "COMERCIALIZADORA, INMOBILIARIA Y ASESORÍAS PUERTO NUEVO SPA",
+          "valor": 1,
+          "unidad": "ML",
+          "texto_original": "SUMINISTRO, TRANSPORTE E INSTALACIÓN DE CANALETA DE HOJALATERÍA 10 CMS DE ANCHO CON ALTURA MÍNIMA DE 5 CMS Y PENDIENTE DE 1%. SE DEBE FIJAR CON SOPORTE METÁLICO CADA 1,5 METROS. HOJALATERIA DEBE CONSIDERAR ANTICORROSIVO…",
+          "fila": 28
+        }
+      ]
+    },
+    {
+      "archivo": "cot-2-horizonte-integral-spa.csv",
+      "oferente": "HORIZONTE INTEGRAL SPA",
+      "http": 200,
+      "segundos": 0.13,
+      "lineas_en_archivo": 9,
+      "total_en_archivo": 268000.0,
+      "partidas_leidas": 9,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 17
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L401-004",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L401-007",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L401-008",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L401-009",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L401-010",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "M2",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L401-011",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L401-017",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "M2",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L401-018",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "M2",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L401-019",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L401-020",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L401-024",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L401-025",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L401-026",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L401-028",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L401-029",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "M2",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L401-030",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L401-031",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-3-persona-1.xlsx",
+      "oferente": "Oferente persona natural 1",
+      "http": 200,
+      "segundos": 0.33,
+      "lineas_en_archivo": 31,
+      "total_en_archivo": 3788000.0,
+      "partidas_leidas": 31,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 5
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 1",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "MANO DE OBRA VENDIDA PARA INSTALACIÓN HIDRÁULICA DE BOMBA (INCLUYE INSTALACIÓN DE VÁLVULA DE RETENCIÓN, COPLAS, UNIÓN AMERICANA, NIPLE, VÁLVULA DE COMPUERTA Y TERMINAL)",
+          "fila": 10
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 1",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "CONSTRUCCIÓN CASETA DE MADERA FORRADA CON ZINC PARA BOMBA DE AGUA (INCLUYE RADIER, TABIQUE, TIJERALES, COSTANERAS Y REVESTIMIENTO EXTERIOR) SOLO MANO DE OBRA",
+          "fila": 13
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 1",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "TRABAJOS DE MANO DE OBRA VENDIDA EN CONSTRUCCIÓN DE MURO DE CONTENCIÓN DE MADERA CON LUMILLA DE 6\" Y TABLONES DE COIGÜE DE 2X8\". PROFUNDIDAD DE LUMILLAS SOTERRADA IGUAL A ALTURA DE MURO, DISTANCIA ENTRE LUMILLAS 1,8 MET…",
+          "fila": 19
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 1",
+          "valor": 1,
+          "unidad": "ML",
+          "texto_original": "TRABAJOS DE MANO DE OBRA VENDIDA PARA PROVEER E INSTALAR CERCO PERIMETRAL EN POLINES DE DIÁMETRO 4\" CADA 1,6 METROS CON 6 HEBRAS DE ALAMBRE DE PÚA. INCLUIR PROTECCIÓN DE 0,5 METROS CON CARBONILEO. ALTURA CIERRE DE 1,6 M…",
+          "fila": 20
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 1",
+          "valor": 1,
+          "unidad": "ML",
+          "texto_original": "SUMINISTRO, TRANSPORTE E INSTALACIÓN DE CANALETA DE HOJALATERÍA 10 CMS DE ANCHO CON ALTURA MÍNIMA DE 5 CMS Y PENDIENTE DE 1%. SE DEBE FIJAR CON SOPORTE METÁLICO CADA 1,5 METROS. HOJALATERIA DEBE CONSIDERAR ANTICORROSIVO…",
+          "fila": 28
+        }
+      ]
+    },
+    {
+      "archivo": "cot-4-rakahue-construcciones-spa.csv",
+      "oferente": "RAKAHUE CONSTRUCCIONES SPA",
+      "http": 200,
+      "segundos": 0.32,
+      "lineas_en_archivo": 31,
+      "total_en_archivo": 6525000.0,
+      "partidas_leidas": 31,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 5
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "RAKAHUE CONSTRUCCIONES SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "MANO DE OBRA VENDIDA PARA INSTALACIÓN HIDRÁULICA DE BOMBA (INCLUYE INSTALACIÓN DE VÁLVULA DE RETENCIÓN, COPLAS, UNIÓN AMERICANA, NIPLE, VÁLVULA DE COMPUERTA Y TERMINAL)",
+          "fila": 5
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "RAKAHUE CONSTRUCCIONES SPA",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "CONSTRUCCIÓN CASETA DE MADERA FORRADA CON ZINC PARA BOMBA DE AGUA (INCLUYE RADIER, TABIQUE, TIJERALES, COSTANERAS Y REVESTIMIENTO EXTERIOR) SOLO MANO DE OBRA",
+          "fila": 8
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "RAKAHUE CONSTRUCCIONES SPA",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "TRABAJOS DE MANO DE OBRA VENDIDA EN CONSTRUCCIÓN DE MURO DE CONTENCIÓN DE MADERA CON LUMILLA DE 6\" Y TABLONES DE COIGÜE DE 2X8\"\". PROFUNDIDAD DE LUMILLAS SOTERRADA IGUAL A ALTURA DE MURO, DISTANCIA ENTRE LUMILLAS 1,8 MET…\"",
+          "fila": 14
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "RAKAHUE CONSTRUCCIONES SPA",
+          "valor": 1,
+          "unidad": "ML",
+          "texto_original": "TRABAJOS DE MANO DE OBRA VENDIDA PARA PROVEER E INSTALAR CERCO PERIMETRAL EN POLINES DE DIÁMETRO 4\" CADA 1,6 METROS CON 6 HEBRAS DE ALAMBRE DE PÚA. INCLUIR PROTECCIÓN DE 0,5 METROS CON CARBONILEO. ALTURA CIERRE DE 1,6 M…\"",
+          "fila": 15
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "RAKAHUE CONSTRUCCIONES SPA",
+          "valor": 1,
+          "unidad": "ML",
+          "texto_original": "SUMINISTRO, TRANSPORTE E INSTALACIÓN DE CANALETA DE HOJALATERÍA 10 CMS DE ANCHO CON ALTURA MÍNIMA DE 5 CMS Y PENDIENTE DE 1%. SE DEBE FIJAR CON SOPORTE METÁLICO CADA 1,5 METROS. HOJALATERIA DEBE CONSIDERAR ANTICORROSIVO…",
+          "fila": 23
+        }
+      ]
+    },
+    {
+      "archivo": "cot-5-servicios-nazareno-spa.xlsx",
+      "oferente": "SERVICIOS NAZARENO SPA",
+      "http": 200,
+      "segundos": 0.38,
+      "lineas_en_archivo": 24,
+      "total_en_archivo": 1023000.0,
+      "partidas_leidas": 24,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 3,
+        "omision": 5
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SERVICIOS NAZARENO SPA",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "CONSTRUCCIÓN CASETA DE MADERA FORRADA CON ZINC PARA BOMBA DE AGUA (INCLUYE RADIER, TABIQUE, TIJERALES, COSTANERAS Y REVESTIMIENTO EXTERIOR) SOLO MANO DE OBRA",
+          "fila": 11
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SERVICIOS NAZARENO SPA",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "TRABAJOS DE MANO DE OBRA VENDIDA EN CONSTRUCCIÓN DE MURO DE CONTENCIÓN DE MADERA CON LUMILLA DE 6\" Y TABLONES DE COIGÜE DE 2X8\". PROFUNDIDAD DE LUMILLAS SOTERRADA IGUAL A ALTURA DE MURO, DISTANCIA ENTRE LUMILLAS 1,8 MET…",
+          "fila": 16
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SERVICIOS NAZARENO SPA",
+          "valor": 1,
+          "unidad": "ML",
+          "texto_original": "SUMINISTRO, TRANSPORTE E INSTALACIÓN DE CANALETA DE HOJALATERÍA 10 CMS DE ANCHO CON ALTURA MÍNIMA DE 5 CMS Y PENDIENTE DE 1%. SE DEBE FIJAR CON SOPORTE METÁLICO CADA 1,5 METROS. HOJALATERIA DEBE CONSIDERAR ANTICORROSIVO…",
+          "fila": 21
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L401-004",
+          "oferente": "SERVICIOS NAZARENO SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L401-011",
+          "oferente": "SERVICIOS NAZARENO SPA",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L401-017",
+          "oferente": "SERVICIOS NAZARENO SPA",
+          "referencia": 1,
+          "unidad": "M2",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L401-019",
+          "oferente": "SERVICIOS NAZARENO SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L401-020",
+          "oferente": "SERVICIOS NAZARENO SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    }
+  ],
+  "hallazgos": {
+    "total": 46,
+    "por_tipo": {
+      "iva_o_moneda": 1,
+      "codigo_dudoso": 23,
+      "omision": 22
+    },
+    "por_oferente": {
+      "HORIZONTE INTEGRAL SPA": {
+        "iva_o_moneda": 1,
+        "omision": 17
+      },
+      "COMERCIALIZADORA, INMOBILIARIA Y ASESORÍAS PUERTO NUEVO SPA": {
+        "codigo_dudoso": 5
+      },
+      "Oferente persona natural 1": {
+        "codigo_dudoso": 5
+      },
+      "RAKAHUE CONSTRUCCIONES SPA": {
+        "codigo_dudoso": 5
+      },
+      "SERVICIOS NAZARENO SPA": {
+        "codigo_dudoso": 3,
+        "omision": 5
+      },
+      "Itemizado del estudio": {
+        "codigo_dudoso": 5
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "iva_o_moneda",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "valor": 268000,
+        "referencia": 225210,
+        "delta_pct": 16.3,
+        "unidad": "CLP",
+        "fila": null
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "COMERCIALIZADORA, INMOBILIARIA Y ASESORÍAS PUERTO NUEVO SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "MANO DE OBRA VENDIDA PARA INSTALACIÓN HIDRÁULICA DE BOMBA (INCLUYE INSTALACIÓN DE VÁLVULA DE RETENCIÓN, COPLAS, UNIÓN AMERICANA, NIPLE, VÁLVULA DE COMPUERTA Y TERMINAL)",
+        "fila": 10
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "COMERCIALIZADORA, INMOBILIARIA Y ASESORÍAS PUERTO NUEVO SPA",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "CONSTRUCCIÓN CASETA DE MADERA FORRADA CON ZINC PARA BOMBA DE AGUA (INCLUYE RADIER, TABIQUE, TIJERALES, COSTANERAS Y REVESTIMIENTO EXTERIOR) SOLO MANO DE OBRA",
+        "fila": 13
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "COMERCIALIZADORA, INMOBILIARIA Y ASESORÍAS PUERTO NUEVO SPA",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "TRABAJOS DE MANO DE OBRA VENDIDA EN CONSTRUCCIÓN DE MURO DE CONTENCIÓN DE MADERA CON LUMILLA DE 6\" Y TABLONES DE COIGÜE DE 2X8\". PROFUNDIDAD DE LUMILLAS SOTERRADA IGUAL A ALTURA DE MURO, DISTANCIA ENTRE LUMILLAS 1,8 MET…",
+        "fila": 19
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "COMERCIALIZADORA, INMOBILIARIA Y ASESORÍAS PUERTO NUEVO SPA",
+        "valor": 1,
+        "unidad": "ML",
+        "texto_original": "TRABAJOS DE MANO DE OBRA VENDIDA PARA PROVEER E INSTALAR CERCO PERIMETRAL EN POLINES DE DIÁMETRO 4\" CADA 1,6 METROS CON 6 HEBRAS DE ALAMBRE DE PÚA. INCLUIR PROTECCIÓN DE 0,5 METROS CON CARBONILEO. ALTURA CIERRE DE 1,6 M…",
+        "fila": 20
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "COMERCIALIZADORA, INMOBILIARIA Y ASESORÍAS PUERTO NUEVO SPA",
+        "valor": 1,
+        "unidad": "ML",
+        "texto_original": "SUMINISTRO, TRANSPORTE E INSTALACIÓN DE CANALETA DE HOJALATERÍA 10 CMS DE ANCHO CON ALTURA MÍNIMA DE 5 CMS Y PENDIENTE DE 1%. SE DEBE FIJAR CON SOPORTE METÁLICO CADA 1,5 METROS. HOJALATERIA DEBE CONSIDERAR ANTICORROSIVO…",
+        "fila": 28
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 1",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "MANO DE OBRA VENDIDA PARA INSTALACIÓN HIDRÁULICA DE BOMBA (INCLUYE INSTALACIÓN DE VÁLVULA DE RETENCIÓN, COPLAS, UNIÓN AMERICANA, NIPLE, VÁLVULA DE COMPUERTA Y TERMINAL)",
+        "fila": 10
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 1",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "CONSTRUCCIÓN CASETA DE MADERA FORRADA CON ZINC PARA BOMBA DE AGUA (INCLUYE RADIER, TABIQUE, TIJERALES, COSTANERAS Y REVESTIMIENTO EXTERIOR) SOLO MANO DE OBRA",
+        "fila": 13
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 1",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "TRABAJOS DE MANO DE OBRA VENDIDA EN CONSTRUCCIÓN DE MURO DE CONTENCIÓN DE MADERA CON LUMILLA DE 6\" Y TABLONES DE COIGÜE DE 2X8\". PROFUNDIDAD DE LUMILLAS SOTERRADA IGUAL A ALTURA DE MURO, DISTANCIA ENTRE LUMILLAS 1,8 MET…",
+        "fila": 19
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 1",
+        "valor": 1,
+        "unidad": "ML",
+        "texto_original": "TRABAJOS DE MANO DE OBRA VENDIDA PARA PROVEER E INSTALAR CERCO PERIMETRAL EN POLINES DE DIÁMETRO 4\" CADA 1,6 METROS CON 6 HEBRAS DE ALAMBRE DE PÚA. INCLUIR PROTECCIÓN DE 0,5 METROS CON CARBONILEO. ALTURA CIERRE DE 1,6 M…",
+        "fila": 20
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 1",
+        "valor": 1,
+        "unidad": "ML",
+        "texto_original": "SUMINISTRO, TRANSPORTE E INSTALACIÓN DE CANALETA DE HOJALATERÍA 10 CMS DE ANCHO CON ALTURA MÍNIMA DE 5 CMS Y PENDIENTE DE 1%. SE DEBE FIJAR CON SOPORTE METÁLICO CADA 1,5 METROS. HOJALATERIA DEBE CONSIDERAR ANTICORROSIVO…",
+        "fila": 28
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "RAKAHUE CONSTRUCCIONES SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "MANO DE OBRA VENDIDA PARA INSTALACIÓN HIDRÁULICA DE BOMBA (INCLUYE INSTALACIÓN DE VÁLVULA DE RETENCIÓN, COPLAS, UNIÓN AMERICANA, NIPLE, VÁLVULA DE COMPUERTA Y TERMINAL)",
+        "fila": 5
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "RAKAHUE CONSTRUCCIONES SPA",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "CONSTRUCCIÓN CASETA DE MADERA FORRADA CON ZINC PARA BOMBA DE AGUA (INCLUYE RADIER, TABIQUE, TIJERALES, COSTANERAS Y REVESTIMIENTO EXTERIOR) SOLO MANO DE OBRA",
+        "fila": 8
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "RAKAHUE CONSTRUCCIONES SPA",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "TRABAJOS DE MANO DE OBRA VENDIDA EN CONSTRUCCIÓN DE MURO DE CONTENCIÓN DE MADERA CON LUMILLA DE 6\" Y TABLONES DE COIGÜE DE 2X8\"\". PROFUNDIDAD DE LUMILLAS SOTERRADA IGUAL A ALTURA DE MURO, DISTANCIA ENTRE LUMILLAS 1,8 MET…\"",
+        "fila": 14
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "RAKAHUE CONSTRUCCIONES SPA",
+        "valor": 1,
+        "unidad": "ML",
+        "texto_original": "TRABAJOS DE MANO DE OBRA VENDIDA PARA PROVEER E INSTALAR CERCO PERIMETRAL EN POLINES DE DIÁMETRO 4\" CADA 1,6 METROS CON 6 HEBRAS DE ALAMBRE DE PÚA. INCLUIR PROTECCIÓN DE 0,5 METROS CON CARBONILEO. ALTURA CIERRE DE 1,6 M…\"",
+        "fila": 15
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "RAKAHUE CONSTRUCCIONES SPA",
+        "valor": 1,
+        "unidad": "ML",
+        "texto_original": "SUMINISTRO, TRANSPORTE E INSTALACIÓN DE CANALETA DE HOJALATERÍA 10 CMS DE ANCHO CON ALTURA MÍNIMA DE 5 CMS Y PENDIENTE DE 1%. SE DEBE FIJAR CON SOPORTE METÁLICO CADA 1,5 METROS. HOJALATERIA DEBE CONSIDERAR ANTICORROSIVO…",
+        "fila": 23
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SERVICIOS NAZARENO SPA",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "CONSTRUCCIÓN CASETA DE MADERA FORRADA CON ZINC PARA BOMBA DE AGUA (INCLUYE RADIER, TABIQUE, TIJERALES, COSTANERAS Y REVESTIMIENTO EXTERIOR) SOLO MANO DE OBRA",
+        "fila": 11
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SERVICIOS NAZARENO SPA",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "TRABAJOS DE MANO DE OBRA VENDIDA EN CONSTRUCCIÓN DE MURO DE CONTENCIÓN DE MADERA CON LUMILLA DE 6\" Y TABLONES DE COIGÜE DE 2X8\". PROFUNDIDAD DE LUMILLAS SOTERRADA IGUAL A ALTURA DE MURO, DISTANCIA ENTRE LUMILLAS 1,8 MET…",
+        "fila": 16
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SERVICIOS NAZARENO SPA",
+        "valor": 1,
+        "unidad": "ML",
+        "texto_original": "SUMINISTRO, TRANSPORTE E INSTALACIÓN DE CANALETA DE HOJALATERÍA 10 CMS DE ANCHO CON ALTURA MÍNIMA DE 5 CMS Y PENDIENTE DE 1%. SE DEBE FIJAR CON SOPORTE METÁLICO CADA 1,5 METROS. HOJALATERIA DEBE CONSIDERAR ANTICORROSIVO…",
+        "fila": 21
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L401-004",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L401-007",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L401-008",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "ML",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L401-009",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "ML",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L401-010",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "M2",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L401-011",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "ML",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L401-017",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "M2",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L401-018",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "M2",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L401-019",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L401-020",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L401-024",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "ML",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L401-025",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L401-026",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L401-028",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "ML",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L401-029",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "M2",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L401-030",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L401-031",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L401-004",
+        "oferente": "SERVICIOS NAZARENO SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L401-011",
+        "oferente": "SERVICIOS NAZARENO SPA",
+        "referencia": 1,
+        "unidad": "ML",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L401-017",
+        "oferente": "SERVICIOS NAZARENO SPA",
+        "referencia": 1,
+        "unidad": "M2",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L401-019",
+        "oferente": "SERVICIOS NAZARENO SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L401-020",
+        "oferente": "SERVICIOS NAZARENO SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "MANO DE OBRA VENDIDA PARA INSTALACIÓN HIDRÁULICA DE BOMBA (INCLUYE INSTALACIÓN DE VÁLVULA DE RETENCIÓN, COPLAS, UNIÓN AMERICANA, NIPLE, VÁLVULA DE COMPUERTA Y TERMINAL)",
+        "fila": 5
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "CONSTRUCCIÓN CASETA DE MADERA FORRADA CON ZINC PARA BOMBA DE AGUA (INCLUYE RADIER, TABIQUE, TIJERALES, COSTANERAS Y REVESTIMIENTO EXTERIOR) SOLO MANO DE OBRA",
+        "fila": 8
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "TRABAJOS DE MANO DE OBRA VENDIDA EN CONSTRUCCIÓN DE MURO DE CONTENCIÓN DE MADERA CON LUMILLA DE 6\" Y TABLONES DE COIGÜE DE 2X8\". PROFUNDIDAD DE LUMILLAS SOTERRADA IGUAL A ALTURA DE MURO, DISTANCIA ENTRE LUMILLAS 1,8 MET…",
+        "fila": 14
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "ML",
+        "texto_original": "TRABAJOS DE MANO DE OBRA VENDIDA PARA PROVEER E INSTALAR CERCO PERIMETRAL EN POLINES DE DIÁMETRO 4\" CADA 1,6 METROS CON 6 HEBRAS DE ALAMBRE DE PÚA. INCLUIR PROTECCIÓN DE 0,5 METROS CON CARBONILEO. ALTURA CIERRE DE 1,6 M…",
+        "fila": 15
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "ML",
+        "texto_original": "SUMINISTRO, TRANSPORTE E INSTALACIÓN DE CANALETA DE HOJALATERÍA 10 CMS DE ANCHO CON ALTURA MÍNIMA DE 5 CMS Y PENDIENTE DE 1%. SE DEBE FIJAR CON SOPORTE METÁLICO CADA 1,5 METROS. HOJALATERIA DEBE CONSIDERAR ANTICORROSIVO…",
+        "fila": 23
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "SERVICIOS NAZARENO SPA",
+        "oferente_corto": "SERVICIOS NAZARENO SPA",
+        "ofertado": 1023000,
+        "ajustado": 2890000,
+        "puntaje": 100,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "oferente_corto": "HORIZONTE INTEGRAL SPA",
+        "ofertado": 268000,
+        "ajustado": 3001000,
+        "puntaje": 88,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 88.5,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 88.5,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "COMERCIALIZADORA, INMOBILIARIA Y ASESORÍAS PUERTO NUEVO SPA",
+        "oferente_corto": "COMERCIALIZADORA, INMOBILIARIA Y ASESORÍAS PUERTO NUEVO SPA",
+        "ofertado": 3022500,
+        "ajustado": 3022500,
+        "puntaje": 86,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 86.2,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 86.2,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "Oferente persona natural 1",
+        "oferente_corto": "Oferente persona natural 1",
+        "ofertado": 3788000,
+        "ajustado": 3788000,
+        "puntaje": 7,
+        "posicion_por_precio": 4,
+        "posicion_ajustado": 4,
+        "posicion": 4,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 6.8,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 6.8,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "RAKAHUE CONSTRUCCIONES SPA",
+        "oferente_corto": "RAKAHUE CONSTRUCCIONES SPA",
+        "ofertado": 6525000,
+        "ajustado": 6525000,
+        "puntaje": 0,
+        "posicion_por_precio": 5,
+        "posicion_ajustado": 5,
+        "posicion": 5,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "COMERCIALIZADORA, INMOBILIARIA Y ASESORÍAS PUERTO NUEVO SPA",
+        "oferente_corto": "COMERCIALIZADORA, INMOBILIARIA Y ASESORÍAS PUERTO NUEVO SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "oferente_corto": "HORIZONTE INTEGRAL SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Oferente persona natural 1",
+        "oferente_corto": "Oferente persona natural 1",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "RAKAHUE CONSTRUCCIONES SPA",
+        "oferente_corto": "RAKAHUE CONSTRUCCIONES SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "SERVICIOS NAZARENO SPA",
+        "oferente_corto": "SERVICIOS NAZARENO SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

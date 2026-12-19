@@ -1,0 +1,2047 @@
+{
+  "id_licitacion": "3017-63-LE25",
+  "fecha_prueba": "2026-12-19T12:42:56",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.07,
+    "agregadas": 160,
+    "actualizadas": 0,
+    "dudosas": 1
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.04,
+    "id_local": "materiales-de-construccion-y-arriendo-de-maquina-9f2da6",
+    "partidas": 160,
+    "partidas_dudosas": 1,
+    "lineas_itemizado": 161
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-comercializadora-nuevo-dia-s.xlsx",
+      "oferente": "COMERCIALIZADORA NUEVO DÍA SPA",
+      "http": 200,
+      "segundos": 0.25,
+      "lineas_en_archivo": 161,
+      "total_en_archivo": 13042153.0,
+      "partidas_leidas": 161,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "iva_o_moneda": 1,
+        "codigo_dudoso": 1,
+        "omision": 11
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "iva_o_moneda",
+          "oferente": "COMERCIALIZADORA NUEVO DÍA SPA",
+          "valor": 13042153,
+          "referencia": 10959792,
+          "unidad": "CLP",
+          "fila": null
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "COMERCIALIZADORA NUEVO DÍA SPA",
+          "valor": 20,
+          "unidad": "UN",
+          "texto_original": "ARRIENDO DE GENERADOR ELÉCTRICO ALIMENTADO CON GASOLINA: VOLTAJE DE SALIDA (V):220 VOLTS, POTENCIA (KW): 4,1 KILOWATTS (DIAS HABILES) [Día]",
+          "fila": 103
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-007",
+          "oferente": "COMERCIALIZADORA NUEVO DÍA SPA",
+          "referencia": 12,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-009",
+          "oferente": "COMERCIALIZADORA NUEVO DÍA SPA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-011",
+          "oferente": "COMERCIALIZADORA NUEVO DÍA SPA",
+          "referencia": 26,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-013",
+          "oferente": "COMERCIALIZADORA NUEVO DÍA SPA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-017",
+          "oferente": "COMERCIALIZADORA NUEVO DÍA SPA",
+          "referencia": 32,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-032",
+          "oferente": "COMERCIALIZADORA NUEVO DÍA SPA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-033",
+          "oferente": "COMERCIALIZADORA NUEVO DÍA SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-038",
+          "oferente": "COMERCIALIZADORA NUEVO DÍA SPA",
+          "referencia": 40,
+          "unidad": "KG",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-039",
+          "oferente": "COMERCIALIZADORA NUEVO DÍA SPA",
+          "referencia": 35,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-046",
+          "oferente": "COMERCIALIZADORA NUEVO DÍA SPA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-126",
+          "oferente": "COMERCIALIZADORA NUEVO DÍA SPA",
+          "referencia": 3,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-2-eirl-1.csv",
+      "oferente": "Empresa individual 1",
+      "http": 200,
+      "segundos": 1.19,
+      "lineas_en_archivo": 1,
+      "total_en_archivo": 59700.0,
+      "partidas_leidas": 1,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 159
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-001",
+          "oferente": "Empresa individual 1",
+          "referencia": 5,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-002",
+          "oferente": "Empresa individual 1",
+          "referencia": 1,
+          "unidad": "KG",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-003",
+          "oferente": "Empresa individual 1",
+          "referencia": 6,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-004",
+          "oferente": "Empresa individual 1",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-005",
+          "oferente": "Empresa individual 1",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-006",
+          "oferente": "Empresa individual 1",
+          "referencia": 4,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-007",
+          "oferente": "Empresa individual 1",
+          "referencia": 12,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-008",
+          "oferente": "Empresa individual 1",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-009",
+          "oferente": "Empresa individual 1",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-010",
+          "oferente": "Empresa individual 1",
+          "referencia": 7,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-011",
+          "oferente": "Empresa individual 1",
+          "referencia": 26,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-012",
+          "oferente": "Empresa individual 1",
+          "referencia": 161,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-013",
+          "oferente": "Empresa individual 1",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-014",
+          "oferente": "Empresa individual 1",
+          "referencia": 20,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-015",
+          "oferente": "Empresa individual 1",
+          "referencia": 5,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-016",
+          "oferente": "Empresa individual 1",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-017",
+          "oferente": "Empresa individual 1",
+          "referencia": 32,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-018",
+          "oferente": "Empresa individual 1",
+          "referencia": 2,
+          "unidad": "M3",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-019",
+          "oferente": "Empresa individual 1",
+          "referencia": 1,
+          "unidad": "M3",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-020",
+          "oferente": "Empresa individual 1",
+          "referencia": 8,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-021",
+          "oferente": "Empresa individual 1",
+          "referencia": 3,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-022",
+          "oferente": "Empresa individual 1",
+          "referencia": 35,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-023",
+          "oferente": "Empresa individual 1",
+          "referencia": 4,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-024",
+          "oferente": "Empresa individual 1",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-025",
+          "oferente": "Empresa individual 1",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-026",
+          "oferente": "Empresa individual 1",
+          "referencia": 4,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-027",
+          "oferente": "Empresa individual 1",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-028",
+          "oferente": "Empresa individual 1",
+          "referencia": 13,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-029",
+          "oferente": "Empresa individual 1",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-030",
+          "oferente": "Empresa individual 1",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-031",
+          "oferente": "Empresa individual 1",
+          "referencia": 3,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-032",
+          "oferente": "Empresa individual 1",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-033",
+          "oferente": "Empresa individual 1",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-034",
+          "oferente": "Empresa individual 1",
+          "referencia": 37,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-035",
+          "oferente": "Empresa individual 1",
+          "referencia": 14,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-036",
+          "oferente": "Empresa individual 1",
+          "referencia": 8,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-037",
+          "oferente": "Empresa individual 1",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-038",
+          "oferente": "Empresa individual 1",
+          "referencia": 40,
+          "unidad": "KG",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-039",
+          "oferente": "Empresa individual 1",
+          "referencia": 35,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-040",
+          "oferente": "Empresa individual 1",
+          "referencia": 20,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-041",
+          "oferente": "Empresa individual 1",
+          "referencia": 20,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-042",
+          "oferente": "Empresa individual 1",
+          "referencia": 9,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-043",
+          "oferente": "Empresa individual 1",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-044",
+          "oferente": "Empresa individual 1",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-045",
+          "oferente": "Empresa individual 1",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-046",
+          "oferente": "Empresa individual 1",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-047",
+          "oferente": "Empresa individual 1",
+          "referencia": 6,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-048",
+          "oferente": "Empresa individual 1",
+          "referencia": 3,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-049",
+          "oferente": "Empresa individual 1",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-050",
+          "oferente": "Empresa individual 1",
+          "referencia": 3,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-051",
+          "oferente": "Empresa individual 1",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-052",
+          "oferente": "Empresa individual 1",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-053",
+          "oferente": "Empresa individual 1",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-054",
+          "oferente": "Empresa individual 1",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-055",
+          "oferente": "Empresa individual 1",
+          "referencia": 42,
+          "unidad": "KG",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-056",
+          "oferente": "Empresa individual 1",
+          "referencia": 37,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-057",
+          "oferente": "Empresa individual 1",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-058",
+          "oferente": "Empresa individual 1",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-059",
+          "oferente": "Empresa individual 1",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-060",
+          "oferente": "Empresa individual 1",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-3-macov-spa.xlsx",
+      "oferente": "MACOV SPA",
+      "http": 200,
+      "segundos": 1.76,
+      "lineas_en_archivo": 161,
+      "total_en_archivo": 836423.0,
+      "partidas_leidas": 161,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "iva_o_moneda": 1,
+        "codigo_dudoso": 1,
+        "omision": 11
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "iva_o_moneda",
+          "oferente": "MACOV SPA",
+          "valor": 836423,
+          "referencia": 702876,
+          "unidad": "CLP",
+          "fila": null
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "MACOV SPA",
+          "valor": 20,
+          "unidad": "UN",
+          "texto_original": "ARRIENDO DE GENERADOR ELÉCTRICO ALIMENTADO CON GASOLINA: VOLTAJE DE SALIDA (V):220 VOLTS, POTENCIA (KW): 4,1 KILOWATTS (DIAS HABILES) [Día]",
+          "fila": 103
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-007",
+          "oferente": "MACOV SPA",
+          "referencia": 12,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-009",
+          "oferente": "MACOV SPA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-011",
+          "oferente": "MACOV SPA",
+          "referencia": 26,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-013",
+          "oferente": "MACOV SPA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-017",
+          "oferente": "MACOV SPA",
+          "referencia": 32,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-032",
+          "oferente": "MACOV SPA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-033",
+          "oferente": "MACOV SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-038",
+          "oferente": "MACOV SPA",
+          "referencia": 40,
+          "unidad": "KG",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-039",
+          "oferente": "MACOV SPA",
+          "referencia": 35,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-046",
+          "oferente": "MACOV SPA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-126",
+          "oferente": "MACOV SPA",
+          "referencia": 3,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-4-mosil-limitada.csv",
+      "oferente": "MOSIL LIMITADA",
+      "http": 200,
+      "segundos": 3.06,
+      "lineas_en_archivo": 161,
+      "total_en_archivo": 9920674.0,
+      "partidas_leidas": 161,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "iva_o_moneda": 1,
+        "codigo_dudoso": 1,
+        "omision": 11
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "iva_o_moneda",
+          "oferente": "MOSIL LIMITADA",
+          "valor": 9920674,
+          "referencia": 8336701,
+          "unidad": "CLP",
+          "fila": null
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "MOSIL LIMITADA",
+          "valor": 20,
+          "unidad": "UN",
+          "texto_original": "ARRIENDO DE GENERADOR ELÉCTRICO ALIMENTADO CON GASOLINA: VOLTAJE DE SALIDA (V):220 VOLTS, POTENCIA (KW): 4,1 KILOWATTS (DIAS HABILES) [Día]",
+          "fila": 98
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-007",
+          "oferente": "MOSIL LIMITADA",
+          "referencia": 12,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-009",
+          "oferente": "MOSIL LIMITADA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-011",
+          "oferente": "MOSIL LIMITADA",
+          "referencia": 26,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-013",
+          "oferente": "MOSIL LIMITADA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-017",
+          "oferente": "MOSIL LIMITADA",
+          "referencia": 32,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-032",
+          "oferente": "MOSIL LIMITADA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-033",
+          "oferente": "MOSIL LIMITADA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-038",
+          "oferente": "MOSIL LIMITADA",
+          "referencia": 40,
+          "unidad": "KG",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-039",
+          "oferente": "MOSIL LIMITADA",
+          "referencia": 35,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-046",
+          "oferente": "MOSIL LIMITADA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-126",
+          "oferente": "MOSIL LIMITADA",
+          "referencia": 3,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-5-multicomercial-chillan-limit.xlsx",
+      "oferente": "MULTICOMERCIAL CHILLÁN LIMITADA",
+      "http": 200,
+      "segundos": 4.21,
+      "lineas_en_archivo": 161,
+      "total_en_archivo": 13578088.0,
+      "partidas_leidas": 161,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "iva_o_moneda": 1,
+        "codigo_dudoso": 1,
+        "omision": 11
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "iva_o_moneda",
+          "oferente": "MULTICOMERCIAL CHILLÁN LIMITADA",
+          "valor": 13578088,
+          "referencia": 11410158,
+          "unidad": "CLP",
+          "fila": null
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "MULTICOMERCIAL CHILLÁN LIMITADA",
+          "valor": 20,
+          "unidad": "UN",
+          "texto_original": "ARRIENDO DE GENERADOR ELÉCTRICO ALIMENTADO CON GASOLINA: VOLTAJE DE SALIDA (V):220 VOLTS, POTENCIA (KW): 4,1 KILOWATTS (DIAS HABILES) [Día]",
+          "fila": 103
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-007",
+          "oferente": "MULTICOMERCIAL CHILLÁN LIMITADA",
+          "referencia": 12,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-009",
+          "oferente": "MULTICOMERCIAL CHILLÁN LIMITADA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-011",
+          "oferente": "MULTICOMERCIAL CHILLÁN LIMITADA",
+          "referencia": 26,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-013",
+          "oferente": "MULTICOMERCIAL CHILLÁN LIMITADA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-017",
+          "oferente": "MULTICOMERCIAL CHILLÁN LIMITADA",
+          "referencia": 32,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-032",
+          "oferente": "MULTICOMERCIAL CHILLÁN LIMITADA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-033",
+          "oferente": "MULTICOMERCIAL CHILLÁN LIMITADA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-038",
+          "oferente": "MULTICOMERCIAL CHILLÁN LIMITADA",
+          "referencia": 40,
+          "unidad": "KG",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-039",
+          "oferente": "MULTICOMERCIAL CHILLÁN LIMITADA",
+          "referencia": 35,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-046",
+          "oferente": "MULTICOMERCIAL CHILLÁN LIMITADA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-126",
+          "oferente": "MULTICOMERCIAL CHILLÁN LIMITADA",
+          "referencia": 3,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-6-osan-spa.csv",
+      "oferente": "OSAN SPA",
+      "http": 200,
+      "segundos": 5.79,
+      "lineas_en_archivo": 161,
+      "total_en_archivo": 10962095.0,
+      "partidas_leidas": 161,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "iva_o_moneda": 1,
+        "codigo_dudoso": 1,
+        "omision": 11
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "iva_o_moneda",
+          "oferente": "OSAN SPA",
+          "valor": 10962095,
+          "referencia": 9211845,
+          "unidad": "CLP",
+          "fila": null
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "OSAN SPA",
+          "valor": 20,
+          "unidad": "UN",
+          "texto_original": "ARRIENDO DE GENERADOR ELÉCTRICO ALIMENTADO CON GASOLINA: VOLTAJE DE SALIDA (V):220 VOLTS, POTENCIA (KW): 4,1 KILOWATTS (DIAS HABILES) [Día]",
+          "fila": 98
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-007",
+          "oferente": "OSAN SPA",
+          "referencia": 12,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-009",
+          "oferente": "OSAN SPA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-011",
+          "oferente": "OSAN SPA",
+          "referencia": 26,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-013",
+          "oferente": "OSAN SPA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-017",
+          "oferente": "OSAN SPA",
+          "referencia": 32,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-032",
+          "oferente": "OSAN SPA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-033",
+          "oferente": "OSAN SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-038",
+          "oferente": "OSAN SPA",
+          "referencia": 40,
+          "unidad": "KG",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-039",
+          "oferente": "OSAN SPA",
+          "referencia": 35,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-046",
+          "oferente": "OSAN SPA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-126",
+          "oferente": "OSAN SPA",
+          "referencia": 3,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-7-persona-1.xlsx",
+      "oferente": "Oferente persona natural 1",
+      "http": 200,
+      "segundos": 7.59,
+      "lineas_en_archivo": 161,
+      "total_en_archivo": 9937763.0,
+      "partidas_leidas": 161,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "iva_o_moneda": 1,
+        "codigo_dudoso": 1,
+        "omision": 11
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "iva_o_moneda",
+          "oferente": "Oferente persona natural 1",
+          "valor": 9937763,
+          "referencia": 8351061,
+          "unidad": "CLP",
+          "fila": null
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 1",
+          "valor": 20,
+          "unidad": "UN",
+          "texto_original": "ARRIENDO DE GENERADOR ELÉCTRICO ALIMENTADO CON GASOLINA: VOLTAJE DE SALIDA (V):220 VOLTS, POTENCIA (KW): 4,1 KILOWATTS (DIAS HABILES) [Día]",
+          "fila": 103
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-007",
+          "oferente": "Oferente persona natural 1",
+          "referencia": 12,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-009",
+          "oferente": "Oferente persona natural 1",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-011",
+          "oferente": "Oferente persona natural 1",
+          "referencia": 26,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-013",
+          "oferente": "Oferente persona natural 1",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-017",
+          "oferente": "Oferente persona natural 1",
+          "referencia": 32,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-032",
+          "oferente": "Oferente persona natural 1",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-033",
+          "oferente": "Oferente persona natural 1",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-038",
+          "oferente": "Oferente persona natural 1",
+          "referencia": 40,
+          "unidad": "KG",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-039",
+          "oferente": "Oferente persona natural 1",
+          "referencia": 35,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-046",
+          "oferente": "Oferente persona natural 1",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L414-126",
+          "oferente": "Oferente persona natural 1",
+          "referencia": 3,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    }
+  ],
+  "hallazgos": {
+    "total": 238,
+    "por_tipo": {
+      "iva_o_moneda": 6,
+      "codigo_dudoso": 7,
+      "omision": 225
+    },
+    "por_oferente": {
+      "COMERCIALIZADORA NUEVO DÍA SPA": {
+        "iva_o_moneda": 1,
+        "codigo_dudoso": 1,
+        "omision": 11
+      },
+      "MACOV SPA": {
+        "iva_o_moneda": 1,
+        "codigo_dudoso": 1,
+        "omision": 11
+      },
+      "MOSIL LIMITADA": {
+        "iva_o_moneda": 1,
+        "codigo_dudoso": 1,
+        "omision": 11
+      },
+      "MULTICOMERCIAL CHILLÁN LIMITADA": {
+        "iva_o_moneda": 1,
+        "codigo_dudoso": 1,
+        "omision": 11
+      },
+      "OSAN SPA": {
+        "iva_o_moneda": 1,
+        "codigo_dudoso": 1,
+        "omision": 11
+      },
+      "Oferente persona natural 1": {
+        "iva_o_moneda": 1,
+        "codigo_dudoso": 1,
+        "omision": 11
+      },
+      "Empresa individual 1": {
+        "omision": 159
+      },
+      "Itemizado del estudio": {
+        "codigo_dudoso": 1
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "iva_o_moneda",
+        "oferente": "COMERCIALIZADORA NUEVO DÍA SPA",
+        "valor": 13042153,
+        "referencia": 10959792,
+        "unidad": "CLP",
+        "fila": null
+      },
+      {
+        "tipo": "iva_o_moneda",
+        "oferente": "MACOV SPA",
+        "valor": 836423,
+        "referencia": 702876,
+        "unidad": "CLP",
+        "fila": null
+      },
+      {
+        "tipo": "iva_o_moneda",
+        "oferente": "MOSIL LIMITADA",
+        "valor": 9920674,
+        "referencia": 8336701,
+        "unidad": "CLP",
+        "fila": null
+      },
+      {
+        "tipo": "iva_o_moneda",
+        "oferente": "MULTICOMERCIAL CHILLÁN LIMITADA",
+        "valor": 13578088,
+        "referencia": 11410158,
+        "unidad": "CLP",
+        "fila": null
+      },
+      {
+        "tipo": "iva_o_moneda",
+        "oferente": "OSAN SPA",
+        "valor": 10962095,
+        "referencia": 9211845,
+        "unidad": "CLP",
+        "fila": null
+      },
+      {
+        "tipo": "iva_o_moneda",
+        "oferente": "Oferente persona natural 1",
+        "valor": 9937763,
+        "referencia": 8351061,
+        "unidad": "CLP",
+        "fila": null
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "COMERCIALIZADORA NUEVO DÍA SPA",
+        "valor": 20,
+        "unidad": "UN",
+        "texto_original": "ARRIENDO DE GENERADOR ELÉCTRICO ALIMENTADO CON GASOLINA: VOLTAJE DE SALIDA (V):220 VOLTS, POTENCIA (KW): 4,1 KILOWATTS (DIAS HABILES) [Día]",
+        "fila": 103
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "MACOV SPA",
+        "valor": 20,
+        "unidad": "UN",
+        "texto_original": "ARRIENDO DE GENERADOR ELÉCTRICO ALIMENTADO CON GASOLINA: VOLTAJE DE SALIDA (V):220 VOLTS, POTENCIA (KW): 4,1 KILOWATTS (DIAS HABILES) [Día]",
+        "fila": 103
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "MOSIL LIMITADA",
+        "valor": 20,
+        "unidad": "UN",
+        "texto_original": "ARRIENDO DE GENERADOR ELÉCTRICO ALIMENTADO CON GASOLINA: VOLTAJE DE SALIDA (V):220 VOLTS, POTENCIA (KW): 4,1 KILOWATTS (DIAS HABILES) [Día]",
+        "fila": 98
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "MULTICOMERCIAL CHILLÁN LIMITADA",
+        "valor": 20,
+        "unidad": "UN",
+        "texto_original": "ARRIENDO DE GENERADOR ELÉCTRICO ALIMENTADO CON GASOLINA: VOLTAJE DE SALIDA (V):220 VOLTS, POTENCIA (KW): 4,1 KILOWATTS (DIAS HABILES) [Día]",
+        "fila": 103
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "OSAN SPA",
+        "valor": 20,
+        "unidad": "UN",
+        "texto_original": "ARRIENDO DE GENERADOR ELÉCTRICO ALIMENTADO CON GASOLINA: VOLTAJE DE SALIDA (V):220 VOLTS, POTENCIA (KW): 4,1 KILOWATTS (DIAS HABILES) [Día]",
+        "fila": 98
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 1",
+        "valor": 20,
+        "unidad": "UN",
+        "texto_original": "ARRIENDO DE GENERADOR ELÉCTRICO ALIMENTADO CON GASOLINA: VOLTAJE DE SALIDA (V):220 VOLTS, POTENCIA (KW): 4,1 KILOWATTS (DIAS HABILES) [Día]",
+        "fila": 103
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-007",
+        "oferente": "COMERCIALIZADORA NUEVO DÍA SPA",
+        "referencia": 12,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-009",
+        "oferente": "COMERCIALIZADORA NUEVO DÍA SPA",
+        "referencia": 2,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-011",
+        "oferente": "COMERCIALIZADORA NUEVO DÍA SPA",
+        "referencia": 26,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-013",
+        "oferente": "COMERCIALIZADORA NUEVO DÍA SPA",
+        "referencia": 2,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-017",
+        "oferente": "COMERCIALIZADORA NUEVO DÍA SPA",
+        "referencia": 32,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-032",
+        "oferente": "COMERCIALIZADORA NUEVO DÍA SPA",
+        "referencia": 2,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-033",
+        "oferente": "COMERCIALIZADORA NUEVO DÍA SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-038",
+        "oferente": "COMERCIALIZADORA NUEVO DÍA SPA",
+        "referencia": 40,
+        "unidad": "KG",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-039",
+        "oferente": "COMERCIALIZADORA NUEVO DÍA SPA",
+        "referencia": 35,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-046",
+        "oferente": "COMERCIALIZADORA NUEVO DÍA SPA",
+        "referencia": 2,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-126",
+        "oferente": "COMERCIALIZADORA NUEVO DÍA SPA",
+        "referencia": 3,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-001",
+        "oferente": "Empresa individual 1",
+        "referencia": 5,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-002",
+        "oferente": "Empresa individual 1",
+        "referencia": 1,
+        "unidad": "KG",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-003",
+        "oferente": "Empresa individual 1",
+        "referencia": 6,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-004",
+        "oferente": "Empresa individual 1",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-005",
+        "oferente": "Empresa individual 1",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-006",
+        "oferente": "Empresa individual 1",
+        "referencia": 4,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-007",
+        "oferente": "Empresa individual 1",
+        "referencia": 12,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-008",
+        "oferente": "Empresa individual 1",
+        "referencia": 2,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-009",
+        "oferente": "Empresa individual 1",
+        "referencia": 2,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-010",
+        "oferente": "Empresa individual 1",
+        "referencia": 7,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-011",
+        "oferente": "Empresa individual 1",
+        "referencia": 26,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-012",
+        "oferente": "Empresa individual 1",
+        "referencia": 161,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-013",
+        "oferente": "Empresa individual 1",
+        "referencia": 2,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-014",
+        "oferente": "Empresa individual 1",
+        "referencia": 20,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-015",
+        "oferente": "Empresa individual 1",
+        "referencia": 5,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-016",
+        "oferente": "Empresa individual 1",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-017",
+        "oferente": "Empresa individual 1",
+        "referencia": 32,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-018",
+        "oferente": "Empresa individual 1",
+        "referencia": 2,
+        "unidad": "M3",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-019",
+        "oferente": "Empresa individual 1",
+        "referencia": 1,
+        "unidad": "M3",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-020",
+        "oferente": "Empresa individual 1",
+        "referencia": 8,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-021",
+        "oferente": "Empresa individual 1",
+        "referencia": 3,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-022",
+        "oferente": "Empresa individual 1",
+        "referencia": 35,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-023",
+        "oferente": "Empresa individual 1",
+        "referencia": 4,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-024",
+        "oferente": "Empresa individual 1",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-025",
+        "oferente": "Empresa individual 1",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-026",
+        "oferente": "Empresa individual 1",
+        "referencia": 4,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-027",
+        "oferente": "Empresa individual 1",
+        "referencia": 2,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-028",
+        "oferente": "Empresa individual 1",
+        "referencia": 13,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-029",
+        "oferente": "Empresa individual 1",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-030",
+        "oferente": "Empresa individual 1",
+        "referencia": 2,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-031",
+        "oferente": "Empresa individual 1",
+        "referencia": 3,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-032",
+        "oferente": "Empresa individual 1",
+        "referencia": 2,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-033",
+        "oferente": "Empresa individual 1",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-034",
+        "oferente": "Empresa individual 1",
+        "referencia": 37,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-035",
+        "oferente": "Empresa individual 1",
+        "referencia": 14,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-036",
+        "oferente": "Empresa individual 1",
+        "referencia": 8,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L414-037",
+        "oferente": "Empresa individual 1",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "MACOV SPA",
+        "oferente_corto": "MACOV SPA",
+        "ofertado": 702876,
+        "ajustado": 702876,
+        "puntaje": 100,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "MOSIL LIMITADA",
+        "oferente_corto": "MOSIL LIMITADA",
+        "ofertado": 8336701,
+        "ajustado": 8336701,
+        "puntaje": 0,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "Oferente persona natural 1",
+        "oferente_corto": "Oferente persona natural 1",
+        "ofertado": 8351061,
+        "ajustado": 8351061,
+        "puntaje": 0,
+        "posicion_por_precio": 4,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "ofertado": 59700,
+        "ajustado": 8417061,
+        "puntaje": 0,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 4,
+        "posicion": 4,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "OSAN SPA",
+        "oferente_corto": "OSAN SPA",
+        "ofertado": 9211845,
+        "ajustado": 9211845,
+        "puntaje": 0,
+        "posicion_por_precio": 5,
+        "posicion_ajustado": 5,
+        "posicion": 5,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "COMERCIALIZADORA NUEVO DÍA SPA",
+        "oferente_corto": "COMERCIALIZADORA NUEVO DÍA SPA",
+        "ofertado": 10959792,
+        "ajustado": 10959792,
+        "puntaje": 0,
+        "posicion_por_precio": 6,
+        "posicion_ajustado": 6,
+        "posicion": 6,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "MULTICOMERCIAL CHILLÁN LIMITADA",
+        "oferente_corto": "MULTICOMERCIAL CHILLÁN LIMITADA",
+        "ofertado": 11410158,
+        "ajustado": 11410158,
+        "puntaje": 0,
+        "posicion_por_precio": 7,
+        "posicion_ajustado": 7,
+        "posicion": 7,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "COMERCIALIZADORA NUEVO DÍA SPA",
+        "oferente_corto": "COMERCIALIZADORA NUEVO DÍA SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "MACOV SPA",
+        "oferente_corto": "MACOV SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "MOSIL LIMITADA",
+        "oferente_corto": "MOSIL LIMITADA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "MULTICOMERCIAL CHILLÁN LIMITADA",
+        "oferente_corto": "MULTICOMERCIAL CHILLÁN LIMITADA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "OSAN SPA",
+        "oferente_corto": "OSAN SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Oferente persona natural 1",
+        "oferente_corto": "Oferente persona natural 1",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

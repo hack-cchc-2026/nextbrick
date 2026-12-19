@@ -1,0 +1,3369 @@
+{
+  "id_licitacion": "3519-3-LE25",
+  "fecha_prueba": "2026-12-19T12:22:55",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.04,
+    "agregadas": 0,
+    "actualizadas": 120,
+    "dudosas": 7
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.14,
+    "id_local": "convenio-suministro-para-trabajos-de-mano-obra-r-c8d7d9",
+    "partidas": 120,
+    "partidas_dudosas": 7,
+    "lineas_itemizado": 127
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-horizonte-integral-spa.xlsx",
+      "oferente": "HORIZONTE INTEGRAL SPA",
+      "http": 200,
+      "segundos": 0.35,
+      "lineas_en_archivo": 53,
+      "total_en_archivo": 2651500.0,
+      "partidas_leidas": 53,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 4,
+        "omision": 71
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "Proveer e instalar cerco perimetral en perfiles metálicos de 40x40x3mts con malla acma o hexagonal de 2,0 mts. de altura (Considerar fundación de hormigón de 25x25x40).",
+          "fila": 27
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "MANO DE OBRA CONSTRUCCIÓN CERCO PERIMETRAL CON MALLA CUADRADA DE 1.5 METROS DE ALTO, CON POLINES DE 3\" Y PINTURA PROTECTORA.",
+          "fila": 31
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "Mano de obra para construcción Muro de contención en madera (Considerar la instalación de tablones, pilar, tensores, geotextil y excavación).",
+          "fila": 32
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "MANO DE OBRA VENDIDA CONSTRUCCIÓN CERCO PERIMETRAL CON MALLA CUADRADA DE 1.5 METROS, Y POLINES DE MADERA DE 3\", MÁS PINTURA PROTECTORA (INLCUIR TODOS LOS MATERIALES NECESARIOS).",
+          "fila": 56
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-001",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-007",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-008",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-009",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "GL",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-010",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-012",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "M2",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-013",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "M2",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-014",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-015",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-016",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-018",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "GL",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-019",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-020",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-027",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-028",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-032",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "M3",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-034",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-036",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-037",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-039",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "M3",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-040",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "M2",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-044",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-045",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "M3",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-046",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "M2",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-049",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-050",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-057",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-058",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-059",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-063",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "M2",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-064",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-066",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-067",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-068",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-070",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-074",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "GL",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-075",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-076",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-077",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-078",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-079",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-080",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-081",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-083",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-092",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-094",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-095",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-099",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "M2",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-100",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-104",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-105",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-106",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-107",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-108",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-109",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-110",
+          "oferente": "HORIZONTE INTEGRAL SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-2-persona-1.csv",
+      "oferente": "Oferente persona natural 1",
+      "http": 200,
+      "segundos": 0.73,
+      "lineas_en_archivo": 127,
+      "total_en_archivo": 13306500.0,
+      "partidas_leidas": 127,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 7
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 1",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "Suministro e instalación ventana de aluminio con vidrio, deben incluir cajón, bisagras, pestillos u otros accesorios para su instalación.",
+          "fila": 5
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 1",
+          "valor": 1,
+          "unidad": "ML",
+          "texto_original": "Proveer e instalar bancas de madera con polines y respaldo 2,5 metros x 0.50 ancho de coigue y con sistema de anclaje en hormigón.",
+          "fila": 23
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 1",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "Proveer e instalar cerco perimetral en perfiles metálicos de 40x40x3mts con malla acma o hexagonal de 2,0 mts. de altura (Considerar fundación de hormigón de 25x25x40).",
+          "fila": 45
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 1",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "MANO DE OBRA CONSTRUCCIÓN CERCO PERIMETRAL CON MALLA CUADRADA DE 1.5 METROS DE ALTO, CON POLINES DE 3\" Y PINTURA PROTECTORA.",
+          "fila": 54
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 1",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "Mano de obra para construcción Muro de contención en madera (Considerar la instalación de tablones, pilar, tensores, geotextil y excavación).",
+          "fila": 55
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 1",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "MANO DE OBRA VENDIDA CONSTRUCCIÓN CERCO PERIMETRAL CON MALLA CUADRADA DE 1.5 METROS, Y POLINES DE MADERA DE 3\", MÁS PINTURA PROTECTORA (INLCUIR TODOS LOS MATERIALES NECESARIOS).",
+          "fila": 100
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 1",
+          "valor": 1,
+          "unidad": "M3",
+          "texto_original": "SERVICIOS DE LIMPIEZA CAMARA DESGRASADORA, CONSIDERAR SUCCIÓN E HIDROLIMPIEZA EN PAREDES Y PISO, ADEMÁS APLICAR PRODUCTO PARA ELIMINAR MALOS OLORES (COCINERIAS MUNICIPALES).",
+          "fila": 127
+        }
+      ]
+    },
+    {
+      "archivo": "cot-3-persona-2.xlsx",
+      "oferente": "Oferente persona natural 2",
+      "http": 200,
+      "segundos": 1.34,
+      "lineas_en_archivo": 78,
+      "total_en_archivo": 4637004.0,
+      "partidas_leidas": 78,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 6,
+        "omision": 48
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 2",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "Suministro e instalación ventana de aluminio con vidrio, deben incluir cajón, bisagras, pestillos u otros accesorios para su instalación.",
+          "fila": 9
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 2",
+          "valor": 1,
+          "unidad": "ML",
+          "texto_original": "Proveer e instalar bancas de madera con polines y respaldo 2,5 metros x 0.50 ancho de coigue y con sistema de anclaje en hormigón.",
+          "fila": 17
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 2",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "Proveer e instalar cerco perimetral en perfiles metálicos de 40x40x3mts con malla acma o hexagonal de 2,0 mts. de altura (Considerar fundación de hormigón de 25x25x40).",
+          "fila": 34
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 2",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "MANO DE OBRA CONSTRUCCIÓN CERCO PERIMETRAL CON MALLA CUADRADA DE 1.5 METROS DE ALTO, CON POLINES DE 3\" Y PINTURA PROTECTORA.",
+          "fila": 41
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 2",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "Mano de obra para construcción Muro de contención en madera (Considerar la instalación de tablones, pilar, tensores, geotextil y excavación).",
+          "fila": 42
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 2",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "MANO DE OBRA VENDIDA CONSTRUCCIÓN CERCO PERIMETRAL CON MALLA CUADRADA DE 1.5 METROS, Y POLINES DE MADERA DE 3\", MÁS PINTURA PROTECTORA (INLCUIR TODOS LOS MATERIALES NECESARIOS).",
+          "fila": 79
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-001",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-006",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-007",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-008",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-009",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "GL",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-010",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-015",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-016",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-018",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "GL",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-019",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-020",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-022",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-027",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-028",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-037",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-040",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "M2",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-049",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-050",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-054",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-056",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-057",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-074",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "GL",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-077",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-079",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-080",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-092",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-100",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-101",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "M2",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-104",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-106",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-107",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-108",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-109",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-110",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-111",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-112",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-114",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-115",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-116",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-117",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-118",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-119",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-121",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-122",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "GL",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-123",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "GL",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-124",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-126",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "M3",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-127",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "M2",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-4-persona-3.csv",
+      "oferente": "Oferente persona natural 3",
+      "http": 200,
+      "segundos": 2.38,
+      "lineas_en_archivo": 85,
+      "total_en_archivo": 6476500.0,
+      "partidas_leidas": 85,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 6,
+        "omision": 41
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 3",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "Suministro e instalación ventana de aluminio con vidrio, deben incluir cajón, bisagras, pestillos u otros accesorios para su instalación.",
+          "fila": 4
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 3",
+          "valor": 1,
+          "unidad": "ML",
+          "texto_original": "Proveer e instalar bancas de madera con polines y respaldo 2,5 metros x 0.50 ancho de coigue y con sistema de anclaje en hormigón.",
+          "fila": 18
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 3",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "Proveer e instalar cerco perimetral en perfiles metálicos de 40x40x3mts con malla acma o hexagonal de 2,0 mts. de altura (Considerar fundación de hormigón de 25x25x40).",
+          "fila": 35
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 3",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "MANO DE OBRA CONSTRUCCIÓN CERCO PERIMETRAL CON MALLA CUADRADA DE 1.5 METROS DE ALTO, CON POLINES DE 3\" Y PINTURA PROTECTORA.",
+          "fila": 42
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 3",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "Mano de obra para construcción Muro de contención en madera (Considerar la instalación de tablones, pilar, tensores, geotextil y excavación).",
+          "fila": 43
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 3",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "MANO DE OBRA VENDIDA CONSTRUCCIÓN CERCO PERIMETRAL CON MALLA CUADRADA DE 1.5 METROS, Y POLINES DE MADERA DE 3\", MÁS PINTURA PROTECTORA (INLCUIR TODOS LOS MATERIALES NECESARIOS).",
+          "fila": 72
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-001",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-007",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-008",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-016",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-019",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-027",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-028",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-031",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-032",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "M3",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-040",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "M2",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-049",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-050",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-054",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-056",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-057",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-058",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-059",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-060",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "M2",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-063",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "M2",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-064",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-067",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-070",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-074",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "GL",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-079",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-087",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-089",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-092",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-093",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-101",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "M2",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-107",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-108",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-109",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-110",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-111",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-112",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-113",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-114",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-115",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-116",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-126",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "M3",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-127",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "M2",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-5-persona-4.xlsx",
+      "oferente": "Oferente persona natural 4",
+      "http": 200,
+      "segundos": 3.02,
+      "lineas_en_archivo": 18,
+      "total_en_archivo": 1445370.0,
+      "partidas_leidas": 18,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 102
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-001",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-002",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "M2",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-004",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-005",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-008",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-010",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-011",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "M2",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-012",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "M2",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-013",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "M2",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-016",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-017",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-019",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-020",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-022",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-023",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-024",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-025",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-026",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-028",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-029",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-030",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-031",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-032",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "M3",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-033",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-034",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-035",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "M3",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-036",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-038",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-039",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "M3",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-040",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "M2",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-041",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "M2",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-042",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "M2",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-044",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-045",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "M3",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-046",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "M2",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-047",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-048",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-049",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-050",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-051",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-054",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-055",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-056",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-057",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-058",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-059",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-060",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "M2",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-061",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "M2",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-062",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "M2",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-063",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "M2",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-064",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-065",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-066",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-067",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-069",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-070",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-071",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-072",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-073",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-074",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "GL",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-6-persona-5.csv",
+      "oferente": "Oferente persona natural 5",
+      "http": 200,
+      "segundos": 3.95,
+      "lineas_en_archivo": 37,
+      "total_en_archivo": 5484000.0,
+      "partidas_leidas": 37,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 83
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-001",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-002",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "M2",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-004",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-005",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-008",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-011",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "M2",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-012",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "M2",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-013",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "M2",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-016",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-017",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-019",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-020",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-022",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-023",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-024",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-025",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-026",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-028",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-029",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-030",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-031",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-032",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "M3",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-033",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-034",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-035",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "M3",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-036",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-038",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-039",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "M3",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-040",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "M2",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-041",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "M2",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-042",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "M2",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-044",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-045",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "M3",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-046",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "M2",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-047",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-048",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-049",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-050",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-051",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-054",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-055",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-056",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-057",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-058",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-059",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-060",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "M2",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-061",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "M2",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-062",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "M2",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-063",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "M2",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-064",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-065",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-066",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-067",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-069",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-070",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-071",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-072",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-073",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-074",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "GL",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-082",
+          "oferente": "Oferente persona natural 5",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-7-servicios-y-construcciones-u.xlsx",
+      "oferente": "SERVICIOS Y CONSTRUCCIONES URMAH SPA",
+      "http": 200,
+      "segundos": 5.43,
+      "lineas_en_archivo": 115,
+      "total_en_archivo": 26173855.0,
+      "partidas_leidas": 115,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 6,
+        "omision": 11
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SERVICIOS Y CONSTRUCCIONES URMAH SPA",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "Suministro e instalación ventana de aluminio con vidrio, deben incluir cajón, bisagras, pestillos u otros accesorios para su instalación.",
+          "fila": 10
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SERVICIOS Y CONSTRUCCIONES URMAH SPA",
+          "valor": 1,
+          "unidad": "ML",
+          "texto_original": "Proveer e instalar bancas de madera con polines y respaldo 2,5 metros x 0.50 ancho de coigue y con sistema de anclaje en hormigón.",
+          "fila": 27
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SERVICIOS Y CONSTRUCCIONES URMAH SPA",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "Proveer e instalar cerco perimetral en perfiles metálicos de 40x40x3mts con malla acma o hexagonal de 2,0 mts. de altura (Considerar fundación de hormigón de 25x25x40).",
+          "fila": 47
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SERVICIOS Y CONSTRUCCIONES URMAH SPA",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "MANO DE OBRA CONSTRUCCIÓN CERCO PERIMETRAL CON MALLA CUADRADA DE 1.5 METROS DE ALTO, CON POLINES DE 3\" Y PINTURA PROTECTORA.",
+          "fila": 55
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SERVICIOS Y CONSTRUCCIONES URMAH SPA",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "Mano de obra para construcción Muro de contención en madera (Considerar la instalación de tablones, pilar, tensores, geotextil y excavación).",
+          "fila": 56
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SERVICIOS Y CONSTRUCCIONES URMAH SPA",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "MANO DE OBRA VENDIDA CONSTRUCCIÓN CERCO PERIMETRAL CON MALLA CUADRADA DE 1.5 METROS, Y POLINES DE MADERA DE 3\", MÁS PINTURA PROTECTORA (INLCUIR TODOS LOS MATERIALES NECESARIOS).",
+          "fila": 95
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-019",
+          "oferente": "SERVICIOS Y CONSTRUCCIONES URMAH SPA",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-034",
+          "oferente": "SERVICIOS Y CONSTRUCCIONES URMAH SPA",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-036",
+          "oferente": "SERVICIOS Y CONSTRUCCIONES URMAH SPA",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-050",
+          "oferente": "SERVICIOS Y CONSTRUCCIONES URMAH SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-057",
+          "oferente": "SERVICIOS Y CONSTRUCCIONES URMAH SPA",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-058",
+          "oferente": "SERVICIOS Y CONSTRUCCIONES URMAH SPA",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-059",
+          "oferente": "SERVICIOS Y CONSTRUCCIONES URMAH SPA",
+          "referencia": 1,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-074",
+          "oferente": "SERVICIOS Y CONSTRUCCIONES URMAH SPA",
+          "referencia": 1,
+          "unidad": "GL",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-087",
+          "oferente": "SERVICIOS Y CONSTRUCCIONES URMAH SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-092",
+          "oferente": "SERVICIOS Y CONSTRUCCIONES URMAH SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L402-127",
+          "oferente": "SERVICIOS Y CONSTRUCCIONES URMAH SPA",
+          "referencia": 1,
+          "unidad": "M2",
+          "fila": null
+        }
+      ]
+    }
+  ],
+  "hallazgos": {
+    "total": 393,
+    "por_tipo": {
+      "iva_o_moneda": 1,
+      "codigo_dudoso": 36,
+      "omision": 356
+    },
+    "por_oferente": {
+      "Oferente persona natural 3": {
+        "iva_o_moneda": 1,
+        "codigo_dudoso": 6,
+        "omision": 41
+      },
+      "HORIZONTE INTEGRAL SPA": {
+        "codigo_dudoso": 4,
+        "omision": 71
+      },
+      "Oferente persona natural 1": {
+        "codigo_dudoso": 7
+      },
+      "Oferente persona natural 2": {
+        "codigo_dudoso": 6,
+        "omision": 48
+      },
+      "SERVICIOS Y CONSTRUCCIONES URMAH SPA": {
+        "codigo_dudoso": 6,
+        "omision": 11
+      },
+      "Oferente persona natural 4": {
+        "omision": 102
+      },
+      "Oferente persona natural 5": {
+        "omision": 83
+      },
+      "Itemizado del estudio": {
+        "codigo_dudoso": 7
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "iva_o_moneda",
+        "oferente": "Oferente persona natural 3",
+        "valor": 6476500,
+        "referencia": 5442437,
+        "delta_pct": 18.2,
+        "unidad": "CLP",
+        "fila": null
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "Proveer e instalar cerco perimetral en perfiles metálicos de 40x40x3mts con malla acma o hexagonal de 2,0 mts. de altura (Considerar fundación de hormigón de 25x25x40).",
+        "fila": 27
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "MANO DE OBRA CONSTRUCCIÓN CERCO PERIMETRAL CON MALLA CUADRADA DE 1.5 METROS DE ALTO, CON POLINES DE 3\" Y PINTURA PROTECTORA.",
+        "fila": 31
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "Mano de obra para construcción Muro de contención en madera (Considerar la instalación de tablones, pilar, tensores, geotextil y excavación).",
+        "fila": 32
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "MANO DE OBRA VENDIDA CONSTRUCCIÓN CERCO PERIMETRAL CON MALLA CUADRADA DE 1.5 METROS, Y POLINES DE MADERA DE 3\", MÁS PINTURA PROTECTORA (INLCUIR TODOS LOS MATERIALES NECESARIOS).",
+        "fila": 56
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 1",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "Suministro e instalación ventana de aluminio con vidrio, deben incluir cajón, bisagras, pestillos u otros accesorios para su instalación.",
+        "fila": 5
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 1",
+        "valor": 1,
+        "unidad": "ML",
+        "texto_original": "Proveer e instalar bancas de madera con polines y respaldo 2,5 metros x 0.50 ancho de coigue y con sistema de anclaje en hormigón.",
+        "fila": 23
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 1",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "Proveer e instalar cerco perimetral en perfiles metálicos de 40x40x3mts con malla acma o hexagonal de 2,0 mts. de altura (Considerar fundación de hormigón de 25x25x40).",
+        "fila": 45
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 1",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "MANO DE OBRA CONSTRUCCIÓN CERCO PERIMETRAL CON MALLA CUADRADA DE 1.5 METROS DE ALTO, CON POLINES DE 3\" Y PINTURA PROTECTORA.",
+        "fila": 54
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 1",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "Mano de obra para construcción Muro de contención en madera (Considerar la instalación de tablones, pilar, tensores, geotextil y excavación).",
+        "fila": 55
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 1",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "MANO DE OBRA VENDIDA CONSTRUCCIÓN CERCO PERIMETRAL CON MALLA CUADRADA DE 1.5 METROS, Y POLINES DE MADERA DE 3\", MÁS PINTURA PROTECTORA (INLCUIR TODOS LOS MATERIALES NECESARIOS).",
+        "fila": 100
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 1",
+        "valor": 1,
+        "unidad": "M3",
+        "texto_original": "SERVICIOS DE LIMPIEZA CAMARA DESGRASADORA, CONSIDERAR SUCCIÓN E HIDROLIMPIEZA EN PAREDES Y PISO, ADEMÁS APLICAR PRODUCTO PARA ELIMINAR MALOS OLORES (COCINERIAS MUNICIPALES).",
+        "fila": 127
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 2",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "Suministro e instalación ventana de aluminio con vidrio, deben incluir cajón, bisagras, pestillos u otros accesorios para su instalación.",
+        "fila": 9
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 2",
+        "valor": 1,
+        "unidad": "ML",
+        "texto_original": "Proveer e instalar bancas de madera con polines y respaldo 2,5 metros x 0.50 ancho de coigue y con sistema de anclaje en hormigón.",
+        "fila": 17
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 2",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "Proveer e instalar cerco perimetral en perfiles metálicos de 40x40x3mts con malla acma o hexagonal de 2,0 mts. de altura (Considerar fundación de hormigón de 25x25x40).",
+        "fila": 34
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 2",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "MANO DE OBRA CONSTRUCCIÓN CERCO PERIMETRAL CON MALLA CUADRADA DE 1.5 METROS DE ALTO, CON POLINES DE 3\" Y PINTURA PROTECTORA.",
+        "fila": 41
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 2",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "Mano de obra para construcción Muro de contención en madera (Considerar la instalación de tablones, pilar, tensores, geotextil y excavación).",
+        "fila": 42
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 2",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "MANO DE OBRA VENDIDA CONSTRUCCIÓN CERCO PERIMETRAL CON MALLA CUADRADA DE 1.5 METROS, Y POLINES DE MADERA DE 3\", MÁS PINTURA PROTECTORA (INLCUIR TODOS LOS MATERIALES NECESARIOS).",
+        "fila": 79
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 3",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "Suministro e instalación ventana de aluminio con vidrio, deben incluir cajón, bisagras, pestillos u otros accesorios para su instalación.",
+        "fila": 4
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 3",
+        "valor": 1,
+        "unidad": "ML",
+        "texto_original": "Proveer e instalar bancas de madera con polines y respaldo 2,5 metros x 0.50 ancho de coigue y con sistema de anclaje en hormigón.",
+        "fila": 18
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 3",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "Proveer e instalar cerco perimetral en perfiles metálicos de 40x40x3mts con malla acma o hexagonal de 2,0 mts. de altura (Considerar fundación de hormigón de 25x25x40).",
+        "fila": 35
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 3",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "MANO DE OBRA CONSTRUCCIÓN CERCO PERIMETRAL CON MALLA CUADRADA DE 1.5 METROS DE ALTO, CON POLINES DE 3\" Y PINTURA PROTECTORA.",
+        "fila": 42
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 3",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "Mano de obra para construcción Muro de contención en madera (Considerar la instalación de tablones, pilar, tensores, geotextil y excavación).",
+        "fila": 43
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 3",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "MANO DE OBRA VENDIDA CONSTRUCCIÓN CERCO PERIMETRAL CON MALLA CUADRADA DE 1.5 METROS, Y POLINES DE MADERA DE 3\", MÁS PINTURA PROTECTORA (INLCUIR TODOS LOS MATERIALES NECESARIOS).",
+        "fila": 72
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SERVICIOS Y CONSTRUCCIONES URMAH SPA",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "Suministro e instalación ventana de aluminio con vidrio, deben incluir cajón, bisagras, pestillos u otros accesorios para su instalación.",
+        "fila": 10
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SERVICIOS Y CONSTRUCCIONES URMAH SPA",
+        "valor": 1,
+        "unidad": "ML",
+        "texto_original": "Proveer e instalar bancas de madera con polines y respaldo 2,5 metros x 0.50 ancho de coigue y con sistema de anclaje en hormigón.",
+        "fila": 27
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SERVICIOS Y CONSTRUCCIONES URMAH SPA",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "Proveer e instalar cerco perimetral en perfiles metálicos de 40x40x3mts con malla acma o hexagonal de 2,0 mts. de altura (Considerar fundación de hormigón de 25x25x40).",
+        "fila": 47
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SERVICIOS Y CONSTRUCCIONES URMAH SPA",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "MANO DE OBRA CONSTRUCCIÓN CERCO PERIMETRAL CON MALLA CUADRADA DE 1.5 METROS DE ALTO, CON POLINES DE 3\" Y PINTURA PROTECTORA.",
+        "fila": 55
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SERVICIOS Y CONSTRUCCIONES URMAH SPA",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "Mano de obra para construcción Muro de contención en madera (Considerar la instalación de tablones, pilar, tensores, geotextil y excavación).",
+        "fila": 56
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SERVICIOS Y CONSTRUCCIONES URMAH SPA",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "MANO DE OBRA VENDIDA CONSTRUCCIÓN CERCO PERIMETRAL CON MALLA CUADRADA DE 1.5 METROS, Y POLINES DE MADERA DE 3\", MÁS PINTURA PROTECTORA (INLCUIR TODOS LOS MATERIALES NECESARIOS).",
+        "fila": 95
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L402-001",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "ML",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L402-007",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L402-008",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L402-009",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "GL",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L402-010",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L402-012",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "M2",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L402-013",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "M2",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L402-014",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L402-015",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L402-016",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "ML",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L402-018",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "GL",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L402-019",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "ML",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L402-020",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L402-027",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "ML",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L402-028",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "ML",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L402-032",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "M3",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L402-034",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "ML",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L402-036",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "ML",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L402-037",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L402-039",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "M3",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L402-040",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "M2",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L402-044",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "ML",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L402-045",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "M3",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L402-046",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "M2",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L402-049",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "ML",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L402-050",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L402-057",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "ML",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L402-058",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "ML",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L402-059",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "ML",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L402-063",
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "referencia": 1,
+        "unidad": "M2",
+        "fila": null
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "Oferente persona natural 5",
+        "oferente_corto": "Oferente persona natural 5",
+        "ofertado": 5484000,
+        "ajustado": 11151495,
+        "puntaje": 100,
+        "posicion_por_precio": 4,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "Oferente persona natural 4",
+        "oferente_corto": "Oferente persona natural 4",
+        "ofertado": 1445370,
+        "ajustado": 12411370,
+        "puntaje": 66,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 66.1,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 66.1,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "oferente_corto": "HORIZONTE INTEGRAL SPA",
+        "ofertado": 2651500,
+        "ajustado": 12837780,
+        "puntaje": 55,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 54.6,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 54.6,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "Oferente persona natural 1",
+        "oferente_corto": "Oferente persona natural 1",
+        "ofertado": 13306500,
+        "ajustado": 13306500,
+        "puntaje": 42,
+        "posicion_por_precio": 6,
+        "posicion_ajustado": 4,
+        "posicion": 4,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 42.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 42.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "Oferente persona natural 2",
+        "oferente_corto": "Oferente persona natural 2",
+        "ofertado": 4637004,
+        "ajustado": 13586889,
+        "puntaje": 34,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 5,
+        "posicion": 5,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 34.5,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 34.5,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "Oferente persona natural 3",
+        "oferente_corto": "Oferente persona natural 3",
+        "ofertado": 6476500,
+        "ajustado": 14914500,
+        "puntaje": 0,
+        "posicion_por_precio": 5,
+        "posicion_ajustado": 6,
+        "posicion": 6,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "SERVICIOS Y CONSTRUCCIONES URMAH SPA",
+        "oferente_corto": "SERVICIOS Y CONSTRUCCIONES URMAH SPA",
+        "ofertado": 26173855,
+        "ajustado": 26866355,
+        "puntaje": 0,
+        "posicion_por_precio": 7,
+        "posicion_ajustado": 7,
+        "posicion": 7,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "HORIZONTE INTEGRAL SPA",
+        "oferente_corto": "HORIZONTE INTEGRAL SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Oferente persona natural 1",
+        "oferente_corto": "Oferente persona natural 1",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Oferente persona natural 2",
+        "oferente_corto": "Oferente persona natural 2",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Oferente persona natural 3",
+        "oferente_corto": "Oferente persona natural 3",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Oferente persona natural 4",
+        "oferente_corto": "Oferente persona natural 4",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Oferente persona natural 5",
+        "oferente_corto": "Oferente persona natural 5",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "SERVICIOS Y CONSTRUCCIONES URMAH SPA",
+        "oferente_corto": "SERVICIOS Y CONSTRUCCIONES URMAH SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

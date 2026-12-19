@@ -1,0 +1,69 @@
+Código;Nombre;Unidad;Especialidad;Sinónimos
+NB-RL-L412-001;Tubería EMT 25 mm x 3mts;un;electricas;Línea 1 691944-1-LE25
+NB-RL-L412-002;Tubería EMP 200 mm x 3 mts;un;electricas;Línea 2 691944-1-LE25
+NB-RL-L412-003;Caja metálica electro galvanizada tipo chuqui [Caja];un;electricas;Línea 3 691944-1-LE25
+NB-RL-L412-004;Caja metálica electro galvanizada tipo A01 [Caja];un;electricas;Línea 4 691944-1-LE25
+NB-RL-L412-005;Cámara de registro pvc 160 mm;un;electricas;Línea 5 691944-1-LE25
+NB-RL-L412-006;Barra de cobre 5/8*3mts (sistema puesta en tierra) [Barra];un;electricas;Línea 6 691944-1-LE25
+NB-RL-L412-007;Conductor rojo thhn 8awg;ml;electricas;Línea 7 691944-1-LE25
+NB-RL-L412-008;Conductor blanco thhn 8awg;ml;electricas;Línea 8 691944-1-LE25
+NB-RL-L412-009;Conductor verde thhn 8awg;ml;electricas;Línea 9 691944-1-LE25
+NB-RL-L412-010;Conector barra toma a tierra 5/8 pulgadas;un;electricas;Línea 10 691944-1-LE25
+NB-RL-L412-011;Tablero metálico 500x400x200mm con chasis y contratapa (tablero);un;electricas;Línea 11 691944-1-LE25
+NB-RL-L412-012;Protección termo magnética legrand dx3 2x40a curva c10ka;un;electricas;Línea 12 691944-1-LE25
+NB-RL-L412-013;Protecciones termo magnética legrand dx3 1x20a curva c10ka;un;electricas;Línea 13 691944-1-LE25
+NB-RL-L412-014;Protección termo magnética legrand dx3 1/10a curva c10ka;un;electricas;Línea 14 691944-1-LE25
+NB-RL-L412-015;Protección diferencial legrand dx3 2x25a 30ma 10 ka;un;electricas;Línea 15 691944-1-LE25
+NB-RL-L412-016;Porta fusibles modular 1x2a;un;electricas;Línea 16 691944-1-LE25
+NB-RL-L412-017;Luz piloto modular;un;electricas;Línea 17 691944-1-LE25
+NB-RL-L412-018;Repartidor bifásico legrand 100a;un;electricas;Línea 18 691944-1-LE25
+NB-RL-L412-019;Regleta 8 entradas verde legrand con soporte ip2x;un;electricas;Línea 19 691944-1-LE25
+NB-RL-L412-020;Cabecera de servicio (Bajada);un;electricas;Línea 20 691944-1-LE25
+NB-RL-L412-021;Abrazaderas doble fijación tipo omega 32 mm (bajada);un;electricas;Línea 21 691944-1-LE25
+NB-RL-L412-022;Conector recto 32 mm (bajada);un;electricas;Línea 22 691944-1-LE25
+NB-RL-L412-023;Tornillo cabeza lenteja punta broca 8*3/ 4 pulgadas (bajada) [Caja];un;electricas;Línea 23 691944-1-LE25
+NB-RL-L412-024;Conduit cag 32mm* 3 mts (bajada);un;electricas;Línea 24 691944-1-LE25
+NB-RL-L412-025;Conduit metálico hermetico flexible 32mm (bajada);un;electricas;Línea 25 691944-1-LE25
+NB-RL-L412-026;Caja medidor tapa con seguro saime sg-7010 dr-s2 (registro de medida);un;electricas;Línea 26 691944-1-LE25
+NB-RL-L412-027;Soporte universal medidor saime sg-7010-sm (registro de medida);un;electricas;Línea 27 691944-1-LE25
+NB-RL-L412-028;Medidor monofasico de energía activa metertek dds5558;un;electricas;Línea 28 691944-1-LE25
+NB-RL-L412-029;Terminales tipo puntilla 6 mm2 legrand;un;electricas;Línea 29 691944-1-LE25
+NB-RL-L412-030;Terminales tipo argolla 8awg;un;electricas;Línea 30 691944-1-LE25
+NB-RL-L412-031;Cinta aislante goma autofundate 3M;un;electricas;Línea 31 691944-1-LE25
+NB-RL-L412-032;Cinta aislante plástica 3M;un;electricas;Línea 32 691944-1-LE25
+NB-RL-L412-033;Conductor 1c*8 awg xlpe metros;ml;electricas;Línea 33 691944-1-LE25
+NB-RL-L412-034;Conductor h07z1-k 6 mm2 rojo;ml;electricas;Línea 34 691944-1-LE25
+NB-RL-L412-035;Conductor h07z1-k 6 mm2 verde;ml;electricas;Línea 35 691944-1-LE25
+NB-RL-L412-036;Conductor h07z1-k 6 mm2 blanco;ml;electricas;Línea 36 691944-1-LE25
+NB-RL-L412-037;Conductor rojo h07z1-k 2,5 mm2;ml;electricas;Línea 37 691944-1-LE25
+NB-RL-L412-038;Conductor 2,5 mm2 h07z1-k blanco;ml;electricas;Línea 38 691944-1-LE25
+NB-RL-L412-039;Conductor verde h07z1-k 2,5 mm2;ml;electricas;Línea 39 691944-1-LE25
+NB-RL-L412-040;Conductor 1,5 mm2 h07z1-k rojo;ml;electricas;Línea 40 691944-1-LE25
+NB-RL-L412-041;Conductor h07z1-k 1,5 mm2 blanco;ml;electricas;Línea 41 691944-1-LE25
+NB-RL-L412-042;Conductor h07z1-k 1,5 mm2 verde;ml;electricas;Línea 42 691944-1-LE25
+NB-RL-L412-043;Cinta goma 3M scotch 23;ml;electricas;Línea 43 691944-1-LE25
+NB-RL-L412-044;Cintas vinílicas 3M super 33+;un;electricas;Línea 44 691944-1-LE25
+NB-RL-L412-045;Barra estaño al 50% (kilos);un;electricas;Línea 45 691944-1-LE25
+NB-RL-L412-046;Fusibles neozen 30a 250v (conexión red bt);un;electricas;Línea 46 691944-1-LE25
+NB-RL-L412-047;Porta fusibles neozen 30a 250 v loza (conexión red bt);un;electricas;Línea 47 691944-1-LE25
+NB-RL-L412-048;Conector dentado 10-95 mm2/ 1,5-10 mm2 (conexión red bt);ml;electricas;Línea 48 691944-1-LE25
+NB-RL-L412-049;Derivador dcc (conexión red bt);un;electricas;Línea 49 691944-1-LE25
+NB-RL-L412-050;Amarra plástica protección uv 7,6*360 mm (acometida);un;electricas;Línea 50 691944-1-LE25
+NB-RL-L412-051;Soporte remate 1 via galvanizado (acometida);un;electricas;Línea 51 691944-1-LE25
+NB-RL-L412-052;Perno 5/8 pulgadas x 9 pulgadas x3 pulgadas con tuerca (acometida);un;electricas;Línea 52 691944-1-LE25
+NB-RL-L412-053;Golillas cuadradas plana 40x40x5mm para perno 5/8 (acometida);un;electricas;Línea 53 691944-1-LE25
+NB-RL-L412-054;Golilla a presión 5/8 (acometida);un;electricas;Línea 54 691944-1-LE25
+NB-RL-L412-055;Grampas de retención 4-10 mm (acometida);un;electricas;Línea 55 691944-1-LE25
+NB-RL-L412-056;Metros de alambre cu concentrico 2*6 mm2 (acometida);ml;electricas;Línea 56 691944-1-LE25
+NB-RL-L412-057;Tubo estanco led t8 2x18w 120 cm (luminarias);un;electricas;Línea 57 691944-1-LE25
+NB-RL-L412-058;Lineal led 36w colgante blanca con accesorios de montaje (luminarias);un;electricas;Línea 58 691944-1-LE25
+NB-RL-L412-059;Modulo 9/12 matix iluminable 5001L (interruptor);un;electricas;Línea 59 691944-1-LE25
+NB-RL-L412-060;Placa magic 1p 503/1;un;electricas;Línea 60 691944-1-LE25
+NB-RL-L412-061;Modulo 9/15 matix iluminable 5001L;un;electricas;Línea 61 691944-1-LE25
+NB-RL-L412-062;Placa magic 1p 503/2;un;electricas;Línea 62 691944-1-LE25
+NB-RL-L412-063;Modulo 9/15 matix iluminable 5001L;un;electricas;Línea 63 691944-1-LE25
+NB-RL-L412-064;Placa magic 1p 503/3;un;electricas;Línea 64 691944-1-LE25
+NB-RL-L412-065;Modulo matix 5180;un;electricas;Línea 65 691944-1-LE25
+NB-RL-L412-066;Placa magic 2p 503/2;un;electricas;Línea 66 691944-1-LE25
+NB-RL-L412-067;Placas magic 1p 503/0;un;electricas;Línea 67 691944-1-LE25
+NB-RL-L412-068;Soporte magic 3p 503R;un;electricas;Línea 68 691944-1-LE25

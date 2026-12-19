@@ -1,0 +1,538 @@
+{
+  "id_licitacion": "2324-379-L124",
+  "fecha_prueba": "2026-12-19T12:41:52",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.04,
+    "agregadas": 60,
+    "actualizadas": 0,
+    "dudosas": 2
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.04,
+    "id_local": "adquisicion-materiales-para-reparacion-sede-soci-8d4998",
+    "partidas": 60,
+    "partidas_dudosas": 2,
+    "lineas_itemizado": 62
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-ferreterias-weitzler-s-a.xlsx",
+      "oferente": "FERRETERIAS WEITZLER S A",
+      "http": 200,
+      "segundos": 0.12,
+      "lineas_en_archivo": 50,
+      "total_en_archivo": 1892168.0,
+      "partidas_leidas": 50,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 10
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L413-003",
+          "oferente": "FERRETERIAS WEITZLER S A",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L413-006",
+          "oferente": "FERRETERIAS WEITZLER S A",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L413-011",
+          "oferente": "FERRETERIAS WEITZLER S A",
+          "referencia": 4,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L413-014",
+          "oferente": "FERRETERIAS WEITZLER S A",
+          "referencia": 3,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L413-027",
+          "oferente": "FERRETERIAS WEITZLER S A",
+          "referencia": 3,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L413-029",
+          "oferente": "FERRETERIAS WEITZLER S A",
+          "referencia": 20,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L413-030",
+          "oferente": "FERRETERIAS WEITZLER S A",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L413-036",
+          "oferente": "FERRETERIAS WEITZLER S A",
+          "referencia": 20,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L413-042",
+          "oferente": "FERRETERIAS WEITZLER S A",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L413-057",
+          "oferente": "FERRETERIAS WEITZLER S A",
+          "referencia": 13,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-2-harro-ingenieria-consultores.csv",
+      "oferente": "HARRO INGENIERIA & CONSULTORES LIMITADA",
+      "http": 200,
+      "segundos": 0.19,
+      "lineas_en_archivo": 58,
+      "total_en_archivo": 3572508.0,
+      "partidas_leidas": 58,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "iva_o_moneda": 1,
+        "codigo_dudoso": 2,
+        "omision": 4
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "iva_o_moneda",
+          "oferente": "HARRO INGENIERIA & CONSULTORES LIMITADA",
+          "valor": 3572508,
+          "referencia": 3002108,
+          "delta_pct": 19.7,
+          "unidad": "CLP",
+          "fila": null
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "HARRO INGENIERIA & CONSULTORES LIMITADA",
+          "valor": 2,
+          "unidad": "UN",
+          "texto_original": "Tornillo volcanita zincado rosca gruesa 2x6 punta aguja 100uds. Según lo solicitado en especificaciones técnicas y anexo n°2 [Caja]",
+          "fila": 47
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "HARRO INGENIERIA & CONSULTORES LIMITADA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Equipo alta eficiencia sobrepuesto 30x120 cm 2x18 W con tubo led. Según lo solicitado en especificaciones técnicas y anexo n°2",
+          "fila": 51
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L413-016",
+          "oferente": "HARRO INGENIERIA & CONSULTORES LIMITADA",
+          "referencia": 4,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L413-017",
+          "oferente": "HARRO INGENIERIA & CONSULTORES LIMITADA",
+          "referencia": 4,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L413-049",
+          "oferente": "HARRO INGENIERIA & CONSULTORES LIMITADA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L413-050",
+          "oferente": "HARRO INGENIERIA & CONSULTORES LIMITADA",
+          "referencia": 16,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-3-issocom-spa.xlsx",
+      "oferente": "ISSOCOM SPA",
+      "http": 200,
+      "segundos": 0.35,
+      "lineas_en_archivo": 62,
+      "total_en_archivo": 4262592.0,
+      "partidas_leidas": 62,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 2
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "ISSOCOM SPA",
+          "valor": 2,
+          "unidad": "UN",
+          "texto_original": "Tornillo volcanita zincado rosca gruesa 2x6 punta aguja 100uds. Según lo solicitado en especificaciones técnicas y anexo n°2 [Caja]",
+          "fila": 54
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "ISSOCOM SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Equipo alta eficiencia sobrepuesto 30x120 cm 2x18 W con tubo led. Según lo solicitado en especificaciones técnicas y anexo n°2",
+          "fila": 60
+        }
+      ]
+    }
+  ],
+  "hallazgos": {
+    "total": 20,
+    "por_tipo": {
+      "codigo_dudoso": 6,
+      "omision": 14
+    },
+    "por_oferente": {
+      "HARRO INGENIERIA & CONSULTORES LIMITADA": {
+        "codigo_dudoso": 2,
+        "omision": 4
+      },
+      "ISSOCOM SPA": {
+        "codigo_dudoso": 2
+      },
+      "FERRETERIAS WEITZLER S A": {
+        "omision": 10
+      },
+      "Itemizado del estudio": {
+        "codigo_dudoso": 2
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "HARRO INGENIERIA & CONSULTORES LIMITADA",
+        "valor": 2,
+        "unidad": "UN",
+        "texto_original": "Tornillo volcanita zincado rosca gruesa 2x6 punta aguja 100uds. Según lo solicitado en especificaciones técnicas y anexo n°2 [Caja]",
+        "fila": 47
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "HARRO INGENIERIA & CONSULTORES LIMITADA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Equipo alta eficiencia sobrepuesto 30x120 cm 2x18 W con tubo led. Según lo solicitado en especificaciones técnicas y anexo n°2",
+        "fila": 51
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "ISSOCOM SPA",
+        "valor": 2,
+        "unidad": "UN",
+        "texto_original": "Tornillo volcanita zincado rosca gruesa 2x6 punta aguja 100uds. Según lo solicitado en especificaciones técnicas y anexo n°2 [Caja]",
+        "fila": 54
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "ISSOCOM SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Equipo alta eficiencia sobrepuesto 30x120 cm 2x18 W con tubo led. Según lo solicitado en especificaciones técnicas y anexo n°2",
+        "fila": 60
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L413-003",
+        "oferente": "FERRETERIAS WEITZLER S A",
+        "referencia": 2,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L413-006",
+        "oferente": "FERRETERIAS WEITZLER S A",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L413-011",
+        "oferente": "FERRETERIAS WEITZLER S A",
+        "referencia": 4,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L413-014",
+        "oferente": "FERRETERIAS WEITZLER S A",
+        "referencia": 3,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L413-027",
+        "oferente": "FERRETERIAS WEITZLER S A",
+        "referencia": 3,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L413-029",
+        "oferente": "FERRETERIAS WEITZLER S A",
+        "referencia": 20,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L413-030",
+        "oferente": "FERRETERIAS WEITZLER S A",
+        "referencia": 2,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L413-036",
+        "oferente": "FERRETERIAS WEITZLER S A",
+        "referencia": 20,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L413-042",
+        "oferente": "FERRETERIAS WEITZLER S A",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L413-057",
+        "oferente": "FERRETERIAS WEITZLER S A",
+        "referencia": 13,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L413-016",
+        "oferente": "HARRO INGENIERIA & CONSULTORES LIMITADA",
+        "referencia": 4,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L413-017",
+        "oferente": "HARRO INGENIERIA & CONSULTORES LIMITADA",
+        "referencia": 4,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L413-049",
+        "oferente": "HARRO INGENIERIA & CONSULTORES LIMITADA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L413-050",
+        "oferente": "HARRO INGENIERIA & CONSULTORES LIMITADA",
+        "referencia": 16,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 2,
+        "unidad": "UN",
+        "texto_original": "Tornillo volcanita zincado rosca gruesa 2x6 punta aguja 100uds. Según lo solicitado en especificaciones técnicas y anexo n°2 [Caja]",
+        "fila": 49
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Equipo alta eficiencia sobrepuesto 30x120 cm 2x18 W con tubo led. Según lo solicitado en especificaciones técnicas y anexo n°2",
+        "fila": 55
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "FERRETERIAS WEITZLER S A",
+        "oferente_corto": "FERRETERIAS WEITZLER S A",
+        "ofertado": 1892168,
+        "ajustado": 3496829,
+        "puntaje": 100,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "HARRO INGENIERIA & CONSULTORES LIMITADA",
+        "oferente_corto": "HARRO INGENIERIA & CONSULTORES LIMITADA",
+        "ofertado": 3572508,
+        "ajustado": 3693054,
+        "puntaje": 83,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 83.2,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 83.2,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "ISSOCOM SPA",
+        "oferente_corto": "ISSOCOM SPA",
+        "ofertado": 4262592,
+        "ajustado": 4262592,
+        "puntaje": 34,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 34.3,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 34.3,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "FERRETERIAS WEITZLER S A",
+        "oferente_corto": "FERRETERIAS WEITZLER S A",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "HARRO INGENIERIA & CONSULTORES LIMITADA",
+        "oferente_corto": "HARRO INGENIERIA & CONSULTORES LIMITADA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "ISSOCOM SPA",
+        "oferente_corto": "ISSOCOM SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

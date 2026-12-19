@@ -1,0 +1,77 @@
+{
+  "id_licitacion": "2348-40-LP25",
+  "nombre": "CONTRATACION DIVERSOS SERVICIOS Y SUMINISTROS",
+  "organismo": "I MUNICIPALIDAD DE PUNTA ARENAS",
+  "unidad_compra": "Dirección de Administración y Finanzas",
+  "comuna": "Punta Arenas",
+  "region": "Región de Magallanes y de la Antártica",
+  "region_codigo": "12",
+  "tipo": "LP",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2025-09-25",
+  "fecha_cierre": "2025-10-17",
+  "fecha_adjudicacion": "2025-12-11",
+  "monto_estimado_total": 150000000.0,
+  "monto_estimado_visible": true,
+  "numero_oferentes_declarado": "3",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=2348-40-LP25",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2025-9.zip",
+  "archivo_mensual": "lic_2025-9.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "electricas",
+  "numero_en_kit": 411,
+  "lineas": 6,
+  "ofertas": [
+    {
+      "archivo": "cot-1-eirl-1.xlsx",
+      "oferente": "Empresa individual 1",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural_o_eirl": true,
+      "fecha_envio": "2025-10-14",
+      "nombre_oferta": "",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 6,
+      "lineas_licitacion": 6,
+      "total_ofertado": 162.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-2-hyc-patagonia-group-spa.csv",
+      "oferente": "HYC PATAGONIA GROUP SPA",
+      "rut": "77.994.559-6",
+      "persona_natural_o_eirl": false,
+      "fecha_envio": "2025-10-16",
+      "nombre_oferta": "CONTRATACION DIVERSOS SERVICIOS Y SUMINISTROS",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 6,
+      "lineas_licitacion": 6,
+      "total_ofertado": 162.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ]
+    },
+    {
+      "archivo": "cot-3-soluciones-integrales-spynet.xlsx",
+      "oferente": "SOLUCIONES INTEGRALES SPYNET SPA",
+      "rut": "76.998.306-6",
+      "persona_natural_o_eirl": false,
+      "fecha_envio": "2025-10-17",
+      "nombre_oferta": "Contratación diversos servicios y suministros en Municipalidad Punta Arenas",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 2,
+      "lineas_licitacion": 6,
+      "total_ofertado": 5094691.0,
+      "lineas_adjudicadas": []
+    }
+  ],
+  "adjudicados": [
+    "HYC PATAGONIA GROUP SPA"
+  ],
+  "personas_naturales_anonimizadas": 1
+}

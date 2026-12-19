@@ -1,0 +1,88 @@
+{
+  "id_licitacion": "2363-20-LE24",
+  "nombre": "SERVICIO DE REPARACIONES  MANTENIMIENTOS Y MEJORA",
+  "organismo": "I MUNICIPALIDAD DE PUNTA ARENAS",
+  "unidad_compra": "CEMENTERIO MUNICIPAL",
+  "comuna": "Punta Arenas",
+  "region": "Región de Magallanes y de la Antártica",
+  "region_codigo": "12",
+  "tipo": "LE",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2024-10-10",
+  "fecha_cierre": "2024-10-21",
+  "fecha_adjudicacion": "2024-11-15",
+  "monto_estimado_total": 20000000.0,
+  "monto_estimado_visible": false,
+  "numero_oferentes_declarado": "4",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=2363-20-LE24",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2024-10.zip",
+  "archivo_mensual": "lic_2024-10.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "obra-civil",
+  "numero_en_kit": 410,
+  "lineas": 4,
+  "ofertas": [
+    {
+      "archivo": "cot-1-constructora-imperio-spa.xlsx",
+      "oferente": "CONSTRUCTORA IMPERIO SPA",
+      "rut": "77.722.383-6",
+      "persona_natural_o_eirl": false,
+      "fecha_envio": "2024-10-21",
+      "nombre_oferta": "Servicio de reparaciones cementerio municipal",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 4,
+      "lineas_licitacion": 4,
+      "total_ofertado": 4584450.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "archivo": "cot-2-persona-1.csv",
+      "oferente": "Oferente persona natural 1",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural_o_eirl": true,
+      "fecha_envio": "2024-10-20",
+      "nombre_oferta": "",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 4,
+      "lineas_licitacion": 4,
+      "total_ofertado": 13532270.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-3-persona-2.xlsx",
+      "oferente": "Oferente persona natural 2",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural_o_eirl": true,
+      "fecha_envio": "2024-10-21",
+      "nombre_oferta": "",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 4,
+      "lineas_licitacion": 4,
+      "total_ofertado": 4995000.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-4-r-a-ingenieria-spa.csv",
+      "oferente": "R A INGENIERIA SPA",
+      "rut": "76.803.242-4",
+      "persona_natural_o_eirl": false,
+      "fecha_envio": "2024-10-21",
+      "nombre_oferta": "SERVICIO DE REPARACIONES  MANTENIMIENTOS Y MEJORA",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 4,
+      "lineas_licitacion": 4,
+      "total_ofertado": 4.0,
+      "lineas_adjudicadas": []
+    }
+  ],
+  "adjudicados": [
+    "CONSTRUCTORA IMPERIO SPA"
+  ],
+  "personas_naturales_anonimizadas": 2
+}

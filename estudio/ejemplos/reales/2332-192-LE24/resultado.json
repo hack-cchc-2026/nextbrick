@@ -1,0 +1,291 @@
+{
+  "id_licitacion": "2332-192-LE24",
+  "fecha_prueba": "2026-12-19T12:31:58",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.02,
+    "agregadas": 6,
+    "actualizadas": 0,
+    "dudosas": 0
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.01,
+    "id_local": "adq-de-restauracion-box-clinico-posta-salud-rura-f39d18",
+    "partidas": 6,
+    "partidas_dudosas": 0,
+    "lineas_itemizado": 6
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-comercial-y-distribuidora-or.xlsx",
+      "oferente": "COMERCIAL Y DISTRIBUIDORA ORTOPEDIC SPA",
+      "http": 200,
+      "segundos": 0.04,
+      "lineas_en_archivo": 3,
+      "total_en_archivo": 1014970.0,
+      "partidas_leidas": 3,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 3
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L406-001",
+          "oferente": "COMERCIAL Y DISTRIBUIDORA ORTOPEDIC SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L406-005",
+          "oferente": "COMERCIAL Y DISTRIBUIDORA ORTOPEDIC SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L406-006",
+          "oferente": "COMERCIAL Y DISTRIBUIDORA ORTOPEDIC SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-2-constructora-caicaen-limitad.csv",
+      "oferente": "CONSTRUCTORA CAICAEN LIMITADA",
+      "http": 200,
+      "segundos": 0.03,
+      "lineas_en_archivo": 6,
+      "total_en_archivo": 7600000.0,
+      "partidas_leidas": 6,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "iva_o_moneda": 1
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "iva_o_moneda",
+          "oferente": "CONSTRUCTORA CAICAEN LIMITADA",
+          "valor": 7600000,
+          "referencia": 6386555,
+          "delta_pct": 19.5,
+          "unidad": "CLP",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-3-volcano-construcciones-spa.xlsx",
+      "oferente": "VOLCANO CONSTRUCCIONES SPA",
+      "http": 200,
+      "segundos": 0.07,
+      "lineas_en_archivo": 6,
+      "total_en_archivo": 8918340.0,
+      "partidas_leidas": 6,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "iva_o_moneda": 1
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "iva_o_moneda",
+          "oferente": "VOLCANO CONSTRUCCIONES SPA",
+          "valor": 8918340,
+          "referencia": 7494403,
+          "delta_pct": 16.5,
+          "unidad": "CLP",
+          "fila": null
+        }
+      ]
+    }
+  ],
+  "hallazgos": {
+    "total": 4,
+    "por_tipo": {
+      "iva_o_moneda": 1,
+      "omision": 3
+    },
+    "por_oferente": {
+      "VOLCANO CONSTRUCCIONES SPA": {
+        "iva_o_moneda": 1
+      },
+      "COMERCIAL Y DISTRIBUIDORA ORTOPEDIC SPA": {
+        "omision": 3
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "iva_o_moneda",
+        "oferente": "VOLCANO CONSTRUCCIONES SPA",
+        "valor": 8918340,
+        "referencia": 7494403,
+        "delta_pct": 16.5,
+        "unidad": "CLP",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L406-001",
+        "oferente": "COMERCIAL Y DISTRIBUIDORA ORTOPEDIC SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L406-005",
+        "oferente": "COMERCIAL Y DISTRIBUIDORA ORTOPEDIC SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L406-006",
+        "oferente": "COMERCIAL Y DISTRIBUIDORA ORTOPEDIC SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "CONSTRUCTORA CAICAEN LIMITADA",
+        "oferente_corto": "CONSTRUCTORA CAICAEN LIMITADA",
+        "ofertado": 7600000,
+        "ajustado": 7600000,
+        "puntaje": 100,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "COMERCIAL Y DISTRIBUIDORA ORTOPEDIC SPA",
+        "oferente_corto": "COMERCIAL Y DISTRIBUIDORA ORTOPEDIC SPA",
+        "ofertado": 1014970,
+        "ajustado": 7624140,
+        "puntaje": 99,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 99.1,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 99.1,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "VOLCANO CONSTRUCCIONES SPA",
+        "oferente_corto": "VOLCANO CONSTRUCCIONES SPA",
+        "ofertado": 8918340,
+        "ajustado": 8918340,
+        "puntaje": 48,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 48.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 48.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "COMERCIAL Y DISTRIBUIDORA ORTOPEDIC SPA",
+        "oferente_corto": "COMERCIAL Y DISTRIBUIDORA ORTOPEDIC SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "CONSTRUCTORA CAICAEN LIMITADA",
+        "oferente_corto": "CONSTRUCTORA CAICAEN LIMITADA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "VOLCANO CONSTRUCCIONES SPA",
+        "oferente_corto": "VOLCANO CONSTRUCCIONES SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

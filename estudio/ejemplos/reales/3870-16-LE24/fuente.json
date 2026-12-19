@@ -1,0 +1,61 @@
+{
+  "id_licitacion": "3870-16-LE24",
+  "nombre": "Mantención reparación y mejoramiento de infraestructura en distintos tres establecimientos educacionales",
+  "organismo": "I MUNICIPALIDAD DE PEMUCO",
+  "unidad_compra": "Educación",
+  "comuna": "Pemuco",
+  "region": "Región del Ñuble",
+  "region_codigo": "16",
+  "tipo": "LE",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2024-10-04",
+  "fecha_cierre": "2024-10-14",
+  "fecha_adjudicacion": "2024-12-31",
+  "monto_estimado_total": 11108580.0,
+  "monto_estimado_visible": true,
+  "numero_oferentes_declarado": "2",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=3870-16-LE24",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2024-10.zip",
+  "archivo_mensual": "lic_2024-10.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "electricas",
+  "numero_en_kit": 417,
+  "lineas": 3,
+  "ofertas": [
+    {
+      "archivo": "cot-1-constructora-macrid-spa.xlsx",
+      "oferente": "CONSTRUCTORA MACRID SPA",
+      "rut": "77.056.293-7",
+      "persona_natural_o_eirl": false,
+      "fecha_envio": "2024-10-14",
+      "nombre_oferta": "MEJORAMIENTO DEL SISTEMA ELECTRICO VARIOS COLEGIOS PEMUCO",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 3,
+      "lineas_licitacion": 3,
+      "total_ofertado": 9328944.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    {
+      "archivo": "cot-2-ingenieria-y-construcciones-.csv",
+      "oferente": "INGENIERÍA Y CONSTRUCCIONES LZ SPA",
+      "rut": "76.954.972-2",
+      "persona_natural_o_eirl": false,
+      "fecha_envio": "2024-10-14",
+      "nombre_oferta": "Mantención reparación y mejoramiento de infraestructura en distintos tres establecimientos educacionales",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 3,
+      "lineas_licitacion": 3,
+      "total_ofertado": 9180000.0,
+      "lineas_adjudicadas": []
+    }
+  ],
+  "adjudicados": [
+    "CONSTRUCTORA MACRID SPA"
+  ],
+  "personas_naturales_anonimizadas": 0
+}

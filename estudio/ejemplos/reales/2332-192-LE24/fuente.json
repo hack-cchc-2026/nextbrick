@@ -1,0 +1,77 @@
+{
+  "id_licitacion": "2332-192-LE24",
+  "nombre": "ADQ. DE RESTAURACION BOX CLINICO POSTA SALUD RURAL",
+  "organismo": "I MUNICIPALIDAD DE PUERTO MONTT",
+  "unidad_compra": "Oficina de Adquisiciones del Departamento de Salud",
+  "comuna": "Puerto Montt",
+  "region": "Región de los Lagos",
+  "region_codigo": "10",
+  "tipo": "LE",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2024-10-21",
+  "fecha_cierre": "2024-11-04",
+  "fecha_adjudicacion": "2024-12-12",
+  "monto_estimado_total": 10656916.0,
+  "monto_estimado_visible": false,
+  "numero_oferentes_declarado": "3",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=2332-192-LE24",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2024-10.zip",
+  "archivo_mensual": "lic_2024-10.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "obra-civil",
+  "numero_en_kit": 406,
+  "lineas": 6,
+  "ofertas": [
+    {
+      "archivo": "cot-1-comercial-y-distribuidora-or.xlsx",
+      "oferente": "COMERCIAL Y DISTRIBUIDORA ORTOPEDIC SPA",
+      "rut": "77.765.630-9",
+      "persona_natural_o_eirl": false,
+      "fecha_envio": "2024-11-04",
+      "nombre_oferta": "2332-192-LE24 Propuesta Ortopedic",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 3,
+      "lineas_licitacion": 6,
+      "total_ofertado": 1014970.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-2-constructora-caicaen-limitad.csv",
+      "oferente": "CONSTRUCTORA CAICAEN LIMITADA",
+      "rut": "77.569.304-5",
+      "persona_natural_o_eirl": false,
+      "fecha_envio": "2024-11-03",
+      "nombre_oferta": "RESTAURACION BOX CLINICO POSTA SALUD RURAL",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 6,
+      "lineas_licitacion": 6,
+      "total_ofertado": 7600000.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ]
+    },
+    {
+      "archivo": "cot-3-volcano-construcciones-spa.xlsx",
+      "oferente": "VOLCANO CONSTRUCCIONES SPA",
+      "rut": "76.645.552-2",
+      "persona_natural_o_eirl": false,
+      "fecha_envio": "2024-11-04",
+      "nombre_oferta": "RESTAURACION BOX CLINICO POSTA SALUD RURAL",
+      "estado_oferta": "Rechazada",
+      "lineas_ofertadas": 6,
+      "lineas_licitacion": 6,
+      "total_ofertado": 8918340.0,
+      "lineas_adjudicadas": []
+    }
+  ],
+  "adjudicados": [
+    "CONSTRUCTORA CAICAEN LIMITADA"
+  ],
+  "personas_naturales_anonimizadas": 0
+}
