@@ -23,8 +23,8 @@ Rutas (contrato en `web/js/api.js`):
   POST /hallazgos/{id}/decision                {decision: confirmar|descartar, codigo?}
   GET  /licitaciones/{id}/ranking?preset=      ranking del paso 06
   POST /licitaciones/{id}/adjudicacion         {oferente, criterio?}: registra la decisión de la persona
-  POST /licitaciones/{id}/reiniciar           borra decisiones, adjudicación, sinónimos aprendidos
-                                               y cotizaciones subidas (demo)
+  POST /licitaciones/{id}/reiniciar           borra decisiones, adjudicación, sinónimos aprendidos,
+                                               cotizaciones subidas y corridas del agente (demo)
   POST /licitaciones/{id}/cotizaciones         multipart `archivo` (xlsx/csv/pdf, máx. 5 MB),
                                                `oferente` y `rut?`: la lee, la suma (o reemplaza la del
                                                mismo oferente) y corre el agente enfocado en esa
@@ -37,6 +37,7 @@ Rutas (contrato en `web/js/api.js`):
   POST /licitaciones/{id}/agente?nueva=1       corre el agente con herramientas (sin `nueva`
                                                devuelve la corrida guardada; nueva: máx. 3/min/IP)
   GET  /licitaciones/{id}/agente               última corrida del agente (404 si no hay)
+  GET  /licitaciones/{id}/corridas[/{corrida_id}]  corridas guardadas (ver `api_corridas`)
   POST /licitaciones/{id}/cotizaciones/{oferente}/normalizacion  {moneda?, iva?}: corrige la
                                                moneda/IVA detectados (ver api_normalizacion)
   GET  /licitaciones/{id}/cuadro.xlsx?criterio=  cuadro comparativo en Excel (Resumen, Partidas,
@@ -78,12 +79,13 @@ from pydantic import BaseModel, Field
 from nextbrick_estudio import (agente, api_consultas, api_invitados, auditoria,
                                carga_cotizacion, copiar_licitacion, costo, exportar, gasto,
                                ingesta_api, invitados, licitaciones_creadas, precios_publicos,
-                               respuesta_oferente, subida)
+                               respuesta_oferente, subida, versiones)
 from nextbrick_estudio import api_presupuesto
 from nextbrick_estudio.agente import FabricaMotor
 from nextbrick_estudio.agente_modelo import crear_motor
 from nextbrick_estudio.api_auditoria import crear_router_auditoria
 from nextbrick_estudio.api_novedades import crear_router_novedades
+from nextbrick_estudio.api_corridas import crear_router_corridas
 from nextbrick_estudio.cierre_almacen import AlmacenCierres, crear_almacen_cierres
 from nextbrick_estudio.cierre_api import crear_router_cierre
 from nextbrick_estudio.api_respaldo import crear_router_respaldo
@@ -324,7 +326,9 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
     def get_licitacion(licitacion_id: str) -> dict[str, Any]:
         try:
             servicio = obtener()
-            return invitados.con_ciclo(servicio, servicio.licitacion(licitacion_id))
+            detalle = invitados.con_ciclo(servicio, servicio.licitacion(licitacion_id))
+            return {**detalle, "versiones_por_oferente": versiones.resumen_oferentes(
+                servicio, licitacion_id)}
         except NoEncontrado as e:
             raise _no_encontrado(e) from e
 
@@ -379,7 +383,9 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
     def get_ranking(licitacion_id: str, preset: str = "equilibrado") -> dict[str, Any]:
         servicio = obtener()
         try:
-            return servicio.ranking(licitacion_id, preset)
+            rk = servicio.ranking(licitacion_id, preset)
+            return {**rk, "versiones_por_oferente": versiones.resumen_oferentes(
+                servicio, licitacion_id)}
         except NoEncontrado as e:
             raise _no_encontrado(e) from e
         except PresetDesconocido as e:
@@ -467,7 +473,7 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
         servicio = obtener()
         try:
             corrida = agente.correr_o_cache(servicio, licitacion_id, nueva, redactor,
-                                            fabrica_motor)
+                                            fabrica_motor, canal="manual")
         except NoEncontrado as e:
             raise _no_encontrado(e) from e
         auditoria.correr_agente(servicio, licitacion_id, corrida,
@@ -484,6 +490,8 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
             raise HTTPException(status_code=404, detail=(
                 f"El agente aún no revisa {licitacion_id}: usa POST para correrlo"))
         return {**corrida, "desde_cache": True}
+
+    router.include_router(crear_router_corridas(obtener))
 
     @router.get("/licitaciones/{licitacion_id}/cuadro.xlsx")
     def get_cuadro_xlsx(licitacion_id: str, criterio: str = "equilibrado") -> Response:

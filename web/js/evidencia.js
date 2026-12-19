@@ -52,14 +52,38 @@ function historial(h) {
   return s + nota(extra.join(' · '));
 }
 
+/* Condiciones comerciales: lo que pide el oferente contra lo que pide el estudio (o la empresa), en dos barras. */
+const DIAS = { validez_corta: 'días', plazo_mayor: 'días', anticipo_alto: '%' };
+function condicion(h) {
+  const u = DIAS[h.tipo], txt = v => u === '%' ? `${num(v)} %` : `${num(v)} ${v === 1 ? 'día' : 'días'}`;
+  const ref = h.tipo === 'plazo_mayor' ? 'Plazo del estudio' : h.tipo === 'anticipo_alto' ? 'Máximo de la empresa'
+    : (h.fuentes || []).some(f => /adjudicaci/i.test(f.texto || '')) ? 'Hasta adjudicar' : 'Mínimo de la empresa';
+  if (h.valor == null || h.referencia == null) return '';
+  const mx = Math.max(h.valor, h.referencia, 1);
+  return `<div class="ev ev-barras">` + fila(corto(h), h.valor / mx * 100, txt(h.valor), true) +
+    fila(ref, h.referencia / mx * 100, txt(h.referencia), false) + `</div>`;
+}
+
+/* Moneda e IVA: lo que decía la cotización y en qué quedó (o, si es sospecha, en qué quedaría sin IVA). */
+function moneda(h) {
+  const m = h.moneda_iva || {};   // la UF usada y su fuente van en «De dónde lo saqué»
+  if (h.motivo === 'sospecha_iva') return mapa(clp(h.valor), 'sin IVA serían', clp(h.referencia));
+  const de = (m.moneda_original || h.unidad) === 'UF' ? `${num(h.valor, 2)} UF` : clp(h.valor);
+  return mapa(`${de}${m.iva_original === 'incluido' ? ' con IVA' : ''}`, 'quedó en', `${clp(h.referencia)} neto`);
+}
+
 export function evidencia(h) {
   switch (h.tipo) {
     case 'codigo_dudoso':
+      if (!h.codigo) return mapa(h.texto_original, 'no calza con', 'ninguna partida');
       return mapa(h.texto_original, 'la leí como', h.codigo) +
         nota([h.partida_nombre, h.confianza != null ? `seguridad de la lectura: ${num(Math.round(h.confianza * 100))} %` : null].filter(Boolean).join(' · '));
     case 'global_sin_desglose': return mapa(`1 GL · ${clp(h.valor)}`, 'el itemizado pide', `${num(h.referencia)} ${h.unidad}`);
     case 'precio_fuera_de_rango': return precio(h);
     case 'ficha_proveedor': return historial(h);
+    case 'exclusion': return mapa(h.texto_original, 'deja fuera', [h.referencia != null ? `${num(h.referencia)} ${h.unidad}` : '', h.codigo].filter(Boolean).join(' · '));
+    case 'validez_corta': case 'anticipo_alto': case 'plazo_mayor': return condicion(h);
+    case 'iva_o_moneda': return moneda(h);
     default: return h.comparacion ? barras(h) : '';
   }
 }
@@ -97,10 +121,12 @@ export function referenciaPublica(h) {
 export function deDonde(h) {
   const f = h.fuente || {};
   const partes = [];
-  if (h.tipo !== 'ficha_proveedor' && f.archivo) {
+  /* Solo el archivo (un hallazgo de la cotización entera, como moneda e IVA): si una cita ya lo nombra, no se repite. */
+  const soloArchivo = f.hoja == null && f.fila == null && (h.fuentes || []).some(c => String(c.texto || '').startsWith(f.archivo));
+  if (h.tipo !== 'ficha_proveedor' && f.archivo && !soloArchivo) {
     let s = f.archivo;
-    if (f.hoja) s += `, hoja ${f.hoja}`;
-    if (f.fila != null) s += `, ${/\.csv$/i.test(f.archivo) ? 'línea' : 'fila'} ${f.fila}`;
+    if (f.hoja) s += /^página/i.test(f.hoja) ? `, ${f.hoja}` : `, hoja ${f.hoja}`;   // de un PDF llega «página N»
+    if (f.fila != null) s += `, ${/\.(csv|pdf)$/i.test(f.archivo) ? 'línea' : 'fila'} ${f.fila}`;
     partes.push(esc(s));
   }
   const vistas = new Set();

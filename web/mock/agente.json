@@ -1,5 +1,7 @@
 {
  "modo": "modelo",
+ "alcance": "licitacion",
+ "aviso_modelo": null,
  "aviso": null,
  "pasos": [
   {

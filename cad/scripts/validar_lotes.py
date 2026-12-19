@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Valida cad/data/zonas y cad/data/lotes/lotes-ejemplo.json.
+"""Valida cad/data/zonas y todos los lotes de cad/data/lotes/*.json (lotes-ejemplo.json y lotes-reales.json).
 
 - Que todos los .json/.geojson de zonas/ y lotes/ se puedan leer.
 - Que cada lote tenga polígono antihorario sin repetir el primer punto.
@@ -13,6 +13,9 @@
   un vértice fuera de la zona es aviso (un predio real puede cruzar el límite de
   zona), no error.
 - `frentes_aristas` (lotes esquina): aristas válidas, incluye `frente_arista`.
+- Un lote real con `origen_local` ubica sus vértices desde ese punto (sin girar), no desde `centro` (en los
+  ficticios `origen_local` es solo la ubicación ilustrativa del contexto); y un `origen: "minvu_geoide"` debe traer `escala`, `licencia` y `fecha_consulta`.
+- Que ningún `id` se repita entre archivos.
 - Con --geoide, además consulta el punto en geoide.minvu.cl.
 - Imprime los parámetros de la zona y las cuentas de COS, CC y densidad de la
   VIT de referencia (Baumax 3 pisos: huella 7,58 × 9,17 = 69,51 m², 169,26 m²
@@ -74,8 +77,13 @@ def centroide(pol):
     return cx, cy
 
 
-def esquinas(centro, pol):
-    """Vértices del lote en lon/lat, con el centroide del polígono puesto en `centro`."""
+def esquinas(centro, pol, origen=None):
+    """Vértices del lote en lon/lat: desde `origen` (el punto del (0, 0) del polígono) si viene, si no con el
+    centroide del polígono puesto en `centro`."""
+    if origen and not origen.get("rotacion_grados"):
+        kx = R * math.cos(math.radians(origen["lat"])) * math.pi / 180
+        ky = R * math.pi / 180
+        return [(origen["lon"] + x / kx, origen["lat"] + y / ky) for x, y in pol]
     cx, cy = centroide(pol)
     kx = R * math.cos(math.radians(centro["lat"])) * math.pi / 180
     ky = R * math.pi / 180
@@ -100,7 +108,7 @@ def zona_geoide(s, lon, lat):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Valida zonas y lotes de ejemplo")
+    ap = argparse.ArgumentParser(description="Valida zonas y todos los lotes")
     ap.add_argument("--geoide", action="store_true", help="consulta además cada punto en geoide")
     a = ap.parse_args(argv)
     errores, avisos = [], []
@@ -121,8 +129,15 @@ def main(argv=None):
                 errores.append("%s/%s no se lee" % (sub, nombre))
             print("  %-36s %10d bytes  %s" % (sub + "/" + nombre, os.path.getsize(ruta), estado))
 
-    with open(os.path.join(DATA, "lotes", "lotes-ejemplo.json"), encoding="utf-8") as fh:
-        lotes = json.load(fh)["lotes"]
+    lotes, vistos = [], set()
+    for nombre in sorted(os.listdir(os.path.join(DATA, "lotes"))):
+        if nombre.endswith(".json"):
+            with open(os.path.join(DATA, "lotes", nombre), encoding="utf-8") as fh:
+                for lote in json.load(fh)["lotes"]:
+                    if lote["id"] in vistos:
+                        errores.append("%s: id repetido (%s)" % (lote["id"], nombre))
+                    vistos.add(lote["id"])
+                    lotes.append(lote)
     capas = {}
     print("\nLotes:")
     for lote in lotes:
@@ -139,7 +154,11 @@ def main(argv=None):
             errores.append("%s: centro fuera de %s (cae en %s)" % (lote["id"], lote["zona"], sorted(en)))
         if pol[0] == pol[-1] or area_firmada(pol) <= 0:
             errores.append("%s: polígono repetido o no antihorario" % lote["id"])
-        fuera = [e for e in esquinas(c, pol) if lote["zona"] not in zonas_en(e[0], e[1], capas[s])]
+        fuera = [e for e in esquinas(c, pol, lote.get("origen_local") if lote.get("ficticio") is False else None) if lote["zona"] not in zonas_en(e[0], e[1], capas[s])]
+        if lote.get("origen") == "minvu_geoide":
+            falta = [k for k in ("escala", "licencia", "fecha_consulta", "origen_local") if not lote.get(k)]
+            if falta:
+                errores.append("%s: polígono Minvu sin %s" % (lote["id"], ", ".join(falta)))
         real = lote.get("ficticio") is False
         if fuera:
             msg = "%s: %d vértice(s) del lote fuera de %s" % (lote["id"], len(fuera), lote["zona"])

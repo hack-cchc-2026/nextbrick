@@ -31,7 +31,7 @@ EJEMPLO = Path(__file__).resolve().parents[1] / "ejemplos" / "cotizacion-ejemplo
 OFERENTE = "Montajes Quebrada Verde"
 CLAVES_SUBIDA = {"oferente", "partidas_leidas", "reemplazada", "avisos_lectura",
                  "hallazgos_nuevos", "corrida_agente",
-                 "version", "version_anterior"}  # claves nuevas (versiones)
+                 "version", "version_anterior", "ronda"}  # claves nuevas
 
 
 class MotorRegistro:

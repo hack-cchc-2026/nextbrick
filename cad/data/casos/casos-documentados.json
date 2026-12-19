@@ -1,0 +1,843 @@
+{
+ "nota": "Resultados reales documentados (aprobado, rechazado, recepcionado) frente a lo que dice el motor. «comparacion»: misma_regla = el motor evalúa la regla que decidió el caso; otra_regla = el caso se decidió con otra regla (otro plan o régimen); no_evalua = el motor no modela esa regla; sin_edificio_comparable = no sabemos qué se construyó, así que el veredicto de la VIT no se puede comparar con el resultado. Ningún caso dice que el motor «reproduce» un resultado si no evalúa la misma regla con datos comparables. Los veredictos del motor son con el catálogo de este repo (VIT de referencia: Pequeño Condominio 3 pisos de Baumax; y la casa de 1 piso de Promet) y un test los vuelve a calcular. «regla_que_decidio» = artículo y URL de la fuente primaria de la regla que decidió el caso, o null con «por_que_sin_regla». «coincide» = true si el motor da la misma respuesta con la misma regla, false si da otra, \"no_comparable\" si no hay una respuesta del motor sobre lo mismo; «por_que» lo dice en una frase. Los textos legales citados están en datawarehouse/notes/2026-12-19-reglas-casos-reales.md.",
+ "fecha": "2026-12-19",
+ "fuente_general": "Equipo de datos de NextBrick (PREDIOS-Y-CASOS, 19-12-2026), cotejado aquí contra geoide.minvu.cl y las resoluciones citadas.",
+ "casos": [
+  {
+   "id": "lo-barnechea-c7-parque-terraza-andino",
+   "lote": null,
+   "comuna": "Lo Barnechea",
+   "region_codigo": "13",
+   "pedido": "Anteproyecto de loteo DFL 2 con construcción simultánea, «Parque Terraza Andino»: 24 edificios y 34.535,20 m² en la versión reclamada (la primera traía 20 edificios y 41.030,46 m²). Ingreso a la DOM el 03-10-2025.",
+   "resultado_real": {
+    "tipo": "rechazado",
+    "anio": 2026,
+    "texto": "La DOM lo rechazó el 12-02-2026, entre otros motivos por superar 4 pisos y 14,00 m bajo el art. 6.1.8 de la OGUC (límite de las viviendas DFL 2). La SEREMI RM rechazó la reclamación (Res. Ex. 603, 07-05-2026). La DOM evaluó con el plan regulador vigente hasta el 29-10-2025.",
+    "fuente": {
+     "texto": "SEREMI Minvu RM, Res. Ex. 603 del 07-05-2026 (leída el 19-12-2026; trae datos personales que aquí no se copian).",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2025/05/Resolucion_Reclamacion_Lo-Barnechea_Mayo_2026_603.pdf"
+    },
+    "verificado": true
+   },
+   "regla_decisiva": "OGUC art. 6.1.8: vivienda DFL 2 de hasta 4 pisos y 14 m.",
+   "poligono_en_repo": false,
+   "por_que_sin_poligono": "El polígono del predio (rol 3046-009) viene del SIT municipal de Lo Barnechea, sin licencia declarada: se decidió no subirlo. El rol lo cruzó el equipo de datos; no aparece en la resolución.",
+   "comparacion": "no_evalua",
+   "motor": null,
+   "explicacion": "El motor no reproduce este rechazo: no modela el tope DFL 2 del art. 6.1.8 (oguc.json solo trae su texto, marcado como no resuelto). Con una VIT de 5 pisos (Edificio 5 pisos de Baumax, 13,62 m) en ese predio, el motor revisaría la altura del plan regulador de hoy, no los 4 pisos del DFL 2, ni el plan anterior con que evaluó la DOM. Para reproducirlo haría falta un chequeo DFL 2 (4 pisos y 14 m) que solo se active si el proyecto se acoge al DFL 2.",
+   "regla_que_decidio": {
+    "articulo": "OGUC art. 6.1.8: condición para acogerse al beneficio de los conjuntos de viviendas económicas, «No sobrepasar los cuatro pisos, con una altura máxima de edificación de 14 m».",
+    "url": "https://www.minvu.gob.cl/wp-content/uploads/2019/05/OGUC-Octubre-2026-D.S.-N%C2%B068-D.O.-02-10-2026_JCB_RLP-22-10-26.pdf",
+    "url_caso": "https://www.minvu.gob.cl/wp-content/uploads/2025/05/Resolucion_Reclamacion_Lo-Barnechea_Mayo_2026_603.pdf",
+    "verificado": true,
+    "nota": "Texto del artículo leído en la OGUC de MINVU (oct. 2026, págs. 493-494 del PDF). La Res. Ex. 603 (págs. 3-4) dice que el proyecto pidió acogerse al art. 6.1.8 y que la DOM vio 5 pisos y más de 14 m; también rechazó por otros motivos (estacionamientos de bicicletas, art. 70 LGUC, datos del predio)."
+   },
+   "coincide": "no_comparable",
+   "por_que": "El motor no tiene el chequeo del art. 6.1.8 y no se corrió sobre este proyecto, así que no hay respuesta del motor que comparar con el rechazo."
+  },
+  {
+   "id": "el-quisco-c2-zav",
+   "lote": null,
+   "punto": {
+    "lon": -71.661808,
+    "lat": -33.416966
+   },
+   "comuna": "El Quisco",
+   "region_codigo": "05",
+   "pedido": "Regularización de una vivienda.",
+   "resultado_real": {
+    "tipo": "rechazado",
+    "anio": 2025,
+    "texto": "La DOM la rechazó; las reclamaciones se declararon inadmisibles (Res. 3274, 23-10-2025). El punto cae en la zona ZAV del plan regulador de 2025.",
+    "fuente": {
+     "texto": "SEREMI Minvu, Res. 3274 del 23-10-2025 (según el equipo de datos; el PDF no se volvió a leer aquí).",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2025/05/Res.-Ex.-3274-de-23.10.2025.pdf"
+    },
+    "verificado": false
+   },
+   "regla_decisiva": "Uso de suelo: la zona ZAV no admite vivienda.",
+   "poligono_en_repo": false,
+   "por_que_sin_poligono": "Solo hay un punto (rol SII), no el polígono del predio.",
+   "comparacion": "misma_regla",
+   "motor": {
+    "zona_en_el_punto": "ZAV",
+    "vivienda_permitida": false,
+    "fuente": "geoide.minvu.cl IPT/PRC_Valparaíso/MapServer/56 · interpretación de los planos oficiales · Decreto N° 1688 · D.O. 22/05/2025"
+   },
+   "explicacion": "El motor evalúa la misma regla: en el punto, el plan regulador cacheado de geoide da la zona ZAV, con vivienda permitida = False; un lote dibujado ahí daría «no cumple» en el uso de suelo. No se probó con el predio real (no lo tenemos), así que es la misma regla sobre la misma zona, no el mismo expediente.",
+   "regla_que_decidio": {
+    "articulo": "Uso de suelo del Plan Regulador Comunal de El Quisco: la zona ZAV (área verde), vigente desde mayo de 2025.",
+    "url": "https://www.minvu.gob.cl/wp-content/uploads/2025/05/Res.-Ex.-3274-de-23.10.2025.pdf",
+    "verificado": true,
+    "nota": "Leída el 19-12-2026: el considerando 1 de la Res. Ex. 3274 dice que la DOM rechazó porque la propiedad «se emplaza en un Área Verde (ZAV) establecida por el Plan Regulador Comuna de El Quisco». La SEREMI declaró inadmisible la reclamación, sin pronunciarse sobre el fondo."
+   },
+   "coincide": true,
+   "por_que": "En ese punto el motor lee la zona ZAV, que no admite vivienda, y daría «no cumple» en uso de suelo, que es la regla con que rechazó la DOM (probado en el punto, no con el polígono del predio)."
+  },
+  {
+   "id": "el-quisco-c1-tsunami",
+   "lote": null,
+   "punto": {
+    "lon": -71.697304,
+    "lat": -33.405664
+   },
+   "comuna": "El Quisco",
+   "region_codigo": "05",
+   "pedido": "Regularización de una vivienda.",
+   "resultado_real": {
+    "tipo": "rechazado",
+    "anio": 2026,
+    "texto": "La DOM la rechazó por estar en un área de riesgo de tsunami (OGUC art. 2.1.17); la SEREMI rechazó la reclamación (Res. Ex. 157, 20-02-2026).",
+    "fuente": {
+     "texto": "SEREMI Minvu, publicaciones de reclamaciones del art. 118 bis LGUC (tabla de fallos). Los PDF traen nombres y correos de particulares: aquí solo van datos saneados. Caso según el equipo de datos; el PDF no se volvió a leer aquí.",
+     "url": "https://www.minvu.gob.cl/elementos-tecnicos/publicaciones-seremi-minvu/publicaciones/"
+    },
+    "verificado": false
+   },
+   "regla_decisiva": "OGUC art. 2.1.17: áreas de riesgo (tsunami) del plan regulador.",
+   "poligono_en_repo": false,
+   "por_que_sin_poligono": "Solo hay un punto (rol SII), no el polígono del predio.",
+   "comparacion": "no_evalua",
+   "motor": {
+    "zona_en_el_punto": "ZCH2",
+    "vivienda_permitida": true
+   },
+   "explicacion": "El motor no reproduce este rechazo: en el punto la zona es ZCH2, que admite vivienda, y el motor no carga las áreas de riesgo del plan (en geoide son otra capa, la 57 de El Quisco). El equipo de datos lo había marcado como «Cady llega»: no es así hoy.",
+   "regla_que_decidio": {
+    "articulo": "OGUC art. 2.1.17: áreas de riesgo del plan regulador; el numeral 1 nombra las zonas inundables por «maremotos o tsunamis» y exige un estudio fundado aprobado para dar permiso.",
+    "url": "https://www.minvu.gob.cl/wp-content/uploads/2019/05/OGUC-Octubre-2026-D.S.-N%C2%B068-D.O.-02-10-2026_JCB_RLP-22-10-26.pdf",
+    "url_caso": "https://www.minvu.gob.cl/wp-content/uploads/2026/04/Res.-Ex.-2026.02.20.-157.pdf",
+    "verificado": false,
+    "nota": "El texto del artículo está verificado en la OGUC de MINVU (págs. 120-121 del PDF). Que la DOM rechazó por esta regla no se pudo leer: la Res. Ex. 157 publicada es un PDF escaneado sin texto. El dato es del equipo de datos."
+   },
+   "coincide": false,
+   "por_que": "El motor ve la zona ZCH2, que admite vivienda, y no carga el área de riesgo de tsunami del plan, así que no marcaría lo que, según el equipo de datos, decidió el rechazo."
+  },
+  {
+   "id": "el-quisco-r01-recepcionado",
+   "lote": "el-quisco-r01",
+   "nombre": "El Quisco · ZA4 · Portal de Isla Negra (proyecto Minvu)",
+   "comuna": "El Quisco",
+   "region_codigo": "05",
+   "pedido": "Conjunto de 114 viviendas (Proyectos de Integración Social - DS19).",
+   "resultado_real": {
+    "tipo": "recepcionado",
+    "anio": null,
+    "texto": "Recepción total según geoide. No se encontró el número de permiso de edificación.",
+    "fuente": {
+     "texto": "geoide.minvu.cl, Subsidios DS19 (polígonos), proyecto 159300: N_VIV 114, último estado de obra «Recepción total», años 2021–2024 (0 = sin dato). Consultado el 19-12-2026.",
+     "url": "https://geoide.minvu.cl/server/rest/services/Subsidios/Subsidios_DS19/MapServer/1/query?where=COD_PROY%3D%27159300%27&outFields=%2A&outSR=4326&f=geojson"
+    },
+    "verificado": true
+   },
+   "regla_decisiva": null,
+   "poligono_en_repo": true,
+   "comparacion": "sin_edificio_comparable",
+   "motor": [
+    {
+     "vit": "baumax-pequeno-condominio-3p",
+     "general": {
+      "veredicto": "no_cabe",
+      "no_cumple": [
+       "altura_maxima"
+      ]
+     },
+     "art_6_2_9": {
+      "veredicto": "cabe_sujeto_a_confirmacion",
+      "no_cumple": []
+     }
+    },
+    {
+     "vit": "promet-1-piso",
+     "general": {
+      "veredicto": "faltan_datos",
+      "no_cumple": []
+     },
+     "art_6_2_9": {
+      "veredicto": "cabe_sujeto_a_confirmacion",
+      "no_cumple": []
+     }
+    }
+   ],
+   "explicacion": "Con recepción total (DS19). La VIT de 3 pisos no cumple la altura de la ZA4 de hoy (8 m) por 0,21 m. No sabemos la altura de los bloques construidos (114 departamentos) ni con qué plan se aprobaron; el sitio toca también la ZR1.",
+   "regla_que_decidio": null,
+   "por_que_sin_regla": "Es un conjunto aprobado con las normas vigentes a su ingreso (OGUC art. 1.1.3) y no sabemos con qué plan ni con qué proyecto: no hay una regla decisiva que citar.",
+   "coincide": "no_comparable",
+   "por_que": "Se recibió con las normas de su época y no sabemos qué edificio se construyó; el motor evalúa una vivienda tipo con el plan de hoy."
+  },
+  {
+   "id": "el-quisco-r02-construido_y_recepcionado",
+   "lote": "el-quisco-r02",
+   "nombre": "El Quisco · ZR4 · P. Tralcamahuida (proyecto Minvu)",
+   "comuna": "El Quisco",
+   "region_codigo": "05",
+   "pedido": "Conjunto de 172 viviendas (programa sin dato).",
+   "resultado_real": {
+    "tipo": "recepcionado",
+    "anio": 1997,
+    "texto": "Resultado real: el conjunto tuvo permiso y recepción final (catastro Minvu). La fuente no trae pisos, huella ni altura. La norma que rigió al aprobarse no es la de hoy (OGUC art. 1.1.3): el motor aplica el plan regulador vigente.",
+    "fuente": {
+     "texto": "geoide.minvu.cl, Catastro Nacional de Viviendas Sociales, OBJECTID 1333: Total_viviendas 172, A_PER_ED 1996, A_RECEP_FINAL 1997 (0 = sin dato). Consultado el 19-12-2026.",
+     "url": "https://geoide.minvu.cl/server/rest/services/Catastros/Catastro_Nacional_Viviendas_Sociales/MapServer/0/query?where=OBJECTID%3D1333&outFields=%2A&outSR=4326&f=geojson"
+    },
+    "verificado": true
+   },
+   "regla_decisiva": null,
+   "poligono_en_repo": true,
+   "comparacion": "sin_edificio_comparable",
+   "motor": [
+    {
+     "vit": "baumax-pequeno-condominio-3p",
+     "general": {
+      "veredicto": "no_cabe",
+      "no_cumple": [
+       "altura_maxima"
+      ]
+     },
+     "art_6_2_9": {
+      "veredicto": "cabe_sujeto_a_confirmacion",
+      "no_cumple": []
+     }
+    },
+    {
+     "vit": "promet-1-piso",
+     "general": {
+      "veredicto": "faltan_datos",
+      "no_cumple": []
+     },
+     "art_6_2_9": {
+      "veredicto": "cabe_sujeto_a_confirmacion",
+      "no_cumple": []
+     }
+    }
+   ],
+   "explicacion": "Permiso de 1996 y recepción de 1997, con el plan de entonces. Hoy la ZR4 permite 8 m: la VIT de 3 pisos no cumple la altura. No sabemos cómo son las 172 viviendas construidas.",
+   "regla_que_decidio": null,
+   "por_que_sin_regla": "Es un conjunto aprobado con las normas vigentes a su ingreso (OGUC art. 1.1.3) y no sabemos con qué plan ni con qué proyecto: no hay una regla decisiva que citar.",
+   "coincide": "no_comparable",
+   "por_que": "Se recibió en 1997 con las normas de su época y no sabemos qué edificio se construyó; el motor evalúa una vivienda tipo con el plan de hoy."
+  },
+  {
+   "id": "lo-barnechea-r01-construido_y_recepcionado",
+   "lote": "lo-barnechea-r01",
+   "nombre": "Lo Barnechea · ZEP-8 · Bicentenario Etapa I (proyecto Minvu)",
+   "comuna": "Lo Barnechea",
+   "region_codigo": "13",
+   "pedido": "Conjunto de 150 viviendas (Fondo Solidario de Vivienda: Capitulo III (D.S. N°174)).",
+   "resultado_real": {
+    "tipo": "recepcionado",
+    "anio": 2010,
+    "texto": "Resultado real: el conjunto tuvo permiso y recepción final (catastro Minvu). La fuente no trae pisos, huella ni altura. La norma que rigió al aprobarse no es la de hoy (OGUC art. 1.1.3): el motor aplica el plan regulador vigente.",
+    "fuente": {
+     "texto": "geoide.minvu.cl, Catastro Nacional de Viviendas Sociales, OBJECTID 1738: Total_viviendas 150, A_PER_ED 2008, A_RECEP_FINAL 2010 (0 = sin dato). Consultado el 19-12-2026.",
+     "url": "https://geoide.minvu.cl/server/rest/services/Catastros/Catastro_Nacional_Viviendas_Sociales/MapServer/0/query?where=OBJECTID%3D1738&outFields=%2A&outSR=4326&f=geojson"
+    },
+    "verificado": true
+   },
+   "regla_decisiva": null,
+   "poligono_en_repo": true,
+   "comparacion": "sin_edificio_comparable",
+   "motor": [
+    {
+     "vit": "baumax-pequeno-condominio-3p",
+     "general": {
+      "veredicto": "faltan_datos",
+      "no_cumple": []
+     },
+     "art_6_2_9": {
+      "veredicto": "cabe_sujeto_a_confirmacion",
+      "no_cumple": []
+     }
+    },
+    {
+     "vit": "promet-1-piso",
+     "general": {
+      "veredicto": "faltan_datos",
+      "no_cumple": []
+     },
+     "art_6_2_9": {
+      "veredicto": "cabe_sujeto_a_confirmacion",
+      "no_cumple": []
+     }
+    }
+   ],
+   "explicacion": "150 viviendas, con permiso y recepción bajo las normas de su época (OGUC art. 1.1.3: rige la norma vigente al ingreso). El motor aplica el plan de hoy a UNA vivienda tipo en todo el sitio: la VIT de 3 pisos da «faltan datos» con la norma general. No sabemos la tipología construida, así que no hay un edificio comparable: sirve para ver que el sitio admite vivienda hoy, no para reproducir la aprobación. En Lo Barnechea el plan (según geoide) no informa ocupación de suelo ni densidad para estas zonas: el motor dice «faltan datos» con la norma general, no «cabe».",
+   "regla_que_decidio": null,
+   "por_que_sin_regla": "Es un conjunto aprobado con las normas vigentes a su ingreso (OGUC art. 1.1.3) y no sabemos con qué plan ni con qué proyecto: no hay una regla decisiva que citar.",
+   "coincide": "no_comparable",
+   "por_que": "Se recibió en 2010 con las normas de su época y no sabemos qué edificio se construyó; el motor evalúa una vivienda tipo con el plan de hoy."
+  },
+  {
+   "id": "lo-barnechea-r02-construido_y_recepcionado",
+   "lote": "lo-barnechea-r02",
+   "nombre": "Lo Barnechea · ZHP-4.3 · Las Lomas II (proyecto Minvu)",
+   "comuna": "Lo Barnechea",
+   "region_codigo": "13",
+   "pedido": "Conjunto de 106 viviendas (Fondo Solidario de Vivienda: Capitulo I (D.S. N°174)).",
+   "resultado_real": {
+    "tipo": "recepcionado",
+    "anio": 2017,
+    "texto": "Resultado real: el conjunto tuvo permiso y recepción final (catastro Minvu). La fuente no trae pisos, huella ni altura. La norma que rigió al aprobarse no es la de hoy (OGUC art. 1.1.3): el motor aplica el plan regulador vigente.",
+    "fuente": {
+     "texto": "geoide.minvu.cl, Catastro Nacional de Viviendas Sociales, OBJECTID 1737: Total_viviendas 106, A_PER_ED 0, A_RECEP_FINAL 2017 (0 = sin dato). Consultado el 19-12-2026.",
+     "url": "https://geoide.minvu.cl/server/rest/services/Catastros/Catastro_Nacional_Viviendas_Sociales/MapServer/0/query?where=OBJECTID%3D1737&outFields=%2A&outSR=4326&f=geojson"
+    },
+    "verificado": true
+   },
+   "regla_decisiva": null,
+   "poligono_en_repo": true,
+   "comparacion": "sin_edificio_comparable",
+   "motor": [
+    {
+     "vit": "baumax-pequeno-condominio-3p",
+     "general": {
+      "veredicto": "faltan_datos",
+      "no_cumple": []
+     },
+     "art_6_2_9": {
+      "veredicto": "cabe_sujeto_a_confirmacion",
+      "no_cumple": []
+     }
+    },
+    {
+     "vit": "promet-1-piso",
+     "general": {
+      "veredicto": "faltan_datos",
+      "no_cumple": []
+     },
+     "art_6_2_9": {
+      "veredicto": "cabe_sujeto_a_confirmacion",
+      "no_cumple": []
+     }
+    }
+   ],
+   "explicacion": "106 viviendas, con permiso y recepción bajo las normas de su época (OGUC art. 1.1.3: rige la norma vigente al ingreso). El motor aplica el plan de hoy a UNA vivienda tipo en todo el sitio: la VIT de 3 pisos da «faltan datos» con la norma general. No sabemos la tipología construida, así que no hay un edificio comparable: sirve para ver que el sitio admite vivienda hoy, no para reproducir la aprobación. En Lo Barnechea el plan (según geoide) no informa ocupación de suelo ni densidad para estas zonas: el motor dice «faltan datos» con la norma general, no «cabe».",
+   "regla_que_decidio": null,
+   "por_que_sin_regla": "Es un conjunto aprobado con las normas vigentes a su ingreso (OGUC art. 1.1.3) y no sabemos con qué plan ni con qué proyecto: no hay una regla decisiva que citar.",
+   "coincide": "no_comparable",
+   "por_que": "Se recibió en 2017 con las normas de su época y no sabemos qué edificio se construyó; el motor evalúa una vivienda tipo con el plan de hoy."
+  },
+  {
+   "id": "lo-barnechea-r03-construido_y_recepcionado",
+   "lote": "lo-barnechea-r03",
+   "nombre": "Lo Barnechea · ZHP-4.3 · Esperanza de las Lomas (proyecto Minvu)",
+   "comuna": "Lo Barnechea",
+   "region_codigo": "13",
+   "pedido": "Conjunto de 143 viviendas (Fondo Solidario de Vivienda: Capitulo I (D.S. N°174)).",
+   "resultado_real": {
+    "tipo": "recepcionado",
+    "anio": 2014,
+    "texto": "Resultado real: el conjunto tuvo permiso y recepción final (catastro Minvu). La fuente no trae pisos, huella ni altura. La norma que rigió al aprobarse no es la de hoy (OGUC art. 1.1.3): el motor aplica el plan regulador vigente.",
+    "fuente": {
+     "texto": "geoide.minvu.cl, Catastro Nacional de Viviendas Sociales, OBJECTID 1736: Total_viviendas 143, A_PER_ED 0, A_RECEP_FINAL 2014 (0 = sin dato). Consultado el 19-12-2026.",
+     "url": "https://geoide.minvu.cl/server/rest/services/Catastros/Catastro_Nacional_Viviendas_Sociales/MapServer/0/query?where=OBJECTID%3D1736&outFields=%2A&outSR=4326&f=geojson"
+    },
+    "verificado": true
+   },
+   "regla_decisiva": null,
+   "poligono_en_repo": true,
+   "comparacion": "sin_edificio_comparable",
+   "motor": [
+    {
+     "vit": "baumax-pequeno-condominio-3p",
+     "general": {
+      "veredicto": "faltan_datos",
+      "no_cumple": []
+     },
+     "art_6_2_9": {
+      "veredicto": "cabe_sujeto_a_confirmacion",
+      "no_cumple": []
+     }
+    },
+    {
+     "vit": "promet-1-piso",
+     "general": {
+      "veredicto": "faltan_datos",
+      "no_cumple": []
+     },
+     "art_6_2_9": {
+      "veredicto": "cabe_sujeto_a_confirmacion",
+      "no_cumple": []
+     }
+    }
+   ],
+   "explicacion": "143 viviendas, con permiso y recepción bajo las normas de su época (OGUC art. 1.1.3: rige la norma vigente al ingreso). El motor aplica el plan de hoy a UNA vivienda tipo en todo el sitio: la VIT de 3 pisos da «faltan datos» con la norma general. No sabemos la tipología construida, así que no hay un edificio comparable: sirve para ver que el sitio admite vivienda hoy, no para reproducir la aprobación. En Lo Barnechea el plan (según geoide) no informa ocupación de suelo ni densidad para estas zonas: el motor dice «faltan datos» con la norma general, no «cabe».",
+   "regla_que_decidio": null,
+   "por_que_sin_regla": "Es un conjunto aprobado con las normas vigentes a su ingreso (OGUC art. 1.1.3) y no sabemos con qué plan ni con qué proyecto: no hay una regla decisiva que citar.",
+   "coincide": "no_comparable",
+   "por_que": "Se recibió en 2014 con las normas de su época y no sabemos qué edificio se construyó; el motor evalúa una vivienda tipo con el plan de hoy."
+  },
+  {
+   "id": "nueva-imperial-r01-construido_y_recepcionado",
+   "lote": "nueva-imperial-r01",
+   "nombre": "Nueva Imperial · ZH1 · Vista Hermosa 7 (proyecto Minvu)",
+   "comuna": "Nueva Imperial",
+   "region_codigo": "09",
+   "pedido": "Conjunto de 2 viviendas (Programa Especial para Trabajadores - PET).",
+   "resultado_real": {
+    "tipo": "recepcionado",
+    "anio": 2001,
+    "texto": "Resultado real: el conjunto tuvo permiso y recepción final (catastro Minvu). La fuente no trae pisos, huella ni altura. La norma que rigió al aprobarse no es la de hoy (OGUC art. 1.1.3): el motor aplica el plan regulador vigente.",
+    "fuente": {
+     "texto": "geoide.minvu.cl, Catastro Nacional de Viviendas Sociales, OBJECTID 4013: Total_viviendas 2, A_PER_ED 2001, A_RECEP_FINAL 2001 (0 = sin dato). Consultado el 19-12-2026.",
+     "url": "https://geoide.minvu.cl/server/rest/services/Catastros/Catastro_Nacional_Viviendas_Sociales/MapServer/0/query?where=OBJECTID%3D4013&outFields=%2A&outSR=4326&f=geojson"
+    },
+    "verificado": true
+   },
+   "regla_decisiva": null,
+   "poligono_en_repo": true,
+   "comparacion": "sin_edificio_comparable",
+   "motor": [
+    {
+     "vit": "baumax-pequeno-condominio-3p",
+     "general": {
+      "veredicto": "no_cabe",
+      "no_cumple": [
+       "distanciamientos"
+      ]
+     },
+     "art_6_2_9": {
+      "veredicto": "cabe_sujeto_a_confirmacion",
+      "no_cumple": []
+     }
+    },
+    {
+     "vit": "promet-1-piso",
+     "general": {
+      "veredicto": "cabe_con_complementos",
+      "no_cumple": []
+     },
+     "art_6_2_9": {
+      "veredicto": "no_cabe",
+      "no_cumple": [
+       "distanciamientos"
+      ]
+     }
+    }
+   ],
+   "explicacion": "Un sitio de 388 m² con 2 viviendas (2001). La VIT de 3 pisos no cabe por la distancia a los vecinos; la casa de 1 piso cabe con complementos. Es coherente con que ahí se construyeron casas, pero no sabemos cuáles.",
+   "regla_que_decidio": null,
+   "por_que_sin_regla": "Es un conjunto aprobado con las normas vigentes a su ingreso (OGUC art. 1.1.3) y no sabemos con qué plan ni con qué proyecto: no hay una regla decisiva que citar.",
+   "coincide": "no_comparable",
+   "por_que": "Se recibió en 2001 con las normas de su época y no sabemos qué edificio se construyó; el motor evalúa una vivienda tipo con el plan de hoy."
+  },
+  {
+   "id": "nueva-imperial-r02-construido_y_recepcionado",
+   "lote": "nueva-imperial-r02",
+   "nombre": "Nueva Imperial · ZH1 · Vista Hermosa 6 (proyecto Minvu)",
+   "comuna": "Nueva Imperial",
+   "region_codigo": "09",
+   "pedido": "Conjunto de 7 viviendas (Programa Especial para Trabajadores - PET).",
+   "resultado_real": {
+    "tipo": "recepcionado",
+    "anio": 2001,
+    "texto": "Resultado real: el conjunto tuvo permiso y recepción final (catastro Minvu). La fuente no trae pisos, huella ni altura. La norma que rigió al aprobarse no es la de hoy (OGUC art. 1.1.3): el motor aplica el plan regulador vigente.",
+    "fuente": {
+     "texto": "geoide.minvu.cl, Catastro Nacional de Viviendas Sociales, OBJECTID 4012: Total_viviendas 7, A_PER_ED 2001, A_RECEP_FINAL 2001 (0 = sin dato). Consultado el 19-12-2026.",
+     "url": "https://geoide.minvu.cl/server/rest/services/Catastros/Catastro_Nacional_Viviendas_Sociales/MapServer/0/query?where=OBJECTID%3D4012&outFields=%2A&outSR=4326&f=geojson"
+    },
+    "verificado": true
+   },
+   "regla_decisiva": null,
+   "poligono_en_repo": true,
+   "comparacion": "sin_edificio_comparable",
+   "motor": [
+    {
+     "vit": "baumax-pequeno-condominio-3p",
+     "general": {
+      "veredicto": "cabe_con_complementos",
+      "no_cumple": []
+     },
+     "art_6_2_9": {
+      "veredicto": "cabe_sujeto_a_confirmacion",
+      "no_cumple": []
+     }
+    },
+    {
+     "vit": "promet-1-piso",
+     "general": {
+      "veredicto": "cabe_con_complementos",
+      "no_cumple": []
+     },
+     "art_6_2_9": {
+      "veredicto": "cabe_sujeto_a_confirmacion",
+      "no_cumple": []
+     }
+    }
+   ],
+   "explicacion": "7 viviendas, con permiso y recepción bajo las normas de su época (OGUC art. 1.1.3: rige la norma vigente al ingreso). El motor aplica el plan de hoy a UNA vivienda tipo en todo el sitio: la VIT de 3 pisos da «cabe con complementos» con la norma general. No sabemos la tipología construida, así que no hay un edificio comparable: sirve para ver que el sitio admite vivienda hoy, no para reproducir la aprobación.",
+   "regla_que_decidio": null,
+   "por_que_sin_regla": "Es un conjunto aprobado con las normas vigentes a su ingreso (OGUC art. 1.1.3) y no sabemos con qué plan ni con qué proyecto: no hay una regla decisiva que citar.",
+   "coincide": "no_comparable",
+   "por_que": "Se recibió en 2001 con las normas de su época y no sabemos qué edificio se construyó; el motor evalúa una vivienda tipo con el plan de hoy."
+  },
+  {
+   "id": "nueva-imperial-r03-construido_y_recepcionado",
+   "lote": "nueva-imperial-r03",
+   "nombre": "Nueva Imperial · ZH1 · Los Altos de Imperial 3 (proyecto Minvu)",
+   "comuna": "Nueva Imperial",
+   "region_codigo": "09",
+   "pedido": "Conjunto de 11 viviendas (Programa Especial para Trabajadores - PET).",
+   "resultado_real": {
+    "tipo": "recepcionado",
+    "anio": 2006,
+    "texto": "Resultado real: el conjunto tuvo permiso y recepción final (catastro Minvu). La fuente no trae pisos, huella ni altura. La norma que rigió al aprobarse no es la de hoy (OGUC art. 1.1.3): el motor aplica el plan regulador vigente.",
+    "fuente": {
+     "texto": "geoide.minvu.cl, Catastro Nacional de Viviendas Sociales, OBJECTID 4018: Total_viviendas 11, A_PER_ED 2006, A_RECEP_FINAL 2006 (0 = sin dato). Consultado el 19-12-2026.",
+     "url": "https://geoide.minvu.cl/server/rest/services/Catastros/Catastro_Nacional_Viviendas_Sociales/MapServer/0/query?where=OBJECTID%3D4018&outFields=%2A&outSR=4326&f=geojson"
+    },
+    "verificado": true
+   },
+   "regla_decisiva": null,
+   "poligono_en_repo": true,
+   "comparacion": "sin_edificio_comparable",
+   "motor": [
+    {
+     "vit": "baumax-pequeno-condominio-3p",
+     "general": {
+      "veredicto": "cabe_con_complementos",
+      "no_cumple": []
+     },
+     "art_6_2_9": {
+      "veredicto": "cabe_sujeto_a_confirmacion",
+      "no_cumple": []
+     }
+    },
+    {
+     "vit": "promet-1-piso",
+     "general": {
+      "veredicto": "cabe_con_complementos",
+      "no_cumple": []
+     },
+     "art_6_2_9": {
+      "veredicto": "cabe_sujeto_a_confirmacion",
+      "no_cumple": []
+     }
+    }
+   ],
+   "explicacion": "11 viviendas, con permiso y recepción bajo las normas de su época (OGUC art. 1.1.3: rige la norma vigente al ingreso). El motor aplica el plan de hoy a UNA vivienda tipo en todo el sitio: la VIT de 3 pisos da «cabe con complementos» con la norma general. No sabemos la tipología construida, así que no hay un edificio comparable: sirve para ver que el sitio admite vivienda hoy, no para reproducir la aprobación.",
+   "regla_que_decidio": null,
+   "por_que_sin_regla": "Es un conjunto aprobado con las normas vigentes a su ingreso (OGUC art. 1.1.3) y no sabemos con qué plan ni con qué proyecto: no hay una regla decisiva que citar.",
+   "coincide": "no_comparable",
+   "por_que": "Se recibió en 2006 con las normas de su época y no sabemos qué edificio se construyó; el motor evalúa una vivienda tipo con el plan de hoy."
+  },
+  {
+   "id": "nueva-imperial-r04-construido_y_recepcionado",
+   "lote": "nueva-imperial-r04",
+   "nombre": "Nueva Imperial · ZH1 · Huincul 2 (proyecto Minvu)",
+   "comuna": "Nueva Imperial",
+   "region_codigo": "09",
+   "pedido": "Conjunto de 14 viviendas (Programa Especial para Trabajadores - PET).",
+   "resultado_real": {
+    "tipo": "recepcionado",
+    "anio": 1980,
+    "texto": "Resultado real: el conjunto tuvo permiso y recepción final (catastro Minvu). La fuente no trae pisos, huella ni altura. La norma que rigió al aprobarse no es la de hoy (OGUC art. 1.1.3): el motor aplica el plan regulador vigente.",
+    "fuente": {
+     "texto": "geoide.minvu.cl, Catastro Nacional de Viviendas Sociales, OBJECTID 4000: Total_viviendas 14, A_PER_ED 1980, A_RECEP_FINAL 1980 (0 = sin dato). Consultado el 19-12-2026.",
+     "url": "https://geoide.minvu.cl/server/rest/services/Catastros/Catastro_Nacional_Viviendas_Sociales/MapServer/0/query?where=OBJECTID%3D4000&outFields=%2A&outSR=4326&f=geojson"
+    },
+    "verificado": true
+   },
+   "regla_decisiva": null,
+   "poligono_en_repo": true,
+   "comparacion": "sin_edificio_comparable",
+   "motor": [
+    {
+     "vit": "baumax-pequeno-condominio-3p",
+     "general": {
+      "veredicto": "cabe_con_complementos",
+      "no_cumple": []
+     },
+     "art_6_2_9": {
+      "veredicto": "cabe_sujeto_a_confirmacion",
+      "no_cumple": []
+     }
+    },
+    {
+     "vit": "promet-1-piso",
+     "general": {
+      "veredicto": "cabe_con_complementos",
+      "no_cumple": []
+     },
+     "art_6_2_9": {
+      "veredicto": "cabe_sujeto_a_confirmacion",
+      "no_cumple": []
+     }
+    }
+   ],
+   "explicacion": "14 viviendas, con permiso y recepción bajo las normas de su época (OGUC art. 1.1.3: rige la norma vigente al ingreso). El motor aplica el plan de hoy a UNA vivienda tipo en todo el sitio: la VIT de 3 pisos da «cabe con complementos» con la norma general. No sabemos la tipología construida, así que no hay un edificio comparable: sirve para ver que el sitio admite vivienda hoy, no para reproducir la aprobación.",
+   "regla_que_decidio": null,
+   "por_que_sin_regla": "Es un conjunto aprobado con las normas vigentes a su ingreso (OGUC art. 1.1.3) y no sabemos con qué plan ni con qué proyecto: no hay una regla decisiva que citar.",
+   "coincide": "no_comparable",
+   "por_que": "Se recibió en 1980 con las normas de su época y no sabemos qué edificio se construyó; el motor evalúa una vivienda tipo con el plan de hoy."
+  },
+  {
+   "id": "nueva-imperial-r05-construido_y_recepcionado",
+   "lote": "nueva-imperial-r05",
+   "nombre": "Nueva Imperial · ZH1 · Los Caciques (proyecto Minvu)",
+   "comuna": "Nueva Imperial",
+   "region_codigo": "09",
+   "pedido": "Conjunto de 22 viviendas (Vivienda Básica: Modalidad SERVIU).",
+   "resultado_real": {
+    "tipo": "recepcionado",
+    "anio": 1979,
+    "texto": "Resultado real: el conjunto tuvo permiso y recepción final (catastro Minvu). La fuente no trae pisos, huella ni altura. La norma que rigió al aprobarse no es la de hoy (OGUC art. 1.1.3): el motor aplica el plan regulador vigente.",
+    "fuente": {
+     "texto": "geoide.minvu.cl, Catastro Nacional de Viviendas Sociales, OBJECTID 3989: Total_viviendas 22, A_PER_ED 1979, A_RECEP_FINAL 1979 (0 = sin dato). Consultado el 19-12-2026.",
+     "url": "https://geoide.minvu.cl/server/rest/services/Catastros/Catastro_Nacional_Viviendas_Sociales/MapServer/0/query?where=OBJECTID%3D3989&outFields=%2A&outSR=4326&f=geojson"
+    },
+    "verificado": true
+   },
+   "regla_decisiva": null,
+   "poligono_en_repo": true,
+   "comparacion": "sin_edificio_comparable",
+   "motor": [
+    {
+     "vit": "baumax-pequeno-condominio-3p",
+     "general": {
+      "veredicto": "cabe_con_complementos",
+      "no_cumple": []
+     },
+     "art_6_2_9": {
+      "veredicto": "cabe_sujeto_a_confirmacion",
+      "no_cumple": []
+     }
+    },
+    {
+     "vit": "promet-1-piso",
+     "general": {
+      "veredicto": "cabe_con_complementos",
+      "no_cumple": []
+     },
+     "art_6_2_9": {
+      "veredicto": "cabe_sujeto_a_confirmacion",
+      "no_cumple": []
+     }
+    }
+   ],
+   "explicacion": "22 viviendas, con permiso y recepción bajo las normas de su época (OGUC art. 1.1.3: rige la norma vigente al ingreso). El motor aplica el plan de hoy a UNA vivienda tipo en todo el sitio: la VIT de 3 pisos da «cabe con complementos» con la norma general. No sabemos la tipología construida, así que no hay un edificio comparable: sirve para ver que el sitio admite vivienda hoy, no para reproducir la aprobación.",
+   "regla_que_decidio": null,
+   "por_que_sin_regla": "Es un conjunto aprobado con las normas vigentes a su ingreso (OGUC art. 1.1.3) y no sabemos con qué plan ni con qué proyecto: no hay una regla decisiva que citar.",
+   "coincide": "no_comparable",
+   "por_que": "Se recibió en 1979 con las normas de su época y no sabemos qué edificio se construyó; el motor evalúa una vivienda tipo con el plan de hoy."
+  },
+  {
+   "id": "puerto-varas-r01-construido_y_recepcionado",
+   "lote": "puerto-varas-r01",
+   "nombre": "Puerto Varas · ZM · Comité Habitacional de Allegados (proyecto Minvu)",
+   "comuna": "Puerto Varas",
+   "region_codigo": "10",
+   "pedido": "Conjunto de 16 viviendas (Fondo Solidario de Vivienda: Capitulo I (D.S. N°174)).",
+   "resultado_real": {
+    "tipo": "recepcionado",
+    "anio": 2010,
+    "texto": "Resultado real: el conjunto tuvo permiso y recepción final (catastro Minvu). La fuente no trae pisos, huella ni altura. La norma que rigió al aprobarse no es la de hoy (OGUC art. 1.1.3): el motor aplica el plan regulador vigente.",
+    "fuente": {
+     "texto": "geoide.minvu.cl, Catastro Nacional de Viviendas Sociales, OBJECTID 4767: Total_viviendas 16, A_PER_ED 2009, A_RECEP_FINAL 2010 (0 = sin dato). Consultado el 19-12-2026.",
+     "url": "https://geoide.minvu.cl/server/rest/services/Catastros/Catastro_Nacional_Viviendas_Sociales/MapServer/0/query?where=OBJECTID%3D4767&outFields=%2A&outSR=4326&f=geojson"
+    },
+    "verificado": true
+   },
+   "regla_decisiva": null,
+   "poligono_en_repo": true,
+   "comparacion": "sin_edificio_comparable",
+   "motor": [
+    {
+     "vit": "baumax-pequeno-condominio-3p",
+     "general": {
+      "veredicto": "cabe_con_complementos",
+      "no_cumple": []
+     },
+     "art_6_2_9": {
+      "veredicto": "cabe_sujeto_a_confirmacion",
+      "no_cumple": []
+     }
+    },
+    {
+     "vit": "promet-1-piso",
+     "general": {
+      "veredicto": "cabe_con_complementos",
+      "no_cumple": []
+     },
+     "art_6_2_9": {
+      "veredicto": "cabe_sujeto_a_confirmacion",
+      "no_cumple": []
+     }
+    }
+   ],
+   "explicacion": "16 viviendas, con permiso y recepción bajo las normas de su época (OGUC art. 1.1.3: rige la norma vigente al ingreso). El motor aplica el plan de hoy a UNA vivienda tipo en todo el sitio: la VIT de 3 pisos da «cabe con complementos» con la norma general. No sabemos la tipología construida, así que no hay un edificio comparable: sirve para ver que el sitio admite vivienda hoy, no para reproducir la aprobación.",
+   "regla_que_decidio": null,
+   "por_que_sin_regla": "Es un conjunto aprobado con las normas vigentes a su ingreso (OGUC art. 1.1.3) y no sabemos con qué plan ni con qué proyecto: no hay una regla decisiva que citar.",
+   "coincide": "no_comparable",
+   "por_que": "Se recibió en 2010 con las normas de su época y no sabemos qué edificio se construyó; el motor evalúa una vivienda tipo con el plan de hoy."
+  },
+  {
+   "id": "puerto-varas-r02-construido_y_recepcionado",
+   "lote": "puerto-varas-r02",
+   "nombre": "Puerto Varas · ZMT · Comité Habitacional Pablo Neruda (proyecto Minvu)",
+   "comuna": "Puerto Varas",
+   "region_codigo": "10",
+   "pedido": "Conjunto de 67 viviendas (Fondo Solidario de Vivienda: Capitulo I (D.S. N°174)).",
+   "resultado_real": {
+    "tipo": "recepcionado",
+    "anio": 2012,
+    "texto": "Resultado real: el conjunto tuvo permiso y recepción final (catastro Minvu). La fuente no trae pisos, huella ni altura. La norma que rigió al aprobarse no es la de hoy (OGUC art. 1.1.3): el motor aplica el plan regulador vigente.",
+    "fuente": {
+     "texto": "geoide.minvu.cl, Catastro Nacional de Viviendas Sociales, OBJECTID 4770: Total_viviendas 67, A_PER_ED 2010, A_RECEP_FINAL 2012 (0 = sin dato). Consultado el 19-12-2026.",
+     "url": "https://geoide.minvu.cl/server/rest/services/Catastros/Catastro_Nacional_Viviendas_Sociales/MapServer/0/query?where=OBJECTID%3D4770&outFields=%2A&outSR=4326&f=geojson"
+    },
+    "verificado": true
+   },
+   "regla_decisiva": null,
+   "poligono_en_repo": true,
+   "comparacion": "sin_edificio_comparable",
+   "motor": [
+    {
+     "vit": "baumax-pequeno-condominio-3p",
+     "general": {
+      "veredicto": "cabe_con_complementos",
+      "no_cumple": []
+     },
+     "art_6_2_9": {
+      "veredicto": "cabe_sujeto_a_confirmacion",
+      "no_cumple": []
+     }
+    },
+    {
+     "vit": "promet-1-piso",
+     "general": {
+      "veredicto": "cabe_con_complementos",
+      "no_cumple": []
+     },
+     "art_6_2_9": {
+      "veredicto": "cabe_sujeto_a_confirmacion",
+      "no_cumple": []
+     }
+    }
+   ],
+   "explicacion": "67 viviendas, con permiso y recepción bajo las normas de su época (OGUC art. 1.1.3: rige la norma vigente al ingreso). El motor aplica el plan de hoy a UNA vivienda tipo en todo el sitio: la VIT de 3 pisos da «cabe con complementos» con la norma general. No sabemos la tipología construida, así que no hay un edificio comparable: sirve para ver que el sitio admite vivienda hoy, no para reproducir la aprobación.",
+   "regla_que_decidio": null,
+   "por_que_sin_regla": "Es un conjunto aprobado con las normas vigentes a su ingreso (OGUC art. 1.1.3) y no sabemos con qué plan ni con qué proyecto: no hay una regla decisiva que citar.",
+   "coincide": "no_comparable",
+   "por_que": "Se recibió en 2012 con las normas de su época y no sabemos qué edificio se construyó; el motor evalúa una vivienda tipo con el plan de hoy."
+  },
+  {
+   "id": "puerto-varas-r03-en_ejecucion",
+   "lote": "puerto-varas-r03",
+   "nombre": "Puerto Varas · ZH4 · Condominio Las Golondrinas (proyecto Minvu)",
+   "comuna": "Puerto Varas",
+   "region_codigo": "10",
+   "pedido": "Conjunto de 288 viviendas (Proyectos de Integración Social - DS19).",
+   "resultado_real": {
+    "tipo": "aprobado_en_obra",
+    "anio": null,
+    "texto": "Ingresó cuando el sector era rural (cambio de uso de suelo, art. 55 de la LGUC, según el SEA); el plan regulador de Puerto Varas de 2025 lo deja hoy en ZH4, con 7,2 m de altura máxima. La capa municipal UBICACION_PROYECTOS lo marca APROBADO. El motor aplica el plan de hoy.",
+    "fuente": {
+     "texto": "geoide.minvu.cl, Subsidios DS19 (polígonos), proyecto 184887: N_VIV 288, último estado de obra «En ejecución», años 2025–2026 (0 = sin dato). Consultado el 19-12-2026.",
+     "url": "https://geoide.minvu.cl/server/rest/services/Subsidios/Subsidios_DS19/MapServer/1/query?where=COD_PROY%3D%27184887%27&outFields=%2A&outSR=4326&f=geojson"
+    },
+    "verificado": true,
+    "pisos": 4,
+    "fuente_pisos": {
+     "texto": "Declaración de Impacto Ambiental del proyecto en el SEA (288 departamentos en 4 pisos); informe entregado por el equipo de datos el 19-12-2026, no revisado aquí.",
+     "url": "https://firma.sea.gob.cl/publicaciones/2024/08/14/1723669264_2162893065"
+    },
+    "pisos_verificado": false
+   },
+   "regla_decisiva": null,
+   "poligono_en_repo": true,
+   "comparacion": "otra_regla",
+   "motor": [
+    {
+     "vit": "baumax-pequeno-condominio-3p",
+     "general": {
+      "veredicto": "no_cabe",
+      "no_cumple": [
+       "altura_maxima"
+      ]
+     },
+     "art_6_2_9": {
+      "veredicto": "cabe_sujeto_a_confirmacion",
+      "no_cumple": []
+     }
+    },
+    {
+     "vit": "promet-1-piso",
+     "general": {
+      "veredicto": "cabe_con_complementos",
+      "no_cumple": []
+     },
+     "art_6_2_9": {
+      "veredicto": "cabe_sujeto_a_confirmacion",
+      "no_cumple": []
+     }
+    }
+   ],
+   "explicacion": "El conjunto se aprobó como proyecto en área rural (art. 55 de la LGUC, con informe favorable), antes de que el plan regulador de 2025 pusiera el sitio en la zona ZH4, con altura máxima de 7,2 m. El motor aplica la ZH4 de hoy: la VIT de 3 pisos (8,21 m) no cumple la altura, y un edificio de 4 pisos (lo que informó el equipo de datos; no lo encontramos en el documento del SEA que revisamos) tampoco la cumpliría. No es una contradicción ni una reproducción: son reglas distintas (la de hoy frente a la del ingreso).",
+   "regla_que_decidio": {
+    "articulo": "LGUC art. 55: conjuntos de viviendas sociales o de hasta 1.000 UF fuera del límite urbano, con informe favorable de la SEREMI Minvu; y OGUC art. 1.1.3: se evalúa con las normas vigentes al ingreso.",
+    "url": "https://www.minvu.gob.cl/wp-content/uploads/2020/05/Ley-General-Junio-2026-Ley-21.826-D.O.-24-06-2026_jcb-avc-21.10.2026vf.pdf",
+    "verificado": false,
+    "nota": "El texto del art. 55 (LGUC de MINVU, jun. 2026, págs. 52-53 del PDF) y del art. 1.1.3 (OGUC, pág. 41) está verificado. Que este proyecto se aprobó por el art. 55 lo dice el equipo de datos citando el SEA; no se leyó aquí el informe de la SEREMI ni el permiso."
+   },
+   "coincide": "no_comparable",
+   "por_que": "Se aprobó con otra regla (área rural, antes del plan de 2025) y su altura no está verificada; el motor aplica la ZH4 de hoy, así que su «no cabe» ni confirma ni contradice esa aprobación."
+  },
+  {
+   "id": "puerto-varas-r04-terminado",
+   "lote": "puerto-varas-r04",
+   "nombre": "Puerto Varas · ZH5 · Brisas de Puerto Varas II (proyecto Minvu)",
+   "comuna": "Puerto Varas",
+   "region_codigo": "10",
+   "pedido": "Conjunto de 68 viviendas (Proyectos de Integración Social - DS116).",
+   "resultado_real": {
+    "tipo": "terminado",
+    "anio": null,
+    "texto": "Obras terminadas según geoide. La fuente no trae años, pisos ni huella.",
+    "fuente": {
+     "texto": "geoide.minvu.cl, Subsidios DS19 (polígonos), proyecto R204: N_VIV 68, último estado de obra «Terminadas», años 0–0 (0 = sin dato). Consultado el 19-12-2026.",
+     "url": "https://geoide.minvu.cl/server/rest/services/Subsidios/Subsidios_DS19/MapServer/1/query?where=COD_PROY%3D%27R204%27&outFields=%2A&outSR=4326&f=geojson"
+    },
+    "verificado": true
+   },
+   "regla_decisiva": null,
+   "poligono_en_repo": true,
+   "comparacion": "sin_edificio_comparable",
+   "motor": [
+    {
+     "vit": "baumax-pequeno-condominio-3p",
+     "general": {
+      "veredicto": "no_cabe",
+      "no_cumple": [
+       "rasante"
+      ]
+     },
+     "art_6_2_9": {
+      "veredicto": "no_cabe",
+      "no_cumple": [
+       "rasante"
+      ]
+     }
+    },
+    {
+     "vit": "promet-1-piso",
+     "general": {
+      "veredicto": "cabe_con_complementos",
+      "no_cumple": []
+     },
+     "art_6_2_9": {
+      "veredicto": "no_cabe",
+      "no_cumple": [
+       "distanciamientos"
+      ]
+     }
+    }
+   ],
+   "explicacion": "68 viviendas, con permiso y recepción bajo las normas de su época (OGUC art. 1.1.3: rige la norma vigente al ingreso). El motor aplica el plan de hoy a UNA vivienda tipo en todo el sitio: la VIT de 3 pisos da «no cabe» con la norma general. No sabemos la tipología construida, así que no hay un edificio comparable: sirve para ver que el sitio admite vivienda hoy, no para reproducir la aprobación.",
+   "regla_que_decidio": null,
+   "por_que_sin_regla": "Es un conjunto aprobado con las normas vigentes a su ingreso (OGUC art. 1.1.3) y no sabemos con qué plan ni con qué proyecto: no hay una regla decisiva que citar.",
+   "coincide": "no_comparable",
+   "por_que": "Se terminó con las normas de su época y no sabemos qué edificio se construyó; el motor evalúa una vivienda tipo con el plan de hoy."
+  }
+ ]
+}

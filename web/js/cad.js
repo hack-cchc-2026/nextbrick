@@ -33,20 +33,20 @@ const medida = (v, u) => {
 const primera = s => String(s || '').split(/(?<=\.)\s+(?=[A-ZÁÉÍÓÚÑ¿«])/)[0];
 const nombreLote = l => (l.nombre.startsWith(l.comuna) ? l.nombre : `${l.nombre} (${l.comuna})`)
   + (l.fuera_de_region ? ` · otra región (${l.region_nombre})` : '');
-/* Los textos del motor pueden nombrar una ruta de la API entre paréntesis («(pídelos con /comparar)»): no es para personas. */
-const sinRutas = s => String(s || '').replace(/\s*\([^()]*\/[a-z][^()]*\)/g, '');
 
 /* Los lotes de /inicio como los de /lotes, en su orden y marcados si son de otra región. lotes: GET /lotes, solo para la historia. */
 export const lotesDeInicio = (ini, lotes = []) => (ini.lotes?.candidatos || []).map(c => ({ id: c.lote, nombre: c.nombre,
   comuna: c.comuna, historia: lotes.find(l => l.id === c.lote)?.historia, fuera_de_region: c.fuera_de_region, region_nombre: c.region_nombre }));
 
-/* Bajo el título, en breve: si la licitación está adjudicada y qué tiene que ver con una vivienda (su primera oración; la
-   frase entera va en el panel). Si /inicio no respondió, que se sepa que no son su región ni sus precios. */
+/* Bajo el título, en breve y en primera persona: si la licitación está adjudicada, qué tiene que ver con una vivienda y
+   con qué vivienda trabajo (las frase_corta de /inicio; la frase entera de la relación va en el panel). Si /inicio no
+   respondió, que se sepa que no son su región ni sus precios. */
 function contexto(k) {
   if (k.ini?.caido) return '<div class="pesos">No pude leer la licitación: uso la vivienda y los lotes de siempre, sin su región ni sus precios.</div>';
   const i = k.inicio;
   if (!i) return '';
-  const t = [i.licitacion?.adjudicacion_frase, primera(i.relacion?.frase), ...(i.avisos || [])].filter(Boolean).join(' ');
+  const t = [i.licitacion?.adjudicacion_frase, i.relacion?.frase_corta ?? primera(i.relacion?.frase),
+    i.proyecto_tipo?.frase_corta, ...(i.avisos || [])].filter(Boolean).join(' ');
   return t ? `<div class="pesos">${esc(t)}</div>` : '';
 }
 
@@ -70,7 +70,7 @@ function selectores(k, r = null) {
       opciones: (k.lotes || []).map(x => ({ valor: x.id, texto: nombreLote(x) })) })}
       ${Object.entries(REGIMENES).map(([r, txt]) =>
         `<button id="cR-${esc(r)}" data-accion="regimen" data-r="${esc(r)}" aria-pressed="${r === k.regimen}">${esc(txt)}</button>`).join('')}</div>
-    ${m?.mensaje ? `<p class="${m.hay_en_region === false ? 'aviso' : 'pesos'}">${esc(sinRutas(m.mensaje))}</p>` : ''}
+    ${m?.mensaje ? `<p class="lotes ${m.hay_en_region === false ? 'aviso' : 'pesos'}">${esc(m.mensaje)}</p>` : ''}
     ${l?.historia ? `<div class="pesos una" title="${esc(l.historia)}">${esc(primera(l.historia))}</div>` : ''}
     ${otra ? `<div class="pesos">${esc(otra)}</div>` : ''}`;
 }
@@ -122,14 +122,60 @@ function complementos(g) {
 }
 
 /* Abrir en AutoCAD: lo que va pasando con el pedido, en palabras de Cady. p: S.autocad.pedido (null: nada que decir).
+   estado: enviando | esperando (falta NBRUN, o AutoCAD lo toma solo) | pasos (el modo un clic del puente: p.paso) |
+   abierto (el puente abrió AutoCAD con la lámina ya dibujada) | sin_abrir (no pudo abrirlo: p.error, lo que dijo) |
+   dibujado (p.escucha: si AutoCAD quedó atento a lo próximo; null: no se sabe) | tarde | error (p.error).
+   p.movido: lo último que AutoCAD verificó después (NBMUEVE o NBVERIFICA), si el puente lo cuenta.
    La instrucción del puente solo se muestra si hay que escribir un comando: con NBESCUCHA (o teclas) AutoCAD lo toma solo. */
 const SOLO = /NBESCUCHA|Enviado/;
+/* «use "Abrir en AutoCAD"»: el consejo del puente para quien no está en esta escena; aquí ese botón es el que se apretó. */
+const CIRCULAR = /Abrir en AutoCAD/;
 const punto = s => String(s || '').trim().replace(/([^.…!?])$/, '$1.');
+const PASOS = {
+  abriendo: 'Estoy abriendo AutoCAD con la lámina. No escribas en AutoCAD mientras tanto…',
+  cargando: 'Estoy cargando NextBrick en AutoCAD. No escribas en AutoCAD mientras tanto…',
+  dibujando: 'Lo estoy dibujando en AutoCAD…',
+  escuchando: 'Ya está dibujado. Estoy dejando AutoCAD atento a lo próximo que mandes…'
+};
+/* Lo que dice el puente cuando un paso del modo un clic falla, en lo que hay que hacer. El primero que calza. */
+const FALLAS = [
+  [/hace un momento/, 'El intento anterior falló hace un momento. Espera unos segundos y vuelve a intentarlo.'],
+  [/Accesibilidad/, 'Este computador no me deja escribir en AutoCAD. Dale permiso en Ajustes del Sistema → Privacidad y seguridad → Accesibilidad a la app donde corre el programa que me conecta con AutoCAD, y vuelve a intentarlo.'],
+  [/diálogo|aviso abierto/, 'AutoCAD tiene una ventana de aviso abierta y no escribí nada. Ciérrala y vuelve a intentarlo.'],
+  [/no quedó al frente/, 'AutoCAD no quedó al frente y no escribí nada. Déjalo a la vista y vuelve a intentarlo.'],
+  [/confirmó que cargó/, 'No pude cargar NextBrick en AutoCAD. Si apareció un aviso de seguridad, elige «Cargar»; si no, cárgalo tú (APPLOAD → nextbrick.lsp) y vuelve a intentarlo.'],
+  [/no terminó de abrir/, 'AutoCAD no terminó de abrir la lámina. Cuando esté abierto, vuelve a intentarlo.'],
+  [/no terminó de dibujar/, 'AutoCAD no terminó de dibujarlo. Escribe NBRUN en AutoCAD.'],
+  [/no está abierto|ninguna ventana/, 'AutoCAD se cerró antes de terminar. Ábrelo y vuelve a intentarlo.']
+];
+export const fallaUnClic = txt => {
+  const t = String(txt || '');
+  const f = FALLAS.find(([re]) => re.test(t));
+  return f ? f[1] : `No pude terminar en AutoCAD. ${punto(t.replace(/^No se pudo \([^)]*\):\s*/, '')) || 'AutoCAD no lo dibujó.'}`;
+};
+/* Con AutoCAD cerrado, el puente intentó abrirlo y no pudo (no está instalado donde lo busca, o macOS no lo abrió). */
+const sinAbrir = err => /No encontré AutoCAD/.test(String(err || ''))
+  ? 'No encontré AutoCAD en este computador. Ábrelo y vuelve a intentarlo; si igual no lo encuentro, descarga el DXF y ábrelo en AutoCAD.'
+  : 'No pude abrir AutoCAD. Ábrelo y vuelve a intentarlo.';
+const AHORA = { cabe: 'cabe', cabe_con_complementos: 'cabe, con complementos', cabe_sujeto_a_confirmacion: 'cabe, pero hay cosas por confirmar',
+  faltan_datos: 'me faltan datos para saber si cabe', no_cabe: 'no cabe' };
+const movidoTxt = m => {
+  const que = m.accion === 'mover' ? 'Moviste la casa en AutoCAD' : 'Revisé la casa tal como quedó en AutoCAD';
+  const det = m.cambio ? ` Lo que cambió: ${punto(m.cambio)}` : m.no_cumple?.length ? ` No cumple: ${punto(m.no_cumple.join(', '))}` : '';
+  return `${que}: ahora ${AHORA[m.veredicto] || m.veredicto_txt || m.veredicto}.${det}`;
+};
 export function autocadTxt(p) {
   if (!p) return '';
-  if (p.estado === 'dibujado') return 'Ya está dibujado en AutoCAD.';
+  if (p.movido) return movidoTxt(p.movido);
+  if (p.estado === 'dibujado') return p.escucha === true ? 'Ya está dibujado en AutoCAD, y AutoCAD quedó atento: lo próximo que mandes se dibuja solo.'
+    : p.escucha === false ? 'Ya está dibujado en AutoCAD, pero AutoCAD no quedó atento a lo próximo: para eso, escribe NBESCUCHA en AutoCAD.'
+    : 'Ya está dibujado en AutoCAD.';
+  if (p.estado === 'abierto') return 'Abrí AutoCAD con la lámina ya dibujada. Si estaba cerrado, tarda unos segundos en aparecer.';
+  if (p.estado === 'sin_abrir') return sinAbrir(p.error);
+  if (p.estado === 'pasos') return PASOS[p.paso] || 'Enviándolo a AutoCAD…';
   if (p.estado === 'tarde') return 'Esperé dos minutos y AutoCAD no lo tomó.';
   if (p.estado === 'error') return `No lo pude dibujar en AutoCAD. ${punto(p.error)}`;
+  if (p.estado === 'esperando' && p.instruccion && CIRCULAR.test(p.instruccion)) return 'AutoCAD no está abierto. Ábrelo y vuelve a intentarlo.';
   if (p.estado === 'esperando' && p.instruccion && !SOLO.test(p.instruccion)) return punto(p.instruccion);
   return 'Enviándolo a AutoCAD…';
 }
@@ -142,9 +188,14 @@ export function autocad(a) {
     <span class="acad-e" id="acadE" role="status">${esc(autocadTxt(a.pedido))}</span></div>`;
 }
 
+/* La página de cruce de cad (/api/cad/match) en otra pestaña, con la vivienda, el lote y el régimen a la vista: ahí se
+   prueban otras VIT y otros lotes. Sin URL (modo ejemplo), nada. */
+export const probarOtra = url => url
+  ? `<div class="fu">¿Quieres probar otra vivienda u otro predio? <a href="${esc(url)}" target="_blank" rel="noopener">Te abro la página donde los cruzo todos</a> (en otra pestaña), partiendo de este lote y este régimen.</div>` : '';
+
 /* La escena con el resultado. r: el /verificar «ambos» del lote; plano y dxf: URLs de la vista actual (dxf puede ser null);
-   a: el puente de AutoCAD (S.autocad), que pone su botón al final. */
-export function informe(k, r, plano, dxf, a) {
+   a: el puente de AutoCAD (S.autocad), que pone su botón al final; match: URL de la página de cruce (null: no se ofrece). */
+export function informe(k, r, plano, dxf, a, match = null) {
   const g = r[k.regimen];
   const motor = String(g.titular || '');
   const diceMas = motor.replace(/\.$/, '').toLowerCase() !== String(g.veredicto).replace(/_/g, ' ');
@@ -158,9 +209,10 @@ export function informe(k, r, plano, dxf, a) {
     <figure class="plano"><div class="crit" role="group" aria-label="Vista del plano">
       <button id="cV-planta" data-accion="vista" data-v="planta" aria-pressed="${vista === 'planta'}">Planta</button>
       <button id="cV-isometrica" data-accion="vista" data-v="isometrica" aria-pressed="${vista === 'isometrica'}">Vista 3D</button></div>
-      <img src="${esc(plano)}" alt="${esc(`${vista === 'planta' ? 'Planta' : 'Vista 3D'} de la vivienda en el lote, ${REGIMENES[k.regimen]}`)}" loading="lazy" decoding="async"></figure>
+      <div class="plano-v"><img src="${esc(plano)}" alt="${esc(`${vista === 'planta' ? 'Planta' : 'Vista 3D'} de la vivienda en el lote, ${REGIMENES[k.regimen]}`)}" loading="lazy" decoding="async"></div>
+      <figcaption class="desliza">Desliza el dibujo hacia el lado para verlo entero.</figcaption></figure>
     ${chequeos(g)}${complementos(g)}
-    ${fu.length ? `<div class="fu">${fu.join(' · ')}</div>` : ''}
+    ${fu.length ? `<div class="fu">${fu.join(' · ')}</div>` : ''}${probarOtra(match)}
     <div class="acad" id="acad">${autocad(a)}</div>
   </div>`;
 }

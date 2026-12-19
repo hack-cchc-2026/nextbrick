@@ -99,21 +99,22 @@ function formularioCopia(c, o) {
 export const cuerpoCopia = (c, o) => ({ nombre: limpio(c.nombre), ...(c.region !== o?.region ? { region: c.region } : {}) });
 
 /* La licitación sin cotizaciones: lo único que hay que hacer es sumar la primera. lic: GET /licitaciones/{id};
-   l: su fila de GET /licitaciones (o null mientras no llega); borrar: el HTML de borrarHTML, o ''. */
-export function primera(lic, l, borrar) {
+   l: su fila de GET /licitaciones (o null mientras no llega); borrar: el HTML de borrarHTML, o ''.
+   recibe: false si la recepción está cerrada (no se ofrece sumar); extra: la línea de invitados.js, o ''. */
+export function primera(lic, l, borrar, { recibe = true, extra = '' } = {}) {
   const hice = itemizadoTxt(l);
   return `<div class="dice"><div class="cod">${esc([lic.nombre, lic.obra].filter(Boolean).join(' · '))}</div>
     <h1>Aún no llega ninguna cotización. Súmame la primera.</h1>
     ${hice ? `<p>${esc(hice)}</p>` : ''}<p>Cuando llegue, la cuadrilla la revisa sola y te muestra lo que encuentre, una cosa a la vez.</p>
-    <div class="acc"><button class="si" data-accion="sumar">＋ Sumar la primera cotización</button></div>${borrar}</div>`;
+    ${extra}${recibe ? '<div class="acc"><button class="si" data-accion="sumar">＋ Sumar la primera cotización</button></div>' : ''}${borrar}</div>`;
 }
 
-/* Dell sin oferentes: nada que ponderar todavía. */
-export function sinOferentes(borrar) {
+/* Dell sin oferentes: nada que ponderar todavía. recibe y extra: como en primera(). */
+export function sinOferentes(borrar, { recibe = true, extra = '' } = {}) {
   return `<div class="dice"><div class="cod">Recomendación para quien adjudica</div>
     <h1>Todavía no tengo a quién recomendar.</h1>
     <p>Cuando lleguen las cotizaciones, las peso con tu criterio y te digo a quién adjudicaría.</p>
-    <div class="acc"><button class="si" data-accion="sumar">＋ Sumar una cotización</button></div>${borrar}</div>`;
+    ${extra}${recibe ? '<div class="acc"><button class="si" data-accion="sumar">＋ Sumar una cotización</button></div>' : ''}${borrar}</div>`;
 }
 
 /* Un integrante sin hallazgos. n: cuántas cotizaciones tiene la licitación. null: lo de siempre (lo pinta app.js). */

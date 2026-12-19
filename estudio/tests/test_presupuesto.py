@@ -202,3 +202,18 @@ def test_herramienta_del_agente_cita_la_diferencia(cliente: TestClient, uf: Valo
     cordillera = next(o for o in res["oferentes"] if o["corto"] == "Cordillera")
     assert cordillera["vs_presupuesto"]["diferencia_pct"] == 1.5
     assert "Cordillera +1.5%" in resumir("presupuesto", res)
+
+
+def test_quitar_el_presupuesto_con_lista_vacia_lo_deja_sin_cargar(cliente: TestClient) -> None:
+    antes = _ppto(cliente)
+    assert antes["cargado"] is None
+    fila = next(p for p in antes["partidas"] if p["codigo"] == "NB-EXC-ZAN-000")
+    _cargar(cliente, [{"codigo": "NB-EXC-ZAN-000", "pu_estimado_clp": fila["pu_estimado_clp"] * 2}],
+            **{"X-Autor": "NV"})
+    assert _ppto(cliente)["cargado"]["autor"] == "NV"
+    quitado = _cargar(cliente, [], **{"X-Autor": "NV"})
+    assert quitado.status_code == 200, quitado.text
+    assert quitado.json()["cargado"] is None and quitado.json()["partidas_cargadas"] == 0
+    despues = _ppto(cliente)
+    assert despues["cargado"] is None
+    assert (despues["total"], despues["origen"]) == (antes["total"], antes["origen"])

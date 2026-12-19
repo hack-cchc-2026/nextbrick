@@ -79,15 +79,16 @@ export function escena(r, ctx) {
 
 /* ---------- Uni: lo que aprendió (en su panel «¿De dónde saca esto Uni?») ---------- */
 
-/* El texto como lo escribió el oferente, si la partida está en esta licitación; si no, el normalizado. */
+/* El texto como lo escribió el oferente, si la partida está en esta licitación; si no, el que guardó la API (también el
+   que se enseñó a mano) o, a falta de él, el normalizado. */
 const textoDe = (s, hallazgos) =>
-  hallazgos.find(h => h.sinonimo_aprendido?.texto_normalizado === s.texto_normalizado)?.texto_original || s.texto_normalizado;
+  hallazgos.find(h => h.sinonimo_aprendido?.texto_normalizado === s.texto_normalizado)?.texto_original || s.texto_original || s.texto_normalizado;
 
 /* s: S.sinonimos = {estado: cargando | listo | error, lista, olvidar: id en segundo paso, aviso}. */
 export function aprendidos(s, hallazgos = [], yo = '') {
   const t = '<b>Lo que aprendí</b>';
   if (!s || s.estado === 'cargando') return `${t}Buscando en el diccionario…`;
-  if (s.estado === 'error') return `${t}No pude abrir el diccionario. ${esc(s.error?.message || '')}`;
+  if (s.estado === 'error') return `${t}No pude abrir el diccionario. ${esc(s.error?.message || '')}<button type="button" data-accion="aprendi-reintentar">Reintentar</button>`;
   const aviso = s.aviso ? `<small role="status">${esc(s.aviso)}</small>` : '';
   if (!s.lista.length) return `${t}Todavía nada. Cuando confirmas una partida que no reconocí, la anoto aquí y la próxima vez la reconozco sola.${aviso}`;
   return `${t}<ul class="apr">${s.lista.map(x => {

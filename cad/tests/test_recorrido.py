@@ -92,14 +92,26 @@ def test_lotes_mapeados_y_ficticios_bien_rotulados(datos, D):
     assert "predio inscrito" not in txt and "lote real" not in txt and "sitio real" not in txt
     assert "sitio mapeado en OpenStreetMap" in txt
     tarjetas = re.findall(r'<div class="tarjeta-lote [^"]*"[^>]*data-lote="([^"]*)"[^>]*>(.*?)</div><div class="luces">', D["cartera"])
-    assert len(tarjetas) == len(datos.lotes())
-    for lid, lo in datos.lotes().items():
+    cartera = R.lotes_cartera(datos)
+    assert len(tarjetas) == len(cartera)
+    assert not any(origen_lote(lo)["tipo"] == "real_minvu" for lo in cartera.values())
+    for lid, lo in cartera.items():
         ol = origen_lote(lo)
         card = next(c for t, c in tarjetas if t == lid)
         if ol["tipo"] == "ficticio":
             assert "lote ficticio" in card and "OSM" not in card, lid
         else:
             assert "mapeado en OSM" in card, lid
+
+
+def test_sitios_minvu_fuera_de_la_cartera_y_con_enlace_al_match(datos, D, pagina):
+    """Los sitios de conjuntos completos no se comparan con los lotes: el paso 11 lo dice y el cierre enlaza el match."""
+    minvu = [lid for lid, lo in datos.lotes().items() if origen_lote(lo)["tipo"] == "real_minvu"]
+    assert len(minvu) == 14
+    assert not any(f'data-lote="{lid}"' in D["cartera"] for lid in minvu)
+    paso = next(p for p in D["pasos"] if p["id"] == "donde-mas")
+    assert any("14 sitios de proyectos Minvu" in c["txt"] for c in paso["chips"])
+    assert '"match":"match.html"' in pagina and "Buscar lote para una casa" in pagina
 
 
 def test_cartera_ordenada_y_sitios_osm_primero(datos, D):

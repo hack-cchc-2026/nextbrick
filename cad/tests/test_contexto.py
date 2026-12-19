@@ -14,11 +14,11 @@ from nextbrick_cad.datos import Datos, ErrorDatos, contexto_desde_dict
 from nextbrick_cad.motor import evaluar
 from nextbrick_cad.svg import dibujar_svg
 
-LOTES_JSON = REALES / "lotes" / "lotes-ejemplo.json"
+LOTES_JSON = sorted((REALES / "lotes").glob("*.json"))
 
 
 def _lotes_crudos() -> dict:
-    return {lo["id"]: lo for lo in json.loads(LOTES_JSON.read_text(encoding="utf-8"))["lotes"]}
+    return {lo["id"]: lo for ruta in LOTES_JSON for lo in json.loads(ruta.read_text(encoding="utf-8"))["lotes"]}
 
 
 def _sin_svg(d):

@@ -106,7 +106,12 @@ def agregar_rutas(router: APIRouter, obtener: Callable[[], Servicio],
             objetivo=hallazgo_id, antes=None,
             despues={"cantidad_corregida": cuerpo.cantidad_corregida,
                      "precio_corregido": cuerpo.precio_corregido,
-                     "adjunta_partida": cuerpo.adjunta_partida},
+                     "adjunta_partida": cuerpo.adjunta_partida,
+                     # aditivos: si la cifra nueva le cambió el id al hallazgo, el id nuevo
+                     # (objetivo sigue siendo el viejo) y de qué oferente era
+                     "id_nuevo": r.get("id_nuevo"),
+                     "oferente": (r.get("hallazgo_antes") or r.get("hallazgo_despues")
+                                  or {}).get("oferente")},
             autor=auditoria.autor_de(request, cuerpo.autor))
         return r
 

@@ -58,7 +58,8 @@ class Repositorio(Protocol):
 
     def reiniciar(self, licitacion_id: str) -> None:
         """Borra decisiones, adjudicación, cotizaciones subidas desde la web (y sus versiones),
-        rondas de mejor oferta y el ciclo de las consultas al oferente (enviadas y respuestas).
+        rondas de mejor oferta, el ciclo de las consultas al oferente (enviadas y respuestas)
+        y las corridas del agente (la bitácora no cuenta revisiones de lo que ya no está).
         Los sinónimos se olvidan aparte.
         No borra las consultas guardadas ni el gasto del modelo: repetir la demo no paga."""
         ...
@@ -94,7 +95,7 @@ class Repositorio(Protocol):
 
     def guardar_corrida(self, licitacion_id: str, corrida_id: str,
                         corrida: Mapping[str, Any]) -> None:
-        """Bitácora de una corrida del agente. `reiniciar` no la borra: la demo no vuelve a pagar."""
+        """Bitácora de una corrida del agente. `reiniciar` la borra con las de su licitación."""
         ...
 
     def ultima_corrida(self, licitacion_id: str) -> Mapping[str, Any] | None: ...
@@ -254,6 +255,7 @@ class RepositorioMemoria:
             self._rondas = {k: v for k, v in self._rondas.items() if k != licitacion_id}
             self._normalizaciones = {k: v for k, v in self._normalizaciones.items()
                                      if k != licitacion_id}
+            self._corridas = {k: v for k, v in self._corridas.items() if k != licitacion_id}
 
     def guardar_sinonimo(self, texto: str, codigo: str, autor: str | None = None,
                          licitacion_origen: str | None = None) -> None:

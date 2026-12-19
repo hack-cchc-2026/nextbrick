@@ -1,6 +1,6 @@
 /* Cierre del contrato (paso 11): Archi pregunta cómo terminó la obra y cuenta qué cambia en su memoria, como HTML.
    Funciones puras: el estado vive en app.js (S.cierre) y las frases del resultado en frases.js (cierreTxt).
-   Montos, fechas y días son campos de texto con teclado numérico (sin controles del navegador); la partida de un
+   Montos, fechas, días y el PPC son campos de texto con teclado numérico (sin controles del navegador); la partida de un
    aumento, con el selector propio. Todo dato pasa por esc(). */
 
 import { esc, clp, num, cierreTxt } from './frases.js';
@@ -22,6 +22,12 @@ export function pesos(t) {
 export const formatoPesos = t => num(pesos(t), 0);
 /* Días: un entero, sin puntos ni letras. */
 const entero = t => { const s = String(t ?? '').trim(); return /^\d+$/.test(s) ? Number(s) : null; };
+/* El plan semanal cumplido: «85», «85 %» o «85,5» → 85.5. null en blanco; NaN si no es un número de 0 a 100. */
+export function ppc(t) {
+  const s = String(t ?? '').replace(/[\s%]/g, '').replace(',', '.');
+  if (!s) return null;
+  return /^\d+(\.\d+)?$/.test(s) && Number(s) <= 100 ? Number(s) : NaN;
+}
 
 const dos = n => String(n).padStart(2, '0');
 const iso = d => `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`;
@@ -52,6 +58,7 @@ export function validar(k, hoy = iso(new Date())) {
   if (!limpio(k.atraso)) return { campo: 'atraso', texto: 'Escribe los días de atraso: 0 si terminó a tiempo.' };
   if (a == null) return { campo: 'atraso', texto: 'Escribe los días de atraso con números, sin decimales.' };
   if (a > MAX_ATRASO) return { campo: 'atraso', texto: `Son más de ${num(MAX_ATRASO)} días: revisa el número.` };
+  if (Number.isNaN(ppc(k.ppc))) return { campo: 'ppc', texto: 'Escribe un número de 0 a 100, por ejemplo 85. Si no lo sabes, déjalo en blanco.' };
   for (const [i, x] of k.aumentos.entries()) {
     if (vacio(x)) continue;
     const de = `En el aumento ${i + 1}`;
@@ -72,13 +79,14 @@ export function cuerpo(k) {
     monto_final_clp: pesos(k.monto), fecha_termino: fecha(k.fecha), atraso_dias: entero(k.atraso),
     aumentos: k.aumentos.filter(x => !vacio(x)).map(x => ({ partida_codigo: x.partida || null,
       descripcion: limpio(x.descripcion), monto_clp: pesos(x.monto), motivo: limpio(x.motivo) })),
-    nota: limpio(k.nota) || null
+    ppc: ppc(k.ppc), nota: limpio(k.nota) || null
   };
 }
 
 /* Para «Corregir el cierre»: el formulario con lo que quedó guardado. c: el `cierre` de la respuesta. */
 export const desdeGuardado = c => ({
   monto: formatoPesos(c.monto_final_clp), fecha: fechaCampo(c.fecha_termino), atraso: String(c.atraso_dias), nota: c.nota || '',
+  ppc: c.ppc != null ? num(c.ppc, 1) : '',
   aumentos: (c.aumentos || []).map(a => ({ descripcion: a.descripcion, monto: formatoPesos(a.monto_clp), motivo: a.motivo, partida: a.partida_codigo || '' }))
 });
 
@@ -88,7 +96,7 @@ export const control = campo => {
   return m ? `kA${m[1]}${m[2].charAt(0).toUpperCase()}${m[2].slice(1)}` : `k${campo.charAt(0).toUpperCase()}${campo.slice(1)}`;
 };
 
-/* campo: 'monto' | 'fecha' | 'atraso' | 'nota' | 'a0.motivo'… | null (lo que respondió la API). */
+/* campo: 'monto' | 'fecha' | 'atraso' | 'ppc' | 'nota' | 'a0.motivo'… | null (lo que respondió la API). */
 export const avisoId = campo => `k-${String(campo || 'envio').replace('.', '-')}-aviso`;
 const aviso = (k, campo) => k.error && k.error.campo === campo
   ? `<p class="aviso" id="${avisoId(campo)}" role="alert">${esc(k.error.texto)}</p>` : '';
@@ -133,6 +141,7 @@ export function campos(k) {
       extra: `<small class="campo-n" id="kMontoDif" aria-live="polite">${esc(diferencia(k))}</small>` })}
     ${campo(k, { nombre: 'fecha', etiqueta: 'Cuándo terminó', valor: k.fecha, numerico: true, max: 10, nota: 'Día-mes-año, por ejemplo 30-11-2026.' })}
     ${campo(k, { nombre: 'atraso', etiqueta: 'Días de atraso', valor: k.atraso, numerico: true, max: 4, nota: '0 si terminó a tiempo.' })}
+    ${campo(k, { nombre: 'ppc', etiqueta: 'De lo que prometía hacer cada semana, ¿cuánto cumplía?', opcional: true, valor: k.ppc, numerico: true, max: 6, nota: 'De 0 a 100 %.' })}
     <div class="campo"><span class="campo-e">Aumentos de obra <small>(si hubo)</small></span>
       <small class="campo-n">${k.aumentos.length ? 'Uno por cada aumento que se pagó: qué fue, cuánto y por qué.' : 'Si se pagó algo fuera de lo adjudicado, agrégalo: así sé qué partidas crecieron.'}</small></div>
     ${k.aumentos.map((x, i) => aumentoHTML(k, x, i, k.partidas)).join('')}
@@ -174,7 +183,7 @@ export function resultado(k, quien) {
   return `<div class="dice"><div class="cod">Cierre del contrato · ${esc(c.oferente || quien.oferente)}</div>
     <h1>${esc(f.titular)}</h1><p>${esc(f.detalle)}</p>
     <h2>Lo que recuerdo de ${esc(quien.corto)}</h2>
-    ${[f.ficha, f.hallazgo, f.pondera].filter(Boolean).map(t => `<p>${esc(t)}</p>`).join('')}
+    ${[f.ficha, f.ppc, f.hallazgo, f.pondera].filter(Boolean).map(t => `<p>${esc(t)}</p>`).join('')}
     <h2>Lo que guarda ${esc(f.billiNombre)}</h2><p>${esc(f.billi)}</p>
     ${c.nota ? `<p>Tu nota: «${esc(c.nota)}».</p>` : ''}
     ${avisos.length ? `<h2>Al anotarlo noté</h2><ul class="chq">${avisos.map(a => `<li><p>${esc(a)}</p></li>`).join('')}</ul>` : ''}

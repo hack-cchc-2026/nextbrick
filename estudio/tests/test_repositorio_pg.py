@@ -313,18 +313,20 @@ def test_tokens_del_modelo_se_suman_por_dia_y_modelo_entre_instancias(
 
 # --- corridas del agente -------------------------------------------------
 
-def test_corrida_del_agente_persiste_y_sobrevive_a_reiniciar(
+def test_corrida_del_agente_persiste_y_reiniciar_la_borra(
         nuevo_repo: Callable[[], Repositorio]) -> None:
     assert nuevo_repo().ultima_corrida("lic-1") is None
     nuevo_repo().guardar_corrida("lic-1", "c-1", {"modo": "guion", "pasos": [{"n": 1}]})
     time.sleep(0.01)
     nuevo_repo().guardar_corrida("lic-1", "c-2", {"modo": "modelo", "pasos": []})
-    nuevo_repo().reiniciar("lic-1")
+    nuevo_repo().guardar_corrida("lic-2", "c-3", {"modo": "guion", "pasos": []})
     ultima = nuevo_repo().ultima_corrida("lic-1")
     assert ultima is not None and ultima["corrida_id"] == "c-2" and ultima["modo"] == "modelo"
-    assert nuevo_repo().ultima_corrida("lic-2") is None
     assert [c["corrida_id"] for c in nuevo_repo().corridas("lic-1")] == ["c-1", "c-2"]
-    assert nuevo_repo().corridas("lic-2") == ()
+    nuevo_repo().reiniciar("lic-1")
+    assert nuevo_repo().ultima_corrida("lic-1") is None
+    assert nuevo_repo().corridas("lic-1") == ()
+    assert [c["corrida_id"] for c in nuevo_repo().corridas("lic-2")] == ["c-3"]
 
 
 # --- licitaciones creadas desde la web -----------------------------------

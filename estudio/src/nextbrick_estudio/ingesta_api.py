@@ -10,6 +10,8 @@
                                            y estado (nunca el cuerpo ni el contenido)
   POST /ingesta/bandeja/{id}/asignar       {licitacion_id, oferente}: la persona rutea un correo
                                            `sin_licitacion` o `error` y se procesa
+  POST /ingesta/bandeja/{id}/descartar     {motivo?, autor?}: la persona descarta un correo
+                                           `sin_licitacion` o `error` (queda `descartado`)
 """
 
 from __future__ import annotations
@@ -30,7 +32,8 @@ from nextbrick_estudio import auditoria, ingesta_correo, subida
 from nextbrick_estudio.agente import FabricaMotor
 from nextbrick_estudio.consultas import RedactorLLM
 from nextbrick_estudio.ingesta_bandeja import Bandeja
-from nextbrick_estudio.ingesta_correo import AsignacionCorreo, Conflicto, Contexto
+from nextbrick_estudio.ingesta_correo import (AsignacionCorreo, Conflicto, Contexto,
+                                              DescarteCorreo)
 from nextbrick_estudio.interprete import Interprete
 from nextbrick_estudio.limite import LimitePorIP, ip_de
 from nextbrick_estudio.servicio import NoEncontrado, Servicio
@@ -41,6 +44,7 @@ VARIABLE_SECRETO = "INGESTA_SECRETO"
 CABECERA_SECRETO = "X-Ingesta-Secreto"
 MAX_CORREOS_POR_MINUTO = 20
 MAX_ASIGNACIONES_POR_MINUTO = 3
+MAX_DESCARTES_POR_MINUTO = 20
 MAX_ASUNTO_PUBLICO = 80
 CAMPOS_ADJUNTO_PUBLICO = ("nombre", "tipo", "estado")
 _CORREO = re.compile(r"([^\s<>@\"']+)@([^\s<>@\"']+)")
@@ -105,10 +109,12 @@ def crear_router_ingesta(obtener: Callable[[], Servicio],
                          redactor: Callable[[], RedactorLLM | None],
                          fabrica_motor: FabricaMotor,
                          limite_correos: LimitePorIP | None = None,
-                         limite_asignar: LimitePorIP | None = None) -> APIRouter:
+                         limite_asignar: LimitePorIP | None = None,
+                         limite_descartar: LimitePorIP | None = None) -> APIRouter:
     router = APIRouter(tags=["ingesta"])
     correos = limite_correos or LimitePorIP(maximo=MAX_CORREOS_POR_MINUTO)
     asignaciones = limite_asignar or LimitePorIP(maximo=MAX_ASIGNACIONES_POR_MINUTO)
+    descartes = limite_descartar or LimitePorIP(maximo=MAX_DESCARTES_POR_MINUTO)
 
     def contexto() -> Contexto:
         return Contexto(obtener(), interprete(), redactor, fabrica_motor)
@@ -151,5 +157,20 @@ def crear_router_ingesta(obtener: Callable[[], Servicio],
             raise HTTPException(status_code=409, detail=str(e)) from e
         except subida.SubidaInvalida as e:
             raise HTTPException(status_code=400, detail=str(e)) from e
+
+    @router.post("/ingesta/bandeja/{correo_id}/descartar")
+    def post_descartar(correo_id: str, request: Request,
+                       cuerpo: DescarteCorreo | None = None) -> dict[str, Any]:
+        if not descartes.permitir(ip_de(request)):
+            raise _demasiados(descartes, "correos descartados")
+        cuerpo = cuerpo or DescarteCorreo()
+        try:
+            return vista_publica(ingesta_correo.descartar(
+                contexto(), bandeja(), correo_id, cuerpo.motivo,
+                auditoria.autor_de(request, cuerpo.autor)))
+        except NoEncontrado as e:
+            raise HTTPException(status_code=404, detail=str(e).strip("'")) from e
+        except Conflicto as e:
+            raise HTTPException(status_code=409, detail=str(e)) from e
 
     return router

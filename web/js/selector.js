@@ -39,13 +39,16 @@ function mover(b, o, verla = true) {
 /* Abre hacia donde cabe dentro de la caja (la escena): abajo si alcanza, si no hacia el lado con más espacio. */
 function ubicar(b, l, caja) {
   const r = b.getBoundingClientRect(), c = caja.getBoundingClientRect(), html = b.ownerDocument.documentElement;
-  l.style.minWidth = `${r.width}px`;
-  l.style.left = `${Math.max(AIRE, Math.min(r.left, html.clientWidth - l.offsetWidth - AIRE))}px`;
+  l.style.minWidth = `${Math.min(r.width, html.clientWidth - AIRE * 2)}px`;   // en el teléfono, nunca más ancha que la pantalla
   const abajo = c.bottom - r.bottom - AIRE * 2, arriba = r.top - c.top - AIRE * 2;
   const sube = l.scrollHeight > abajo && arriba > abajo;
   l.style.maxHeight = `${Math.min(ALTO_MAX, sube ? arriba : abajo)}px`;
   l.style.top = sube ? '' : `${r.bottom + AIRE}px`;
   l.style.bottom = sube ? `${html.clientHeight - r.top + AIRE}px` : '';
+  /* El ancho se mide con todo el espacio (pegada a la izquierda) y ya con su alto: el ancho de una lista fija depende de
+     dónde empieza y de su barra de scroll, y en el teléfono se salía por la derecha. */
+  l.style.left = `${AIRE}px`;
+  l.style.left = `${Math.max(AIRE, Math.min(r.left, html.clientWidth - l.offsetWidth - AIRE))}px`;
 }
 
 function abrir(b, caja, o, borde = caja) {

@@ -237,3 +237,21 @@ def get_recorrido(request: Request) -> HTMLResponse:
     if clave not in _RECORRIDO:
         _RECORRIDO[clave] = _llamar(generar_recorrido, datos, modo="api", base_api=base)
     return HTMLResponse(_RECORRIDO[clave])
+
+
+_MATCH: dict[tuple[str, str], str] = {}
+
+
+@router.get("/match", response_class=HTMLResponse)
+def get_match(request: Request) -> HTMLResponse:
+    """¿En qué lote cabe esta casa? Página autocontenida: la VIT, los lotes con su semáforo y el lote elegido con
+    planta, 3D, chequeos y el puente de AutoCAD. Mover la casa y «mejor posición» se piden a esta misma API.
+    Acepta `?vit=&lote=&regimen=` y `?licitacion=&preset=` (los lee la página)."""
+    from .match import generar_match
+
+    base = request.url.path.rsplit("/match", 1)[0] or ""
+    datos = cargar_datos()
+    clave = (str(datos.raiz), base)
+    if clave not in _MATCH:
+        _MATCH[clave] = _llamar(generar_match, datos, modo="api", base_api=base)
+    return HTMLResponse(_MATCH[clave])

@@ -166,7 +166,7 @@ curl -s -X POST "$API/api/estudio/licitaciones" \
 
 `DELETE /api/estudio/licitaciones/{licitacion_id}`
 
-Borra una licitación creada desde la web. Las de demo no se pueden borrar. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+Borra una licitación creada desde la web, con su cierre de contrato y lo que este sumó al histórico y a la ficha (`borro_cierre`). Su auditoría queda solo en `GET /auditoria`. Las de demo no se pueden borrar. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
 
 - **Entrada:** `licitacion_id` (path, string); cuerpo JSON: (libre)
 - **Salida (200):** objeto con `id`, `ok`
@@ -191,7 +191,7 @@ curl -s -X DELETE "$API/api/estudio/licitaciones/<id_de_una_creada>"
 
 `GET /api/estudio/licitaciones/{licitacion_id}`
 
-Datos de la licitación, oferentes y el estado real de cada paso: `pasos` {02..11: pendiente | en_curso | listo} (07-10 CAD: listos al adjudicar; 11 cierre de contrato) y `pasos_detalle` {paso: {estado, motivo, nombre}}, calculados de cotizaciones, invitados que faltan, hallazgos sin decidir, consultas sin responder, adjudicación y cierre. Más `estado` (abierta, vencida, cerrada o adjudicada), `fecha_cierre`, `dias_para_cierre` e `invitados_pendientes`. Trae `demo` (bool) y `partidas` (int) con los mismos valores que `GET /licitaciones`.
+Datos de la licitación, oferentes y el estado real de cada paso: `pasos` {02..11: pendiente | en_curso | listo} (07-10 CAD: listos al adjudicar; 11 cierre de contrato) y `pasos_detalle` {paso: {estado, motivo, nombre}}, calculados de cotizaciones, invitados que faltan, hallazgos sin decidir, consultas sin responder, adjudicación y cierre. Más `estado` (abierta, vencida, cerrada o adjudicada), `fecha_cierre`, `dias_para_cierre` e `invitados_pendientes`. Trae `demo` (bool) y `partidas` (int) con los mismos valores que `GET /licitaciones`, y `versiones_por_oferente: [{oferente, oferente_corto, n_versiones, vigente}]` (null si no se pudo leer).
 
 - **Entrada:** `licitacion_id` (path, string)
 - **Salida (200):** objeto con `adjudicacion`, `comuna`, `cotizaciones`, `demo`, `dias_para_cierre`, `estado`, `fecha_cierre`, `ficticio`, `id`, `invitados_pendientes`, `n_cotizaciones`, `nombre`…
@@ -323,7 +323,7 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/copiar"
 
 `POST /api/estudio/licitaciones/{licitacion_id}/reiniciar`
 
-Borra decisiones, adjudicación, sinónimos aprendidos y cotizaciones subidas: la licitación vuelve a como partió. No toca el histórico. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+Borra decisiones, adjudicación, sinónimos aprendidos, cotizaciones subidas y las corridas del agente: la licitación vuelve a como partió. No toca el histórico. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
 
 - **Entrada:** `licitacion_id` (path, string); cuerpo JSON: (libre)
 - **Salida (200):** objeto con `ok`
@@ -347,7 +347,7 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/reiniciar"
 
 `GET /api/estudio/licitaciones/{licitacion_id}/respaldo`
 
-JSON versionado (`formato: nextbrick-respaldo`, `version: 1`) con la definición (si es creada) o la referencia a la demo y una sección por módulo: cotizaciones subidas, sinónimos, decisiones, consultas, presupuesto cargado, adjudicación, cierre, ciclo e invitados (`ciclo_e_invitados`), corrida del agente y auditoría.
+JSON versionado (`formato: nextbrick-respaldo`, `version: 1`) con la definición (si es creada) o la referencia a la demo y una sección por módulo: cotizaciones subidas, sinónimos, decisiones, consultas, presupuesto cargado, adjudicación, cierre, ciclo e invitados (`ciclo_e_invitados`), versiones de cotización y rondas (`versiones_y_rondas`), corrida del agente y auditoría.
 
 - **Entrada:** `licitacion_id` (path, string)
 - **Salida (200):** JSON
@@ -501,7 +501,7 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/presupuesto"
 
 `PUT /api/estudio/licitaciones/{licitacion_id}/presupuesto`
 
-Multipart `archivo` (xlsx o csv: código o descripción y «P.U. presupuesto» en $ o UF; `autor` opcional) o JSON `[{codigo, pu_estimado_clp}]`. Reemplaza lo cargado; `[]` lo borra. Devuelve `partidas_cargadas` e `ignoradas`. Máx. 5 por minuto por IP. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+Multipart `archivo` (xlsx o csv: código o descripción y «P.U. presupuesto» en $ o UF; `autor` opcional) o JSON `[{codigo, pu_estimado_clp}]`. Reemplaza lo cargado; `[]` lo borra (queda `cargado: null`, sin autor ni fecha). Devuelve `partidas_cargadas` e `ignoradas`. Máx. 5 por minuto por IP. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
 
 - **Entrada:** `licitacion_id` (path, string)
 - **Salida (200):** JSON
@@ -605,7 +605,7 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/invitados/{inv
 
 `POST /api/estudio/licitaciones/{licitacion_id}/cotizaciones`
 
-Multipart `archivo` (xlsx, csv o pdf; máx. 5 MB), `oferente` y `rut` opcional (formato 76.123.456-7; sin él, el del invitado que calza con el oferente). La lee, la suma (o reemplaza la del mismo oferente) y corre el agente; devuelve lo leído, los hallazgos nuevos (solo los que no estaban antes de esta subida) y la corrida del agente. Máx. 3 por minuto por IP. Cada subida es una versión nueva del oferente: `version` es su número y `version_anterior` el de la que regía (None si es la primera; en las demo, la de la carpeta es la v1). Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+Multipart `archivo` (xlsx, csv o pdf; máx. 5 MB), `oferente` y `rut` opcional (formato 76.123.456-7; sin él, el del invitado que calza con el oferente). La lee, la suma (o reemplaza la del mismo oferente) y corre el agente; devuelve lo leído, los hallazgos nuevos (solo los que no estaban antes de esta subida) y la corrida del agente. Máx. 3 por minuto por IP. Cada subida es una versión nueva del oferente: `version` es su número y `version_anterior` el de la que regía (None si es la primera; en las demo, la de la carpeta es la v1). `ronda`: número de la ronda de mejor oferta abierta en que entró esta versión, o null. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
 
 - **Entrada:** `licitacion_id` (path, string); cuerpo multipart: `archivo`?, `oferente`?, `autor`?, `rut`?
 - **Salida (200):** objeto con `avisos_lectura`, `corrida_agente`, `hallazgos_nuevos`, `oferente`, `partidas_leidas`, `reemplazada`, `version`, `version_anterior`
@@ -941,7 +941,7 @@ curl -s -X POST "$API/api/estudio/ingesta/correo" \
 
 `GET /api/estudio/ingesta/bandeja`
 
-Correos recibidos con su estado (procesado, sin_licitacion, error...) y motivo. Es pública, así que el `remitente` va enmascarado (`v***@dominio.cl`), el `asunto` recortado a 80 caracteres y cada adjunto trae solo `{nombre, tipo, estado}`; nunca el cuerpo ni el contenido. Para asignar se usa el `id` del correo.
+Correos recibidos con su estado (procesado, sin_licitacion, sin_adjunto, error o descartado) y motivo. Es pública, así que el `remitente` va enmascarado (`v***@dominio.cl`), el `asunto` recortado a 80 caracteres y cada adjunto trae solo `{nombre, tipo, estado}`; nunca el cuerpo ni el contenido. Para asignar se usa el `id` del correo.
 
 - **Entrada:** nada
 - **Salida (200):** lista de objetos con `adjuntos`, `asunto`, `corrida_agente_id`, `estado`, `fecha`, `id`, `id_mensaje`, `licitacion_id`, `motivo`, `oferente`, `procesado_en`, `recibido_en`…
@@ -994,6 +994,20 @@ Cuerpo `{licitacion_id, oferente, autor?}`: la persona rutea un correo `sin_lici
 curl -s -X POST "$API/api/estudio/ingesta/bandeja/<correo_id>/asignar" \
   -H 'Content-Type: application/json' \
   -d '{"licitacion_id": "mirador-sanitarias", "oferente": "Montajes Quebrada Verde"}'
+```
+
+### Descartar un correo de la bandeja
+
+`POST /api/estudio/ingesta/bandeja/{correo_id}/descartar`
+
+Cuerpo opcional `{motivo?, autor?}`: la persona descarta un correo `sin_licitacion` o `error` (spam, duplicado, no era una cotización). Queda `descartado` con `motivo`, `estado_anterior`, `motivo_anterior` y `descartado_en`; se borran sus adjuntos pendientes y deja el evento `descartar_correo` en la auditoría. Máx. 20 por minuto por IP.
+
+- **Entrada:** `correo_id` (path, string); cuerpo JSON: (libre)
+- **Salida (200):** JSON
+- **Errores:** `404` El correo no existe. · `409` El correo no espera asignación (ya procesado, sin adjunto o descartado). · `422` Validation Error · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After).
+
+```bash
+curl -s -X POST "$API/api/estudio/ingesta/bandeja/<correo_id>/descartar"
 ```
 
 ## 4. Revisar hallazgos
@@ -1370,7 +1384,7 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/agente"
 
 `GET /api/estudio/licitaciones/{licitacion_id}/agente`
 
-La última bitácora guardada, con `desde_cache: true`.
+La última bitácora guardada, con `desde_cache: true` y `canal` (por dónde llegó lo que la gatilló: `subida`, `correo`, `manual`, o null si es anterior al campo).
 
 - **Entrada:** `licitacion_id` (path, string)
 - **Salida (200):** objeto con `alcance`, `aviso`, `aviso_modelo`, `corrida_id`, `creada_en`, `desde_cache`, `duracion_s`, `licitacion_id`, `llamadas_modelo`, `llamadas_redactor`, `modelo`, `modo`…
@@ -1479,6 +1493,34 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/agente"
 ```
 
 </details>
+
+### Listar las corridas guardadas del agente
+
+`GET /api/estudio/licitaciones/{licitacion_id}/corridas`
+
+`?limite=20` (1 a 100). `{licitacion_id, total, corridas: [{corrida_id, creada_en, duracion_s, modo, alcance, canal, terminado_por, resumen, recomendacion, n_pasos, n_preguntas}]}`, la más reciente primero. `canal`: `subida` (web), `correo`, `manual` (POST /agente) o null en las antiguas. Reiniciar la licitación las borra.
+
+- **Entrada:** `licitacion_id` (path, string); `limite` (query, integer, por defecto `20`)
+- **Salida (200):** JSON
+- **Errores:** `404` La licitación no existe. · `422` `limite` fuera de 1 a 100. También: cuerpo o parámetros inválidos.
+
+```bash
+curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/corridas"
+```
+
+### Ver una corrida guardada del agente
+
+`GET /api/estudio/licitaciones/{licitacion_id}/corridas/{corrida_id}`
+
+La corrida completa (pasos, preguntas, resumen, recomendación, `canal`), como `GET /agente`.
+
+- **Entrada:** `licitacion_id` (path, string); `corrida_id` (path, string)
+- **Salida (200):** JSON
+- **Errores:** `404` La licitación no existe o no tiene esa corrida. · `422` Validation Error
+
+```bash
+curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/corridas/{corrida_id}"
+```
 
 ## 5. Consultar al oferente
 
@@ -1873,7 +1915,7 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/consultas"
 
 `GET /api/estudio/licitaciones/{licitacion_id}/ranking`
 
-Ranking del paso 06 según `preset` (precio, equilibrado, cumplimiento o integral), con pesos, puntajes por criterio y por qué cada oferente queda donde queda. `integral` pondera además el criterio `condiciones` (condiciones comerciales y desvío contra el presupuesto). Cada oferente trae `alertas_comerciales: [{tipo, texto, impacto, puntos}]` en todo preset (`puntos` restan solo si el preset pondera `condiciones`).
+Ranking del paso 06 según `preset` (precio, equilibrado, cumplimiento o integral), con pesos, puntajes por criterio y por qué cada oferente queda donde queda. `integral` pondera además el criterio `condiciones` (condiciones comerciales y desvío contra el presupuesto). Cada oferente trae `alertas_comerciales: [{tipo, texto, impacto, puntos}]` en todo preset (`puntos` restan solo si el preset pondera `condiciones`). Trae `versiones_por_oferente` como `GET /licitaciones/{id}`.
 
 - **Entrada:** `licitacion_id` (path, string); `preset` (query, string, por defecto `equilibrado`)
 - **Salida (200):** objeto con `nota_pilares`, `oferentes`, `pesos`, `pilares`, `preset`, `sin_datos`
@@ -1976,7 +2018,7 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/ranking"
 
 `POST /api/estudio/licitaciones/{licitacion_id}/adjudicacion`
 
-Cuerpo `{oferente, criterio?, autor?}`: registra la decisión de la persona y el criterio (preset) con que se tomó; `preset` vale como sinónimo y sin ninguno se guarda `equilibrado`. `oferente` acepta el nombre o el corto, sin importar mayúsculas ni tildes; se guarda y devuelve el nombre completo. Con la licitación adjudicada ya no se reemplazan cotizaciones (409 en la subida, el correo y las versiones). Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+Cuerpo `{oferente, criterio?, autor?}`: registra la decisión de la persona y el criterio (preset) con que se tomó; `preset` vale como sinónimo y sin ninguno se guarda `equilibrado`. `oferente` acepta el nombre o el corto, sin importar mayúsculas ni tildes; se guarda y devuelve el nombre completo. Con la licitación adjudicada ya no se reemplazan cotizaciones (409 en la subida, el correo y las versiones). Si había un cierre de contrato con otro oferente, se borra junto con lo que sumó a la memoria: la respuesta lo dice en `borro_cierre`. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
 
 - **Entrada:** `licitacion_id` (path, string); cuerpo JSON: `oferente`, `autor`?, `criterio`?, `preset`?
 - **Salida (200):** objeto con `licitacion`, `oferente`, `registrada_en`
@@ -2493,7 +2535,7 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/cierre"
 
 `GET /api/estudio/historico`
 
-Cuánto viene de la demo y cuánto cargó la empresa (precios y proveedores).
+Cuánto viene de la demo, cuánto cargó la empresa y cuánto sumaron los cierres de contrato (`de_cierres`), por código y región y por proveedor, con `origen_dato` (demo, cargado o mixto).
 
 - **Entrada:** nada
 - **Salida (200):** objeto con `cierres`, `min_registros_historia`, `persistencia`, `precios`, `proveedores`
