@@ -333,6 +333,7 @@ function ir(v) {
   if (nueva) S.norm = null;
   if (nueva) S.borrar = null;
   if (nueva) S.elegir = null;
+  if (nueva) S.confAdj = null;
   /* Lo que se abre desde Dell vuelve adonde estaba: la altura y el botón que lo abrió. */
   if (nueva && S.vista === 'dell') S.enDell = { a: v, y: E.scrollTop, foco: E.contains(document.activeElement) ? document.activeElement.dataset.accion : null };
   const vuelta = nueva && v === 'dell' && S.enDell?.a === S.vista ? S.enDell : null;
@@ -485,8 +486,8 @@ async function escenaDell(pantalla, nueva, vuelta = null) {
     ${S.adj
       ? `<div class="resp">Adjudicado a ${esc(S.adj)}${api.autor() ? `, a nombre de ${esc(api.autor())}` : ''}. ${esc(integrante('billi').nombre)} guarda los precios en UF de hoy y ${esc(integrante('archi').nombre)} registrará aumentos y atrasos al cierre.</div>${informeHTML(api.informe(ID, S.preset))}
          <div class="acc"><button class="si" data-accion="cady">Ahora, ¿cabe en el lote? →</button><button class="saltar" data-accion="cierre">Cerrar el contrato</button></div>`
-      : `${ron.lugar(ron.enDell(S.rondas, nombres(), hoy()))}${api.autor() ? '' : `<div class="fu" id="aNombre">Todavía no sé tu nombre: <button type="button" data-accion="nombre">déjamelo</button> y la adjudicación queda a tu nombre. Si no, la anoto igual.</div>`}<div class="acc">${selector({ id: 'aQuien', etiqueta: 'Oferente a adjudicar', oculta: true, accion: 'oferente',
-          opciones: os.map(o => ({ valor: o.oferente, texto: o.oferente })) })}<button class="si" data-accion="adjudicar">Adjudicar</button></div>
+      : `${ron.lugar(ron.enDell(S.rondas, nombres(), hoy()))}${avisoPendHTML()}${api.autor() ? '' : `<div class="fu" id="aNombre">Todavía no sé tu nombre: <button type="button" data-accion="nombre">déjamelo</button> y la adjudicación queda a tu nombre. Si no, la anoto igual.</div>`}<div class="acc">${selector({ id: 'aQuien', etiqueta: 'Oferente a adjudicar', oculta: true, accion: 'oferente',
+          opciones: os.map(o => ({ valor: o.oferente, texto: o.oferente })) })}<button class="si" data-accion="adjudicar">Adjudicar</button></div><div id="confAdj"></div>
          <div class="pesos">Adjudicas tú. La cuadrilla no adjudica ni le escribe a ningún oferente.</div>`}${borrarSlot()}
   </div>`;
   if (vuelta) volverEnDell(vuelta);
@@ -3040,6 +3041,32 @@ async function registrarRespuesta(h) {
   E.querySelector('#consultaP .consulta')?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
 }
 
+/* Antes de adjudicar: cuántas decisiones quedan sin revisar (la recomendación puede cambiar) y una confirmación con el
+   nombre del oferente. Adjudicar queda a nombre de la persona: se pide un segundo clic, nunca uno solo. */
+function avisoPendHTML() {
+  const n = pendientes().length;
+  if (!n) return '';
+  return `<p class="aviso-pend" role="note"><b>${n === 1 ? 'Queda 1 decisión' : `Quedan ${n} decisiones`} sin revisar.</b> La recomendación puede cambiar cuando las resuelvas. <button class="saltar" data-accion="a-pendientes">Revisarlas primero →</button></p>`;
+}
+function confAdjHTML() {
+  if (!S.confAdj) return '';
+  const n = pendientes().length;
+  return `<div class="conf-adj" role="group" aria-labelledby="confAdjT"><p id="confAdjT"><b>¿Adjudicar a ${esc(S.confAdj)}?</b> Queda registrada${api.autor() ? ` a nombre de ${esc(api.autor())}` : ''}${n ? ` con ${n === 1 ? '1 decisión pendiente' : `${n} decisiones pendientes`}` : ''}.</p>
+    <div class="acc"><button class="si" data-accion="adjudicar-si">Sí, adjudicar</button><button data-accion="adjudicar-no">Cancelar</button></div></div>`;
+}
+function pintarConfAdj() {
+  const c = $('confAdj');
+  if (!c) return;
+  c.innerHTML = confAdjHTML();
+  E.querySelector('[data-accion=adjudicar]')?.toggleAttribute('hidden', !!S.confAdj);
+}
+function abrirConfAdj() {
+  S.confAdj = $('aQuien')?.dataset.valor || null;
+  pintarConfAdj();
+  E.querySelector('[data-accion=adjudicar-si]')?.focus();
+}
+E.addEventListener('change', e => { if (S.confAdj && e.target.closest?.('#aQuien')) { S.confAdj = null; pintarConfAdj(); } });
+
 async function adjudicar(oferente) {
   E.querySelectorAll('.acc button').forEach(b => { b.disabled = true; });
   vigilar('adjudicacion', 'Registrar la adjudicación', TOPE_MS, () => !E.querySelector('[data-accion=adjudicar]:disabled'));
@@ -3094,7 +3121,11 @@ E.addEventListener('click', e => {
     case 'llego-respuesta': if (h) abrirRespuesta(h); break;
     case 'seguir-consulta': ir(S.consulta?.sigue ?? siguiente(null)); enfocarTitulo(); break;
     case 'preset': { const fijar = anclar(`[data-accion=preset][data-p="${b.dataset.p}"]`); S.preset = b.dataset.p; ir('dell').then(fijar); break; }
-    case 'adjudicar': adjudicar($('aQuien').dataset.valor); break;
+    case 'adjudicar': abrirConfAdj(); break;
+    case 'adjudicar-si': if (S.confAdj) adjudicar(S.confAdj); break;
+    case 'adjudicar-no': S.confAdj = null; pintarConfAdj(); E.querySelector('[data-accion=adjudicar]')?.focus(); break;
+    case 'a-pendientes': ir(siguiente(null)); enfocarTitulo(); break;
+    case 'dell': ir('dell'); enfocarTitulo(); break;
     case 'cady': ir('cady'); break;
     case 'regimen': S.cady.regimen = b.dataset.r; ir('cady'); break;
     case 'vista': S.cady.vista = b.dataset.v; ir('cady'); break;

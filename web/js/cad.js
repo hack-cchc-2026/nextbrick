@@ -84,7 +84,8 @@ const uf = v => `${num(v, 2)} UF`;
 export function espera() {
   return `<div class="dice"><div class="cod">La vivienda en el lote</div>
     <h1>Espero la adjudicación para poner la vivienda en el lote.</h1>
-    <div class="acc"><button class="saltar" data-accion="despues">Seguir →</button></div></div>`;
+    <p>Cuando adjudiques con Dell, tomo la vivienda adjudicada, la pongo en el lote y reviso el plan regulador, la OGUC y la aprobación Minvu. Te muestro el plano y te dejo descargar el DXF.</p>
+    <div class="acc"><button class="si" data-accion="dell">Ir a adjudicar con Dell →</button><button class="saltar" data-accion="despues">Seguir →</button></div></div>`;
 }
 
 /* Lote y régimen: el lote en un selector (son muchos), el régimen con los botones de los presets de Dell. Debajo, lo que

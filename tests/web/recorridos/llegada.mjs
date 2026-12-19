@@ -215,6 +215,7 @@ export default async function llegada(t) {
   check(yo ? !invita : !!invita?.querySelector('[data-accion=nombre]') && /no sé tu nombre/.test(invita.textContent) && antes(invita, boton('Adjudicar')),
     yo ? 'con nombre: no pide dejarlo' : `sin nombre: antes de adjudicar invita a dejarlo («${invita?.textContent.slice(0, 50)}…»)`);
   boton('Adjudicar').click();
+  boton('Sí, adjudicar').click();   // adjudicar pide confirmación
   check($('aQuien')?.disabled, 'al adjudicar, el selector queda deshabilitado mientras responde');
   await hasta(() => E().querySelector('.resp'), 3000, 'adjudicación');
   check(E().querySelector('.resp').textContent.startsWith(yo ? `Adjudicado a Aqua Montaje, a nombre de ${yo}.` : 'Adjudicado a Aqua Montaje. '), 'adjudica al elegido (sin nombre, sin «a tu nombre»)');

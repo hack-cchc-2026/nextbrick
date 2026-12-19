@@ -75,6 +75,7 @@ export function ayudantesCady(t) {
     await t.hasta(() => t.$('aQuien'), 6000, 'Dell para adjudicar');
     t.elegirClic('aQuien', oferente);
     t.boton('Adjudicar').click();
+    t.boton('Sí, adjudicar').click();   // adjudicar pide confirmación
     await t.hasta(() => t.E().querySelector('.resp'), 4000, `adjudicada a ${oferente}`);
   };
   k.puenteLibre = () => t.nativeFetch('http://127.0.0.1:8765/autocad/estado').then(() => false, () => true);
