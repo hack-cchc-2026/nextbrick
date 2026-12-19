@@ -23,6 +23,7 @@ from nextbrick_estudio.lectura import Grilla
 from nextbrick_estudio.modelos import Contrato, LineaCruda, Origen, TipoLinea, ValorUF
 from nextbrick_estudio.normaliza import Catalogo, normalizar_linea
 from nextbrick_estudio.numeros import mediana, normalizar_texto, normalizar_unidad
+from nextbrick_estudio.uf_historica import UFEnFecha
 
 MAX_DUDOSAS_EN_RESPUESTA = 100
 MOTIVO_SIN_CODIGO = ("Sin código: corrígelo o agrega el sinónimo (columna «código» o el nombre "
@@ -139,11 +140,15 @@ class ContextoPrecios:
     confianza_minima: float
     archivo: str
     hoy: Callable[[], date] = date.today
+    uf_en: Callable[[date], UFEnFecha] | None = None  # UF por fecha; sin ella, la del día
 
 
-def _precio_uf(fila: tuple[object, ...], cols: hl.Columnas,
-               uf: ValorUF) -> tuple[float | None, bool]:
-    """(precio en UF, si se convirtió con la UF del día). Sin precio válido: (None, False)."""
+def _precio_uf(fila: tuple[object, ...], cols: hl.Columnas, ctx: ContextoPrecios,
+               fecha: date) -> tuple[float | None, bool]:
+    """(precio en UF, si la UF usada es aproximada: la del día y no la de la fecha).
+
+    Sin precio válido: (None, False).
+    """
     en_uf = hl.numero(hl.celda(fila, cols, "precio_uf"))
     if en_uf is not None:
         return (en_uf, False) if en_uf > 0 else (None, False)
@@ -155,7 +160,10 @@ def _precio_uf(fila: tuple[object, ...], cols: hl.Columnas,
     pesos = clp if clp is not None else generico
     if pesos is None or pesos <= 0:
         return None, False
-    return round(pesos / uf.valor_clp, 6), True
+    if ctx.uf_en is None:
+        return round(pesos / ctx.uf.valor_clp, 6), True
+    en_fecha = ctx.uf_en(fecha)
+    return round(pesos / en_fecha.valor.valor_clp, 6), en_fecha.aproximada
 
 
 def _sospechoso(codigo: str, region: str, precio: float, referencia: Sequence[Any]) -> bool:
@@ -183,7 +191,7 @@ def _fila_precio(n: int, hoja: str | None, fila: tuple[object, ...], cols: hl.Co
     region = hl.a_region(hl.celda(fila, cols, "region"))
     if region is None:
         return dudosa("Región no reconocida (usa el número, p. ej. 07, o el nombre).")
-    precio, aproximada = _precio_uf(fila, cols, ctx.uf)
+    precio, aproximada = _precio_uf(fila, cols, ctx, fecha)
     if precio is None:
         return dudosa("Sin precio unitario válido (mayor que cero).")
     unidad_fila = hl.celda(fila, cols, "unidad")

@@ -77,6 +77,7 @@ from nextbrick_estudio.repositorio_factory import crear_repositorio
 from nextbrick_estudio.servicio import Decision, NoEncontrado, Servicio
 from nextbrick_estudio.subida import ArchivoIlegible, ArchivoMuyGrande, SubidaInvalida
 from nextbrick_estudio.uf import obtener_uf
+from nextbrick_estudio.uf_api import crear_router_uf
 
 logger = logging.getLogger("nextbrick.estudio.api")
 
@@ -234,6 +235,7 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
                  limite_ingesta: LimitePorIP | None = None) -> APIRouter:
     router = APIRouter(tags=["estudio"])
     router.include_router(crear_router_historico(obtener, limite_historico))
+    router.include_router(crear_router_uf())
     router.include_router(ingesta_api.crear_router_ingesta(
         obtener, bandeja_correo, interprete, redactor, fabrica_motor, limite_ingesta))
     limite_consultas = limite or LimitePorIP()
