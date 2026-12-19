@@ -1,0 +1,261 @@
+"""Metadatos de cada ruta de `/api/estudio` para el OpenAPI y `docs/contratos.md`.
+
+Solo documentación: nada de aquí cambia lo que hace una ruta ni la forma de su respuesta.
+Cada ruta nueva necesita un resumen y un área (tag). Hay dos formas de dárselos:
+
+1. Agregar una entrada aquí: `"MÉTODO /ruta": Ruta(area, resumen, descripcion, errores)`,
+   con la ruta tal como queda bajo `/api/estudio` (sin el prefijo).
+2. Ponerlos en el decorador: `@router.post("/x", summary="...", tags=["cotizaciones"])`.
+
+`tests/test_contratos_api.py` falla si una ruta no tiene ni lo uno ni lo otro, o si su área
+no está en `AREAS`. Después corre `uv run python scripts/contratos.py` para regenerar el doc.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from types import MappingProxyType
+
+# Áreas en el orden del flujo de uso; el doc para el front las recorre en este orden.
+AREAS: MappingProxyType[str, str] = MappingProxyType({
+    "licitaciones": "Crear, listar, ver, reiniciar y borrar licitaciones.",
+    "presupuesto": "Presupuesto del estudio (P.U. estimado) para comparar las ofertas.",
+    "invitados": "Oferentes invitados a cotizar, plazos y recordatorios.",
+    "cotizaciones": "Subir la cotización de un oferente; el agente la revisa al llegar.",
+    "ingesta": "Cotizaciones que llegan por correo: webhook, bandeja y asignación.",
+    "hallazgos": "Lo que encontró el agente (cantidades, precios, proveedor) y la decisión de "
+                 "la persona.",
+    "consultas": "Consulta al oferente sobre un hallazgo: borrador, envío y respuesta.",
+    "agente": "Corrida del agente con herramientas y su bitácora.",
+    "adjudicación": "Ranking ponderado y la adjudicación que decide la persona.",
+    "exportes": "Cuadro comparativo, informe de adjudicación y contrato con CAD.",
+    "cierre": "Cierre del contrato y estado final de la licitación.",
+    "histórico": "Precios pagados y fichas de proveedores de la empresa (la memoria).",
+    "auditoría": "Quién decidió qué y cuándo.",
+    "sinónimos": "Sinónimos aprendidos que llevan una descripción a un código NextBrick.",
+    "referencias": "Precios públicos MINVU/SERVIU, solo como respaldo.",
+    "salud": "Estado del servicio, del modelo y métricas del día.",
+})
+
+# Errores que se repiten; cada ruta los cita por código.
+E404_LICITACION = "La licitación no existe."
+E404_HALLAZGO = "La licitación o el hallazgo no existe."
+E429 = "Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After)."
+E422_CRITERIO = "Criterio o preset desconocido (usa precio, equilibrado o cumplimiento)."
+E413 = "El archivo supera el tamaño máximo."
+E503_BASE = "La base de datos no respondió; reintenta en un momento."
+AUTOR = ("Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento "
+         "en la auditoría.")
+
+
+@dataclass(frozen=True)
+class Ruta:
+    area: str
+    resumen: str
+    descripcion: str = ""
+    errores: MappingProxyType[int, str] = field(default_factory=lambda: MappingProxyType({}))
+
+
+def _r(area: str, resumen: str, descripcion: str = "", **errores: str) -> Ruta:
+    """Atajo: los errores van como `e404="..."`."""
+    return Ruta(area, resumen, descripcion,
+                MappingProxyType({int(k[1:]): v for k, v in errores.items()}))
+
+
+RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
+    # --- licitaciones ---
+    "GET /licitaciones": _r(
+        "licitaciones", "Listar licitaciones",
+        "Las licitaciones de demo (`demo: true`) y las creadas, con su estado."),
+    "POST /licitaciones": _r(
+        "licitaciones", "Crear una licitación con su itemizado",
+        "Multipart: `nombre`, `obra`, `region` (01-16), `especialidad`, `criterio_mandante` "
+        "(precio, equilibrado o cumplimiento) e `itemizado` (xlsx o csv: código o descripción, "
+        "unidad y cantidad; máx. 4 MB y 500 partidas). El itemizado se normaliza sin modelo; "
+        "las partidas sin código confiable quedan dudosas. Máx. 5 por minuto por IP. " + AUTOR,
+        e400="Faltan campos o el archivo no es xlsx/csv.", e409="Se alcanzó el tope de "
+        "licitaciones creadas.", e413=E413, e422="El itemizado no se pudo leer.", e429=E429,
+        e503=E503_BASE),
+    "GET /licitaciones/{licitacion_id}": _r(
+        "licitaciones", "Ver una licitación y el estado de sus pasos",
+        "Datos de la licitación, oferentes y el estado de cada paso del agente.",
+        e404=E404_LICITACION),
+    "DELETE /licitaciones/{licitacion_id}": _r(
+        "licitaciones", "Borrar una licitación creada",
+        "Borra una licitación creada desde la web. Las de demo no se pueden borrar. " + AUTOR,
+        e403="Es una licitación de demo.", e404=E404_LICITACION),
+    "POST /licitaciones/{licitacion_id}/reiniciar": _r(
+        "licitaciones", "Reiniciar una licitación",
+        "Borra decisiones, adjudicación, sinónimos aprendidos y cotizaciones subidas: la "
+        "licitación vuelve a como partió. No toca el histórico. " + AUTOR,
+        e404=E404_LICITACION),
+    # --- presupuesto ---
+    "GET /licitaciones/{licitacion_id}/presupuesto": _r(
+        "presupuesto", "Ver el presupuesto del estudio contra las ofertas",
+        "Total del presupuesto, comparación por oferente y por partida, y "
+        "`alertas_presupuesto` (ofertas bajo el presupuesto).", e404=E404_LICITACION),
+    "PUT /licitaciones/{licitacion_id}/presupuesto": _r(
+        "presupuesto", "Cargar el presupuesto del estudio",
+        "Multipart `archivo` (xlsx o csv: código o descripción y «P.U. presupuesto» en $ o UF; "
+        "`autor` opcional) o JSON `[{codigo, pu_estimado_clp}]`. Reemplaza lo cargado; `[]` lo "
+        "borra. Devuelve `partidas_cargadas` e `ignoradas`. Máx. 5 por minuto por IP. " + AUTOR,
+        e400="Falta el archivo, JSON inválido o extensión no válida.", e404=E404_LICITACION,
+        e413=E413, e422="Presupuesto inválido (códigos o precios).", e429=E429,
+        e503=E503_BASE),
+    # --- cotizaciones ---
+    "POST /licitaciones/{licitacion_id}/cotizaciones": _r(
+        "cotizaciones", "Subir la cotización de un oferente",
+        "Multipart `archivo` (xlsx, csv o pdf; máx. 5 MB) y `oferente`. La lee, la suma (o "
+        "reemplaza la del mismo oferente) y corre el agente; devuelve lo leído, los hallazgos "
+        "nuevos y la corrida del agente. Máx. 3 por minuto por IP. " + AUTOR,
+        e400="Falta el archivo o el oferente, o la extensión no es válida.",
+        e404=E404_LICITACION, e413=E413, e422="El archivo no se pudo leer.", e429=E429,
+        e503=E503_BASE),
+    # --- ingesta por correo ---
+    "POST /ingesta/correo": _r(
+        "ingesta", "Recibir un correo con cotización (webhook)",
+        "Webhook de correo entrante (formato propio o Postmark). Exige el secreto en la "
+        "cabecera `X-Ingesta-Secreto` o como contraseña de HTTP Basic. La licitación sale "
+        "del asunto (`[NB:<id>]`) o de la dirección `cotizaciones+<id>@`. Si reconoce la "
+        "licitación y el oferente, procesa los adjuntos como una cotización; si no, el correo "
+        "queda en la bandeja. Máx. 20 por minuto por IP.",
+        e401="Secreto de ingesta inválido.", e422="Correo con formato inválido.", e429=E429,
+        e503="Ingesta no configurada (falta INGESTA_SECRETO) o no se pudo procesar."),
+    "GET /ingesta/bandeja": _r(
+        "ingesta", "Ver la bandeja de correos recibidos",
+        "Correos recibidos con su estado (procesado, sin_licitacion, error...) y motivo."),
+    "POST /ingesta/bandeja/{correo_id}/asignar": _r(
+        "ingesta", "Asignar un correo a una licitación y oferente",
+        "Cuerpo `{licitacion_id, oferente, autor?}`: la persona rutea un correo "
+        "`sin_licitacion` o `error` y se procesa como cotización. Máx. 3 por minuto por IP.",
+        e400="El adjunto no es una cotización válida.", e404="El correo o la licitación no "
+        "existe.", e409="El correo ya fue procesado.", e429=E429),
+    # --- hallazgos ---
+    "GET /licitaciones/{licitacion_id}/hallazgos": _r(
+        "hallazgos", "Listar los hallazgos de una licitación",
+        "Hallazgos de cantidades, precios y proveedor (pasos 03, 04 y 05), cada uno con su "
+        "evidencia, fuente y la decisión de la persona si ya la hay.",
+        e404=E404_LICITACION),
+    "POST /hallazgos/{hallazgo_id}/decision": _r(
+        "hallazgos", "Confirmar o descartar un hallazgo",
+        "Cuerpo `{decision: confirmar|descartar, autor?}`. La decisión es de la persona; el "
+        "agente nunca decide. " + AUTOR, e404="El hallazgo no existe."),
+    # --- consultas al oferente ---
+    "POST /licitaciones/{licitacion_id}/hallazgos/{hallazgo_id}/consulta": _r(
+        "consultas", "Redactar el borrador de consulta al oferente",
+        "Arma (con el modelo, o con plantilla si no hay) un borrador de consulta sobre el "
+        "hallazgo y lo guarda. No envía nada. Máx. 10 por minuto por IP.",
+        e404=E404_HALLAZGO, e422="Ese hallazgo no amerita consulta.", e429=E429),
+    "POST /licitaciones/{licitacion_id}/hallazgos/{hallazgo_id}/consulta/enviada": _r(
+        "consultas", "Marcar la consulta como enviada",
+        "Cuerpo opcional `{asunto?, cuerpo?}` con el texto final. Canal manual: la persona la "
+        "envió por su cuenta; aquí solo se registra. Máx. 10 por minuto por IP.",
+        e404=E404_HALLAZGO, e409="La consulta no está en un estado que permita enviarla.",
+        e422="No hay borrador para ese hallazgo.", e429=E429),
+    "POST /licitaciones/{licitacion_id}/hallazgos/{hallazgo_id}/consulta/respuesta": _r(
+        "consultas", "Registrar la respuesta del oferente",
+        "Cuerpo `{texto, cantidad_corregida?, precio_corregido?, adjunta_partida?}`. Guarda la "
+        "respuesta, aplica la corrección y devuelve el hallazgo y el ranking antes y después. "
+        "Máx. 10 por minuto por IP.",
+        e404=E404_HALLAZGO, e409="La consulta aún no se marca como enviada.",
+        e422="Corrección inválida o respuesta vacía.", e429=E429),
+    "GET /licitaciones/{licitacion_id}/consultas": _r(
+        "consultas", "Listar las consultas de una licitación",
+        "Cada consulta con su estado (borrador, enviada, respondida) y su historia.",
+        e404=E404_LICITACION),
+    # --- agente ---
+    "POST /licitaciones/{licitacion_id}/agente": _r(
+        "agente", "Correr el agente (o devolver la última corrida)",
+        "Sin `nueva` devuelve la corrida guardada si existe; con `?nueva=true` corre el agente "
+        "de nuevo (máx. 3 por minuto por IP). Devuelve la bitácora paso a paso, las preguntas "
+        "y la recomendación (el agente no adjudica). " + AUTOR,
+        e404=E404_LICITACION, e429=E429),
+    "GET /licitaciones/{licitacion_id}/agente": _r(
+        "agente", "Ver la última corrida del agente",
+        "La última bitácora guardada, con `desde_cache: true`.",
+        e404="La licitación no existe o el agente aún no la revisa (usa POST)."),
+    # --- adjudicación ---
+    "GET /licitaciones/{licitacion_id}/ranking": _r(
+        "adjudicación", "Ranking ponderado de oferentes",
+        "Ranking del paso 06 según `preset` (precio, equilibrado o cumplimiento), con pesos, "
+        "puntajes por criterio y por qué cada oferente queda donde queda.",
+        e404=E404_LICITACION, e422=E422_CRITERIO),
+    "POST /licitaciones/{licitacion_id}/adjudicacion": _r(
+        "adjudicación", "Adjudicar a un oferente",
+        "Cuerpo `{oferente, autor?}`: registra la decisión de la persona. " + AUTOR,
+        e404="La licitación o el oferente no existe."),
+    # --- exportes ---
+    "GET /licitaciones/{licitacion_id}/cuadro.xlsx": _r(
+        "exportes", "Descargar el cuadro comparativo (Excel)",
+        "Hojas Resumen, Partidas y Hallazgos, según `criterio`. Responde el archivo como "
+        "adjunto.", e404=E404_LICITACION, e422=E422_CRITERIO),
+    "GET /licitaciones/{licitacion_id}/informe.pdf": _r(
+        "exportes", "Descargar el informe de adjudicación (PDF)",
+        "Ranking, por qué la más barata no quedó primera, hallazgos con la decisión de la "
+        "persona y bitácora del agente, según `criterio`.",
+        e404=E404_LICITACION, e422=E422_CRITERIO),
+    "GET /licitaciones/{licitacion_id}/contexto-cad": _r(
+        "exportes", "Contexto de la licitación para CAD",
+        "Contrato con `/api/cad` (pasos 07-10): adjudicación, precios de complementos y "
+        "ranking según `preset`.", e404=E404_LICITACION, e422=E422_CRITERIO),
+    # --- cierre ---
+    "POST /licitaciones/{licitacion_id}/cierre": _r(
+        "cierre", "Registrar el cierre del contrato",
+        "Paso 11. Cuerpo `{monto_final_clp, fecha_termino, atraso_dias, aumentos?, ppc?, nota?, "
+        "autor?}`. Compara lo adjudicado con lo pagado (en UF de cada fecha) y alimenta la "
+        "ficha del proveedor y el histórico. " + AUTOR,
+        e400="Datos del cierre inválidos.", e404=E404_LICITACION,
+        e409="La licitación aún no está adjudicada.", e503=E503_BASE),
+    "GET /licitaciones/{licitacion_id}/cierre": _r(
+        "cierre", "Ver el cierre del contrato",
+        "El cierre guardado, con desvíos de monto y plazo.",
+        e404="La licitación no existe o aún no tiene cierre."),
+    # --- histórico ---
+    "GET /historico": _r(
+        "histórico", "Resumen del histórico vigente",
+        "Cuánto viene de la demo y cuánto cargó la empresa (precios y proveedores).",
+        e503=E503_BASE),
+    "POST /historico/precios": _r(
+        "histórico", "Cargar precios pagados",
+        "Multipart `archivo` (csv o xlsx, máx. 4 MB) y `?modo=sumar|reemplazar`. Devuelve "
+        "filas leídas, cargadas y dudosas. Máx. 5 escrituras por minuto por IP.",
+        e400="Falta el archivo, extensión o modo inválido.", e413=E413,
+        e422="Ninguna fila se pudo cargar (no se cambió nada).", e429=E429, e503=E503_BASE),
+    "POST /historico/proveedores": _r(
+        "histórico", "Cargar fichas de proveedores",
+        "Multipart `archivo` (csv o xlsx, máx. 4 MB) y `?modo=sumar|reemplazar`. Máx. 5 "
+        "escrituras por minuto por IP.",
+        e400="Falta el archivo, extensión o modo inválido.", e413=E413,
+        e422="Ninguna fila se pudo cargar (no se cambió nada).", e429=E429, e503=E503_BASE),
+    "DELETE /historico/cargado": _r(
+        "histórico", "Borrar el histórico cargado",
+        "Borra lo que cargó la empresa y vuelve a la demo.", e429=E429, e503=E503_BASE),
+    # --- auditoría ---
+    "GET /licitaciones/{licitacion_id}/auditoria": _r(
+        "auditoría", "Auditoría de una licitación",
+        "Eventos de esa licitación (quién, qué, cuándo), en orden cronológico.",
+        e404=E404_LICITACION),
+    "GET /auditoria": _r(
+        "auditoría", "Auditoría global",
+        "Los últimos 500 eventos de todas las licitaciones y de los sinónimos."),
+    # --- sinónimos ---
+    "GET /sinonimos": _r(
+        "sinónimos", "Listar sinónimos",
+        "`{aprendidos: [...], catalogo: [...]}`: los aprendidos se pueden borrar."),
+    "POST /sinonimos": _r(
+        "sinónimos", "Agregar un sinónimo",
+        "Cuerpo `{texto, codigo, autor?}`: desde ahora esa descripción se lleva a ese código. "
+        + AUTOR, e422="El código no está en el catálogo o el texto es inválido."),
+    "DELETE /sinonimos/{sinonimo_id}": _r(
+        "sinónimos", "Borrar un sinónimo aprendido",
+        AUTOR, e404="No existe o es de catálogo."),
+    # --- referencias ---
+    "GET /precios-publicos": _r(
+        "referencias", "Códigos con precios públicos",
+        "Códigos NextBrick con precios públicos MINVU/SERVIU. Son respaldo: no entran al "
+        "cálculo."),
+    "GET /precios-publicos/{codigo}": _r(
+        "referencias", "Precio público de un código",
+        "Rango y fuentes públicas (con URL) de un código NextBrick.",
+        e404="Sin precios públicos para ese código."),
+})
