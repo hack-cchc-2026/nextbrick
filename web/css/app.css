@@ -404,30 +404,62 @@ html,body{height:100dvh}
 .elige .acc{margin-top:14px}
 .elige .acc button:not(.saltar){padding:10px 20px;font-size:16px}
 
-/* Armando, el guía (js/armando.js): oscurece todo menos el sector que explica y le pone al lado su tarjeta. */
+/* Armando, el guía (js/armando.js): un mono más (3D, con el renderer de la cuadrilla) que camina hasta el sector que
+   explica y habla en un globo. Oscurece todo menos el sector; al asomar (la primera vez) no oscurece ni bloquea nada.
+   Los tiempos calzan con CAMINA y CAMBIA de armando.js. */
 #armandoBtn{display:inline-flex;align-items:center;gap:4px}
-#armandoBtn .arm-mini svg{width:22px;height:22px;display:block}
-#armando{position:fixed;inset:0;z-index:1000}
+#armandoBtn .arm-mini :is(svg,img){width:24px;height:24px;display:block}
+#armando{position:fixed;inset:0;z-index:1000;--a:176px;--curva:cubic-bezier(.2,.8,.2,1);--ladrillo:#C4502F}
 #armando[hidden]{display:none}
-#armando .arm-foco{position:fixed;border-radius:14px;box-shadow:0 0 0 3px #fff,0 0 0 9999px rgba(16,16,20,.64);transition:left .35s,top .35s,width .35s,height .35s;pointer-events:none}
-#armando.sin-sector .arm-foco{box-shadow:0 0 0 9999px rgba(16,16,20,.64)}
-#armando .arm-tarjeta{position:fixed;width:min(420px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;background:#fff;color:var(--tinta);border-radius:20px;padding:18px 20px 16px;box-shadow:0 18px 50px rgba(0,0,0,.3);transition:left .35s,top .35s,opacity .2s}
-#armando.moviendo .arm-tarjeta{opacity:.55}
-#armando .arm-cab{display:flex;align-items:center;gap:10px;margin-bottom:8px}
-#armando .arm-mono svg{width:52px;height:52px;display:block;transform-origin:50% 96%;animation:respira 3.2s ease-in-out infinite}
-#armando .arm-cab b{display:block;font-family:var(--titulo);font-weight:800;font-size:20px;letter-spacing:-.02em;line-height:1.1}
-#armando .arm-cab small{color:var(--suave);font-size:13px}
-#armando h2{font-family:var(--titulo);font-weight:800;font-size:19px;line-height:1.2;letter-spacing:-.01em;margin:4px 0 8px;outline:none}
-#armando p{font-size:15.5px}
-#armando .arm-aprende{margin-top:12px;padding:10px 12px;border-radius:12px;background:#F4EFE8;border-left:4px solid #C4502F;font-size:14.5px}
-#armando .arm-aprende b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#9A3A20;margin-bottom:2px}
-#armando .arm-pie{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:16px}
-#armando .arm-pie button{border:1.5px solid var(--tinta);background:none;border-radius:999px;padding:7px 14px;font-weight:600;font-size:14.5px}
+#armando:is(.asoma,.chao){pointer-events:none}
+#armando.asoma :is(.arm-globo,.arm-yo){pointer-events:auto}
+#armando .arm-foco{position:fixed;border-radius:16px;box-shadow:0 0 0 3px #fff,0 0 0 9999px rgba(16,16,20,.6);transition:left .55s var(--curva),top .55s var(--curva),width .55s var(--curva),height .55s var(--curva),opacity .3s ease;pointer-events:none;animation:aparece .3s ease}
+#armando.sin-sector .arm-foco{box-shadow:0 0 0 9999px rgba(16,16,20,.6)}
+#armando:is(.asoma,.chao) .arm-foco{opacity:0}
+#armando .arm-yo{position:fixed;left:0;top:0;width:var(--a);height:var(--a);transition:transform .7s var(--curva),width .3s var(--curva),height .3s var(--curva);will-change:transform}
+#armando.asoma .arm-yo{cursor:pointer}
+#armando .arm-mono{width:100%;height:100%}
+#armando .arm-mono>:is(svg,canvas){display:block;width:100%;height:100%}
+#armando .arm-mono>svg{transform-origin:50% 96%;animation:respira 3.2s ease-in-out infinite}
+/* El globo sale de Armando: la punta apunta a su cabeza (--cola: dónde, medido desde el borde del globo). */
+#armando .arm-globo{position:fixed;left:0;top:0;width:340px;background:#fff;color:var(--tinta);border:2px solid var(--tinta);border-radius:22px;padding:14px 18px 14px;box-shadow:0 14px 40px rgba(16,16,20,.22);transition:opacity .22s ease,transform .4s var(--curva);transform-origin:var(--origen,50% 50%)}
+#armando .arm-globo.cambia{opacity:0;transform:scale(.9);transition:opacity .12s ease,transform .12s ease}
+#armando.chao .arm-globo{opacity:0;transform:scale(.9)}
+#armando .arm-globo::before{content:'';position:absolute;width:16px;height:16px;background:#fff;border:solid var(--tinta);border-width:0}
+#armando .arm-globo.cola-izq{--origen:0 var(--cola)}
+#armando .arm-globo.cola-izq::before{left:-10px;top:var(--cola);transform:translateY(-50%) rotate(45deg);border-width:0 0 2px 2px}
+#armando .arm-globo.cola-der{--origen:100% var(--cola)}
+#armando .arm-globo.cola-der::before{right:-10px;top:var(--cola);transform:translateY(-50%) rotate(45deg);border-width:2px 2px 0 0}
+#armando .arm-globo.cola-abajo{--origen:var(--cola) 100%}
+#armando .arm-globo.cola-abajo::before{bottom:-10px;left:var(--cola);transform:translateX(-50%) rotate(45deg);border-width:0 2px 2px 0}
+#armando .arm-cab{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+#armando .arm-cab b{font-family:var(--titulo);font-weight:800;font-size:13px;letter-spacing:-.01em;color:var(--ladrillo)}
+#armando .arm-globo h2{font-family:var(--titulo);font-weight:800;font-size:21px;line-height:1.15;letter-spacing:-.02em;margin:0 0 6px;outline:none;text-wrap:balance}
+#armando .arm-globo p{font-size:16px;line-height:1.4;text-wrap:pretty}
+#armando .arm-pie{display:flex;align-items:center;gap:8px;margin-top:14px}
+#armando .arm-pie button{border:2px solid var(--tinta);border-radius:999px;padding:8px 16px;font-weight:600;font-size:15px;background:none;transition:transform .15s ease}
+#armando .arm-pie button:hover{transform:scale(1.04)}
 #armando .arm-pie .arm-si{background:var(--tinta);color:#fff}
-#armando .arm-pie .arm-salto{border:0;padding:7px 4px;text-decoration:underline;font-weight:500;color:var(--suave);margin-right:auto}
-#armando .arm-puntos{display:flex;gap:4px;width:100%}
-#armando .arm-puntos i{width:7px;height:7px;border-radius:50%;background:var(--linea)}
-#armando .arm-puntos i.on{background:#C4502F;width:18px;border-radius:4px}
+#armando .arm-pie .arm-ant{padding:8px 13px}
+#armando .arm-pie .arm-salto{border:0;padding:6px 2px;text-decoration:underline;font-weight:500;font-size:14px;color:var(--suave)}
+#armando .arm-pie .arm-salto:hover{transform:none}
+#armando .arm-pie>:first-child{margin-right:auto}
+#armando .arm-puntos{display:flex;gap:4px;margin-left:auto}
+#armando .arm-puntos i{width:7px;height:7px;border-radius:50%;background:var(--linea);transition:width .3s var(--curva)}
+#armando .arm-puntos i.on{background:var(--ladrillo);width:18px;border-radius:4px}
+#armando.asoma .arm-globo h2{font-size:18px}
+#armando.asoma .arm-globo{padding:12px 16px}
+#armando.asoma .arm-globo p{font-size:15px}
+#armando.asoma .arm-pie{margin-top:10px}
+@media (max-width:700px){
+  #armando .arm-globo{padding:11px 13px 12px;border-radius:18px}
+  #armando .arm-globo h2{font-size:17px}
+  #armando .arm-globo p{font-size:14.5px}
+  #armando .arm-pie{margin-top:10px;gap:6px}
+  #armando .arm-pie button{padding:7px 12px;font-size:14px}
+  #armando .arm-pie .arm-ant{padding:7px 10px}
+}
+@media (prefers-reduced-motion:reduce){#armando,#armando *,#armando *::before{transition:none!important;animation:none!important}}
 
 /* Revisión UX (gabriela/ux-mejoras) */
 /* Antes de adjudicar: cuántas decisiones quedan y la confirmación con el nombre del oferente. */
@@ -479,50 +511,152 @@ html,body{height:100dvh}
   .resp.aprendi{font-size:17px}
 }
 
-/* Inicio (js/inicio.js): las obras como tarjetas, con su proceso y lo pendiente de cada integrante.
-   Plataforma limpia: blanco, negro y grises; el color es solo de la cuadrilla (las fichas de cada integrante). */
+/* Inicio (js/inicio.js): las obras como filas de una lista, como el ranking de Dell: línea fina, titular grande, mucho
+   aire. Plataforma limpia (blanco, negro y grises); el color es solo de la cuadrilla, que aparece con sus monos.
+   Las columnas son de la lista y cada obra las toma con subgrid: todo calza entre obras aunque cambie el largo de los
+   textos. Una sola píldora negra por obra; las demás acciones, sobrias y siempre debajo de ella. */
 body.en-inicio{background:#F6F6F4!important}
 body.en-inicio #obra{display:none!important}
 body.en-inicio .escena,body.en-inicio .muelle,body.en-inicio #prog,body.en-inicio #quien,body.en-inicio #sumar,body.en-inicio #rep,body.en-inicio #armandoBtn,body.en-inicio #masBtn{display:none!important}
 .in-home{display:inline-flex;align-items:center;color:inherit;text-decoration:none}
-.inicio{overflow-y:auto;padding:8px 28px 28px;max-width:1280px;width:100%;margin:0 auto}
-.in-cab h1{font-family:var(--titulo);font-weight:800;font-size:clamp(24px,2.6vw,34px);letter-spacing:-.02em;outline:none}
-.in-res{color:var(--suave);margin-top:4px;font-size:16px}
-.in-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px;margin-top:20px}
-.in-card{background:#fff;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px;border:1px solid #E4E4E0}
-.in-card header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.in-card h2{font-family:var(--titulo);font-weight:800;font-size:20px;line-height:1.2;letter-spacing:-.01em}
-.in-badge{flex:none;min-width:30px;height:30px;padding:0 8px;border-radius:999px;background:var(--tinta);color:#fff;font-weight:700;display:grid;place-items:center;font-size:14px}
-.in-lugar{color:var(--suave);font-size:14px;margin-top:-6px}
+.inicio{overflow-y:auto;padding:8px 28px 72px;max-width:1280px;width:100%;margin:0 auto}
+.in-cab h1{font-family:var(--titulo);font-weight:800;font-size:clamp(30px,4vw,52px);line-height:1.08;letter-spacing:-.03em;outline:none}
+.in-res{color:var(--suave);margin-top:6px;font-size:17px;max-width:64ch}
+.in-lugar{color:var(--suave);font-size:14px}
 .in-fict{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em}
-.in-cifras{font-size:14px;font-weight:600}
 .in-proc{list-style:none;padding:0;margin:2px 0;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;font-size:11.5px;color:#8A8A92}
 .in-proc li{display:grid;gap:5px;text-align:center}
 .in-proc i{height:4px;border-radius:2px;background:#E4E4E0}
 .in-proc .hecha i{background:#8A8A92}
 .in-proc .ahora{color:var(--tinta);font-weight:700}
 .in-proc .ahora i{background:var(--tinta)}
-.in-por{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#8A8A92}
-.in-fichas{list-style:none;padding:0;margin:-6px 0 0;display:flex;flex-wrap:wrap;gap:6px}
-.in-quien{display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 4px;border-radius:999px;background:var(--af);border:1.5px solid var(--ac);color:var(--tinta);text-decoration:none;font-size:13.5px;font-weight:600}
-.in-quien b{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--tinta);color:#fff;font-size:12px}
-.in-quien .in-mini svg{width:22px;height:22px;display:block}
-.in-quien:hover{transform:scale(1.04)}
-.in-quien:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
-.in-als{list-style:none;padding:12px 0 0;margin:0;display:grid;gap:5px;border-top:1px solid #EDEDEA}
-.in-al{font-size:13.5px;color:var(--suave);padding-left:14px;position:relative}
-.in-al::before{content:'';position:absolute;left:0;top:.55em;width:6px;height:6px;border-radius:50%;background:#B8B8BE}
-.in-al.in-ur{color:var(--tinta);font-weight:600}
-.in-al.in-ur::before{background:var(--tinta)}
-.in-acc{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:auto;padding-top:4px}
-.in-acc a{color:var(--tinta);font-weight:600;font-size:14px}
-.in-acc .in-si{background:var(--tinta);color:#fff;text-decoration:none;border-radius:999px;padding:10px 18px}
-.in-acc a:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}
-.in-nueva{border-style:dashed;background:transparent;justify-content:center}
-.in-nueva p{color:var(--suave);font-size:14px}
-@media (max-width:760px){.inicio{padding:8px 16px 20px}.in-grid{grid-template-columns:1fr}}
 .in-tit{color:inherit;text-decoration:none}
-.in-tit:hover{text-decoration:underline}
+.in-tit:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.in-tit:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}
+.in-lista{list-style:none;margin:28px 0 0;padding:0;border-top:2px solid var(--tinta);display:grid;
+  grid-template-columns:minmax(52px,auto) minmax(0,1fr) auto auto;column-gap:clamp(20px,3vw,48px)}
+.in-obra{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:start;padding:24px 0 26px;border-bottom:1.5px solid var(--linea);
+  animation:in-llega .55s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0) * 80ms)}
+@keyframes in-llega{from{opacity:0;transform:translateY(16px)}}
+@media (prefers-reduced-motion:reduce){.in-obra{animation:none}.in-quien,.in-mono{transition:none}}
+.in-obra>.in-num{grid-column:1}
+.in-obra>.in-que{grid-column:2}
+.in-obra>.in-quienes{grid-column:3}
+.in-obra>.in-acc{grid-column:4}
+/* El número de lo que espera, grande como el puntaje del ranking. */
+.in-num{font-family:var(--titulo);font-weight:800;font-size:clamp(34px,3.4vw,48px);line-height:.9;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.in-num.cero{color:#B8B8BE}
+.in-que{min-width:0;display:grid;gap:6px;align-content:start}
+.in-que h2{font-family:var(--titulo);font-weight:800;font-size:clamp(22px,2.3vw,30px);line-height:1.1;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-bottom:2px}
+.in-obra .in-lugar{display:flex;align-items:baseline;gap:8px;min-width:0;font-size:14.5px}
+.in-obra .in-lugar>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.in-obra .in-fict{flex:none}
+.in-cifras{font-weight:600;font-size:15.5px;margin-top:6px}
+.in-etapa{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:14px;color:var(--suave)}
+.in-etapa b{color:var(--tinta)}
+.in-tramos{display:inline-grid;grid-template-columns:repeat(5,18px);gap:3px;flex:none}
+.in-tramos i{height:4px;border-radius:2px;background:#DCDCD6}
+.in-tramos .hecha{background:#8A8A92}
+.in-tramos .ahora{background:var(--tinta)}
+.in-avisos{list-style:none;padding:0;margin:4px 0 0;display:flex;flex-wrap:wrap;gap:2px 18px;font-size:14px;color:var(--suave)}
+.in-avisos li{padding-left:13px;position:relative}
+.in-avisos li::before{content:'';position:absolute;left:0;top:.55em;width:6px;height:6px;border-radius:50%;background:#B8B8BE}
+.in-avisos .in-ur{color:var(--tinta);font-weight:600}
+.in-avisos .in-ur::before{background:var(--tinta)}
+/* Quién te espera: los monos de verdad sobre su color, el nombre y cuántas cosas trae. Cuatro lugares fijos: la columna
+   mide lo mismo en todas las obras. */
+.in-quienes{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,72px);gap:8px}
+.in-quien{display:grid;justify-items:center;gap:6px;color:var(--tinta);text-decoration:none;border-radius:14px;padding:2px 0 4px}
+.in-mono{width:64px;height:64px;border-radius:50%;background:var(--af);display:grid;place-items:center;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.in-mono img,.in-mono svg{width:54px;height:54px;display:block}
+.in-quien:hover .in-mono{transform:translateY(-4px) scale(1.05)}
+.in-quien:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
+.in-nom{font-size:13.5px;font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.in-nom b{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--tinta);color:#fff;font-size:12px}
+.in-acc{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.in-acc a{color:var(--tinta);font-weight:600;font-size:14px}
+.in-acc a.in-si{background:var(--tinta);color:#fff;text-decoration:none;border-radius:999px;padding:10px 18px;white-space:nowrap;transition:transform .15s ease}
+.in-acc a.in-si:hover,.in-acc a.in-no:hover{transform:scale(1.04)}
+.in-acc a:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}
+.in-obra .in-acc{display:grid;justify-items:start;gap:12px}
+.in-obra .in-acc a.in-si{padding:12px 22px;font-size:15px}
+.in-otras{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px}
+.in-otras a{color:var(--suave);white-space:nowrap;text-decoration:underline;text-decoration-color:var(--linea);text-underline-offset:3px}
+.in-otras a:hover{color:var(--tinta);text-decoration-color:currentColor}
+/* Una licitación nueva: la última fila, sobria, con su botón. */
+.in-nueva{border-bottom:0}
+.in-nueva .in-num{color:#B8B8BE}
+.in-nueva>.in-que{grid-column:2/4}
+.in-nueva h2{font-size:clamp(18px,1.7vw,22px)}
+.in-nueva .in-lugar{white-space:normal}
+.in-acc a.in-no{border:2px solid var(--tinta);border-radius:999px;padding:10px 20px;text-decoration:none;white-space:nowrap;font-size:15px;transition:transform .15s ease}
+/* Más angosto: la cuadrilla baja bajo la obra y las acciones quedan a la derecha. */
+@media (max-width:1100px){
+  .in-lista{grid-template-columns:minmax(44px,auto) minmax(0,1fr) auto}
+  .in-obra>.in-quienes{grid-column:2;grid-row:2;margin-top:16px}
+  .in-obra>.in-acc{grid-column:3;grid-row:1}
+  .in-nueva>.in-que{grid-column:2}
+  .in-obra .in-lugar{display:block}
+  .in-obra .in-lugar>span:first-child{white-space:normal}
+  .in-obra .in-fict{margin-left:8px;white-space:nowrap}
+}
+/* Teléfono: todo en una columna bajo el nombre; la píldora a lo ancho. */
+@media (max-width:640px){
+  .inicio{padding:8px 16px 48px}
+  .in-lista{grid-template-columns:auto minmax(0,1fr);column-gap:14px;margin-top:20px}
+  .in-obra{padding:20px 0 22px}
+  .in-obra>.in-acc{grid-column:2;grid-row:3;margin-top:18px}
+  .in-que h2{white-space:normal;text-wrap:balance}
+  .in-quienes{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;max-width:320px}
+  .in-nom{font-size:12.5px;gap:4px}
+  .in-mono{width:56px;height:56px}
+  .in-mono img,.in-mono svg{width:46px;height:46px}
+  .in-obra .in-acc{justify-items:stretch}
+  .in-obra .in-acc a.in-si,.in-acc a.in-no{text-align:center;min-height:44px}
+  .in-nueva>.in-acc{grid-row:2;margin-top:14px}
+  .in-otras{gap:8px 18px}
+}
+/* Portada densa: pensada para una empresa con muchas obras. Cada obra es una franja baja: el nombre y el lugar en una
+   línea, su estado en otra, los monos chicos con su número encima y las acciones en una sola línea. */
+.inicio .in-cab h1{font-size:clamp(26px,3vw,38px)}
+.inicio .in-res{font-size:15.5px;margin-top:4px}
+.inicio .in-lista{margin-top:18px;column-gap:clamp(14px,2.2vw,32px);grid-template-columns:minmax(34px,auto) minmax(0,1fr) auto auto}
+.inicio .in-obra{padding:11px 0 12px;align-items:center;animation-delay:calc(min(var(--i,0),12) * 40ms)}
+.inicio .in-num{font-size:clamp(22px,2vw,28px);line-height:1}
+.inicio .in-que{grid-template-columns:auto minmax(0,1fr);column-gap:12px;row-gap:2px;align-items:baseline}
+.inicio .in-que h2{font-size:clamp(17px,1.5vw,20px);max-width:34ch;padding-bottom:1px}
+.inicio .in-obra .in-lugar{font-size:13.5px}
+.in-estado{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:1px 14px;min-width:0;font-size:13px;color:var(--suave)}
+.in-estado .in-cifras{margin:0;font-size:13px;font-weight:600;color:var(--tinta)}
+.in-estado .in-etapa{font-size:13px;gap:4px 8px}
+.in-estado .in-avisos{margin:0;font-size:13px;gap:1px 14px}
+.in-estado .in-tramos{grid-template-columns:repeat(5,12px)}
+.inicio .in-obra .in-quienes{grid-template-columns:repeat(4,38px);gap:8px}
+.inicio .in-obra .in-quien{position:relative;padding:0;gap:0}
+.inicio .in-obra .in-mono{width:38px;height:38px}
+.inicio .in-obra .in-mono img,.inicio .in-obra .in-mono svg{width:32px;height:32px}
+.inicio .in-obra .in-nom{position:absolute;top:-5px;right:-6px;font-size:0;gap:0}
+.inicio .in-obra .in-nom b{min-width:17px;height:17px;padding:0 4px;font-size:11px;box-shadow:0 0 0 2px #F6F6F4}
+.inicio .in-obra .in-acc{display:flex;flex-wrap:nowrap;align-items:center;gap:14px}
+.inicio .in-obra .in-acc a.in-si{padding:7px 14px;font-size:13.5px}
+.inicio .in-obra .in-acc a.in-no{padding:6px 14px;font-size:13.5px;border-width:1.5px}
+.inicio .in-otras{flex-wrap:nowrap;gap:4px 12px;font-size:13px;margin:0}
+.inicio .in-nueva h2{font-size:clamp(16px,1.4vw,18px)}
+@media (max-width:1100px){
+  .inicio .in-lista{grid-template-columns:minmax(30px,auto) minmax(0,1fr) auto}
+  .inicio .in-obra>.in-quienes{grid-column:3;grid-row:1;margin-top:0}
+  .inicio .in-obra>.in-acc{grid-column:2/-1;grid-row:2;margin-top:8px;flex-wrap:wrap}
+  .inicio .in-que{grid-template-columns:minmax(0,1fr)}
+  .inicio .in-que h2{max-width:none}
+}
+@media (max-width:640px){
+  .inicio .in-lista{grid-template-columns:auto minmax(0,1fr);margin-top:14px}
+  .inicio .in-obra{padding:12px 0 14px;align-items:start}
+  .inicio .in-obra>.in-quienes{grid-column:2;grid-row:2;margin-top:10px}
+  .inicio .in-obra>.in-acc{grid-column:2;grid-row:3;margin-top:10px}
+  .inicio .in-obra .in-acc a.in-si,.inicio .in-obra .in-acc a.in-no{min-height:0;padding:9px 14px}
+  .inicio .in-otras{flex-wrap:wrap}
+}
 /* Ficha de una obra (?obra=): cabecera limpia y un apartado por integrante; el color es solo de cada integrante. */
 .fi-volver{margin:4px 0 10px;font-size:14px}
 .fi-volver a{color:var(--suave)}
@@ -531,6 +665,13 @@ body.en-inicio .escena,body.en-inicio .muelle,body.en-inicio #prog,body.en-inici
 .fi-cab .in-lugar{margin-top:2px}
 .fi-datos{font-size:14.5px;font-weight:600;margin-top:6px}
 .fi-cab .in-acc{margin-top:0}
+/* El proceso completo, con sus cinco etiquetas: solo en la ficha (en la portada se resume en una línea). */
+.in-proc{list-style:none;padding:0;margin:2px 0;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;font-size:11.5px;color:#8A8A92}
+.in-proc li{display:grid;gap:5px;text-align:center}
+.in-proc i{height:4px;border-radius:2px;background:#E4E4E0}
+.in-proc .hecha i{background:#8A8A92}
+.in-proc .ahora{color:var(--tinta);font-weight:700}
+.in-proc .ahora i{background:var(--tinta)}
 .inicio>.in-proc{max-width:720px;margin:18px 0 6px;font-size:12.5px}
 .fi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:18px}
 .fi-ap{background:#fff;border:1px solid #E4E4E0;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}

@@ -1,0 +1,498 @@
+{
+  "nota": "Casos del kit (FICTICIO). Lo lee estudio/tests/test_kit_pruebas.py.",
+  "uf_kit": 41574.08,
+  "marca_licitacion": "{{LICITACION_ID}}",
+  "correo_sin_licitacion": "correo-sin-licitacion.json",
+  "licitaciones": [
+    {
+      "clave": "B-sanitarias",
+      "carpeta": "B-sanitarias",
+      "nombre": "Instalaciones sanitarias y gas · Condominio Parque Los Boldos (kit)",
+      "obra": "Condominio Parque Los Boldos (ficticio)",
+      "region": "08",
+      "especialidad": "sanitarias",
+      "nivel": "simple",
+      "partidas": 5,
+      "alertas_presupuesto": [
+        "NB-SAN-GAS-001"
+      ],
+      "ofertas": [
+        {
+          "archivo": "cot-1-andalue.xlsx",
+          "oferente": "Hidráulica Andalué Ltda.",
+          "rut": "76.941.203-4",
+          "formato": "xlsx-estandar",
+          "moneda": "CLP",
+          "iva": "neto",
+          "por_correo": false,
+          "correo": null,
+          "partidas_esperadas": 5,
+          "neto_clp_esperado": 67932722,
+          "espera": [],
+          "avisos": []
+        },
+        {
+          "archivo": "cot-2-biobio-sur.csv",
+          "oferente": "Instalaciones Biobío Sur SpA",
+          "rut": "77.318.452-6",
+          "formato": "csv-puntoycoma",
+          "moneda": "CLP",
+          "iva": "incluido",
+          "por_correo": false,
+          "correo": null,
+          "partidas_esperadas": 5,
+          "neto_clp_esperado": 70908886,
+          "espera": [
+            {
+              "tipo": "iva_o_moneda",
+              "codigo": null
+            }
+          ],
+          "avisos": []
+        },
+        {
+          "archivo": "cot-3-lomas-coloradas.xlsx",
+          "oferente": "Gasfitería Lomas Coloradas SpA",
+          "rut": "76.502.817-5",
+          "formato": "xlsx-invertida",
+          "moneda": "CLP",
+          "iva": "neto",
+          "por_correo": false,
+          "correo": null,
+          "partidas_esperadas": 4,
+          "neto_clp_esperado": 62112209,
+          "espera": [
+            {
+              "tipo": "omision",
+              "codigo": "NB-SAN-CAL-011"
+            },
+            {
+              "tipo": "exclusion",
+              "codigo": "NB-SAN-CAL-011"
+            },
+            {
+              "tipo": "validez_corta",
+              "codigo": null
+            },
+            {
+              "tipo": "anticipo_alto",
+              "codigo": null
+            }
+          ],
+          "avisos": []
+        },
+        {
+          "archivo": "cot-4-penco.pdf",
+          "oferente": "Termofusión Penco Ltda.",
+          "rut": "78.120.339-4",
+          "formato": "pdf",
+          "moneda": "CLP",
+          "iva": "neto",
+          "por_correo": false,
+          "correo": null,
+          "partidas_esperadas": 5,
+          "neto_clp_esperado": 63695876,
+          "espera": [
+            {
+              "tipo": "cantidad_baja",
+              "codigo": "NB-SAN-APO-001"
+            }
+          ],
+          "avisos": [
+            "cantidad × P.U.",
+            "no da el neto declarado"
+          ]
+        },
+        {
+          "archivo": "cot-5-correo-hualqui.xlsx",
+          "oferente": "Sanitarios Hualqui SpA",
+          "rut": "76.884.521-2",
+          "formato": "xlsx-estandar",
+          "moneda": "CLP",
+          "iva": "neto",
+          "por_correo": true,
+          "correo": "correo-s5.json",
+          "partidas_esperadas": 5,
+          "neto_clp_esperado": 69968532,
+          "espera": [],
+          "avisos": []
+        }
+      ]
+    },
+    {
+      "clave": "B-electricas",
+      "carpeta": "B-electricas",
+      "nombre": "Instalaciones eléctricas · Condominio Parque Los Boldos (kit)",
+      "obra": "Condominio Parque Los Boldos (ficticio)",
+      "region": "08",
+      "especialidad": "electricas",
+      "nivel": "simple",
+      "partidas": 4,
+      "alertas_presupuesto": [],
+      "ofertas": [
+        {
+          "archivo": "cot-1-pehuen-uf.xlsx",
+          "oferente": "Electro Pehuén SpA",
+          "rut": "76.733.904-6",
+          "formato": "xlsx-uf",
+          "moneda": "UF",
+          "iva": "neto",
+          "por_correo": false,
+          "correo": null,
+          "partidas_esperadas": 4,
+          "neto_clp_esperado": 66161407,
+          "espera": [
+            {
+              "tipo": "iva_o_moneda",
+              "codigo": null
+            }
+          ],
+          "avisos": []
+        },
+        {
+          "archivo": "cot-2-tumbes.xlsx",
+          "oferente": "Montajes Eléctricos Tumbes Ltda.",
+          "rut": "77.452.610-2",
+          "formato": "xlsx-recargos",
+          "moneda": "CLP",
+          "iva": "neto",
+          "por_correo": false,
+          "correo": null,
+          "partidas_esperadas": 4,
+          "neto_clp_esperado": 63594406,
+          "espera": [],
+          "avisos": []
+        },
+        {
+          "archivo": "cot-3-quiriquina.csv",
+          "oferente": "Instalaciones Quiriquina SpA",
+          "rut": "76.219.085-0",
+          "formato": "csv-coma",
+          "moneda": "CLP",
+          "iva": "neto",
+          "por_correo": false,
+          "correo": null,
+          "partidas_esperadas": 4,
+          "neto_clp_esperado": 65922313,
+          "espera": [
+            {
+              "tipo": "global_sin_desglose",
+              "codigo": "NB-ELE-INT-001"
+            }
+          ],
+          "avisos": []
+        },
+        {
+          "archivo": "cot-4-hualpen.xlsx",
+          "oferente": "Redes y Corrientes Hualpén Ltda.",
+          "rut": "77.905.146-3",
+          "formato": "xlsx-estandar",
+          "moneda": "CLP",
+          "iva": "neto",
+          "por_correo": false,
+          "correo": null,
+          "partidas_esperadas": 5,
+          "neto_clp_esperado": 73739714,
+          "espera": [
+            {
+              "tipo": "precio_fuera_de_rango",
+              "codigo": "NB-ELE-CDE-001"
+            },
+            {
+              "tipo": "codigo_dudoso",
+              "codigo": null
+            }
+          ],
+          "avisos": []
+        },
+        {
+          "archivo": "cot-5-correo-chiguayante.xlsx",
+          "oferente": "Eléctrica Chiguayante SpA",
+          "rut": "76.640.277-1",
+          "formato": "xlsx-estandar",
+          "moneda": "CLP",
+          "iva": "neto",
+          "por_correo": true,
+          "correo": "correo-e5.json",
+          "partidas_esperadas": 4,
+          "neto_clp_esperado": 62730143,
+          "espera": [],
+          "avisos": []
+        }
+      ]
+    },
+    {
+      "clave": "A-sanitarias",
+      "carpeta": "A-sanitarias",
+      "nombre": "Instalaciones sanitarias y gas · Edificio Mirador Los Aromos (kit)",
+      "obra": "Edificio Mirador Los Aromos (ficticio)",
+      "region": "13",
+      "especialidad": "sanitarias",
+      "nivel": "media",
+      "partidas": 8,
+      "alertas_presupuesto": [],
+      "ofertas": [
+        {
+          "archivo": "cot-1-cordillera.xlsx",
+          "oferente": "Sanitarias Cordillera Ltda.",
+          "rut": "76.358.014-8",
+          "formato": "xlsx-codigo",
+          "moneda": "CLP",
+          "iva": "neto",
+          "por_correo": false,
+          "correo": null,
+          "partidas_esperadas": 8,
+          "neto_clp_esperado": 876332744,
+          "espera": [],
+          "avisos": []
+        },
+        {
+          "archivo": "cot-2-macul-uf-iva.xlsx",
+          "oferente": "Aguas y Gas Macul SpA",
+          "rut": "77.066.312-1",
+          "formato": "xlsx-uf",
+          "moneda": "UF",
+          "iva": "incluido",
+          "por_correo": false,
+          "correo": null,
+          "partidas_esperadas": 8,
+          "neto_clp_esperado": 894905130,
+          "espera": [
+            {
+              "tipo": "iva_o_moneda",
+              "codigo": null
+            }
+          ],
+          "avisos": []
+        },
+        {
+          "archivo": "cot-3-presion-andina.pdf",
+          "oferente": "Presión Andina Ltda.",
+          "rut": "76.987.431-3",
+          "formato": "pdf",
+          "moneda": "CLP",
+          "iva": "neto",
+          "por_correo": false,
+          "correo": null,
+          "partidas_esperadas": 9,
+          "neto_clp_esperado": 876291040,
+          "espera": [
+            {
+              "tipo": "codigo_dudoso",
+              "codigo": null
+            }
+          ],
+          "avisos": []
+        },
+        {
+          "archivo": "cot-4-nuble-norte.xlsx",
+          "oferente": "Instalaciones Ñuble Norte SpA",
+          "rut": "77.201.598-4",
+          "formato": "xlsx-estandar",
+          "moneda": "CLP",
+          "iva": "neto",
+          "por_correo": false,
+          "correo": null,
+          "partidas_esperadas": 8,
+          "neto_clp_esperado": 957792564,
+          "espera": [
+            {
+              "tipo": "codigo_dudoso",
+              "codigo": null
+            },
+            {
+              "tipo": "omision",
+              "codigo": "NB-SAN-BOM-001"
+            },
+            {
+              "tipo": "cantidad_alta",
+              "codigo": "NB-SAN-ALC-001"
+            }
+          ],
+          "avisos": []
+        },
+        {
+          "archivo": "cot-5-maipo.csv",
+          "oferente": "Fluidos Maipo Ltda.",
+          "rut": "76.615.229-5",
+          "formato": "csv-puntoycoma",
+          "moneda": "CLP",
+          "iva": "neto",
+          "por_correo": false,
+          "correo": null,
+          "partidas_esperadas": 8,
+          "neto_clp_esperado": 910239014,
+          "espera": [
+            {
+              "tipo": "precio_fuera_de_rango",
+              "codigo": "NB-SAN-CAL-011"
+            },
+            {
+              "tipo": "anticipo_alto",
+              "codigo": null
+            }
+          ],
+          "avisos": []
+        },
+        {
+          "archivo": "cot-6-correo-pudahuel.xlsx",
+          "oferente": "Hidráulica Pudahuel SpA",
+          "rut": "76.473.186-7",
+          "formato": "xlsx-estandar",
+          "moneda": "CLP",
+          "iva": "neto",
+          "por_correo": true,
+          "correo": "correo-as6.json",
+          "partidas_esperadas": 8,
+          "neto_clp_esperado": 913625148,
+          "espera": [],
+          "avisos": []
+        }
+      ]
+    },
+    {
+      "clave": "A-terminaciones",
+      "carpeta": "A-terminaciones",
+      "nombre": "Terminaciones · Edificio Mirador Los Aromos (kit)",
+      "obra": "Edificio Mirador Los Aromos (ficticio)",
+      "region": "13",
+      "especialidad": "terminaciones",
+      "nivel": "compleja",
+      "partidas": 19,
+      "alertas_presupuesto": [],
+      "ofertas": [
+        {
+          "archivo": "cot-1-nunoa-multihoja.xlsx",
+          "oferente": "Terminaciones Ñuñoa SpA",
+          "rut": "76.829.547-6",
+          "formato": "xlsx-multihoja",
+          "moneda": "CLP",
+          "iva": "neto",
+          "por_correo": false,
+          "correo": null,
+          "partidas_esperadas": 19,
+          "neto_clp_esperado": 2366970620,
+          "espera": [],
+          "avisos": []
+        },
+        {
+          "archivo": "cot-2-quilin.csv",
+          "oferente": "Revestimientos Quilín Ltda.",
+          "rut": "77.543.019-2",
+          "formato": "csv-puntoycoma",
+          "moneda": "CLP",
+          "iva": "neto",
+          "por_correo": false,
+          "correo": null,
+          "partidas_esperadas": 19,
+          "neto_clp_esperado": 2353941648,
+          "espera": [
+            {
+              "tipo": "global_sin_desglose",
+              "codigo": "NB-TER-ART-001"
+            }
+          ],
+          "avisos": []
+        },
+        {
+          "archivo": "cot-3-penalolen-uf.xlsx",
+          "oferente": "Acabados Peñalolén SpA",
+          "rut": "76.390.872-0",
+          "formato": "xlsx-uf",
+          "moneda": "UF",
+          "iva": "neto",
+          "por_correo": false,
+          "correo": null,
+          "partidas_esperadas": 19,
+          "neto_clp_esperado": 2431009822,
+          "espera": [
+            {
+              "tipo": "iva_o_moneda",
+              "codigo": null
+            }
+          ],
+          "avisos": [
+            "cantidad × P.U.",
+            "no da el neto declarado"
+          ]
+        },
+        {
+          "archivo": "cot-4-vitacura.pdf",
+          "oferente": "Obras Finas Vitacura Ltda.",
+          "rut": "77.812.664-8",
+          "formato": "pdf",
+          "moneda": "CLP",
+          "iva": "no_declarado",
+          "por_correo": false,
+          "correo": null,
+          "partidas_esperadas": 19,
+          "neto_clp_esperado": 2791638910,
+          "espera": [
+            {
+              "tipo": "iva_o_moneda",
+              "codigo": null
+            },
+            {
+              "tipo": "validez_corta",
+              "codigo": null
+            }
+          ],
+          "avisos": []
+        },
+        {
+          "archivo": "cot-5-interiores-macul.xlsx",
+          "oferente": "Interiores Macul SpA",
+          "rut": "76.152.938-2",
+          "formato": "xlsx-estandar",
+          "moneda": "CLP",
+          "iva": "neto",
+          "por_correo": false,
+          "correo": null,
+          "partidas_esperadas": 17,
+          "neto_clp_esperado": 1798791311,
+          "espera": [
+            {
+              "tipo": "omision",
+              "codigo": "NB-TER-VEN-001"
+            },
+            {
+              "tipo": "omision",
+              "codigo": "NB-TER-MCO-001"
+            },
+            {
+              "tipo": "exclusion",
+              "codigo": "NB-TER-VEN-001"
+            },
+            {
+              "tipo": "exclusion",
+              "codigo": "NB-TER-MCO-001"
+            },
+            {
+              "tipo": "cantidad_baja",
+              "codigo": "NB-TER-PIN-001"
+            },
+            {
+              "tipo": "precio_fuera_de_rango",
+              "codigo": "NB-TER-POR-060"
+            }
+          ],
+          "avisos": []
+        },
+        {
+          "archivo": "cot-6-correo-providencia.xlsx",
+          "oferente": "Terminaciones Providencia SpA",
+          "rut": "76.504.713-7",
+          "formato": "xlsx-estandar",
+          "moneda": "CLP",
+          "iva": "neto",
+          "por_correo": true,
+          "correo": "correo-t6.json",
+          "partidas_esperadas": 19,
+          "neto_clp_esperado": 2316068499,
+          "espera": [],
+          "avisos": []
+        }
+      ]
+    }
+  ]
+}

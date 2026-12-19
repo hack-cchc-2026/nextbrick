@@ -17,6 +17,7 @@ from datetime import date, datetime, timedelta, timezone
 
 from nextbrick_estudio.config import ConfigUF
 from nextbrick_estudio.modelos import Fuente, ValorUF
+from nextbrick_estudio.textos import cifra, fecha
 
 logger = logging.getLogger("nextbrick.estudio.uf")
 
@@ -60,6 +61,13 @@ def hoy_en_chile() -> date:
 
 def limpiar_cache() -> None:
     _cache.clear()
+
+
+def fuente_legible(uf: ValorUF) -> Fuente:
+    """La cita de la UF para «De dónde lo saqué», con la fecha como el resto de la app:
+    «UF del 18 de diciembre: $41.574,08 · mindicador.cl (Banco Central de Chile)»."""
+    return Fuente(texto=f"UF del {fecha(uf.fecha)}: ${cifra(uf.valor_clp, 2)} · {uf.fuente.texto}",
+                  url=uf.fuente.url)
 
 
 def uf_respaldo(config: ConfigUF) -> ValorUF:

@@ -259,6 +259,83 @@ export default async function autocad(t) {
     K.acadColgado = false;
   }
 
+  /* La app publicada (https) hablando con el puente de este computador: Chrome pregunta antes («acceso a la red local») y
+     deja el pedido esperando la respuesta. Cady no pregunta sola: ofrece «Conectar con AutoCAD» y espera a la persona.
+     Aquí se simula el navegador: la página en otro equipo (hostname), lo que dice navigator.permissions y el pedido que
+     queda esperando. */
+  async function permisoDelNavegador() {
+    const acadC = () => $('acadC');
+    const lugar = globalThis.location, nav = globalThis.navigator;
+    let permiso = 'prompt', espera0 = null;   // espera0: el pedido al puente que el navegador tiene detenido
+    const nombres = [];
+    globalThis.location = new Proxy(lugar, { get: (o, k) => k === 'hostname' ? 'nextbrick.example' : o[k] });
+    Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { ...nav,
+      permissions: { query: async ({ name }) => { nombres.push(name); if (name !== 'local-network-access') throw new TypeError('nombre desconocido'); return { state: permiso }; } } } });
+    let detener = true;
+    t.regla((url, o) => {
+      if (!detener || url.host !== '127.0.0.1:8765' || url.pathname !== '/autocad/estado') return;
+      return new Promise((ok, mal) => { espera0 = { ok, mal, url, o }; o.signal?.addEventListener('abort', () => mal(o.signal.reason)); });
+    });
+    try {
+      // el navegador va a preguntar: ni una pregunta sola al puente; se ofrece conectar
+      const e0 = nPuente('GET', 'estado');
+      await aCady();
+      await hasta(() => acadC(), 3000, '«Conectar con AutoCAD»');
+      check(nPuente('GET', 'estado') === e0 && !acadB(), 'permiso por pedir: Cady no le pregunta sola al puente (no salta el aviso del navegador)');
+      check(acadC().textContent === 'Conectar con AutoCAD' && acadE() === '¿Tienes AutoCAD en este computador?', `permiso por pedir: ofrece conectar («${acadE()}»)`);
+      check(nombres.includes('loopback-network') && nombres.includes('local-network-access'), 'pregunta por el permiso con los nombres que el navegador conozca');
+
+      // clic: una pregunta que espera a la persona (no se rinde a los ~800 ms) y dice qué hacer
+      acadC().click();
+      await hasta(() => espera0, 2000, 'el pedido al puente');
+      await espera(1300);
+      check(nPuente('GET', 'estado') - e0 === 1 && acadC()?.getAttribute('aria-disabled') === 'true' && /Tu navegador te va a preguntar/.test(acadE()),
+        `conectando: sigue esperando la respuesta y lo dice («${acadE()}»)`);
+      acadC().click();
+      await espera(100);
+      check(nPuente('GET', 'estado') - e0 === 1, 'conectando: otro clic no manda otra pregunta');
+
+      // la persona dice que no
+      permiso = 'denied'; espera0.mal(new TypeError('Failed to fetch')); espera0 = null;
+      await hasta(() => /bloqueada/.test(acadE() || ''), 2000, 'permiso negado');
+      check(!acadB() && acadC()?.getAttribute('aria-disabled') === 'false' && /candado/.test(acadE()), `permiso negado: dice cómo desbloquearlo («${acadE()}»)`);
+
+      // dice que sí, pero el puente no está encendido
+      acadC().click();
+      await hasta(() => espera0, 2000, 'el pedido al puente');
+      permiso = 'granted'; espera0.mal(new TypeError('Failed to fetch')); espera0 = null;
+      await hasta(() => /No encontré el programa/.test(acadE() || ''), 2000, 'sin puente');
+      check(!acadB() && !!acadC(), `permiso dado y puente apagado: lo dice y deja reintentar («${acadE()}»)`);
+
+      // con el puente encendido y el permiso por pedir: conectar → sí → «Abrir en AutoCAD»
+      await encenderPuente('manual');
+      permiso = 'prompt';
+      await aCady();
+      await hasta(() => acadC(), 3000, '«Conectar con AutoCAD»');
+      acadC().click();
+      await hasta(() => espera0, 2000, 'el pedido al puente');
+      permiso = 'granted';
+      { const { ok, url, o } = espera0; espera0 = null; ok(t.nativeFetch(url, o)); }
+      await hasta(() => acadB(), 3000, '«Abrir en AutoCAD»');
+      check(!acadC() && acadB().textContent === 'Abrir en AutoCAD' && acadE() === '', 'permiso dado y puente encendido: aparece «Abrir en AutoCAD»');
+      // con el permiso ya dado, al volver a entrar se pregunta sola, como siempre
+      detener = false;
+      const e1 = nPuente('GET', 'estado');
+      await aCady();
+      await hasta(() => acadB(), 3000, '«Abrir en AutoCAD»');
+      check(nPuente('GET', 'estado') - e1 === 1 && !acadC(), 'permiso ya dado: al entrar pregunta sola y muestra el botón');
+    } finally {
+      detener = false;
+      globalThis.location = lugar;
+      Object.defineProperty(globalThis, 'navigator', { configurable: true, value: nav });
+      await apagarPuente();
+    }
+    // de vuelta en este computador y sin puente: nada a la vista, como al empezar
+    await aCady();
+    await hasta(() => $('acad')?.innerHTML === '', 3000, 'sin puente, nada');
+    check(!acadB() && !acadC(), 'de vuelta sin puente: ni botón ni «Conectar»');
+  }
+
   /* El puente anterior: /autocad/dibujar, la instrucción del puente, NBRUN y NBESCUCHA, como siempre. */
   async function puenteAnterior() {
     anterior = true;
@@ -545,6 +622,7 @@ export default async function autocad(t) {
 
   try {
     await sinPuente();
+    await permisoDelNavegador();
     await puenteAnterior();
     await puenteManual();
     await puenteUnClic();

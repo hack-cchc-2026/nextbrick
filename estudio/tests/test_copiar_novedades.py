@@ -231,7 +231,7 @@ def test_novedades_muestra_el_cierre_de_contrato(uf: ValorUF) -> None:
                         autor="NV")
     [cierre] = _novedades(TestClient(app), LICITACION)["novedades"]
     assert cierre["tipo"] == "cierre" and cierre["titulo"] == "Contrato cerrado con Hidro Sur"
-    assert cierre["detalle"] == ("Aumento de obra 15.0 %, 20 días de atraso; "
+    assert cierre["detalle"] == ("Aumento de obra 15 %, 20 días de atraso; "
                                  "3 precios al histórico.")
 
 

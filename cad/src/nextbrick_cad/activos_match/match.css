@@ -26,6 +26,8 @@ h1{margin:0;font-family:var(--mono);font-weight:800;font-size:1.15rem;line-heigh
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .enlaces{flex:none;margin-left:auto;display:flex;gap:.7rem;font-size:.78rem}
 .puente{flex:none;margin:0;font-size:.7rem;padding:.15rem .6rem;border-radius:1rem;white-space:nowrap;max-width:24rem;overflow:hidden;text-overflow:ellipsis}
+.puente.conectar{color:#1E2227;border:1px solid rgba(30,34,39,.45);cursor:pointer}
+.puente.conectar:hover,.puente.conectar:focus-visible{background:rgba(30,34,39,.06)}
 .puente.apagado{color:#9A9EA5;border:1px dashed rgba(30,34,39,.2)}
 .puente.listo{background:rgba(46,139,87,.12);color:#1D5E3A;border:1px solid rgba(46,139,87,.4)}
 .puente.espera{background:rgba(242,177,52,.18);color:#5E4307;border:1px solid rgba(176,122,12,.4)}

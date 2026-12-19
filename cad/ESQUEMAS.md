@@ -346,6 +346,30 @@ region_licitacion, frase}, `avisos` y `siguiente` (el /verificar para abrir y lo
 - `veredicto` ∈ `cabe`, `cabe_con_complementos`, `cabe_sujeto_a_confirmacion`, `no_cabe`, `faltan_datos`. Sin `no_cumple` pero con algún `por_confirmar` → `cabe_sujeto_a_confirmacion`. Regla: algún `no_cumple` → `no_cabe`; si no, algún `requiere_complemento` → `cabe_con_complementos`; si no, algún `sin_dato` en un chequeo de `plan_regulador` → `faltan_datos`; si no → `cabe`.
 - `geometria_falla`: polígono o línea (metros locales) para dibujar en rojo.
 
+### Vista de demo (`GET /vista-demo`, herramienta MCP `vista_demo`)
+
+Los cruces vivienda–lote que se pueden mostrar sin asteriscos. Entra un cruce si su veredicto es `cabe`,
+`cabe_con_complementos` o `no_cabe` **y** no tiene ningún chequeo `sin_dato` ni `por_confirmar`. Quedan fuera
+`faltan_datos` y `cabe_sujeto_a_confirmacion`. Es un filtro sobre el resultado de `comparar`: no cambia veredictos.
+
+```json
+{"regimen": "general", "solo_reales": false, "con_complementos": true,
+ "criterio": "Solo los cruces con todos sus datos: …", "resumen": "48 cruces en 2 viviendas tipo; 107 quedaron fuera.",
+ "viviendas": [{"id": "baumax-edificio-5p", "nombre": "…", "pisos": 5, "caben": 5, "no_caben": 19,
+                "lotes": [{"lote": "quilpue-r02", "nombre": "…", "comuna": "Quilpué", "zona": "ZR2",
+                           "region_codigo": "05", "region": "Región de Valparaíso", "ficticio": false,
+                           "origen": "polígono de proyecto Minvu (geoide)", "veredicto": "cabe", "cabe": true,
+                           "titular": "Cabe.", "fallas": [], "costo_complementos_uf": 0.0}]}],
+ "lotes": ["…ids de todos los lotes que aparecen…"],
+ "excluidos": {"total": 107, "por_motivo": {"faltan datos del lote o de la zona": 41, "…": 66},
+               "detalle": [{"vit": "…", "lote": "…", "veredicto": "faltan_datos", "motivo": "…"}]}}
+```
+
+Dentro de cada vivienda los lotes van primero los que caben; las viviendas, primero las que tienen de los dos.
+Una vivienda sin ningún cruce completo no aparece (hoy, las de 1 y 2 pisos: a todas les falta algún dato en
+cada lote). `regimen` es uno solo («general» o «art_6_2_9»); con el art. 6.2.9 hoy no queda ninguno, porque
+todos dependen de una confirmación.
+
 ## Capas DXF
 
 `NB-LOTE`, `NB-ANTEJARDIN`, `NB-DISTANCIAMIENTO`, `NB-RASANTE`, `NB-HUELLA`, `NB-FALLA`, `NB-COTA`, `NB-NOTA`, `NB-DETALLE` (apagada). Unidades en metros. Pendiente: `NB-CONTEXTO` (entorno OSM, gris) desde `Datos.contexto_de(lote_id)`; ver arriba.

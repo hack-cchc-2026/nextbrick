@@ -114,6 +114,11 @@ def comparar_lotes(vit_id: str, lote_ids: list[str] | None = None, regimen: str 
     return S.comparar_lotes(_datos(licitacion, preset), vit_id, lote_ids, regimen=regimen, pesos=pesos)
 
 
+@mcp.tool(description="Vista de demo: solo los cruces vivienda–lote que tienen todos sus datos y por eso dicen «cabe» (o «cabe con complementos») o «no cabe». Deja fuera los «faltan datos» y los «sujeto a confirmación», y cuenta cada exclusión con su motivo. regimen: «general» o «art_6_2_9». solo_reales saca los lotes de ejemplo.")
+def vista_demo(regimen: str = "general", solo_reales: bool = False, con_complementos: bool = True) -> dict[str, Any]:
+    return S.vista_demo(_datos(None, None), regimen=regimen, solo_reales=solo_reales, con_complementos=con_complementos)
+
+
 @mcp.tool(description=f"Búsqueda inversa: ¿en qué zonas de los planes reguladores cargados cabría la VIT en un lote rectangular de este tamaño? Indique superficie_m2 (proporción 1:2) o frente_m y fondo_m. {_REG}.")
 def buscar_zonas(vit_id: str, superficie_m2: float | None = None, frente_m: float | None = None,
                  fondo_m: float | None = None, ancho_calle_m: float | None = None, comuna: str | None = None,

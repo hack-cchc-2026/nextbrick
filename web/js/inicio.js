@@ -1,5 +1,5 @@
 /* Inicio: la primera vista. Sin ?licitacion= en la URL, antes de entrar a una licitación se ven todas las obras como
-   tarjetas, cada una con su proceso (cotizaciones → revisión → recomendación → adjudicación → lote) y las alertas de lo
+   filas de una lista, cada una con su proceso (cotizaciones → revisión → recomendación → adjudicación → lote) y las alertas de lo
    pendiente de cada integrante de la cuadrilla. Desde aquí también se ejecutan los procesos del selector de la
    cabecera: entrar, sumar una cotización, copiar una licitación o crear una nueva.
 
@@ -14,6 +14,7 @@ import * as sub from './subir.js';
 import * as resp from './respuesta.js';
 import { evidencia, deDonde } from './evidencia.js';
 import { subida } from './frases.js';
+import * as monos from './monos3d.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -66,7 +67,7 @@ function urlInicio() {
 
 async function leer(l) {
   let hallazgos = null;
-  try { hallazgos = await api.getHallazgos(l.id); } catch { /* sin hallazgos, la tarjeta lo dice */ }
+  try { hallazgos = await api.getHallazgos(l.id); } catch { /* sin hallazgos, la fila lo dice */ }
   const pend = (hallazgos || []).filter(h => h.estado === 'pendiente');
   const porQuien = {};
   for (const h of pend) { const c = integranteDe(h); if (c) porQuien[c.id] = (porQuien[c.id] || 0) + 1; }
@@ -77,7 +78,7 @@ async function leer(l) {
   return { ...l, hallazgos, pendientes: pend.length, porQuien, etapa };
 }
 
-/* ---------- tarjetas ---------- */
+/* ---------- las obras ---------- */
 
 function proceso(etapa) {
   const k = ETAPAS.findIndex(e => e.id === etapa);
@@ -85,55 +86,92 @@ function proceso(etapa) {
     `<li class="${i < k ? 'hecha' : i === k ? 'ahora' : ''}"${i === k ? ' aria-current="step"' : ''}><i aria-hidden="true"></i>${esc(e.txt)}</li>`).join('')}</ol>`;
 }
 
-function alertas(l) {
-  /* Lo pendiente de cada integrante, con su color: lo primero que hay que revisar. Cada ficha entra a la licitación. */
-  const fichas = CUADRILLA.filter(c => l.porQuien[c.id]).map(c =>
-    `<li><a class="in-quien" href="${esc(urlFicha(l.id))}#ap-${c.id}" style="--ac:${c.color};--af:${c.fondo}" title="${esc(c.rol)}"
-      aria-label="${esc(c.nombre)}, ${esc(c.rol.toLowerCase())}: ${l.porQuien[c.id]} por revisar"><span class="in-mini" aria-hidden="true">${svg(c.id)}</span>${esc(c.nombre)} <b>${l.porQuien[c.id]}</b></a></li>`);
-  const a = [];
-  if (l.hallazgos === null) a.push('<li class="in-al">No pude leer sus hallazgos: entra para verlos.</li>');
-  if (l.estado === 'vencida' && !l.adjudicada) a.push('<li class="in-al in-ur">Venció el plazo de cotización.</li>');
-  else if (l.estado === 'abierta' && l.dias_para_cierre != null)
-    a.push(`<li class="in-al${l.dias_para_cierre <= 3 ? ' in-ur' : ''}">${l.dias_para_cierre <= 0 ? 'Cierra hoy' : `Cierra en ${l.dias_para_cierre} ${l.dias_para_cierre === 1 ? 'día' : 'días'}`}.</li>`);
-  if (l.invitados_pendientes > 0 && !l.adjudicada)
-    a.push(`<li class="in-al">${l.invitados_pendientes === 1 ? 'Falta 1 cotización' : `Faltan ${l.invitados_pendientes} cotizaciones`} por llegar.</li>`);
-  if (!l.n_cotizaciones) a.push('<li class="in-al">Sin cotizaciones todavía: suma la primera.</li>');
-  if (l.etapa === 'recomendacion') a.push('<li class="in-al">Todo revisado: Dell ya tiene su recomendación.</li>');
-  if (l.adjudicada) a.push('<li class="in-al">Adjudicada. Cady puede revisar si la vivienda cabe en el lote.</li>');
-  return (fichas.length ? `<p class="in-por">Por revisar</p><ul class="in-fichas">${fichas.join('')}</ul>` : '')
-    + (a.length ? `<ul class="in-als">${a.join('')}</ul>` : '');
+/* En la portada la etapa se resume en una línea («Etapa 2 de 5 · Revisión») con cinco tramos finos: las cinco etiquetas
+   no caben a lo ancho de una fila y se tocaban. La ficha de la obra sigue con el proceso completo. */
+function etapa(e) {
+  const k = ETAPAS.findIndex(x => x.id === e);
+  return `<p class="in-etapa"><span class="in-tramos" aria-hidden="true">${ETAPAS.map((_, i) =>
+    `<i class="${i < k ? 'hecha' : i === k ? 'ahora' : ''}"></i>`).join('')}</span>Etapa ${k + 1} de ${ETAPAS.length} · <b>${esc(ETAPAS[k].txt)}</b></p>`;
 }
 
-function tarjeta(l) {
-  /* La obra es el título; la especialidad (el subcontrato) y el lugar, debajo. */
+/* El mono de un integrante: su retrato 3D si ya está; si no, el dibujo plano (lo cambia vestir() cuando llega el 3D). */
+function mono(id) {
+  const src = monos.retrato(id);
+  return src ? `<img src="${esc(src)}" alt="" width="56" height="56">` : svg(id);
+}
+
+function quienes(l) {
+  /* Quién te espera: cada integrante con pendientes, con su mono y su número. Cada uno entra directo a lo suyo. */
+  const fichas = CUADRILLA.filter(c => l.porQuien[c.id]).map(c =>
+    `<li><a class="in-quien" href="${esc(urlPend(l.id, cola(l).find(h => integranteDe(h)?.id === c.id)))}" style="--ac:${c.color};--af:${c.fondo}" title="${esc(c.rol)}"
+      aria-label="${esc(c.nombre)}, ${esc(c.rol.toLowerCase())}: ${l.porQuien[c.id]} por revisar"><span class="in-mono" data-mono="${c.id}" aria-hidden="true">${mono(c.id)}</span><span class="in-nom">${esc(c.nombre)} <b>${l.porQuien[c.id]}</b></span></a></li>`);
+  return fichas.length ? `<ul class="in-quienes" aria-label="Te esperan">${fichas.join('')}</ul>` : '';
+}
+
+function avisos(l) {
+  const a = [];
+  if (l.hallazgos === null) a.push('<li>No pude leer sus hallazgos: entra para verlos.</li>');
+  if (l.estado === 'vencida' && !l.adjudicada) a.push('<li class="in-ur">Venció el plazo de cotización.</li>');
+  else if (l.estado === 'abierta' && l.dias_para_cierre != null)
+    a.push(`<li${l.dias_para_cierre <= 3 ? ' class="in-ur"' : ''}>${l.dias_para_cierre <= 0 ? 'Cierra hoy' : `Cierra en ${l.dias_para_cierre} ${l.dias_para_cierre === 1 ? 'día' : 'días'}`}.</li>`);
+  if (l.invitados_pendientes > 0 && !l.adjudicada)
+    a.push(`<li>${l.invitados_pendientes === 1 ? 'Falta 1 cotización' : `Faltan ${l.invitados_pendientes} cotizaciones`} por llegar.</li>`);
+  if (!l.n_cotizaciones) a.push('<li>Sin cotizaciones todavía: suma la primera.</li>');
+  if (l.etapa === 'recomendacion') a.push('<li>Todo revisado: Dell ya tiene su recomendación.</li>');
+  if (l.adjudicada) a.push('<li>Adjudicada. Cady puede revisar si la vivienda cabe en el lote.</li>');
+  return a.length ? `<ul class="in-avisos">${a.join('')}</ul>` : '';
+}
+
+/* Una obra es una fila, como el ranking de Dell: el número de lo que espera, la obra (nombre, lugar, cifras, etapa y
+   avisos), quién te espera y las acciones. Las columnas son de la lista (subgrid): calzan entre obras aunque los textos
+   cambien de largo. Una acción principal (la píldora negra) y debajo, siempre en el mismo lugar, las secundarias. */
+function fila(l, i) {
   const titulo = l.obra || l.nombre;
   const sub = [l.obra ? (l.especialidad || l.nombre) : '', l.comuna, REGIONES[l.region] === l.comuna ? '' : region(l.region)].filter(Boolean).join(' · ');
   const principal = l.adjudicada ? 'Ver el lote con Cady' : l.pendientes ? `Revisar ${l.pendientes} ${l.pendientes === 1 ? 'pendiente' : 'pendientes'}` : !l.n_cotizaciones ? 'Sumar la primera cotización' : 'Ver la recomendación';
-  return `<article class="in-card" aria-labelledby="in-${esc(l.id)}">
-    <header><h2 id="in-${esc(l.id)}"><a class="in-tit" href="${esc(urlFicha(l.id))}">${esc(titulo)}</a></h2>${l.pendientes ? `<span class="in-badge" aria-label="${l.pendientes} pendientes">${l.pendientes}</span>` : ''}</header>
-    <p class="in-lugar">${esc(sub)}${l.ficticio ? ' · <span class="in-fict">ficticia</span>' : ''}</p>
-    <p class="in-cifras">${l.n_cotizaciones || 0} ${l.n_cotizaciones === 1 ? 'cotización' : 'cotizaciones'}${l.pendientes ? ` · ${l.pendientes} ${l.pendientes === 1 ? 'decisión te espera' : 'decisiones te esperan'}` : ''}</p>
-    ${proceso(l.etapa)}
-    ${alertas(l)}
-    <div class="in-acc">
-      <a class="in-si" href="${esc(urlFicha(l.id))}">Ver la obra →</a>
-      <a href="${esc(!l.n_cotizaciones && !l.adjudicada ? urlFicha(l.id) + '#sumar' : l.pendientes ? urlFicha(l.id) : url(l.id, l.adjudicada ? 'ver-cady' : 'ver-dell'))}">${esc(principal)}</a>
-      ${l.n_cotizaciones && !l.adjudicada ? `<a href="${esc(urlFicha(l.id) + '#sumar')}">＋ Sumar cotización</a>` : ''}
-      ${api.MOCK ? '' : `<a href="${esc(url(l.id, 'copiar'))}">Copiar</a>`}
+  return `<li class="in-obra" style="--i:${i}" aria-labelledby="in-${esc(l.id)}">
+    <p class="in-num${l.pendientes ? '' : ' cero'}" aria-label="${l.pendientes} ${l.pendientes === 1 ? 'pendiente' : 'pendientes'}">${l.pendientes}</p>
+    <div class="in-que">
+      <h2 id="in-${esc(l.id)}"><a class="in-tit" href="${esc(urlFicha(l.id))}">${esc(titulo)}</a></h2>
+      <p class="in-lugar" title="${esc(sub)}"><span>${esc(sub)}</span>${l.ficticio ? '<span class="in-fict">ficticia</span>' : ''}</p>
+      <div class="in-estado">
+        <p class="in-cifras">${l.n_cotizaciones || 0} ${l.n_cotizaciones === 1 ? 'cotización' : 'cotizaciones'}</p>
+        ${etapa(l.etapa)}
+        ${avisos(l)}
+      </div>
     </div>
-  </article>`;
+    ${quienes(l)}
+    <div class="in-acc">
+      <a class="in-si" href="${esc(l.adjudicada ? urlEtapa(l.id, 'lote') : l.pendientes ? urlPend(l.id, cola(l)[0]) : !l.n_cotizaciones ? urlFicha(l.id) + '#sumar' : urlEtapa(l.id, 'recomendacion'))}">${esc(principal)} →</a>
+      <p class="in-otras"><a href="${esc(urlFicha(l.id))}">Ver la obra</a>${l.n_cotizaciones && !l.adjudicada ? `<a href="${esc(urlFicha(l.id) + '#sumar')}">＋ Sumar cotización</a>` : ''}${api.MOCK ? '' : `<a href="${esc(url(l.id, 'copiar'))}">Copiar</a>`}</p>
+    </div>
+  </li>`;
 }
 
-function crearCard(primera) {
+function filaNueva(primera, i) {
   if (api.MOCK || !primera) return '';
-  return `<article class="in-card in-nueva"><h2>Una licitación nueva</h2>
-    <p>Sube el itemizado del estudio y Uni prepara la licitación para recibir cotizaciones.</p>
-    <div class="in-acc"><a class="in-si" href="${esc(url(primera, 'crear'))}">＋ Crear una licitación</a></div></article>`;
+  return `<li class="in-obra in-nueva" style="--i:${i}">
+    <p class="in-num" aria-hidden="true">＋</p>
+    <div class="in-que"><h2>Una licitación nueva</h2>
+      <p class="in-lugar">Sube el itemizado del estudio y Uni prepara la licitación para recibir cotizaciones.</p></div>
+    <div class="in-acc"><a class="in-no" href="${esc(url(primera, 'crear'))}">Crear una licitación →</a></div>
+  </li>`;
+}
+
+/* Cuando el 3D está listo, los dibujos planos de la portada pasan a ser los monos de verdad. */
+function vestir(v) {
+  monos.preparar().then(ok => {
+    if (!ok) return;
+    v.querySelectorAll('.in-mono[data-mono]').forEach(el => {
+      const src = monos.retrato(el.dataset.mono);
+      if (src && !el.querySelector('img')) el.innerHTML = `<img src="${esc(src)}" alt="" width="56" height="56">`;
+    });
+  }, () => { /* sin 3D: siguen los dibujos */ });
 }
 
 async function pintar() {
   const v = $('#inicio');
-  v.innerHTML = `<div class="in-cab"><h1 tabindex="-1">Tus obras</h1><p class="in-res" role="status">Leyendo las licitaciones…</p></div><div class="in-grid" aria-busy="true"></div>`;
+  v.innerHTML = `<div class="in-cab"><h1 tabindex="-1">Tus obras</h1><p class="in-res" role="status">Leyendo las licitaciones…</p></div><ol class="in-lista" aria-busy="true"></ol>`;
   let ls;
   try { ls = await api.licitaciones(); } catch (e) {
     v.querySelector('.in-res').textContent = `No pude leer las licitaciones. ${e?.message || ''}`;
@@ -148,9 +186,10 @@ async function pintar() {
   v.querySelector('.in-res').textContent = total
     ? `${total} ${total === 1 ? 'decisión te espera' : 'decisiones te esperan'} en ${conPend} de ${todas.length} ${todas.length === 1 ? 'licitación' : 'licitaciones'}. Empieza por la primera.`
     : `${todas.length} ${todas.length === 1 ? 'licitación' : 'licitaciones'}, nada pendiente por ahora.`;
-  const g = v.querySelector('.in-grid');
-  g.innerHTML = todas.map(tarjeta).join('') + crearCard(todas[0]?.id);
+  const g = v.querySelector('.in-lista');
+  g.innerHTML = todas.map(fila).join('') + filaNueva(todas[0]?.id, todas.length);
   g.removeAttribute('aria-busy');
+  vestir(v);
   v.querySelector('h1').focus({ preventScroll: true });
 }
 

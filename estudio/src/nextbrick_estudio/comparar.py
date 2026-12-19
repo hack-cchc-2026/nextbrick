@@ -22,6 +22,7 @@ from nextbrick_estudio.modelos import (
     ValorUF, origen_dato,
 )
 from nextbrick_estudio.numeros import delta_pct, mediana
+from nextbrick_estudio.uf import fuente_legible
 
 
 class Comparador(Protocol):
@@ -125,7 +126,8 @@ def alertas_precio(cotizaciones: Sequence[Cotizacion], historicos: Sequence[Regi
             alertas.append(Alerta(
                 paso="04", tipo=TipoAlerta.PRECIO, codigo=codigo, oferente=cot.oferente,
                 valor=p.pu, referencia=ref_clp, delta_pct=delta, unidad=p.unidad, origen=p.origen,
-                fuentes=(*(fuente_de(r) for r in registros), uf.fuente), pilar="productividad",
+                fuentes=(*(fuente_de(r) for r in registros), fuente_legible(uf)),
+                pilar="productividad",
                 pu_ofertado=p.pu, pu_historico_mediana=ref_clp,
                 contratos_referencia=tuple(dict.fromkeys(r.obra for r in registros)),
                 origen_dato=origen_dato(r.ficticio for r in registros),

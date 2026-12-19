@@ -188,6 +188,15 @@ def _orden_lotes(datos: Datos) -> list[str]:
     return sorted(datos.lotes(), key=clave)
 
 
+def _con_todos_sus_datos(r: dict[str, Any]) -> bool:
+    """El mismo criterio de `servicios.vista_demo` sobre un régimen de `a_dict()`: veredicto definitivo y ningún
+    chequeo por confirmar ni dato del plan regulador faltante (una prueba compara las dos listas)."""
+    if r["veredicto"] not in ("cabe", "cabe_con_complementos", "no_cabe"):
+        return False
+    return not any(c["estado"] == "por_confirmar" or (c["estado"] == "sin_dato" and c.get("grupo") == "plan_regulador")
+                   for c in (r.get("chequeos") or []) + (r.get("condiciones_regimen") or []))
+
+
 def datos_match(datos: Datos) -> dict[str, Any]:
     """Todo lo que la página necesita sin conexión: VIT, lotes con su entorno y el resultado del motor de cada
     VIT × lote × régimen (con la casa donde la ubica el motor), en forma corta."""
@@ -196,16 +205,19 @@ def datos_match(datos: Datos) -> dict[str, Any]:
     orden = _orden_lotes(datos)
     lotes = {lid: _lote(datos, lid) for lid in orden}
     res: dict[str, Any] = {}
+    demo: dict[str, list[str]] = {}
     for vid in vits:
         for lid in orden:
             ev = evaluar(datos, vid, lid, regimen="ambos")
             d = ev.a_dict()
             res[f"{vid}|{lid}"] = {"c": d.get("comparacion"),
                                    **{reg[0]: compactar(d[reg], F, T) for reg in REGIMENES}}
+            if _con_todos_sus_datos(d["general"]):
+                demo.setdefault(vid, []).append(lid)
     destacada = VIT_DESTACADA if VIT_DESTACADA in vits else next(iter(vits))
     return {
         "vits": vits, "orden_vits": [destacada] + [v for v in vits if v != destacada], "destacada": destacada,
-        "lotes": lotes, "orden_lotes": orden, "res": res, "F": F.items, "T": T.items,
+        "lotes": lotes, "orden_lotes": orden, "res": res, "demo": demo, "F": F.items, "T": T.items,
         "veredicto_txt": VEREDICTO_TXT, "semaforo": SEMAFORO, "estado_txt": ESTADO_TXT,
         "puente": PUENTE,
     }

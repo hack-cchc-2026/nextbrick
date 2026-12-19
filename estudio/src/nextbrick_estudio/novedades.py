@@ -197,7 +197,8 @@ def _adjudicaciones(licitacion_id: str, eventos: list[Mapping[str, Any]]) -> lis
 
 def _cierres(licitacion_id: str, eventos: list[Mapping[str, Any]]) -> list[Json]:
     def detalle(d: Mapping[str, Any]) -> str:
-        return (f"Aumento de obra {d.get('aumento_obra_pct', 0):.1f} %, "
+        aumento = textos.porcentaje_dato(d.get("aumento_obra_pct") or 0)
+        return (f"Aumento de obra {aumento}, "
                 f"{_plural(int(d.get('atraso_dias') or 0), 'día', 'días')} de atraso; "
                 f"{_plural(int(d.get('precios_agregados') or 0), 'precio', 'precios')} "
                 "al histórico.")

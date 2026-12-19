@@ -41,7 +41,7 @@ from typing import Any
 from .datos import (
     ENV_HANDOFF_ESTUDIO, ENV_HANDOFF_URL, PRESET_POR_OMISION, Datos, combinar_handoff, handoff_desde_dict,
 )
-from .formato import NOMBRE_REGION, normalizar_region, num_es, region_oficial
+from .formato import NOMBRE_REGION, lista_es, normalizar_region, num_es, region_oficial
 from .modelos import Handoff
 
 ENV_TTL = "NEXTBRICK_CAD_LICITACION_TTL"
@@ -593,7 +593,7 @@ def _lotes(datos, lic: Licitacion, vit_id: str, regimen: str) -> dict[str, Any]:
     elif en_region:
         comunas = sorted({todos[i].comuna for i in en_region if todos[i].comuna})
         mensaje = (f"Hay {len(en_region)} lote{'s' if len(en_region) != 1 else ''} cargado{'s' if len(en_region) != 1 else ''} "
-                   f"en la {region_oficial(lic.region)}" + (f", en {', '.join(comunas)}" if comunas else "") + ".")
+                   f"en la {region_oficial(lic.region)}" + (f", en {lista_es(list(comunas))}" if comunas else "") + ".")
         if lic.comuna and not any(x["misma_comuna"] for x in filas):
             mensaje += f" Ninguno en {lic.comuna}, la comuna de la licitación."
         if otras:

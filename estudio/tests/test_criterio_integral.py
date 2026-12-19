@@ -63,6 +63,25 @@ def test_alertas_comerciales_en_todo_preset(cliente: TestClient, preset: str) ->
     assert por["Cordillera"] == []
 
 
+def test_redes_pierde_puntos_por_condiciones_aunque_su_total_no_cambie(
+        cliente: TestClient) -> None:
+    """Repaso de Felipe: Redes queda con 72 en equilibrado y en integral, pero sus condiciones
+    sí le restan: integral también baja el peso de cumplimiento y plazo, donde Redes es débil,
+    y eso compensa. `puntos_condiciones` dice cuánto le cuestan."""
+    def por(preset: str) -> dict[str, dict]:
+        rk = cliente.get(f"{BASE}/licitaciones/{LICITACION}/ranking",
+                         params={"preset": preset}).json()
+        return {o["oferente_corto"]: o for o in rk["oferentes"]}
+
+    equilibrado, integral = por("equilibrado"), por("integral")
+    redes = integral["Redes"]
+    assert redes["puntaje"] == equilibrado["Redes"]["puntaje"]
+    assert redes["por_criterio"]["condiciones"] < 100
+    assert redes["puntos_condiciones"] > 0
+    assert integral["Cordillera"]["puntos_condiciones"] == 0  # sin reparos, no pierde nada
+    assert all(o["puntos_condiciones"] == 0 for o in equilibrado.values())
+
+
 def test_descartar_el_hallazgo_quita_la_alerta(cliente: TestClient) -> None:
     hallazgos = cliente.get(f"{BASE}/licitaciones/{LICITACION}/hallazgos").json()
     anticipo = next(h for h in hallazgos if h["tipo"] == "anticipo_alto")

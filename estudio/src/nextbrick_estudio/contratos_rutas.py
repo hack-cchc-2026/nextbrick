@@ -229,14 +229,20 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
     # --- ingesta por correo ---
     "POST /ingesta/correo": _r(
         "ingesta", "Recibir un correo con cotización (webhook)",
-        "Webhook de correo entrante (formato propio o Postmark). Exige el secreto en la "
-        "cabecera `X-Ingesta-Secreto` o como contraseña de HTTP Basic. La licitación sale "
-        "del asunto (`[NB:<id>]`) o de la dirección `cotizaciones+<id>@`. Si reconoce la "
+        "Webhook de correo entrante (formato propio, Postmark o CloudMailin «JSON "
+        "Normalized»; se detecta por las claves o se fuerza con "
+        "`?proveedor=propio|postmark|cloudmailin`). Exige el secreto en la "
+        "cabecera `X-Ingesta-Secreto`, como contraseña de HTTP Basic o como "
+        "`Authorization: Bearer <secreto>` o en `?secreto=` (para CloudMailin gratis). La "
+        "licitación sale "
+        "del asunto (`[NB:<id>]`) o de la dirección `cotizaciones+<id>@` (o "
+        "`<buzón>+<id>@cloudmailin.net`). Si reconoce la "
         "licitación y el oferente, procesa los adjuntos como una cotización; si no, el correo "
         "queda en la bandeja. Si la licitación está cerrada o adjudicada no se carga: queda "
         "como `error` con motivo «Licitación cerrada: ...». Después corre una sola vez el "
         "agente enfocado en ese oferente (`alcance: \"cotizacion:<oferente>\"`, como la "
         "subida web; su id en `corrida_agente_id`). Máx. 20 por minuto por IP.",
+        e400="`?proveedor=` desconocido.",
         e401="Secreto de ingesta inválido.", e422="Correo con formato inválido.", e429=E429,
         e503="Ingesta no configurada (falta INGESTA_SECRETO) o no se pudo procesar."),
     "GET /ingesta/bandeja": _r(

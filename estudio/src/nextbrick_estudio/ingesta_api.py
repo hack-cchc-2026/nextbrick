@@ -1,9 +1,13 @@
 """Rutas de la ingesta de cotizaciones por correo (montadas en `/api/estudio`).
 
-  POST /ingesta/correo                     webhook de correo entrante (formato propio o
-                                           Postmark). Exige el secreto `INGESTA_SECRETO` en la
-                                           cabecera `X-Ingesta-Secreto` (o como contraseña de
-                                           HTTP Basic). Sin la variable: 503.
+  POST /ingesta/correo                     webhook de correo entrante (formato propio,
+                                           Postmark o CloudMailin «JSON Normalized»; se detecta
+                                           por las claves o se fuerza con
+                                           `?proveedor=propio|postmark|cloudmailin`). Exige el
+                                           secreto `INGESTA_SECRETO` en la cabecera
+                                           `X-Ingesta-Secreto`, como contraseña de HTTP Basic,
+                                           como `Authorization: Bearer <secreto>` o en
+                                           `?secreto=`. Sin la variable: 503.
   GET  /ingesta/bandeja                    correos recibidos con su estado y motivo. Es pública:
                                            el remitente va enmascarado (`v***@dominio.cl`), el
                                            asunto recortado y de los adjuntos solo nombre, tipo
@@ -27,7 +31,7 @@ import re
 from collections.abc import Callable, Mapping
 from typing import Any
 
-from fastapi import APIRouter, Body, HTTPException, Request
+from fastapi import APIRouter, Body, HTTPException, Query, Request
 from pydantic import ValidationError
 
 from nextbrick_estudio import auditoria, ingesta_correo, subida
@@ -44,6 +48,7 @@ logger = logging.getLogger("nextbrick.estudio.ingesta")
 
 VARIABLE_SECRETO = "INGESTA_SECRETO"
 CABECERA_SECRETO = "X-Ingesta-Secreto"
+PARAMETRO_SECRETO = "secreto"
 MAX_CORREOS_POR_MINUTO = 20
 MAX_ASIGNACIONES_POR_MINUTO = 3
 MAX_DESCARTES_POR_MINUTO = 20
@@ -88,9 +93,15 @@ def vista_publica(correo: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def _secreto_del_pedido(request: Request) -> str:
+    """Cabecera propia, `Authorization` (Basic o Bearer) o `?secreto=` en la URL (CloudMailin
+    gratis). El query se lee aquí y no como parámetro declarado, para que un 422 de
+    validación nunca lo devuelva ni quede en el OpenAPI."""
     directo = request.headers.get(CABECERA_SECRETO)
     if directo:
         return directo
+    en_url = request.query_params.get(PARAMETRO_SECRETO)
+    if en_url:
+        return en_url
     autorizacion = request.headers.get("authorization", "")
     if autorizacion.lower().startswith("basic "):
         try:
@@ -98,6 +109,8 @@ def _secreto_del_pedido(request: Request) -> str:
         except (binascii.Error, UnicodeDecodeError):
             return ""
         return usuario_clave.partition(":")[2]
+    if autorizacion.lower().startswith("bearer "):
+        return autorizacion[7:].strip()
     return ""
 
 
@@ -134,17 +147,25 @@ def crear_router_ingesta(obtener: Callable[[], Servicio],
         return Contexto(obtener(), interprete(), redactor, fabrica_motor)
 
     @router.post("/ingesta/correo")
-    def post_correo(request: Request,
-                    datos: dict[str, Any] = Body(...)) -> dict[str, Any]:
+    def post_correo(request: Request, datos: dict[str, Any] = Body(...),
+                    proveedor: str | None = Query(None, max_length=40)) -> dict[str, Any]:
         verificar_secreto(request)
         if not correos.permitir(ip_de(request)):
             raise _demasiados(correos, "correos")
         try:
-            correo = ingesta_correo.leer_payload(datos)
+            correo = ingesta_correo.leer_payload(datos, proveedor)
+        except ingesta_correo.ProveedorDesconocido as e:
+            raise HTTPException(status_code=400, detail=str(e)) from e
         except ValidationError as e:
             campos = ", ".join(".".join(str(p) for p in err["loc"]) for err in e.errors())
             raise HTTPException(status_code=422,
                                 detail=f"Correo con formato inválido ({campos}).") from e
+        except ingesta_correo.FormatoInvalido as e:
+            raise HTTPException(status_code=422,
+                                detail=f"Correo con formato inválido ({e}).") from e
+        except (AttributeError, TypeError) as e:  # p. ej. un adjunto que no es objeto
+            raise HTTPException(status_code=422, detail=(
+                "Correo con formato inválido (no calza con el proveedor).")) from e
         try:
             recibido = ingesta_correo.recibir(contexto(), bandeja(), correo)
             return {**recibido, "resumen": resumen_carga(recibido)}
