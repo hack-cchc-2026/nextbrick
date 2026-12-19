@@ -89,6 +89,21 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "Borra decisiones, adjudicación, sinónimos aprendidos y cotizaciones subidas: la "
         "licitación vuelve a como partió. No toca el histórico. " + AUTOR,
         e404=E404_LICITACION),
+    "GET /licitaciones/{licitacion_id}/respaldo": _r(
+        "licitaciones", "Respaldar una licitación",
+        "JSON versionado (`formato: nextbrick-respaldo`, `version: 1`) con la definición (si es "
+        "creada) o la referencia a la demo y una sección por módulo: cotizaciones subidas, "
+        "sinónimos, decisiones, consultas, presupuesto cargado, adjudicación, cierre, corrida "
+        "del agente y auditoría.", e404=E404_LICITACION),
+    "POST /licitaciones/respaldo": _r(
+        "licitaciones", "Restaurar una licitación desde su respaldo",
+        "Cuerpo: el JSON de `GET /respaldo`. Una creada vuelve con id nuevo (`?reemplazar=1`: "
+        "mismo id). Una demo solo con `?sobre_demo=1` (la reinicia y carga el respaldo "
+        "encima). Devuelve `{ok, id, origen, modo, secciones, secciones_ignoradas}`. " + AUTOR,
+        e400="No es JSON o no es un respaldo de NextBrick.",
+        e409="Es una demo sin `sobre_demo=1`, `reemplazar` sobre una demo o tope de creadas.",
+        e413="El respaldo pesa más de 5 MB.",
+        e422="Versión de respaldo desconocida o una sección trae datos inválidos.", e429=E429),
     # --- presupuesto ---
     "GET /licitaciones/{licitacion_id}/presupuesto": _r(
         "presupuesto", "Ver el presupuesto del estudio contra las ofertas",

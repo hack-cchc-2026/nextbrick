@@ -283,6 +283,34 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/reiniciar"
 
 </details>
 
+### Respaldar una licitación
+
+`GET /api/estudio/licitaciones/{licitacion_id}/respaldo`
+
+JSON versionado (`formato: nextbrick-respaldo`, `version: 1`) con la definición (si es creada) o la referencia a la demo y una sección por módulo: cotizaciones subidas, sinónimos, decisiones, consultas, presupuesto cargado, adjudicación, cierre, corrida del agente y auditoría.
+
+- **Entrada:** `licitacion_id` (path, string)
+- **Salida (200):** JSON
+- **Errores:** `404` La licitación no existe. · `422` Validation Error
+
+```bash
+curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/respaldo"
+```
+
+### Restaurar una licitación desde su respaldo
+
+`POST /api/estudio/licitaciones/respaldo`
+
+Cuerpo: el JSON de `GET /respaldo`. Una creada vuelve con id nuevo (`?reemplazar=1`: mismo id). Una demo solo con `?sobre_demo=1` (la reinicia y carga el respaldo encima). Devuelve `{ok, id, origen, modo, secciones, secciones_ignoradas}`. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** `reemplazar` (query, boolean, por defecto `False`); `sobre_demo` (query, boolean, por defecto `False`)
+- **Salida (201):** JSON
+- **Errores:** `400` No es JSON o no es un respaldo de NextBrick. · `409` Es una demo sin `sobre_demo=1`, `reemplazar` sobre una demo o tope de creadas. · `413` El respaldo pesa más de 5 MB. · `422` Versión de respaldo desconocida o una sección trae datos inválidos. También: cuerpo o parámetros inválidos. · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After).
+
+```bash
+curl -s -X POST "$API/api/estudio/licitaciones/respaldo"
+```
+
 ### Ver el presupuesto del estudio contra las ofertas
 
 `GET /api/estudio/licitaciones/{licitacion_id}/presupuesto`
@@ -2766,4 +2794,18 @@ Módulos cargados, versión, base de datos, proveedor y uso del modelo (llamadas
 
 ```bash
 curl -s "$API/api/salud"
+```
+
+## Otras rutas
+
+### Get Uf
+
+`GET /api/estudio/uf`
+
+- **Entrada:** `fecha` (query, string)
+- **Salida (200):** JSON
+- **Errores:** `422` Validation Error
+
+```bash
+curl -s "$API/api/estudio/uf"
 ```

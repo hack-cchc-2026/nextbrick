@@ -38,6 +38,8 @@ Rutas (contrato en `web/js/api.js`):
   POST /ingesta/correo, GET /ingesta/bandeja, POST /ingesta/bandeja/{id}/asignar
                                                cotizaciones por correo (ver ingesta_api)
   POST|GET /licitaciones/{id}/cierre           paso 11: cierre de contrato (ver cierre_api)
+  GET /licitaciones/{id}/respaldo, POST /licitaciones/respaldo
+                                               respaldo y restauración (ver api_respaldo)
 """
 
 from __future__ import annotations
@@ -61,6 +63,7 @@ from nextbrick_estudio.agente_modelo import crear_motor
 from nextbrick_estudio.api_auditoria import crear_router_auditoria
 from nextbrick_estudio.cierre_almacen import AlmacenCierres, crear_almacen_cierres
 from nextbrick_estudio.cierre_api import crear_router_cierre
+from nextbrick_estudio.api_respaldo import crear_router_respaldo
 from nextbrick_estudio.consultas import RedactorLLM, SinConsulta, crear_redactor
 from nextbrick_estudio.config import LICITACIONES_DEMO
 from nextbrick_estudio.historico_almacen import AlmacenHistorico, crear_almacen_historico
@@ -437,6 +440,7 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
 
     router.include_router(crear_router_auditoria(obtener))
     router.include_router(crear_router_cierre(obtener))
+    router.include_router(crear_router_respaldo(obtener))
     return router
 
 
