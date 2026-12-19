@@ -673,7 +673,7 @@ async function enviarCierre() {
 /* ---------- sumar una cotización (Uni) ---------- */
 
 /* Lo que hace cada integrante mientras la API lee la cotización y corre el agente: los mismos textos de la llegada. */
-const leen = () => CUADRILLA.filter(c => c.pasos.some(p => p in (S.lic?.pasos || {})));
+const leen = () => CUADRILLA.filter(c => c.id !== 'cady' && c.pasos.some(p => p in (S.lic?.pasos || {})));   // los 07–10 son de Cady
 /* Una vuelta por la cuadrilla y después una frase fija: con el modelo la espera pasa del minuto y repetir la vuelta parece atasco. */
 const haciendo = i => { const c = leen()[i]; return c ? `${c.nombre}: ${c.haciendo.toLowerCase()}…` : 'Ya la leyeron todos. Ahora la cruzan con las demás ofertas; esto es lo que más tarda…'; };
 
@@ -763,7 +763,9 @@ async function enviarCotizacion() {
   S.hallazgos = hs || [...S.hallazgos.filter(h => !nuevos.has(h.id)), ...r.hallazgos_nuevos];
   if (r.corrida_agente) S.corrida = r.corrida_agente;
   const pend = S.hallazgos.filter(h => nuevos.has(h.id) && h.estado === 'pendiente');
-  Object.assign(s, { estado: 'listo', r, pend: pend.length, primero: pend[0]?.id || null, nuevos: pend.map(h => h.id) });
+  const suyos = r.reemplazada && !nuevos.size ? S.hallazgos.filter(h => h.oferente === r.oferente) : [];   // lo que ya tenía
+  Object.assign(s, { estado: 'listo', r, pend: pend.length, primero: pend[0]?.id || null, nuevos: pend.map(h => h.id),
+    previos: { n: suyos.length, pend: suyos.filter(h => h.estado === 'pendiente').length } });
   ir('subir');
   enfocarTitulo();
 }
@@ -1296,14 +1298,15 @@ function escenaCarga() {
   vivir();
 }
 
-/* Cady no tiene pasos en la API del estudio (los 07 a 10 son de /api/cad): su estado sale de la adjudicación.
-   Adjudicada, ya puede trabajar y llega con los demás; sin adjudicar, espera. */
+/* Cady: su estado sale de la adjudicación. Adjudicada, ya puede trabajar y llega con los demás; sin adjudicar, espera.
+   Los demás: desde #101 `pasos` es el avance del flujo (pendiente: aún no se puede; en_curso: hay algo que decidir;
+   listo), no si la cuadrilla sigue leyendo: la API lee al recibir. Con algo que hacer, el integrante ya terminó su
+   parte y llega listo (lo que falta decidir lo cuentan los contadores); 'trabajando' queda para una lectura en curso. */
 function estadoDe(c, pasos) {
   if (c.id === 'cady') return S.adj ? 'listo' : 'espera';
   const es = c.pasos.map(p => pasos[p] || 'pendiente');
-  if (es.every(e => e === 'listo')) return 'listo';
-  if (es.some(e => e !== 'pendiente')) return 'trabaja';
-  return 'espera';
+  if (es.some(e => e === 'trabajando')) return 'trabaja';
+  return es.every(e => e === 'pendiente') ? 'espera' : 'listo';
 }
 
 function limpiarTimers() { S.timers.forEach(clearTimeout); S.timers = []; }
@@ -1356,8 +1359,8 @@ async function cargar(ronda) {
   await llegan(lic);
   if (ronda !== S.ronda) return;
 
-  if (!Object.values(lic.pasos || {}).every(e => e === 'listo')) {
-    const faltan = Object.entries(lic.pasos || {}).filter(([, e]) => e !== 'listo').map(([p]) => p);
+  if (Object.values(lic.pasos || {}).some(e => e === 'trabajando')) {   // una lectura en curso (no un paso por decidir)
+    const faltan = Object.entries(lic.pasos || {}).filter(([, e]) => e === 'trabajando').map(([p]) => p);
     $('cargaT').textContent = 'La cuadrilla sigue trabajando.';
     $('hace').textContent = `Faltan los pasos ${faltan.join(', ')}.`;
     E.querySelector('.carga').insertAdjacentHTML('beforeend', `<div class="acc"><button class="si" data-accion="reintentar">Volver a mirar</button></div>`);

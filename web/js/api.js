@@ -28,7 +28,8 @@
      detalle vienen listos para personas. hasta: la fecha de la última (null si no hay ninguna): el próximo desde
    GET  /licitaciones/{id}
      {id, nombre, obra, n_cotizaciones, region, comuna, ficticio,
-      pasos: {'02'..'06': 'pendiente'|'trabajando'|'listo'}   hoy el backend procesa síncrono: todo 'listo'
+      pasos: {'02'..'11': 'pendiente'|'en_curso'|'listo'}   desde #101, el avance del flujo (en_curso: hay algo por decidir),
+             no la lectura: el backend lee síncrono. 'trabajando' (una lectura en curso) hace esperar la llegada
       uf_del_dia: {fecha, valor_clp, fuente: {texto, url}, ficticio},
       cotizaciones: [{oferente, oferente_corto, rut, archivo, recibido_en, hash, n_lineas, lineas_dudosas,
                       neto_ofertado, total_declarado, avisos_lectura}],
@@ -118,9 +119,10 @@
    de toda la API, no de una licitación: «Repetir la llegada» no la toca. El webhook POST /ingesta/correo no es del front
    (lo llama el proveedor de correo con un secreto). La licitación sale de [NB:<id>] en el asunto (o cotizaciones+<id>@).
    GET  /ingesta/bandeja  →  los últimos 100 correos, del más reciente al más antiguo:
-     [{id, recibido_en, remitente ('Nombre <correo>'), asunto, estado: procesado | sin_licitacion | sin_adjunto | error,
+     [{id, recibido_en, remitente (enmascarado: 'v***@dominio.cl', o '***' sin correo), asunto, estado: procesado | sin_licitacion | sin_adjunto | error,
        motivo (texto para personas, null si no hay), licitacion_id, oferente (null si no se supo),
-       adjuntos: [{nombre, estado: cargado | pendiente | omitido | error, motivo, partidas_leidas, hallazgos_nuevos (n)}],
+       adjuntos: [{nombre, tipo, estado: cargado | pendiente | omitido | error}] (la bandeja es pública: sin contenido ni
+         números; un backend anterior trae además motivo, partidas_leidas y hallazgos_nuevos, que se usan si vienen),
        corrida_agente_id, procesado_en}]
      procesado con motivo: algún adjunto no se pudo leer. sin_licitacion y error guardan los adjuntos para asignarlos.
    POST /ingesta/bandeja/{id}/asignar {licitacion_id, oferente (1 a 80 caracteres)}  →  el correo como quedó (el mismo

@@ -227,11 +227,17 @@ export function resumen(ranking, hallazgos) {
 export const peso = b => b < 1024 * 1024 ? `${num(Math.max(1, Math.ceil(b / 1024)))} KB` : `${num(Math.ceil(b / 1024 / 1024 * 10) / 10, 1)} MB`;
 
 /* Lo que cuenta Uni al terminar. r: la respuesta de POST …/cotizaciones; pend: cuántos de sus hallazgos siguen
-   pendientes (si reemplazó la cotización de un oferente, los que ya decidiste conservan tu decisión). */
-export function subida(r, pend) {
+   pendientes (si reemplazó la cotización de un oferente, los que ya decidiste conservan tu decisión). previos: al
+   reemplazar sin nada nuevo (desde #103 hallazgos_nuevos trae solo lo que no estaba), {n, pend} de lo que ya tenía. */
+export function subida(r, pend, previos = null) {
   const n = r.hallazgos_nuevos?.length || 0, p = r.partidas_leidas;
   const leidas = `Leí ${num(p)} ${p === 1 ? 'partida' : 'partidas'} de ${r.oferente}`;
   const reemplazo = r.reemplazada ? `Ya tenía una cotización de ${r.oferente}: la reemplacé por esta. ` : '';
+  if (!n && r.reemplazada && previos?.n) return {
+    titular: `${leidas} y no encontré nada nuevo.`,
+    detalle: reemplazo + (!previos.pend ? 'Lo que ya había encontrado en su cotización sigue como lo decidiste.'
+      : `Lo que ya había encontrado en su cotización sigue ahí: ${previos.pend === 1 ? 'queda una cosa' : `quedan ${palabra(previos.pend)} cosas`} por decidir.`)
+  };
   return {
     titular: n ? `${leidas}. Encontré ${n} ${n === 1 ? 'cosa' : 'cosas'} para ti.` : `${leidas} y no encontré nada que revisar.`,
     detalle: reemplazo + (!n ? `Queda en la comparación: ${integrante('dell').nombre} ya la considera en su recomendación.`
@@ -333,8 +339,16 @@ export function itemizadoTxt(l) {
 
 /* El nombre del remitente («Hidro Norte <ventas@hidronorte.cl>» → «Hidro Norte»); '' si solo trae la dirección. */
 export const nombreRemitente = c => String(c?.remitente ?? '').match(/^\s*"?([^"<]*?)"?\s*</)?.[1].trim() || '';
+/* La dirección del remitente en palabras. La bandeja es pública y la API la enmascara: «v***@dominio.cl» → «alguien de
+   dominio.cl»; «***» (sin correo) → ''. */
+const direccion = c => {
+  const s = String(c?.remitente ?? '').replace(/^.*<|>.*$/g, '').trim();
+  if (/^\**$/.test(s)) return '';
+  const m = s.match(/^[^@\s]*\*\*\*@(\S+)$/);
+  return m ? `alguien de ${m[1]}` : s;
+};
 /* Cómo nombra Uni a quien mandó el correo: el oferente que reconoció, el nombre del remitente o su dirección. */
-const deQuien = c => c.oferente || nombreRemitente(c) || String(c.remitente ?? '').replace(/^.*<|>.*$/g, '').trim() || 'alguien sin nombre';
+const deQuien = c => c.oferente || nombreRemitente(c) || direccion(c) || 'alguien sin nombre';
 const cosas = n => `${num(n)} ${n === 1 ? 'cosa' : 'cosas'}`;
 
 /* Una línea de la bandeja: {texto, nota}. lic: el nombre de su licitación (o ''). El motivo lo escribe la API para
@@ -345,7 +359,11 @@ export function correoTxt(c, lic) {
     const cs = (c.adjuntos || []).filter(a => a.estado === 'cargado');
     const p = cs.reduce((s, a) => s + (a.partidas_leidas || 0), 0), n = cs.reduce((s, a) => s + (a.hallazgos_nuevos || 0), 0);
     const llego = cs.length > 1 ? `Llegaron ${palabra(cs.length)} cotizaciones de ${X}${para}` : `Llegó la cotización de ${X}${para}`;
-    return { texto: `${llego}: leí ${num(p)} ${p === 1 ? 'partida' : 'partidas'} y ${n ? `encontré ${cosas(n)}` : 'no encontré nada que revisar'}.`,
+    // la vista pública de la bandeja no trae los números de cada adjunto: sin ellos, no se inventan
+    const cuenta = cs.some(a => a.partidas_leidas != null)
+      ? `leí ${num(p)} ${p === 1 ? 'partida' : 'partidas'} y ${n ? `encontré ${cosas(n)}` : 'no encontré nada que revisar'}`
+      : `${cs.length > 1 ? 'las sumé' : 'la sumé'} y la cuadrilla ya ${cs.length > 1 ? 'las revisó' : 'la revisó'}`;
+    return { texto: `${llego}: ${cuenta}.`,
       nota: c.motivo ? `No pude leer todo: ${conPunto(c.motivo)}` : '' };
   }
   if (c.estado === 'sin_licitacion') {
