@@ -363,3 +363,13 @@ def test_descripcion_repetida_en_el_itemizado_no_da_omisiones_falsas(
         assert r.status_code == 200, r.text
     hallazgos = cliente.get(f"{BASE}/licitaciones/{lic}/hallazgos").json()
     assert [h for h in hallazgos if h["tipo"] in ("omision", "cantidad_baja", "cantidad_alta")] == []
+
+
+def test_itemizado_con_unidades_sin_equivalente_no_rompe_hallazgos(cliente: TestClient) -> None:
+    """Itemizados reales de Mercado Público traen «Saco», «Par» o «Tineta»: quedan sin unidad
+    canónica y los hallazgos igual responden (antes: 500 al armar los precios en UF)."""
+    itemizado = ("Ítem;Descripción;Unidad;Cantidad\n1;Cemento Polpaico saco 25 kilos;Saco;14\n"
+                 "2;Rodilleras gel PVC;Par;10\n3;Sello asfáltico tipo C;Tineta;2\n").encode()
+    r = _crear(cliente, contenido=itemizado)
+    assert r.status_code == 201, r.text
+    assert cliente.get(f"{BASE}/licitaciones/{r.json()['id']}/hallazgos").status_code == 200

@@ -227,7 +227,7 @@ def armar(lic: Licitacion, cots: tuple[Cotizacion, ...], itemizado: tuple[Linea,
     return Resultado(
         licitacion=lic, cotizaciones=cots, itemizado=itemizado,
         alertas=ordenar_y_numerar(alertas, [c.oferente for c in cots], lic.id), fichas=fichas,
-        precios_uf=precios_uf([(i.codigo, i.unidad) for i in itemizado], lic.region,
+        precios_uf=precios_uf([(i.codigo, i.unidad or "") for i in itemizado], lic.region,  # «saco», «par»: sin unidad canónica
                               recursos.historicos, recursos.config.min_registros_historia),
         uf=uf, nombres_partidas={**{c: p.nombre for c, p in recursos.catalogo.items()},
                                  **nombres_locales(itemizado)},
