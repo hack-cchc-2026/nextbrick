@@ -1,0 +1,477 @@
+{
+ "licitacion": {
+  "id": "mirador-sanitarias",
+  "nombre": "Sanitarias",
+  "region": "05",
+  "comuna": "Valparaíso"
+ },
+ "proyecto_tipo": null,
+ "uf_del_dia": {
+  "fecha": "2026-12-18",
+  "valor_clp": 41574.08,
+  "fuente": {
+   "texto": "Valor fijo de respaldo (UF del 18-12-2026 copiada a mano), usado solo si mindicador.cl no responde",
+   "url": null
+  },
+  "ficticio": true
+ },
+ "precios_uf": [
+  {
+   "codigo_nb": "NB-EXC-ZAN-000",
+   "region": "05",
+   "unidad": "m3",
+   "uf_por_unidad": 0.3413,
+   "n_registros": 5,
+   "historia_insuficiente": false,
+   "fuentes": [
+    {
+     "texto": "Contrato de subcontrato cerrado · Condominio Los Aromos, 2024-03-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Torre Bahía, 2025-04-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Centro Médico Norte, 2026-05-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Edificio Costanera, 2024-06-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Parque Quilpué, 2025-07-15 (dato sintético)",
+     "url": null
+    }
+   ]
+  },
+  {
+   "codigo_nb": "NB-REL-ZAN-000",
+   "region": "05",
+   "unidad": "m3",
+   "uf_por_unidad": 0.2996,
+   "n_registros": 5,
+   "historia_insuficiente": false,
+   "fuentes": [
+    {
+     "texto": "Contrato de subcontrato cerrado · Condominio Los Aromos, 2024-03-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Torre Bahía, 2025-04-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Centro Médico Norte, 2026-05-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Edificio Costanera, 2024-06-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Parque Quilpué, 2025-07-15 (dato sintético)",
+     "url": null
+    }
+   ]
+  },
+  {
+   "codigo_nb": "NB-ALC-PVC-110",
+   "region": "05",
+   "unidad": "m",
+   "uf_por_unidad": 0.2282,
+   "n_registros": 5,
+   "historia_insuficiente": false,
+   "fuentes": [
+    {
+     "texto": "Contrato de subcontrato cerrado · Condominio Los Aromos, 2024-03-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Torre Bahía, 2025-04-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Centro Médico Norte, 2026-05-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Edificio Costanera, 2024-06-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Parque Quilpué, 2025-07-15 (dato sintético)",
+     "url": null
+    }
+   ]
+  },
+  {
+   "codigo_nb": "NB-ALC-PVC-075",
+   "region": "05",
+   "unidad": "m",
+   "uf_por_unidad": 0.1586,
+   "n_registros": 5,
+   "historia_insuficiente": false,
+   "fuentes": [
+    {
+     "texto": "Contrato de subcontrato cerrado · Condominio Los Aromos, 2024-03-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Torre Bahía, 2025-04-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Centro Médico Norte, 2026-05-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Edificio Costanera, 2024-06-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Parque Quilpué, 2025-07-15 (dato sintético)",
+     "url": null
+    }
+   ]
+  },
+  {
+   "codigo_nb": "NB-APF-PPR-032",
+   "region": "05",
+   "unidad": "m",
+   "uf_por_unidad": 0.135,
+   "n_registros": 5,
+   "historia_insuficiente": false,
+   "fuentes": [
+    {
+     "texto": "Contrato de subcontrato cerrado · Condominio Los Aromos, 2024-03-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Torre Bahía, 2025-04-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Centro Médico Norte, 2026-05-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Edificio Costanera, 2024-06-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Parque Quilpué, 2025-07-15 (dato sintético)",
+     "url": null
+    }
+   ]
+  },
+  {
+   "codigo_nb": "NB-APF-PPR-025",
+   "region": "05",
+   "unidad": "m",
+   "uf_por_unidad": 0.1137,
+   "n_registros": 5,
+   "historia_insuficiente": false,
+   "fuentes": [
+    {
+     "texto": "Contrato de subcontrato cerrado · Condominio Los Aromos, 2024-03-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Torre Bahía, 2025-04-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Centro Médico Norte, 2026-05-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Edificio Costanera, 2024-06-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Parque Quilpué, 2025-07-15 (dato sintético)",
+     "url": null
+    }
+   ]
+  },
+  {
+   "codigo_nb": "NB-APF-PPR-020",
+   "region": "05",
+   "unidad": "m",
+   "uf_por_unidad": 0.1002,
+   "n_registros": 5,
+   "historia_insuficiente": false,
+   "fuentes": [
+    {
+     "texto": "Contrato de subcontrato cerrado · Condominio Los Aromos, 2024-03-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Torre Bahía, 2025-04-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Centro Médico Norte, 2026-05-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Edificio Costanera, 2024-06-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Parque Quilpué, 2025-07-15 (dato sintético)",
+     "url": null
+    }
+   ]
+  },
+  {
+   "codigo_nb": "NB-APC-PPR-020",
+   "region": "05",
+   "unidad": "m",
+   "uf_por_unidad": 0.1055,
+   "n_registros": 5,
+   "historia_insuficiente": false,
+   "fuentes": [
+    {
+     "texto": "Contrato de subcontrato cerrado · Condominio Los Aromos, 2024-03-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Torre Bahía, 2025-04-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Centro Médico Norte, 2026-05-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Edificio Costanera, 2024-06-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Parque Quilpué, 2025-07-15 (dato sintético)",
+     "url": null
+    }
+   ]
+  },
+  {
+   "codigo_nb": "NB-MED-CU-032",
+   "region": "05",
+   "unidad": "m",
+   "uf_por_unidad": 0.5631,
+   "n_registros": 5,
+   "historia_insuficiente": false,
+   "fuentes": [
+    {
+     "texto": "Contrato de subcontrato cerrado · Condominio Los Aromos, 2024-03-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Torre Bahía, 2025-04-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Centro Médico Norte, 2026-05-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Edificio Costanera, 2024-06-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Parque Quilpué, 2025-07-15 (dato sintético)",
+     "url": null
+    }
+   ]
+  },
+  {
+   "codigo_nb": "NB-RSE-ACE-100",
+   "region": "05",
+   "unidad": "m",
+   "uf_por_unidad": 1.2509,
+   "n_registros": 5,
+   "historia_insuficiente": false,
+   "fuentes": [
+    {
+     "texto": "Contrato de subcontrato cerrado · Condominio Los Aromos, 2024-03-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Torre Bahía, 2025-04-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Centro Médico Norte, 2026-05-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Edificio Costanera, 2024-06-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Parque Quilpué, 2025-07-15 (dato sintético)",
+     "url": null
+    }
+   ]
+  },
+  {
+   "codigo_nb": "NB-SOP-ACE-000",
+   "region": "05",
+   "unidad": "kg",
+   "uf_por_unidad": 0.0794,
+   "n_registros": 5,
+   "historia_insuficiente": false,
+   "fuentes": [
+    {
+     "texto": "Contrato de subcontrato cerrado · Condominio Los Aromos, 2024-03-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Torre Bahía, 2025-04-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Centro Médico Norte, 2026-05-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Edificio Costanera, 2024-06-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Parque Quilpué, 2025-07-15 (dato sintético)",
+     "url": null
+    }
+   ]
+  },
+  {
+   "codigo_nb": "NB-CAM-HOR-060",
+   "region": "05",
+   "unidad": "un",
+   "uf_por_unidad": 9.0416,
+   "n_registros": 5,
+   "historia_insuficiente": false,
+   "fuentes": [
+    {
+     "texto": "Contrato de subcontrato cerrado · Condominio Los Aromos, 2024-03-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Torre Bahía, 2025-04-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Centro Médico Norte, 2026-05-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Edificio Costanera, 2024-06-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Parque Quilpué, 2025-07-15 (dato sintético)",
+     "url": null
+    }
+   ]
+  },
+  {
+   "codigo_nb": "NB-ART-INS-000",
+   "region": "05",
+   "unidad": "un",
+   "uf_por_unidad": 0.7381,
+   "n_registros": 5,
+   "historia_insuficiente": false,
+   "fuentes": [
+    {
+     "texto": "Contrato de subcontrato cerrado · Condominio Los Aromos, 2024-03-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Torre Bahía, 2025-04-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Centro Médico Norte, 2026-05-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Edificio Costanera, 2024-06-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Parque Quilpué, 2025-07-15 (dato sintético)",
+     "url": null
+    }
+   ]
+  },
+  {
+   "codigo_nb": "NB-PRU-HID-000",
+   "region": "05",
+   "unidad": "un",
+   "uf_por_unidad": 2.2887,
+   "n_registros": 5,
+   "historia_insuficiente": false,
+   "fuentes": [
+    {
+     "texto": "Contrato de subcontrato cerrado · Condominio Los Aromos, 2024-03-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Torre Bahía, 2025-04-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Centro Médico Norte, 2026-05-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Edificio Costanera, 2024-06-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Parque Quilpué, 2025-07-15 (dato sintético)",
+     "url": null
+    }
+   ]
+  },
+  {
+   "codigo_nb": "NB-RES-RET-000",
+   "region": "05",
+   "unidad": "m3",
+   "uf_por_unidad": 0.443,
+   "n_registros": 5,
+   "historia_insuficiente": false,
+   "fuentes": [
+    {
+     "texto": "Contrato de subcontrato cerrado · Condominio Los Aromos, 2024-03-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Torre Bahía, 2025-04-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Centro Médico Norte, 2026-05-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Edificio Costanera, 2024-06-15 (dato sintético)",
+     "url": null
+    },
+    {
+     "texto": "Contrato de subcontrato cerrado · Parque Quilpué, 2025-07-15 (dato sintético)",
+     "url": null
+    }
+   ]
+  }
+ ],
+ "pesos_mandante": {
+  "productividad": 40,
+  "cadena_de_valor": 44,
+  "trabajadores": 6,
+  "seguridad": 5,
+  "medio_ambiente": 5
+ }
+}

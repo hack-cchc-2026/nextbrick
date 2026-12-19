@@ -1,0 +1,153 @@
+{
+  "licitacion": {
+    "id": "lic-prueba",
+    "nombre": "Licitación de prueba",
+    "region": "10",
+    "comuna": "Comuna Fría"
+  },
+  "proyecto_tipo": {
+    "codigo_vit": "vit-prueba",
+    "nombre": "Casa de prueba 3 pisos",
+    "unidades": 3
+  },
+  "uf_del_dia": {
+    "fecha": "2026-12-18",
+    "valor_clp": 40000.0,
+    "fuente": "fixture"
+  },
+  "precios_uf": [
+    {
+      "codigo_nb": "NB-TER-TEC-000",
+      "region": "10",
+      "unidad": "m2",
+      "uf_por_unidad": 0.8,
+      "n_registros": 5,
+      "historia_insuficiente": false,
+      "fuentes": [
+        {
+          "texto": "cotización de prueba",
+          "url": "https://example.org/precio"
+        }
+      ]
+    },
+    {
+      "codigo_nb": "NB-TER-EIFS-090",
+      "region": "10",
+      "unidad": "m2",
+      "uf_por_unidad": 1.2,
+      "n_registros": 5,
+      "historia_insuficiente": false,
+      "fuentes": [
+        {
+          "texto": "cotización de prueba",
+          "url": "https://example.org/precio"
+        }
+      ]
+    },
+    {
+      "codigo_nb": "NB-TER-EPSI-080",
+      "region": "10",
+      "unidad": "m2",
+      "uf_por_unidad": 0.5,
+      "n_registros": 2,
+      "historia_insuficiente": true,
+      "fuentes": [
+        {
+          "texto": "cotización de prueba",
+          "url": "https://example.org/precio"
+        }
+      ]
+    },
+    {
+      "codigo_nb": "NB-EST-EMS-000",
+      "region": "10",
+      "unidad": "gl",
+      "uf_por_unidad": 25.0,
+      "n_registros": 4,
+      "historia_insuficiente": false,
+      "fuentes": [
+        {
+          "texto": "cotización de prueba",
+          "url": "https://example.org/precio"
+        }
+      ]
+    },
+    {
+      "codigo_nb": "NB-FUN-LOSA-000",
+      "region": "10",
+      "unidad": "m2",
+      "uf_por_unidad": 2.0,
+      "n_registros": 4,
+      "historia_insuficiente": false,
+      "fuentes": [
+        {
+          "texto": "cotización de prueba",
+          "url": "https://example.org/precio"
+        }
+      ]
+    },
+    {
+      "codigo_nb": "NB-ALC-RED-000",
+      "region": "10",
+      "unidad": "m",
+      "uf_por_unidad": 0.9,
+      "n_registros": 6,
+      "historia_insuficiente": false,
+      "fuentes": [
+        {
+          "texto": "cotización de prueba",
+          "url": "https://example.org/precio"
+        }
+      ]
+    },
+    {
+      "codigo_nb": "NB-ALC-FOSA-000",
+      "region": "10",
+      "unidad": "un",
+      "uf_por_unidad": 60.0,
+      "n_registros": 3,
+      "historia_insuficiente": false,
+      "fuentes": [
+        {
+          "texto": "cotización de prueba",
+          "url": "https://example.org/precio"
+        }
+      ]
+    },
+    {
+      "codigo_nb": "NB-ALC-PTAS-000",
+      "region": "10",
+      "unidad": "un",
+      "uf_por_unidad": 180.0,
+      "n_registros": 3,
+      "historia_insuficiente": false,
+      "fuentes": [
+        {
+          "texto": "cotización de prueba",
+          "url": "https://example.org/precio"
+        }
+      ]
+    },
+    {
+      "codigo_nb": "NB-TER-EIFS-090",
+      "region": "05",
+      "unidad": "m2",
+      "uf_por_unidad": 1.1,
+      "n_registros": 7,
+      "historia_insuficiente": false,
+      "fuentes": [
+        {
+          "texto": "cotización de prueba",
+          "url": "https://example.org/precio"
+        }
+      ]
+    }
+  ],
+  "pesos_mandante": {
+    "productividad": 40,
+    "cadena_de_valor": 30,
+    "seguridad": 10,
+    "trabajadores": 10,
+    "medio_ambiente": 10
+  }
+}

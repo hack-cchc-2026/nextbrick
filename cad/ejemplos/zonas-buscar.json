@@ -1,0 +1,776 @@
+{
+  "vit": "baumax-pequeno-condominio-3p",
+  "regimen": "general",
+  "lote_supuesto": {
+    "frente_m": 15.81,
+    "fondo_m": 31.62,
+    "superficie_m2": 500.0,
+    "ancho_calle_m": null
+  },
+  "zonas_revisadas": 149,
+  "resultados": [
+    {
+      "comuna": "El Quisco",
+      "region_codigo": "05",
+      "zona": "ZC1",
+      "nombre": "Zona Corredor Quisco Alto",
+      "fuente": {
+        "texto": "geoide.minvu.cl IPT/PRC_Valparaíso/MapServer/56 · interpretación de los planos oficiales · Decreto N° 1688 · D.O. 22/05/2025",
+        "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_Valpara%C3%ADso/MapServer/56"
+      },
+      "regimen": "general",
+      "veredicto": "cabe",
+      "semaforo": "verde",
+      "datos_del_sitio_pendientes": [
+        "suelo",
+        "sanitario"
+      ],
+      "verificados": [
+        "dentro_del_lote",
+        "uso_suelo",
+        "subdivision_predial_minima",
+        "antejardin",
+        "distanciamientos",
+        "rasante",
+        "ocupacion_suelo",
+        "constructibilidad",
+        "altura_maxima",
+        "densidad"
+      ],
+      "cumple": [
+        "dentro_del_lote",
+        "uso_suelo",
+        "subdivision_predial_minima",
+        "antejardin",
+        "distanciamientos",
+        "rasante",
+        "ocupacion_suelo",
+        "constructibilidad",
+        "altura_maxima",
+        "densidad",
+        "zona_termica",
+        "zona_sismica",
+        "pisos"
+      ],
+      "no_cumple": [],
+      "requiere_complemento": [],
+      "por_confirmar": [],
+      "sin_dato": [],
+      "fallas": [],
+      "fichas": [],
+      "costo_complementos_uf": 0.0
+    },
+    {
+      "comuna": "El Quisco",
+      "region_codigo": "05",
+      "zona": "ZC2",
+      "nombre": "Zona Corredor Secundario",
+      "fuente": {
+        "texto": "geoide.minvu.cl IPT/PRC_Valparaíso/MapServer/56 · interpretación de los planos oficiales · Decreto N° 1688 · D.O. 22/05/2025",
+        "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_Valpara%C3%ADso/MapServer/56"
+      },
+      "regimen": "general",
+      "veredicto": "cabe",
+      "semaforo": "verde",
+      "datos_del_sitio_pendientes": [
+        "suelo",
+        "sanitario"
+      ],
+      "verificados": [
+        "dentro_del_lote",
+        "uso_suelo",
+        "subdivision_predial_minima",
+        "antejardin",
+        "distanciamientos",
+        "rasante",
+        "ocupacion_suelo",
+        "constructibilidad",
+        "altura_maxima",
+        "densidad"
+      ],
+      "cumple": [
+        "dentro_del_lote",
+        "uso_suelo",
+        "subdivision_predial_minima",
+        "antejardin",
+        "distanciamientos",
+        "rasante",
+        "ocupacion_suelo",
+        "constructibilidad",
+        "altura_maxima",
+        "densidad",
+        "zona_termica",
+        "zona_sismica",
+        "pisos"
+      ],
+      "no_cumple": [],
+      "requiere_complemento": [],
+      "por_confirmar": [],
+      "sin_dato": [],
+      "fallas": [],
+      "fichas": [],
+      "costo_complementos_uf": 0.0
+    },
+    {
+      "comuna": "El Quisco",
+      "region_codigo": "05",
+      "zona": "ZC3",
+      "nombre": "Zona Corredor Secundario Camino El Totoral",
+      "fuente": {
+        "texto": "geoide.minvu.cl IPT/PRC_Valparaíso/MapServer/56 · interpretación de los planos oficiales · Decreto N° 1688 · D.O. 22/05/2025",
+        "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_Valpara%C3%ADso/MapServer/56"
+      },
+      "regimen": "general",
+      "veredicto": "cabe",
+      "semaforo": "verde",
+      "datos_del_sitio_pendientes": [
+        "suelo",
+        "sanitario"
+      ],
+      "verificados": [
+        "dentro_del_lote",
+        "uso_suelo",
+        "subdivision_predial_minima",
+        "antejardin",
+        "distanciamientos",
+        "rasante",
+        "ocupacion_suelo",
+        "constructibilidad",
+        "altura_maxima",
+        "densidad"
+      ],
+      "cumple": [
+        "dentro_del_lote",
+        "uso_suelo",
+        "subdivision_predial_minima",
+        "antejardin",
+        "distanciamientos",
+        "rasante",
+        "ocupacion_suelo",
+        "constructibilidad",
+        "altura_maxima",
+        "densidad",
+        "zona_termica",
+        "zona_sismica",
+        "pisos"
+      ],
+      "no_cumple": [],
+      "requiere_complemento": [],
+      "por_confirmar": [],
+      "sin_dato": [],
+      "fallas": [],
+      "fichas": [],
+      "costo_complementos_uf": 0.0
+    },
+    {
+      "comuna": "El Quisco",
+      "region_codigo": "05",
+      "zona": "ZR1",
+      "nombre": "Zona Residencial Alta",
+      "fuente": {
+        "texto": "geoide.minvu.cl IPT/PRC_Valparaíso/MapServer/56 · interpretación de los planos oficiales · Decreto N° 1688 · D.O. 22/05/2025",
+        "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_Valpara%C3%ADso/MapServer/56"
+      },
+      "regimen": "general",
+      "veredicto": "cabe",
+      "semaforo": "verde",
+      "datos_del_sitio_pendientes": [
+        "suelo",
+        "sanitario"
+      ],
+      "verificados": [
+        "dentro_del_lote",
+        "uso_suelo",
+        "subdivision_predial_minima",
+        "antejardin",
+        "distanciamientos",
+        "rasante",
+        "ocupacion_suelo",
+        "constructibilidad",
+        "altura_maxima",
+        "densidad"
+      ],
+      "cumple": [
+        "dentro_del_lote",
+        "uso_suelo",
+        "subdivision_predial_minima",
+        "antejardin",
+        "distanciamientos",
+        "rasante",
+        "ocupacion_suelo",
+        "constructibilidad",
+        "altura_maxima",
+        "densidad",
+        "zona_termica",
+        "zona_sismica",
+        "pisos"
+      ],
+      "no_cumple": [],
+      "requiere_complemento": [],
+      "por_confirmar": [],
+      "sin_dato": [],
+      "fallas": [],
+      "fichas": [],
+      "costo_complementos_uf": 0.0
+    },
+    {
+      "comuna": "Nueva Imperial",
+      "region_codigo": "09",
+      "zona": "ZH1",
+      "nombre": "Zona Habitacional 1",
+      "fuente": {
+        "texto": "geoide.minvu.cl IPT/PRC_Araucania/MapServer/16 · interpretación de los planos oficiales · Resolución N° 111 · D.O. 26/07/2025",
+        "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_Araucania/MapServer/16"
+      },
+      "regimen": "general",
+      "veredicto": "cabe_con_complementos",
+      "semaforo": "amarillo",
+      "datos_del_sitio_pendientes": [
+        "suelo",
+        "sanitario"
+      ],
+      "verificados": [
+        "dentro_del_lote",
+        "uso_suelo",
+        "subdivision_predial_minima",
+        "antejardin",
+        "distanciamientos",
+        "rasante",
+        "ocupacion_suelo",
+        "constructibilidad",
+        "altura_maxima",
+        "densidad"
+      ],
+      "cumple": [
+        "dentro_del_lote",
+        "uso_suelo",
+        "subdivision_predial_minima",
+        "antejardin",
+        "distanciamientos",
+        "rasante",
+        "ocupacion_suelo",
+        "constructibilidad",
+        "altura_maxima",
+        "densidad",
+        "zona_sismica",
+        "pisos"
+      ],
+      "no_cumple": [],
+      "requiere_complemento": [
+        "zona_termica"
+      ],
+      "por_confirmar": [],
+      "sin_dato": [],
+      "fallas": [],
+      "fichas": [
+        "termico"
+      ],
+      "costo_complementos_uf": 386.66
+    },
+    {
+      "comuna": "Nueva Imperial",
+      "region_codigo": "09",
+      "zona": "ZH2",
+      "nombre": "Zona Habitacional 2",
+      "fuente": {
+        "texto": "geoide.minvu.cl IPT/PRC_Araucania/MapServer/16 · interpretación de los planos oficiales · Resolución N° 111 · D.O. 26/07/2025",
+        "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_Araucania/MapServer/16"
+      },
+      "regimen": "general",
+      "veredicto": "cabe_con_complementos",
+      "semaforo": "amarillo",
+      "datos_del_sitio_pendientes": [
+        "suelo",
+        "sanitario"
+      ],
+      "verificados": [
+        "dentro_del_lote",
+        "uso_suelo",
+        "subdivision_predial_minima",
+        "antejardin",
+        "distanciamientos",
+        "rasante",
+        "ocupacion_suelo",
+        "constructibilidad",
+        "altura_maxima",
+        "densidad"
+      ],
+      "cumple": [
+        "dentro_del_lote",
+        "uso_suelo",
+        "subdivision_predial_minima",
+        "antejardin",
+        "distanciamientos",
+        "rasante",
+        "ocupacion_suelo",
+        "constructibilidad",
+        "altura_maxima",
+        "densidad",
+        "zona_sismica",
+        "pisos"
+      ],
+      "no_cumple": [],
+      "requiere_complemento": [
+        "zona_termica"
+      ],
+      "por_confirmar": [],
+      "sin_dato": [],
+      "fallas": [],
+      "fichas": [
+        "termico"
+      ],
+      "costo_complementos_uf": 386.66
+    },
+    {
+      "comuna": "Nueva Imperial",
+      "region_codigo": "09",
+      "zona": "ZM2",
+      "nombre": "Zona Mixta 2",
+      "fuente": {
+        "texto": "geoide.minvu.cl IPT/PRC_Araucania/MapServer/16 · interpretación de los planos oficiales · Resolución N° 111 · D.O. 26/07/2025",
+        "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_Araucania/MapServer/16"
+      },
+      "regimen": "general",
+      "veredicto": "cabe_con_complementos",
+      "semaforo": "amarillo",
+      "datos_del_sitio_pendientes": [
+        "suelo",
+        "sanitario"
+      ],
+      "verificados": [
+        "dentro_del_lote",
+        "uso_suelo",
+        "subdivision_predial_minima",
+        "antejardin",
+        "distanciamientos",
+        "rasante",
+        "ocupacion_suelo",
+        "constructibilidad",
+        "altura_maxima",
+        "densidad"
+      ],
+      "cumple": [
+        "dentro_del_lote",
+        "uso_suelo",
+        "subdivision_predial_minima",
+        "antejardin",
+        "distanciamientos",
+        "rasante",
+        "ocupacion_suelo",
+        "constructibilidad",
+        "altura_maxima",
+        "densidad",
+        "zona_sismica",
+        "pisos"
+      ],
+      "no_cumple": [],
+      "requiere_complemento": [
+        "zona_termica"
+      ],
+      "por_confirmar": [],
+      "sin_dato": [],
+      "fallas": [],
+      "fichas": [
+        "termico"
+      ],
+      "costo_complementos_uf": 386.66
+    },
+    {
+      "comuna": "Nueva Imperial",
+      "region_codigo": "09",
+      "zona": "ZM1",
+      "nombre": "Zona Mixta 1",
+      "fuente": {
+        "texto": "geoide.minvu.cl IPT/PRC_Araucania/MapServer/16 · interpretación de los planos oficiales · Resolución N° 111 · D.O. 26/07/2025",
+        "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_Araucania/MapServer/16"
+      },
+      "regimen": "general",
+      "veredicto": "cabe_con_complementos",
+      "semaforo": "amarillo",
+      "datos_del_sitio_pendientes": [
+        "suelo",
+        "sanitario"
+      ],
+      "verificados": [
+        "dentro_del_lote",
+        "uso_suelo",
+        "subdivision_predial_minima",
+        "distanciamientos",
+        "rasante",
+        "ocupacion_suelo",
+        "constructibilidad",
+        "altura_maxima",
+        "densidad"
+      ],
+      "cumple": [
+        "dentro_del_lote",
+        "uso_suelo",
+        "subdivision_predial_minima",
+        "distanciamientos",
+        "rasante",
+        "ocupacion_suelo",
+        "constructibilidad",
+        "altura_maxima",
+        "densidad",
+        "zona_sismica",
+        "pisos"
+      ],
+      "no_cumple": [],
+      "requiere_complemento": [
+        "zona_termica"
+      ],
+      "por_confirmar": [],
+      "sin_dato": [
+        "antejardin"
+      ],
+      "fallas": [],
+      "fichas": [
+        "termico"
+      ],
+      "costo_complementos_uf": 386.66
+    },
+    {
+      "comuna": "Nueva Imperial",
+      "region_codigo": "09",
+      "zona": "ZE1",
+      "nombre": "Zona Equipamiento Deportivo",
+      "fuente": {
+        "texto": "geoide.minvu.cl IPT/PRC_Araucania/MapServer/16 · interpretación de los planos oficiales · Resolución N° 111 · D.O. 26/07/2025",
+        "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_Araucania/MapServer/16"
+      },
+      "regimen": "general",
+      "veredicto": "cabe_con_complementos",
+      "semaforo": "amarillo",
+      "datos_del_sitio_pendientes": [
+        "suelo",
+        "sanitario"
+      ],
+      "verificados": [
+        "dentro_del_lote",
+        "distanciamientos",
+        "rasante"
+      ],
+      "cumple": [
+        "dentro_del_lote",
+        "distanciamientos",
+        "rasante",
+        "zona_sismica",
+        "pisos"
+      ],
+      "no_cumple": [],
+      "requiere_complemento": [
+        "zona_termica"
+      ],
+      "por_confirmar": [],
+      "sin_dato": [
+        "uso_suelo",
+        "subdivision_predial_minima",
+        "antejardin",
+        "ocupacion_suelo",
+        "constructibilidad",
+        "altura_maxima",
+        "densidad"
+      ],
+      "fallas": [],
+      "fichas": [
+        "termico"
+      ],
+      "costo_complementos_uf": 386.66
+    },
+    {
+      "comuna": "Lo Barnechea",
+      "region_codigo": "13",
+      "zona": "ZHE-2.2",
+      "nombre": "Zona Habitacional Exclusiva 2 pisos Densidad Media 2",
+      "fuente": {
+        "texto": "geoide.minvu.cl IPT/PRC_RM_Norte/MapServer/13 · interpretación de los planos oficiales · Decreto N° 0970 · D.O. 09/10/2025",
+        "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Norte/MapServer/13"
+      },
+      "regimen": "general",
+      "veredicto": "faltan_datos",
+      "semaforo": "gris",
+      "datos_del_sitio_pendientes": [
+        "zona_termica",
+        "suelo",
+        "sanitario"
+      ],
+      "verificados": [
+        "dentro_del_lote",
+        "uso_suelo",
+        "subdivision_predial_minima",
+        "antejardin",
+        "distanciamientos",
+        "rasante",
+        "constructibilidad",
+        "altura_maxima"
+      ],
+      "cumple": [
+        "dentro_del_lote",
+        "uso_suelo",
+        "subdivision_predial_minima",
+        "antejardin",
+        "distanciamientos",
+        "rasante",
+        "constructibilidad",
+        "altura_maxima",
+        "zona_sismica",
+        "pisos"
+      ],
+      "no_cumple": [],
+      "requiere_complemento": [],
+      "por_confirmar": [],
+      "sin_dato": [
+        "ocupacion_suelo",
+        "densidad"
+      ],
+      "fallas": [],
+      "fichas": [],
+      "costo_complementos_uf": 0.0
+    },
+    {
+      "comuna": "Lo Barnechea",
+      "region_codigo": "13",
+      "zona": "ZHP-3.2",
+      "nombre": "Zona Habitacional Preferente 3 pisos Densidad Media 2",
+      "fuente": {
+        "texto": "geoide.minvu.cl IPT/PRC_RM_Norte/MapServer/13 · interpretación de los planos oficiales · Decreto N° 0970 · D.O. 09/10/2025",
+        "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Norte/MapServer/13"
+      },
+      "regimen": "general",
+      "veredicto": "faltan_datos",
+      "semaforo": "gris",
+      "datos_del_sitio_pendientes": [
+        "zona_termica",
+        "suelo",
+        "sanitario"
+      ],
+      "verificados": [
+        "dentro_del_lote",
+        "uso_suelo",
+        "subdivision_predial_minima",
+        "antejardin",
+        "distanciamientos",
+        "rasante",
+        "constructibilidad",
+        "altura_maxima"
+      ],
+      "cumple": [
+        "dentro_del_lote",
+        "uso_suelo",
+        "subdivision_predial_minima",
+        "antejardin",
+        "distanciamientos",
+        "rasante",
+        "constructibilidad",
+        "altura_maxima",
+        "zona_sismica",
+        "pisos"
+      ],
+      "no_cumple": [],
+      "requiere_complemento": [],
+      "por_confirmar": [],
+      "sin_dato": [
+        "ocupacion_suelo",
+        "densidad"
+      ],
+      "fallas": [],
+      "fichas": [],
+      "costo_complementos_uf": 0.0
+    },
+    {
+      "comuna": "Lo Barnechea",
+      "region_codigo": "13",
+      "zona": "ZHP-4.1",
+      "nombre": "Zona Habitacional Preferente 4 pisos Densidad Media 1",
+      "fuente": {
+        "texto": "geoide.minvu.cl IPT/PRC_RM_Norte/MapServer/13 · interpretación de los planos oficiales · Decreto N° 0970 · D.O. 09/10/2025",
+        "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Norte/MapServer/13"
+      },
+      "regimen": "general",
+      "veredicto": "faltan_datos",
+      "semaforo": "gris",
+      "datos_del_sitio_pendientes": [
+        "zona_termica",
+        "suelo",
+        "sanitario"
+      ],
+      "verificados": [
+        "dentro_del_lote",
+        "uso_suelo",
+        "subdivision_predial_minima",
+        "antejardin",
+        "distanciamientos",
+        "rasante",
+        "constructibilidad",
+        "altura_maxima"
+      ],
+      "cumple": [
+        "dentro_del_lote",
+        "uso_suelo",
+        "subdivision_predial_minima",
+        "antejardin",
+        "distanciamientos",
+        "rasante",
+        "constructibilidad",
+        "altura_maxima",
+        "zona_sismica",
+        "pisos"
+      ],
+      "no_cumple": [],
+      "requiere_complemento": [],
+      "por_confirmar": [],
+      "sin_dato": [
+        "ocupacion_suelo",
+        "densidad"
+      ],
+      "fallas": [],
+      "fichas": [],
+      "costo_complementos_uf": 0.0
+    },
+    {
+      "comuna": "Lo Barnechea",
+      "region_codigo": "13",
+      "zona": "ZHP-6.1",
+      "nombre": "Zona Habitacional Preferente 6 pisos Densidad Alta 1",
+      "fuente": {
+        "texto": "geoide.minvu.cl IPT/PRC_RM_Norte/MapServer/13 · interpretación de los planos oficiales · Decreto N° 0970 · D.O. 09/10/2025",
+        "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Norte/MapServer/13"
+      },
+      "regimen": "general",
+      "veredicto": "faltan_datos",
+      "semaforo": "gris",
+      "datos_del_sitio_pendientes": [
+        "zona_termica",
+        "suelo",
+        "sanitario"
+      ],
+      "verificados": [
+        "dentro_del_lote",
+        "uso_suelo",
+        "subdivision_predial_minima",
+        "antejardin",
+        "distanciamientos",
+        "rasante",
+        "constructibilidad",
+        "altura_maxima"
+      ],
+      "cumple": [
+        "dentro_del_lote",
+        "uso_suelo",
+        "subdivision_predial_minima",
+        "antejardin",
+        "distanciamientos",
+        "rasante",
+        "constructibilidad",
+        "altura_maxima",
+        "zona_sismica",
+        "pisos"
+      ],
+      "no_cumple": [],
+      "requiere_complemento": [],
+      "por_confirmar": [],
+      "sin_dato": [
+        "ocupacion_suelo",
+        "densidad"
+      ],
+      "fallas": [],
+      "fichas": [],
+      "costo_complementos_uf": 0.0
+    },
+    {
+      "comuna": "Lo Barnechea",
+      "region_codigo": "13",
+      "zona": "ZM-2",
+      "nombre": "Zona Mixta 2 pisos Densidad Media",
+      "fuente": {
+        "texto": "geoide.minvu.cl IPT/PRC_RM_Norte/MapServer/13 · interpretación de los planos oficiales · Decreto N° 0970 · D.O. 09/10/2025",
+        "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Norte/MapServer/13"
+      },
+      "regimen": "general",
+      "veredicto": "faltan_datos",
+      "semaforo": "gris",
+      "datos_del_sitio_pendientes": [
+        "zona_termica",
+        "suelo",
+        "sanitario"
+      ],
+      "verificados": [
+        "dentro_del_lote",
+        "uso_suelo",
+        "subdivision_predial_minima",
+        "antejardin",
+        "distanciamientos",
+        "rasante",
+        "constructibilidad",
+        "altura_maxima"
+      ],
+      "cumple": [
+        "dentro_del_lote",
+        "uso_suelo",
+        "subdivision_predial_minima",
+        "antejardin",
+        "distanciamientos",
+        "rasante",
+        "constructibilidad",
+        "altura_maxima",
+        "zona_sismica",
+        "pisos"
+      ],
+      "no_cumple": [],
+      "requiere_complemento": [],
+      "por_confirmar": [],
+      "sin_dato": [
+        "ocupacion_suelo",
+        "densidad"
+      ],
+      "fallas": [],
+      "fichas": [],
+      "costo_complementos_uf": 0.0
+    },
+    {
+      "comuna": "El Quisco",
+      "region_codigo": "05",
+      "zona": "ICH",
+      "nombre": "Zona Inmueble de conservacion historica",
+      "fuente": {
+        "texto": "geoide.minvu.cl IPT/PRC_Valparaíso/MapServer/56 · interpretación de los planos oficiales · Decreto N° 1688 · D.O. 22/05/2025",
+        "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_Valpara%C3%ADso/MapServer/56"
+      },
+      "regimen": "general",
+      "veredicto": "faltan_datos",
+      "semaforo": "gris",
+      "datos_del_sitio_pendientes": [
+        "suelo",
+        "sanitario"
+      ],
+      "verificados": [
+        "dentro_del_lote",
+        "distanciamientos",
+        "rasante"
+      ],
+      "cumple": [
+        "dentro_del_lote",
+        "distanciamientos",
+        "rasante",
+        "zona_termica",
+        "zona_sismica",
+        "pisos"
+      ],
+      "no_cumple": [],
+      "requiere_complemento": [],
+      "por_confirmar": [],
+      "sin_dato": [
+        "uso_suelo",
+        "subdivision_predial_minima",
+        "antejardin",
+        "ocupacion_suelo",
+        "constructibilidad",
+        "altura_maxima",
+        "densidad"
+      ],
+      "fallas": [],
+      "fichas": [],
+      "costo_complementos_uf": 0.0
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+[project]
+name = "nextbrick-cad"
+version = "0.1.0"
+description = "VIT en el lote: emplaza una Vivienda Industrializada Tipo en un lote, la verifica contra el plan regulador y su aprobación, y la dibuja en SVG y DXF."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "ezdxf>=1.3",
+    "mcp>=1.2",
+    "shapely>=2.0",
+]
+
+[project.optional-dependencies]
+# API HTTP para la web (nextbrick_cad.api.router, montado en /api/cad)
+api = [
+    "fastapi>=0.115",
+    "httpx>=0.27",
+]
+
+[project.scripts]
+nextbrick-cad = "nextbrick_cad.cli:main"
+nextbrick-cad-mcp = "nextbrick_cad.servidor:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/nextbrick_cad"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "fastapi>=0.115",
+    "httpx>=0.27",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]

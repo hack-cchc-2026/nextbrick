@@ -1,0 +1,742 @@
+;;; ===========================================================================
+;;;  nextbrick.lsp · NextBrick «VIT en el lote» dentro de AutoCAD
+;;; ===========================================================================
+;;;  Cárguelo con APPLOAD (o arrástrelo a la ventana de AutoCAD) y escriba NBAYUDA.
+;;;
+;;;  Conversa con el puente (cad/autocad/puente.py), que corre el motor en Python,
+;;;  con archivos en la carpeta ~/nextbrick-cad/ :
+;;;    AutoCAD escribe    req-<id>.json   qué hacer, con el lote y la huella tal como están dibujados
+;;;    el puente escribe  res-<id>.lsp    el dibujo ya escrito como listas para entmake
+;;;    AutoCAD escribe    hecho-<id>.txt  cuántas entidades dibujó
+;;;  La respuesta se lee forma por forma (read) y solo se aplican las funciones nb: de
+;;;  una lista blanca, con argumentos que son datos. No se usa load: con SECURELOAD
+;;;  activo AutoCAD pediría confirmación por cada archivo de respuesta.
+;;;
+;;;  AutoLISP puro, sin vla-/ActiveX (no existen en AutoCAD para Mac).
+;;;  Cada comando es un solo grupo DESHACER: un Cmd+Z (o el comando U) lo revierte entero.
+;;; ===========================================================================
+
+(setq nb:*version* "1.0")
+(if (not nb:*espera-s*) (setq nb:*espera-s* 15))          ; espera máxima al puente (s)
+(if (not nb:*espera-sin-puente-s*) (setq nb:*espera-sin-puente-s* 4)) ; si el puente no da señales
+(setq nb:*capas* '("NB-LOTE" "NB-ANTEJARDIN" "NB-DISTANCIAMIENTO" "NB-RASANTE"
+                   "NB-HUELLA" "NB-FALLA" "NB-COTA" "NB-NOTA"))
+(setq nb:*permitidas* '(nb:inicio nb:capa nb:tabla nb:estilo-cota nb:e nb:fin nb:error nb:mensaje))
+(setq nb:*grupo* "NB_VIVIENDA")       ; grupo con la casa: se mueve entera con un clic
+(setq nb:*diccionario* "NEXTBRICK")   ; estado guardado en el dibujo (VIT, lote, régimen)
+(vl-catch-all-apply 'vl-load-com nil)  ; Windows antiguo; en el Mac no existe (y lanza un error)
+
+;;; ---------------------------------------------------------------------------
+;;;  Carpeta y archivos
+;;; ---------------------------------------------------------------------------
+
+(defun nb:casa (/ h)
+  (cond ((and (setq h (getenv "HOME")) (/= h "")) h)
+        ((and (setq h (getenv "USERPROFILE")) (/= h "")) h)
+        (T (vl-string-right-trim "/\\" (getvar "MYDOCUMENTSPREFIX")))))
+
+(defun nb:carpeta (/ d)
+  (cond ((and nb:*carpeta* (/= nb:*carpeta* "")) (vl-string-right-trim "/\\" nb:*carpeta*))
+        ((and (setq d (getenv "NEXTBRICK_AUTOCAD_DIR")) (/= d "")) (vl-string-right-trim "/\\" d))
+        (T (strcat (nb:casa) "/nextbrick-cad"))))
+
+(defun nb:ruta (nombre) (strcat (nb:carpeta) "/" nombre))
+
+(defun nb:asegurar-carpeta (/ d)
+  (setq d (nb:carpeta))
+  (if (not (vl-file-directory-p d)) (vl-mkdir d))
+  (vl-file-directory-p d))
+
+(defun nb:abrir (ruta modo / f)
+  ;; UTF-8 explícito (AutoCAD 2021+); si la versión no lo admite, sin codificación.
+  (setq f (vl-catch-all-apply 'open (list ruta modo "utf8")))
+  (if (or (vl-catch-all-error-p f) (null f)) (setq f (open ruta modo)))
+  f)
+
+(defun nb:escribir (ruta texto / tmp f)
+  ;; Escribe a un temporal y lo renombra: el puente nunca ve un archivo a medias.
+  (setq tmp (strcat ruta ".tmp"))
+  (if (findfile tmp) (vl-file-delete tmp))
+  (if (setq f (nb:abrir tmp "w"))
+    (progn
+      (princ texto f)
+      (close f)
+      (if (findfile ruta) (vl-file-delete ruta))
+      (vl-file-rename tmp ruta))))
+
+(defun nb:leer-lineas (ruta / f l out)
+  (if (and (findfile ruta) (setq f (nb:abrir ruta "r")))
+    (progn
+      (while (setq l (read-line f)) (setq out (cons l out)))
+      (close f)
+      (reverse out))))
+
+(defun nb:borrar (ruta) (if (findfile ruta) (vl-file-delete ruta)))
+
+;;; ---------------------------------------------------------------------------
+;;;  Texto y JSON (solo escribir: la respuesta llega como AutoLISP)
+;;; ---------------------------------------------------------------------------
+
+(defun nb:unir (lista sep / out)
+  (if lista
+    (progn (setq out (car lista))
+           (foreach x (cdr lista) (setq out (strcat out sep x)))
+           out)
+    ""))
+
+(defun nb:hex4 (n / s)
+  (setq s "")
+  (repeat 4
+    (setq s (strcat (substr "0123456789abcdef" (1+ (rem n 16)) 1) s)
+          n (/ n 16)))
+  s)
+
+(defun nb:jtxt (s / out)
+  (setq out "")
+  (foreach c (vl-string->list (if s s ""))
+    (setq out (strcat out
+                (cond ((= c 34) "\\\"")
+                      ((= c 92) "\\\\")
+                      ((< c 32) " ")
+                      ((< c 127) (chr c))
+                      (T (strcat "\\u" (nb:hex4 c)))))))
+  (strcat "\"" out "\""))
+
+(defun nb:num (x / s)
+  (setq s (rtos x 2 8))
+  (cond ((= (substr s 1 1) ".") (setq s (strcat "0" s)))
+        ((= (substr s 1 2) "-.") (setq s (strcat "-0" (substr s 2)))))
+  s)
+
+(defun nb:jpar (clave valor) (strcat (nb:jtxt clave) ": " valor))
+(defun nb:jnulo (s) (if (and s (/= s "")) (nb:jtxt s) "null"))
+(defun nb:jlista (textos) (strcat "[" (nb:unir (mapcar 'nb:jtxt textos) ", ") "]"))
+(defun nb:jpts (pts)
+  (strcat "[" (nb:unir (mapcar '(lambda (p) (strcat "[" (nb:num (car p)) ", " (nb:num (cadr p)) "]")) pts) ", ") "]"))
+
+(defun nb:hex (h / n c)
+  ;; "00F3" → 243; nil si no son 4 dígitos hexadecimales.
+  (setq n 0)
+  (if (and (= (strlen h) 4)
+           (vl-every '(lambda (c) (setq c (vl-position c '(48 49 50 51 52 53 54 55 56 57 65 66 67 68 69 70)))
+                                  (if c (setq n (+ (* n 16) c)))) (vl-string->list (strcase h))))
+    n))
+
+(defun nb:des-escapar (s / i out cod)
+  ;; Los textos del puente llegan en ASCII con escapes \U+00F3; AutoLISP los guarda tal cual y
+  ;; AutoCAD los convierte al mostrarlos, pero la línea de comandos falla si un escape queda
+  ;; partido entre dos trozos de salida (se ve «cabr\U+00EDa»). Se convierten aquí con chr.
+  (setq out "")
+  (while (setq i (vl-string-search "\\U+" s))
+    (setq cod (nb:hex (substr s (+ i 4) 4))
+          out (strcat out (substr s 1 i) (if cod (chr cod) (substr s (1+ i) 7)))
+          s   (substr s (+ i 8))))
+  (strcat out s))
+
+(defun nb:decir (texto / i)
+  ;; Imprime un texto de varias líneas con un princ por línea (AcCoreConsole muestra solo la
+  ;; última línea de un princ con varias). Convierte los escapes \U+XXXX (ver nb:des-escapar).
+  (setq texto (nb:des-escapar texto))
+  (while (setq i (vl-string-search "\n" texto))
+    (princ (strcat "\n" (substr texto 1 i)))
+    (setq texto (substr texto (+ i 2))))
+  (princ (strcat "\n" texto)))
+
+(defun nb:texto (v)
+  (cond ((null v) "") ((= (type v) 'STR) v) ((= (type v) 'INT) (itoa v))
+        ((= (type v) 'REAL) (rtos v 2 6)) (T (vl-princ-to-string v))))
+
+;;; ---------------------------------------------------------------------------
+;;;  Esperas
+;;; ---------------------------------------------------------------------------
+
+(defun nb:pausa (ms / t0)
+  ;; DELAY deja respirar a AutoCAD; si no está disponible, espera activa acotada.
+  (if (vl-catch-all-error-p (vl-catch-all-apply '(lambda () (command "_.DELAY" ms))))
+    (progn (setq t0 (getvar "MILLISECS"))
+           (while (< 0 (- (+ t0 ms) (getvar "MILLISECS")) (* 2 ms))))))
+
+(defun nb:segundos (cdate / dia hms)
+  ;; CDATE (AAAAMMDD.HHMMSS) → segundos desde el comienzo del mes: basta para comparar.
+  (setq dia (rem (fix cdate) 100)
+        hms (fix (+ (* (- cdate (fix cdate)) 1000000.0) 0.001)))
+  (+ (* dia 86400) (* (/ hms 10000) 3600) (* (rem (/ hms 100) 100) 60) (rem hms 100)))
+
+(defun nb:puente-vivo-p (/ l)
+  ;; El puente escribe su hora en puente.txt cada segundo.
+  (setq l (car (nb:leer-lineas (nb:ruta "puente.txt"))))
+  (and l (< (abs (- (nb:segundos (getvar "CDATE")) (nb:segundos (atof l)))) 10)))
+
+(defun nb:nuevo-id ()
+  (strcat (vl-string-translate "." "-" (rtos (getvar "CDATE") 2 6)) "-"
+          (itoa (rem (abs (getvar "MILLISECS")) 100000))))
+
+;;; ---------------------------------------------------------------------------
+;;;  Pedido al puente y respuesta
+;;; ---------------------------------------------------------------------------
+
+(defun nb:consultar (accion campos / id req res n i vivo)
+  ;; campos: lista de pares JSON ya escritos con nb:jpar. Devuelve T si llegó la respuesta.
+  (if (not (nb:asegurar-carpeta))
+    (progn (princ (strcat "\nNextBrick: no puedo crear la carpeta " (nb:carpeta) ".")) nil)
+    (progn
+      (setq id  (nb:nuevo-id)
+            req (nb:ruta (strcat "req-" id ".json"))
+            res (nb:ruta (strcat "res-" id ".lsp"))
+            vivo (nb:puente-vivo-p))
+      (nb:escribir req
+        (strcat "{"
+          (nb:unir (append (list (nb:jpar "id" (nb:jtxt id))
+                                 (nb:jpar "accion" (nb:jtxt accion))
+                                 (nb:jpar "version_lisp" (nb:jtxt nb:*version*))
+                                 (nb:jpar "dibujo" (nb:jtxt (getvar "DWGNAME"))))
+                           campos)
+                   ", ")
+          "}"))
+      (princ "\nNextBrick: consultando el motor")
+      (if (not vivo) (princ " (el puente no da señales; espero unos segundos)"))
+      (setq n (* 10 (if vivo nb:*espera-s* nb:*espera-sin-puente-s*)) i 0)
+      (while (and (< i n) (not (findfile res)))
+        (nb:pausa 100)
+        (if (= 0 (rem (setq i (1+ i)) 10)) (princ ".")))
+      (if (findfile res)
+        (progn (nb:pausa 30)            ; el puente renombra el archivo entero, pero por si acaso
+               (nb:ejecutar-respuesta res id)
+               (nb:borrar res)
+               T)
+        (progn
+          (nb:borrar req)               ; que el puente no lo atienda tarde
+          (princ "\n")
+          (princ (strcat "\nNextBrick: el motor no respondió en " (itoa (/ n 10)) " s. ¿Está corriendo el puente?"))
+          (princ "\n  En la Terminal:  cd <carpeta del repo>/cad && uv run python autocad/puente.py")
+          (princ (strcat "\n  Carpeta de intercambio: " (nb:carpeta)))
+          nil)))))
+
+(defun nb:literal (x)
+  ;; Un argumento de la respuesta, solo si es un dato: texto, número, nil, T, '(...) o (list ...).
+  (cond ((or (null x) (eq x T) (numberp x) (= (type x) 'STR)) x)
+        ((and (listp x) (eq (car x) 'QUOTE)) (cadr x))
+        ((and (listp x) (eq (car x) 'LIST)) (mapcar 'nb:literal (cdr x)))
+        (T (setq nb:*literal-malo* T) nil)))
+
+(defun nb:ejecutar-respuesta (ruta id / l forma args r malas)
+  (setq nb:*hechas* 0 nb:*fallos* 0 nb:*alternativas* 0 nb:*tipos-fallidos* nil
+        nb:*error-motor* nil malas 0)
+  (foreach l (nb:leer-lineas ruta)
+    (setq l (vl-string-trim " \t\r\n" l))
+    (if (and (/= l "") (/= (substr l 1 1) ";"))
+      (progn
+        (setq forma (vl-catch-all-apply 'read (list l)))
+        (setq nb:*literal-malo* nil)
+        (if (and (not (vl-catch-all-error-p forma)) (listp forma)
+                 (member (car forma) nb:*permitidas*))
+          (setq args (mapcar 'nb:literal (cdr forma))))
+        (if (or (vl-catch-all-error-p forma) (not (listp forma))
+                (not (member (car forma) nb:*permitidas*)) nb:*literal-malo*)
+          (setq malas (1+ malas))
+          (progn
+            (setq r (vl-catch-all-apply (car forma) args))
+            (if (vl-catch-all-error-p r)
+              (setq malas (1+ malas)
+                    nb:*error-lisp* (vl-catch-all-error-message r))))))))
+  (if (> malas 0)
+    (princ (strcat "\nNextBrick: " (itoa malas) " línea(s) de la respuesta no se pudieron aplicar"
+                   (if nb:*error-lisp* (strcat " (" nb:*error-lisp* ")") "") ".")))
+  (if (> nb:*fallos* 0)
+    (princ (strcat "\nNextBrick: AutoCAD rechazó " (itoa nb:*fallos*) " entidad(es): "
+                   (nb:unir (mapcar 'nb:texto nb:*tipos-fallidos*) ", ") ".")))
+  (nb:escribir (nb:ruta (strcat "hecho-" id ".txt"))
+               (if nb:*error-motor*
+                 (strcat "error " nb:*error-motor*)
+                 (strcat "ok " (itoa nb:*hechas*) " " (itoa nb:*fallos*) " "
+                         (itoa nb:*alternativas*) " " (itoa malas))))
+  (null nb:*error-motor*))
+
+;;; ---------------------------------------------------------------------------
+;;;  Funciones que llama la respuesta (lista blanca)
+;;; ---------------------------------------------------------------------------
+
+(defun nb:inicio (id zona)
+  ;; Antes de dibujar: encuadra la zona que ocupará el dibujo y borra lo NB-* anterior (idempotente).
+  ;; El zoom va primero porque después no debe haber más (command ...): así AutoCAD deshace el
+  ;; comando NextBrick entero con un solo U / Cmd+Z (ver nb:comando).
+  (if zona
+    (vl-catch-all-apply
+      '(lambda () (command "_.ZOOM" "_W" (list (car zona) (cadr zona)) (list (caddr zona) (cadddr zona))))))
+  (setq nb:*vivienda* nil)
+  (regapp "NEXTBRICK")                  ; la huella del motor trae su marca de orden (XDATA)
+  (nb:borrar-anterior)
+  T)
+
+(defun nb:capa (nombre color grosor descripcion / e d f)
+  ;; Crea la capa con el color y grosor del motor; si existe, la desbloquea y descongela
+  ;; (para poder borrar y dibujar) y respeta el color que le haya puesto el usuario.
+  (if (setq e (tblobjname "LAYER" nombre))
+    (progn
+      (setq d (entget e) f (cdr (assoc 70 d)))
+      (if (/= 0 (logand f 5))
+        (entmod (subst (cons 70 (logand f (~ 5))) (assoc 70 d) d))))
+    (progn
+      (regapp "AcAecLayerStandard")
+      (entmake (list '(0 . "LAYER") '(100 . "AcDbSymbolTableRecord") '(100 . "AcDbLayerTableRecord")
+                     (cons 2 nombre) '(70 . 0) (cons 62 color) '(6 . "Continuous") (cons 370 grosor)
+                     (list -3 (list "AcAecLayerStandard" '(1000 . "") (cons 1000 descripcion)))))))
+  T)
+
+(defun nb:tabla (lista)
+  ;; Tipo de línea o estilo de texto: solo si no existe (no se pisa el del usuario).
+  (if (not (tblobjname (cdr (assoc 0 lista)) (cdr (assoc 2 lista))))
+    (entmake lista))
+  T)
+
+(defun nb:estilo-cota (lista estilo / e)
+  (if (not (tblobjname "DIMSTYLE" (cdr (assoc 2 lista))))
+    (entmake (append lista (if (setq e (tblobjname "STYLE" estilo)) (list (cons 340 e))))))
+  T)
+
+(defun nb:e (lista etiqueta alternativa / e)
+  ;; Una entidad. Si AutoCAD la rechaza: sin tipo de línea, sin estilo, sin datos extendidos,
+  ;; o su alternativa.
+  (setq e (entmakex lista))
+  (if (and (null e) (assoc 6 lista)) (setq e (entmakex (setq lista (vl-remove (assoc 6 lista) lista)))))
+  (if (and (null e) (assoc 7 lista)) (setq e (entmakex (setq lista (vl-remove (assoc 7 lista) lista)))))
+  (if (and (null e) (assoc -3 lista)) (setq e (entmakex (vl-remove (assoc -3 lista) lista))))
+  (cond
+    (e (setq nb:*hechas* (1+ nb:*hechas*))
+       (if etiqueta (setq nb:*vivienda* (cons e nb:*vivienda*))))
+    (alternativa
+      (foreach a alternativa (if (entmakex a) (setq nb:*hechas* (1+ nb:*hechas*))))
+      (setq nb:*alternativas* (1+ nb:*alternativas*)))
+    (T (setq nb:*fallos* (1+ nb:*fallos*)
+             nb:*tipos-fallidos* (cons (cdr (assoc 0 lista)) nb:*tipos-fallidos*))))
+  T)
+
+(defun nb:fin (info / v)
+  ;; Después de dibujar: guarda el estado, agrupa la casa, unidades, zoom y el veredicto.
+  (setq nb:*resultado* info)
+  (if (cdr (assoc "vit" info))
+    (nb:estado-guardar
+      (mapcar '(lambda (k) (cons k (nb:texto (cdr (assoc k info)))))
+              '("vit" "lote" "regimen" "frente" "nv" "veredicto"))))
+  (nb:agrupar-vivienda)
+  (nb:unidades)
+  (foreach v (cdr (assoc "lineas" info)) (nb:decir v))
+  T)
+
+(defun nb:error (mensaje)
+  (setq nb:*error-motor* mensaje)
+  (nb:decir (strcat "NextBrick: " mensaje))
+  T)
+
+(defun nb:mensaje (mensaje)
+  (nb:decir (strcat "NextBrick: " mensaje))
+  T)
+
+;;; ---------------------------------------------------------------------------
+;;;  Dibujo: borrar, agrupar, unidades, estado
+;;; ---------------------------------------------------------------------------
+
+(defun nb:quitar-grupo (/ d)
+  (setq d (cdr (assoc -1 (dictsearch (namedobjdict) "ACAD_GROUP"))))
+  (if (and d (dictsearch d nb:*grupo*)) (dictremove d nb:*grupo*)))
+
+(defun nb:borrar-anterior (/ ss i e d f)
+  (nb:quitar-grupo)
+  (foreach c nb:*capas*
+    (if (setq e (tblobjname "LAYER" c))
+      (progn (setq d (entget e) f (cdr (assoc 70 d)))
+             (if (/= 0 (logand f 5)) (entmod (subst (cons 70 (logand f (~ 5))) (assoc 70 d) d))))))
+  (if (setq ss (ssget "_X" '((8 . "NB-*") (410 . "Model"))))
+    (progn (setq i 0)
+           (repeat (sslength ss) (entdel (ssname ss i)) (setq i (1+ i))))))
+
+(defun nb:agrupar-vivienda (/ d g)
+  (if nb:*vivienda*
+    (progn
+      (nb:quitar-grupo)
+      (setq d (cdr (assoc -1 (dictsearch (namedobjdict) "ACAD_GROUP"))))
+      (setq g (entmakex (append (list '(0 . "GROUP") '(100 . "AcDbGroup")
+                                      '(300 . "Vivienda NextBrick: muévala entera y escriba NBVERIFICA")
+                                      '(70 . 0) '(71 . 1))
+                                (mapcar '(lambda (e) (cons 340 e)) (reverse nb:*vivienda*)))))
+      (if (and d g) (dictadd d nb:*grupo* g)))))
+
+(defun nb:solo-nextbrick-p ()
+  (null (ssget "_X" '((410 . "Model") (-4 . "<NOT") (8 . "NB-*") (-4 . "NOT>")))))
+
+(defun nb:unidades (/ u)
+  (setq u (getvar "INSUNITS"))
+  (cond ((= u 6))
+        ((nb:solo-nextbrick-p)
+         (setvar "INSUNITS" 6)
+         (princ "\nNextBrick: el dibujo quedó en metros (INSUNITS = 6)."))
+        (T (princ (strcat "\nNextBrick: ojo, este dibujo declara INSUNITS = " (itoa u)
+                          " y NextBrick dibuja en metros (1 unidad = 1 m)."))))
+  T)
+
+(defun nb:estado-guardar (pares / nod xr)
+  (setq nod (namedobjdict))
+  (if (dictsearch nod nb:*diccionario*) (dictremove nod nb:*diccionario*))
+  (setq xr (entmakex (append '((0 . "XRECORD") (100 . "AcDbXrecord"))
+                             (mapcar '(lambda (p) (cons 1 (strcat (car p) "=" (cdr p)))) pares))))
+  (if xr (dictadd nod nb:*diccionario* xr)))
+
+(defun nb:estado (/ d out s p)
+  ;; (("vit" . "...") ("lote" . "...") ("regimen" . "...") ...) o nil
+  (if (setq d (dictsearch (namedobjdict) nb:*diccionario*))
+    (foreach x d
+      (if (and (= (car x) 1) (setq p (vl-string-search "=" (setq s (cdr x)))))
+        (setq out (cons (cons (substr s 1 p) (substr s (+ p 2))) out)))))
+  out)
+
+(defun nb:dato (clave estado / v)
+  (setq v (cdr (assoc clave estado)))
+  (if (and v (/= v "")) v))
+
+;;; ---------------------------------------------------------------------------
+;;;  Leer lo dibujado
+;;; ---------------------------------------------------------------------------
+
+(defun nb:polilineas (capa / ss i e d z pts cerrada arcos out)
+  ;; ((ename cerrada-p puntos-WCS con-arcos-p) ...) de las LWPOLYLINE de una capa del espacio modelo.
+  (if (setq ss (ssget "_X" (list '(0 . "LWPOLYLINE") (cons 8 capa) '(410 . "Model"))))
+    (progn
+      (setq i 0)
+      (repeat (sslength ss)
+        (setq e (ssname ss i) d (entget e) i (1+ i)
+              z (if (assoc 38 d) (cdr (assoc 38 d)) 0.0) pts nil arcos nil)
+        (foreach x d
+          (cond ((= (car x) 10) (setq pts (cons (trans (list (cadr x) (caddr x) z) e 0) pts)))
+                ((and (= (car x) 42) (/= 0.0 (cdr x))) (setq arcos T))))
+        (setq pts (reverse pts)
+              cerrada (= 1 (logand 1 (cdr (assoc 70 d)))))
+        ;; el último vértice repetido sobre el primero también cierra
+        (if (and (> (length pts) 3) (< (distance (car pts) (last pts)) 1e-6))
+          (setq pts (reverse (cdr (reverse pts))) cerrada T))
+        (setq out (cons (list e cerrada pts arcos) out)))))
+  (reverse out))
+
+(defun nb:otras-en-capa (capa / ss)
+  (if (setq ss (ssget "_X" (list (cons 8 capa) '(410 . "Model")
+                                 '(-4 . "<OR") '(0 . "LINE") '(0 . "POLYLINE") '(0 . "ARC") '(-4 . "OR>"))))
+    (sslength ss) 0))
+
+(defun nb:area (pts / a p q)
+  (setq a 0.0 p (last pts))
+  (foreach q pts (setq a (+ a (- (* (car p) (cadr q)) (* (car q) (cadr p)))) p q))
+  (abs (/ a 2.0)))
+
+(defun nb:marcada-p (e)
+  ;; ¿La polilínea es la que dibujó el motor (trae su XDATA)? Mover, girar o reflejar la conserva:
+  ;; así el motor sabe qué fachada tiene ventanas aunque la casa sea un rectángulo.
+  (and (assoc -3 (entget e '("NEXTBRICK"))) T))
+
+(defun nb:leer-huella (avisos-sym / ps cerradas abiertas)
+  ;; Puntos de la huella o nil (con un mensaje claro). Los avisos se agregan a avisos-sym.
+  ;; Deja en nb:*huella-marcada* si la polilínea conserva la marca del motor.
+  (setq nb:*huella-marcada* nil)
+  (setq ps (nb:polilineas "NB-HUELLA")
+        cerradas (vl-remove-if-not 'cadr ps)
+        abiertas (vl-remove-if 'cadr ps))
+  (cond
+    ((and (null ps) (> (nb:otras-en-capa "NB-HUELLA") 0))
+     (princ "\nNextBrick: en NB-HUELLA hay líneas o polilíneas antiguas, no una polilínea (LWPOLYLINE).")
+     (princ "\n  Únalas en una sola con JUNTAR (JOIN) o PEDIT > Juntar, ciérrela y repita.")
+     nil)
+    ((null ps)
+     (princ "\nNextBrick: no encuentro la vivienda: no hay ninguna polilínea en la capa NB-HUELLA.")
+     (princ "\n  Use NBMEJOR para que el motor la vuelva a poner, o NBDIBUJA para empezar de nuevo.")
+     nil)
+    ((> (length cerradas) 1)
+     (princ (strcat "\nNextBrick: hay " (itoa (length cerradas))
+                    " polilíneas cerradas en NB-HUELLA y debe haber una sola (¿se copió la casa?)."))
+     (princ "\n  Borre las que sobran (o cámbielas de capa) y repita.")
+     nil)
+    ((null cerradas)
+     (princ "\nNextBrick: la polilínea de NB-HUELLA está abierta. Ciérrela (PEDIT > Cerrar, o en")
+     (princ "\n  Propiedades: Cerrada = Sí) y repita.")
+     nil)
+    ((< (length (caddr (car cerradas))) 3)
+     (princ "\nNextBrick: la huella tiene menos de 3 vértices: no es una superficie.")
+     nil)
+    ((< (nb:area (caddr (car cerradas))) 1e-6)
+     (princ "\nNextBrick: la huella no tiene superficie (sus vértices están en línea).")
+     nil)
+    (T
+     (if abiertas
+       (set avisos-sym (cons (strcat "En NB-HUELLA hay " (itoa (length abiertas))
+                                     " polilínea(s) abierta(s) además de la casa: se ignoraron.")
+                             (eval avisos-sym))))
+     (if (cadddr (car cerradas))
+       (set avisos-sym (cons "La huella tiene arcos: se usaron sus cuerdas." (eval avisos-sym))))
+     (setq nb:*huella-marcada* (nb:marcada-p (car (car cerradas))))
+     (caddr (car cerradas)))))
+
+(defun nb:leer-lote (avisos-sym / cerradas mayor)
+  (setq cerradas (vl-remove-if-not 'cadr (nb:polilineas "NB-LOTE")))
+  (cond
+    ((null cerradas)
+     (princ "\nNextBrick: no encuentro el lote: no hay una polilínea cerrada en la capa NB-LOTE.")
+     (princ "\n  Use NBDIBUJA (o NBLOTE) para dibujarlo de nuevo.")
+     nil)
+    (T
+     (setq mayor (car cerradas))
+     (foreach c (cdr cerradas) (if (> (nb:area (caddr c)) (nb:area (caddr mayor))) (setq mayor c)))
+     (if (cdr cerradas)
+       (set avisos-sym (cons (strcat "En NB-LOTE hay " (itoa (length cerradas))
+                                     " polilíneas cerradas: se usó la de mayor área.")
+                             (eval avisos-sym))))
+     (caddr mayor))))
+
+;;; ---------------------------------------------------------------------------
+;;;  Catálogo (lo escribe el puente en catalogo.lsp) y preguntas
+;;; ---------------------------------------------------------------------------
+
+(defun nb:catalogo (tipo / out x)
+  ;; (("id" "descripción") ...) de tipo "vit" o "lote"
+  (foreach l (nb:leer-lineas (nb:ruta "catalogo.lsp"))
+    (setq x (vl-catch-all-apply 'read (list l)))
+    (if (and (not (vl-catch-all-error-p x)) (listp x) (equal (car x) tipo))
+      (setq out (cons (cdr x) out))))
+  (reverse out))
+
+(defun nb:elegir (que opciones defecto / i r n)
+  ;; Lista numerada en la línea de comandos; Enter = el valor por defecto.
+  (if (null opciones)
+    (progn
+      (princ (strcat "\nNo tengo la lista de " que " (el puente aún no escribe catalogo.lsp)."))
+      (setq r (getstring (strcat "\nEscriba el id de " que (if defecto (strcat " <" defecto ">") "") ": ")))
+      (if (= r "") defecto r))
+    (progn
+      (princ (strcat "\n" (strcase que) " disponibles:"))
+      (setq i 0)
+      (foreach o opciones
+        (princ (strcat "\n  " (itoa (setq i (1+ i))) ". " (car o) "   " (nb:des-escapar (cadr o)))))
+      (if (not (assoc defecto opciones)) (setq defecto (car (car opciones))))
+      (setq r (getstring (strcat "\nNúmero o id de " que " <" defecto ">: ")))
+      (cond ((= r "") defecto)
+            ((and (> (setq n (atoi r)) 0) (<= n (length opciones))) (car (nth (1- n) opciones)))
+            ((assoc r opciones) r)
+            (T (princ (strcat "\nNextBrick: «" r "» no está en la lista.")) nil)))))
+
+(defun nb:pedir-regimen (defecto / r)
+  (initget "General Art629")
+  (setq r (getkword (strcat "\nRégimen [General/Art629 (densificación predial)] <"
+                            (if (= defecto "art_6_2_9") "Art629" "General") ">: ")))
+  (cond ((null r) (if defecto defecto "general"))
+        ((= r "Art629") "art_6_2_9")
+        (T "general")))
+
+;;; ---------------------------------------------------------------------------
+;;;  Acciones
+;;; ---------------------------------------------------------------------------
+
+(defun nb:pedir-dibujo (accion vit lote regimen extra)
+  (if (and vit lote)
+    (nb:consultar accion
+      (append (list (nb:jpar "vit" (nb:jtxt vit)) (nb:jpar "lote" (nb:jtxt lote))
+                    (nb:jpar "regimen" (nb:jtxt (if regimen regimen "general"))))
+              extra))))
+
+(defun nb:huella-opcional (/ ps c)
+  ;; La huella actual si hay exactamente una cerrada (para informar cuánto se movió), si no nil.
+  (setq c (vl-remove-if-not 'cadr (nb:polilineas "NB-HUELLA")))
+  (if (= (length c) 1) (caddr (car c))))
+
+(defun nb:verificar (regimen / est avisos hu lo vit lote fr)
+  ;; Lee la huella y el lote dibujados y los manda al motor tal como están.
+  (setq est (nb:estado) avisos nil)
+  (if (and (setq hu (nb:leer-huella 'avisos)) (setq lo (nb:leer-lote 'avisos)))
+    (progn
+      (setq vit (nb:dato "vit" est) lote (nb:dato "lote" est) fr (nb:dato "frente" est))
+      (if (not (and vit lote))
+        (princ "\nNextBrick: este dibujo no trae la VIT y el lote guardados; el motor los deduce del lote dibujado."))
+      (foreach a (reverse avisos) (princ (strcat "\nNextBrick: aviso: " a)))
+      (nb:consultar "verificar"
+        (append (nb:extra-pendiente) (list (nb:jpar "vit" (nb:jnulo vit)) (nb:jpar "lote" (nb:jnulo lote))
+              (nb:jpar "regimen" (nb:jtxt (cond (regimen) ((nb:dato "regimen" est)) (T "general"))))
+              (nb:jpar "frente_arista" (if fr fr "null"))
+              (nb:jpar "lote_poligono" (nb:jpts lo))
+              (nb:jpar "huella" (nb:jpts hu))
+              (nb:jpar "huella_marcada" (if nb:*huella-marcada* "true" "false"))
+              (nb:jpar "avisos_cad" (nb:jlista (reverse avisos)))))))))
+
+(defun nb:dibujar-interactivo (/ est p vit lote reg)
+  (setq est (nb:estado) p (nb:pendiente-leer))
+  (if (and p (= (car p) "dibujar"))
+    (progn (princ (strcat "\nNextBrick: pedido pendiente del agente: " (nth 2 p) " en " (nth 3 p) "."))
+           (nb:pendiente-ejecutar p))
+    (if (and (setq vit (nb:elegir "VIT" (nb:catalogo "vit") (nb:dato "vit" est)))
+             (setq lote (nb:elegir "lote" (nb:catalogo "lote") (nb:dato "lote" est))))
+      (progn
+        (setq reg (nb:pedir-regimen (nb:dato "regimen" est)))
+        (nb:pedir-dibujo "dibujar" vit lote reg nil)))))
+
+(defun nb:sin-estado ()
+  (princ "\nNextBrick: este dibujo todavía no tiene una vivienda de NextBrick. Use NBDIBUJA."))
+
+;;; ---------------------------------------------------------------------------
+;;;  Pedidos pendientes del agente (MCP): pendiente.lsp, una lista de datos
+;;; ---------------------------------------------------------------------------
+
+(defun nb:pendiente-leer (/ l x)
+  (setq l (car (nb:leer-lineas (nb:ruta "pendiente.lsp"))))
+  (if l (setq x (vl-catch-all-apply 'read (list l))))
+  (if (and x (not (vl-catch-all-error-p x)) (listp x) (= (type (car x)) 'STR)) x))
+
+(defun nb:pendiente-ejecutar (p / accion)
+  ;; p = ("dibujar" "<id>" vit lote regimen) | ("verificar" "<id>") | ("mejor" "<id>") | ("leer" "<id>")
+  (nb:borrar (nb:ruta "pendiente.lsp"))
+  (setq accion (car p) nb:*pendiente-id* (cadr p))
+  (cond
+    ((= accion "dibujar") (nb:pedir-dibujo "dibujar" (nth 2 p) (nth 3 p) (nth 4 p) (nb:extra-pendiente)))
+    ((= accion "verificar") (nb:verificar nil))
+    ((= accion "mejor") (nb:mejor))
+    ((= accion "leer") (nb:leer-para-agente))
+    (T (princ (strcat "\nNextBrick: pedido pendiente desconocido: " (nb:texto accion)))))
+  (setq nb:*pendiente-id* nil))
+
+(defun nb:extra-pendiente ()
+  (if nb:*pendiente-id* (list (nb:jpar "pendiente" (nb:jtxt nb:*pendiente-id*)))))
+
+(defun nb:leer-para-agente (/ avisos hu lo est)
+  (setq est (nb:estado) avisos nil hu (nb:leer-huella 'avisos) lo (nb:leer-lote 'avisos))
+  (nb:consultar "leer"
+    (append (nb:extra-pendiente) (list (nb:jpar "vit" (nb:jnulo (nb:dato "vit" est))) (nb:jpar "lote" (nb:jnulo (nb:dato "lote" est)))
+          (nb:jpar "regimen" (nb:jnulo (nb:dato "regimen" est)))
+          (nb:jpar "lote_poligono" (if lo (nb:jpts lo) "null"))
+          (nb:jpar "huella" (if hu (nb:jpts hu) "null"))
+          (nb:jpar "avisos_cad" (nb:jlista (reverse avisos)))))))
+
+;;; ---------------------------------------------------------------------------
+;;;  Envoltura de comando: eco, espacio modelo, DESHACER, errores en castellano
+;;; ---------------------------------------------------------------------------
+
+(defun nb:deshacer-inicio ()
+  ;; Un comando NextBrick = un paso de deshacer.
+  ;; - Con DESHACER Auto activo (lo normal), AutoCAD ya deshace un comando LISP entero con un U, salvo
+  ;;   lo que quede antes de un (command ...) interno: por eso las esperas (DELAY) y el zoom van antes
+  ;;   de tocar el dibujo y después solo hay entmake/entdel/setvar. Aquí UNDO Inicio/Fin no sirve: el
+  ;;   Fin cierra el grupo automático del propio comando DESHACER y el nuestro queda abierto («Para
+  ;;   retroceder aún más, utilice DESHACER FIN»; probado en AcCoreConsole 2027 para Mac).
+  ;; - Con DESHACER Auto desactivado, UNDO Inicio/Fin sí agrupa: se usa.
+  (setq nb:*undo* nil)
+  (if (and (= 1 (logand 1 (getvar "UNDOCTL"))) (= 0 (logand 4 (getvar "UNDOCTL"))))
+    (if (not (vl-catch-all-error-p (vl-catch-all-apply '(lambda () (command "_.UNDO" "_BE")))))
+      (setq nb:*undo* T))))
+
+(defun nb:deshacer-fin ()
+  (if nb:*undo* (vl-catch-all-apply '(lambda () (command "_.UNDO" "_E"))))
+  (setq nb:*undo* nil))
+
+(defun nb:cancelado-p (msg)
+  (and msg (wcmatch (strcase msg) "*CANCEL*,*QUIT*,*EXIT*,*BREAK*,*SALIR*,*ABANDON*")))
+
+(defun nb:comando (fn / *error* eco r)
+  (setq eco (getvar "CMDECHO"))
+  (defun *error* (msg)
+    (nb:deshacer-fin)
+    (setvar "CMDECHO" eco)
+    (if (not (nb:cancelado-p msg)) (princ (strcat "\nNextBrick: algo falló: " msg)))
+    (princ))
+  (setvar "CMDECHO" 0)
+  (if (= (getvar "TILEMODE") 0) (setvar "TILEMODE" 1))   ; se dibuja en el espacio modelo
+  (nb:deshacer-inicio)
+  (setq r (vl-catch-all-apply fn nil))
+  (nb:deshacer-fin)
+  (setvar "CMDECHO" eco)
+  (if (vl-catch-all-error-p r)
+    (if (nb:cancelado-p (vl-catch-all-error-message r))
+      (princ "\nNextBrick: cancelado.")
+      (princ (strcat "\nNextBrick: algo falló: " (vl-catch-all-error-message r)
+                     ". Si quedó algo a medias, U (o Cmd+Z) lo deshace."))))
+  (princ))
+
+;;; ---------------------------------------------------------------------------
+;;;  Comandos
+;;; ---------------------------------------------------------------------------
+
+(defun c:NBDIBUJA () (nb:comando 'nb:dibujar-interactivo))
+
+(defun c:NBVERIFICA () (nb:comando '(lambda () (nb:verificar nil))))
+
+(defun c:NBREGIMEN ()
+  (nb:comando
+    '(lambda (/ est nuevo)
+       (setq est (nb:estado))
+       (if (null (nb:dato "vit" est))
+         (nb:sin-estado)
+         (progn
+           (setq nuevo (if (= (nb:dato "regimen" est) "art_6_2_9") "general" "art_6_2_9"))
+           (princ (strcat "\nNextBrick: régimen → "
+                          (if (= nuevo "general") "norma general (plan regulador + OGUC)"
+                                                  "densificación predial (OGUC art. 6.2.9)")))
+           (if (nb:huella-opcional)
+             (nb:verificar nuevo)
+             (nb:pedir-dibujo "dibujar" (nb:dato "vit" est) (nb:dato "lote" est) nuevo nil)))))))
+
+(defun c:NBLOTE ()
+  (nb:comando
+    '(lambda (/ est vit lote)
+       (setq est (nb:estado))
+       (if (and (setq vit (cond ((nb:dato "vit" est)) (T (car (car (nb:catalogo "vit"))))))
+                (setq lote (nb:elegir "lote" (nb:catalogo "lote") (nb:dato "lote" est))))
+         (nb:pedir-dibujo "dibujar" vit lote (nb:dato "regimen" est) nil)))))
+
+(defun c:NBVIT ()
+  (nb:comando
+    '(lambda (/ est vit lote)
+       (setq est (nb:estado))
+       (if (and (setq vit (nb:elegir "VIT" (nb:catalogo "vit") (nb:dato "vit" est)))
+                (setq lote (cond ((nb:dato "lote" est)) (T (nb:elegir "lote" (nb:catalogo "lote") nil)))))
+         (nb:pedir-dibujo "dibujar" vit lote (nb:dato "regimen" est) nil)))))
+
+(defun nb:mejor (/ est hu)
+  (setq est (nb:estado))
+  (if (null (nb:dato "vit" est))
+    (nb:sin-estado)
+    (progn
+      (setq hu (nb:huella-opcional))
+      (nb:pedir-dibujo "mejor" (nb:dato "vit" est) (nb:dato "lote" est) (nb:dato "regimen" est)
+                       (append (if hu (list (nb:jpar "huella" (nb:jpts hu)))) (nb:extra-pendiente))))))
+
+(defun c:NBMEJOR () (nb:comando 'nb:mejor))
+
+(defun c:NBRUN ()
+  (nb:comando
+    '(lambda (/ p)
+       (if (setq p (nb:pendiente-leer))
+         (progn (princ (strcat "\nNextBrick: pedido del agente: " (car p) "."))
+                (nb:pendiente-ejecutar p))
+         (princ "\nNextBrick: no hay pedidos pendientes del agente.")))))
+
+(defun c:NBAYUDA ()
+  (foreach l
+    (list
+      ""
+      (strcat "NextBrick · VIT en el lote · nextbrick.lsp " nb:*version*)
+      "  NBDIBUJA    elige VIT, lote y régimen; el motor pone la casa y dibuja todo"
+      "  NBVERIFICA  mueva o gire la casa (capa NB-HUELLA) y verifique dónde quedó"
+      "  NBREGIMEN   cambia entre norma general y art. 6.2.9 y vuelve a verificar"
+      "  NBLOTE      otro lote de la lista (misma VIT)"
+      "  NBVIT       otra VIT de la lista (mismo lote)"
+      "  NBMEJOR     el motor busca la mejor posición válida y mueve la casa allí"
+      "  NBRUN       ejecuta el pedido pendiente de un agente (MCP)"
+      "  NBAYUDA     esta ayuda"
+      "Rojo (capa NB-FALLA) = lo que no cumple. Cmd+Z deshace un comando NextBrick entero."
+      (strcat "Carpeta del puente: " (nb:carpeta)
+              (if (nb:puente-vivo-p) "  (puente: corriendo)" "  (puente: sin señales)")))
+    (princ (strcat "\n" l)))
+  (princ))
+
+;;; ---------------------------------------------------------------------------
+;;;  Al cargar
+;;; ---------------------------------------------------------------------------
+
+(if (nb:asegurar-carpeta)
+  (nb:escribir (nb:ruta "lisp.txt")
+               (strcat "nextbrick.lsp " nb:*version* " cargado en " (getvar "DWGNAME")
+                       " " (rtos (getvar "CDATE") 2 6))))
+(princ (strcat "\nNextBrick " nb:*version* " cargado. Escriba NBAYUDA para ver los comandos ("
+               (if (nb:puente-vivo-p) "puente corriendo" "el puente aún no da señales") ")."))
+(princ)

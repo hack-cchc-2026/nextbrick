@@ -1,0 +1,2117 @@
+{
+  "version": "2026-12-18",
+  "descripcion": "Fichas de complementación de la VIT en el lote: fundación, paquete térmico y conexión sanitaria. Cada alternativa trae su fuente verificada. Las alternativas son ilustrativas, no un cálculo del proyecto: el agente no decide, decide el arquitecto o el mandante.",
+  "convenciones": {
+    "codigo_nb": "NB-SISTEMA-MATERIAL-DIMENSIÓN, con códigos provisorios. DIMENSIÓN en mm (espesor o diámetro) o 000 si no aplica. Sistemas usados: FUN fundaciones, MOV movimiento de tierras, HOR hormigón, TER térmico, VEN ventanas, OBR obras provisorias, APT agua potable, ALC alcantarillado, AGR aguas grises.",
+    "unidades": [
+      "m",
+      "m2",
+      "m3",
+      "un",
+      "kg",
+      "gl"
+    ],
+    "aplica_si": "Condiciones sobre datos del lote; cada clave lista los valores con que la alternativa aplica. Varias claves se combinan con Y.",
+    "aplica_si_campos_lote": {
+      "zona_termica_lote": "zona térmica del lote (letra A–I, NCh1079:2019)",
+      "suelo_tipo_lote": "lote.suelo.tipo (clase A–F del DS 61/2011)",
+      "alcantarillado_red_lote": "lote.sanitario.alcantarillado_red",
+      "agua_potable_red_lote": "lote.sanitario.agua_potable_red"
+    },
+    "partidas_aplica_zonas": "Si una partida trae «aplica_zonas», solo corre para esas zonas térmicas (el espesor cambia según la zona).",
+    "gana_eje_extra": "Se usa «agua_en_uso» para la ficha sanitaria; no está en la lista de ESQUEMAS.md (energia_en_uso, carbono_incorporado, plazo, riesgo).",
+    "precios": "Sin precios: los pone el paso 04 con el código NextBrick y la región."
+  },
+  "fichas": [
+    {
+      "id": "fundacion",
+      "titulo": "Fundación",
+      "se_gatilla_si": "Siempre se revisa: la fundación tipo de la VIT debe verificarse con el estudio de suelos del lote. Agrega obras cuando el suelo del lote es de peor clase que el supuesto en la aprobación de la VIT (clases A a F del DS 61, donde E y F exigen estudios especiales), o cuando el estudio de suelos indica que el terreno no soporta la fundación tipo. Esta VIT se aprobó para suelo D y zona sísmica 3 (la de mayor exigencia), así que en la práctica se gatilla con suelos E o F o cuando el estudio de suelos muestra problemas de soporte o asentamientos. Que un suelo mejor (A a C) quede cubierto por el cálculo para D es lo esperable, pero debe confirmarlo el ingeniero calculista.",
+      "se_gatilla_si_regla": {
+        "suelo_tipo_lote_peor_que_aprobacion": true,
+        "orden_suelos_de_mejor_a_peor": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "suelo_tipo_lote": [
+          "E",
+          "F"
+        ],
+        "zona_sismica_lote_mayor_que_aprobacion": true,
+        "nota": "Si la aprobación de la VIT no informa tipo de suelo (dato nulo), la ficha se muestra igual: la revisión con el estudio de suelos es obligatoria."
+      },
+      "fuente_gatillo": {
+        "texto": "Res. Ex. 59, punto 3.2 «Revisión de antecedentes técnicos en Serviu» (p. 25): «4. Estudio de Suelos respectivo. 5. Que el diseño de fundaciones tipo es adecuado al terreno y emplazamiento definitivo.»",
+        "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/03/Resolucion-EX-N-59_MOD-596_MOD-190.pdf"
+      },
+      "base": {
+        "titulo": "Fundación tipo de la VIT, verificada con el estudio de suelos del lote",
+        "descripcion": "La VIT se aprueba sin terreno, con una fundación tipo calculada para un tipo de suelo y una zona sísmica supuestos. Al emplazarla, un ingeniero civil revisa el estudio de suelos del lote. Si el suelo calza con lo supuesto, la fundación tipo se mantiene. Si no, se agregan «obras adicionales». El oficio de aprobación de esta VIT supone «Suelo Tipo D - Zona Sísmica 3»; no dice qué tipo de fundación usa.",
+        "suelo_tipo_aprobacion": "D",
+        "zona_sismica_aprobacion": 3,
+        "fundacion_tipo_aprobacion": null,
+        "nota_aprobacion": "Suelo y zona sísmica según el ORD. N° 2105 de 2023. El oficio no informa el tipo de fundación (la Res. 59, 5.4, lo pide como mínimo): debe tomarse del expediente aprobado.",
+        "fuentes": [
+          {
+            "texto": "Minvu-DITEC, ORD. N° 2105 de 06-12-2023, aprueba la «VIT DS49_BAUMAX_MINICONDOMINIO 3 PISOS» (código 00 – DITEC – BAUMAX– 01 – 56.42), publicado en la ficha VIT N° 14 del Minvu: «Zona Térmica para la cual se desarrolló: A - B - C - D»; «Clasificación de Suelo y Zona Sísmica Suelo Tipo D - Zona Sísmica 3»; «Terminaciones: Hormigón a la vista, Smart Panel pintado al exterior, placas de yeso cartón y fibrocemento.»",
+            "url": "https://www.minvu.gob.cl/wp-content/uploads/2025/10/14-Ficha-Baumax-departamento-pequeno-condominio-2025.pdf"
+          },
+          {
+            "texto": "Res. Ex. 59 (V. y U.) de 2023, texto refundido, 5.3.2 «Proyecto de Estructuras» (departamentos): «Será evaluado con soluciones de fundación tipo en base a criterios claramente especificados por el proyectista, los que deberán verificarse con los antecedentes geotécnicos correspondientes al momento de definirse el emplazamiento definitivo de la vivienda.»",
+            "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/03/Resolucion-EX-N-59_MOD-596_MOD-190.pdf"
+          },
+          {
+            "texto": "Res. Ex. 59, punto 3.2 «Revisión de antecedentes técnicos en Serviu» (p. 25): «4. Estudio de Suelos respectivo. 5. Que el diseño de fundaciones tipo es adecuado al terreno y emplazamiento definitivo.»",
+            "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/03/Resolucion-EX-N-59_MOD-596_MOD-190.pdf"
+          },
+          {
+            "texto": "OGUC art. 5.1.6 (texto según D. 28, D.O. 23-01-2026), para proyectos tipo: «se deberá incluir un informe de un ingeniero civil sobre la calidad del subsuelo del predio que permita asegurar la estabilidad del proyecto tipo, incluyendo, de ser necesario, el proyecto con las obras adicionales.»",
+            "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201"
+          },
+          {
+            "texto": "Minvu, «Cuadernillo Vivienda Industrializada» (dic. 2025), p. 32, sobre las VIT: «Se diseñan sin un terreno conocido, asumiendo un tipo de suelo, zona sísmica y térmica.»",
+            "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/01/Cuadernillo-Vivienda-Industrializada-2025-.pdf"
+          },
+          {
+            "texto": "NCh433:2026, 7.1.2 (p. 48): «Se debe comprobar que las fundaciones tengan un comportamiento satisfactorio tanto ante la acción de cargas estáticas como ante la acción de cargas sísmicas, verificando que la presión de contacto entre el suelo y la fundación sea tal que las deformaciones inducidas sean aceptables para la estructura.» (Visor gratuito Minvu de normas técnicas; reproducción de tablas restringida por convenio Minvu-INN.)",
+            "url": "https://normastecnicas-api.minvu.cl/uploads/images/nch433-dise-o-s-smico-de-edificios/page.53.png"
+          }
+        ]
+      },
+      "lo_que_agrega_el_lote": {
+        "descripcion": "Un estudio de mecánica de suelos del lote, con la clase sísmica del suelo según el DS 61: la velocidad de ondas de corte (Vs30) medida en terreno es obligatoria, y si el suelo cabe en dos clases se usa la más desfavorable. Con ese estudio, el informe de un ingeniero civil confirma la fundación tipo o define las obras adicionales.",
+        "items": [
+          {
+            "id": "estudio_suelos",
+            "texto": "Estudio de mecánica de suelos con clasificación sísmica del DS 61 (medición de Vs en terreno).",
+            "partidas_nb": [
+              {
+                "codigo_nb": "NB-EST-EMS-000",
+                "unidad": "gl",
+                "cantidad_por": "un_lote"
+              }
+            ],
+            "fuente": {
+              "texto": "DS 61/2011, art. 7: «A partir del tercer año de vigencia de este decreto la medición de Vs in-situ será obligatoria.» Art. 6, observación: «Cuando la información sobre el suelo de fundación permita clasificarlo dentro de dos o más tipos de suelo, se debe optar por Clasificación Sísmica que resulte en el caso más desfavorable.»",
+              "url": "https://www.bcn.cl/leychile/navegar?idNorma=1034101"
+            }
+          },
+          {
+            "id": "informe_ingeniero",
+            "texto": "Informe de un ingeniero civil sobre la calidad del subsuelo y, si hace falta, proyecto de obras adicionales.",
+            "partidas_nb": [
+              {
+                "codigo_nb": "NB-EST-ICAL-000",
+                "unidad": "gl",
+                "cantidad_por": "un_lote"
+              }
+            ],
+            "fuente": {
+              "texto": "OGUC art. 5.1.6 (texto según D. 28, D.O. 23-01-2026), para proyectos tipo: «se deberá incluir un informe de un ingeniero civil sobre la calidad del subsuelo del predio que permita asegurar la estabilidad del proyecto tipo, incluyendo, de ser necesario, el proyecto con las obras adicionales.»",
+              "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201"
+            }
+          }
+        ],
+        "fuentes": [
+          {
+            "texto": "DS 61/2011 MINVU, art. 6, «Tabla. Clasificación sísmica del terreno de fundación» (Vs30 en m/s): A «Roca, suelo cementado» ≥ 900; B «Roca blanda o fracturada, suelo muy denso o muy firme» ≥ 500; C «Suelo denso o firme» ≥ 350; D «Suelo medianamente denso, o firme» ≥ 180; E «Suelo de compacidad, o consistencia mediana» < 180; F «Suelos Especiales».",
+            "url": "https://nuevo.leychile.cl/servicios/Navegar/imagen/JPG/22903.jpg"
+          },
+          {
+            "texto": "DS 61/2011, art. 7: «A partir del tercer año de vigencia de este decreto la medición de Vs in-situ será obligatoria.» Art. 6, observación: «Cuando la información sobre el suelo de fundación permita clasificarlo dentro de dos o más tipos de suelo, se debe optar por Clasificación Sísmica que resulte en el caso más desfavorable.»",
+            "url": "https://www.bcn.cl/leychile/navegar?idNorma=1034101"
+          },
+          {
+            "texto": "DS 61/2011, art. 6: «Se consideran Suelos Especiales (Tipo F) aquellos que presentan singularidades en su comportamiento mecánico y por tanto requieren estudios geotécnicos especiales. Como ejemplo se pueden citar: suelos licuables, suelos colapsables, suelos orgánicos, suelos sensitivos, turba, entre otros.» Art. 13.2: «Para los suelos clasificados como Tipo E se requiere un estudio especial, en el cual se establezca el espectro de desplazamiento elástico.»",
+            "url": "https://www.bcn.cl/leychile/navegar?idNorma=1034101"
+          },
+          {
+            "texto": "OGUC art. 5.1.6 (texto según D. 28, D.O. 23-01-2026), para proyectos tipo: «se deberá incluir un informe de un ingeniero civil sobre la calidad del subsuelo del predio que permita asegurar la estabilidad del proyecto tipo, incluyendo, de ser necesario, el proyecto con las obras adicionales.»",
+            "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201"
+          }
+        ]
+      },
+      "nota_alternativas": "Mejorar el suelo, la losa de fundación y los pilotes responden al suelo y pueden combinarse (por ejemplo, relleno estructural con losa); el ingeniero define cuál o cuáles. El hormigón con menos clínker no cambia el tipo de fundación: se aplica al hormigón de la fundación que se elija. No encontramos una fuente que asocie el tipo de fundación a la zona sísmica: la zona cambia la demanda sísmica que calcula el ingeniero, no el tipo de fundación. Por eso «aplica_si» usa solo la clase de suelo del DS 61, y la zona sísmica queda como gatillo de revisión estructural.",
+      "alternativas_excluyentes": [],
+      "alternativas": [
+        {
+          "id": "mejoramiento_suelo",
+          "titulo": "Mejorar o reemplazar el suelo bajo la fundación",
+          "tipo": "suelo",
+          "mas_verde": false,
+          "que_cambia": "Se saca el suelo de mala calidad bajo las fundaciones y se reemplaza por un relleno controlado (relleno estructural compactado), puesto en capas delgadas y compactado hasta la densidad que pide la norma del DS 49. La fundación tipo puede mantenerse apoyada sobre ese relleno, si el ingeniero lo valida.",
+          "gana": {
+            "eje": "riesgo",
+            "texto": "La fundación se apoya en un suelo de propiedades conocidas y controladas, no en el terreno natural deficiente. Es la regla por defecto del itemizado técnico del DS 49 cuando las fundaciones no pueden apoyarse en el suelo existente.",
+            "orden_de_magnitud": null
+          },
+          "cuesta": {
+            "texto": "Excavación y retiro del suelo malo, material de relleno y compactación en capas de no más de 20 cm hasta 95 % de la densidad máxima (Proctor modificado) o 80 % de la densidad relativa, con ensayos de densidad. Lo especifica el ingeniero de suelos. En proyectos DS 49, el subsidio de habilitación puede pagar estas obras (tope 150 UF por familia). En suelos tipo F, mejorar el suelo ayuda a la capacidad de soporte, pero según la NCh433:2026 el sitio sigue clasificado como tipo F.",
+            "especialidades": [
+              "mecánica de suelos",
+              "laboratorio de ensayes (densidades)",
+              "cálculo estructural (validar la fundación sobre el relleno)"
+            ],
+            "partidas_nb": [
+              {
+                "codigo_nb": "NB-MOV-EXC-000",
+                "unidad": "m3",
+                "cantidad_por": "m3_excavacion"
+              },
+              {
+                "codigo_nb": "NB-MOV-REL-000",
+                "unidad": "m3",
+                "cantidad_por": "m3_relleno"
+              },
+              {
+                "codigo_nb": "NB-MOV-ENS-000",
+                "unidad": "un",
+                "cantidad_por": "un_ensayo"
+              }
+            ]
+          },
+          "fuente": {
+            "texto": "Itemizado Técnico de Construcción DS 49 (Res. Ex. 6.624 V. y U., 2016, con el texto que fijó la Res. Ex. 7.713 de 2017, que el ORD. N° 2105 declara aplicable a esta VIT), 2.1.2 «Rellenos»: «En caso de que las fundaciones no puedan apoyarse directamente sobre suelo existente, los rellenos estarán compuestos por estabilizado uniforme, por suelo natural previamente evaluado por los ensayos de Densidad Máxima Compactada Seca, Proctor Modificado (DMCS) […] o bien a través de la Densidad Relativa (DR) […].» «El material de relleno se depositará en capas de espesor suelto no superior a 20 cm, compactando cada capa a una densidad mínima del 95% de la DMCS o bien un 80% de la DR, según corresponda.»",
+            "url": "https://www.bcn.cl/leychile/navegar?idNorma=1095820"
+          },
+          "fuentes_adicionales": [
+            {
+              "texto": "DS 49/2011 (V. y U.), art. 35 h) «Subsidio de Habilitación»: «podrá destinarse al pago de obras de mejoramiento estructural del suelo, rellenos estructurales compactados, muros de contención, […] pilotajes profundos u otro tipo de fundaciones especiales […]»; el monto «no podrá exceder las 150 Unidades de Fomento por cada familia». Letra b: «Pilotajes profundos u otro tipo de fundaciones especiales: Cuando el proyecto justifique la ejecución de fundaciones especiales, según estudio de mecánica de suelos y proyecto de ingeniería estructural […]».",
+              "url": "https://www.bcn.cl/leychile/navegar?idNorma=1039424"
+            },
+            {
+              "texto": "Minvu/DITEC 2025, «Recomendaciones para evaluación, habilitación y edificación en suelos licuables», 9.6 (p. 197): «El método de reemplazo consiste simplemente en sustituir el suelo licuable por uno no licuable», «principalmente utilizado en estructuras más pequeñas como viviendas unifamiliares de uno o dos pisos.»",
+              "url": "https://www.minvu.gob.cl/wp-content/uploads/2025/10/Manual-Estudio-de-Suelos-Licuables.pdf"
+            },
+            {
+              "texto": "NCh433:2026, 4.2.1.2 (p. 8): «La clasificación del sitio post mejoramiento se debe mantener como Tipo F y debe quedar documentado, de la misma manera que el procedimiento de mejoramiento realizado.»",
+              "url": "https://normastecnicas-api.minvu.cl/uploads/images/nch433-dise-o-s-smico-de-edificios/page.13.png"
+            }
+          ],
+          "aplica_si": {
+            "suelo_tipo_lote": [
+              "D",
+              "E",
+              "F"
+            ]
+          },
+          "aplica_si_nota": "También procede en cualquier clase de suelo si el estudio de suelos indica que la fundación no puede apoyarse en el terreno natural."
+        },
+        {
+          "id": "losa_fundacion",
+          "titulo": "Losa de fundación bajo todo el edificio",
+          "tipo": "fundacion",
+          "mas_verde": false,
+          "que_cambia": "En vez de las fundaciones tipo (cimientos bajo los muros), el edificio se apoya en una losa de hormigón armado bajo toda su planta, que reparte las cargas sobre una superficie mayor.",
+          "gana": {
+            "eje": "riesgo",
+            "texto": "Controla los asentamientos diferenciales (que una parte del edificio baje más que otra) en suelos no homogéneos, compresibles o de poca capacidad de soporte, y baja la presión sobre el terreno. También ayuda cuando el agua subterránea está cerca.",
+            "orden_de_magnitud": null
+          },
+          "cuesta": {
+            "texto": "Reemplaza la fundación tipo por un proyecto de fundación nuevo, firmado por el ingeniero calculista, que el Serviu revisa como obra adicional. La losa cubre toda la planta del edificio, así que cambian la excavación, el hormigón y la armadura. No encontramos guías públicas de losa de fundación específicas para viviendas industrializadas: la conexión de los muros prefabricados a la losa la resuelve el calculista.",
+            "especialidades": [
+              "cálculo estructural (nuevo proyecto de fundaciones)",
+              "mecánica de suelos"
+            ],
+            "partidas_nb": [
+              {
+                "codigo_nb": "NB-MOV-EXC-000",
+                "unidad": "m3",
+                "cantidad_por": "m3_excavacion"
+              },
+              {
+                "codigo_nb": "NB-FUN-LOSA-000",
+                "unidad": "m3",
+                "cantidad_por": "m3_hormigon"
+              },
+              {
+                "codigo_nb": "NB-FUN-ACER-000",
+                "unidad": "kg",
+                "cantidad_por": "kg_acero"
+              }
+            ]
+          },
+          "fuente": {
+            "texto": "NCh433:2026, comentario C7.2 (p. 48, informativo), «Losa de fundación»: «losa que soporta y transfiere al suelo fuerzas provenientes de varios elementos estructurales. La rigidez relativa de la losa con respecto al suelo soportante es tal que se utiliza para eliminar o controlar los asentamientos diferenciales en suelos no homogéneos, o cuando existen grandes variaciones en las fuerzas provenientes de distintos elementos estructurales. También es utilizada para controlar los efectos de aguas freáticas cercanas al nivel basal.»",
+            "url": "https://normastecnicas-api.minvu.cl/uploads/images/nch433-dise-o-s-smico-de-edificios/page.53.png"
+          },
+          "fuentes_adicionales": [
+            {
+              "texto": "Minvu/DITEC 2025, manual de suelos licuables, 9.7.1 c) (p. 200), sobre losas de fundación: «este sistema de fundación es útil en los estratos de suelos que presentan alta variabilidad vertical o los que contienen estratificaciones de suelos compresibles, con poca capacidad soportante y los susceptibles a sufrir licuación» y «permite aminorar los asentamientos diferenciales en condiciones de terreno variables.»",
+              "url": "https://www.minvu.gob.cl/wp-content/uploads/2025/10/Manual-Estudio-de-Suelos-Licuables.pdf"
+            },
+            {
+              "texto": "Memoria USM (S. Burgos, 2017), selección de fundaciones en viviendas Serviu de Aysén: incluye «relleno estructural y losa de fundación» para estratos con posibilidad de licuefacción, y un informe de suelos de vivienda social donde «se recomienda losa de fundación.»",
+              "url": "https://repositorio.usm.cl/handle/123456789/7246"
+            },
+            {
+              "texto": "OGUC art. 5.1.6 (texto según D. 28, D.O. 23-01-2026), para proyectos tipo: «se deberá incluir un informe de un ingeniero civil sobre la calidad del subsuelo del predio que permita asegurar la estabilidad del proyecto tipo, incluyendo, de ser necesario, el proyecto con las obras adicionales.»",
+              "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201"
+            }
+          ],
+          "aplica_si": {
+            "suelo_tipo_lote": [
+              "D",
+              "E",
+              "F"
+            ]
+          },
+          "aplica_si_nota": "Clave: suelos no homogéneos o compresibles según el estudio de suelos."
+        },
+        {
+          "id": "pilotes",
+          "titulo": "Pilotes (fundación profunda)",
+          "tipo": "fundacion",
+          "mas_verde": false,
+          "que_cambia": "El edificio se apoya en pilotes: columnas enterradas que llevan las cargas hasta capas de suelo firmes o roca, más abajo del suelo blando superficial. Los pilotes se unen arriba con cabezales sobre los que se apoyan los muros.",
+          "gana": {
+            "eje": "riesgo",
+            "texto": "Evita asentamientos excesivos y da estabilidad cuando el terreno superficial no tiene capacidad de soporte suficiente, como en suelos blandos o compresibles. Estudios de suelos de proyectos Serviu lo recomiendan para suelos tipo E.",
+            "orden_de_magnitud": null
+          },
+          "cuesta": {
+            "texto": "Es la opción más cara: el Minvu indica que sus costos son mayores que los de las fundaciones superficiales. Requiere exploración de suelos profunda, maquinaria especial, cabezales y un proyecto de ingeniería estructural nuevo. Los suelos tipo E piden un estudio sísmico especial y los tipo F, estudios geotécnicos especiales. En proyectos DS 49, el subsidio de habilitación puede pagar «pilotajes profundos u otro tipo de fundaciones especiales».",
+            "especialidades": [
+              "mecánica de suelos (exploración profunda)",
+              "cálculo estructural (fundación profunda)",
+              "contratista de pilotaje"
+            ],
+            "partidas_nb": [
+              {
+                "codigo_nb": "NB-FUN-PIL-000",
+                "unidad": "m",
+                "cantidad_por": "m_pilote"
+              },
+              {
+                "codigo_nb": "NB-FUN-CAB-000",
+                "unidad": "m3",
+                "cantidad_por": "m3_hormigon"
+              },
+              {
+                "codigo_nb": "NB-FUN-ACER-000",
+                "unidad": "kg",
+                "cantidad_por": "kg_acero"
+              }
+            ]
+          },
+          "fuente": {
+            "texto": "NCh433:2026, comentario C7.3 (p. 50, informativo): pilote es «un elemento de fundación profunda que transfiere las cargas de una estructura a capas de suelo más competentes o roca subyacente cuando el terreno superficial no presenta suficiente capacidad portante. Los pilotes comúnmente se utilizan para evitar asentamientos excesivos y proporcionar estabilidad en suelos blandos o compresibles.» Norma 7.3.2: «Los pilotes deben quedar adecuadamente conectados a cabezales.»",
+            "url": "https://normastecnicas-api.minvu.cl/uploads/images/nch433-dise-o-s-smico-de-edificios/page.55.png"
+          },
+          "fuentes_adicionales": [
+            {
+              "texto": "Minvu/DITEC 2025, «Caracterización y análisis geotécnico de técnicas particulares de mejoramiento de suelos, estructuras de contención y fundaciones profundas», p. 153, pilotes: «Útiles en suelos muy compresibles y débiles.» «La principal desventaja en el uso de pilotes son los costos asociados, los cuales serán mayores a los conocidos en fundaciones superficiales.»",
+              "url": "https://www.minvu.gob.cl/wp-content/uploads/2025/10/Caracterizacion-analisis-geotecnico-de-tecnicas-particulares-de-mejoramiento-de-suelos.pdf"
+            },
+            {
+              "texto": "DS 49/2011 (V. y U.), art. 35 h) «Subsidio de Habilitación»: «podrá destinarse al pago de obras de mejoramiento estructural del suelo, rellenos estructurales compactados, muros de contención, […] pilotajes profundos u otro tipo de fundaciones especiales […]»; el monto «no podrá exceder las 150 Unidades de Fomento por cada familia». Letra b: «Pilotajes profundos u otro tipo de fundaciones especiales: Cuando el proyecto justifique la ejecución de fundaciones especiales, según estudio de mecánica de suelos y proyecto de ingeniería estructural […]».",
+              "url": "https://www.bcn.cl/leychile/navegar?idNorma=1039424"
+            },
+            {
+              "texto": "Serviu Los Ríos, estudio de mecánica de suelos de un proyecto en Valdivia (nov. 2024, edificio de 5 pisos), para «Suelo tipo E»: «se recomienda el uso de fundaciones profundas (pilotes, columnas de grava, pilote CFA u otro similar)».",
+              "url": "https://serviulosrios.minvu.cl/wp-content/uploads/2026/08/ESTUDIO-MECANICA-DE-SUELOS.pdf"
+            },
+            {
+              "texto": "DS 61/2011, art. 6: «Se consideran Suelos Especiales (Tipo F) aquellos que presentan singularidades en su comportamiento mecánico y por tanto requieren estudios geotécnicos especiales. Como ejemplo se pueden citar: suelos licuables, suelos colapsables, suelos orgánicos, suelos sensitivos, turba, entre otros.» Art. 13.2: «Para los suelos clasificados como Tipo E se requiere un estudio especial, en el cual se establezca el espectro de desplazamiento elástico.»",
+              "url": "https://www.bcn.cl/leychile/navegar?idNorma=1034101"
+            }
+          ],
+          "aplica_si": {
+            "suelo_tipo_lote": [
+              "E",
+              "F"
+            ]
+          }
+        },
+        {
+          "id": "hormigon_menos_clinker",
+          "titulo": "Hormigón de fundación con cemento con adiciones (menos clínker)",
+          "tipo": "material",
+          "mas_verde": true,
+          "mas_verde_eje": "carbono_incorporado",
+          "mas_verde_fuente": {
+            "texto": "Hoja de Ruta Net Zero Cemento y Concreto Chile 2050 (GCCA, FICEM, ICH, Cbb, Melón, Polpaico): «La intensidad de emisiones del clínker nacional son 930 kgCO2 por cada tonelada de clínker» (p. 14); «la participación del clínker en el cemento proyecta una disminución de 8 puntos porcentuales, con respecto al 71% actual» (p. 18); compromiso: «Reducir el Factor Clínker en el cemento a un 63% al año 2050» (p. 27).",
+            "url": "https://blog.ficem.org/wp-content/uploads/2025/11/Hoja-de-Ruta-2050-Chile_Revision-Final_1.pdf"
+          },
+          "que_cambia": "Se especifica el hormigón de la fundación con un cemento con adiciones según la NCh148:2021 (puzolánico, siderúrgico, con cenizas volantes o compuesto), que reemplaza parte del clínker por puzolana, escoria o cenizas. Solo cambia el hormigón que se vacía en obra, no los muros prefabricados.",
+          "gana": {
+            "eje": "carbono_incorporado",
+            "texto": "El clínker es la principal fuente de CO2 del cemento: en Chile emite 930 kg de CO2 por tonelada. La industria chilena se comprometió a bajar su participación en el cemento de 71 % a 63 % al 2050. No encontramos una declaración ambiental de producto (DAP/EPD) chilena registrada que compare cementos con y sin adiciones, así que no damos un porcentaje por metro cúbico.",
+            "orden_de_magnitud": "Hoja de Ruta FICEM/ICH 2019, a escala de toda la producción de cemento (no de una obra): «una reducción de 12% en el Factor Clínker equivale aproximadamente a un 10% de reducción de las emisiones totales de CO2 en la producción de cemento»."
+          },
+          "cuesta": {
+            "texto": "Algunas adiciones hacen que el hormigón gane resistencia más lento al principio, lo que afecta los tiempos de desmolde y el curado. Hay que ajustarlo en la programación de obra. El ingeniero calculista debe aceptarlo en las especificaciones técnicas, y el estudio de suelos indica si hay sulfatos que exijan un cemento resistente. Los fabricantes recomiendan cementos puzolánicos para hormigones masivos y elementos expuestos a sulfatos.",
+            "especialidades": [
+              "cálculo estructural (especificaciones del hormigón)",
+              "proveedor de hormigón",
+              "laboratorio de ensayes"
+            ],
+            "partidas_nb": [
+              {
+                "codigo_nb": "NB-HOR-CADI-000",
+                "unidad": "m3",
+                "cantidad_por": "m3_hormigon"
+              }
+            ],
+            "nota_cantidades": "Reemplaza, no se suma, a la partida de hormigón de la fundación elegida."
+          },
+          "fuente": {
+            "texto": "NCh148:2021 «Cemento – Terminología, clasificación y requisitos generales», 4.1.2 a 4.1.6 (p. 4): cemento siderúrgico, escoria «no mayor al 75%»; con agregado tipo A, «no mayor a 50%»; puzolánico, puzolana «no mayor a 70%»; con cenizas volantes, «no mayor a 70%»; compuesto, «dos o tres adiciones». El cemento portland (4.1.1) solo «puede aceptar hasta un 5% de componentes minoritarios». Oficializada por D.Ex. 1.164/2025 MOP (D.O. 04-12-2025), que deroga la NCh148 de 1968.",
+            "url": "https://normastecnicas-api.minvu.cl/uploads/images/nch148-cemento-terminolog-a-clasificaci-n-y-requisitos-generales/page.9.png"
+          },
+          "fuentes_adicionales": [
+            {
+              "texto": "D.Ex. 1.164 (MOP), D.O. 04-12-2025: declara norma oficial NCh148:2021 y deroga «NCh 148:1968»; rige «una vez cumplido el plazo de seis meses, a partir de la fecha de dicha publicación».",
+              "url": "https://www.diariooficial.interior.gob.cl/publicaciones/2025/12/04/44316/01/2734878.pdf"
+            },
+            {
+              "texto": "Hoja de Ruta Net Zero Cemento y Concreto Chile 2050 (GCCA, FICEM, ICH, Cbb, Melón, Polpaico): «La intensidad de emisiones del clínker nacional son 930 kgCO2 por cada tonelada de clínker» (p. 14); «la participación del clínker en el cemento proyecta una disminución de 8 puntos porcentuales, con respecto al 71% actual» (p. 18); compromiso: «Reducir el Factor Clínker en el cemento a un 63% al año 2050» (p. 27).",
+              "url": "https://blog.ficem.org/wp-content/uploads/2025/11/Hoja-de-Ruta-2050-Chile_Revision-Final_1.pdf"
+            },
+            {
+              "texto": "FICEM/ICH, Hoja de Ruta 2019, p. 106: «el Factor Clínker de Chile es de un 67% promedio, además existen registros con un factor mínimo de 47% y un máximo de un 76%» y «una reducción de 12% en el Factor Clínker equivale aproximadamente a un 10% de reducción de las emisiones totales de CO2 en la producción de cemento».",
+              "url": "https://blog.ficem.org/wp-content/uploads/2025/11/Hoja-Ruta-Publicada-2019_.pdf"
+            },
+            {
+              "texto": "FICEM, «Reducción del Factor Clínker…» (abril 2026), p. 2: «el mayor uso de adiciones puede implicar ajustes en los procesos constructivos, dado que algunas adiciones modifican el desarrollo de resistencias a edades tempranas, con efectos en los tiempos de desencofrado y los procedimientos de curado.»",
+              "url": "https://ficem.org/wp-content/uploads/2026/05/FICEM-PP-Clinker_Adiciones-2026.pdf"
+            },
+            {
+              "texto": "Melón, ficha «Cemento Melón Especial» (2016, copia en Internet Archive), usos recomendados: «Hormigones masivos, por su bajo calor de hidratación.» «Elementos expuestos a la acción de sulfatos.» Y: «no hay exigencias particulares de resistencia iniciales (a edad menor a 72 horas)».",
+              "url": "https://web.archive.org/web/20190712214319/http://www.melon.cl:80/wp-content/uploads/2016/12/Melon-Especial-19012016.pdf"
+            }
+          ],
+          "aplica_si": {
+            "suelo_tipo_lote": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F"
+            ]
+          }
+        }
+      ],
+      "advertencias": [
+        {
+          "texto": "La NCh433:2026 reemplaza la norma sísmica vigente unos seis meses después de su publicación del 10-08-2026 (cerca del 10-02-2027, cálculo nuestro). Hasta entonces rigen el DS 61/2011 y la NCh433 modificada en 2009. Los oficios de aprobación de VIT dicen que si cambia una norma aplicable el proyecto «quedará obsoleto» y debe reingresar.",
+          "fuente": {
+            "texto": "D.Ex. N° 28 (V. y U.), D.O. 10-08-2026, declara norma oficial «NCh433:2026 Diseño sísmico de edificios», con vigencia «una vez cumplido el plazo de seis meses a partir de la fecha de dicha publicación».",
+            "url": "https://www.diariooficial.interior.gob.cl/publicaciones/2026/08/10/44521/01/2850138.pdf"
+          }
+        },
+        {
+          "texto": "Cuando rija, la NCh433:2026 exigirá al menos un sondaje de 30 m de profundidad. Las excepciones son estructuras de menos de 500 m², no más de 2 niveles y menos de 8 m de altura, o conjuntos de viviendas en terrenos de menos de 8.000 m² con unidades de no más de 2 niveles y menos de 200 m². Un edificio de 3 pisos no calza claramente en ellas: confirmar con el ingeniero. Hoy, el DS 61 pide evaluar los 30 m superiores solo en conjuntos de más de 8.000 m², edificios de 5 o más pisos o edificios de categoría III y IV.",
+          "fuente": {
+            "texto": "NCh433:2026, 4.2.1.3 (p. 9): «La estratigrafía se debe determinar a través de la ejecución, como mínimo, de un sondaje geotécnico de 30 m de profundidad, con toma de muestras. Se exceptúan de este requisito: — Estructuras de menos de 500 m2 construidos, de no más de 2 niveles y con una altura menor a 8 m […]».",
+            "url": "https://normastecnicas-api.minvu.cl/uploads/images/nch433-dise-o-s-smico-de-edificios/page.14.png"
+          }
+        },
+        {
+          "texto": "No encontramos una fuente que asocie el tipo de fundación a la zona sísmica: la zona cambia la demanda sísmica que calcula el ingeniero, no el tipo de fundación. Por eso «aplica_si» usa solo la clase de suelo del DS 61, y la zona sísmica queda como gatillo de revisión estructural.",
+          "fuente": {
+            "texto": "DS 61/2011, art. 12.3, factor de amplificación S por tipo de suelo: A 0,90; B 1,00; C 1,05; D 1,20; E 1,30; F «*» (estudio especial). La demanda sísmica crece de A hacia E.",
+            "url": "https://nuevo.leychile.cl/servicios/Navegar/imagen/JPG/22909.jpg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "termico",
+      "titulo": "Paquete térmico",
+      "se_gatilla_si": "La zona térmica del lote (A a I, NCh1079:2019) no está entre las aprobadas para la VIT (A, B, C, D): es decir, el lote está en zona E, F, G, H o I. El Serviu revisa que «el diseño higrotérmico de la Vivienda industrializada Tipo, se encuentra acorde a las condiciones de zona térmica y climáticas de la zona donde será emplazada».",
+      "se_gatilla_si_regla": {
+        "zona_termica_lote_fuera_de": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ]
+      },
+      "fuente_gatillo": {
+        "texto": "Res. Ex. 59 (V. y U.) de 2023, texto refundido con Res. 596 y 190, punto 3.2 «Revisión de antecedentes técnicos en Serviu», n.º 2: «Que el diseño higrotérmico de la Vivienda industrializada Tipo, se encuentra acorde a las condiciones de zona térmica y climáticas de la zona donde será emplazada la vivienda.» (p. 25 del PDF).",
+        "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/03/Resolucion-EX-N-59_MOD-596_MOD-190.pdf"
+      },
+      "base": {
+        "titulo": "Envolvente aprobada para las zonas A a D",
+        "descripcion": "El oficio de aprobación del Minvu (ORD. N° 2105 de 2023) y la ficha de Baumax dicen que este proyecto tipo se desarrolló para las zonas térmicas A, B, C y D. Toda vivienda industrializada aprobada por el Minvu cumple, como mínimo, el «Estándar higrotérmico para viviendas industrializadas», que usa las mismas tablas de la norma general (OGUC art. 4.1.10). Como se puede construir en la zona D, que es la más exigente de las cuatro, su versión para D cumple al menos: muros con U ≤ 0,80 W/m²K, techumbre U ≤ 0,38, piso ventilado U ≤ 0,60, puertas U ≤ 1,70, aislación de sobrecimiento R100 ≥ 45 y ventanas y puertas con clase de permeabilidad al aire 2. El estándar exige además cálculo de condensación (hasta 76 % de humedad interior) y ventilación con extracción mecánica en baño y cocina. El oficio lista como terminaciones «Hormigón a la vista, Smart Panel pintado al exterior, placas de yeso cartón y fibrocemento»; la composición exacta del muro está en las especificaciones técnicas aprobadas, que no son públicas.",
+        "zona_referencia": "D",
+        "u_muro_base_w_m2k": null,
+        "u_muro_base_nota": "El valor U real del muro Baumax no aparece en ninguna fuente pública revisada (oficio de aprobación ORD. N° 2105, ficha Baumax, página web de Baumax, fichas Minvu). Debe tomarse de las especificaciones técnicas del proyecto aprobado por DITEC. Referencia: un muro de hormigón armado sin aislante de 150 mm tiene U = 3,82 W/m²K (ficha 1.2.G.A1 del Listado Minvu), muy lejos del 0,80 exigido en D; por lo tanto, el muro aprobado necesariamente lleva alguna capa aislante.",
+        "fuentes": [
+          {
+            "texto": "Minvu-DITEC, ORD. N° 2105 de 06-12-2023, aprueba la «VIT DS49_BAUMAX_MINICONDOMINIO 3 PISOS» (código 00 – DITEC – BAUMAX– 01 – 56.42), publicado en la ficha VIT N° 14 del Minvu: «Zona Térmica para la cual se desarrolló: A - B - C - D»; «Clasificación de Suelo y Zona Sísmica Suelo Tipo D - Zona Sísmica 3»; «Terminaciones: Hormigón a la vista, Smart Panel pintado al exterior, placas de yeso cartón y fibrocemento.»",
+            "url": "https://www.minvu.gob.cl/wp-content/uploads/2025/10/14-Ficha-Baumax-departamento-pequeno-condominio-2025.pdf"
+          },
+          {
+            "texto": "Minvu, ficha «Mini Condominio 3 Pisos», «Desarrollada por Minvu y Baumax SPA.»: «ZONAS TÉRMICAS EN DONDE SE PUEDE IMPLEMENTAR: A – B – C – D».",
+            "url": "https://www.minvu.gob.cl/wp-content/uploads/2024/01/Ficha-Baumax-departamento.pdf"
+          },
+          {
+            "texto": "Baumax, ficha «Mini Condominio 3 Pisos»: «ZONAS TÉRMICAS EN DONDE SE PUEDE IMPLEMENTAR: A – B – C – D».",
+            "url": "https://baumax.cl/wp-content/uploads/2025/01/Ficha-Pequeno-Condominio-1.pdf"
+          },
+          {
+            "texto": "Minvu-DITEC, «Estándar higrotérmico para viviendas industrializadas Minvu»: «Las viviendas industrializadas aprobadas por DITEC deberán cumplir, como mínimo, con el estándar higrotérmico indicado a continuación.» Sus tablas de U, R100, ventanas, sobrecimientos y permeabilidad son las mismas del art. 4.1.10 de la OGUC.",
+            "url": "https://www.minvu.gob.cl/wp-content/uploads/2023/04/Estandar-higrotermico-Ditec.pdf"
+          },
+          {
+            "texto": "Minvu, Listado Oficial de Soluciones Constructivas para Acondicionamiento Térmico, ed. 12 (Res. Ex. 786 de 31-05-2024), ficha 1.2.G.A1 (ICH, cálculo NCh 853), p. 33: muro de hormigón armado sin aislante, U = 4,32 (100 mm), 3,82 (150 mm) y 3,46 W/m²K (200 mm).",
+            "url": "https://www.minvu.gob.cl/wp-content/uploads/2024/06/LISTADO-OFICIAL-VIGENTE-LOSCAT-2024.pdf"
+          }
+        ]
+      },
+      "lo_que_agrega_el_lote": {
+        "descripcion": "Además de resolver los muros (con una de las alternativas), al pasar de la zona D a una zona más fría cambian otras exigencias que se aplican en cualquier alternativa. El motor las calcula comparando la fila D con la fila de la zona del lote en «exigencias_por_zona».",
+        "items": [
+          {
+            "id": "techumbre",
+            "texto": "Más aislación en la techumbre: U máximo 0,33 en E; 0,28 en F y G; 0,25 en H e I (en D: 0,38).",
+            "aplica_si": {
+              "zona_termica_lote": [
+                "E",
+                "F",
+                "G",
+                "H",
+                "I"
+              ]
+            },
+            "partidas_nb": [
+              {
+                "codigo_nb": "NB-TER-TEC-000",
+                "unidad": "m2",
+                "cantidad_por": "m2_cubierta"
+              }
+            ],
+            "fuente": {
+              "texto": "OGUC art. 4.1.10, Tabla 1: «Transmitancia térmica U máxima y resistencia térmica Rt mínima para complejos de techumbre, muros perimetrales, piso ventilado y puertas opacas» (imagen oficial en LeyChile).",
+              "url": "https://nuevo.leychile.cl/servicios/Navegar/imagen/JPG/183466.jpg"
+            }
+          },
+          {
+            "id": "sobrecimiento",
+            "texto": "Aislante de sobrecimiento con R100 ≥ 91 (en D y E: 45), puesto por el exterior desde el nivel de piso terminado hasta el hombro de la fundación, o hasta 30 cm bajo el terreno.",
+            "aplica_si": {
+              "zona_termica_lote": [
+                "F",
+                "G",
+                "H",
+                "I"
+              ]
+            },
+            "partidas_nb": [
+              {
+                "codigo_nb": "NB-TER-SOB-000",
+                "unidad": "m",
+                "cantidad_por": "m_perimetro_sobrecimiento"
+              }
+            ],
+            "fuente": {
+              "texto": "OGUC art. 4.1.10, Tabla 6: «Resistencia térmica R100 mínima del material aislante térmico utilizado en los sobrecimientos de pisos sobre el terreno» (imagen oficial en LeyChile).",
+              "url": "https://nuevo.leychile.cl/servicios/Navegar/imagen/JPG/183476.jpg"
+            }
+          },
+          {
+            "id": "permeabilidad",
+            "texto": "Ventanas y puertas con clase de permeabilidad al aire 3 (en D: 2), acreditada con ensayo NCh 3296/3297 o ficha del Listado Minvu.",
+            "aplica_si": {
+              "zona_termica_lote": [
+                "G",
+                "H",
+                "I"
+              ]
+            },
+            "partidas_nb": [],
+            "fuente": {
+              "texto": "OGUC art. 4.1.10, Tabla 9: «Clase de Permeabilidad al aire mínima para complejos de puertas opacas y ventanas» (imagen oficial en LeyChile).",
+              "url": "https://nuevo.leychile.cl/servicios/Navegar/imagen/JPG/183479.jpg"
+            }
+          },
+          {
+            "id": "piso_ventilado",
+            "texto": "Si la VIT tiene algún piso ventilado (piso sobre el exterior), U máximo 0,50 en F, 0,39 en G y 0,32 en H e I (en D y E: 0,60).",
+            "aplica_si": {
+              "zona_termica_lote": [
+                "F",
+                "G",
+                "H",
+                "I"
+              ]
+            },
+            "partidas_nb": [],
+            "fuente": {
+              "texto": "OGUC art. 4.1.10, Tabla 1: «Transmitancia térmica U máxima y resistencia térmica Rt mínima para complejos de techumbre, muros perimetrales, piso ventilado y puertas opacas» (imagen oficial en LeyChile).",
+              "url": "https://nuevo.leychile.cl/servicios/Navegar/imagen/JPG/183466.jpg"
+            }
+          }
+        ]
+      },
+      "nota_alternativas": "Las alternativas «eifs_exterior» y «aislacion_interior» resuelven el mismo problema (el muro) y se excluyen entre sí. La alternativa «ventanas_menor_u» es complementaria: se suma a cualquiera de las dos cuando las ventanas de la VIT superan el porcentaje permitido en la zona del lote.",
+      "alternativas_excluyentes": [
+        [
+          "eifs_exterior",
+          "aislacion_interior"
+        ]
+      ],
+      "alternativas": [
+        {
+          "id": "eifs_exterior",
+          "titulo": "Aislación continua por el exterior (EIFS o SATE)",
+          "tipo": "envolvente",
+          "mas_verde": true,
+          "mas_verde_eje": "energia_en_uso",
+          "mas_verde_fuente": {
+            "texto": "Dirección de Arquitectura MOP e Instituto de la Construcción, «Manual de diseño pasivo y eficiencia energética en edificios públicos» (2012), p. 46 (PDF p. 57): fig. 2.51–2.52 «aislación por el interior del muro […] Aumento de flujo de calor y vectores por interrupción de aislación»; fig. 2.53–2.54 «aislación por el exterior del muro […] Flujo de calor y vectores menor por aislación contínua y exterior». P. 40: los puentes térmicos pueden tener «un efecto significativo sobre la demanda de energía al aumentar las pérdidas de calor».",
+            "url": "https://arquitectura.mop.gob.cl/uploads/sites/6/2024/11/Manual-de-diseno-pasivo-y-eficiencia-energetica-en-edif-Publicos_Parte1.pdf"
+          },
+          "que_cambia": "Se pega por fuera del muro de hormigón una plancha de poliestireno expandido (EPS) terminada con un mortero delgado sobre malla de fibra de vidrio (sistema EIFS, también llamado SATE). La plancha pasa por delante de los cantos de las losas, así la aislación queda continua y se corta el puente térmico de cada piso sin tocar la estructura prefabricada.",
+          "gana": {
+            "eje": "energia_en_uso",
+            "texto": "El muro llega al U que pide la zona y, al ser continua, la aislación también cubre los cantos de losa. El manual de diseño pasivo del MOP compara aislar por dentro y por fuera: por dentro «aumento de flujo de calor […] por interrupción de aislación»; por fuera «flujo de calor […] menor por aislación contínua y exterior».",
+            "orden_de_magnitud": "Ficha genérica 1.2.G.A5 del Listado Minvu (muro de hormigón 100–150 mm + EPS exterior): U = 0,59 W/m²K con 60 mm (zona E pide 0,60); 0,41 con 90 mm (F pide 0,45); 0,38 con 100 mm (G pide 0,40); 0,34 con 110 mm (I pide 0,35); 0,29 con 130 mm (H pide 0,30). Un muro de 150 mm sin aislante tiene U = 3,82.",
+            "parametros_por_zona": {
+              "E": {
+                "espesor_eps_mm": 60,
+                "u_resultante_w_m2k": 0.59
+              },
+              "F": {
+                "espesor_eps_mm": 90,
+                "u_resultante_w_m2k": 0.41
+              },
+              "G": {
+                "espesor_eps_mm": 100,
+                "u_resultante_w_m2k": 0.38
+              },
+              "H": {
+                "espesor_eps_mm": 130,
+                "u_resultante_w_m2k": 0.29
+              },
+              "I": {
+                "espesor_eps_mm": 110,
+                "u_resultante_w_m2k": 0.34
+              }
+            },
+            "nota": "Valores de cálculo NCh 853 publicados por el Minvu (autor: ICH). Son conservadores para un muro más grueso: el Listado permite usarlos «en caso de aumentar espesores de materiales manteniendo la configuración». No suman la aislación que la VIT ya trae."
+          },
+          "cuesta": {
+            "texto": "Antes de elegirla hay que revisar las especificaciones técnicas: el oficio de aprobación menciona «Smart Panel pintado al exterior» entre las terminaciones, y donde la fachada ya tenga ese revestimiento la aislación exterior debe resolverse junto con él. Es trabajo en obra y en altura por fuera de las fachadas (andamio o plataforma). Hay que rediseñar los encuentros con ventanas, puertas, aleros y el arranque en el sobrecimiento, porque el muro queda más grueso por fuera. Arquitectura debe presentar la memoria de condensación (NCh 1973, incluyendo los puentes térmicos) y acreditar el U con el Listado vigente o con una memoria de cálculo NCh 853. Cambia la terminación de fachada que trae la VIT.",
+            "especialidades": [
+              "arquitectura (detalles de vanos y encuentros)",
+              "memoria de condensación NCh 1973"
+            ],
+            "partidas_nb": [
+              {
+                "codigo_nb": "NB-TER-EIFS-060",
+                "unidad": "m2",
+                "cantidad_por": "m2_fachada_opaca",
+                "aplica_zonas": [
+                  "E"
+                ]
+              },
+              {
+                "codigo_nb": "NB-TER-EIFS-090",
+                "unidad": "m2",
+                "cantidad_por": "m2_fachada_opaca",
+                "aplica_zonas": [
+                  "F"
+                ]
+              },
+              {
+                "codigo_nb": "NB-TER-EIFS-100",
+                "unidad": "m2",
+                "cantidad_por": "m2_fachada_opaca",
+                "aplica_zonas": [
+                  "G"
+                ]
+              },
+              {
+                "codigo_nb": "NB-TER-EIFS-130",
+                "unidad": "m2",
+                "cantidad_por": "m2_fachada_opaca",
+                "aplica_zonas": [
+                  "H"
+                ]
+              },
+              {
+                "codigo_nb": "NB-TER-EIFS-110",
+                "unidad": "m2",
+                "cantidad_por": "m2_fachada_opaca",
+                "aplica_zonas": [
+                  "I"
+                ]
+              },
+              {
+                "codigo_nb": "NB-OBR-ANDA-000",
+                "unidad": "m2",
+                "cantidad_por": "m2_fachada"
+              }
+            ]
+          },
+          "fuente": {
+            "texto": "Minvu, Listado Oficial de Soluciones Constructivas para Acondicionamiento Térmico, ed. 12 (2024), ficha 1.2.G.A5 «Muro de Hormigón Armado 100 a 150 mm con poliestireno expandido exterior» (ICH, cálculo NCh 853), p. 36: «La capa de terminación exterior corresponde a un mortero delgado sobre malla de fibra de vidrio.» U según espesor de EPS de 15 kg/m³: 50 mm 0,69; 60 mm 0,59; 90 mm 0,41; 100 mm 0,38; 110 mm 0,34; 130 mm 0,29 W/m²K.",
+            "url": "https://www.minvu.gob.cl/wp-content/uploads/2024/06/LISTADO-OFICIAL-VIGENTE-LOSCAT-2024.pdf"
+          },
+          "fuentes_adicionales": [
+            {
+              "texto": "Dirección de Arquitectura MOP e Instituto de la Construcción, «Manual de diseño pasivo y eficiencia energética en edificios públicos» (2012), p. 46 (PDF p. 57): fig. 2.51–2.52 «aislación por el interior del muro […] Aumento de flujo de calor y vectores por interrupción de aislación»; fig. 2.53–2.54 «aislación por el exterior del muro […] Flujo de calor y vectores menor por aislación contínua y exterior». P. 40: los puentes térmicos pueden tener «un efecto significativo sobre la demanda de energía al aumentar las pérdidas de calor».",
+              "url": "https://arquitectura.mop.gob.cl/uploads/sites/6/2024/11/Manual-de-diseno-pasivo-y-eficiencia-energetica-en-edif-Publicos_Parte1.pdf"
+            },
+            {
+              "texto": "OGUC art. 4.1.10, Tabla 1: «Transmitancia térmica U máxima y resistencia térmica Rt mínima para complejos de techumbre, muros perimetrales, piso ventilado y puertas opacas» (imagen oficial en LeyChile).",
+              "url": "https://nuevo.leychile.cl/servicios/Navegar/imagen/JPG/183466.jpg"
+            },
+            {
+              "texto": "OGUC art. 4.1.10, numeral 1 (uso residencial), texto fijado por el DS 15 (V. y U.) de 2024, D.O. 27-05-2024. LeyChile, Decreto 47 de 1992, última versión 02-10-2026.",
+              "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201"
+            }
+          ],
+          "aplica_si": {
+            "zona_termica_lote": [
+              "E",
+              "F",
+              "G",
+              "H",
+              "I"
+            ]
+          }
+        },
+        {
+          "id": "aislacion_interior",
+          "titulo": "Más aislación por dentro",
+          "tipo": "envolvente",
+          "mas_verde": false,
+          "que_cambia": "Se mantiene la fachada de la VIT y se agrega por dentro de cada muro exterior una plancha de poliestireno expandido, con barrera de vapor si el diseño la requiere y un revestimiento interior (yeso cartón de 10 mm, fibrocemento de 8 mm o enlucido de yeso de 20 mm).",
+          "gana": {
+            "eje": "energia_en_uso",
+            "texto": "El muro llega al U que pide la zona sin tocar la fachada ni usar andamio. Pero la aislación queda cortada en cada losa: el canto de losa sigue siendo un puente térmico.",
+            "orden_de_magnitud": "Ficha genérica 1.2.G.A7 del Listado Minvu (muro de hormigón 100 mm + EPS interior): U = 0,58 W/m²K con 60 mm (E pide 0,60); 0,45 con 80 mm (F pide 0,45); 0,39 con 95 mm (G pide 0,40); 0,34 con 110 mm (I pide 0,35). La ficha no llega al 0,30 de la zona H.",
+            "parametros_por_zona": {
+              "E": {
+                "espesor_eps_mm": 60,
+                "u_resultante_w_m2k": 0.58
+              },
+              "F": {
+                "espesor_eps_mm": 80,
+                "u_resultante_w_m2k": 0.45
+              },
+              "G": {
+                "espesor_eps_mm": 95,
+                "u_resultante_w_m2k": 0.39
+              },
+              "I": {
+                "espesor_eps_mm": 110,
+                "u_resultante_w_m2k": 0.34
+              }
+            },
+            "nota": "Valores de cálculo NCh 853 publicados por el Minvu (autor: ICH), solo para la parte corriente del muro: no incluyen el puente térmico del canto de losa."
+          },
+          "cuesta": {
+            "texto": "Se pierde superficie útil en cada departamento: el espesor del aislante más el revestimiento, en todo el perímetro de muros exteriores. El riesgo de condensación es mayor: el Minvu muestra justamente este caso (EPS y yeso cartón por dentro de un muro de hormigón) como ejemplo de condensación intersticial, y la memoria de condensación debe incluir los puentes térmicos. El manual del MOP muestra el encuentro losa–muro con aislación interior como puente térmico constructivo.",
+            "especialidades": [
+              "arquitectura (superficies útiles, recintos)",
+              "memoria de condensación NCh 1973"
+            ],
+            "partidas_nb": [
+              {
+                "codigo_nb": "NB-TER-EPSI-060",
+                "unidad": "m2",
+                "cantidad_por": "m2_muro_exterior_interior",
+                "aplica_zonas": [
+                  "E"
+                ]
+              },
+              {
+                "codigo_nb": "NB-TER-EPSI-080",
+                "unidad": "m2",
+                "cantidad_por": "m2_muro_exterior_interior",
+                "aplica_zonas": [
+                  "F"
+                ]
+              },
+              {
+                "codigo_nb": "NB-TER-EPSI-095",
+                "unidad": "m2",
+                "cantidad_por": "m2_muro_exterior_interior",
+                "aplica_zonas": [
+                  "G"
+                ]
+              },
+              {
+                "codigo_nb": "NB-TER-EPSI-110",
+                "unidad": "m2",
+                "cantidad_por": "m2_muro_exterior_interior",
+                "aplica_zonas": [
+                  "I"
+                ]
+              },
+              {
+                "codigo_nb": "NB-TER-BVAP-000",
+                "unidad": "m2",
+                "cantidad_por": "m2_muro_exterior_interior"
+              },
+              {
+                "codigo_nb": "NB-TER-YCAR-010",
+                "unidad": "m2",
+                "cantidad_por": "m2_muro_exterior_interior"
+              }
+            ]
+          },
+          "fuente": {
+            "texto": "Minvu, Listado Oficial de Soluciones Constructivas para Acondicionamiento Térmico, ed. 12 (2024), ficha 1.2.G.A7 «Muro de Hormigón Armado de 100 mm de espesor, con aislante interior de poliestireno expandido» (ICH, cálculo NCh 853), p. 38: «El revestimiento interior corresponde a plancha de yeso cartón de 10mm o plancha de fibrocemento de 8mm o enlucido de yeso de 20mm de espesor. En caso de que el diseño lo requiera, se incluye barrera de vapor.» U según espesor de EPS: 60 mm 0,58; 80 mm 0,45; 95 mm 0,39; 110 mm 0,34 W/m²K.",
+            "url": "https://www.minvu.gob.cl/wp-content/uploads/2024/06/LISTADO-OFICIAL-VIGENTE-LOSCAT-2024.pdf"
+          },
+          "fuentes_adicionales": [
+            {
+              "texto": "Minvu-DITEC, presentación «Riesgo de condensación», lámina 9: dibujo de muro de hormigón armado con EPS y yeso cartón por dentro, rotulado «Condensación intersticial en el encuentro entre el EPS y el muro de HA».",
+              "url": "https://www.minvu.gob.cl/wp-content/uploads/2025/11/Condensacion_DITEC.pdf"
+            },
+            {
+              "texto": "Dirección de Arquitectura MOP e Instituto de la Construcción, «Manual de diseño pasivo y eficiencia energética en edificios públicos» (2012), p. 46 (PDF p. 57): fig. 2.51–2.52 «aislación por el interior del muro […] Aumento de flujo de calor y vectores por interrupción de aislación»; fig. 2.53–2.54 «aislación por el exterior del muro […] Flujo de calor y vectores menor por aislación contínua y exterior». P. 40: los puentes térmicos pueden tener «un efecto significativo sobre la demanda de energía al aumentar las pérdidas de calor».",
+              "url": "https://arquitectura.mop.gob.cl/uploads/sites/6/2024/11/Manual-de-diseno-pasivo-y-eficiencia-energetica-en-edif-Publicos_Parte1.pdf"
+            },
+            {
+              "texto": "OGUC art. 4.1.10, Tabla 1: «Transmitancia térmica U máxima y resistencia térmica Rt mínima para complejos de techumbre, muros perimetrales, piso ventilado y puertas opacas» (imagen oficial en LeyChile).",
+              "url": "https://nuevo.leychile.cl/servicios/Navegar/imagen/JPG/183466.jpg"
+            }
+          ],
+          "aplica_si": {
+            "zona_termica_lote": [
+              "E",
+              "F",
+              "G",
+              "I"
+            ]
+          },
+          "no_aplica_nota": "Zona H: la ficha 1.2.G.A7 llega a U = 0,34 con 110 mm y la zona H pide 0,30. Haría falta otra fuente o una memoria de cálculo."
+        },
+        {
+          "id": "ventanas_menor_u",
+          "titulo": "Ventanas con menor transmitancia (DVH o termopanel)",
+          "tipo": "envolvente",
+          "mas_verde": false,
+          "que_cambia": "Se cambian las ventanas de la VIT por otras de menor transmitancia térmica (U): doble vidriado hermético (DVH, también llamado termopanel), vidrio de baja emisividad, marcos de PVC o de aluminio con ruptura de puente térmico (RPT), con la clase de permeabilidad al aire que pide la zona.",
+          "gana": {
+            "eje": "energia_en_uso",
+            "texto": "La norma permite más superficie de ventanas mientras menor es el U de la ventana. En la última columna de la tabla (ventanas con U entre 4,4 y 5,8 W/m²K, donde caen las de vidrio simple), en la zona E se permite como máximo 10 % de ventanas al norte, 8 % al oriente y poniente y 5 % al sur; desde la zona F, 0 %. Así, en zonas frías estas ventanas permiten mantener las ventanas de la VIT en vez de achicarlas.",
+            "orden_de_magnitud": "Manual MOP: vidrio simple de 4 a 10 mm, U entre 5,4 y 5,85 W/m²K; DVH con cámara de aire de 6 a 18 mm, U entre 1,8 y 3,4 W/m²K. Es el U del vidrio; el U de la ventana completa incluye el marco."
+          },
+          "cuesta": {
+            "texto": "Cambia la partida de ventanas en las 3 unidades. El U de la ventana se acredita con ensayo (NCh 3076), memoria de cálculo (NCh 3137) o una ficha del Listado Minvu, y la permeabilidad al aire con ensayo NCh 3296/3297. Si la VIT ya trae DVH, puede bastar con revisar los porcentajes por orientación en el emplazamiento real.",
+            "especialidades": [
+              "arquitectura (cálculo de % de ventanas por orientación)",
+              "proveedor de ventanas (ensayos)"
+            ],
+            "partidas_nb": [
+              {
+                "codigo_nb": "NB-VEN-DVH-000",
+                "unidad": "m2",
+                "cantidad_por": "m2_ventana"
+              }
+            ]
+          },
+          "fuente": {
+            "texto": "OGUC art. 4.1.10, Tabla 3: «Porcentaje máximo permitido de superficie de ventanas según orientación y valor U, para cada zona térmica» (imágenes oficiales 183468 y 183469 en LeyChile; mismos valores en texto en la presentación Minvu-DITEC «Actualización de la reglamentación térmica – Implicancias», lámina 19).",
+            "url": "https://nuevo.leychile.cl/servicios/Navegar/imagen/JPG/183469.jpg"
+          },
+          "fuentes_adicionales": [
+            {
+              "texto": "Dirección de Arquitectura MOP e Instituto de la Construcción, «Manual de diseño pasivo y eficiencia energética en edificios públicos» (2012), p. 50 (PDF p. 61): «El valor U de un vidrio simple, incoloro, de color o reflectante, de 4 a 10mm de espesor, fluctúa entre 5,4 y 5,85 W/m2K, lo que térmicamente es muy malo.» «El valor U del DVH con cámara de aire de entre 6 y 18mm de espesor, varía entre 1,8 y 3,4 W/m2K».",
+              "url": "https://arquitectura.mop.gob.cl/uploads/sites/6/2024/11/Manual-de-diseno-pasivo-y-eficiencia-energetica-en-edif-Publicos_Parte1.pdf"
+            },
+            {
+              "texto": "OGUC art. 4.1.10, Tabla 9: «Clase de Permeabilidad al aire mínima para complejos de puertas opacas y ventanas» (imagen oficial en LeyChile).",
+              "url": "https://nuevo.leychile.cl/servicios/Navegar/imagen/JPG/183479.jpg"
+            },
+            {
+              "texto": "Minvu-DITEC, «Actualización de la reglamentación térmica – Implicancias», lámina 23: «Impulso al mercado: incorporar tecnologías como TVH, gas argón, vidrios de baja emisividad, RPT en marcos y otras.»",
+              "url": "https://www.minvu.gob.cl/wp-content/uploads/2025/11/Actualizacion-RT_DITEC.pdf"
+            }
+          ],
+          "aplica_si": {
+            "zona_termica_lote": [
+              "E",
+              "F",
+              "G",
+              "H",
+              "I"
+            ],
+            "pct_ventanas_vit_supera_maximo_zona": true
+          }
+        }
+      ],
+      "exigencias_por_zona": {
+        "norma": "OGUC art. 4.1.10, numeral 1 (uso residencial), según DS 15 (V. y U.) de 2024; rige para permisos ingresados desde el 28-11-2025. Las viviendas industrializadas aprobadas por DITEC usan las mismas tablas.",
+        "zonificacion": "Zonas térmicas A a I de la NCh1079:2019 (reemplazan a las antiguas zonas 1 a 7).",
+        "unidades": {
+          "u": "W/m²K",
+          "rt": "m²K/W",
+          "r100": "(m²K/W) × 100, según NCh 2251",
+          "pct": "% máximo de superficie de ventanas sobre la superficie de muros de esa orientación"
+        },
+        "como_leer": "El complejo cumple si su U es igual o menor que el máximo (o su Rt igual o mayor). Alternativa simple: poner un aislante rotulado con R100 igual o mayor que el mínimo. Las ventanas no tienen un U máximo único: según su U, la norma permite cierto porcentaje de ventanas por orientación (Norte, Oriente-Poniente, Sur; OGT si menos del 60 % de los muros da al exterior).",
+        "ventanas_columnas_u_max": [
+          0.6,
+          0.8,
+          1.2,
+          1.6,
+          2.0,
+          2.4,
+          2.8,
+          3.2,
+          3.6,
+          4.0,
+          4.4,
+          5.8
+        ],
+        "zonas": {
+          "A": {
+            "techumbre_u_max": 0.84,
+            "techumbre_rt_min": 1.19,
+            "techumbre_r100_aislante_min": 119,
+            "muro_u_max": 2.1,
+            "muro_rt_min": 0.48,
+            "muro_r100_aislante_min": 48,
+            "piso_ventilado_u_max": 3.6,
+            "piso_ventilado_rt_min": 0.28,
+            "piso_ventilado_r100_aislante_min": 28,
+            "puerta_opaca_u_max": null,
+            "puerta_opaca_rt_min": null,
+            "sobrecimiento_r100_aislante_min": null,
+            "permeabilidad_aire_clase_min_ventanas_puertas": null,
+            "ventana_techo_u_max": null,
+            "ventanas_pct_max": {
+              "norte": [
+                100,
+                100,
+                100,
+                100,
+                100,
+                98,
+                97,
+                95,
+                94,
+                91,
+                88,
+                50
+              ],
+              "oriente_poniente": [
+                100,
+                100,
+                99,
+                96,
+                94,
+                91,
+                87,
+                84,
+                80,
+                75,
+                69,
+                30
+              ],
+              "sur": [
+                94,
+                93,
+                91,
+                89,
+                85,
+                82,
+                78,
+                74,
+                69,
+                63,
+                57,
+                25
+              ],
+              "ogt": [
+                54,
+                53,
+                52,
+                51,
+                50,
+                49,
+                48,
+                46,
+                44,
+                42,
+                40,
+                25
+              ]
+            },
+            "sin_exigencia": [
+              "puerta_opaca_u_max",
+              "puerta_opaca_rt_min",
+              "sobrecimiento_r100_aislante_min",
+              "permeabilidad_aire_clase_min_ventanas_puertas",
+              "ventana_techo_u_max"
+            ]
+          },
+          "B": {
+            "techumbre_u_max": 0.47,
+            "techumbre_rt_min": 2.13,
+            "techumbre_r100_aislante_min": 213,
+            "muro_u_max": 0.8,
+            "muro_rt_min": 1.25,
+            "muro_r100_aislante_min": 125,
+            "piso_ventilado_u_max": 0.7,
+            "piso_ventilado_rt_min": 1.43,
+            "piso_ventilado_r100_aislante_min": 143,
+            "puerta_opaca_u_max": 1.7,
+            "puerta_opaca_rt_min": 0.59,
+            "sobrecimiento_r100_aislante_min": 45,
+            "permeabilidad_aire_clase_min_ventanas_puertas": 1,
+            "ventana_techo_u_max": 3.6,
+            "ventanas_pct_max": {
+              "norte": [
+                100,
+                99,
+                98,
+                97,
+                96,
+                94,
+                92,
+                90,
+                88,
+                85,
+                82,
+                30
+              ],
+              "oriente_poniente": [
+                92,
+                91,
+                89,
+                87,
+                84,
+                81,
+                78,
+                75,
+                71,
+                66,
+                60,
+                20
+              ],
+              "sur": [
+                86,
+                84,
+                81,
+                78,
+                75,
+                71,
+                68,
+                64,
+                59,
+                54,
+                47,
+                10
+              ],
+              "ogt": [
+                52,
+                51,
+                49,
+                47,
+                46,
+                45,
+                43,
+                42,
+                40,
+                38,
+                35,
+                10
+              ]
+            }
+          },
+          "C": {
+            "techumbre_u_max": 0.47,
+            "techumbre_rt_min": 2.13,
+            "techumbre_r100_aislante_min": 213,
+            "muro_u_max": 0.8,
+            "muro_rt_min": 1.25,
+            "muro_r100_aislante_min": 125,
+            "piso_ventilado_u_max": 0.87,
+            "piso_ventilado_rt_min": 1.15,
+            "piso_ventilado_r100_aislante_min": 115,
+            "puerta_opaca_u_max": 1.7,
+            "puerta_opaca_rt_min": 0.59,
+            "sobrecimiento_r100_aislante_min": 45,
+            "permeabilidad_aire_clase_min_ventanas_puertas": 1,
+            "ventana_techo_u_max": 3.6,
+            "ventanas_pct_max": {
+              "norte": [
+                96,
+                95,
+                94,
+                93,
+                91,
+                90,
+                88,
+                85,
+                83,
+                79,
+                75,
+                40
+              ],
+              "oriente_poniente": [
+                82,
+                81,
+                79,
+                77,
+                75,
+                72,
+                69,
+                66,
+                62,
+                58,
+                52,
+                35
+              ],
+              "sur": [
+                75,
+                73,
+                70,
+                67,
+                64,
+                61,
+                58,
+                54,
+                49,
+                44,
+                38,
+                15
+              ],
+              "ogt": [
+                47,
+                46,
+                45,
+                44,
+                42,
+                41,
+                39,
+                37,
+                35,
+                33,
+                30,
+                15
+              ]
+            }
+          },
+          "D": {
+            "techumbre_u_max": 0.38,
+            "techumbre_rt_min": 2.63,
+            "techumbre_r100_aislante_min": 263,
+            "muro_u_max": 0.8,
+            "muro_rt_min": 1.25,
+            "muro_r100_aislante_min": 125,
+            "piso_ventilado_u_max": 0.6,
+            "piso_ventilado_rt_min": 1.67,
+            "piso_ventilado_r100_aislante_min": 167,
+            "puerta_opaca_u_max": 1.7,
+            "puerta_opaca_rt_min": 0.59,
+            "sobrecimiento_r100_aislante_min": 45,
+            "permeabilidad_aire_clase_min_ventanas_puertas": 2,
+            "ventana_techo_u_max": 3.6,
+            "ventanas_pct_max": {
+              "norte": [
+                94,
+                93,
+                91,
+                89,
+                87,
+                85,
+                83,
+                80,
+                77,
+                73,
+                69,
+                25
+              ],
+              "oriente_poniente": [
+                73,
+                72,
+                70,
+                68,
+                65,
+                63,
+                60,
+                57,
+                53,
+                49,
+                44,
+                15
+              ],
+              "sur": [
+                62,
+                61,
+                59,
+                57,
+                54,
+                51,
+                48,
+                44,
+                40,
+                35,
+                29,
+                10
+              ],
+              "ogt": [
+                43,
+                42,
+                41,
+                40,
+                38,
+                37,
+                35,
+                33,
+                31,
+                28,
+                25,
+                10
+              ]
+            }
+          },
+          "E": {
+            "techumbre_u_max": 0.33,
+            "techumbre_rt_min": 3.03,
+            "techumbre_r100_aislante_min": 303,
+            "muro_u_max": 0.6,
+            "muro_rt_min": 1.67,
+            "muro_r100_aislante_min": 167,
+            "piso_ventilado_u_max": 0.6,
+            "piso_ventilado_rt_min": 1.67,
+            "piso_ventilado_r100_aislante_min": 167,
+            "puerta_opaca_u_max": 1.7,
+            "puerta_opaca_rt_min": 0.59,
+            "sobrecimiento_r100_aislante_min": 45,
+            "permeabilidad_aire_clase_min_ventanas_puertas": 2,
+            "ventana_techo_u_max": 3.6,
+            "ventanas_pct_max": {
+              "norte": [
+                90,
+                89,
+                87,
+                85,
+                83,
+                80,
+                78,
+                75,
+                71,
+                67,
+                61,
+                10
+              ],
+              "oriente_poniente": [
+                63,
+                62,
+                60,
+                58,
+                56,
+                54,
+                51,
+                48,
+                45,
+                41,
+                35,
+                8
+              ],
+              "sur": [
+                51,
+                50,
+                48,
+                46,
+                44,
+                41,
+                38,
+                35,
+                31,
+                26,
+                20,
+                5
+              ],
+              "ogt": [
+                39,
+                38,
+                37,
+                36,
+                34,
+                32,
+                30,
+                28,
+                26,
+                23,
+                19,
+                5
+              ]
+            }
+          },
+          "F": {
+            "techumbre_u_max": 0.28,
+            "techumbre_rt_min": 3.57,
+            "techumbre_r100_aislante_min": 357,
+            "muro_u_max": 0.45,
+            "muro_rt_min": 2.22,
+            "muro_r100_aislante_min": 222,
+            "piso_ventilado_u_max": 0.5,
+            "piso_ventilado_rt_min": 2.0,
+            "piso_ventilado_r100_aislante_min": 200,
+            "puerta_opaca_u_max": 1.7,
+            "puerta_opaca_rt_min": 0.59,
+            "sobrecimiento_r100_aislante_min": 91,
+            "permeabilidad_aire_clase_min_ventanas_puertas": 2,
+            "ventana_techo_u_max": 3.6,
+            "ventanas_pct_max": {
+              "norte": [
+                88,
+                86,
+                83,
+                80,
+                78,
+                76,
+                73,
+                69,
+                65,
+                60,
+                54,
+                0
+              ],
+              "oriente_poniente": [
+                54,
+                53,
+                51,
+                49,
+                47,
+                45,
+                42,
+                40,
+                36,
+                32,
+                27,
+                0
+              ],
+              "sur": [
+                41,
+                40,
+                38,
+                36,
+                34,
+                31,
+                28,
+                25,
+                21,
+                17,
+                12,
+                0
+              ],
+              "ogt": [
+                36,
+                35,
+                33,
+                31,
+                30,
+                28,
+                26,
+                24,
+                21,
+                17,
+                13,
+                0
+              ]
+            }
+          },
+          "G": {
+            "techumbre_u_max": 0.28,
+            "techumbre_rt_min": 3.57,
+            "techumbre_r100_aislante_min": 357,
+            "muro_u_max": 0.4,
+            "muro_rt_min": 2.5,
+            "muro_r100_aislante_min": 250,
+            "piso_ventilado_u_max": 0.39,
+            "piso_ventilado_rt_min": 2.56,
+            "piso_ventilado_r100_aislante_min": 256,
+            "puerta_opaca_u_max": 1.7,
+            "puerta_opaca_rt_min": 0.59,
+            "sobrecimiento_r100_aislante_min": 91,
+            "permeabilidad_aire_clase_min_ventanas_puertas": 3,
+            "ventana_techo_u_max": 3.6,
+            "ventanas_pct_max": {
+              "norte": [
+                84,
+                82,
+                79,
+                76,
+                74,
+                71,
+                67,
+                64,
+                59,
+                54,
+                46,
+                0
+              ],
+              "oriente_poniente": [
+                43,
+                42,
+                41,
+                40,
+                38,
+                36,
+                34,
+                31,
+                28,
+                24,
+                20,
+                0
+              ],
+              "sur": [
+                31,
+                30,
+                28,
+                26,
+                24,
+                21,
+                19,
+                16,
+                13,
+                8,
+                0,
+                0
+              ],
+              "ogt": [
+                32,
+                31,
+                29,
+                27,
+                26,
+                24,
+                21,
+                19,
+                16,
+                12,
+                0,
+                0
+              ]
+            }
+          },
+          "H": {
+            "techumbre_u_max": 0.25,
+            "techumbre_rt_min": 4.0,
+            "techumbre_r100_aislante_min": 400,
+            "muro_u_max": 0.3,
+            "muro_rt_min": 3.33,
+            "muro_r100_aislante_min": 333,
+            "piso_ventilado_u_max": 0.32,
+            "piso_ventilado_rt_min": 3.13,
+            "piso_ventilado_r100_aislante_min": 313,
+            "puerta_opaca_u_max": 1.7,
+            "puerta_opaca_rt_min": 0.59,
+            "sobrecimiento_r100_aislante_min": 91,
+            "permeabilidad_aire_clase_min_ventanas_puertas": 3,
+            "ventana_techo_u_max": 3.6,
+            "ventanas_pct_max": {
+              "norte": [
+                77,
+                76,
+                74,
+                72,
+                69,
+                66,
+                62,
+                58,
+                53,
+                47,
+                38,
+                0
+              ],
+              "oriente_poniente": [
+                34,
+                33,
+                32,
+                31,
+                29,
+                27,
+                25,
+                23,
+                20,
+                16,
+                12,
+                0
+              ],
+              "sur": [
+                30,
+                29,
+                27,
+                25,
+                23,
+                20,
+                18,
+                15,
+                12,
+                7,
+                0,
+                0
+              ],
+              "ogt": [
+                31,
+                30,
+                28,
+                26,
+                25,
+                23,
+                20,
+                18,
+                15,
+                11,
+                0,
+                0
+              ]
+            }
+          },
+          "I": {
+            "techumbre_u_max": 0.25,
+            "techumbre_rt_min": 4.0,
+            "techumbre_r100_aislante_min": 400,
+            "muro_u_max": 0.35,
+            "muro_rt_min": 2.86,
+            "muro_r100_aislante_min": 286,
+            "piso_ventilado_u_max": 0.32,
+            "piso_ventilado_rt_min": 3.13,
+            "piso_ventilado_r100_aislante_min": 313,
+            "puerta_opaca_u_max": 1.7,
+            "puerta_opaca_rt_min": 0.59,
+            "sobrecimiento_r100_aislante_min": 91,
+            "permeabilidad_aire_clase_min_ventanas_puertas": 3,
+            "ventana_techo_u_max": 3.6,
+            "ventanas_pct_max": {
+              "norte": [
+                75,
+                73,
+                70,
+                67,
+                64,
+                61,
+                57,
+                52,
+                46,
+                39,
+                30,
+                0
+              ],
+              "oriente_poniente": [
+                43,
+                42,
+                41,
+                40,
+                38,
+                36,
+                34,
+                31,
+                28,
+                24,
+                20,
+                0
+              ],
+              "sur": [
+                28,
+                27,
+                25,
+                23,
+                21,
+                18,
+                16,
+                13,
+                10,
+                5,
+                0,
+                0
+              ],
+              "ogt": [
+                29,
+                28,
+                26,
+                24,
+                23,
+                21,
+                18,
+                16,
+                13,
+                10,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        "infiltracion_aire_ach50_max_por_provincia": [
+          {
+            "clase_ach50": null,
+            "sin_exigencia": true,
+            "provincias": [
+              "Arica",
+              "Iquique",
+              "Tocopilla",
+              "Chañaral",
+              "Isla de Pascua"
+            ]
+          },
+          {
+            "clase_ach50": 4.0,
+            "provincias": [
+              "Parinacota",
+              "Tamarugal",
+              "El Loa",
+              "Coyhaique",
+              "Aysén",
+              "General Carrera",
+              "Capitán Prat",
+              "Última Esperanza",
+              "Magallanes",
+              "Tierra del Fuego",
+              "Antártica Chilena"
+            ]
+          },
+          {
+            "clase_ach50": 5.0,
+            "provincias": [
+              "Copiapó",
+              "Limarí",
+              "Los Andes",
+              "Valparaíso",
+              "Santiago",
+              "Cordillera",
+              "Maipo",
+              "Melipilla",
+              "Talagante",
+              "Cachapoal",
+              "Cardenal Caro",
+              "Colchagua",
+              "Talca",
+              "Concepción",
+              "Arauco",
+              "Malleco",
+              "Cautín",
+              "Valdivia",
+              "Ranco",
+              "Osorno",
+              "Llanquihue",
+              "Palena",
+              "Chiloé"
+            ]
+          },
+          {
+            "clase_ach50": 8.0,
+            "provincias": [
+              "Antofagasta",
+              "Huasco",
+              "Elqui",
+              "Choapa",
+              "Petorca",
+              "Quillota",
+              "San Felipe de Aconcagua",
+              "San Antonio",
+              "Marga Marga",
+              "Chacabuco",
+              "Curicó",
+              "Linares",
+              "Cauquenes",
+              "Diguillín",
+              "Punilla",
+              "Itata",
+              "Biobío"
+            ]
+          }
+        ],
+        "fuentes": {
+          "norma": {
+            "texto": "OGUC art. 4.1.10, numeral 1 (uso residencial), texto fijado por el DS 15 (V. y U.) de 2024, D.O. 27-05-2024. LeyChile, Decreto 47 de 1992, última versión 02-10-2026.",
+            "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201"
+          },
+          "techumbre_muro_piso_puerta_u_rt": {
+            "texto": "OGUC art. 4.1.10, Tabla 1: «Transmitancia térmica U máxima y resistencia térmica Rt mínima para complejos de techumbre, muros perimetrales, piso ventilado y puertas opacas» (imagen oficial en LeyChile).",
+            "url": "https://nuevo.leychile.cl/servicios/Navegar/imagen/JPG/183466.jpg"
+          },
+          "r100_aislante": {
+            "texto": "OGUC art. 4.1.10, Tabla 2: «Resistencia térmica R100 mínima del material aislante térmico en complejos de techumbre, muros perimetrales y piso ventilado» (imagen oficial en LeyChile).",
+            "url": "https://nuevo.leychile.cl/servicios/Navegar/imagen/JPG/183467.jpg"
+          },
+          "ventanas_pct_max": {
+            "texto": "OGUC art. 4.1.10, Tabla 3: «Porcentaje máximo permitido de superficie de ventanas según orientación y valor U, para cada zona térmica» (imágenes oficiales 183468 y 183469 en LeyChile; mismos valores en texto en la presentación Minvu-DITEC «Actualización de la reglamentación térmica – Implicancias», lámina 19).",
+            "url": "https://nuevo.leychile.cl/servicios/Navegar/imagen/JPG/183469.jpg"
+          },
+          "sobrecimiento": {
+            "texto": "OGUC art. 4.1.10, Tabla 6: «Resistencia térmica R100 mínima del material aislante térmico utilizado en los sobrecimientos de pisos sobre el terreno» (imagen oficial en LeyChile).",
+            "url": "https://nuevo.leychile.cl/servicios/Navegar/imagen/JPG/183476.jpg"
+          },
+          "infiltracion_aire": {
+            "texto": "OGUC art. 4.1.10, Tabla 7: «Clase de infiltración de aire máxima permitida para la envolvente térmica de las edificaciones, excluyendo de ésta los complejos de puertas opacas y ventanas» (por provincia; imagen oficial en LeyChile).",
+            "url": "https://nuevo.leychile.cl/servicios/Navegar/imagen/JPG/183477.jpg"
+          },
+          "permeabilidad_aire": {
+            "texto": "OGUC art. 4.1.10, Tabla 9: «Clase de Permeabilidad al aire mínima para complejos de puertas opacas y ventanas» (imagen oficial en LeyChile).",
+            "url": "https://nuevo.leychile.cl/servicios/Navegar/imagen/JPG/183479.jpg"
+          },
+          "ventana_techo": {
+            "texto": "OGUC art. 4.1.10, A.5: «Todo complejo de ventanas en techumbre de edificaciones ubicadas entre la zona térmica B a I, ambas inclusive, cuyo plano tenga una inclinación de 60° sexagesimales o menos, medidos desde la horizontal, deberá tener una transmitancia térmica igual o menor a 3,6 W/(m²K).»",
+            "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201"
+          },
+          "vigencia": {
+            "texto": "Minvu, «Qué debes saber sobre la actualización de la reglamentación térmica chilena»: «la nueva normativa que comenzó a regir el 28 de noviembre de 2025».",
+            "url": "https://www.minvu.gob.cl/wp-content/uploads/2025/11/COMUNICADO-R-TERMICA.pdf"
+          },
+          "zonificacion": {
+            "texto": "Minvu-DITEC, «Actualización de la reglamentación térmica – Implicancias», lámina 7: «9 zonas: letras de la A a la I. Definición de zonas y planos en: NCh1079:2019». Lámina 15: «en la RM, ZT “D” (ex ZT “3”)».",
+            "url": "https://www.minvu.gob.cl/wp-content/uploads/2025/11/Actualizacion-RT_DITEC.pdf"
+          },
+          "comuna_a_zona": {
+            "texto": "Tabla Zona Térmica, Regiones, Provincias y Comunas (enlazada desde minvu.gob.cl/nueva-reglamentacion-termica).",
+            "url": "https://www.calificacionenergetica.cl/media/TABLA-ZT_REGIONES_PROVINCIAS-Y-COMUNAS.pdf"
+          },
+          "mismo_estandar_vit": {
+            "texto": "Minvu-DITEC, «Estándar higrotérmico para viviendas industrializadas Minvu»: «Las viviendas industrializadas aprobadas por DITEC deberán cumplir, como mínimo, con el estándar higrotérmico indicado a continuación.» Sus tablas de U, R100, ventanas, sobrecimientos y permeabilidad son las mismas del art. 4.1.10 de la OGUC.",
+            "url": "https://www.minvu.gob.cl/wp-content/uploads/2023/04/Estandar-higrotermico-Ditec.pdf"
+          }
+        },
+        "verificado": "Valores leídos el 18-12-2026 de las imágenes oficiales de LeyChile; Rt = 1/U comprobado en todas las filas; la tabla de ventanas coincide celda a celda con el texto de dos documentos Minvu-DITEC."
+      },
+      "advertencias": [
+        {
+          "texto": "Si el lote está en una zona con Plan de Prevención o Descontaminación Atmosférica (PDA), mandan las exigencias térmicas del plan: «deberá estarse, en materia de exigencias de acondicionamiento térmico, a lo dispuesto en dicho Plan» (OGUC art. 4.1.10, inciso 2). El oficio de esta VIT dice que cumple las exigencias higrotérmicas de los PDA vigentes a la fecha «correspondientes a la Zona Térmica D»; en otro PDA hay que revisarlo.",
+          "fuente": {
+            "texto": "OGUC art. 4.1.10, numeral 1 (uso residencial), texto fijado por el DS 15 (V. y U.) de 2024, D.O. 27-05-2024. LeyChile, Decreto 47 de 1992, última versión 02-10-2026.",
+            "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201"
+          },
+          "fuentes_adicionales": [
+            {
+              "texto": "Minvu-DITEC, ORD. N° 2105 de 06-12-2023, aprueba la «VIT DS49_BAUMAX_MINICONDOMINIO 3 PISOS» (código 00 – DITEC – BAUMAX– 01 – 56.42), publicado en la ficha VIT N° 14 del Minvu: «Zona Térmica para la cual se desarrolló: A - B - C - D»; «Clasificación de Suelo y Zona Sísmica Suelo Tipo D - Zona Sísmica 3»; «Terminaciones: Hormigón a la vista, Smart Panel pintado al exterior, placas de yeso cartón y fibrocemento.»",
+              "url": "https://www.minvu.gob.cl/wp-content/uploads/2025/10/14-Ficha-Baumax-departamento-pequeno-condominio-2025.pdf"
+            }
+          ]
+        },
+        {
+          "texto": "El oficio de aprobación de esta VIT dice que si cambia una norma aplicable «el proyecto quedará obsoleto y para ser utilizado, se deberá ajustar a los nuevos requerimientos normativos y hacer un nuevo ingreso». La VIT se aprobó el 06-12-2023, antes de que rigiera la nueva reglamentación térmica (28-11-2025); su estándar higrotérmico ya usaba las mismas tablas, pero no pudimos confirmar cómo lo trata DITEC. Antes de modificar la envolvente de una VIT aprobada hay que confirmar con DITEC si requiere un nuevo ingreso. Esta ficha muestra opciones; no reemplaza esa revisión.",
+          "fuente": {
+            "texto": "Minvu-DITEC, ORD. N° 2105 de 06-12-2023 (aprobación de esta VIT), punto 3: «Si una vez aprobado el “Proyecto de Vivienda Industrializada Tipo “, se modifica alguna norma aplicable al caso, que se encontraba vigente al momento de su aprobación, el proyecto quedará obsoleto y para ser utilizado, se deberá ajustar a los nuevos requerimientos normativos y hacer un nuevo ingreso […]».",
+            "url": "https://www.minvu.gob.cl/wp-content/uploads/2025/10/14-Ficha-Baumax-departamento-pequeno-condominio-2025.pdf"
+          }
+        },
+        {
+          "texto": "Los valores U de las alternativas vienen de la edición 12 (2024) del Listado Oficial de Soluciones Constructivas. La edición 13 tiene vigencia extendida hasta el 31-12-2026 y hay una nueva edición en preparación. Para el permiso se acredita con la edición vigente o con una memoria de cálculo NCh 853.",
+          "fuente": {
+            "texto": "Res. Ex. Minvu publicada en el Diario Oficial el 28-04-2026, punto 2°: «Se extiende hasta el 31 de diciembre de 2026 la vigencia de todas las Soluciones Constructivas presentes en la Edición N° 13 del Listado Oficial […]».",
+            "url": "https://www.diariooficial.interior.gob.cl/publicaciones/2026/04/28/44436/01/2800829.pdf"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sanitario",
+      "titulo": "Conexión sanitaria",
+      "se_gatilla_si": "Siempre se revisa: la VIT trae solo la instalación interior y cada lote necesita su conexión. Agrega obras cuando el lote no tiene red pública de agua potable o de alcantarillado enfrente. Ninguna norma fija una distancia en metros a la red: lo que cuenta es si hay red «enfrente» o «con frente» al lote y qué dice el certificado de factibilidad de la empresa sanitaria.",
+      "se_gatilla_si_regla": {
+        "alcantarillado_red_lote": [
+          false
+        ],
+        "agua_potable_red_lote": [
+          false
+        ],
+        "combinar": "o",
+        "o_bien": "certificado de factibilidad con obras de extensión"
+      },
+      "fuente_gatillo": {
+        "texto": "Res. Ex. 59, punto 3.2 «Revisión de antecedentes técnicos en Serviu», n.º 6: «Que los Proyectos Tipo de instalaciones sanitarias y eléctricas son coherentes con lo establecido en los Certificados de Factibilidad de Servicios emitidos por las empresas sanitarias y eléctricas, respectivamente.» N.º 7: «La existencia de un proyecto aprobado por la Seremi de Salud respectiva, en el caso de Soluciones Sanitarias Particulares de Abastos de Agua Potable y Sistemas de Evacuación de Aguas Servidas, cuando corresponda.»",
+        "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/03/Resolucion-EX-N-59_MOD-596_MOD-190.pdf"
+      },
+      "base": {
+        "titulo": "Proyecto tipo de instalaciones sanitarias interiores",
+        "descripcion": "La aprobación de la VIT cubre la red interior de agua potable y alcantarillado de los departamentos; el Minvu describe esos proyectos de especialidad como «informativos», porque la VIT se diseña sin un terreno conocido. Al emplazarla, el Serviu revisa que ese proyecto tipo sea coherente con el certificado de factibilidad de la empresa sanitaria o, si no hay red, que exista un proyecto particular aprobado por la Seremi de Salud.",
+        "fuentes": [
+          {
+            "texto": "Res. Ex. 59 (V. y U.) de 2023, texto refundido, numerales 5.3.3 «Proyecto de Agua Potable» y 5.3.4 «Proyecto de Alcantarillado» (departamentos): «Se evaluará la red de distribución interior. Al momento de presentar el proyecto para su calificación, este se evaluará según lo establecido en el certificado de factibilidad emitido por la Empresa Sanitaria respectiva o deberá presentar un proyecto aprobado y autorizado por la Seremi de Salud respectiva, según corresponda.»",
+            "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/03/Resolucion-EX-N-59_MOD-596_MOD-190.pdf"
+          },
+          {
+            "texto": "Res. Ex. 59, punto 3.2 «Revisión de antecedentes técnicos en Serviu», n.º 6: «Que los Proyectos Tipo de instalaciones sanitarias y eléctricas son coherentes con lo establecido en los Certificados de Factibilidad de Servicios emitidos por las empresas sanitarias y eléctricas, respectivamente.» N.º 7: «La existencia de un proyecto aprobado por la Seremi de Salud respectiva, en el caso de Soluciones Sanitarias Particulares de Abastos de Agua Potable y Sistemas de Evacuación de Aguas Servidas, cuando corresponda.»",
+            "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/03/Resolucion-EX-N-59_MOD-596_MOD-190.pdf"
+          },
+          {
+            "texto": "Minvu, Centro de Estudios, «Cuadernillo Vivienda Industrializada» (dic. 2025), p. 32, sobre las VIT: «Se diseñan sin un terreno conocido, asumiendo un tipo de suelo, zona sísmica y térmica.» «Proyectos de especialidad sanitaria, eléctrica y de gas son informativos.»",
+            "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/01/Cuadernillo-Vivienda-Industrializada-2025-.pdf"
+          }
+        ]
+      },
+      "lo_que_agrega_el_lote": {
+        "descripcion": "Con red pública enfrente del lote: pedir el certificado de factibilidad (la empresa solo puede negarlo si el lote está fuera de su territorio operacional) y construir el arranque de agua potable y la unión domiciliaria de alcantarillado, de cargo del propietario. Si no hay agua potable de red: en zona rural, conectarse al servicio sanitario rural (APR) si su operador declara factibilidad; si no, se requiere un proyecto particular de agua potable aprobado por la Seremi de Salud.",
+        "items": [
+          {
+            "id": "arranque_y_union",
+            "texto": "Arranque de agua potable y unión domiciliaria de alcantarillado (uno por inmueble).",
+            "aplica_si": {
+              "alcantarillado_red_lote": [
+                true
+              ]
+            },
+            "partidas_nb": [
+              {
+                "codigo_nb": "NB-APT-ARR-000",
+                "unidad": "un",
+                "cantidad_por": "un_lote"
+              },
+              {
+                "codigo_nb": "NB-ALC-UDOM-000",
+                "unidad": "un",
+                "cantidad_por": "un_lote"
+              }
+            ],
+            "fuente": {
+              "texto": "DFL 382/1988 MOP (Ley General de Servicios Sanitarios), art. 39: «Todo propietario de inmueble urbano edificado, con frente a una red pública de agua potable o de alcantarillado, deberá instalar a su costa el arranque de agua potable y la unión domiciliaria de alcantarillado […]».",
+              "url": "https://www.bcn.cl/leychile/navegar?idNorma=5545"
+            }
+          },
+          {
+            "id": "agua_rural",
+            "texto": "Sin red urbana de agua potable: factibilidad del servicio sanitario rural (APR) o proyecto particular de agua potable aprobado por la Seremi de Salud.",
+            "aplica_si": {
+              "agua_potable_red_lote": [
+                false
+              ]
+            },
+            "partidas_nb": [],
+            "fuente": {
+              "texto": "Ley 20.998 (servicios sanitarios rurales), art. 46, inciso 3: «Todo inmueble ubicado dentro del área de servicio de un servicio sanitario rural, que cuente con factibilidad técnica positiva de conexión al sistema centralizado, declarada así por el operador del servicio, deberá conectarse a las redes de dicho servicio sanitario rural.»",
+              "url": "https://www.bcn.cl/leychile/navegar?idNorma=1100197"
+            }
+          }
+        ],
+        "fuentes": [
+          {
+            "texto": "RIDAA (DS 50/2002 MOP), art. 13: «Previo a la elaboración de un proyecto de instalación domiciliaria y/o de red pública, el peticionario deberá solicitar el Certificado de Factibilidad de dación de servicio de agua potable o de alcantarillado, según corresponda.» «El prestador sólo podrá denegar la factibilidad en caso que la propiedad de que se trata se encuentre fuera del territorio operacional de la concesión.» «Si el prestador no pudiere otorgar el servicio de manera inmediata por no disponer de la infraestructura necesaria, en la factibilidad deberá identificar las obras que requiere y el mínimo plazo técnicamente necesario para su construcción y puesta en servicio».",
+            "url": "https://www.bcn.cl/leychile/navegar?idNorma=207101"
+          },
+          {
+            "texto": "DFL 382/1988 MOP (Ley General de Servicios Sanitarios), art. 39: «Todo propietario de inmueble urbano edificado, con frente a una red pública de agua potable o de alcantarillado, deberá instalar a su costa el arranque de agua potable y la unión domiciliaria de alcantarillado […]».",
+            "url": "https://www.bcn.cl/leychile/navegar?idNorma=5545"
+          },
+          {
+            "texto": "Ley 20.998 (servicios sanitarios rurales), art. 46, inciso 3: «Todo inmueble ubicado dentro del área de servicio de un servicio sanitario rural, que cuente con factibilidad técnica positiva de conexión al sistema centralizado, declarada así por el operador del servicio, deberá conectarse a las redes de dicho servicio sanitario rural.»",
+            "url": "https://www.bcn.cl/leychile/navegar?idNorma=1100197"
+          }
+        ]
+      },
+      "nota_alternativas": "«extension_red», «fosa_septica_infiltracion» y «planta_compacta» son caminos distintos para el alcantarillado y se excluyen entre sí. «aguas_grises» es complementaria: la ley exige que funcione junto a una conexión a red o a un sistema particular autorizado.",
+      "alternativas_excluyentes": [
+        [
+          "extension_red",
+          "fosa_septica_infiltracion",
+          "planta_compacta"
+        ]
+      ],
+      "alternativas": [
+        {
+          "id": "extension_red",
+          "titulo": "Extender la red pública hasta el lote",
+          "tipo": "conexion",
+          "mas_verde": false,
+          "que_cambia": "Si la red pública no llega al frente del lote, se pide el certificado de factibilidad y la empresa sanitaria identifica las obras de extensión que faltan. Esas obras se pagan con un aporte de financiamiento reembolsable (AFR): el interesado construye o financia la extensión y la empresa se lo devuelve.",
+          "gana": {
+            "eje": "riesgo",
+            "texto": "El edificio queda conectado a un servicio público, sin una planta propia que operar y mantener. Para viviendas sociales de hasta 750 UF financiadas con subsidio Minvu no se aplican las reglas de AFR del DFL 70. Desde abril de 2026, dentro de una franja de 200 m alrededor del territorio operacional, la empresa debe certificar factibilidad a viviendas de interés público (con tope de 5 % de la demanda).",
+            "orden_de_magnitud": null
+          },
+          "cuesta": {
+            "texto": "Obra de urbanización fuera del lote: tubería de agua potable y colector de alcantarillado desde la red existente, con proyecto aprobado por la empresa sanitaria y plazo según la factibilidad. La exención de permiso de la VIT no cubre las obras de urbanización. Si no es vivienda social de hasta 750 UF, se adelanta el AFR.",
+            "especialidades": [
+              "proyecto de red pública (proyectista sanitario)",
+              "empresa sanitaria (factibilidad y recepción)",
+              "municipalidad (obras en la vía pública)"
+            ],
+            "partidas_nb": [
+              {
+                "codigo_nb": "NB-APT-RED-000",
+                "unidad": "m",
+                "cantidad_por": "m_red"
+              },
+              {
+                "codigo_nb": "NB-ALC-RED-000",
+                "unidad": "m",
+                "cantidad_por": "m_red"
+              },
+              {
+                "codigo_nb": "NB-ALC-CAM-000",
+                "unidad": "un",
+                "cantidad_por": "un_camara"
+              }
+            ],
+            "nota_cantidades": "m_red = distancia del lote a la red (dato del lote «distancia_red_m»). Es solo para estimar el largo; no decide si la extensión procede."
+          },
+          "fuente": {
+            "texto": "DFL 70/1988 MOP, art. 16: «Se entenderá por aporte de financiamiento reembolsable para extensión, aquel que podrán exigir los prestadores de servicio de agua potable y de recolección de aguas servidas y que tiene como finalidad solventar la extensión de las redes desde las instalaciones existentes, hasta el punto de conexión del interesado.»",
+            "url": "https://www.bcn.cl/leychile/navegar?idNorma=4427"
+          },
+          "fuentes_adicionales": [
+            {
+              "texto": "RIDAA (DS 50/2002 MOP), art. 13: «Previo a la elaboración de un proyecto de instalación domiciliaria y/o de red pública, el peticionario deberá solicitar el Certificado de Factibilidad de dación de servicio de agua potable o de alcantarillado, según corresponda.» «El prestador sólo podrá denegar la factibilidad en caso que la propiedad de que se trata se encuentre fuera del territorio operacional de la concesión.» «Si el prestador no pudiere otorgar el servicio de manera inmediata por no disponer de la infraestructura necesaria, en la factibilidad deberá identificar las obras que requiere y el mínimo plazo técnicamente necesario para su construcción y puesta en servicio».",
+              "url": "https://www.bcn.cl/leychile/navegar?idNorma=207101"
+            },
+            {
+              "texto": "DFL 382, art. 33, inciso 2: «Al prestador no le serán aplicables las disposiciones del Título II del decreto con fuerza de ley N° 70, de 1988, del Ministerio de Obras Publicas, \"De los aportes de financiamiento reembolsables\", cuando se trate de proyectos habitacionales de viviendas sociales de hasta 750 unidades de fomento, que se financien en todo o en parte con subsidios otorgados por el Ministerio de Vivienda y Urbanismo.»",
+              "url": "https://www.bcn.cl/leychile/navegar?idNorma=5545"
+            },
+            {
+              "texto": "DFL 382, art. 48, inciso 3 (agregado por la Ley 21.814, D.O. 21-04-2026): «la prestadora en explotación estará obligada a certificar las solicitudes de factibilidad de los siguientes inmuebles urbanos que se ubiquen dentro de la franja de doscientos metros que rodea al territorio operacional respectivo: […] b) viviendas de interés público […]», con un tope de 5 % de la demanda y excepciones para empresas con menos de diez mil clientes.",
+              "url": "https://www.bcn.cl/leychile/navegar?idNorma=5545"
+            },
+            {
+              "texto": "Res. Ex. 59, punto 3.3 a): la exención de permisos de la VIT «no incluye la autorización, aprobación y recepción del loteo y sus obras de urbanización».",
+              "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/03/Resolucion-EX-N-59_MOD-596_MOD-190.pdf"
+            }
+          ],
+          "aplica_si": {
+            "alcantarillado_red_lote": [
+              false
+            ]
+          }
+        },
+        {
+          "id": "fosa_septica_infiltracion",
+          "titulo": "Fosa séptica con drenes o pozo absorbente",
+          "tipo": "solucion_particular",
+          "mas_verde": false,
+          "que_cambia": "Sin red de alcantarillado enfrente, las aguas servidas van a una fosa séptica enterrada en el lote y su efluente se infiltra en el terreno por drenes o por un pozo absorbente. Es un alcantarillado particular según el reglamento de 1926 (DS 236).",
+          "gana": {
+            "eje": "plazo",
+            "texto": "Se resuelve dentro del propio lote, sin esperar obras de red. El reglamento no limita el número de viviendas: permite una sola fosa para tres o más inmuebles (art. 30).",
+            "orden_de_magnitud": null
+          },
+          "cuesta": {
+            "texto": "Requiere un certificado de factibilidad negativo de la empresa sanitaria o de la DOH, un proyecto aprobado por la Seremi de Salud y su autorización de funcionamiento. En zona urbana solo se aceptan «soluciones individuales» en «sitios preexistentes» y nunca para subdivisiones; si un edificio de 3 departamentos califica, lo decide la Seremi. Pide espacio en el lote: la fosa retiene 24 horas de aguas servidas más dos años de lodos; el pozo absorbente necesita 1 m² de superficie por cada 500 litros diarios y 1,5 m de profundidad útil, a 20 m o más de cualquier pozo de agua. Fuera de los casos rurales aislados, el pozo absorbente solo se permite en terreno de ripio y arena sueltas (dato del estudio de suelos). El propietario queda a cargo de la mantención y de las inspecciones. En proyectos DS 49, el subsidio de habilitación puede pagar una «solución sanitaria especial» (tope 150 UF por familia).",
+            "especialidades": [
+              "proyectista sanitario inscrito",
+              "Seremi de Salud (aprobación y autorización)",
+              "estudio de suelos (permeabilidad, pozos de reconocimiento)"
+            ],
+            "partidas_nb": [
+              {
+                "codigo_nb": "NB-ALC-FOSA-000",
+                "unidad": "un",
+                "cantidad_por": "un_lote"
+              },
+              {
+                "codigo_nb": "NB-ALC-DREN-000",
+                "unidad": "m",
+                "cantidad_por": "m_dren"
+              },
+              {
+                "codigo_nb": "NB-ALC-PABS-000",
+                "unidad": "un",
+                "cantidad_por": "un_lote"
+              }
+            ],
+            "nota_cantidades": "Drenes o pozo absorbente, uno u otro, según el proyecto aprobado. El reglamento no fija litros por persona para la fosa: el volumen sale de la memoria de cálculo del proyectista."
+          },
+          "fuente": {
+            "texto": "DS 236/1926, art. 25: la fosa séptica «deberá tener una capacidad útil suficiente para que las aguas servidas permanezcan bajo la acción séptica durante un promedio de 24 horas […]. Un volumen adecuado deberá consultarse para contener el sedimento séptico acumulado a lo menos durante dos años.» Art. 59: «Toda cámara absorbente tendrá a lo menos 1.50 metros de profundidad útil y una superficie absorbente no inferior a un metro cuadrado por cada 500 litros de agua servida que esté destinada a recibir cada 24 horas.» Art. 60: ninguna cámara absorbente «podrá instalarse a menos de 20 metros de cualquier pozo, noria, manantial u otra fuente destinada o destinable al suministro de agua de bebida».",
+            "url": "https://www.bcn.cl/leychile/navegar?idNorma=171085"
+          },
+          "fuentes_adicionales": [
+            {
+              "texto": "DS 236/1926, Reglamento General de Alcantarillados Particulares, art. 3: «Todo edificio público o particular, urbano o rural, que se construya en lo sucesivo y cuyas aguas servidas caseras no puedan, por cualquier causa, ser descargadas a alguna red cloacal pública, deberá dotarse de un alcantarillado particular […]».",
+              "url": "https://www.bcn.cl/leychile/navegar?idNorma=171085"
+            },
+            {
+              "texto": "DS 236/1926, art. 9: «Sólo se permitirá el empleo de cámaras absorbentes en otros lugares y circunstancias que las prescriptas en el artículo 6, cuando el terreno natural consista de ripio y arena sueltas, sin materias arcillosas u otras, que puedan comprometer su permeabilidad […]».",
+              "url": "https://www.bcn.cl/leychile/navegar?idNorma=171085"
+            },
+            {
+              "texto": "RIDAA, art. 39, inciso 3: «En caso que en un sector no exista red de agua potable o de alcantarillado, sólo se aceptarán soluciones particulares de agua potable o alcantarillado correspondientes a soluciones individuales y sólo para sitios preexistentes, soluciones que deben ser aprobadas por la autoridad de salud […]. No se aceptarán soluciones particulares de alcantarillado ni de agua potable para dar solución a subdivisiones de terrenos dentro del área urbana.»",
+              "url": "https://www.bcn.cl/leychile/navegar?idNorma=207101"
+            },
+            {
+              "texto": "DS 1199/2004 MOP, art. 160: «Dentro del territorio operacional de las concesiones de servicios públicos sanitarios no serán admisibles sistemas particulares de […] alcantarillado o de disposición o tratamiento de aguas servidas, salvo que no existan redes públicas enfrente de la respectiva propiedad».",
+              "url": "https://www.bcn.cl/leychile/navegar?idNorma=243794"
+            },
+            {
+              "texto": "ChileAtiende, ficha 16614 «Aprobación de proyectos de agua potable o aguas servidas domésticas particular» (actualizada 19-02-2026). Requisito: «Certificado de factibilidad negativo para servicios de agua potable o aguas servidas (según corresponda), emitido por la Dirección de Obras Hidráulicas (DOH) o la empresa sanitaria.» Costo: «Hasta 35 personas: $56.200.» (arancel del trámite en la Seremi, no costo de la obra)",
+              "url": "https://www.chileatiende.gob.cl/fichas/16614"
+            },
+            {
+              "texto": "ChileAtiende, ficha 16932 «Autorización de funcionamiento de sistema particular de agua potable y aguas servidas»: «requiere contar con la resolución que apruebe el proyecto presentado.»",
+              "url": "https://www.chileatiende.gob.cl/fichas/16932"
+            },
+            {
+              "texto": "DS 236/1926, art. 72: «Toda planta de disposición o tratamiento de aguas servidas deberá ser abierta e inspeccionada en presencia de la autoridad sanitaria local, a lo menos una vez al año y una vez por mes durante los primeros seis meses de funcionamiento». Art. 13, inciso 2: «Los propietarios de los inmuebles que acceden a las plantas de tratamiento serán responsables de su operación y mantenimiento.»",
+              "url": "https://www.bcn.cl/leychile/navegar?idNorma=171085"
+            },
+            {
+              "texto": "DS 49/2011 (V. y U.), art. 35 h) «Subsidio de Habilitación»: puede destinarse, entre otras obras, a «plantas elevadoras de aguas servidas u otra solución sanitaria especial, ya sea individual o colectiva»; el monto «no podrá exceder las 150 Unidades de Fomento por cada familia». Esta VIT se aprobó para el programa «DS49 - FONDO SOLIDARIO» (ORD. N° 2105 de 2023).",
+              "url": "https://www.bcn.cl/leychile/navegar?idNorma=1039424"
+            }
+          ],
+          "aplica_si": {
+            "alcantarillado_red_lote": [
+              false
+            ]
+          }
+        },
+        {
+          "id": "planta_compacta",
+          "titulo": "Planta compacta de tratamiento de aguas servidas",
+          "tipo": "solucion_particular",
+          "mas_verde": false,
+          "que_cambia": "En vez de fosa séptica, una planta de tratamiento prefabricada (compacta) trata las aguas servidas del edificio. Su efluente se infiltra o se descarga a un curso de agua cumpliendo el estándar del reglamento. Con 3 departamentos queda muy por debajo de 50 personas, así que es una planta de segunda categoría, que puede ir junto al edificio.",
+          "gana": {
+            "eje": "riesgo",
+            "texto": "Trata las aguas hasta el estándar que el reglamento exige para descargarlas a un curso de agua, si hay uno receptor, sin depender de que el terreno infiltre. Hay casos públicos en Chile: en Río Hurtado, Subdere financió una planta compacta de unos 12 m³/día para 16 viviendas sociales (64 personas) que «sufrían el problema del colapso de los sistemas de alcantarillado del sector».",
+            "orden_de_magnitud": null
+          },
+          "cuesta": {
+            "texto": "Mismo trámite que la fosa (factibilidad negativa, aprobación y autorización de la Seremi de Salud) y las mismas reglas urbanas de «solución individual» y «sitio preexistente». Necesita operación y mantención permanentes, a cargo de los propietarios, con inspección sanitaria al menos una vez al año y mensual los primeros seis meses. Con 3 departamentos, el edificio queda muy por debajo del umbral de 100 habitantes equivalentes de las normas de descarga DS 90 y DS 46, así que probablemente rige solo el estándar del DS 236; hay que confirmarlo con la Seremi. En proyectos DS 49, el subsidio de habilitación puede pagar una «solución sanitaria especial» (tope 150 UF por familia).",
+            "especialidades": [
+              "proyectista sanitario inscrito",
+              "Seremi de Salud",
+              "administración del condominio (operación y mantención)"
+            ],
+            "partidas_nb": [
+              {
+                "codigo_nb": "NB-ALC-PTAS-000",
+                "unidad": "un",
+                "cantidad_por": "un_lote"
+              },
+              {
+                "codigo_nb": "NB-ALC-DREN-000",
+                "unidad": "m",
+                "cantidad_por": "m_dren"
+              }
+            ]
+          },
+          "fuente": {
+            "texto": "DS 236/1926, art. 13: «Las plantas de tratamiento de aguas servidas se clasificarán, con respecto a su capacidad, en dos categorías: 1.ª) Plantas destinadas a servir individualmente a más de 50 personas; 2.ª) Plantas destinadas a servir individualmente 50 o menos de 50 personas.» Art. 15: «Las plantas de la segunda categoría podrán instalarse contiguas a los inmuebles servidos, pudiendo proveerse una planta colectiva para recibir las aguas de dos o más inmuebles». Art. 5: el efluente vertido a un cuerpo de agua debe quedar «libre de materia orgánica putrescible» y con menos de «1.000 coliformes fecales por 100 mililitros», mediante fosa séptica con cámaras «o por cualquier sistema de tratamiento de aguas servidas en que su efluente cumpla con lo establecido anteriormente».",
+            "url": "https://www.bcn.cl/leychile/navegar?idNorma=171085"
+          },
+          "fuentes_adicionales": [
+            {
+              "texto": "Código Sanitario, art. 71: corresponde a la autoridad sanitaria aprobar los proyectos de obras destinadas a «b) la evacuación, tratamiento o disposición final de desagües, aguas servidas de cualquier naturaleza» y «Antes de poner en explotación las obras mencionadas, ellas deben ser autorizadas».",
+              "url": "https://www.bcn.cl/leychile/navegar?idNorma=5595"
+            },
+            {
+              "texto": "DS 236/1926, art. 72: «Toda planta de disposición o tratamiento de aguas servidas deberá ser abierta e inspeccionada en presencia de la autoridad sanitaria local, a lo menos una vez al año y una vez por mes durante los primeros seis meses de funcionamiento». Art. 13, inciso 2: «Los propietarios de los inmuebles que acceden a las plantas de tratamiento serán responsables de su operación y mantenimiento.»",
+              "url": "https://www.bcn.cl/leychile/navegar?idNorma=171085"
+            },
+            {
+              "texto": "Subdere, «Río Hurtado cuenta con nueva planta de tratamiento de aguas con tecnología japonesa» (04-09-2021): «El proyecto contempla la construcción del sistema de tratamiento de aguas residuales en base a una planta de tratamiento compacta con una capacidad aproximada de 12 m3/día.» Beneficia «a 64 personas de 16 viviendas sociales».",
+              "url": "https://www.subdere.gov.cl/node/81500"
+            },
+            {
+              "texto": "DS 90/2000 (descargas a aguas superficiales) y DS 46/2002 (descargas a aguas subterráneas) solo rigen para «fuentes emisoras» sobre una carga equivalente a 100 habitantes por día: «Las fuentes que emitan una carga contaminante media diaria o de valor característico igual o inferior al señalado, no se consideran fuentes emisoras para los efectos de esta norma».",
+              "url": "https://www.bcn.cl/leychile/navegar?idNorma=182637"
+            },
+            {
+              "texto": "RIDAA, art. 39, inciso 3: «En caso que en un sector no exista red de agua potable o de alcantarillado, sólo se aceptarán soluciones particulares de agua potable o alcantarillado correspondientes a soluciones individuales y sólo para sitios preexistentes, soluciones que deben ser aprobadas por la autoridad de salud […]. No se aceptarán soluciones particulares de alcantarillado ni de agua potable para dar solución a subdivisiones de terrenos dentro del área urbana.»",
+              "url": "https://www.bcn.cl/leychile/navegar?idNorma=207101"
+            },
+            {
+              "texto": "ChileAtiende, ficha 16614 «Aprobación de proyectos de agua potable o aguas servidas domésticas particular» (actualizada 19-02-2026). Requisito: «Certificado de factibilidad negativo para servicios de agua potable o aguas servidas (según corresponda), emitido por la Dirección de Obras Hidráulicas (DOH) o la empresa sanitaria.» Costo: «Hasta 35 personas: $56.200.» (arancel del trámite en la Seremi, no costo de la obra)",
+              "url": "https://www.chileatiende.gob.cl/fichas/16614"
+            },
+            {
+              "texto": "DS 49/2011 (V. y U.), art. 35 h) «Subsidio de Habilitación»: puede destinarse, entre otras obras, a «plantas elevadoras de aguas servidas u otra solución sanitaria especial, ya sea individual o colectiva»; el monto «no podrá exceder las 150 Unidades de Fomento por cada familia». Esta VIT se aprobó para el programa «DS49 - FONDO SOLIDARIO» (ORD. N° 2105 de 2023).",
+              "url": "https://www.bcn.cl/leychile/navegar?idNorma=1039424"
+            }
+          ],
+          "aplica_si": {
+            "alcantarillado_red_lote": [
+              false
+            ]
+          }
+        },
+        {
+          "id": "aguas_grises",
+          "titulo": "Reutilización de aguas grises",
+          "tipo": "complemento",
+          "mas_verde": true,
+          "mas_verde_eje": "agua_en_uso",
+          "mas_verde_fuente": {
+            "texto": "Minvu, Manual de Aplicación de la Certificación de Vivienda Sustentable (CVS), versión oficial 2025, Tema 3.4 «Aguas grises»: en el nivel obligatorio «se deberá entregar un estudio de factibilidad técnica, económica, y ambiental para implementar un sistema de aguas grises para abastecer el sistema de riego y/o la recarga de inodoros del proyecto»; niveles voluntarios: «La reutilización de, al menos, un 30% del agua gris tratada» y «al menos, un 50%».",
+            "url": "https://www.minvu.gob.cl/wp-content/uploads/2025/12/Manual-de-Certificacion-de-Vivienda-Sustentable-2025.pdf"
+          },
+          "que_cambia": "Las aguas de duchas, tinas, lavamanos y lavaderos (aguas grises) se separan de las aguas negras (las que contienen excretas, como las del inodoro), se tratan en una pequeña planta y vuelven a usarse en los estanques de los inodoros o en el riego del jardín. Se suma a la conexión a red o al sistema particular, no los reemplaza.",
+          "gana": {
+            "eje": "agua_en_uso",
+            "texto": "Menos agua potable para los inodoros y el riego. El Minvu la premia en su Certificación de Vivienda Sustentable (niveles con al menos 30 % y 50 % del agua gris tratada reutilizada) y sus estándares de construcción sustentable indican que entre 60 y 65 % del agua de la vivienda se usa en baños y servicios. No encontramos una cifra oficial chilena de ahorro para viviendas.",
+            "orden_de_magnitud": null
+          },
+          "cuesta": {
+            "texto": "Doble red de desagües (aguas grises separadas de las negras) y una red de agua tratada en tubería morada, totalmente independiente del agua potable, con letreros. La planta de aguas grises necesita proyecto aprobado y autorización de la Seremi de Salud, y el agua tratada no puede guardarse más de 48 horas. Cambia el proyecto sanitario tipo de la VIT: es una modificación interior, no solo del lote. En vivienda es optativa.",
+            "especialidades": [
+              "proyecto sanitario (doble red)",
+              "Seremi de Salud",
+              "administración del condominio (mantención de la planta)"
+            ],
+            "partidas_nb": [
+              {
+                "codigo_nb": "NB-AGR-PTG-000",
+                "unidad": "un",
+                "cantidad_por": "un_lote"
+              },
+              {
+                "codigo_nb": "NB-AGR-RED-000",
+                "unidad": "m",
+                "cantidad_por": "m_red_interior"
+              },
+              {
+                "codigo_nb": "NB-AGR-EST-000",
+                "unidad": "un",
+                "cantidad_por": "un_lote"
+              }
+            ]
+          },
+          "fuente": {
+            "texto": "Ley 21.075 (2018), art. 8 N° 1, usos permitidos: «Urbanos. En esta categoría se incluyen el riego de jardines o descarga de aparatos sanitarios.» Art. 7: «Las aguas grises deberán conducirse independientemente de las aguas negras» y «El sistema de reutilización de aguas grises debe mantener operativa una conexión a un servicio público de recolección de aguas servidas o un sistema particular de aguas servidas». Art. 3: requieren «aprobación de proyecto y autorización de funcionamiento de la autoridad sanitaria regional respectiva».",
+            "url": "https://www.bcn.cl/leychile/navegar?idNorma=1115066"
+          },
+          "fuentes_adicionales": [
+            {
+              "texto": "DS 40/2022 MINSAL, Reglamento sobre condiciones sanitarias básicas para la reutilización de aguas grises (D.O. 09-05-2024, vigente desde el 06-11-2024). Art. 14: «deberá ser totalmente independiente del sistema de agua potable del inmueble». Art. 17: «no deberán almacenarse por períodos de tiempo superiores a las 48 horas». Art. 19: «Las tuberías de aguas grises tratadas deberán ser de color morado».",
+              "url": "https://www.bcn.cl/leychile/navegar?idNorma=1203416"
+            },
+            {
+              "texto": "OGUC art. 4.1.17: deben contar con sistema de reutilización de aguas grises las edificaciones de 5.000 m² o más, «exceptuando aquellas destinadas a vivienda, en las cuales su implementación será optativa».",
+              "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201"
+            },
+            {
+              "texto": "Minvu, Manual de Aplicación de la Certificación de Vivienda Sustentable (CVS), versión oficial 2025, Tema 3.4 «Aguas grises»: en el nivel obligatorio «se deberá entregar un estudio de factibilidad técnica, económica, y ambiental para implementar un sistema de aguas grises para abastecer el sistema de riego y/o la recarga de inodoros del proyecto»; niveles voluntarios: «La reutilización de, al menos, un 30% del agua gris tratada» y «al menos, un 50%».",
+              "url": "https://www.minvu.gob.cl/wp-content/uploads/2025/12/Manual-de-Certificacion-de-Vivienda-Sustentable-2025.pdf"
+            },
+            {
+              "texto": "Minvu, Estándares de Construcción Sustentable para Viviendas de Chile, Tomo III Agua (2.ª ed., 2018): del agua de la vivienda «entre un 60 y un 65% se utiliza para otras funciones como baños y servicios, dejando un 30 a 35% para el uso en la cocina (GEA, 2015).»",
+              "url": "https://csustentable.minvu.gob.cl/wp-content/uploads/2018/09/ESTANDARES-DE-CONSTRUCCION-SUSTENTABLE-PARA-VIVIENDAS-DE-CHILE-TOMO-III-AGUA.pdf"
+            }
+          ],
+          "aplica_si": {
+            "alcantarillado_red_lote": [
+              true,
+              false
+            ]
+          }
+        }
+      ],
+      "advertencias": [
+        {
+          "texto": "No existe un umbral legal en metros entre el lote y la red. El dato «distancia_red_m» del lote sirve para estimar el largo de una extensión, no para decidir qué alternativa procede.",
+          "fuente": {
+            "texto": "DS 1199/2004 MOP, art. 160: «Dentro del territorio operacional de las concesiones de servicios públicos sanitarios no serán admisibles sistemas particulares de […] alcantarillado o de disposición o tratamiento de aguas servidas, salvo que no existan redes públicas enfrente de la respectiva propiedad».",
+            "url": "https://www.bcn.cl/leychile/navegar?idNorma=243794"
+          }
+        },
+        {
+          "texto": "En zona urbana, la Seremi de Salud decide si un edificio de 3 departamentos en un solo lote califica como «solución individual». Si no califica, la única salida es la red pública.",
+          "fuente": {
+            "texto": "RIDAA, art. 39, inciso 3: «En caso que en un sector no exista red de agua potable o de alcantarillado, sólo se aceptarán soluciones particulares de agua potable o alcantarillado correspondientes a soluciones individuales y sólo para sitios preexistentes, soluciones que deben ser aprobadas por la autoridad de salud […]. No se aceptarán soluciones particulares de alcantarillado ni de agua potable para dar solución a subdivisiones de terrenos dentro del área urbana.»",
+            "url": "https://www.bcn.cl/leychile/navegar?idNorma=207101"
+          }
+        }
+      ]
+    }
+  ]
+}

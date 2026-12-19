@@ -1,0 +1,127 @@
+[
+  {
+    "comuna": "Comuna Prueba",
+    "region_codigo": "05",
+    "zona": "ZP1",
+    "nombre": "Zona de prueba 1",
+    "usos_permitidos_txt": "Residencial: vivienda. Equipamiento.",
+    "usos_prohibidos_txt": "Industria.",
+    "vivienda_permitida": true,
+    "sdpm_m2": 150.0,
+    "cos": 0.4,
+    "cc": 1.2,
+    "altura_max_m": 10.5,
+    "altura_max_pisos": null,
+    "antejardin_m": 3.0,
+    "distanciamiento": {
+      "tipo": "oguc"
+    },
+    "rasante": {
+      "tipo": "oguc"
+    },
+    "agrupamiento": "aislado",
+    "densidad_hab_ha": 130.0,
+    "fuente": {
+      "texto": "Plan regulador de prueba · interpretación de los planos oficiales (fixture)",
+      "url": "https://example.org/prc-prueba"
+    },
+    "crudo": {
+      "ZONA": "ZP1"
+    },
+    "observaciones": []
+  },
+  {
+    "comuna": "Comuna Prueba",
+    "region_codigo": "05",
+    "zona": "ZS1",
+    "nombre": "Zona sin datos",
+    "usos_permitidos_txt": "Según ordenanza.",
+    "usos_prohibidos_txt": "Industria.",
+    "vivienda_permitida": null,
+    "sdpm_m2": null,
+    "cos": null,
+    "cc": 1.2,
+    "altura_max_m": null,
+    "altura_max_pisos": null,
+    "antejardin_m": null,
+    "distanciamiento": null,
+    "rasante": null,
+    "agrupamiento": [
+      "aislado",
+      "pareado"
+    ],
+    "densidad_hab_ha": null,
+    "fuente": {
+      "texto": "Plan regulador de prueba · interpretación de los planos oficiales (fixture)",
+      "url": "https://example.org/prc-prueba"
+    },
+    "crudo": {
+      "ZONA": "ZS1"
+    },
+    "observaciones": []
+  },
+  {
+    "comuna": "Comuna Fría",
+    "region_codigo": "10",
+    "zona": "ZF1",
+    "nombre": "Zona fría 1",
+    "usos_permitidos_txt": "Residencial: vivienda. Equipamiento.",
+    "usos_prohibidos_txt": "Industria.",
+    "vivienda_permitida": true,
+    "sdpm_m2": 200.0,
+    "cos": 0.5,
+    "cc": 1.5,
+    "altura_max_m": 9.0,
+    "altura_max_pisos": null,
+    "antejardin_m": 2.0,
+    "distanciamiento": {
+      "tipo": "valor",
+      "metros": 3.0
+    },
+    "rasante": {
+      "tipo": "valor",
+      "grados": 60
+    },
+    "agrupamiento": "aislado",
+    "densidad_hab_ha": 400.0,
+    "fuente": {
+      "texto": "Plan regulador de prueba · interpretación de los planos oficiales (fixture)",
+      "url": "https://example.org/prc-prueba"
+    },
+    "crudo": {
+      "ZONA": "ZF1"
+    },
+    "observaciones": []
+  },
+  {
+    "comuna": "Comuna Alta",
+    "region_codigo": "13",
+    "zona": "ZA1",
+    "nombre": "Zona alta 1",
+    "usos_permitidos_txt": "Residencial: vivienda. Equipamiento.",
+    "usos_prohibidos_txt": "Industria.",
+    "vivienda_permitida": true,
+    "sdpm_m2": 150.0,
+    "cos": 0.4,
+    "cc": 1.2,
+    "altura_max_m": 10.5,
+    "altura_max_pisos": null,
+    "antejardin_m": 3.0,
+    "distanciamiento": {
+      "tipo": "oguc"
+    },
+    "rasante": {
+      "tipo": "oguc"
+    },
+    "agrupamiento": "aislado",
+    "densidad_hab_ha": 130.0,
+    "fuente": {
+      "texto": "Plan regulador de prueba · interpretación de los planos oficiales (fixture)",
+      "url": "https://example.org/prc-prueba"
+    },
+    "crudo": {
+      "ZONA": "ZA1"
+    },
+    "observaciones": []
+  }
+]

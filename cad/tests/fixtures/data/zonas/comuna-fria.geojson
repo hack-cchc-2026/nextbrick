@@ -1,0 +1,68 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "comuna": "Comuna Fría",
+        "region_codigo": "10",
+        "zona": "ZF1",
+        "nombre": "Zona fría 1",
+        "usos_permitidos_txt": "Residencial: vivienda. Equipamiento.",
+        "usos_prohibidos_txt": "Industria.",
+        "vivienda_permitida": true,
+        "sdpm_m2": 200.0,
+        "cos": 0.5,
+        "cc": 1.5,
+        "altura_max_m": 9.0,
+        "altura_max_pisos": null,
+        "antejardin_m": 2.0,
+        "distanciamiento": {
+          "tipo": "valor",
+          "metros": 3.0
+        },
+        "rasante": {
+          "tipo": "valor",
+          "grados": 60
+        },
+        "agrupamiento": "aislado",
+        "densidad_hab_ha": 400.0,
+        "fuente": {
+          "texto": "Plan regulador de prueba · interpretación de los planos oficiales (fixture)",
+          "url": "https://example.org/prc-prueba"
+        },
+        "crudo": {
+          "ZONA": "ZF1"
+        },
+        "observaciones": []
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -73.0,
+              -41.32
+            ],
+            [
+              -72.99,
+              -41.32
+            ],
+            [
+              -72.99,
+              -41.31
+            ],
+            [
+              -73.0,
+              -41.31
+            ],
+            [
+              -73.0,
+              -41.32
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

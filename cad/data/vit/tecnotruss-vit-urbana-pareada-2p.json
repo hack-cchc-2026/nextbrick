@@ -1,0 +1,64 @@
+{
+  "id": "tecnotruss-vit-urbana-pareada-2p",
+  "nombre": "VIT Urbana Pareada (casa pareada de 2 pisos)",
+  "fabricante": "Tecnotruss S.A. / Tecnopanel",
+  "programa": "DS49",
+  "codigo_aprobacion": "00 – DITEC – TECNOTRUSS S.A - 06 - 52,57",
+  "huella": [
+    [0, 0],
+    [3.484, 0],
+    [3.484, 8.176],
+    [0, 8.176]
+  ],
+  "fachadas": [
+    {"arista": 0, "con_vano": true},
+    {"arista": 1, "con_vano": false},
+    {"arista": 2, "con_vano": true},
+    {"arista": 3, "con_vano": true}
+  ],
+  "frente_arista": 0,
+  "pisos": 2,
+  "altura_piso_m": null,
+  "altura_total_m": null,
+  "unidades": 1,
+  "sup_unidad_m2": 52.57,
+  "sup_edificada_total_m2": 52.57,
+  "habitantes_por_unidad": 2.8,
+  "sistema_constructivo": "Mixto: muros de paneles SIP (Smart Panel + OSB, alma de poliestireno) y tabiquería de acero galvanizado liviano; cerchas y frontones de madera",
+  "aprobacion": {
+    "zonas_termicas": ["A", "B", "C", "D", "E"],
+    "zona_sismica": 3,
+    "suelo_tipo": "D",
+    "cobertura_regiones": null,
+    "fundacion_tipo": null,
+    "pisos_max": 2
+  },
+  "aprobacion_detalle": {
+    "documento": "ORD. N° 507, Ditec Minvu, Santiago, 16 abril 2025 (oficio electrónico); deroga el ORD N° 462 del 10 de abril de 2025",
+    "nombre_en_aprobacion": "VIT URBANA PAREADA",
+    "propietario_proyecto": "Ministerio de Vivienda y Urbanismo",
+    "empresa_industrializadora": "Tecnotruss S.A. (autorizada por Res. Ex. N° 1093 del 14 de junio 2023)",
+    "programa": "DS49",
+    "tipologia": "Vivienda unifamiliar",
+    "zonas_termicas": "Macro zona A-B-C-D-E",
+    "itemizado_tecnico": "Res. Ex. N° 7713 del 16.06.2017",
+    "cuadro_normativo": "Res. Ex. N° 7712 del 16.06.2017",
+    "superficie": "52.57 m2 base + 11.14 ampliación proyectada",
+    "suelo_y_zona_sismica": "Zona sísmica 3, tipo de suelo D",
+    "pisos": "2 pisos",
+    "codigo": "00 – DITEC – TECNOTRUSS S.A - 06 - 52,57"
+  },
+  "fuentes": [
+    {"texto": "Minvu, ficha VIT N° 19 «VIT Urbana Pareada» (Tecnopanel), con el ORD. N° 507 de 16-04-2025 (aprobación, zonas, suelo, pisos, código; plantas de 1er y 2do nivel sin cotas)", "url": "https://www.minvu.gob.cl/wp-content/uploads/2025/10/19-Ficha-Vivienda-VIT-URABA-PAREADA-2025.pdf"},
+    {"texto": "Tecnopanel, ficha comercial «Vivienda urbana 52,57 m2» (cotas 817,6 × 348,4 cm de la VIT Urbana N° 10, de la que se toman las medidas)", "url": "https://tecnopanel.cl/wp-content/uploads/2024/03/VIVIENDA-URBANA-FICHAT.pdf"}
+  ],
+  "observaciones": [
+    "INFERIDO (medidas, no publicadas para esta VIT): la ficha N° 19 dibuja las plantas sin cotas, y su escala gráfica no es confiable (da 3,0 × 6,95 m, unos 21 m², contra 26 m² declarados para el 1er nivel). Se toman las cotas de la VIT Urbana N° 10 del mismo fabricante (817,6 × 348,4 cm), porque las dos declaran la misma superficie base (52,57 m²), tienen la misma distribución (cocina y baño en un testero, escalera al centro, estar en el otro testero; 2 dormitorios arriba) y la misma proporción en el dibujo (ancho/largo medido 0,43 contra 0,426). Si aparece la planta acotada de la N° 19, reemplazar.",
+    "LEÍDO DIRECTO (afiche N° 19): planta primer nivel 26 m², planta segundo nivel 26,57 m², superficie total aproximada 52,57 m² (base); vivienda unifamiliar pareada; estructura de paneles SIP.",
+    "INFERIDO (orientación): arista 0 = testero del estar (ventanal a nivel de suelo en la planta), frente a la calle. Mirando desde la calle, el costado izquierdo (arista 3) tiene el acceso bajo un alero: con vano. El costado derecho (arista 1) es el muro medianero de la casa pareada, sin ventanas en ninguno de los dos pisos del dibujo: sin vano, adosable si la regla del lote lo permite. El testero de la cocina (arista 2) tiene ventana: con vano.",
+    "SIN DATO: altura total y altura de piso (el afiche solo trae un render). Quedan null: el motor no revisa rasantes ni altura en metros, ni da los distanciamientos de la OGUC, y no acepta adosarla porque el adosamiento tiene tope de altura.",
+    "LEÍDO DIRECTO (ORD 507): zona sísmica 3, suelo tipo D (la VIT Urbana N° 10, no pareada, está aprobada para suelo E); zonas térmicas A a E; 2 pisos; 52,57 m² base + 11,14 m² de ampliación.",
+    "NORMATIVO, no es dato de la ficha: habitantes_por_unidad = 2,8 (OGUC art. 2.1.22, D.S. 68 de 2026)."
+  ],
+  "ficticio": false
+}

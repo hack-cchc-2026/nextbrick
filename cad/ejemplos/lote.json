@@ -1,0 +1,78 @@
+{
+  "lote": {
+    "id": "el-quisco-01",
+    "nombre": "El Quisco · ZR1 · lote de 20 × 32 m (aquí cabe)",
+    "poligono": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        20.0,
+        0.0
+      ],
+      [
+        20.0,
+        32.0
+      ],
+      [
+        0.0,
+        32.0
+      ]
+    ],
+    "frente_arista": 0,
+    "comuna": "El Quisco",
+    "region_codigo": "05",
+    "zona": "ZR1",
+    "centro": [
+      -71.687445,
+      -33.40396
+    ],
+    "ancho_calle_m": 10.0,
+    "suelo_tipo": "D",
+    "suelo_ficticio": true,
+    "sanitario": {
+      "agua_potable_red": true,
+      "alcantarillado_red": true,
+      "distancia_red_m": 0.0,
+      "ficticio": true
+    },
+    "pendiente_pct": 5.0,
+    "altitud_m": null,
+    "frentes_aristas": [],
+    "anchos_calle": {},
+    "esquina": false,
+    "ficticio": true,
+    "nota_ficticio": "Lote dibujado (rectángulo) dentro de una zona real de geoide.minvu.cl: no corresponde a un predio inscrito. Suelo y factibilidad sanitaria son inventados; el ancho de calle es supuesto.",
+    "observaciones": []
+  },
+  "historia": "Aquí la VIT Baumax de 3 pisos cabe con la norma general. Lote de 20 × 32 m = 640 m² (mínimo de la zona: 300 m²). La casa ocupa 7,58 × 9,17 m = 69,51 m²: COS 69,51 / 640 = 0,109, y se permite 0,6. Construye 169,26 m²: CC 169,26 / 640 = 0,264, y se permite 2,0. Mide 8,21 m y se permiten 10,5 m. Densidad: 3 viviendas × 2,8 = 8,4 habitantes sobre la superficie bruta (lote + 20 m de frente × 5 m hasta el eje de la calle = 740 m²): 8,4 / 0,074 ha = 113,5 hab/ha, y se permiten 200. Como mide más de 7 m, la OGUC (art. 2.6.3) pide 4 m a cada vecino: 7,58 + 4 + 4 = 15,58 m de ancho, y hay 20. Al fondo: 2 m de antejardín + 9,17 + 4 = 15,17 m, y hay 32. La rasante de 70° (región de Valparaíso) pide 8,21 / tan 70° = 2,99 m, menos que los 4 m. Suelo D (inventado) = suelo D aprobado; zona térmica C (aprobada A a D); zona sísmica 3 (aprobada hasta 3).",
+  "zona": {
+    "comuna": "El Quisco",
+    "region_codigo": "05",
+    "zona": "ZR1",
+    "nombre": "Zona Residencial Alta",
+    "usos_permitidos_txt": "Residencial; Equipamiento de clase: científico, comercio, culto y cultura, educación, deporte, salud, seguridad, servicios, social; Infraetsructura: Sanitaria, energética; Espacio Público; Áreas verdes. Revisar excepciones en Usos Prohibidos",
+    "usos_prohibidos_txt": "Residencial: Hospederías, Hogares estudiantiles/internados; Equipamientos: Esparcimiento. Además, Terminal agropecuario/pesquero, Cabarets, Discotecas, salas de fiesta/baile, Centros de servicio automotor, Estaciones de venta combustibles, Centros comerciales, Grandes Tiendas multirrubro, Locales comerciales materiales de construcción, centros culturales, centros convenciones, auditorios, hipódromos, autómodros, estadios, medialunas, Centros rehabilitación conductual, Cementerios, crematorios, Hospitales, clínicas, maternidades, Cuarteles y recintos militares, Cárceles y centros de detención, playas de estacionamientos; Actividad Productiva; Infraestructura: Transporte. Además, Rellenos sanitarios, Estaciones exclusivas de transferencia de residuos, Centrales generación de energía",
+    "vivienda_permitida": true,
+    "sdpm_m2": 300.0,
+    "cos": 0.6,
+    "cc": 2.0,
+    "altura_max_m": 10.5,
+    "altura_max_pisos": null,
+    "antejardin_m": 2.0,
+    "distanciamiento": null,
+    "rasante": null,
+    "agrupamiento": "aislado, pareado",
+    "densidad_hab_ha": 200.0,
+    "fuente": {
+      "texto": "geoide.minvu.cl IPT/PRC_Valparaíso/MapServer/56 · interpretación de los planos oficiales · Decreto N° 1688 · D.O. 22/05/2025",
+      "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_Valpara%C3%ADso/MapServer/56"
+    },
+    "observaciones": [
+      "Unidades: AMAXED en metros (10,5 / 14 / 17,5 / 21); COS y CC son coeficientes; DEN en hab/ha (densidad bruta); ANTJ en metros. El campo DIST de geoide es el «distanciamiento mínimo de adosamiento a L.O.», no la distancia a deslindes: no se usa como distanciamiento. geoide no trae RAS.",
+      "DIST = 4 m en geoide es el «distanciamiento mínimo de adosamiento a L.O.» de la ordenanza, no la distancia a deslindes (la ordenanza dice «OGUC», pero geoide no lo trae): distanciamiento sin dato.",
+      "Ordenanza Local PRC El Quisco (D.A. 1688, D.O. 22/05/2025), art. 15: Cotejado (cuadro 64): coinciden SDPM, COS, CC, altura, antejardín y densidad (200 hab/há bruta); distanciamiento a medianeros «OGUC». https://elquisco.cl/wp-content/uploads/2025/05/ElQuisco_Ordenanza.pdf"
+    ]
+  }
+}

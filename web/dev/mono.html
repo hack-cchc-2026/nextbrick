@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NextBrick · banco de personajes</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700..800&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  /* Banco de pruebas: un personaje (o los 5) grande sobre su color, a tamaño muelle y con botones para probarlo.
+     Uso: dev/mono.html?id=uni | compi | billi | archi | dell | todos */
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Instrument Sans',system-ui,sans-serif;color:#101014;background:#F2F1EC}
+  nav{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:14px 24px;font-size:14px}
+  nav b{font-family:'Bricolage Grotesque',sans-serif;font-size:18px;margin-right:8px}
+  nav a{color:inherit}
+  nav a[aria-current=page]{font-weight:700;text-decoration:none}
+  #aviso{margin:0 24px 12px;padding:10px 14px;border:2px solid #101014;border-radius:12px;font-size:14px;white-space:pre-wrap}
+  #aviso:empty{display:none}
+  main{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:2px}
+  .ficha{display:grid;justify-items:center;gap:14px;padding:24px 16px 28px;background:var(--bg)}
+  .ficha h2{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:32px;letter-spacing:-.03em}
+  .grande{width:min(360px,80vw);aspect-ratio:1}
+  .todos .grande{width:min(300px,80vw)}
+  .mono>svg,.mono>canvas{display:block;width:100%;height:100%}
+  .chicos{display:flex;gap:18px;align-items:end;font-size:12px;font-weight:600}
+  .chicos figure{margin:0;display:grid;justify-items:center;gap:4px}
+  .chicos img,.chicos svg{width:46px;height:46px;display:block}
+  .botones{display:flex;gap:8px}
+  button{font:inherit;font-weight:600;border:2px solid #101014;border-radius:999px;padding:7px 16px;background:none;cursor:pointer}
+  button[aria-pressed=true]{background:#101014;color:#fff}
+</style>
+</head>
+<body>
+<nav id="nav"><b>Banco de personajes</b></nav>
+<p id="aviso" role="status"></p>
+<main id="banco"></main>
+<script type="module">
+  import { CUADRILLA, integrante, svg } from '../js/personajes.js';
+  import * as monos from '../js/monos3d.js';
+
+  window.__errores = [];
+  addEventListener('error', e => window.__errores.push(String(e.message)));
+  addEventListener('unhandledrejection', e => window.__errores.push(String(e.reason)));
+
+  const pedido = new URLSearchParams(location.search).get('id') || 'todos';
+  const ids = pedido === 'todos' ? CUADRILLA.map(c => c.id) : [pedido].filter(integrante);
+  const aviso = t => { document.getElementById('aviso').textContent += t + '\n'; };
+
+  document.getElementById('nav').insertAdjacentHTML('beforeend', ['todos', ...CUADRILLA.map(c => c.id)].map(id =>
+    `<a href="?id=${id}" ${id === pedido ? 'aria-current="page"' : ''}>${id}</a>`).join(''));
+  if (!ids.length) aviso(`No existe el personaje «${pedido}».`);
+
+  const banco = document.getElementById('banco');
+  banco.classList.toggle('todos', ids.length > 1);
+  banco.innerHTML = ids.map(id => {
+    const c = integrante(id);
+    return `<section class="ficha" style="--bg:${c.fondo}" data-id="${id}">
+      <h2>${c.nombre}</h2>
+      <div class="mono grande">${svg(id)}</div>
+      <div class="chicos"><figure><span class="retrato">${svg(id)}</span><figcaption>muelle 3D</figcaption></figure>
+        <figure>${svg(id)}<figcaption>SVG</figcaption></figure></div>
+      <div class="botones"><button data-a="si">Sí</button><button data-a="no">No</button><button data-a="trabaja" aria-pressed="false">Trabaja</button><button data-a="entra">Entra</button></div>
+    </section>`;
+  }).join('');
+
+  const vivos = {};
+  const ok = await monos.preparar({ fresco: true });
+  if (!ok) aviso('Sin WebGL o sin three: se ven los SVG de respaldo.');
+  for (const [id, e] of Object.entries(monos.fallas())) aviso(`${id}: ${e.message || e}`);
+  for (const id of ids) {
+    const ficha = banco.querySelector(`[data-id="${id}"]`);
+    vivos[id] = ok ? monos.montar(ficha.querySelector('.grande'), id) : null;
+    const src = monos.retrato(id);
+    if (src) ficha.querySelector('.retrato').innerHTML = `<img src="${src}" alt="">`;
+    if (ok && !vivos[id]) aviso(`${id}: sin 3D, se muestra el SVG.`);
+  }
+
+  banco.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const m = vivos[b.closest('.ficha').dataset.id]; if (!m) return;
+    if (b.dataset.a === 'trabaja') {
+      const on = b.getAttribute('aria-pressed') !== 'true';
+      b.setAttribute('aria-pressed', String(on));
+      m.estado(on ? 'trabaja' : 'listo');
+    } else if (b.dataset.a === 'entra') m.entrar();
+    else m.reaccionar(b.dataset.a);
+  });
+  window.__banco = { ok, vivos: Object.keys(vivos).filter(k => vivos[k]), fallas: Object.keys(monos.fallas()) };
+</script>
+</body>
+</html>

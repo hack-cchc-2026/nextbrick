@@ -1,0 +1,62 @@
+{
+  "version": "fixture",
+  "fuente": {
+    "texto": "NCh433 (fixture)",
+    "url": "https://example.org/fixture"
+  },
+  "datos": {
+    "comunas": {
+      "Comuna Prueba": {
+        "region_codigo": "05",
+        "zona_sismica": 2,
+        "origen": "tabla",
+        "fuente": {
+          "texto": "NCh433 Comuna Prueba (fixture)",
+          "url": "https://example.org/fixture"
+        }
+      },
+      "Comuna Fría": {
+        "region_codigo": "10",
+        "zona_sismica": 3,
+        "origen": "figura",
+        "fuente": {
+          "texto": "NCh433 Comuna Fría (fixture)",
+          "url": "https://example.org/fixture"
+        }
+      },
+      "Comuna Alta": {
+        "region_codigo": "13",
+        "zona_sismica": null,
+        "origen": "figura",
+        "posibles_zonas": [
+          1,
+          2
+        ],
+        "fuente": {
+          "texto": "NCh433 Comuna Alta (fixture)",
+          "url": "https://example.org/fixture"
+        }
+      }
+    },
+    "tipos_suelo": {
+      "A": {
+        "descripcion": "fixture"
+      },
+      "B": {
+        "descripcion": "fixture"
+      },
+      "C": {
+        "descripcion": "fixture"
+      },
+      "D": {
+        "descripcion": "fixture"
+      },
+      "E": {
+        "descripcion": "fixture"
+      },
+      "F": {
+        "descripcion": "fixture"
+      }
+    }
+  }
+}

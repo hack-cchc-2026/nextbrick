@@ -1,0 +1,383 @@
+# nextbrick-cad · «VIT en el lote»
+
+¿Cabe esta casa en este terreno? El motor toma una **Vivienda Industrializada Tipo (VIT)** ya aprobada
+por el Minvu, la pone en un lote y revisa dos cosas:
+
+1. **Lo que pide la comuna**: el plan regulador (uso de suelo, antejardín, distancia a los vecinos,
+   rasantes, ocupación, constructibilidad, altura, densidad) y, donde el plan no dice nada, la OGUC.
+2. **Lo que dice la aprobación de la VIT**: para qué zonas térmicas, zonas sísmicas, suelos, regiones y
+   pisos fue aprobada. Si el lote pide más, no es un «no cabe» sino un **complemento** (aislación,
+   fundación, conexión sanitaria), con alternativas y costo.
+
+Cada resultado es una frase en castellano **con su fuente**. Hay tres salidas: un **SVG** para quien no
+usa CAD (planta con norte arriba y la calle abajo, cortes, lista de chequeos), una **vista 3D** (SVG
+isométrico con el volumen permitido y las rasantes) y un **DXF** en capas para quien sí usa CAD. Un DXF
+editado en CAD se puede volver a verificar. Una **galería** HTML muestra todas las VIT en todos los lotes.
+
+## Cómo probar en 5 minutos
+
+```bash
+cd cad
+uv sync                                   # 1. instalar (Python ≥ 3.11)
+uv run nextbrick-cad demo                 # 2. galería: abre demo/salida/index.html en el navegador
+uv run nextbrick-cad verificar --vit baumax-pequeno-condominio-3p --lote puerto-varas-01 \
+    --regimen ambos --salida salida/      # 3. un caso: resultado.json, planos SVG (planta y 3D) y DXF
+uv run nextbrick-cad sugerir --vit baumax-pequeno-condominio-3p --lote el-quisco-01 --regimen ambos
+uv run nextbrick-cad casos                # 4. el motor contra 34 casos calculados a mano (sale con 1 si difiere)
+uv run pytest -q                          # 5. todos los tests
+```
+
+En la galería, cada casilla es una VIT en un lote, con dos semáforos (norma general y art. 6.2.9). Un
+clic abre la planta, la vista 3D, cada chequeo con su frase y su fuente, los complementos con su costo y
+los DXF para abrir en AutoCAD. Las marcas «dimensiones inferidas» y «altura no publicada» avisan de VIT con
+datos incompletos; «lote real (OpenStreetMap)» y «lote ficticio» dicen de dónde salió cada lote.
+
+## Instalar y correr
+
+Requiere Python 3.11 o más nuevo y [uv](https://docs.astral.sh/uv/).
+
+```bash
+cd cad
+uv sync                      # instala el motor (y pytest, fastapi, httpx para los tests)
+uv run nextbrick-cad listar  # VIT y lotes disponibles
+```
+
+Verificar una VIT en un lote (escribe `resultado.json`, `plano.svg` y `plano.dxf`):
+
+```bash
+uv run nextbrick-cad verificar --vit baumax-pequeno-condominio-3p --lote el-quisco-01 --salida salida/
+uv run nextbrick-cad verificar --vit baumax-pequeno-condominio-3p --lote lo-barnechea-01 --salida salida/ --regimen ambos
+```
+
+Con `--regimen ambos` se escriben `plano-general.*` y `plano-art_6_2_9.*`, y una frase que compara los
+dos regímenes. Para mover la casa a mano: `--x 6 --y 3 --rotacion 0` (metros del lote, grados
+antihorarios). `--modo-distanciamiento conservador` exige la distancia de «con ventanas» en todos los
+lados.
+
+Otros comandos:
+
+```bash
+uv run nextbrick-cad comparar --vit baumax-pequeno-condominio-3p                 # tabla con semáforo y puntaje
+uv run nextbrick-cad comparar --vit baumax-pequeno-condominio-3p --regimen ambos
+uv run nextbrick-cad buscar-zonas --vit baumax-pequeno-condominio-3p --superficie 600 --ancho-calle 10
+uv run nextbrick-cad verificar-dxf salida/plano.dxf --salida salida/revisado/   # DXF editado en CAD
+uv run nextbrick-cad sugerir --vit promet-1-piso --lote puerto-varas-01 -n 5    # dónde ponerla, ordenado
+uv run nextbrick-cad casos --caso pv01-baumax3p-ambos                           # un caso, con su cálculo
+uv run nextbrick-cad demo --salida /tmp/galeria                                 # galería HTML + DXF
+uv run nextbrick-cad ejemplos                     # respuestas reales de cada endpoint en cad/ejemplos/
+```
+
+`verificar` también escribe `plano-iso.svg` (vista 3D). La posición manual acepta cualquier ángulo
+(`--rotacion 30`); la automática prueba 0°, 90°, 180° y 270° respecto del frente.
+
+Los datos se leen de `cad/data/` (o de la carpeta en la variable `NEXTBRICK_CAD_DATA`, o `--datos`).
+
+## Usarlo desde Claude Code (MCP)
+
+```bash
+cd cad
+claude mcp add nextbrick-cad -- uv run --directory "$(pwd)" nextbrick-cad-mcp
+```
+
+O copia `cad/.mcp.json.ejemplo` como `.mcp.json` en la raíz del proyecto (cambia la ruta). El servidor
+`nextbrick-cad` (stdio) ofrece estas herramientas, todas con respuesta JSON:
+
+| Herramienta | Para qué |
+|---|---|
+| `listar_vit`, `cargar_vit` | VIT disponibles y la ficha completa de una |
+| `listar_lotes`, `buscar_lote` | lotes; un lote por id, o la zona del plan regulador en un punto (lon, lat) |
+| `emplazar` | dónde queda la casa y a qué distancia de cada deslinde |
+| `verificar` | todos los chequeos, el veredicto y los complementos |
+| `complementar` | fichas de complemento con alternativas y costo |
+| `comparar_lotes` | la misma VIT en varios lotes, ordenados |
+| `buscar_zonas` | ¿en qué zonas cabría la VIT en un lote de este tamaño? |
+| `sugerir_emplazamientos` | hasta n posiciones distintas donde la VIT cabe, verificadas y ordenadas |
+| `dibujar_svg` (`vista`: `planta` o `isometrica`), `exportar_dxf` | escriben el plano y devuelven la ruta (`carpeta`, o `NEXTBRICK_CAD_SALIDA`, o `./nextbrick-cad-salida`) |
+| `verificar_dxf` | vuelve a verificar un DXF editado |
+| `generar_demo` | escribe la galería HTML (todas las VIT × lotes) y devuelve la ruta de `index.html` |
+| `correr_casos` | el motor contra los casos calculados a mano, caso por caso |
+
+Todas aceptan `regimen` (`general`, `art_6_2_9` o `ambos`; los planos, uno a la vez).
+
+Preguntas que se le pueden hacer a Claude con el servidor conectado:
+
+1. «¿Cabe el Pequeño Condominio 3 pisos de Baumax en el lote puerto-varas-01? Compara la norma general con la densificación predial.»
+2. «¿Qué le falta al lote nueva-imperial-01 para que la VIT de Promet se pueda construir, y cuánto cuesta?»
+3. «Sugiere tres posiciones para la VIT urbana de Tecnopanel en el-quisco-01 y dibuja la mejor en 3D.»
+4. «Ordena todos los lotes para el Pequeño Condominio según los pesos del mandante y dime por qué falla el último.»
+5. «¿En qué zonas de los planes cargados cabría el Edificio 5 pisos en un terreno de 800 m² con calle de 12 m?»
+6. «Corre los casos calculados a mano y explícame cualquier diferencia con el motor.»
+
+## API para la web
+
+`nextbrick_cad.api.router` es un `APIRouter` de FastAPI sin prefijo; la web lo monta en `/api/cad`:
+
+```python
+from fastapi import FastAPI
+from nextbrick_cad.api import router
+
+app = FastAPI()
+app.include_router(router, prefix="/api/cad")
+```
+
+Se instala con el extra `api` (`uv sync --extra api` o `pip install "nextbrick-cad[api]"`). No escribe
+nada a disco.
+
+| Método y ruta | Qué hace |
+|---|---|
+| `GET /vit` | VIT disponibles |
+| `GET /lotes`, `GET /lotes/{id}` | lotes; un lote con su zona y su `historia` |
+| `POST /verificar` | `{vit, lote, emplazamiento?, regimen?, modo_distanciamiento?, incluir_verdes?, isometrico?}` → el resultado del motor **y los SVG regenerados en `svg` (planta) y `svg_isometrico` (3D)**, en la misma respuesta (con `ambos`, dentro de `general` y `art_6_2_9`) |
+| `POST /emplazar/sugerir` | `{vit, lote, regimen?, n?}` → hasta `n` (1–20) posiciones donde cabe, ordenadas, cada una con su `emplazamiento` listo para `POST /verificar` |
+| `POST /comparar` | `{vit, lotes?, regimen?, pesos?}` → filas ordenadas (con `titular` y `tambien`) |
+| `GET /zonas/buscar` | `?vit=&superficie_m2=` (o `frente_m` y `fondo_m`) `&ancho_calle_m=&comuna=&regimen=` |
+| `GET /svg` | `?vit=&lote=&regimen=&vista=planta\|isometrica` (y opcional `x`, `y`, `rotacion_grados`) → el SVG solo, `image/svg+xml`, para un `<img>` |
+| `GET /dxf` | `?vit=&lote=&regimen=` (y opcional `x`, `y`, `rotacion_grados`) → descarga del DXF |
+| `GET /casos` | el motor contra los casos calculados a mano (404 si no hay archivo de casos) |
+| `GET /demo` | la galería HTML; pide el detalle de cada casilla a esta misma API |
+
+`cad/ejemplos/` tiene una respuesta real de cada endpoint (`uv run nextbrick-cad ejemplos` la regenera).
+
+Además del `veredicto`, cada resultado trae:
+
+- `titular`: el veredicto en una línea que no esconde nada («Cabe, sujeto a confirmar …; además necesita
+  paquete térmico»). Bajo el art. 6.2.9 siempre hay condiciones por confirmar, que tapan los complementos
+  y los datos faltantes en el veredicto: el titular los nombra.
+- `tambien`: `{complementos: [...], faltan_datos: [...], no_revisado: [...]}`.
+- `no_revisado`: lista fija de lo que el motor no revisa (estacionamientos, cierros y ochavos, envolvente
+  de 45° del adosamiento, accesibilidad, cálculo y especialidades, etc.). «Cabe» no es «cumple todo».
+- `avisos_vit` (`dimensiones inferidas`, `altura no publicada`) y `origen_lote` (`lote real
+  (OpenStreetMap)` o `lote ficticio`, con su fuente).
+
+`emplazamiento` es `{"x": metros, "y": metros, "rotacion_grados": grados}`: lleva el (0,0) de la huella
+de la VIT al punto (x, y) del lote. El resultado trae el mismo par en `emplazamiento.origen` y
+`emplazamiento.rotacion_grados`, así que la web puede arrastrar la casa y volver a pedir. Errores: id
+desconocido → 404; pedido inválido → 422 (mensaje en castellano).
+
+El SVG está hecho para incrustarse: el `<svg>` raíz lleva solo `viewBox` (sin ancho ni alto en
+píxeles, escala con su contenedor), el lienzo es transparente (los paneles tienen borde pero no
+relleno) y cada parte tiene `id`/`class`/`data-*` para tooltips (`#huella`, `#antejardin`,
+`#distanciamiento`, `.nb-falla`, `.nb-por-confirmar`, `.nb-adosamiento`, `#chequeo-<id>` con
+`data-estado`, y `data-veredicto`/`data-regimen` en la raíz). El color de los textos se hereda del
+anfitrión (`currentColor`, clase raíz `nb-svg`), y se puede ajustar con variables CSS: `--nb-tinta`
+(texto), `--nb-halo` (contorno de los rótulos) y `--nb-panel` (borde de los paneles). Los rótulos que caen
+sobre el lote o la calle usan tinta oscura fija, para que se lean también en modo oscuro.
+
+## Qué revisa
+
+| Chequeo (`id`) | Qué mira | De dónde sale la regla |
+|---|---|---|
+| `dentro_del_lote` | que la casa quede entera dentro del lote (1 mm de tolerancia); si no, se dibuja lo que sobresale | OGUC art. 1.1.2 (se construye en el propio predio) |
+| `uso_suelo` | si la zona permite vivienda | plan regulador |
+| `subdivision_predial_minima` | tamaño mínimo del lote | plan regulador |
+| `antejardin` | distancia de la casa a la reja de cada calle (todas, en un lote esquina) | plan regulador |
+| `distanciamientos` | distancia a cada vecino, fachada por fachada, con signo (negativa si la casa cruza el deslinde) | el mayor entre el plan y la OGUC art. 2.6.3 (salvo regiones de excepción) |
+| `rasante` | que la casa quede bajo la línea inclinada que nace en cada deslinde (no en el deslinde donde va adosada) | el más exigente entre el plan y la OGUC art. 2.6.3 (salvo regiones de excepción) |
+| `ocupacion_suelo` (COS), `constructibilidad` (CC), `altura_maxima`, `densidad` | lo de siempre | plan regulador; densidad bruta según OGUC art. 2.1.22 |
+| `cobertura_regional`, `zona_termica`, `zona_sismica`, `suelo`, `pisos` | lo que permite la aprobación de la VIT | ficha de la VIT, tablas térmica (MINVU) y sísmica (NCh433) |
+| `sanitario` | agua potable y alcantarillado de red | ficha del lote |
+
+Estados de cada chequeo: `cumple`, `no_cumple`, `requiere_complemento`, `sin_dato` y `por_confirmar`.
+
+**Veredicto**, en este orden: algún `no_cumple` → **no cabe**; algún `por_confirmar` → **cabe, sujeto a
+confirmación**; algún `requiere_complemento` → **cabe con complementos**; algún `sin_dato` del plan
+regulador, o de la zona térmica, la zona sísmica, el suelo o el sanitario del lote → **faltan datos**; si
+no, **cabe**. Las regiones de la aprobación (`cobertura_regional`) sin dato quedan como nota. En
+`buscar-zonas` el lote es supuesto: los datos del sitio no cambian el veredicto y se listan en
+`datos_del_sitio_pendientes`.
+
+Reglas de la OGUC que el motor aplica (de `data/normativa/oguc.json`):
+
+- **Distanciamiento** según la altura de la casa: hasta 3,5 m → 3 m con ventanas / 1,4 m sin; hasta 7 m →
+  3 m / 2,5 m; sobre 7 m → 4 m por cualquier lado. Se mira cada fachada contra el deslinde que tiene
+  enfrente. Si el plan fija su propio distanciamiento, se exige el mayor de los dos; en las regiones 15,
+  01, 02, 11 y 12 el art. 2.6.3 deja que el plan pida menos, y ahí manda el plan.
+- **Rasante**: 80° en las regiones 01, 02, 03 y 15; 70° en 04 a 09, 13 y 16; 60° en 10, 11, 12 y 14. Hacia
+  la calle nace en el eje de la calle; hacia los vecinos, en el deslinde a nivel de suelo. Con 8,21 m de
+  alto pide 1,45 / 2,99 / 4,74 m. Se informan las dos cosas, distanciamiento y rasante, y se exigen las dos.
+  Un ángulo del plan solo se usa si es más exigente que el de la OGUC (o en esas cinco regiones).
+- **Adosamiento** (art. 2.6.2): un muro sin ventanas pegado al deslinde, por dentro del lote; la parte
+  adosada no lleva distanciamiento ni rasante en ese deslinde (inciso final).
+- **VIT sin altura publicada**: lo que depende de la altura (distanciamiento por tramo de la OGUC, rasante,
+  altura en metros) queda `sin_dato` y lo dice; nunca se supone un tramo ni se estima la altura por pisos.
+  Se responde lo que no depende de ella (un tope en pisos, el 2,5 / 1,4 m del art. 6.2.9, o un plan que
+  pide al menos 4 m). La vista 3D dibuja una «altura estimada (no publicada)» solo para el dibujo.
+- **Lotes esquina**: `frentes_aristas` lista las aristas que dan a una calle (cada una con su
+  `ancho_calle_m` opcional); `frente_arista` es la principal. Cada frente lleva antejardín y rasante desde
+  el eje de su calle, y la densidad bruta suma la franja de cada calle. Un lote con `"esquina": true` sin
+  `frentes_aristas` da un aviso visible: el resultado no vale para ese lote.
+- Cuando geoide no trae un valor propio del plan (rasante o distanciamiento nulos o «según OGUC»), se
+  aplica la OGUC y la frase lo dice.
+- **Densidad bruta**: habitantes = viviendas × 2,8; superficie = lote + frente × mín(ancho de calle / 2,
+  30 m). El detalle muestra la neta y la bruta.
+
+### Dos regímenes
+
+- **`general`**: plan regulador + OGUC.
+- **`art_6_2_9`** (densificación predial, para viviendas de programas del Estado): antejardín mín(plan,
+  2 m), por todos los frentes; distanciamiento 2,5 m con ventanas y 1,4 m sin ventanas, solo hacia los
+  vecinos; se puede adosar una fachada ciega si la casa no pasa la altura de su número de pisos (3,5 / 6 /
+  9 m para 1 / 2 / 3 pisos) y el muro no pasa el 60 % del deslinde (con hasta 4 viviendas, el muro puede
+  quedar hasta a 0,5 m del deslinde, N° 4); hasta 3 pisos en vez de la altura del plan; rigen las rasantes
+  de la OGUC; no rigen COS, CC, densidad ni subdivisión predial mínima del plan. Sus condiciones van en
+  `condiciones_regimen`: las que el motor puede medir (uso residencial, predio ≥ 100 m², viviendas según
+  superficie, patio) y las que no (beneficiarios, financiamiento, predio elegible) quedan `por_confirmar`.
+  - **Hasta 4 viviendas**: tabla por superficie (100–150 m² → 2; 150–200 m² → 4; sobre 200 m², el tope de
+    4 viviendas nuevas del inciso primero); patio de 36 m².
+  - **De 5 a 12 viviendas** (programas de densificación del Minvu, `por_confirmar`): densidad neta de hasta
+    220 viv/ha, hasta 5 pisos más mansarda, patio de 60 m² (5 a 8) o 90 m² (9 a 12).
+  - **Más de 12**: no cumple.
+  - Los números salen de `oguc.json`: tope de 12, 220 viv/ha, 0,5 m y el tope de 4 viviendas nuevas del
+    texto literal del artículo; 5 pisos y 60 / 90 m² del resumen del artículo en el mismo archivo (el
+    literal cargado está cortado en esa parte). `normativa().regimen_6_2_9.origen_valores` dice de dónde
+    salió cada uno; si faltaran, quedan los valores fijos del código.
+- **`ambos`**: los dos, lado a lado, con una frase que los compara.
+
+En el régimen general, el adosamiento sigue la OGUC art. 2.6.2 (40 % del deslinde, 3,5 m de alto): una
+casa de 8,21 m nunca se adosa.
+
+## DXF: convención de capas
+
+R2010, en metros (`$INSUNITS = 6`). La planta va con norte arriba y los cortes al lado.
+
+| Capa | Color ACI | Contenido |
+|---|---|---|
+| `NB-LOTE` | 7 (blanco/negro) | una polilínea cerrada: el lote |
+| `NB-ANTEJARDIN` | 30 (naranjo) | franja de antejardín, rayada |
+| `NB-DISTANCIAMIENTO` | 3 (verde) | franja de distancia a los vecinos, área edificable, muros adosados |
+| `NB-RASANTE` | 6 (magenta) | cortes: rasantes, altura máxima y volumen de la casa |
+| `NB-HUELLA` | 5 (azul) | una polilínea cerrada: la casa |
+| `NB-FALLA` | 1 (rojo) | lo que no cumple, rayado |
+| `NB-COTA` | 4 (cian) | cotas reales (DIMENSION) de lados y retiros |
+| `NB-NOTA` | 8 (gris) | calle, norte, escala, rótulos y el bloque de notas (MTEXT) |
+
+Para volver a verificar: mover la polilínea de `NB-HUELLA` en CAD y pasar el archivo a
+`verificar-dxf`. La VIT, el lote y el régimen van en variables del encabezado (`NB_VIT`, `NB_LOTE`,
+`NB_FRENTE_ARISTA`, `NB_REGIMEN`, `NB_ANCHO_CALLE`).
+
+## Comparar lotes: el puntaje
+
+    puntaje = 100 × Σ (peso × indicador) / Σ peso
+
+El **semáforo manda**: primero verde (cabe), luego amarillo (con complementos), azul (sujeto a
+confirmación), gris (faltan datos) y rojo (no cabe); el puntaje ordena dentro de cada color. Los pesos
+vienen del mandante (archivo de traspaso; suman 100) o son 20 cada uno. Cada indicador va de 0 a 1 y se
+calcula solo con datos del lote:
+
+| Pilar | Indicador |
+|---|---|
+| productividad | 1 − (fichas de complemento obligatorias) / 3 |
+| cadena de valor | 1 sin complementos; 1 − costo / mayor costo de la comparación; 0,5 si no hay precio |
+| seguridad | 1 si la fundación tipo sirve para el suelo y la zona sísmica; si no, 0,5 |
+| trabajadores | 1 − mín(pendiente, 30 %) / 30 % |
+| medio ambiente | promedio de: la envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria (1 o 0,5) |
+
+Con `--regimen ambos`, cada lote toma el mejor de los dos regímenes.
+
+## Complementos y costos
+
+El catálogo es `data/complementos/alternativas.json`. Cada alternativa dice cuándo aplica (`aplica_si`,
+todas las condiciones a la vez). Si falta el dato del lote o la condición es nueva, la alternativa
+**se muestra con la nota «falta dato»**: nunca se descarta ni se da por cumplida en silencio. Las
+alternativas «más verdes» que sirven para cualquier lote aparecen solo dentro de una ficha ya gatillada
+(o en todos los lotes con `incluir_verdes`). Una alternativa sin fuente no se muestra y queda en
+`descartadas` con el motivo.
+
+**Precios**: del archivo de traspaso de los pasos 01–06 en `data/handoff/`. Mientras no llegue el real,
+`data/handoff/ejemplo-pasos-01-06.json` trae **precios de ejemplo (ficticios)**: cada costo que sale de
+ahí lo dice (`precios_ficticios: true`, la etiqueta «precios de ejemplo (ficticios)» en el resultado, en el
+SVG y en la galería). Para usar otro archivo: `NEXTBRICK_CAD_HANDOFF=/ruta/al/traspaso.json`.
+
+**Traspaso en vivo desde el estudio** (`GET /api/estudio/licitaciones/{id}/contexto-cad?preset=…`). Si no
+se fija un archivo, el motor busca, en este orden:
+
+1. `NEXTBRICK_CAD_HANDOFF_URL`: la URL completa de ese endpoint (por ejemplo, cuando el motor corre aparte
+   del estudio, como servidor MCP en un computador);
+2. el módulo `nextbrick_estudio` en el mismo proceso, si se puede importar (así es en la app de la raíz,
+   que monta los dos): licitación `NEXTBRICK_CAD_LICITACION` (por omisión, la de la demo) y preset
+   `NEXTBRICK_CAD_PRESET` (por omisión `equilibrado`); `NEXTBRICK_CAD_HANDOFF_ESTUDIO=0` lo apaga;
+3. el archivo de ejemplo.
+
+Del estudio salen la UF, los pesos del mandante y los precios que traiga. Los códigos que el estudio no
+trae se completan con el archivo de ejemplo, que sigue marcado ficticio; los precios que el estudio marca
+«(dato sintético)» también cuentan como de ejemplo. Si el estudio falla, se usa el archivo y queda un aviso.
+Cada resultado dice de dónde salieron sus precios en `fuente_precios` (`origen`: `archivo`, `url` o
+`estudio`, y `codigos_de_respaldo`). Si la
+historia de precios es insuficiente, el costo queda nulo y dice «historia de precios insuficiente». Las
+cantidades que el lote no fija (ventanas, excavación, hormigón, pilotes, drenes, cámaras) se estiman con
+supuestos simples, marcados `cantidad_estimada` con su `supuesto`.
+
+## Datos
+
+Todo se lee por un solo módulo, `nextbrick_cad.datos`, con nombres de campo explícitos: un archivo con
+una forma desconocida da un error claro (`ErrorDatos`), no una suposición. Un archivo que falta deja un
+aviso y sus chequeos quedan sin dato. El contrato está en `ESQUEMAS.md`.
+
+## Límites / criterios adoptados
+
+Cada criterio lleva la lectura alternativa, para discutirlo con la DOM.
+
+- **Rasantes bajo el art. 6.2.9: rigen.** El artículo deja fuera normas del plan regulador y la rasante es
+  de la OGUC. Si la casa las pasa, `no_cumple`, con la nota «el art. 6.2.9 no exime de rasantes; criterio
+  a confirmar con la DOM». *Otra lectura*: como el artículo fija distanciamientos propios «en toda la
+  altura», las rasantes no aplicarían; con ella, varias casas angostas cabrían.
+- **Muro a 0,5 m del deslinde (art. 6.2.9 N° 4)**: con hasta 4 viviendas, un muro ciego a 0,5 m o menos
+  cuenta como adosado, como dice el texto literal. *Otra lectura*: exigirlo contiguo siempre (1 cm).
+- **Patio del art. 6.2.9**: se compara con la cifra que suma el antejardín (letra B: «suma de antejardín y
+  áreas comunes»), sin franjas de menos de 1,4 m; se informan las dos cifras. Los estacionamientos y
+  terrazas que el proyecto agregue se descuentan después. *Otra lectura*: sin antejardín (más exigente).
+- **Viviendas sobre 200 m² con el art. 6.2.9**: la tabla llega a 200 m²; sobre eso rige el tope de 4
+  viviendas nuevas del inciso primero → `cumple` (límite 4), con nota. *Otra lectura*: sin tabla no hay
+  cifra y queda por confirmar.
+- **Subdivisión predial mínima bajo el 6.2.9**: el artículo no la nombra; la dejamos fuera y queda por
+  confirmar. *Otra lectura*: rige la del plan.
+- **Antejardín bajo el 6.2.9** cuando el plan pide menos de 2 m: se usa el del plan (mín(plan, 2 m)), y si
+  el plan no pide antejardín, no se pide. *Otra lectura*: 2 m como mínimo absoluto.
+- **Altura**: se compara la altura total hasta el coronamiento (8,21 m en la VIT de Baumax); la frase dice
+  que la losa de cubierta está a 7,50 m cuando la ficha da ese nivel. *Otra lectura*: medir a la losa (con
+  ella, un tope de 8 m sí se cumpliría).
+- **Superficie edificada**: la declarada en la aprobación (169,26 m²); la frase recuerda que el art. 5.1.11
+  la mide hasta la cara exterior de los muros, lo que puede dar algo más.
+- **Plan vs OGUC**: un plan solo puede ser más exigente que las tablas del art. 2.6.3 (ángulo de rasante y
+  distanciamiento), salvo en las regiones 15, 01, 02, 11 y 12, donde manda el plan. La lista sale del
+  texto del art. 2.6.3 en `oguc.json` (o de una constante que cita el artículo).
+- **La casa es una caja**: se usa la altura total en todo el contorno, para la rasante y el
+  distanciamiento. No se modela el techo, así que la rasante puede salir más exigente de lo real. No se
+  revisa la envolvente de 45° del adosamiento.
+- **Terreno plano** (la pendiente solo entra al puntaje).
+- **Posición automática**: prueba la casa girada 0°, 90°, 270° y 180° respecto del frente, lo más cerca
+  posible de la calle y centrada; si no cabe en ninguna, la muestra centrada («mejor esfuerzo») con
+  `no_cabe`, y dice si el lote es más angosto que la casa. Nunca da por buena una posición fuera del lote.
+  A mano se puede usar cualquier ángulo.
+- **Redondeo**: las frases de «no cumple» muestran los decimales necesarios para que las cifras no se
+  contradigan («3,9995 m contra 4 m: le faltan menos de 1 mm»).
+- **Ventanas**: la VIT no informa su superficie de ventanas por orientación. Las alternativas que dependen
+  de eso quedan «falta dato», y la superficie de fachada se calcula como perímetro × altura (sin restar
+  ventanas).
+- **Cantidades de obra**: excavación, pilotes, hormigón, acero, drenes y cámaras las define el proyecto de
+  ingeniería; esas partidas quedan sin costo, con nota.
+- **Zona térmica** por comuna; si la comuna depende de la altitud y el lote no la informa
+  (`altitud_m`), queda sin dato. Zona sísmica nula en la tabla → sin dato.
+- **Datos de geoide**: los parámetros del plan vienen de geoide.minvu.cl, con correcciones anotadas
+  donde se cotejaron con la ordenanza. En El Quisco el campo DIST de geoide es la distancia de
+  adosamiento a la línea oficial, no el distanciamiento a los vecinos; por eso ahí se aplica la OGUC.
+- **Lotes, suelos y factibilidad sanitaria de ejemplo son ficticios** (lo dicen sus fichas y cada frase).
+- El veredicto es una ayuda para decidir, no un permiso: la Dirección de Obras Municipales tiene la última
+  palabra.
+
+## Tests
+
+```bash
+uv run pytest
+```
+
+Casos calculables a mano en `tests/fixtures/` (los genera `tests/fixtures/generar_fixtures.py`, con las
+cuentas en su encabezado), un caso que falla por cada chequeo, casos sin dato y por confirmar, ida y
+vuelta del DXF (también con la polilínea redibujada desde otra esquina o invertida), SVG válido (norte
+arriba, calle abajo, rótulos que no se montan en ningún par real VIT × lote), vista 3D, galería, API, CLI y
+MCP, y pruebas sobre los datos reales de `cad/data/`:
+
+- `tests/test_casos_reales.py`: cada caso de `data/casos/casos-reales.json` (calculado a mano por el
+  equipo de datos) contra el motor. También con `uv run nextbrick-cad casos`.
+- `tests/test_auditoria.py`: una regresión por cada hallazgo de la auditoría de reglas
+  (`datawarehouse/notes/2026-12-18-auditoria-reglas-cad.md`), con el mismo caso que la reprodujo.

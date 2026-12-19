@@ -1,0 +1,667 @@
+{
+  "version": "fixture",
+  "descripcion": "fixture",
+  "convenciones": {
+    "unidades": [
+      "m",
+      "m2",
+      "m3",
+      "un",
+      "kg",
+      "gl"
+    ],
+    "aplica_si": "fixture"
+  },
+  "fichas": [
+    {
+      "id": "termico",
+      "titulo": "Paquete térmico",
+      "se_gatilla_si": "zona térmica del lote fuera de A–D",
+      "se_gatilla_si_regla": {
+        "zona_termica_lote_fuera_de": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ]
+      },
+      "fuente_gatillo": {
+        "texto": "Res. Ex. 59 (fixture)",
+        "url": "https://example.org/fixture"
+      },
+      "base": {
+        "titulo": "Envolvente A–D",
+        "descripcion": "fixture",
+        "zona_referencia": "D"
+      },
+      "lo_que_agrega_el_lote": {
+        "descripcion": "fixture",
+        "items": [
+          {
+            "id": "techumbre",
+            "texto": "Más aislación en la techumbre.",
+            "aplica_si": {
+              "zona_termica_lote": [
+                "E",
+                "F",
+                "G",
+                "H",
+                "I"
+              ]
+            },
+            "partidas_nb": [
+              {
+                "codigo_nb": "NB-TER-TEC-000",
+                "unidad": "m2",
+                "cantidad_por": "m2_cubierta"
+              }
+            ],
+            "fuente": {
+              "texto": "techumbre (fixture)",
+              "url": "https://example.org/fixture"
+            }
+          },
+          {
+            "id": "permeabilidad",
+            "texto": "Ventanas más herméticas.",
+            "aplica_si": {
+              "zona_termica_lote": [
+                "G",
+                "H",
+                "I"
+              ]
+            },
+            "partidas_nb": []
+          }
+        ]
+      },
+      "nota_alternativas": "fixture",
+      "alternativas_excluyentes": [
+        [
+          "eifs_exterior",
+          "aislacion_interior"
+        ]
+      ],
+      "alternativas": [
+        {
+          "id": "eifs_exterior",
+          "titulo": "Aislación exterior",
+          "tipo": "envolvente",
+          "mas_verde": true,
+          "mas_verde_eje": "energia_en_uso",
+          "que_cambia": "Aislación exterior (fixture)",
+          "gana": {
+            "eje": "energia_en_uso",
+            "texto": "fixture",
+            "orden_de_magnitud": null
+          },
+          "cuesta": {
+            "texto": "fixture",
+            "especialidades": [
+              "fixture"
+            ],
+            "partidas_nb": [
+              {
+                "codigo_nb": "NB-TER-EIFS-060",
+                "unidad": "m2",
+                "cantidad_por": "m2_fachada",
+                "aplica_zonas": [
+                  "E"
+                ]
+              },
+              {
+                "codigo_nb": "NB-TER-EIFS-090",
+                "unidad": "m2",
+                "cantidad_por": "m2_fachada",
+                "aplica_zonas": [
+                  "F"
+                ]
+              }
+            ]
+          },
+          "fuente": {
+            "texto": "Fuente de prueba",
+            "url": "https://example.org/alt"
+          },
+          "fuentes_adicionales": [],
+          "aplica_si": {
+            "zona_termica_lote": [
+              "E",
+              "F",
+              "G",
+              "H",
+              "I"
+            ]
+          }
+        },
+        {
+          "id": "aislacion_interior",
+          "titulo": "Aislación por dentro",
+          "tipo": "envolvente",
+          "mas_verde": false,
+          "que_cambia": "Aislación por dentro (fixture)",
+          "gana": {
+            "eje": "energia_en_uso",
+            "texto": "fixture",
+            "orden_de_magnitud": null
+          },
+          "cuesta": {
+            "texto": "fixture",
+            "especialidades": [
+              "fixture"
+            ],
+            "partidas_nb": [
+              {
+                "codigo_nb": "NB-TER-EPSI-080",
+                "unidad": "m2",
+                "cantidad_por": "m2_fachada",
+                "aplica_zonas": [
+                  "F"
+                ]
+              }
+            ]
+          },
+          "fuente": {
+            "texto": "Fuente de prueba",
+            "url": "https://example.org/alt"
+          },
+          "fuentes_adicionales": [],
+          "aplica_si": {
+            "zona_termica_lote": [
+              "E",
+              "F"
+            ]
+          }
+        },
+        {
+          "id": "ventanas_menor_u",
+          "titulo": "Ventanas de menor U",
+          "tipo": "envolvente",
+          "mas_verde": false,
+          "que_cambia": "Ventanas de menor U (fixture)",
+          "gana": {
+            "eje": "energia_en_uso",
+            "texto": "fixture",
+            "orden_de_magnitud": null
+          },
+          "cuesta": {
+            "texto": "fixture",
+            "especialidades": [
+              "fixture"
+            ],
+            "partidas_nb": [
+              {
+                "codigo_nb": "NB-VEN-DVH-000",
+                "unidad": "m2",
+                "cantidad_por": "m2_ventana"
+              }
+            ]
+          },
+          "fuente": {
+            "texto": "Fuente de prueba",
+            "url": "https://example.org/alt"
+          },
+          "fuentes_adicionales": [],
+          "aplica_si": {
+            "zona_termica_lote": [
+              "E",
+              "F",
+              "G",
+              "H",
+              "I"
+            ],
+            "pct_ventanas_vit_supera_maximo_zona": true
+          }
+        },
+        {
+          "id": "sin_fuente",
+          "titulo": "Alternativa sin fuente",
+          "tipo": "envolvente",
+          "mas_verde": false,
+          "que_cambia": "Alternativa sin fuente (fixture)",
+          "gana": {
+            "eje": "riesgo",
+            "texto": "fixture",
+            "orden_de_magnitud": null
+          },
+          "cuesta": {
+            "texto": "fixture",
+            "especialidades": [
+              "fixture"
+            ],
+            "partidas_nb": []
+          },
+          "fuente": {
+            "texto": "Fuente de prueba",
+            "url": null
+          },
+          "fuentes_adicionales": [],
+          "aplica_si": {
+            "zona_termica_lote": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "H",
+              "I"
+            ]
+          }
+        }
+      ],
+      "exigencias_por_zona": {
+        "norma": "OGUC art. 4.1.10 (fixture)",
+        "unidades": {
+          "u": "W/m²K"
+        },
+        "zonas": {
+          "D": {
+            "muro_u_max": 0.8,
+            "techumbre_u_max": 0.38,
+            "ventanas_pct_max": {}
+          },
+          "F": {
+            "muro_u_max": 0.45,
+            "techumbre_u_max": 0.28,
+            "ventanas_pct_max": {}
+          }
+        }
+      },
+      "advertencias": [
+        {
+          "texto": "fixture",
+          "fuente": {
+            "texto": "advertencia (fixture)",
+            "url": "https://example.org/fixture"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fundacion",
+      "titulo": "Fundación",
+      "se_gatilla_si": "suelo peor que el aprobado",
+      "se_gatilla_si_regla": {
+        "suelo_tipo_lote_peor_que_aprobacion": true
+      },
+      "fuente_gatillo": {
+        "texto": "Res. Ex. 59 (fixture)",
+        "url": "https://example.org/fixture"
+      },
+      "base": {
+        "titulo": "Fundación tipo",
+        "descripcion": "fixture"
+      },
+      "lo_que_agrega_el_lote": {
+        "descripcion": "fixture",
+        "items": [
+          {
+            "id": "estudio_suelos",
+            "texto": "Estudio de suelos.",
+            "partidas_nb": [
+              {
+                "codigo_nb": "NB-EST-EMS-000",
+                "unidad": "gl",
+                "cantidad_por": "un_lote"
+              }
+            ]
+          }
+        ]
+      },
+      "nota_alternativas": "fixture",
+      "alternativas_excluyentes": [],
+      "alternativas": [
+        {
+          "id": "losa_fundacion",
+          "titulo": "Losa de fundación",
+          "tipo": "fundacion",
+          "mas_verde": false,
+          "que_cambia": "Losa de fundación (fixture)",
+          "gana": {
+            "eje": "riesgo",
+            "texto": "fixture",
+            "orden_de_magnitud": null
+          },
+          "cuesta": {
+            "texto": "fixture",
+            "especialidades": [
+              "fixture"
+            ],
+            "partidas_nb": [
+              {
+                "codigo_nb": "NB-FUN-LOSA-000",
+                "unidad": "m2",
+                "cantidad_por": "m2_cubierta"
+              }
+            ]
+          },
+          "fuente": {
+            "texto": "Fuente de prueba",
+            "url": "https://example.org/alt"
+          },
+          "fuentes_adicionales": [],
+          "aplica_si": {
+            "suelo_tipo_lote": [
+              "D",
+              "E",
+              "F"
+            ]
+          }
+        },
+        {
+          "id": "mejoramiento_suelo",
+          "titulo": "Mejoramiento de suelo",
+          "tipo": "suelo",
+          "mas_verde": false,
+          "que_cambia": "Mejoramiento de suelo (fixture)",
+          "gana": {
+            "eje": "riesgo",
+            "texto": "fixture",
+            "orden_de_magnitud": null
+          },
+          "cuesta": {
+            "texto": "fixture",
+            "especialidades": [
+              "fixture"
+            ],
+            "partidas_nb": [
+              {
+                "codigo_nb": "NB-MOV-EXC-000",
+                "unidad": "m3",
+                "cantidad_por": "m3_excavacion"
+              }
+            ]
+          },
+          "fuente": {
+            "texto": "Fuente de prueba",
+            "url": "https://example.org/alt"
+          },
+          "fuentes_adicionales": [],
+          "aplica_si": {
+            "suelo_tipo_lote": [
+              "D",
+              "E",
+              "F"
+            ]
+          }
+        },
+        {
+          "id": "pilotes",
+          "titulo": "Pilotes",
+          "tipo": "fundacion",
+          "mas_verde": false,
+          "que_cambia": "Pilotes (fixture)",
+          "gana": {
+            "eje": "riesgo",
+            "texto": "fixture",
+            "orden_de_magnitud": null
+          },
+          "cuesta": {
+            "texto": "fixture",
+            "especialidades": [
+              "fixture"
+            ],
+            "partidas_nb": [
+              {
+                "codigo_nb": "NB-FUN-PIL-000",
+                "unidad": "m",
+                "cantidad_por": "m_pilote"
+              }
+            ]
+          },
+          "fuente": {
+            "texto": "Fuente de prueba",
+            "url": "https://example.org/alt"
+          },
+          "fuentes_adicionales": [],
+          "aplica_si": {
+            "suelo_tipo_lote": [
+              "E",
+              "F"
+            ]
+          }
+        },
+        {
+          "id": "hormigon_menos_clinker",
+          "titulo": "Hormigón con menos clínker",
+          "tipo": "material",
+          "mas_verde": true,
+          "mas_verde_eje": "carbono_incorporado",
+          "que_cambia": "Hormigón con menos clínker (fixture)",
+          "gana": {
+            "eje": "carbono_incorporado",
+            "texto": "fixture",
+            "orden_de_magnitud": null
+          },
+          "cuesta": {
+            "texto": "fixture",
+            "especialidades": [
+              "fixture"
+            ],
+            "partidas_nb": [
+              {
+                "codigo_nb": "NB-HOR-CADI-000",
+                "unidad": "m3",
+                "cantidad_por": "m3_hormigon"
+              }
+            ]
+          },
+          "fuente": {
+            "texto": "Fuente de prueba",
+            "url": "https://example.org/alt"
+          },
+          "fuentes_adicionales": [],
+          "aplica_si": {
+            "suelo_tipo_lote": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F"
+            ]
+          }
+        }
+      ],
+      "advertencias": []
+    },
+    {
+      "id": "sanitario",
+      "titulo": "Conexión sanitaria",
+      "se_gatilla_si": "sin red pública",
+      "se_gatilla_si_regla": {
+        "alcantarillado_red_lote": [
+          false
+        ],
+        "agua_potable_red_lote": [
+          false
+        ],
+        "combinar": "o"
+      },
+      "fuente_gatillo": {
+        "texto": "Res. Ex. 59 (fixture)",
+        "url": "https://example.org/fixture"
+      },
+      "base": {
+        "titulo": "Instalación interior",
+        "descripcion": "fixture"
+      },
+      "lo_que_agrega_el_lote": {
+        "descripcion": "fixture",
+        "items": [
+          {
+            "id": "arranque_y_union",
+            "texto": "Arranque y unión domiciliaria.",
+            "aplica_si": {
+              "alcantarillado_red_lote": [
+                true
+              ]
+            },
+            "partidas_nb": [
+              {
+                "codigo_nb": "NB-APT-ARR-000",
+                "unidad": "un",
+                "cantidad_por": "un_lote"
+              }
+            ]
+          }
+        ]
+      },
+      "nota_alternativas": "fixture",
+      "alternativas_excluyentes": [
+        [
+          "extension_red",
+          "fosa_septica_infiltracion",
+          "planta_compacta"
+        ]
+      ],
+      "alternativas": [
+        {
+          "id": "extension_red",
+          "titulo": "Extensión de red",
+          "tipo": "conexion",
+          "mas_verde": false,
+          "que_cambia": "Extensión de red (fixture)",
+          "gana": {
+            "eje": "riesgo",
+            "texto": "fixture",
+            "orden_de_magnitud": null
+          },
+          "cuesta": {
+            "texto": "fixture",
+            "especialidades": [
+              "fixture"
+            ],
+            "partidas_nb": [
+              {
+                "codigo_nb": "NB-ALC-RED-000",
+                "unidad": "m",
+                "cantidad_por": "m_red"
+              }
+            ]
+          },
+          "fuente": {
+            "texto": "Fuente de prueba",
+            "url": "https://example.org/alt"
+          },
+          "fuentes_adicionales": [],
+          "aplica_si": {
+            "alcantarillado_red_lote": [
+              false
+            ]
+          }
+        },
+        {
+          "id": "fosa_septica_infiltracion",
+          "titulo": "Fosa séptica",
+          "tipo": "solucion_particular",
+          "mas_verde": false,
+          "que_cambia": "Fosa séptica (fixture)",
+          "gana": {
+            "eje": "riesgo",
+            "texto": "fixture",
+            "orden_de_magnitud": null
+          },
+          "cuesta": {
+            "texto": "fixture",
+            "especialidades": [
+              "fixture"
+            ],
+            "partidas_nb": [
+              {
+                "codigo_nb": "NB-ALC-FOSA-000",
+                "unidad": "un",
+                "cantidad_por": "un_lote"
+              }
+            ]
+          },
+          "fuente": {
+            "texto": "Fuente de prueba",
+            "url": "https://example.org/alt"
+          },
+          "fuentes_adicionales": [],
+          "aplica_si": {
+            "alcantarillado_red_lote": [
+              false
+            ]
+          }
+        },
+        {
+          "id": "planta_compacta",
+          "titulo": "Planta compacta",
+          "tipo": "solucion_particular",
+          "mas_verde": false,
+          "que_cambia": "Planta compacta (fixture)",
+          "gana": {
+            "eje": "riesgo",
+            "texto": "fixture",
+            "orden_de_magnitud": null
+          },
+          "cuesta": {
+            "texto": "fixture",
+            "especialidades": [
+              "fixture"
+            ],
+            "partidas_nb": [
+              {
+                "codigo_nb": "NB-ALC-PTAS-000",
+                "unidad": "un",
+                "cantidad_por": "un_lote"
+              }
+            ]
+          },
+          "fuente": {
+            "texto": "Fuente de prueba",
+            "url": "https://example.org/alt"
+          },
+          "fuentes_adicionales": [],
+          "aplica_si": {
+            "alcantarillado_red_lote": [
+              false
+            ]
+          }
+        },
+        {
+          "id": "aguas_grises",
+          "titulo": "Reúso de aguas grises",
+          "tipo": "complemento",
+          "mas_verde": true,
+          "mas_verde_eje": "agua_en_uso",
+          "que_cambia": "Reúso de aguas grises (fixture)",
+          "gana": {
+            "eje": "agua_en_uso",
+            "texto": "fixture",
+            "orden_de_magnitud": null
+          },
+          "cuesta": {
+            "texto": "fixture",
+            "especialidades": [
+              "fixture"
+            ],
+            "partidas_nb": [
+              {
+                "codigo_nb": "NB-AGR-PTG-000",
+                "unidad": "un",
+                "cantidad_por": "un_lote"
+              }
+            ]
+          },
+          "fuente": {
+            "texto": "Fuente de prueba",
+            "url": "https://example.org/alt"
+          },
+          "fuentes_adicionales": [],
+          "aplica_si": {
+            "alcantarillado_red_lote": [
+              true,
+              false
+            ]
+          }
+        }
+      ],
+      "advertencias": []
+    }
+  ]
+}
