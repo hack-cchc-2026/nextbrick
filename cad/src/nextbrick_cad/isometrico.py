@@ -2,7 +2,7 @@
 las rasantes como planos inclinados y la vivienda como una caja con sus pisos y ventanas.
 
 Se mira desde la calle, un poco desde arriba y de lado, de modo que la fachada de frente queda hacia
-quien mira. Lo que no cumple va en rojo; lo que queda por confirmar (rasantes del art. 6.2.9), en ámbar.
+quien mira. Lo que no cumple va en rojo; lo que queda por confirmar, en ámbar.
 Las caras se dibujan de atrás hacia adelante (orden del pintor), así que no hace falta un motor 3D.
 
 `dibujar_isometrico(ev)` devuelve el SVG como texto. Mismas reglas que la planta: el <svg> raíz lleva
