@@ -681,7 +681,7 @@ function seguirAcad(p) {
 /* Ya en AutoCAD: si la persona mueve la casa (NBMUEVE) o la verifica (NBVERIFICA), el puente lo cuenta en su último
    veredicto, y Cady dice cómo quedó. Solo con el puente de ahora y mientras siga en la escena; sin respuesta, se deja. */
 function vigilarAcad(p, visto = undefined, sin = 0) {
-  p.reloj = setTimeout(async () => {
+  p.reloj = setTimeout(async () => {   // la primera vez, enseguida: lo que muestra AutoCAD recién dibujado
     const info = await api.autocadEstado(1500).catch(() => null);
     if (S.autocad.pedido !== p) return;
     if (!info) return sin + 1 < ACAD_CORTES ? vigilarAcad(p, visto, sin + 1) : undefined;
@@ -691,7 +691,7 @@ function vigilarAcad(p, visto = undefined, sin = 0) {
       pintarAcad();
     }
     vigilarAcad(p, clave, 0);
-  }, ACAD_VIGILA_MS);
+  }, visto === undefined && !sin ? 0 : ACAD_VIGILA_MS);
 }
 
 /* ---------- quién decidió qué (Archi) y lo que aprendió Uni ---------- */
