@@ -25,14 +25,15 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--tinta);outline
 /* personaje: .mono es su caja; adentro va el SVG de respaldo o el canvas del 3D */
 .mono>svg,.mono>canvas{display:block;width:100%;height:100%}
 .lado .mono{width:min(260px,26vw);aspect-ratio:1}
-.lado .mono>svg{animation:flota 3.2s ease-in-out infinite}
+.lado .mono>svg{transform-origin:50% 96%;animation:respira 3.2s ease-in-out infinite}
 .lado .nom{font-family:var(--titulo);font-weight:800;font-size:38px;letter-spacing:-.03em;line-height:1}
 .lado .rol{font-weight:500;color:var(--suave)}
 .lado button{border:0;background:none;text-decoration:underline;font-size:14px;color:var(--suave)}
 .como{font-size:14px;text-align:left;display:grid;gap:8px;max-width:300px;border-top:1.5px solid var(--tinta);padding-top:10px}
 .como[hidden]{display:none}
 .como b{display:block;font-weight:600}
-@keyframes flota{50%{transform:translateY(-12px) rotate(-2deg)}}
+/* Los personajes están parados: el respaldo plano respira y trota en el lugar, nunca flota ni salta. */
+@keyframes respira{50%{transform:scale(1.012,.985)}}
 .dice{min-width:0;animation:llega .45s cubic-bezier(.2,.8,.2,1)}
 @keyframes llega{from{opacity:0;transform:translateX(26px)}}
 .cod{font-weight:600;font-size:14px;color:var(--suave)}
@@ -66,13 +67,13 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--tinta);outline
 .fila-m{display:flex;gap:clamp(10px,3vw,34px);align-items:end}
 .fila-m .mono{width:clamp(54px,9vw,112px);aspect-ratio:1;opacity:.25;transition:opacity .4s}
 .fila-m .mono.t,.fila-m .mono.l{opacity:1}
-.fila-m .mono.t>svg{animation:salta .45s infinite alternate ease-in-out}
-@keyframes salta{to{transform:translateY(-18px)}}
+.fila-m .mono.t>svg{animation:trota .35s infinite alternate ease-in-out}
+@keyframes trota{to{transform:translateY(-6%)}}
 .carga h1{font-family:var(--titulo);font-weight:700;font-size:clamp(30px,4.4vw,56px);letter-spacing:-.035em;line-height:1.05;max-width:18ch;text-wrap:balance}
 .carga p{font-size:18px;color:var(--suave);min-height:1.5em}
 .carga .acc{justify-content:center;margin-top:0}
 
-/* Nivel */
+/* Dell: la recomendación */
 .rk{margin-top:18px;border-top:2px solid var(--tinta);max-width:760px}
 .f{display:grid;grid-template-columns:34px minmax(0,1fr) auto 54px;gap:14px;align-items:baseline;padding:10px 0;border-bottom:1.5px solid var(--linea)}
 .f .p{font-family:var(--titulo);font-weight:800;font-size:22px}
@@ -93,7 +94,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--tinta);outline
 .muelle{display:flex;justify-content:center;gap:clamp(6px,2vw,22px);padding:10px 16px 16px;border-top:1.5px solid var(--linea)}
 .muelle .m{border:0;background:none;display:grid;justify-items:center;gap:2px;padding:6px 10px;border-radius:16px;position:relative;font-size:13px;font-weight:600;opacity:.4;transition:opacity .3s,transform .2s}
 .muelle .m svg,.muelle .m img{display:block;width:46px;height:46px}
-.muelle .m[data-e=trabaja]{opacity:1}.muelle .m[data-e=trabaja] :is(svg,img){animation:salta .45s infinite alternate ease-in-out}
+.muelle .m[data-e=trabaja]{opacity:1}.muelle .m[data-e=trabaja] :is(svg,img){animation:trota .35s infinite alternate ease-in-out}
 .muelle .m[data-e=listo]{opacity:1}
 .muelle .m[aria-current=true]{background:rgba(255,255,255,.65);transform:translateY(-4px)}
 .muelle .m .gl{position:absolute;top:0;right:4px;min-width:22px;height:22px;border-radius:999px;background:var(--tinta);color:#fff;font-size:12px;display:none;align-items:center;justify-content:center;padding:0 6px}

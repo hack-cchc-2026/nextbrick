@@ -1,10 +1,11 @@
-/* Boleta en 3D. Este archivo es solo de boleta: medidas arriba, forma en construir(ctx).
-   ctx trae three, el color y las piezas compartidas (ver web/js/monos3d.js, «ctx»).
-   Devuelve un THREE.Group con el frente hacia +z y arriba +y, de unas 2 unidades de alto;
-   monos3d lo centra, lo encuadra, le pone sombra y lo anima. */
+/* Billi en 3D. Este archivo es solo de Billi: medidas arriba, forma en construir(ctx).
+   ctx trae three, el color y las piezas compartidas, patas incluidas (ver web/js/monos3d.js, «ctx»).
+   Devuelve un THREE.Group con el frente hacia +z y arriba +y, de unas 2 unidades de alto con las patas;
+   monos3d lo centra, lo encuadra, le pone sombra y lo anima (patas incluidas). */
 
-/* Boleta: tira de papel que cuelga de su rollo, levemente curvada, con corte en zigzag abajo,
-   líneas impresas, separador punteado y línea de total. */
+/* Billi: un comprobante de papel. Tira que cuelga de su rollo, levemente curvada, con corte en zigzag
+   abajo, líneas impresas, separador punteado y línea de total; las patas salen de dos puntas del zigzag.
+   PROVISORIO en las patas: el cuerpo es el de antes; se rehace aparte. */
 export const MEDIDAS = {
   cuerpo: 'verde',                         // 'verde': papel del color del personaje · 'papel': papel claro con tinta verde
   ancho: 1.15, alto: 1.6, grosor: 0.12, bisel: 0.035, curva: 0.14,
@@ -17,7 +18,8 @@ export const MEDIDAS = {
   puntos: { y: -0.44, n: 7, ancho: 0.62 }, // separador punteado antes del total
   total: { y: -0.57, etiqueta: 0.2, monto: 0.3, grueso: 0.085 },
   linea: 0.06,                             // grosor de una línea impresa normal
-  cara: { y: 0.3, sep: 0.24, r: 0.16, bocaY: 0.06 }
+  cara: { y: 0.3, sep: 0.24, r: 0.16, bocaY: 0.06 },
+  patas: { sep: 0.23, largo: 0.36, alto: 0.03 }   // sep: bajo la 2.ª y 4.ª punta del zigzag; alto: cuánto suben dentro del papel
 };
 
 export function construir(ctx) {
@@ -74,6 +76,8 @@ export function construir(ctx) {
   pildora(T.monto, T.grueso, P.ancho / 2 - T.monto / 2, T.y);
 
   ctx.cara(g, { ...M.cara, z: z0 });
+  const { alto, ...patas } = M.patas;
+  ctx.patas(g, { ...patas, y: -h / 2 + alto, z: -k * patas.sep ** 2 });
   return g;
 }
 

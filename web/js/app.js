@@ -1,4 +1,4 @@
-/* Estado y escenas: carga → un hallazgo por pantalla → recomendación de Nivel. Abajo, el muelle. */
+/* Estado y escenas: carga → un hallazgo por pantalla → recomendación de Dell. Abajo, el muelle. */
 
 import * as api from './api.js';
 import { CUADRILLA, NEUTRO, integrante, integranteDe, svg } from './personajes.js';
@@ -30,7 +30,7 @@ const orden = id => S.hallazgos.findIndex(h => h.id === id);
 
 function siguiente(id) {
   const p = pendientes().filter(h => h.id !== id), k = orden(id);
-  return (p.find(h => orden(h.id) > k) ?? p[0])?.id ?? 'nivel';
+  return (p.find(h => orden(h.id) > k) ?? p[0])?.id ?? 'dell';
 }
 
 function fondo(c) {
@@ -65,7 +65,7 @@ function vivir() {
       let m = vivos.get(clave);
       if (m) m.mover(el);
       else {
-        try { m = monos.montar(el, el.dataset.mono, { salta: el.dataset.lugar === 'carga' }); } catch (e) { console.warn(e); m = null; }
+        try { m = monos.montar(el, el.dataset.mono, { trota: el.dataset.lugar === 'carga' }); } catch (e) { console.warn(e); m = null; }
         if (m) vivos.set(clave, m);
       }
       if (m && el.dataset.lugar === 'carga') m.estado(S.estados[el.dataset.mono] || 'espera');
@@ -92,7 +92,7 @@ function barra() {
 }
 
 function actual() {
-  if (S.vista === 'nivel') return 'nivel';
+  if (S.vista === 'dell') return 'dell';
   if (typeof S.vista === 'string' && S.vista.startsWith('vacio:')) return S.vista.slice(6);
   const h = porId(S.vista);
   return h ? integranteDe(h)?.id : null;
@@ -115,7 +115,7 @@ function ir(v) {
   clearTimeout(S.temp);
   S.vista = v;
   const pantalla = ++S.pantalla;
-  if (v === 'nivel') return escenaNivel(pantalla);
+  if (v === 'dell') return escenaDell(pantalla);
   if (typeof v === 'string' && v.startsWith('vacio:')) return escenaVacia(integrante(v.slice(6)));
   const h = porId(v);
   if (!h) return ir(siguiente(null));
@@ -123,7 +123,7 @@ function ir(v) {
 }
 
 function escenaHallazgo(h) {
-  const c = integranteDe(h) || integrante('nivel');
+  const c = integranteDe(h) || integrante('dell');
   const f = frasesDe(h, S.hallazgos);
   fondo(c);
   const hecho = h.estado !== 'pendiente';
@@ -148,13 +148,13 @@ function escenaVacia(c) {
   muelle();
 }
 
-async function escenaNivel(pantalla) {
-  const c = integrante('nivel');
+async function escenaDell(pantalla) {
+  const c = integrante('dell');
   let r;
   try {
     r = await api.getRanking(ID, S.preset);
   } catch (e) {
-    if (pantalla === S.pantalla) error('No pude armar la recomendación.', e, () => ir('nivel'));
+    if (pantalla === S.pantalla) error('No pude armar la recomendación.', e, () => ir('dell'));
     return;
   }
   if (pantalla !== S.pantalla) return;
@@ -170,7 +170,7 @@ async function escenaNivel(pantalla) {
       <span class="pt">${esc(o.puntaje)}</span></div>`).join('')}</div>
     <div class="pesos">Pesos: ${esc(pesosTxt(r.pesos))}. Monto mostrado: ajustado por cantidad; tachado, el ofertado.</div>
     ${S.adj
-      ? `<div class="resp">Adjudicado a ${esc(S.adj)}, a tu nombre. ${esc(integrante('boleta').nombre)} guarda los precios en UF de hoy y ${esc(integrante('libro').nombre)} registrará aumentos y atrasos al cierre.</div>`
+      ? `<div class="resp">Adjudicado a ${esc(S.adj)}, a tu nombre. ${esc(integrante('billi').nombre)} guarda los precios en UF de hoy y ${esc(integrante('archi').nombre)} registrará aumentos y atrasos al cierre.</div>`
       : `<div class="acc"><select id="aQuien" aria-label="Oferente a adjudicar">${os.map(o => `<option>${esc(o.oferente)}</option>`).join('')}</select><button class="si" data-accion="adjudicar">Adjudicar</button></div>
          <div class="pesos">Adjudicas tú. La cuadrilla no adjudica ni le escribe a ningún oferente.</div>`}
   </div>`;
@@ -246,7 +246,7 @@ async function traerHallazgos(ronda) {
   if (ronda !== S.ronda) return;
   S.listo = true;
   const p = pendientes();
-  ir(p.length ? p[0].id : 'nivel');
+  ir(p.length ? p[0].id : 'dell');
 }
 
 async function llegada() {
@@ -283,15 +283,15 @@ async function adjudicar(oferente) {
   try {
     await api.adjudicar(ID, oferente);
   } catch (e) {
-    error('No pude registrar la adjudicación.', e, () => ir('nivel'));
+    error('No pude registrar la adjudicación.', e, () => ir('dell'));
     return;
   }
   S.adj = oferente;
-  ir('nivel');
+  ir('dell');
 }
 
 function irAIntegrante(cid) {
-  if (cid === 'nivel') return ir('nivel');
+  if (cid === 'dell') return ir('dell');
   const p = pendientes(cid);
   const h = p[0] || S.hallazgos.find(x => integranteDe(x)?.id === cid);
   ir(h ? h.id : 'vacio:' + cid);
@@ -310,7 +310,7 @@ E.addEventListener('click', e => {
     }
     case 'decidir': if (h) decidir(h, b.dataset.d); break;
     case 'despues': ir(siguiente(h ? h.id : null)); break;
-    case 'preset': S.preset = b.dataset.p; ir('nivel'); break;
+    case 'preset': S.preset = b.dataset.p; ir('dell'); break;
     case 'adjudicar': adjudicar($('aQuien').value); break;
     case 'reintentar': if (S.reintentar) S.reintentar(); break;
   }
@@ -318,7 +318,7 @@ E.addEventListener('click', e => {
 
 $('muelle').addEventListener('click', e => {
   const b = e.target.closest('[data-accion="muelle"]');
-  if (b && !b.disabled) { irAIntegrante(b.dataset.id); if (S.vista !== 'nivel') enfocarTitulo(); }
+  if (b && !b.disabled) { irAIntegrante(b.dataset.id); if (S.vista !== 'dell') enfocarTitulo(); }
 });
 
 $('rep').addEventListener('click', llegada);

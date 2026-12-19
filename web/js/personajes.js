@@ -1,44 +1,65 @@
-/* La cuadrilla: los 5 integrantes. Los dibujos son provisorios y viven solo aquí:
-   para cambiarlos basta con reemplazar DIBUJO (o la función svg). */
+/* La cuadrilla: los 5 integrantes. Los dibujos planos de abajo son el respaldo sin WebGL (el 3D vive en
+   monos/<id>.js) y viven solo aquí: para cambiarlos basta con reemplazar DIBUJO (o la función svg). */
 
-const OJOS = (a, b, y, p = '#101014') =>
+const T = '#101014', P = '#F7F3E3', CAQUI = '#D9C48A', MADERA = '#8A5A2B';
+const OJOS = (a, b, y, p = T) =>
   `<circle cx="${a}" cy="${y}" r="7.5" fill="#fff"/><circle cx="${b}" cy="${y}" r="7.5" fill="#fff"/>` +
   `<circle cx="${a + 1.5}" cy="${y + 1}" r="3.6" fill="${p}"/><circle cx="${b + 1.5}" cy="${y + 1}" r="3.6" fill="${p}"/>`;
-const BOCA = (x, y, c = '#101014') =>
+const BOCA = (x, y, c = T) =>
   `<path d="M${x - 8} ${y}q8 7 16 0" fill="none" stroke="${c}" stroke-width="3.2" stroke-linecap="round"/>`;
+/* Dos patitas que nacen en y0 (bajo el cuerpo, que las tapa) y llegan al suelo con su zapato. */
+const PATAS = (y0, a = 40, b = 60) =>
+  `<path d="M${a} ${y0}V90M${b} ${y0}V90" stroke="${T}" stroke-width="4.5" stroke-linecap="round"/>` +
+  `<ellipse cx="${a + 2}" cy="93" rx="8" ry="4.5" fill="${T}"/><ellipse cx="${b + 2}" cy="93" rx="8" ry="4.5" fill="${T}"/>`;
 
 const DIBUJO = {
-  plomada: c => `<path d="M50 3v10" stroke="#101014" stroke-width="3" stroke-linecap="round"/><path d="M50 97C32 72 14 56 14 40a36 30 0 0 1 72 0c0 16-18 32-36 57z" fill="${c}"/>${OJOS(38, 62, 40)}${BOCA(50, 54)}`,
-  huincha: c => `<rect x="82" y="58" width="16" height="12" rx="3" fill="#fff" stroke="#101014" stroke-width="2.5"/><rect x="10" y="14" width="76" height="72" rx="27" fill="${c}"/>${OJOS(36, 60, 42)}${BOCA(48, 58)}`,
-  boleta: c => `<path d="M14 18a8 8 0 0 1 8-8h56a8 8 0 0 1 8 8v72l-9-8-9 8-9-8-9 8-9-8-9 8-9-8-9 8z" fill="${c}"/>${OJOS(38, 62, 36)}${BOCA(50, 50)}<path d="M34 66h32" stroke="#101014" stroke-width="3" stroke-linecap="round" opacity=".35"/>`,
-  libro: c => `<rect x="14" y="8" width="72" height="84" rx="13" fill="${c}"/><path d="M14 21a13 13 0 0 1 13-13h3v84h-3a13 13 0 0 1-13-13z" fill="#101014" opacity=".28"/><path d="M66 8v22l7-6 7 6V8z" fill="#fff"/>${OJOS(46, 68, 48)}${BOCA(57, 62)}`,
-  nivel: c => `<rect x="2" y="30" width="96" height="42" rx="21" fill="${c}"/><rect x="36" y="38" width="28" height="15" rx="7.5" fill="#C9F26B"/><circle cx="50" cy="45.5" r="4.2" fill="#101014"/>${OJOS(18, 82, 46)}${BOCA(50, 62, '#fff')}`
+  // diccionario gordo con lentes: lomo a la izquierda, cantos de hojas a la derecha
+  uni: c => `${PATAS(66)}<rect x="16" y="8" width="68" height="66" rx="10" fill="${c}"/><rect x="16" y="8" width="11" height="66" rx="5" fill="${T}" opacity=".22"/>` +
+    `<path d="M77 13h5v56h-5z" fill="${P}"/><rect x="38" y="58" width="28" height="7" rx="3.5" fill="#fff" opacity=".8"/>${OJOS(42, 64, 32)}` +
+    `<g fill="none" stroke="${T}" stroke-width="3"><circle cx="42" cy="32" r="11"/><circle cx="64" cy="32" r="11"/><path d="M50 29q3-3 6 0M31 30h-5M75 30h5"/></g>${BOCA(53, 48)}`,
+  // balanza de dos platillos sobre un cuerpo de cúpula
+  compi: c => `${PATAS(74)}<path d="M50 20v30" stroke="${T}" stroke-width="6"/><path d="M16 22l-8 15M16 22l8 15M84 22l-8 15M84 22l8 15" stroke="${T}" stroke-width="2"/>` +
+    `<rect x="12" y="16" width="76" height="6" rx="3" fill="${T}"/><circle cx="50" cy="15" r="5" fill="${c}"/>` +
+    `<path d="M5 37h22a11 7 0 0 1-22 0zM73 37h22a11 7 0 0 1-22 0z" fill="${c}"/><path d="M20 80a30 34 0 0 1 60 0z" fill="${c}"/>${OJOS(40, 60, 62)}${BOCA(50, 72)}`,
+  // tira de papel impresa que sale de su rollo, con corte en zigzag
+  billi: c => `${PATAS(66)}<path d="M18 12a8 8 0 0 1 8-8h48a8 8 0 0 1 8 8v60l-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6z" fill="${c}"/>` +
+    `<rect x="14" y="2" width="72" height="10" rx="5" fill="${T}" opacity=".3"/>${OJOS(38, 62, 30)}${BOCA(50, 44)}` +
+    `<path d="M34 54h32M34 61h20" stroke="${T}" stroke-width="3" stroke-linecap="round" opacity=".35"/>`,
+  // arqueólogo: cuerpo redondo, sombrero de explorador y su brocha
+  archi: c => `${PATAS(74)}<path d="M80 66l11-22" stroke="${MADERA}" stroke-width="5" stroke-linecap="round"/><path d="M87 45l4-13 7 3-5 12z" fill="${P}" stroke="${T}" stroke-width="1.5"/>` +
+    `<ellipse cx="50" cy="56" rx="29" ry="25" fill="${c}"/><path d="M32 34a18 17 0 0 1 36 0z" fill="${CAQUI}"/><rect x="32" y="28" width="36" height="5" fill="${MADERA}"/>` +
+    `<ellipse cx="50" cy="35" rx="35" ry="6" fill="${CAQUI}"/>${OJOS(40, 60, 52)}${BOCA(50, 66)}`,
+  // martillo de juez con peluca blanca: la cabeza es el cuerpo, el mango sale hacia arriba
+  dell: c => `${PATAS(70)}<path d="M54 40L78 8" stroke="${MADERA}" stroke-width="7" stroke-linecap="round"/>` +
+    `<rect x="18" y="36" width="64" height="36" rx="10" fill="${c}"/><rect x="13" y="33" width="10" height="42" rx="4" fill="#3A3A44"/><rect x="77" y="33" width="10" height="42" rx="4" fill="#3A3A44"/>` +
+    `<path d="M24 42a26 17 0 0 1 52 0z" fill="#fff"/><g fill="#fff" stroke="#D8D6CE" stroke-width="1.5"><circle cx="14" cy="44" r="6"/><circle cx="14" cy="55" r="6"/><circle cx="14" cy="66" r="6"/><circle cx="86" cy="44" r="6"/><circle cx="86" cy="55" r="6"/><circle cx="86" cy="66" r="6"/></g>` +
+    `${OJOS(39, 61, 53)}${BOCA(50, 63, '#fff')}`
 };
 
 /* pasos: qué pasos del estudio atiende (para la escena de carga).
-   tipos: qué tipos de hallazgo del paso 04 son suyos (huincha y boleta comparten paso). */
+   tipos: qué tipos de hallazgo del paso 04 son suyos (compi y billi comparten paso). */
 export const CUADRILLA = [
-  { id: 'plomada', nombre: 'Plomada', rol: 'Ordena y codifica', color: '#FF5A36', fondo: '#FFE1D7',
+  { id: 'uni', nombre: 'Uni', rol: 'Ordena y codifica', color: '#FF5A36', fondo: '#FFE1D7',
     pasos: ['02', '03'], tipos: null, haciendo: 'Ordenando las líneas',
     mira: 'Las cotizaciones tal como llegan (Excel y CSV) y el itemizado del estudio.',
     fuente: 'El diccionario de partidas NextBrick, que crece con cada corrección.',
     avisa: 'Cuando no reconoce una partida con seguridad. La asume, sigue y te pide confirmarla.' },
-  { id: 'huincha', nombre: 'Huincha', rol: 'Compara cantidades', color: '#F2A900', fondo: '#FFEFBF',
+  { id: 'compi', nombre: 'Compi', rol: 'Compara cantidades', color: '#F2A900', fondo: '#FFEFBF',
     pasos: ['04'], tipos: ['cantidad_baja', 'cantidad_alta', 'global_sin_desglose', 'omision'], haciendo: 'Midiendo contra los demás',
     mira: 'La cantidad de cada partida en los 5 oferentes.',
     fuente: 'Las mismas cotizaciones. No necesita historia: sirve desde la primera licitación.',
     avisa: 'Cuando una cantidad se sale del rango de las demás o una partida viene en global.' },
-  { id: 'boleta', nombre: 'Boleta', rol: 'Compara precios', color: '#149E5C', fondo: '#D5F3E3',
+  { id: 'billi', nombre: 'Billi', rol: 'Compara precios', color: '#149E5C', fondo: '#D5F3E3',
     pasos: ['04'], tipos: ['precio_fuera_de_rango'], haciendo: 'Revisando lo ya pagado',
     mira: 'Cada precio unitario ofertado.',
     fuente: 'Lo que la empresa pagó en contratos anteriores, llevado a UF de hoy.',
     avisa: 'Cuando un precio se sale de la historia. Si una partida no tiene historia, lo dice y no estima.' },
-  { id: 'libro', nombre: 'Libro', rol: 'Recuerda al proveedor', color: '#2F6BFF', fondo: '#DCE6FF',
+  { id: 'archi', nombre: 'Archi', rol: 'Recuerda al proveedor', color: '#2F6BFF', fondo: '#DCE6FF',
     pasos: ['05'], tipos: null, haciendo: 'Buscando contratos anteriores',
     mira: 'Quién está ofertando.',
     fuente: 'El cierre de contratos anteriores: aumentos de obra y atrasos.',
     avisa: 'Cuando el historial del proveedor cambia la lectura de su oferta.' },
-  { id: 'nivel', nombre: 'Nivel', rol: 'Pondera y recomienda', color: '#101014', fondo: '#EDECE6',
+  { id: 'dell', nombre: 'Dell', rol: 'Pondera y recomienda', color: '#101014', fondo: '#EDECE6',
     pasos: ['06'], tipos: null, haciendo: 'Ponderando con tu criterio',
     mira: 'Lo que encontraron los otros cuatro.',
     fuente: 'Los criterios que el mandante fijó para esta obra.',

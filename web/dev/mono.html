@@ -7,7 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700..800&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
   /* Banco de pruebas: un personaje (o los 5) grande sobre su color, a tamaño muelle y con botones para probarlo.
-     Uso: dev/mono.html?id=plomada | huincha | boleta | libro | nivel | todos */
+     Uso: dev/mono.html?id=uni | compi | billi | archi | dell | todos */
   *{box-sizing:border-box}
   body{margin:0;font-family:'Instrument Sans',system-ui,sans-serif;color:#101014;background:#F2F1EC}
   nav{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:14px 24px;font-size:14px}
@@ -59,7 +59,7 @@
       <div class="mono grande">${svg(id)}</div>
       <div class="chicos"><figure><span class="retrato">${svg(id)}</span><figcaption>muelle 3D</figcaption></figure>
         <figure>${svg(id)}<figcaption>SVG</figcaption></figure></div>
-      <div class="botones"><button data-a="si">Sí</button><button data-a="no">No</button><button data-a="trabaja" aria-pressed="false">Trabaja</button></div>
+      <div class="botones"><button data-a="si">Sí</button><button data-a="no">No</button><button data-a="trabaja" aria-pressed="false">Trabaja</button><button data-a="entra">Entra</button></div>
     </section>`;
   }).join('');
 
@@ -82,7 +82,8 @@
       const on = b.getAttribute('aria-pressed') !== 'true';
       b.setAttribute('aria-pressed', String(on));
       m.estado(on ? 'trabaja' : 'listo');
-    } else m.reaccionar(b.dataset.a);
+    } else if (b.dataset.a === 'entra') m.entrar();
+    else m.reaccionar(b.dataset.a);
   });
   window.__banco = { ok, vivos: Object.keys(vivos).filter(k => vivos[k]), fallas: Object.keys(monos.fallas()) };
 </script>

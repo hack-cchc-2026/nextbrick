@@ -178,7 +178,7 @@ export function frasesDe(h, todos = []) {
   };
 }
 
-/* ---------- Nivel ---------- */
+/* ---------- Dell: la recomendación ---------- */
 
 export const PRESETS = ['precio', 'equilibrado', 'cumplimiento'];
 export const presetTxt = p => mayus(p);
@@ -192,17 +192,17 @@ export function recomendacion(ranking) {
 export function resumen(ranking, hallazgos) {
   const b = ranking.oferentes.find(o => o.posicion_por_precio === 1);
   if (!b) return '';
-  const huincha = integrante('huincha').nombre, libro = integrante('libro').nombre;
+  const compi = integrante('compi').nombre, archi = integrante('archi').nombre;
   let s = `La oferta más baja es ${b.oferente} (${clp(b.ofertado)})`;
   const ajuste = b.ajustado !== b.ofertado;
-  if (ajuste) s += `, pero ${huincha} vio que cubicó ${b.ajustado > b.ofertado ? 'menos' : 'más'}. Con la cantidad completa queda en ${clp(b.ajustado)}`;
+  if (ajuste) s += `, pero ${compi} vio que cubicó ${b.ajustado > b.ofertado ? 'menos' : 'más'}. Con la cantidad completa queda en ${clp(b.ajustado)}`;
   const ficha = hallazgos.find(h => h.tipo === 'ficha_proveedor' && h.oferente === b.oferente && h.estado !== 'descartada');
   const aum = ficha ? (ficha.contratos || []).filter(c => c.aumento_pct > 0).length : 0;
   if (aum) {
     const n = ficha.contratos.length;
     s += ajuste
-      ? `, y ${libro} recuerda que ya cobró esa diferencia como aumento de obra en ${aum} de ${n} contratos`
-      : `. ${libro} recuerda que ya cobró aumentos de obra en ${aum} de ${n} contratos`;
+      ? `, y ${archi} recuerda que ya cobró esa diferencia como aumento de obra en ${aum} de ${n} contratos`
+      : `. ${archi} recuerda que ya cobró aumentos de obra en ${aum} de ${n} contratos`;
   }
   return s + '.';
 }
