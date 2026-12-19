@@ -73,6 +73,7 @@ import time
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, File, Form, HTTPException, Request, Response, UploadFile
@@ -98,7 +99,7 @@ from nextbrick_estudio.catalogo_almacen import AlmacenCatalogo, crear_almacen_ca
 from nextbrick_estudio.api_versiones import crear_router_versiones
 from nextbrick_estudio.api_normalizacion import crear_router_normalizacion
 from nextbrick_estudio.consultas import RedactorLLM, SinConsulta, crear_redactor
-from nextbrick_estudio.config import LICITACIONES_DEMO
+from nextbrick_estudio.config import LICITACIONES_DEMO, LICITACIONES_PRODUCCION
 from nextbrick_estudio.historico_almacen import AlmacenHistorico, crear_almacen_historico
 from nextbrick_estudio.historico_api import crear_router_historico
 from nextbrick_estudio.ingesta_bandeja import Bandeja, crear_bandeja
@@ -142,8 +143,10 @@ class CuerpoAdjudicacion(BaseModel):
 def crear_servicio_demo(uf: ValorUF | None = None, repo: Repositorio | None = None,
                         historico: AlmacenHistorico | None = None,
                         cierres: AlmacenCierres | None = None,
-                        catalogo: AlmacenCatalogo | None = None) -> Servicio:
-    """Carga la memoria de la empresa y procesa las licitaciones demo (`LICITACIONES_DEMO`).
+                        catalogo: AlmacenCatalogo | None = None,
+                        carpetas: tuple[Path, ...] = LICITACIONES_DEMO) -> Servicio:
+    """Carga la memoria de la empresa y procesa las licitaciones demo de `carpetas` (por
+    omisión `LICITACIONES_DEMO`; producción pasa `LICITACIONES_PRODUCCION`, vacía).
 
     Sin modelo: los datos de la demo son nuestros y se procesan solo con código (diccionario,
     catálogo y sugerencia local), así el arranque no gasta cupo y el resultado es siempre igual.
@@ -154,7 +157,7 @@ def crear_servicio_demo(uf: ValorUF | None = None, repo: Repositorio | None = No
     repo = repo or RepositorioMemoria()
     recursos = cargar_recursos()
     uf = uf or obtener_uf(recursos.config.uf)
-    resultados = (procesar(carpeta, recursos, uf) for carpeta in LICITACIONES_DEMO)
+    resultados = (procesar(carpeta, recursos, uf) for carpeta in carpetas)
     return Servicio(recursos, repo, {r.licitacion.id: r for r in resultados}, historico, cierres,
                     catalogo)
 
@@ -242,7 +245,8 @@ class ServicioDemo:
         repo = repositorio_por_defecto()  # conecta el gasto del modelo antes de cualquier ruta
         self._servicio = crear_servicio_demo(uf=uf, repo=repo, historico=historico_por_defecto(),
                                              cierres=cierres_por_defecto(),
-                                             catalogo=catalogo_por_defecto())
+                                             catalogo=catalogo_por_defecto(),
+                                             carpetas=LICITACIONES_PRODUCCION)
         self._uf = uf
         obras_base.sembrar_faltantes(self._servicio)  # una base nueva ya las tiene
 
