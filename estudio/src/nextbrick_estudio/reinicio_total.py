@@ -6,6 +6,9 @@
 Qué hace, en orden:
   1. Las obras con respaldos (`reinicio_demo`: Conjunto Los Coigües y Lota) vuelven a
      `sin_licitacion`: se borran con todo lo que cuelga de ellas, para crearlas en vivo por correo.
+     Las OBRAS BASE (`ejemplos/obras-base/*`: 3 obras reales y el respaldo de Lota) vuelven a
+     `inicial` (todas sus cotizaciones, sin decisiones ni adjudicación) y nunca se borran: si no
+     existen, se crean.
   2. Las demo de la carpeta (Mirador, Alto Maule) vuelven a su estado inicial (el reinicio de
      siempre: sin decisiones, adjudicación ni cotizaciones subidas).
   3. Las licitaciones creadas con `origen = ejemplo` y las del kit (reconocidas por id, prefijo
@@ -70,14 +73,16 @@ def _plan(s: Servicio, bandeja: Bandeja) -> Json:
     nombres = {c["id"]: c["nombre"] for c in todas}
     creadas = [c for c in todas if c["id"] not in obras]
     con_respaldo = [{"id": i, "nombre": nombres.get(i) or o.carpeta.parent.name,
-                     "punto": reinicio_demo.PUNTO_SIN_LICITACION,
+                     "punto": o.punto_limpiar, "base": o.base,
                      "existe": i in nombres} for i, o in obras.items()]
     incorporadas = [{"id": i, "nombre": s.resultado(i).licitacion.nombre,
                      "punto": reinicio_demo.PUNTO_INICIAL}
                     for i in s.ids_licitaciones() if s.es_demo(i)]
     ejemplo = [{**c, "punto": "inicial"} for c in creadas if _protegida(c)]
     borrar = [c for c in creadas if not _protegida(c)]
-    sin_licitacion = {o["id"] for o in con_respaldo} | {c["id"] for c in borrar}
+    sin_licitacion = ({o["id"] for o in con_respaldo
+                       if o["punto"] == reinicio_demo.PUNTO_SIN_LICITACION}
+                      | {c["id"] for c in borrar})
     archivar = [{"id": c["id"], "licitacion_id": c.get("licitacion_id")}
                 for c in bandeja.listar(MAX_CORREOS)
                 if c.get("licitacion_id") in sin_licitacion and not c.get("archivado")]
@@ -101,7 +106,7 @@ def reiniciar_todo(s: Servicio, bandeja: Bandeja, autor: str) -> Json:
     for obra in plan["reiniciadas"]:
         lid = obra["id"]
         if lid in obras:
-            reinicio_demo.reiniciar_demo(s, lid, reinicio_demo.PUNTO_SIN_LICITACION, autor, obras)
+            reinicio_demo.reiniciar_demo(s, lid, obras[lid].punto_limpiar, autor, obras)
         elif s.es_demo(lid):
             reinicio_demo.reiniciar_demo(s, lid, reinicio_demo.PUNTO_INICIAL, autor, obras)
         else:

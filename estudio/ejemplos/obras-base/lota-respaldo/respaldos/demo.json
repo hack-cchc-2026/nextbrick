@@ -1,0 +1,15 @@
+{
+ "base": true,
+ "historial_proveedores": "../../obra-lota/historico-proveedores.csv",
+ "licitacion_id": "lota-807-respaldo",
+ "nombre": "Materiales proyecto 807 PMU-E · Lota (respaldo)",
+ "nota": "OBRA BASE: «Limpiar demo» la deja en «inicial» y nunca la borra. Respaldo de la obra REAL de Lota (3017-14-LE26) con sus 6 cotizaciones, por si falla el correo en vivo. Lo genera scripts/generar_obras_base.py.",
+ "olvidar_sinonimos": [],
+ "puntos": [
+  {
+   "archivo": "inicial.json",
+   "descripcion": "Con sus 6 cotizaciones, sin decisiones ni adjudicación.",
+   "punto": "inicial"
+  }
+ ]
+}

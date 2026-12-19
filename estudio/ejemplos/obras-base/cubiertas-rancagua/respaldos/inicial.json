@@ -1,0 +1,2342 @@
+{
+ "formato": "nextbrick-respaldo",
+ "generado_en": "2026-12-01T12:00:00+00:00",
+ "licitacion": {
+  "definicion": {
+   "archivo_itemizado": "itemizado.csv",
+   "creada_en": "2026-12-01T12:00:00+00:00",
+   "criterio_mandante": "equilibrado",
+   "especialidad": "terminaciones",
+   "itemizado": [
+    {
+     "codigo": "NB-LOC-RANCAGUA-001",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 1.0,
+      "codigo_declarado": "NB-RL-L53-001",
+      "descripcion": "L1: PROYECTO MANTENCIÓN DE CUBIERTAS:FRANCISCO TELLO, ISABEL RIQUELME,REPUBLICA ARGENTINA, RENE SCHNEIDER",
+      "item": null,
+      "origen": {
+       "archivo": "itemizado.csv",
+       "fila": 3,
+       "hoja": null
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-RANCAGUA-002",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 1.0,
+      "codigo_declarado": "NB-RL-L53-002",
+      "descripcion": "L2: PROYECTO MANTENCIÓN DE CUBIERTAS:CARLOS MIRANDA, MANUEL RODRIGUEZ,MARTA BRUNETT,ESPAÑA",
+      "item": null,
+      "origen": {
+       "archivo": "itemizado.csv",
+       "fila": 4,
+       "hoja": null
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-RANCAGUA-003",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 1.0,
+      "codigo_declarado": "NB-RL-L53-003",
+      "descripcion": "L3: PROYECTO MANTENCIÓN DE CUBIERTAS:MANSO VELASCO,EL COBRE, SIMON BOLIVAR,MARCELA PAZ",
+      "item": null,
+      "origen": {
+       "archivo": "itemizado.csv",
+       "fila": 5,
+       "hoja": null
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-RANCAGUA-004",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 1.0,
+      "codigo_declarado": "NB-RL-L53-004",
+      "descripcion": "L4: PROYECTO MANTENCIÓN DE CUBIERTAS: MOISES MUSSA,VICTORINO LASTARRIA, DE GEYTER,PATRICIO MEKIS,VIRGINIA BRAVO",
+      "item": null,
+      "origen": {
+       "archivo": "itemizado.csv",
+       "fila": 6,
+       "hoja": null
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-RANCAGUA-005",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 1.0,
+      "codigo_declarado": "NB-RL-L53-005",
+      "descripcion": "L5: PROYECTO MANTENCIÓN DE CUBIERTAS: DIEGO PORTALES,ITMBO,OSCAR CASTRO, LICEO DE NIÑAS,AURORA DE CHILE",
+      "item": null,
+      "origen": {
+       "archivo": "itemizado.csv",
+       "fila": 7,
+       "hoja": null
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-RANCAGUA-006",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 1.0,
+      "codigo_declarado": "NB-RL-L53-006",
+      "descripcion": "L6: PROYECTO MANTENCIÓN DE CUBIERTAS:SANTA FILOMENA,HERMANOS CARRERA,JEAN PIAGUET,VICUÑA,SANTA CRUZ DE TRIANA,JORGE ALESSANDRI,MINERAL EL TENIENTE",
+      "item": null,
+      "origen": {
+       "archivo": "itemizado.csv",
+       "fila": 8,
+       "hoja": null
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    }
+   ],
+   "licitacion": {
+    "adjudicacion_probable": null,
+    "comuna": "Rancagua",
+    "especialidad": null,
+    "ficticio": false,
+    "id": "base-cubiertas-rancagua",
+    "nombre": "Mantención de cubiertas de colegios · Rancagua",
+    "obra": "MANTENCIÓN DE CUBIERTAS PARA EST. EDUCACIONALES",
+    "plazo_dias": null,
+    "region": "06"
+   },
+   "origen": "ejemplo",
+   "presupuesto_estimado": {},
+   "uf": {
+    "fecha": "2026-12-18",
+    "ficticio": true,
+    "fuente": {
+     "texto": "Valor de respaldo copiado a mano, por si el servicio de la UF no responde",
+     "url": null
+    },
+    "valor_clp": 41574.08
+   }
+  },
+  "demo": false,
+  "id": "base-cubiertas-rancagua",
+  "nombre": "Mantención de cubiertas de colegios · Rancagua"
+ },
+ "secciones": {
+  "adjudicacion": null,
+  "auditoria": [],
+  "ciclo_e_invitados": {
+   "ciclo": null,
+   "invitados": []
+  },
+  "cierre": null,
+  "consultas_guardadas": {},
+  "consultas_oferente": [],
+  "corrida_agente": null,
+  "cotizaciones_subidas": [
+   {
+    "avisos_lectura": [],
+    "condiciones": {
+     "anticipo_pct": null,
+     "exclusiones": [],
+     "exclusiones_texto": [],
+     "forma_pago": null,
+     "garantia_pct": null,
+     "interpretado_por": null,
+     "iva_incluido": null,
+     "plazo_dias": null,
+     "reajuste": null,
+     "retencion_pct": null,
+     "validez_dias": null,
+     "validez_hasta": null
+    },
+    "lineas": [
+     {
+      "codigo": "NB-LOC-RANCAGUA-001",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 1.0,
+       "codigo_declarado": null,
+       "descripcion": "L1: PROYECTO MANTENCIÓN DE CUBIERTAS:FRANCISCO TELLO, ISABEL RIQUELME,REPUBLICA ARGENTINA, RENE SCHNEIDER",
+       "item": "1",
+       "origen": {
+        "archivo": "cot-1-comercial-e-inversiones-jana.xlsx",
+        "fila": 8,
+        "hoja": "Oferta"
+       },
+       "pu": 5817244.0,
+       "tipo": "partida",
+       "total": 5817244.0,
+       "unidad": "un"
+      },
+      "dudosa": false,
+      "emparejada": {
+       "fila_itemizado": 3,
+       "item": null,
+       "parecido": 1.0,
+       "texto_itemizado": "L1: PROYECTO MANTENCIÓN DE CUBIERTAS:FRANCISCO TELLO, ISABEL RIQUELME,REPUBLICA ARGENTINA, RENE SCHNEIDER",
+       "via": "descripcion"
+      },
+      "metodo": "emparejada",
+      "unidad": "un"
+     },
+     {
+      "codigo": "NB-LOC-RANCAGUA-002",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 1.0,
+       "codigo_declarado": null,
+       "descripcion": "L2: PROYECTO MANTENCIÓN DE CUBIERTAS:CARLOS MIRANDA, MANUEL RODRIGUEZ,MARTA BRUNETT,ESPAÑA",
+       "item": "2",
+       "origen": {
+        "archivo": "cot-1-comercial-e-inversiones-jana.xlsx",
+        "fila": 9,
+        "hoja": "Oferta"
+       },
+       "pu": 6079164.0,
+       "tipo": "partida",
+       "total": 6079164.0,
+       "unidad": "un"
+      },
+      "dudosa": false,
+      "emparejada": {
+       "fila_itemizado": 4,
+       "item": null,
+       "parecido": 1.0,
+       "texto_itemizado": "L2: PROYECTO MANTENCIÓN DE CUBIERTAS:CARLOS MIRANDA, MANUEL RODRIGUEZ,MARTA BRUNETT,ESPAÑA",
+       "via": "descripcion"
+      },
+      "metodo": "emparejada",
+      "unidad": "un"
+     },
+     {
+      "codigo": "NB-LOC-RANCAGUA-003",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 1.0,
+       "codigo_declarado": null,
+       "descripcion": "L3: PROYECTO MANTENCIÓN DE CUBIERTAS:MANSO VELASCO,EL COBRE, SIMON BOLIVAR,MARCELA PAZ",
+       "item": "3",
+       "origen": {
+        "archivo": "cot-1-comercial-e-inversiones-jana.xlsx",
+        "fila": 10,
+        "hoja": "Oferta"
+       },
+       "pu": 9606063.0,
+       "tipo": "partida",
+       "total": 9606063.0,
+       "unidad": "un"
+      },
+      "dudosa": false,
+      "emparejada": {
+       "fila_itemizado": 5,
+       "item": null,
+       "parecido": 1.0,
+       "texto_itemizado": "L3: PROYECTO MANTENCIÓN DE CUBIERTAS:MANSO VELASCO,EL COBRE, SIMON BOLIVAR,MARCELA PAZ",
+       "via": "descripcion"
+      },
+      "metodo": "emparejada",
+      "unidad": "un"
+     },
+     {
+      "codigo": "NB-LOC-RANCAGUA-004",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 1.0,
+       "codigo_declarado": null,
+       "descripcion": "L4: PROYECTO MANTENCIÓN DE CUBIERTAS: MOISES MUSSA,VICTORINO LASTARRIA, DE GEYTER,PATRICIO MEKIS,VIRGINIA BRAVO",
+       "item": "4",
+       "origen": {
+        "archivo": "cot-1-comercial-e-inversiones-jana.xlsx",
+        "fila": 11,
+        "hoja": "Oferta"
+       },
+       "pu": 14140074.0,
+       "tipo": "partida",
+       "total": 14140074.0,
+       "unidad": "un"
+      },
+      "dudosa": false,
+      "emparejada": {
+       "fila_itemizado": 6,
+       "item": null,
+       "parecido": 1.0,
+       "texto_itemizado": "L4: PROYECTO MANTENCIÓN DE CUBIERTAS: MOISES MUSSA,VICTORINO LASTARRIA, DE GEYTER,PATRICIO MEKIS,VIRGINIA BRAVO",
+       "via": "descripcion"
+      },
+      "metodo": "emparejada",
+      "unidad": "un"
+     },
+     {
+      "codigo": "NB-LOC-RANCAGUA-005",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 1.0,
+       "codigo_declarado": null,
+       "descripcion": "L5: PROYECTO MANTENCIÓN DE CUBIERTAS: DIEGO PORTALES,ITMBO,OSCAR CASTRO, LICEO DE NIÑAS,AURORA DE CHILE",
+       "item": "5",
+       "origen": {
+        "archivo": "cot-1-comercial-e-inversiones-jana.xlsx",
+        "fila": 12,
+        "hoja": "Oferta"
+       },
+       "pu": 14140074.0,
+       "tipo": "partida",
+       "total": 14140074.0,
+       "unidad": "un"
+      },
+      "dudosa": false,
+      "emparejada": {
+       "fila_itemizado": 7,
+       "item": null,
+       "parecido": 1.0,
+       "texto_itemizado": "L5: PROYECTO MANTENCIÓN DE CUBIERTAS: DIEGO PORTALES,ITMBO,OSCAR CASTRO, LICEO DE NIÑAS,AURORA DE CHILE",
+       "via": "descripcion"
+      },
+      "metodo": "emparejada",
+      "unidad": "un"
+     },
+     {
+      "codigo": "NB-LOC-RANCAGUA-006",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 1.0,
+       "codigo_declarado": null,
+       "descripcion": "L6: PROYECTO MANTENCIÓN DE CUBIERTAS:SANTA FILOMENA,HERMANOS CARRERA,JEAN PIAGUET,VICUÑA,SANTA CRUZ DE TRIANA,JORGE ALESSANDRI,MINERAL EL TENIENTE",
+       "item": "6",
+       "origen": {
+        "archivo": "cot-1-comercial-e-inversiones-jana.xlsx",
+        "fila": 13,
+        "hoja": "Oferta"
+       },
+       "pu": 16619649.0,
+       "tipo": "partida",
+       "total": 16619649.0,
+       "unidad": "un"
+      },
+      "dudosa": false,
+      "emparejada": {
+       "fila_itemizado": 8,
+       "item": null,
+       "parecido": 1.0,
+       "texto_itemizado": "L6: PROYECTO MANTENCIÓN DE CUBIERTAS:SANTA FILOMENA,HERMANOS CARRERA,JEAN PIAGUET,VICUÑA,SANTA CRUZ DE TRIANA,JORGE ALESSANDRI,MINERAL EL TENIENTE",
+       "via": "descripcion"
+      },
+      "metodo": "emparejada",
+      "unidad": "un"
+     },
+     {
+      "codigo": null,
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": null,
+       "codigo_declarado": null,
+       "descripcion": "Total ofertado",
+       "item": null,
+       "origen": {
+        "archivo": "cot-1-comercial-e-inversiones-jana.xlsx",
+        "fila": 15,
+        "hoja": "Oferta"
+       },
+       "pu": null,
+       "tipo": "subtotal",
+       "total": 66402268.0,
+       "unidad": null
+      },
+      "dudosa": false,
+      "emparejada": null,
+      "metodo": "sin_codigo",
+      "unidad": null
+     }
+    ],
+    "neto_ofertado": 66402268.0,
+    "no_ofertadas": [],
+    "normalizacion": {
+     "aviso": "No se encontró si los valores traen IVA (ni texto ni filas de neto, IVA y total): se comparan tal como vienen.",
+     "evidencias": [],
+     "factor_aplicado": 1.0,
+     "iva_original": "desconocido",
+     "manual": false,
+     "moneda_original": "CLP",
+     "neto_original": 66402268.0,
+     "uf_usada": null
+    },
+    "origen": "web",
+    "recepcion": {
+     "archivo": "cot-1-comercial-e-inversiones-jana.xlsx",
+     "corto": "COMERCIAL E INVERSIONES JAÑA SPA",
+     "hash": "f3ee9d44617fc5a71be9e790dd5bbc5a5e12591a28e70b7e1910312634a703c5",
+     "licitacion_id": "base-cubiertas-rancagua",
+     "oferente": "COMERCIAL E INVERSIONES JAÑA SPA",
+     "recibido_en": "2026-12-01T12:00:00+00:00",
+     "rut": "77.064.942-0"
+    },
+    "total_declarado": 66402268.0
+   },
+   {
+    "avisos_lectura": [],
+    "condiciones": {
+     "anticipo_pct": null,
+     "exclusiones": [],
+     "exclusiones_texto": [],
+     "forma_pago": null,
+     "garantia_pct": null,
+     "interpretado_por": null,
+     "iva_incluido": null,
+     "plazo_dias": null,
+     "reajuste": null,
+     "retencion_pct": null,
+     "validez_dias": null,
+     "validez_hasta": null
+    },
+    "lineas": [
+     {
+      "codigo": "NB-LOC-RANCAGUA-006",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 1.0,
+       "codigo_declarado": null,
+       "descripcion": "L6: PROYECTO MANTENCIÓN DE CUBIERTAS:SANTA FILOMENA,HERMANOS CARRERA,JEAN PIAGUET,VICUÑA,SANTA CRUZ DE TRIANA,JORGE ALESSANDRI,MINERAL EL TENIENTE",
+       "item": "6",
+       "origen": {
+        "archivo": "cot-2-empresa-individual-1.csv",
+        "fila": 3,
+        "hoja": null
+       },
+       "pu": 14194337.0,
+       "tipo": "partida",
+       "total": 14194337.0,
+       "unidad": "un"
+      },
+      "dudosa": false,
+      "emparejada": {
+       "fila_itemizado": 8,
+       "item": null,
+       "parecido": 1.0,
+       "texto_itemizado": "L6: PROYECTO MANTENCIÓN DE CUBIERTAS:SANTA FILOMENA,HERMANOS CARRERA,JEAN PIAGUET,VICUÑA,SANTA CRUZ DE TRIANA,JORGE ALESSANDRI,MINERAL EL TENIENTE",
+       "via": "descripcion"
+      },
+      "metodo": "emparejada",
+      "unidad": "un"
+     },
+     {
+      "codigo": null,
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": null,
+       "codigo_declarado": null,
+       "descripcion": "Total ofertado",
+       "item": null,
+       "origen": {
+        "archivo": "cot-2-empresa-individual-1.csv",
+        "fila": 4,
+        "hoja": null
+       },
+       "pu": null,
+       "tipo": "subtotal",
+       "total": 14194337.0,
+       "unidad": null
+      },
+      "dudosa": false,
+      "emparejada": null,
+      "metodo": "sin_codigo",
+      "unidad": null
+     }
+    ],
+    "neto_ofertado": 14194337.0,
+    "no_ofertadas": [],
+    "normalizacion": {
+     "aviso": "No se encontró si los valores traen IVA (ni texto ni filas de neto, IVA y total): se comparan tal como vienen.",
+     "evidencias": [],
+     "factor_aplicado": 1.0,
+     "iva_original": "desconocido",
+     "manual": false,
+     "moneda_original": "CLP",
+     "neto_original": 14194337.0,
+     "uf_usada": null
+    },
+    "origen": "web",
+    "recepcion": {
+     "archivo": "cot-2-empresa-individual-1.csv",
+     "corto": "Empresa individual 1",
+     "hash": "d9a557466b091ef121578047bef68caf10896b02f3c134a73121aa0b8f504103",
+     "licitacion_id": "base-cubiertas-rancagua",
+     "oferente": "Empresa individual 1",
+     "recibido_en": "2026-12-01T12:00:00+00:00",
+     "rut": "sin RUT"
+    },
+    "total_declarado": 14194337.0
+   },
+   {
+    "avisos_lectura": [
+     "1 líneas con P.U. de $1 o menos (filas 8): se toman como «no oferta esta línea» y no suman al total."
+    ],
+    "condiciones": {
+     "anticipo_pct": null,
+     "exclusiones": [],
+     "exclusiones_texto": [],
+     "forma_pago": null,
+     "garantia_pct": null,
+     "interpretado_por": null,
+     "iva_incluido": null,
+     "plazo_dias": null,
+     "reajuste": null,
+     "retencion_pct": null,
+     "validez_dias": null,
+     "validez_hasta": null
+    },
+    "lineas": [
+     {
+      "codigo": "NB-LOC-RANCAGUA-002",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 1.0,
+       "codigo_declarado": null,
+       "descripcion": "L2: PROYECTO MANTENCIÓN DE CUBIERTAS:CARLOS MIRANDA, MANUEL RODRIGUEZ,MARTA BRUNETT,ESPAÑA",
+       "item": "2",
+       "origen": {
+        "archivo": "cot-3-mt-servicios-spa.xlsx",
+        "fila": 9,
+        "hoja": "Oferta"
+       },
+       "pu": 6442116.0,
+       "tipo": "partida",
+       "total": 6442116.0,
+       "unidad": "un"
+      },
+      "dudosa": false,
+      "emparejada": {
+       "fila_itemizado": 4,
+       "item": null,
+       "parecido": 1.0,
+       "texto_itemizado": "L2: PROYECTO MANTENCIÓN DE CUBIERTAS:CARLOS MIRANDA, MANUEL RODRIGUEZ,MARTA BRUNETT,ESPAÑA",
+       "via": "descripcion"
+      },
+      "metodo": "emparejada",
+      "unidad": "un"
+     },
+     {
+      "codigo": "NB-LOC-RANCAGUA-003",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 1.0,
+       "codigo_declarado": null,
+       "descripcion": "L3: PROYECTO MANTENCIÓN DE CUBIERTAS:MANSO VELASCO,EL COBRE, SIMON BOLIVAR,MARCELA PAZ",
+       "item": "3",
+       "origen": {
+        "archivo": "cot-3-mt-servicios-spa.xlsx",
+        "fila": 10,
+        "hoja": "Oferta"
+       },
+       "pu": 9518367.0,
+       "tipo": "partida",
+       "total": 9518367.0,
+       "unidad": "un"
+      },
+      "dudosa": false,
+      "emparejada": {
+       "fila_itemizado": 5,
+       "item": null,
+       "parecido": 1.0,
+       "texto_itemizado": "L3: PROYECTO MANTENCIÓN DE CUBIERTAS:MANSO VELASCO,EL COBRE, SIMON BOLIVAR,MARCELA PAZ",
+       "via": "descripcion"
+      },
+      "metodo": "emparejada",
+      "unidad": "un"
+     },
+     {
+      "codigo": "NB-LOC-RANCAGUA-004",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 1.0,
+       "codigo_declarado": null,
+       "descripcion": "L4: PROYECTO MANTENCIÓN DE CUBIERTAS: MOISES MUSSA,VICTORINO LASTARRIA, DE GEYTER,PATRICIO MEKIS,VIRGINIA BRAVO",
+       "item": "4",
+       "origen": {
+        "archivo": "cot-3-mt-servicios-spa.xlsx",
+        "fila": 11,
+        "hoja": "Oferta"
+       },
+       "pu": 10502910.0,
+       "tipo": "partida",
+       "total": 10502910.0,
+       "unidad": "un"
+      },
+      "dudosa": false,
+      "emparejada": {
+       "fila_itemizado": 6,
+       "item": null,
+       "parecido": 1.0,
+       "texto_itemizado": "L4: PROYECTO MANTENCIÓN DE CUBIERTAS: MOISES MUSSA,VICTORINO LASTARRIA, DE GEYTER,PATRICIO MEKIS,VIRGINIA BRAVO",
+       "via": "descripcion"
+      },
+      "metodo": "emparejada",
+      "unidad": "un"
+     },
+     {
+      "codigo": "NB-LOC-RANCAGUA-005",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 1.0,
+       "codigo_declarado": null,
+       "descripcion": "L5: PROYECTO MANTENCIÓN DE CUBIERTAS: DIEGO PORTALES,ITMBO,OSCAR CASTRO, LICEO DE NIÑAS,AURORA DE CHILE",
+       "item": "5",
+       "origen": {
+        "archivo": "cot-3-mt-servicios-spa.xlsx",
+        "fila": 12,
+        "hoja": "Oferta"
+       },
+       "pu": 14310466.0,
+       "tipo": "partida",
+       "total": 14310466.0,
+       "unidad": "un"
+      },
+      "dudosa": false,
+      "emparejada": {
+       "fila_itemizado": 7,
+       "item": null,
+       "parecido": 1.0,
+       "texto_itemizado": "L5: PROYECTO MANTENCIÓN DE CUBIERTAS: DIEGO PORTALES,ITMBO,OSCAR CASTRO, LICEO DE NIÑAS,AURORA DE CHILE",
+       "via": "descripcion"
+      },
+      "metodo": "emparejada",
+      "unidad": "un"
+     },
+     {
+      "codigo": "NB-LOC-RANCAGUA-006",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 1.0,
+       "codigo_declarado": null,
+       "descripcion": "L6: PROYECTO MANTENCIÓN DE CUBIERTAS:SANTA FILOMENA,HERMANOS CARRERA,JEAN PIAGUET,VICUÑA,SANTA CRUZ DE TRIANA,JORGE ALESSANDRI,MINERAL EL TENIENTE",
+       "item": "6",
+       "origen": {
+        "archivo": "cot-3-mt-servicios-spa.xlsx",
+        "fila": 13,
+        "hoja": "Oferta"
+       },
+       "pu": 16564103.0,
+       "tipo": "partida",
+       "total": 16564103.0,
+       "unidad": "un"
+      },
+      "dudosa": false,
+      "emparejada": {
+       "fila_itemizado": 8,
+       "item": null,
+       "parecido": 1.0,
+       "texto_itemizado": "L6: PROYECTO MANTENCIÓN DE CUBIERTAS:SANTA FILOMENA,HERMANOS CARRERA,JEAN PIAGUET,VICUÑA,SANTA CRUZ DE TRIANA,JORGE ALESSANDRI,MINERAL EL TENIENTE",
+       "via": "descripcion"
+      },
+      "metodo": "emparejada",
+      "unidad": "un"
+     },
+     {
+      "codigo": null,
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": null,
+       "codigo_declarado": null,
+       "descripcion": "Total ofertado",
+       "item": null,
+       "origen": {
+        "archivo": "cot-3-mt-servicios-spa.xlsx",
+        "fila": 15,
+        "hoja": "Oferta"
+       },
+       "pu": null,
+       "tipo": "subtotal",
+       "total": 57337963.0,
+       "unidad": null
+      },
+      "dudosa": false,
+      "emparejada": null,
+      "metodo": "sin_codigo",
+      "unidad": null
+     }
+    ],
+    "neto_ofertado": 57337962.0,
+    "no_ofertadas": [
+     {
+      "codigo": null,
+      "confianza": 0.0,
+      "cruda": {
+       "cantidad": 1.0,
+       "codigo_declarado": null,
+       "descripcion": "L1: PROYECTO MANTENCIÓN DE CUBIERTAS:FRANCISCO TELLO, ISABEL RIQUELME,REPUBLICA ARGENTINA, RENE SCHNEIDER",
+       "item": "1",
+       "origen": {
+        "archivo": "cot-3-mt-servicios-spa.xlsx",
+        "fila": 8,
+        "hoja": "Oferta"
+       },
+       "pu": 1.0,
+       "tipo": "partida",
+       "total": 1.0,
+       "unidad": "un"
+      },
+      "dudosa": true,
+      "emparejada": null,
+      "metodo": "sin_codigo",
+      "unidad": "un"
+     }
+    ],
+    "normalizacion": {
+     "aviso": "No se encontró si los valores traen IVA (ni texto ni filas de neto, IVA y total): se comparan tal como vienen.",
+     "evidencias": [],
+     "factor_aplicado": 1.0,
+     "iva_original": "desconocido",
+     "manual": false,
+     "moneda_original": "CLP",
+     "neto_original": 57337963.0,
+     "uf_usada": null
+    },
+    "origen": "web",
+    "recepcion": {
+     "archivo": "cot-3-mt-servicios-spa.xlsx",
+     "corto": "MT SERVICIOS SPA",
+     "hash": "6c96149bcbc3f84f2cb9a32c6f161a9a7299dd64c0bf34d6ac404e1716671d2f",
+     "licitacion_id": "base-cubiertas-rancagua",
+     "oferente": "MT SERVICIOS SPA",
+     "recibido_en": "2026-12-01T12:00:00+00:00",
+     "rut": "77.353.029-7"
+    },
+    "total_declarado": 57337963.0
+   },
+   {
+    "avisos_lectura": [],
+    "condiciones": {
+     "anticipo_pct": null,
+     "exclusiones": [],
+     "exclusiones_texto": [],
+     "forma_pago": null,
+     "garantia_pct": null,
+     "interpretado_por": null,
+     "iva_incluido": null,
+     "plazo_dias": null,
+     "reajuste": null,
+     "retencion_pct": null,
+     "validez_dias": null,
+     "validez_hasta": null
+    },
+    "lineas": [
+     {
+      "codigo": "NB-LOC-RANCAGUA-001",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 1.0,
+       "codigo_declarado": null,
+       "descripcion": "L1: PROYECTO MANTENCIÓN DE CUBIERTAS:FRANCISCO TELLO, ISABEL RIQUELME,REPUBLICA ARGENTINA, RENE SCHNEIDER",
+       "item": "1",
+       "origen": {
+        "archivo": "cot-4-n-n-servicios-industrial-spa.csv",
+        "fila": 3,
+        "hoja": null
+       },
+       "pu": 4478536.0,
+       "tipo": "partida",
+       "total": 4478536.0,
+       "unidad": "un"
+      },
+      "dudosa": false,
+      "emparejada": {
+       "fila_itemizado": 3,
+       "item": null,
+       "parecido": 1.0,
+       "texto_itemizado": "L1: PROYECTO MANTENCIÓN DE CUBIERTAS:FRANCISCO TELLO, ISABEL RIQUELME,REPUBLICA ARGENTINA, RENE SCHNEIDER",
+       "via": "descripcion"
+      },
+      "metodo": "emparejada",
+      "unidad": "un"
+     },
+     {
+      "codigo": "NB-LOC-RANCAGUA-002",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 1.0,
+       "codigo_declarado": null,
+       "descripcion": "L2: PROYECTO MANTENCIÓN DE CUBIERTAS:CARLOS MIRANDA, MANUEL RODRIGUEZ,MARTA BRUNETT,ESPAÑA",
+       "item": "2",
+       "origen": {
+        "archivo": "cot-4-n-n-servicios-industrial-spa.csv",
+        "fila": 4,
+        "hoja": null
+       },
+       "pu": 4673918.0,
+       "tipo": "partida",
+       "total": 4673918.0,
+       "unidad": "un"
+      },
+      "dudosa": false,
+      "emparejada": {
+       "fila_itemizado": 4,
+       "item": null,
+       "parecido": 1.0,
+       "texto_itemizado": "L2: PROYECTO MANTENCIÓN DE CUBIERTAS:CARLOS MIRANDA, MANUEL RODRIGUEZ,MARTA BRUNETT,ESPAÑA",
+       "via": "descripcion"
+      },
+      "metodo": "emparejada",
+      "unidad": "un"
+     },
+     {
+      "codigo": "NB-LOC-RANCAGUA-003",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 1.0,
+       "codigo_declarado": null,
+       "descripcion": "L3: PROYECTO MANTENCIÓN DE CUBIERTAS:MANSO VELASCO,EL COBRE, SIMON BOLIVAR,MARCELA PAZ",
+       "item": "3",
+       "origen": {
+        "archivo": "cot-4-n-n-servicios-industrial-spa.csv",
+        "fila": 5,
+        "hoja": null
+       },
+       "pu": 7367528.0,
+       "tipo": "partida",
+       "total": 7367528.0,
+       "unidad": "un"
+      },
+      "dudosa": false,
+      "emparejada": {
+       "fila_itemizado": 5,
+       "item": null,
+       "parecido": 1.0,
+       "texto_itemizado": "L3: PROYECTO MANTENCIÓN DE CUBIERTAS:MANSO VELASCO,EL COBRE, SIMON BOLIVAR,MARCELA PAZ",
+       "via": "descripcion"
+      },
+      "metodo": "emparejada",
+      "unidad": "un"
+     },
+     {
+      "codigo": "NB-LOC-RANCAGUA-004",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 1.0,
+       "codigo_declarado": null,
+       "descripcion": "L4: PROYECTO MANTENCIÓN DE CUBIERTAS: MOISES MUSSA,VICTORINO LASTARRIA, DE GEYTER,PATRICIO MEKIS,VIRGINIA BRAVO",
+       "item": "4",
+       "origen": {
+        "archivo": "cot-4-n-n-servicios-industrial-spa.csv",
+        "fila": 6,
+        "hoja": null
+       },
+       "pu": 8197139.0,
+       "tipo": "partida",
+       "total": 8197139.0,
+       "unidad": "un"
+      },
+      "dudosa": false,
+      "emparejada": {
+       "fila_itemizado": 6,
+       "item": null,
+       "parecido": 1.0,
+       "texto_itemizado": "L4: PROYECTO MANTENCIÓN DE CUBIERTAS: MOISES MUSSA,VICTORINO LASTARRIA, DE GEYTER,PATRICIO MEKIS,VIRGINIA BRAVO",
+       "via": "descripcion"
+      },
+      "metodo": "emparejada",
+      "unidad": "un"
+     },
+     {
+      "codigo": "NB-LOC-RANCAGUA-005",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 1.0,
+       "codigo_declarado": null,
+       "descripcion": "L5: PROYECTO MANTENCIÓN DE CUBIERTAS: DIEGO PORTALES,ITMBO,OSCAR CASTRO, LICEO DE NIÑAS,AURORA DE CHILE",
+       "item": "5",
+       "origen": {
+        "archivo": "cot-4-n-n-servicios-industrial-spa.csv",
+        "fila": 7,
+        "hoja": null
+       },
+       "pu": 11071424.0,
+       "tipo": "partida",
+       "total": 11071424.0,
+       "unidad": "un"
+      },
+      "dudosa": false,
+      "emparejada": {
+       "fila_itemizado": 7,
+       "item": null,
+       "parecido": 1.0,
+       "texto_itemizado": "L5: PROYECTO MANTENCIÓN DE CUBIERTAS: DIEGO PORTALES,ITMBO,OSCAR CASTRO, LICEO DE NIÑAS,AURORA DE CHILE",
+       "via": "descripcion"
+      },
+      "metodo": "emparejada",
+      "unidad": "un"
+     },
+     {
+      "codigo": "NB-LOC-RANCAGUA-006",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 1.0,
+       "codigo_declarado": null,
+       "descripcion": "L6: PROYECTO MANTENCIÓN DE CUBIERTAS:SANTA FILOMENA,HERMANOS CARRERA,JEAN PIAGUET,VICUÑA,SANTA CRUZ DE TRIANA,JORGE ALESSANDRI,MINERAL EL TENIENTE",
+       "item": "6",
+       "origen": {
+        "archivo": "cot-4-n-n-servicios-industrial-spa.csv",
+        "fila": 8,
+        "hoja": null
+       },
+       "pu": 12657409.0,
+       "tipo": "partida",
+       "total": 12657409.0,
+       "unidad": "un"
+      },
+      "dudosa": false,
+      "emparejada": {
+       "fila_itemizado": 8,
+       "item": null,
+       "parecido": 1.0,
+       "texto_itemizado": "L6: PROYECTO MANTENCIÓN DE CUBIERTAS:SANTA FILOMENA,HERMANOS CARRERA,JEAN PIAGUET,VICUÑA,SANTA CRUZ DE TRIANA,JORGE ALESSANDRI,MINERAL EL TENIENTE",
+       "via": "descripcion"
+      },
+      "metodo": "emparejada",
+      "unidad": "un"
+     },
+     {
+      "codigo": null,
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": null,
+       "codigo_declarado": null,
+       "descripcion": "Total ofertado",
+       "item": null,
+       "origen": {
+        "archivo": "cot-4-n-n-servicios-industrial-spa.csv",
+        "fila": 9,
+        "hoja": null
+       },
+       "pu": null,
+       "tipo": "subtotal",
+       "total": 48445954.0,
+       "unidad": null
+      },
+      "dudosa": false,
+      "emparejada": null,
+      "metodo": "sin_codigo",
+      "unidad": null
+     }
+    ],
+    "neto_ofertado": 48445954.0,
+    "no_ofertadas": [],
+    "normalizacion": {
+     "aviso": "No se encontró si los valores traen IVA (ni texto ni filas de neto, IVA y total): se comparan tal como vienen.",
+     "evidencias": [],
+     "factor_aplicado": 1.0,
+     "iva_original": "desconocido",
+     "manual": false,
+     "moneda_original": "CLP",
+     "neto_original": 48445954.0,
+     "uf_usada": null
+    },
+    "origen": "web",
+    "recepcion": {
+     "archivo": "cot-4-n-n-servicios-industrial-spa.csv",
+     "corto": "N&N SERVICIOS INDUSTRIAL SPA",
+     "hash": "48eacddbfd5e430a4307f901c331f94f2203f025549306ec3f609f19f090cd2f",
+     "licitacion_id": "base-cubiertas-rancagua",
+     "oferente": "N&N SERVICIOS INDUSTRIAL SPA",
+     "recibido_en": "2026-12-01T12:00:00+00:00",
+     "rut": "78.165.608-9"
+    },
+    "total_declarado": 48445954.0
+   },
+   {
+    "avisos_lectura": [],
+    "condiciones": {
+     "anticipo_pct": null,
+     "exclusiones": [],
+     "exclusiones_texto": [],
+     "forma_pago": null,
+     "garantia_pct": null,
+     "interpretado_por": null,
+     "iva_incluido": null,
+     "plazo_dias": null,
+     "reajuste": null,
+     "retencion_pct": null,
+     "validez_dias": null,
+     "validez_hasta": null
+    },
+    "lineas": [
+     {
+      "codigo": "NB-LOC-RANCAGUA-001",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 1.0,
+       "codigo_declarado": null,
+       "descripcion": "L1: PROYECTO MANTENCIÓN DE CUBIERTAS:FRANCISCO TELLO, ISABEL RIQUELME,REPUBLICA ARGENTINA, RENE SCHNEIDER",
+       "item": "1",
+       "origen": {
+        "archivo": "cot-5-oferente-persona-natural-1.xlsx",
+        "fila": 8,
+        "hoja": "Oferta"
+       },
+       "pu": 5097720.0,
+       "tipo": "partida",
+       "total": 5097720.0,
+       "unidad": "un"
+      },
+      "dudosa": false,
+      "emparejada": {
+       "fila_itemizado": 3,
+       "item": null,
+       "parecido": 1.0,
+       "texto_itemizado": "L1: PROYECTO MANTENCIÓN DE CUBIERTAS:FRANCISCO TELLO, ISABEL RIQUELME,REPUBLICA ARGENTINA, RENE SCHNEIDER",
+       "via": "descripcion"
+      },
+      "metodo": "emparejada",
+      "unidad": "un"
+     },
+     {
+      "codigo": "NB-LOC-RANCAGUA-002",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 1.0,
+       "codigo_declarado": null,
+       "descripcion": "L2: PROYECTO MANTENCIÓN DE CUBIERTAS:CARLOS MIRANDA, MANUEL RODRIGUEZ,MARTA BRUNETT,ESPAÑA",
+       "item": "2",
+       "origen": {
+        "archivo": "cot-5-oferente-persona-natural-1.xlsx",
+        "fila": 9,
+        "hoja": "Oferta"
+       },
+       "pu": 5214788.0,
+       "tipo": "partida",
+       "total": 5214788.0,
+       "unidad": "un"
+      },
+      "dudosa": false,
+      "emparejada": {
+       "fila_itemizado": 4,
+       "item": null,
+       "parecido": 1.0,
+       "texto_itemizado": "L2: PROYECTO MANTENCIÓN DE CUBIERTAS:CARLOS MIRANDA, MANUEL RODRIGUEZ,MARTA BRUNETT,ESPAÑA",
+       "via": "descripcion"
+      },
+      "metodo": "emparejada",
+      "unidad": "un"
+     },
+     {
+      "codigo": "NB-LOC-RANCAGUA-003",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 1.0,
+       "codigo_declarado": null,
+       "descripcion": "L3: PROYECTO MANTENCIÓN DE CUBIERTAS:MANSO VELASCO,EL COBRE, SIMON BOLIVAR,MARCELA PAZ",
+       "item": "3",
+       "origen": {
+        "archivo": "cot-5-oferente-persona-natural-1.xlsx",
+        "fila": 10,
+        "hoja": "Oferta"
+       },
+       "pu": 8324224.0,
+       "tipo": "partida",
+       "total": 8324224.0,
+       "unidad": "un"
+      },
+      "dudosa": false,
+      "emparejada": {
+       "fila_itemizado": 5,
+       "item": null,
+       "parecido": 1.0,
+       "texto_itemizado": "L3: PROYECTO MANTENCIÓN DE CUBIERTAS:MANSO VELASCO,EL COBRE, SIMON BOLIVAR,MARCELA PAZ",
+       "via": "descripcion"
+      },
+      "metodo": "emparejada",
+      "unidad": "un"
+     },
+     {
+      "codigo": "NB-LOC-RANCAGUA-004",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 1.0,
+       "codigo_declarado": null,
+       "descripcion": "L4: PROYECTO MANTENCIÓN DE CUBIERTAS: MOISES MUSSA,VICTORINO LASTARRIA, DE GEYTER,PATRICIO MEKIS,VIRGINIA BRAVO",
+       "item": "4",
+       "origen": {
+        "archivo": "cot-5-oferente-persona-natural-1.xlsx",
+        "fila": 11,
+        "hoja": "Oferta"
+       },
+       "pu": 8932818.0,
+       "tipo": "partida",
+       "total": 8932818.0,
+       "unidad": "un"
+      },
+      "dudosa": false,
+      "emparejada": {
+       "fila_itemizado": 6,
+       "item": null,
+       "parecido": 1.0,
+       "texto_itemizado": "L4: PROYECTO MANTENCIÓN DE CUBIERTAS: MOISES MUSSA,VICTORINO LASTARRIA, DE GEYTER,PATRICIO MEKIS,VIRGINIA BRAVO",
+       "via": "descripcion"
+      },
+      "metodo": "emparejada",
+      "unidad": "un"
+     },
+     {
+      "codigo": "NB-LOC-RANCAGUA-005",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 1.0,
+       "codigo_declarado": null,
+       "descripcion": "L5: PROYECTO MANTENCIÓN DE CUBIERTAS: DIEGO PORTALES,ITMBO,OSCAR CASTRO, LICEO DE NIÑAS,AURORA DE CHILE",
+       "item": "5",
+       "origen": {
+        "archivo": "cot-5-oferente-persona-natural-1.xlsx",
+        "fila": 12,
+        "hoja": "Oferta"
+       },
+       "pu": 12737844.0,
+       "tipo": "partida",
+       "total": 12737844.0,
+       "unidad": "un"
+      },
+      "dudosa": false,
+      "emparejada": {
+       "fila_itemizado": 7,
+       "item": null,
+       "parecido": 1.0,
+       "texto_itemizado": "L5: PROYECTO MANTENCIÓN DE CUBIERTAS: DIEGO PORTALES,ITMBO,OSCAR CASTRO, LICEO DE NIÑAS,AURORA DE CHILE",
+       "via": "descripcion"
+      },
+      "metodo": "emparejada",
+      "unidad": "un"
+     },
+     {
+      "codigo": "NB-LOC-RANCAGUA-006",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 1.0,
+       "codigo_declarado": null,
+       "descripcion": "L6: PROYECTO MANTENCIÓN DE CUBIERTAS:SANTA FILOMENA,HERMANOS CARRERA,JEAN PIAGUET,VICUÑA,SANTA CRUZ DE TRIANA,JORGE ALESSANDRI,MINERAL EL TENIENTE",
+       "item": "6",
+       "origen": {
+        "archivo": "cot-5-oferente-persona-natural-1.xlsx",
+        "fila": 13,
+        "hoja": "Oferta"
+       },
+       "pu": 14456678.0,
+       "tipo": "partida",
+       "total": 14456678.0,
+       "unidad": "un"
+      },
+      "dudosa": false,
+      "emparejada": {
+       "fila_itemizado": 8,
+       "item": null,
+       "parecido": 1.0,
+       "texto_itemizado": "L6: PROYECTO MANTENCIÓN DE CUBIERTAS:SANTA FILOMENA,HERMANOS CARRERA,JEAN PIAGUET,VICUÑA,SANTA CRUZ DE TRIANA,JORGE ALESSANDRI,MINERAL EL TENIENTE",
+       "via": "descripcion"
+      },
+      "metodo": "emparejada",
+      "unidad": "un"
+     },
+     {
+      "codigo": null,
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": null,
+       "codigo_declarado": null,
+       "descripcion": "Total ofertado",
+       "item": null,
+       "origen": {
+        "archivo": "cot-5-oferente-persona-natural-1.xlsx",
+        "fila": 15,
+        "hoja": "Oferta"
+       },
+       "pu": null,
+       "tipo": "subtotal",
+       "total": 54764072.0,
+       "unidad": null
+      },
+      "dudosa": false,
+      "emparejada": null,
+      "metodo": "sin_codigo",
+      "unidad": null
+     }
+    ],
+    "neto_ofertado": 54764072.0,
+    "no_ofertadas": [],
+    "normalizacion": {
+     "aviso": "No se encontró si los valores traen IVA (ni texto ni filas de neto, IVA y total): se comparan tal como vienen.",
+     "evidencias": [],
+     "factor_aplicado": 1.0,
+     "iva_original": "desconocido",
+     "manual": false,
+     "moneda_original": "CLP",
+     "neto_original": 54764072.0,
+     "uf_usada": null
+    },
+    "origen": "web",
+    "recepcion": {
+     "archivo": "cot-5-oferente-persona-natural-1.xlsx",
+     "corto": "Oferente persona natural 1",
+     "hash": "4da2b5ea7370613efc8922b5a0aa1c7f0605f9a341a590e1dab0a7708c77cdc4",
+     "licitacion_id": "base-cubiertas-rancagua",
+     "oferente": "Oferente persona natural 1",
+     "recibido_en": "2026-12-01T12:00:00+00:00",
+     "rut": "sin RUT"
+    },
+    "total_declarado": 54764072.0
+   }
+  ],
+  "decisiones": {},
+  "normalizaciones": {},
+  "presupuesto": null,
+  "sinonimos": [],
+  "versiones_y_rondas": {
+   "rondas": [],
+   "versiones": [
+    {
+     "archivo": "cot-1-comercial-e-inversiones-jana.xlsx",
+     "clave_oferente": "comercial e inversiones jana spa",
+     "cotizacion": {
+      "avisos_lectura": [],
+      "condiciones": {
+       "anticipo_pct": null,
+       "exclusiones": [],
+       "exclusiones_texto": [],
+       "forma_pago": null,
+       "garantia_pct": null,
+       "interpretado_por": null,
+       "iva_incluido": null,
+       "plazo_dias": null,
+       "reajuste": null,
+       "retencion_pct": null,
+       "validez_dias": null,
+       "validez_hasta": null
+      },
+      "lineas": [
+       {
+        "codigo": "NB-LOC-RANCAGUA-001",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 1.0,
+         "codigo_declarado": null,
+         "descripcion": "L1: PROYECTO MANTENCIÓN DE CUBIERTAS:FRANCISCO TELLO, ISABEL RIQUELME,REPUBLICA ARGENTINA, RENE SCHNEIDER",
+         "item": "1",
+         "origen": {
+          "archivo": "cot-1-comercial-e-inversiones-jana.xlsx",
+          "fila": 8,
+          "hoja": "Oferta"
+         },
+         "pu": 5817244.0,
+         "tipo": "partida",
+         "total": 5817244.0,
+         "unidad": "un"
+        },
+        "dudosa": false,
+        "emparejada": {
+         "fila_itemizado": 3,
+         "item": null,
+         "parecido": 1.0,
+         "texto_itemizado": "L1: PROYECTO MANTENCIÓN DE CUBIERTAS:FRANCISCO TELLO, ISABEL RIQUELME,REPUBLICA ARGENTINA, RENE SCHNEIDER",
+         "via": "descripcion"
+        },
+        "metodo": "emparejada",
+        "unidad": "un"
+       },
+       {
+        "codigo": "NB-LOC-RANCAGUA-002",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 1.0,
+         "codigo_declarado": null,
+         "descripcion": "L2: PROYECTO MANTENCIÓN DE CUBIERTAS:CARLOS MIRANDA, MANUEL RODRIGUEZ,MARTA BRUNETT,ESPAÑA",
+         "item": "2",
+         "origen": {
+          "archivo": "cot-1-comercial-e-inversiones-jana.xlsx",
+          "fila": 9,
+          "hoja": "Oferta"
+         },
+         "pu": 6079164.0,
+         "tipo": "partida",
+         "total": 6079164.0,
+         "unidad": "un"
+        },
+        "dudosa": false,
+        "emparejada": {
+         "fila_itemizado": 4,
+         "item": null,
+         "parecido": 1.0,
+         "texto_itemizado": "L2: PROYECTO MANTENCIÓN DE CUBIERTAS:CARLOS MIRANDA, MANUEL RODRIGUEZ,MARTA BRUNETT,ESPAÑA",
+         "via": "descripcion"
+        },
+        "metodo": "emparejada",
+        "unidad": "un"
+       },
+       {
+        "codigo": "NB-LOC-RANCAGUA-003",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 1.0,
+         "codigo_declarado": null,
+         "descripcion": "L3: PROYECTO MANTENCIÓN DE CUBIERTAS:MANSO VELASCO,EL COBRE, SIMON BOLIVAR,MARCELA PAZ",
+         "item": "3",
+         "origen": {
+          "archivo": "cot-1-comercial-e-inversiones-jana.xlsx",
+          "fila": 10,
+          "hoja": "Oferta"
+         },
+         "pu": 9606063.0,
+         "tipo": "partida",
+         "total": 9606063.0,
+         "unidad": "un"
+        },
+        "dudosa": false,
+        "emparejada": {
+         "fila_itemizado": 5,
+         "item": null,
+         "parecido": 1.0,
+         "texto_itemizado": "L3: PROYECTO MANTENCIÓN DE CUBIERTAS:MANSO VELASCO,EL COBRE, SIMON BOLIVAR,MARCELA PAZ",
+         "via": "descripcion"
+        },
+        "metodo": "emparejada",
+        "unidad": "un"
+       },
+       {
+        "codigo": "NB-LOC-RANCAGUA-004",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 1.0,
+         "codigo_declarado": null,
+         "descripcion": "L4: PROYECTO MANTENCIÓN DE CUBIERTAS: MOISES MUSSA,VICTORINO LASTARRIA, DE GEYTER,PATRICIO MEKIS,VIRGINIA BRAVO",
+         "item": "4",
+         "origen": {
+          "archivo": "cot-1-comercial-e-inversiones-jana.xlsx",
+          "fila": 11,
+          "hoja": "Oferta"
+         },
+         "pu": 14140074.0,
+         "tipo": "partida",
+         "total": 14140074.0,
+         "unidad": "un"
+        },
+        "dudosa": false,
+        "emparejada": {
+         "fila_itemizado": 6,
+         "item": null,
+         "parecido": 1.0,
+         "texto_itemizado": "L4: PROYECTO MANTENCIÓN DE CUBIERTAS: MOISES MUSSA,VICTORINO LASTARRIA, DE GEYTER,PATRICIO MEKIS,VIRGINIA BRAVO",
+         "via": "descripcion"
+        },
+        "metodo": "emparejada",
+        "unidad": "un"
+       },
+       {
+        "codigo": "NB-LOC-RANCAGUA-005",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 1.0,
+         "codigo_declarado": null,
+         "descripcion": "L5: PROYECTO MANTENCIÓN DE CUBIERTAS: DIEGO PORTALES,ITMBO,OSCAR CASTRO, LICEO DE NIÑAS,AURORA DE CHILE",
+         "item": "5",
+         "origen": {
+          "archivo": "cot-1-comercial-e-inversiones-jana.xlsx",
+          "fila": 12,
+          "hoja": "Oferta"
+         },
+         "pu": 14140074.0,
+         "tipo": "partida",
+         "total": 14140074.0,
+         "unidad": "un"
+        },
+        "dudosa": false,
+        "emparejada": {
+         "fila_itemizado": 7,
+         "item": null,
+         "parecido": 1.0,
+         "texto_itemizado": "L5: PROYECTO MANTENCIÓN DE CUBIERTAS: DIEGO PORTALES,ITMBO,OSCAR CASTRO, LICEO DE NIÑAS,AURORA DE CHILE",
+         "via": "descripcion"
+        },
+        "metodo": "emparejada",
+        "unidad": "un"
+       },
+       {
+        "codigo": "NB-LOC-RANCAGUA-006",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 1.0,
+         "codigo_declarado": null,
+         "descripcion": "L6: PROYECTO MANTENCIÓN DE CUBIERTAS:SANTA FILOMENA,HERMANOS CARRERA,JEAN PIAGUET,VICUÑA,SANTA CRUZ DE TRIANA,JORGE ALESSANDRI,MINERAL EL TENIENTE",
+         "item": "6",
+         "origen": {
+          "archivo": "cot-1-comercial-e-inversiones-jana.xlsx",
+          "fila": 13,
+          "hoja": "Oferta"
+         },
+         "pu": 16619649.0,
+         "tipo": "partida",
+         "total": 16619649.0,
+         "unidad": "un"
+        },
+        "dudosa": false,
+        "emparejada": {
+         "fila_itemizado": 8,
+         "item": null,
+         "parecido": 1.0,
+         "texto_itemizado": "L6: PROYECTO MANTENCIÓN DE CUBIERTAS:SANTA FILOMENA,HERMANOS CARRERA,JEAN PIAGUET,VICUÑA,SANTA CRUZ DE TRIANA,JORGE ALESSANDRI,MINERAL EL TENIENTE",
+         "via": "descripcion"
+        },
+        "metodo": "emparejada",
+        "unidad": "un"
+       },
+       {
+        "codigo": null,
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": null,
+         "codigo_declarado": null,
+         "descripcion": "Total ofertado",
+         "item": null,
+         "origen": {
+          "archivo": "cot-1-comercial-e-inversiones-jana.xlsx",
+          "fila": 15,
+          "hoja": "Oferta"
+         },
+         "pu": null,
+         "tipo": "subtotal",
+         "total": 66402268.0,
+         "unidad": null
+        },
+        "dudosa": false,
+        "emparejada": null,
+        "metodo": "sin_codigo",
+        "unidad": null
+       }
+      ],
+      "neto_ofertado": 66402268.0,
+      "no_ofertadas": [],
+      "normalizacion": {
+       "aviso": "No se encontró si los valores traen IVA (ni texto ni filas de neto, IVA y total): se comparan tal como vienen.",
+       "evidencias": [],
+       "factor_aplicado": 1.0,
+       "iva_original": "desconocido",
+       "manual": false,
+       "moneda_original": "CLP",
+       "neto_original": 66402268.0,
+       "uf_usada": null
+      },
+      "recepcion": {
+       "archivo": "cot-1-comercial-e-inversiones-jana.xlsx",
+       "corto": "COMERCIAL E INVERSIONES JAÑA SPA",
+       "hash": "f3ee9d44617fc5a71be9e790dd5bbc5a5e12591a28e70b7e1910312634a703c5",
+       "licitacion_id": "base-cubiertas-rancagua",
+       "oferente": "COMERCIAL E INVERSIONES JAÑA SPA",
+       "recibido_en": "2026-12-01T12:00:00+00:00",
+       "rut": "77.064.942-0"
+      },
+      "total_declarado": 66402268.0
+     },
+     "creado_en": "2026-12-01T12:00:00+00:00",
+     "fuera_de_plazo": false,
+     "numero": 1,
+     "origen": "subida",
+     "ronda": null
+    },
+    {
+     "archivo": "cot-2-empresa-individual-1.csv",
+     "clave_oferente": "empresa individual 1",
+     "cotizacion": {
+      "avisos_lectura": [],
+      "condiciones": {
+       "anticipo_pct": null,
+       "exclusiones": [],
+       "exclusiones_texto": [],
+       "forma_pago": null,
+       "garantia_pct": null,
+       "interpretado_por": null,
+       "iva_incluido": null,
+       "plazo_dias": null,
+       "reajuste": null,
+       "retencion_pct": null,
+       "validez_dias": null,
+       "validez_hasta": null
+      },
+      "lineas": [
+       {
+        "codigo": "NB-LOC-RANCAGUA-006",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 1.0,
+         "codigo_declarado": null,
+         "descripcion": "L6: PROYECTO MANTENCIÓN DE CUBIERTAS:SANTA FILOMENA,HERMANOS CARRERA,JEAN PIAGUET,VICUÑA,SANTA CRUZ DE TRIANA,JORGE ALESSANDRI,MINERAL EL TENIENTE",
+         "item": "6",
+         "origen": {
+          "archivo": "cot-2-empresa-individual-1.csv",
+          "fila": 3,
+          "hoja": null
+         },
+         "pu": 14194337.0,
+         "tipo": "partida",
+         "total": 14194337.0,
+         "unidad": "un"
+        },
+        "dudosa": false,
+        "emparejada": {
+         "fila_itemizado": 8,
+         "item": null,
+         "parecido": 1.0,
+         "texto_itemizado": "L6: PROYECTO MANTENCIÓN DE CUBIERTAS:SANTA FILOMENA,HERMANOS CARRERA,JEAN PIAGUET,VICUÑA,SANTA CRUZ DE TRIANA,JORGE ALESSANDRI,MINERAL EL TENIENTE",
+         "via": "descripcion"
+        },
+        "metodo": "emparejada",
+        "unidad": "un"
+       },
+       {
+        "codigo": null,
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": null,
+         "codigo_declarado": null,
+         "descripcion": "Total ofertado",
+         "item": null,
+         "origen": {
+          "archivo": "cot-2-empresa-individual-1.csv",
+          "fila": 4,
+          "hoja": null
+         },
+         "pu": null,
+         "tipo": "subtotal",
+         "total": 14194337.0,
+         "unidad": null
+        },
+        "dudosa": false,
+        "emparejada": null,
+        "metodo": "sin_codigo",
+        "unidad": null
+       }
+      ],
+      "neto_ofertado": 14194337.0,
+      "no_ofertadas": [],
+      "normalizacion": {
+       "aviso": "No se encontró si los valores traen IVA (ni texto ni filas de neto, IVA y total): se comparan tal como vienen.",
+       "evidencias": [],
+       "factor_aplicado": 1.0,
+       "iva_original": "desconocido",
+       "manual": false,
+       "moneda_original": "CLP",
+       "neto_original": 14194337.0,
+       "uf_usada": null
+      },
+      "recepcion": {
+       "archivo": "cot-2-empresa-individual-1.csv",
+       "corto": "Empresa individual 1",
+       "hash": "d9a557466b091ef121578047bef68caf10896b02f3c134a73121aa0b8f504103",
+       "licitacion_id": "base-cubiertas-rancagua",
+       "oferente": "Empresa individual 1",
+       "recibido_en": "2026-12-01T12:00:00+00:00",
+       "rut": "sin RUT"
+      },
+      "total_declarado": 14194337.0
+     },
+     "creado_en": "2026-12-01T12:00:00+00:00",
+     "fuera_de_plazo": false,
+     "numero": 1,
+     "origen": "subida",
+     "ronda": null
+    },
+    {
+     "archivo": "cot-3-mt-servicios-spa.xlsx",
+     "clave_oferente": "mt servicios spa",
+     "cotizacion": {
+      "avisos_lectura": [
+       "1 líneas con P.U. de $1 o menos (filas 8): se toman como «no oferta esta línea» y no suman al total."
+      ],
+      "condiciones": {
+       "anticipo_pct": null,
+       "exclusiones": [],
+       "exclusiones_texto": [],
+       "forma_pago": null,
+       "garantia_pct": null,
+       "interpretado_por": null,
+       "iva_incluido": null,
+       "plazo_dias": null,
+       "reajuste": null,
+       "retencion_pct": null,
+       "validez_dias": null,
+       "validez_hasta": null
+      },
+      "lineas": [
+       {
+        "codigo": "NB-LOC-RANCAGUA-002",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 1.0,
+         "codigo_declarado": null,
+         "descripcion": "L2: PROYECTO MANTENCIÓN DE CUBIERTAS:CARLOS MIRANDA, MANUEL RODRIGUEZ,MARTA BRUNETT,ESPAÑA",
+         "item": "2",
+         "origen": {
+          "archivo": "cot-3-mt-servicios-spa.xlsx",
+          "fila": 9,
+          "hoja": "Oferta"
+         },
+         "pu": 6442116.0,
+         "tipo": "partida",
+         "total": 6442116.0,
+         "unidad": "un"
+        },
+        "dudosa": false,
+        "emparejada": {
+         "fila_itemizado": 4,
+         "item": null,
+         "parecido": 1.0,
+         "texto_itemizado": "L2: PROYECTO MANTENCIÓN DE CUBIERTAS:CARLOS MIRANDA, MANUEL RODRIGUEZ,MARTA BRUNETT,ESPAÑA",
+         "via": "descripcion"
+        },
+        "metodo": "emparejada",
+        "unidad": "un"
+       },
+       {
+        "codigo": "NB-LOC-RANCAGUA-003",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 1.0,
+         "codigo_declarado": null,
+         "descripcion": "L3: PROYECTO MANTENCIÓN DE CUBIERTAS:MANSO VELASCO,EL COBRE, SIMON BOLIVAR,MARCELA PAZ",
+         "item": "3",
+         "origen": {
+          "archivo": "cot-3-mt-servicios-spa.xlsx",
+          "fila": 10,
+          "hoja": "Oferta"
+         },
+         "pu": 9518367.0,
+         "tipo": "partida",
+         "total": 9518367.0,
+         "unidad": "un"
+        },
+        "dudosa": false,
+        "emparejada": {
+         "fila_itemizado": 5,
+         "item": null,
+         "parecido": 1.0,
+         "texto_itemizado": "L3: PROYECTO MANTENCIÓN DE CUBIERTAS:MANSO VELASCO,EL COBRE, SIMON BOLIVAR,MARCELA PAZ",
+         "via": "descripcion"
+        },
+        "metodo": "emparejada",
+        "unidad": "un"
+       },
+       {
+        "codigo": "NB-LOC-RANCAGUA-004",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 1.0,
+         "codigo_declarado": null,
+         "descripcion": "L4: PROYECTO MANTENCIÓN DE CUBIERTAS: MOISES MUSSA,VICTORINO LASTARRIA, DE GEYTER,PATRICIO MEKIS,VIRGINIA BRAVO",
+         "item": "4",
+         "origen": {
+          "archivo": "cot-3-mt-servicios-spa.xlsx",
+          "fila": 11,
+          "hoja": "Oferta"
+         },
+         "pu": 10502910.0,
+         "tipo": "partida",
+         "total": 10502910.0,
+         "unidad": "un"
+        },
+        "dudosa": false,
+        "emparejada": {
+         "fila_itemizado": 6,
+         "item": null,
+         "parecido": 1.0,
+         "texto_itemizado": "L4: PROYECTO MANTENCIÓN DE CUBIERTAS: MOISES MUSSA,VICTORINO LASTARRIA, DE GEYTER,PATRICIO MEKIS,VIRGINIA BRAVO",
+         "via": "descripcion"
+        },
+        "metodo": "emparejada",
+        "unidad": "un"
+       },
+       {
+        "codigo": "NB-LOC-RANCAGUA-005",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 1.0,
+         "codigo_declarado": null,
+         "descripcion": "L5: PROYECTO MANTENCIÓN DE CUBIERTAS: DIEGO PORTALES,ITMBO,OSCAR CASTRO, LICEO DE NIÑAS,AURORA DE CHILE",
+         "item": "5",
+         "origen": {
+          "archivo": "cot-3-mt-servicios-spa.xlsx",
+          "fila": 12,
+          "hoja": "Oferta"
+         },
+         "pu": 14310466.0,
+         "tipo": "partida",
+         "total": 14310466.0,
+         "unidad": "un"
+        },
+        "dudosa": false,
+        "emparejada": {
+         "fila_itemizado": 7,
+         "item": null,
+         "parecido": 1.0,
+         "texto_itemizado": "L5: PROYECTO MANTENCIÓN DE CUBIERTAS: DIEGO PORTALES,ITMBO,OSCAR CASTRO, LICEO DE NIÑAS,AURORA DE CHILE",
+         "via": "descripcion"
+        },
+        "metodo": "emparejada",
+        "unidad": "un"
+       },
+       {
+        "codigo": "NB-LOC-RANCAGUA-006",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 1.0,
+         "codigo_declarado": null,
+         "descripcion": "L6: PROYECTO MANTENCIÓN DE CUBIERTAS:SANTA FILOMENA,HERMANOS CARRERA,JEAN PIAGUET,VICUÑA,SANTA CRUZ DE TRIANA,JORGE ALESSANDRI,MINERAL EL TENIENTE",
+         "item": "6",
+         "origen": {
+          "archivo": "cot-3-mt-servicios-spa.xlsx",
+          "fila": 13,
+          "hoja": "Oferta"
+         },
+         "pu": 16564103.0,
+         "tipo": "partida",
+         "total": 16564103.0,
+         "unidad": "un"
+        },
+        "dudosa": false,
+        "emparejada": {
+         "fila_itemizado": 8,
+         "item": null,
+         "parecido": 1.0,
+         "texto_itemizado": "L6: PROYECTO MANTENCIÓN DE CUBIERTAS:SANTA FILOMENA,HERMANOS CARRERA,JEAN PIAGUET,VICUÑA,SANTA CRUZ DE TRIANA,JORGE ALESSANDRI,MINERAL EL TENIENTE",
+         "via": "descripcion"
+        },
+        "metodo": "emparejada",
+        "unidad": "un"
+       },
+       {
+        "codigo": null,
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": null,
+         "codigo_declarado": null,
+         "descripcion": "Total ofertado",
+         "item": null,
+         "origen": {
+          "archivo": "cot-3-mt-servicios-spa.xlsx",
+          "fila": 15,
+          "hoja": "Oferta"
+         },
+         "pu": null,
+         "tipo": "subtotal",
+         "total": 57337963.0,
+         "unidad": null
+        },
+        "dudosa": false,
+        "emparejada": null,
+        "metodo": "sin_codigo",
+        "unidad": null
+       }
+      ],
+      "neto_ofertado": 57337962.0,
+      "no_ofertadas": [
+       {
+        "codigo": null,
+        "confianza": 0.0,
+        "cruda": {
+         "cantidad": 1.0,
+         "codigo_declarado": null,
+         "descripcion": "L1: PROYECTO MANTENCIÓN DE CUBIERTAS:FRANCISCO TELLO, ISABEL RIQUELME,REPUBLICA ARGENTINA, RENE SCHNEIDER",
+         "item": "1",
+         "origen": {
+          "archivo": "cot-3-mt-servicios-spa.xlsx",
+          "fila": 8,
+          "hoja": "Oferta"
+         },
+         "pu": 1.0,
+         "tipo": "partida",
+         "total": 1.0,
+         "unidad": "un"
+        },
+        "dudosa": true,
+        "emparejada": null,
+        "metodo": "sin_codigo",
+        "unidad": "un"
+       }
+      ],
+      "normalizacion": {
+       "aviso": "No se encontró si los valores traen IVA (ni texto ni filas de neto, IVA y total): se comparan tal como vienen.",
+       "evidencias": [],
+       "factor_aplicado": 1.0,
+       "iva_original": "desconocido",
+       "manual": false,
+       "moneda_original": "CLP",
+       "neto_original": 57337963.0,
+       "uf_usada": null
+      },
+      "recepcion": {
+       "archivo": "cot-3-mt-servicios-spa.xlsx",
+       "corto": "MT SERVICIOS SPA",
+       "hash": "6c96149bcbc3f84f2cb9a32c6f161a9a7299dd64c0bf34d6ac404e1716671d2f",
+       "licitacion_id": "base-cubiertas-rancagua",
+       "oferente": "MT SERVICIOS SPA",
+       "recibido_en": "2026-12-01T12:00:00+00:00",
+       "rut": "77.353.029-7"
+      },
+      "total_declarado": 57337963.0
+     },
+     "creado_en": "2026-12-01T12:00:00+00:00",
+     "fuera_de_plazo": false,
+     "numero": 1,
+     "origen": "subida",
+     "ronda": null
+    },
+    {
+     "archivo": "cot-4-n-n-servicios-industrial-spa.csv",
+     "clave_oferente": "n n servicios industrial spa",
+     "cotizacion": {
+      "avisos_lectura": [],
+      "condiciones": {
+       "anticipo_pct": null,
+       "exclusiones": [],
+       "exclusiones_texto": [],
+       "forma_pago": null,
+       "garantia_pct": null,
+       "interpretado_por": null,
+       "iva_incluido": null,
+       "plazo_dias": null,
+       "reajuste": null,
+       "retencion_pct": null,
+       "validez_dias": null,
+       "validez_hasta": null
+      },
+      "lineas": [
+       {
+        "codigo": "NB-LOC-RANCAGUA-001",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 1.0,
+         "codigo_declarado": null,
+         "descripcion": "L1: PROYECTO MANTENCIÓN DE CUBIERTAS:FRANCISCO TELLO, ISABEL RIQUELME,REPUBLICA ARGENTINA, RENE SCHNEIDER",
+         "item": "1",
+         "origen": {
+          "archivo": "cot-4-n-n-servicios-industrial-spa.csv",
+          "fila": 3,
+          "hoja": null
+         },
+         "pu": 4478536.0,
+         "tipo": "partida",
+         "total": 4478536.0,
+         "unidad": "un"
+        },
+        "dudosa": false,
+        "emparejada": {
+         "fila_itemizado": 3,
+         "item": null,
+         "parecido": 1.0,
+         "texto_itemizado": "L1: PROYECTO MANTENCIÓN DE CUBIERTAS:FRANCISCO TELLO, ISABEL RIQUELME,REPUBLICA ARGENTINA, RENE SCHNEIDER",
+         "via": "descripcion"
+        },
+        "metodo": "emparejada",
+        "unidad": "un"
+       },
+       {
+        "codigo": "NB-LOC-RANCAGUA-002",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 1.0,
+         "codigo_declarado": null,
+         "descripcion": "L2: PROYECTO MANTENCIÓN DE CUBIERTAS:CARLOS MIRANDA, MANUEL RODRIGUEZ,MARTA BRUNETT,ESPAÑA",
+         "item": "2",
+         "origen": {
+          "archivo": "cot-4-n-n-servicios-industrial-spa.csv",
+          "fila": 4,
+          "hoja": null
+         },
+         "pu": 4673918.0,
+         "tipo": "partida",
+         "total": 4673918.0,
+         "unidad": "un"
+        },
+        "dudosa": false,
+        "emparejada": {
+         "fila_itemizado": 4,
+         "item": null,
+         "parecido": 1.0,
+         "texto_itemizado": "L2: PROYECTO MANTENCIÓN DE CUBIERTAS:CARLOS MIRANDA, MANUEL RODRIGUEZ,MARTA BRUNETT,ESPAÑA",
+         "via": "descripcion"
+        },
+        "metodo": "emparejada",
+        "unidad": "un"
+       },
+       {
+        "codigo": "NB-LOC-RANCAGUA-003",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 1.0,
+         "codigo_declarado": null,
+         "descripcion": "L3: PROYECTO MANTENCIÓN DE CUBIERTAS:MANSO VELASCO,EL COBRE, SIMON BOLIVAR,MARCELA PAZ",
+         "item": "3",
+         "origen": {
+          "archivo": "cot-4-n-n-servicios-industrial-spa.csv",
+          "fila": 5,
+          "hoja": null
+         },
+         "pu": 7367528.0,
+         "tipo": "partida",
+         "total": 7367528.0,
+         "unidad": "un"
+        },
+        "dudosa": false,
+        "emparejada": {
+         "fila_itemizado": 5,
+         "item": null,
+         "parecido": 1.0,
+         "texto_itemizado": "L3: PROYECTO MANTENCIÓN DE CUBIERTAS:MANSO VELASCO,EL COBRE, SIMON BOLIVAR,MARCELA PAZ",
+         "via": "descripcion"
+        },
+        "metodo": "emparejada",
+        "unidad": "un"
+       },
+       {
+        "codigo": "NB-LOC-RANCAGUA-004",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 1.0,
+         "codigo_declarado": null,
+         "descripcion": "L4: PROYECTO MANTENCIÓN DE CUBIERTAS: MOISES MUSSA,VICTORINO LASTARRIA, DE GEYTER,PATRICIO MEKIS,VIRGINIA BRAVO",
+         "item": "4",
+         "origen": {
+          "archivo": "cot-4-n-n-servicios-industrial-spa.csv",
+          "fila": 6,
+          "hoja": null
+         },
+         "pu": 8197139.0,
+         "tipo": "partida",
+         "total": 8197139.0,
+         "unidad": "un"
+        },
+        "dudosa": false,
+        "emparejada": {
+         "fila_itemizado": 6,
+         "item": null,
+         "parecido": 1.0,
+         "texto_itemizado": "L4: PROYECTO MANTENCIÓN DE CUBIERTAS: MOISES MUSSA,VICTORINO LASTARRIA, DE GEYTER,PATRICIO MEKIS,VIRGINIA BRAVO",
+         "via": "descripcion"
+        },
+        "metodo": "emparejada",
+        "unidad": "un"
+       },
+       {
+        "codigo": "NB-LOC-RANCAGUA-005",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 1.0,
+         "codigo_declarado": null,
+         "descripcion": "L5: PROYECTO MANTENCIÓN DE CUBIERTAS: DIEGO PORTALES,ITMBO,OSCAR CASTRO, LICEO DE NIÑAS,AURORA DE CHILE",
+         "item": "5",
+         "origen": {
+          "archivo": "cot-4-n-n-servicios-industrial-spa.csv",
+          "fila": 7,
+          "hoja": null
+         },
+         "pu": 11071424.0,
+         "tipo": "partida",
+         "total": 11071424.0,
+         "unidad": "un"
+        },
+        "dudosa": false,
+        "emparejada": {
+         "fila_itemizado": 7,
+         "item": null,
+         "parecido": 1.0,
+         "texto_itemizado": "L5: PROYECTO MANTENCIÓN DE CUBIERTAS: DIEGO PORTALES,ITMBO,OSCAR CASTRO, LICEO DE NIÑAS,AURORA DE CHILE",
+         "via": "descripcion"
+        },
+        "metodo": "emparejada",
+        "unidad": "un"
+       },
+       {
+        "codigo": "NB-LOC-RANCAGUA-006",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 1.0,
+         "codigo_declarado": null,
+         "descripcion": "L6: PROYECTO MANTENCIÓN DE CUBIERTAS:SANTA FILOMENA,HERMANOS CARRERA,JEAN PIAGUET,VICUÑA,SANTA CRUZ DE TRIANA,JORGE ALESSANDRI,MINERAL EL TENIENTE",
+         "item": "6",
+         "origen": {
+          "archivo": "cot-4-n-n-servicios-industrial-spa.csv",
+          "fila": 8,
+          "hoja": null
+         },
+         "pu": 12657409.0,
+         "tipo": "partida",
+         "total": 12657409.0,
+         "unidad": "un"
+        },
+        "dudosa": false,
+        "emparejada": {
+         "fila_itemizado": 8,
+         "item": null,
+         "parecido": 1.0,
+         "texto_itemizado": "L6: PROYECTO MANTENCIÓN DE CUBIERTAS:SANTA FILOMENA,HERMANOS CARRERA,JEAN PIAGUET,VICUÑA,SANTA CRUZ DE TRIANA,JORGE ALESSANDRI,MINERAL EL TENIENTE",
+         "via": "descripcion"
+        },
+        "metodo": "emparejada",
+        "unidad": "un"
+       },
+       {
+        "codigo": null,
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": null,
+         "codigo_declarado": null,
+         "descripcion": "Total ofertado",
+         "item": null,
+         "origen": {
+          "archivo": "cot-4-n-n-servicios-industrial-spa.csv",
+          "fila": 9,
+          "hoja": null
+         },
+         "pu": null,
+         "tipo": "subtotal",
+         "total": 48445954.0,
+         "unidad": null
+        },
+        "dudosa": false,
+        "emparejada": null,
+        "metodo": "sin_codigo",
+        "unidad": null
+       }
+      ],
+      "neto_ofertado": 48445954.0,
+      "no_ofertadas": [],
+      "normalizacion": {
+       "aviso": "No se encontró si los valores traen IVA (ni texto ni filas de neto, IVA y total): se comparan tal como vienen.",
+       "evidencias": [],
+       "factor_aplicado": 1.0,
+       "iva_original": "desconocido",
+       "manual": false,
+       "moneda_original": "CLP",
+       "neto_original": 48445954.0,
+       "uf_usada": null
+      },
+      "recepcion": {
+       "archivo": "cot-4-n-n-servicios-industrial-spa.csv",
+       "corto": "N&N SERVICIOS INDUSTRIAL SPA",
+       "hash": "48eacddbfd5e430a4307f901c331f94f2203f025549306ec3f609f19f090cd2f",
+       "licitacion_id": "base-cubiertas-rancagua",
+       "oferente": "N&N SERVICIOS INDUSTRIAL SPA",
+       "recibido_en": "2026-12-01T12:00:00+00:00",
+       "rut": "78.165.608-9"
+      },
+      "total_declarado": 48445954.0
+     },
+     "creado_en": "2026-12-01T12:00:00+00:00",
+     "fuera_de_plazo": false,
+     "numero": 1,
+     "origen": "subida",
+     "ronda": null
+    },
+    {
+     "archivo": "cot-5-oferente-persona-natural-1.xlsx",
+     "clave_oferente": "oferente persona natural 1",
+     "cotizacion": {
+      "avisos_lectura": [],
+      "condiciones": {
+       "anticipo_pct": null,
+       "exclusiones": [],
+       "exclusiones_texto": [],
+       "forma_pago": null,
+       "garantia_pct": null,
+       "interpretado_por": null,
+       "iva_incluido": null,
+       "plazo_dias": null,
+       "reajuste": null,
+       "retencion_pct": null,
+       "validez_dias": null,
+       "validez_hasta": null
+      },
+      "lineas": [
+       {
+        "codigo": "NB-LOC-RANCAGUA-001",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 1.0,
+         "codigo_declarado": null,
+         "descripcion": "L1: PROYECTO MANTENCIÓN DE CUBIERTAS:FRANCISCO TELLO, ISABEL RIQUELME,REPUBLICA ARGENTINA, RENE SCHNEIDER",
+         "item": "1",
+         "origen": {
+          "archivo": "cot-5-oferente-persona-natural-1.xlsx",
+          "fila": 8,
+          "hoja": "Oferta"
+         },
+         "pu": 5097720.0,
+         "tipo": "partida",
+         "total": 5097720.0,
+         "unidad": "un"
+        },
+        "dudosa": false,
+        "emparejada": {
+         "fila_itemizado": 3,
+         "item": null,
+         "parecido": 1.0,
+         "texto_itemizado": "L1: PROYECTO MANTENCIÓN DE CUBIERTAS:FRANCISCO TELLO, ISABEL RIQUELME,REPUBLICA ARGENTINA, RENE SCHNEIDER",
+         "via": "descripcion"
+        },
+        "metodo": "emparejada",
+        "unidad": "un"
+       },
+       {
+        "codigo": "NB-LOC-RANCAGUA-002",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 1.0,
+         "codigo_declarado": null,
+         "descripcion": "L2: PROYECTO MANTENCIÓN DE CUBIERTAS:CARLOS MIRANDA, MANUEL RODRIGUEZ,MARTA BRUNETT,ESPAÑA",
+         "item": "2",
+         "origen": {
+          "archivo": "cot-5-oferente-persona-natural-1.xlsx",
+          "fila": 9,
+          "hoja": "Oferta"
+         },
+         "pu": 5214788.0,
+         "tipo": "partida",
+         "total": 5214788.0,
+         "unidad": "un"
+        },
+        "dudosa": false,
+        "emparejada": {
+         "fila_itemizado": 4,
+         "item": null,
+         "parecido": 1.0,
+         "texto_itemizado": "L2: PROYECTO MANTENCIÓN DE CUBIERTAS:CARLOS MIRANDA, MANUEL RODRIGUEZ,MARTA BRUNETT,ESPAÑA",
+         "via": "descripcion"
+        },
+        "metodo": "emparejada",
+        "unidad": "un"
+       },
+       {
+        "codigo": "NB-LOC-RANCAGUA-003",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 1.0,
+         "codigo_declarado": null,
+         "descripcion": "L3: PROYECTO MANTENCIÓN DE CUBIERTAS:MANSO VELASCO,EL COBRE, SIMON BOLIVAR,MARCELA PAZ",
+         "item": "3",
+         "origen": {
+          "archivo": "cot-5-oferente-persona-natural-1.xlsx",
+          "fila": 10,
+          "hoja": "Oferta"
+         },
+         "pu": 8324224.0,
+         "tipo": "partida",
+         "total": 8324224.0,
+         "unidad": "un"
+        },
+        "dudosa": false,
+        "emparejada": {
+         "fila_itemizado": 5,
+         "item": null,
+         "parecido": 1.0,
+         "texto_itemizado": "L3: PROYECTO MANTENCIÓN DE CUBIERTAS:MANSO VELASCO,EL COBRE, SIMON BOLIVAR,MARCELA PAZ",
+         "via": "descripcion"
+        },
+        "metodo": "emparejada",
+        "unidad": "un"
+       },
+       {
+        "codigo": "NB-LOC-RANCAGUA-004",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 1.0,
+         "codigo_declarado": null,
+         "descripcion": "L4: PROYECTO MANTENCIÓN DE CUBIERTAS: MOISES MUSSA,VICTORINO LASTARRIA, DE GEYTER,PATRICIO MEKIS,VIRGINIA BRAVO",
+         "item": "4",
+         "origen": {
+          "archivo": "cot-5-oferente-persona-natural-1.xlsx",
+          "fila": 11,
+          "hoja": "Oferta"
+         },
+         "pu": 8932818.0,
+         "tipo": "partida",
+         "total": 8932818.0,
+         "unidad": "un"
+        },
+        "dudosa": false,
+        "emparejada": {
+         "fila_itemizado": 6,
+         "item": null,
+         "parecido": 1.0,
+         "texto_itemizado": "L4: PROYECTO MANTENCIÓN DE CUBIERTAS: MOISES MUSSA,VICTORINO LASTARRIA, DE GEYTER,PATRICIO MEKIS,VIRGINIA BRAVO",
+         "via": "descripcion"
+        },
+        "metodo": "emparejada",
+        "unidad": "un"
+       },
+       {
+        "codigo": "NB-LOC-RANCAGUA-005",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 1.0,
+         "codigo_declarado": null,
+         "descripcion": "L5: PROYECTO MANTENCIÓN DE CUBIERTAS: DIEGO PORTALES,ITMBO,OSCAR CASTRO, LICEO DE NIÑAS,AURORA DE CHILE",
+         "item": "5",
+         "origen": {
+          "archivo": "cot-5-oferente-persona-natural-1.xlsx",
+          "fila": 12,
+          "hoja": "Oferta"
+         },
+         "pu": 12737844.0,
+         "tipo": "partida",
+         "total": 12737844.0,
+         "unidad": "un"
+        },
+        "dudosa": false,
+        "emparejada": {
+         "fila_itemizado": 7,
+         "item": null,
+         "parecido": 1.0,
+         "texto_itemizado": "L5: PROYECTO MANTENCIÓN DE CUBIERTAS: DIEGO PORTALES,ITMBO,OSCAR CASTRO, LICEO DE NIÑAS,AURORA DE CHILE",
+         "via": "descripcion"
+        },
+        "metodo": "emparejada",
+        "unidad": "un"
+       },
+       {
+        "codigo": "NB-LOC-RANCAGUA-006",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 1.0,
+         "codigo_declarado": null,
+         "descripcion": "L6: PROYECTO MANTENCIÓN DE CUBIERTAS:SANTA FILOMENA,HERMANOS CARRERA,JEAN PIAGUET,VICUÑA,SANTA CRUZ DE TRIANA,JORGE ALESSANDRI,MINERAL EL TENIENTE",
+         "item": "6",
+         "origen": {
+          "archivo": "cot-5-oferente-persona-natural-1.xlsx",
+          "fila": 13,
+          "hoja": "Oferta"
+         },
+         "pu": 14456678.0,
+         "tipo": "partida",
+         "total": 14456678.0,
+         "unidad": "un"
+        },
+        "dudosa": false,
+        "emparejada": {
+         "fila_itemizado": 8,
+         "item": null,
+         "parecido": 1.0,
+         "texto_itemizado": "L6: PROYECTO MANTENCIÓN DE CUBIERTAS:SANTA FILOMENA,HERMANOS CARRERA,JEAN PIAGUET,VICUÑA,SANTA CRUZ DE TRIANA,JORGE ALESSANDRI,MINERAL EL TENIENTE",
+         "via": "descripcion"
+        },
+        "metodo": "emparejada",
+        "unidad": "un"
+       },
+       {
+        "codigo": null,
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": null,
+         "codigo_declarado": null,
+         "descripcion": "Total ofertado",
+         "item": null,
+         "origen": {
+          "archivo": "cot-5-oferente-persona-natural-1.xlsx",
+          "fila": 15,
+          "hoja": "Oferta"
+         },
+         "pu": null,
+         "tipo": "subtotal",
+         "total": 54764072.0,
+         "unidad": null
+        },
+        "dudosa": false,
+        "emparejada": null,
+        "metodo": "sin_codigo",
+        "unidad": null
+       }
+      ],
+      "neto_ofertado": 54764072.0,
+      "no_ofertadas": [],
+      "normalizacion": {
+       "aviso": "No se encontró si los valores traen IVA (ni texto ni filas de neto, IVA y total): se comparan tal como vienen.",
+       "evidencias": [],
+       "factor_aplicado": 1.0,
+       "iva_original": "desconocido",
+       "manual": false,
+       "moneda_original": "CLP",
+       "neto_original": 54764072.0,
+       "uf_usada": null
+      },
+      "recepcion": {
+       "archivo": "cot-5-oferente-persona-natural-1.xlsx",
+       "corto": "Oferente persona natural 1",
+       "hash": "4da2b5ea7370613efc8922b5a0aa1c7f0605f9a341a590e1dab0a7708c77cdc4",
+       "licitacion_id": "base-cubiertas-rancagua",
+       "oferente": "Oferente persona natural 1",
+       "recibido_en": "2026-12-01T12:00:00+00:00",
+       "rut": "sin RUT"
+      },
+      "total_declarado": 54764072.0
+     },
+     "creado_en": "2026-12-01T12:00:00+00:00",
+     "fuera_de_plazo": false,
+     "numero": 1,
+     "origen": "subida",
+     "ronda": null
+    }
+   ],
+   "vigentes": {
+    "comercial e inversiones jana spa": 1,
+    "empresa individual 1": 1,
+    "mt servicios spa": 1,
+    "n n servicios industrial spa": 1,
+    "oferente persona natural 1": 1
+   }
+  }
+ },
+ "version": 1
+}
