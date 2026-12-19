@@ -183,7 +183,7 @@ curl -s -X DELETE "$API/api/estudio/licitaciones/<id_de_una_creada>"
 
 `GET /api/estudio/licitaciones/{licitacion_id}`
 
-Datos de la licitación, oferentes y el estado de cada paso del agente.
+Datos de la licitación, oferentes y el estado de cada paso del agente, más `estado` (abierta, vencida, cerrada o adjudicada), `fecha_cierre`, `dias_para_cierre` e `invitados_pendientes`.
 
 - **Entrada:** `licitacion_id` (path, string)
 - **Salida (200):** objeto con `adjudicacion`, `comuna`, `cotizaciones`, `ficticio`, `id`, `n_cotizaciones`, `nombre`, `obra`, `pasos`, `presupuesto`, `region`, `uf_del_dia`
@@ -467,6 +467,92 @@ curl -s -X PUT "$API/api/estudio/licitaciones/mirador-sanitarias/presupuesto" \
   -d '[{"codigo": "<codigo_nb>", "pu_estimado_clp": 15900}]'
 ```
 
+## 2. Invitar oferentes
+
+### Cambiar la fecha de cierre o el estado
+
+`PATCH /api/estudio/licitaciones/{licitacion_id}`
+
+JSON `{fecha_cierre?: ISO|null, estado?: "abierta"|"cerrada"}`: solo cambia las claves presentes. `2026-12-24` cierra a las 18:00 de Chile; una hora sin zona se lee en -03:00. En demo queda como override. Devuelve el detalle de la licitación con `estado` (abierta, vencida, cerrada o adjudicada), `fecha_cierre`, `dias_para_cierre` e `invitados_pendientes`. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** `licitacion_id` (path, string); cuerpo JSON: `fecha_cierre`?, `estado`?, `autor`?
+- **Salida (200):** JSON
+- **Errores:** `404` La licitación no existe. · `422` Fecha no ISO o estado distinto de abierta/cerrada. También: cuerpo o parámetros inválidos. · `503` La base de datos no respondió; reintenta en un momento.
+
+```bash
+curl -s -X PATCH "$API/api/estudio/licitaciones/mirador-sanitarias"
+```
+
+### Ver los oferentes invitados y quién falta
+
+`GET /api/estudio/licitaciones/{licitacion_id}/invitados`
+
+Cada invitado con `estado` (invitado, cotizó o declinó; cotizó calza por nombre normalizado, nombre corto o RUT), más `resumen`, `faltan`, `cotizaron_sin_invitacion` y el estado de la licitación. Las demo se precargan con los que cotizaron más uno ficticio que falta.
+
+- **Entrada:** `licitacion_id` (path, string)
+- **Salida (200):** JSON
+- **Errores:** `404` La licitación no existe. · `422` Validation Error
+
+```bash
+curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/invitados"
+```
+
+### Invitar oferentes
+
+`POST /api/estudio/licitaciones/{licitacion_id}/invitados`
+
+JSON `[{nombre, rut?, contacto?}]` o `{invitados: [...], autor?}`. Los repetidos (mismo nombre normalizado o RUT) no se duplican: vuelven en `repetidos`; los nuevos en `agregados` (ids). Máx. 50 por pedido, 100 por licitación y 10 pedidos por minuto por IP. Responde 201 con la lista completa. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** `licitacion_id` (path, string); cuerpo JSON: (libre)
+- **Salida (201):** JSON
+- **Errores:** `404` La licitación no existe. · `422` Invitado sin nombre, RUT inválido o sobre el máximo. También: cuerpo o parámetros inválidos. · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After). · `503` La base de datos no respondió; reintenta en un momento.
+
+```bash
+curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/invitados"
+```
+
+### Registrar que un invitado declina
+
+`POST /api/estudio/licitaciones/{licitacion_id}/invitados/{invitado_id}/declino`
+
+JSON opcional `{motivo?, autor?}`. Devuelve el invitado con `estado: declinó`. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** `licitacion_id` (path, string); `invitado_id` (path, string); cuerpo JSON: (libre)
+- **Salida (200):** JSON
+- **Errores:** `404` La licitación o el invitado no existe. · `422` Validation Error · `503` La base de datos no respondió; reintenta en un momento.
+
+```bash
+curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/invitados/{invitado_id}/declino"
+```
+
+### Quitar un invitado
+
+`DELETE /api/estudio/licitaciones/{licitacion_id}/invitados/{invitado_id}`
+
+Devuelve `{ok, id}`. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** `licitacion_id` (path, string); `invitado_id` (path, string)
+- **Salida (200):** JSON
+- **Errores:** `404` La licitación o el invitado no existe. · `422` Validation Error · `503` La base de datos no respondió; reintenta en un momento.
+
+```bash
+curl -s -X DELETE "$API/api/estudio/licitaciones/mirador-sanitarias/invitados/{invitado_id}"
+```
+
+### Borrador del recordatorio a un invitado
+
+`POST /api/estudio/licitaciones/{licitacion_id}/invitados/{invitado_id}/recordatorio`
+
+Redacta el correo (modelo con tope de gasto, o plantilla: `generado_por`) con la fecha de cierre y lo que se pide. No se envía: queda `ultimo_recordatorio` en el invitado. Máx. 10 por minuto por IP. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** `licitacion_id` (path, string); `invitado_id` (path, string); cuerpo JSON: (libre)
+- **Salida (200):** JSON
+- **Errores:** `404` La licitación o el invitado no existe. · `409` La licitación está cerrada o adjudicada, o el invitado ya cotizó o declinó. · `422` Validation Error · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After). · `503` La base de datos no respondió; reintenta en un momento.
+
+```bash
+curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/invitados/{invitado_id}/recordatorio"
+```
+
 ## 3. Recibir cotizaciones
 
 ### Subir la cotización de un oferente
@@ -477,7 +563,7 @@ Multipart `archivo` (xlsx, csv o pdf; máx. 5 MB) y `oferente`. La lee, la suma 
 
 - **Entrada:** `licitacion_id` (path, string); cuerpo multipart: `archivo`?, `oferente`?, `autor`?
 - **Salida (200):** objeto con `avisos_lectura`, `corrida_agente`, `hallazgos_nuevos`, `oferente`, `partidas_leidas`, `reemplazada`
-- **Errores:** `400` Falta el archivo o el oferente, o la extensión no es válida. · `404` La licitación no existe. · `413` El archivo supera el tamaño máximo. · `422` El archivo no se pudo leer. También: cuerpo o parámetros inválidos. · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After). · `503` La base de datos no respondió; reintenta en un momento.
+- **Errores:** `400` Falta el archivo o el oferente, o la extensión no es válida. · `404` La licitación no existe. · `409` La licitación está cerrada o adjudicada. · `413` El archivo supera el tamaño máximo. · `422` El archivo no se pudo leer. También: cuerpo o parámetros inválidos. · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After). · `503` La base de datos no respondió; reintenta en un momento.
 
 ```bash
 curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/cotizaciones" \
