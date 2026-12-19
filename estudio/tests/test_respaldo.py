@@ -176,3 +176,74 @@ def test_respaldo_demo_mitad_de_camino_se_carga(cliente: TestClient) -> None:
     estados = [h["estado"] for h in cliente.get(f"{BASE}/licitaciones/{LICITACION}/hallazgos").json()]
     assert "pendiente" in estados and any(e != "pendiente" for e in estados)
     assert cliente.get(f"{BASE}/licitaciones/{LICITACION}/agente").status_code == 200
+
+
+# --- ciclo e invitados ---------------------------------------------------------------------
+
+def _ciclo(cliente: TestClient, lic: str) -> tuple:
+    detalle = cliente.get(f"{BASE}/licitaciones/{lic}").json()
+    invitados = cliente.get(f"{BASE}/licitaciones/{lic}/invitados").json()["invitados"]
+    return (detalle["estado"], detalle["fecha_cierre"],
+            sorted((i["id"], i["nombre"], i["contacto"], i["estado"],
+                    (i["declino"] or {}).get("motivo")) for i in invitados))
+
+
+def test_respaldo_lleva_ciclo_e_invitados_y_los_restaura(cliente: TestClient) -> None:
+    lic = cliente.post(f"{BASE}/licitaciones", data=CAMPOS, files={"itemizado": (
+        "itemizado.csv", (EJEMPLOS / "itemizado-ejemplo.csv").read_bytes(), "text/csv")}
+    ).json()["id"]
+    url = f"{BASE}/licitaciones/{lic}"
+    cliente.patch(url, json={"fecha_cierre": "2027-01-10T18:00:00-03:00", "estado": "cerrada"})
+    cliente.post(f"{url}/invitados", json=[{"nombre": "Hidro Norte",
+                                            "contacto": "ventas@hidronorte.example"},
+                                           {"nombre": "Lumen Andes"}])
+    cliente.post(f"{url}/invitados/lumen-andes/declino", json={"motivo": "Sin cupo"})
+    antes = _ciclo(cliente, lic)
+    assert antes[0] == "cerrada" and len(antes[2]) == 2
+
+    respaldo = cliente.get(f"{url}/respaldo").json()
+    seccion = respaldo["secciones"]["ciclo_e_invitados"]
+    assert seccion["ciclo"]["estado"] == "cerrada" and len(seccion["invitados"]) == 2
+
+    r = cliente.post(f"{BASE}/licitaciones/respaldo", json=respaldo)
+    assert r.status_code == 201, r.text
+    assert r.json()["secciones"]["ciclo_e_invitados"] == 3
+    assert _ciclo(cliente, r.json()["id"]) == antes
+
+    cliente.patch(url, json={"estado": "abierta"})
+    cliente.delete(f"{url}/invitados/hidro-norte")
+    r = cliente.post(f"{BASE}/licitaciones/respaldo?reemplazar=1", json=respaldo)
+    assert r.status_code == 201, r.text
+    assert _ciclo(cliente, lic) == antes
+
+
+def test_respaldo_viejo_sin_ciclo_e_invitados_se_restaura(cliente: TestClient) -> None:
+    lic = _creada_con_estado(cliente)
+    cliente.post(f"{BASE}/licitaciones/{lic}/invitados", json=[{"nombre": "Lumen Andes"}])
+    respaldo = cliente.get(f"{BASE}/licitaciones/{lic}/respaldo").json()
+    viejo = {**respaldo, "secciones": {k: v for k, v in respaldo["secciones"].items()
+                                       if k != "ciclo_e_invitados"}}
+    r = cliente.post(f"{BASE}/licitaciones/respaldo", json=viejo)
+    assert r.status_code == 201, r.text
+    nueva = r.json()["id"]
+    assert "ciclo_e_invitados" not in r.json()["secciones"]
+    assert _vista(cliente, nueva)["ranking"] == _vista(cliente, lic)["ranking"]
+    detalle = cliente.get(f"{BASE}/licitaciones/{nueva}").json()
+    assert detalle["estado"] == "adjudicada" and detalle["fecha_cierre"] is None
+    assert cliente.get(f"{BASE}/licitaciones/{nueva}/invitados").json()["invitados"] == []
+
+    sobre_demo = cliente.get(f"{BASE}/licitaciones/{LICITACION}/respaldo").json()
+    sobre_demo = {**sobre_demo, "secciones": {
+        k: v for k, v in sobre_demo["secciones"].items() if k != "ciclo_e_invitados"}}
+    r = cliente.post(f"{BASE}/licitaciones/respaldo?sobre_demo=1", json=sobre_demo)
+    assert r.status_code == 201, r.text
+    demo = cliente.get(f"{BASE}/licitaciones/{LICITACION}/invitados").json()
+    assert demo["resumen"]["total"] == 6  # vuelve a su precarga
+
+
+def test_ciclo_e_invitados_roto_da_422(cliente: TestClient) -> None:
+    respaldo = cliente.get(f"{BASE}/licitaciones/{LICITACION}/respaldo").json()
+    roto = {**respaldo, "secciones": {**respaldo["secciones"], "ciclo_e_invitados": {
+        "ciclo": {"estado": "adjudicada"}, "invitados": []}}}
+    r = cliente.post(f"{BASE}/licitaciones/respaldo?sobre_demo=1", json=roto)
+    assert r.status_code == 422 and "estado" in r.json()["detail"]
