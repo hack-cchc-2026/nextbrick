@@ -25,6 +25,19 @@ El apretón de manos (cada paso espera su acuse en la carpeta de intercambio, co
   error       un paso no tuvo su acuse a tiempo, o AutoCAD no estaba al frente, o tenía un diálogo: el puente deja de
               escribir (nunca reintenta solo) y dice qué paso falló y qué hacer a mano.
 
+Un proyecto (`/autocad/abrir` con `proyecto`: un DXF ya dibujado por el motor, ver servidor_local.py) es otro
+apretón de manos, más corto (`Saludo.solo_cargar`, `_correr_proyecto`): nunca dibuja ni deja AutoCAD escuchando.
+
+  abriendo    igual que arriba: espera la ventana del DXF del proyecto (o que nextbrick.lsp se anuncie en él).
+  cargando    si nextbrick.lsp no se anunció en ESE dibujo, escribe la carga (la misma de arriba, sin un-clic.txt:
+              con un saludo, nextbrick.lsp atendería un pedido de lámina justo en el proyecto). Acuse: lisp.txt dice
+              que se cargó en el DXF del proyecto, después de empezar.
+  listo       «El proyecto está abierto en planta (2D). En AutoCAD: NB3DMODE …». La línea de comandos queda libre
+              para NB3DMODE, NBAESTHETIC y NBOPTIMAL: ni NBRUN, ni NBESCUCHA, ni se espera un pedido de dibujo.
+
+Un apretón de manos de proyecto nunca se suma a otro, ni otro a él: si hay uno en curso, el nuevo queda en error
+sin escribir nada (dos apretones de manos a la vez escribirían en el dibujo equivocado).
+
 Por qué cargar y después escribir NBESCUCHA (dos pasos con acuse) y no quedarse escuchando al cargar: un bucle
 durante la carga de un dibujo (Cargar al inicio, S::STARTUP) congelaría la apertura; escrito en la línea de comandos,
 NBESCUCHA es exactamente lo que haría una persona, y Esc lo corta como siempre.
@@ -35,10 +48,10 @@ archivos, gestores de portapapeles). Por eso se escribe con teclas, y solo con A
 esas letras van como (chr N) dentro de un (strcat …), que no depende de la distribución del teclado.
 
 Seguridad: se escriben solo tres textos fijos, que no dependen del pedido: la carga de nextbrick.lsp desde la ruta
-de este puente, NBRUN y NBESCUCHA. Nada del pedido (ids, nombres, posiciones) se escribe nunca en AutoCAD; los ids ya vienen
-validados contra el catálogo. Antes de escribir, el guion de teclas.py revisa que AutoCAD esté al frente y sin
-diálogos, y no escribe si algo no calza. Un apretón de manos a la vez; tras uno fallido, otro no escribe antes de
-`entre_fallas_s`.
+de este puente, NBRUN y NBESCUCHA (en un proyecto, solo la carga). Nada del pedido (ids, nombres, posiciones) se
+escribe nunca en AutoCAD; los ids ya vienen validados contra el catálogo. Antes de escribir, el guion de teclas.py
+revisa que AutoCAD esté al frente y sin diálogos, y no escribe si algo no calza. Un apretón de manos a la vez; tras
+uno fallido, otro no escribe antes de `entre_fallas_s`.
 """
 
 from __future__ import annotations
@@ -77,6 +90,39 @@ A_MANO = {
     "dibujando": "En AutoCAD, escribe NBRUN y Enter.",
     "escuchando": "En AutoCAD, escribe NBESCUCHA y Enter.",
 }
+
+# un proyecto (solo_cargar): abrir su DXF y cargar NextBrick en ese dibujo; después, la línea de comandos es tuya
+PROYECTO_PASOS = ("abriendo", "cargando")
+PROYECTO_TXT = {
+    "abriendo": "Abriendo el proyecto en AutoCAD…",
+    "cargando": "Cargando NextBrick en el dibujo del proyecto…",
+}
+VISTA_TXT = {"2d": "en planta (2D)", "3d": "en 3D"}
+# lo que se escribe después en AutoCAD (comandos de nextbrick.lsp), según la vista en que abrió el proyecto
+COMANDOS_LISTA = {
+    "2d": (("NB3DMODE", "lo pasa a 3D"), ("NBAESTHETIC", "pone la versión visual"),
+           ("NBOPTIMAL", "muestra las mejores mejoras de material")),
+    "3d": (("NB2DMODE", "lo vuelve a la planta (2D)"), ("NBAESTHETIC", "pone la versión visual"),
+           ("NBOPTIMAL", "muestra las mejores mejoras de material")),
+}
+COMANDOS_PROYECTO = {v: ", ".join(f"{c} {t}" for c, t in cs[:-1]) + f" y {cs[-1][0]} {cs[-1][1]}"
+                     for v, cs in COMANDOS_LISTA.items()}
+LISTO_PROYECTO = {v: f"El proyecto está abierto {VISTA_TXT[v]}. En AutoCAD: {COMANDOS_PROYECTO[v]}."
+                  for v in VISTA_TXT}
+A_MANO_PROYECTO = {
+    "abriendo": "Abre a mano en AutoCAD el archivo del proyecto (el que muestra la página) y carga NextBrick en ese "
+                "dibujo: APPLOAD → nextbrick.lsp → Cargar.",
+    "cargando": "Carga NextBrick a mano en el dibujo del proyecto: en AutoCAD, APPLOAD → nextbrick.lsp → Cargar; "
+                "después escribe NB3DMODE, NBAESTHETIC o NBOPTIMAL.",
+}
+OCUPADO = ("El puente todavía está terminando otro pedido en AutoCAD y no escribe dos cosas a la vez: no escribí "
+           "nada. Vuelve a hacer clic en unos segundos.")
+
+
+def _txt(s: "Saludo", paso: str) -> str:
+    """Cómo se dice un paso: en un proyecto, con sus palabras; si no, las de siempre (o el paso tal cual)."""
+    propio = PROYECTO_TXT.get(paso) if s.solo_cargar else None
+    return propio or PASOS_TXT.get(paso, paso)
 
 
 @dataclass
@@ -143,11 +189,15 @@ class Saludo:
     id_saludo: str | None = None  # el id que va en un-clic.txt (y vuelve en lisp.txt)
     inicio: float = field(default_factory=time.time)  # hora real (para comparar con archivos)
     fin: float | None = None
+    solo_cargar: bool = False  # un proyecto: abrir su DXF y cargar NextBrick en él; nunca dibujar ni escuchar
+    vista_proyecto: str = "2d"  # (solo_cargar) en qué vista abre el proyecto: lo dice el texto final
 
     def pasos(self) -> list[dict[str, str]]:
         """Los pasos de este pedido, para la app: [{id, estado}], en orden. estado: «hecho», «en_curso», «error»,
         «pendiente» (todavía no llega) u «omitido» (no se hizo porque otro falló). «escuchando» aparece solo si el
-        pedido deja AutoCAD escuchando (nunca en dibuja y suelta)."""
+        pedido deja AutoCAD escuchando (nunca en dibuja y suelta). Un proyecto: «abriendo» y «cargando»."""
+        if self.solo_cargar:
+            return self._pasos_proyecto()
         hechos = [p for p in self.recorrido if p in ORDEN]
         quedan = [p for p in ORDEN[ORDEN.index(hechos[-1]) + 1 if hechos else 0:]
                   if p not in hechos and (p != "escuchando" or self.escuchar) and p != "abriendo"
@@ -167,9 +217,25 @@ class Saludo:
         out += [{"id": p, "estado": "omitido" if fallo or self.fin is not None else "pendiente"} for p in quedan]
         return out
 
+    def _pasos_proyecto(self) -> list[dict[str, str]]:
+        fallo = self.paso == "error"
+        out = []
+        for p in PROYECTO_PASOS:
+            if p not in self.recorrido:
+                e = "omitido" if fallo or self.fin is not None else "pendiente"
+            elif fallo and p == self.paso_fallido:
+                e = "error"
+            elif p == self.paso and self.fin is None:
+                e = "en_curso"
+            else:
+                e = "hecho"
+            out.append({"id": p, "estado": e})
+        return out
+
     def vista(self) -> dict[str, Any]:
         return {"paso": self.paso, "paso_txt": self.paso_txt, "escuchando": self.escuchando,
-                "paso_fallido": self.paso_fallido, "en_curso": self.fin is None, "pasos": self.pasos()}
+                "paso_fallido": self.paso_fallido, "en_curso": self.fin is None, "pasos": self.pasos(),
+                "solo_cargar": self.solo_cargar}
 
 
 class UnClic:
@@ -218,38 +284,63 @@ class UnClic:
         self.pu.anotar("un clic: soltar AutoCAD · no escribo NBESCUCHA")
         return True
 
-    def iniciar(self, id_: str, *, estado: str, escuchar: bool, archivo: Path | None = None) -> Saludo:
+    def iniciar(self, id_: str, *, estado: str, escuchar: bool, archivo: Path | None = None,
+                solo_cargar: bool = False, vista: str = "2d") -> Saludo:
         """Empieza un apretón de manos para el pedido `id_`; si ya hay uno en curso, el pedido se suma a él (no se
-        vuelve a escribir nada). Si el último falló hace menos de `entre_fallas_s`, no escribe: queda en error."""
-        escuchar = escuchar and self.escuchar_permitido
+        vuelve a escribir nada). Si el último falló hace menos de `entre_fallas_s`, no escribe: queda en error.
+
+        `solo_cargar` (un proyecto: `archivo` es su DXF, ya abierto con `open -a`): espera esa ventana y carga
+        NextBrick en ese dibujo; nunca dibuja ni escucha. Ese apretón de manos no se suma a otro, ni otro a él: si
+        hay uno en curso, el nuevo queda en error sin escribir nada."""
+        escuchar = escuchar and self.escuchar_permitido and not solo_cargar
         with self._cerrojo:
             s = self.actual
-            if s is not None and s.fin is None:
+            ocupado = s is not None and s.fin is None
+            if ocupado and not solo_cargar and not s.solo_cargar:
                 s.id = id_
                 s.ids.add(id_)
                 self.por_id[id_] = s
                 return s
-            s = Saludo(id=id_, estado_inicial=estado, escuchar=escuchar, archivo=archivo, ids={id_})
-            s.paso, s.paso_txt = ("abriendo", PASOS_TXT["abriendo"]) if archivo is not None else \
-                ("cargando", PASOS_TXT["cargando"])
+            otro = s
+            s = Saludo(id=id_, estado_inicial=estado, escuchar=escuchar, archivo=archivo, ids={id_},
+                       solo_cargar=solo_cargar, vista_proyecto=vista)
+            s.paso = "abriendo" if archivo is not None else "cargando"
+            s.paso_txt = _txt(s, s.paso)
             s.recorrido = [s.paso]
-            self.actual = s
+            if not ocupado:
+                self.actual = s
             self.por_id[id_] = s
             if len(self.por_id) > 200:
                 for k in list(self.por_id)[:50]:
                     del self.por_id[k]
             reciente = self.reloj() - self._ultima_falla < self.t.entre_fallas_s
         self.pu.anotar(f"un clic: {s.paso} · pedido {id_}")
+        if ocupado:
+            assert otro is not None
+            self.pu.anotar(f"un clic: el apretón de manos del pedido {otro.id} sigue en curso: para {id_} no escribo "
+                           "nada")
+            self._no_empezar(s, OCUPADO, contar=False)
+            return s
         if reciente:
-            self._fallar(s, s.paso, "El intento anterior falló hace un momento y el puente no vuelve a escribir en "
-                                    "AutoCAD tan seguido. Revisa AutoCAD y vuelve a hacer clic en unos segundos.")
-            self._cerrar(s)
+            self._no_empezar(s, "El intento anterior falló hace un momento y el puente no vuelve a escribir en "
+                                "AutoCAD tan seguido. Revisa AutoCAD y vuelve a hacer clic en unos segundos.")
             return s
         if self.en_hilo:
             threading.Thread(target=self.correr, args=(s,), name="nextbrick-un-clic", daemon=True).start()
         else:
             self.correr(s)
         return s
+
+    def _no_empezar(self, s: Saludo, mensaje: str, *, contar: bool = True) -> None:
+        """El apretón de manos termina en error antes de escribir nada. En un proyecto, el DXF ya se abrió: lo que
+        faltó es cargar NextBrick en él, y eso se dice."""
+        paso = s.paso
+        if s.solo_cargar:
+            with self._cerrojo:
+                s.recorrido = list(PROYECTO_PASOS)
+            paso, mensaje = "cargando", f"{mensaje} {A_MANO_PROYECTO['cargando']}"
+        self._fallar(s, paso, mensaje, contar=contar)
+        self._cerrar(s)
 
     # ---- el apretón de manos
 
@@ -264,6 +355,9 @@ class UnClic:
             self._cerrar(s)
 
     def _correr(self, s: Saludo) -> None:
+        if s.solo_cargar:
+            self._correr_proyecto(s)
+            return
         t = self.t
         if s.archivo is not None:
             self._poner(s, "abriendo")
@@ -306,6 +400,41 @@ class UnClic:
             self._poner(s, "dibujando")
             self._esperar_dibujo(s)
         self._terminar(s)
+
+    def _correr_proyecto(self, s: Saludo) -> None:
+        """Un proyecto: su DXF ya viene dibujado (el puente lo abrió con `open -a`). Se espera su ventana, se carga
+        NextBrick en ESE dibujo si no se anunció solo, y listo: ni NBRUN ni NBESCUCHA, y no se espera ningún pedido
+        de dibujo. La línea de comandos queda libre para NB3DMODE, NBAESTHETIC y NBOPTIMAL."""
+        self._poner(s, "abriendo")
+        self._esperar_ventana(s)
+        if self._cargado_en(s):
+            self.pu.anotar(f"un clic: NextBrick se cargó solo en {s.archivo.name if s.archivo else 'AutoCAD'} "
+                           "(Cargar al inicio): no hace falta escribir la carga")
+            self._poner(s, "cargando", "NextBrick se cargó solo en el proyecto (Cargar al inicio).")
+        else:
+            self._poner(s, "cargando")
+            self._cargar_en_proyecto(s)
+        self._terminar(s)
+
+    def _cargar_en_proyecto(self, s: Saludo) -> None:
+        """Escribe la carga de nextbrick.lsp (una vez) y espera que lisp.txt diga que se cargó en el DXF del proyecto.
+        Sin un-clic.txt: con un saludo, nextbrick.lsp atendería al cargarse un pedido de lámina (NBRUN), justo en el
+        dibujo del proyecto."""
+        t = self.t
+        if self.pu.escuchando() and not self._esperar(lambda: not self.pu.escuchando(), t.escucha_s):
+            raise _Falla("cargando", "AutoCAD sigue escuchando a la app (NBESCUCHA): no escribí nada. Pulsa Esc en "
+                                     "AutoCAD (o «Soltar AutoCAD») y después: " + A_MANO_PROYECTO["cargando"])
+        try:  # uno viejo (de un apretón de manos que falló) haría que nextbrick.lsp dibujara una lámina aquí
+            self.pu.ruta("un-clic.txt").unlink()
+        except OSError:
+            pass
+        self._teclear(s, self.texto_carga, "cargando", fatal=True)
+        if not self._esperar(lambda: self._cargado_en(s), t.carga_s):
+            raise _Falla("cargando",
+                         f"AutoCAD no confirmó que cargó NextBrick en el proyecto en {t.carga_s:g} s. Si apareció "
+                         "un aviso de seguridad, elige «Cargar» (NextBrick queda cargado igual); para que no vuelva "
+                         "a aparecer, agrega la carpeta de nextbrick.lsp a las ubicaciones de confianza (LEEME, «Un "
+                         "clic»). Si no apareció nada: " + A_MANO_PROYECTO["cargando"])
 
     def _corto(self, s: Saludo) -> str | None:
         """El dibujo en que basta escribir NBRUN, o None: NextBrick cargado en esta sesión de AutoCAD, en la versión del
@@ -350,7 +479,7 @@ class UnClic:
         if texto == ESCUCHAR and not self.escuchar_permitido:  # dibuja y suelta: nunca deja AutoCAD escuchando
             raise _Falla(paso, "Este puente está en modo dibuja y suelta: no deja AutoCAD escuchando.")
         if self.autocad_desde() is None:
-            msg = f"AutoCAD no está abierto: no escribí nada. {A_MANO[paso]}"
+            msg = f"AutoCAD no está abierto: no escribí nada. {self._a_mano(s, paso)}"
             if fatal:
                 raise _Falla(paso, msg)
             s.paso_txt = msg
@@ -362,7 +491,7 @@ class UnClic:
             return True
         self.pu.anotar(f"un clic: no escribí  {texto}: {r.mensaje()}")
         if fatal:
-            raise _Falla(paso, f"{r.mensaje()} {A_MANO[paso]}")
+            raise _Falla(paso, f"{r.mensaje()} {self._a_mano(s, paso)}")
         return False
 
     def _esperar_ventana(self, s: Saludo) -> None:
@@ -390,9 +519,16 @@ class UnClic:
                     self._esperar(lambda: self._anunciado_en(s), t.anuncio_s)  # ¿Cargar al inicio?
                     return
             if self.reloj() - t0 > t.abrir_s:
-                raise _Falla("abriendo", f"AutoCAD no terminó de abrir la lámina en {t.abrir_s:g} s"
-                                         + (f" (lo último que vi: {visto})" if visto else "") + ". " + A_MANO["abriendo"])
+                que = "el proyecto" if s.solo_cargar else "la lámina"
+                raise _Falla("abriendo", f"AutoCAD no terminó de abrir {que} en {t.abrir_s:g} s"
+                                         + (f" (lo último que vi: {visto})" if visto else "") + ". "
+                                         + self._a_mano(s, "abriendo"))
             self.dormir(t.intervalo)
+
+    @staticmethod
+    def _a_mano(s: Saludo, paso: str) -> str:
+        """Qué hacer a mano si `paso` falla (en un proyecto, cargar NextBrick y sus comandos; nunca NBRUN)."""
+        return (A_MANO_PROYECTO.get(paso) if s.solo_cargar else None) or A_MANO[paso]
 
     def _esperar_dibujo(self, s: Saludo) -> None:
         if not self._esperar(lambda: self._final(s), self.t.dibujo_s):
@@ -422,6 +558,18 @@ class UnClic:
         li = self.pu.lisp()
         return (li.get("carga") or 0) >= s.inicio - 1 and str(li.get("dibujo") or "").lower() == s.archivo.name.lower()
 
+    def _cargado_en(self, s: Saludo) -> bool:
+        """lisp.txt dice que nextbrick.lsp se cargó en el DXF que abrió el puente (solo o con la carga escrita),
+        después de empezar este apretón de manos. Sin la extensión: el nombre ya es único (lleva el id del
+        pedido)."""
+        from puente import leer_claves
+
+        if s.archivo is None:
+            return False
+        claves, t = leer_claves(self.pu.ruta("lisp.txt"))
+        return (t is not None and t >= s.inicio - 1
+                and Path(claves.get("dibujo") or "").stem.lower() == s.archivo.stem.lower())
+
     def _esperar(self, cond: Callable[[], bool], segundos: float) -> bool:
         t0 = self.reloj()
         while True:
@@ -437,18 +585,25 @@ class UnClic:
         with self._cerrojo:
             if s.paso != paso:
                 self.pu.anotar(f"un clic: {paso} · pedido {s.id}")
-            s.paso, s.paso_txt = paso, txt or PASOS_TXT[paso]
+            s.paso, s.paso_txt = paso, txt or _txt(s, paso)
             if paso in ORDEN and paso not in s.recorrido:
                 s.recorrido.append(paso)
 
-    def _fallar(self, s: Saludo, paso: str, mensaje: str) -> None:
+    def _fallar(self, s: Saludo, paso: str, mensaje: str, *, contar: bool = True) -> None:
+        """`contar`: la falla cuenta para `entre_fallas_s` (no cuenta «ocupado»: ahí no se escribió nada)."""
         with self._cerrojo:
             s.paso, s.paso_fallido, s.error = "error", paso, mensaje
-            s.paso_txt = f"No se pudo ({PASOS_TXT.get(paso, paso).rstrip('…').lower()}): {mensaje}"
-            self._ultima_falla = self.reloj()
+            s.paso_txt = f"No se pudo ({_txt(s, paso).rstrip('…').lower()}): {mensaje}"
+            if contar:
+                self._ultima_falla = self.reloj()
         self.pu.anotar(self.pu._c(f"un clic: falló al {paso}: {mensaje}", "rojo"))
 
     def _terminar(self, s: Saludo) -> None:
+        if s.solo_cargar:  # un proyecto no espera ningún dibujo: abierto y con NextBrick, listo
+            with self._cerrojo:
+                s.paso, s.paso_txt = "listo", LISTO_PROYECTO.get(s.vista_proyecto, LISTO_PROYECTO["2d"])
+            self.pu.anotar(f"un clic: {s.paso_txt}")
+            return
         p = self._pedido(s)
         with self._cerrojo:
             if p.get("estado") == "dibujado":
@@ -469,3 +624,9 @@ class UnClic:
     def _cerrar(self, s: Saludo) -> None:
         with self._cerrojo:
             s.fin = self.reloj()
+        if s.solo_cargar:  # el pedido del proyecto (en curso mientras tanto: «Reiniciar» no lo descarta) termina
+            with self.pu.cerrojo:
+                p = self.pu.pedidos_app.get(s.id)
+                if p is not None:
+                    p.update(en_curso=False, **({"estado": "error", "error": s.error} if s.paso == "error"
+                                                else {"estado": "abierto", "error": None}))
