@@ -157,7 +157,7 @@ function enfocarTitulo() {
    enfocado por su id) vuelve a quedar a la misma altura de la pantalla y con el foco. */
 function anclar(sel = null) {
   const f = document.activeElement;
-  const q = sel || (f && f !== E && E.contains(f) && f.id ? `#${CSS.escape(f.id)}` : null);
+  const q = sel || (f && f !== E && E.contains(f) && f.id ? `[id="${f.id}"]` : null);
   const y = q ? E.querySelector(q)?.getBoundingClientRect().top : null;
   return () => {
     const n = y == null ? null : E.querySelector(q);
@@ -480,7 +480,7 @@ async function escenaDell(pantalla, nueva, vuelta = null) {
 /* Al volver a Dell desde lo que se abrió ahí: la misma altura y el foco en el botón que lo abrió, si sigue. */
 function volverEnDell(v) {
   E.scrollTop = v.y;
-  const b = v.foco && E.querySelector(`[data-accion="${CSS.escape(v.foco)}"]`);
+  const b = v.foco && E.querySelector(`[data-accion="${v.foco}"]`);
   if (b) b.focus({ preventScroll: true }); else enfocarTitulo();
 }
 
@@ -2031,7 +2031,7 @@ async function pedirRondas(nueva) {
 function pintarRondaDell() {
   const slot = $('rondaP');
   if (!slot || S.vista !== 'dell') return;
-  const f = document.activeElement, fijar = slot.contains(f) && f.dataset.accion ? anclar(`#rondaP [data-accion="${CSS.escape(f.dataset.accion)}"]`) : null;
+  const f = document.activeElement, fijar = slot.contains(f) && f.dataset.accion ? anclar(`#rondaP [data-accion="${f.dataset.accion}"]`) : null;
   slot.innerHTML = ron.enDell(S.rondas, nombres(), hoy());
   fijar?.();
 }
@@ -2960,7 +2960,7 @@ E.addEventListener('click', e => {
     case 'consulta-enviada': if (h) marcarEnviada(h); break;
     case 'llego-respuesta': if (h) abrirRespuesta(h); break;
     case 'seguir-consulta': ir(S.consulta?.sigue ?? siguiente(null)); enfocarTitulo(); break;
-    case 'preset': { const fijar = anclar(`[data-accion=preset][data-p="${CSS.escape(b.dataset.p)}"]`); S.preset = b.dataset.p; ir('dell').then(fijar); break; }
+    case 'preset': { const fijar = anclar(`[data-accion=preset][data-p="${b.dataset.p}"]`); S.preset = b.dataset.p; ir('dell').then(fijar); break; }
     case 'adjudicar': adjudicar($('aQuien').dataset.valor); break;
     case 'cady': ir('cady'); break;
     case 'regimen': S.cady.regimen = b.dataset.r; ir('cady'); break;
