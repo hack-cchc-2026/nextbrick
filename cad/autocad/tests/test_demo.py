@@ -87,7 +87,7 @@ def test_escenas_con_el_veredicto_del_motor(demo):
         (5, 1): ("lo-barnechea-02", "general", "no_cabe"),
         (6, 1): ("lo-barnechea-02", "art_6_2_9",
                  _nativo(VIT, "lo-barnechea-02", "art_6_2_9", Posicion(*lb.origen, lb.rotacion_grados)).veredicto),
-        (7, 2): ("nueva-imperial-02", "general", _nativo(VIT, "nueva-imperial-02").veredicto),
+        (7, 2): ("quilpue-r01", "general", _nativo(VIT, "quilpue-r01").veredicto),
         (8, 1): ("lo-barnechea-04", "general", _nativo("baumax-edificio-5p", "lo-barnechea-04").veredicto),
         (9, 1): ("lo-barnechea-04", "general", _nativo("baumax-edificio-5p", "lo-barnechea-04").veredicto),
     }
@@ -139,7 +139,7 @@ def test_ningun_lote_ficticio_se_llama_real(demo):
                 assert "ficticio" in franja
         if lote and not d.lote(lote).ficticio and "{origen}" in (D.ESCENAS[n - 1].franja2 if fase == 2
                                                                else D.ESCENAS[n - 1].franja):
-            assert "sitio mapeado en openstreetmap" in franja
+            assert D.origen(d.lote(lote)).lower() in franja and "lote real" not in franja
         assert "predio" not in franja
 
 
@@ -149,7 +149,7 @@ def test_miniaturas_ordenadas_como_comparar(demo):
     assert fin["demo_miniaturas"] == len(res["filas"]) == len(cargar_datos().lotes())
     vistos = {e.lote for e in D.ESCENAS[:6] if e.lote}
     mejor = next(f["lote"] for f in res["filas"] if f["veredicto"] in D.CABEN and f["lote"] not in vistos)
-    assert fin["demo_mejor"] == mejor == "nueva-imperial-02"
+    assert fin["demo_mejor"] == mejor == "quilpue-r01"
     assert r.texto.splitlines()[1].startswith("(nb:superponer ")  # la lámina de la escena 6 se queda
     assert not r.info  # no cambia lo que AutoCAD «muestra» para la app
     for f in res["filas"]:  # cada lote con su número y su nombre corto en la hoja

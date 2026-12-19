@@ -91,7 +91,7 @@ def test_cada_escena_con_el_veredicto_del_motor(guiada):
         (4, 2): nativo("el-quisco-01", "general", Posicion(auto.origen[0] - 3, auto.origen[1], auto.rotacion_grados)),
         (5, 1): nativo("lo-barnechea-02", "general"),
         (6, 1): nativo("lo-barnechea-02", "art_6_2_9", Posicion(*lb.origen, lb.rotacion_grados)),
-        (7, 2): nativo("nueva-imperial-02", "general"),
+        (7, 2): nativo("quilpue-r01", "general"),
         (8, 1): nativo("lo-barnechea-04", "general", vit="baumax-edificio-5p"),
     }
     assert [motor[k].veredicto for k in ((1, 1), (2, 1), (3, 1), (5, 1), (6, 1))] == [
