@@ -208,8 +208,10 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         e404=E404_LICITACION, e422=E422_CRITERIO),
     "POST /licitaciones/{licitacion_id}/adjudicacion": _r(
         "adjudicación", "Adjudicar a un oferente",
-        "Cuerpo `{oferente, autor?}`: registra la decisión de la persona. " + AUTOR,
-        e404="La licitación o el oferente no existe."),
+        "Cuerpo `{oferente, criterio?, autor?}`: registra la decisión de la persona y el "
+        "criterio (preset) con que se tomó; `preset` vale como sinónimo y sin ninguno se guarda "
+        "`equilibrado`. " + AUTOR,
+        e404="La licitación o el oferente no existe.", e422=E422_CRITERIO),
     # --- exportes ---
     "GET /licitaciones/{licitacion_id}/cuadro.xlsx": _r(
         "exportes", "Descargar el cuadro comparativo (Excel)",
@@ -223,7 +225,10 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
     "GET /licitaciones/{licitacion_id}/contexto-cad": _r(
         "exportes", "Contexto de la licitación para CAD",
         "Contrato con `/api/cad` (pasos 07-10): adjudicación, precios de complementos y "
-        "ranking según `preset`.", e404=E404_LICITACION, e422=E422_CRITERIO),
+        "ranking según `preset`. `licitacion.especialidad` es el texto libre de la licitación; "
+        "cada precio trae `origen` (`licitacion` o `complemento`); `adjudicacion.criterio` es el "
+        "preset con que se adjudicó (null si la adjudicación es anterior) y "
+        "`adjudicacion.preset` repite el del query.", e404=E404_LICITACION, e422=E422_CRITERIO),
     # --- cierre ---
     "POST /licitaciones/{licitacion_id}/cierre": _r(
         "cierre", "Registrar el cierre del contrato",
