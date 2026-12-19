@@ -51,6 +51,12 @@ def porcentaje(valor: float) -> str:
     return f"{cifra(magnitud, 0 if float(magnitud).is_integer() else 1)} %"
 
 
+def porcentaje_dato(valor: float) -> str:
+    """Un dato que puede ser negativo (un «aumento» de obra que en realidad bajó): conserva el
+    signo menos: -10.83 → «-10,8 %»; 4.5 → «4,5 %»."""
+    return f"{'-' if valor < 0 else ''}{porcentaje(valor)}"
+
+
 def variacion(valor: float, sube: str = "subió", baja: str = "bajó",
               igual: str = "se mantuvo") -> str:
     """-1.5 → «bajó 1,5 %»; 2 → «subió 2 %»; 0 → «se mantuvo»."""

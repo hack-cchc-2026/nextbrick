@@ -18,7 +18,7 @@ from nextbrick_estudio.historicos import precio_uf
 from nextbrick_estudio.licitaciones_creadas import OFERENTE_ITEMIZADO
 from nextbrick_estudio.servicio import NoEncontrado, Servicio
 from nextbrick_estudio.textos import (
-    frente_al_presupuesto, plural, porcentaje, tipo_hallazgo, variacion,
+    frente_al_presupuesto, plural, porcentaje_dato, tipo_hallazgo, variacion,
 )
 
 Json = dict[str, Any]
@@ -487,7 +487,7 @@ def resumir(nombre: str, resultado: Json) -> str:
         con = sum(1 for c in r["contratos"] if c["aumento_pct"] > 0)
         cierres = r.get("cierres_reales") or []
         real = (f"; último cierre real: {cierres[0]['obra']} con aumento "
-                f"{porcentaje(cierres[0]['aumento_obra_pct'])} y "
+                f"{porcentaje_dato(cierres[0]['aumento_obra_pct'])} y "
                 f"{plural(cierres[0]['atraso_dias'], 'día')} de atraso"
                 if cierres else "")
         return (f"{r['oferente']}: PPC {r['ppc']}, {con} de {len(r['contratos'])} contratos "

@@ -291,3 +291,10 @@ def test_nota_de_condiciones_sin_jerga() -> None:
 def test_recordatorio_con_la_fecha_de_la_app() -> None:
     texto = recordatorio._fecha_texto("2026-12-26T18:00:00-03:00")
     assert texto == f"{textos.fecha('2026-12-26')} a las 18:00"
+
+
+def test_dato_porcentual_negativo_conserva_el_signo() -> None:
+    assert textos.porcentaje_dato(-10.83) == "-10,8 %"
+    assert textos.porcentaje_dato(4.5) == "4,5 %"
+    cierre = {"aumento_obra_pct": -2.0, "atraso_dias": 0}
+    assert "aumento de obra -2 %" in pasos_flujo._cierre("A", cierre)["motivo"]
