@@ -8,6 +8,8 @@ Rutas (contrato en `web/js/api.js`):
   POST /licitaciones/{id}/adjudicacion         {oferente}: registra la decisión de la persona
   POST /licitaciones/{id}/reiniciar           borra decisiones y adjudicación (demo)
   GET  /licitaciones/{id}/contexto-cad         contrato con la extensión CAD (pasos 07–10)
+  GET  /precios-publicos                       códigos NB con precios públicos MINVU/SERVIU
+  GET  /precios-publicos/{codigo}              rango y fuentes públicas de un código (respaldo)
 """
 
 from __future__ import annotations
@@ -20,6 +22,7 @@ from typing import Any
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
+from nextbrick_estudio import precios_publicos
 from nextbrick_estudio.config import LICITACION_DEMO
 from nextbrick_estudio.interprete import Interprete, crear_interprete
 from nextbrick_estudio.modelos import ValorUF
@@ -121,6 +124,17 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto) -> APIR
             raise _no_encontrado(e) from e
         except KeyError as e:
             raise HTTPException(status_code=422, detail=f"Preset desconocido: {preset}") from e
+
+    @router.get("/precios-publicos")
+    def get_precios_publicos() -> dict[str, Any]:
+        return {"codigos": precios_publicos.codigos(), "nota": precios_publicos.NOTA}
+
+    @router.get("/precios-publicos/{codigo}")
+    def get_precio_publico(codigo: str) -> dict[str, Any]:
+        ref = precios_publicos.referencia(codigo)
+        if ref is None:
+            raise HTTPException(status_code=404, detail=f"Sin precios públicos para {codigo}")
+        return ref
 
     return router
 
