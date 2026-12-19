@@ -6,6 +6,12 @@ Rutas (contrato en `web/js/api.js`):
                                                (ver `licitaciones_creadas`; máx. 5/min/IP)
   DELETE /licitaciones/{id}                    borra una licitación creada (las demo: 403)
   GET  /licitaciones/{id}                      licitación y estado de los pasos
+  POST /licitaciones/{id}/copiar               {nombre, obra?, region?, especialidad?,
+                                               criterio_mandante?, autor?}: copia el itemizado
+                                               (sin cotizaciones ni decisiones; ver
+                                               `copiar_licitacion`; comparte el límite de crear)
+  GET  /licitaciones/{id}/novedades?desde=     novedades derivadas (ver `api_novedades`)
+  GET  /novedades?desde=                       las últimas 50 de todas las licitaciones
   GET  /licitaciones/{id}/hallazgos            hallazgos de los pasos 03, 04 y 05
   POST /licitaciones/{id}/hallazgos/{hid}/consulta  borrador de consulta al oferente (no envía;
                                                se guarda; máx. 10 por minuto por IP -> 429)
@@ -13,7 +19,7 @@ Rutas (contrato en `web/js/api.js`):
   GET  /licitaciones/{id}/consultas            (ver `api_consultas`)
   POST /hallazgos/{id}/decision                {decision: confirmar|descartar}
   GET  /licitaciones/{id}/ranking?preset=      ranking del paso 06
-  POST /licitaciones/{id}/adjudicacion         {oferente}: registra la decisión de la persona
+  POST /licitaciones/{id}/adjudicacion         {oferente, criterio?}: registra la decisión de la persona
   POST /licitaciones/{id}/reiniciar           borra decisiones, adjudicación, sinónimos aprendidos
                                                y cotizaciones subidas (demo)
   POST /licitaciones/{id}/cotizaciones         multipart `archivo` (xlsx/csv/pdf, máx. 5 MB) y
@@ -33,11 +39,17 @@ Rutas (contrato en `web/js/api.js`):
   GET  /precios-publicos/{codigo}              rango y fuentes públicas de un código (respaldo)
   Auditoría y sinónimos: ver `api_auditoria`. Las acciones que escriben aceptan `autor`
   opcional (en el cuerpo o en la cabecera `X-Autor`) y dejan un evento en la auditoría.
+  PATCH /licitaciones/{id}, /licitaciones/{id}/invitados[...]  ciclo de vida: cierre, estado,
+                                               invitados y recordatorios (ver `api_invitados`)
   POST /historico/precios | /historico/proveedores, GET /historico, DELETE /historico/cargado
                                                histórico real de la empresa (ver historico_api)
   POST /ingesta/correo, GET /ingesta/bandeja, POST /ingesta/bandeja/{id}/asignar
                                                cotizaciones por correo (ver ingesta_api)
   POST|GET /licitaciones/{id}/cierre           paso 11: cierre de contrato (ver cierre_api)
+  GET /licitaciones/{id}/respaldo, POST /licitaciones/respaldo
+                                               respaldo y restauración (ver api_respaldo)
+  GET|POST /catalogo, PATCH|DELETE /catalogo/{codigo}, POST /catalogo/importar
+                                               catálogo de partidas administrable (ver api_catalogo)
 """
 
 from __future__ import annotations
@@ -46,21 +58,27 @@ import logging
 import threading
 import time
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from typing import Any
 
 from fastapi import APIRouter, File, Form, HTTPException, Request, Response, UploadFile
 from pydantic import BaseModel
 
-from nextbrick_estudio import (agente, api_consultas, auditoria, carga_cotizacion, costo, exportar,
-                               gasto, informe, ingesta_api, licitaciones_creadas, precios_publicos,
+from nextbrick_estudio import (agente, api_consultas, api_invitados, auditoria,
+                               carga_cotizacion, copiar_licitacion, costo, exportar, gasto,
+                               ingesta_api, invitados, licitaciones_creadas, precios_publicos,
                                respuesta_oferente, subida)
 from nextbrick_estudio import api_presupuesto
 from nextbrick_estudio.agente import FabricaMotor
 from nextbrick_estudio.agente_modelo import crear_motor
 from nextbrick_estudio.api_auditoria import crear_router_auditoria
+from nextbrick_estudio.api_novedades import crear_router_novedades
 from nextbrick_estudio.cierre_almacen import AlmacenCierres, crear_almacen_cierres
 from nextbrick_estudio.cierre_api import crear_router_cierre
+from nextbrick_estudio.api_respaldo import crear_router_respaldo
+from nextbrick_estudio.api_catalogo import crear_router_catalogo
+from nextbrick_estudio.catalogo_almacen import AlmacenCatalogo, crear_almacen_catalogo
 from nextbrick_estudio.consultas import RedactorLLM, SinConsulta, crear_redactor
 from nextbrick_estudio.config import LICITACIONES_DEMO
 from nextbrick_estudio.historico_almacen import AlmacenHistorico, crear_almacen_historico
@@ -82,6 +100,9 @@ from nextbrick_estudio.uf_api import crear_router_uf
 logger = logging.getLogger("nextbrick.estudio.api")
 
 MAX_CORRIDAS_POR_MINUTO = 3
+# Datos estáticos (archivos del repo): el navegador y la CDN pueden guardarlos. Nunca en rutas que
+# cambian con decisiones, subidas o adjudicaciones.
+CACHE_ESTATICO = "public, max-age=300, s-maxage=3600"
 
 
 class CuerpoDecision(BaseModel):
@@ -92,11 +113,14 @@ class CuerpoDecision(BaseModel):
 class CuerpoAdjudicacion(BaseModel):
     oferente: str
     autor: str | None = None
+    criterio: str | None = None  # preset con que se adjudica; `preset` es sinónimo
+    preset: str | None = None
 
 
 def crear_servicio_demo(uf: ValorUF | None = None, repo: Repositorio | None = None,
                         historico: AlmacenHistorico | None = None,
-                        cierres: AlmacenCierres | None = None) -> Servicio:
+                        cierres: AlmacenCierres | None = None,
+                        catalogo: AlmacenCatalogo | None = None) -> Servicio:
     """Carga la memoria de la empresa y procesa las licitaciones demo (`LICITACIONES_DEMO`).
 
     Sin modelo: los datos de la demo son nuestros y se procesan solo con código (diccionario,
@@ -109,7 +133,8 @@ def crear_servicio_demo(uf: ValorUF | None = None, repo: Repositorio | None = No
     recursos = cargar_recursos()
     uf = uf or obtener_uf(recursos.config.uf)
     resultados = (procesar(carpeta, recursos, uf) for carpeta in LICITACIONES_DEMO)
-    return Servicio(recursos, repo, {r.licitacion.id: r for r in resultados}, historico, cierres)
+    return Servicio(recursos, repo, {r.licitacion.id: r for r in resultados}, historico, cierres,
+                    catalogo)
 
 
 @lru_cache(maxsize=1)
@@ -125,6 +150,12 @@ def repositorio_por_defecto() -> Repositorio:
 def historico_por_defecto() -> AlmacenHistorico:
     """El histórico cargado por la empresa: Postgres si hay `DATABASE_URL`, si no memoria."""
     return crear_almacen_historico()
+
+
+@lru_cache(maxsize=1)
+def catalogo_por_defecto() -> AlmacenCatalogo:
+    """Las partidas que agregó o ajustó la empresa: Postgres si hay `DATABASE_URL`, si no memoria."""
+    return crear_almacen_catalogo()
 
 
 @lru_cache(maxsize=1)
@@ -159,13 +190,23 @@ class ServicioDemo:
     def __call__(self) -> Servicio:
         with self._lock:
             if self._servicio is None:
-                self._construir(obtener_uf(cargar_recursos().config.uf))
+                self._construir(self._uf_abriendo_almacenes())
             elif self._uf is not None and self._uf.ficticio and self._toca_reintentar():
                 uf = obtener_uf(cargar_recursos().config.uf)
                 if not uf.ficticio:
                     logger.info("UF real obtenida; se reconstruye la demo")
                     self._construir(uf)
             return self._servicio  # type: ignore[return-value]
+
+    @staticmethod
+    def _uf_abriendo_almacenes() -> ValorUF:
+        """Pide la UF mientras otro hilo abre el repositorio y el histórico (Postgres): en frío
+        son las dos esperas de red más largas y no dependen una de la otra."""
+        with ThreadPoolExecutor(max_workers=1) as hilo:
+            almacenes = hilo.submit(_abrir_almacenes)
+            uf = obtener_uf(cargar_recursos().config.uf)
+            almacenes.result()
+        return uf
 
     def _toca_reintentar(self) -> bool:
         ahora = self._reloj()
@@ -178,12 +219,19 @@ class ServicioDemo:
         self._ultimo_intento = self._reloj()
         repo = repositorio_por_defecto()  # conecta el gasto del modelo antes de cualquier ruta
         self._servicio = crear_servicio_demo(uf=uf, repo=repo, historico=historico_por_defecto(),
-                                             cierres=cierres_por_defecto())
+                                             cierres=cierres_por_defecto(),
+                                             catalogo=catalogo_por_defecto())
         self._uf = uf
 
     def cache_clear(self) -> None:
         with self._lock:
             self._servicio, self._uf = None, None
+
+
+def _abrir_almacenes() -> None:
+    repositorio_por_defecto()
+    historico_por_defecto()
+    catalogo_por_defecto()
 
 
 servicio_por_defecto = ServicioDemo()
@@ -232,8 +280,11 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
                  limite_respuestas: LimitePorIP | None = None,
                  limite_historico: LimitePorIP | None = None,
                  bandeja_correo: Callable[[], Bandeja] = bandeja_por_defecto,
-                 limite_ingesta: LimitePorIP | None = None) -> APIRouter:
+                 limite_ingesta: LimitePorIP | None = None,
+                 limite_catalogo: LimitePorIP | None = None,
+                 limite_invitados: LimitePorIP | None = None) -> APIRouter:
     router = APIRouter(tags=["estudio"])
+    router.include_router(crear_router_catalogo(obtener, limite_catalogo))
     router.include_router(crear_router_historico(obtener, limite_historico))
     router.include_router(crear_router_uf())
     router.include_router(ingesta_api.crear_router_ingesta(
@@ -244,14 +295,19 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
 
     @router.get("/licitaciones")
     def get_licitaciones() -> list[dict[str, Any]]:
-        return obtener().licitaciones()
+        servicio = obtener()
+        return invitados.con_ciclo_lista(servicio, servicio.licitaciones())
 
-    licitaciones_creadas.registrar(router, obtener, limite_creaciones)
+    limite_crear = limite_creaciones or LimitePorIP(
+        maximo=licitaciones_creadas.MAX_CREACIONES_POR_MINUTO)
+    licitaciones_creadas.registrar(router, obtener, limite_crear)
+    copiar_licitacion.registrar(router, obtener, limite_crear)
 
     @router.get("/licitaciones/{licitacion_id}")
     def get_licitacion(licitacion_id: str) -> dict[str, Any]:
         try:
-            return obtener().licitacion(licitacion_id)
+            servicio = obtener()
+            return invitados.con_ciclo(servicio, servicio.licitacion(licitacion_id))
         except NoEncontrado as e:
             raise _no_encontrado(e) from e
 
@@ -281,6 +337,9 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
                                 limite_respuestas or LimitePorIP())
     api_presupuesto.agregar_rutas(router, obtener)
 
+    api_invitados.agregar_rutas(router, obtener, llm_respuestas,
+                                limite_invitados or LimitePorIP())
+
     @router.post("/hallazgos/{hallazgo_id}/decision")
     def post_decision(hallazgo_id: str, cuerpo: CuerpoDecision,
                       request: Request) -> dict[str, Any]:
@@ -306,18 +365,25 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
                           request: Request) -> dict[str, Any]:
         try:
             return auditoria.adjudicar(obtener(), licitacion_id, cuerpo.oferente,
-                                       auditoria.autor_de(request, cuerpo.autor))
+                                       auditoria.autor_de(request, cuerpo.autor),
+                                       cuerpo.criterio or cuerpo.preset)
         except NoEncontrado as e:
             raise _no_encontrado(e) from e
+        except KeyError as e:
+            raise HTTPException(status_code=422, detail=(
+                f"Criterio desconocido: {e.args[0]}. "
+                f"Usa uno de {', '.join(obtener().presets())}")) from e
 
     @router.post("/licitaciones/{licitacion_id}/reiniciar")
     def post_reiniciar(licitacion_id: str, request: Request,
                        cuerpo: auditoria.CuerpoAutor | None = None) -> dict[str, Any]:
         autor = auditoria.autor_de(request, cuerpo.autor if cuerpo else None)
         try:
-            return auditoria.reiniciar(obtener(), licitacion_id, autor)
+            respuesta = auditoria.reiniciar(obtener(), licitacion_id, autor)
         except NoEncontrado as e:
             raise _no_encontrado(e) from e
+        invitados.reiniciar(obtener(), licitacion_id)
+        return respuesta
 
     @router.post("/licitaciones/{licitacion_id}/cotizaciones")
     def post_cotizacion(licitacion_id: str, request: Request,
@@ -327,8 +393,11 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
         servicio = obtener()
         try:
             servicio.resultado(licitacion_id)  # 404 antes de leer el archivo
+            invitados.exigir_abierta(servicio, licitacion_id)
         except NoEncontrado as e:
             raise _no_encontrado(e) from e
+        except invitados.LicitacionCerrada as e:
+            raise HTTPException(status_code=409, detail=str(e)) from e
         try:
             nombre_oferente = subida.validar_oferente(oferente)
             if archivo is None:
@@ -402,6 +471,8 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
 
     @router.get("/licitaciones/{licitacion_id}/informe.pdf")
     def get_informe_pdf(licitacion_id: str, criterio: str = "equilibrado") -> Response:
+        from nextbrick_estudio import informe  # fpdf2 tarda ~0,4 s en importar: solo si se pide
+
         servicio = obtener()
         try:
             contenido = informe.informe_pdf(servicio, licitacion_id, criterio)
@@ -425,18 +496,22 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
             raise HTTPException(status_code=422, detail=f"Preset desconocido: {preset}") from e
 
     @router.get("/precios-publicos")
-    def get_precios_publicos() -> dict[str, Any]:
+    def get_precios_publicos(response: Response) -> dict[str, Any]:
+        response.headers["Cache-Control"] = CACHE_ESTATICO
         return {"codigos": precios_publicos.codigos(), "nota": precios_publicos.NOTA}
 
     @router.get("/precios-publicos/{codigo}")
-    def get_precio_publico(codigo: str) -> dict[str, Any]:
+    def get_precio_publico(codigo: str, response: Response) -> dict[str, Any]:
         ref = precios_publicos.referencia(codigo)
         if ref is None:
             raise HTTPException(status_code=404, detail=f"Sin precios públicos para {codigo}")
+        response.headers["Cache-Control"] = CACHE_ESTATICO
         return ref
 
     router.include_router(crear_router_auditoria(obtener))
     router.include_router(crear_router_cierre(obtener))
+    router.include_router(crear_router_respaldo(obtener))
+    router.include_router(crear_router_novedades(obtener))
     return router
 
 

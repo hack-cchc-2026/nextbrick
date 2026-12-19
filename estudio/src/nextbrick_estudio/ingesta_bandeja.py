@@ -118,13 +118,14 @@ class BandejaPostgres:
     def _conectar(self) -> Iterator[Any]:
         import psycopg
 
+        from nextbrick_estudio.conexiones_pg import pool_de
         from nextbrick_estudio.repositorio_pg import (
             TIEMPO_CONEXION_S,
             ErrorPersistencia,
         )
+        pool = pool_de(self._dsn, TIEMPO_CONEXION_S)
         try:
-            conexion = psycopg.connect(self._dsn, connect_timeout=TIEMPO_CONEXION_S,
-                                       autocommit=True, prepare_threshold=None)
+            conexion = pool.prestar()
         except psycopg.Error as error:
             log.error("No se pudo conectar a Postgres (%s)", type(error).__name__)
             raise ErrorPersistencia("No se pudo conectar a la base de datos") from error
@@ -140,7 +141,7 @@ class BandejaPostgres:
                       getattr(error, "sqlstate", None))
             raise ErrorPersistencia("La base de datos rechazó la operación") from error
         finally:
-            conexion.close()
+            pool.devolver(conexion)
 
     def verificar(self) -> None:
         with self._conectar() as conexion:

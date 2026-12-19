@@ -148,6 +148,16 @@ def test_adjudicacion_upsert(repo: Repositorio) -> None:
     assert repo.adjudicacion("lic-1") == segunda
 
 
+def test_adjudicacion_guarda_el_criterio_y_las_viejas_dan_none(repo: Repositorio) -> None:
+    vieja = Adjudicacion(licitacion="lic-c", oferente="X", registrada_en="2026-12-18T10:00:00-03:00")
+    repo.guardar_adjudicacion(vieja)
+    assert repo.adjudicacion("lic-c").criterio is None
+    nueva = Adjudicacion(licitacion="lic-c", oferente="Y", registrada_en="2026-12-18T11:00:00-03:00",
+                         criterio="precio")
+    repo.guardar_adjudicacion(nueva)
+    assert repo.adjudicacion("lic-c") == nueva
+
+
 def test_sinonimos_se_guardan_normalizados(repo: Repositorio) -> None:
     repo.guardar_sinonimo("  Tubería PVC Ø110 mm ", "IS-01")
     repo.guardar_sinonimo("tuberia pvc d=110", "IS-02")  # misma llave: reemplaza
@@ -312,6 +322,8 @@ def test_corrida_del_agente_persiste_y_sobrevive_a_reiniciar(
     ultima = nuevo_repo().ultima_corrida("lic-1")
     assert ultima is not None and ultima["corrida_id"] == "c-2" and ultima["modo"] == "modelo"
     assert nuevo_repo().ultima_corrida("lic-2") is None
+    assert [c["corrida_id"] for c in nuevo_repo().corridas("lic-1")] == ["c-1", "c-2"]
+    assert nuevo_repo().corridas("lic-2") == ()
 
 
 # --- licitaciones creadas desde la web -----------------------------------

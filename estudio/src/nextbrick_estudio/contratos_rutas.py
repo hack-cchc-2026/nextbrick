@@ -31,8 +31,11 @@ AREAS: MappingProxyType[str, str] = MappingProxyType({
     "exportes": "Cuadro comparativo, informe de adjudicación y contrato con CAD.",
     "cierre": "Cierre del contrato y estado final de la licitación.",
     "histórico": "Precios pagados y fichas de proveedores de la empresa (la memoria).",
+    "novedades": "Qué pasó en cada licitación (llegadas, corridas, consultas, adjudicación).",
     "auditoría": "Quién decidió qué y cuándo.",
     "sinónimos": "Sinónimos aprendidos que llevan una descripción a un código NextBrick.",
+    "catálogo": "Catálogo de partidas NextBrick administrable: agregar, ajustar, borrar e "
+                "importar partidas sin tocar código.",
     "referencias": "Precios públicos MINVU/SERVIU, solo como respaldo.",
     "salud": "Estado del servicio, del modelo y métricas del día.",
 })
@@ -78,7 +81,9 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         e503=E503_BASE),
     "GET /licitaciones/{licitacion_id}": _r(
         "licitaciones", "Ver una licitación y el estado de sus pasos",
-        "Datos de la licitación, oferentes y el estado de cada paso del agente.",
+        "Datos de la licitación, oferentes y el estado de cada paso del agente, más `estado` "
+        "(abierta, vencida, cerrada o adjudicada), `fecha_cierre`, `dias_para_cierre` e "
+        "`invitados_pendientes`.",
         e404=E404_LICITACION),
     "DELETE /licitaciones/{licitacion_id}": _r(
         "licitaciones", "Borrar una licitación creada",
@@ -89,6 +94,31 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "Borra decisiones, adjudicación, sinónimos aprendidos y cotizaciones subidas: la "
         "licitación vuelve a como partió. No toca el histórico. " + AUTOR,
         e404=E404_LICITACION),
+    "GET /licitaciones/{licitacion_id}/respaldo": _r(
+        "licitaciones", "Respaldar una licitación",
+        "JSON versionado (`formato: nextbrick-respaldo`, `version: 1`) con la definición (si es "
+        "creada) o la referencia a la demo y una sección por módulo: cotizaciones subidas, "
+        "sinónimos, decisiones, consultas, presupuesto cargado, adjudicación, cierre, corrida "
+        "del agente y auditoría.", e404=E404_LICITACION),
+    "POST /licitaciones/respaldo": _r(
+        "licitaciones", "Restaurar una licitación desde su respaldo",
+        "Cuerpo: el JSON de `GET /respaldo`. Una creada vuelve con id nuevo (`?reemplazar=1`: "
+        "mismo id). Una demo solo con `?sobre_demo=1` (la reinicia y carga el respaldo "
+        "encima). Devuelve `{ok, id, origen, modo, secciones, secciones_ignoradas}`. " + AUTOR,
+        e400="No es JSON o no es un respaldo de NextBrick.",
+        e409="Es una demo sin `sobre_demo=1`, `reemplazar` sobre una demo o tope de creadas.",
+        e413="El respaldo pesa más de 5 MB.",
+        e422="Versión de respaldo desconocida o una sección trae datos inválidos.", e429=E429),
+    "POST /licitaciones/{licitacion_id}/copiar": _r(
+        "licitaciones", "Copiar una licitación",
+        "Cuerpo JSON `{nombre, obra?, region?, especialidad?, criterio_mandante?, autor?}`. "
+        "Crea una licitación nueva con el mismo itemizado (y el presupuesto si ya existe: la "
+        "columna P.U. del itemizado y lo cargado; el ficticio de las demo no). Lo que no se "
+        "manda se hereda. No copia cotizaciones, decisiones, adjudicación, consultas ni "
+        "corridas. Devuelve lo mismo que crear, más `copiada_de` y `presupuesto_copiado`. "
+        "Comparte el límite de 5 por minuto por IP con crear. " + AUTOR,
+        e400="Nombre, región, criterio u otro campo inválido.", e404=E404_LICITACION,
+        e409="Se alcanzó el tope de licitaciones creadas.", e429=E429, e503=E503_BASE),
     # --- presupuesto ---
     "GET /licitaciones/{licitacion_id}/presupuesto": _r(
         "presupuesto", "Ver el presupuesto del estudio contra las ofertas",
@@ -102,6 +132,46 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         e400="Falta el archivo, JSON inválido o extensión no válida.", e404=E404_LICITACION,
         e413=E413, e422="Presupuesto inválido (códigos o precios).", e429=E429,
         e503=E503_BASE),
+    # --- invitados (ciclo de vida de la licitación) ---
+    "PATCH /licitaciones/{licitacion_id}": _r(
+        "invitados", "Cambiar la fecha de cierre o el estado",
+        "JSON `{fecha_cierre?: ISO|null, estado?: \"abierta\"|\"cerrada\"}`: solo cambia las "
+        "claves presentes. `2026-12-24` cierra a las 18:00 de Chile; una hora sin zona se lee "
+        "en -03:00. En demo queda como override. Devuelve el detalle de la licitación con "
+        "`estado` (abierta, vencida, cerrada o adjudicada), `fecha_cierre`, `dias_para_cierre` "
+        "e `invitados_pendientes`. " + AUTOR,
+        e404=E404_LICITACION, e422="Fecha no ISO o estado distinto de abierta/cerrada.",
+        e503=E503_BASE),
+    "GET /licitaciones/{licitacion_id}/invitados": _r(
+        "invitados", "Ver los oferentes invitados y quién falta",
+        "Cada invitado con `estado` (invitado, cotizó o declinó; cotizó calza por nombre "
+        "normalizado, nombre corto o RUT), más `resumen`, `faltan`, "
+        "`cotizaron_sin_invitacion` y el estado de la licitación. Las demo se precargan con "
+        "los que cotizaron más uno ficticio que falta.", e404=E404_LICITACION),
+    "POST /licitaciones/{licitacion_id}/invitados": _r(
+        "invitados", "Invitar oferentes",
+        "JSON `[{nombre, rut?, contacto?}]` o `{invitados: [...], autor?}`. Los repetidos "
+        "(mismo nombre normalizado o RUT) no se duplican: vuelven en `repetidos`; los nuevos "
+        "en `agregados` (ids). Máx. 50 por pedido, 100 por licitación y 10 pedidos por minuto "
+        "por IP. Responde 201 con la lista completa. " + AUTOR,
+        e404=E404_LICITACION, e422="Invitado sin nombre, RUT inválido o sobre el máximo.",
+        e429=E429, e503=E503_BASE),
+    "POST /licitaciones/{licitacion_id}/invitados/{invitado_id}/declino": _r(
+        "invitados", "Registrar que un invitado declina",
+        "JSON opcional `{motivo?, autor?}`. Devuelve el invitado con `estado: declinó`. " + AUTOR,
+        e404="La licitación o el invitado no existe.", e503=E503_BASE),
+    "DELETE /licitaciones/{licitacion_id}/invitados/{invitado_id}": _r(
+        "invitados", "Quitar un invitado",
+        "Devuelve `{ok, id}`. " + AUTOR,
+        e404="La licitación o el invitado no existe.", e503=E503_BASE),
+    "POST /licitaciones/{licitacion_id}/invitados/{invitado_id}/recordatorio": _r(
+        "invitados", "Borrador del recordatorio a un invitado",
+        "Redacta el correo (modelo con tope de gasto, o plantilla: `generado_por`) con la fecha "
+        "de cierre y lo que se pide. No se envía: queda `ultimo_recordatorio` en el invitado. "
+        "Máx. 10 por minuto por IP. " + AUTOR,
+        e404="La licitación o el invitado no existe.",
+        e409="La licitación está cerrada o adjudicada, o el invitado ya cotizó o declinó.",
+        e429=E429, e503=E503_BASE),
     # --- cotizaciones ---
     "POST /licitaciones/{licitacion_id}/cotizaciones": _r(
         "cotizaciones", "Subir la cotización de un oferente",
@@ -109,7 +179,8 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "reemplaza la del mismo oferente) y corre el agente; devuelve lo leído, los hallazgos "
         "nuevos y la corrida del agente. Máx. 3 por minuto por IP. " + AUTOR,
         e400="Falta el archivo o el oferente, o la extensión no es válida.",
-        e404=E404_LICITACION, e413=E413, e422="El archivo no se pudo leer.", e429=E429,
+        e404=E404_LICITACION, e409="La licitación está cerrada o adjudicada.", e413=E413,
+        e422="El archivo no se pudo leer.", e429=E429,
         e503=E503_BASE),
     # --- ingesta por correo ---
     "POST /ingesta/correo": _r(
@@ -182,8 +253,10 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         e404=E404_LICITACION, e422=E422_CRITERIO),
     "POST /licitaciones/{licitacion_id}/adjudicacion": _r(
         "adjudicación", "Adjudicar a un oferente",
-        "Cuerpo `{oferente, autor?}`: registra la decisión de la persona. " + AUTOR,
-        e404="La licitación o el oferente no existe."),
+        "Cuerpo `{oferente, criterio?, autor?}`: registra la decisión de la persona y el "
+        "criterio (preset) con que se tomó; `preset` vale como sinónimo y sin ninguno se guarda "
+        "`equilibrado`. " + AUTOR,
+        e404="La licitación o el oferente no existe.", e422=E422_CRITERIO),
     # --- exportes ---
     "GET /licitaciones/{licitacion_id}/cuadro.xlsx": _r(
         "exportes", "Descargar el cuadro comparativo (Excel)",
@@ -197,7 +270,10 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
     "GET /licitaciones/{licitacion_id}/contexto-cad": _r(
         "exportes", "Contexto de la licitación para CAD",
         "Contrato con `/api/cad` (pasos 07-10): adjudicación, precios de complementos y "
-        "ranking según `preset`.", e404=E404_LICITACION, e422=E422_CRITERIO),
+        "ranking según `preset`. `licitacion.especialidad` es el texto libre de la licitación; "
+        "cada precio trae `origen` (`licitacion` o `complemento`); `adjudicacion.criterio` es el "
+        "preset con que se adjudicó (null si la adjudicación es anterior) y "
+        "`adjudicacion.preset` repite el del query.", e404=E404_LICITACION, e422=E422_CRITERIO),
     # --- cierre ---
     "POST /licitaciones/{licitacion_id}/cierre": _r(
         "cierre", "Registrar el cierre del contrato",
@@ -230,6 +306,21 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
     "DELETE /historico/cargado": _r(
         "histórico", "Borrar el histórico cargado",
         "Borra lo que cargó la empresa y vuelve a la demo.", e429=E429, e503=E503_BASE),
+    # --- novedades ---
+    "GET /licitaciones/{licitacion_id}/novedades": _r(
+        "novedades", "Novedades de una licitación",
+        "`?desde=ISO` opcional (sin zona = UTC). Lo que pasó después de `desde`, de la más "
+        "antigua a la más nueva: `licitacion_creada`, `cotizacion_recibida` (web o correo), "
+        "`corrida_agente` (resumen y hallazgos nuevos), `consulta_enviada`, "
+        "`consulta_respondida`, `adjudicacion`, `cierre`. Cada item `{fecha, licitacion_id, "
+        "tipo, titulo, detalle, enlace: {hallazgo_id?|corrida_id?}}`. Devuelve también "
+        "`no_vistas` y `hasta` (guárdalo como próximo `desde`). Se deriva de lo guardado.",
+        e400="`desde` no es una fecha ISO.", e404=E404_LICITACION),
+    "GET /novedades": _r(
+        "novedades", "Novedades de todas las licitaciones",
+        "Las últimas 50 de todas las licitaciones (cronológicas), mismo formato; "
+        "`no_vistas` cuenta todas las posteriores a `desde`.",
+        e400="`desde` no es una fecha ISO."),
     # --- auditoría ---
     "GET /licitaciones/{licitacion_id}/auditoria": _r(
         "auditoría", "Auditoría de una licitación",
@@ -249,7 +340,51 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
     "DELETE /sinonimos/{sinonimo_id}": _r(
         "sinónimos", "Borrar un sinónimo aprendido",
         AUTOR, e404="No existe o es de catálogo."),
+    # --- catálogo ---
+    "GET /catalogo": _r(
+        "catálogo", "Listar el catálogo de partidas",
+        "Filtros opcionales `especialidad` y `q` (texto en nombre o código). Cada partida: "
+        "`codigo`, `nombre`, `unidad`, `especialidad`, `origen` (base o agregada), "
+        "`n_sinonimos`, `tiene_historico`, `referencia_publica`. Trae también "
+        "`especialidades`, `unidades_validas` y `persistencia`."),
+    "GET /catalogo/{codigo}": _r(
+        "catálogo", "Ver una partida del catálogo", e404="La partida no existe."),
+    "POST /catalogo": _r(
+        "catálogo", "Agregar una partida al catálogo",
+        "Cuerpo `{codigo?, nombre, unidad, especialidad, sinonimos?, autor?}`. Sin código se "
+        "genera `NB-<ESP>-<MAT>-<NNN>` (abreviatura de la especialidad, 3 letras del material y "
+        "medida del nombre o 000, el siguiente libre si existe). Desde ese momento se usa al "
+        "normalizar cotizaciones subidas, itemizados creados e histórico. Máx. 10 cambios por "
+        "minuto por IP. " + AUTOR,
+        e409="El código ya existe.", e422="Nombre, unidad, especialidad o código inválidos.",
+        e429=E429, e503=E503_BASE),
+    "PATCH /catalogo/{codigo}": _r(
+        "catálogo", "Ajustar una partida del catálogo",
+        "Cuerpo `{nombre?, unidad?, autor?}`. Las partidas base solo cambian su nombre visible. "
+        + AUTOR,
+        e403="Se intentó cambiar la unidad de una partida base.", e404="La partida no existe.",
+        e409="La partida agregada ya se usa: no cambia de unidad.", e422="Datos inválidos.",
+        e429=E429, e503=E503_BASE),
+    "DELETE /catalogo/{codigo}": _r(
+        "catálogo", "Borrar una partida agregada",
+        "Solo agregadas sin uso; borra también sus sinónimos aprendidos. " + AUTOR,
+        e403="Es una partida del catálogo base.", e404="No existe la partida agregada.",
+        e409="Se usa en líneas, itemizados o histórico (`detail.usos`).", e429=E429,
+        e503=E503_BASE),
+    "POST /catalogo/importar": _r(
+        "catálogo", "Importar partidas desde una planilla",
+        "Multipart `archivo` (csv/xlsx, máx. 4 MB y 500 filas) con columnas código (opcional), "
+        "nombre, unidad, especialidad y sinónimos separados por `;`. Un código o nombre "
+        "existente se actualiza; el resto se agrega. Responde `{agregadas, actualizadas, "
+        "dudosas: [{fila, motivo}], ...}`. " + AUTOR,
+        e400="Falta el archivo, no es csv/xlsx o trae demasiadas filas.", e413=E413,
+        e422="No se encontró la tabla del catálogo.", e429=E429, e503=E503_BASE),
     # --- referencias ---
+    "GET /uf": _r(
+        "referencias", "Valor de la UF de una fecha",
+        "`?fecha=AAAA-MM-DD`: `{fecha, valor_clp, fuente, aproximada}` (mindicador.cl, con "
+        "caché). `aproximada` es true si no había valor para ese día exacto.",
+        e422="Fecha inválida o fuera de rango."),
     "GET /precios-publicos": _r(
         "referencias", "Códigos con precios públicos",
         "Códigos NextBrick con precios públicos MINVU/SERVIU. Son respaldo: no entran al "

@@ -104,9 +104,10 @@ def decidir(servicio: Servicio, hallazgo_id: str, decision: Decision, autor: str
     return despues
 
 
-def adjudicar(servicio: Servicio, licitacion_id: str, oferente: str, autor: str) -> Json:
+def adjudicar(servicio: Servicio, licitacion_id: str, oferente: str, autor: str,
+              criterio: str | None = None) -> Json:
     previa = servicio.repo.adjudicacion(licitacion_id)
-    respuesta = servicio.adjudicar(licitacion_id, oferente)
+    respuesta = servicio.adjudicar(licitacion_id, oferente, criterio)
     registrar(servicio.repo, licitacion_id=licitacion_id, accion="adjudicar",
               objetivo=oferente, antes={"oferente": previa.oferente if previa else None},
               despues={"oferente": oferente}, autor=autor)

@@ -178,6 +178,41 @@ curl -F archivo=@estudio/ejemplos/historico-precios-ejemplo.csv \
   http://localhost:8000/api/estudio/historico/precios
 ```
 
+## Catálogo de partidas administrable
+
+El catálogo base (`datos/catalogo.json`, con `especialidad` por partida) no se toca: la empresa
+agrega partidas o ajusta nombres por API y los cambios se guardan en `estudio_catalogo_partidas`
+(o en memoria). Módulos `catalogo*.py` y `api_catalogo.py`. Desde que se guarda, una partida
+agregada (y su nombre y sinónimos) se usa al normalizar cotizaciones subidas o por correo,
+itemizados de licitaciones creadas e histórico cargado; las licitaciones demo se procesan con el
+catálogo base y no cambian. Cada cambio queda en la auditoría; escrituras: máx. 10 por minuto por IP.
+
+- `GET /api/estudio/catalogo?especialidad=&q=` → `{partidas: [{codigo, nombre, unidad,
+  especialidad, origen: base|agregada, n_sinonimos, tiene_historico, referencia_publica, autor,
+  actualizado_en}], total, especialidades, unidades_validas, persistencia}`.
+- `POST /api/estudio/catalogo` con `{codigo?, nombre, unidad, especialidad, sinonimos?, autor?}` →
+  201. Sin código se genera `NB-<ESP>-<MAT>-<NNN>`: ESP es la abreviatura de la especialidad en
+  `config.json` (`catalogo.abreviaturas_especialidad`) o sus 3 primeras letras; MAT, las 3 primeras
+  letras de la primera palabra significativa del nombre; NNN, la primera medida del nombre (3
+  dígitos) o 000, y si ya existe el siguiente libre («Porcelanato 60x60 piso», terminaciones →
+  `NB-TER-POR-060`). La unidad se valida contra `catalogo.unidades_validas` (`ml` se guarda como
+  `m`, igual que al leer cotizaciones). 422 datos inválidos, 409 código repetido.
+- `PATCH /api/estudio/catalogo/{codigo}` con `{nombre?, unidad?}`: las base solo cambian el nombre
+  visible (403 si se cambia su unidad); una agregada en uso no cambia de unidad (409).
+- `DELETE /api/estudio/catalogo/{codigo}`: solo agregadas sin líneas, itemizados ni histórico que
+  la usen; si no, 409 con `usos: {lineas, itemizados, historico}`. Base: 403.
+- `POST /api/estudio/catalogo/importar` (multipart `archivo`, csv/xlsx, máx. 500 filas): columnas
+  código (opcional), nombre, unidad, especialidad y sinónimos separados por `;`. Un código o
+  nombre ya existente se actualiza; el resto se agrega → `{agregadas, actualizadas,
+  sinonimos_agregados, codigos_agregados, codigos_actualizados, dudosas: [{fila, motivo}],
+  n_dudosas}`.
+
+```bash
+curl -X POST http://localhost:8000/api/estudio/catalogo -H 'Content-Type: application/json' \
+  -d '{"nombre": "Porcelanato 60x60 piso", "unidad": "m2", "especialidad": "terminaciones",
+       "sinonimos": ["Porcelanato rectificado 60x60 piso baños"]}'
+```
+
 ## Estado
 
 `repositorio.py`: decisiones, adjudicación y sinónimos aprendidos detrás de `Repositorio`. Hoy en

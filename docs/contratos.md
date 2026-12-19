@@ -183,7 +183,7 @@ curl -s -X DELETE "$API/api/estudio/licitaciones/<id_de_una_creada>"
 
 `GET /api/estudio/licitaciones/{licitacion_id}`
 
-Datos de la licitación, oferentes y el estado de cada paso del agente.
+Datos de la licitación, oferentes y el estado de cada paso del agente, más `estado` (abierta, vencida, cerrada o adjudicada), `fecha_cierre`, `dias_para_cierre` e `invitados_pendientes`.
 
 - **Entrada:** `licitacion_id` (path, string)
 - **Salida (200):** objeto con `adjudicacion`, `comuna`, `cotizaciones`, `ficticio`, `id`, `n_cotizaciones`, `nombre`, `obra`, `pasos`, `presupuesto`, `region`, `uf_del_dia`
@@ -259,6 +259,20 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias"
 
 </details>
 
+### Copiar una licitación
+
+`POST /api/estudio/licitaciones/{licitacion_id}/copiar`
+
+Cuerpo JSON `{nombre, obra?, region?, especialidad?, criterio_mandante?, autor?}`. Crea una licitación nueva con el mismo itemizado (y el presupuesto si ya existe: la columna P.U. del itemizado y lo cargado; el ficticio de las demo no). Lo que no se manda se hereda. No copia cotizaciones, decisiones, adjudicación, consultas ni corridas. Devuelve lo mismo que crear, más `copiada_de` y `presupuesto_copiado`. Comparte el límite de 5 por minuto por IP con crear. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** `licitacion_id` (path, string); cuerpo JSON: (libre)
+- **Salida (201):** JSON
+- **Errores:** `400` Nombre, región, criterio u otro campo inválido. · `404` La licitación no existe. · `409` Se alcanzó el tope de licitaciones creadas. · `422` Validation Error · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After). · `503` La base de datos no respondió; reintenta en un momento.
+
+```bash
+curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/copiar"
+```
+
 ### Reiniciar una licitación
 
 `POST /api/estudio/licitaciones/{licitacion_id}/reiniciar`
@@ -282,6 +296,34 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/reiniciar"
 ```
 
 </details>
+
+### Respaldar una licitación
+
+`GET /api/estudio/licitaciones/{licitacion_id}/respaldo`
+
+JSON versionado (`formato: nextbrick-respaldo`, `version: 1`) con la definición (si es creada) o la referencia a la demo y una sección por módulo: cotizaciones subidas, sinónimos, decisiones, consultas, presupuesto cargado, adjudicación, cierre, corrida del agente y auditoría.
+
+- **Entrada:** `licitacion_id` (path, string)
+- **Salida (200):** JSON
+- **Errores:** `404` La licitación no existe. · `422` Validation Error
+
+```bash
+curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/respaldo"
+```
+
+### Restaurar una licitación desde su respaldo
+
+`POST /api/estudio/licitaciones/respaldo`
+
+Cuerpo: el JSON de `GET /respaldo`. Una creada vuelve con id nuevo (`?reemplazar=1`: mismo id). Una demo solo con `?sobre_demo=1` (la reinicia y carga el respaldo encima). Devuelve `{ok, id, origen, modo, secciones, secciones_ignoradas}`. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** `reemplazar` (query, boolean, por defecto `False`); `sobre_demo` (query, boolean, por defecto `False`)
+- **Salida (201):** JSON
+- **Errores:** `400` No es JSON o no es un respaldo de NextBrick. · `409` Es una demo sin `sobre_demo=1`, `reemplazar` sobre una demo o tope de creadas. · `413` El respaldo pesa más de 5 MB. · `422` Versión de respaldo desconocida o una sección trae datos inválidos. También: cuerpo o parámetros inválidos. · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After).
+
+```bash
+curl -s -X POST "$API/api/estudio/licitaciones/respaldo"
+```
 
 ### Ver el presupuesto del estudio contra las ofertas
 
@@ -425,6 +467,92 @@ curl -s -X PUT "$API/api/estudio/licitaciones/mirador-sanitarias/presupuesto" \
   -d '[{"codigo": "<codigo_nb>", "pu_estimado_clp": 15900}]'
 ```
 
+## 2. Invitar oferentes
+
+### Cambiar la fecha de cierre o el estado
+
+`PATCH /api/estudio/licitaciones/{licitacion_id}`
+
+JSON `{fecha_cierre?: ISO|null, estado?: "abierta"|"cerrada"}`: solo cambia las claves presentes. `2026-12-24` cierra a las 18:00 de Chile; una hora sin zona se lee en -03:00. En demo queda como override. Devuelve el detalle de la licitación con `estado` (abierta, vencida, cerrada o adjudicada), `fecha_cierre`, `dias_para_cierre` e `invitados_pendientes`. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** `licitacion_id` (path, string); cuerpo JSON: `fecha_cierre`?, `estado`?, `autor`?
+- **Salida (200):** JSON
+- **Errores:** `404` La licitación no existe. · `422` Fecha no ISO o estado distinto de abierta/cerrada. También: cuerpo o parámetros inválidos. · `503` La base de datos no respondió; reintenta en un momento.
+
+```bash
+curl -s -X PATCH "$API/api/estudio/licitaciones/mirador-sanitarias"
+```
+
+### Ver los oferentes invitados y quién falta
+
+`GET /api/estudio/licitaciones/{licitacion_id}/invitados`
+
+Cada invitado con `estado` (invitado, cotizó o declinó; cotizó calza por nombre normalizado, nombre corto o RUT), más `resumen`, `faltan`, `cotizaron_sin_invitacion` y el estado de la licitación. Las demo se precargan con los que cotizaron más uno ficticio que falta.
+
+- **Entrada:** `licitacion_id` (path, string)
+- **Salida (200):** JSON
+- **Errores:** `404` La licitación no existe. · `422` Validation Error
+
+```bash
+curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/invitados"
+```
+
+### Invitar oferentes
+
+`POST /api/estudio/licitaciones/{licitacion_id}/invitados`
+
+JSON `[{nombre, rut?, contacto?}]` o `{invitados: [...], autor?}`. Los repetidos (mismo nombre normalizado o RUT) no se duplican: vuelven en `repetidos`; los nuevos en `agregados` (ids). Máx. 50 por pedido, 100 por licitación y 10 pedidos por minuto por IP. Responde 201 con la lista completa. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** `licitacion_id` (path, string); cuerpo JSON: (libre)
+- **Salida (201):** JSON
+- **Errores:** `404` La licitación no existe. · `422` Invitado sin nombre, RUT inválido o sobre el máximo. También: cuerpo o parámetros inválidos. · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After). · `503` La base de datos no respondió; reintenta en un momento.
+
+```bash
+curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/invitados"
+```
+
+### Registrar que un invitado declina
+
+`POST /api/estudio/licitaciones/{licitacion_id}/invitados/{invitado_id}/declino`
+
+JSON opcional `{motivo?, autor?}`. Devuelve el invitado con `estado: declinó`. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** `licitacion_id` (path, string); `invitado_id` (path, string); cuerpo JSON: (libre)
+- **Salida (200):** JSON
+- **Errores:** `404` La licitación o el invitado no existe. · `422` Validation Error · `503` La base de datos no respondió; reintenta en un momento.
+
+```bash
+curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/invitados/{invitado_id}/declino"
+```
+
+### Quitar un invitado
+
+`DELETE /api/estudio/licitaciones/{licitacion_id}/invitados/{invitado_id}`
+
+Devuelve `{ok, id}`. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** `licitacion_id` (path, string); `invitado_id` (path, string)
+- **Salida (200):** JSON
+- **Errores:** `404` La licitación o el invitado no existe. · `422` Validation Error · `503` La base de datos no respondió; reintenta en un momento.
+
+```bash
+curl -s -X DELETE "$API/api/estudio/licitaciones/mirador-sanitarias/invitados/{invitado_id}"
+```
+
+### Borrador del recordatorio a un invitado
+
+`POST /api/estudio/licitaciones/{licitacion_id}/invitados/{invitado_id}/recordatorio`
+
+Redacta el correo (modelo con tope de gasto, o plantilla: `generado_por`) con la fecha de cierre y lo que se pide. No se envía: queda `ultimo_recordatorio` en el invitado. Máx. 10 por minuto por IP. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** `licitacion_id` (path, string); `invitado_id` (path, string); cuerpo JSON: (libre)
+- **Salida (200):** JSON
+- **Errores:** `404` La licitación o el invitado no existe. · `409` La licitación está cerrada o adjudicada, o el invitado ya cotizó o declinó. · `422` Validation Error · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After). · `503` La base de datos no respondió; reintenta en un momento.
+
+```bash
+curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/invitados/{invitado_id}/recordatorio"
+```
+
 ## 3. Recibir cotizaciones
 
 ### Subir la cotización de un oferente
@@ -435,7 +563,7 @@ Multipart `archivo` (xlsx, csv o pdf; máx. 5 MB) y `oferente`. La lee, la suma 
 
 - **Entrada:** `licitacion_id` (path, string); cuerpo multipart: `archivo`?, `oferente`?, `autor`?
 - **Salida (200):** objeto con `avisos_lectura`, `corrida_agente`, `hallazgos_nuevos`, `oferente`, `partidas_leidas`, `reemplazada`
-- **Errores:** `400` Falta el archivo o el oferente, o la extensión no es válida. · `404` La licitación no existe. · `413` El archivo supera el tamaño máximo. · `422` El archivo no se pudo leer. También: cuerpo o parámetros inválidos. · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After). · `503` La base de datos no respondió; reintenta en un momento.
+- **Errores:** `400` Falta el archivo o el oferente, o la extensión no es válida. · `404` La licitación no existe. · `409` La licitación está cerrada o adjudicada. · `413` El archivo supera el tamaño máximo. · `422` El archivo no se pudo leer. También: cuerpo o parámetros inválidos. · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After). · `503` La base de datos no respondió; reintenta en un momento.
 
 ```bash
 curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/cotizaciones" \
@@ -1759,11 +1887,11 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/ranking"
 
 `POST /api/estudio/licitaciones/{licitacion_id}/adjudicacion`
 
-Cuerpo `{oferente, autor?}`: registra la decisión de la persona. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+Cuerpo `{oferente, criterio?, autor?}`: registra la decisión de la persona y el criterio (preset) con que se tomó; `preset` vale como sinónimo y sin ninguno se guarda `equilibrado`. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
 
-- **Entrada:** `licitacion_id` (path, string); cuerpo JSON: `oferente`, `autor`?
+- **Entrada:** `licitacion_id` (path, string); cuerpo JSON: `oferente`, `autor`?, `criterio`?, `preset`?
 - **Salida (200):** objeto con `licitacion`, `oferente`, `registrada_en`
-- **Errores:** `404` La licitación o el oferente no existe. · `422` Validation Error
+- **Errores:** `404` La licitación o el oferente no existe. · `422` Criterio o preset desconocido (usa precio, equilibrado o cumplimiento). También: cuerpo o parámetros inválidos.
 
 ```bash
 curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/adjudicacion" \
@@ -1819,7 +1947,7 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/informe.pdf" \
 
 `GET /api/estudio/licitaciones/{licitacion_id}/contexto-cad`
 
-Contrato con `/api/cad` (pasos 07-10): adjudicación, precios de complementos y ranking según `preset`.
+Contrato con `/api/cad` (pasos 07-10): adjudicación, precios de complementos y ranking según `preset`. `licitacion.especialidad` es el texto libre de la licitación; cada precio trae `origen` (`licitacion` o `complemento`); `adjudicacion.criterio` es el preset con que se adjudicó (null si la adjudicación es anterior) y `adjudicacion.preset` repite el del query.
 
 - **Entrada:** `licitacion_id` (path, string); `preset` (query, string, por defecto `equilibrado`)
 - **Salida (200):** objeto con `adjudicacion`, `licitacion`, `pesos_mandante`, `precios_uf`, `proyecto_tipo`, `uf_del_dia`
@@ -2571,6 +2699,20 @@ curl -s -X DELETE "$API/api/estudio/sinonimos/<sinonimo_id>"
 
 </details>
 
+### Valor de la UF de una fecha
+
+`GET /api/estudio/uf`
+
+`?fecha=AAAA-MM-DD`: `{fecha, valor_clp, fuente, aproximada}` (mindicador.cl, con caché). `aproximada` es true si no había valor para ese día exacto.
+
+- **Entrada:** `fecha` (query, string)
+- **Salida (200):** JSON
+- **Errores:** `422` Fecha inválida o fuera de rango. También: cuerpo o parámetros inválidos.
+
+```bash
+curl -s "$API/api/estudio/uf"
+```
+
 ### Códigos con precios públicos
 
 `GET /api/estudio/precios-publicos`
@@ -2766,4 +2908,116 @@ Módulos cargados, versión, base de datos, proveedor y uso del modelo (llamadas
 
 ```bash
 curl -s "$API/api/salud"
+```
+
+## Otras rutas
+
+### Listar el catálogo de partidas
+
+`GET /api/estudio/catalogo`
+
+Filtros opcionales `especialidad` y `q` (texto en nombre o código). Cada partida: `codigo`, `nombre`, `unidad`, `especialidad`, `origen` (base o agregada), `n_sinonimos`, `tiene_historico`, `referencia_publica`. Trae también `especialidades`, `unidades_validas` y `persistencia`.
+
+- **Entrada:** `especialidad` (query, ); `q` (query, )
+- **Salida (200):** JSON
+- **Errores:** `422` Validation Error
+
+```bash
+curl -s "$API/api/estudio/catalogo"
+```
+
+### Agregar una partida al catálogo
+
+`POST /api/estudio/catalogo`
+
+Cuerpo `{codigo?, nombre, unidad, especialidad, sinonimos?, autor?}`. Sin código se genera `NB-<ESP>-<MAT>-<NNN>` (abreviatura de la especialidad, 3 letras del material y medida del nombre o 000, el siguiente libre si existe). Desde ese momento se usa al normalizar cotizaciones subidas, itemizados creados e histórico. Máx. 10 cambios por minuto por IP. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** cuerpo JSON: `codigo`?, `nombre`?, `unidad`?, `especialidad`?, `sinonimos`?, `autor`?
+- **Salida (201):** JSON
+- **Errores:** `409` El código ya existe. · `422` Nombre, unidad, especialidad o código inválidos. También: cuerpo o parámetros inválidos. · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After). · `503` La base de datos no respondió; reintenta en un momento.
+
+```bash
+curl -s -X POST "$API/api/estudio/catalogo"
+```
+
+### Importar partidas desde una planilla
+
+`POST /api/estudio/catalogo/importar`
+
+Multipart `archivo` (csv/xlsx, máx. 4 MB y 500 filas) con columnas código (opcional), nombre, unidad, especialidad y sinónimos separados por `;`. Un código o nombre existente se actualiza; el resto se agrega. Responde `{agregadas, actualizadas, dudosas: [{fila, motivo}], ...}`. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** cuerpo multipart: `archivo`?, `autor`?
+- **Salida (200):** JSON
+- **Errores:** `400` Falta el archivo, no es csv/xlsx o trae demasiadas filas. · `413` El archivo supera el tamaño máximo. · `422` No se encontró la tabla del catálogo. También: cuerpo o parámetros inválidos. · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After). · `503` La base de datos no respondió; reintenta en un momento.
+
+```bash
+curl -s -X POST "$API/api/estudio/catalogo/importar"
+```
+
+### Ver una partida del catálogo
+
+`GET /api/estudio/catalogo/{codigo}`
+
+- **Entrada:** `codigo` (path, string)
+- **Salida (200):** JSON
+- **Errores:** `404` La partida no existe. · `422` Validation Error
+
+```bash
+curl -s "$API/api/estudio/catalogo/<codigo_nb>"
+```
+
+### Ajustar una partida del catálogo
+
+`PATCH /api/estudio/catalogo/{codigo}`
+
+Cuerpo `{nombre?, unidad?, autor?}`. Las partidas base solo cambian su nombre visible. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** `codigo` (path, string); cuerpo JSON: `nombre`?, `unidad`?, `autor`?
+- **Salida (200):** JSON
+- **Errores:** `403` Se intentó cambiar la unidad de una partida base. · `404` La partida no existe. · `409` La partida agregada ya se usa: no cambia de unidad. · `422` Datos inválidos. También: cuerpo o parámetros inválidos. · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After). · `503` La base de datos no respondió; reintenta en un momento.
+
+```bash
+curl -s -X PATCH "$API/api/estudio/catalogo/<codigo_nb>"
+```
+
+### Borrar una partida agregada
+
+`DELETE /api/estudio/catalogo/{codigo}`
+
+Solo agregadas sin uso; borra también sus sinónimos aprendidos. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** `codigo` (path, string); cuerpo JSON: (libre)
+- **Salida (200):** JSON
+- **Errores:** `403` Es una partida del catálogo base. · `404` No existe la partida agregada. · `409` Se usa en líneas, itemizados o histórico (`detail.usos`). · `422` Validation Error · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After). · `503` La base de datos no respondió; reintenta en un momento.
+
+```bash
+curl -s -X DELETE "$API/api/estudio/catalogo/<codigo_nb>"
+```
+
+### Novedades de una licitación
+
+`GET /api/estudio/licitaciones/{licitacion_id}/novedades`
+
+`?desde=ISO` opcional (sin zona = UTC). Lo que pasó después de `desde`, de la más antigua a la más nueva: `licitacion_creada`, `cotizacion_recibida` (web o correo), `corrida_agente` (resumen y hallazgos nuevos), `consulta_enviada`, `consulta_respondida`, `adjudicacion`, `cierre`. Cada item `{fecha, licitacion_id, tipo, titulo, detalle, enlace: {hallazgo_id?|corrida_id?}}`. Devuelve también `no_vistas` y `hasta` (guárdalo como próximo `desde`). Se deriva de lo guardado.
+
+- **Entrada:** `licitacion_id` (path, string); `desde` (query, )
+- **Salida (200):** JSON
+- **Errores:** `400` `desde` no es una fecha ISO. · `404` La licitación no existe. · `422` Validation Error
+
+```bash
+curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/novedades"
+```
+
+### Novedades de todas las licitaciones
+
+`GET /api/estudio/novedades`
+
+Las últimas 50 de todas las licitaciones (cronológicas), mismo formato; `no_vistas` cuenta todas las posteriores a `desde`.
+
+- **Entrada:** `desde` (query, )
+- **Salida (200):** JSON
+- **Errores:** `400` `desde` no es una fecha ISO. · `422` Validation Error
+
+```bash
+curl -s "$API/api/estudio/novedades"
 ```

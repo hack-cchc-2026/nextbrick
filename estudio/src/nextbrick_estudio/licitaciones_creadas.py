@@ -229,7 +229,8 @@ def lineas_de(datos: Mapping[str, Any]) -> tuple[Linea, ...]:
 def resultado_de(datos: Mapping[str, Any], recursos: Recursos, uf: ValorUF | None) -> Resultado:
     """La licitación creada como la ve el motor: sin cotizaciones y con las partidas
     comparables del itemizado (las dudosas no se comparan, igual que en la demo)."""
-    lic = Licitacion.model_validate(datos["licitacion"])
+    lic = Licitacion.model_validate({**datos["licitacion"],
+                                     "especialidad": datos.get("especialidad")})
     itemizado = tuple(l for l in lineas_de(datos) if l.comparable)
     return armar(lic, (), itemizado, recursos, uf or ValorUF.model_validate(datos["uf"]))
 
@@ -291,7 +292,7 @@ def detalle(datos: Mapping[str, Any], recursos: Recursos) -> Json:
 def resumen_demo(r: Resultado) -> Json:
     l = r.licitacion
     return {"id": l.id, "nombre": l.nombre, "obra": l.obra, "region": l.region,
-            "comuna": l.comuna, "ficticio": l.ficticio, "demo": True, "especialidad": None,
+            "comuna": l.comuna, "ficticio": l.ficticio, "demo": True, "especialidad": l.especialidad,
             "criterio_mandante": CRITERIO_POR_DEFECTO, "creada_en": None,
             "partidas": len(r.itemizado), "partidas_dudosas": 0,
             "n_cotizaciones": len(r.cotizaciones)}
@@ -364,8 +365,11 @@ def registrar(router: APIRouter, obtener: Callable[[], Any],
         from nextbrick_estudio import auditoria
         autor = auditoria.autor_de(request, cuerpo.autor if cuerpo else None)
         try:
-            return auditoria.borrar_licitacion(obtener(), licitacion_id, autor)
+            respuesta = auditoria.borrar_licitacion(obtener(), licitacion_id, autor)
         except LicitacionNoBorrable as e:
             raise HTTPException(status_code=403, detail=str(e)) from e
         except LookupError as e:
             raise HTTPException(status_code=404, detail=str(e).strip("'")) from e
+        from nextbrick_estudio import invitados  # aquí: evita el import circular
+        invitados.olvidar(obtener(), licitacion_id)
+        return respuesta

@@ -19,11 +19,15 @@ from nextbrick_estudio import presupuesto as presupuestos
 from nextbrick_estudio import presupuesto_carga
 from nextbrick_estudio import licitaciones_creadas as creadas
 from nextbrick_estudio.ajuste import ajustados
+from nextbrick_estudio.catalogo_almacen import AlmacenCatalogo, AlmacenCatalogoMemoria
+from nextbrick_estudio.catalogo_vigente import huella as huella_catalogo
+from nextbrick_estudio.catalogo_vigente import recursos_con_catalogo
 from nextbrick_estudio.correccion_oferente import con_correcciones
 from nextbrick_estudio.cierre_almacen import AlmacenCierres, AlmacenCierresMemoria, aportes
 from nextbrick_estudio.historico_almacen import AlmacenHistorico, AlmacenHistoricoMemoria
 from nextbrick_estudio.historico_vigente import recursos_con_cargado
 from nextbrick_estudio.modelos import Cotizacion, Resultado, TipoAlerta, ValorUF
+from nextbrick_estudio.normaliza import PartidaCatalogo
 from nextbrick_estudio.numeros import normalizar_texto
 from nextbrick_estudio.pipeline import (
     Recursos, armar, clave_oferente, con_subidas, id_ficha, slug,
@@ -37,6 +41,7 @@ logger = logging.getLogger("nextbrick.estudio.servicio")
 Decision = Literal["confirmar", "descartar"]
 ESTADO_DE: dict[str, EstadoHallazgo] = {"confirmar": "confirmada", "descartar": "descartada"}
 Procesador = Callable[[Path, Recursos], Resultado]
+PRESET_POR_DEFECTO = "equilibrado"  # el del ranking (`GET .../ranking` sin `preset`)
 
 
 class NoEncontrado(LookupError):
@@ -62,7 +67,8 @@ class Servicio:
     def __init__(self, recursos: Recursos, repo: Repositorio,
                  resultados: Mapping[str, Resultado],
                  historico: AlmacenHistorico | None = None,
-                 cierres: AlmacenCierres | None = None) -> None:
+                 cierres: AlmacenCierres | None = None,
+                 catalogo: AlmacenCatalogo | None = None) -> None:
         self._recursos = recursos
         self._repo = repo
         self._resultados = dict(resultados)
@@ -70,7 +76,9 @@ class Servicio:
         self._creadas: dict[str, tuple[str, Resultado]] = {}
         self._historico = historico or AlmacenHistoricoMemoria()
         self._cierres = cierres or AlmacenCierresMemoria()
-        self._vigentes: tuple[object, Recursos] | None = None
+        self._vigentes: tuple[str, Recursos] | None = None
+        self._catalogo = catalogo or AlmacenCatalogoMemoria()
+        self._con_catalogo: tuple[str, Recursos] | None = None
 
     @property
     def recursos(self) -> Recursos:
@@ -79,7 +87,34 @@ class Servicio:
 
     @property
     def recursos_demo(self) -> Recursos:
-        return self._recursos
+        """La memoria sin el histórico cargado: la de demo más el catálogo administrado."""
+        return self._recursos_base()[1]
+
+    @property
+    def catalogo(self) -> AlmacenCatalogo:
+        return self._catalogo
+
+    @property
+    def recursos_base_catalogo(self) -> Mapping[str, PartidaCatalogo]:
+        """El catálogo base (`datos/catalogo.json`), sin los cambios de la empresa."""
+        return self._recursos.catalogo
+
+    def _recursos_base(self) -> tuple[str, Recursos]:
+        """(huella del catálogo administrado, recursos). Sin cambios al catálogo (o si el
+        almacén falla), los recursos de demo tal cual: la demo no cambia."""
+        try:
+            cambios = self._catalogo.partidas()
+        except Exception:
+            logger.warning("No se pudo leer el catálogo administrado: se usa el base",
+                           exc_info=True)
+            return "", self._recursos
+        if not cambios:
+            return "", self._recursos
+        clave = huella_catalogo(cambios)
+        if self._con_catalogo is not None and self._con_catalogo[0] == clave:
+            return self._con_catalogo
+        self._con_catalogo = (clave, recursos_con_catalogo(self._recursos, cambios))
+        return self._con_catalogo
 
     @property
     def uf(self) -> ValorUF:
@@ -95,24 +130,26 @@ class Servicio:
         """Cierres de contrato (paso 11): también alimentan la memoria vigente."""
         return self._cierres
 
-    def _recursos_vigentes(self) -> tuple[object, Recursos]:
-        """(versión del histórico cargado y de los cierres, recursos). Si falla, la demo."""
+    def _recursos_vigentes(self) -> tuple[str, Recursos]:
+        """(versión del histórico cargado, de los cierres y huella del catálogo, recursos).
+        Si el histórico o los cierres fallan, la demo con el catálogo administrado."""
+        clave_catalogo, base = self._recursos_base()
         try:
             version = (self._historico.version(), self._cierres.version())
             if version == (0, "0"):
-                return 0, self._recursos
-            if self._vigentes is not None and self._vigentes[0] == version:
+                return f"0|{clave_catalogo}", base
+            clave = f"{version[0]}|{version[1]}|{clave_catalogo}"
+            if self._vigentes is not None and self._vigentes[0] == clave:
                 return self._vigentes
             precios, proveedores = aportes(self._cierres.cierres(),
                                            self._historico.proveedores())
-            vigentes = recursos_con_cargado(self._recursos,
-                                            (*self._historico.precios(), *precios),
+            vigentes = recursos_con_cargado(base, (*self._historico.precios(), *precios),
                                             proveedores, self._historico.modos())
         except Exception:
             logger.warning("No se pudo leer el histórico cargado: se usa el de demo",
                            exc_info=True)
-            return 0, self._recursos
-        self._vigentes = (version, vigentes)
+            return f"0|{clave_catalogo}", base
+        self._vigentes = (clave, vigentes)
         return self._vigentes
 
     @property
@@ -178,11 +215,12 @@ class Servicio:
         if datos is None:
             return None
         uf = self._uf()
-        huella = f"{datos['creada_en']}|{uf.valor_clp if uf else ''}"
+        clave_catalogo, recursos = self._recursos_base()
+        huella = f"{datos['creada_en']}|{uf.valor_clp if uf else ''}|{clave_catalogo}"
         guardado = self._creadas.get(licitacion_id)
         if guardado is not None and guardado[0] == huella:
             return guardado[1]
-        r = creadas.resultado_de(datos, self._recursos, uf)
+        r = creadas.resultado_de(datos, recursos, uf)
         self._creadas = {**self._creadas, licitacion_id: (huella, r)}
         return r
 
@@ -192,6 +230,13 @@ class Servicio:
         except Exception:
             logger.warning("No se pudieron listar las licitaciones creadas", exc_info=True)
             return []
+
+    def ids_licitaciones(self) -> list[str]:
+        """Ids de todas las licitaciones: primero las demo, luego las creadas."""
+        return [*self._resultados, *self._ids_creadas()]
+
+    def es_demo(self, licitacion_id: str) -> bool:
+        return licitacion_id in self._resultados
 
     def crear_licitacion(self, campos: Mapping[str, str], archivo: str,
                          contenido: bytes) -> respuestas.Json:
@@ -205,8 +250,9 @@ class Servicio:
         except Exception:
             logger.warning("No se pudieron leer los sinónimos aprendidos", exc_info=True)
             aprendidos = {}
+        recursos = self.recursos_demo  # con las partidas agregadas al catálogo
         lineas = creadas.normalizar_itemizado(archivo, contenido, campos["region"], uf,
-                                              self._recursos, aprendidos)
+                                              recursos, aprendidos)
         id_ = creadas.nuevo_id(campos["nombre"], lambda i: i in self._resultados
                                or self._datos_creada(i) is not None)
         datos = creadas.datos_licitacion(id_, campos["nombre"], campos["obra"], campos["region"],
@@ -215,7 +261,7 @@ class Servicio:
         factor = presupuesto_carga.factor_itemizado(archivo, contenido, uf.valor_clp)
         datos = {**datos, "presupuesto_estimado": presupuestos.pus_de_itemizado(lineas, factor)}
         self._repo.guardar_licitacion_creada(id_, datos)
-        return creadas.detalle(datos, self._recursos)
+        return creadas.detalle(datos, recursos)
 
     def borrar_licitacion(self, licitacion_id: str) -> respuestas.Json:
         """Solo las creadas desde la web; borra también su estado (decisiones, subidas...)."""
@@ -230,14 +276,15 @@ class Servicio:
 
     def licitaciones(self) -> list[respuestas.Json]:
         """Listado: primero las demo (en el orden en que se cargaron), luego las creadas."""
-        demo = [{**respuestas.resumen_licitacion(self.resultado(i), self._repo.adjudicacion(i)),
-                 **creadas.resumen_demo(self.resultado(i))} for i in self._resultados]
+        demo = [{**respuestas.resumen_licitacion(r, self._repo.adjudicacion(i)),
+                 **creadas.resumen_demo(r)}
+                for i in self._resultados for r in (self.resultado(i),)]
         try:
             guardadas = list(self._repo.licitaciones_creadas())
         except Exception:
             logger.warning("No se pudieron listar las licitaciones creadas", exc_info=True)
             guardadas = []
-        return demo + [{**creadas.resumen(d, self._recursos,
+        return demo + [{**creadas.resumen(d, self.recursos_demo,
                                           len(self._subidas(d["licitacion"]["id"]))),
                         "adjudicada": self._adjudicada(d["licitacion"]["id"])}
                        for d in guardadas]
@@ -404,12 +451,19 @@ class Servicio:
             "partidas": dict(pus), "archivo": archivo, "autor": autor,
             "cargado_en": datetime.now(timezone.utc).isoformat(timespec="seconds")})
 
-    def adjudicar(self, licitacion_id: str, oferente: str) -> respuestas.Json:
+    def adjudicar(self, licitacion_id: str, oferente: str,
+                  criterio: str | None = None) -> respuestas.Json:
+        """Registra la decisión y el criterio (preset) con que se tomó; sin criterio, el del
+        ranking por defecto. Un criterio desconocido levanta `KeyError`."""
+        criterio = criterio or PRESET_POR_DEFECTO
+        if criterio not in self._recursos.config.presets:
+            raise KeyError(criterio)
         r = self._resultado(licitacion_id)
         if oferente not in {c.oferente for c in r.cotizaciones}:
             raise NoEncontrado(f"{oferente} no cotizó en {licitacion_id}")
         adj = Adjudicacion(licitacion=licitacion_id, oferente=oferente,
-                           registrada_en=datetime.now(timezone.utc).isoformat(timespec="seconds"))
+                           registrada_en=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                           criterio=criterio)
         self._repo.guardar_adjudicacion(adj)
         return {"licitacion": licitacion_id, "oferente": oferente,
                 "registrada_en": adj.registrada_en}
@@ -435,7 +489,8 @@ class Servicio:
         corto = next((c.recepcion.corto for c in r.cotizaciones
                       if adj and c.oferente == adj.oferente), None)
         adjudicacion = ({"oferente": adj.oferente, "oferente_corto": corto,
-                         "fecha": adj.registrada_en, "preset": preset} if adj else None)
+                         "fecha": adj.registrada_en, "preset": preset,
+                         "criterio": adj.criterio} if adj else None)
         return respuestas.contexto_cad(r, pilares, self._recursos.precios_complementos,
                                        adjudicacion)
 

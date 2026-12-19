@@ -13,6 +13,7 @@ import csv
 import json
 import random
 import sys
+import unicodedata
 from pathlib import Path
 from types import ModuleType
 
@@ -20,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import partidas as sanitarias  # noqa: E402
 import partidas_electricas as electricas  # noqa: E402
+from formatos import ESPECIALIDAD as ESPECIALIDAD_SANITARIAS  # noqa: E402
 from formatos import Linea, escribir_itemizado, escritor_de  # noqa: E402
 from proveedores_demo import PROVEEDORES  # noqa: E402
 
@@ -76,7 +78,8 @@ def escribir_licitacion(lic: dict, tabla: ModuleType, semilla: int) -> Path:
              {"obra": lic["obra"], "especialidad": tabla.ESPECIALIDAD, "sin_codigo": tabla.SIN_CODIGO})
     escribir_itemizado(carpeta / "itemizado-estudio.xlsx", tabla.PARTIDAS, **extra)
     _json(carpeta / "licitacion.json", {
-        "ficticio": True, "nota_ficticio": NOTA_FICTICIO, "licitacion": lic,
+        "ficticio": True, "nota_ficticio": NOTA_FICTICIO,
+        "licitacion": {**lic, "especialidad": getattr(tabla, "ESPECIALIDAD", ESPECIALIDAD_SANITARIAS)},
         "itemizado": "itemizado-estudio.xlsx",
         "cotizaciones": [{k: o[k] for k in ("oferente", "corto", "rut", "archivo", "recibido_en")}
                          for o in tabla.OFERENTES],
@@ -93,8 +96,26 @@ def _todas_las_partidas() -> list[tuple]:
     return list(vistas.values())
 
 
+def _slug(texto: str) -> str:
+    """«Eléctricas» → «electricas» (igual que `nextbrick_estudio.catalogo.slug_especialidad`)."""
+    sin_tildes = unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode()
+    return "-".join(sin_tildes.lower().split())
+
+
+def _especialidades() -> dict[str, str]:
+    """Especialidad de cada código: la de su licitación, o «general» si la usan varias."""
+    usos: dict[str, set[str]] = {}
+    for lic, tabla, _ in LICITACIONES:
+        especialidad = _slug(lic["nombre"])
+        for p in tabla.PARTIDAS:
+            usos = {**usos, p[0]: usos.get(p[0], set()) | {especialidad}}
+    return {c: next(iter(e)) if len(e) == 1 else "general" for c, e in usos.items()}
+
+
 def escribir_catalogo_y_sinonimos() -> None:
-    catalogo = [{"codigo": c, "nombre": n, "unidad": u, "pilar": p}
+    especialidades = _especialidades()
+    catalogo = [{"codigo": c, "nombre": n, "unidad": u, "pilar": p,
+                 "especialidad": especialidades[c]}
                 for c, n, u, _, _, p, _ in _todas_las_partidas()]
     _json(DATOS / "catalogo.json", {"formato": "NB-SISTEMA-MATERIAL-DIMENSION", "codigos": catalogo})
     sinonimos: dict[str, str] = {}

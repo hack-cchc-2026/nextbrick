@@ -25,6 +25,7 @@ class Adjudicacion(Inmutable):
     licitacion: str
     oferente: str
     registrada_en: str
+    criterio: str | None = None  # preset con que se adjudicó (None: adjudicación vieja)
 
 
 class Repositorio(Protocol):
@@ -96,6 +97,10 @@ class Repositorio(Protocol):
         ...
 
     def ultima_corrida(self, licitacion_id: str) -> Mapping[str, Any] | None: ...
+
+    def corridas(self, licitacion_id: str) -> tuple[Mapping[str, Any], ...]:
+        """Todas las corridas de esa licitación, de la más antigua a la más nueva."""
+        ...
 
     def cotizaciones_subidas(self, licitacion_id: str) -> tuple[Mapping[str, Any], ...]:
         """Cotizaciones subidas desde la web (ya leídas y normalizadas), en orden de llegada."""
@@ -285,6 +290,9 @@ class RepositorioMemoria:
     def ultima_corrida(self, licitacion_id: str) -> Mapping[str, Any] | None:
         corridas = self._corridas.get(licitacion_id, ())
         return corridas[-1] if corridas else None
+
+    def corridas(self, licitacion_id: str) -> tuple[Mapping[str, Any], ...]:
+        return self._corridas.get(licitacion_id, ())
 
     def cotizaciones_subidas(self, licitacion_id: str) -> tuple[Mapping[str, Any], ...]:
         return tuple(self._subidas.get(licitacion_id, {}).values())

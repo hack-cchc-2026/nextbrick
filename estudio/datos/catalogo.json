@@ -5,175 +5,204 @@
       "codigo": "NB-EXC-ZAN-000",
       "nombre": "Excavación de zanjas",
       "unidad": "m3",
-      "pilar": null
+      "pilar": null,
+      "especialidad": "sanitarias"
     },
     {
       "codigo": "NB-REL-ZAN-000",
       "nombre": "Relleno compactado de zanjas",
       "unidad": "m3",
-      "pilar": null
+      "pilar": null,
+      "especialidad": "sanitarias"
     },
     {
       "codigo": "NB-ALC-PVC-110",
       "nombre": "Cañería PVC 110 mm alcantarillado",
       "unidad": "m",
-      "pilar": null
+      "pilar": null,
+      "especialidad": "sanitarias"
     },
     {
       "codigo": "NB-ALC-PVC-075",
       "nombre": "Cañería PVC 75 mm alcantarillado",
       "unidad": "m",
-      "pilar": null
+      "pilar": null,
+      "especialidad": "sanitarias"
     },
     {
       "codigo": "NB-APF-PPR-032",
       "nombre": "Cañería PPR 32 mm agua fría",
       "unidad": "m",
-      "pilar": null
+      "pilar": null,
+      "especialidad": "sanitarias"
     },
     {
       "codigo": "NB-APF-PPR-025",
       "nombre": "Cañería PPR 25 mm agua fría",
       "unidad": "m",
-      "pilar": null
+      "pilar": null,
+      "especialidad": "sanitarias"
     },
     {
       "codigo": "NB-APF-PPR-020",
       "nombre": "Cañería PPR 20 mm agua fría",
       "unidad": "m",
-      "pilar": null
+      "pilar": null,
+      "especialidad": "sanitarias"
     },
     {
       "codigo": "NB-APC-PPR-020",
       "nombre": "Cañería PPR 20 mm agua caliente",
       "unidad": "m",
-      "pilar": null
+      "pilar": null,
+      "especialidad": "sanitarias"
     },
     {
       "codigo": "NB-MED-CU-032",
       "nombre": "Cañería cobre 32 mm batería de medidores",
       "unidad": "m",
-      "pilar": null
+      "pilar": null,
+      "especialidad": "sanitarias"
     },
     {
       "codigo": "NB-RSE-ACE-100",
       "nombre": "Red seca acero 100 mm",
       "unidad": "m",
-      "pilar": null
+      "pilar": null,
+      "especialidad": "sanitarias"
     },
     {
       "codigo": "NB-SOP-ACE-000",
       "nombre": "Soportes y fijaciones metálicas",
       "unidad": "kg",
-      "pilar": null
+      "pilar": null,
+      "especialidad": "sanitarias"
     },
     {
       "codigo": "NB-CAM-HOR-060",
       "nombre": "Cámara de inspección domiciliaria",
       "unidad": "un",
-      "pilar": null
+      "pilar": null,
+      "especialidad": "sanitarias"
     },
     {
       "codigo": "NB-ART-INS-000",
       "nombre": "Artefactos sanitarios instalados",
       "unidad": "un",
-      "pilar": null
+      "pilar": null,
+      "especialidad": "sanitarias"
     },
     {
       "codigo": "NB-PRU-HID-000",
       "nombre": "Pruebas hidráulicas y de estanqueidad",
       "unidad": "un",
-      "pilar": null
+      "pilar": null,
+      "especialidad": "sanitarias"
     },
     {
       "codigo": "NB-RES-RET-000",
       "nombre": "Retiro de residuos a botadero autorizado",
       "unidad": "m3",
-      "pilar": "medio_ambiente"
+      "pilar": "medio_ambiente",
+      "especialidad": "general"
     },
     {
       "codigo": "NB-CAN-PVC-020",
       "nombre": "Canalización conduit PVC 20 mm",
       "unidad": "m",
-      "pilar": null
+      "pilar": null,
+      "especialidad": "electricas"
     },
     {
       "codigo": "NB-CAN-PVC-025",
       "nombre": "Canalización conduit PVC 25 mm",
       "unidad": "m",
-      "pilar": null
+      "pilar": null,
+      "especialidad": "electricas"
     },
     {
       "codigo": "NB-CAN-EMT-032",
       "nombre": "Canalización EMT 32 mm a la vista",
       "unidad": "m",
-      "pilar": null
+      "pilar": null,
+      "especialidad": "electricas"
     },
     {
       "codigo": "NB-CON-CU-025",
       "nombre": "Conductor cobre 2,5 mm² (enchufes)",
       "unidad": "m",
-      "pilar": null
+      "pilar": null,
+      "especialidad": "electricas"
     },
     {
       "codigo": "NB-CON-CU-040",
       "nombre": "Conductor cobre 4 mm² (cocina y calefón)",
       "unidad": "m",
-      "pilar": null
+      "pilar": null,
+      "especialidad": "electricas"
     },
     {
       "codigo": "NB-ALI-CU-016",
       "nombre": "Alimentador cobre 16 mm²",
       "unidad": "m",
-      "pilar": null
+      "pilar": null,
+      "especialidad": "electricas"
     },
     {
       "codigo": "NB-ENC-CEN-000",
       "nombre": "Centro de enchufe",
       "unidad": "un",
-      "pilar": null
+      "pilar": null,
+      "especialidad": "electricas"
     },
     {
       "codigo": "NB-ILU-CEN-000",
       "nombre": "Centro de iluminación",
       "unidad": "un",
-      "pilar": null
+      "pilar": null,
+      "especialidad": "electricas"
     },
     {
       "codigo": "NB-TAB-DIS-000",
       "nombre": "Tablero de distribución de departamento",
       "unidad": "un",
-      "pilar": null
+      "pilar": null,
+      "especialidad": "electricas"
     },
     {
       "codigo": "NB-TAB-GEN-000",
       "nombre": "Tablero general de servicios comunes",
       "unidad": "un",
-      "pilar": null
+      "pilar": null,
+      "especialidad": "electricas"
     },
     {
       "codigo": "NB-TIE-MAL-000",
       "nombre": "Malla de puesta a tierra",
       "unidad": "un",
-      "pilar": null
+      "pilar": null,
+      "especialidad": "electricas"
     },
     {
       "codigo": "NB-LUM-LED-018",
       "nombre": "Luminaria LED 18 W espacios comunes",
       "unidad": "un",
-      "pilar": null
+      "pilar": null,
+      "especialidad": "electricas"
     },
     {
       "codigo": "NB-ESC-ACE-000",
       "nombre": "Escalerilla portaconductores",
       "unidad": "m",
-      "pilar": null
+      "pilar": null,
+      "especialidad": "electricas"
     },
     {
       "codigo": "NB-PRU-ELE-000",
       "nombre": "Pruebas, mediciones y declaración TE1",
       "unidad": "un",
-      "pilar": null
+      "pilar": null,
+      "especialidad": "electricas"
     }
   ]
 }

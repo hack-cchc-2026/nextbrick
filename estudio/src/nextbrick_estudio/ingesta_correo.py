@@ -24,7 +24,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
-from nextbrick_estudio import agente, auditoria, carga_cotizacion, subida
+from nextbrick_estudio import agente, auditoria, carga_cotizacion, invitados, subida
 from nextbrick_estudio.agente import FabricaMotor
 from nextbrick_estudio.consultas import RedactorLLM
 from nextbrick_estudio.ingesta_bandeja import Bandeja
@@ -134,16 +134,33 @@ def _raiz_dominio(direccion: str) -> str | None:
     return None if raiz in _DOMINIOS_GENERICOS else raiz
 
 
-def oferente_de(de: str, conocidos: Sequence[str]) -> str:
-    """Nombre del oferente a partir del remitente. '' si no hay cómo saberlo."""
+def _por_contacto(direccion: str, raiz: str | None,
+                  invitados_: Sequence[tuple[str, str | None]]) -> str | None:
+    """El invitado cuyo contacto es esa dirección o, si no, tiene el mismo dominio raíz."""
+    contactos = [(n, parseaddr(c or "")[1].lower()) for n, c in invitados_]
+    exacto = next((n for n, c in contactos if c and c == direccion.lower()), None)
+    if exacto or not raiz:
+        return exacto
+    return next((n for n, c in contactos if c and _raiz_dominio(c) == raiz), None)
+
+
+def oferente_de(de: str, conocidos: Sequence[str],
+                invitados_: Sequence[tuple[str, str | None]] = ()) -> str:
+    """Nombre del oferente a partir del remitente. '' si no hay cómo saberlo.
+    `conocidos`: los que ya cotizaron; `invitados_`: (nombre, contacto) de los invitados."""
     nombre, direccion = parseaddr(de)
     nombre = " ".join(nombre.split())
     raiz = _raiz_dominio(direccion)
-    for conocido in conocidos:
+    claves = {clave_oferente(c) for c in conocidos}
+    candidatos = [*conocidos, *(n for n, _ in invitados_ if clave_oferente(n) not in claves)]
+    for conocido in candidatos:
         if nombre and clave_oferente(nombre) == clave_oferente(conocido):
             return conocido
+    por_contacto = _por_contacto(direccion, raiz, invitados_)
+    if por_contacto:
+        return por_contacto
     if raiz and len(raiz) >= 4:
-        for conocido in conocidos:
+        for conocido in candidatos:
             compacto = _compacto(conocido)
             if raiz in compacto or (len(compacto) >= 4 and compacto in raiz):
                 return conocido
@@ -291,7 +308,9 @@ def recibir(ctx: Contexto, bandeja: Bandeja, correo: CorreoEntrante) -> Json:
         else:
             conocidos = [c.oferente for c in ctx.servicio.resultado(licitacion_id).cotizaciones]
             cerrado = _procesar(ctx, bandeja, registro, licitacion_id,
-                                oferente_de(correo.de, conocidos), adjuntos, omitidos)
+                                oferente_de(correo.de, conocidos,
+                                            invitados.para_ingesta(ctx.servicio, licitacion_id)),
+                                adjuntos, omitidos)
     _auditar(ctx, cerrado, "ingesta_correo", AUTOR_CORREO)
     return cerrado
 
