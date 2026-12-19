@@ -321,9 +321,8 @@ html,body{height:100dvh}
   .f .m{display:block;grid-column:2;text-align:left;font-size:14px}
   .f .m s{display:inline;margin-right:8px}
   .f .pt{grid-column:3;grid-row:1}
-  /* Cady: el plano se ve del mismo porte que en el computador y se recorre de lado; los botones de la vista quedan quietos */
+  /* Cady: el plano se ve del mismo porte que en el computador y se recorre de lado */
   .plano{overflow-x:auto;overscroll-behavior-x:contain}
-  .plano .crit{position:sticky;left:0}
   .plano img{width:620px;max-width:none;max-height:none}
   .pesos.una{white-space:normal}
   /* lo que cumple, plegado: una fuente larga sin espacios (una ruta) se parte en vez de ensanchar la lista */
