@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import json
+from datetime import date
 from types import SimpleNamespace
+
+import pytest
 
 from nextbrick_estudio.config import ConfigUF
 from nextbrick_estudio.interprete import (
@@ -15,21 +18,68 @@ from nextbrick_estudio.pipeline import Recursos
 from nextbrick_estudio.uf import obtener_uf
 
 
+HOY = date(2026, 12, 19)
+URL = "https://mindicador.cl/api/uf"
+URL_FECHA = "https://mindicador.cl/api/uf/19-12-2026"
+
+
+def _cuerpo(valor: float = 41582.1) -> bytes:
+    return json.dumps({"serie": [{"fecha": "2026-12-19T03:00:00.000Z", "valor": valor}]}).encode()
+
+
+class RedFalsa:
+    """Responde según la lista de resultados (bytes o excepción) y anota cada URL pedida."""
+
+    def __init__(self, *resultados: bytes | Exception) -> None:
+        self.resultados = list(resultados)
+        self.urls: list[str] = []
+
+    def __call__(self, url: str, timeout: float) -> bytes:
+        self.urls.append(url)
+        r = self.resultados.pop(0)
+        if isinstance(r, Exception):
+            raise r
+        return r
+
+
 def test_uf_desde_mindicador(recursos: Recursos) -> None:
-    cuerpo = json.dumps({"serie": [{"fecha": "2026-12-18T03:00:00.000Z", "valor": 41574.08}]})
-    uf = obtener_uf(recursos.config.uf, lambda url, t: cuerpo.encode())
-    assert (uf.fecha, uf.valor_clp, uf.ficticio) == ("2026-12-18", 41574.08, False)
-    assert uf.fuente.url == "https://mindicador.cl/api/uf"
+    red = RedFalsa(_cuerpo())
+    uf = obtener_uf(recursos.config.uf, red, lambda: HOY)
+    assert (uf.fecha, uf.valor_clp, uf.ficticio) == ("2026-12-19", 41582.1, False)
+    assert uf.fuente.url == URL and red.urls == [URL]
 
 
-def test_uf_cae_al_respaldo_marcado_ficticio(recursos: Recursos) -> None:
-    def sin_red(url: str, timeout: float) -> bytes:
-        raise TimeoutError("mindicador.cl no responde")
+def test_uf_reintenta_tras_un_timeout(recursos: Recursos) -> None:
+    red = RedFalsa(TimeoutError("lento"), _cuerpo())
+    uf = obtener_uf(recursos.config.uf, red, lambda: HOY)
+    assert not uf.ficticio and red.urls == [URL, URL]
 
+
+def test_uf_prueba_la_url_por_fecha(recursos: Recursos) -> None:
+    red = RedFalsa(TimeoutError("lento"), OSError("ssl"), _cuerpo(41582.1))
+    uf = obtener_uf(recursos.config.uf, red, lambda: HOY)
+    assert not uf.ficticio and uf.fuente.url == URL_FECHA
+    assert red.urls == [URL, URL, URL_FECHA]
+
+
+def test_uf_cae_al_respaldo_marcado_ficticio(recursos: Recursos, caplog: pytest.LogCaptureFixture) -> None:
     config: ConfigUF = recursos.config.uf
-    uf = obtener_uf(config, sin_red)
+    red = RedFalsa(*(TimeoutError("mindicador.cl no responde"),) * 3)
+    uf = obtener_uf(config, red, lambda: HOY)
     assert uf.ficticio and uf.valor_clp == config.respaldo.valor_clp
-    assert obtener_uf(config, lambda u, t: b'{"serie": []}').ficticio
+    assert "respaldo" in caplog.text and "TimeoutError" in caplog.text
+    vacio = b'{"serie": []}'
+    assert obtener_uf(config, RedFalsa(vacio, vacio, vacio), lambda: HOY).ficticio
+
+
+def test_uf_queda_en_cache_por_dia_y_el_respaldo_no(recursos: Recursos) -> None:
+    config: ConfigUF = recursos.config.uf
+    assert obtener_uf(config, RedFalsa(*(TimeoutError(),) * 3), lambda: HOY).ficticio
+    red = RedFalsa(_cuerpo())
+    primera = obtener_uf(config, red, lambda: HOY)
+    assert obtener_uf(config, red, lambda: HOY) == primera and red.urls == [URL]
+    otro_dia = RedFalsa(_cuerpo(41600.0))
+    assert obtener_uf(config, otro_dia, lambda: date(2026, 12, 20)).valor_clp == 41600.0
 
 
 class ClienteFalso:
