@@ -212,3 +212,73 @@ def test_catalogo_y_latido(puente):
     assert {c[1] for c in cat if c[0] == "vit"} == set(d.vits())
     assert {c[1] for c in cat if c[0] == "lote"} == set(d.lotes())
     assert re.fullmatch(r"\d{8}\.\d{6}", puente.ruta("puente.txt").read_text().splitlines()[0])
+
+
+# --------------------------------------------------------------------------- lotes de esquina (varias calles)
+
+
+@pytest.mark.parametrize("lote, vit, regimen, dx, dy", [
+    ("puerto-varas-02", VIT, "general", 0.0, 0.0),
+    ("puerto-varas-02", VIT, "art_6_2_9", 1.5, -1.0),
+    ("puerto-varas-01", VIT, "general", 1.5, -1.0),
+    ("puerto-varas-01", "tecnopanel-vit-urbana-2p", "general", 0.0, 0.0),
+    ("nueva-imperial-02", VIT, "general", 1.5, -1.0),
+    ("nueva-imperial-02", "baumax-edificio-5p", "art_6_2_9", 0.0, 0.0),
+])
+def test_lote_de_esquina_se_verifica_con_todas_sus_calles(puente, lote, vit, regimen, dx, dy):
+    """En un lote con varias calles, la casa dibujada se verifica igual que en el motor: el puente conserva
+    los frentes del catálogo (por número de arista) mientras el lote tenga sus vértices en el mismo orden."""
+    d = cargar_datos()
+    lo = d.lote(lote)
+    assert len(lo.frentes_aristas) > 1
+    e = evaluar(d, vit, lote, regimen=regimen).emplazamiento
+    x, y, rot = e.origen[0] + dx, e.origen[1] + dy, e.rotacion_grados
+    huella = list(colocar(d.vit(vit).huella, rot, (x, y)).exterior.coords)[:-1]
+    r = puente.atender({"id": "q", "accion": "verificar", "vit": vit, "lote": lote, "regimen": regimen,
+                        "frente_arista": lo.frente_arista, "lote_poligono": [list(p) for p in lo.poligono],
+                        "huella": [list(p) for p in huella], "huella_marcada": True})
+    nativo = evaluar(d, vit, lote, regimen=regimen, posicion=Posicion(x, y, rot))
+    assert r.info["veredicto"] == nativo.veredicto
+    assert r.info["no_cumple"] == [c.titulo for c in nativo.verificacion.chequeos if c.estado == "no_cumple"]
+    assert not any("es de esquina" in ln for ln in r.info["lineas"])
+
+
+def test_lote_de_esquina_con_otros_vertices_avisa(puente):
+    d = cargar_datos()
+    lo = d.lote("puerto-varas-01")
+    e = evaluar(d, VIT, "puerto-varas-01").emplazamiento
+    huella = list(e.huella.exterior.coords)[:-1]
+    a, b = lo.poligono[0], lo.poligono[1]
+    con_uno_mas = [list(a), [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], *[list(p) for p in lo.poligono[1:]]]
+    r = puente.atender({"id": "q", "accion": "verificar", "vit": VIT, "lote": "puerto-varas-01", "regimen": "general",
+                        "frente_arista": lo.frente_arista, "lote_poligono": con_uno_mas,
+                        "huella": [list(p) for p in huella], "huella_marcada": True})
+    assert any("es de esquina y quedó con 8 vértices" in ln for ln in r.info["lineas"])
+
+
+# --------------------------------------------------------------------------- dibujar en una posición (app web)
+
+
+def test_dibujar_en_una_posicion(puente):
+    d = cargar_datos()
+    e = evaluar(d, VIT, "el-quisco-01").emplazamiento
+    x, y = e.origen[0] - 4, e.origen[1]
+    for pos in ({"x": x, "y": y, "rotacion_grados": e.rotacion_grados}, [str(x), str(y), str(e.rotacion_grados)]):
+        r = puente.atender({"id": "p", "accion": "dibujar", "vit": VIT, "lote": "el-quisco-01", "regimen": "general",
+                            "posicion": pos})
+        nativo = _nativo("el-quisco-01", "general", x, y, e.rotacion_grados)
+        assert r.info["veredicto"] == nativo.veredicto == "no_cabe"
+        assert r.info["origen"] == pytest.approx([x, y])
+
+
+@pytest.mark.parametrize("pos", [{"x": "a", "y": 1}, {"y": 1}, ["nan", 0, 0], [1e9, 0, 0], "1,2"])
+def test_posicion_invalida(puente, pos):
+    with pytest.raises(P.ErrorPedido):
+        puente.atender({"id": "p", "accion": "dibujar", "vit": VIT, "lote": "el-quisco-01", "posicion": pos})
+
+
+def test_dejar_pendiente(tmp_path):
+    id_ = P.dejar_pendiente(tmp_path / "x", "dibujar", VIT, "el-quisco-01", "general", "1.5000", "2.0000", "0.0000")
+    linea = (tmp_path / "x" / "pendiente.lsp").read_text(encoding="utf-8")
+    assert leer(linea)[0] == ["dibujar", id_, VIT, "el-quisco-01", "general", "1.5000", "2.0000", "0.0000"]
+    assert re.fullmatch(r"\d{8}-\d{6}-[0-9a-f]{6}", id_)

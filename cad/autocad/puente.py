@@ -1,6 +1,7 @@
 """Puente entre AutoCAD y el motor: vigila ~/nextbrick-cad/, llama al motor y contesta en AutoLISP.
 
     cd cad && uv run python autocad/puente.py            # deja esta Terminal abierta durante la demo
+    cd cad && uv run python autocad/puente.py --teclas   # además escribe NBRUN en AutoCAD (ver teclas.py)
 
 AutoCAD (nextbrick.lsp) deja un pedido `req-<id>.json`; el puente lo toma (lo renombra, así dos
 puentes nunca atienden el mismo), llama al motor y escribe `res-<id>.lsp` de una vez (a un
@@ -12,9 +13,15 @@ Acciones:
   mejor      igual que dibujar, e informa cuánto se movió la casa desde donde estaba
   verificar  la huella y el lote tal como están dibujados → se verifican y se redibuja todo
   leer       solo lee la huella y el lote (para un agente); no cambia el dibujo
+  demo       una escena de NBDEMO, la demo guiada (ver demo.py)
 
 Otros archivos de la carpeta: `puente.txt` (latido: la hora, cada segundo), `catalogo.lsp`
-(VIT y lotes para las listas de NBVIT y NBLOTE), `ultimo.json` (el último resultado, para el MCP).
+(VIT y lotes para las listas de NBVIT y NBLOTE), `ultimo.json` (el último resultado, para el MCP),
+`pendiente.lsp` (lo que pidió un agente o la app web; AutoCAD lo ejecuta con NBRUN o NBESCUCHA) y
+`escucha.txt` (latido de NBESCUCHA mientras AutoCAD escucha a la app).
+
+Además, salvo con `--sin-http`, un servidor HTTP local (solo 127.0.0.1, puerto 8765) para que la app web
+pida dibujos y lea lo que AutoCAD muestra: ver servidor_local.py y el contrato en LEEME.md.
 """
 
 from __future__ import annotations
@@ -27,6 +34,7 @@ import sys
 import threading
 import time
 import traceback
+import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable
@@ -49,9 +57,10 @@ import vivo as V  # noqa: E402
 
 REGIMENES = ("general", "art_6_2_9")
 OTRO = {"general": "art_6_2_9", "art_6_2_9": "general"}
-ACCIONES = ("dibujar", "mejor", "verificar", "leer")
+ACCIONES = ("dibujar", "mejor", "verificar", "leer", "demo")
 CADUCA_PEDIDO_S = 60  # nextbrick.lsp deja de esperar a los 15 s: un pedido más viejo ya no lo espera nadie
 CADUCA_RESPUESTA_S = 300
+LATIDO_ESCUCHA_S = 4.0  # NBESCUCHA escribe escucha.txt cada segundo: más viejo que esto, ya no escucha
 
 
 def carpeta_defecto() -> Path:
@@ -67,6 +76,26 @@ def escribir_atomico(ruta: Path, texto: str) -> None:
     tmp = ruta.with_name(ruta.name + ".tmp")
     tmp.write_text(texto, encoding="utf-8")
     os.replace(tmp, ruta)
+
+
+def dejar_pendiente(carpeta: Path | str, accion: str, *args: str) -> str:
+    """Escribe pendiente.lsp: una lista de textos ("accion" "id" ...) que nextbrick.lsp lee con read y ejecuta
+    con NBRUN (o solo, si está en NBESCUCHA). Hay un solo pedido pendiente: uno nuevo reemplaza al anterior.
+    Devuelve el id del pedido."""
+    c = Path(carpeta).expanduser()
+    c.mkdir(parents=True, exist_ok=True)
+    id_ = time.strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:6]
+    linea = "(" + " ".join(E.texto_lisp(x) for x in (accion, id_, *args)) + ")\n"
+    escribir_atomico(c / "pendiente.lsp", linea)
+    return id_
+
+
+def edad_archivo(ruta: Path) -> float | None:
+    """Segundos desde la última escritura del archivo, o None si no existe."""
+    try:
+        return time.time() - ruta.stat().st_mtime
+    except FileNotFoundError:
+        return None
 
 
 class ErrorPedido(ValueError):
@@ -127,6 +156,23 @@ def _falla(dib: V.Dibujo) -> str:
     return f" · falla: {resto}" if resto else ""
 
 
+def posicion_de(v: Any) -> Posicion | None:
+    """{"x", "y", "rotacion_grados"} o [x, y, rotación] (números o textos con números) → Posicion; None si no viene."""
+    if v in (None, "", [], {}):
+        return None
+    try:
+        if isinstance(v, dict):
+            x, y, r = v["x"], v["y"], v.get("rotacion_grados") or 0
+        else:
+            x, y, r = (list(v) + [0])[:3]
+        pos = Posicion(float(x), float(y), float(r or 0))
+    except (KeyError, TypeError, ValueError) as e:
+        raise ErrorPedido("La posición debe ser {\"x\": metros, \"y\": metros, \"rotacion_grados\": grados}.") from e
+    if not all(math.isfinite(c) and abs(c) < 1e5 for c in (pos.x, pos.y, pos.rotacion_grados)):
+        raise ErrorPedido("La posición trae números no finitos o demasiado grandes.")
+    return pos
+
+
 def _parecido(a: list[tuple[float, float]], b: list[tuple[float, float]]) -> float:
     """Área de la diferencia simétrica relativa al área de b (0 = iguales)."""
     pa, pb = Polygon(a).buffer(0), Polygon(b).buffer(0)
@@ -145,6 +191,13 @@ class Puente:
         self.colores = sys.stdout.isatty() if colores is None else colores
         self._ultimo_latido = 0.0
         self._ultimo: dict[str, Any] = {}
+        self.inicio = time.time()
+        # para la app web (servidor_local.py): el último veredicto dibujado y el estado de cada pedido pendiente
+        self.cerrojo = threading.RLock()
+        self.ultimo_veredicto: dict[str, Any] | None = None
+        self.pedidos_app: dict[str, dict[str, Any]] = {}  # id del pendiente → {"estado", "resultado", "error", …}
+        self._req_a_pendiente: dict[str, str] = {}  # id del pedido de AutoCAD → id del pendiente que lo originó
+        self.actividad_autocad: float | None = None  # hora del último pedido o «hecho» de AutoCAD
 
     # ---- archivos
 
@@ -175,8 +228,50 @@ class Puente:
         escribir_atomico(self.ruta("catalogo.lsp"), "\n".join(lineas) + "\n")
 
     def _escribir_ultimo(self, info: dict[str, Any]) -> None:
-        self._ultimo = info
+        info = {**info, "hora": info.get("hora") or time.strftime("%Y-%m-%dT%H:%M:%S")}
+        with self.cerrojo:
+            self._ultimo = info
+            if info.get("veredicto") and info.get("vit") and not info.get("error"):
+                self.ultimo_veredicto = info
         escribir_atomico(self.ruta("ultimo.json"), json.dumps(info, ensure_ascii=False, indent=2))
+
+    def escuchando(self) -> bool:
+        """¿Está AutoCAD en NBESCUCHA (escucha.txt al día)?"""
+        e = edad_archivo(self.ruta("escucha.txt"))
+        return e is not None and e < LATIDO_ESCUCHA_S
+
+    def nuevo_pedido_app(self, id_: str, accion: str, datos: dict[str, Any]) -> None:
+        """Anota un pedido que la app dejó en pendiente.lsp; el anterior, si no se ejecutó, queda reemplazado."""
+        with self.cerrojo:
+            for otro in self.pedidos_app.values():
+                if otro["estado"] == "pendiente" and not otro.get("en_curso"):
+                    otro.update(estado="error", error="Lo reemplazó un pedido más nuevo antes de que AutoCAD lo tomara.")
+            self.pedidos_app[id_] = {"id": id_, "accion": accion, "estado": "pendiente", "pedido": datos,
+                                     "creado": time.time(), "resultado": None, "error": None}
+            if len(self.pedidos_app) > 200:  # solo los recientes
+                for k in sorted(self.pedidos_app, key=lambda k: self.pedidos_app[k]["creado"])[:50]:
+                    del self.pedidos_app[k]
+
+    def _resumen_app(self, info: dict[str, Any]) -> dict[str, Any]:
+        out = {k: info.get(k) for k in ("vit", "lote", "regimen", "veredicto", "veredicto_txt", "no_cumple", "hora")}
+        out["hora"] = out["hora"] or time.strftime("%Y-%m-%dT%H:%M:%S")
+        return out
+
+    def _anotar_pedido_app(self, r: "Respuesta") -> None:
+        """Lo que contestó el motor a un pedido de la app (vía NBRUN o NBESCUCHA)."""
+        pend = r.info.get("pendiente")
+        with self.cerrojo:
+            self.actividad_autocad = time.time()
+            if not pend:
+                return
+            if r.info.get("id"):
+                self._req_a_pendiente[str(r.info["id"])] = pend
+            p = self.pedidos_app.setdefault(pend, {"id": pend, "accion": r.info.get("accion"), "creado": time.time(),
+                                                   "pedido": None})
+            if r.info.get("error"):
+                p.update(estado="error", error=r.info["error"], resultado=None, en_curso=False)
+            else:
+                p.update(estado="pendiente", en_curso=True, resultado=self._resumen_app(r.info), error=None)
 
     # ---- registro
 
@@ -234,6 +329,10 @@ class Puente:
             self.anotar(f"{r.resumen}  {self._c(f'({num_es(dt, 2)} s)', 'gris')}")
             if r.info:
                 self._escribir_ultimo({**r.info, "cuando": hora_cdate(), "dibujado": False})
+                self._anotar_pedido_app(r)
+            else:
+                with self.cerrojo:
+                    self.actividad_autocad = time.time()
             n += 1
         return n
 
@@ -252,6 +351,9 @@ class Puente:
                 continue
             ruta.unlink(missing_ok=True)
             partes = texto.split()
+            with self.cerrojo:
+                self.actividad_autocad = time.time()
+                pend = self.pedidos_app.get(self._req_a_pendiente.pop(id_, ""))
             if partes[:1] == ["ok"] and len(partes) >= 3:
                 hechas, fallos = int(partes[1]), int(partes[2])
                 txt = f"AutoCAD dibujó {hechas} entidades" + (self._c(f", rechazó {fallos}", "rojo") if fallos else "")
@@ -259,8 +361,15 @@ class Puente:
                 if self._ultimo.get("id") == id_:
                     self._escribir_ultimo({**self._ultimo, "dibujado": True, "entidades_dibujadas": hechas,
                                            "entidades_rechazadas": fallos})
-            elif self._ultimo.get("id") == id_:
-                self._escribir_ultimo({**self._ultimo, "dibujado": False, "error_autocad": texto})
+                if pend is not None:
+                    with self.cerrojo:
+                        pend.update(estado="dibujado", en_curso=False)
+            else:
+                if self._ultimo.get("id") == id_:
+                    self._escribir_ultimo({**self._ultimo, "dibujado": False, "error_autocad": texto})
+                if pend is not None:
+                    with self.cerrojo:
+                        pend.update(estado="error", en_curso=False, error=texto.partition(" ")[2] or texto)
 
     def limpiar(self) -> None:
         ahora = time.time()
@@ -325,11 +434,14 @@ class Puente:
             "entidades": dib.entidades,
         }
 
-    def _dibujar(self, pedido: dict[str, Any], regimen: str, *, mejor: bool = False) -> Respuesta:
+    def evaluar_dibujo(self, pedido: dict[str, Any], regimen: str, *, mejor: bool = False,
+                       posicion: Posicion | None = None) -> tuple[Evaluacion, Evaluacion, list[str]]:
+        """La casa donde la pone el motor (o en `posicion`, o en la del pedido), con el otro régimen y los avisos."""
         vit, lote = pedido.get("vit"), pedido.get("lote")
         if not vit or not lote:
             raise ErrorPedido("Falta la VIT o el lote: use NBDIBUJA para elegirlos.")
-        ev = evaluar(self.datos, vit, lote, regimen=regimen)
+        pos = posicion if posicion is not None else (None if mejor else posicion_de(pedido.get("posicion")))
+        ev = evaluar(self.datos, vit, lote, regimen=regimen, posicion=pos)
         assert isinstance(ev, Evaluacion)
         otro = self._evaluar_en(ev, OTRO[regimen])
         avisos: list[str] = []
@@ -338,18 +450,36 @@ class Puente:
             obs = [o for o in e.observaciones if "no cabe" in o.lower()]
             avisos.append(obs[0] if obs else "No hay posición donde la casa cumpla: se muestra la menos mala.")
         if mejor and pedido.get("huella"):
-            antes = Polygon(_puntos(pedido["huella"], "la huella")).centroid
-            despues = e.huella.centroid
-            d = antes.distance(despues)
+            d = self.distancia_movida(pedido["huella"], ev)
             avisos.insert(0, "La casa ya estaba en la mejor posición." if d < 0.01 else
                           f"La casa se movió {fm(d)} hasta la mejor posición que encontró el motor.")
-        accion = "mejor" if mejor else "dibujar"
-        dib = V.dibujo_vivo(ev, id_=pedido["id"], accion=accion, otro=otro, avisos=avisos)
-        etiqueta = "mejor posición" if mejor else "dibujar"
-        resumen = (f"{etiqueta:<15} {vit} en {lote} · {V.REGIMEN_CORTO[regimen]} → {self._veredicto_c(ev.veredicto)}"
+        return ev, otro, avisos
+
+    @staticmethod
+    def distancia_movida(huella: Any, ev: Evaluacion) -> float:
+        """Cuánto hay entre el centro de la huella dibujada y el de la casa de `ev`."""
+        return Polygon(_puntos(huella, "la huella")).centroid.distance(ev.emplazamiento.huella.centroid)
+
+    def responder(self, ev: Evaluacion, otro: Evaluacion, avisos: list[str], pedido: dict[str, Any], accion: str,
+                  etiqueta: str, *, decorar: V.Decorar | None = None, extra: dict[str, Any] | None = None,
+                  capas_extra: dict[str, tuple[int, int, str]] | None = None) -> Respuesta:
+        """El dibujo de `ev` como respuesta para AutoCAD, con su línea en el registro."""
+        dib = V.dibujo_vivo(ev, id_=pedido["id"], accion=accion, otro=otro, avisos=avisos, decorar=decorar,
+                            extra=extra, capas_extra=capas_extra)
+        v = ev.verificacion
+        resumen = (f"{etiqueta:<15} {v.vit.id} en {v.lote.id} · {V.REGIMEN_CORTO[ev.regimen]} → "
+                   f"{self._veredicto_c(ev.veredicto)}"
                    + _falla(dib)
                    + self._c(f" · {dib.entidades} entidades", "gris"))
-        return Respuesta(dib.programa, self._info(ev, pedido, dib), resumen)
+        info = self._info(ev, pedido, dib)
+        if extra:
+            info.update({k: v for k, v in extra.items() if k != "lineas"})
+        return Respuesta(dib.programa, info, resumen)
+
+    def _dibujar(self, pedido: dict[str, Any], regimen: str, *, mejor: bool = False) -> Respuesta:
+        ev, otro, avisos = self.evaluar_dibujo(pedido, regimen, mejor=mejor)
+        etiqueta = "mejor posición" if mejor else ("dibujar en x, y" if pedido.get("posicion") else "dibujar")
+        return self.responder(ev, otro, avisos, pedido, "mejor" if mejor else "dibujar", etiqueta)
 
     def _mejor(self, pedido: dict[str, Any], regimen: str) -> Respuesta:
         return self._dibujar(pedido, regimen, mejor=True)
@@ -371,7 +501,8 @@ class Puente:
             vit = cands[0][1]
         return vit, lote
 
-    def _verificar(self, pedido: dict[str, Any], regimen: str) -> Respuesta:
+    def evaluar_dibujado(self, pedido: dict[str, Any], regimen: str) -> tuple[Evaluacion, Evaluacion, list[str]]:
+        """La casa y el lote tal como están dibujados en AutoCAD, verificados con `regimen` y con el otro."""
         lote_pts = _puntos(pedido.get("lote_poligono"), "el lote")
         huella_pts = _puntos(pedido.get("huella"), "la huella")
         vit, lote = self._deducir(pedido, lote_pts, huella_pts)
@@ -384,18 +515,33 @@ class Puente:
         ev = verificar_dxf(self.datos, docs[regimen], vit_id=vit, lote_id=lote, regimen=regimen)
         otro = verificar_dxf(self.datos, docs[OTRO[regimen]], vit_id=vit, lote_id=lote, regimen=OTRO[regimen])
         avisos = [str(a) for a in pedido.get("avisos_cad") or []]
+        lo = self.datos.lote(lote)
+        if len(lo.frentes_aristas) > 1 and len(lote_pts) != len(lo.poligono):
+            # los frentes de un lote de esquina se guardan por número de arista: con otra cantidad de vértices
+            # pueden quedar en otras aristas
+            avisos.append(f"El lote es de esquina y quedó con {len(lote_pts)} vértices (tenía {len(lo.poligono)}): "
+                          "sus calles se identifican por número de arista y pueden no calzar. NBLOTE lo redibuja.")
         avisos += [o[len("DXF: "):] for o in ev.emplazamiento.observaciones if o.startswith("DXF: ")]
         if ev.veredicto == "no_cabe":  # ¿cabe en otra posición? Se dice, y cómo llegar ahí
             mejor = evaluar(self.datos, vit, lote, regimen=regimen)
             if isinstance(mejor, Evaluacion) and mejor.veredicto != "no_cabe":
                 avisos.append(f"En otra posición de este lote el motor llega a «{VEREDICTO_TXT[mejor.veredicto]}»: "
                               "NBMEJOR mueve la casa ahí.")
+        return ev, otro, avisos
+
+    def _verificar(self, pedido: dict[str, Any], regimen: str) -> Respuesta:
+        ev, otro, avisos = self.evaluar_dibujado(pedido, regimen)
         dib = V.dibujo_vivo(ev, id_=pedido["id"], accion="verificar", otro=otro, avisos=avisos)
-        resumen = (f"{'verificar':<15} huella dibujada en {lote} · {V.REGIMEN_CORTO[regimen]} → "
+        resumen = (f"{'verificar':<15} huella dibujada en {ev.verificacion.lote.id} · {V.REGIMEN_CORTO[regimen]} → "
                    f"{self._veredicto_c(ev.veredicto)}"
                    + _falla(dib)
                    + self._c(f" · {dib.entidades} entidades", "gris"))
         return Respuesta(dib.programa, self._info(ev, pedido, dib), resumen)
+
+    def _demo(self, pedido: dict[str, Any], regimen: str) -> Respuesta:
+        import demo as D  # junto a este archivo
+
+        return D.atender(self, pedido)
 
     def _leer(self, pedido: dict[str, Any], regimen: str) -> Respuesta:
         huella = pedido.get("huella")
@@ -426,22 +572,44 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--datos", help="carpeta de datos del motor (por omisión cad/data o NEXTBRICK_CAD_DATA)")
     ap.add_argument("--intervalo", type=float, default=0.1, help="segundos entre revisiones de la carpeta")
     ap.add_argument("--una-vez", action="store_true", help="atiende lo pendiente y termina (para pruebas)")
+    ap.add_argument("--puerto", type=int, default=8765, help="puerto del servidor HTTP local para la app (127.0.0.1)")
+    ap.add_argument("--sin-http", action="store_true", help="sin servidor HTTP local (solo archivos)")
+    ap.add_argument("--teclas", action="store_true",
+                    help="modo teclas: escribe NBRUN en AutoCAD cuando la app pide algo (necesita permiso de "
+                         "Accesibilidad; también con NEXTBRICK_AUTOCAD_TECLAS=1)")
     a = ap.parse_args(argv)
     p = Puente(a.carpeta, cargar_datos(a.datos))
     p.preparar()
     if a.una_vez:
         p.una_vuelta()
         return 0
+    import teclas as T
+
     lsp = Path(__file__).resolve().with_name("nextbrick.lsp")
     print(p._c("Puente NextBrick ↔ AutoCAD", "negrita"))
     print(f"  carpeta de intercambio: {p.carpeta}")
     print(f"  datos del motor:        {p.datos.raiz}  ({len(p.datos.vits())} VIT, {len(p.datos.lotes())} lotes)")
-    print(f"  en AutoCAD: APPLOAD → {lsp}  y luego NBDIBUJA")
+    print(f"  en AutoCAD: APPLOAD → {lsp}  y luego NBDIBUJA (o NBDEMO)")
+    servidor = None
+    if not a.sin_http:
+        from servidor_local import iniciar
+
+        try:
+            servidor = iniciar(p, puerto=a.puerto, teclas=a.teclas or T.activado())
+        except OSError as e:
+            print(p._c(f"  app web: no pude abrir el puerto {a.puerto} ({e.strerror or e}). ¿Hay otro puente "
+                       "corriendo? Use --puerto o --sin-http.", "rojo"))
+        else:
+            modo = "teclas (escribe NBRUN en AutoCAD)" if servidor.teclas else "manual (NBRUN o NBESCUCHA en AutoCAD)"
+            print(f"  app web:                http://127.0.0.1:{servidor.server_address[1]}/autocad/estado · modo {modo}")
     print("  Ctrl+C para salir.\n", flush=True)
     try:
         p.bucle(a.intervalo)
     except KeyboardInterrupt:
         print("\nPuente detenido.")
+    finally:
+        if servidor is not None:
+            servidor.shutdown()
     return 0
 
 

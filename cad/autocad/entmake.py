@@ -8,7 +8,8 @@ esté en una carpeta de confianza, y eso sería un cuadro de diálogo por respue
 
 El programa solo llama funciones `nb:` de una lista blanca que define nextbrick.lsp:
 
-    (nb:inicio "<id>")                          borra lo NB-* anterior
+    (nb:inicio "<id>" zona)                     encuadra la zona y borra lo NB-* anterior
+    (nb:superponer "<id>" zona)                 encuadra y borra solo la capa NB-DEMO (la lámina queda)
     (nb:capa "NB-LOTE" 7 50 "descripción")      crea o corrige una capa
     (nb:tabla '((0 . "LTYPE") ...))             tipo de línea o estilo de texto, si falta
     (nb:estilo-cota '((0 . "DIMSTYLE") ...) "NB-TEXTO")
@@ -45,7 +46,7 @@ Par = tuple[int, Any]
 
 # funciones que puede traer una respuesta (nextbrick.lsp evalúa solo estas)
 PERMITIDAS = ("nb:inicio", "nb:capa", "nb:tabla", "nb:estilo-cota", "nb:e", "nb:detalle", "nb:fin", "nb:error",
-              "nb:mensaje")
+              "nb:mensaje", "nb:superponer")
 
 # --------------------------------------------------------------------------- valores AutoLISP
 
@@ -336,6 +337,10 @@ class Programa:
         """Primera forma: `zona` (x0 y0 x1 y1) es lo que ocupará el dibujo, para encuadrarlo antes de tocarlo."""
         z = "nil" if zona is None else "'(" + " ".join(numero_lisp(float(v)) for v in zona) + ")"
         self._forma("nb:inicio", texto_lisp(self.id), z)
+
+    def superponer(self, zona: Sequence[float]) -> None:
+        """Primera forma de un dibujo que va encima de la lámina (NBDEMO): no borra la lámina, solo la capa NB-DEMO."""
+        self._forma("nb:superponer", texto_lisp(self.id), "'(" + " ".join(numero_lisp(float(v)) for v in zona) + ")")
 
     def capa(self, nombre: str, color: int, grosor: int, descripcion: str = "") -> None:
         self._forma("nb:capa", texto_lisp(nombre), numero_lisp(int(color)), numero_lisp(int(grosor)), texto_lisp(descripcion))

@@ -168,6 +168,13 @@ Preguntas que se le pueden hacer a Claude con el servidor conectado:
 5. «¿En qué zonas de los planes cargados cabría el Edificio 5 pisos en un terreno de 800 m² con calle de 12 m?»
 6. «Corre los casos calculados a mano y explícame cualquier diferencia con el motor.»
 
+## AutoCAD (Mac)
+
+El motor también dibuja en el AutoCAD abierto: `uv run python autocad/puente.py` y, en AutoCAD,
+`APPLOAD` → `autocad/nextbrick.lsp`. Para presentar, `NBDEMO` recorre la demo con Enter. La galería
+(`uv run nextbrick-cad demo`) y la app web tienen un botón «Abrir en AutoCAD» que habla con el puente en
+`http://127.0.0.1:8765`. Todo está en [autocad/LEEME.md](autocad/LEEME.md).
+
 ## API para la web
 
 `nextbrick_cad.api.router` es un `APIRouter` de FastAPI sin prefijo; la web lo monta en `/api/cad`:

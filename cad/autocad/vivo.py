@@ -13,9 +13,10 @@ además en renglones `nb:detalle` que el comando NBDETALLE imprime en la línea 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Callable
 
 from ezdxf import bbox
+from ezdxf.document import Drawing
 from nextbrick_cad.dxf import (APPID, CAPA_DETALLE, CAPAS, CAPAS_APAGADAS, caja_lamina, exportar_dxf,
                                lineas_detalle)
 from nextbrick_cad.escena import VEREDICTO_TXT, construir
@@ -51,6 +52,15 @@ def _con_margen(z: tuple[float, float, float, float]) -> list[float]:
     return [round(x0 - m, 3), round(y0 - m, 3), round(x1 + m, 3), round(y1 + m, 3)]
 
 
+def _union(a: tuple[float, ...] | list[float], b: tuple[float, ...] | list[float]) -> tuple[float, float, float, float]:
+    return (min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3]))
+
+
+# Un adorno opcional (la franja de NBDEMO): recibe el documento de la lámina y lo que ocupa la lámina, agrega
+# sus entidades (en capas propias) y devuelve lo que ocupan ellas, para encuadrarlas también.
+Decorar = Callable[[Drawing, tuple[float, float, float, float]], tuple[float, float, float, float] | None]
+
+
 def lineas_veredicto(ev: Evaluacion, otro: Evaluacion | None = None, avisos: list[str] | None = None) -> list[str]:
     """Lo que se imprime en la línea de comandos: el veredicto en una línea y lo que falla debajo."""
     v = ev.verificacion
@@ -76,27 +86,41 @@ def lineas_veredicto(ev: Evaluacion, otro: Evaluacion | None = None, avisos: lis
 
 
 def dibujo_vivo(ev: Evaluacion, *, id_: str, accion: str, otro: Evaluacion | None = None,
-                avisos: list[str] | None = None, extra: dict[str, Any] | None = None) -> Dibujo:
-    """Programa AutoLISP que dibuja `ev` (un régimen) en el dibujo abierto."""
+                avisos: list[str] | None = None, extra: dict[str, Any] | None = None,
+                decorar: Decorar | None = None, capas_extra: dict[str, tuple[int, int, str]] | None = None) -> Dibujo:
+    """Programa AutoLISP que dibuja `ev` (un régimen) en el dibujo abierto.
+
+    `decorar` (opcional) agrega entidades propias al documento antes de traducirlo (la franja de NBDEMO, en
+    sus capas `capas_extra`); el encuadre las incluye, pero la zona que se guarda en el dibujo es la de la
+    lámina sola."""
     esc = construir(ev)
     doc = exportar_dxf(ev, otro=otro, en_vivo=True)
     msp = doc.modelspace()
-    entidades = list(msp)
 
     # lo que ocupará la lámina, con un margen: AutoCAD encuadra esto ANTES de dibujar, para que después
     # no haya más comandos y un solo U deshaga el comando NextBrick entero
-    zona = _con_margen(caja_lamina(doc))
-    detalle_mt = [e for e in entidades if e.dxf.layer.upper() == CAPA_DETALLE]
-    zd = caja_lamina(doc)
+    lamina = caja_lamina(doc)
+    zona = _con_margen(lamina)
+    detalle_mt = [e for e in msp if e.dxf.layer.upper() == CAPA_DETALLE]
+    zd = lamina
     if detalle_mt:
         b = bbox.extents(detalle_mt)  # el MTEXT medido de verdad (con su texto envuelto)
         if b.has_data:
             zd = (min(zd[0], b.extmin.x), min(zd[1], b.extmin.y), max(zd[2], b.extmax.x), max(zd[3], b.extmax.y))
     zona_detalle = _con_margen(zd)
+    encuadre, encuadre_detalle = zona, zona_detalle
+    capas = CAPAS
+    if decorar is not None:
+        adorno = decorar(doc, lamina)
+        capas = {**CAPAS, **(capas_extra or {})}
+        if adorno is not None:
+            encuadre = _con_margen(_union(lamina, adorno))
+            encuadre_detalle = _con_margen(_union(zd, adorno))
+    entidades = list(msp)
 
     prog = E.Programa(id_, f"{accion} · {ev.verificacion.vit.id} en {ev.verificacion.lote.id} · {ev.regimen}")
-    prog.inicio(zona)
-    E.tablas_de(doc, prog, CAPAS, apagadas=CAPAS_APAGADAS)
+    prog.inicio(encuadre)
+    E.tablas_de(doc, prog, capas, apagadas=CAPAS_APAGADAS)
     for e in entidades:
         etiqueta = ETIQUETA_VIVIENDA if e.dxf.layer.upper() == CAPA_HUELLA else None
         alt = E.alternativa_cota(e) if e.dxftype() == "DIMENSION" else None
@@ -117,6 +141,8 @@ def dibujo_vivo(ev: Evaluacion, *, id_: str, accion: str, otro: Evaluacion | Non
         "zona": zona, "zona_detalle": zona_detalle, "entidades": prog.entidades,
         "lineas": lineas,
     }
+    if decorar is not None:
+        info.update(encuadre=encuadre, encuadre_detalle=encuadre_detalle)
     if extra:
         info.update(extra)
     prog.fin(info)
