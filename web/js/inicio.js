@@ -583,11 +583,10 @@ async function pintarDell(id, { l = null, conf = null, aviso = '' } = {}) {
        <p class="rc-nota">Adjudicas tú. La cuadrilla no adjudica ni le escribe a ningún oferente.</p>`;
   v.innerHTML = `<p class="fi-volver"><a href="${esc(urlFicha(id))}">← ${esc(l.obra || l.nombre)}</a></p>
     ${linea(l, l.adjudicada ? 'adjudicacion' : 'recomendacion')}
-    <div class="rc" style="--ac:${dell.color};--af:${dell.fondo}">
+    <div class="rc rc-dos" style="--ac:${dell.color};--af:${dell.fondo}">
       <section class="rc-caja fi-ap" aria-labelledby="rcT">
         ${banda(dell)}
         <div class="rc-c">
-          <div class="fm-cod">Recomendación para quien adjudica</div>
           <h1 id="rcT" tabindex="-1">${esc(os.length ? recomendacion(r) : 'Todavía no hay ofertas para recomendar.')}</h1>
           ${os.length ? `<p class="rv-det">${esc(resumen(r, l.hallazgos || []))}</p>` : ''}
           <div class="rc-crit" role="group" aria-label="Criterio"><span>¿Qué pesa más en esta obra?</span>${PRESETS.map(p =>
@@ -600,7 +599,7 @@ async function pintarDell(id, { l = null, conf = null, aviso = '' } = {}) {
           ${os.length ? `<p class="rc-desc"><a href="${esc(api.cuadro(id, preset))}">Descargar el cuadro comparativo (Excel)</a></p>` : ''}
         </div>
       </section>
-      <section class="rc-caja fi-ap" id="adjudicar" aria-labelledby="rcAdjT">
+      <section class="rc-caja fi-ap rc-lat" id="adjudicar" aria-labelledby="rcAdjT">
         <div class="rc-c"><h2 id="rcAdjT" class="rc-h2">Adjudicación</h2>${adjudicacion}</div>
       </section>
     </div>`;
@@ -623,41 +622,96 @@ async function pintarDell(id, { l = null, conf = null, aviso = '' } = {}) {
   else v.querySelector('h1').focus({ preventScroll: true });
 }
 
-/* ---------- Lote (Cady) ---------- */
+/* ---------- Lote (Cady): el plano, la norma y el DXF en el aspecto nuevo ---------- */
+
+/* A la izquierda la vivienda, el régimen y los lotes ordenados por /inicio; a la derecha, el lote elegido: el veredicto,
+   el plano (planta o 3D), lo que revisó de la norma, los complementos y el DXF. El puente con AutoCAD sigue en la escena. */
+const K = { id: null, l: null, ini: null, vit: null, lote: null, regimen: 'general', vista: 'planta', r: null, error: '' };
+const uf = v => v == null ? 'sin precio' : `${Number(v).toLocaleString('es-CL', { maximumFractionDigits: 2 })} UF`;
 
 async function pintarCady(id) {
   const v = $('#inicio');
   const l = await leerObra(id, v, 'Cady está buscando el lote…');
   if (!l) return;
+  Object.assign(K, { id, l, ini: null, r: null, error: '' });
+  if (l.adjudicada) {
+    try { K.ini = await api.cadInicio(id, presetActual()); } catch (e) { K.error = e?.message || ''; }
+    K.vit = K.ini?.proyecto_tipo?.vit || null;
+    K.lote = K.ini?.lotes?.lote_inicial || K.ini?.lotes?.candidatos?.[0]?.lote || null;
+    if (K.vit && K.lote) await verificarLote();
+  }
+  pintarLote();
+}
+
+async function verificarLote() {
+  K.r = null; K.error = '';
+  try { K.r = await api.verificar(K.vit.id, K.lote, { licitacion: K.id, preset: presetActual() }); }
+  catch (e) { K.error = e?.message || 'No pude revisar ese lote.'; }
+}
+
+function chequeosHTML(g) {
+  const todos = [...(g.chequeos || []), ...(g.condiciones_regimen || [])];
+  const falla = todos.filter(c => c.estado !== 'cumple'), ok = todos.filter(c => c.estado === 'cumple');
+  const fila = c => `<li class="lt-chq ${c.estado === 'cumple' ? 'ok' : 'no'}"><b>${esc(c.titulo)}</b><span>${esc(c.frase || '')}</span>${c.fuente?.texto ? `<small>${c.fuente.url ? `<a href="${esc(c.fuente.url)}" target="_blank" rel="noopener">${esc(c.fuente.texto)}</a>` : esc(c.fuente.texto)}</small>` : ''}</li>`;
+  return `<h2 class="lt-h2">Lo que revisé</h2>
+    ${falla.length ? `<ul class="lt-lista">${falla.map(fila).join('')}</ul>` : '<p class="rc-nota">Todo lo que revisé cumple.</p>'}
+    ${ok.length ? `<details class="lt-det"><summary>${ok.length === 1 ? '1 norma cumple' : `${ok.length} normas cumplen`}</summary><ul class="lt-lista">${ok.map(fila).join('')}</ul></details>` : ''}`;
+}
+
+function complementosHTML(g) {
+  const fichas = g.fichas || [];
+  if (!fichas.length) return '<h2 class="lt-h2">Complementos</h2><p class="rc-nota">El lote no le pide complementos a la vivienda.</p>';
+  const fict = g.precios_ficticios ? ` · ${esc(g.etiqueta_precios || 'precios de ejemplo (ficticios)')}` : '';
+  return `<h2 class="lt-h2">Complementos</h2><ul class="lt-lista">${fichas.map(f => `<li class="lt-chq"><b>${esc(f.titulo)}</b><span>${esc((f.motivo || []).join(' '))}</span><small>desde ${esc(uf(f.costo_minimo_uf))}</small></li>`).join('')}</ul>
+    <p class="rc-nota">Total: ${esc(uf(g.costo_complementos_uf))}${fict}, con la alternativa más barata de cada uno.</p>`;
+}
+
+function pintarLote() {
+  const v = $('#inicio'), l = K.l, id = K.id;
   const cady = CUADRILLA.find(c => c.id === 'cady');
-  let cuerpo;
+  let lado = '', main;
   if (!l.adjudicada) {
-    cuerpo = `<div class="fm-cod">Después de adjudicar</div><h1 tabindex="-1">Espero la adjudicación para poner la vivienda en el lote.</h1>
+    main = `<div class="rc-c"><div class="fm-cod">Después de adjudicar</div><h1 tabindex="-1">Espero la adjudicación para poner la vivienda en el lote.</h1>
       <p class="rv-det">Cuando adjudiques con Dell, tomo la vivienda adjudicada, la pongo en el lote y reviso el plan regulador, la OGUC y la aprobación Minvu. Te muestro el plano y te dejo descargar el DXF.</p>
-      <div class="fm-acc"><a class="fm-si" href="${esc(urlEtapa(id, 'recomendacion'))}#adjudicar">Ir a adjudicar con Dell →</a></div>`;
+      <div class="fm-acc"><a class="fm-si" href="${esc(urlEtapa(id, 'recomendacion'))}#adjudicar">Ir a adjudicar con Dell →</a></div></div>`;
+  } else if (!K.ini) {
+    main = `<div class="rc-c"><h1 tabindex="-1">No pude buscar el lote.</h1><p class="rv-det">${esc(K.error)}</p></div>`;
   } else {
-    let ini = null, error = '';
-    try { ini = await api.cadInicio(id, presetActual()); } catch (e) { error = e?.message || ''; }
-    const vit = ini?.proyecto_tipo?.vit;
-    const cands = (ini?.lotes?.candidatos || []).slice(0, 6);
-    cuerpo = !ini ? `<h1 tabindex="-1">No pude buscar el lote.</h1><p class="rv-det">${esc(error)}</p>`
-      : `<div class="fm-cod">La vivienda en el lote</div>
-        <h1 tabindex="-1">${esc(vit ? `¿Dónde cabe «${vit.nombre}»?` : '¿Dónde cabe la vivienda?')}</h1>
-        ${vit ? `<p class="rv-det">${esc([vit.fabricante, vit.pisos ? `${vit.pisos} pisos` : '', vit.unidades ? `${vit.unidades} unidades` : '', vit.sup_edificada_total_m2 ? `${Math.round(vit.sup_edificada_total_m2)} m² edificados` : ''].filter(Boolean).join(' · '))}${vit.ficticio ? ' · ficticia' : ''}.</p>` : ''}
-        ${ini.lotes?.mensaje ? `<p class="rv-det">${esc(ini.lotes.mensaje)}</p>` : ''}
-        <ol class="rc-rk rc-lotes">${cands.map(c => `<li><span class="rc-p">${esc(c.posicion)}</span>
-            <span class="rc-n"><b>${esc(c.nombre)}</b><small>${esc([c.comuna, c.region_nombre].filter(Boolean).join(' · '))}${c.ficticio ? ' · ficticio' : ''}</small></span>
-            <span class="rc-cabe s-${esc(c.semaforo)}">${esc(cad.CABE[c.semaforo] || c.titular || '')}</span></li>`).join('')}</ol>
-        <div class="fm-acc"><a class="fm-si" href="${esc(url(id, 'ver-cady'))}">Ver el plano y la norma con Cady →</a></div>
-        <p class="rc-nota">En el plano eliges la vivienda, el lote y el régimen, ves la verificación de la norma y descargas el DXF.</p>`;
+    const vit = K.vit, cands = K.ini.lotes?.candidatos || [];
+    lado = `<aside class="rc-caja fi-ap lt-lado" aria-label="Vivienda, régimen y lotes">${banda(cady)}
+      <div class="lt-c">
+        ${vit ? `<p class="lt-vit"><b>${esc(vit.nombre)}</b><small>${esc([vit.fabricante, vit.pisos ? `${vit.pisos} pisos` : '', vit.unidades ? `${vit.unidades} unidades` : '', vit.sup_edificada_total_m2 ? `${Math.round(vit.sup_edificada_total_m2)} m²` : ''].filter(Boolean).join(' · '))}${vit.ficticio ? ' · ficticia' : ''}</small></p>` : ''}
+        <div class="rc-crit" role="group" aria-label="Régimen">${Object.entries(cad.REGIMENES).map(([r, t]) => `<button type="button" data-reg="${esc(r)}" aria-pressed="${r === K.regimen}">${esc(t)}</button>`).join('')}</div>
+        ${K.ini.lotes?.mensaje ? `<p class="rc-nota">${esc(K.ini.lotes.mensaje)}</p>` : ''}
+        <ol class="lt-lotes">${cands.map(c => `<li><button type="button" data-lote="${esc(c.lote)}" aria-pressed="${c.lote === K.lote}">
+          <span class="lt-n"><b>${esc(c.nombre)}</b><small>${esc([c.comuna, c.region_nombre].filter(Boolean).join(' · '))}${c.ficticio ? ' · ficticio' : ''}</small></span>
+          <span class="rc-cabe s-${esc(c.semaforo)}">${esc(cad.CABE[c.semaforo] || '')}</span></button></li>`).join('')}</ol>
+      </div></aside>`;
+    const g = K.r?.[K.regimen];
+    const lic = { licitacion: id, preset: presetActual() };
+    const dxf = g ? api.dxf(vit.id, K.lote, K.regimen, lic) : null;
+    main = !g ? `<div class="rc-c"><h1 tabindex="-1">${esc(K.error ? 'No pude revisar ese lote.' : 'Revisando el lote…')}</h1><p class="rv-det">${esc(K.error)}</p></div>`
+      : `<div class="rc-c">
+        <div class="fm-cod">${esc([g.comuna, g.zona, cad.REGIMENES[K.regimen]].filter(Boolean).join(' · '))}</div>
+        <h1 tabindex="-1">${esc(cad.titular(g, vit))}</h1>
+        ${K.r.veredictos && K.r.veredictos.general !== K.r.veredictos.art_6_2_9 && K.r.comparacion ? `<p class="rv-det">${esc(K.r.comparacion)}</p>` : ''}
+        <figure class="lt-plano">
+          <div class="rc-crit" role="group" aria-label="Vista del plano"><button type="button" data-vista="planta" aria-pressed="${K.vista === 'planta'}">Planta</button><button type="button" data-vista="isometrica" aria-pressed="${K.vista === 'isometrica'}">Vista 3D</button></div>
+          <div class="lt-img"><img src="${esc(api.plano(vit.id, K.lote, K.regimen, K.vista, lic))}" alt="${esc(`${K.vista === 'planta' ? 'Planta' : 'Vista 3D'} de la vivienda en el lote, ${cad.REGIMENES[K.regimen]}`)}" decoding="async"></div>
+        </figure>
+        <div class="fm-acc">${dxf ? `<a class="fm-si" href="${esc(dxf)}" download>Descargar DXF para AutoCAD</a>` : ''}<a class="fm-saltar" href="${esc(url(id, 'ver-cady'))}">Abrir en AutoCAD desde la escena de Cady</a></div>
+        <div class="lt-dos"><div>${chequeosHTML(g)}</div><div>${complementosHTML(g)}</div></div>
+      </div>`;
   }
   v.innerHTML = `<p class="fi-volver"><a href="${esc(urlFicha(id))}">← ${esc(l.obra || l.nombre)}</a></p>
     ${linea(l, 'lote')}
-    <div class="rc" style="--ac:${cady.color};--af:${cady.fondo}">
-      <section class="rc-caja fi-ap">${banda(cady)}<div class="rc-c">${cuerpo}</div></section>
+    <div class="rc ${lado ? 'lt' : ''}" style="--ac:${cady.color};--af:${cady.fondo}">
+      ${lado}<section class="rc-caja fi-ap">${lado ? '' : banda(cady)}${main}</section>
     </div>`;
   document.title = `Lote · ${l.obra || l.nombre} · NextBrick`;
-  v.querySelector('h1')?.focus({ preventScroll: true });
+  v.querySelectorAll('[data-lote]').forEach(b => b.addEventListener('click', async () => { K.lote = b.dataset.lote; K.r = null; pintarLote(); await verificarLote(); pintarLote(); }));
+  v.querySelectorAll('[data-reg]').forEach(b => b.addEventListener('click', () => { K.regimen = b.dataset.reg; pintarLote(); }));
+  v.querySelectorAll('[data-vista]').forEach(b => b.addEventListener('click', () => { K.vista = b.dataset.vista; pintarLote(); }));
 }
 
 /* ---------- la entrada: la llegada de la cuadrilla y un login simple ---------- */

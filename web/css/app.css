@@ -651,12 +651,13 @@ nav.in-linea{display:block;max-width:760px;margin:16px 0 14px;font-size:13px}
 /* Recomendación y lote: cajas con el aspecto de la ficha */
 .rc{display:grid;gap:18px;max-width:980px}
 .rc-caja{overflow:visible}
-.rc-caja header.rc-banda{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--af);border-bottom:2px solid var(--ac);border-radius:16px 16px 0 0}
+.rc-caja header.rc-banda{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--af);border-bottom:2px solid var(--ac);border-radius:16px 16px 0 0}
 .rc-banda div{flex:1}
-.rc-banda h2{font-family:var(--titulo);font-weight:800;font-size:18px}
+.rc-banda h2{font-family:var(--titulo);font-weight:800;font-size:16px}
+.rc-banda .fi-mono svg{width:30px;height:30px}
 .rc-banda p{font-size:13px;color:var(--suave)}
-.rc-c{padding:20px 26px 24px;display:grid;gap:12px}
-.rc-c h1{font-family:var(--titulo);font-weight:800;font-size:clamp(22px,2.4vw,30px);letter-spacing:-.02em;line-height:1.2;max-width:34ch;outline:none}
+.rc-c{padding:14px 20px 18px;display:grid;gap:10px;align-content:start}
+.rc-c h1{font-family:var(--titulo);font-weight:800;font-size:clamp(18px,1.7vw,22px);letter-spacing:-.02em;line-height:1.25;max-width:40ch;outline:none}
 .rc-h2{font-family:var(--titulo);font-weight:800;font-size:22px;letter-spacing:-.01em}
 .rc-crit{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;font-weight:600}
 .rc-crit span{margin-right:4px}
@@ -664,15 +665,15 @@ nav.in-linea{display:block;max-width:760px;margin:16px 0 14px;font-size:13px}
 .rc-crit button[aria-pressed=true]{background:var(--tinta);border-color:var(--tinta);color:#fff}
 .rc-crit button:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
 .rc-rk{list-style:none;padding:0;margin:4px 0 0;display:grid}
-.rc-rk li{display:grid;grid-template-columns:32px minmax(0,1fr) auto 48px;gap:12px;align-items:baseline;padding:12px 4px;border-top:1px solid #EEEEEA}
+.rc-rk li{display:grid;grid-template-columns:24px minmax(0,1fr) auto 40px;gap:10px;align-items:baseline;padding:7px 4px;border-top:1px solid #EEEEEA}
 .rc-rk li.uno{background:var(--af);border-radius:10px;border-top-color:transparent;padding-left:10px;padding-right:10px}
-.rc-p{font-family:var(--titulo);font-weight:800;font-size:20px}
+.rc-p{font-family:var(--titulo);font-weight:800;font-size:16px}
 .rc-n{display:grid;gap:2px}
-.rc-n b{font-size:16.5px}
-.rc-n small{font-size:13px;color:var(--suave)}
-.rc-m{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;display:grid}
+.rc-n b{font-size:15px}
+.rc-n small{font-size:12.5px;color:var(--suave)}
+.rc-m{text-align:right;font-weight:600;font-size:14.5px;font-variant-numeric:tabular-nums;display:grid}
 .rc-m s{font-size:12.5px;color:var(--suave);font-weight:400}
-.rc-pt{font-family:var(--titulo);font-weight:800;font-size:22px;text-align:right}
+.rc-pt{font-family:var(--titulo);font-weight:800;font-size:17px;text-align:right}
 .rc-nota{font-size:13px;color:var(--suave)}
 .rc-desc a{font-weight:600;color:var(--tinta);font-size:14px}
 .rc-adj{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -685,3 +686,34 @@ nav.in-linea{display:block;max-width:760px;margin:16px 0 14px;font-size:13px}
 .rc-cabe{font-size:13px;font-weight:700;border-radius:999px;padding:4px 12px;background:#EEEEEA;white-space:nowrap}
 .rc-cabe.s-verde{background:#DDF3E6;color:#0E6B3E}.rc-cabe.s-amarillo{background:#FFF1C9;color:#7A5600}.rc-cabe.s-rojo{background:#FBE0DC;color:#9E1F14}
 @media (max-width:760px){.in-linea{font-size:11.5px}.rc-c{padding:16px}.rc-rk li{grid-template-columns:26px minmax(0,1fr) 40px}.rc-m{grid-column:2;text-align:left}.rc-pt{grid-row:1;grid-column:3}.rc-adj select{min-width:0;width:100%}}
+
+/* Recomendación al lado de la adjudicación; lote con su lista al lado del plano */
+.rc{max-width:none}
+.rc-dos{grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);align-items:start}
+.rc .rv-det{font-size:15px}
+.rc-crit button{padding:5px 12px;font-size:13.5px}
+.rc-crit{font-size:13.5px}
+.rc-lat .rc-adj select{min-width:0;width:100%}
+.rc-lat .rc-adj .fm-si{width:100%}
+.rc-lat .conf-adj{max-width:none}
+.rc-h2{font-size:18px}
+.lt{grid-template-columns:minmax(280px,360px) minmax(0,1fr);align-items:start}
+.lt-c{padding:12px 14px 14px;display:grid;gap:10px}
+.lt-vit{display:grid;gap:2px}.lt-vit b{font-size:15px}.lt-vit small{font-size:12.5px;color:var(--suave)}
+.lt-lotes{list-style:none;padding:0;margin:0;display:grid;gap:4px}
+.lt-lotes button{width:100%;display:flex;gap:10px;align-items:center;justify-content:space-between;text-align:left;font:inherit;border:0;background:none;padding:8px 10px;border-radius:10px;cursor:pointer;color:inherit}
+.lt-lotes button:hover{background:#F4F4F1}
+.lt-lotes button[aria-pressed=true]{background:var(--af);box-shadow:inset 3px 0 0 var(--ac)}
+.lt-lotes button:focus-visible{outline:3px solid var(--tinta);outline-offset:0}
+.lt-n{display:grid;gap:1px;min-width:0}.lt-n b{font-size:14px;font-weight:600}.lt-n small{font-size:12px;color:var(--suave)}
+.lt-plano{margin:0;display:grid;gap:8px}
+.lt-img{border:1px solid #E4E4E0;border-radius:12px;background:#FAFAF8;overflow:auto;max-height:58vh;display:grid;place-items:center}
+.lt-img img{max-width:100%;height:auto;display:block}
+.lt-dos{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:6px}
+.lt-h2{font-family:var(--titulo);font-weight:800;font-size:16px;margin-bottom:6px}
+.lt-lista{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.lt-chq{display:grid;gap:2px;padding-left:12px;border-left:3px solid #D6D6D0;font-size:13.5px}
+.lt-chq.no{border-left-color:#B3261E}.lt-chq.ok{border-left-color:#1E8E5A}
+.lt-chq small{font-size:12px;color:var(--suave)}.lt-chq small a{color:inherit}
+.lt-det summary{cursor:pointer;font-size:13.5px;font-weight:600;margin:8px 0}
+@media (max-width:960px){.rc-dos,.lt,.lt-dos{grid-template-columns:1fr}}
