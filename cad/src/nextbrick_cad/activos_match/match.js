@@ -236,7 +236,7 @@
     Sel.opciones([['', 'Todas las comunas'], ...comunas.map(c => [c, c])]);
   }
   function pintarLotes() {
-    const q = norm($('#buscar').value), com = Sel.valor(), reales = $('#f-reales').getAttribute('aria-pressed') === 'true';
+    const q = norm(($('#buscar') || {}).value || ''), com = Sel.valor(), reales = ($('#f-reales') || {getAttribute: () => null}).getAttribute('aria-pressed') === 'true';
     const grupos = {real_minvu: 'Polígonos de proyectos Minvu (geoide) · sitios de conjuntos', real_osm: 'Sitios mapeados en OpenStreetMap', real: 'Lotes reales', ficticio: 'Lotes ficticios (casos de enseñanza)'};
     let ultimo = null, n = 0;
     const h = [];
@@ -254,8 +254,8 @@
       }).join('');
       h.push(`<li><button type="button" class="lote-btn" data-lote="${esc(id)}" aria-current="${id === S.lote}">` +
         `<span class="nom" title="${esc(L.nombre)}">${esc(nombreCorto(L))}</span><span class="luces">${luces}</span>` +
-        `<span class="sub">${badge(L)}${L.conjunto ? ' <span class="badge b-conjunto">conjunto</span>' : ''}</span>` +
-        `<span class="sub">${esc(L.comuna)} · zona ${esc(L.zona)} · ${num(L.area, 0)} m²</span></button></li>`);
+        // Solo el nombre: tipo, comuna, zona y superficie salen arriba al elegirlo (pedido de Gaba).
+        `</button></li>`);
       n++;
     }
     $('#lotes').innerHTML = h.join('') || '<li class="vacio">Ningún lote con ese filtro.</li>';
@@ -435,21 +435,26 @@
       (obs.length ? `<details class="seccion cumplen"><summary>Observaciones del motor (${obs.length})</summary><ul class="obs">${obs.map(o => `<li>${esc(o)}</li>`).join('')}</ul></details>` : '') +
       (L.observaciones && L.observaciones.length ? `<details class="seccion cumplen"><summary>Sobre este sitio (cómo se cargó y validó)</summary><ul class="obs">${L.observaciones.map(o => `<li>${esc(o)}</li>`).join('')}</ul></details>` : '');
   }
-  function notaSitio(L) {
-    const out = [];
+  function notaSitio(L, N) {
+    const out = []; let tit = '';
+    if (N && N.t) out.push(`<b>${esc(REG_TXT[S.reg])}</b>: ${esc(N.t)}`);
     if (L.conjunto) {
       const c = L.caso || {};
       const res = c.tipo ? {construido_y_recepcionado: 'construido y recepcionado', recepcionado: 'recepcionado', terminado: 'terminado', en_ejecucion: 'en ejecución'}[c.tipo] || c.tipo : '';
       const anios = [c.anio_permiso_edificacion ? 'permiso ' + c.anio_permiso_edificacion : '', c.anio_recepcion_final ? 'recepción ' + c.anio_recepcion_final : ''].filter(Boolean).join(', ');
-      out.push(`<b>Sitio de un conjunto completo, no un lote individual</b>: el motor prueba una sola casa en todo el sitio. ` +
+      tit = 'Sitio de un conjunto completo, no un lote individual';
+      out.push(`El motor prueba una sola casa en todo el sitio. ` +
         `Lo que pasó de verdad: ${esc(c.n_viviendas || '?')} viviendas, ${esc(res)}${anios ? ' (' + esc(anios) + ')' : ''}` +
         (c.fuente && c.fuente.url ? ` · <a href="${esc(c.fuente.url)}" target="_blank" rel="noopener">fuente Minvu</a>` : '') + '.');
       const zs = (L.zonas_que_toca || []);
       if (zs.length > 1 || (zs[0] && zs[0].pct < 99)) out.push(`El sitio toca ${zs.map(z => esc(z.zona) + ' ' + num(z.pct, 1) + ' %').join(', ')}: el motor aplica ${esc(L.zona)} a todo el sitio; si mueve la casa, cuide que quede en ${esc(L.zona)}.`);
     } else if (L.ficticio) {
-      out.push(`<b>Lote ficticio</b> (caso de enseñanza): ${esc(L.nota || '')}`);
+      tit = 'Lote ficticio';
+      out.push(`Caso de enseñanza: ${esc(L.nota || '')}`);
     }
-    return out.length ? `<p class="nota-sitio">${out.join('<br>')}</p>` : '';
+    // Colapsable a pedido de Gaba: el título a la vista, el detalle al abrir.
+    if (!tit) tit = `Por qué: ${REG_TXT[S.reg]}`;
+    return out.length ? `<details class="nota-sitio"${S.notaAbierta ? ' open' : ''}><summary><b>${esc(tit)}</b></summary><p>${out.join('<br>')}</p></details>` : '';
   }
   function posicionEnPalabras(L, e) {
     // movida a mano: distancia a la línea de la calle (el frente), al deslinde de la izquierda y giro respecto del frente
@@ -467,20 +472,24 @@
     const N = S.res[CLAVE[S.reg]];
     const ver = (DEMO ? ['general'] : REG).map(reg => {
       const r = S.res[CLAVE[reg]];
+      // Solo la norma y el veredicto: el porqué va en el colapsable de abajo, según la tarjeta elegida (pedido de Gaba).
       return `<button type="button" class="ver s-${SEM(r.v)}" data-reg="${reg}" aria-pressed="${reg === S.reg}"><span class="reg">${REG_TXT[reg]}</span>` +
-        `<span class="vtxt">${esc(VTXT(r.v))}</span><span class="tit">${esc(r.t || '')}</span></button>`;
+        `<span class="vtxt">${esc(VTXT(r.v))}</span></button>`;
     }).join('');
     const ancho = L.ancho_calle ? `calle de ${num(L.ancho_calle, 1)} m${L.origen.tipo === 'real_minvu' ? ' (estimado)' : ''}` : 'ancho de calle sin dato';
     const movido = S.pos ? posicionEnPalabras(L, N.e) : 'la casa está donde la ubica el motor';
-    $('#det').innerHTML =
-      `<header class="det-cab"><h2 id="t-det">${esc(nombreCorto(L))}</h2>` +
-      `<p class="sub">${esc(L.comuna)} · zona ${esc(L.zona)} · ${num(L.area, 1)} m² · ${esc(ancho)}</p>` +
-      `<p class="marcas">${badge(L)}${L.conjunto ? '<span class="badge b-conjunto">sitio de un conjunto</span>' : ''}` +
+    // El nombre del lote va en el título grande de la página (pedido de Gaba); aquí queda solo para lectores de pantalla.
+    $('#t-pag').textContent = nombreCorto(L);
+    // Y bajo el título, los datos del lote en vez de la bajada (pedido de Gaba).
+    $('#bajada').textContent = `${L.comuna} · zona ${L.zona} · ${num(L.area, 1)} m² · ${ancho}`;
+    $('#cab-marcas').innerHTML = `${badge(L)}${L.conjunto ? '<span class="badge b-conjunto">sitio de un conjunto</span>' : ''}` +
       `${L.suelo_ficticio || L.sanitario_ficticio ? '<span class="badge b-ficticio">suelo y agua de ejemplo</span>' : ''}` +
-      `${L.origen.url ? `<a class="badge" href="${esc(L.origen.url)}" target="_blank" rel="noopener">fuente del lote</a>` : ''}</p>` +
-      notaSitio(L) + `</header>` +
+      `${L.origen.url ? `<a class="badge" href="${esc(L.origen.url)}" target="_blank" rel="noopener">fuente del lote</a>` : ''}`;
+    $('#det').innerHTML =
+      `<header class="det-cab"><h2 id="t-det" class="solo-lector">${esc(nombreCorto(L))}</h2>` +
+      `</header>` +
       `<div class="veredictos">${ver}</div>` +
-      (S.res.c && !DEMO ? `<p class="comparacion">${esc(S.res.c)}</p>` : '') +
+      notaSitio(L, N) +
       `<div class="zona-grande"><div class="vistas"><div class="vistas-barra">` +
       `<button type="button" class="tab" data-vista="planta" aria-pressed="${S.vista === 'planta'}">Planta</button>` +
       `<button type="button" class="tab" data-vista="3d" aria-pressed="${S.vista === '3d'}">3D</button>` +
@@ -859,6 +868,7 @@
   }
 
   // ------------------------------------------------------------------ eventos
+  document.addEventListener('toggle', ev => { if (ev.target.classList && ev.target.classList.contains('nota-sitio')) S.notaAbierta = ev.target.open; }, true);
   document.addEventListener('click', ev => {
     const t = ev.target.closest('button, a');
     if (!t) return;
@@ -909,7 +919,7 @@
     const j = ev.key === 'Home' ? 0 : ev.key === 'End' ? ps.length - 1 : ['ArrowLeft', 'ArrowUp'].includes(ev.key) ? Math.max(0, i - 1) : Math.min(ps.length - 1, i + 1);
     elegirPaso(ps[j], true);
   });
-  $('#buscar').addEventListener('input', pintarLotes);
+  if ($('#buscar')) $('#buscar').addEventListener('input', pintarLotes);
   $('#a-galeria').href = D.galeria;
   $('#a-recorrido').href = D.recorrido;
   {

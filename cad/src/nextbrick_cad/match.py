@@ -314,7 +314,8 @@ PLANTILLA = """<!DOCTYPE html>
   @@CADY@@
   <div><p class="kicker"><b>Cady</b> · Dibuja y verifica el lote</p>
   <h1 id="t-pag">Pruebo la casa en cada lote.</h1>
-  <p class="bajada">Elige una vivienda y un lote: te digo si cabe con la norma general y con el art. 6.2.9, y qué le falta. Si quieres, la muevo.</p>
+  <p class="bajada" id="bajada">Elige una vivienda y un lote: te digo si cabe con la norma general y con el art. 6.2.9, y qué le falta. Si quieres, la muevo.</p>
+  <p class="marcas" id="cab-marcas"></p>
   <p class="licitacion" id="licitacion" hidden></p></div>
 </section>
 <main class="cols">
@@ -326,13 +327,11 @@ PLANTILLA = """<!DOCTYPE html>
   <section class="col col-lotes" aria-labelledby="t-lotes">
     <h2 id="t-lotes" class="col-t">Los lotes <span id="n-lotes" class="suave"></span></h2>
     <div class="filtros">
-      <div class="buscar" role="search"><input id="buscar" type="search" placeholder="Buscar comuna, zona o nombre…" aria-label="Buscar lote" autocomplete="off" spellcheck="false"></div>
       <div class="filtros-fila">
         <div class="sel" id="sel-comuna">
           <button type="button" class="sel-btn" id="f-comuna" data-valor="" aria-haspopup="listbox" aria-expanded="false" aria-controls="f-comuna-lista" aria-label="Comuna: todas las comunas"><span>Todas las comunas</span></button>
           <ul class="sel-lista" id="f-comuna-lista" role="listbox" aria-label="Comuna" tabindex="-1" hidden></ul>
         </div>
-        <button type="button" class="pil interr" id="f-reales" aria-pressed="false" title="Solo lotes reales: sin los ficticios">Solo reales</button>
       </div>
       <p class="leyenda-luces"><span><i class="luz s-verde"></i>cabe</span><span><i class="luz s-amarillo"></i>con complementos</span><span><i class="luz s-azul"></i>por confirmar</span><span><i class="luz s-gris"></i>faltan datos</span><span><i class="luz s-rojo"></i>no cabe</span></p>
     </div>
