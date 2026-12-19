@@ -8,8 +8,9 @@ import { limpio } from './subir.js';
 import { cuando } from './registro.js';
 
 const MAX_OFERENTE = 80;   // subida.MAX_LARGO_OFERENTE
-/* Los que esperan a la persona (ingesta_correo.ASIGNABLES): guardan sus adjuntos hasta que se asignan. */
-export const esperando = c => c.estado === 'sin_licitacion' || c.estado === 'error';
+/* Los que esperan a la persona (ingesta_correo.ASIGNABLES): guardan sus adjuntos hasta que se asignan. por_clasificar:
+   no se supo si era cotización o licitación (o parece licitación sin [NB:nueva]). */
+export const esperando = c => c.estado === 'sin_licitacion' || c.estado === 'por_clasificar' || c.estado === 'error';
 /* Primero los que esperan a la persona; dentro de cada grupo, como los manda la API (lo más reciente primero). */
 const ordenados = cs => [...cs.filter(esperando), ...cs.filter(c => !esperando(c))];
 

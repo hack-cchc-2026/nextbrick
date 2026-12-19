@@ -122,15 +122,39 @@ function avisos(l) {
   return a.length ? `<ul class="in-avisos">${a.join('')}</ul>` : '';
 }
 
-/* Una obra es una fila, como el ranking de Dell: el número de lo que espera, la obra (nombre, lugar, cifras, etapa y
-   avisos), quién te espera y las acciones. Las columnas son de la lista (subgrid): calzan entre obras aunque los textos
-   cambien de largo. Una acción principal (la píldora negra) y debajo, siempre en el mismo lugar, las secundarias. */
+/* De dónde llegaron las cotizaciones (cotizaciones_por_origen: {correo: 2, web: 3}): [[n, «por correo»], …] en un orden
+   fijo. null si el backend no lo trae (anterior al campo): entonces no se dice nada. */
+const ORIGENES = { correo: () => 'por correo', web: n => n === 1 ? 'subida' : 'subidas', api: () => 'por API', ejemplo: () => 'de ejemplo' };
+function origenes(l) {
+  const o = l.cotizaciones_por_origen;
+  if (!o || typeof o !== 'object') return null;
+  const claves = [...Object.keys(ORIGENES), ...Object.keys(o).filter(k => !ORIGENES[k])];
+  return claves.filter(k => o[k] > 0).map(k => [o[k], ORIGENES[k] ? ORIGENES[k](o[k]) : `por ${k}`]);
+}
+/* «5 cotizaciones de ejemplo» si llegaron todas por el mismo lado; «5 cotizaciones: 2 por correo, 3 subidas» si no. */
+function cotizacionesTxt(l) {
+  const n = l.n_cotizaciones || 0, base = `${n} ${n === 1 ? 'cotización' : 'cotizaciones'}`, os = n ? origenes(l) : null;
+  if (!os?.length) return base;
+  return os.length === 1 ? `${base} ${os[0][1]}` : `${base}: ${os.map(([k, t]) => `${k} ${t}`).join(', ')}`;
+}
+/* La primera columna de la fila: de dónde llegaron sus cotizaciones, una línea por origen. Sin el campo (backend
+   anterior), el número de pendientes como antes; los pendientes siguen en la píldora y en los monos. */
+function origenFila(l) {
+  const os = origenes(l);
+  if (!os) return `<p class="in-num${l.pendientes ? '' : ' cero'}" aria-label="${l.pendientes} ${l.pendientes === 1 ? 'pendiente' : 'pendientes'}">${l.pendientes}</p>`;
+  if (!os.length) return '<p class="in-origen cero" aria-label="Sin cotizaciones">—</p>';
+  return `<ul class="in-origen" aria-label="De dónde llegaron sus cotizaciones">${os.map(([k, t]) => `<li><b>${k}</b> ${esc(t)}</li>`).join('')}</ul>`;
+}
+
+/* Una obra es una fila, como el ranking de Dell: de dónde llegaron sus cotizaciones, la obra (nombre, lugar, cifras,
+   etapa y avisos), quién te espera y las acciones. Las columnas son de la lista (subgrid): calzan entre obras aunque los
+   textos cambien de largo. Una acción principal (la píldora negra) y debajo, siempre en el mismo lugar, las secundarias. */
 function fila(l, i) {
   const titulo = l.obra || l.nombre;
   const sub = [l.obra ? (l.especialidad || l.nombre) : '', l.comuna, REGIONES[l.region] === l.comuna ? '' : region(l.region)].filter(Boolean).join(' · ');
   const principal = l.adjudicada ? 'Ver el lote con Cady' : l.pendientes ? `Revisar ${l.pendientes} ${l.pendientes === 1 ? 'pendiente' : 'pendientes'}` : !l.n_cotizaciones ? 'Sumar la primera cotización' : 'Ver la recomendación';
   return `<li class="in-obra" style="--i:${i}" aria-labelledby="in-${esc(l.id)}" data-obra="${esc(l.id)}">
-    <p class="in-num${l.pendientes ? '' : ' cero'}" aria-label="${l.pendientes} ${l.pendientes === 1 ? 'pendiente' : 'pendientes'}">${l.pendientes}</p>
+    ${origenFila(l)}
     <div class="in-que">
       <h2 id="in-${esc(l.id)}"><a class="in-tit" href="${esc(urlFicha(l.id))}">${esc(titulo)}</a></h2>
       <p class="in-lugar" title="${esc(sub)}"><span>${esc(sub)}</span>${l.ficticio ? '<span class="in-fict">ficticia</span>' : ''}</p>
@@ -404,7 +428,7 @@ async function pintarFicha(id) {
   const l = await leer(base);
   const sub = [l.obra ? (l.especialidad || l.nombre) : '', l.comuna, REGIONES[l.region] === l.comuna ? '' : region(l.region)].filter(Boolean).join(' · ');
   const datos = [
-    plural(l.n_cotizaciones || 0, 'cotización', 'cotizaciones'),
+    cotizacionesTxt(l),
     l.pendientes ? plural(l.pendientes, 'decisión te espera', 'decisiones te esperan') : 'nada pendiente',
     l.estado === 'abierta' && l.dias_para_cierre != null ? (l.dias_para_cierre <= 0 ? 'cierra hoy' : `cierra en ${plural(l.dias_para_cierre, 'día', 'días')}`) : '',
     l.invitados_pendientes > 0 && !l.adjudicada ? `${plural(l.invitados_pendientes, 'cotización', 'cotizaciones')} por llegar` : '',

@@ -574,7 +574,8 @@ async function invitadoMock(id, iid) {
 const mock = {
   async licitaciones() {
     const { id, nombre, obra, region, comuna, ficticio, n_cotizaciones } = await leer('licitacion');
-    return [{ id, nombre, obra, region, comuna, ficticio, n_cotizaciones, adjudicada: !!estado.adjudicacion[id], demo: true, ...await cicloMock(id) }];
+    return [{ id, nombre, obra, region, comuna, ficticio, n_cotizaciones, adjudicada: !!estado.adjudicacion[id], demo: true, origen: 'ejemplo',
+      cotizaciones_por_origen: n_cotizaciones ? { ejemplo: n_cotizaciones } : {}, ...await cicloMock(id) }];
   },
   async getLicitacion(id) {
     const l = await licitacionMock(id);

@@ -882,6 +882,18 @@ nav.in-linea{display:block;max-width:760px;margin:16px 0 14px;font-size:13px}
 .logo circle[r="2.1"][fill="#101014"]{animation:logo-ojos 5s ease-in-out infinite}
 @keyframes logo-ojos{0%,12%{transform:translateX(0)}30%,48%{transform:translateX(-2.6px)}66%,88%{transform:translateX(.5px)}100%{transform:translateX(0)}}
 @media (prefers-reduced-motion:reduce){.logo circle[r="2.1"]{animation:none}}
+/* ---------- De dónde llegaron las cotizaciones (inicio.js): la primera columna de cada obra en «Tus obras» ---------- */
+.in-obra>.in-origen{grid-column:1}
+.in-origen{list-style:none;margin:0;padding:0;display:grid;gap:1px;font-size:12.5px;line-height:1.25;color:var(--suave);white-space:nowrap}
+.in-origen b{font-family:var(--titulo);font-weight:800;font-size:16px;letter-spacing:-.02em;color:var(--tinta);font-variant-numeric:tabular-nums;margin-right:2px}
+.in-origen.cero{font-family:var(--titulo);font-weight:800;font-size:16px;color:#B8B8BE}
+/* Teléfono: el número arriba y lo que es debajo, angosto como el número de antes; las acciones bajan de línea. */
+@media (max-width:640px){
+  .in-origen{white-space:normal;max-width:62px;gap:6px;font-size:11.5px;line-height:1.15}
+  .in-origen b{display:block;font-size:18px;margin:0}
+  .inicio .in-obra .in-acc{flex-wrap:wrap}
+  .inicio .in-que{grid-template-columns:minmax(0,1fr)}
+}
 /* «Reiniciar demo»: una acción secundaria, como «Ver la obra»; en la ficha, a la derecha de «← Tus obras». */
 .in-reini{border:0;background:none;padding:0;font:inherit;color:var(--suave);white-space:nowrap;text-decoration:underline;text-decoration-color:var(--linea);text-underline-offset:3px;cursor:pointer}
 .in-reini:hover{color:var(--tinta);text-decoration-color:currentColor}

@@ -475,6 +475,9 @@ const cosas = n => `${num(n)} ${n === 1 ? 'cosa' : 'cosas'}`;
    personas: va tal cual. */
 export function correoTxt(c, lic) {
   const X = deQuien(c), para = lic ? ` para ${lic}` : '';
+  // un correo con [NB:nueva] crea la licitación con su itemizado (correo.md): se dice eso, no «llegó la cotización»
+  if (c.estado === 'procesado' && c.licitacion_creada)
+    return { texto: `Este correo de ${X} creó la licitación ${lic || c.licitacion_id || 'nueva'}.`, nota: c.asunto ? `«${c.asunto}»` : '' };
   if (c.estado === 'procesado') {
     const cs = (c.adjuntos || []).filter(a => a.estado === 'cargado');
     const p = cs.reduce((s, a) => s + (a.partidas_leidas || 0), 0), n = cs.reduce((s, a) => s + (a.hallazgos_nuevos || 0), 0);
@@ -490,6 +493,12 @@ export function correoTxt(c, lic) {
     const archivos = (c.adjuntos || []).filter(a => a.estado === 'pendiente').map(a => a.nombre);
     return { texto: `No supe a qué licitación va este correo de ${X}.`,
       nota: [c.asunto ? `«${c.asunto}»` : 'Sin asunto', lista(archivos)].filter(Boolean).join(' · ') };
+  }
+  if (c.estado === 'por_clasificar') {
+    const nota = [c.asunto ? `«${c.asunto}»` : 'Sin asunto', conPunto(c.motivo)].filter(Boolean).join(' · ');
+    return c.clasificacion?.etiqueta === 'licitacion'
+      ? { texto: `Este correo de ${X} parece una licitación nueva, no una cotización.`, nota }
+      : { texto: `No supe si este correo de ${X} trae una cotización.`, nota };
   }
   if (c.estado === 'error') return { texto: `Llegó un correo de ${X}${para}, pero no pude leer la cotización.`, nota: conPunto(c.motivo) };
   if (c.estado === 'sin_adjunto') return { texto: `Llegó un correo de ${X} sin la cotización adjunta.`, nota: conPunto(c.motivo) };
