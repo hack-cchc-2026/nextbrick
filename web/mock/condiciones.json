@@ -1,0 +1,421 @@
+{
+ "licitacion": "mirador-sanitarias",
+ "plazo_estudio_dias": 120,
+ "adjudicacion_probable": "2027-01-08",
+ "umbrales": {
+  "validez_minima_dias": 15,
+  "anticipo_maximo_pct": 20.0
+ },
+ "oferentes": [
+  {
+   "oferente": "Sanitaria Cordillera",
+   "oferente_corto": "Cordillera",
+   "leidas": true,
+   "plazo_dias": {
+    "valor": 110,
+    "texto": "Plazo de ejecución: 110 días corridos desde la entrega de terreno.",
+    "fuente": {
+     "archivo": "COT-SC-2026-118.xlsx",
+     "hoja": "Cotización",
+     "fila": 20
+    }
+   },
+   "validez": {
+    "dias": 45,
+    "vence_el": "2027-01-29",
+    "texto": "Validez de la oferta: 45 días.",
+    "fuente": {
+     "archivo": "COT-SC-2026-118.xlsx",
+     "hoja": "Cotización",
+     "fila": 21
+    }
+   },
+   "forma_pago": {
+    "valor": "estados de pago mensuales contra avance, a 30 días",
+    "texto": "Forma de pago: estados de pago mensuales contra avance, a 30 días.",
+    "fuente": {
+     "archivo": "COT-SC-2026-118.xlsx",
+     "hoja": "Cotización",
+     "fila": 22
+    }
+   },
+   "anticipo_pct": {
+    "valor": 10.0,
+    "texto": "Anticipo 10% contra boleta de garantía por el mismo monto.",
+    "fuente": {
+     "archivo": "COT-SC-2026-118.xlsx",
+     "hoja": "Cotización",
+     "fila": 23
+    }
+   },
+   "retencion_pct": {
+    "valor": 5.0,
+    "texto": "Retención 5% hasta la recepción provisoria.",
+    "fuente": {
+     "archivo": "COT-SC-2026-118.xlsx",
+     "hoja": "Cotización",
+     "fila": 24
+    }
+   },
+   "garantia_pct": {
+    "valor": 5.0,
+    "texto": "Boleta de garantía de fiel cumplimiento 5% del contrato.",
+    "fuente": {
+     "archivo": "COT-SC-2026-118.xlsx",
+     "hoja": "Cotización",
+     "fila": 25
+    }
+   },
+   "reajuste": {
+    "valor": "UF",
+    "texto": "Valores en UF, reajuste según UF a la fecha de cada estado de pago.",
+    "fuente": {
+     "archivo": "COT-SC-2026-118.xlsx",
+     "hoja": "Cotización",
+     "fila": 26
+    }
+   },
+   "iva_incluido": {
+    "valor": false,
+    "texto": "Valores netos, más IVA.",
+    "fuente": {
+     "archivo": "COT-SC-2026-118.xlsx",
+     "hoja": "Cotización",
+     "fila": 27
+    }
+   },
+   "exclusiones": [],
+   "exclusiones_texto": [],
+   "interpretado_por": null,
+   "hallazgos": []
+  },
+  {
+   "oferente": "Hidro Norte",
+   "oferente_corto": "Hidro Norte",
+   "leidas": true,
+   "plazo_dias": {
+    "valor": 120,
+    "texto": "Plazo de ejecución: 120 días corridos.",
+    "fuente": {
+     "archivo": "HN-2291.csv",
+     "hoja": null,
+     "fila": 21
+    }
+   },
+   "validez": {
+    "dias": 30,
+    "vence_el": "2027-01-14",
+    "texto": "Validez de la oferta: 30 días.",
+    "fuente": {
+     "archivo": "HN-2291.csv",
+     "hoja": null,
+     "fila": 22
+    }
+   },
+   "forma_pago": {
+    "valor": "estados de pago quincenales contra avance",
+    "texto": "Forma de pago: estados de pago quincenales contra avance.",
+    "fuente": {
+     "archivo": "HN-2291.csv",
+     "hoja": null,
+     "fila": 23
+    }
+   },
+   "anticipo_pct": {
+    "valor": 0.0,
+    "texto": "Sin anticipo.",
+    "fuente": {
+     "archivo": "HN-2291.csv",
+     "hoja": null,
+     "fila": 24
+    }
+   },
+   "retencion_pct": null,
+   "garantia_pct": null,
+   "reajuste": {
+    "valor": "ninguno",
+    "texto": "Precios fijos en pesos, sin reajuste.",
+    "fuente": {
+     "archivo": "HN-2291.csv",
+     "hoja": null,
+     "fila": 25
+    }
+   },
+   "iva_incluido": {
+    "valor": false,
+    "texto": "Valores no incluyen IVA.",
+    "fuente": {
+     "archivo": "HN-2291.csv",
+     "hoja": null,
+     "fila": 26
+    }
+   },
+   "exclusiones": [],
+   "exclusiones_texto": [],
+   "interpretado_por": null,
+   "hallazgos": []
+  },
+  {
+   "oferente": "Redes del Pacífico",
+   "oferente_corto": "Redes",
+   "leidas": true,
+   "plazo_dias": {
+    "valor": 115,
+    "texto": "Plazo de ejecución: 115 días corridos.",
+    "fuente": {
+     "archivo": "COT-RDP-0412.xlsx",
+     "hoja": "COT 0412",
+     "fila": 24
+    }
+   },
+   "validez": {
+    "dias": 7,
+    "vence_el": "2026-12-23",
+    "texto": "Validez: 7 días",
+    "fuente": {
+     "archivo": "COT-RDP-0412.xlsx",
+     "hoja": "COT 0412",
+     "fila": 3
+    }
+   },
+   "forma_pago": {
+    "valor": "estados de pago mensuales contra avance",
+    "texto": "Forma de pago: estados de pago mensuales contra avance.",
+    "fuente": {
+     "archivo": "COT-RDP-0412.xlsx",
+     "hoja": "COT 0412",
+     "fila": 25
+    }
+   },
+   "anticipo_pct": {
+    "valor": 10.0,
+    "texto": "Anticipo 10% a la firma del contrato.",
+    "fuente": {
+     "archivo": "COT-RDP-0412.xlsx",
+     "hoja": "COT 0412",
+     "fila": 26
+    }
+   },
+   "retencion_pct": null,
+   "garantia_pct": null,
+   "reajuste": {
+    "valor": "IPC",
+    "texto": "Reajuste mensual según IPC.",
+    "fuente": {
+     "archivo": "COT-RDP-0412.xlsx",
+     "hoja": "COT 0412",
+     "fila": 28
+    }
+   },
+   "iva_incluido": {
+    "valor": false,
+    "texto": "Valores netos, más IVA.",
+    "fuente": {
+     "archivo": "COT-RDP-0412.xlsx",
+     "hoja": "COT 0412",
+     "fila": 29
+    }
+   },
+   "exclusiones": [
+    {
+     "texto": "retiro de escombros",
+     "codigos": [
+      "NB-RES-RET-000"
+     ],
+     "pide_el_itemizado": [
+      "NB-RES-RET-000"
+     ],
+     "interpretado_por": "codigo",
+     "fuente": {
+      "archivo": "COT-RDP-0412.xlsx",
+      "hoja": "COT 0412",
+      "fila": 27
+     }
+    },
+    {
+     "texto": "transporte a botadero",
+     "codigos": [],
+     "pide_el_itemizado": [],
+     "interpretado_por": "codigo",
+     "fuente": {
+      "archivo": "COT-RDP-0412.xlsx",
+      "hoja": "COT 0412",
+      "fila": 27
+     }
+    }
+   ],
+   "exclusiones_texto": [],
+   "interpretado_por": "codigo",
+   "hallazgos": [
+    {
+     "id": "mirador-sanitarias-exclusion-redes-del-pacifico-nb-res-ret-000",
+     "tipo": "exclusion"
+    },
+    {
+     "id": "mirador-sanitarias-validez_corta-redes-del-pacifico-sin-codigo",
+     "tipo": "validez_corta"
+    }
+   ]
+  },
+  {
+   "oferente": "Instala Sur",
+   "oferente_corto": "Instala Sur",
+   "leidas": true,
+   "plazo_dias": {
+    "valor": 150,
+    "texto": "Plazo de ejecución: 150 días corridos.",
+    "fuente": {
+     "archivo": "ppto IS.xlsx",
+     "hoja": "Presupuesto",
+     "fila": 28
+    }
+   },
+   "validez": {
+    "dias": 30,
+    "vence_el": "2027-01-15",
+    "texto": "Validez de la oferta: 30 días.",
+    "fuente": {
+     "archivo": "ppto IS.xlsx",
+     "hoja": "Presupuesto",
+     "fila": 29
+    }
+   },
+   "forma_pago": {
+    "valor": "estados de pago mensuales contra avance, retención 5%",
+    "texto": "Forma de pago: estados de pago mensuales contra avance, retención 5%.",
+    "fuente": {
+     "archivo": "ppto IS.xlsx",
+     "hoja": "Presupuesto",
+     "fila": 30
+    }
+   },
+   "anticipo_pct": {
+    "valor": 15.0,
+    "texto": "Anticipo 15% contra boleta de garantía.",
+    "fuente": {
+     "archivo": "ppto IS.xlsx",
+     "hoja": "Presupuesto",
+     "fila": 31
+    }
+   },
+   "retencion_pct": {
+    "valor": 5.0,
+    "texto": "Forma de pago: estados de pago mensuales contra avance, retención 5%.",
+    "fuente": {
+     "archivo": "ppto IS.xlsx",
+     "hoja": "Presupuesto",
+     "fila": 30
+    }
+   },
+   "garantia_pct": null,
+   "reajuste": null,
+   "iva_incluido": {
+    "valor": false,
+    "texto": "IVA desglosado aparte: «IVA 19%»",
+    "fuente": {
+     "archivo": "ppto IS.xlsx",
+     "hoja": "Presupuesto",
+     "fila": 24
+    }
+   },
+   "exclusiones": [],
+   "exclusiones_texto": [
+    {
+     "texto": "La rotura y reposición de pavimentos existentes la coordinará el mandante con la inspección técnica de obra.",
+     "fuente": {
+      "archivo": "ppto IS.xlsx",
+      "hoja": "Presupuesto",
+      "fila": 32
+     }
+    }
+   ],
+   "interpretado_por": "texto",
+   "hallazgos": [
+    {
+     "id": "mirador-sanitarias-plazo_mayor-instala-sur-sin-codigo",
+     "tipo": "plazo_mayor"
+    }
+   ]
+  },
+  {
+   "oferente": "Aqua Montaje",
+   "oferente_corto": "Aqua",
+   "leidas": true,
+   "plazo_dias": {
+    "valor": 120,
+    "texto": "Plazo de ejecución: 120 días corridos.",
+    "fuente": {
+     "archivo": "AM_presup_v2.xlsx",
+     "hoja": "Resumen",
+     "fila": 5
+    }
+   },
+   "validez": {
+    "dias": 30,
+    "vence_el": "2027-01-16",
+    "texto": "Validez de la oferta: 30 días.",
+    "fuente": {
+     "archivo": "AM_presup_v2.xlsx",
+     "hoja": "Resumen",
+     "fila": 6
+    }
+   },
+   "forma_pago": {
+    "valor": "30% de anticipo a la firma y saldo en estados de pago mensuales",
+    "texto": "Forma de pago: 30% de anticipo a la firma y saldo en estados de pago mensuales.",
+    "fuente": {
+     "archivo": "AM_presup_v2.xlsx",
+     "hoja": "Resumen",
+     "fila": 7
+    }
+   },
+   "anticipo_pct": {
+    "valor": 30.0,
+    "texto": "Forma de pago: 30% de anticipo a la firma y saldo en estados de pago mensuales.",
+    "fuente": {
+     "archivo": "AM_presup_v2.xlsx",
+     "hoja": "Resumen",
+     "fila": 7
+    }
+   },
+   "retencion_pct": null,
+   "garantia_pct": {
+    "valor": 10.0,
+    "texto": "Boleta de garantía de fiel cumplimiento 10% del contrato.",
+    "fuente": {
+     "archivo": "AM_presup_v2.xlsx",
+     "hoja": "Resumen",
+     "fila": 8
+    }
+   },
+   "reajuste": {
+    "valor": "ninguno",
+    "texto": "Precios fijos, sin reajuste.",
+    "fuente": {
+     "archivo": "AM_presup_v2.xlsx",
+     "hoja": "Resumen",
+     "fila": 9
+    }
+   },
+   "iva_incluido": {
+    "valor": false,
+    "texto": "Valores netos, más IVA.",
+    "fuente": {
+     "archivo": "AM_presup_v2.xlsx",
+     "hoja": "Resumen",
+     "fila": 10
+    }
+   },
+   "exclusiones": [],
+   "exclusiones_texto": [],
+   "interpretado_por": null,
+   "hallazgos": [
+    {
+     "id": "mirador-sanitarias-anticipo_alto-aqua-montaje-sin-codigo",
+     "tipo": "anticipo_alto"
+    }
+   ]
+  }
+ ],
+ "nota": "Condiciones leídas de las notas de cada cotización: los números (plazo, validez, porcentajes) los saca el código; el modelo solo interpreta prosa que ningún patrón entiende. La validez en días se cuenta desde la recepción de la cotización."
+}

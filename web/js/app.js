@@ -14,6 +14,7 @@ import * as reg from './registro.js';
 import * as cie from './cierre.js';
 import * as nov from './novedades.js';
 import * as inv from './invitados.js';
+import * as cond from './condiciones.js';
 import { selector, conectar as conectarSelectores } from './selector.js';
 import * as monos from './monos3d.js';
 import { loQueHice, preguntaDe, recomendacionDe, revisadoTxt } from './bitacora-frases.js';
@@ -69,6 +70,8 @@ const S = {
                      //   error, ocupado: lo que se está guardando, aviso: {donde, texto}, hecho, borrador: el recordatorio
                      //   {iid, estado, datos, error}, quitar: id en segundo paso, invitar: {nombre, contacto, error},
                      //   plazo: {fecha, error}}
+  condiciones: null, // lo que pide cada uno además del precio (Compi): {volver, estado: cargando | listo | error, r: GET
+                     //   …/condiciones, error}; null fuera de esa escena
   temp: null, timers: []
 };
 
@@ -149,6 +152,7 @@ function comoExtra(c) {
   if (c.id === 'uni') return `<div id="aprendi">${reg.aprendidos(S.sinonimos, S.hallazgos, api.autor())}</div>`
     + (S.listo ? inv.panel(S.lic, S.vista === 'invitados') : '');
   if (c.id === 'cady') return cad.deLaLicitacion(S.cady);
+  if (c.id === 'compi') return S.listo && S.lic?.n_cotizaciones ? cond.panel(S.vista === 'condiciones') : '';
   if (c.id === 'archi') return `<div><b>Lo que quedó registrado</b>Anoto quién decidió qué y cuándo. <button data-accion="registro">Ver quién decidió qué</button></div>`
     + (S.adj ? `<div><b>Cuando termine la obra</b>Anoto cómo terminó con ${esc(quienCierra().corto)}: lo que se pagó, los aumentos y los atrasos. <button data-accion="cierre">Cerrar el contrato</button></div>` : '');
   return '';
@@ -196,6 +200,7 @@ const creada = () => S.licitaciones?.find(l => l.id === ID)?.demo === false;
 function actual() {
   if (S.vista === 'subir' || S.vista === 'crear' || S.vista === 'primera' || S.vista === 'invitados') return 'uni';
   if (S.vista === 'registro' || S.vista === 'cierre') return 'archi';
+  if (S.vista === 'condiciones') return 'compi';
   if (S.vista === 'historico') return hi.QUIEN[S.historico?.tipo] || null;
   if (S.vista === 'dell' || S.vista === 'cady') return S.vista;
   if (S.vista === 'novedades') return S.novedades?.quien || 'uni';
@@ -246,6 +251,7 @@ function ir(v) {
   if (v === 'cierre') return escenaCierre(nueva);
   if (v === 'novedades') return escenaNovedades(nueva);
   if (v === 'invitados') return escenaInvitados(nueva);
+  if (v === 'condiciones') return escenaCondiciones(nueva);
   if (typeof v === 'string' && v.startsWith('vacio:')) return escenaVacia(integrante(v.slice(6)), nueva);
   const h = porId(v);
   if (!h) return ir(siguiente(null));
@@ -303,7 +309,7 @@ function escenaHallazgo(h, nueva) {
   E.innerHTML = ladoHTML(c) + `<div class="dice">
     <div class="cod">${esc([f.codigo, f.oferente].filter(Boolean).join(' · '))}</div>
     <h1>${esc(f.titular)}</h1><p>${esc(f.detalle)}</p>${evidencia(h)}
-    <div class="fu">${deDonde(h)}</div>${origenHTML(h)}${q ? `<p class="te-pregunto">${esc(q.pregunta)}</p>` : ''}
+    <div class="fu">${deDonde(h)}</div>${origenHTML(h)}${cond.desdeHallazgo(h)}${q ? `<p class="te-pregunto">${esc(q.pregunta)}</p>` : ''}
     ${cerrado ? '' : hecho
       ? `<div class="resp${aprendio ? ' aprendi' : ''}">${esc(h.estado === 'confirmada' ? f.rok : f.rno)}</div>${aprendio ? aprendido(h.sinonimo_aprendido) : ''}
          <div class="acc" id="acciones">${preguntar}<button class="saltar" data-accion="despues">Seguir →</button></div>`
@@ -350,10 +356,10 @@ async function escenaDell(pantalla, nueva) {
     <div class="crit" role="group" aria-label="Criterio"><span>¿Qué pesa más en esta obra?</span>${PRESETS.map(p =>
       `<button data-accion="preset" data-p="${esc(p)}" aria-pressed="${p === S.preset}">${esc(presetTxt(p))}</button>`).join('')}</div>
     <div class="rk">${os.map(o => `<div class="f"><span class="p">${esc(o.posicion)}</span>
-      <span class="n">${esc(o.oferente)}<small>${esc(o.historial)}${o.posicion_por_precio !== o.posicion ? ` · era ${esc(o.posicion_por_precio)}.º por precio` : ''}</small></span>
+      <span class="n">${esc(o.oferente)}<small>${esc(o.historial)}${o.posicion_por_precio !== o.posicion ? ` · era ${esc(o.posicion_por_precio)}.º por precio` : ''}</small>${notaDell(o)}</span>
       <span class="m">${o.ajustado !== o.ofertado ? `<s>${esc(clp(o.ofertado))}</s>` : ''}${esc(clp(o.ajustado))}</span>
       <span class="pt">${esc(o.puntaje)}</span></div>`).join('')}</div>
-    <div class="pesos">Pesos: ${esc(pesosTxt(r.pesos))}. Monto mostrado: ajustado por cantidad; tachado, el ofertado.</div>${cuadroHTML(api.cuadro(ID, S.preset), S.preset)}${reg.enlace()}
+    <div class="pesos">Pesos: ${esc(pesosTxt(r.pesos))}. Monto mostrado: ajustado por cantidad; tachado, el ofertado.</div>${cond.desdeDell()}${cuadroHTML(api.cuadro(ID, S.preset), S.preset)}${reg.enlace()}
     ${S.adj
       ? `<div class="resp">Adjudicado a ${esc(S.adj)}, a tu nombre. ${esc(integrante('billi').nombre)} guarda los precios en UF de hoy y ${esc(integrante('archi').nombre)} registrará aumentos y atrasos al cierre.</div>${informeHTML(api.informe(ID, S.preset))}
          <div class="acc"><button class="si" data-accion="cady">Ahora, ¿cabe en el lote? →</button><button class="saltar" data-accion="cierre">Cerrar el contrato</button></div>`
@@ -365,6 +371,9 @@ async function escenaDell(pantalla, nueva) {
   vivir();
   muelle();
 }
+
+/* Lo que pesa de sus condiciones (alertas_comerciales del ranking), bajo el nombre de cada oferente. */
+const notaDell = o => { const t = cond.notaDell(o, S.hallazgos); return t ? `<small class="cond-n">${esc(t)}</small>` : ''; };
 
 /* El informe de adjudicación en PDF, una vez adjudicado: lo que firma quien adjudica. Sin URL (modo ejemplo), nada. */
 const informeHTML = url => url
@@ -1360,6 +1369,50 @@ E.addEventListener('submit', e => {
   if (a === 'inv-invitar-form') enviarInvitado(); else enviarFecha();
 });
 
+/* ---------- lo que pide cada uno además del precio (Compi) ---------- */
+
+/* Desde el panel de Compi, cada hallazgo de condiciones y Dell. Reintentar también pasa por aquí. */
+function abrirCondiciones() {
+  if (!S.listo || subiendo()) return;
+  S.condiciones = { volver: S.vista === 'condiciones' ? S.condiciones?.volver : S.vista, estado: 'cargando', r: null, error: null };
+  ir('condiciones');
+  enfocarTitulo();
+}
+
+function escenaCondiciones(nueva) {
+  const k = S.condiciones;
+  if (!k) return ir(siguiente(null));
+  const c = integrante('compi');
+  fondo(c);
+  E.innerHTML = ladoHTML(c, 'subir', k.estado === 'cargando' ? 'trabaja' : 'espera') + (k.estado === 'cargando' ? cond.cargando(codInv())
+    : k.estado === 'error' ? cond.fallo(codInv(), k.error) : cond.escena(k.r, codInv(), S.hallazgos));
+  if (nueva) arriba();
+  vivir();
+  muelle();
+  if (k.estado === 'cargando' && !k.pide) cargarCondiciones(k);
+}
+
+async function cargarCondiciones(k) {
+  const ronda = S.ronda;
+  k.pide = true;
+  let r = null, fallo = null;
+  try { r = await api.condiciones(ID); } catch (e) { fallo = e; console.error(e); }
+  k.pide = false;
+  if (ronda !== S.ronda || S.condiciones !== k) return;
+  Object.assign(k, r ? { estado: 'listo', r } : { estado: 'error', error: fallo });
+  if (S.vista === 'condiciones') { ir('condiciones'); enfocarTitulo(); }
+}
+
+E.addEventListener('click', e => {
+  const b = e.target.closest('[data-accion]');
+  if (!b || b.disabled) return;
+  switch (b.dataset.accion) {
+    case 'condiciones': abrirCondiciones(); break;
+    case 'cond-volver': ir(S.condiciones?.volver ?? siguiente(null)); if (S.vista !== 'dell' && S.vista !== 'cady') enfocarTitulo(); break;
+    case 'cond-hallazgo': if (porId(b.dataset.id)) { ir(b.dataset.id); enfocarTitulo(); } break;
+  }
+});
+
 /* ---------- llegada: la cuadrilla trabaja sola ---------- */
 
 function escenaCarga() {
@@ -1462,6 +1515,7 @@ async function llegada({ reiniciar = false } = {}) {
   clearTimeout(S.temp); limpiarTimers(); soltarSubida(); soltarCreacion(); S.historico = null;
   soltarAcad();
   Object.assign(S, { lic: null, hallazgos: [], listo: false, vista: 'carga', preset: 'equilibrado', adj: null, estados: {}, consulta: null, consultas: {}, nuevos: null, cady: cady0(), registro: null, sinonimos: null, borrar: null, cierre: null });
+  S.condiciones = null;
   escenaCarga();
   muelle();
   if (reiniciar) {
