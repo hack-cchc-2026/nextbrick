@@ -106,6 +106,9 @@ export function leyendo(s, hace) {
     <div class="pesos">Después la cuadrilla vuelve a revisar la licitación con la oferta nueva. Puede tardar más de un minuto.</div></div>`;
 }
 
+/* Los avisos de lectura vienen con las cifras a la inglesa («198,226,800»): se escriben como en Chile («198.226.800»). */
+const cifras = t => String(t ?? '').replace(/\b\d{1,3}(?:,\d{3})+\b/g, m => m.replace(/,/g, '.'));
+
 /* s.r: la respuesta de la API; s.pend: cuántos de sus hallazgos siguen pendientes; s.primero: el primero de ellos;
    s.previos: {n, pend} los hallazgos de ese oferente que ya estaban (al reemplazar su cotización).
    v: si es otra versión de un oferente que ya cotizó, lo que suma versiones.js ({p, boton}: la frase y «Ver qué cambió»).
@@ -114,7 +117,7 @@ export function resultado(s, v = {}, extra = '') {
   const r = s.r, f = subida(r, s.pend, s.previos), avisos = r.avisos_lectura || [];
   return `<div class="dice"><div class="cod">Sumé la cotización · ${esc(r.oferente)}</div>
     <h1>${esc(f.titular)}</h1><p>${esc(f.detalle)}</p>${v.p || ''}
-    ${avisos.length ? `<h2>Al leerla noté</h2><ul class="chq">${avisos.map(a => `<li><p>${esc(a)}</p></li>`).join('')}</ul>` : ''}${extra}
+    ${avisos.length ? `<h2>Al leerla noté</h2><ul class="chq">${avisos.map(a => `<li><p>${esc(cifras(a))}</p></li>`).join('')}</ul>` : ''}${extra}
     <div class="acc">${s.primero
       ? `<button class="si" data-accion="ver-nuevo">${s.pend === 1 ? 'Verla' : 'Ver la primera'} →</button>${v.boton || ''}<button class="saltar" data-accion="salir-subida">Volver a donde estaba</button>`
       : `<button class="si" data-accion="salir-subida">Seguir →</button>${v.boton || ''}`}</div></div>`;

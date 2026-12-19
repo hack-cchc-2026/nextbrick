@@ -121,10 +121,12 @@ export function referenciaPublica(h) {
 export function deDonde(h) {
   const f = h.fuente || {};
   const partes = [];
-  if (h.tipo !== 'ficha_proveedor' && f.archivo) {
+  /* Solo el archivo (un hallazgo de la cotización entera, como moneda e IVA): si una cita ya lo nombra, no se repite. */
+  const soloArchivo = f.hoja == null && f.fila == null && (h.fuentes || []).some(c => String(c.texto || '').startsWith(f.archivo));
+  if (h.tipo !== 'ficha_proveedor' && f.archivo && !soloArchivo) {
     let s = f.archivo;
-    if (f.hoja) s += `, hoja ${f.hoja}`;
-    if (f.fila != null) s += `, ${/\.csv$/i.test(f.archivo) ? 'línea' : 'fila'} ${f.fila}`;
+    if (f.hoja) s += /^página/i.test(f.hoja) ? `, ${f.hoja}` : `, hoja ${f.hoja}`;   // de un PDF llega «página N»
+    if (f.fila != null) s += `, ${/\.(csv|pdf)$/i.test(f.archivo) ? 'línea' : 'fila'} ${f.fila}`;
     partes.push(esc(s));
   }
   const vistas = new Set();
