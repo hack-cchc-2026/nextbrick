@@ -34,6 +34,7 @@ Rutas (contrato en `web/js/api.js`):
                                                histórico real de la empresa (ver historico_api)
   POST /ingesta/correo, GET /ingesta/bandeja, POST /ingesta/bandeja/{id}/asignar
                                                cotizaciones por correo (ver ingesta_api)
+  POST|GET /licitaciones/{id}/cierre           paso 11: cierre de contrato (ver cierre_api)
 """
 
 from __future__ import annotations
@@ -54,6 +55,8 @@ from nextbrick_estudio import (agente, api_consultas, auditoria, carga_cotizacio
 from nextbrick_estudio.agente import FabricaMotor
 from nextbrick_estudio.agente_modelo import crear_motor
 from nextbrick_estudio.api_auditoria import crear_router_auditoria
+from nextbrick_estudio.cierre_almacen import AlmacenCierres, crear_almacen_cierres
+from nextbrick_estudio.cierre_api import crear_router_cierre
 from nextbrick_estudio.consultas import RedactorLLM, SinConsulta, crear_redactor
 from nextbrick_estudio.config import LICITACIONES_DEMO
 from nextbrick_estudio.historico_almacen import AlmacenHistorico, crear_almacen_historico
@@ -87,7 +90,8 @@ class CuerpoAdjudicacion(BaseModel):
 
 
 def crear_servicio_demo(uf: ValorUF | None = None, repo: Repositorio | None = None,
-                        historico: AlmacenHistorico | None = None) -> Servicio:
+                        historico: AlmacenHistorico | None = None,
+                        cierres: AlmacenCierres | None = None) -> Servicio:
     """Carga la memoria de la empresa y procesa las licitaciones demo (`LICITACIONES_DEMO`).
 
     Sin modelo: los datos de la demo son nuestros y se procesan solo con código (diccionario,
@@ -100,7 +104,7 @@ def crear_servicio_demo(uf: ValorUF | None = None, repo: Repositorio | None = No
     recursos = cargar_recursos()
     uf = uf or obtener_uf(recursos.config.uf)
     resultados = (procesar(carpeta, recursos, uf) for carpeta in LICITACIONES_DEMO)
-    return Servicio(recursos, repo, {r.licitacion.id: r for r in resultados}, historico)
+    return Servicio(recursos, repo, {r.licitacion.id: r for r in resultados}, historico, cierres)
 
 
 @lru_cache(maxsize=1)
@@ -122,6 +126,12 @@ def historico_por_defecto() -> AlmacenHistorico:
 def bandeja_por_defecto() -> Bandeja:
     """Correos de la ingesta: Postgres si hay `DATABASE_URL`, si no memoria."""
     return crear_bandeja()
+
+
+@lru_cache(maxsize=1)
+def cierres_por_defecto() -> AlmacenCierres:
+    """Los cierres de contrato (paso 11): tabla `estudio_cierres` si hay `DATABASE_URL`."""
+    return crear_almacen_cierres()
 
 
 REINTENTO_UF_S = 60.0
@@ -162,7 +172,8 @@ class ServicioDemo:
     def _construir(self, uf: ValorUF) -> None:
         self._ultimo_intento = self._reloj()
         repo = repositorio_por_defecto()  # conecta el gasto del modelo antes de cualquier ruta
-        self._servicio = crear_servicio_demo(uf=uf, repo=repo, historico=historico_por_defecto())
+        self._servicio = crear_servicio_demo(uf=uf, repo=repo, historico=historico_por_defecto(),
+                                             cierres=cierres_por_defecto())
         self._uf = uf
 
     def cache_clear(self) -> None:
@@ -418,6 +429,7 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
         return ref
 
     router.include_router(crear_router_auditoria(obtener))
+    router.include_router(crear_router_cierre(obtener))
     return router
 
 
