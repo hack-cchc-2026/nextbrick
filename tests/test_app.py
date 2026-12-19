@@ -25,16 +25,17 @@ def test_modulo_faltante_responde_pendiente(monkeypatch):
     assert respuesta.json() == {"estado": "pendiente", "modulo": "cad"}
 
 
-def test_modulo_presente_se_monta(monkeypatch):
+def test_router_estudio_se_monta_desde_nextbrick_estudio_api(monkeypatch):
     router = APIRouter()
 
     @router.get("/hola")
     def hola() -> dict:
         return {"hola": "estudio"}
 
-    falso = types.ModuleType("nextbrick")
+    falso = types.ModuleType("nextbrick_estudio.api")
     falso.router = router
-    monkeypatch.setitem(sys.modules, "nextbrick", falso)
+    monkeypatch.setitem(sys.modules, "nextbrick_estudio", types.ModuleType("nextbrick_estudio"))
+    monkeypatch.setitem(sys.modules, "nextbrick_estudio.api", falso)
     cliente = TestClient(crear_app())
     assert cliente.get("/api/estudio/hola").json() == {"hola": "estudio"}
     assert cliente.get("/api/salud").json()["modulos"]["estudio"] is True
@@ -73,7 +74,19 @@ def test_raiz_sirve_el_front_y_sus_archivos():
         assert cliente.get(ruta).status_code == 200, ruta
 
 
-def test_rutas_api_tienen_prioridad_sobre_el_front():
+def test_rutas_api_tienen_prioridad_sobre_el_front(monkeypatch):
+    monkeypatch.setitem(sys.modules, "nextbrick_estudio", None)  # fuerza ImportError
+    monkeypatch.setitem(sys.modules, "nextbrick_estudio.api", None)
     cliente = TestClient(crear_app())
     assert cliente.get("/api/salud").json()["ok"] is True
     assert cliente.get("/api/estudio/licitaciones/x").status_code == 503
+
+
+def test_estudio_faltante_responde_pendiente_y_salud_lo_marca(monkeypatch):
+    monkeypatch.setitem(sys.modules, "nextbrick_estudio", None)  # fuerza ImportError
+    monkeypatch.setitem(sys.modules, "nextbrick_estudio.api", None)
+    cliente = TestClient(crear_app())
+    respuesta = cliente.get("/api/estudio/licitaciones")
+    assert respuesta.status_code == 503
+    assert respuesta.json() == {"estado": "pendiente", "modulo": "estudio"}
+    assert cliente.get("/api/salud").json()["modulos"]["estudio"] is False

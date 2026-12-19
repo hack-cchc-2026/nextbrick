@@ -40,7 +40,17 @@ uv run uvicorn api.index:app --reload   # http://127.0.0.1:8000 y http://127.0.0
 uv run pytest
 ```
 
-- `/api/estudio/...` monta `router` del paquete `nextbrick/` (pasos 01–06) y `/api/cad/...` monta `router` del paquete `cad/` (pasos 07–10). Cada paquete expone en su `__init__.py` un `router = APIRouter()`. Mientras no exista, la ruta responde `{"estado": "pendiente", "modulo": ...}` (503).
+- `/api/estudio/...` monta `router` de `estudio/src/nextbrick_estudio/api.py` (pasos 01–06) y `/api/cad/...` monta `router` de `cad/src/nextbrick_cad/api.py` (pasos 07–10). Ambos son un `APIRouter()` sin prefijo. Mientras un módulo no exista, su ruta responde `{"estado": "pendiente", "modulo": ...}` (503) y `/api/salud` lo marca en `false`.
 - `GET /api/salud` muestra qué módulos cargaron, la versión y si hay base de datos configurada.
 - El frontend tiene que ser estático (HTML+JS o el build de Vite) dentro de `web/`, consumiendo `/api`.
 - Variables de entorno (en Vercel, nunca en el repo): `DATABASE_URL` (Neon) y `ANTHROPIC_API_KEY`. Para tenerlas en local: `vercel env pull` (crea `.env.local`, ignorado por git).
+
+Deploy en Vercel (equipo `nextbrick-hack`, proyecto `nextbrick`):
+
+```bash
+vercel link --yes --project nextbrick --scope nextbrick-hack   # una vez por checkout
+vercel deploy --scope nextbrick-hack                           # preview
+vercel deploy --prod --scope nextbrick-hack                    # producción
+```
+
+No hay previews automáticas por rama: el repo no está conectado a Vercel (conectarlo requiere un admin de la organización en GitHub). Cada deploy se hace a mano con los comandos de arriba.

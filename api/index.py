@@ -1,10 +1,11 @@
 """Punto de entrada de NextBrick en Vercel (FastAPI).
 
-Monta dos módulos de forma defensiva:
-- /api/estudio -> módulo `nextbrick` (pasos 01-06). Cuando exista, el paquete
-  de estudio debe exponer `router` (un `fastapi.APIRouter` sin prefijo).
+Monta dos módulos de forma defensiva; cada uno expone `router` (un
+`fastapi.APIRouter` sin prefijo):
+- /api/estudio -> módulo `nextbrick_estudio.api` (pasos 01-06), en
+  `estudio/src/nextbrick_estudio/api.py`.
 - /api/cad     -> módulo `nextbrick_cad.api` (pasos 07-10), en
-  `cad/src/nextbrick_cad/api.py`, que expone `router` (sin prefijo).
+  `cad/src/nextbrick_cad/api.py`.
 
 Si un módulo aún no existe o falla al importarse, la app igual arranca y la
 ruta responde un JSON de "pendiente".
@@ -25,7 +26,7 @@ logger = logging.getLogger("nextbrick")
 RAIZ = Path(__file__).resolve().parent.parent
 FRONTEND_DIR = "web"
 # Carpetas con layout `src/` que no se instalan como paquete en el entorno.
-RUTAS_SRC = (RAIZ / "cad" / "src",)
+RUTAS_SRC = (RAIZ / "estudio" / "src", RAIZ / "cad" / "src")
 DB_ENV_VARS = ("DATABASE_URL", "POSTGRES_URL")
 VERSION_ENV_VARS = ("VERCEL_GIT_COMMIT_SHA", "NEXTBRICK_VERSION")
 
@@ -38,7 +39,7 @@ class Modulo:
 
 
 MODULOS = (
-    Modulo(nombre="estudio", paquete="nextbrick", prefijo="/api/estudio"),
+    Modulo(nombre="estudio", paquete="nextbrick_estudio.api", prefijo="/api/estudio"),
     Modulo(nombre="cad", paquete="nextbrick_cad.api", prefijo="/api/cad"),
 )
 
