@@ -1,6 +1,6 @@
 /* Dibuja la evidencia de cada hallazgo como HTML. Todo dato pasa por esc(); los enlaces solo si son http(s). */
 
-import { esc, num, clp, corto } from './frases.js';
+import { esc, num, clp, corto, contraOferentes } from './frases.js';
 
 const fila = (nombre, pct, valor, destacada) =>
   `<div class="ev-f${destacada ? ' out' : ''}"><span class="ev-n">${esc(nombre)}</span>` +
@@ -41,7 +41,7 @@ function precio(h) {
   const mx = Math.max(of, med, 1);
   return `<div class="ev ev-barras">` +
     fila('Ofertado', of / mx * 100, clp(of), true) +
-    fila('Pagado (mediana)', med / mx * 100, clp(med), false) +
+    fila(contraOferentes(h) ? 'Los demás (mediana)' : 'Pagado (mediana)', med / mx * 100, clp(med), false) +
     `</div>`;
 }
 

@@ -105,6 +105,12 @@ function partidaProbable(h, todos) {
   return mejor?.o || null;
 }
 
+/* Precio fuera de rango sin historia pagada: la API lo midió contra la mediana de los otros oferentes de la misma
+   licitación (pu_mediana_oferentes, sin pu_historico_mediana). No se dice «lo que has pagado». */
+export const contraOferentes = h => h?.pu_mediana_oferentes != null && h?.pu_historico_mediana == null;
+const PRECIO_DEMAS = 'lo que cobran los demás';
+const otrosOferentes = h => { for (const f of h.fuentes || []) { const m = /otros (\d+) oferentes/.exec(f.texto || ''); if (m) return +m[1]; } return 0; };
+
 /* Cada tipo: cómo se titula, se explica y qué botones lleva. */
 const TIPOS = {
   codigo_dudoso(h, { todos = [] } = {}) {
@@ -208,6 +214,13 @@ const TIPOS = {
   precio_fuera_de_rango(h) {
     const of = h.pu_ofertado ?? h.valor, med = h.pu_historico_mediana ?? h.referencia;
     const n = h.contratos_referencia?.length || 0;
+    if (contraOferentes(h)) {
+      const k = otrosOferentes(h);
+      return {
+        titular: `${corto(h)} cobra ${conArticulo(h)} ${cuanto(of, med)} ${PRECIO_DEMAS}`,
+        detalle: `La mediana de ${k ? `los otros ${palabra(k)} oferentes` : 'los demás oferentes'} es ${clp(med)} ${porUnidad(h.unidad)}. Ofertó ${clp(of)}. No tengo precios que hayas pagado por esta partida, así que lo comparo solo con ellos.`
+      };
+    }
     return {
       titular: `${corto(h)} cobra ${conArticulo(h)} ${cuanto(of, med)} lo que has pagado`,
       detalle: n === 1
@@ -412,7 +425,7 @@ export function pideRespuesta(h) {
   const C = corto(h), u = h.unidad;
   const ayuda = {
     cantidad_baja: 'Si corrigió la cantidad, anótala y vuelvo a medir contra los demás.',
-    precio_fuera_de_rango: 'Si corrigió el precio unitario, anótalo y lo vuelvo a comparar con lo que has pagado.',
+    precio_fuera_de_rango: `Si corrigió el precio unitario, anótalo y lo vuelvo a comparar con ${contraOferentes(h) ? PRECIO_DEMAS : 'lo que has pagado'}.`,
     global_sin_desglose: 'Si desglosó el global, anota la cantidad. El precio unitario es opcional: si no viene, reparto el monto del global.',
     omision: `Si te mandó ${conArticulo(h)}, anota la cantidad y el precio unitario: necesito los dos para sumarla.`,
     codigo_dudoso: 'Anoto lo que te dijo. La partida la decides tú.'
@@ -459,7 +472,7 @@ export function respuestaOferente(r, h) {
   else if (r.cerrado ?? !d) {
     const ya = {
       cantidad_baja: 'ya no cubica menos', cantidad_alta: 'ya no cubica más que los demás',
-      precio_fuera_de_rango: 'ya no se sale de lo que has pagado', omision: `ya cotiza ${conArticulo(h)}`,
+      precio_fuera_de_rango: `ya no se sale de ${contraOferentes(h) ? PRECIO_DEMAS : 'lo que has pagado'}`, omision: `ya cotiza ${conArticulo(h)}`,
       global_sin_desglose: `ya cotiza ${conArticulo(h)} por ${unaUnidad(h.unidad)}`
     }[h.tipo] || 'ya no aparece en la revisión';
     dice = `Con ${cifraTxt(h.unidad, cant, pu)}, ${C} ${ya}. Este hallazgo se cierra.`;
@@ -467,7 +480,7 @@ export function respuestaOferente(r, h) {
     dice = `Con ${num(d.valor)} ${unidades(d.unidad, d.valor)}, ${C} sigue ${sube(d) ? 'cobrando más' : 'midiendo menos'} que los demás: ellos ven unos ${aprox(d.referencia)}.`;
   } else if (d.tipo === 'precio_fuera_de_rango') {
     const of = d.pu_ofertado ?? d.valor;
-    dice = `Sigue fuera de rango: con ${clp(of)} ${porUnidad(d.unidad)}, ${C} cobra ${cuanto(of, d.pu_historico_mediana ?? d.referencia)} lo que has pagado.`;
+    dice = `Sigue fuera de rango: con ${clp(of)} ${porUnidad(d.unidad)}, ${C} cobra ${cuanto(of, d.pu_historico_mediana ?? d.referencia)} ${contraOferentes(d) ? PRECIO_DEMAS : 'lo que has pagado'}.`;
   } else dice = `Con la cifra corregida el hallazgo sigue abierto: ${frasesDe(d).titular}`;
 
   let ranking = '';
