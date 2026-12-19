@@ -641,6 +641,7 @@
       estado: ms => pedir('/autocad/estado', null, false, ms),
       reiniciar: () => post('/autocad/reiniciar', {}),
       dibujar: p => post('/autocad/dibujar', p),
+      abrir: p => post('/autocad/abrir', p),   // el «un clic» de la app: el puente carga NextBrick, dibuja y suelta
       mover: p => post('/autocad/mover', p),
       pendiente: id => pedir('/autocad/pendiente/' + encodeURIComponent(id)),
       sondaAbrir: () => pedir('/autocad/abrir', null, true),  // sin parámetros: no pide nada, solo dice si existe
@@ -756,18 +757,19 @@
     }
     if (!(AC.cargado && AC.escuchando) && AC.abrir) {
       // AutoCAD cerrado o sin NBESCUCHA: el enlace del puente lo abre (o deja el pedido en cola) y vuelve aquí
-      window.open(Puente.abrirUrl(p), '_blank', 'noopener');
-      $('#ac-msg').textContent = 'Se abrió el enlace del puente en otra pestaña: AutoCAD abre la lámina de este caso.';
+      // Igual que Cady en la app: se le pide al puente (POST /autocad/abrir) y aquí se cuentan sus pasos. Antes se abría
+      // el enlace en otra pestaña, y el navegador la bloqueaba por venir después de una espera.
+      await dibujarPost(p, Puente.abrir);
       return;
     }
     await dibujarPost(p);
   }
-  async function dibujarPost(p) {
+  async function dibujarPost(p, pedir = Puente.dibujar) {
     const msg = t => { $('#ac-msg').textContent = t; };
     AC.ocupado = true; actualizarAc();
     msg('Enviando a AutoCAD…');
     let r;
-    try { r = await Puente.dibujar(p); } catch (err) { msg('No se pudo hablar con el puente: ' + err.message); AC.ocupado = false; revisarPuente(); return; }
+    try { r = await pedir(p); } catch (err) { msg('No se pudo hablar con el puente: ' + err.message); AC.ocupado = false; revisarPuente(); return; }
     msg(r.instruccion || 'Pedido enviado a AutoCAD…');
     if (!r.pendiente_id) { AC.ocupado = false; actualizarAc(); return; }
     const t0 = Date.now();
@@ -775,6 +777,8 @@
       let e = null;
       try { e = await Puente.pendiente(r.pendiente_id); } catch (err) { e = null; }
       if (e && e.estado === 'dibujado') { msg('Listo: AutoCAD lo dibujó.' + (e.resultado && e.resultado.veredicto_txt ? ' ' + e.resultado.veredicto_txt + '.' : '')); AC.ocupado = false; revisarPuente(); return; }
+      if (e && e.paso === 'error') { msg('AutoCAD no pudo: ' + (e.paso_txt || 'error')); AC.ocupado = false; actualizarAc(); return; }
+      if (e && e.paso_txt && e.estado !== 'dibujado') msg(e.paso_txt);
       if (e && e.estado === 'error') { msg('AutoCAD no pudo dibujarlo: ' + (e.error || 'error')); AC.ocupado = false; actualizarAc(); return; }
       if (Date.now() - t0 > 60000) { msg((r.instruccion || '') + ' (sigue pendiente).'); AC.ocupado = false; actualizarAc(); return; }
       setTimeout(vuelta, 800);
