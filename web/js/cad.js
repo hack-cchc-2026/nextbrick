@@ -30,7 +30,11 @@ const medida = (v, u) => {
 };
 
 /* La historia del lote en una línea: su primera oración. */
-const primera = s => String(s || '').split(/(?<=\.)\s+(?=[A-ZÁÉÍÓÚÑ¿«])/)[0];
+const oraciones = s => String(s || '').split(/(?<=\.)\s+(?=[A-ZÁÉÍÓÚÑ¿«])/);
+const primera = s => oraciones(s)[0];
+/* Bajo el selector, lo que es el lote: si la historia parte con el veredicto («Aquí la VIT … cabe con la norma general.»),
+   lo dice el titular (y la comparación entre regímenes): va la oración siguiente. */
+export const loteEnUna = s => { const os = oraciones(s); return /\bcabe\b/i.test(os[0]) && os[1] ? os[1] : os[0]; };
 const nombreLote = l => (l.nombre.startsWith(l.comuna) ? l.nombre : `${l.nombre} (${l.comuna})`)
   + (l.fuera_de_region ? ` · otra región (${l.region_nombre})` : '');
 
@@ -64,7 +68,8 @@ export function espera() {
 
 /* Lote y régimen: el lote en un selector (son muchos), el régimen con los botones de los presets de Dell. Debajo, lo que
    dice /inicio de los lotes (un aviso si la región de la licitación no tiene), cómo los ordena si parte del criterio no
-   se mide en un lote (pesos.frase, con el «integral») y, con el resultado r, si el lote es de otra región. */
+   se mide en un lote (pesos.frase, con el «integral») y, con el resultado r, si el lote es de otra región (salvo que la región
+   no tenga lotes: eso ya lo dijo el aviso). */
 function selectores(k, r = null) {
   const l = k.lotes?.find(x => x.id === k.lote), m = k.inicio?.lotes, otra = r?.licitacion?.aviso_region;
   const pesos = k.inicio?.pesos?.no_aplican?.length ? k.inicio.pesos.frase : '';
@@ -74,8 +79,8 @@ function selectores(k, r = null) {
         `<button id="cR-${esc(r)}" data-accion="regimen" data-r="${esc(r)}" aria-pressed="${r === k.regimen}">${esc(txt)}</button>`).join('')}</div>
     ${m?.mensaje ? `<p class="lotes ${m.hay_en_region === false ? 'aviso' : 'pesos'}">${esc(m.mensaje)}</p>` : ''}
     ${pesos ? `<p class="lotes pesos">${esc(pesos)}</p>` : ''}
-    ${l?.historia ? `<div class="pesos una" title="${esc(l.historia)}">${esc(primera(l.historia))}</div>` : ''}
-    ${otra ? `<div class="pesos">${esc(otra)}</div>` : ''}`;
+    ${l?.historia ? `<div class="pesos una" title="${esc(l.historia)}">${esc(loteEnUna(l.historia))}</div>` : ''}
+    ${otra && m?.hay_en_region !== false ? `<div class="pesos">${esc(otra)}</div>` : ''}`;
 }
 
 const cabecera = k => `<div class="cod">La vivienda en el lote${k.vit ? ` · VIT ${esc(k.vit.nombre)} (${esc(k.vit.fabricante)})` : ''}</div>`;

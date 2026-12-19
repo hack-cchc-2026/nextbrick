@@ -625,6 +625,8 @@ const VOZ = {
   armar: ['Armaste', 'armó', 'Se armó'], crear: ['Creaste', 'creó', 'Se creó'], borrar: ['Borraste', 'borró', 'Se borró']
 };
 const SIN_NOMBRE = 'sin nombre';
+/* Quien decidió sin escribir su nombre, en palabras (la API anota «sin nombre»). */
+export const NADIE = 'alguien que no dejó su nombre';
 const CORREO = 'correo', CORREOS = ['ingesta_correo', 'asignar_correo'];   // ingesta_correo.AUTOR_CORREO y sus acciones
 const mismo = (a, b) => normalizado(a) === normalizado(b);
 const normalizado = s => String(s ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
@@ -775,7 +777,7 @@ const RESTAURAR = { reemplazar: ', encima de lo que tenía', sobre_demo: ', enci
 
 /* El registro en palabras, de lo más reciente a lo más antiguo: [{fecha, texto, autor, quien, reinicio}].
    eventos: los de GET …/auditoria (del más antiguo al más reciente). hallazgos: para nombrarlos como su escena.
-   yo: el nombre con que decide quien mira (api.autor()). quien: 'tú', 'sin nombre' o el nombre cuando la frase no lo dice. */
+   yo: el nombre con que decide quien mira (api.autor()). quien: 'tú', NADIE o el nombre cuando la frase no lo dice. */
 export function registroLineas(eventos, { hallazgos = [], yo = '', licitaciones = [] } = {}) {
   const out = [], uni = integrante('uni').nombre, nombres = new Map();
   for (const x of eventos) if (CON_OFERENTE.includes(x.accion) && x.objetivo) nombres.set(slug(x.objetivo), x.objetivo);
@@ -783,7 +785,7 @@ export function registroLineas(eventos, { hallazgos = [], yo = '', licitaciones 
   for (let i = 0; i < eventos.length; i++) {
     const e = eventos[i], sig = eventos[i + 1], v = vozDe(e.autor, yo);
     const di = voz => v === 1 ? `${e.autor} ${voz[1]}` : voz[v];
-    const quienEs = v === 0 ? 'tú' : v === 2 ? SIN_NOMBRE : e.autor;
+    const quienEs = v === 0 ? 'tú' : v === 2 ? NADIE : e.autor;
     let texto, enLaFrase = true;
     switch (e.accion) {
       case 'decidir_hallazgo': {

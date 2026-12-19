@@ -211,10 +211,13 @@ export default async function llegada(t) {
     elegirTeclado('aQuien', 'Aqua Montaje');
     check(valorDe('aQuien') === 'Aqua Montaje' && cambios.v === 3, 'oferente: de vuelta a Aqua Montaje con el teclado');
   }
+  const yo = t.w.localStorage.getItem('nextbrick.autor'), invita = $('aNombre');
+  check(yo ? !invita : !!invita?.querySelector('[data-accion=nombre]') && /no sé tu nombre/.test(invita.textContent) && antes(invita, boton('Adjudicar')),
+    yo ? 'con nombre: no pide dejarlo' : `sin nombre: antes de adjudicar invita a dejarlo («${invita?.textContent.slice(0, 50)}…»)`);
   boton('Adjudicar').click();
   check($('aQuien')?.disabled, 'al adjudicar, el selector queda deshabilitado mientras responde');
   await hasta(() => E().querySelector('.resp'), 3000, 'adjudicación');
-  check(E().querySelector('.resp').textContent.startsWith('Adjudicado a Aqua Montaje, a tu nombre.'), 'adjudica al elegido');
+  check(E().querySelector('.resp').textContent.startsWith(yo ? `Adjudicado a Aqua Montaje, a nombre de ${yo}.` : 'Adjudicado a Aqua Montaje. '), 'adjudica al elegido (sin nombre, sin «a tu nombre»)');
   check(prog() === 'Adjudicada a Aqua Montaje', `barra tras adjudicar: «${prog()}»`);
   check(!$('aQuien'), 'ya no ofrece adjudicar');
   check($('sumar').hidden, 'adjudicada: ya no se ofrece sumar una cotización');

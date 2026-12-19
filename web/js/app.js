@@ -480,9 +480,9 @@ async function escenaDell(pantalla, nueva, vuelta = null) {
       <span class="pt">${esc(o.puntaje)}</span></div>`).join('')}</div>
     <div class="pesos">Pesos: ${esc(pesosTxt(r.pesos))}. Monto mostrado: ajustado por cantidad; tachado, el ofertado.</div>${cond.desdeDell()}${cuadroHTML(api.cuadro(ID, S.preset), S.preset)}${reg.enlace()}
     ${S.adj
-      ? `<div class="resp">Adjudicado a ${esc(S.adj)}, a tu nombre. ${esc(integrante('billi').nombre)} guarda los precios en UF de hoy y ${esc(integrante('archi').nombre)} registrará aumentos y atrasos al cierre.</div>${informeHTML(api.informe(ID, S.preset))}
+      ? `<div class="resp">Adjudicado a ${esc(S.adj)}${api.autor() ? `, a nombre de ${esc(api.autor())}` : ''}. ${esc(integrante('billi').nombre)} guarda los precios en UF de hoy y ${esc(integrante('archi').nombre)} registrará aumentos y atrasos al cierre.</div>${informeHTML(api.informe(ID, S.preset))}
          <div class="acc"><button class="si" data-accion="cady">Ahora, ¿cabe en el lote? →</button><button class="saltar" data-accion="cierre">Cerrar el contrato</button></div>`
-      : `${ron.lugar(ron.enDell(S.rondas, nombres(), hoy()))}<div class="acc">${selector({ id: 'aQuien', etiqueta: 'Oferente a adjudicar', oculta: true, accion: 'oferente',
+      : `${ron.lugar(ron.enDell(S.rondas, nombres(), hoy()))}${api.autor() ? '' : `<div class="fu" id="aNombre">Todavía no sé tu nombre: <button type="button" data-accion="nombre">déjamelo</button> y la adjudicación queda a tu nombre. Si no, la anoto igual.</div>`}<div class="acc">${selector({ id: 'aQuien', etiqueta: 'Oferente a adjudicar', oculta: true, accion: 'oferente',
           opciones: os.map(o => ({ valor: o.oferente, texto: o.oferente })) })}<button class="si" data-accion="adjudicar">Adjudicar</button></div>
          <div class="pesos">Adjudicas tú. La cuadrilla no adjudica ni le escribe a ningún oferente.</div>`}${borrarSlot()}
   </div>`;
@@ -800,7 +800,7 @@ async function olvidar(sid) {
 
 /* ---------- lo que hice solo (Dell): la revisión que hizo la cuadrilla sin que nadie se lo pidiera ---------- */
 
-const ctxBitacora = () => ({ ultima: S.corrida, yo: api.autor(), retrato: retratoHTML, cotizaciones: S.lic?.n_cotizaciones });
+const ctxBitacora = () => ({ ultima: S.corrida, yo: api.autor(), retrato: retratoHTML, cotizaciones: S.lic?.n_cotizaciones, adj: S.adj || null });
 
 /* Desde el panel de Dell (la última), una novedad de revisión (la suya) o el resultado de una subida (la que acaba de
    correr). Desde una novedad o una subida, «Seguir →» lleva a donde iba la persona (el destino de las novedades o el
@@ -3099,6 +3099,7 @@ E.addEventListener('click', e => {
     case 'borrar-no': S.borrar = null; pintarBorrar('borrar'); break;
     case 'borrar-si': borrarLicitacion(); break;
     case 'registro': abrirRegistro(); break;
+    case 'nombre': abrirRegistro('rQuien'); break;   // desde Dell, antes de adjudicar sin nombre
     case 'registro-todo': S.registro.todo = true; pintarRegistro(); break;
     case 'salir-registro': ir(S.registro?.volver ?? siguiente(null)); if (S.vista !== 'dell' && S.vista !== 'cady') enfocarTitulo(); break;
     case 'aprendi-reintentar': cargarSinonimos(); break;
