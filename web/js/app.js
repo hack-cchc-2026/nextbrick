@@ -223,7 +223,7 @@ function comoExtra(c) {
   if (c.id === 'compi') return S.listo && S.lic?.n_cotizaciones ? cond.panel(S.vista === 'condiciones') : '';
   if (c.id === 'billi') return pre.panel(S.presupuesto, entraPpto());
   if (c.id === 'archi') return `<div><b>Lo que quedó registrado</b>Anoto quién decidió qué y cuándo. <button data-accion="registro">Ver quién decidió qué</button></div>`
-    + (S.adj ? `<div><b>Cuando termine la obra</b>Anoto cómo terminó con ${esc(quienCierra().corto)}: lo que se pagó, los aumentos y los atrasos. <button data-accion="cierre">Cerrar el contrato</button></div>` : '')
+    + (S.adj && !api.MOCK ? `<div><b>Cuando termine la obra</b>Anoto cómo terminó con ${esc(quienCierra().corto)}: lo que se pagó, los aumentos y los atrasos. <button data-accion="cierre">Cerrar el contrato</button></div>` : '')
     + rsp.panel(api.respaldo(ID), ID, entraPpto());
   return '';
 }
@@ -424,7 +424,7 @@ function escenaHallazgo(h, nueva) {
 
 function escenaVacia(c, nueva) {
   fondo(c);
-  const t = hi.TIPO[c.id];   // Billi y Archi invitan a cargar su histórico
+  const t = api.MOCK ? null : hi.TIPO[c.id];   // Billi y Archi invitan a cargar su histórico (en modo ejemplo no se carga)
   E.innerHTML = ladoHTML(c) + `<div class="dice"><div class="cod">Sin hallazgos</div>
     <h1>${esc(cre.nadaQueRevisar(c, S.lic?.n_cotizaciones) || 'Revisé todo y no encontré nada que necesite tu decisión.')}</h1>${t ? `<p>${esc(hi.invitacion(t))}</p>` : ''}${c.id === 'archi' ? reg.enlace() : ''}${c.id === 'uni' ? inv.entrada(S.lic) + ban.pendientes(S.porAsignar) : ''}
     <div class="acc">${t ? hi.entrada(t) : ''}<button class="saltar" data-accion="despues">Seguir →</button></div></div>`;
@@ -465,7 +465,7 @@ async function escenaDell(pantalla, nueva, vuelta = null) {
     <div class="pesos">Pesos: ${esc(pesosTxt(r.pesos))}. Monto mostrado: ajustado por cantidad; tachado, el ofertado.</div>${cond.desdeDell()}${cuadroHTML(api.cuadro(ID, S.preset), S.preset)}${reg.enlace()}
     ${S.adj
       ? `<div class="resp">Adjudicado a ${esc(S.adj)}, a tu nombre. ${esc(integrante('billi').nombre)} guarda los precios en UF de hoy y ${esc(integrante('archi').nombre)} registrará aumentos y atrasos al cierre.</div>${informeHTML(api.informe(ID, S.preset))}
-         <div class="acc"><button class="si" data-accion="cady">Ahora, ¿cabe en el lote? →</button><button class="saltar" data-accion="cierre">Cerrar el contrato</button></div>`
+         <div class="acc"><button class="si" data-accion="cady">Ahora, ¿cabe en el lote? →</button>${api.MOCK ? '' : '<button class="saltar" data-accion="cierre">Cerrar el contrato</button>'}</div>`
       : `${ron.lugar(ron.enDell(S.rondas, nombres(), hoy()))}<div class="acc">${selector({ id: 'aQuien', etiqueta: 'Oferente a adjudicar', oculta: true, accion: 'oferente',
           opciones: os.map(o => ({ valor: o.oferente, texto: o.oferente })) })}<button class="si" data-accion="adjudicar">Adjudicar</button></div>
          <div class="pesos">Adjudicas tú. La cuadrilla no adjudica ni le escribe a ningún oferente.</div>`}${borrarSlot()}
@@ -817,7 +817,7 @@ function pintarCierre(foco) {
 /* Solo con la licitación adjudicada. Si ya hay cierre, se muestra lo guardado; si no, el formulario (con las partidas
    del contrato para los aumentos; sin ellas, no se pregunta la partida). */
 async function abrirCierre() {
-  if (!S.listo || !S.adj || subiendo()) return;
+  if (!S.listo || !S.adj || subiendo() || api.MOCK) return;   // en modo ejemplo no se cierra: no se ofrece
   const q = quienCierra();
   const k = S.cierre = { volver: S.vista === 'cierre' ? S.cierre?.volver : S.vista, estado: 'cargando', monto: '', fecha: '', atraso: '',
     aumentos: [], ppc: '', nota: '', adjudicado: q.adjudicado, partidas: [], error: null, r: null, guardado: false, fallo: null };
@@ -1178,7 +1178,7 @@ function memoriaHTML(c) {
   const t = hi.TIPO[c.id];
   if (!t) return '';
   const hoy = memoriaTxt(c.id, S.memoria);
-  const entra = S.listo && S.vista !== 'historico' ? hi.entrada(t) : '';
+  const entra = S.listo && S.vista !== 'historico' && !api.MOCK ? hi.entrada(t) : '';
   return hoy || entra ? `<div><b>Tu memoria hoy</b>${esc(hoy)}${hoy && entra ? ' ' : ''}${entra}</div>` : '';
 }
 
@@ -1219,7 +1219,7 @@ function pintarVolverDemo(foco) {
 }
 
 function abrirHistorico(tipo) {
-  if (!S.listo || subiendo() || !hi.QUIEN[tipo]) return;
+  if (!S.listo || subiendo() || !hi.QUIEN[tipo] || api.MOCK) return;
   if (S.historico?.tipo !== tipo || S.historico.estado !== 'elige')
     S.historico = { tipo, volver: S.vista === 'historico' ? S.historico?.volver : S.vista, archivo: null, modo: 'sumar',
       estado: 'elige', error: null, borrar: null };
