@@ -104,7 +104,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--tinta);outlin
 .consulta:focus{outline:none}
 .responde{display:grid;gap:14px;margin-top:12px}
 .responde .campo :is(input,textarea){font-size:16px;padding:8px 14px}
-.campo textarea{resize:vertical;min-height:5.5em;line-height:1.4}
+.campo textarea{resize:none;min-height:5.5em;line-height:1.4}
 .cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
 .responde .acc{margin-top:0}
 
