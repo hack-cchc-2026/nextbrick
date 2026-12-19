@@ -259,6 +259,20 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias"
 
 </details>
 
+### Copiar una licitación
+
+`POST /api/estudio/licitaciones/{licitacion_id}/copiar`
+
+Cuerpo JSON `{nombre, obra?, region?, especialidad?, criterio_mandante?, autor?}`. Crea una licitación nueva con el mismo itemizado (y el presupuesto si ya existe: la columna P.U. del itemizado y lo cargado; el ficticio de las demo no). Lo que no se manda se hereda. No copia cotizaciones, decisiones, adjudicación, consultas ni corridas. Devuelve lo mismo que crear, más `copiada_de` y `presupuesto_copiado`. Comparte el límite de 5 por minuto por IP con crear. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** `licitacion_id` (path, string); cuerpo JSON: (libre)
+- **Salida (201):** JSON
+- **Errores:** `400` Nombre, región, criterio u otro campo inválido. · `404` La licitación no existe. · `409` Se alcanzó el tope de licitaciones creadas. · `422` Validation Error · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After). · `503` La base de datos no respondió; reintenta en un momento.
+
+```bash
+curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/copiar"
+```
+
 ### Reiniciar una licitación
 
 `POST /api/estudio/licitaciones/{licitacion_id}/reiniciar`
@@ -282,6 +296,34 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/reiniciar"
 ```
 
 </details>
+
+### Respaldar una licitación
+
+`GET /api/estudio/licitaciones/{licitacion_id}/respaldo`
+
+JSON versionado (`formato: nextbrick-respaldo`, `version: 1`) con la definición (si es creada) o la referencia a la demo y una sección por módulo: cotizaciones subidas, sinónimos, decisiones, consultas, presupuesto cargado, adjudicación, cierre, corrida del agente y auditoría.
+
+- **Entrada:** `licitacion_id` (path, string)
+- **Salida (200):** JSON
+- **Errores:** `404` La licitación no existe. · `422` Validation Error
+
+```bash
+curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/respaldo"
+```
+
+### Restaurar una licitación desde su respaldo
+
+`POST /api/estudio/licitaciones/respaldo`
+
+Cuerpo: el JSON de `GET /respaldo`. Una creada vuelve con id nuevo (`?reemplazar=1`: mismo id). Una demo solo con `?sobre_demo=1` (la reinicia y carga el respaldo encima). Devuelve `{ok, id, origen, modo, secciones, secciones_ignoradas}`. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** `reemplazar` (query, boolean, por defecto `False`); `sobre_demo` (query, boolean, por defecto `False`)
+- **Salida (201):** JSON
+- **Errores:** `400` No es JSON o no es un respaldo de NextBrick. · `409` Es una demo sin `sobre_demo=1`, `reemplazar` sobre una demo o tope de creadas. · `413` El respaldo pesa más de 5 MB. · `422` Versión de respaldo desconocida o una sección trae datos inválidos. También: cuerpo o parámetros inválidos. · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After).
+
+```bash
+curl -s -X POST "$API/api/estudio/licitaciones/respaldo"
+```
 
 ### Ver el presupuesto del estudio contra las ofertas
 
@@ -2571,6 +2613,20 @@ curl -s -X DELETE "$API/api/estudio/sinonimos/<sinonimo_id>"
 
 </details>
 
+### Valor de la UF de una fecha
+
+`GET /api/estudio/uf`
+
+`?fecha=AAAA-MM-DD`: `{fecha, valor_clp, fuente, aproximada}` (mindicador.cl, con caché). `aproximada` es true si no había valor para ese día exacto.
+
+- **Entrada:** `fecha` (query, string)
+- **Salida (200):** JSON
+- **Errores:** `422` Fecha inválida o fuera de rango. También: cuerpo o parámetros inválidos.
+
+```bash
+curl -s "$API/api/estudio/uf"
+```
+
 ### Códigos con precios públicos
 
 `GET /api/estudio/precios-publicos`
@@ -2766,4 +2822,34 @@ Módulos cargados, versión, base de datos, proveedor y uso del modelo (llamadas
 
 ```bash
 curl -s "$API/api/salud"
+```
+
+## Otras rutas
+
+### Novedades de una licitación
+
+`GET /api/estudio/licitaciones/{licitacion_id}/novedades`
+
+`?desde=ISO` opcional (sin zona = UTC). Lo que pasó después de `desde`, de la más antigua a la más nueva: `licitacion_creada`, `cotizacion_recibida` (web o correo), `corrida_agente` (resumen y hallazgos nuevos), `consulta_enviada`, `consulta_respondida`, `adjudicacion`, `cierre`. Cada item `{fecha, licitacion_id, tipo, titulo, detalle, enlace: {hallazgo_id?|corrida_id?}}`. Devuelve también `no_vistas` y `hasta` (guárdalo como próximo `desde`). Se deriva de lo guardado.
+
+- **Entrada:** `licitacion_id` (path, string); `desde` (query, )
+- **Salida (200):** JSON
+- **Errores:** `400` `desde` no es una fecha ISO. · `404` La licitación no existe. · `422` Validation Error
+
+```bash
+curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/novedades"
+```
+
+### Novedades de todas las licitaciones
+
+`GET /api/estudio/novedades`
+
+Las últimas 50 de todas las licitaciones (cronológicas), mismo formato; `no_vistas` cuenta todas las posteriores a `desde`.
+
+- **Entrada:** `desde` (query, )
+- **Salida (200):** JSON
+- **Errores:** `400` `desde` no es una fecha ISO. · `422` Validation Error
+
+```bash
+curl -s "$API/api/estudio/novedades"
 ```

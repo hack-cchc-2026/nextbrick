@@ -31,6 +31,7 @@ AREAS: MappingProxyType[str, str] = MappingProxyType({
     "exportes": "Cuadro comparativo, informe de adjudicación y contrato con CAD.",
     "cierre": "Cierre del contrato y estado final de la licitación.",
     "histórico": "Precios pagados y fichas de proveedores de la empresa (la memoria).",
+    "novedades": "Qué pasó en cada licitación (llegadas, corridas, consultas, adjudicación).",
     "auditoría": "Quién decidió qué y cuándo.",
     "sinónimos": "Sinónimos aprendidos que llevan una descripción a un código NextBrick.",
     "referencias": "Precios públicos MINVU/SERVIU, solo como respaldo.",
@@ -89,6 +90,31 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "Borra decisiones, adjudicación, sinónimos aprendidos y cotizaciones subidas: la "
         "licitación vuelve a como partió. No toca el histórico. " + AUTOR,
         e404=E404_LICITACION),
+    "GET /licitaciones/{licitacion_id}/respaldo": _r(
+        "licitaciones", "Respaldar una licitación",
+        "JSON versionado (`formato: nextbrick-respaldo`, `version: 1`) con la definición (si es "
+        "creada) o la referencia a la demo y una sección por módulo: cotizaciones subidas, "
+        "sinónimos, decisiones, consultas, presupuesto cargado, adjudicación, cierre, corrida "
+        "del agente y auditoría.", e404=E404_LICITACION),
+    "POST /licitaciones/respaldo": _r(
+        "licitaciones", "Restaurar una licitación desde su respaldo",
+        "Cuerpo: el JSON de `GET /respaldo`. Una creada vuelve con id nuevo (`?reemplazar=1`: "
+        "mismo id). Una demo solo con `?sobre_demo=1` (la reinicia y carga el respaldo "
+        "encima). Devuelve `{ok, id, origen, modo, secciones, secciones_ignoradas}`. " + AUTOR,
+        e400="No es JSON o no es un respaldo de NextBrick.",
+        e409="Es una demo sin `sobre_demo=1`, `reemplazar` sobre una demo o tope de creadas.",
+        e413="El respaldo pesa más de 5 MB.",
+        e422="Versión de respaldo desconocida o una sección trae datos inválidos.", e429=E429),
+    "POST /licitaciones/{licitacion_id}/copiar": _r(
+        "licitaciones", "Copiar una licitación",
+        "Cuerpo JSON `{nombre, obra?, region?, especialidad?, criterio_mandante?, autor?}`. "
+        "Crea una licitación nueva con el mismo itemizado (y el presupuesto si ya existe: la "
+        "columna P.U. del itemizado y lo cargado; el ficticio de las demo no). Lo que no se "
+        "manda se hereda. No copia cotizaciones, decisiones, adjudicación, consultas ni "
+        "corridas. Devuelve lo mismo que crear, más `copiada_de` y `presupuesto_copiado`. "
+        "Comparte el límite de 5 por minuto por IP con crear. " + AUTOR,
+        e400="Nombre, región, criterio u otro campo inválido.", e404=E404_LICITACION,
+        e409="Se alcanzó el tope de licitaciones creadas.", e429=E429, e503=E503_BASE),
     # --- presupuesto ---
     "GET /licitaciones/{licitacion_id}/presupuesto": _r(
         "presupuesto", "Ver el presupuesto del estudio contra las ofertas",
@@ -230,6 +256,21 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
     "DELETE /historico/cargado": _r(
         "histórico", "Borrar el histórico cargado",
         "Borra lo que cargó la empresa y vuelve a la demo.", e429=E429, e503=E503_BASE),
+    # --- novedades ---
+    "GET /licitaciones/{licitacion_id}/novedades": _r(
+        "novedades", "Novedades de una licitación",
+        "`?desde=ISO` opcional (sin zona = UTC). Lo que pasó después de `desde`, de la más "
+        "antigua a la más nueva: `licitacion_creada`, `cotizacion_recibida` (web o correo), "
+        "`corrida_agente` (resumen y hallazgos nuevos), `consulta_enviada`, "
+        "`consulta_respondida`, `adjudicacion`, `cierre`. Cada item `{fecha, licitacion_id, "
+        "tipo, titulo, detalle, enlace: {hallazgo_id?|corrida_id?}}`. Devuelve también "
+        "`no_vistas` y `hasta` (guárdalo como próximo `desde`). Se deriva de lo guardado.",
+        e400="`desde` no es una fecha ISO.", e404=E404_LICITACION),
+    "GET /novedades": _r(
+        "novedades", "Novedades de todas las licitaciones",
+        "Las últimas 50 de todas las licitaciones (cronológicas), mismo formato; "
+        "`no_vistas` cuenta todas las posteriores a `desde`.",
+        e400="`desde` no es una fecha ISO."),
     # --- auditoría ---
     "GET /licitaciones/{licitacion_id}/auditoria": _r(
         "auditoría", "Auditoría de una licitación",
@@ -250,6 +291,11 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "sinónimos", "Borrar un sinónimo aprendido",
         AUTOR, e404="No existe o es de catálogo."),
     # --- referencias ---
+    "GET /uf": _r(
+        "referencias", "Valor de la UF de una fecha",
+        "`?fecha=AAAA-MM-DD`: `{fecha, valor_clp, fuente, aproximada}` (mindicador.cl, con "
+        "caché). `aproximada` es true si no había valor para ese día exacto.",
+        e422="Fecha inválida o fuera de rango."),
     "GET /precios-publicos": _r(
         "referencias", "Códigos con precios públicos",
         "Códigos NextBrick con precios públicos MINVU/SERVIU. Son respaldo: no entran al "
