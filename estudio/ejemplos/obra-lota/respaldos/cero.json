@@ -1,0 +1,1653 @@
+{
+ "formato": "nextbrick-respaldo",
+ "generado_en": "2026-12-01T12:00:00+00:00",
+ "licitacion": {
+  "definicion": {
+   "archivo_itemizado": "itemizado-lota.xlsx",
+   "correo": {
+    "bandeja_id": null,
+    "id_mensaje": "<obra-lota-respaldo@nextbrick.example>"
+   },
+   "creada_en": "2026-12-01T12:00:00+00:00",
+   "criterio_mandante": "equilibrado",
+   "especialidad": null,
+   "itemizado": [
+    {
+     "codigo": "NB-LOC-66B9AC-001",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 5.0,
+      "codigo_declarado": null,
+      "descripcion": "PIEZAS DE 2\"X3\" DE 3,20 M PINO BRUTO.",
+      "item": "1",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 3,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": null
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": null
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-002",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 1.0,
+      "codigo_declarado": null,
+      "descripcion": "CLAVOS CORRIENTES DE 4\"",
+      "item": "2",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 4,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": null
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": null
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-003",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 6.0,
+      "codigo_declarado": null,
+      "descripcion": "CONOS DE SEÑALIZACIÓN 45CM",
+      "item": "3",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 5,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-004",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 1.0,
+      "codigo_declarado": null,
+      "descripcion": "CINTAS DE ADVERTENCIA DE PELIGRO 325MT",
+      "item": "4",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 6,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": null
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": null
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-005",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 2.0,
+      "codigo_declarado": null,
+      "descripcion": "MALLA FAENERA 1X45 MTS",
+      "item": "5",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 7,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-006",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 2.0,
+      "codigo_declarado": null,
+      "descripcion": "COMPRA Y APLICACIÓN DE SELLO ASFÁLTICO TIPO COREPHOLTI",
+      "item": "6",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 8,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": null
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": null
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-007",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 2.0,
+      "codigo_declarado": null,
+      "descripcion": "LIMPIEZA Y PUENTE DE ADHERENCIA COREPHOLTI",
+      "item": "7",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 9,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": null
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": null
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-008",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 5.0,
+      "codigo_declarado": null,
+      "descripcion": "COMPRA TRASPORTE Y VACIADO EN OBRA DE CONCRETO ASFÁLTICO CA 24",
+      "item": "8",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 10,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": null
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": null
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-009",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 8.0,
+      "codigo_declarado": null,
+      "descripcion": "ARRIENDO RODILLO VIBRADOR  LISO 10 - 12 TON. (DIAS HABILES)",
+      "item": "9",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 11,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": null
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": null
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-010",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 8.0,
+      "codigo_declarado": null,
+      "descripcion": "ARRIENDO CAMIÓN CAMA BAJA PARA TRANSPORTE DE RODILLO (DIAS HABILES)",
+      "item": "10",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 12,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": null
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": null
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-011",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 64.0,
+      "codigo_declarado": null,
+      "descripcion": "TACHA REFLECTANTE AMARILLA",
+      "item": "11",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 13,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-012",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 32.0,
+      "codigo_declarado": null,
+      "descripcion": "TACHA REFLECTANTE ROJA",
+      "item": "12",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 14,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-013",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 2.0,
+      "codigo_declarado": null,
+      "descripcion": "JUEGO (A+B) 5 KG SIKADUR 31 HI-MOD GEL, ADHESIVO DOS COMPONENTES BASE RESINAS EPÓXICAS O SIMILAR",
+      "item": "13",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 15,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-014",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 5.0,
+      "codigo_declarado": null,
+      "descripcion": "PINTURA DE DEMARCACIÓN VIAL PAINT BASE SOLVENTE AMARILLO O SIMILAR",
+      "item": "14",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 16,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": null
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": null
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-015",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 4.0,
+      "codigo_declarado": null,
+      "descripcion": "PINTURA DE DEMARCACIÓN VIAL PAINT BASE SOLVENTE BLANCO O SIMILAR",
+      "item": "15",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 17,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": null
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": null
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-016",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 2.0,
+      "codigo_declarado": null,
+      "descripcion": "PINTURA DE DEMARCACIÓN VIAL PAINT BASE SOLVENTE NEGRO O SIMILAR",
+      "item": "16",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 18,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": null
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": null
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-017",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 3.0,
+      "codigo_declarado": null,
+      "descripcion": "DILUYENTE EPOXICO",
+      "item": "17",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 19,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": null
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": null
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-018",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 6.0,
+      "codigo_declarado": null,
+      "descripcion": "HUAIPE SIMUNIZADO",
+      "item": "18",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 20,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-019",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 6.0,
+      "codigo_declarado": null,
+      "descripcion": "MICROESFERA CATAPHOTE DROPON 85T EN SACO DE 25 KG",
+      "item": "19",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 21,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": null
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": null
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-020",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 14.0,
+      "codigo_declarado": null,
+      "descripcion": "CEMENTO POLPAICO SACO 25 KILOS",
+      "item": "20",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 22,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-021",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 1.0,
+      "codigo_declarado": null,
+      "descripcion": "GRAVA",
+      "item": "21",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 23,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": null
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": null
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-022",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 1.0,
+      "codigo_declarado": null,
+      "descripcion": "ARENA",
+      "item": "22",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 24,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": null
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": null
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-023",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 4.0,
+      "codigo_declarado": null,
+      "descripcion": "POSTE OMEGA GALVANIZ. 3.5 MTS",
+      "item": "23",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 25,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-024",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 4.0,
+      "codigo_declarado": null,
+      "descripcion": "SEÑALETICA RESALTO PG-8 LOMO DE TORO + FIJACIONES",
+      "item": "24",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 26,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-025",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 4.0,
+      "codigo_declarado": null,
+      "descripcion": "VELOCIDAD MÁXIMA RR-1  30KM + FIJACIONES",
+      "item": "25",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 27,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-026",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 1.0,
+      "codigo_declarado": null,
+      "descripcion": "MASCARILLA KN 95 DESECHABLE KIT 50 UNID.",
+      "item": "26",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 28,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": null
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": null
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-027",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 38.0,
+      "codigo_declarado": null,
+      "descripcion": "ALCOHOL GEL 75 ML.",
+      "item": "27",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 29,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-028",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 2.0,
+      "codigo_declarado": null,
+      "descripcion": "GUANTE LÁTEX DESECHABLE KIT 100 UNIDADES",
+      "item": "28",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 30,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": null
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": null
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-029",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 38.0,
+      "codigo_declarado": null,
+      "descripcion": "CHALECO REFLECTANTE AMARILLO",
+      "item": "29",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 31,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-030",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 38.0,
+      "codigo_declarado": null,
+      "descripcion": "GUANTE PROFESIONAL DESCARNE AJUSTADO",
+      "item": "30",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 32,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": null
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": null
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-031",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 20.0,
+      "codigo_declarado": null,
+      "descripcion": "GUANTE DE TRABAJO NITRILO CON PUÑO TEJIDO AZUL EPP",
+      "item": "31",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 33,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": null
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": null
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-032",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 38.0,
+      "codigo_declarado": null,
+      "descripcion": "GORRO LEGIONARIO CON VISERA",
+      "item": "32",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 34,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-033",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 38.0,
+      "codigo_declarado": null,
+      "descripcion": "PROTECTOR SOLAR ANTIOXIDANTE FPS50+ 50 GRS LEBLON",
+      "item": "33",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 35,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-034",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 20.0,
+      "codigo_declarado": null,
+      "descripcion": "LENTES DE SEGURIDAD SPY OSCURO REDLINE",
+      "item": "34",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 36,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-035",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 20.0,
+      "codigo_declarado": null,
+      "descripcion": "LENTES DE SEGURIDAD SPY CLARO REDLINE",
+      "item": "35",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 37,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-036",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 38.0,
+      "codigo_declarado": null,
+      "descripcion": "OVEROL TIPO PILOTO T-L",
+      "item": "36",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 38,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-037",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 20.0,
+      "codigo_declarado": null,
+      "descripcion": "BUZO DESECHABLE",
+      "item": "37",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 39,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-038",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 38.0,
+      "codigo_declarado": null,
+      "descripcion": "GUANTE PROFESIONAL CABRITILLA",
+      "item": "38",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 40,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": null
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": null
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-039",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 5.0,
+      "codigo_declarado": null,
+      "descripcion": "CHALECO GEOLOGO MINERO ALTA VISIBILIDAD TIPO 3M SCOTCHLITE  T-L",
+      "item": "39",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 41,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-040",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 9.0,
+      "codigo_declarado": null,
+      "descripcion": "RODILLO DE FIBRA TERMOFUSIONADO 0,6 X 12CM",
+      "item": "40",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 42,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-041",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 3.0,
+      "codigo_declarado": null,
+      "descripcion": "EXTENSIÓN TELESCÓPICA FIBRA DE VIDRIO 3,66 M",
+      "item": "41",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 43,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-042",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 6.0,
+      "codigo_declarado": null,
+      "descripcion": "BROCHA DE 3\"",
+      "item": "42",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 44,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-043",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 6.0,
+      "codigo_declarado": null,
+      "descripcion": "CINTA PARA ENMASCARAR 50 MM 50 M",
+      "item": "43",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 45,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-044",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 1.0,
+      "codigo_declarado": null,
+      "descripcion": "LIENZA CARPINTERA POLIPROPILENO 100ML",
+      "item": "44",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 46,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-045",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 10.0,
+      "codigo_declarado": null,
+      "descripcion": "ARRIENDO DE GENERADOR ELÉCTRICO ALIMENTADO CON GASOLINA: VOLTAJE DE SALIDA (V):220 VOLTS ; POTENCIA (KW): 4,1 KILOWATTS (DIAS HABILES)",
+      "item": "45",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 47,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": null
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": null
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-046",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 10.0,
+      "codigo_declarado": null,
+      "descripcion": "ARRIENDO ESMERIL ANGULAR DE 4 1/2\" (DIAS HABILES)",
+      "item": "46",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 48,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": null
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": null
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-047",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 10.0,
+      "codigo_declarado": null,
+      "descripcion": "ARRIENDO ESMERIL ANGULAR DE 7\" (DIAS HABILES)",
+      "item": "47",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 49,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": null
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": null
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-048",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 15.0,
+      "codigo_declarado": null,
+      "descripcion": "DISCO DE CORTE 4 1/2\"",
+      "item": "48",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 50,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-049",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 5.0,
+      "codigo_declarado": null,
+      "descripcion": "DISCO DE DIAMANTE 4,5\" ACERO",
+      "item": "49",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 51,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-050",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 15.0,
+      "codigo_declarado": null,
+      "descripcion": "DISCO DE CORTE 7\"",
+      "item": "50",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 52,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-051",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 3.0,
+      "codigo_declarado": null,
+      "descripcion": "DISCO DE DIAMANTE 7\" ACERO",
+      "item": "51",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 53,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-052",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 4.0,
+      "codigo_declarado": null,
+      "descripcion": "COMBO CON MANGO 4 LBS  METÁLICOS S.A O SIMILAR",
+      "item": "52",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 54,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-053",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 4.0,
+      "codigo_declarado": null,
+      "descripcion": "STANLEY SET 3 LAPIZ GRAFITO CARPINTERO",
+      "item": "53",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 55,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-054",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 4.0,
+      "codigo_declarado": null,
+      "descripcion": "MARTILLO CARPINTERO REDLINE 20 OZ ACERO TIPO UBERMAN O SIMILAR.",
+      "item": "54",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 56,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-055",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 4.0,
+      "codigo_declarado": null,
+      "descripcion": "CHUZO 1 1/4\"X1,75 M ACERO",
+      "item": "55",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 57,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-056",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 4.0,
+      "codigo_declarado": null,
+      "descripcion": "CARRETILLA ACERO 90 LITROS",
+      "item": "56",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 58,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-057",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 4.0,
+      "codigo_declarado": null,
+      "descripcion": "PALA PUNTA DE HUEVO ACERO TIPO BELLORA O SIMILAR",
+      "item": "57",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 59,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-058",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 4.0,
+      "codigo_declarado": null,
+      "descripcion": "NIVEL DE ALUMINIO 24\". TIPO STANLEY O SIMILAR",
+      "item": "58",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 60,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-059",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 4.0,
+      "codigo_declarado": null,
+      "descripcion": "PICOTA ACERO NEGRO/AMARILLO TIPO REDLINE O SIMILAR",
+      "item": "59",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 61,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-060",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 5.0,
+      "codigo_declarado": null,
+      "descripcion": "AZADÓN FORJADO MANGO L TIPO TRAMONTINA O SIMILAR",
+      "item": "60",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 62,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-061",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 4.0,
+      "codigo_declarado": null,
+      "descripcion": "FLEXOMETRO 8 M STANLEY",
+      "item": "61",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 63,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-062",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 10.0,
+      "codigo_declarado": null,
+      "descripcion": "BOTA LARGA DE GOMA BATA INDUSTRIALS O SIMILAR (CON PUNTA DE FIERRO). SE ADJUNTA NUMERACION",
+      "item": "62",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 64,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": null
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": null
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-063",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 5.0,
+      "codigo_declarado": null,
+      "descripcion": "PAR  RODILLERAS (GEL. PVC) PLATEADO",
+      "item": "63",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 65,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": null
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": null
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-064",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 10.0,
+      "codigo_declarado": null,
+      "descripcion": "FAJA LUMBAR M NEGRO",
+      "item": "64",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 66,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-065",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 6.0,
+      "codigo_declarado": null,
+      "descripcion": "ESCOBILLÓN INTERIORES CLORINDA MEDIANO",
+      "item": "65",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 67,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-066",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 4.0,
+      "codigo_declarado": null,
+      "descripcion": "ESPÁTULA ACERO FLEXIBLE 140 MM",
+      "item": "66",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 68,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-067",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 1.0,
+      "codigo_declarado": null,
+      "descripcion": "JUEGO DE TIZA LÍNEAS POWERWINDER 30M STANLEY 47-442",
+      "item": "67",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 69,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-068",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 1.0,
+      "codigo_declarado": null,
+      "descripcion": "ESCOBILLÓN INDUSTRIAL N80",
+      "item": "68",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 70,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-LOC-66B9AC-069",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 4.0,
+      "codigo_declarado": null,
+      "descripcion": "PINO 2X2 EN PINO BRUTO DE 3.2M",
+      "item": "69",
+      "origen": {
+       "archivo": "itemizado-lota.xlsx",
+       "fila": 71,
+       "hoja": "Itemizado"
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "catalogo_local",
+     "unidad": "un"
+    }
+   ],
+   "licitacion": {
+    "adjudicacion_probable": null,
+    "comuna": "Lota",
+    "especialidad": null,
+    "ficticio": false,
+    "id": "licitacion-materiales-proyecto-807-pmu-e-lota-66b9ac",
+    "nombre": "Licitación Materiales proyecto 807 PMU-E · Lota",
+    "obra": "",
+    "plazo_dias": null,
+    "region": "08"
+   },
+   "origen": "correo",
+   "presupuesto_estimado": {},
+   "uf": {
+    "fecha": "2026-12-18",
+    "ficticio": true,
+    "fuente": {
+     "texto": "Valor de respaldo copiado a mano, por si el servicio de la UF no responde",
+     "url": null
+    },
+    "valor_clp": 41574.08
+   }
+  },
+  "demo": false,
+  "id": "licitacion-materiales-proyecto-807-pmu-e-lota-66b9ac",
+  "nombre": "Licitación Materiales proyecto 807 PMU-E · Lota"
+ },
+ "secciones": {
+  "adjudicacion": null,
+  "auditoria": [],
+  "ciclo_e_invitados": {
+   "ciclo": null,
+   "invitados": []
+  },
+  "cierre": null,
+  "consultas_guardadas": {},
+  "consultas_oferente": [],
+  "corrida_agente": null,
+  "cotizaciones_subidas": [],
+  "decisiones": {},
+  "normalizaciones": {},
+  "presupuesto": null,
+  "sinonimos": [],
+  "versiones_y_rondas": {
+   "rondas": [],
+   "versiones": [],
+   "vigentes": {}
+  }
+ },
+ "version": 1
+}

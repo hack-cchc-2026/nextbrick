@@ -190,7 +190,8 @@ def crear_router_ingesta(obtener: Callable[[], Servicio],
 
     @router.get("/ingesta/bandeja")
     def get_bandeja() -> list[dict[str, Any]]:
-        return [vista_publica(c) for c in bandeja().listar()]
+        """Sin los correos archivados por el reinicio total de la demo (`reinicio_total`)."""
+        return [vista_publica(c) for c in bandeja().listar() if not c.get("archivado")]
 
     @router.post("/ingesta/bandeja/{correo_id}/asignar")
     def post_asignar(correo_id: str, cuerpo: AsignacionCorreo,
