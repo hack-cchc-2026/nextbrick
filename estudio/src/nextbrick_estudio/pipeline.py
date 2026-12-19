@@ -13,6 +13,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
+from nextbrick_estudio import no_oferta
 from nextbrick_estudio.comparar import Comparador, comparador_por_region
 from nextbrick_estudio.complementos import cargar_complementos
 from nextbrick_estudio.condiciones import leer_condiciones
@@ -92,13 +93,18 @@ def leer_y_normalizar(carpeta: Path, recepcion: Recepcion, recursos: Recursos,
     crudas, declarado, avisos, moneda_iva = normalizar_cotizacion(
         archivo, crudas, declarado, avisos, recepcion.recibido_en,
         uf_para or proveedor_uf(cfg.uf), cfg.tolerancia_total_pct)
+    crudas, marcadas = no_oferta.separar(crudas)
+    avisos = (*avisos, no_oferta.aviso(marcadas)) if marcadas else avisos
     lineas = normalizar(crudas, recursos.diccionario, recursos.catalogo, proponer,
                         cfg.confianza_minima_codigo, precios_ref)
+    no_ofertadas = normalizar(marcadas, recursos.diccionario, recursos.catalogo, None,
+                              cfg.confianza_minima_codigo, precios_ref)
     condiciones = leer_condiciones(archivo, crudas, recursos.diccionario, recursos.catalogo)
     return Cotizacion(recepcion=recepcion, lineas=lineas, total_declarado=declarado,
                       neto_ofertado=round(neto_ofertado(crudas)), avisos_lectura=avisos,
                       condiciones=condiciones,
-                      normalizacion=moneda_iva if crudas_orig else None)
+                      normalizacion=moneda_iva if crudas_orig else None,
+                      no_ofertadas=no_ofertadas)
 
 
 _SIN_SINONIMO = "Diccionario de sinónimos NextBrick: sin coincidencia exacta"

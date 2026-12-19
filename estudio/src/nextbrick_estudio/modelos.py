@@ -174,6 +174,9 @@ class Cotizacion(Inmutable):
     avisos_lectura: tuple[str, ...] = ()
     condiciones: Condiciones | None = None  # None: no se leyeron (cotizaciones guardadas antes)
     normalizacion: NormalizacionMoneda | None = None  # None: guardada antes de normalizar
+    # Partidas con P.U. simbólico ($1 o $0): «no oferta esta línea» (ver `no_oferta`). No suman
+    # al neto ni cuentan como cotizadas; el paso 04 las ve como omisión y cita su fila.
+    no_ofertadas: tuple[Linea, ...] = ()
 
     @property
     def oferente(self) -> str:

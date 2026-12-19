@@ -12,6 +12,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Protocol
 
+from nextbrick_estudio import no_oferta
 from nextbrick_estudio.config import Config
 from nextbrick_estudio.historicos import fuente_de, registros_de
 from nextbrick_estudio.indice import (
@@ -73,11 +74,13 @@ def _omision(cot: Cotizacion, item: Linea, cotizaciones: Sequence[Cotizacion],
     ref = mediana_cantidad_otros(cotizaciones, cot.oferente, item.codigo) or item.cruda.cantidad
     pu = mediana_pu_otros(cotizaciones, cot.oferente, item.codigo)
     valorizado = round(ref * pu) if ref is not None and pu is not None else None
+    marcador = next((l.cruda for l in cot.no_ofertadas if l.codigo == item.codigo), None)
     return Alerta(
         paso="04", tipo=TipoAlerta.OMISION, codigo=item.codigo, oferente=cot.oferente,
         valor=None, referencia=ref, delta_pct=None, unidad=item.unidad,
-        origen=Origen(archivo=cot.recepcion.archivo),
-        fuentes=(Fuente(texto=f"Itemizado del estudio, fila {item.cruda.origen.fila}"),
+        origen=marcador.origen if marcador else Origen(archivo=cot.recepcion.archivo),
+        fuentes=(*((Fuente(texto=no_oferta.texto_fuente(marcador)),) if marcador else ()),
+                 Fuente(texto=f"Itemizado del estudio, fila {item.cruda.origen.fila}"),
                  _fuente_oferentes(len(de_los_otros(cotizaciones, cot.oferente, item.codigo)))),
         pilar=pilares.get(item.codigo),
         comparacion=_comparacion(cotizaciones, item.codigo, omitio=cot.oferente),
