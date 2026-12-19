@@ -6,12 +6,10 @@ import collections
 import math
 
 import ezdxf
-import ezdxf.bbox
 import pytest
 from nextbrick_cad import servicios as S
 from nextbrick_cad.datos import cargar_datos
-from nextbrick_cad.dxf import CAPAS, exportar_dxf
-from nextbrick_cad.escena import construir
+from nextbrick_cad.dxf import CAPAS, CAPAS_APAGADAS, ESCALAS, caja_lamina, exportar_dxf
 from nextbrick_cad.motor import Evaluacion
 
 import entmake as E
@@ -160,23 +158,21 @@ def test_dibujo_vivo_es_el_dxf_del_motor(lote, regimen):
     permitidas = {Simbolo(n.upper()) for n in E.PERMITIDAS}
     assert all(f[0] in permitidas for f in formas)
     assert formas[0][:2] == [Simbolo("NB:INICIO"), "prueba"] and formas[-1][0] == Simbolo("NB:FIN")
-    # la zona que AutoCAD encuadra antes de dibujar contiene el dibujo del motor y el panel
+    # la zona que AutoCAD encuadra antes de dibujar contiene la lámina entera del motor
     zx0, zy0, zx1, zy1 = datos(formas[0][2])
-    dibujadas = [e for e in exportar_dxf(construir(ev)).modelspace() if not V._es_notas(e)]  # notas → panel
-    b = ezdxf.bbox.extents(dibujadas, fast=True)
-    assert zx0 <= b.extmin.x and zy0 <= b.extmin.y and zx1 >= b.extmax.x and zy1 >= b.extmax.y - 1e-6
-    for panel in [p for p, _ in _entidades(formas) if dict(p)[0] == "MTEXT"]:
-        px, py, _ = dict(panel)[10]
-        assert zx0 <= px and zx1 >= px + dict(panel)[41] and zy1 >= py
+    doc = exportar_dxf(ev, en_vivo=True)
+    x0, y0, x1, y1 = caja_lamina(doc)
+    assert zx0 <= x0 and zy0 <= y0 and zx1 >= x1 and zy1 >= y1
+    assert dib.info["zona"] == [zx0, zy0, zx1, zy1]
+    dx0, dy0, dx1, dy1 = dib.info["zona_detalle"]  # y la del detalle, además, el texto de NB-DETALLE
+    assert dx0 <= zx0 and dy0 <= zy0 and dx1 > zx1 and dy1 >= zy1
 
-    # capas con los colores y grosores del DXF del motor
+    # capas con los colores y grosores del DXF del motor; NB-DETALLE se crea apagada (color negativo)
     capas = {f[1]: (f[2], f[3]) for f in formas if f[0] == Simbolo("NB:CAPA")}
-    assert capas == {k: (c, g) for k, (c, g, _) in CAPAS.items()}
+    assert capas == {k: (-c if k in CAPAS_APAGADAS else c, g) for k, (c, g, _) in CAPAS.items()}
 
-    # mismas entidades por tipo y capa que el DXF del motor (salvo el bloque de notas → panel)
-    motor = exportar_dxf(construir(ev)).modelspace()
-    esperado = collections.Counter((e.dxftype(), e.dxf.layer) for e in motor)
-    esperado[("MTEXT", "NB-NOTA")] = 2  # las notas del motor → panel principal + detalle bajo el dibujo
+    # exactamente las entidades del DXF del motor, por tipo y capa: la lámina en AutoCAD es la de la web
+    esperado = collections.Counter((e.dxftype(), e.dxf.layer) for e in doc.modelspace())
     ents = _entidades(formas)
     hecho = collections.Counter((dict(p)[0], dict(p)[8]) for p, _ in ents)
     assert hecho == esperado
@@ -215,25 +211,37 @@ def test_dibujo_vivo_es_el_dxf_del_motor(lote, regimen):
     assert fin["frente"] == ev.verificacion.lote.frente_arista and fin["nv"] == len(ev.verificacion.vit.huella)
 
 
-def test_panel_tiene_cada_chequeo_con_estado_y_frase():
+def test_cuadro_de_rotulos_y_detalle_en_vivo():
+    """El cuadro de rótulos dice el veredicto y solo lo que falla; el detalle (NBDETALLE) trae cada chequeo."""
     ev = _evaluacion("lo-barnechea-02", "general")
     dib = V.dibujo_vivo(ev, id_="p", accion="dibujar", otro=_evaluacion("lo-barnechea-02", "art_6_2_9"))
-    ents = _entidades(_formas(dib.programa))
-    principal, detalle = ["".join(v for c, v in p if c in (1, 3)) for p, _ in ents if dict(p)[0] == "MTEXT"]
-    texto = principal + detalle
-    assert "NO CABE" in principal and "[no cumple]" in principal and "Lo que cumple" in detalle
-    assert "NO CABE" in texto
+    formas = _formas(dib.programa)
+    ents = _entidades(formas)
+    textos = [dict(p)[1] for p, _ in ents if dict(p)[0] == "TEXT" and dict(p)[8] == "NB-NOTA"]
+    assert "NO CABE" in textos
+    malos = [c for c in ev.verificacion.chequeos if c.estado == "no_cumple"]
+    for c in malos:
+        assert any(t.startswith("× " + c.titulo.split(" (")[0]) for t in textos), c.id
+    buenos = sum(1 for c in ev.verificacion.chequeos if c.estado == "cumple")
+    assert f"{buenos} chequeos cumplen · detalle: NBDETALLE" in textos
+    assert any("NBREGIMEN" in t for t in textos)  # dice cómo ver el otro régimen
+    # el detalle: renglones nb:detalle (los imprime NBDETALLE) y el MTEXT de NB-DETALLE (apagado)
+    detalle = [f[1] for f in formas if f[0] == Simbolo("NB:DETALLE")]
+    assert detalle == dib.detalle
+    unido = "\n".join(detalle)
     for c in ev.verificacion.chequeos:
-        assert c.frase.replace("\\", "\\\\").replace("{", "\\{").replace("}", "\\}") in texto, c.id
-        assert c.titulo in texto
-    assert "[no cumple]" in texto and "[cumple]" in texto
-    assert "NBREGIMEN" in texto  # dice cómo ver el otro régimen
+        assert c.titulo in unido and c.frase in unido, c.id
+    assert "[no cumple]" in unido and "[cumple]" in unido and "Fuente:" in unido
+    assert any(dict(p)[0] == "MTEXT" and dict(p)[8] == "NB-DETALLE" for p, _ in ents)
+    # lo ficticio se dice en la lámina, no solo en el detalle
+    assert any("ficticio" in t.lower() for t in textos)
 
 
-def test_alto_de_letra_proporcional_al_dibujo():
-    chico = V.dibujo_vivo(_evaluacion("el-quisco-01"), id_="a", accion="dibujar").info["alto_texto"]
-    grande = V.dibujo_vivo(_evaluacion("lo-barnechea-02"), id_="b", accion="dibujar").info["alto_texto"]
-    assert 0.5 < chico < grande < 3.0
+def test_escala_de_lamina_segun_el_lote():
+    """La lámina elige su escala (1:300, 1:400…) por el tamaño del lote; letras y trazos van en mm de papel."""
+    chico = V.dibujo_vivo(_evaluacion("el-quisco-01"), id_="a", accion="dibujar").info["escala"]
+    grande = V.dibujo_vivo(_evaluacion("lo-barnechea-02"), id_="b", accion="dibujar").info["escala"]
+    assert chico in ESCALAS and grande in ESCALAS and chico < grande
 
 
 def test_lineas_del_veredicto():
@@ -241,7 +249,8 @@ def test_lineas_del_veredicto():
     lineas = V.lineas_veredicto(ev, _evaluacion("lo-barnechea-02", "art_6_2_9"), ["algo raro"])
     assert lineas[0].startswith("NextBrick [general]") and "NO CABE" in lineas[0] and "falla:" in lineas[0]
     assert any(ln.startswith("  [no cumple]") for ln in lineas)
-    assert any("art. 6.2.9" in ln for ln in lineas) and lineas[-1] == "  aviso: algo raro"
+    assert any("art. 6.2.9" in ln for ln in lineas) and "  aviso: algo raro" in lineas
+    assert "NBDETALLE" in lineas[-1]
 
 
 def test_nextbrick_lsp_bien_formado():
@@ -250,7 +259,8 @@ def test_nextbrick_lsp_bien_formado():
     fuente = (Path(E.__file__).with_name("nextbrick.lsp")).read_text(encoding="utf-8")
     formas = leer_todo(fuente)
     defs = {f[1].nombre for f in formas if isinstance(f, list) and f and f[0] == Simbolo("DEFUN")}
-    comandos = {"C:NBDIBUJA", "C:NBVERIFICA", "C:NBREGIMEN", "C:NBLOTE", "C:NBVIT", "C:NBMEJOR", "C:NBAYUDA", "C:NBRUN"}
+    comandos = {"C:NBDIBUJA", "C:NBVERIFICA", "C:NBREGIMEN", "C:NBLOTE", "C:NBVIT", "C:NBMEJOR", "C:NBAYUDA", "C:NBRUN",
+                "C:NBDETALLE"}
     assert comandos <= defs
     assert {n.upper() for n in E.PERMITIDAS} <= defs  # todo lo que puede traer una respuesta existe
     assert not any(n.startswith("C:") and n not in comandos for n in defs)  # sin comandos de más

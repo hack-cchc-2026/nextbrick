@@ -20,10 +20,11 @@
 (if (not nb:*espera-s*) (setq nb:*espera-s* 15))          ; espera máxima al puente (s)
 (if (not nb:*espera-sin-puente-s*) (setq nb:*espera-sin-puente-s* 4)) ; si el puente no da señales
 (setq nb:*capas* '("NB-LOTE" "NB-ANTEJARDIN" "NB-DISTANCIAMIENTO" "NB-RASANTE"
-                   "NB-HUELLA" "NB-FALLA" "NB-COTA" "NB-NOTA"))
-(setq nb:*permitidas* '(nb:inicio nb:capa nb:tabla nb:estilo-cota nb:e nb:fin nb:error nb:mensaje))
+                   "NB-HUELLA" "NB-FALLA" "NB-COTA" "NB-NOTA" "NB-DETALLE"))
+(setq nb:*permitidas* '(nb:inicio nb:capa nb:tabla nb:estilo-cota nb:e nb:detalle nb:fin nb:error nb:mensaje))
 (setq nb:*grupo* "NB_VIVIENDA")       ; grupo con la casa: se mueve entera con un clic
 (setq nb:*diccionario* "NEXTBRICK")   ; estado guardado en el dibujo (VIT, lote, régimen)
+(setq nb:*dicc-detalle* "NEXTBRICK_DETALLE") ; renglones del detalle (los imprime NBDETALLE)
 (vl-catch-all-apply 'vl-load-com nil)  ; Windows antiguo; en el Mac no existe (y lanza un error)
 
 ;;; ---------------------------------------------------------------------------
@@ -263,14 +264,15 @@
   (if zona
     (vl-catch-all-apply
       '(lambda () (command "_.ZOOM" "_W" (list (car zona) (cadr zona)) (list (caddr zona) (cadddr zona))))))
-  (setq nb:*vivienda* nil)
+  (setq nb:*vivienda* nil nb:*detalle* nil)
   (regapp "NEXTBRICK")                  ; la huella del motor trae su marca de orden (XDATA)
   (nb:borrar-anterior)
   T)
 
 (defun nb:capa (nombre color grosor descripcion / e d f)
-  ;; Crea la capa con el color y grosor del motor; si existe, la desbloquea y descongela
-  ;; (para poder borrar y dibujar) y respeta el color que le haya puesto el usuario.
+  ;; Crea la capa con el color y grosor del motor (color negativo = apagada, como NB-DETALLE); si
+  ;; existe, la desbloquea y descongela (para poder borrar y dibujar) y respeta su color y si está
+  ;; encendida o apagada.
   (if (setq e (tblobjname "LAYER" nombre))
     (progn
       (setq d (entget e) f (cdr (assoc 70 d)))
@@ -311,15 +313,22 @@
              nb:*tipos-fallidos* (cons (cdr (assoc 0 lista)) nb:*tipos-fallidos*))))
   T)
 
+(defun nb:detalle (linea)
+  ;; Un renglón del detalle de los chequeos (lo que imprime NBDETALLE); se guardan en nb:fin.
+  (setq nb:*detalle* (cons linea nb:*detalle*))
+  T)
+
 (defun nb:fin (info / v)
-  ;; Después de dibujar: guarda el estado, agrupa la casa, unidades, zoom y el veredicto.
+  ;; Después de dibujar: guarda el estado y el detalle, agrupa la casa, unidades, grosores y el veredicto.
   (setq nb:*resultado* info)
   (if (cdr (assoc "vit" info))
     (nb:estado-guardar
       (mapcar '(lambda (k) (cons k (nb:texto (cdr (assoc k info)))))
-              '("vit" "lote" "regimen" "frente" "nv" "veredicto"))))
+              '("vit" "lote" "regimen" "frente" "nv" "veredicto" "zona" "zona_detalle"))))
+  (if nb:*detalle* (nb:detalle-guardar (reverse nb:*detalle*)))
   (nb:agrupar-vivienda)
   (nb:unidades)
+  (nb:grosores)
   (foreach v (cdr (assoc "lineas" info)) (nb:decir v))
   T)
 
@@ -373,6 +382,36 @@
         (T (princ (strcat "\nNextBrick: ojo, este dibujo declara INSUNITS = " (itoa u)
                           " y NextBrick dibuja en metros (1 unidad = 1 m)."))))
   T)
+
+(defun nb:grosores ()
+  ;; La lámina distingue el deslinde (0,50 mm) de las cotas (0,13 mm) por el grosor de línea: se
+  ;; muestran (LWDISPLAY, del dibujo) si el dibujo es solo de NextBrick; si no, se sugiere.
+  (cond ((= 1 (getvar "LWDISPLAY")))
+        ((nb:solo-nextbrick-p) (setvar "LWDISPLAY" 1))
+        (T (princ "\nNextBrick: para ver los grosores de línea de la lámina, active LWDISPLAY (botón Grosor de línea).")))
+  T)
+
+(defun nb:trozos (s n / out)
+  (while (> (strlen s) n) (setq out (cons (substr s 1 n) out) s (substr s (1+ n))))
+  (reverse (cons s out)))
+
+(defun nb:detalle-guardar (lineas / nod xr datos tr)
+  ;; Un XRECORD: cada renglón en un código 1 (y su continuación en códigos 3, de a 240 letras).
+  ;; Los escapes \U+XXXX se convierten antes de cortar: uno partido en dos trozos quedaría tal cual.
+  (setq nod (namedobjdict))
+  (if (dictsearch nod nb:*dicc-detalle*) (dictremove nod nb:*dicc-detalle*))
+  (foreach l lineas
+    (setq tr (nb:trozos (nb:des-escapar l) 240) datos (cons (cons 1 (car tr)) datos))
+    (foreach x (cdr tr) (setq datos (cons (cons 3 x) datos))))
+  (setq xr (entmakex (append '((0 . "XRECORD") (100 . "AcDbXrecord")) (reverse datos))))
+  (if xr (dictadd nod nb:*dicc-detalle* xr)))
+
+(defun nb:detalle-leer (/ d out)
+  (if (setq d (dictsearch (namedobjdict) nb:*dicc-detalle*))
+    (foreach x d
+      (cond ((= (car x) 1) (setq out (cons (cdr x) out)))
+            ((and (= (car x) 3) out) (setq out (cons (strcat (car out) (cdr x)) (cdr out)))))))
+  (reverse out))
 
 (defun nb:estado-guardar (pares / nod xr)
   (setq nod (namedobjdict))
@@ -702,6 +741,34 @@
 
 (defun c:NBMEJOR () (nb:comando 'nb:mejor))
 
+(defun nb:zona (s / z)
+  ;; "(x0 y0 x1 y1)" guardado en el estado → lista de 4 números, o nil.
+  (if (and s (setq z (vl-catch-all-apply 'read (list s))) (not (vl-catch-all-error-p z))
+           (= (type z) 'LIST) (= 4 (length z)) (vl-every 'numberp z))
+    z))
+
+(defun nb:detalle-alternar (/ e est z)
+  ;; Enciende la capa NB-DETALLE (encuadra lámina + detalle e imprime cada chequeo con su fuente)
+  ;; o la apaga (vuelve a encuadrar la lámina). Primero el zoom, después la capa: un U lo revierte.
+  (setq e (tblobjname "LAYER" "NB-DETALLE") est (nb:estado))
+  (cond
+    ((null e) (nb:sin-estado))
+    ((minusp (cdr (assoc 62 (entget e))))
+     (if (setq z (nb:zona (nb:dato "zona_detalle" est)))
+       (command "_.ZOOM" "_W" (list (car z) (cadr z)) (list (caddr z) (cadddr z))))
+     (command "_.-LAYER" "_ON" "NB-DETALLE" "")
+     (foreach l (nb:detalle-leer) (nb:decir l))
+     (princ "\nNextBrick: detalle a la vista (capa NB-DETALLE, a la derecha de la lámina). NBDETALLE otra vez lo oculta."))
+    (T
+     (if (setq z (nb:zona (nb:dato "zona" est)))
+       (command "_.ZOOM" "_W" (list (car z) (cadr z)) (list (caddr z) (cadddr z))))
+     (if (= (strcase (getvar "CLAYER")) "NB-DETALLE") (setvar "CLAYER" "0"))
+     (command "_.-LAYER" "_OFF" "NB-DETALLE" "")
+     (princ "\nNextBrick: detalle oculto (capa NB-DETALLE apagada).")))
+  T)
+
+(defun c:NBDETALLE () (nb:comando 'nb:detalle-alternar))
+
 (defun c:NBRUN ()
   (nb:comando
     '(lambda (/ p)
@@ -721,9 +788,11 @@
       "  NBLOTE      otro lote de la lista (misma VIT)"
       "  NBVIT       otra VIT de la lista (mismo lote)"
       "  NBMEJOR     el motor busca la mejor posición válida y mueve la casa allí"
+      "  NBDETALLE   muestra u oculta el detalle: cada chequeo con su fuente (capa NB-DETALLE)"
       "  NBRUN       ejecuta el pedido pendiente de un agente (MCP)"
       "  NBAYUDA     esta ayuda"
-      "Rojo (capa NB-FALLA) = lo que no cumple. Cmd+Z deshace un comando NextBrick entero."
+      "Rojo (capa NB-FALLA) = lo que no cumple; el cuadro de rótulos dice el veredicto y qué mirar."
+      "Cmd+Z deshace un comando NextBrick entero."
       (strcat "Carpeta del puente: " (nb:carpeta)
               (if (nb:puente-vivo-p) "  (puente: corriendo)" "  (puente: sin señales)")))
     (princ (strcat "\n" l)))
