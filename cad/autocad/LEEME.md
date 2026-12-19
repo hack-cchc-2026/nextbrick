@@ -1,6 +1,8 @@
-# NextBrick en AutoCAD (Mac)
+# Brickies en AutoCAD (Mac)
 
-El motor de NextBrick dibuja en el AutoCAD abierto. Elige una VIT (vivienda industrializada) y un
+El motor de Brickies dibuja en el AutoCAD abierto. Dentro de AutoCAD el complemento se sigue
+llamando «NextBrick» (`nextbrick.lsp`, y así se presenta al cargarse): en esta guía, «cargar NextBrick»
+es cargar ese archivo. Elige una VIT (vivienda industrializada) y un
 lote, y AutoCAD dibuja una lámina de emplazamiento: la planta con el lote, el antejardín, los
 distanciamientos, la casa y sus cotas; los cortes A-A y B-B con las rasantes; y un cuadro de rótulos
 con el veredicto. Después puede mover la casa con `NBMUEVE` (I, D, F o C y Enter: un metro a la

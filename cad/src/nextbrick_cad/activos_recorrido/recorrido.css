@@ -20,8 +20,10 @@ button{font:inherit;color:inherit}
 /* ------------------------------------------------------------------ cabeza */
 .cabeza{display:flex;align-items:center;gap:1.2rem;border-bottom:2px solid rgba(30,34,39,.12)}
 .logo{height:1.9rem;width:auto;flex:none}
-.logo-txt{font-family:var(--mono);font-weight:800;font-size:1.5rem}
-.logo-txt span{color:var(--terracota)}
+.marca{display:inline-flex;align-items:baseline;gap:.35rem;flex:none;white-space:nowrap}
+.marca .logo{align-self:center;margin-right:.2rem}
+.logo-txt{font-family:var(--mono);font-weight:800;font-size:1.5rem;letter-spacing:-.04em}
+.logo-por{font-size:.66rem;font-weight:400;color:var(--gris)}
 .cab-txt{flex:1;min-width:0}
 .kicker{margin:0;font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--terracota);font-weight:700}
 h1{margin:.05rem 0 0;font-family:var(--mono);font-weight:800;font-size:1.65rem;line-height:1.1;letter-spacing:-.01em;

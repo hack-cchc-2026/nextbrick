@@ -320,7 +320,7 @@ export function iniciar(THREE) {
 /* ---------- panel de la derecha: planos contra presupuesto (no necesita three) ---------- */
 export function panel() {
   const p = M.proyecto, r = C.resumen;
-  document.title = `${p.nombre} · 3D y materiales · NextBrick`;
+  document.title = `${p.nombre} · 3D y materiales · Brickies by NextBrick`;
   $('#titulo').textContent = p.nombre;
   $('#subtitulo').textContent = `${p.comuna}, ${p.region} · ${p.tipologia}`;
   $('#frase').textContent = r.frase;

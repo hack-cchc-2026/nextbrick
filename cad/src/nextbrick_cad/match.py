@@ -294,7 +294,7 @@ PLANTILLA = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>¿En qué lote cabe esta casa? · NextBrick</title>
+<title>¿En qué lote cabe esta casa? · Brickies by NextBrick</title>
 <link rel="icon" href="data:,">
 @@FUENTES@@
 <style>@@CSS@@</style>
@@ -302,7 +302,7 @@ PLANTILLA = """<!DOCTYPE html>
 <body>
 <div class="app">
 <header class="cabeza">
-  <a class="marca" id="a-marca" href="#">@@LOGO@@<b>NextBrick</b></a>
+  <a class="marca" id="a-marca" href="#">@@LOGO@@<span class="nombre"><b>Brickies</b> <small>by NextBrick</small></span></a>
   <nav class="enlaces" aria-label="Enlaces">
     <a class="pil fuerte" id="a-volver" href="/" hidden>← Tus obras</a>
     <a class="pil" id="a-galeria" href="#">Galería</a><a class="pil" id="a-recorrido" href="#">Recorrido</a>
