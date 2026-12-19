@@ -1,0 +1,143 @@
+{
+  "id_licitacion": "2595-72-LE25",
+  "nombre": "MATERIALES PARA MANTENCION Y REPARACION",
+  "organismo": "I MUNICIPALIDAD DE PARRAL",
+  "unidad_compra": "I MUNICIPALIDAD DE PARRAL",
+  "comuna": "Parral",
+  "region": "Región del Maule",
+  "region_codigo": "07",
+  "tipo": "LE",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2025-09-05",
+  "fecha_cierre": "2025-09-15",
+  "fecha_adjudicacion": "2025-10-02",
+  "monto_estimado_total": 11950000.0,
+  "monto_estimado_visible": false,
+  "numero_oferentes_declarado": "8",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=2595-72-LE25",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2025-9.zip",
+  "archivo_mensual": "lic_2025-9.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "electricas",
+  "numero_en_kit": 58,
+  "lineas": 5,
+  "ofertas": [
+    {
+      "archivo": "cot-1-comercial-castro-y-castro-li.xlsx",
+      "oferente": "COMERCIAL CASTRO Y CASTRO LIMITADA",
+      "rut": "78.456.070-8",
+      "anonimizado": false,
+      "fecha_envio": "2025-09-15",
+      "nombre_oferta": "ADQUISICIÓN DE MATERIALES PARA MANTENCIÓN Y REPARACIÓN DE DEPENDENCIAS MUNICIPALES Y ESPACIOS PÚBLICOS",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 5,
+      "lineas_licitacion": 5,
+      "total_ofertado": 9422817.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-2-dimaco-constitucion-ltda.csv",
+      "oferente": "DIMACO CONSTITUCION LTDA",
+      "rut": "85.067.500-7",
+      "anonimizado": false,
+      "fecha_envio": "2025-09-15",
+      "nombre_oferta": "SUMINISTRO DE MATERIALES PARA MANTENCIÓN Y REPARACIÓN",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 4,
+      "lineas_licitacion": 5,
+      "total_ofertado": 6963763.0,
+      "lineas_adjudicadas": [
+        "2",
+        "3",
+        "4",
+        "5"
+      ]
+    },
+    {
+      "archivo": "cot-3-em-co-spa.xlsx",
+      "oferente": "EM-CO SPA",
+      "rut": "76.579.017-4",
+      "anonimizado": false,
+      "fecha_envio": "2025-09-15",
+      "nombre_oferta": "ADQUISICIÓN DE MATERIALES PARA MANTENCIÓN Y REPARACIÓN DE DEPENDENCIAS MUNICIPALES Y ESPACIOS PÚBLICOS",
+      "estado_oferta": "Rechazada",
+      "lineas_ofertadas": 5,
+      "lineas_licitacion": 5,
+      "total_ofertado": 7365035.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-4-oferente-persona-natural-1.csv",
+      "oferente": "Oferente persona natural 1",
+      "rut": "XX.XXX.XXX-X",
+      "anonimizado": true,
+      "fecha_envio": "2025-09-15",
+      "nombre_oferta": "[texto del oferente omitido: oferente anonimizado]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 5,
+      "lineas_licitacion": 5,
+      "total_ofertado": 11739450.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-5-oferente-persona-natural-2.xlsx",
+      "oferente": "Oferente persona natural 2",
+      "rut": "XX.XXX.XXX-X",
+      "anonimizado": true,
+      "fecha_envio": "2025-09-15",
+      "nombre_oferta": "[texto del oferente omitido: oferente anonimizado]",
+      "estado_oferta": "Rechazada",
+      "lineas_ofertadas": 4,
+      "lineas_licitacion": 5,
+      "total_ofertado": 8952563.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-6-oferente-persona-natural-3.csv",
+      "oferente": "Oferente persona natural 3",
+      "rut": "XX.XXX.XXX-X",
+      "anonimizado": true,
+      "fecha_envio": "2025-09-15",
+      "nombre_oferta": "[texto del oferente omitido: oferente anonimizado]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 1,
+      "lineas_licitacion": 5,
+      "total_ofertado": 1355963.0,
+      "lineas_adjudicadas": [
+        "1"
+      ]
+    },
+    {
+      "archivo": "cot-7-oferente-persona-natural-4.xlsx",
+      "oferente": "Oferente persona natural 4",
+      "rut": "XX.XXX.XXX-X",
+      "anonimizado": true,
+      "fecha_envio": "2025-09-15",
+      "nombre_oferta": "[texto del oferente omitido: oferente anonimizado]",
+      "estado_oferta": "Rechazada",
+      "lineas_ofertadas": 1,
+      "lineas_licitacion": 5,
+      "total_ofertado": 3359089.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-8-siee-spa.csv",
+      "oferente": "SIEE SPA",
+      "rut": "77.059.383-2",
+      "anonimizado": false,
+      "fecha_envio": "2025-09-12",
+      "nombre_oferta": "MATERIALES PARA MANTENCION Y REPARACION",
+      "estado_oferta": "Rechazada",
+      "lineas_ofertadas": 1,
+      "lineas_licitacion": 5,
+      "total_ofertado": 2243500.0,
+      "lineas_adjudicadas": []
+    }
+  ],
+  "adjudicados": [
+    "DIMACO CONSTITUCION LTDA",
+    "Oferente persona natural 3"
+  ],
+  "oferentes_anonimizados": 4
+}

@@ -1,0 +1,351 @@
+{
+  "id_licitacion": "1638-32-LE25",
+  "fecha_prueba": "2026-12-19T12:26:15",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.01,
+    "agregadas": 31,
+    "actualizadas": 0,
+    "dudosas": 1
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.01,
+    "id_local": "adquisicion-de-materiales-para-programa-mejorami-8fb68e",
+    "partidas": 31,
+    "partidas_dudosas": 1,
+    "lineas_itemizado": 32
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-construcciones-y-servicios-l.xlsx",
+      "oferente": "CONSTRUCCIONES Y SERVICIOS LYG SPA",
+      "http": 200,
+      "segundos": 0.07,
+      "lineas_en_archivo": 31,
+      "total_en_archivo": 2266120.0,
+      "partidas_leidas": 31,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "iva_o_moneda": 1,
+        "codigo_dudoso": 1,
+        "omision": 1
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "iva_o_moneda",
+          "oferente": "CONSTRUCCIONES Y SERVICIOS LYG SPA",
+          "valor": 2266120,
+          "referencia": 1904303,
+          "unidad": "CLP",
+          "fila": null
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "CONSTRUCCIONES Y SERVICIOS LYG SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "ESTANQUE PARA ALMACENAMIENTO DE AGUA 1000 LITROS ANTIBACTERIAL CON TAPA PUEDE SER SIMILAR CON SALIDA PARA LLAVE O CONEXIONES",
+          "fila": 19
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L47-029",
+          "oferente": "CONSTRUCCIONES Y SERVICIOS LYG SPA",
+          "referencia": 200,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-2-ivial-servicios-y-desarrollo.csv",
+      "oferente": "IVIAL SERVICIOS Y DESARROLLO SPA",
+      "http": 200,
+      "segundos": 0.07,
+      "lineas_en_archivo": 32,
+      "total_en_archivo": 19005231.0,
+      "partidas_leidas": 32,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "iva_o_moneda": 1,
+        "codigo_dudoso": 1
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "iva_o_moneda",
+          "oferente": "IVIAL SERVICIOS Y DESARROLLO SPA",
+          "valor": 19005231,
+          "referencia": 15970782,
+          "unidad": "CLP",
+          "fila": null
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "IVIAL SERVICIOS Y DESARROLLO SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "ESTANQUE PARA ALMACENAMIENTO DE AGUA 1000 LITROS ANTIBACTERIAL CON TAPA PUEDE SER SIMILAR CON SALIDA PARA LLAVE O CONEXIONES",
+          "fila": 14
+        }
+      ]
+    },
+    {
+      "archivo": "cot-3-sociedad-edomac-spa.xlsx",
+      "oferente": "SOCIEDAD EDOMAC SPA",
+      "http": 200,
+      "segundos": 0.11,
+      "lineas_en_archivo": 32,
+      "total_en_archivo": 9783907.0,
+      "partidas_leidas": 32,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "iva_o_moneda": 1,
+        "codigo_dudoso": 1
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "iva_o_moneda",
+          "oferente": "SOCIEDAD EDOMAC SPA",
+          "valor": 9783907,
+          "referencia": 8221771,
+          "unidad": "CLP",
+          "fila": null
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SOCIEDAD EDOMAC SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "ESTANQUE PARA ALMACENAMIENTO DE AGUA 1000 LITROS ANTIBACTERIAL CON TAPA PUEDE SER SIMILAR CON SALIDA PARA LLAVE O CONEXIONES",
+          "fila": 19
+        }
+      ]
+    }
+  ],
+  "hallazgos": {
+    "total": 8,
+    "por_tipo": {
+      "iva_o_moneda": 3,
+      "codigo_dudoso": 4,
+      "omision": 1
+    },
+    "por_oferente": {
+      "CONSTRUCCIONES Y SERVICIOS LYG SPA": {
+        "iva_o_moneda": 1,
+        "codigo_dudoso": 1,
+        "omision": 1
+      },
+      "IVIAL SERVICIOS Y DESARROLLO SPA": {
+        "iva_o_moneda": 1,
+        "codigo_dudoso": 1
+      },
+      "SOCIEDAD EDOMAC SPA": {
+        "iva_o_moneda": 1,
+        "codigo_dudoso": 1
+      },
+      "Itemizado del estudio": {
+        "codigo_dudoso": 1
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "iva_o_moneda",
+        "oferente": "CONSTRUCCIONES Y SERVICIOS LYG SPA",
+        "valor": 2266120,
+        "referencia": 1904303,
+        "unidad": "CLP",
+        "fila": null
+      },
+      {
+        "tipo": "iva_o_moneda",
+        "oferente": "IVIAL SERVICIOS Y DESARROLLO SPA",
+        "valor": 19005231,
+        "referencia": 15970782,
+        "unidad": "CLP",
+        "fila": null
+      },
+      {
+        "tipo": "iva_o_moneda",
+        "oferente": "SOCIEDAD EDOMAC SPA",
+        "valor": 9783907,
+        "referencia": 8221771,
+        "unidad": "CLP",
+        "fila": null
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "CONSTRUCCIONES Y SERVICIOS LYG SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "ESTANQUE PARA ALMACENAMIENTO DE AGUA 1000 LITROS ANTIBACTERIAL CON TAPA PUEDE SER SIMILAR CON SALIDA PARA LLAVE O CONEXIONES",
+        "fila": 19
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "IVIAL SERVICIOS Y DESARROLLO SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "ESTANQUE PARA ALMACENAMIENTO DE AGUA 1000 LITROS ANTIBACTERIAL CON TAPA PUEDE SER SIMILAR CON SALIDA PARA LLAVE O CONEXIONES",
+        "fila": 14
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SOCIEDAD EDOMAC SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "ESTANQUE PARA ALMACENAMIENTO DE AGUA 1000 LITROS ANTIBACTERIAL CON TAPA PUEDE SER SIMILAR CON SALIDA PARA LLAVE O CONEXIONES",
+        "fila": 19
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L47-029",
+        "oferente": "CONSTRUCCIONES Y SERVICIOS LYG SPA",
+        "referencia": 200,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "ESTANQUE PARA ALMACENAMIENTO DE AGUA 1000 LITROS ANTIBACTERIAL CON TAPA PUEDE SER SIMILAR CON SALIDA PARA LLAVE O CONEXIONES",
+        "fila": 14
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "SOCIEDAD EDOMAC SPA",
+        "oferente_corto": "SOCIEDAD EDOMAC SPA",
+        "ofertado": 8221771,
+        "ajustado": 8221771,
+        "puntaje": 100,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "CONSTRUCCIONES Y SERVICIOS LYG SPA",
+        "oferente_corto": "CONSTRUCCIONES Y SERVICIOS LYG SPA",
+        "ofertado": 1904303,
+        "ajustado": 11890438,
+        "puntaje": 0,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "IVIAL SERVICIOS Y DESARROLLO SPA",
+        "oferente_corto": "IVIAL SERVICIOS Y DESARROLLO SPA",
+        "ofertado": 15970782,
+        "ajustado": 15970782,
+        "puntaje": 0,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "CONSTRUCCIONES Y SERVICIOS LYG SPA",
+        "oferente_corto": "CONSTRUCCIONES Y SERVICIOS LYG SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "IVIAL SERVICIOS Y DESARROLLO SPA",
+        "oferente_corto": "IVIAL SERVICIOS Y DESARROLLO SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "SOCIEDAD EDOMAC SPA",
+        "oferente_corto": "SOCIEDAD EDOMAC SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

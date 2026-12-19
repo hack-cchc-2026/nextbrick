@@ -1,0 +1,1280 @@
+{
+  "id_licitacion": "434-52-LE25",
+  "fecha_prueba": "2026-12-19T12:31:54",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.04,
+    "agregadas": 106,
+    "actualizadas": 0,
+    "dudosas": 0
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.02,
+    "id_local": "materiales-para-reparacion-de-inmuebles-segun-me-54c7bc",
+    "partidas": 106,
+    "partidas_dudosas": 0,
+    "lineas_itemizado": 106
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-constructora-pilares-del-fut.xlsx",
+      "oferente": "CONSTRUCTORA PILARES DEL FUTURO SPA",
+      "http": 200,
+      "segundos": 0.18,
+      "lineas_en_archivo": 106,
+      "total_en_archivo": 5846534.0,
+      "partidas_leidas": 106,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 2
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-032",
+          "oferente": "CONSTRUCTORA PILARES DEL FUTURO SPA",
+          "referencia": 20,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-038",
+          "oferente": "CONSTRUCTORA PILARES DEL FUTURO SPA",
+          "referencia": 80,
+          "unidad": "ML",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-2-ferreteria-san-fernando-spa.csv",
+      "oferente": "FERRETERÍA SAN FERNANDO SPA",
+      "http": 200,
+      "segundos": 0.29,
+      "lineas_en_archivo": 106,
+      "total_en_archivo": 5582596.0,
+      "partidas_leidas": 106,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 2
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-032",
+          "oferente": "FERRETERÍA SAN FERNANDO SPA",
+          "referencia": 20,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-038",
+          "oferente": "FERRETERÍA SAN FERNANDO SPA",
+          "referencia": 80,
+          "unidad": "ML",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-3-sociedad-comercial-m-t-spa.xlsx",
+      "oferente": "SOCIEDAD COMERCIAL M&T SPA",
+      "http": 200,
+      "segundos": 0.74,
+      "lineas_en_archivo": 106,
+      "total_en_archivo": 4595472.0,
+      "partidas_leidas": 106,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 2
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-032",
+          "oferente": "SOCIEDAD COMERCIAL M&T SPA",
+          "referencia": 20,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-038",
+          "oferente": "SOCIEDAD COMERCIAL M&T SPA",
+          "referencia": 80,
+          "unidad": "ML",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-4-sociedad-importadora-y-comer.csv",
+      "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+      "http": 200,
+      "segundos": 1.77,
+      "lineas_en_archivo": 1,
+      "total_en_archivo": 682220.0,
+      "partidas_leidas": 1,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 105
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-002",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 5,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-003",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-004",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 5,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-005",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 40,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-006",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 15,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-007",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 3,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-008",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 50,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-009",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 25,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-010",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 25,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-011",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 25,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-012",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 26,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-013",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-014",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-015",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-016",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 3,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-017",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 3,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-018",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 3,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-019",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 3,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-020",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-021",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-022",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-023",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-024",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-025",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 5,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-026",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 5,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-027",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 4,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-028",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 3,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-029",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 10,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-030",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 10,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-031",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-032",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 20,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-033",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 20,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-034",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 40,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-035",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 6,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-036",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 6,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-037",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 5,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-038",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 80,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-039",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 9,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-040",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 4,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-041",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-042",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-043",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 3,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-044",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-045",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 12,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-046",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 7,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-047",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 100,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-048",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 100,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-049",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 100,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-050",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 100,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-051",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-052",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 50,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-053",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 50,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-054",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 100,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-055",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 100,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-056",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-057",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-058",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-059",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-060",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L51-061",
+          "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    }
+  ],
+  "hallazgos": {
+    "total": 111,
+    "por_tipo": {
+      "omision": 111
+    },
+    "por_oferente": {
+      "CONSTRUCTORA PILARES DEL FUTURO SPA": {
+        "omision": 2
+      },
+      "FERRETERÍA SAN FERNANDO SPA": {
+        "omision": 2
+      },
+      "SOCIEDAD COMERCIAL M&T SPA": {
+        "omision": 2
+      },
+      "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA": {
+        "omision": 105
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-032",
+        "oferente": "CONSTRUCTORA PILARES DEL FUTURO SPA",
+        "referencia": 20,
+        "unidad": "ML",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-038",
+        "oferente": "CONSTRUCTORA PILARES DEL FUTURO SPA",
+        "referencia": 80,
+        "unidad": "ML",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-032",
+        "oferente": "FERRETERÍA SAN FERNANDO SPA",
+        "referencia": 20,
+        "unidad": "ML",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-038",
+        "oferente": "FERRETERÍA SAN FERNANDO SPA",
+        "referencia": 80,
+        "unidad": "ML",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-032",
+        "oferente": "SOCIEDAD COMERCIAL M&T SPA",
+        "referencia": 20,
+        "unidad": "ML",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-038",
+        "oferente": "SOCIEDAD COMERCIAL M&T SPA",
+        "referencia": 80,
+        "unidad": "ML",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-002",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 5,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-003",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 10,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-004",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 5,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-005",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 40,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-006",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 15,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-007",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 3,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-008",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 50,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-009",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 25,
+        "unidad": "ML",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-010",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 25,
+        "unidad": "ML",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-011",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 25,
+        "unidad": "ML",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-012",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 26,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-013",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-014",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-015",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-016",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 3,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-017",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 3,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-018",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 3,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-019",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 3,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-020",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 2,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-021",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-022",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 2,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-023",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 2,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-024",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 10,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-025",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 5,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-026",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 5,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-027",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 4,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-028",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 3,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-029",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 10,
+        "unidad": "ML",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-030",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 10,
+        "unidad": "ML",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-031",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 10,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-032",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 20,
+        "unidad": "ML",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-033",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 20,
+        "unidad": "ML",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-034",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 40,
+        "unidad": "ML",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-035",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 6,
+        "unidad": "ML",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-036",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 6,
+        "unidad": "ML",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-037",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 5,
+        "unidad": "ML",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-038",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 80,
+        "unidad": "ML",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-039",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 9,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-040",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 4,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-041",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 2,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-042",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 2,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-043",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 3,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-044",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-045",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 12,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-046",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 7,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-047",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 100,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-048",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 100,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-049",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 100,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-050",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 100,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-051",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 2,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-052",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 50,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-053",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 50,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-054",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 100,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L51-055",
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "referencia": 100,
+        "unidad": "UN",
+        "fila": null
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "oferente_corto": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "ofertado": 682220,
+        "ajustado": 3840201,
+        "puntaje": 100,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "SOCIEDAD COMERCIAL M&T SPA",
+        "oferente_corto": "SOCIEDAD COMERCIAL M&T SPA",
+        "ofertado": 4595472,
+        "ajustado": 4595472,
+        "puntaje": 41,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 41.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 41.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "FERRETERÍA SAN FERNANDO SPA",
+        "oferente_corto": "FERRETERÍA SAN FERNANDO SPA",
+        "ofertado": 5582596,
+        "ajustado": 5582596,
+        "puntaje": 0,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "CONSTRUCTORA PILARES DEL FUTURO SPA",
+        "oferente_corto": "CONSTRUCTORA PILARES DEL FUTURO SPA",
+        "ofertado": 5846534,
+        "ajustado": 5846534,
+        "puntaje": 0,
+        "posicion_por_precio": 4,
+        "posicion_ajustado": 4,
+        "posicion": 4,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "CONSTRUCTORA PILARES DEL FUTURO SPA",
+        "oferente_corto": "CONSTRUCTORA PILARES DEL FUTURO SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "FERRETERÍA SAN FERNANDO SPA",
+        "oferente_corto": "FERRETERÍA SAN FERNANDO SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "SOCIEDAD COMERCIAL M&T SPA",
+        "oferente_corto": "SOCIEDAD COMERCIAL M&T SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "oferente_corto": "SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

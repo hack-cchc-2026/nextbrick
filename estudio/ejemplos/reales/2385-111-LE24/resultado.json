@@ -1,0 +1,810 @@
+{
+  "id_licitacion": "2385-111-LE24",
+  "fecha_prueba": "2026-12-19T12:27:18",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.02,
+    "agregadas": 45,
+    "actualizadas": 0,
+    "dudosas": 0
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.01,
+    "id_local": "materiales-de-construccion-dimao-real-2385-111-l-931021",
+    "partidas": 45,
+    "partidas_dudosas": 0,
+    "lineas_itemizado": 45
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-abastecedora-debernardi-spa.xlsx",
+      "oferente": "ABASTECEDORA DEBERNARDI SPA",
+      "http": 200,
+      "segundos": 0.06,
+      "lineas_en_archivo": 45,
+      "total_en_archivo": 9168783.0,
+      "partidas_leidas": 45,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-2-alto-loa-ferreteria-spa.csv",
+      "oferente": "ALTO LOA FERRETERIA SPA",
+      "http": 200,
+      "segundos": 0.09,
+      "lineas_en_archivo": 45,
+      "total_en_archivo": 8732057.0,
+      "partidas_leidas": 45,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-3-fast-efficiency-spa.xlsx",
+      "oferente": "FAST EFFICIENCY SPA",
+      "http": 200,
+      "segundos": 0.18,
+      "lineas_en_archivo": 45,
+      "total_en_archivo": 10960341.0,
+      "partidas_leidas": 45,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "iva_o_moneda": 1
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "iva_o_moneda",
+          "oferente": "FAST EFFICIENCY SPA",
+          "valor": 10960341,
+          "referencia": 9210371,
+          "delta_pct": 18.1,
+          "unidad": "CLP",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-4-gatica-hermanos-spa.csv",
+      "oferente": "GATICA HERMANOS SPA",
+      "http": 200,
+      "segundos": 0.24,
+      "lineas_en_archivo": 45,
+      "total_en_archivo": 10084478.0,
+      "partidas_leidas": 45,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-5-sociedad-industrial-y-comerc.xlsx",
+      "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+      "http": 200,
+      "segundos": 0.48,
+      "lineas_en_archivo": 14,
+      "total_en_archivo": 2260100.0,
+      "partidas_leidas": 14,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 31
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L48-005",
+          "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+          "referencia": 30,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L48-006",
+          "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+          "referencia": 25,
+          "unidad": "KG",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L48-007",
+          "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+          "referencia": 15,
+          "unidad": "KG",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L48-008",
+          "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+          "referencia": 20,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L48-009",
+          "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+          "referencia": 5,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L48-010",
+          "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+          "referencia": 4,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L48-011",
+          "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L48-012",
+          "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+          "referencia": 5,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L48-013",
+          "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+          "referencia": 25,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L48-014",
+          "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+          "referencia": 25,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L48-015",
+          "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L48-016",
+          "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L48-017",
+          "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+          "referencia": 5,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L48-025",
+          "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+          "referencia": 200,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L48-026",
+          "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L48-027",
+          "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+          "referencia": 2000,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L48-028",
+          "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+          "referencia": 30,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L48-032",
+          "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L48-033",
+          "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+          "referencia": 50,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L48-034",
+          "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L48-035",
+          "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L48-036",
+          "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L48-037",
+          "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+          "referencia": 40,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L48-038",
+          "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+          "referencia": 40,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L48-039",
+          "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+          "referencia": 15,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L48-040",
+          "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+          "referencia": 40,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L48-041",
+          "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+          "referencia": 40,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L48-042",
+          "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+          "referencia": 40,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L48-043",
+          "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+          "referencia": 3,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L48-044",
+          "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+          "referencia": 20,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L48-045",
+          "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    }
+  ],
+  "hallazgos": {
+    "total": 31,
+    "por_tipo": {
+      "omision": 31
+    },
+    "por_oferente": {
+      "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA": {
+        "omision": 31
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L48-005",
+        "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+        "referencia": 30,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L48-006",
+        "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+        "referencia": 25,
+        "unidad": "KG",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L48-007",
+        "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+        "referencia": 15,
+        "unidad": "KG",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L48-008",
+        "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+        "referencia": 20,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L48-009",
+        "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+        "referencia": 5,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L48-010",
+        "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+        "referencia": 4,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L48-011",
+        "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L48-012",
+        "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+        "referencia": 5,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L48-013",
+        "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+        "referencia": 25,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L48-014",
+        "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+        "referencia": 25,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L48-015",
+        "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+        "referencia": 10,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L48-016",
+        "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+        "referencia": 10,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L48-017",
+        "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+        "referencia": 5,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L48-025",
+        "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+        "referencia": 200,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L48-026",
+        "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L48-027",
+        "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+        "referencia": 2000,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L48-028",
+        "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+        "referencia": 30,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L48-032",
+        "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+        "referencia": 10,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L48-033",
+        "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+        "referencia": 50,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L48-034",
+        "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+        "referencia": 10,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L48-035",
+        "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+        "referencia": 10,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L48-036",
+        "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+        "referencia": 10,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L48-037",
+        "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+        "referencia": 40,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L48-038",
+        "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+        "referencia": 40,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L48-039",
+        "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+        "referencia": 15,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L48-040",
+        "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+        "referencia": 40,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L48-041",
+        "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+        "referencia": 40,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L48-042",
+        "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+        "referencia": 40,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L48-043",
+        "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+        "referencia": 3,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L48-044",
+        "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+        "referencia": 20,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L48-045",
+        "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+        "referencia": 10,
+        "unidad": "UN",
+        "fila": null
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+        "oferente_corto": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+        "ofertado": 2260100,
+        "ajustado": 7744942,
+        "puntaje": 100,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "ALTO LOA FERRETERIA SPA",
+        "oferente_corto": "ALTO LOA FERRETERIA SPA",
+        "ofertado": 8732057,
+        "ajustado": 8732057,
+        "puntaje": 62,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 61.8,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 61.8,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "ABASTECEDORA DEBERNARDI SPA",
+        "oferente_corto": "ABASTECEDORA DEBERNARDI SPA",
+        "ofertado": 9168783,
+        "ajustado": 9168783,
+        "puntaje": 45,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 44.9,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 44.9,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "GATICA HERMANOS SPA",
+        "oferente_corto": "GATICA HERMANOS SPA",
+        "ofertado": 10084478,
+        "ajustado": 10084478,
+        "puntaje": 9,
+        "posicion_por_precio": 4,
+        "posicion_ajustado": 4,
+        "posicion": 4,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 9.4,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 9.4,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "FAST EFFICIENCY SPA",
+        "oferente_corto": "FAST EFFICIENCY SPA",
+        "ofertado": 10960341,
+        "ajustado": 10960341,
+        "puntaje": 0,
+        "posicion_por_precio": 5,
+        "posicion_ajustado": 5,
+        "posicion": 5,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "ABASTECEDORA DEBERNARDI SPA",
+        "oferente_corto": "ABASTECEDORA DEBERNARDI SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "ALTO LOA FERRETERIA SPA",
+        "oferente_corto": "ALTO LOA FERRETERIA SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "FAST EFFICIENCY SPA",
+        "oferente_corto": "FAST EFFICIENCY SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "GATICA HERMANOS SPA",
+        "oferente_corto": "GATICA HERMANOS SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+        "oferente_corto": "SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

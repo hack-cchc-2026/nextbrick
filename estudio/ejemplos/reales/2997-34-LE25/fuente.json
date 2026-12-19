@@ -1,0 +1,90 @@
+{
+  "id_licitacion": "2997-34-LE25",
+  "nombre": "Mantención Alumbrado Público Comuna Monte Patria",
+  "organismo": "I MUNICIPALIDAD DE MONTEPATRIA",
+  "unidad_compra": "Secpla",
+  "comuna": "Monte Patria",
+  "region": "Región de Coquimbo",
+  "region_codigo": "04",
+  "tipo": "LE",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2025-07-25",
+  "fecha_cierre": "2025-08-04",
+  "fecha_adjudicacion": "2025-09-01",
+  "monto_estimado_total": 17504900.0,
+  "monto_estimado_visible": false,
+  "numero_oferentes_declarado": "4",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=2997-34-LE25",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2025-7.zip",
+  "archivo_mensual": "lic_2025-7.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "electricas",
+  "numero_en_kit": 52,
+  "lineas": 6,
+  "ofertas": [
+    {
+      "archivo": "cot-1-comercial-electrica-spa.xlsx",
+      "oferente": "COMERCIAL ELECTRICA SPA",
+      "rut": "77.039.868-1",
+      "anonimizado": false,
+      "fecha_envio": "2025-08-04",
+      "nombre_oferta": "Mantención Alumbrado Público Comuna Monte Patria",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 6,
+      "lineas_licitacion": 6,
+      "total_ofertado": 9459100.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-2-comercializadora-de-producto.csv",
+      "oferente": "COMERCIALIZADORA DE PRODUCTOS DE ILUMINACION ILUMINA LIMITADA",
+      "rut": "77.883.900-8",
+      "anonimizado": false,
+      "fecha_envio": "2025-08-01",
+      "nombre_oferta": "Mantención Alumbrado Público Comuna Monte Patria",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 6,
+      "lineas_licitacion": 6,
+      "total_ofertado": 7296480.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ]
+    },
+    {
+      "archivo": "cot-3-oferente-persona-natural-1.xlsx",
+      "oferente": "Oferente persona natural 1",
+      "rut": "XX.XXX.XXX-X",
+      "anonimizado": true,
+      "fecha_envio": "2025-08-04",
+      "nombre_oferta": "[texto del oferente omitido: oferente anonimizado]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 6,
+      "lineas_licitacion": 6,
+      "total_ofertado": 6277180.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-4-sociedad-comercial-rielec-li.csv",
+      "oferente": "SOCIEDAD COMERCIAL RIELEC LIMITADA",
+      "rut": "76.490.529-6",
+      "anonimizado": false,
+      "fecha_envio": "2025-07-30",
+      "nombre_oferta": "Adquisición 2997-34-LE25",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 6,
+      "lineas_licitacion": 6,
+      "total_ofertado": 7531820.0,
+      "lineas_adjudicadas": []
+    }
+  ],
+  "adjudicados": [
+    "COMERCIALIZADORA DE PRODUCTOS DE ILUMINACION ILUMINA LIMITADA"
+  ],
+  "oferentes_anonimizados": 1
+}

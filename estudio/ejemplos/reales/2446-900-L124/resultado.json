@@ -1,0 +1,491 @@
+{
+  "id_licitacion": "2446-900-L124",
+  "fecha_prueba": "2026-12-19T12:30:29",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.02,
+    "agregadas": 28,
+    "actualizadas": 0,
+    "dudosas": 3
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.03,
+    "id_local": "adquisicion-de-materiales-para-reparacion-de-la-31d579",
+    "partidas": 28,
+    "partidas_dudosas": 3,
+    "lineas_itemizado": 31
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-alma-inversiones-spa.xlsx",
+      "oferente": "ALMA INVERSIONES SPA",
+      "http": 200,
+      "segundos": 0.1,
+      "lineas_en_archivo": 31,
+      "total_en_archivo": 3980723.0,
+      "partidas_leidas": 31,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 3
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "ALMA INVERSIONES SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Sanitario one piece con descarga a piso con distancia de descarga de 30,5 cm. 6 litros vinciny o equivalente blanco, de loza, ancho 38 cm. Profundidad 73 cm., alto 67 cm., alto de la taza 38 cm.",
+          "fila": 35
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "ALMA INVERSIONES SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Barra de muro abatible para discapacitados de acero inoxidable, con peso máximo soportado de 120 kg., largo 60 cm, alto 7 cm., ancho 28 cm.",
+          "fila": 36
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "ALMA INVERSIONES SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Kit de Instalación wc que incluya: 1 Sello antifugas con cubierta plástica Kit anclaje wc (pernos tarugos accesorios) Conector flexible de HIX 15/16 HI de 30 cm. Llave angular HE metálica con flange Adaptador HI HE de x…",
+          "fila": 38
+        }
+      ]
+    },
+    {
+      "archivo": "cot-2-comercializadora-herrera-spa.csv",
+      "oferente": "COMERCIALIZADORA HERRERA SPA",
+      "http": 200,
+      "segundos": 0.1,
+      "lineas_en_archivo": 31,
+      "total_en_archivo": 3978043.0,
+      "partidas_leidas": 31,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 3
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "COMERCIALIZADORA HERRERA SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Sanitario one piece con descarga a piso con distancia de descarga de 30,5 cm. 6 litros vinciny o equivalente blanco, de loza, ancho 38 cm. Profundidad 73 cm., alto 67 cm., alto de la taza 38 cm.",
+          "fila": 30
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "COMERCIALIZADORA HERRERA SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Barra de muro abatible para discapacitados de acero inoxidable, con peso máximo soportado de 120 kg., largo 60 cm, alto 7 cm., ancho 28 cm.",
+          "fila": 31
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "COMERCIALIZADORA HERRERA SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Kit de Instalación wc que incluya: 1 Sello antifugas con cubierta plástica Kit anclaje wc (pernos tarugos accesorios) Conector flexible de HIX 15/16 HI de 30 cm. Llave angular HE metálica con flange Adaptador HI HE de x…",
+          "fila": 33
+        }
+      ]
+    },
+    {
+      "archivo": "cot-3-empresa-individual-1.xlsx",
+      "oferente": "Empresa individual 1",
+      "http": 200,
+      "segundos": 0.14,
+      "lineas_en_archivo": 31,
+      "total_en_archivo": 3621734.0,
+      "partidas_leidas": 31,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 3
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Sanitario one piece con descarga a piso con distancia de descarga de 30,5 cm. 6 litros vinciny o equivalente blanco, de loza, ancho 38 cm. Profundidad 73 cm., alto 67 cm., alto de la taza 38 cm.",
+          "fila": 35
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Barra de muro abatible para discapacitados de acero inoxidable, con peso máximo soportado de 120 kg., largo 60 cm, alto 7 cm., ancho 28 cm.",
+          "fila": 36
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Kit de Instalación wc que incluya: 1 Sello antifugas con cubierta plástica Kit anclaje wc (pernos tarugos accesorios) Conector flexible de HIX 15/16 HI de 30 cm. Llave angular HE metálica con flange Adaptador HI HE de x…",
+          "fila": 38
+        }
+      ]
+    },
+    {
+      "archivo": "cot-4-oferente-persona-natural-1.csv",
+      "oferente": "Oferente persona natural 1",
+      "http": 200,
+      "segundos": 0.18,
+      "lineas_en_archivo": 31,
+      "total_en_archivo": 4002912.0,
+      "partidas_leidas": 31,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 3
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 1",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Sanitario one piece con descarga a piso con distancia de descarga de 30,5 cm. 6 litros vinciny o equivalente blanco, de loza, ancho 38 cm. Profundidad 73 cm., alto 67 cm., alto de la taza 38 cm.",
+          "fila": 30
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 1",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Barra de muro abatible para discapacitados de acero inoxidable, con peso máximo soportado de 120 kg., largo 60 cm, alto 7 cm., ancho 28 cm.",
+          "fila": 31
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 1",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Kit de Instalación wc que incluya: 1 Sello antifugas con cubierta plástica Kit anclaje wc (pernos tarugos accesorios) Conector flexible de HIX 15/16 HI de 30 cm. Llave angular HE metálica con flange Adaptador HI HE de x…",
+          "fila": 33
+        }
+      ]
+    }
+  ],
+  "hallazgos": {
+    "total": 15,
+    "por_tipo": {
+      "codigo_dudoso": 15
+    },
+    "por_oferente": {
+      "ALMA INVERSIONES SPA": {
+        "codigo_dudoso": 3
+      },
+      "COMERCIALIZADORA HERRERA SPA": {
+        "codigo_dudoso": 3
+      },
+      "Empresa individual 1": {
+        "codigo_dudoso": 3
+      },
+      "Oferente persona natural 1": {
+        "codigo_dudoso": 3
+      },
+      "Itemizado del estudio": {
+        "codigo_dudoso": 3
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "ALMA INVERSIONES SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Sanitario one piece con descarga a piso con distancia de descarga de 30,5 cm. 6 litros vinciny o equivalente blanco, de loza, ancho 38 cm. Profundidad 73 cm., alto 67 cm., alto de la taza 38 cm.",
+        "fila": 35
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "ALMA INVERSIONES SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Barra de muro abatible para discapacitados de acero inoxidable, con peso máximo soportado de 120 kg., largo 60 cm, alto 7 cm., ancho 28 cm.",
+        "fila": 36
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "ALMA INVERSIONES SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Kit de Instalación wc que incluya: 1 Sello antifugas con cubierta plástica Kit anclaje wc (pernos tarugos accesorios) Conector flexible de HIX 15/16 HI de 30 cm. Llave angular HE metálica con flange Adaptador HI HE de x…",
+        "fila": 38
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "COMERCIALIZADORA HERRERA SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Sanitario one piece con descarga a piso con distancia de descarga de 30,5 cm. 6 litros vinciny o equivalente blanco, de loza, ancho 38 cm. Profundidad 73 cm., alto 67 cm., alto de la taza 38 cm.",
+        "fila": 30
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "COMERCIALIZADORA HERRERA SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Barra de muro abatible para discapacitados de acero inoxidable, con peso máximo soportado de 120 kg., largo 60 cm, alto 7 cm., ancho 28 cm.",
+        "fila": 31
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "COMERCIALIZADORA HERRERA SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Kit de Instalación wc que incluya: 1 Sello antifugas con cubierta plástica Kit anclaje wc (pernos tarugos accesorios) Conector flexible de HIX 15/16 HI de 30 cm. Llave angular HE metálica con flange Adaptador HI HE de x…",
+        "fila": 33
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Sanitario one piece con descarga a piso con distancia de descarga de 30,5 cm. 6 litros vinciny o equivalente blanco, de loza, ancho 38 cm. Profundidad 73 cm., alto 67 cm., alto de la taza 38 cm.",
+        "fila": 35
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Barra de muro abatible para discapacitados de acero inoxidable, con peso máximo soportado de 120 kg., largo 60 cm, alto 7 cm., ancho 28 cm.",
+        "fila": 36
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Kit de Instalación wc que incluya: 1 Sello antifugas con cubierta plástica Kit anclaje wc (pernos tarugos accesorios) Conector flexible de HIX 15/16 HI de 30 cm. Llave angular HE metálica con flange Adaptador HI HE de x…",
+        "fila": 38
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 1",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Sanitario one piece con descarga a piso con distancia de descarga de 30,5 cm. 6 litros vinciny o equivalente blanco, de loza, ancho 38 cm. Profundidad 73 cm., alto 67 cm., alto de la taza 38 cm.",
+        "fila": 30
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 1",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Barra de muro abatible para discapacitados de acero inoxidable, con peso máximo soportado de 120 kg., largo 60 cm, alto 7 cm., ancho 28 cm.",
+        "fila": 31
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 1",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Kit de Instalación wc que incluya: 1 Sello antifugas con cubierta plástica Kit anclaje wc (pernos tarugos accesorios) Conector flexible de HIX 15/16 HI de 30 cm. Llave angular HE metálica con flange Adaptador HI HE de x…",
+        "fila": 33
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Sanitario one piece con descarga a piso con distancia de descarga de 30,5 cm. 6 litros vinciny o equivalente blanco, de loza, ancho 38 cm. Profundidad 73 cm., alto 67 cm., alto de la taza 38 cm.",
+        "fila": 30
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Barra de muro abatible para discapacitados de acero inoxidable, con peso máximo soportado de 120 kg., largo 60 cm, alto 7 cm., ancho 28 cm.",
+        "fila": 31
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Kit de Instalación wc que incluya: 1 Sello antifugas con cubierta plástica Kit anclaje wc (pernos tarugos accesorios) Conector flexible de HIX 15/16 HI de 30 cm. Llave angular HE metálica con flange Adaptador HI HE de x…",
+        "fila": 33
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "ofertado": 3621734,
+        "ajustado": 3621734,
+        "puntaje": 100,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "COMERCIALIZADORA HERRERA SPA",
+        "oferente_corto": "COMERCIALIZADORA HERRERA SPA",
+        "ofertado": 3978043,
+        "ajustado": 3978043,
+        "puntaje": 70,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 70.5,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 70.5,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "ALMA INVERSIONES SPA",
+        "oferente_corto": "ALMA INVERSIONES SPA",
+        "ofertado": 3980723,
+        "ajustado": 3980723,
+        "puntaje": 70,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 70.3,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 70.3,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "Oferente persona natural 1",
+        "oferente_corto": "Oferente persona natural 1",
+        "ofertado": 4002912,
+        "ajustado": 4002912,
+        "puntaje": 68,
+        "posicion_por_precio": 4,
+        "posicion_ajustado": 4,
+        "posicion": 4,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 68.4,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 68.4,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "ALMA INVERSIONES SPA",
+        "oferente_corto": "ALMA INVERSIONES SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "COMERCIALIZADORA HERRERA SPA",
+        "oferente_corto": "COMERCIALIZADORA HERRERA SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Oferente persona natural 1",
+        "oferente_corto": "Oferente persona natural 1",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

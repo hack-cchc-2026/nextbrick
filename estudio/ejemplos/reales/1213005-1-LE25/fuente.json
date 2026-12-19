@@ -1,0 +1,67 @@
+{
+  "id_licitacion": "1213005-1-LE25",
+  "nombre": "Servicios de Mantención reparación obra vendida",
+  "organismo": "CORP MUNICIPAL DE DESARROLLO SOCIAL DE POZO ALMONTE",
+  "unidad_compra": "ADMINISTRACION CENTRAL",
+  "comuna": "Pozo Almonte",
+  "region": "Región de Tarapacá",
+  "region_codigo": "01",
+  "tipo": "LE",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2025-01-24",
+  "fecha_cierre": "2025-02-03",
+  "fecha_adjudicacion": "2025-02-06",
+  "monto_estimado_total": 67400000.0,
+  "monto_estimado_visible": false,
+  "numero_oferentes_declarado": "2",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=1213005-1-LE25",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2025-1.zip",
+  "archivo_mensual": "lic_2025-1.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "terminaciones",
+  "numero_en_kit": 43,
+  "lineas": 9,
+  "ofertas": [
+    {
+      "archivo": "cot-1-empresa-individual-1.xlsx",
+      "oferente": "Empresa individual 1",
+      "rut": "XX.XXX.XXX-X",
+      "anonimizado": true,
+      "fecha_envio": "2025-02-03",
+      "nombre_oferta": "[texto del oferente omitido: oferente anonimizado]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 9,
+      "lineas_licitacion": 9,
+      "total_ofertado": 56506247.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-2-servicios-industriales-mosco.csv",
+      "oferente": "SERVICIOS INDUSTRIALES MOSCOSO LIMITADA",
+      "rut": "76.608.750-7",
+      "anonimizado": false,
+      "fecha_envio": "2025-02-03",
+      "nombre_oferta": "Servicios de Mantención reparación obra vendida",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 9,
+      "lineas_licitacion": 9,
+      "total_ofertado": 52656345.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9"
+      ]
+    }
+  ],
+  "adjudicados": [
+    "SERVICIOS INDUSTRIALES MOSCOSO LIMITADA"
+  ],
+  "oferentes_anonimizados": 1
+}

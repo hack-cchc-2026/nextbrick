@@ -1,0 +1,148 @@
+{
+  "id_licitacion": "3992-28-L125",
+  "fecha_prueba": "2026-12-19T12:25:33",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.01,
+    "agregadas": 4,
+    "actualizadas": 0,
+    "dudosas": 0
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.01,
+    "id_local": "cambio-de-ceramica-reparacion-electrica-protecci-a38bcb",
+    "partidas": 4,
+    "partidas_dudosas": 0,
+    "lineas_itemizado": 4
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-contrucciones-y-servicios-el.xlsx",
+      "oferente": "CONTRUCCIONES Y SERVICIOS ELÉCTRICOS SPA",
+      "http": 200,
+      "segundos": 0.03,
+      "lineas_en_archivo": 4,
+      "total_en_archivo": 3973798.0,
+      "partidas_leidas": 4,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-2-ingenieria-y-servicios-ah-sp.csv",
+      "oferente": "INGENIERIA Y SERVICIOS AH SPA",
+      "http": 200,
+      "segundos": 0.02,
+      "lineas_en_archivo": 4,
+      "total_en_archivo": 4201681.0,
+      "partidas_leidas": 4,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    }
+  ],
+  "hallazgos": {
+    "total": 0,
+    "por_tipo": {},
+    "por_oferente": {},
+    "detalle": []
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "CONTRUCCIONES Y SERVICIOS ELÉCTRICOS SPA",
+        "oferente_corto": "CONTRUCCIONES Y SERVICIOS ELÉCTRICOS SPA",
+        "ofertado": 3973798,
+        "ajustado": 3973798,
+        "puntaje": 100,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "INGENIERIA Y SERVICIOS AH SPA",
+        "oferente_corto": "INGENIERIA Y SERVICIOS AH SPA",
+        "ofertado": 4201681,
+        "ajustado": 4201681,
+        "puntaje": 83,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 82.8,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 82.8,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "CONTRUCCIONES Y SERVICIOS ELÉCTRICOS SPA",
+        "oferente_corto": "CONTRUCCIONES Y SERVICIOS ELÉCTRICOS SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "INGENIERIA Y SERVICIOS AH SPA",
+        "oferente_corto": "INGENIERIA Y SERVICIOS AH SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

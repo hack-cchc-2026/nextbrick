@@ -1,0 +1,270 @@
+{
+  "id_licitacion": "2711-42-LP25",
+  "fecha_prueba": "2026-12-19T12:38:58",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.03,
+    "agregadas": 4,
+    "actualizadas": 0,
+    "dudosas": 0
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.01,
+    "id_local": "normalizacion-de-redes-de-gas-escuelas-dem-ovall-de5d89",
+    "partidas": 4,
+    "partidas_dudosas": 0,
+    "lineas_itemizado": 4
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-four-service-spa.xlsx",
+      "oferente": "FOUR SERVICE SPA",
+      "http": 200,
+      "segundos": 0.05,
+      "lineas_en_archivo": 4,
+      "total_en_archivo": 99571364.0,
+      "partidas_leidas": 4,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "iva_o_moneda": 1
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "iva_o_moneda",
+          "oferente": "FOUR SERVICE SPA",
+          "valor": 99571364,
+          "referencia": 83673415,
+          "unidad": "CLP",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-2-ingenieria-en-gas-y-electric.csv",
+      "oferente": "INGENIERIA EN GAS Y ELECTRICIDAD LIMITADA",
+      "http": 200,
+      "segundos": 0.04,
+      "lineas_en_archivo": 4,
+      "total_en_archivo": 74354541.0,
+      "partidas_leidas": 4,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-3-ingenieria-y-servicios-propa.xlsx",
+      "oferente": "INGENIERIA Y SERVICIOS PROPANO LIMITADA",
+      "http": 200,
+      "segundos": 0.06,
+      "lineas_en_archivo": 4,
+      "total_en_archivo": 70097625.0,
+      "partidas_leidas": 4,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-4-r-y-m-instalaciones-spa.csv",
+      "oferente": "R Y M INSTALACIONES SPA",
+      "http": 200,
+      "segundos": 0.1,
+      "lineas_en_archivo": 4,
+      "total_en_archivo": 76335750.0,
+      "partidas_leidas": 4,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    }
+  ],
+  "hallazgos": {
+    "total": 1,
+    "por_tipo": {
+      "iva_o_moneda": 1
+    },
+    "por_oferente": {
+      "FOUR SERVICE SPA": {
+        "iva_o_moneda": 1
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "iva_o_moneda",
+        "oferente": "FOUR SERVICE SPA",
+        "valor": 99571364,
+        "referencia": 83673415,
+        "unidad": "CLP",
+        "fila": null
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "INGENIERIA Y SERVICIOS PROPANO LIMITADA",
+        "oferente_corto": "INGENIERIA Y SERVICIOS PROPANO LIMITADA",
+        "ofertado": 70097625,
+        "ajustado": 70097625,
+        "puntaje": 100,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "INGENIERIA EN GAS Y ELECTRICIDAD LIMITADA",
+        "oferente_corto": "INGENIERIA EN GAS Y ELECTRICIDAD LIMITADA",
+        "ofertado": 74354541,
+        "ajustado": 74354541,
+        "puntaje": 82,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 81.8,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 81.8,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "R Y M INSTALACIONES SPA",
+        "oferente_corto": "R Y M INSTALACIONES SPA",
+        "ofertado": 76335750,
+        "ajustado": 76335750,
+        "puntaje": 73,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 73.3,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 73.3,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "FOUR SERVICE SPA",
+        "oferente_corto": "FOUR SERVICE SPA",
+        "ofertado": 83673415,
+        "ajustado": 83673415,
+        "puntaje": 42,
+        "posicion_por_precio": 4,
+        "posicion_ajustado": 4,
+        "posicion": 4,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 41.9,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 41.9,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "FOUR SERVICE SPA",
+        "oferente_corto": "FOUR SERVICE SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "INGENIERIA EN GAS Y ELECTRICIDAD LIMITADA",
+        "oferente_corto": "INGENIERIA EN GAS Y ELECTRICIDAD LIMITADA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "INGENIERIA Y SERVICIOS PROPANO LIMITADA",
+        "oferente_corto": "INGENIERIA Y SERVICIOS PROPANO LIMITADA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "R Y M INSTALACIONES SPA",
+        "oferente_corto": "R Y M INSTALACIONES SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}
