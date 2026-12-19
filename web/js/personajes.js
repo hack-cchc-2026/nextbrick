@@ -1,4 +1,4 @@
-/* La cuadrilla: los 5 integrantes. Los dibujos planos de abajo son el respaldo sin WebGL (el 3D vive en
+/* La cuadrilla: los 6 integrantes. Los dibujos planos de abajo son el respaldo sin WebGL (el 3D vive en
    monos/<id>.js) y viven solo aquí: para cambiarlos basta con reemplazar DIBUJO (o la función svg). */
 
 const T = '#101014', P = '#F7F3E3', CAQUI = '#D9C48A', MADERA = '#8A5A2B';
@@ -33,7 +33,10 @@ const DIBUJO = {
   dell: c => `${PATAS(70)}<path d="M54 40L78 8" stroke="${MADERA}" stroke-width="7" stroke-linecap="round"/>` +
     `<rect x="18" y="36" width="64" height="36" rx="10" fill="${c}"/><rect x="13" y="33" width="10" height="42" rx="4" fill="#3A3A44"/><rect x="77" y="33" width="10" height="42" rx="4" fill="#3A3A44"/>` +
     `<path d="M24 42a26 17 0 0 1 52 0z" fill="#fff"/><g fill="#fff" stroke="#D8D6CE" stroke-width="1.5"><circle cx="14" cy="44" r="6"/><circle cx="14" cy="55" r="6"/><circle cx="14" cy="66" r="6"/><circle cx="86" cy="44" r="6"/><circle cx="86" cy="55" r="6"/><circle cx="86" cy="66" r="6"/></g>` +
-    `${OJOS(39, 61, 53)}${BOCA(50, 63, '#fff')}`
+    `${OJOS(39, 61, 53)}${BOCA(50, 63, '#fff')}`,
+  // letra A de dibujo técnico, gorda y con su hueco, y el cursor de CAD (cruz con cuadradito lima)
+  cady: c => `${PATAS(76, 27, 71)}<path d="M14 78L37 4H63L86 78H65L57 64H43L35 78zM40.5 36H59.5L50 15z" fill="${c}" fill-rule="evenodd" stroke="${c}" stroke-width="6" stroke-linejoin="round"/>` +
+    `${OJOS(41, 59, 42)}${BOCA(50, 54, '#fff')}<path d="M64 20H90M77 7V33" stroke="${T}" stroke-width="3" stroke-linecap="round"/><rect x="72" y="15" width="10" height="10" rx="1.5" fill="#C9F26B" stroke="${T}" stroke-width="2.5"/>`
 };
 
 /* pasos: qué pasos del estudio atiende (para la escena de carga).
@@ -63,7 +66,12 @@ export const CUADRILLA = [
     pasos: ['06'], tipos: null, haciendo: 'Ponderando con tu criterio',
     mira: 'Lo que encontraron los otros cuatro.',
     fuente: 'Los criterios que el mandante fijó para esta obra.',
-    avisa: 'Siempre: entrega la recomendación explicada. Nunca adjudica.' }
+    avisa: 'Siempre: entrega la recomendación explicada. Nunca adjudica.' },
+  { id: 'cady', nombre: 'Cady', rol: 'Dibuja y verifica el lote', color: '#C8102E', fondo: '#F8D7DC',
+    pasos: ['07', '08', '09', '10'], tipos: null, haciendo: 'Poniendo la vivienda en el lote',
+    mira: 'La vivienda tipo adjudicada y el lote donde se quiere construir.',
+    fuente: 'El plan regulador de la comuna, la OGUC y la aprobación Minvu de la vivienda.',
+    avisa: 'Cuando la vivienda no cabe, cuando al lote le falta un complemento o cuando algo hay que confirmarlo con la Dirección de Obras.' }
 ];
 
 export const NEUTRO = { color: '#101014', fondo: '#F2F1EC' };

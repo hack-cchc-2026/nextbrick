@@ -1,7 +1,7 @@
 /* Capa de datos. El resto del front no sabe si habla con la API o con el mock.
-   Por defecto llama a /api/estudio/... (FastAPI: estudio/src/nextbrick_estudio/api.py).
-   Con ?mock=1 en la URL lee ./mock/*.json (respuestas reales capturadas del backend recién
-   reiniciado) y guarda decisiones, adjudicación y sinónimos en memoria. Nunca cae al mock solo.
+   Por defecto llama a /api/estudio/... (FastAPI: estudio/src/nextbrick_estudio/api.py) y a /api/cad/...
+   (cad/src/nextbrick_cad/api.py). Con ?mock=1 en la URL lee ./mock/*.json (respuestas reales capturadas
+   del backend recién reiniciado) y guarda decisiones, adjudicación y sinónimos en memoria. Nunca cae al mock solo.
 
    Contrato (forma de respuestas.py; el mock tiene exactamente la misma):
 
@@ -50,12 +50,32 @@
    POST /licitaciones/{id}/reiniciar  →  {ok: true}   borra decisiones, adjudicación y sinónimos aprendidos
    GET  /licitaciones/{id}/agente  →  última corrida del agente (404 si no hay); POST …?nueva=1 corre otra (~40 s). Vista: bitacora.js
 
-   Errores: {detail} con 404 (no existe) o 422 (preset, decisión o consulta inválida). */
+   Errores: {detail} con 404 (no existe) o 422 (preset, decisión o consulta inválida).
+
+   Cady, pasos 07–10 (contrato completo y un ejemplo por ruta en cad/ejemplos/LEEME.md):
+
+   GET  /api/cad/vit    →  [{id, nombre, fabricante, pisos, altura_total_m, unidades, huella_m, ficticio}]
+   GET  /api/cad/lotes  →  [{id, nombre, comuna, zona, ficticio, historia}]
+   POST /api/cad/verificar {vit, lote, regimen: 'ambos', svg: false, isometrico: false}
+     {vit, lote, veredictos: {general, art_6_2_9}, comparacion,
+      general | art_6_2_9: {regimen, comuna, zona, veredicto, titular,
+        veredicto: cabe | cabe_con_complementos | cabe_sujeto_a_confirmacion | faltan_datos | no_cabe
+        chequeos: [{id, titulo, frase, estado, valor, limite, unidad, fuente: {texto, url}}]
+          estado: cumple | no_cumple | requiere_complemento | sin_dato | por_confirmar
+        condiciones_regimen (solo art. 6.2.9): [{texto, frase, estado, valor, limite, unidad, fuente}]
+        no_aplican (solo art. 6.2.9): [{titulo, motivo}]
+        fichas: [{titulo, motivo: [texto], costo_minimo_uf, combinacion_mas_barata: [id], alternativas: [{id, titulo}]}]
+        costo_complementos_uf, precios_ficticios, etiqueta_precios, origen_lote: {tipo, etiqueta}}}
+     Sin svg la respuesta baja de ~210 KB a ~38 KB: el plano se pide aparte, como imagen.
+   GET  /api/cad/svg?vit=&lote=&regimen=&vista=planta|isometrica  →  image/svg+xml (va en un <img>)
+   GET  /api/cad/dxf?vit=&lote=&regimen=  →  descarga del DXF
+
+   Errores: {detail} con 404 (VIT o lote desconocido), 422 (régimen inválido) o 500 (datos mal formados).
+   Si el módulo no cargó, toda ruta /api/cad responde 503 {estado: 'pendiente', modulo: 'cad'}.
+   El mock de cad (mock/cad/) tiene la misma forma, recortada a lo que usa la escena, y solo un lote. */
 
 const params = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();
 export const MOCK = params.get('mock') === '1';
-
-const BASE = '/api/estudio';
 
 /* Error con mensaje para personas. status: código HTTP (0 si no hubo respuesta). */
 export class ErrorApi extends Error {
@@ -73,7 +93,7 @@ function detalle(cuerpo) {
 async function http(metodo, ruta, cuerpo) {
   let r;
   try {
-    r = await fetch(BASE + ruta, {
+    r = await fetch(ruta, {
       method: metodo,
       headers: cuerpo ? { 'Content-Type': 'application/json' } : undefined,
       body: cuerpo ? JSON.stringify(cuerpo) : undefined
@@ -88,6 +108,8 @@ async function http(metodo, ruta, cuerpo) {
   }
   return r.status === 204 ? null : r.json();
 }
+const estudio = (metodo, ruta, cuerpo) => http(metodo, '/api/estudio' + ruta, cuerpo);
+const cad = (metodo, ruta, cuerpo) => http(metodo, '/api/cad' + ruta, cuerpo);
 
 /* ---------- mock ---------- */
 
@@ -165,6 +187,16 @@ const mock = {
     delete estado.adjudicacion[id];
     return { ok: true };
   },
+  cadVit: () => leer('cad/vit'),
+  cadLotes: () => leer('cad/lotes'),
+  async verificar(vit, lote) {
+    const r = await leer('cad/verificar');
+    if (lote !== r.lote) throw new ErrorApi(`En modo ejemplo solo está El Quisco (${r.lote}): los demás lotes necesitan la API.`, 404);
+    if (vit !== r.vit) throw new ErrorApi(`En modo ejemplo solo está la VIT ${r.vit}.`, 404);
+    return r;
+  },
+  plano: (vit, lote, regimen, vista) => `mock/cad/${vista}-${regimen}.svg`,
+  dxf: () => null,
   async agente(id) { await licitacionMock(id); return leer('agente'); },
   async correrAgente(id) { await new Promise(ok => setTimeout(ok, 1500)); return { ...(await mock.agente(id)), desde_cache: false }; }
 };
@@ -172,16 +204,22 @@ const mock = {
 /* ---------- API real ---------- */
 
 const enc = encodeURIComponent;
+const query = o => new URLSearchParams(o).toString();
 const real = {
-  getLicitacion: id => http('GET', `/licitaciones/${enc(id)}`),
-  getHallazgos: id => http('GET', `/licitaciones/${enc(id)}/hallazgos`),
-  decidir: (hallazgoId, decision) => http('POST', `/hallazgos/${enc(hallazgoId)}/decision`, { decision }),
-  consulta: (id, hallazgoId) => http('POST', `/licitaciones/${enc(id)}/hallazgos/${enc(hallazgoId)}/consulta`),
-  getRanking: (id, preset) => http('GET', `/licitaciones/${enc(id)}/ranking?preset=${enc(preset)}`),
-  adjudicar: (id, oferente) => http('POST', `/licitaciones/${enc(id)}/adjudicacion`, { oferente }),
-  reiniciar: id => http('POST', `/licitaciones/${enc(id)}/reiniciar`),
-  agente: id => http('GET', `/licitaciones/${enc(id)}/agente`),
-  correrAgente: id => http('POST', `/licitaciones/${enc(id)}/agente?nueva=1`)
+  getLicitacion: id => estudio('GET', `/licitaciones/${enc(id)}`),
+  getHallazgos: id => estudio('GET', `/licitaciones/${enc(id)}/hallazgos`),
+  decidir: (hallazgoId, decision) => estudio('POST', `/hallazgos/${enc(hallazgoId)}/decision`, { decision }),
+  consulta: (id, hallazgoId) => estudio('POST', `/licitaciones/${enc(id)}/hallazgos/${enc(hallazgoId)}/consulta`),
+  getRanking: (id, preset) => estudio('GET', `/licitaciones/${enc(id)}/ranking?preset=${enc(preset)}`),
+  adjudicar: (id, oferente) => estudio('POST', `/licitaciones/${enc(id)}/adjudicacion`, { oferente }),
+  reiniciar: id => estudio('POST', `/licitaciones/${enc(id)}/reiniciar`),
+  cadVit: () => cad('GET', '/vit'),
+  cadLotes: () => cad('GET', '/lotes'),
+  verificar: (vit, lote) => cad('POST', '/verificar', { vit, lote, regimen: 'ambos', svg: false, isometrico: false }),
+  plano: (vit, lote, regimen, vista) => `/api/cad/svg?${query({ vit, lote, regimen, vista })}`,
+  dxf: (vit, lote, regimen) => `/api/cad/dxf?${query({ vit, lote, regimen })}`,
+  agente: id => estudio('GET', `/licitaciones/${enc(id)}/agente`),
+  correrAgente: id => estudio('POST', `/licitaciones/${enc(id)}/agente?nueva=1`)
 };
 
 const fuente = MOCK ? mock : real;
@@ -194,5 +232,21 @@ export const consulta = (id, hallazgoId) => fuente.consulta(id, hallazgoId);
 export const getRanking = (id, preset) => fuente.getRanking(id, preset);
 export const adjudicar = (id, oferente) => fuente.adjudicar(id, oferente);
 export const reiniciar = id => fuente.reiniciar(id);
+
+/* Cady: lo que calcula el motor no cambia mientras corre la demo. Se guarda la promesa de cada pedido (también
+   la que va en camino) y se olvida si falla, para que Reintentar vuelva a pedir. Un /verificar por lote trae
+   los dos regímenes: cambiar de régimen o volver a un lote no pide nada. */
+const memo = new Map();
+function recordar(clave, pedir) {
+  if (!memo.has(clave)) memo.set(clave, pedir().catch(e => { memo.delete(clave); throw e; }));
+  return memo.get(clave);
+}
+export const cadVit = () => recordar('vit', fuente.cadVit);
+export const cadLotes = () => recordar('lotes', fuente.cadLotes);
+export const verificar = (vit, lote) => recordar(`verificar|${vit}|${lote}`, () => fuente.verificar(vit, lote));
+/* URL del plano (para un <img>) y del DXF; null si no hay (el mock no trae DXF). */
+export const plano = (vit, lote, regimen, vista) => fuente.plano(vit, lote, regimen, vista);
+export const dxf = (vit, lote, regimen) => fuente.dxf(vit, lote, regimen);
+/* Agente (bitacora.js): última corrida guardada (no gasta) y corrida nueva (~40 s, gasta llamadas al modelo). */
 export const agente = id => fuente.agente(id);
 export const correrAgente = id => fuente.correrAgente(id);
