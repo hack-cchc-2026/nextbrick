@@ -60,6 +60,10 @@ export function panel(e, h) {
     <div class="acc">${hay ? `<button class="si" data-accion="elegir-si"${ocupado}>${e.estado === 'enviando' ? 'Aprendiéndola…' : 'Es esta'}</button>` : ''}${fuera}${volver}</div></section>`;
 }
 
+/* La línea como la leyó Uni (para «la leí como»): si la persona eligió otra partida en esta visita, la que había sugerido. */
+export const leida = (h, antes) => antes && h?.tipo === 'codigo_dudoso' && antes.codigo !== h.codigo
+  ? { ...h, codigo: antes.codigo, partida_nombre: antes.partida_nombre } : h;
+
 /* Lo que dice Uni de una línea dudosa. f: frasesDe(h); antes: {codigo, partida_nombre} que había sugerido si la persona
    eligió otra en esta visita (S.elegidos[h.id]), con nuevos: cuántos hallazgos aparecieron al sumarla a la comparación. */
 export function frases(f, h, antes, mock) {

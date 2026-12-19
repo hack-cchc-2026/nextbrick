@@ -70,6 +70,7 @@ const S = {
                      //   error: {campo, texto}}; null fuera de esa escena. volver null: se dejó la llegada a medias
   borrar: null,      // borrar la licitación (solo las creadas): null | {estado: confirma | borrando, error}
   registro: null,    // quién decidió qué (Archi): {volver, eventos: GET …/auditoria, error, todo, foco}; null fuera de esa escena
+  enDell: null,      // lo que se abrió desde Dell, para volver adonde se estaba: {a: la escena, y: la altura, foco: su data-accion}
   sinonimos: null,   // lo que aprendió Uni: {estado: cargando | listo | error, lista, olvidar: id en segundo paso, aviso, error}
   cierre: null,      // el cierre del contrato (Archi): {volver, estado: cargando | elige | enviando | listo | error, monto, fecha,
                      //   atraso, aumentos: [{descripcion, monto, motivo, partida}], nota, adjudicado, partidas, error: {campo, texto},
@@ -152,6 +153,20 @@ function enfocarTitulo() {
   if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
 }
 
+/* Repintar sin que salte lo que se está mirando: se llama antes de pintar y devuelve qué hacer después. El control (sel, o el
+   enfocado por su id) vuelve a quedar a la misma altura de la pantalla y con el foco. */
+function anclar(sel = null) {
+  const f = document.activeElement;
+  const q = sel || (f && f !== E && E.contains(f) && f.id ? `[id="${f.id}"]` : null);
+  const y = q ? E.querySelector(q)?.getBoundingClientRect().top : null;
+  return () => {
+    const n = y == null ? null : E.querySelector(q);
+    if (!n) return;
+    E.scrollTop += n.getBoundingClientRect().top - y;
+    n.focus({ preventScroll: true });
+  };
+}
+
 function urlMock() {
   const u = new URL(location.href);
   u.searchParams.set('mock', '1');
@@ -194,24 +209,26 @@ function montarVivos() {
 function ladoHTML(c, lugar = 'lado', e = '') {
   return `<div class="lado">${monoHTML(c.id, lugar, e ? `data-e="${esc(e)}"` : '')}<div class="nom">${esc(c.nombre)}</div><div class="rol">${esc(c.rol)}</div>
     <button data-accion="como" aria-expanded="false" aria-controls="como">¿De dónde saca esto ${esc(c.nombre)}?</button>
-    <div class="como" id="como" hidden><div><b>Qué mira</b>${esc(c.mira)}</div><div><b>De dónde saca la información</b>${esc(c.fuente)}</div>${memoriaHTML(c)}<div><b>Cuándo te avisa</b>${esc(c.avisa)}</div>${hiceHTML(c)}${comoExtra(c)}</div></div>`;
+    <div class="como" id="como" hidden><div><b>Qué mira</b>${esc(c.mira)}</div><div><b>De dónde saca la información</b>${esc(c.fuente)}</div>${memoriaHTML(c)}${fuentesExtra(c)}<div><b>Cuándo te avisa</b>${esc(c.avisa)}</div>${hiceHTML(c)}${comoExtra(c)}</div></div>`;
 }
 
-/* En el panel, Uni muestra lo que aprendió (se pide al abrirlo), Billi su presupuesto y Archi lleva al registro de quién
+/* En el panel, Uni muestra lo que aprendió (se pide al abrirlo) y Archi lleva al registro de quién
    decidió qué y guarda o recupera una copia de la licitación. */
 function comoExtra(c) {
-  if (c.id === 'uni') return `<div id="aprendi">${reg.aprendidos(S.sinonimos, S.hallazgos, api.autor())}</div>`
-    + (S.listo ? inv.panel(S.lic, S.vista === 'invitados') + cat.panel(S.vista, api.MOCK) : '')
+  if (c.id === 'uni') return `<div id="aprendi">${reg.aprendidos(S.sinonimos, S.hallazgos, api.autor())}</div>`   // lo que sabe y,
+    + (S.listo ? cat.panel(S.vista, api.MOCK) + inv.panel(S.lic, S.vista === 'invitados') : '')   // después, lo que recibe
     + (S.listo && S.vista !== 'bandeja' ? ban.entrada() : '');
   if (c.id === 'cady') return cad.deLaLicitacion(S.cady);
   if (c.id === 'dell') return S.listo && S.vista !== 'bitacora' ? bit.panel() : '';
   if (c.id === 'compi') return S.listo && S.lic?.n_cotizaciones ? cond.panel(S.vista === 'condiciones') : '';
-  if (c.id === 'billi') return pre.panel(S.presupuesto, entraPpto());
   if (c.id === 'archi') return `<div><b>Lo que quedó registrado</b>Anoto quién decidió qué y cuándo. <button data-accion="registro">Ver quién decidió qué</button></div>`
     + (S.adj ? `<div><b>Cuando termine la obra</b>Anoto cómo terminó con ${esc(quienCierra().corto)}: lo que se pagó, los aumentos y los atrasos. <button data-accion="cierre">Cerrar el contrato</button></div>` : '')
     + rsp.panel(api.respaldo(ID), ID, entraPpto());
   return '';
 }
+
+/* Junto a «Tu memoria hoy», lo demás de donde saca la información: Billi, el presupuesto contra el que compara. */
+const fuentesExtra = c => c.id === 'billi' ? pre.panel(S.presupuesto, entraPpto()) : '';
 
 /* Lo que este integrante hizo en la última corrida del agente, dentro del mismo panel. */
 function hiceHTML(c) {
@@ -312,13 +329,17 @@ function ir(v) {
   if (nueva) S.norm = null;
   if (nueva) S.borrar = null;
   if (nueva) S.elegir = null;
+  /* Lo que se abre desde Dell vuelve adonde estaba: la altura y el botón que lo abrió. */
+  if (nueva && S.vista === 'dell') S.enDell = { a: v, y: E.scrollTop, foco: E.contains(document.activeElement) ? document.activeElement.dataset.accion : null };
+  const vuelta = nueva && v === 'dell' && S.enDell?.a === S.vista ? S.enDell : null;
+  if (nueva && v === 'dell') S.enDell = null;
   S.vista = v;
   const pantalla = ++S.pantalla;
   if (v === 'subir') return escenaSubir(nueva);
   if (v === 'crear') return escenaCrear(nueva);
   if (v === 'primera') return escenaPrimera(nueva);
   if (v === 'historico') return escenaHistorico(nueva);
-  if (v === 'dell') return escenaDell(pantalla, nueva);
+  if (v === 'dell') return escenaDell(pantalla, nueva, vuelta);
   if (v === 'cady') return escenaCady(pantalla, nueva);
   if (v === 'registro') return escenaRegistro(pantalla, nueva);
   if (v === 'cierre') return escenaCierre(nueva);
@@ -389,7 +410,7 @@ function escenaHallazgo(h, nueva) {
     ? `<button data-accion="consulta" aria-controls="consultaP" aria-expanded="${S.consulta?.hid === h.id}">Preguntarle al oferente</button>` : '';
   E.innerHTML = ladoHTML(c) + `<div class="dice">
     <div class="cod">${esc([f.codigo, f.oferente].filter(Boolean).join(' · '))}</div>
-    <h1>${esc(f.titular)}</h1><p>${esc(f.detalle)}</p>${evidencia(h)}
+    <h1>${esc(f.titular)}</h1><p>${esc(f.detalle)}</p>${evidencia(eleg.leida(h, S.elegidos[h.id]))}
     <div class="fu">${deDonde(h)}</div>${origenHTML(h)}${cond.desdeHallazgo(h)}${pre.partida(h, S.presupuesto)}${h.tipo === 'iva_o_moneda' ? `<div id="normP">${normHTML(h)}</div>` : ''}${q ? `<p class="te-pregunto">${esc(q.pregunta)}</p>` : ''}
     ${cerrado ? '' : hecho
       ? `<div class="resp${aprendio ? ' aprendi' : ''}">${esc(h.estado === 'confirmada' ? f.rok : f.rno)}</div>${aprendio ? aprendido(h.sinonimo_aprendido) : ''}
@@ -414,7 +435,7 @@ function escenaVacia(c, nueva) {
   muelle();
 }
 
-async function escenaDell(pantalla, nueva) {
+async function escenaDell(pantalla, nueva, vuelta = null) {
   const c = integrante('dell');
   let r;
   try {
@@ -451,10 +472,18 @@ async function escenaDell(pantalla, nueva) {
           opciones: os.map(o => ({ valor: o.oferente, texto: o.oferente })) })}<button class="si" data-accion="adjudicar">Adjudicar</button></div>
          <div class="pesos">Adjudicas tú. La cuadrilla no adjudica ni le escribe a ningún oferente.</div>`}${borrarSlot()}
   </div>`;
-  if (nueva) arriba();
+  if (vuelta) volverEnDell(vuelta);
+  else if (nueva) arriba();
   vivir();
   muelle();
   completarDell(pantalla, os, nueva);
+}
+
+/* Al volver a Dell desde lo que se abrió ahí: la misma altura y el foco en el botón que lo abrió, si sigue. */
+function volverEnDell(v) {
+  E.scrollTop = v.y;
+  const b = v.foco && E.querySelector(`[data-accion="${v.foco}"]`);
+  if (b) b.focus({ preventScroll: true }); else enfocarTitulo();
 }
 
 /* Lo que pesa de sus condiciones (alertas_comerciales del ranking), bajo el nombre de cada oferente. */
@@ -470,9 +499,10 @@ const cuadroHTML = (url, preset) => url
 
 /* Cady: una escritura por render. Devuelve el foco al control que lo tenía (lote, régimen, vista). */
 function pintarCady(dice, nueva) {
-  const foco = document.activeElement?.id;
+  const foco = document.activeElement?.id, fijar = nueva ? null : anclar();   // lo de arriba cambia de alto: el control no salta
   E.innerHTML = ladoHTML(integrante('cady')) + dice;
   if (foco) $(foco)?.focus({ preventScroll: true });
+  fijar?.();
   if (nueva) arriba();
   vivir();
   muelle();
@@ -596,7 +626,7 @@ function seguirAcad(p) {
 
 /* ---------- quién decidió qué (Archi) y lo que aprendió Uni ---------- */
 
-const ctxRegistro = () => ({ hallazgos: S.hallazgos, yo: api.autor() });
+const ctxRegistro = () => ({ hallazgos: S.hallazgos, yo: api.autor(), licitaciones: S.licitaciones || [] });
 
 /* foco: id del control que queda enfocado (el nombre, si se llegó desde «¿Quién decide?»). */
 function abrirRegistro(foco = null) {
@@ -626,8 +656,10 @@ async function escenaRegistro(pantalla, nueva) {
 /* Solo el título y la lista: no toca el nombre que se está escribiendo. */
 function pintarRegistro() {
   if (S.vista !== 'registro' || !$('regLista')) return;
+  const fijar = anclar();   // la lista llega con el nombre ya enfocado: el campo no se va más abajo
   $('regT').textContent = reg.titulo(S.registro, ctxRegistro());
   $('regLista').innerHTML = reg.lista(S.registro, ctxRegistro());
+  fijar();
 }
 
 function guardarAutor() {
@@ -1004,8 +1036,9 @@ async function confirmarElegida(h) {
   if (S.elegir === e) S.elegir = null;
   if (pantalla !== S.pantalla) return muelle();
   ir(h.id);
+  enfocarTitulo();   // el panel que tenía el foco ya no está
   vivos.get('lado:uni')?.reaccionar('si');
-  S.temp = setTimeout(() => ir(siguiente(h.id)), AVANCE_APRENDI_MS + (nuevos.length ? AVANCE_MS : 0));
+  S.temp = setTimeout(() => avanzar(h.id), AVANCE_APRENDI_MS + (nuevos.length ? AVANCE_MS : 0));
 }
 
 /* ---------- crear una licitación (Uni) y la licitación vacía ---------- */
@@ -1732,6 +1765,7 @@ async function enviarSinonimo() {
   Object.assign(s, { estado: 'listo', r, antes: s.dicc[r.texto_normalizado] || null });
   s.dicc[r.texto_normalizado] = r.codigo;
   ir('ensenar');
+  arriba();   // del formulario a lo aprendido: se lee desde arriba
   enfocarTitulo();
 }
 
@@ -2000,7 +2034,10 @@ async function pedirRondas(nueva) {
 }
 function pintarRondaDell() {
   const slot = $('rondaP');
-  if (slot && S.vista === 'dell') slot.innerHTML = ron.enDell(S.rondas, nombres(), hoy());
+  if (!slot || S.vista !== 'dell') return;
+  const f = document.activeElement, fijar = slot.contains(f) && f.dataset.accion ? anclar(`#rondaP [data-accion="${f.dataset.accion}"]`) : null;
+  slot.innerHTML = ron.enDell(S.rondas, nombres(), hoy());
+  fijar?.();
 }
 
 /* «Ver qué cambió» (b: el botón, con el oferente y las dos versiones). El diff se pide antes de abrir la escena: así se sabe
@@ -2715,6 +2752,12 @@ async function llegada({ reiniciar = false } = {}) {
 
 /* ---------- acciones ---------- */
 
+/* El avance solo tras decidir: los botones que tenían el foco ya no están, así que el foco pasa al titular nuevo. */
+function avanzar(id) {
+  ir(siguiente(id));
+  if (document.activeElement === document.body) enfocarTitulo();
+}
+
 async function decidir(h, d) {
   E.querySelectorAll('#acciones button').forEach(b => { b.disabled = true; });
   /* Manda que la persona siga en este hallazgo (y en esta llegada): volver a pintarlo mientras se guarda (llega la corrida
@@ -2733,7 +2776,7 @@ async function decidir(h, d) {
   const aprendio = h.tipo === 'codigo_dudoso' && h.estado === 'confirmada' && h.sinonimo_aprendido;
   /* El avance se programa antes de pintar: ni la escena ni la reacción del personaje lo pueden impedir. */
   clearTimeout(S.temp);
-  S.temp = setTimeout(() => ir(siguiente(h.id)), aprendio ? AVANCE_APRENDI_MS : AVANCE_MS);
+  S.temp = setTimeout(() => avanzar(h.id), aprendio ? AVANCE_APRENDI_MS : AVANCE_MS);
   try { ir(h.id); } catch (e) { console.warn('Guardé tu decisión, pero no pude mostrarla; sigo al siguiente igual.', e); }
   sinDetener('La reacción del personaje 3D', () => vivos.get('lado:' + integranteDe(h)?.id)?.reaccionar(d === 'confirmar' ? 'si' : 'no'));
 }
@@ -2776,6 +2819,8 @@ async function pedirConsulta(h) {
   if (S.consulta?.hid !== h.id) return;
   S.consulta = nuevo;
   pintarConsulta(h);
+  if (document.activeElement === document.body)   // el botón quedó deshabilitado mientras redactaba: el foco, al borrador
+    E.querySelector('.consulta [data-accion=copiar-consulta], .consulta [data-accion=cerrar-consulta]')?.focus();
   E.querySelector('.consulta')?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
 }
 
@@ -2892,6 +2937,7 @@ async function adjudicar(oferente) {
   alDia();
   await ir('dell');
   sinDetener('Bajar al resultado', () => E.querySelector('.resp')?.scrollIntoView?.({ block: 'center' }));   // el resultado y el paso siguiente quedan al final de una escena larga
+  E.querySelector('[data-accion=cady]')?.focus({ preventScroll: true });   // el botón que se apretó ya no está: el foco, al paso siguiente
 }
 
 function irAIntegrante(cid) {
@@ -2926,7 +2972,7 @@ E.addEventListener('click', e => {
     case 'consulta-enviada': if (h) marcarEnviada(h); break;
     case 'llego-respuesta': if (h) abrirRespuesta(h); break;
     case 'seguir-consulta': ir(S.consulta?.sigue ?? siguiente(null)); enfocarTitulo(); break;
-    case 'preset': S.preset = b.dataset.p; ir('dell'); break;
+    case 'preset': { const fijar = anclar(`[data-accion=preset][data-p="${b.dataset.p}"]`); S.preset = b.dataset.p; ir('dell').then(fijar); break; }
     case 'adjudicar': adjudicar($('aQuien').dataset.valor); break;
     case 'cady': ir('cady'); break;
     case 'regimen': S.cady.regimen = b.dataset.r; ir('cady'); break;

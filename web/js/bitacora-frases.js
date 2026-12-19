@@ -12,13 +12,16 @@ const res = p => p?.resultado || {};
 
 export const pasosDe = (corrida, cid) => (corrida?.pasos || []).filter(p => p.personaje === cid);
 
+/* «ninguna cuadra», «una cuadra», «3 cuadran». */
+const cuantasCuadran = n => !n ? 'ninguna cuadra' : n === 1 ? 'una cuadra' : `${n} cuadran`;
+
 function leer(pasos) {
   const ps = de(pasos, 'leer_cotizacion');
   if (!ps.length) return [];
   const cuadran = ps.filter(p => res(p).cuadra).length;
-  const out = [cuadran === ps.length
-    ? `Leí las ${ps.length} cotizaciones: todas cuadran con su total.`
-    : `Leí ${plural(ps.length, 'cotización', 'cotizaciones')}: ${cuadran} cuadran con su total.`];
+  const out = [ps.length === 1 ? `Leí una cotización: ${cuadran ? 'cuadra' : 'no cuadra'} con su total.`
+    : cuadran === ps.length ? `Leí las ${ps.length} cotizaciones: todas cuadran con su total.`
+    : `Leí ${plural(ps.length, 'cotización', 'cotizaciones')}: ${cuantasCuadran(cuadran)} con su total.`];
   const dudosa = ps.flatMap(p => (res(p).lineas_dudosas || []).map(l => ({ ...l, oferente: res(p).oferente })))[0];
   if (dudosa) out.push(`En ${dudosa.oferente} no reconocí «${dudosa.texto_original}» con seguridad.`);
   return out;
@@ -28,7 +31,8 @@ function comparar(pasos) {
   const ps = de(pasos, 'comparar_con_oferentes');
   if (!ps.length) return [];
   const alertas = ps.flatMap(p => (res(p).alertas || []).map(a => ({ ...a, oferente: res(p).oferente || p.argumentos?.oferente })));
-  const out = [`Comparé a los ${ps.length} oferentes entre sí: ${plural(alertas.length, 'alerta', 'alertas')}.`];
+  const uno = ps.length === 1 && (res(ps[0]).oferente || ps[0].argumentos?.oferente);   // una cotización nueva: ella contra las demás
+  const out = [`${uno ? `Comparé a ${uno} con los demás` : `Comparé a los ${ps.length} oferentes entre sí`}: ${plural(alertas.length, 'alerta', 'alertas')}.`];
   const mayor = alertas.filter(a => Number.isFinite(a.delta_pct))
     .sort((a, b) => Math.abs(b.delta_pct) - Math.abs(a.delta_pct))[0];
   if (mayor) out.push(`${mayor.oferente}: ${mayor.partida} está ${num(Math.abs(mayor.delta_pct), 0)} % ${mayor.delta_pct < 0 ? 'bajo' : 'sobre'} la mediana.`);
@@ -49,7 +53,8 @@ function fichas(pasos) {
   const out = [`Revisé el historial de ${plural(ps.length, 'proveedor', 'proveedores')}.`];
   ps.map(res).filter(r => (r.contratos || []).some(c => c.aumento_pct > 0)).slice(0, 2).forEach(r => {
     const n = r.contratos.filter(c => c.aumento_pct > 0).length;
-    out.push(`${r.oferente}: ${n} de ${r.contratos.length} contratos terminaron con aumento de obra.`);
+    out.push(r.contratos.length === 1 ? `${r.oferente}: su único contrato terminó con aumento de obra.`
+      : `${r.oferente}: ${n} de ${r.contratos.length} contratos ${n === 1 ? 'terminó' : 'terminaron'} con aumento de obra.`);
   });
   return out;
 }
@@ -97,7 +102,7 @@ export function recomendacionDe(corrida, preset) {
 
 /* Quién revisó: «Revisado por el agente con openai · gpt-…» o en modo guion. */
 export function revisadoTxt(c) {
-  if (c?.modo !== 'modelo') return 'Revisado por el agente en modo guion, sin modelo.';
+  if (c?.modo !== 'modelo') return 'Revisado por el agente en el orden de siempre, sin modelo de lenguaje.';
   const quien = [c.proveedor, c.modelo].filter(Boolean).join(' · ');
   return `Revisado por el agente${quien ? ` con ${quien}` : ' con el modelo'}.`;
 }
@@ -120,7 +125,7 @@ function uniTodo(ps, ctx) {
       + ({ true: ' Su total cuadra.', false: ' Su total no cuadra con lo que declara.' }[r.cuadra] ?? ' No trae un total para comparar.'));
   } else if (leidas.length) {
     const cuadran = leidas.filter(r => r.cuadra).length, d = leidas.reduce((s, r) => s + (r.lineas_dudosas || []).length, 0);
-    out.push(`Leí las ${palabra(leidas.length)} cotizaciones: ${cuadran === leidas.length ? 'todas cuadran' : `${cuadran} cuadran`} con su total.`
+    out.push(`Leí las ${palabra(leidas.length)} cotizaciones: ${cuadran === leidas.length ? 'todas cuadran' : cuantasCuadran(cuadran)} con su total.`
       + (d ? ` No reconocí ${cuenta(d, 'línea', 'líneas')}.` : ''));
   } else if (lista0.cotizaciones) out.push(`Miré quién cotizó: ${cuenta(lista0.cotizaciones.length, 'cotización', 'cotizaciones')}.`);
   const ciclo = lista0.ciclo || {}, faltan = (ciclo.faltan || []).map(f => f.nombre);
@@ -170,7 +175,8 @@ function archiTodo(ps) {
   if (rs.length > 1) return [`Revisé el historial de ${cuenta(rs.length, 'proveedor', 'proveedores', 'un')}.`, ...fichas(ps).slice(1, 3)];
   const r = rs[0], cs = r.contratos || [], con = cs.filter(c => c.aumento_pct > 0).length, cierre = (r.cierres_reales || [])[0];
   const out = [r.sin_historia || !cs.length ? `No tengo contratos anteriores con ${r.oferente}.`
-    : `Revisé el historial de ${r.oferente}: ${con ? `${con} de ${cs.length}` : `ninguno de sus ${cs.length}`} contratos terminó con aumento de obra.`];
+    : cs.length === 1 ? `Revisé el historial de ${r.oferente}: su único contrato ${con ? 'terminó' : 'no terminó'} con aumento de obra.`
+    : `Revisé el historial de ${r.oferente}: ${con ? `${con} de ${cs.length} contratos ${con === 1 ? 'terminó' : 'terminaron'}` : `ninguno de sus ${cs.length} contratos terminó`} con aumento de obra.`];
   if (cierre) out.push(`El último que cerramos con ellos, ${cierre.obra}, terminó con ${num(cierre.aumento_obra_pct, 1)} % de aumento y ${plural(cierre.atraso_dias || 0, 'día', 'días')} de atraso.`);
   return out;
 }
@@ -180,7 +186,7 @@ function dellTodo(ps, corrida) {
   de(ps, 'condiciones_comerciales').map(res).forEach(r => {
     const os = r.oferentes || [], con = os.filter(o => (o.hallazgos || []).length);
     out.push(`Leí las condiciones de ${os.length === 1 ? os[0].oferente : `las ${palabra(os.length)} ofertas`}: `
-      + (con.length ? `${lista(con.map(o => `${lista(o.hallazgos.map(h => ETIQUETA[h.tipo] || h.tipo.replace(/_/g, ' ')))} en ${o.oferente}`))}.` : 'nada fuera de lo normal.'));
+      + (con.length ? `${lista(con.map(o => `${lista(o.hallazgos.map(h => ETIQUETA[h.tipo] || h.tipo.replace(/_/g, ' ')))}${os.length === 1 ? '' : ` en ${o.oferente}`}`))}.` : 'nada fuera de lo normal.'));
   });
   de(ps, 'consultas_registradas').map(res).forEach(r => {
     const cs = r.consultas || [], n = cs.filter(c => c.estado === 'respondida').length;

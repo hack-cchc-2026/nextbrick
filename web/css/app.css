@@ -257,6 +257,8 @@ body.espera3d .mono>svg,body.espera3d .muelle svg{visibility:hidden}
 /* Cady: la vivienda en el lote. Informa; no pide decisiones */
 .dice h2{font-family:var(--titulo);font-weight:700;font-size:21px;letter-spacing:-.02em;margin-top:28px}
 .una{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* lo que dice Cady de los lotes, bajo su selector: con tamaño de nota o de aviso, no de párrafo */
+.dice>p.lotes{font-size:13px}.dice>p.lotes.aviso{font-size:15px}
 .plano{margin:0}
 .plano img{display:block;width:100%;max-width:620px;max-height:78vh;object-fit:contain;object-position:left top;margin-top:12px;border-radius:12px;background:var(--blanco)}
 .chq{list-style:none;margin:12px 0 0;padding:0;max-width:640px;border-top:2px solid var(--tinta)}

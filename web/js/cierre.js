@@ -141,7 +141,7 @@ export function campos(k) {
       extra: `<small class="campo-n" id="kMontoDif" aria-live="polite">${esc(diferencia(k))}</small>` })}
     ${campo(k, { nombre: 'fecha', etiqueta: 'Cuándo terminó', valor: k.fecha, numerico: true, max: 10, nota: 'Día-mes-año, por ejemplo 30-11-2026.' })}
     ${campo(k, { nombre: 'atraso', etiqueta: 'Días de atraso', valor: k.atraso, numerico: true, max: 4, nota: '0 si terminó a tiempo.' })}
-    ${campo(k, { nombre: 'ppc', etiqueta: 'De lo que prometía hacer cada semana, ¿cuánto cumplía? (de 0 a 100 %, opcional)', valor: k.ppc, numerico: true, max: 6 })}
+    ${campo(k, { nombre: 'ppc', etiqueta: 'De lo que prometía hacer cada semana, ¿cuánto cumplía?', opcional: true, valor: k.ppc, numerico: true, max: 6, nota: 'De 0 a 100 %.' })}
     <div class="campo"><span class="campo-e">Aumentos de obra <small>(si hubo)</small></span>
       <small class="campo-n">${k.aumentos.length ? 'Uno por cada aumento que se pagó: qué fue, cuánto y por qué.' : 'Si se pagó algo fuera de lo adjudicado, agrégalo: así sé qué partidas crecieron.'}</small></div>
     ${k.aumentos.map((x, i) => aumentoHTML(k, x, i, k.partidas)).join('')}
