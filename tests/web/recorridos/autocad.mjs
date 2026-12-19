@@ -591,10 +591,10 @@ export default async function autocad(t) {
     await espera(1200);   // tras una falla, el puente no vuelve a escribir tan seguido
     sordo = true;   // AutoCAD no reacciona a la carga: el pedido queda en curso
     acadB().click();
-    await hasta(() => /cargando NextBrick/.test(acadE() || ''), 6000, 'cargando');
+    await hasta(() => /cargando Brickies/.test(acadE() || ''), 6000, 'cargando');
     await apagarPuente();
     await espera(1200);
-    check(/cargando NextBrick/.test(acadE()), `un silencio corto del puente no corta el pedido («${acadE()}»)`);
+    check(/cargando Brickies/.test(acadE()), `un silencio corto del puente no corta el pedido («${acadE()}»)`);
     await encenderPuente('un_clic', { limpio: false });
     await hasta(() => acadE()?.startsWith('No lo pude dibujar'), 10000, 'tras el reinicio');
     check(acadE() === 'No lo pude dibujar en AutoCAD. El programa que me conecta con AutoCAD se reinició y perdió el pedido. Vuelve a intentarlo.', `reinicio: «${acadE()}»`);
@@ -603,7 +603,7 @@ export default async function autocad(t) {
     // el puente se cae mientras sigue un pedido: lo dice en palabras; al volver a entrar, el botón ya no está
     sordo = true;
     acadB().click();
-    await hasta(() => /cargando NextBrick/.test(acadE() || ''), 6000, 'cargando, antes de apagar');
+    await hasta(() => /cargando Brickies/.test(acadE() || ''), 6000, 'cargando, antes de apagar');
     await apagarPuente();
     await hasta(() => acadE()?.startsWith('No lo pude dibujar'), 12000, 'puente caído');
     check(acadE() === 'No lo pude dibujar en AutoCAD. Se apagó el programa que me conecta con AutoCAD en este computador. Vuelve a encenderlo y prueba de nuevo.', `puente caído: «${acadE()}»`);

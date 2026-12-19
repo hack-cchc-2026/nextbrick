@@ -162,7 +162,7 @@ export default async function invitados(t) {
   check(rec?.status === 200 && d.enviado === false && d.oferente === mqv.nombre, `la API redactó el borrador sin enviarlo (${d.generado_por})`);
   const bor = $('iBorrador'), dds = bor.querySelectorAll('dd');
   check(dds[0].textContent === `${d.oferente} · ${d.para}` && dds[1].textContent === d.asunto && bor.querySelector('.consulta-c').textContent === d.cuerpo, 'el borrador: para, asunto y cuerpo, tal como los redactó la API');
-  check(bor.querySelector('.consulta-t').textContent === 'Borrador del recordatorio. NextBrick no envía nada: lo revisas, lo copias y lo mandas tú.', 'el borrador dice que NextBrick no envía nada');
+  check(bor.querySelector('.consulta-t').textContent === 'Borrador del recordatorio. Brickies no envía nada: lo revisas, lo copias y lo mandas tú.', 'el borrador dice que Brickies no envía nada');
   check(lineaDe(mqv.nombre).contains(bor) && enfocado(bor), 'el borrador queda en la línea del invitado, con el foco');
   check(/^Todavía no cotiza\. Ya te redacté un recordatorio \(hoy, \d\d:\d\d\)\.$/.test(lineaDe(mqv.nombre).querySelector('p').textContent), `la línea anota el recordatorio: «${lineaDe(mqv.nombre).querySelector('p').textContent}»`);
   t.copiado = null;

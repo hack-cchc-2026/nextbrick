@@ -54,7 +54,7 @@ export const CUADRILLA = [
   { id: 'uni', nombre: 'Uni', rol: 'Ordena y codifica', color: '#FF5A36', fondo: '#FFE1D7',
     pasos: ['02', '03'], tipos: null, haciendo: 'Ordenando las líneas',
     mira: 'Las cotizaciones tal como llegan (Excel y CSV) y el itemizado del estudio.',
-    fuente: 'El diccionario de partidas NextBrick, que crece con cada corrección.',
+    fuente: 'El diccionario de partidas de Brickies, que crece con cada corrección.',
     avisa: 'Cuando no reconoce una partida con seguridad: la asume, sigue y te pide confirmarla. También cuando una cotización viene en UF o con IVA y la lleva a pesos netos.' },
   { id: 'compi', nombre: 'Compi', rol: 'Compara cantidades', color: '#F2A900', fondo: '#FFEFBF',
     pasos: ['04'], tipos: ['cantidad_baja', 'cantidad_alta', 'global_sin_desglose', 'omision',

@@ -34,8 +34,8 @@ export default async function respaldo(t) {
 
   // funciones puras
   check(Rsp.nombreArchivo('x', new Date(2026, 0, 5)) === 'nextbrick-x-2026-01-05.json', 'el nombre del archivo lleva la fecha');
-  check(Rsp.leer('no').error === 'No pude leer este archivo: no es una copia de NextBrick.'
-    && /^Este archivo no es una copia de NextBrick/.test(Rsp.leer('{"formato":"nextbrick-respaldo","licitacion":{"id":"a"}}').error)
+  check(Rsp.leer('no').error === 'No pude leer este archivo: no es una copia de Brickies.'
+    && /^Este archivo no es una copia de Brickies/.test(Rsp.leer('{"formato":"nextbrick-respaldo","licitacion":{"id":"a"}}').error)
     && Rsp.leer('{"formato":"nextbrick-respaldo","licitacion":{"id":"a","demo":true},"secciones":{}}').info?.nombre === 'a', 'leer: JSON roto, sin secciones y una copia mínima');
   check(Rsp.alGuardarla(null) === 'cuando guardaste la copia' && Rsp.alGuardarla('no es fecha') === 'cuando guardaste la copia', 'sin fecha: «cuando guardaste la copia»');
   check(Rsp.panel(null, LIC, true) === '', 'sin URL de copia (modo ejemplo): el panel no la nombra');
@@ -90,9 +90,9 @@ export default async function respaldo(t) {
     await elegir(new File(['{}'], 'copia.xlsx'));
     check(/^No sé leer «copia\.xlsx»/.test(aviso('rp-archivo-aviso')), `formato: «${aviso('rp-archivo-aviso')}»`);
     await elegir(new File(['no es json'], 'roto.json'));
-    check(aviso('rp-archivo-aviso') === 'No pude leer este archivo: no es una copia de NextBrick.', 'JSON roto: lo dice');
+    check(aviso('rp-archivo-aviso') === 'No pude leer este archivo: no es una copia de Brickies.', 'JSON roto: lo dice');
     await elegir(new File(['{"a":1}'], 'otro.json'));
-    check(aviso('rp-archivo-aviso') === 'Este archivo no es una copia de NextBrick. Es el que se descarga con «Guardar una copia de esta licitación».', 'JSON ajeno: lo dice');
+    check(aviso('rp-archivo-aviso') === 'Este archivo no es una copia de Brickies. Es el que se descarga con «Guardar una copia de esta licitación».', 'JSON ajeno: lo dice');
     check(!elegido() && posts() === e0, 'archivos que no son copias: se dicen sin enviar nada');
 
     // 4. la copia de otra licitación: lo advierte (y se deja como está)

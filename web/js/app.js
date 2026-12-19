@@ -376,7 +376,7 @@ function consultaHTML(h) {
     <div class="acc"><button class="si" data-accion="consulta">Reintentar</button><button data-accion="cerrar-consulta">Cerrar</button></div></div>`;
   const d = c.datos || {};
   return `<section class="consulta" aria-label="Borrador de consulta al oferente">
-    <div class="consulta-t">Borrador de consulta. NextBrick no envía nada: lo revisas, lo copias y lo mandas tú.</div>
+    <div class="consulta-t">Borrador de consulta. Brickies no envía nada: lo revisas, lo copias y lo mandas tú.</div>
     <dl><dt>Para</dt><dd>${esc(d.oferente)}</dd><dt>Asunto</dt><dd>${esc(d.asunto)}</dd></dl>
     <div class="consulta-c">${esc(d.cuerpo)}</div>
     <div class="consulta-n">${d.generado_por === 'modelo' ? 'Lo redactó la inteligencia artificial; cada cifra se verificó contra el hallazgo.' : 'Plantilla con las cifras del hallazgo.'}</div>
