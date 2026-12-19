@@ -39,7 +39,8 @@ class InterpreteLLM:
         self._llm = llm
 
     def _preguntar(self, instruccion: str, formato: type[BaseModel]) -> BaseModel | None:
-        return estructurado(datos_terceros.SISTEMA, instruccion, formato, cliente=self._llm, max_tokens=MAX_TOKENS)
+        return estructurado(datos_terceros.SISTEMA, instruccion, formato, cliente=self._llm,
+                            max_tokens=MAX_TOKENS)
 
     def proponer_codigo(self, linea: LineaCruda, catalogo: Catalogo) -> Propuesta | None:
         opciones = [

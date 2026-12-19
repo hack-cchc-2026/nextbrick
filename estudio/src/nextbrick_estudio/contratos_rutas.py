@@ -397,4 +397,9 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "referencias", "Precio público de un código",
         "Rango y fuentes públicas (con URL) de un código NextBrick.",
         e404="Sin precios públicos para ese código."),
+    "GET /uf": _r(
+        "referencias", "Valor de la UF en una fecha",
+        "UF de `fecha` (AAAA-MM-DD) desde mindicador.cl, con caché; `aproximada: true` si se "
+        "usó el valor más cercano disponible.",
+        e422="Fecha con formato inválido o fuera de rango."),
 })

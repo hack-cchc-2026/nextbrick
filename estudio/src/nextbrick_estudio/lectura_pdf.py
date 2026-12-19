@@ -149,8 +149,8 @@ def validar_pdf(lineas: Sequence[LineaCruda], declarado: float | None,
 
 def _pedir_al_modelo(archivo: Path, llm: ClienteLLM) -> tuple[LecturaPDFLLM | None, str]:
     """Devuelve la transcripción o (None, motivo). Nunca lanza."""
-    respuesta = pedir_con_tope(llm, datos_terceros.SISTEMA, INSTRUCCION, LecturaPDFLLM, archivo, esfuerzo="medium",
-                               max_tokens=MAX_TOKENS)
+    respuesta = pedir_con_tope(llm, datos_terceros.SISTEMA, INSTRUCCION, LecturaPDFLLM, archivo,
+                               esfuerzo="medium", max_tokens=MAX_TOKENS)
     if respuesta.salida is None:
         logger.warning("El modelo no pudo leer %s: %s", archivo.name, respuesta.motivo)
         return None, respuesta.motivo

@@ -213,8 +213,9 @@ def _instruccion(r: Json, texto: str) -> str:
 def resumir(r: Json, texto: str, llm: ClienteLLM | None) -> Json:
     """Resumen del modelo o, sin modelo o si falla, las primeras líneas (`resumen_por: "texto"`,
     con `aviso_modelo` si el modelo falló)."""
-    respuesta = (pedir_estructurado(datos_terceros.SISTEMA, _instruccion(r, texto), ResumenLLM, cliente=llm,
-                                    max_tokens=MAX_TOKENS) if llm is not None else None)
+    respuesta = (pedir_estructurado(datos_terceros.SISTEMA, _instruccion(r, texto), ResumenLLM,
+                                    cliente=llm, max_tokens=MAX_TOKENS)
+                 if llm is not None else None)
     salida = respuesta.salida if respuesta is not None else None
     if not isinstance(salida, ResumenLLM):
         aviso = respuesta.aviso_modelo if respuesta is not None else None
