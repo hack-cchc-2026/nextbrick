@@ -31,7 +31,28 @@ const medida = (v, u) => {
 
 /* La historia del lote en una línea: su primera oración. */
 const primera = s => String(s || '').split(/(?<=\.)\s+(?=[A-ZÁÉÍÓÚÑ¿«])/)[0];
-const nombreLote = l => (l.nombre.startsWith(l.comuna) ? l.nombre : `${l.nombre} (${l.comuna})`);
+const nombreLote = l => (l.nombre.startsWith(l.comuna) ? l.nombre : `${l.nombre} (${l.comuna})`)
+  + (l.fuera_de_region ? ` · otra región (${l.region_nombre})` : '');
+/* Los textos del motor pueden nombrar una ruta de la API entre paréntesis («(pídelos con /comparar)»): no es para personas. */
+const sinRutas = s => String(s || '').replace(/\s*\([^()]*\/[a-z][^()]*\)/g, '');
+
+/* Los lotes de /inicio como los de /lotes, en su orden y marcados si son de otra región. lotes: GET /lotes, solo para la historia. */
+export const lotesDeInicio = (ini, lotes = []) => (ini.lotes?.candidatos || []).map(c => ({ id: c.lote, nombre: c.nombre,
+  comuna: c.comuna, historia: lotes.find(l => l.id === c.lote)?.historia, fuera_de_region: c.fuera_de_region, region_nombre: c.region_nombre }));
+
+/* Bajo el título, en breve: si la licitación está adjudicada y qué tiene que ver con una vivienda (su primera oración; la
+   frase entera va en el panel). Si /inicio no respondió, que se sepa que no son su región ni sus precios. */
+function contexto(k) {
+  if (k.ini?.caido) return '<div class="pesos">No pude leer la licitación: uso la vivienda y los lotes de siempre, sin su región ni sus precios.</div>';
+  const i = k.inicio;
+  if (!i) return '';
+  const t = [i.licitacion?.adjudicacion_frase, primera(i.relacion?.frase), ...(i.avisos || [])].filter(Boolean).join(' ');
+  return t ? `<div class="pesos">${esc(t)}</div>` : '';
+}
+
+/* En el panel «¿De dónde saca esto Cady?»: la relación con la licitación, entera. */
+export const deLaLicitacion = k => k.inicio?.relacion?.frase
+  ? `<div><b>De esta licitación</b>${esc(k.inicio.relacion.frase)}</div>` : '';
 
 const uf = v => `${num(v, 2)} UF`;
 
@@ -41,26 +62,29 @@ export function espera() {
     <div class="acc"><button class="saltar" data-accion="despues">Seguir →</button></div></div>`;
 }
 
-/* Lote y régimen: el lote en un selector (son muchos), el régimen con los botones de los presets de Dell. */
-function selectores(k) {
-  const l = k.lotes?.find(x => x.id === k.lote);
+/* Lote y régimen: el lote en un selector (son muchos), el régimen con los botones de los presets de Dell. Debajo, lo que
+   dice /inicio de los lotes (un aviso si la región de la licitación no tiene) y, con el resultado r, si el lote es de otra región. */
+function selectores(k, r = null) {
+  const l = k.lotes?.find(x => x.id === k.lote), m = k.inicio?.lotes, otra = r?.licitacion?.aviso_region;
   return `<div class="crit" role="group" aria-label="Lote y régimen">${selector({ id: 'cLote', etiqueta: 'Lote', accion: 'lote', valor: k.lote,
       opciones: (k.lotes || []).map(x => ({ valor: x.id, texto: nombreLote(x) })) })}
       ${Object.entries(REGIMENES).map(([r, txt]) =>
         `<button id="cR-${esc(r)}" data-accion="regimen" data-r="${esc(r)}" aria-pressed="${r === k.regimen}">${esc(txt)}</button>`).join('')}</div>
-    ${l ? `<div class="pesos una" title="${esc(l.historia)}">${esc(primera(l.historia))}</div>` : ''}`;
+    ${m?.mensaje ? `<p class="${m.hay_en_region === false ? 'aviso' : 'pesos'}">${esc(sinRutas(m.mensaje))}</p>` : ''}
+    ${l?.historia ? `<div class="pesos una" title="${esc(l.historia)}">${esc(primera(l.historia))}</div>` : ''}
+    ${otra ? `<div class="pesos">${esc(otra)}</div>` : ''}`;
 }
 
 const cabecera = k => `<div class="cod">Pasos 07 a 10${k.vit ? ` · VIT ${esc(k.vit.nombre)} (${esc(k.vit.fabricante)})` : ''}</div>`;
 
 export function cargando(k) {
   return `<div class="dice" aria-busy="true">${cabecera(k)}
-    <h1>Estoy poniendo la vivienda en el lote…</h1>${k.lotes ? selectores(k) : ''}</div>`;
+    <h1>Estoy poniendo la vivienda en el lote…</h1>${contexto(k)}${k.lotes ? selectores(k) : ''}</div>`;
 }
 
 /* El /verificar del lote falló: los selectores quedan, para elegir otro lote o reintentar. */
 export function fallo(k, e) {
-  return `<div class="dice">${cabecera(k)}<h1>No pude poner la vivienda en este lote.</h1>${selectores(k)}
+  return `<div class="dice">${cabecera(k)}<h1>No pude poner la vivienda en este lote.</h1>${contexto(k)}${selectores(k)}
     <div class="acc" role="alert"><p>${esc(e?.message || 'Error desconocido')}</p><button class="si" data-accion="reintentar">Reintentar</button></div></div>`;
 }
 
@@ -128,8 +152,8 @@ export function informe(k, r, plano, dxf, a) {
   const vista = k.vista;
   const fu = [dxf ? `<a href="${esc(dxf)}" download>Descargar DXF</a> para abrir en AutoCAD` : '', esc(g.origen_lote?.etiqueta)].filter(Boolean);
   return `<div class="dice">${cabecera(k)}
-    <h1>${esc(titular(g))}</h1>${diceMas && motor !== titular(g) ? `<p>${esc(motor)}</p>` : ''}
-    ${selectores(k)}
+    <h1>${esc(titular(g))}</h1>${diceMas && motor !== titular(g) ? `<p>${esc(motor)}</p>` : ''}${contexto(k)}
+    ${selectores(k, r)}
     ${difieren ? `<div class="pesos">${esc(r.comparacion)}</div>` : ''}
     <figure class="plano"><div class="crit" role="group" aria-label="Vista del plano">
       <button id="cV-planta" data-accion="vista" data-v="planta" aria-pressed="${vista === 'planta'}">Planta</button>

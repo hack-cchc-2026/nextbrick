@@ -20,10 +20,12 @@ const ID = new URLSearchParams(location.search).get('licitacion') || 'mirador-sa
 const AVANCE_MS = 1500, AVANCE_APRENDI_MS = 2600;
 /* Entrada: el backend procesa síncrono, así que los personajes llegan uno tras otro (~2,5 s en total). */
 const LLEGA_MS = 420, TRABAJA_MS = 700, CIERRE_MS = 250;
-/* Cady (pasos 07–10) no viene en la licitación: no entra a la carga y se pide solo al abrir su escena.
-   La VIT es la de los ejemplos del motor (cad/ejemplos); /api/cad/vit solo le pone nombre. */
+/* Cady (pasos 07–10) no viene en la licitación: no entra a la carga y se pide solo al abrir su escena. Parte de lo que dice
+   /api/cad/inicio de la licitación (VIT, lotes de su región y lote inicial). Si no responde, o en modo ejemplo, de lo fijo:
+   la VIT de los ejemplos del motor (cad/ejemplos; /api/cad/vit solo le pone nombre) y todos los lotes. */
 const VIT = 'baumax-pequeno-condominio-3p', LOTE_INICIAL = 'el-quisco-01';
-const cady0 = () => ({ lote: null, regimen: 'general', vista: 'planta', vit: null, lotes: null, r: null });
+const cady0 = () => ({ lote: null, regimen: 'general', vista: 'planta', vit: null, lotes: null, r: null,
+  vitId: VIT, ini: null, inicio: null, lic: null });
 /* Sumar una cotización: Uni la recibe. Mientras la API la lee y corre el agente (hasta ~50 s), rota lo que hace la cuadrilla. */
 const FRASE_MS = 3500;
 
@@ -40,7 +42,8 @@ const S = {
                      //   o {hid, estado: responde | registrando, texto, cantidad, precio, error}: «Llegó la respuesta»;
                      //   o {hid, estado: respondida, r, antes, sigue}: lo que cambió (antes: el hallazgo como estaba)
   consultas: {},     // GET …/consultas por hallazgo: en qué va la consulta (borrador | enviada | respondida)
-  cady: cady0(),     // lote y régimen elegidos, vista del plano, y r: el /verificar del lote a la vista
+  cady: cady0(),     // lote y régimen elegidos, vista del plano, y r: el /verificar del lote a la vista; ini: el pedido a
+                     //   /inicio {preset, p, caido}, inicio: su respuesta (null: lo fijo) y lic: {licitacion, preset} o null
   corrida: null,     // última corrida del agente (GET /agente); null si no hay: todo queda con lo fijo
   subir: null,       // la cotización que se está sumando: {volver, oferente, archivo, estado: elige | enviando | listo,
                      //   error: {campo, texto}, frase, reloj, y al terminar r, pend, primero}; null fuera de esa escena
@@ -137,6 +140,7 @@ function ladoHTML(c, lugar = 'lado', e = '') {
 /* En el panel, Uni muestra lo que aprendió (se pide al abrirlo) y Archi lleva al registro de quién decidió qué. */
 function comoExtra(c) {
   if (c.id === 'uni') return `<div id="aprendi">${reg.aprendidos(S.sinonimos, S.hallazgos, api.autor())}</div>`;
+  if (c.id === 'cady') return cad.deLaLicitacion(S.cady);
   if (c.id === 'archi') return `<div><b>Lo que quedó registrado</b>Anoto quién decidió qué y cuándo. <button data-accion="registro">Ver quién decidió qué</button></div>`
     + (S.adj ? `<div><b>Cuando termine la obra</b>Anoto cómo terminó con ${esc(quienCierra().corto)}: lo que se pagó, los aumentos y los atrasos. <button data-accion="cierre">Cerrar el contrato</button></div>` : '');
   return '';
@@ -368,36 +372,55 @@ function pintarCady(dice, nueva) {
   muelle();
 }
 
+/* /inicio de la licitación con el criterio de Dell. Si falla, caido y null: Cady sigue con lo fijo (sin error en consola) y
+   pregunta de nuevo al volver a entrar. En modo ejemplo, null. */
+function pedirInicio() {
+  const ini = { preset: S.preset, caido: false };
+  ini.p = Promise.resolve().then(() => api.cadInicio(ID, ini.preset)).catch(() => { ini.caido = true; return null; });
+  return ini;
+}
+
 async function escenaCady(pantalla, nueva) {
   const k = S.cady;
   fondo(integrante('cady'));
   if (!S.adj) return pintarCady(cad.espera(), nueva);
   if (nueva) sondearAutocad();
+  /* Otro criterio en Dell (otros pesos y otro orden de lotes) o un /inicio caído al volver a entrar: se pide de nuevo. */
+  if (k.ini && (k.ini.preset !== S.preset || (nueva && k.ini.caido))) Object.assign(k, { ini: null, r: null });
   const p = S.autocad.pedido;   // otro lote u otro régimen: el pedido a AutoCAD ya no es el de la pantalla
   if (p && (p.lote !== k.lote || p.regimen !== k.regimen)) soltarAcad();
   const listo = k.r?.lote === k.lote;   // mismo lote: cambiar de régimen o de vista no pide nada
   if (!listo) { S.estados.cady = 'trabaja'; pintarCady(cad.cargando(k), nueva); }
   let r, fallo = null;
   try {
-    const [vits, lotes] = await Promise.all([api.cadVit(), api.cadLotes()]);
-    k.vit = vits.find(v => v.id === VIT) || null;
-    k.lotes = lotes;
-    k.lote ??= (lotes.find(l => l.id === LOTE_INICIAL) || lotes[0])?.id;
-    r = await api.verificar(VIT, k.lote);
+    const pedido = k.ini ??= pedirInicio();
+    let ini = await pedido.p;
+    if (k.ini !== pedido) return;   // se pidió otro /inicio: esa escena manda
+    if (ini && !ini.lotes?.candidatos?.length) ini = null;
+    /* Con /inicio, /lotes solo pone la historia de cada lote: si falla, sin historia. */
+    const [vits, lotes] = await Promise.all([ini ? null : api.cadVit(), ini ? api.cadLotes().catch(() => []) : api.cadLotes()]);
+    const ls = ini ? cad.lotesDeInicio(ini, lotes) : lotes;
+    Object.assign(k, { inicio: ini, lotes: ls, vitId: ini?.proyecto_tipo?.vit?.id || VIT,
+      lic: ini ? { licitacion: ID, preset: pedido.preset } : null });
+    k.vit = (ini ? ini.proyecto_tipo?.vit : vits.find(v => v.id === VIT)) || null;
+    if (!ls.some(l => l.id === k.lote)) k.lote = (ls.find(l => l.id === (ini ? ini.lotes.lote_inicial : LOTE_INICIAL)) || ls[0])?.id;
+    r = await api.verificar(k.vitId, k.lote, k.lic);
   } catch (e) { fallo = e; }
   /* Si otra escena de Cady ya pidió lo suyo, o se repitió la llegada, esta respuesta no manda en nada.
      Si la persona se fue a otra escena, solo se actualiza el muelle. */
   if (k !== S.cady || (pantalla !== S.pantalla && S.vista === 'cady')) return;
   S.estados.cady = fallo ? 'espera' : 'listo';
   if (pantalla !== S.pantalla) return muelle();
-  if (fallo && !k.lotes) return error('Cady no pudo traer los lotes.', fallo, () => ir('cady'));
+  /* Reintentar también vuelve a preguntar por /inicio si no había respondido. */
+  const otraVez = () => { if (k.ini?.caido) Object.assign(k, { ini: null, r: null }); ir('cady'); };
+  if (fallo && !k.lotes) return error('Cady no pudo traer los lotes.', fallo, otraVez);
   if (fallo) {   // sin el /verificar: los selectores quedan, para elegir otro lote o reintentar
-    S.reintentar = () => ir('cady');
+    S.reintentar = otraVez;
     console.error(fallo);
     return pintarCady(cad.fallo(k, fallo), false);
   }
   k.r = r;
-  pintarCady(cad.informe(k, r, api.plano(VIT, k.lote, k.regimen, k.vista), api.dxf(VIT, k.lote, k.regimen), S.autocad), nueva && listo);
+  pintarCady(cad.informe(k, r, api.plano(k.vitId, k.lote, k.regimen, k.vista, k.lic), api.dxf(k.vitId, k.lote, k.regimen, k.lic), S.autocad), nueva && listo);
 }
 
 /* ---------- Cady: abrir en AutoCAD (el puente local, solo en el computador con AutoCAD abierto) ---------- */
@@ -436,7 +459,7 @@ async function abrirEnAutocad() {
   const k = S.cady;
   if (!S.autocad.hay || !k.r || S.autocad.pedido?.estado === 'enviando') return;
   soltarAcad();
-  const p = { vit: VIT, lote: k.lote, regimen: k.regimen, estado: 'enviando' };
+  const p = { vit: k.vitId, lote: k.lote, regimen: k.regimen, estado: 'enviando' };
   S.autocad.pedido = p;
   pintarAcad();
   try {

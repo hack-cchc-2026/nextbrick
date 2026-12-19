@@ -203,6 +203,8 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--tinta);outlin
 .chq .uf{float:right;margin-left:12px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
 .chq .uf small{margin-top:0}
 .refpub .chq{border-top:0;margin-top:6px;padding:0}
+/* /inicio: la región de la licitación no tiene lotes. El aviso va bajo el selector de lote */
+.crit+.aviso{margin-top:12px}
 /* Abrir en AutoCAD (solo si responde el puente local): el botón y, en la misma línea, lo que va pasando */
 .acad .acc{margin-top:14px}
 .acad .acc button{padding:8px 18px;font-size:15px}

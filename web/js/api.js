@@ -153,6 +153,13 @@
 
    Cady, pasos 07–10 (contrato completo y un ejemplo por ruta en cad/ejemplos/LEEME.md):
 
+   GET  /api/cad/inicio?licitacion=&preset=  →  cómo abre Cady para esta licitación (cad/README.md, «Partir de lo adjudicado»):
+     {licitacion: {id, nombre, region, region_nombre, adjudicada, adjudicatario, adjudicacion_frase, encontrada, …},
+      relacion: {frase, …}, proyecto_tipo: {vit: {id, nombre, fabricante, …}, frase},
+      lotes: {hay_en_region, mensaje, lote_inicial, candidatos: [{lote, nombre, comuna, region_nombre, fuera_de_region, …}]},
+      avisos: [texto], …}
+     404 si el estudio no conoce la licitación. Con licitacion y preset, /verificar, /svg y /dxf usan su región, UF, pesos
+     y precios, y cada /verificar trae {licitacion: {…, lote_fuera_de_region, aviso_region?}}. El mock no lo trae (null).
    GET  /api/cad/vit    →  [{id, nombre, fabricante, pisos, altura_total_m, unidades, huella_m, ficticio}]
    GET  /api/cad/lotes  →  [{id, nombre, comuna, zona, ficticio, historia}]
    POST /api/cad/verificar {vit, lote, regimen: 'ambos', svg: false, isometrico: false}
@@ -417,6 +424,7 @@ const mock = {
   },
   cadVit: () => leer('cad/vit'),
   cadLotes: () => leer('cad/lotes'),
+  cadInicio: async () => null,
   async verificar(vit, lote) {
     const r = await leer('cad/verificar');
     if (lote !== r.lote) throw new ErrorApi(`En modo ejemplo solo está El Quisco (${r.lote}): los demás lotes necesitan la API.`, 404);
@@ -476,9 +484,10 @@ const real = {
     .filter(p => p.oferentes?.some(o => o.oferente === oferente && o.estado === 'partida')).map(p => ({ codigo: p.codigo, partida: p.partida })),
   cadVit: () => cad('GET', '/vit'),
   cadLotes: () => cad('GET', '/lotes'),
-  verificar: (vit, lote) => cad('POST', '/verificar', { vit, lote, regimen: 'ambos', svg: false, isometrico: false }),
-  plano: (vit, lote, regimen, vista) => `/api/cad/svg?${query({ vit, lote, regimen, vista })}`,
-  dxf: (vit, lote, regimen) => `/api/cad/dxf?${query({ vit, lote, regimen })}`,
+  cadInicio: (licitacion, preset) => cad('GET', `/inicio?${query({ licitacion, preset })}`),
+  verificar: (vit, lote, lic) => cad('POST', '/verificar', { vit, lote, regimen: 'ambos', svg: false, isometrico: false, ...lic }),
+  plano: (vit, lote, regimen, vista, lic) => `/api/cad/svg?${query({ vit, lote, regimen, vista, ...lic })}`,
+  dxf: (vit, lote, regimen, lic) => `/api/cad/dxf?${query({ vit, lote, regimen, ...lic })}`,
   agente: id => estudio('GET', `/licitaciones/${enc(id)}/agente`),
   correrAgente: id => estudio('POST', `/licitaciones/${enc(id)}/agente?nueva=1`),
   auditoria: id => estudio('GET', `/licitaciones/${enc(id)}/auditoria`),
@@ -538,10 +547,15 @@ function recordar(clave, pedir) {
 }
 export const cadVit = () => recordar('vit', fuente.cadVit);
 export const cadLotes = () => recordar('lotes', fuente.cadLotes);
-export const verificar = (vit, lote) => recordar(`verificar|${vit}|${lote}`, () => fuente.verificar(vit, lote));
+/* Cómo abre Cady para la licitación con ese criterio; null en modo ejemplo. No se recuerda: la adjudicación puede cambiar
+   (app.js lo guarda mientras dure la escena). */
+export const cadInicio = (licitacion, preset) => fuente.cadInicio(licitacion, preset);
+/* lic: {licitacion, preset} (lo que dio /inicio) o null (lo de siempre, sin licitación). */
+export const verificar = (vit, lote, lic = null) =>
+  recordar(`verificar|${vit}|${lote}|${lic?.licitacion ?? ''}|${lic?.preset ?? ''}`, () => fuente.verificar(vit, lote, lic));
 /* URL del plano (para un <img>) y del DXF; null si no hay (el mock no trae DXF). */
-export const plano = (vit, lote, regimen, vista) => fuente.plano(vit, lote, regimen, vista);
-export const dxf = (vit, lote, regimen) => fuente.dxf(vit, lote, regimen);
+export const plano = (vit, lote, regimen, vista, lic = null) => fuente.plano(vit, lote, regimen, vista, lic);
+export const dxf = (vit, lote, regimen, lic = null) => fuente.dxf(vit, lote, regimen, lic);
 /* Agente: última corrida guardada (no gasta) y corrida nueva (~40 s, gasta llamadas al modelo). */
 export const agente = id => fuente.agente(id);
 export const correrAgente = id => fuente.correrAgente(id);
