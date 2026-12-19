@@ -1,0 +1,140 @@
+"""Pasos 01–05 de punta a punta para una licitación guardada en una carpeta.
+
+Carpeta: `licitacion.json` (datos de la licitación y de cada cotización recibida),
+el itemizado del estudio y la carpeta `cotizaciones/`. El paso 06 se calcula a pedido
+(`ponderar.ranking`) porque depende del preset y de las decisiones de la persona.
+"""
+
+from __future__ import annotations
+
+import hashlib
+from collections.abc import Mapping, Sequence
+from pathlib import Path
+from typing import Any
+
+from nextbrick_estudio.comparar import Comparador, comparador_por_region
+from nextbrick_estudio.config import DATOS, Config, cargar_config, leer_json
+from nextbrick_estudio.historicos import cargar_historicos, precios_uf
+from nextbrick_estudio.indice import mediana_cantidad_otros
+from nextbrick_estudio.interprete import Interprete
+from nextbrick_estudio.lectura import leer_cotizacion, leer_itemizado, neto_ofertado
+from nextbrick_estudio.modelos import (
+    Alerta, Cotizacion, Fuente, Inmutable, Licitacion, Linea, Recepcion, RegistroPrecio,
+    Resultado, TipoAlerta, ValorUF,
+)
+from nextbrick_estudio.normaliza import (
+    Catalogo, PartidaCatalogo, cargar_catalogo, cargar_diccionario, normalizar,
+)
+from nextbrick_estudio.numeros import delta_pct
+from nextbrick_estudio.proveedores import cargar_proveedores, ficha
+
+ORDEN_TIPOS = (TipoAlerta.CODIGO_DUDOSO, TipoAlerta.CANTIDAD_BAJA, TipoAlerta.CANTIDAD_ALTA,
+               TipoAlerta.OMISION, TipoAlerta.GLOBAL, TipoAlerta.PRECIO)
+
+
+class Recursos(Inmutable):
+    """La memoria de la empresa: catálogo, sinónimos, precios pagados y fichas de proveedores."""
+
+    config: Config
+    catalogo: dict[str, PartidaCatalogo]
+    diccionario: dict[str, str]
+    historicos: tuple[RegistroPrecio, ...]
+    proveedores: dict[str, dict[str, Any]]
+
+
+def cargar_recursos(datos: Path = DATOS) -> Recursos:
+    return Recursos(
+        config=cargar_config(datos / "config.json"),
+        catalogo=cargar_catalogo(datos / "catalogo.json"),
+        diccionario=cargar_diccionario(datos / "sinonimos.json"),
+        historicos=cargar_historicos(datos / "precios_historicos.csv"),
+        proveedores=cargar_proveedores(datos / "proveedores.json"),
+    )
+
+
+def recibir(carpeta: Path, licitacion_id: str, dato: Mapping[str, Any]) -> Recepcion:
+    """Paso 01: el evento de llegada; el hash evita reprocesar el mismo archivo."""
+    archivo = carpeta / "cotizaciones" / dato["archivo"]
+    return Recepcion(
+        licitacion_id=licitacion_id, oferente=dato["oferente"], rut=dato["rut"],
+        corto=dato.get("corto") or dato["oferente"], archivo=dato["archivo"],
+        hash=hashlib.sha256(archivo.read_bytes()).hexdigest(), recibido_en=dato["recibido_en"],
+    )
+
+
+def leer_y_normalizar(carpeta: Path, recepcion: Recepcion, recursos: Recursos,
+                      interprete: Interprete | None) -> Cotizacion:
+    """Pasos 02 y 03 para una cotización."""
+    cfg = recursos.config
+    crudas, declarado, avisos = leer_cotizacion(
+        carpeta / "cotizaciones" / recepcion.archivo, cfg.tolerancia_total_pct,
+        interprete.mapear_encabezado if interprete else None,
+    )
+    lineas = normalizar(crudas, recursos.diccionario, recursos.catalogo,
+                        interprete.proponer_codigo if interprete else None,
+                        cfg.confianza_minima_codigo)
+    return Cotizacion(recepcion=recepcion, lineas=lineas, total_declarado=declarado,
+                      neto_ofertado=round(neto_ofertado(crudas)), avisos_lectura=avisos)
+
+
+def alertas_dudosas(cotizaciones: Sequence[Cotizacion]) -> tuple[Alerta, ...]:
+    """Paso 03: líneas sin código confiable; las resuelve una persona (paso 08)."""
+    alertas = []
+    for cot in cotizaciones:
+        for l in (l for l in cot.lineas if l.dudosa):
+            ref = mediana_cantidad_otros(cotizaciones, cot.oferente, l.codigo) if l.codigo else None
+            alertas.append(Alerta(
+                paso="03", tipo=TipoAlerta.CODIGO_DUDOSO, codigo=l.codigo, oferente=cot.oferente,
+                valor=l.cruda.cantidad, referencia=ref,
+                delta_pct=delta_pct(l.cruda.cantidad, ref) if ref and l.cruda.cantidad else None,
+                unidad=l.unidad, origen=l.cruda.origen, texto_original=l.cruda.descripcion,
+                confianza=l.confianza,
+                fuentes=(Fuente(texto="Diccionario de sinónimos NextBrick y propuesta del modelo"),),
+            ))
+    return tuple(alertas)
+
+
+def ordenar_y_numerar(alertas: Sequence[Alerta], oferentes: Sequence[str],
+                      licitacion_id: str) -> tuple[Alerta, ...]:
+    orden = sorted(alertas, key=lambda a: (a.paso, ORDEN_TIPOS.index(a.tipo),
+                                           oferentes.index(a.oferente), a.codigo or ""))
+    return tuple(a.model_copy(update={"id": f"{licitacion_id}-h{i}"})
+                 for i, a in enumerate(orden, start=1))
+
+
+def _pilares(catalogo: Catalogo) -> dict[str, str | None]:
+    return {c: p.pilar for c, p in catalogo.items()}
+
+
+def _cotizo_residuos(cot: Cotizacion, itemizado: Sequence[Linea], catalogo: Catalogo) -> bool | None:
+    residuos = {i.codigo for i in itemizado if i.codigo and catalogo[i.codigo].pilar == "medio_ambiente"}
+    return None if not residuos else bool(residuos & {l.codigo for l in cot.lineas})
+
+
+def procesar(carpeta: Path, recursos: Recursos, uf: ValorUF,
+             interprete: Interprete | None = None,
+             comparador: Comparador | None = None) -> Resultado:
+    datos = leer_json(carpeta / "licitacion.json")
+    lic = Licitacion.model_validate(datos["licitacion"])
+    cots = tuple(
+        leer_y_normalizar(carpeta, recibir(carpeta, lic.id, d), recursos, interprete)
+        for d in datos["cotizaciones"]
+    )
+    itemizado = tuple(l for l in normalizar(leer_itemizado(carpeta / datos["itemizado"]),
+                                            recursos.diccionario, recursos.catalogo)
+                      if l.comparable)
+    comparar = comparador or comparador_por_region(lic.region, _pilares(recursos.catalogo))
+    alertas = (*alertas_dudosas(cots),
+               *comparar(cots, itemizado, recursos.historicos, uf, recursos.config))
+    fichas = tuple(
+        ficha(c.recepcion, recursos.proveedores.get(c.recepcion.rut),
+              _cotizo_residuos(c, itemizado, recursos.catalogo), recursos.config)
+        for c in cots
+    )
+    return Resultado(
+        licitacion=lic, cotizaciones=cots, itemizado=itemizado,
+        alertas=ordenar_y_numerar(alertas, [c.oferente for c in cots], lic.id), fichas=fichas,
+        precios_uf=precios_uf([(i.codigo, i.unidad) for i in itemizado], lic.region,
+                              recursos.historicos, recursos.config.min_registros_historia),
+        uf=uf, nombres_partidas={c: p.nombre for c, p in recursos.catalogo.items()},
+    )
