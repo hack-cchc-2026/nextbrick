@@ -1,0 +1,201 @@
+Código;Nombre;Unidad;Especialidad;Sinónimos
+NB-BRD-TER-001;Tabiquería metalcon/volcometal con yeso-cartón (RH en zonas húmedas) · Torre A;m2;terminaciones;Tabique metalcon con yeso-cartón (RH en húmedos) Torre A
+NB-BRD-TER-002;Enlucido de losas y pintura látex cielos · Torre A;m2;terminaciones;Enlucido y pintura de cielos Torre A
+NB-BRD-TER-003;Cielo falso yeso-cartón RH en baños y cocinas · Torre A;m2;terminaciones;Cielo falso volcanita RH baños y cocinas Torre A
+NB-BRD-TER-004;Porcelanato 60x60 en zonas húmedas · Torre A;m2;terminaciones;Porcelanato 60x60 baños y cocinas Torre A
+NB-BRD-TER-005;Piso fotolaminado sobre manto acústico en recintos secos · Torre A;m2;terminaciones;Piso fotolaminado con manto acústico Torre A
+NB-BRD-TER-006;Porcelanato en pasillos y hall de acceso · Torre A;m2;terminaciones;Porcelanato pasillos y hall Torre A
+NB-BRD-TER-007;Revestimiento cerámico muros de baños h=2,0 m · Torre A;m2;terminaciones;Cerámica muros baños h=2,0 m Torre A
+NB-BRD-TER-008;Pintura interior muros (esmalte al agua) · Torre A;m2;terminaciones;Pintura muros interiores esmalte al agua Torre A
+NB-BRD-TER-009;Fachada: pasta, imprimante y pintura elastomérica · Torre A;m2;terminaciones;Fachada pasta + pintura elastomérica Torre A
+NB-BRD-TER-010;Ventanas PVC termopanel con quincallería · Torre A;m2;terminaciones;Ventanas PVC termopanel Torre A
+NB-BRD-TER-011;Puerta de acceso departamento (madera sólida, cerradura de seguridad) · Torre A;un;terminaciones;Puerta acceso depto. madera sólida Torre A
+NB-BRD-TER-012;Puertas interiores (MDF, marco y quincallería) · Torre A;un;terminaciones;Puertas interiores MDF Torre A
+NB-BRD-TER-013;Muebles de cocina (base + mural, cubierta cuarzo) · Torre A;ml;terminaciones;Muebles de cocina base + mural Torre A
+NB-BRD-TER-014;Closets en dormitorios · Torre A;un;terminaciones;Closets dormitorios Torre A
+NB-BRD-TER-015;Artefactos sanitarios y grifería (set por baño) · Torre A;un;terminaciones;Artefactos sanitarios y grifería Torre A
+NB-BRD-TER-016;Impermeabilización de cubierta y terrazas (membrana asfáltica) · Torre A;m2;terminaciones;Impermeabilización cubierta y terrazas Torre A
+NB-BRD-TER-017;Barandas metálicas de escaleras y terrazas · Torre A;ml;terminaciones;Barandas metálicas escaleras y terrazas Torre A
+NB-BRD-TER-018;Demarcación y señalética estacionamientos · Torre A;un;terminaciones;Demarcación y señalética de estacionamientos Torre A
+NB-BRD-TER-019;Aislación térmica interior muros perimetrales (EPS 40 mm + yeso-cartón) · Torre A;m2;terminaciones;Aislación térmica EPS 40 mm muros perimetrales Torre A
+NB-BRD-TER-020;Tabiquería metalcon/volcometal con yeso-cartón (RH en zonas húmedas) · Torre B;m2;terminaciones;Tabique metalcon con yeso-cartón (RH en húmedos) Torre B
+NB-BRD-TER-021;Enlucido de losas y pintura látex cielos · Torre B;m2;terminaciones;Enlucido y pintura de cielos Torre B
+NB-BRD-TER-022;Cielo falso yeso-cartón RH en baños y cocinas · Torre B;m2;terminaciones;Cielo falso volcanita RH baños y cocinas Torre B
+NB-BRD-TER-023;Porcelanato 60x60 en zonas húmedas · Torre B;m2;terminaciones;Porcelanato 60x60 baños y cocinas Torre B
+NB-BRD-TER-024;Piso fotolaminado sobre manto acústico en recintos secos · Torre B;m2;terminaciones;Piso fotolaminado con manto acústico Torre B
+NB-BRD-TER-025;Porcelanato en pasillos y hall de acceso · Torre B;m2;terminaciones;Porcelanato pasillos y hall Torre B
+NB-BRD-TER-026;Revestimiento cerámico muros de baños h=2,0 m · Torre B;m2;terminaciones;Cerámica muros baños h=2,0 m Torre B
+NB-BRD-TER-027;Pintura interior muros (esmalte al agua) · Torre B;m2;terminaciones;Pintura muros interiores esmalte al agua Torre B
+NB-BRD-TER-028;Fachada: pasta, imprimante y pintura elastomérica · Torre B;m2;terminaciones;Fachada pasta + pintura elastomérica Torre B
+NB-BRD-TER-029;Ventanas PVC termopanel con quincallería · Torre B;m2;terminaciones;Ventanas PVC termopanel Torre B
+NB-BRD-TER-030;Puerta de acceso departamento (madera sólida, cerradura de seguridad) · Torre B;un;terminaciones;Puerta acceso depto. madera sólida Torre B
+NB-BRD-TER-031;Puertas interiores (MDF, marco y quincallería) · Torre B;un;terminaciones;Puertas interiores MDF Torre B
+NB-BRD-TER-032;Muebles de cocina (base + mural, cubierta cuarzo) · Torre B;ml;terminaciones;Muebles de cocina base + mural Torre B
+NB-BRD-TER-033;Closets en dormitorios · Torre B;un;terminaciones;Closets dormitorios Torre B
+NB-BRD-TER-034;Artefactos sanitarios y grifería (set por baño) · Torre B;un;terminaciones;Artefactos sanitarios y grifería Torre B
+NB-BRD-TER-035;Impermeabilización de cubierta y terrazas (membrana asfáltica) · Torre B;m2;terminaciones;Impermeabilización cubierta y terrazas Torre B
+NB-BRD-TER-036;Barandas metálicas de escaleras y terrazas · Torre B;ml;terminaciones;Barandas metálicas escaleras y terrazas Torre B
+NB-BRD-TER-037;Demarcación y señalética estacionamientos · Torre B;un;terminaciones;Demarcación y señalética de estacionamientos Torre B
+NB-BRD-TER-038;Aislación térmica interior muros perimetrales (EPS 40 mm + yeso-cartón) · Torre B;m2;terminaciones;Aislación térmica EPS 40 mm muros perimetrales Torre B
+NB-BRD-TER-039;Tabiquería metalcon/volcometal con yeso-cartón (RH en zonas húmedas) · Torre C;m2;terminaciones;Tabique metalcon con yeso-cartón (RH en húmedos) Torre C
+NB-BRD-TER-040;Enlucido de losas y pintura látex cielos · Torre C;m2;terminaciones;Enlucido y pintura de cielos Torre C
+NB-BRD-TER-041;Cielo falso yeso-cartón RH en baños y cocinas · Torre C;m2;terminaciones;Cielo falso volcanita RH baños y cocinas Torre C
+NB-BRD-TER-042;Porcelanato 60x60 en zonas húmedas · Torre C;m2;terminaciones;Porcelanato 60x60 baños y cocinas Torre C
+NB-BRD-TER-043;Piso fotolaminado sobre manto acústico en recintos secos · Torre C;m2;terminaciones;Piso fotolaminado con manto acústico Torre C
+NB-BRD-TER-044;Porcelanato en pasillos y hall de acceso · Torre C;m2;terminaciones;Porcelanato pasillos y hall Torre C
+NB-BRD-TER-045;Revestimiento cerámico muros de baños h=2,0 m · Torre C;m2;terminaciones;Cerámica muros baños h=2,0 m Torre C
+NB-BRD-TER-046;Pintura interior muros (esmalte al agua) · Torre C;m2;terminaciones;Pintura muros interiores esmalte al agua Torre C
+NB-BRD-TER-047;Fachada: pasta, imprimante y pintura elastomérica · Torre C;m2;terminaciones;Fachada pasta + pintura elastomérica Torre C
+NB-BRD-TER-048;Ventanas PVC termopanel con quincallería · Torre C;m2;terminaciones;Ventanas PVC termopanel Torre C
+NB-BRD-TER-049;Puerta de acceso departamento (madera sólida, cerradura de seguridad) · Torre C;un;terminaciones;Puerta acceso depto. madera sólida Torre C
+NB-BRD-TER-050;Puertas interiores (MDF, marco y quincallería) · Torre C;un;terminaciones;Puertas interiores MDF Torre C
+NB-BRD-TER-051;Muebles de cocina (base + mural, cubierta cuarzo) · Torre C;ml;terminaciones;Muebles de cocina base + mural Torre C
+NB-BRD-TER-052;Closets en dormitorios · Torre C;un;terminaciones;Closets dormitorios Torre C
+NB-BRD-TER-053;Artefactos sanitarios y grifería (set por baño) · Torre C;un;terminaciones;Artefactos sanitarios y grifería Torre C
+NB-BRD-TER-054;Impermeabilización de cubierta y terrazas (membrana asfáltica) · Torre C;m2;terminaciones;Impermeabilización cubierta y terrazas Torre C
+NB-BRD-TER-055;Barandas metálicas de escaleras y terrazas · Torre C;ml;terminaciones;Barandas metálicas escaleras y terrazas Torre C
+NB-BRD-TER-056;Demarcación y señalética estacionamientos · Torre C;un;terminaciones;Demarcación y señalética de estacionamientos Torre C
+NB-BRD-TER-057;Aislación térmica interior muros perimetrales (EPS 40 mm + yeso-cartón) · Torre C;m2;terminaciones;Aislación térmica EPS 40 mm muros perimetrales Torre C
+NB-BRD-TER-058;Tabiquería metalcon/volcometal con yeso-cartón (RH en zonas húmedas) · Subterráneo;m2;terminaciones;Tabique metalcon con yeso-cartón (RH en húmedos) Subterráneo
+NB-BRD-TER-059;Enlucido de losas y pintura látex cielos · Subterráneo;m2;terminaciones;Enlucido y pintura de cielos Subterráneo
+NB-BRD-TER-060;Cielo falso yeso-cartón RH en baños y cocinas · Subterráneo;m2;terminaciones;Cielo falso volcanita RH baños y cocinas Subterráneo
+NB-BRD-TER-061;Porcelanato 60x60 en zonas húmedas · Subterráneo;m2;terminaciones;Porcelanato 60x60 baños y cocinas Subterráneo
+NB-BRD-TER-062;Piso fotolaminado sobre manto acústico en recintos secos · Subterráneo;m2;terminaciones;Piso fotolaminado con manto acústico Subterráneo
+NB-BRD-TER-063;Porcelanato en pasillos y hall de acceso · Subterráneo;m2;terminaciones;Porcelanato pasillos y hall Subterráneo
+NB-BRD-TER-064;Revestimiento cerámico muros de baños h=2,0 m · Subterráneo;m2;terminaciones;Cerámica muros baños h=2,0 m Subterráneo
+NB-BRD-TER-065;Pintura interior muros (esmalte al agua) · Subterráneo;m2;terminaciones;Pintura muros interiores esmalte al agua Subterráneo
+NB-BRD-TER-066;Fachada: pasta, imprimante y pintura elastomérica · Subterráneo;m2;terminaciones;Fachada pasta + pintura elastomérica Subterráneo
+NB-BRD-TER-067;Ventanas PVC termopanel con quincallería · Subterráneo;m2;terminaciones;Ventanas PVC termopanel Subterráneo
+NB-BRD-TER-068;Puerta de acceso departamento (madera sólida, cerradura de seguridad) · Subterráneo;un;terminaciones;Puerta acceso depto. madera sólida Subterráneo
+NB-BRD-TER-069;Puertas interiores (MDF, marco y quincallería) · Subterráneo;un;terminaciones;Puertas interiores MDF Subterráneo
+NB-BRD-TER-070;Muebles de cocina (base + mural, cubierta cuarzo) · Subterráneo;ml;terminaciones;Muebles de cocina base + mural Subterráneo
+NB-BRD-TER-071;Closets en dormitorios · Subterráneo;un;terminaciones;Closets dormitorios Subterráneo
+NB-BRD-TER-072;Artefactos sanitarios y grifería (set por baño) · Subterráneo;un;terminaciones;Artefactos sanitarios y grifería Subterráneo
+NB-BRD-TER-073;Impermeabilización de cubierta y terrazas (membrana asfáltica) · Subterráneo;m2;terminaciones;Impermeabilización cubierta y terrazas Subterráneo
+NB-BRD-TER-074;Barandas metálicas de escaleras y terrazas · Subterráneo;ml;terminaciones;Barandas metálicas escaleras y terrazas Subterráneo
+NB-BRD-TER-075;Demarcación y señalética estacionamientos · Subterráneo;un;terminaciones;Demarcación y señalética de estacionamientos Subterráneo
+NB-BRD-TER-076;Aislación térmica interior muros perimetrales (EPS 40 mm + yeso-cartón) · Subterráneo;m2;terminaciones;Aislación térmica EPS 40 mm muros perimetrales Subterráneo
+NB-BRD-TER-077;Tabiquería metalcon/volcometal con yeso-cartón (RH en zonas húmedas) · Áreas comunes;m2;terminaciones;Tabique metalcon con yeso-cartón (RH en húmedos) Áreas comunes
+NB-BRD-TER-078;Enlucido de losas y pintura látex cielos · Áreas comunes;m2;terminaciones;Enlucido y pintura de cielos Áreas comunes
+NB-BRD-TER-079;Cielo falso yeso-cartón RH en baños y cocinas · Áreas comunes;m2;terminaciones;Cielo falso volcanita RH baños y cocinas Áreas comunes
+NB-BRD-TER-080;Porcelanato 60x60 en zonas húmedas · Áreas comunes;m2;terminaciones;Porcelanato 60x60 baños y cocinas Áreas comunes
+NB-BRD-TER-081;Piso fotolaminado sobre manto acústico en recintos secos · Áreas comunes;m2;terminaciones;Piso fotolaminado con manto acústico Áreas comunes
+NB-BRD-TER-082;Porcelanato en pasillos y hall de acceso · Áreas comunes;m2;terminaciones;Porcelanato pasillos y hall Áreas comunes
+NB-BRD-TER-083;Revestimiento cerámico muros de baños h=2,0 m · Áreas comunes;m2;terminaciones;Cerámica muros baños h=2,0 m Áreas comunes
+NB-BRD-TER-084;Pintura interior muros (esmalte al agua) · Áreas comunes;m2;terminaciones;Pintura muros interiores esmalte al agua Áreas comunes
+NB-BRD-TER-085;Fachada: pasta, imprimante y pintura elastomérica · Áreas comunes;m2;terminaciones;Fachada pasta + pintura elastomérica Áreas comunes
+NB-BRD-TER-086;Ventanas PVC termopanel con quincallería · Áreas comunes;m2;terminaciones;Ventanas PVC termopanel Áreas comunes
+NB-BRD-TER-087;Puerta de acceso departamento (madera sólida, cerradura de seguridad) · Áreas comunes;un;terminaciones;Puerta acceso depto. madera sólida Áreas comunes
+NB-BRD-TER-088;Puertas interiores (MDF, marco y quincallería) · Áreas comunes;un;terminaciones;Puertas interiores MDF Áreas comunes
+NB-BRD-TER-089;Muebles de cocina (base + mural, cubierta cuarzo) · Áreas comunes;ml;terminaciones;Muebles de cocina base + mural Áreas comunes
+NB-BRD-TER-090;Closets en dormitorios · Áreas comunes;un;terminaciones;Closets dormitorios Áreas comunes
+NB-BRD-TER-091;Artefactos sanitarios y grifería (set por baño) · Áreas comunes;un;terminaciones;Artefactos sanitarios y grifería Áreas comunes
+NB-BRD-TER-092;Impermeabilización de cubierta y terrazas (membrana asfáltica) · Áreas comunes;m2;terminaciones;Impermeabilización cubierta y terrazas Áreas comunes
+NB-BRD-TER-093;Barandas metálicas de escaleras y terrazas · Áreas comunes;ml;terminaciones;Barandas metálicas escaleras y terrazas Áreas comunes
+NB-BRD-TER-094;Demarcación y señalética estacionamientos · Áreas comunes;un;terminaciones;Demarcación y señalética de estacionamientos Áreas comunes
+NB-BRD-TER-095;Aislación térmica interior muros perimetrales (EPS 40 mm + yeso-cartón) · Áreas comunes;m2;terminaciones;Aislación térmica EPS 40 mm muros perimetrales Áreas comunes
+NB-BRD-TER-096;Tabiquería metalcon/volcometal con yeso-cartón (RH en zonas húmedas) · Fachada norte;m2;terminaciones;Tabique metalcon con yeso-cartón (RH en húmedos) Fachada norte
+NB-BRD-TER-097;Enlucido de losas y pintura látex cielos · Fachada norte;m2;terminaciones;Enlucido y pintura de cielos Fachada norte
+NB-BRD-TER-098;Cielo falso yeso-cartón RH en baños y cocinas · Fachada norte;m2;terminaciones;Cielo falso volcanita RH baños y cocinas Fachada norte
+NB-BRD-TER-099;Porcelanato 60x60 en zonas húmedas · Fachada norte;m2;terminaciones;Porcelanato 60x60 baños y cocinas Fachada norte
+NB-BRD-TER-100;Piso fotolaminado sobre manto acústico en recintos secos · Fachada norte;m2;terminaciones;Piso fotolaminado con manto acústico Fachada norte
+NB-BRD-TER-101;Porcelanato en pasillos y hall de acceso · Fachada norte;m2;terminaciones;Porcelanato pasillos y hall Fachada norte
+NB-BRD-TER-102;Revestimiento cerámico muros de baños h=2,0 m · Fachada norte;m2;terminaciones;Cerámica muros baños h=2,0 m Fachada norte
+NB-BRD-TER-103;Pintura interior muros (esmalte al agua) · Fachada norte;m2;terminaciones;Pintura muros interiores esmalte al agua Fachada norte
+NB-BRD-TER-104;Fachada: pasta, imprimante y pintura elastomérica · Fachada norte;m2;terminaciones;Fachada pasta + pintura elastomérica Fachada norte
+NB-BRD-TER-105;Ventanas PVC termopanel con quincallería · Fachada norte;m2;terminaciones;Ventanas PVC termopanel Fachada norte
+NB-BRD-TER-106;Puerta de acceso departamento (madera sólida, cerradura de seguridad) · Fachada norte;un;terminaciones;Puerta acceso depto. madera sólida Fachada norte
+NB-BRD-TER-107;Puertas interiores (MDF, marco y quincallería) · Fachada norte;un;terminaciones;Puertas interiores MDF Fachada norte
+NB-BRD-TER-108;Muebles de cocina (base + mural, cubierta cuarzo) · Fachada norte;ml;terminaciones;Muebles de cocina base + mural Fachada norte
+NB-BRD-TER-109;Closets en dormitorios · Fachada norte;un;terminaciones;Closets dormitorios Fachada norte
+NB-BRD-TER-110;Artefactos sanitarios y grifería (set por baño) · Fachada norte;un;terminaciones;Artefactos sanitarios y grifería Fachada norte
+NB-BRD-TER-111;Impermeabilización de cubierta y terrazas (membrana asfáltica) · Fachada norte;m2;terminaciones;Impermeabilización cubierta y terrazas Fachada norte
+NB-BRD-TER-112;Barandas metálicas de escaleras y terrazas · Fachada norte;ml;terminaciones;Barandas metálicas escaleras y terrazas Fachada norte
+NB-BRD-TER-113;Demarcación y señalética estacionamientos · Fachada norte;un;terminaciones;Demarcación y señalética de estacionamientos Fachada norte
+NB-BRD-TER-114;Aislación térmica interior muros perimetrales (EPS 40 mm + yeso-cartón) · Fachada norte;m2;terminaciones;Aislación térmica EPS 40 mm muros perimetrales Fachada norte
+NB-BRD-TER-115;Tabiquería metalcon/volcometal con yeso-cartón (RH en zonas húmedas) · Fachada sur;m2;terminaciones;Tabique metalcon con yeso-cartón (RH en húmedos) Fachada sur
+NB-BRD-TER-116;Enlucido de losas y pintura látex cielos · Fachada sur;m2;terminaciones;Enlucido y pintura de cielos Fachada sur
+NB-BRD-TER-117;Cielo falso yeso-cartón RH en baños y cocinas · Fachada sur;m2;terminaciones;Cielo falso volcanita RH baños y cocinas Fachada sur
+NB-BRD-TER-118;Porcelanato 60x60 en zonas húmedas · Fachada sur;m2;terminaciones;Porcelanato 60x60 baños y cocinas Fachada sur
+NB-BRD-TER-119;Piso fotolaminado sobre manto acústico en recintos secos · Fachada sur;m2;terminaciones;Piso fotolaminado con manto acústico Fachada sur
+NB-BRD-TER-120;Porcelanato en pasillos y hall de acceso · Fachada sur;m2;terminaciones;Porcelanato pasillos y hall Fachada sur
+NB-BRD-TER-121;Revestimiento cerámico muros de baños h=2,0 m · Fachada sur;m2;terminaciones;Cerámica muros baños h=2,0 m Fachada sur
+NB-BRD-TER-122;Pintura interior muros (esmalte al agua) · Fachada sur;m2;terminaciones;Pintura muros interiores esmalte al agua Fachada sur
+NB-BRD-TER-123;Fachada: pasta, imprimante y pintura elastomérica · Fachada sur;m2;terminaciones;Fachada pasta + pintura elastomérica Fachada sur
+NB-BRD-TER-124;Ventanas PVC termopanel con quincallería · Fachada sur;m2;terminaciones;Ventanas PVC termopanel Fachada sur
+NB-BRD-TER-125;Puerta de acceso departamento (madera sólida, cerradura de seguridad) · Fachada sur;un;terminaciones;Puerta acceso depto. madera sólida Fachada sur
+NB-BRD-TER-126;Puertas interiores (MDF, marco y quincallería) · Fachada sur;un;terminaciones;Puertas interiores MDF Fachada sur
+NB-BRD-TER-127;Muebles de cocina (base + mural, cubierta cuarzo) · Fachada sur;ml;terminaciones;Muebles de cocina base + mural Fachada sur
+NB-BRD-TER-128;Closets en dormitorios · Fachada sur;un;terminaciones;Closets dormitorios Fachada sur
+NB-BRD-TER-129;Artefactos sanitarios y grifería (set por baño) · Fachada sur;un;terminaciones;Artefactos sanitarios y grifería Fachada sur
+NB-BRD-TER-130;Impermeabilización de cubierta y terrazas (membrana asfáltica) · Fachada sur;m2;terminaciones;Impermeabilización cubierta y terrazas Fachada sur
+NB-BRD-TER-131;Barandas metálicas de escaleras y terrazas · Fachada sur;ml;terminaciones;Barandas metálicas escaleras y terrazas Fachada sur
+NB-BRD-TER-132;Demarcación y señalética estacionamientos · Fachada sur;un;terminaciones;Demarcación y señalética de estacionamientos Fachada sur
+NB-BRD-TER-133;Aislación térmica interior muros perimetrales (EPS 40 mm + yeso-cartón) · Fachada sur;m2;terminaciones;Aislación térmica EPS 40 mm muros perimetrales Fachada sur
+NB-BRD-TER-134;Tabiquería metalcon/volcometal con yeso-cartón (RH en zonas húmedas) · Estacionamientos;m2;terminaciones;Tabique metalcon con yeso-cartón (RH en húmedos) Estacionamientos
+NB-BRD-TER-135;Enlucido de losas y pintura látex cielos · Estacionamientos;m2;terminaciones;Enlucido y pintura de cielos Estacionamientos
+NB-BRD-TER-136;Cielo falso yeso-cartón RH en baños y cocinas · Estacionamientos;m2;terminaciones;Cielo falso volcanita RH baños y cocinas Estacionamientos
+NB-BRD-TER-137;Porcelanato 60x60 en zonas húmedas · Estacionamientos;m2;terminaciones;Porcelanato 60x60 baños y cocinas Estacionamientos
+NB-BRD-TER-138;Piso fotolaminado sobre manto acústico en recintos secos · Estacionamientos;m2;terminaciones;Piso fotolaminado con manto acústico Estacionamientos
+NB-BRD-TER-139;Porcelanato en pasillos y hall de acceso · Estacionamientos;m2;terminaciones;Porcelanato pasillos y hall Estacionamientos
+NB-BRD-TER-140;Revestimiento cerámico muros de baños h=2,0 m · Estacionamientos;m2;terminaciones;Cerámica muros baños h=2,0 m Estacionamientos
+NB-BRD-TER-141;Pintura interior muros (esmalte al agua) · Estacionamientos;m2;terminaciones;Pintura muros interiores esmalte al agua Estacionamientos
+NB-BRD-TER-142;Fachada: pasta, imprimante y pintura elastomérica · Estacionamientos;m2;terminaciones;Fachada pasta + pintura elastomérica Estacionamientos
+NB-BRD-TER-143;Ventanas PVC termopanel con quincallería · Estacionamientos;m2;terminaciones;Ventanas PVC termopanel Estacionamientos
+NB-BRD-TER-144;Puerta de acceso departamento (madera sólida, cerradura de seguridad) · Estacionamientos;un;terminaciones;Puerta acceso depto. madera sólida Estacionamientos
+NB-BRD-TER-145;Puertas interiores (MDF, marco y quincallería) · Estacionamientos;un;terminaciones;Puertas interiores MDF Estacionamientos
+NB-BRD-TER-146;Muebles de cocina (base + mural, cubierta cuarzo) · Estacionamientos;ml;terminaciones;Muebles de cocina base + mural Estacionamientos
+NB-BRD-TER-147;Closets en dormitorios · Estacionamientos;un;terminaciones;Closets dormitorios Estacionamientos
+NB-BRD-TER-148;Artefactos sanitarios y grifería (set por baño) · Estacionamientos;un;terminaciones;Artefactos sanitarios y grifería Estacionamientos
+NB-BRD-TER-149;Impermeabilización de cubierta y terrazas (membrana asfáltica) · Estacionamientos;m2;terminaciones;Impermeabilización cubierta y terrazas Estacionamientos
+NB-BRD-TER-150;Barandas metálicas de escaleras y terrazas · Estacionamientos;ml;terminaciones;Barandas metálicas escaleras y terrazas Estacionamientos
+NB-BRD-TER-151;Demarcación y señalética estacionamientos · Estacionamientos;un;terminaciones;Demarcación y señalética de estacionamientos Estacionamientos
+NB-BRD-TER-152;Aislación térmica interior muros perimetrales (EPS 40 mm + yeso-cartón) · Estacionamientos;m2;terminaciones;Aislación térmica EPS 40 mm muros perimetrales Estacionamientos
+NB-BRD-TER-153;Tabiquería metalcon/volcometal con yeso-cartón (RH en zonas húmedas) · Sala de basura;m2;terminaciones;Tabique metalcon con yeso-cartón (RH en húmedos) Sala de basura
+NB-BRD-TER-154;Enlucido de losas y pintura látex cielos · Sala de basura;m2;terminaciones;Enlucido y pintura de cielos Sala de basura
+NB-BRD-TER-155;Cielo falso yeso-cartón RH en baños y cocinas · Sala de basura;m2;terminaciones;Cielo falso volcanita RH baños y cocinas Sala de basura
+NB-BRD-TER-156;Porcelanato 60x60 en zonas húmedas · Sala de basura;m2;terminaciones;Porcelanato 60x60 baños y cocinas Sala de basura
+NB-BRD-TER-157;Piso fotolaminado sobre manto acústico en recintos secos · Sala de basura;m2;terminaciones;Piso fotolaminado con manto acústico Sala de basura
+NB-BRD-TER-158;Porcelanato en pasillos y hall de acceso · Sala de basura;m2;terminaciones;Porcelanato pasillos y hall Sala de basura
+NB-BRD-TER-159;Revestimiento cerámico muros de baños h=2,0 m · Sala de basura;m2;terminaciones;Cerámica muros baños h=2,0 m Sala de basura
+NB-BRD-TER-160;Pintura interior muros (esmalte al agua) · Sala de basura;m2;terminaciones;Pintura muros interiores esmalte al agua Sala de basura
+NB-BRD-TER-161;Fachada: pasta, imprimante y pintura elastomérica · Sala de basura;m2;terminaciones;Fachada pasta + pintura elastomérica Sala de basura
+NB-BRD-TER-162;Ventanas PVC termopanel con quincallería · Sala de basura;m2;terminaciones;Ventanas PVC termopanel Sala de basura
+NB-BRD-TER-163;Puerta de acceso departamento (madera sólida, cerradura de seguridad) · Sala de basura;un;terminaciones;Puerta acceso depto. madera sólida Sala de basura
+NB-BRD-TER-164;Puertas interiores (MDF, marco y quincallería) · Sala de basura;un;terminaciones;Puertas interiores MDF Sala de basura
+NB-BRD-TER-165;Muebles de cocina (base + mural, cubierta cuarzo) · Sala de basura;ml;terminaciones;Muebles de cocina base + mural Sala de basura
+NB-BRD-TER-166;Closets en dormitorios · Sala de basura;un;terminaciones;Closets dormitorios Sala de basura
+NB-BRD-TER-167;Artefactos sanitarios y grifería (set por baño) · Sala de basura;un;terminaciones;Artefactos sanitarios y grifería Sala de basura
+NB-BRD-TER-168;Impermeabilización de cubierta y terrazas (membrana asfáltica) · Sala de basura;m2;terminaciones;Impermeabilización cubierta y terrazas Sala de basura
+NB-BRD-TER-169;Barandas metálicas de escaleras y terrazas · Sala de basura;ml;terminaciones;Barandas metálicas escaleras y terrazas Sala de basura
+NB-BRD-TER-170;Demarcación y señalética estacionamientos · Sala de basura;un;terminaciones;Demarcación y señalética de estacionamientos Sala de basura
+NB-BRD-TER-171;Aislación térmica interior muros perimetrales (EPS 40 mm + yeso-cartón) · Sala de basura;m2;terminaciones;Aislación térmica EPS 40 mm muros perimetrales Sala de basura
+NB-BRD-TER-172;Tabiquería metalcon/volcometal con yeso-cartón (RH en zonas húmedas) · Quincho;m2;terminaciones;Tabique metalcon con yeso-cartón (RH en húmedos) Quincho
+NB-BRD-TER-173;Enlucido de losas y pintura látex cielos · Quincho;m2;terminaciones;Enlucido y pintura de cielos Quincho
+NB-BRD-TER-174;Cielo falso yeso-cartón RH en baños y cocinas · Quincho;m2;terminaciones;Cielo falso volcanita RH baños y cocinas Quincho
+NB-BRD-TER-175;Porcelanato 60x60 en zonas húmedas · Quincho;m2;terminaciones;Porcelanato 60x60 baños y cocinas Quincho
+NB-BRD-TER-176;Piso fotolaminado sobre manto acústico en recintos secos · Quincho;m2;terminaciones;Piso fotolaminado con manto acústico Quincho
+NB-BRD-TER-177;Porcelanato en pasillos y hall de acceso · Quincho;m2;terminaciones;Porcelanato pasillos y hall Quincho
+NB-BRD-TER-178;Revestimiento cerámico muros de baños h=2,0 m · Quincho;m2;terminaciones;Cerámica muros baños h=2,0 m Quincho
+NB-BRD-TER-179;Pintura interior muros (esmalte al agua) · Quincho;m2;terminaciones;Pintura muros interiores esmalte al agua Quincho
+NB-BRD-TER-180;Fachada: pasta, imprimante y pintura elastomérica · Quincho;m2;terminaciones;Fachada pasta + pintura elastomérica Quincho
+NB-BRD-TER-181;Ventanas PVC termopanel con quincallería · Quincho;m2;terminaciones;Ventanas PVC termopanel Quincho
+NB-BRD-TER-182;Puerta de acceso departamento (madera sólida, cerradura de seguridad) · Quincho;un;terminaciones;Puerta acceso depto. madera sólida Quincho
+NB-BRD-TER-183;Puertas interiores (MDF, marco y quincallería) · Quincho;un;terminaciones;Puertas interiores MDF Quincho
+NB-BRD-TER-184;Muebles de cocina (base + mural, cubierta cuarzo) · Quincho;ml;terminaciones;Muebles de cocina base + mural Quincho
+NB-BRD-TER-185;Closets en dormitorios · Quincho;un;terminaciones;Closets dormitorios Quincho
+NB-BRD-TER-186;Artefactos sanitarios y grifería (set por baño) · Quincho;un;terminaciones;Artefactos sanitarios y grifería Quincho
+NB-BRD-TER-187;Impermeabilización de cubierta y terrazas (membrana asfáltica) · Quincho;m2;terminaciones;Impermeabilización cubierta y terrazas Quincho
+NB-BRD-TER-188;Barandas metálicas de escaleras y terrazas · Quincho;ml;terminaciones;Barandas metálicas escaleras y terrazas Quincho
+NB-BRD-TER-189;Demarcación y señalética estacionamientos · Quincho;un;terminaciones;Demarcación y señalética de estacionamientos Quincho
+NB-BRD-TER-190;Aislación térmica interior muros perimetrales (EPS 40 mm + yeso-cartón) · Quincho;m2;terminaciones;Aislación térmica EPS 40 mm muros perimetrales Quincho
+NB-BRD-TER-191;Tabiquería metalcon/volcometal con yeso-cartón (RH en zonas húmedas) · Piscina;m2;terminaciones;Tabique metalcon con yeso-cartón (RH en húmedos) Piscina
+NB-BRD-TER-192;Enlucido de losas y pintura látex cielos · Piscina;m2;terminaciones;Enlucido y pintura de cielos Piscina
+NB-BRD-TER-193;Cielo falso yeso-cartón RH en baños y cocinas · Piscina;m2;terminaciones;Cielo falso volcanita RH baños y cocinas Piscina
+NB-BRD-TER-194;Porcelanato 60x60 en zonas húmedas · Piscina;m2;terminaciones;Porcelanato 60x60 baños y cocinas Piscina
+NB-BRD-TER-195;Piso fotolaminado sobre manto acústico en recintos secos · Piscina;m2;terminaciones;Piso fotolaminado con manto acústico Piscina
+NB-BRD-TER-196;Porcelanato en pasillos y hall de acceso · Piscina;m2;terminaciones;Porcelanato pasillos y hall Piscina
+NB-BRD-TER-197;Revestimiento cerámico muros de baños h=2,0 m · Piscina;m2;terminaciones;Cerámica muros baños h=2,0 m Piscina
+NB-BRD-TER-198;Pintura interior muros (esmalte al agua) · Piscina;m2;terminaciones;Pintura muros interiores esmalte al agua Piscina
+NB-BRD-TER-199;Fachada: pasta, imprimante y pintura elastomérica · Piscina;m2;terminaciones;Fachada pasta + pintura elastomérica Piscina
+NB-BRD-TER-200;Ventanas PVC termopanel con quincallería · Piscina;m2;terminaciones;Ventanas PVC termopanel Piscina

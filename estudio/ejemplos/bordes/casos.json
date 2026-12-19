@@ -1,0 +1,2108 @@
+{
+  "nota": "Casos borde (FICTICIOS). Los lee scripts/bordes/corredor.py.",
+  "marca_licitacion": "{{LICITACION_ID}}",
+  "base": {
+    "nombre": "Terminaciones · licitación base de casos borde (ficticia)",
+    "obra": "Edificio Mirador Los Aromos (ficticio)",
+    "region": "13",
+    "especialidad": "terminaciones",
+    "itemizado": "base/itemizado.csv",
+    "presupuesto": "base/presupuesto.csv",
+    "invitados": "base/invitados.json"
+  },
+  "memoria": {
+    "catalogo": "../kit/catalogo.csv",
+    "historico_precios": "../kit/historico-precios.csv"
+  },
+  "casos": [
+    {
+      "id": "oferta-limpia",
+      "grupo": "contenido",
+      "titulo": "Oferta limpia de referencia",
+      "deberia": "Se lee entera y no da hallazgos de partida (control de que la base está bien).",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "subir",
+          "archivo": "contenido/oferta-limpia.xlsx",
+          "generar": null,
+          "oferente": "Acabados Borde SpA",
+          "rut": "76.512.340-2",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "partidas_leidas": 19,
+            "sin_hallazgos_tipo": [
+              "codigo_dudoso",
+              "omision",
+              "cantidad_baja",
+              "cantidad_alta",
+              "precio_fuera_de_rango"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "tres-versiones",
+      "grupo": "contenido",
+      "titulo": "El mismo oferente sube 3 versiones",
+      "deberia": "Cada subida es una versión nueva (1, 2, 3) y queda una sola cotización vigente.",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "subir",
+          "archivo": "contenido/oferta-limpia.xlsx",
+          "generar": null,
+          "oferente": "Acabados Borde SpA",
+          "rut": "76.512.340-2",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "version": 1
+          }
+        },
+        {
+          "accion": "subir",
+          "archivo": "contenido/oferta-limpia-v2.xlsx",
+          "generar": null,
+          "oferente": "Acabados Borde SpA",
+          "rut": "76.512.340-2",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "version": 2
+          }
+        },
+        {
+          "accion": "subir",
+          "archivo": "contenido/oferta-limpia-v3.xlsx",
+          "generar": null,
+          "oferente": "Acabados Borde SpA",
+          "rut": "76.512.340-2",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "version": 3,
+            "cotizaciones": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "rut-invalido",
+      "grupo": "contenido",
+      "titulo": "RUT con dígito verificador malo (76.512.340-0)",
+      "deberia": "O se rechaza con un mensaje en español, o se acepta marcando rut_valido=false.",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "subir",
+          "archivo": "contenido/oferta-limpia.xlsx",
+          "generar": null,
+          "oferente": "Acabados Borde SpA",
+          "rut": "76.512.340-0",
+          "esperado": {
+            "status": [
+              200,
+              400
+            ],
+            "rut_valido": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "oferente-sin-nombre",
+      "grupo": "contenido",
+      "titulo": "Sin nombre de oferente",
+      "deberia": "400 con «Falta el nombre del oferente».",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "subir",
+          "archivo": "contenido/oferta-limpia.xlsx",
+          "generar": null,
+          "oferente": "",
+          "rut": "76.512.340-2",
+          "esperado": {
+            "status": [
+              400
+            ],
+            "detalle_contiene": [
+              "oferente"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "oferente-solo-emojis",
+      "grupo": "contenido",
+      "titulo": "Oferente «🏗️🏗️» y RUT vacío",
+      "deberia": "Se acepta o se rechaza con mensaje claro; nunca 500.",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "subir",
+          "archivo": "contenido/oferta-limpia.xlsx",
+          "generar": null,
+          "oferente": "🏗️🏗️",
+          "rut": "",
+          "esperado": {
+            "status": [
+              200,
+              400
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "precio-negativo",
+      "grupo": "contenido",
+      "titulo": "Un P.U. negativo",
+      "deberia": "Se lee sin 500 y la partida con precio negativo sale marcada (hallazgo de precio fuera de rango): un precio negativo nunca es válido.",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "subir",
+          "archivo": "contenido/oferta-control.xlsx",
+          "generar": null,
+          "oferente": "Terminaciones Límite Ltda.",
+          "rut": "77.123.450-K",
+          "esperado": {
+            "status": [
+              200
+            ]
+          }
+        },
+        {
+          "accion": "subir",
+          "archivo": "contenido/oferta-control-2.xlsx",
+          "generar": null,
+          "oferente": "Revestimientos Tope SpA",
+          "rut": null,
+          "esperado": {
+            "status": [
+              200
+            ]
+          }
+        },
+        {
+          "accion": "subir",
+          "archivo": "contenido/precio-negativo.xlsx",
+          "generar": null,
+          "oferente": "Acabados Borde SpA",
+          "rut": "76.512.340-2",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "partidas_leidas": 19,
+            "hallazgo_en": [
+              "NB-TER-POR-060"
+            ],
+            "sin_hallazgos_otros": [
+              "cantidad_baja",
+              "cantidad_alta",
+              "omision",
+              "codigo_dudoso"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "precio-cero",
+      "grupo": "contenido",
+      "titulo": "Dos partidas con P.U. y total en cero",
+      "deberia": "Una partida en $0 es una partida no cotizada: debería salir hallazgo (omisión o precio) en las dos, nunca pasar como si estuviera incluida gratis.",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "subir",
+          "archivo": "contenido/oferta-control.xlsx",
+          "generar": null,
+          "oferente": "Terminaciones Límite Ltda.",
+          "rut": "77.123.450-K",
+          "esperado": {
+            "status": [
+              200
+            ]
+          }
+        },
+        {
+          "accion": "subir",
+          "archivo": "contenido/oferta-control-2.xlsx",
+          "generar": null,
+          "oferente": "Revestimientos Tope SpA",
+          "rut": null,
+          "esperado": {
+            "status": [
+              200
+            ]
+          }
+        },
+        {
+          "accion": "subir",
+          "archivo": "contenido/precio-cero.xlsx",
+          "generar": null,
+          "oferente": "Acabados Borde SpA",
+          "rut": "76.512.340-2",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "hallazgo_en": [
+              "NB-TER-ENL-001",
+              "NB-TER-BAR-001"
+            ],
+            "sin_hallazgos_otros": [
+              "cantidad_baja",
+              "cantidad_alta",
+              "omision",
+              "codigo_dudoso"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "pu-por-cantidad-no-cuadra",
+      "grupo": "contenido",
+      "titulo": "Tres líneas donde cantidad × P.U. ≠ total",
+      "deberia": "Se lee y avisa que cantidad × P.U. no da el total escrito.",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "subir",
+          "archivo": "contenido/pu-por-cantidad-no-cuadra.xlsx",
+          "generar": null,
+          "oferente": "Acabados Borde SpA",
+          "rut": "76.512.340-2",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "partidas_leidas": 19,
+            "avisos_contiene": [
+              "cantidad × P.U."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "precio-10x",
+      "grupo": "contenido",
+      "titulo": "Un P.U. 10× arriba y otro 10× abajo",
+      "deberia": "Las dos partidas salen con hallazgo de precio fuera de rango.",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "subir",
+          "archivo": "contenido/oferta-control.xlsx",
+          "generar": null,
+          "oferente": "Terminaciones Límite Ltda.",
+          "rut": "77.123.450-K",
+          "esperado": {
+            "status": [
+              200
+            ]
+          }
+        },
+        {
+          "accion": "subir",
+          "archivo": "contenido/oferta-control-2.xlsx",
+          "generar": null,
+          "oferente": "Revestimientos Tope SpA",
+          "rut": null,
+          "esperado": {
+            "status": [
+              200
+            ]
+          }
+        },
+        {
+          "accion": "subir",
+          "archivo": "contenido/precio-10x.xlsx",
+          "generar": null,
+          "oferente": "Acabados Borde SpA",
+          "rut": "76.512.340-2",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "hallazgos_tipo": [
+              [
+                "precio_fuera_de_rango",
+                "NB-TER-VEN-001"
+              ],
+              [
+                "precio_fuera_de_rango",
+                "NB-TER-CFA-001"
+              ]
+            ],
+            "sin_hallazgos_otros": [
+              "cantidad_baja",
+              "cantidad_alta",
+              "omision",
+              "codigo_dudoso"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "partida-duplicada",
+      "grupo": "contenido",
+      "titulo": "La misma partida escrita dos veces",
+      "deberia": "Se lee sin 500 y la partida duplicada queda marcada (cantidad del doble o aviso); no se suma en silencio.",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "subir",
+          "archivo": "contenido/oferta-control.xlsx",
+          "generar": null,
+          "oferente": "Terminaciones Límite Ltda.",
+          "rut": "77.123.450-K",
+          "esperado": {
+            "status": [
+              200
+            ]
+          }
+        },
+        {
+          "accion": "subir",
+          "archivo": "contenido/oferta-control-2.xlsx",
+          "generar": null,
+          "oferente": "Revestimientos Tope SpA",
+          "rut": null,
+          "esperado": {
+            "status": [
+              200
+            ]
+          }
+        },
+        {
+          "accion": "subir",
+          "archivo": "contenido/partida-duplicada.xlsx",
+          "generar": null,
+          "oferente": "Acabados Borde SpA",
+          "rut": "76.512.340-2",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "hallazgo_en": [
+              "NB-TER-PFL-001"
+            ],
+            "sin_hallazgos_otros": [
+              "cantidad_baja",
+              "cantidad_alta",
+              "omision",
+              "codigo_dudoso"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "unidades-mezcladas",
+      "grupo": "contenido",
+      "titulo": "Unidades escritas de varias formas (m², mt2, mt, metro lineal, u, c/u)",
+      "deberia": "Son las mismas unidades del itemizado: ni código dudoso ni hallazgo de cantidad.",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "subir",
+          "archivo": "contenido/oferta-control.xlsx",
+          "generar": null,
+          "oferente": "Terminaciones Límite Ltda.",
+          "rut": "77.123.450-K",
+          "esperado": {
+            "status": [
+              200
+            ]
+          }
+        },
+        {
+          "accion": "subir",
+          "archivo": "contenido/oferta-control-2.xlsx",
+          "generar": null,
+          "oferente": "Revestimientos Tope SpA",
+          "rut": null,
+          "esperado": {
+            "status": [
+              200
+            ]
+          }
+        },
+        {
+          "accion": "subir",
+          "archivo": "contenido/unidades-mezcladas.xlsx",
+          "generar": null,
+          "oferente": "Acabados Borde SpA",
+          "rut": "76.512.340-2",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "partidas_leidas": 19,
+            "sin_hallazgos_tipo": [
+              "codigo_dudoso",
+              "cantidad_baja",
+              "cantidad_alta"
+            ],
+            "sin_hallazgos_otros": [
+              "cantidad_baja",
+              "cantidad_alta",
+              "omision",
+              "codigo_dudoso"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "cantidades-decimales-absurdos",
+      "grupo": "contenido",
+      "titulo": "Cantidades con 7 decimales y una casi cero",
+      "deberia": "Los decimales de más no generan hallazgos; la cantidad 0,000001 sí da cantidad baja en su partida.",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "subir",
+          "archivo": "contenido/oferta-control.xlsx",
+          "generar": null,
+          "oferente": "Terminaciones Límite Ltda.",
+          "rut": "77.123.450-K",
+          "esperado": {
+            "status": [
+              200
+            ]
+          }
+        },
+        {
+          "accion": "subir",
+          "archivo": "contenido/oferta-control-2.xlsx",
+          "generar": null,
+          "oferente": "Revestimientos Tope SpA",
+          "rut": null,
+          "esperado": {
+            "status": [
+              200
+            ]
+          }
+        },
+        {
+          "accion": "subir",
+          "archivo": "contenido/cantidades-decimales-absurdos.xlsx",
+          "generar": null,
+          "oferente": "Acabados Borde SpA",
+          "rut": "76.512.340-2",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "hallazgos_tipo": [
+              [
+                "cantidad_baja",
+                "NB-TER-PAC-001"
+              ]
+            ],
+            "sin_hallazgos_tipo": [
+              "cantidad_alta",
+              "codigo_dudoso"
+            ],
+            "sin_hallazgos_otros": [
+              "cantidad_baja",
+              "cantidad_alta",
+              "omision",
+              "codigo_dudoso"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "mayusculas-sin-tildes",
+      "grupo": "contenido",
+      "titulo": "Descripciones EN MAYÚSCULAS SIN TILDES",
+      "deberia": "Se reconocen igual: ningún código dudoso.",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "subir",
+          "archivo": "contenido/mayusculas-sin-tildes.xlsx",
+          "generar": null,
+          "oferente": "Acabados Borde SpA",
+          "rut": "76.512.340-2",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "partidas_leidas": 19,
+            "sin_hallazgos_tipo": [
+              "codigo_dudoso"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "partidas-extra",
+      "grupo": "contenido",
+      "titulo": "Tres partidas que no están en el itemizado",
+      "deberia": "Las extras quedan como código dudoso (no se pegan a una partida del itemizado).",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "subir",
+          "archivo": "contenido/partidas-extra.xlsx",
+          "generar": null,
+          "oferente": "Acabados Borde SpA",
+          "rut": "76.512.340-2",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "partidas_leidas": 22,
+            "hallazgos_tipo": [
+              [
+                "codigo_dudoso",
+                null
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "cotiza-1-de-19",
+      "grupo": "contenido",
+      "titulo": "Cotiza solo 1 de las 19 partidas",
+      "deberia": "Se lee y salen 18 omisiones.",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "subir",
+          "archivo": "contenido/cotiza-1-de-19.xlsx",
+          "generar": null,
+          "oferente": "Acabados Borde SpA",
+          "rut": "76.512.340-2",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "partidas_leidas": 1,
+            "omisiones_min": 18
+          }
+        }
+      ]
+    },
+    {
+      "id": "oferta-usd",
+      "grupo": "contenido",
+      "titulo": "Oferta en dólares (USD)",
+      "deberia": "NextBrick no convierte dólares: debería avisar la moneda (hallazgo de moneda) o rechazar con un mensaje claro; nunca leer los dólares como pesos.",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "subir",
+          "archivo": "contenido/oferta-usd.xlsx",
+          "generar": null,
+          "oferente": "Acabados Borde SpA",
+          "rut": "76.512.340-2",
+          "esperado": {
+            "status": [
+              200,
+              422
+            ],
+            "hallazgos_tipo": [
+              [
+                "iva_o_moneda",
+                null
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "oferta-uf-otra-fecha",
+      "grupo": "contenido",
+      "titulo": "Oferta en UF con la UF de otra fecha (mar-2025)",
+      "deberia": "Se detecta UF y se pasa a pesos (hallazgo iva_o_moneda). El neto debería usar la UF del día de la oferta o avisar la diferencia; se registra cuál usó.",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "subir",
+          "archivo": "contenido/oferta-uf-otra-fecha.xlsx",
+          "generar": null,
+          "oferente": "Acabados Borde SpA",
+          "rut": "76.512.340-2",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "partidas_leidas": 19,
+            "hallazgos_tipo": [
+              [
+                "iva_o_moneda",
+                null
+              ]
+            ],
+            "neto_clp": 2531760099
+          }
+        }
+      ]
+    },
+    {
+      "id": "montos-con-texto",
+      "grupo": "contenido",
+      "titulo": "Montos escritos «$ 1.234.567.-» y «1,2 MM»",
+      "deberia": "Se leen los 19 montos; «1,2 MM» son 1.200.000 pesos.",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "subir",
+          "archivo": "contenido/montos-con-texto.csv",
+          "generar": null,
+          "oferente": "Acabados Borde SpA",
+          "rut": "76.512.340-2",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "partidas_leidas": 19,
+            "neto_clp": 2344387116
+          }
+        }
+      ]
+    },
+    {
+      "id": "validez-vencida",
+      "grupo": "contenido",
+      "titulo": "Validez de la oferta con fecha pasada (30-06-2025)",
+      "deberia": "Sale el hallazgo de validez corta (la oferta ya venció).",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "subir",
+          "archivo": "contenido/validez-vencida.xlsx",
+          "generar": null,
+          "oferente": "Acabados Borde SpA",
+          "rut": "76.512.340-2",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "hallazgos_tipo": [
+              [
+                "validez_corta",
+                null
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "anticipo-100-contradictorio",
+      "grupo": "contenido",
+      "titulo": "Anticipo 100 % y, más abajo, «sin anticipo»",
+      "deberia": "Sale el hallazgo de anticipo alto; la contradicción no rompe la lectura.",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "subir",
+          "archivo": "contenido/anticipo-100-contradictorio.xlsx",
+          "generar": null,
+          "oferente": "Acabados Borde SpA",
+          "rut": "76.512.340-2",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "hallazgos_tipo": [
+              [
+                "anticipo_alto",
+                null
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "correo-sin-adjuntos",
+      "grupo": "correo",
+      "titulo": "Correo sin adjuntos",
+      "deberia": "Queda en la bandeja como sin_adjunto.",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "correo",
+          "archivo": "correo/sin-adjuntos.json",
+          "generar": null,
+          "esperado": {
+            "status": [
+              200
+            ],
+            "estado_correo": "sin_adjunto"
+          }
+        }
+      ]
+    },
+    {
+      "id": "correo-adjunto-no-soportado",
+      "grupo": "correo",
+      "titulo": "Solo trae un .docx y una firma .png",
+      "deberia": "sin_adjunto, con los dos adjuntos anotados como omitidos.",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "correo",
+          "archivo": "correo/adjunto-no-soportado.json",
+          "generar": null,
+          "esperado": {
+            "status": [
+              200
+            ],
+            "estado_correo": "sin_adjunto"
+          }
+        }
+      ]
+    },
+    {
+      "id": "correo-codigo-inexistente",
+      "grupo": "correo",
+      "titulo": "Asunto con [NB:no-existe-999]",
+      "deberia": "sin_licitacion, con un motivo que nombra el código.",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "correo",
+          "archivo": "correo/codigo-inexistente.json",
+          "generar": null,
+          "esperado": {
+            "status": [
+              200
+            ],
+            "estado_correo": "sin_licitacion",
+            "detalle_contiene": [
+              "no-existe-999"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "correo-dos-codigos",
+      "grupo": "correo",
+      "titulo": "Asunto con dos códigos de licitación",
+      "deberia": "Es ambiguo: debería quedar en la bandeja (sin_licitacion) para que una persona elija, no cargarse en la primera en silencio.",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "correo",
+          "archivo": "correo/dos-codigos.json",
+          "generar": null,
+          "esperado": {
+            "status": [
+              200
+            ],
+            "estado_correo": "sin_licitacion"
+          }
+        }
+      ]
+    },
+    {
+      "id": "correo-asunto-emojis",
+      "grupo": "correo",
+      "titulo": "Asunto con emojis y tildes",
+      "deberia": "Se rutea y procesa igual.",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "correo",
+          "archivo": "correo/asunto-emojis.json",
+          "generar": null,
+          "esperado": {
+            "status": [
+              200
+            ],
+            "estado_correo": "procesado",
+            "adjuntos_cargados": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "correo-remitente-mayusculas",
+      "grupo": "correo",
+      "titulo": "Remitente en MAYÚSCULAS y sin nombre",
+      "deberia": "Calza con el invitado por su correo (sin importar mayúsculas).",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "correo",
+          "archivo": "correo/remitente-mayusculas.json",
+          "generar": null,
+          "esperado": {
+            "status": [
+              200
+            ],
+            "estado_correo": "procesado",
+            "adjuntos_cargados": 1,
+            "oferente": "Terminaciones Límite Ltda."
+          }
+        }
+      ]
+    },
+    {
+      "id": "correo-adjunto-nombre-raro",
+      "grupo": "correo",
+      "titulo": "Adjunto con nombre de 250 caracteres, emoji, barras y tildes",
+      "deberia": "El nombre se sanea y el adjunto se carga.",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "correo",
+          "archivo": "correo/adjunto-nombre-raro.json",
+          "generar": null,
+          "esperado": {
+            "status": [
+              200
+            ],
+            "estado_correo": "procesado",
+            "adjuntos_cargados": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "correo-repetido",
+      "grupo": "correo",
+      "titulo": "El mismo correo (mismo Message-ID) llega dos veces",
+      "deberia": "El segundo responde duplicado=true y no carga otra versión.",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "correo",
+          "archivo": "correo/repetido.json",
+          "generar": null,
+          "esperado": {
+            "status": [
+              200
+            ],
+            "estado_correo": "procesado",
+            "adjuntos_cargados": 1
+          }
+        },
+        {
+          "accion": "correo",
+          "archivo": "correo/repetido.json",
+          "generar": null,
+          "esperado": {
+            "status": [
+              200
+            ],
+            "duplicado": true,
+            "version_vigente": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "correo-base64-invalido",
+      "grupo": "correo",
+      "titulo": "Adjunto .xlsx con base64 roto",
+      "deberia": "Queda como error con motivo; nunca 500 ni 503.",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "correo",
+          "archivo": "correo/base64-invalido.json",
+          "generar": null,
+          "esperado": {
+            "status": [
+              200
+            ],
+            "estado_correo": "error"
+          }
+        }
+      ]
+    },
+    {
+      "id": "correo-cinco-adjuntos",
+      "grupo": "correo",
+      "titulo": "Una oferta partida en 5 adjuntos (uno por grupo de partidas)",
+      "deberia": "Los 5 se cargan y la oferta queda con las 19 partidas (o al menos un aviso); no debería quedarse solo con el último archivo y marcar 15 omisiones.",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "correo",
+          "archivo": "correo/cinco-adjuntos.json",
+          "generar": null,
+          "esperado": {
+            "status": [
+              200
+            ],
+            "estado_correo": "procesado",
+            "adjuntos_cargados": 5,
+            "sin_hallazgos_tipo": [
+              "omision"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "correo-cloudmailin-codigo-en-direccion",
+      "grupo": "correo",
+      "titulo": "CloudMailin: código en la dirección (cotizaciones+<id>@) y `to` como lista",
+      "deberia": "Se rutea por la dirección del sobre y se procesa.",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "correo",
+          "archivo": "correo/cloudmailin-direccion.json",
+          "generar": null,
+          "esperado": {
+            "status": [
+              200
+            ],
+            "estado_correo": "procesado",
+            "adjuntos_cargados": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "correo-sobre-512kb",
+      "grupo": "correo",
+      "titulo": "Correo de ~600 KB (sobre el tope de CloudMailin gratis)",
+      "deberia": "CloudMailin gratis lo rechaza antes de llegar (512 KB): este caso solo prueba que el backend, si le llega, lo procesa. Se arma en la corrida (no se versiona).",
+      "base": true,
+      "rapido": false,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "correo",
+          "archivo": null,
+          "generar": {
+            "tipo": "correo_relleno",
+            "base": "correo/oferta-limpia.csv",
+            "bytes": 600000
+          },
+          "esperado": {
+            "status": [
+              200
+            ],
+            "estado_correo": "procesado",
+            "adjuntos_cargados": 1,
+            "max_s": 15
+          }
+        }
+      ]
+    },
+    {
+      "id": "pdf-escaneado",
+      "grupo": "archivos",
+      "titulo": "PDF escaneado (solo imagen, sin texto)",
+      "deberia": "Sin modelo no hay cómo leerlo: 422 que pide el Excel o un PDF con texto.",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "subir",
+          "archivo": "archivos/pdf-escaneado.pdf",
+          "generar": null,
+          "oferente": "Acabados Borde SpA",
+          "rut": "76.512.340-2",
+          "esperado": {
+            "status": [
+              422
+            ],
+            "detalle_contiene": [
+              "Excel"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "pdf-tabla-en-tres-paginas",
+      "grupo": "archivos",
+      "titulo": "PDF de 3 páginas con la tabla partida",
+      "deberia": "Se leen las 19 partidas aunque la tabla siga en otras páginas (la 3 sin encabezado).",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "subir",
+          "archivo": "archivos/pdf-tabla-en-tres-paginas.pdf",
+          "generar": null,
+          "oferente": "Acabados Borde SpA",
+          "rut": "76.512.340-2",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "partidas_leidas": 19,
+            "sin_hallazgos_tipo": [
+              "codigo_dudoso"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "excel-con-contrasena",
+      "grupo": "archivos",
+      "titulo": "Excel protegido con contraseña",
+      "deberia": "400 que diga que el Excel tiene contraseña y hay que quitarla.",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "subir",
+          "archivo": "archivos/excel-con-contrasena.xlsx",
+          "generar": null,
+          "oferente": "Acabados Borde SpA",
+          "rut": "76.512.340-2",
+          "esperado": {
+            "status": [
+              400
+            ],
+            "detalle_contiene": [
+              "contraseña"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "excel-combinadas-encabezado-fila-7",
+      "grupo": "archivos",
+      "titulo": "Excel con celdas combinadas y encabezado de dos niveles en la fila 7",
+      "deberia": "Encuentra el encabezado en la fila 7 («Precio» combinado sobre Unitario y Total) y lee las 19 partidas.",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "subir",
+          "archivo": "archivos/excel-combinadas-encabezado-fila-7.xlsx",
+          "generar": null,
+          "oferente": "Acabados Borde SpA",
+          "rut": "76.512.340-2",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "partidas_leidas": 19,
+            "sin_hallazgos_tipo": [
+              "codigo_dudoso"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "excel-buena-en-tercera-hoja",
+      "grupo": "archivos",
+      "titulo": "Excel de 3 hojas: la tabla está en la tercera",
+      "deberia": "Ignora Portada y Resumen y lee la hoja Detalle.",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "subir",
+          "archivo": "archivos/excel-buena-en-tercera-hoja.xlsx",
+          "generar": null,
+          "oferente": "Acabados Borde SpA",
+          "rut": "76.512.340-2",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "partidas_leidas": 19,
+            "sin_hallazgos_tipo": [
+              "codigo_dudoso"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "excel-antiguo-xls",
+      "grupo": "archivos",
+      "titulo": "Excel 97-2003 (.xls)",
+      "deberia": "400 en español que pida guardarlo como .xlsx.",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "subir",
+          "archivo": "archivos/excel-antiguo.xls",
+          "generar": null,
+          "oferente": "Acabados Borde SpA",
+          "rut": "76.512.340-2",
+          "esperado": {
+            "status": [
+              400
+            ],
+            "detalle_contiene": [
+              "xls"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "csv-latin1",
+      "grupo": "archivos",
+      "titulo": "CSV en latin-1 (Excel de Windows)",
+      "deberia": "Se lee igual que en UTF-8: tildes bien, sin códigos dudosos.",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "subir",
+          "archivo": "archivos/latin1.csv",
+          "generar": null,
+          "oferente": "Acabados Borde SpA",
+          "rut": "76.512.340-2",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "partidas_leidas": 19,
+            "sin_hallazgos_tipo": [
+              "codigo_dudoso"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "csv-bom",
+      "grupo": "archivos",
+      "titulo": "CSV UTF-8 con BOM",
+      "deberia": "El BOM no rompe el encabezado.",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "subir",
+          "archivo": "archivos/bom.csv",
+          "generar": null,
+          "oferente": "Acabados Borde SpA",
+          "rut": "76.512.340-2",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "partidas_leidas": 19,
+            "sin_hallazgos_tipo": [
+              "codigo_dudoso"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "csv-coma-decimal",
+      "grupo": "archivos",
+      "titulo": "CSV con «;» y coma decimal (1.234,56)",
+      "deberia": "Formato chileno: se lee entero.",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "subir",
+          "archivo": "archivos/coma-decimal-puntoycoma.csv",
+          "generar": null,
+          "oferente": "Acabados Borde SpA",
+          "rut": "76.512.340-2",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "partidas_leidas": 19,
+            "sin_hallazgos_tipo": [
+              "codigo_dudoso"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "csv-punto-decimal",
+      "grupo": "archivos",
+      "titulo": "CSV con «,» y punto decimal (1234.56)",
+      "deberia": "Formato de EE. UU.: «8970.00» son ocho mil novecientos setenta, no 897.000.",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "subir",
+          "archivo": "archivos/punto-decimal-coma.csv",
+          "generar": null,
+          "oferente": "Acabados Borde SpA",
+          "rut": "76.512.340-2",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "partidas_leidas": 19,
+            "sin_hallazgos_tipo": [
+              "codigo_dudoso"
+            ],
+            "neto_clp": 2344556123
+          }
+        }
+      ]
+    },
+    {
+      "id": "csv-filas-de-distinto-ancho",
+      "grupo": "archivos",
+      "titulo": "CSV sin relleno: el membrete tiene 1 columna y la tabla 6 (como lo exportan otras herramientas)",
+      "deberia": "Se detecta el «;» igual y se lee entero.",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "subir",
+          "archivo": "archivos/filas-de-distinto-ancho.csv",
+          "generar": null,
+          "oferente": "Acabados Borde SpA",
+          "rut": "76.512.340-2",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "partidas_leidas": 19,
+            "sin_hallazgos_tipo": [
+              "codigo_dudoso"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "csv-solo-encabezado",
+      "grupo": "archivos",
+      "titulo": "CSV con el encabezado y sin filas",
+      "deberia": "422: no hay tabla de precios.",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "subir",
+          "archivo": "archivos/solo-encabezado.csv",
+          "generar": null,
+          "oferente": "Acabados Borde SpA",
+          "rut": "76.512.340-2",
+          "esperado": {
+            "status": [
+              422
+            ],
+            "detalle_contiene": [
+              "tabla"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "archivo-vacio-xlsx",
+      "grupo": "archivos",
+      "titulo": "Archivo .xlsx de 0 bytes",
+      "deberia": "400 «El archivo viene vacío».",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "subir",
+          "archivo": "archivos/vacio.xlsx",
+          "generar": null,
+          "oferente": "Acabados Borde SpA",
+          "rut": "76.512.340-2",
+          "esperado": {
+            "status": [
+              400
+            ],
+            "detalle_contiene": [
+              "vacío"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "archivo-vacio-csv",
+      "grupo": "archivos",
+      "titulo": "Archivo .csv de 0 bytes",
+      "deberia": "400 «El archivo viene vacío».",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "subir",
+          "archivo": "archivos/vacio.csv",
+          "generar": null,
+          "oferente": "Acabados Borde SpA",
+          "rut": "76.512.340-2",
+          "esperado": {
+            "status": [
+              400
+            ],
+            "detalle_contiene": [
+              "vacío"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "pdf-renombrado-xlsx",
+      "grupo": "archivos",
+      "titulo": "PDF renombrado a .xlsx",
+      "deberia": "400 que diga que el contenido no es Excel.",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "subir",
+          "archivo": "archivos/pdf-renombrado.xlsx",
+          "generar": null,
+          "oferente": "Acabados Borde SpA",
+          "rut": "76.512.340-2",
+          "esperado": {
+            "status": [
+              400
+            ],
+            "detalle_contiene": [
+              "Excel"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "foto-jpg",
+      "grupo": "archivos",
+      "titulo": "Foto JPG de una cotización",
+      "deberia": "400 «Formato no admitido (.jpg)».",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "subir",
+          "archivo": "archivos/foto-cotizacion.jpg",
+          "generar": null,
+          "oferente": "Acabados Borde SpA",
+          "rut": "76.512.340-2",
+          "esperado": {
+            "status": [
+              400
+            ],
+            "detalle_contiene": [
+              "Formato no admitido"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "zip",
+      "grupo": "archivos",
+      "titulo": "ZIP con la cotización adentro",
+      "deberia": "400 «Formato no admitido (.zip)».",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "subir",
+          "archivo": "archivos/cotizacion.zip",
+          "generar": null,
+          "oferente": "Acabados Borde SpA",
+          "rut": "76.512.340-2",
+          "esperado": {
+            "status": [
+              400
+            ],
+            "detalle_contiene": [
+              "Formato no admitido"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "zip-renombrado-xlsx",
+      "grupo": "archivos",
+      "titulo": "ZIP (con un xlsx adentro) renombrado a .xlsx",
+      "deberia": "400: es un zip pero no un Excel.",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "subir",
+          "archivo": "archivos/zip-renombrado.xlsx",
+          "generar": null,
+          "oferente": "Acabados Borde SpA",
+          "rut": "76.512.340-2",
+          "esperado": {
+            "status": [
+              400
+            ],
+            "detalle_contiene": [
+              "Excel"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "escala-200-partidas-15-oferentes",
+      "grupo": "escala",
+      "titulo": "Licitación de 200 partidas con 15 oferentes",
+      "deberia": "Crea la licitación, carga las 15 ofertas (200 partidas cada una) y responde hallazgos, ranking, cuadro Excel e informe PDF en tiempos razonables.",
+      "base": false,
+      "rapido": false,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "catalogo",
+          "archivo": "escala/licitacion-200/catalogo-200.csv",
+          "esperado": {
+            "status": [
+              200
+            ]
+          }
+        },
+        {
+          "accion": "crear_licitacion",
+          "itemizado": "escala/licitacion-200/itemizado-200.csv",
+          "region": "13",
+          "nombre": "Licitación borde (ficticia)",
+          "esperado": {
+            "status": [
+              201
+            ],
+            "partidas": 200,
+            "max_s": 15
+          }
+        },
+        {
+          "accion": "subir",
+          "archivo": "escala/licitacion-200/oferente-01.csv",
+          "generar": null,
+          "oferente": "Oferente Escala 01 SpA",
+          "rut": "76.600.000-2",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "partidas_leidas": 200,
+            "max_s": 15
+          }
+        },
+        {
+          "accion": "subir",
+          "archivo": "escala/licitacion-200/oferente-02.csv",
+          "generar": null,
+          "oferente": "Oferente Escala 02 SpA",
+          "rut": "76.600.001-0",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "partidas_leidas": 200,
+            "max_s": 15
+          }
+        },
+        {
+          "accion": "subir",
+          "archivo": "escala/licitacion-200/oferente-03.csv",
+          "generar": null,
+          "oferente": "Oferente Escala 03 SpA",
+          "rut": "76.600.002-9",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "partidas_leidas": 200,
+            "max_s": 15
+          }
+        },
+        {
+          "accion": "subir",
+          "archivo": "escala/licitacion-200/oferente-04.csv",
+          "generar": null,
+          "oferente": "Oferente Escala 04 SpA",
+          "rut": "76.600.003-7",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "partidas_leidas": 200,
+            "max_s": 15
+          }
+        },
+        {
+          "accion": "subir",
+          "archivo": "escala/licitacion-200/oferente-05.csv",
+          "generar": null,
+          "oferente": "Oferente Escala 05 SpA",
+          "rut": "76.600.004-5",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "partidas_leidas": 200,
+            "max_s": 15
+          }
+        },
+        {
+          "accion": "subir",
+          "archivo": "escala/licitacion-200/oferente-06.csv",
+          "generar": null,
+          "oferente": "Oferente Escala 06 SpA",
+          "rut": "76.600.005-3",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "partidas_leidas": 200,
+            "max_s": 15
+          }
+        },
+        {
+          "accion": "subir",
+          "archivo": "escala/licitacion-200/oferente-07.csv",
+          "generar": null,
+          "oferente": "Oferente Escala 07 SpA",
+          "rut": "76.600.006-1",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "partidas_leidas": 200,
+            "max_s": 15
+          }
+        },
+        {
+          "accion": "subir",
+          "archivo": "escala/licitacion-200/oferente-08.csv",
+          "generar": null,
+          "oferente": "Oferente Escala 08 SpA",
+          "rut": "76.600.007-K",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "partidas_leidas": 200,
+            "max_s": 15
+          }
+        },
+        {
+          "accion": "subir",
+          "archivo": "escala/licitacion-200/oferente-09.csv",
+          "generar": null,
+          "oferente": "Oferente Escala 09 SpA",
+          "rut": "76.600.008-8",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "partidas_leidas": 200,
+            "max_s": 15
+          }
+        },
+        {
+          "accion": "subir",
+          "archivo": "escala/licitacion-200/oferente-10.csv",
+          "generar": null,
+          "oferente": "Oferente Escala 10 SpA",
+          "rut": "76.600.009-6",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "partidas_leidas": 200,
+            "max_s": 15
+          }
+        },
+        {
+          "accion": "subir",
+          "archivo": "escala/licitacion-200/oferente-11.csv",
+          "generar": null,
+          "oferente": "Oferente Escala 11 SpA",
+          "rut": "76.600.010-K",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "partidas_leidas": 200,
+            "max_s": 15
+          }
+        },
+        {
+          "accion": "subir",
+          "archivo": "escala/licitacion-200/oferente-12.csv",
+          "generar": null,
+          "oferente": "Oferente Escala 12 SpA",
+          "rut": "76.600.011-8",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "partidas_leidas": 200,
+            "max_s": 15
+          }
+        },
+        {
+          "accion": "subir",
+          "archivo": "escala/licitacion-200/oferente-13.csv",
+          "generar": null,
+          "oferente": "Oferente Escala 13 SpA",
+          "rut": "76.600.012-6",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "partidas_leidas": 200,
+            "max_s": 15
+          }
+        },
+        {
+          "accion": "subir",
+          "archivo": "escala/licitacion-200/oferente-14.csv",
+          "generar": null,
+          "oferente": "Oferente Escala 14 SpA",
+          "rut": "76.600.013-4",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "partidas_leidas": 200,
+            "max_s": 15
+          }
+        },
+        {
+          "accion": "subir",
+          "archivo": "escala/licitacion-200/oferente-15.csv",
+          "generar": null,
+          "oferente": "Oferente Escala 15 SpA",
+          "rut": "76.600.014-2",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "partidas_leidas": 200,
+            "max_s": 15
+          }
+        },
+        {
+          "accion": "leer",
+          "ruta": "hallazgos",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "max_s": 5
+          }
+        },
+        {
+          "accion": "leer",
+          "ruta": "ranking",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "max_s": 5
+          }
+        },
+        {
+          "accion": "leer",
+          "ruta": "cuadro.xlsx",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "max_s": 15
+          }
+        },
+        {
+          "accion": "leer",
+          "ruta": "informe.pdf",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "max_s": 15
+          }
+        }
+      ]
+    },
+    {
+      "id": "cotizacion-1000-filas",
+      "grupo": "escala",
+      "titulo": "Cotización de 1.000 filas (desglose por piso)",
+      "deberia": "Lee las 1.000 filas en un tiempo razonable. Cada fila es una partida del itemizado con «· Piso NN» al final: debería reconocerse (sin 1.000 códigos dudosos) y, como las cantidades suman lo del itemizado, sin hallazgos de cantidad ni omisiones.",
+      "base": true,
+      "rapido": false,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "subir",
+          "archivo": "escala/cotizacion-1000-filas.xlsx",
+          "generar": null,
+          "oferente": "Acabados Borde SpA",
+          "rut": "76.512.340-2",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "partidas_leidas": 1000,
+            "max_s": 20,
+            "sin_hallazgos_tipo": [
+              "cantidad_baja",
+              "cantidad_alta",
+              "omision",
+              "codigo_dudoso"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "tope-bajo-vercel",
+      "grupo": "escala",
+      "titulo": "CSV de 4,4 MB (bajo el tope de 4,5 MB de Vercel)",
+      "deberia": "Se lee: 19 partidas (el resto son notas).",
+      "base": true,
+      "rapido": false,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "subir",
+          "archivo": null,
+          "generar": {
+            "tipo": "relleno_csv",
+            "base": "correo/oferta-limpia.csv",
+            "bytes": 4400000
+          },
+          "oferente": "Acabados Borde SpA",
+          "rut": "76.512.340-2",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "partidas_leidas": 19,
+            "max_s": 20
+          }
+        }
+      ]
+    },
+    {
+      "id": "tope-entre-vercel-y-backend",
+      "grupo": "escala",
+      "titulo": "CSV de 4,6 MB (sobre Vercel, bajo los 5 MB del backend)",
+      "deberia": "En producción Vercel corta todo cuerpo sobre 4,5 MB con su propio 413 en inglés (FUNCTION_PAYLOAD_TOO_LARGE) antes de llegar al backend, que acepta hasta 5 MB: entre 4,5 y 5 MB el usuario ve el error de Vercel. Debería: el front avisar antes de subir y el backend alinear su tope bajo 4,5 MB. En memoria responde 200 (documenta la brecha).",
+      "base": true,
+      "rapido": false,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "subir",
+          "archivo": null,
+          "generar": {
+            "tipo": "relleno_csv",
+            "base": "correo/oferta-limpia.csv",
+            "bytes": 4600000
+          },
+          "oferente": "Acabados Borde SpA",
+          "rut": "76.512.340-2",
+          "esperado": {
+            "status": [
+              413
+            ],
+            "detalle_contiene": [
+              "MB"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "tope-sobre-backend",
+      "grupo": "escala",
+      "titulo": "CSV de 5 MB + 1 byte",
+      "deberia": "413 «El archivo pesa más de 5 MB».",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "subir",
+          "archivo": null,
+          "generar": {
+            "tipo": "relleno_csv",
+            "base": "correo/oferta-limpia.csv",
+            "bytes": 5242881
+          },
+          "oferente": "Acabados Borde SpA",
+          "rut": "76.512.340-2",
+          "esperado": {
+            "status": [
+              413
+            ],
+            "detalle_contiene": [
+              "MB"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "itemizado-codigos-repetidos",
+      "grupo": "licitacion",
+      "titulo": "Itemizado con un código repetido",
+      "deberia": "Se crea, pero el código repetido queda marcado como dudoso (o se rechaza con mensaje claro); nunca se pisa una partida con la otra en silencio.",
+      "base": false,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "crear_licitacion",
+          "itemizado": "licitacion/itemizado-codigos-repetidos.csv",
+          "region": "13",
+          "nombre": "Licitación borde (ficticia)",
+          "esperado": {
+            "status": [
+              201,
+              422
+            ],
+            "partidas_dudosas_min": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "itemizado-vacio",
+      "grupo": "licitacion",
+      "titulo": "Itemizado solo con encabezado",
+      "deberia": "422 en español: no trae partidas.",
+      "base": false,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "crear_licitacion",
+          "itemizado": "licitacion/itemizado-vacio.csv",
+          "region": "13",
+          "nombre": "Licitación borde (ficticia)",
+          "esperado": {
+            "status": [
+              422
+            ],
+            "detalle_contiene": [
+              "itemizado"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "presupuesto-partidas-fuera",
+      "grupo": "licitacion",
+      "titulo": "Presupuesto con 2 partidas fuera del itemizado",
+      "deberia": "Carga las 19 y lista las 2 ignoradas.",
+      "base": true,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "presupuesto",
+          "archivo": "licitacion/presupuesto-con-partidas-fuera.csv",
+          "esperado": {
+            "status": [
+              200
+            ],
+            "ignoradas": [
+              "Partida que no está en el itemizado",
+              "Otra partida fuera del itemizado"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "region-inexistente",
+      "grupo": "licitacion",
+      "titulo": "Región «17»",
+      "deberia": "400 «La región debe ser un código entre 01 y 16».",
+      "base": false,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "crear_licitacion",
+          "itemizado": "base/itemizado.csv",
+          "region": "17",
+          "nombre": "Licitación borde (ficticia)",
+          "esperado": {
+            "status": [
+              400
+            ],
+            "detalle_contiene": [
+              "región"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "region-texto",
+      "grupo": "licitacion",
+      "titulo": "Región escrita «Región de Ñuble»",
+      "deberia": "400 con el mismo mensaje (o se acepta si se reconoce el nombre: 16).",
+      "base": false,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "crear_licitacion",
+          "itemizado": "base/itemizado.csv",
+          "region": "Región de Ñuble",
+          "nombre": "Licitación borde (ficticia)",
+          "esperado": {
+            "status": [
+              201,
+              400
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "nombre-licitacion-vacio",
+      "grupo": "licitacion",
+      "titulo": "Nombre de licitación de 1 carácter",
+      "deberia": "400 que pida entre 3 y 120 caracteres.",
+      "base": false,
+      "rapido": true,
+      "nota": null,
+      "pasos": [
+        {
+          "accion": "crear_licitacion",
+          "itemizado": "base/itemizado.csv",
+          "region": "13",
+          "nombre": "x",
+          "esperado": {
+            "status": [
+              400,
+              413,
+              415,
+              422
+            ],
+            "detalle_contiene": [
+              "nombre"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
