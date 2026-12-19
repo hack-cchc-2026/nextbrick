@@ -1,0 +1,82 @@
+{
+  "id_licitacion": "1260687-19-LE24",
+  "nombre": "SERVICIO DE REPARACIONES CESFAM POZO ALMONTE PMI",
+  "organismo": "CORP MUNICIPAL DE DESARROLLO SOCIAL DE POZO ALMONTE",
+  "unidad_compra": "ADQUISICIONES SALUD",
+  "comuna": "Pozo Almonte",
+  "region": "Región de Tarapacá",
+  "region_codigo": "01",
+  "tipo": "LE",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2024-11-04",
+  "fecha_cierre": "2024-11-14",
+  "fecha_adjudicacion": "2024-12-05",
+  "monto_estimado_total": 7679362.0,
+  "monto_estimado_visible": true,
+  "numero_oferentes_declarado": "3",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=1260687-19-LE24",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2024-11.zip",
+  "archivo_mensual": "lic_2024-11.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "terminaciones",
+  "numero_en_kit": 41,
+  "lineas": 12,
+  "ofertas": [
+    {
+      "archivo": "cot-1-constructora-aspez-spa.xlsx",
+      "oferente": "CONSTRUCTORA ASPEZ SPA",
+      "rut": "77.996.725-5",
+      "anonimizado": false,
+      "fecha_envio": "2024-11-14",
+      "nombre_oferta": "SERVICIO DE REPARACIONES CESFAM POZO ALMONTE PMI",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 11,
+      "lineas_licitacion": 12,
+      "total_ofertado": 6445000.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-2-jmc-construcciones-y-servici.csv",
+      "oferente": "JMC CONSTRUCCIONES Y SERVICIOS SPA",
+      "rut": "77.436.513-3",
+      "anonimizado": false,
+      "fecha_envio": "2024-11-12",
+      "nombre_oferta": "SERVICIO DE REPARACIONES CESFAM POZO ALMONTE",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 11,
+      "lineas_licitacion": 12,
+      "total_ofertado": 5400000.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "9",
+        "10",
+        "11",
+        "12"
+      ]
+    },
+    {
+      "archivo": "cot-3-sociedad-de-inversiones-dihe.xlsx",
+      "oferente": "SOCIEDAD DE INVERSIONES DIHER SPA",
+      "rut": "77.324.269-0",
+      "anonimizado": false,
+      "fecha_envio": "2024-11-14",
+      "nombre_oferta": "Servicio de reparaciones menores CESFAM Pozo Almonte Programa PMI",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 12,
+      "lineas_licitacion": 12,
+      "total_ofertado": 6820995.0,
+      "lineas_adjudicadas": []
+    }
+  ],
+  "adjudicados": [
+    "JMC CONSTRUCCIONES Y SERVICIOS SPA"
+  ],
+  "oferentes_anonimizados": 0
+}

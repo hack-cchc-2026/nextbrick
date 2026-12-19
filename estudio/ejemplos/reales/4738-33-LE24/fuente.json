@@ -1,0 +1,71 @@
+{
+  "id_licitacion": "4738-33-LE24",
+  "nombre": "ADQUISICIÓN Y REPOSICIÓN DE VENTANAS PARA LAS DEPENDENCIAS DEL CESFAM DE CODEGUA",
+  "organismo": "I MUNICIPALIDAD DE CODEGUA",
+  "unidad_compra": "Salud",
+  "comuna": "Codegua",
+  "region": "Región del Libertador General Bernardo O´Higgins",
+  "region_codigo": "06",
+  "tipo": "LE",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2024-11-12",
+  "fecha_cierre": "2024-11-18",
+  "fecha_adjudicacion": "2024-12-13",
+  "monto_estimado_total": 10000000.0,
+  "monto_estimado_visible": true,
+  "numero_oferentes_declarado": "2",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=4738-33-LE24",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2024-11.zip",
+  "archivo_mensual": "lic_2024-11.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "terminaciones",
+  "numero_en_kit": 45,
+  "lineas": 13,
+  "ofertas": [
+    {
+      "archivo": "cot-1-cristaltec-spa.xlsx",
+      "oferente": "CRISTALTEC SPA",
+      "rut": "77.013.712-8",
+      "anonimizado": false,
+      "fecha_envio": "2024-11-18",
+      "nombre_oferta": "Ventanas para CESFAM de Codegua",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 13,
+      "lineas_licitacion": 13,
+      "total_ofertado": 7980000.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-2-fabricacion-e-instalacion-de.csv",
+      "oferente": "FABRICACION E INSTALACION DE CRISTALES DECODIS CRISTALES LIMITADA",
+      "rut": "76.733.276-9",
+      "anonimizado": false,
+      "fecha_envio": "2024-11-18",
+      "nombre_oferta": "ADQUISICIÓN Y REPOSICIÓN DE VENTANAS PARA LAS DEPENDENCIAS DEL CESFAM DE CODEGUA",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 13,
+      "lineas_licitacion": 13,
+      "total_ofertado": 8240000.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13"
+      ]
+    }
+  ],
+  "adjudicados": [
+    "FABRICACION E INSTALACION DE CRISTALES DECODIS CRISTALES LIMITADA"
+  ],
+  "oferentes_anonimizados": 0
+}

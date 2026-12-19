@@ -1,0 +1,107 @@
+{
+  "id_licitacion": "557639-44-LE25",
+  "nombre": "MANTENCIÓN DE CUBIERTAS PARA EST. EDUCACIONALES",
+  "organismo": "CORP MUNICIPAL DE SERVICIOS PUBLICOS TRASPASADOS DE RANCAGUA",
+  "unidad_compra": "CORMUN RANCAGUA - ADMINISTRACIÓN CENTRAL",
+  "comuna": "Rancagua",
+  "region": "Región del Libertador General Bernardo O´Higgins",
+  "region_codigo": "06",
+  "tipo": "LE",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2025-05-30",
+  "fecha_cierre": "2025-06-16",
+  "fecha_adjudicacion": "2025-07-04",
+  "monto_estimado_total": 68433472.0,
+  "monto_estimado_visible": true,
+  "numero_oferentes_declarado": "5",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=557639-44-LE25",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2025-5.zip",
+  "archivo_mensual": "lic_2025-5.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "terminaciones",
+  "numero_en_kit": 53,
+  "lineas": 6,
+  "ofertas": [
+    {
+      "archivo": "cot-1-comercial-e-inversiones-jana.xlsx",
+      "oferente": "COMERCIAL E INVERSIONES JAÑA SPA",
+      "rut": "77.064.942-0",
+      "anonimizado": false,
+      "fecha_envio": "2025-06-16",
+      "nombre_oferta": "MANTENCIÓN DE CUBIERTAS PARA EST. EDUCACIONALES",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 6,
+      "lineas_licitacion": 6,
+      "total_ofertado": 66402268.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-2-empresa-individual-1.csv",
+      "oferente": "Empresa individual 1",
+      "rut": "XX.XXX.XXX-X",
+      "anonimizado": true,
+      "fecha_envio": "2025-06-16",
+      "nombre_oferta": "[texto del oferente omitido: oferente anonimizado]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 1,
+      "lineas_licitacion": 6,
+      "total_ofertado": 14194337.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-3-mt-servicios-spa.xlsx",
+      "oferente": "MT SERVICIOS SPA",
+      "rut": "77.353.029-7",
+      "anonimizado": false,
+      "fecha_envio": "2025-06-15",
+      "nombre_oferta": "Proyecto Mantención de cubiertas para establecimientos educacionales de la Corporación Municipa de Rancagua",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 6,
+      "lineas_licitacion": 6,
+      "total_ofertado": 57337963.0,
+      "lineas_adjudicadas": [
+        "4",
+        "5"
+      ]
+    },
+    {
+      "archivo": "cot-4-n-n-servicios-industrial-spa.csv",
+      "oferente": "N&N SERVICIOS INDUSTRIAL SPA",
+      "rut": "78.165.608-9",
+      "anonimizado": false,
+      "fecha_envio": "2025-06-16",
+      "nombre_oferta": "PROYECTO MANTENCION DE CUBIERTAS PARA ESTABLECIMIENTOS EDUCACIONEALES DE LA CORPORACION MUNICIPAL DE RANCAGUA",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 6,
+      "lineas_licitacion": 6,
+      "total_ofertado": 48445954.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    {
+      "archivo": "cot-5-oferente-persona-natural-1.xlsx",
+      "oferente": "Oferente persona natural 1",
+      "rut": "XX.XXX.XXX-X",
+      "anonimizado": true,
+      "fecha_envio": "2025-06-16",
+      "nombre_oferta": "[texto del oferente omitido: oferente anonimizado]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 6,
+      "lineas_licitacion": 6,
+      "total_ofertado": 54764072.0,
+      "lineas_adjudicadas": [
+        "6"
+      ]
+    }
+  ],
+  "adjudicados": [
+    "MT SERVICIOS SPA",
+    "N&N SERVICIOS INDUSTRIAL SPA",
+    "Oferente persona natural 1"
+  ],
+  "oferentes_anonimizados": 2
+}

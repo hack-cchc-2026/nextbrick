@@ -1,0 +1,73 @@
+{
+  "id_licitacion": "2710-61-LE25",
+  "nombre": "MANTENCIÓN PREVENTIVA Y REPARATIVA TECHUMBRES APS",
+  "organismo": "MUNICIPALIDAD DE OVALLE",
+  "unidad_compra": "Depto. de Salud e Higiene Ambiental",
+  "comuna": "Ovalle",
+  "region": "Región de Coquimbo",
+  "region_codigo": "04",
+  "tipo": "LE",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2025-06-26",
+  "fecha_cierre": "2025-07-07",
+  "fecha_adjudicacion": "2025-09-02",
+  "monto_estimado_total": 41307553.0,
+  "monto_estimado_visible": true,
+  "numero_oferentes_declarado": "3",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=2710-61-LE25",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2025-6.zip",
+  "archivo_mensual": "lic_2025-6.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "terminaciones",
+  "numero_en_kit": 54,
+  "lineas": 6,
+  "ofertas": [
+    {
+      "archivo": "cot-1-constructora-garcia-asociado.xlsx",
+      "oferente": "CONSTRUCTORA GARCÍA ASOCIADOS SPA",
+      "rut": "77.785.587-5",
+      "anonimizado": false,
+      "fecha_envio": "2025-07-07",
+      "nombre_oferta": "MANTENCIÓN PREVENTIVA Y REPARATIVA TECHUMBRES APS",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 2,
+      "lineas_licitacion": 6,
+      "total_ofertado": 16168196.0,
+      "lineas_adjudicadas": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "archivo": "cot-2-constructora-guayacan-spa.csv",
+      "oferente": "CONSTRUCTORA GUAYACÁN SPA",
+      "rut": "76.552.684-1",
+      "anonimizado": false,
+      "fecha_envio": "2025-07-06",
+      "nombre_oferta": "MANTENCIÓN PREVENTIVA Y REPARATIVA TECHUMBRES APS",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 6,
+      "lineas_licitacion": 6,
+      "total_ofertado": 28997301.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-3-sociedad-comercial-e-ingenie.xlsx",
+      "oferente": "SOCIEDAD COMERCIAL E INGENIERÍA ENTRE CORDILLERA SPA",
+      "rut": "77.791.605-K",
+      "anonimizado": false,
+      "fecha_envio": "2025-07-07",
+      "nombre_oferta": "mantención reparativa y preventiva de techumbre",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 6,
+      "lineas_licitacion": 6,
+      "total_ofertado": 33822451.0,
+      "lineas_adjudicadas": []
+    }
+  ],
+  "adjudicados": [
+    "CONSTRUCTORA GARCÍA ASOCIADOS SPA"
+  ],
+  "oferentes_anonimizados": 0
+}

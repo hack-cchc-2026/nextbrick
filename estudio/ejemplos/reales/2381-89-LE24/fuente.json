@@ -1,0 +1,64 @@
+{
+  "id_licitacion": "2381-89-LE24",
+  "nombre": "OBRAS DE MEJORAMIENTO PARA LA SEGURIDAD INTEGRAL DE LOS FUNCIONARIOS DEL CESFAM PEDRO LEON GALLO",
+  "organismo": "I MUNICIPALIDAD DE COPIAPO",
+  "unidad_compra": "DEPARTAMENTO DE ADQUISICIONES DASM",
+  "comuna": "Copiapó",
+  "region": "Región de Atacama",
+  "region_codigo": "03",
+  "tipo": "LE",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2024-11-15",
+  "fecha_cierre": "2024-11-29",
+  "fecha_adjudicacion": "2024-12-13",
+  "monto_estimado_total": 15000000.0,
+  "monto_estimado_visible": false,
+  "numero_oferentes_declarado": "2",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=2381-89-LE24",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2024-11.zip",
+  "archivo_mensual": "lic_2024-11.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "electricas",
+  "numero_en_kit": 44,
+  "lineas": 6,
+  "ofertas": [
+    {
+      "archivo": "cot-1-empresa-individual-1.xlsx",
+      "oferente": "Empresa individual 1",
+      "rut": "XX.XXX.XXX-X",
+      "anonimizado": true,
+      "fecha_envio": "2024-11-29",
+      "nombre_oferta": "[texto del oferente omitido: oferente anonimizado]",
+      "estado_oferta": "Rechazada",
+      "lineas_ofertadas": 6,
+      "lineas_licitacion": 6,
+      "total_ofertado": 13575520.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-2-ossaval-spa.csv",
+      "oferente": "OSSAVAL SPA",
+      "rut": "77.361.091-6",
+      "anonimizado": false,
+      "fecha_envio": "2024-11-29",
+      "nombre_oferta": "OFERTA PARA REPARACIONES CESFAM PEDRO LEON GALLO",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 6,
+      "lineas_licitacion": 6,
+      "total_ofertado": 14002954.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ]
+    }
+  ],
+  "adjudicados": [
+    "OSSAVAL SPA"
+  ],
+  "oferentes_anonimizados": 1
+}

@@ -1,0 +1,62 @@
+{
+  "id_licitacion": "3992-28-L125",
+  "nombre": "Cambio de Cerámica Reparación Eléctrica protección",
+  "organismo": "I MUNICIPALIDAD DE COLTAUCO",
+  "unidad_compra": "Departamento de Educación",
+  "comuna": "Coltauco",
+  "region": "Región del Libertador General Bernardo O´Higgins",
+  "region_codigo": "06",
+  "tipo": "L1",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2025-07-01",
+  "fecha_cierre": "2025-07-08",
+  "fecha_adjudicacion": "2025-08-13",
+  "monto_estimado_total": 5301370.0,
+  "monto_estimado_visible": true,
+  "numero_oferentes_declarado": "2",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=3992-28-L125",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2025-7.zip",
+  "archivo_mensual": "lic_2025-7.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "electricas",
+  "numero_en_kit": 46,
+  "lineas": 4,
+  "ofertas": [
+    {
+      "archivo": "cot-1-contrucciones-y-servicios-el.xlsx",
+      "oferente": "CONTRUCCIONES Y SERVICIOS ELÉCTRICOS SPA",
+      "rut": "78.117.914-0",
+      "anonimizado": false,
+      "fecha_envio": "2025-07-08",
+      "nombre_oferta": "MANTENCIONES VARIAS ESCUELA G-80 ALMENDRO",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 4,
+      "lineas_licitacion": 4,
+      "total_ofertado": 3973798.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-2-ingenieria-y-servicios-ah-sp.csv",
+      "oferente": "INGENIERIA Y SERVICIOS AH SPA",
+      "rut": "77.100.037-1",
+      "anonimizado": false,
+      "fecha_envio": "2025-07-07",
+      "nombre_oferta": "CAMBIO DE CERAMICA REPARACIONES ELECTRICAS PROTECCIONES Y CANALETAS ESCUELA G-80 ALMENDRO",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 4,
+      "lineas_licitacion": 4,
+      "total_ofertado": 4201681.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    }
+  ],
+  "adjudicados": [
+    "INGENIERIA Y SERVICIOS AH SPA"
+  ],
+  "oferentes_anonimizados": 0
+}

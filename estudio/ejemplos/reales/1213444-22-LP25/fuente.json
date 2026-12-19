@@ -1,0 +1,88 @@
+{
+  "id_licitacion": "1213444-22-LP25",
+  "nombre": "SERVICIOS DE REMODELACIÓN DE CENTROS DE SALUD",
+  "organismo": "CORP MUNICIPAL SAN FERNANDO PARA LA ATENCION MENORES Y LAS A DE E Y S",
+  "unidad_compra": "Adquisiciones",
+  "comuna": "San Fernando",
+  "region": "Región del Libertador General Bernardo O´Higgins",
+  "region_codigo": "06",
+  "tipo": "LP",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2025-07-22",
+  "fecha_cierre": "2025-08-06",
+  "fecha_adjudicacion": "2025-08-19",
+  "monto_estimado_total": 80300000.0,
+  "monto_estimado_visible": false,
+  "numero_oferentes_declarado": "4",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=1213444-22-LP25",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2025-7.zip",
+  "archivo_mensual": "lic_2025-7.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "sanitarias",
+  "numero_en_kit": 55,
+  "lineas": 4,
+  "ofertas": [
+    {
+      "archivo": "cot-1-construcciones-magracata-spa.xlsx",
+      "oferente": "CONSTRUCCIONES MAGRACATA SPA",
+      "rut": "78.079.953-6",
+      "anonimizado": false,
+      "fecha_envio": "2025-08-06",
+      "nombre_oferta": "SERVICIO DE REMODELACION DE CENTROS DE SALUD",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 4,
+      "lineas_licitacion": 4,
+      "total_ofertado": 60491608.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "archivo": "cot-2-gonzalez-y-h-construcciones-.csv",
+      "oferente": "GONZÁLEZ Y H. CONSTRUCCIONES SPA",
+      "rut": "77.937.536-6",
+      "anonimizado": false,
+      "fecha_envio": "2025-08-06",
+      "nombre_oferta": "Servicio de Remodelación de Centros de Salud",
+      "estado_oferta": "Rechazada",
+      "lineas_ofertadas": 4,
+      "lineas_licitacion": 4,
+      "total_ofertado": 66008348.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-3-ingenieria-y-construccion-vi.xlsx",
+      "oferente": "INGENIERIA Y CONSTRUCCION VILLALEN LIMITADA",
+      "rut": "76.710.194-5",
+      "anonimizado": false,
+      "fecha_envio": "2025-08-06",
+      "nombre_oferta": "Servicio de Remodelación de baños",
+      "estado_oferta": "Rechazada",
+      "lineas_ofertadas": 2,
+      "lineas_licitacion": 4,
+      "total_ofertado": 48927026.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-4-tbr-construciones-spa.csv",
+      "oferente": "TBR CONSTRUCIONES SPA",
+      "rut": "78.040.474-4",
+      "anonimizado": false,
+      "fecha_envio": "2025-08-06",
+      "nombre_oferta": "LICITACIÓN PARA ADQUISICIÓN DE SERVICIOS DE REMODELACIÓN DE CENTROS DE SALUD DEPENDIENTES DE LA CORPORACIÓN MUNICIPAL DE SAN FERNANDO.",
+      "estado_oferta": "Rechazada",
+      "lineas_ofertadas": 4,
+      "lineas_licitacion": 4,
+      "total_ofertado": 79813396.0,
+      "lineas_adjudicadas": []
+    }
+  ],
+  "adjudicados": [
+    "CONSTRUCCIONES MAGRACATA SPA"
+  ],
+  "oferentes_anonimizados": 0
+}

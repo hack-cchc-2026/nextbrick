@@ -1,0 +1,370 @@
+{
+  "id_licitacion": "1260687-19-LE24",
+  "fecha_prueba": "2026-12-19T12:21:41",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.02,
+    "agregadas": 0,
+    "actualizadas": 10,
+    "dudosas": 2
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.02,
+    "id_local": "servicio-de-reparaciones-cesfam-pozo-almonte-pmi-0612f8",
+    "partidas": 10,
+    "partidas_dudosas": 2,
+    "lineas_itemizado": 12
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-constructora-aspez-spa.xlsx",
+      "oferente": "CONSTRUCTORA ASPEZ SPA",
+      "http": 200,
+      "segundos": 0.06,
+      "lineas_en_archivo": 11,
+      "total_en_archivo": 6445000.0,
+      "partidas_leidas": 11,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 2,
+        "omision": 1
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "CONSTRUCTORA ASPEZ SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "reparación de pared 84 mt2 tratamiento acido en pared nivelado con estucado, terminaciones en pintura marmolina granulada color a eleccion (debe incluir andamio para trabajo en altura)",
+          "fila": 8
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "CONSTRUCTORA ASPEZ SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "reparación baño sector verde retiro de tasa WC para destape de drenaje cambio chapa puerta cambio 02 luminarias led del cielo",
+          "fila": 12
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L41-007",
+          "oferente": "CONSTRUCTORA ASPEZ SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-2-jmc-construcciones-y-servici.csv",
+      "oferente": "JMC CONSTRUCCIONES Y SERVICIOS SPA",
+      "http": 200,
+      "segundos": 0.04,
+      "lineas_en_archivo": 11,
+      "total_en_archivo": 5400000.0,
+      "partidas_leidas": 11,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 2,
+        "omision": 1
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "JMC CONSTRUCCIONES Y SERVICIOS SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "reparación de pared 84 mt2 tratamiento acido en pared nivelado con estucado, terminaciones en pintura marmolina granulada color a eleccion (debe incluir andamio para trabajo en altura)",
+          "fila": 3
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "JMC CONSTRUCCIONES Y SERVICIOS SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "reparación baño sector verde retiro de tasa WC para destape de drenaje cambio chapa puerta cambio 02 luminarias led del cielo",
+          "fila": 7
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L41-008",
+          "oferente": "JMC CONSTRUCCIONES Y SERVICIOS SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-3-sociedad-de-inversiones-dihe.xlsx",
+      "oferente": "SOCIEDAD DE INVERSIONES DIHER SPA",
+      "http": 200,
+      "segundos": 0.05,
+      "lineas_en_archivo": 12,
+      "total_en_archivo": 6820995.0,
+      "partidas_leidas": 12,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 2
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SOCIEDAD DE INVERSIONES DIHER SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "reparación de pared 84 mt2 tratamiento acido en pared nivelado con estucado, terminaciones en pintura marmolina granulada color a eleccion (debe incluir andamio para trabajo en altura)",
+          "fila": 8
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SOCIEDAD DE INVERSIONES DIHER SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "reparación baño sector verde retiro de tasa WC para destape de drenaje cambio chapa puerta cambio 02 luminarias led del cielo",
+          "fila": 12
+        }
+      ]
+    }
+  ],
+  "hallazgos": {
+    "total": 10,
+    "por_tipo": {
+      "codigo_dudoso": 8,
+      "omision": 2
+    },
+    "por_oferente": {
+      "CONSTRUCTORA ASPEZ SPA": {
+        "codigo_dudoso": 2,
+        "omision": 1
+      },
+      "JMC CONSTRUCCIONES Y SERVICIOS SPA": {
+        "codigo_dudoso": 2,
+        "omision": 1
+      },
+      "SOCIEDAD DE INVERSIONES DIHER SPA": {
+        "codigo_dudoso": 2
+      },
+      "Itemizado del estudio": {
+        "codigo_dudoso": 2
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "CONSTRUCTORA ASPEZ SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "reparación de pared 84 mt2 tratamiento acido en pared nivelado con estucado, terminaciones en pintura marmolina granulada color a eleccion (debe incluir andamio para trabajo en altura)",
+        "fila": 8
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "CONSTRUCTORA ASPEZ SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "reparación baño sector verde retiro de tasa WC para destape de drenaje cambio chapa puerta cambio 02 luminarias led del cielo",
+        "fila": 12
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "JMC CONSTRUCCIONES Y SERVICIOS SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "reparación de pared 84 mt2 tratamiento acido en pared nivelado con estucado, terminaciones en pintura marmolina granulada color a eleccion (debe incluir andamio para trabajo en altura)",
+        "fila": 3
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "JMC CONSTRUCCIONES Y SERVICIOS SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "reparación baño sector verde retiro de tasa WC para destape de drenaje cambio chapa puerta cambio 02 luminarias led del cielo",
+        "fila": 7
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SOCIEDAD DE INVERSIONES DIHER SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "reparación de pared 84 mt2 tratamiento acido en pared nivelado con estucado, terminaciones en pintura marmolina granulada color a eleccion (debe incluir andamio para trabajo en altura)",
+        "fila": 8
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SOCIEDAD DE INVERSIONES DIHER SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "reparación baño sector verde retiro de tasa WC para destape de drenaje cambio chapa puerta cambio 02 luminarias led del cielo",
+        "fila": 12
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L41-007",
+        "oferente": "CONSTRUCTORA ASPEZ SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L41-008",
+        "oferente": "JMC CONSTRUCCIONES Y SERVICIOS SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "reparación de pared 84 mt2 tratamiento acido en pared nivelado con estucado, terminaciones en pintura marmolina granulada color a eleccion (debe incluir andamio para trabajo en altura)",
+        "fila": 3
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "reparación baño sector verde retiro de tasa WC para destape de drenaje cambio chapa puerta cambio 02 luminarias led del cielo",
+        "fila": 7
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "JMC CONSTRUCCIONES Y SERVICIOS SPA",
+        "oferente_corto": "JMC CONSTRUCCIONES Y SERVICIOS SPA",
+        "ofertado": 5400000,
+        "ajustado": 5777500,
+        "puntaje": 100,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "SOCIEDAD DE INVERSIONES DIHER SPA",
+        "oferente_corto": "SOCIEDAD DE INVERSIONES DIHER SPA",
+        "ofertado": 6820995,
+        "ajustado": 6820995,
+        "puntaje": 46,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 45.8,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 45.8,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "CONSTRUCTORA ASPEZ SPA",
+        "oferente_corto": "CONSTRUCTORA ASPEZ SPA",
+        "ofertado": 6445000,
+        "ajustado": 6991505,
+        "puntaje": 37,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 37.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 37.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "CONSTRUCTORA ASPEZ SPA",
+        "oferente_corto": "CONSTRUCTORA ASPEZ SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "JMC CONSTRUCCIONES Y SERVICIOS SPA",
+        "oferente_corto": "JMC CONSTRUCCIONES Y SERVICIOS SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "SOCIEDAD DE INVERSIONES DIHER SPA",
+        "oferente_corto": "SOCIEDAD DE INVERSIONES DIHER SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

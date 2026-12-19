@@ -1,0 +1,247 @@
+{
+  "id_licitacion": "3740-22-LE24",
+  "fecha_prueba": "2026-12-19T12:22:44",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.02,
+    "agregadas": 31,
+    "actualizadas": 0,
+    "dudosas": 2
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.02,
+    "id_local": "construccion-3-box-clinicos-multiproposito-y-equ-322a5f",
+    "partidas": 31,
+    "partidas_dudosas": 2,
+    "lineas_itemizado": 33
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-obras-civiles-comercializado.xlsx",
+      "oferente": "OBRAS CIVILES COMERCIALIZADORA Y SERVICIOS JAMENOR LIMITADA",
+      "http": 200,
+      "segundos": 0.09,
+      "lineas_en_archivo": 33,
+      "total_en_archivo": 23599998.0,
+      "partidas_leidas": 33,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 2
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "OBRAS CIVILES COMERCIALIZADORA Y SERVICIOS JAMENOR LIMITADA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "MUEBLE CONTINUO CON MESONES DE SUPERFICIE LAVABLE Y RESISTENTE AL AGUA CON 70 CMS. DE PROFUNDIDAD Y 90 CMS DE ALTO APROX. CON MUEBLE INFERIOR DE PUERTA CORREDERA (TIPO COCINA).",
+          "fila": 32
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "OBRAS CIVILES COMERCIALIZADORA Y SERVICIOS JAMENOR LIMITADA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "CAMILLA CLINICA CAJONERA A MEDIDA 2 METROS DE LARGO 70 CMS DE ALTO, 4 CAJONES Y 2 PUERTAS. SUPERFICIE LAVABLE. CAPACIDAD 120 KILOS.",
+          "fila": 39
+        }
+      ]
+    },
+    {
+      "archivo": "cot-2-servicio-y-mantencion-indust.csv",
+      "oferente": "SERVICIO Y MANTENCION INDUSTRIAL MAXBORG SPA",
+      "http": 200,
+      "segundos": 0.08,
+      "lineas_en_archivo": 33,
+      "total_en_archivo": 27925000.0,
+      "partidas_leidas": 33,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 2
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SERVICIO Y MANTENCION INDUSTRIAL MAXBORG SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "MUEBLE CONTINUO CON MESONES DE SUPERFICIE LAVABLE Y RESISTENTE AL AGUA CON 70 CMS. DE PROFUNDIDAD Y 90 CMS DE ALTO APROX. CON MUEBLE INFERIOR DE PUERTA CORREDERA (TIPO COCINA).",
+          "fila": 27
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SERVICIO Y MANTENCION INDUSTRIAL MAXBORG SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "CAMILLA CLINICA CAJONERA A MEDIDA 2 METROS DE LARGO 70 CMS DE ALTO, 4 CAJONES Y 2 PUERTAS. SUPERFICIE LAVABLE. CAPACIDAD 120 KILOS.",
+          "fila": 34
+        }
+      ]
+    }
+  ],
+  "hallazgos": {
+    "total": 6,
+    "por_tipo": {
+      "codigo_dudoso": 6
+    },
+    "por_oferente": {
+      "OBRAS CIVILES COMERCIALIZADORA Y SERVICIOS JAMENOR LIMITADA": {
+        "codigo_dudoso": 2
+      },
+      "SERVICIO Y MANTENCION INDUSTRIAL MAXBORG SPA": {
+        "codigo_dudoso": 2
+      },
+      "Itemizado del estudio": {
+        "codigo_dudoso": 2
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "OBRAS CIVILES COMERCIALIZADORA Y SERVICIOS JAMENOR LIMITADA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "MUEBLE CONTINUO CON MESONES DE SUPERFICIE LAVABLE Y RESISTENTE AL AGUA CON 70 CMS. DE PROFUNDIDAD Y 90 CMS DE ALTO APROX. CON MUEBLE INFERIOR DE PUERTA CORREDERA (TIPO COCINA).",
+        "fila": 32
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "OBRAS CIVILES COMERCIALIZADORA Y SERVICIOS JAMENOR LIMITADA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "CAMILLA CLINICA CAJONERA A MEDIDA 2 METROS DE LARGO 70 CMS DE ALTO, 4 CAJONES Y 2 PUERTAS. SUPERFICIE LAVABLE. CAPACIDAD 120 KILOS.",
+        "fila": 39
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SERVICIO Y MANTENCION INDUSTRIAL MAXBORG SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "MUEBLE CONTINUO CON MESONES DE SUPERFICIE LAVABLE Y RESISTENTE AL AGUA CON 70 CMS. DE PROFUNDIDAD Y 90 CMS DE ALTO APROX. CON MUEBLE INFERIOR DE PUERTA CORREDERA (TIPO COCINA).",
+        "fila": 27
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SERVICIO Y MANTENCION INDUSTRIAL MAXBORG SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "CAMILLA CLINICA CAJONERA A MEDIDA 2 METROS DE LARGO 70 CMS DE ALTO, 4 CAJONES Y 2 PUERTAS. SUPERFICIE LAVABLE. CAPACIDAD 120 KILOS.",
+        "fila": 34
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "MUEBLE CONTINUO CON MESONES DE SUPERFICIE LAVABLE Y RESISTENTE AL AGUA CON 70 CMS. DE PROFUNDIDAD Y 90 CMS DE ALTO APROX. CON MUEBLE INFERIOR DE PUERTA CORREDERA (TIPO COCINA).",
+        "fila": 27
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "CAMILLA CLINICA CAJONERA A MEDIDA 2 METROS DE LARGO 70 CMS DE ALTO, 4 CAJONES Y 2 PUERTAS. SUPERFICIE LAVABLE. CAPACIDAD 120 KILOS.",
+        "fila": 34
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "OBRAS CIVILES COMERCIALIZADORA Y SERVICIOS JAMENOR LIMITADA",
+        "oferente_corto": "OBRAS CIVILES COMERCIALIZADORA Y SERVICIOS JAMENOR LIMITADA",
+        "ofertado": 23599998,
+        "ajustado": 23599998,
+        "puntaje": 100,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "SERVICIO Y MANTENCION INDUSTRIAL MAXBORG SPA",
+        "oferente_corto": "SERVICIO Y MANTENCION INDUSTRIAL MAXBORG SPA",
+        "ofertado": 27925000,
+        "ajustado": 27925000,
+        "puntaje": 45,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 45.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 45.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "OBRAS CIVILES COMERCIALIZADORA Y SERVICIOS JAMENOR LIMITADA",
+        "oferente_corto": "OBRAS CIVILES COMERCIALIZADORA Y SERVICIOS JAMENOR LIMITADA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "SERVICIO Y MANTENCION INDUSTRIAL MAXBORG SPA",
+        "oferente_corto": "SERVICIO Y MANTENCION INDUSTRIAL MAXBORG SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

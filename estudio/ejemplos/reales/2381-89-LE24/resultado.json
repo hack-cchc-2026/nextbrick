@@ -1,0 +1,207 @@
+{
+  "id_licitacion": "2381-89-LE24",
+  "fecha_prueba": "2026-12-19T12:24:08",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.01,
+    "agregadas": 5,
+    "actualizadas": 0,
+    "dudosas": 1
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.02,
+    "id_local": "obras-de-mejoramiento-para-la-seguridad-integral-11f15b",
+    "partidas": 5,
+    "partidas_dudosas": 1,
+    "lineas_itemizado": 6
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-empresa-individual-1.xlsx",
+      "oferente": "Empresa individual 1",
+      "http": 200,
+      "segundos": 0.06,
+      "lineas_en_archivo": 6,
+      "total_en_archivo": 13575520.0,
+      "partidas_leidas": 6,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 1
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "PROTECCIÓN DE PUERTAS DE ENTRADA EN 4 PISOS, SEGUN LO INDICADO EN LAS ESPECIFICACIONES TECNICAS DE LAS BASES ADMINISTRATIVAS",
+          "fila": 13
+        }
+      ]
+    },
+    {
+      "archivo": "cot-2-ossaval-spa.csv",
+      "oferente": "OSSAVAL SPA",
+      "http": 200,
+      "segundos": 0.03,
+      "lineas_en_archivo": 6,
+      "total_en_archivo": 14002954.0,
+      "partidas_leidas": 6,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 1
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "OSSAVAL SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "PROTECCIÓN DE PUERTAS DE ENTRADA EN 4 PISOS, SEGUN LO INDICADO EN LAS ESPECIFICACIONES TECNICAS DE LAS BASES ADMINISTRATIVAS",
+          "fila": 8
+        }
+      ]
+    }
+  ],
+  "hallazgos": {
+    "total": 3,
+    "por_tipo": {
+      "codigo_dudoso": 3
+    },
+    "por_oferente": {
+      "Empresa individual 1": {
+        "codigo_dudoso": 1
+      },
+      "OSSAVAL SPA": {
+        "codigo_dudoso": 1
+      },
+      "Itemizado del estudio": {
+        "codigo_dudoso": 1
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "PROTECCIÓN DE PUERTAS DE ENTRADA EN 4 PISOS, SEGUN LO INDICADO EN LAS ESPECIFICACIONES TECNICAS DE LAS BASES ADMINISTRATIVAS",
+        "fila": 13
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "OSSAVAL SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "PROTECCIÓN DE PUERTAS DE ENTRADA EN 4 PISOS, SEGUN LO INDICADO EN LAS ESPECIFICACIONES TECNICAS DE LAS BASES ADMINISTRATIVAS",
+        "fila": 8
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "PROTECCIÓN DE PUERTAS DE ENTRADA EN 4 PISOS, SEGUN LO INDICADO EN LAS ESPECIFICACIONES TECNICAS DE LAS BASES ADMINISTRATIVAS",
+        "fila": 8
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "ofertado": 13575520,
+        "ajustado": 13575520,
+        "puntaje": 100,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "OSSAVAL SPA",
+        "oferente_corto": "OSSAVAL SPA",
+        "ofertado": 14002954,
+        "ajustado": 14002954,
+        "puntaje": 90,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 90.5,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 90.5,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "OSSAVAL SPA",
+        "oferente_corto": "OSSAVAL SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

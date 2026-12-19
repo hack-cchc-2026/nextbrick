@@ -1,0 +1,88 @@
+{
+  "id_licitacion": "2711-42-LP25",
+  "nombre": "NORMALIZACIÓN DE REDES DE GAS ESCUELAS DEM OVALLE",
+  "organismo": "MUNICIPALIDAD DE OVALLE",
+  "unidad_compra": "Municipalidad de Ovalle - Educación",
+  "comuna": "Ovalle",
+  "region": "Región de Coquimbo",
+  "region_codigo": "04",
+  "tipo": "LP",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2025-07-25",
+  "fecha_cierre": "2025-08-27",
+  "fecha_adjudicacion": "2025-10-20",
+  "monto_estimado_total": 102650891.0,
+  "monto_estimado_visible": false,
+  "numero_oferentes_declarado": "4",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=2711-42-LP25",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2025-7.zip",
+  "archivo_mensual": "lic_2025-7.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "sanitarias",
+  "numero_en_kit": 56,
+  "lineas": 4,
+  "ofertas": [
+    {
+      "archivo": "cot-1-four-service-spa.xlsx",
+      "oferente": "FOUR SERVICE SPA",
+      "rut": "77.508.217-8",
+      "anonimizado": false,
+      "fecha_envio": "2025-08-27",
+      "nombre_oferta": "NORMALIZACIÓN DE REDES DE GAS ESCUELAS DEM OVALLE",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 4,
+      "lineas_licitacion": 4,
+      "total_ofertado": 99571364.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-2-ingenieria-en-gas-y-electric.csv",
+      "oferente": "INGENIERIA EN GAS Y ELECTRICIDAD LIMITADA",
+      "rut": "76.041.149-3",
+      "anonimizado": false,
+      "fecha_envio": "2025-08-27",
+      "nombre_oferta": "NORMALIZACIÓN DE REDES DE GAS ESCUELAS DEM OVALLE",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 4,
+      "lineas_licitacion": 4,
+      "total_ofertado": 74354541.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-3-ingenieria-y-servicios-propa.xlsx",
+      "oferente": "INGENIERIA Y SERVICIOS PROPANO LIMITADA",
+      "rut": "76.355.751-0",
+      "anonimizado": false,
+      "fecha_envio": "2025-08-27",
+      "nombre_oferta": "NORMALIZACIÓN DE REDES DE GAS ESCUELAS DEM OVALLE",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 4,
+      "lineas_licitacion": 4,
+      "total_ofertado": 70097625.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "archivo": "cot-4-r-y-m-instalaciones-spa.csv",
+      "oferente": "R Y M INSTALACIONES SPA",
+      "rut": "76.905.299-2",
+      "anonimizado": false,
+      "fecha_envio": "2025-08-27",
+      "nombre_oferta": "NORMALIZACIÓN DE REDES DE GAS ESCUELAS DEM OVALLE",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 4,
+      "lineas_licitacion": 4,
+      "total_ofertado": 76335750.0,
+      "lineas_adjudicadas": []
+    }
+  ],
+  "adjudicados": [
+    "INGENIERIA Y SERVICIOS PROPANO LIMITADA"
+  ],
+  "oferentes_anonimizados": 0
+}

@@ -1,0 +1,176 @@
+{
+  "1260687-19-LE24": {
+    "corto": "Reparaciones de CESFAM con partidas reales (m2, ml) y dos ofertas que omiten una",
+    "resumen": "Reparaciones en el CESFAM de Pozo Almonte (corporación municipal): reparación de muros, tratamiento ácido, nivelación, pintura y otras 12 partidas con unidad física. Tres constructoras; dos omiten una partida cada una.",
+    "ofertas": {
+      "cot-1-constructora-aspez-spa.xlsx": "Omite 1 de 12 partidas. Línea 8 al doble de la mediana de las otras y línea 5 a 0,4x.",
+      "cot-2-jmc-construcciones-y-servici.csv": "Adjudicada en sus 11 líneas pese a omitir una; la más barata en total ($5,4 millones).",
+      "cot-3-sociedad-de-inversiones-dihe.xlsx": "La única completa (12/12). Línea 5 a 3,3x la mediana: reparte distinto el costo entre partidas."
+    }
+  },
+  "3740-22-LE24": {
+    "corto": "33 partidas de obra y equipamiento (box clínicos), 2 ofertas completas",
+    "resumen": "Construcción de 3 box clínicos y equipamiento en la posta rural Jeremías Cortés (Huasco): tabiquería, terminaciones, mobiliario a medida y equipos, 33 líneas. Dos ofertas completas.",
+    "ofertas": {
+      "cot-1-obras-civiles-comercializado.xlsx": "Más barata en total ($23,6 millones) pero no adjudicada. Línea 25 a 0,22x de la otra y línea 6 a 1,85x.",
+      "cot-2-servicio-y-mantencion-indust.csv": "Adjudicada en las 33 líneas ($27,9 millones)."
+    }
+  },
+  "1213005-1-LE25": {
+    "corto": "Reparaciones de escuela (obra vendida) con dos ofertas muy parejas",
+    "resumen": "Mantención y reparación de obra vendida en escuelas de Pozo Almonte (corporación municipal), 9 partidas de unos $67 millones estimados. Dos ofertas completas que difieren menos de 8 %.",
+    "ofertas": {
+      "cot-1-empresa-individual-1.xlsx": "Empresa individual (anonimizada). Todas sus líneas 3 % a 19 % sobre la otra.",
+      "cot-2-servicios-industriales-mosco.csv": "Adjudicada en las 9 líneas."
+    }
+  },
+  "2381-89-LE24": {
+    "corto": "Eléctricas y seguridad (CCTV, alarmas) en CESFAM, 2 ofertas a ±15 %",
+    "resumen": "Obras de mejoramiento para la seguridad de los funcionarios del CESFAM Pedro León Gallo (Copiapó): CCTV, alarmas, control de acceso y obras menores, 6 líneas.",
+    "ofertas": {
+      "cot-1-empresa-individual-1.xlsx": "Empresa individual (anonimizada). Más barata en total pero no adjudicada.",
+      "cot-2-ossaval-spa.csv": "Adjudicada en las 6 líneas."
+    }
+  },
+  "4738-33-LE24": {
+    "corto": "Ventanas de aluminio por recinto (13 líneas), 2 ofertas cruzadas",
+    "resumen": "Reposición de ventanas del CESFAM de Codegua: 13 líneas, una por recinto con sus medidas. Dos ofertas con totales a 3 % pero partidas que se cruzan entre 0,7x y 1,5x.",
+    "ofertas": {
+      "cot-1-cristaltec-spa.xlsx": "Más barata en total, no adjudicada. Línea 8 a 1,5x, línea 1 a 0,7x.",
+      "cot-2-fabricacion-e-instalacion-de.csv": "Adjudicada en las 13 líneas."
+    }
+  },
+  "3992-28-L125": {
+    "corto": "Cerámica y eléctricas en escuela, 4 partidas con P.U. que se cruzan 2-3x",
+    "resumen": "Cambio de cerámica, renovación de interruptores y protecciones en una escuela de Coltauco, 4 partidas. Dos ofertas parejas en total que reparten el costo muy distinto.",
+    "ofertas": {
+      "cot-1-contrucciones-y-servicios-el.xlsx": "Línea 2 al doble de la otra, línea 4 a 0,3x. Más barata en total.",
+      "cot-2-ingenieria-y-servicios-ah-sp.csv": "Adjudicada. Línea 4 a 3x de la otra."
+    }
+  },
+  "1638-32-LE25": {
+    "corto": "Materiales: precio por caja contra precio por unidad (60x) y un P.U. 65 veces más alto",
+    "resumen": "Materiales para el mejoramiento de la Quinta Los Chañares (Diego de Almagro): maderas, fijaciones, cintas, 32 líneas. Tres ofertas con totales de $2,3 a $19 millones por confusiones de unidad.",
+    "ofertas": {
+      "cot-1-construcciones-y-servicios-l.xlsx": "Omite 1 línea. Cinta aisladora a $15.300 la unidad (65x la más barata).",
+      "cot-2-ivial-servicios-y-desarrollo.csv": "Total $19 millones, el doble de la adjudicada: en la línea 10 (tornillos) cobra $2.750 cuando los demás cobran ~$45; su texto dice «precio por» caja. Caso de unidad mal interpretada.",
+      "cot-3-sociedad-edomac-spa.xlsx": "Adjudicada en las 32 líneas."
+    }
+  },
+  "2385-111-LE24": {
+    "corto": "45 materiales de construcción, 5 ferreterías, una oferta parcial (14/45)",
+    "resumen": "Materiales de construcción para la Dirección de Medio Ambiente, Aseo y Ornato de Calama: pinturas, cementos, fijaciones, 45 líneas. Cuatro ofertas completas y una parcial.",
+    "ofertas": {
+      "cot-1-abastecedora-debernardi-spa.xlsx": "Completa, la segunda más barata.",
+      "cot-2-alto-loa-ferreteria-spa.csv": "Adjudicada en las 45 líneas (la más barata). Línea 26 a 3,2x la mediana.",
+      "cot-3-fast-efficiency-spa.xlsx": "La más cara; línea 24 a 2,9x.",
+      "cot-4-gatica-hermanos-spa.csv": "Completa; línea 45 a 2,5x.",
+      "cot-5-sociedad-industrial-y-comerc.xlsx": "Parcial: solo 14 de 45 líneas (omisiones)."
+    }
+  },
+  "2446-835-LE24": {
+    "corto": "Materiales con un P.U. 100 veces la mediana (clavos a $300 c/u)",
+    "resumen": "Materiales de construcción para Tongoy (Municipalidad de Coquimbo), 37 líneas, 4 ofertas completas.",
+    "ofertas": {
+      "cot-1-dipromerc-spa.xlsx": "Adjudicada en las 37 líneas.",
+      "cot-2-empresa-individual-1.csv": "Empresa individual (anonimizada). Línea 23 a 6,9x la mediana.",
+      "cot-3-oferente-persona-natural-1.xlsx": "Persona natural (anonimizada). Línea 17 a 0,06x: probable error de digitación.",
+      "cot-4-sociedad-comercial-calu-spa.csv": "La más cara ($15,4 millones): en la línea 12 cobra $300 por clavo (10.000 clavos = $3 millones) cuando los demás cobran $2 a $5. Caso claro de precio fuera de rango."
+    }
+  },
+  "2446-900-L124": {
+    "corto": "31 materiales eléctricos y de reparación, 4 ofertas a menos de 10 % en total",
+    "resumen": "Materiales para la reparación de la Cruz del III Milenio (Coquimbo): proyectores LED, cables, fijaciones, 31 líneas. Totales muy parejos pero líneas sueltas a 8x y 0,05x.",
+    "ofertas": {
+      "cot-1-alma-inversiones-spa.xlsx": "Línea 11 a 8,3x la mediana.",
+      "cot-2-comercializadora-herrera-spa.csv": "Línea 5 a 0,05x: probable error de digitación o unidad distinta.",
+      "cot-3-empresa-individual-1.xlsx": "Empresa individual (anonimizada). Adjudicada en las 31 líneas.",
+      "cot-4-oferente-persona-natural-1.csv": "Persona natural (anonimizada)."
+    }
+  },
+  "434-52-LE25": {
+    "corto": "106 materiales: el caso más largo, con precio por caja (113x) y una oferta de 1 línea",
+    "resumen": "Materiales para reparación de inmuebles municipales de Cauquenes: pisos, pinturas, fijaciones, 106 líneas. Tres ofertas completas y una de una sola línea.",
+    "ofertas": {
+      "cot-1-constructora-pilares-del-fut.xlsx": "Completa. Línea 5 a 0,01x y línea 55 a 11x.",
+      "cot-2-ferreteria-san-fernando-spa.csv": "Adjudicada en las 106 líneas. En la línea 90 (200 tarugos) cobra $2.941 por unidad contra $23-29 de los demás: su texto dice «caja de 100». Precio por caja contra cantidad en unidades.",
+      "cot-3-sociedad-comercial-m-t-spa.xlsx": "La más barata en total. Línea 87 a 0,01x y 105 a 16x.",
+      "cot-4-sociedad-importadora-y-comer.csv": "Oferta de una sola línea: 105 omisiones."
+    }
+  },
+  "2997-34-LE25": {
+    "corto": "Eléctricas (alumbrado público): 6 materiales, 4 ofertas completas",
+    "resumen": "Materiales para mantención del alumbrado público de Monte Patria: conductores, luminarias, 6 líneas. Cuatro ofertas completas entre $6,3 y $9,5 millones.",
+    "ofertas": {
+      "cot-1-comercial-electrica-spa.xlsx": "La más cara; línea 3 a 1,9x.",
+      "cot-2-comercializadora-de-producto.csv": "Adjudicada en las 6 líneas.",
+      "cot-3-oferente-persona-natural-1.xlsx": "Persona natural (anonimizada). La más barata en todas las líneas, no adjudicada.",
+      "cot-4-sociedad-comercial-rielec-li.csv": "Completa, en la mediana."
+    }
+  },
+  "557639-44-LE25": {
+    "corto": "Cubiertas por colegio (1 línea = 1 obra), P.U. de $1 para «no postulo»",
+    "resumen": "Mantención de cubiertas en 6 establecimientos educacionales de Rancagua (corporación municipal): una línea por grupo de colegios. Adjudicación repartida entre 3 oferentes.",
+    "ofertas": {
+      "cot-1-comercial-e-inversiones-jana.xlsx": "Completa y la más cara (línea 4 a 1,6x).",
+      "cot-2-empresa-individual-1.csv": "Empresa individual (anonimizada). Solo 1 línea.",
+      "cot-3-mt-servicios-spa.xlsx": "Línea 1 a $1 con el texto «No postulo en esta línea»: el portal obliga a poner un precio. Debe leerse como omisión, no como precio.",
+      "cot-4-n-n-servicios-industrial-spa.csv": "La más barata; adjudicada en 3 líneas.",
+      "cot-5-oferente-persona-natural-1.xlsx": "Persona natural (anonimizada). Adjudicada en 1 línea."
+    }
+  },
+  "2710-61-LE25": {
+    "corto": "Techumbres por CESFAM (1 línea = 1 obra), una oferta parcial adjudicada",
+    "resumen": "Mantención de techumbres de centros APS de Ovalle: una línea por recinto. Tres constructoras.",
+    "ofertas": {
+      "cot-1-constructora-garcia-asociado.xlsx": "Solo 2 de 6 líneas, y le adjudicaron esas 2.",
+      "cot-2-constructora-guayacan-spa.csv": "Completa, la más barata (0,86x).",
+      "cot-3-sociedad-comercial-e-ingenie.xlsx": "Completa, la más cara."
+    }
+  },
+  "1213444-22-LP25": {
+    "corto": "Remodelación de baños de CESFAM (sanitarias), 1 línea por recinto",
+    "resumen": "Remodelación de baños y recintos en centros de salud de San Fernando (corporación municipal), 4 líneas de $48 a $80 millones en total.",
+    "ofertas": {
+      "cot-1-construcciones-magracata-spa.xlsx": "Adjudicada en las 4 líneas.",
+      "cot-2-gonzalez-y-h-construcciones-.csv": "Completa, 9 % sobre la adjudicada.",
+      "cot-3-ingenieria-y-construccion-vi.xlsx": "Solo 2 de 4 líneas.",
+      "cot-4-tbr-construciones-spa.csv": "La más cara: 1,2x a 1,35x en todas las líneas."
+    }
+  },
+  "2711-42-LP25": {
+    "corto": "Redes de gas en escuelas (sanitarias/gas), 4 sectores, una oferta 40 % más cara",
+    "resumen": "Normalización de redes de gas de escuelas del DEM de Ovalle, en 4 sectores (una línea por sector), unos $100 millones.",
+    "ofertas": {
+      "cot-1-four-service-spa.xlsx": "La más cara: 1,3x a 1,4x en las 4 líneas.",
+      "cot-2-ingenieria-en-gas-y-electric.csv": "Completa, en la mediana.",
+      "cot-3-ingenieria-y-servicios-propa.xlsx": "Adjudicada en las 4 líneas (la más barata).",
+      "cot-4-r-y-m-instalaciones-spa.csv": "Completa, en la mediana."
+    }
+  },
+  "2710-18-LE25": {
+    "corto": "Cierres perimetrales por posta (1 línea = 1 obra), 5 oferentes, 2 parciales",
+    "resumen": "Construcción de cierres perimetrales en 4 centros APS de Ovalle (una línea por recinto). Cinco oferentes, dos de ellos personas naturales que ofertan solo 2 líneas.",
+    "ofertas": {
+      "cot-1-eleva-360-spa.xlsx": "Completa y la más barata en total, no adjudicada.",
+      "cot-2-empresa-individual-1.csv": "Empresa individual (anonimizada). Adjudicada en las 4 líneas.",
+      "cot-3-ingenieria-en-gas-y-electric.xlsx": "La más cara: 1,2x a 1,3x.",
+      "cot-4-oferente-persona-natural-1.csv": "Persona natural (anonimizada). Solo 2 líneas.",
+      "cot-5-oferente-persona-natural-2.xlsx": "Persona natural (anonimizada). Solo 2 líneas."
+    }
+  },
+  "2595-72-LE25": {
+    "corto": "Materiales por lote (1 línea = 1 lote), 8 oferentes, P.U. de $1 con «se adjunta PDF»",
+    "resumen": "Materiales para mantención y reparación de Parral en 5 lotes (eléctricos, gasfitería, etc.), una línea por lote. Ocho oferentes, la mitad personas naturales, muchas ofertas parciales.",
+    "ofertas": {
+      "cot-1-comercial-castro-y-castro-li.xlsx": "Completa.",
+      "cot-2-dimaco-constitucion-ltda.csv": "4 de 5 lotes; adjudicada en los 4.",
+      "cot-3-em-co-spa.xlsx": "Lote 1 a $1 con el texto «se adjunta PDF»: el precio real está en un anexo que no es público.",
+      "cot-4-oferente-persona-natural-1.csv": "Persona natural (anonimizada). La más cara.",
+      "cot-5-oferente-persona-natural-2.xlsx": "Persona natural (anonimizada). 4 de 5 lotes.",
+      "cot-6-oferente-persona-natural-3.csv": "Persona natural (anonimizada). 1 lote, adjudicada.",
+      "cot-7-oferente-persona-natural-4.xlsx": "Persona natural (anonimizada). 1 lote.",
+      "cot-8-siee-spa.csv": "1 lote."
+    }
+  }
+}
