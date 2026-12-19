@@ -620,6 +620,22 @@ function pintarRanuraAcad() {
   if (slot && S.vista === 'cady') slot.innerHTML = cad.autocad(S.autocad);
 }
 
+/* «Reiniciar demo»: cuando quedaron pedidos cruzados (dos pestañas, dos personas, un clic de más). El puente descarta lo
+   que esperaba, suelta AutoCAD y olvida lo último; aquí se suelta el pedido en pantalla. No borra el dibujo. */
+async function reiniciarAutocad() {
+  const a = S.autocad;
+  if (!a.hay || a.reiniciando) return;
+  a.reiniciando = true;
+  soltarAcad();
+  let nota;
+  try { nota = (await api.autocadReiniciar()).instruccion || 'Listo: partimos de cero.'; }
+  catch (e) { nota = e.status === 404 ? 'El programa que me conecta con AutoCAD es anterior y no sabe reiniciar. Actualízalo y vuelve a encenderlo.' : acadFallo(e); }
+  a.reiniciando = false;
+  if (a.pedido) return;   // ya se pidió otra cosa mientras tanto: manda ese estado
+  a.nota = nota;
+  pintarAcad();
+}
+
 /* «Conectar con AutoCAD»: la misma pregunta, esperando lo que la persona tarde en responderle a su navegador. */
 async function conectarAutocad() {
   const a = S.autocad;
@@ -640,12 +656,13 @@ function pintarAcad() {
   const b = $('acadB');
   if (!b || S.vista !== 'cady') return;
   b.setAttribute('aria-disabled', String(S.autocad.pedido?.estado === 'enviando'));
-  $('acadE').textContent = cad.autocadTxt(S.autocad.pedido);
+  $('acadE').textContent = cad.autocadTxt(S.autocad.pedido) || S.autocad.nota || '';
 }
 
 function soltarAcad() {
   clearTimeout(S.autocad.pedido?.reloj);
   S.autocad.pedido = null;
+  S.autocad.nota = null;
   pintarAcad();
 }
 
@@ -3165,6 +3182,7 @@ E.addEventListener('click', e => {
     case 'vista': S.cady.vista = b.dataset.v; ir('cady'); break;
     case 'autocad': abrirEnAutocad(); break;
     case 'autocad-conectar': conectarAutocad(); break;
+    case 'autocad-reiniciar': reiniciarAutocad(); break;
     case 'reintentar': if (S.reintentar) S.reintentar(); break;
     case 'salida': salidaLenta(b.dataset.r); break;
     case 'salir-subida': ir(S.subir?.volver ?? siguiente(null)); break;

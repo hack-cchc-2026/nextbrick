@@ -324,6 +324,22 @@ export default async function autocad(t) {
       await aCady();
       await hasta(() => acadB(), 3000, '«Abrir en AutoCAD»');
       check(nPuente('GET', 'estado') - e1 === 1 && !acadC(), 'permiso ya dado: al entrar pregunta sola y muestra el botón');
+
+      // «Reiniciar demo»: el puente descarta lo que esperaba y lo dice; el pedido en pantalla se suelta
+      const acadR = () => $('acadR');
+      check(acadR()?.textContent === 'Reiniciar demo', 'con puente: «Reiniciar demo» junto a «Abrir en AutoCAD»');
+      abrirAutocad(); await cargarLisp();
+      acadB().click();
+      await hasta(() => /NBRUN/.test(acadE() || ''), 4000, 'pedido esperando NBRUN');
+      const r0 = nPuente('POST', 'reiniciar');
+      acadR().click();
+      await hasta(() => /desde cero\.$/.test(acadE() || ''), 3000, 'demo reiniciada');
+      check(nPuente('POST', 'reiniciar') - r0 === 1 && acadE().startsWith('Descarté 1 pedido que esperaba.'), `reiniciar: descarta el pedido que esperaba y lo dice («${acadE()}»)`);
+      const est = await (await t.nativeFetch('http://127.0.0.1:8765/autocad/estado')).json();
+      check(est.pendiente === null && est.ultimo === null, 'reiniciar: el puente queda sin pedido y sin último resultado');
+      await espera(1500);
+      check(/desde cero\.$/.test(acadE()), 'reiniciar: el pedido descartado no vuelve a la pantalla como error');
+      cerrarAutocad();
     } finally {
       detener = false;
       globalThis.location = lugar;

@@ -468,3 +468,25 @@ def test_estado_dice_las_versiones(srv):
     for k in ("ok", "puente", "autocad_cargado", "ultimo", "modo", "escuchando", "pendiente", "estado_autocad",
               "que_hacer", "dibujo_nextbrick", "desactualizado", "un_clic"):  # lo de antes sigue
         assert k in e, k
+
+
+def test_reiniciar_la_demo_descarta_lo_que_espera_y_olvida_lo_ultimo(srv):
+    """Dos personas (o dos pestañas) dejaron pedidos: «Reiniciar la demo» deja el puente como recién encendido."""
+    _, _, a = pedir(srv, "POST", "/autocad/dibujar", {"vit": VIT, "lote": "el-quisco-01"}, origen=VERCEL)
+    (srv.puente.carpeta / "ultimo.json").write_text(
+        '{"vit": "%s", "lote": "el-quisco-02", "regimen": "general", "veredicto": "no_cabe"}' % VIT, encoding="utf-8")
+    assert pedir(srv, "GET", "/autocad/estado")[2]["ultimo"]["lote"] == "el-quisco-02"
+    st, _, r = pedir(srv, "POST", "/autocad/reiniciar", origen=VERCEL)
+    assert st == 200 and r["ok"] and r["pedidos_descartados"] == 1 and r["olvido_ultimo"] and r["escuchaba"] is False
+    assert r["instruccion"].startswith("Descarté 1 pedido que esperaba.")
+    assert pendiente_lsp(srv) is None
+    e = pedir(srv, "GET", "/autocad/estado")[2]
+    assert e["pendiente"] is None and e["ultimo"] is None
+    p = pedir(srv, "GET", f"/autocad/pendiente/{a['pendiente_id']}")[2]
+    assert p["estado"] == "error" and "reinició la demo" in p["error"]
+    # otra vez, sin nada que limpiar: no falla; y lo siguiente se pide como siempre
+    st, _, r2 = pedir(srv, "POST", "/autocad/reiniciar")
+    assert st == 200 and r2["pedidos_descartados"] == 0 and r2["instruccion"].startswith("No había pedidos esperando.")
+    st, _, b = pedir(srv, "POST", "/autocad/dibujar", {"vit": VIT, "lote": "el-quisco-03"})
+    assert st == 200 and pendiente_lsp(srv)[1] == b["pendiente_id"]
+    assert pedir(srv, "GET", "/autocad/reiniciar")[0] == 405
