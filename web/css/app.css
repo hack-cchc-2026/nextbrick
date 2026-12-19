@@ -373,6 +373,8 @@ html,body{height:100dvh}
   .top .sel-b::before{content:'';position:absolute;inset:-8px -4px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* La salida de respaldo (salida.js): al final de la escena, como el resto de las acciones. */
+.salidaq{margin-top:22px}.salidaq .acc{margin-top:10px}.carga .salidaq{margin-top:0}
 /* «Es otra» (js/elegir.js): Uni pide la partida correcta en la misma escena, bajo los botones del hallazgo */
 .elige{margin-top:22px;max-width:560px;padding-left:14px;border-left:4px solid var(--c)}
 .elige-t{font-weight:600;font-size:17px}
