@@ -135,7 +135,8 @@ def ranking(rk: Ranking, nota_pilares: str) -> Json:
 
 
 def contexto_cad(r: Resultado, pesos_pilares: Mapping[str, float],
-                 complementos: Sequence[PrecioUF] = ()) -> Json:
+                 complementos: Sequence[PrecioUF] = (),
+                 adjudicacion: Json | None = None) -> Json:
     """Contrato con la extensión de Vicente (pasos 07–10).
 
     `precios_uf` trae los precios del itemizado (región de la licitación) y los de las partidas
@@ -147,4 +148,5 @@ def contexto_cad(r: Resultado, pesos_pilares: Mapping[str, float],
         "proyecto_tipo": None, "uf_del_dia": uf_del_dia(r),
         "precios_uf": [p.model_dump() for p in con_complementos(r.precios_uf, complementos)],
         "pesos_mandante": {k: num(v) for k, v in pesos_pilares.items()},
+        "adjudicacion": adjudicacion,
     }

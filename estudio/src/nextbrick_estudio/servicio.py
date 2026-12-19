@@ -366,7 +366,13 @@ class Servicio:
         if preset not in cfg.presets:
             raise KeyError(preset)
         pilares = pesos_pilares(pesos_indicadores(cfg.presets[preset], cfg), cfg)
-        return respuestas.contexto_cad(r, pilares, self._recursos.precios_complementos)
+        adj = self._repo.adjudicacion(licitacion_id)
+        corto = next((c.recepcion.corto for c in r.cotizaciones
+                      if adj and c.oferente == adj.oferente), None)
+        adjudicacion = ({"oferente": adj.oferente, "oferente_corto": corto,
+                         "fecha": adj.registrada_en, "preset": preset} if adj else None)
+        return respuestas.contexto_cad(r, pilares, self._recursos.precios_complementos,
+                                       adjudicacion)
 
     def presets(self) -> list[str]:
         return list(self._recursos.config.presets)
