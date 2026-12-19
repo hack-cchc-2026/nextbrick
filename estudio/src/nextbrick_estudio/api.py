@@ -24,6 +24,8 @@ Rutas (contrato en `web/js/api.js`):
 from __future__ import annotations
 
 import logging
+import threading
+import time
 from collections.abc import Callable
 from functools import lru_cache
 from typing import Any
@@ -83,12 +85,55 @@ def repositorio_por_defecto() -> Repositorio:
     return repo
 
 
-@lru_cache(maxsize=1)
-def servicio_por_defecto() -> Servicio:
-    """Procesa la demo una vez por instancia; las respuestas del modelo salen de la caché."""
-    repo = repositorio_por_defecto()  # antes de cualquier llamada al modelo
-    config = cargar_recursos().config
-    return crear_servicio_demo(interprete=crear_interprete(config.modelo), repo=repo)
+REINTENTO_UF_S = 60.0
+
+
+class ServicioDemo:
+    """Procesa la demo una vez por instancia; las respuestas del modelo salen de la caché.
+
+    Si la instancia arrancó con la UF de respaldo (ficticia), cada `REINTENTO_UF_S` segundos
+    como mucho vuelve a pedir la UF y, solo si llega la real, reconstruye la demo. El estado
+    de la demo (decisiones, adjudicaciones) vive en el repositorio, así que no se pierde."""
+
+    def __init__(self, reloj: Callable[[], float] = time.monotonic) -> None:
+        self._reloj = reloj
+        self._lock = threading.Lock()
+        self._servicio: Servicio | None = None
+        self._uf: ValorUF | None = None
+        self._ultimo_intento = 0.0
+
+    def __call__(self) -> Servicio:
+        with self._lock:
+            if self._servicio is None:
+                self._construir(obtener_uf(cargar_recursos().config.uf))
+            elif self._uf is not None and self._uf.ficticio and self._toca_reintentar():
+                uf = obtener_uf(cargar_recursos().config.uf)
+                if not uf.ficticio:
+                    logger.info("UF real obtenida; se reconstruye la demo")
+                    self._construir(uf)
+            return self._servicio  # type: ignore[return-value]
+
+    def _toca_reintentar(self) -> bool:
+        ahora = self._reloj()
+        if ahora - self._ultimo_intento < REINTENTO_UF_S:
+            return False
+        self._ultimo_intento = ahora
+        return True
+
+    def _construir(self, uf: ValorUF) -> None:
+        self._ultimo_intento = self._reloj()
+        repo = repositorio_por_defecto()  # antes de cualquier llamada al modelo
+        config = cargar_recursos().config
+        self._servicio = crear_servicio_demo(uf=uf, interprete=crear_interprete(config.modelo),
+                                             repo=repo)
+        self._uf = uf
+
+    def cache_clear(self) -> None:
+        with self._lock:
+            self._servicio, self._uf = None, None
+
+
+servicio_por_defecto = ServicioDemo()
 
 
 @lru_cache(maxsize=1)

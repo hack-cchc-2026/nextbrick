@@ -156,6 +156,37 @@ def test_servicio_por_defecto_con_base_caida_sirve_la_demo_desde_memoria(
         api.servicio_por_defecto.cache_clear()
 
 
+def test_servicio_con_uf_ficticia_reintenta_cada_minuto_sin_pedir_red_en_cada_request(
+        monkeypatch, uf) -> None:
+    from nextbrick_estudio import api
+
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.delenv("POSTGRES_URL", raising=False)
+    real = uf.model_copy(update={"valor_clp": 41582.1, "ficticio": False})
+    respuestas = [uf, uf, real]
+    pedidos: list[int] = []
+
+    def obtener(_config):
+        pedidos.append(1)
+        return respuestas[len(pedidos) - 1]
+
+    monkeypatch.setattr(api, "obtener_uf", obtener)
+    reloj = [1000.0]
+    servicio_demo = api.ServicioDemo(reloj=lambda: reloj[0])
+
+    inicial = servicio_demo()
+    assert servicio_demo() is inicial and len(pedidos) == 1  # antes del minuto no pide red
+    reloj[0] += api.REINTENTO_UF_S
+    assert servicio_demo() is inicial and len(pedidos) == 2  # sigue ficticia: no reconstruye
+    reloj[0] += api.REINTENTO_UF_S
+    nuevo = servicio_demo()
+    assert nuevo is not inicial and len(pedidos) == 3
+    lic = next(iter(nuevo._resultados))
+    assert nuevo.resultado(lic).uf.ficticio is False
+    reloj[0] += 10 * api.REINTENTO_UF_S
+    assert servicio_demo() is nuevo and len(pedidos) == 3  # con UF real no vuelve a pedir
+
+
 def test_cada_hallazgo_trae_campos_legibles(cliente: TestClient) -> None:
     datos = _hallazgos(cliente)
     assert len(datos) == 9
