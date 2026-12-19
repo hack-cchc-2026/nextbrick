@@ -193,4 +193,4 @@ Forma acordada con Nico el 18-dic (su diseño de los pasos 01–06; la versión 
 
 ## Capas DXF
 
-`NB-LOTE`, `NB-ANTEJARDIN`, `NB-DISTANCIAMIENTO`, `NB-RASANTE`, `NB-HUELLA`, `NB-FALLA`, `NB-COTA`, `NB-NOTA`. Unidades en metros.
+`NB-LOTE`, `NB-ANTEJARDIN`, `NB-DISTANCIAMIENTO`, `NB-RASANTE`, `NB-HUELLA`, `NB-FALLA`, `NB-COTA`, `NB-NOTA`, `NB-DETALLE` (apagada). Unidades en metros.

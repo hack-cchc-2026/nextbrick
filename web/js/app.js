@@ -8,7 +8,7 @@ import { evidencia, referenciaPublica, deDonde, aprendido } from './evidencia.js
 import * as cad from './cad.js';
 import { selector, conectar as conectarSelectores } from './selector.js';
 import * as monos from './monos3d.js';
-import { iniciar as bitacora } from './bitacora.js';
+import { loQueHice, preguntaDe, recomendacionDe, revisadoTxt } from './bitacora-frases.js';
 
 const ID = new URLSearchParams(location.search).get('licitacion') || 'mirador-sanitarias';
 const AVANCE_MS = 1500, AVANCE_APRENDI_MS = 2600;
@@ -30,6 +30,7 @@ const S = {
   estados: {},       // integrante → espera | trabaja | listo
   consulta: null,    // {hid, estado: cargando | listo | error, datos, error}
   cady: cady0(),     // lote y régimen elegidos, vista del plano, y r: el /verificar del lote a la vista
+  corrida: null,     // última corrida del agente (GET /agente); null si no hay: todo queda con lo fijo
   temp: null, timers: []
 };
 
@@ -94,7 +95,14 @@ function vivir() {
 function ladoHTML(c) {
   return `<div class="lado">${monoHTML(c.id, 'lado')}<div class="nom">${esc(c.nombre)}</div><div class="rol">${esc(c.rol)}</div>
     <button data-accion="como" aria-expanded="false" aria-controls="como">¿De dónde saca esto ${esc(c.nombre)}?</button>
-    <div class="como" id="como" hidden><div><b>Qué mira</b>${esc(c.mira)}</div><div><b>De dónde saca la información</b>${esc(c.fuente)}</div><div><b>Cuándo te avisa</b>${esc(c.avisa)}</div></div></div>`;
+    <div class="como" id="como" hidden><div><b>Qué mira</b>${esc(c.mira)}</div><div><b>De dónde saca la información</b>${esc(c.fuente)}</div><div><b>Cuándo te avisa</b>${esc(c.avisa)}</div>${hiceHTML(c)}</div></div>`;
+}
+
+/* Lo que este integrante hizo en la última corrida del agente, dentro del mismo panel. */
+function hiceHTML(c) {
+  const lineas = loQueHice(S.corrida, c.id);
+  if (!lineas.length) return '';
+  return `<div><b>En esta licitación hice</b>${lineas.map(l => esc(l)).join('<br>')}<small>${esc(revisadoTxt(S.corrida))}</small></div>`;
 }
 
 /* ---------- barra superior y muelle ---------- */
@@ -184,12 +192,13 @@ function escenaHallazgo(h, nueva) {
   fondo(c);
   const hecho = h.estado !== 'pendiente';
   const aprendio = h.tipo === 'codigo_dudoso' && h.estado === 'confirmada' && h.sinonimo_aprendido;
+  const q = hecho ? null : preguntaDe(S.corrida, h.id);   // la pregunta del agente; contesta la persona con sus botones
   const preguntar = f.consulta
     ? `<button data-accion="consulta" aria-controls="consultaP" aria-expanded="${S.consulta?.hid === h.id}">Preguntarle al oferente</button>` : '';
   E.innerHTML = ladoHTML(c) + `<div class="dice">
     <div class="cod">${esc([f.codigo, f.oferente].filter(Boolean).join(' · '))}</div>
     <h1>${esc(f.titular)}</h1><p>${esc(f.detalle)}</p>${evidencia(h)}
-    <div class="fu">${deDonde(h)}</div>
+    <div class="fu">${deDonde(h)}</div>${q ? `<p class="te-pregunto">${esc(q.pregunta)}</p>` : ''}
     ${hecho
       ? `<div class="resp${aprendio ? ' aprendi' : ''}">${esc(h.estado === 'confirmada' ? f.rok : f.rno)}</div>${aprendio ? aprendido(h.sinonimo_aprendido) : ''}
          <div class="acc" id="acciones">${preguntar}<button class="saltar" data-accion="despues">Seguir →</button></div>`
@@ -223,8 +232,9 @@ async function escenaDell(pantalla, nueva) {
   if (pantalla !== S.pantalla) return;
   fondo(c);
   const os = [...r.oferentes].sort((a, b) => a.posicion - b.posicion);
+  const rec = recomendacionDe(S.corrida, S.preset);
   E.innerHTML = ladoHTML(c) + `<div class="dice"><div class="cod">Recomendación para quien adjudica</div>
-    <h1 style="max-width:22ch">${esc(recomendacion(r))}</h1><p>${esc(resumen(r, S.hallazgos))}</p>
+    <h1 style="max-width:22ch">${esc(recomendacion(r))}</h1><p>${esc(resumen(r, S.hallazgos))}</p>${rec ? `<p>${esc(rec)}</p>` : ''}
     <div class="crit" role="group" aria-label="Criterio"><span>¿Qué pesa más en esta obra?</span>${PRESETS.map(p =>
       `<button data-accion="preset" data-p="${esc(p)}" aria-pressed="${p === S.preset}">${esc(presetTxt(p))}</button>`).join('')}</div>
     <div class="rk">${os.map(o => `<div class="f"><span class="p">${esc(o.posicion)}</span>
@@ -501,6 +511,19 @@ $('muelle').addEventListener('click', e => {
 $('rep').addEventListener('click', () => llegada({ reiniciar: true }));
 
 conectarSelectores(E);
-bitacora(ID, E, () => S.vista);
+
+/* La corrida del agente no gasta (es la última guardada). Si no hay (404) o falla, todo queda con lo fijo.
+   Si llega con una escena ya pintada, esa escena se vuelve a pintar para sumarla. */
+async function cargarAgente() {
+  try {
+    S.corrida = await api.agente(ID);
+  } catch (e) {
+    if (e?.status !== 404) console.warn('Sin la corrida del agente:', e);
+    return;
+  }
+  if (S.listo && S.vista !== 'carga' && S.vista !== 'cady') ir(S.vista);
+}
+
+cargarAgente();
 llegada();
 monos.preparar().then(ok => { if (ok) { vivir(); muelle(); } });

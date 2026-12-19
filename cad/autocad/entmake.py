@@ -13,6 +13,7 @@ El programa solo llama funciones `nb:` de una lista blanca que define nextbrick.
     (nb:tabla '((0 . "LTYPE") ...))             tipo de línea o estilo de texto, si falta
     (nb:estilo-cota '((0 . "DIMSTYLE") ...) "NB-TEXTO")
     (nb:e '((0 . "LWPOLYLINE") ...) "vivienda" nil)   entidad, etiqueta, alternativa
+    (nb:detalle "texto")                        un renglón del detalle (lo que imprime NBDETALLE)
     (nb:fin '(("clave" . "valor") ...))         estado, grupo de la vivienda, zoom, mensajes
     (nb:error "mensaje")                        el motor no pudo: el dibujo no cambia
 
@@ -43,7 +44,8 @@ from ezdxf.lldxf.tagwriter import TagCollector
 Par = tuple[int, Any]
 
 # funciones que puede traer una respuesta (nextbrick.lsp evalúa solo estas)
-PERMITIDAS = ("nb:inicio", "nb:capa", "nb:tabla", "nb:estilo-cota", "nb:e", "nb:fin", "nb:error", "nb:mensaje")
+PERMITIDAS = ("nb:inicio", "nb:capa", "nb:tabla", "nb:estilo-cota", "nb:e", "nb:detalle", "nb:fin", "nb:error",
+              "nb:mensaje")
 
 # --------------------------------------------------------------------------- valores AutoLISP
 
@@ -267,6 +269,9 @@ VARIABLES_COTA = (
     ("dimscale", 40), ("dimasz", 41), ("dimexo", 42), ("dimexe", 44), ("dimtxt", 140), ("dimgap", 147),
     ("dimlfac", 144), ("dimtad", 77), ("dimtih", 73), ("dimtoh", 74), ("dimjust", 280), ("dimdec", 271),
     ("dimzin", 78), ("dimlunit", 277), ("dimdsep", 278), ("dimclrd", 176), ("dimclre", 177), ("dimclrt", 178),
+    # trazo oblicuo en vez de flecha, cuánto pasa la línea de cota, dónde va el texto si no cabe, fondo del texto
+    ("dimtsz", 142), ("dimdle", 46), ("dimtix", 174), ("dimtofl", 172), ("dimatfit", 289), ("dimtmove", 279),
+    ("dimtfill", 69),
 )
 
 
@@ -347,6 +352,9 @@ class Programa:
         self._forma("nb:e", lista_lisp(pares), atomo_lisp(etiqueta), alt)
         self.entidades += 1
 
+    def detalle(self, linea: str) -> None:
+        self._forma("nb:detalle", texto_lisp(linea))
+
     def fin(self, info: dict[str, Any]) -> None:
         self._forma("nb:fin", alist_lisp(info))
 
@@ -374,10 +382,14 @@ def respuesta_mensaje(id_: str, mensaje: str, info: dict[str, Any] | None = None
     return p.texto()
 
 
-def tablas_de(doc: Drawing, prog: Programa, capas: dict[str, tuple[int, int, str]], *, escala_cotas: float = 1.0) -> None:
-    """Capas, tipos de línea usados, estilos de texto usados y estilos de cota usados, en ese orden."""
+def tablas_de(doc: Drawing, prog: Programa, capas: dict[str, tuple[int, int, str]], *, escala_cotas: float = 1.0,
+              apagadas: Iterable[str] = ()) -> None:
+    """Capas, tipos de línea usados, estilos de texto usados y estilos de cota usados, en ese orden.
+
+    Las capas de `apagadas` se crean apagadas (color negativo, como en el DXF)."""
+    apagadas = set(apagadas)
     for nombre, (color, grosor, desc) in capas.items():
-        prog.capa(nombre, color, grosor, desc)
+        prog.capa(nombre, -abs(color) if nombre in apagadas else color, grosor, desc)
     msp = doc.modelspace()
     tipos = sorted({e.dxf.get("linetype") for e in msp if e.dxf.hasattr("linetype")} - {None, "BYLAYER", "BYBLOCK", "CONTINUOUS", "Continuous", "ByLayer", "ByBlock"})
     for t in tipos:

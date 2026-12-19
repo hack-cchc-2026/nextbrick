@@ -1,10 +1,10 @@
 # NextBrick en AutoCAD (Mac)
 
 El motor de NextBrick dibuja en el AutoCAD abierto. Elige una VIT (vivienda industrializada) y un
-lote, y AutoCAD dibuja el lote, el antejardín, los distanciamientos, la casa, las cotas, los cortes
-y un panel con el veredicto. Después puede mover o girar la casa con las herramientas de siempre y
-volver a verificarla donde quedó: lo que no cumple aparece en rojo, y la línea de comandos dice por
-qué.
+lote, y AutoCAD dibuja una lámina de emplazamiento: la planta con el lote, el antejardín, los
+distanciamientos, la casa y sus cotas; los cortes A-A y B-B con las rasantes; y un cuadro de rótulos
+con el veredicto. Después puede mover o girar la casa con las herramientas de siempre y volver a
+verificarla donde quedó: lo que no cumple aparece en rojo, y la línea de comandos dice por qué.
 
 Lo usa quien nunca ha programado AutoCAD y también quien lo usa a diario: todo pasa por comandos
 `NB…` escritos en la línea de comandos.
@@ -56,11 +56,12 @@ AutoCAD (nextbrick.lsp) ──pedido──▶ ~/nextbrick-cad/ ──▶ puente.
 | Comando | Qué hace | Qué se ve |
 |---|---|---|
 | `NBDIBUJA` | Pide la VIT, el lote y el régimen (General o Art629). El motor ubica la casa y dibuja todo. | Una lista numerada de VIT y otra de lotes: se contesta con el número o el id, y Enter acepta el valor entre `< >`. Luego «consultando el motor» y, en menos de un segundo, el dibujo completo encuadrado. En la línea de comandos queda el veredicto, por ejemplo `NextBrick [general] El Quisco · ZR1 …: CABE`, con una línea por cada cosa que no cumple. |
-| `NBVERIFICA` | Lee la casa (capa NB-HUELLA) y el lote (NB-LOTE) tal como están dibujados, se los manda al motor y redibuja. **Es el centro de la demo.** | Si la casa quedó mal ubicada, zonas rojas (NB-FALLA) donde falla, el panel con el nuevo veredicto y la frase exacta, por ejemplo «queda a 2,21 m del vecino de la izquierda y se exigen 4 m: le faltan 1,79 m». Si en otra posición sí cabe, lo dice y sugiere NBMEJOR. |
+| `NBVERIFICA` | Lee la casa (capa NB-HUELLA) y el lote (NB-LOTE) tal como están dibujados, se los manda al motor y redibuja. **Es el centro de la demo.** | Si la casa quedó mal ubicada: achurado rojo (NB-FALLA) donde falla, la cota que no cumple en rojo, el cuadro de rótulos con el nuevo veredicto y una línea corta por falla («Distancia a los vecinos: a 2,21 m; mín. 4 m»). En la línea de comandos, la frase exacta: «queda a 2,21 m del vecino de la izquierda y se exigen 4 m: le faltan 1,79 m». Si en otra posición sí cabe, lo dice y sugiere NBMEJOR. |
 | `NBREGIMEN` | Cambia entre la norma general (plan regulador + OGUC) y la densificación predial (OGUC art. 6.2.9), y vuelve a verificar la casa donde está. | `NextBrick: régimen → densificación predial (OGUC art. 6.2.9).` y el nuevo veredicto. |
 | `NBLOTE` | Otro lote de la lista, con la misma VIT y el mismo régimen. | La lista de lotes y el dibujo nuevo. |
 | `NBVIT` | Otra VIT de la lista, en el mismo lote. | La lista de VIT y el dibujo nuevo. |
 | `NBMEJOR` | El motor busca la mejor posición válida y deja la casa allí. | El dibujo con la casa en su lugar y «La casa se movió 4 m hasta la mejor posición…». Si en ese lote no cabe en ninguna posición, la deja donde indica el motor (hoy, centrada sobre la línea de antejardín) y lo dice. |
+| `NBDETALLE` | Muestra u oculta el detalle: cada chequeo con su estado, su frase y su fuente (OGUC, plan regulador, ficha de la VIT). | La primera vez: enciende la capa NB-DETALLE (un texto largo a la derecha de la lámina), encuadra lámina y detalle, y escribe el detalle en la línea de comandos (F2 para leerlo entero). La segunda: apaga la capa y vuelve a encuadrar la lámina. No dibuja ni borra nada. |
 | `NBRUN` | Ejecuta lo que pidió un agente (Claude) con las herramientas MCP; ver más abajo. | «pedido del agente: dibujar», etc. Si no hay pedidos: «no hay pedidos pendientes del agente». |
 | `NBAYUDA` | La ayuda. | La lista de comandos y si el puente está corriendo. |
 
@@ -69,26 +70,45 @@ borró y dibujó.
 
 ### Qué hay en el dibujo
 
-El dibujo está en metros a escala real: 1 unidad = 1 m, con el norte hacia arriba. Usa estas capas
-(los mismos colores que el DXF del motor):
+Una lámina, como la que entregaría una oficina de arquitectura, y la misma que baja la web (el DXF
+del motor):
 
-| Capa | Color | Qué es |
-|---|---|---|
-| NB-LOTE | blanco | el lote |
-| NB-ANTEJARDIN | naranjo | la franja de antejardín (no se puede construir) |
-| NB-DISTANCIAMIENTO | verde | la banda de distanciamiento a los vecinos |
-| NB-HUELLA | azul | la casa: polilínea, achurado y rótulo, agrupados (un clic la toma entera) |
-| NB-FALLA | rojo | lo que no cumple |
-| NB-RASANTE | magenta | las rasantes, en los cortes |
-| NB-COTA | cian | las cotas |
-| NB-NOTA | gris | los textos y los dos paneles |
+- **Planta de emplazamiento** a la izquierda: el lote con línea gruesa, el antejardín y la banda de
+  distanciamiento con achurados suaves, el área edificable en trazos, la casa con su contorno y un
+  tinte, las cotas de los lados del lote y de la casa a cada deslinde (la que no cumple, en rojo),
+  el nombre de cada deslinde, la calle con su eje y su ancho, el norte y la escala gráfica.
+- **Cortes A-A y B-B** a la derecha de la planta (las marcas A y B de la planta dicen por dónde
+  pasan y hacia dónde se mira): el terreno, la casa con su altura, la altura máxima, las rasantes en
+  trazos con su ángulo, y en rojo lo que las sobrepasa.
+- **Cuadro de rótulos** en la columna derecha: VIT, lote y régimen; el **veredicto** grande y en su
+  color (CABE, NO CABE, CABE CON COMPLEMENTOS, CABE, SUJETO A CONFIRMAR, FALTAN DATOS); solo lo que
+  falla o queda pendiente, una línea cada uno (qué es, lo medido y lo exigido); «N chequeos cumplen
+  · detalle: NBDETALLE»; el otro régimen; la simbología; las notas sobre datos ficticios o supuestos
+  (en letra chica, pero siempre a la vista); la escala y los comandos.
+- **Detalle** (capa NB-DETALLE, apagada): cada chequeo con su frase y su fuente. Lo muestra
+  `NBDETALLE`.
 
-- A la derecha va el **panel principal**: el veredicto en grande y con su color, el otro régimen y
-  lo que hay que mirar, con cada frase y su fuente.
-- Bajo el dibujo va el **detalle**: lo que cumple y las notas.
-- Junto a la planta van los **cortes**: «de la calle al fondo» y «de lado a lado».
-- La letra se calcula según el tamaño del lote, para que el panel se lea con el dibujo entero en
-  pantalla.
+**Escala de lámina.** El dibujo sigue en metros a escala real (1 unidad = 1 m, norte arriba). La
+escala (1:250, 1:300, 1:400…, según el tamaño del lote) solo decide el tamaño de letras, trazos,
+flechas de cota y achurados, que se miden en milímetros de papel: con la lámina entera en pantalla
+se lee igual un lote de 14 m que uno de 100 m.
+
+| Capa | Color (ACI) | Grosor | Qué es |
+|---|---|---|---|
+| NB-LOTE | 7 (blanco sobre fondo oscuro, negro al imprimir) | 0,50 mm | el lote: una polilínea cerrada |
+| NB-ANTEJARDIN | 42 (ocre) | 0,13 mm | la franja de antejardín (no se construye), achurada |
+| NB-DISTANCIAMIENTO | 93 (verde) | 0,13 mm | la banda de distanciamiento a los vecinos y el área edificable (trazos) |
+| NB-HUELLA | 150 (azul) | 0,35 mm | la casa: polilínea, tinte y rótulo, agrupados (un clic la toma entera) |
+| NB-FALLA | 1 (rojo) | 0,25 mm | lo que no cumple, achurado |
+| NB-RASANTE | 200 (violeta) | 0,18 mm | los cortes: rasantes, altura máxima y la casa en corte |
+| NB-COTA | 8 (gris) | 0,13 mm | las cotas (estilo NB-METROS-<escala>: trazo oblicuo, coma decimal) |
+| NB-NOTA | 7 | 0,18 mm | rótulos, calle, norte, escala, títulos, cuadro de rótulos y marco |
+| NB-DETALLE | 8, **apagada** | 0,13 mm | el detalle de cada chequeo con su fuente |
+
+Los colores se eligieron para leerse sobre el fondo oscuro de AutoCAD y también impresos en blanco.
+Los grosores se ven con LWDISPLAY activado (botón «Grosor de línea»): NextBrick lo activa solo si el
+dibujo es suyo y, si no, lo sugiere. Los tipos de línea (NB-TRAZOS, NB-EJE) y los estilos de cota se
+crean si no existen.
 
 Cada comando NextBrick borra primero todo lo que esté en capas `NB-*` del espacio modelo y vuelve a
 dibujar. Lo suyo, en otras capas, no se toca. Si usted cambió el color de una capa NB-*, se respeta.
@@ -107,8 +127,9 @@ dibujar. Lo suyo, en otras capas, no se toca. Si usted cambió el color de una c
 | 0:35 | `NBVERIFICA` | «El motor lee la casa donde la dejé: en rojo, el distanciamiento y la rasante. Le faltan 1,79 m al vecino de la izquierda, con el artículo de la OGUC que lo exige.» |
 | 0:50 | `NBMEJOR` | «Y le pedimos la mejor posición válida: la devuelve a su lugar. CABE.» |
 | 1:00 | `NBLOTE` → `lo-barnechea-02` (La Dehesa, lote angosto de 14 × 50 m; hoy es el 6). | «Otro lote, en Lo Barnechea: angosto. Con la norma general NO CABE por los distanciamientos.» |
-| 1:15 | `NBREGIMEN` | «La misma casa, en el mismo lugar, con densificación predial (art. 6.2.9): CABE, sujeto a confirmar, y el panel dice qué se confirma con la Dirección de Obras.» |
-| 1:30 | Fin. | |
+| 1:15 | `NBREGIMEN` | «La misma casa, en el mismo lugar, con densificación predial (art. 6.2.9): CABE, sujeto a confirmar, y el cuadro de rótulos dice qué se confirma con la Dirección de Obras.» |
+| 1:25 | `NBDETALLE` (y otra vez para ocultarlo) | «Y cada chequeo con su fuente: el artículo de la OGUC, el plan regulador, la ficha de la VIT.» |
+| 1:35 | Fin. | |
 
 Cmd+Z deshace cualquiera de estos pasos si algo sale distinto.
 
@@ -191,7 +212,9 @@ Son dos grupos:
     entidades, lote, casa, cotas y veredicto;
   - mueve la casa 4 m, ejecuta NBVERIFICA y exige el mismo veredicto que el motor calcula para esa
     posición; lo mismo con la casa girada 180°;
-  - prueba U, NBMEJOR, NBREGIMEN, NBLOTE, NBVIT y NBRUN;
+  - exige que lleguen los estilos de cota (trazo oblicuo, coma decimal), los tipos de línea y la capa
+    NB-DETALLE apagada, y que el detalle guardado en el dibujo sea el del motor;
+  - prueba U, NBMEJOR, NBREGIMEN, NBLOTE, NBVIT, NBDETALLE (enciende y apaga) y NBRUN;
   - prueba los errores del usuario: casa copiada, abierta, con otro número de vértices, en líneas o
     borrada, y el puente apagado.
 
@@ -203,14 +226,16 @@ Son dos grupos:
 - que la línea de comandos se refresque durante la espera;
 - Cmd+Z en la ventana (en AcCoreConsole se probó U);
 - la selección del grupo con un clic;
-- cómo se lee en el proyector;
+- cómo se lee en el proyector (sobre todo las líneas del cuadro de rótulos);
+- los grosores de línea en pantalla (LWDISPLAY) y la máscara bajo los rótulos;
+- que NBDETALLE encuadre bien en la ventana;
 - el modo teclas.
 
 ## Archivos
 
 - `nextbrick.lsp` · los comandos NB* (AutoLISP, sin ActiveX).
 - `puente.py` · el puente: vigila la carpeta, llama al motor y escribe la respuesta.
-- `vivo.py` · arma el dibujo en vivo a partir de la escena y el DXF del motor (panel incluido).
+- `vivo.py` · arma el dibujo en vivo: la lámina del DXF del motor, entidad por entidad, y el detalle.
 - `entmake.py` · traduce entidades de ezdxf a listas de `entmake`.
 - `mcp_autocad.py` · las herramientas MCP.
 - `tests/` · las pruebas.

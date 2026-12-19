@@ -116,10 +116,22 @@ def conteo(doc) -> collections.Counter:
     return collections.Counter((e.dxftype(), e.dxf.layer) for e in doc.modelspace() if e.dxf.layer.startswith("NB-"))
 
 
+OTRO = {"general": "art_6_2_9", "art_6_2_9": "general"}
+
+
+def en_el_otro_regimen(ev: Evaluacion) -> Evaluacion:
+    """La misma casa, en el mismo lugar, con el otro régimen (lo que el puente nombra en el cuadro)."""
+    e, v = ev.emplazamiento, ev.verificacion
+    return nativo(v.lote.id, OTRO[ev.regimen], Posicion(e.origen[0], e.origen[1], e.rotacion_grados), vit=v.vit.id)
+
+
+def lamina(ev: Evaluacion):
+    return exportar_dxf(ev, otro=en_el_otro_regimen(ev), en_vivo=True)
+
+
 def esperado(ev: Evaluacion) -> collections.Counter:
-    c = collections.Counter((e.dxftype(), e.dxf.layer) for e in exportar_dxf(construir(ev)).modelspace())
-    c[("MTEXT", "NB-NOTA")] = 2  # las notas del motor → panel principal + detalle
-    return c
+    """Las entidades de la lámina del motor, por tipo y capa: en AutoCAD tiene que quedar exactamente eso."""
+    return collections.Counter((e.dxftype(), e.dxf.layer) for e in lamina(ev).modelspace())
 
 
 def poligono(doc, capa: str):
@@ -137,7 +149,7 @@ def medidas(doc) -> list[float]:
 
 
 def medidas_motor(ev: Evaluacion) -> list[float]:
-    return sorted(round(float(e.get_measurement()), 2) for e in exportar_dxf(construir(ev)).modelspace().query("DIMENSION"))
+    return sorted(round(float(e.get_measurement()), 2) for e in lamina(ev).modelspace().query("DIMENSION"))
 
 
 def nativo(lote, regimen, pos: Posicion | None = None, vit=VIT) -> Evaluacion:
@@ -146,14 +158,36 @@ def nativo(lote, regimen, pos: Posicion | None = None, vit=VIT) -> Evaluacion:
     return ev
 
 
+def detalle_guardado(doc) -> list[str]:
+    xr = doc.rootdict.get("NEXTBRICK_DETALLE")
+    assert xr is not None, "el dibujo no guardó el detalle (NEXTBRICK_DETALLE)"
+    out: list[str] = []
+    for t in xr.tags:
+        if t.code == 1:
+            out.append(t.value)
+        elif t.code == 3 and out:
+            out[-1] += t.value
+    return out
+
+
 def comprobar_dibujo(doc, ev: Evaluacion, lote: str) -> None:
     """Lo que AutoCAD guardó es lo que dibuja el motor: capas, colores, entidades, lote, casa, cotas."""
-    from nextbrick_cad.dxf import CAPAS
+    from nextbrick_cad.dxf import CAPAS, CAPAS_APAGADAS, lineas_detalle
 
     for capa, (color, grosor, _) in CAPAS.items():
         lay = doc.layers.get(capa)
         assert lay.color == color and lay.dxf.lineweight == grosor, capa
+        assert lay.is_off() == (capa in CAPAS_APAGADAS), capa
     assert conteo(doc) == esperado(ev)
+    # los estilos de cota y tipos de línea de la lámina llegaron (no cayeron en los de AutoCAD por omisión)
+    cotas = list(doc.modelspace().query("DIMENSION"))
+    assert cotas and all(c.dxf.dimstyle.startswith("NB-METROS-") for c in cotas)
+    ds = doc.dimstyles.get(cotas[0].dxf.dimstyle)
+    assert ds.dxf.dimtsz > 0 and ds.dxf.dimdsep == ord(",")  # trazo oblicuo y coma decimal
+    assert {"NB-TRAZOS", "NB-EJE"} <= {lt.dxf.name for lt in doc.linetypes}
+    assert any(e.dxf.get("linetype") == "NB-TRAZOS" for e in doc.modelspace())
+    otro = en_el_otro_regimen(ev)
+    assert detalle_guardado(doc) == [t for t, _ in lineas_detalle(construir(ev), otro, ev)]
     _, lote_pts = poligono(doc, "NB-LOTE")
     assert igual(lote_pts, [tuple(p) for p in cargar_datos().lote(lote).poligono])
     pl, huella = poligono(doc, "NB-HUELLA")
@@ -200,6 +234,8 @@ def demo(tmp_path_factory) -> Sesion:
         ("girada", [f"(command \"_.ROTATE\" (ssget \"_X\" '((8 . \"NB-HUELLA\"))) \"\" '({cx} {cy} 0) 180)",
                     "NBVERIFICA"]),
         ("ayuda", ["NBAYUDA"]),
+        ("detalle", ["NBDETALLE"]),
+        ("sin_detalle", ["NBDETALLE"]),
     ]
     return correr_sesion(_carpeta(tmp_path_factory, "demo"), pasos)
 
@@ -269,18 +305,34 @@ def test_demo_girar_180_conserva_las_fachadas(demo):
 
 def test_demo_ayuda(demo):
     t = demo.pasos["ayuda"]
-    for c in ("NBDIBUJA", "NBVERIFICA", "NBREGIMEN", "NBLOTE", "NBVIT", "NBMEJOR", "NBRUN"):
+    for c in ("NBDIBUJA", "NBVERIFICA", "NBREGIMEN", "NBLOTE", "NBVIT", "NBMEJOR", "NBRUN", "NBDETALLE"):
         assert c in t
 
 
-def test_texto_legible_con_zoom_extension(demo):
-    """El panel se lee con el dibujo entero en pantalla: letra ≥ 1/100 del alto visible."""
+def test_veredicto_legible_con_la_lamina_en_pantalla(demo):
+    """Con la lámina encuadrada (lo que hace el comando), el veredicto se lee de lejos y los renglones
+    del cuadro también: letra ≥ 1/30 del alto visible el veredicto, ≥ 1/100 lo que hay que mirar."""
+    from nextbrick_cad.dxf import COLOR_VEREDICTO
+
     doc = demo.doc("dibujado")
-    (x0, y0, _), (x1, y1, _) = doc.header["$EXTMIN"], doc.header["$EXTMAX"]
-    panel = [m for m in doc.modelspace().query("MTEXT") if "CABE" in m.text][0]
+    x0, y0, x1, y1 = (float(v) for v in estado(doc)["zona"].strip("()").split())
     alto_visible = max(y1 - y0, (x1 - x0) * 9 / 16)  # pantalla 16:9
-    assert panel.dxf.char_height / alto_visible >= 1 / 100
-    assert "\\C3;CABE" in panel.text  # el veredicto en grande y en su color
+    textos = [t for t in doc.modelspace().query("TEXT") if t.dxf.layer == "NB-NOTA"]
+    veredicto = [t for t in textos if t.dxf.text == "CABE"][0]
+    assert veredicto.dxf.height / alto_visible >= 1 / 30
+    assert veredicto.dxf.color == COLOR_VEREDICTO["cabe"]  # el veredicto en su color
+    renglones = [t for t in textos if t.dxf.text[:2] in ("× ", "! ", "+ ", "? ")]
+    assert renglones and all(t.dxf.height / alto_visible >= 1 / 100 for t in renglones)
+
+
+def test_nbdetalle_muestra_y_oculta_el_detalle(demo):
+    """NBDETALLE enciende la capa NB-DETALLE e imprime cada chequeo con su fuente; otra vez, la apaga."""
+    assert demo.doc("detalle").layers.get("NB-DETALLE").is_on()
+    assert demo.doc("sin_detalle").layers.get("NB-DETALLE").is_off()
+    t = demo.pasos["detalle"]
+    assert "Fuente:" in t and "[cumple]" in t and "Antejardín" in t and "detalle a la vista" in t
+    assert "detalle oculto" in demo.pasos["sin_detalle"]
+    assert conteo(demo.doc("detalle")) == conteo(demo.doc("sin_detalle"))  # no dibuja ni borra nada
 
 
 # --------------------------------------------------------------------------- sesión 2: lotes, VIT y régimen
