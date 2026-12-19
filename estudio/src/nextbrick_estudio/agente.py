@@ -249,19 +249,21 @@ def ultima(servicio: Servicio, licitacion_id: str) -> Json | None:
     except Exception:
         logger.warning("No se pudo leer la última corrida del agente", exc_info=True)
         return None
-    return dict(guardada) if guardada is not None else None
+    return {"canal": None, **dict(guardada)} if guardada is not None else None
 
 
 def correr_o_cache(servicio: Servicio, licitacion_id: str, nueva: bool,
                    redactor: Callable[[], RedactorLLM | None] = lambda: None,
-                   fabrica: FabricaMotor = crear_motor, foco: str | None = None) -> Json:
+                   fabrica: FabricaMotor = crear_motor, foco: str | None = None,
+                   canal: str | None = None) -> Json:
     """Sin `nueva`, devuelve la corrida guardada si existe (no gasta). Si no, corre y guarda.
-    Con `foco`, la corrida nueva revisa solo la cotización de ese oferente."""
+    Con `foco`, la corrida nueva revisa solo la cotización de ese oferente. `canal` dice por
+    dónde llegó lo que la gatilló (`subida`, `correo` o `manual`; ver `corridas`)."""
     if not nueva:
         guardada = ultima(servicio, licitacion_id)
         if guardada is not None:
             return {**guardada, "desde_cache": True}
-    corrida = correr(servicio, licitacion_id, redactor(), fabrica, foco)
+    corrida = {**correr(servicio, licitacion_id, redactor(), fabrica, foco), "canal": canal}
     try:
         servicio.repo.guardar_corrida(licitacion_id, corrida["corrida_id"], corrida)
     except Exception:

@@ -365,6 +365,8 @@ class RepositorioPostgres:
                                  (licitacion_id,))
             conexion.execute("DELETE FROM estudio_normalizaciones WHERE licitacion_id = %s",
                              (licitacion_id,))
+            conexion.execute("DELETE FROM estudio_corridas WHERE licitacion_id = %s",
+                             (licitacion_id,))
 
     # --- sinónimos -------------------------------------------------------
 

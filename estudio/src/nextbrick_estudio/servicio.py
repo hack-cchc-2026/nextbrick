@@ -701,7 +701,9 @@ class Servicio:
         descartadas = {i for i, e in self._repo.decisiones(licitacion_id).items()
                        if e == "descartada"}
         cargado = self._presupuesto_cargado(licitacion_id)
-        meta = {k: v for k, v in (cargado or {}).items() if k != "partidas"} or None
+        # `PUT []` lo borra: sin partidas cargadas no hay autor ni fecha que mostrar
+        meta = ({k: v for k, v in cargado.items() if k != "partidas"} or None
+                if cargado and cargado.get("partidas") else None)
         return presupuestos.detalle(
             r, self.presupuesto_partidas(licitacion_id),
             ajustados(r.cotizaciones, r.alertas, descartadas),

@@ -59,7 +59,7 @@ def test_decidir_con_autor_deja_evento_con_antes_y_despues(cliente: TestClient) 
     assert evento["accion"] == "decidir_hallazgo" and evento["objetivo"] == h["id"]
     assert evento["licitacion_id"] == LICITACION and evento["autor"] == "NdV"
     assert evento["antes"] == {"estado": "pendiente"}
-    assert evento["despues"] == {"estado": "descartada"}
+    assert evento["despues"] == {"estado": "descartada", "oferente": h["oferente"]}
     assert evento["fecha"]
 
 
@@ -126,7 +126,7 @@ def test_las_respuestas_existentes_no_cambian_de_forma(cliente: TestClient) -> N
     subida = _subir(cliente, autor="NdV").json()  # antes de adjudicar: adjudicada da 409
     assert set(subida) == {"oferente", "partidas_leidas", "reemplazada", "avisos_lectura",
                            "hallazgos_nuevos", "corrida_agente",
-                           "version", "version_anterior"}  # claves nuevas (versiones)
+                           "version", "version_anterior", "ronda"}  # claves nuevas
     oferente = cliente.get(f"{LIC}/ranking").json()["oferentes"][0]["oferente"]
     adj = cliente.post(f"{LIC}/adjudicacion", json={"oferente": oferente, "autor": "NdV"})
     assert set(adj.json()) == {"licitacion", "oferente", "registrada_en",

@@ -36,8 +36,10 @@ from nextbrick_estudio.repositorio import ahora_iso
 from nextbrick_estudio.servicio import NoEncontrado, Servicio
 
 Json = dict[str, Any]
-Estado = Literal["procesado", "sin_licitacion", "sin_adjunto", "error"]
+Estado = Literal["procesado", "sin_licitacion", "sin_adjunto", "error", "descartado"]
 ASIGNABLES = ("sin_licitacion", "error")
+DESCARTABLES = ASIGNABLES  # lo que espera a una persona se puede asignar o descartar
+MAX_MOTIVO_DESCARTE = 300
 AUTOR_CORREO = "correo"
 MAX_ADJUNTOS = 10
 MAX_LARGO_CAMPO = 200
@@ -73,6 +75,11 @@ class CorreoEntrante(BaseModel):
 class AsignacionCorreo(BaseModel):
     licitacion_id: str = Field(max_length=120)
     oferente: str = Field(max_length=200)
+    autor: str | None = None
+
+
+class DescarteCorreo(BaseModel):
+    motivo: str | None = Field(default=None, max_length=MAX_MOTIVO_DESCARTE)
     autor: str | None = None
 
 
@@ -269,7 +276,7 @@ def _procesar(ctx: Contexto, bandeja: Bandeja, registro: Json, licitacion_id: st
         bandeja.guardar(cerrado, adjuntos)
         return cerrado
     corrida = agente.correr_o_cache(ctx.servicio, licitacion_id, True, ctx.redactor,
-                                    ctx.fabrica_motor)
+                                    ctx.fabrica_motor, canal="correo")
     auditoria.correr_agente(ctx.servicio, licitacion_id, corrida, AUTOR_CORREO)
     con_error = [r for r in resumenes if r["estado"] == "error"]
     motivo = ("; ".join(f"{r['nombre']}: {r['motivo']}" for r in con_error)[:1000]
@@ -361,3 +368,27 @@ def asignar(ctx: Contexto, bandeja: Bandeja, correo_id: str, asignacion: Asignac
                         oferente, adjuntos, omitidos)
     _auditar(ctx, cerrado, "asignar_correo", autor, antes=antes)
     return cerrado
+
+
+def descartar(ctx: Contexto, bandeja: Bandeja, correo_id: str, motivo: str | None,
+              autor: str) -> Json:
+    """Una persona descarta un correo `sin_licitacion` o `error` (spam, duplicado, no era una
+    cotización): queda `descartado` con cuándo y por qué (quién, en la auditoría), y se borran sus adjuntos
+    pendientes. Lanza `NoEncontrado` o `Conflicto` (ya procesado, sin adjunto o descartado)."""
+    registro = bandeja.obtener(correo_id)
+    if registro is None:
+        raise NoEncontrado(f"No hay un correo {correo_id} en la bandeja")
+    if registro["estado"] not in DESCARTABLES:
+        raise Conflicto(f"El correo está «{registro['estado']}»: solo se descartan los que "
+                        "esperan asignación (sin_licitacion o error).")
+    nota = " ".join((motivo or "").split())[:MAX_MOTIVO_DESCARTE] or None
+    antes = {"estado": registro["estado"], "motivo": registro.get("motivo")}
+    descartado = {**_cerrar(registro, "descartado", nota or "Descartado por una persona."),
+                  "estado_anterior": registro["estado"], "motivo_anterior": registro.get("motivo"),
+                  "descartado_en": ahora_iso()}  # quién: en la auditoría (la bandeja es pública)
+    bandeja.guardar(descartado, None)  # ya nadie lo va a asignar: fuera los adjuntos
+    auditoria.registrar(ctx.servicio.repo, licitacion_id=registro.get("licitacion_id"),
+                        accion="descartar_correo", objetivo=correo_id, antes=antes,
+                        despues={"estado": "descartado", "motivo": descartado["motivo"]},
+                        autor=autor)
+    return descartado
