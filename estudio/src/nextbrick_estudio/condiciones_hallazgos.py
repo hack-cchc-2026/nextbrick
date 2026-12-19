@@ -23,15 +23,16 @@ from nextbrick_estudio.modelos import (
 )
 from nextbrick_estudio.numeros import delta_pct
 from nextbrick_estudio.pipeline import id_alerta
-from nextbrick_estudio.textos import plural, porcentaje
+from nextbrick_estudio.textos import fecha, plural, porcentaje
 
 Json = dict[str, Any]
 PASO = "04"
 LEIDO_POR = {"codigo": "tal como lo escribe el oferente",
              "modelo": "según cómo interpretamos sus notas"}
 NOTA = ("Condiciones leídas de las notas de cada cotización: los números (plazo, validez, "
-        "porcentajes) los saca el código; el modelo solo interpreta prosa que ningún patrón "
-        "entiende. La validez en días se cuenta desde la recepción de la cotización.")
+        "porcentajes) se toman tal como los escribió el oferente; el modelo solo ayuda a "
+        "entender las frases que no siguen un formato conocido. La validez en días se cuenta "
+        "desde la recepción de la cotización.")
 
 
 def _fecha(iso: str | None) -> date | None:
@@ -39,10 +40,6 @@ def _fecha(iso: str | None) -> date | None:
         return date.fromisoformat(iso[:10]) if iso else None
     except ValueError:
         return None
-
-
-def _cl(d: date) -> str:
-    return d.strftime("%d-%m-%Y")
 
 
 def vence_el(cot: Cotizacion) -> date | None:
@@ -89,7 +86,8 @@ def _validez(cot: Cotizacion, adjudicacion: date | None, minimo: int) -> list[Al
     antes = adjudicacion is not None and vence < adjudicacion
     if not antes and dias >= minimo:
         return []
-    motivo = (f"vence el {_cl(vence)}, antes de la adjudicación probable del {_cl(adjudicacion)}"
+    motivo = (f"vence el {fecha(vence)}, antes de la adjudicación probable del "
+              f"{fecha(adjudicacion)}"
               if antes else f"dura {plural(dias, 'día')}, menos que el mínimo de "
                             f"{plural(minimo, 'día')}")
     referencia = (adjudicacion - recibida).days if antes else minimo

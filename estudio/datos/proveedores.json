@@ -9,7 +9,7 @@
         "valor": 86,
         "semanas": 30,
         "fuente": {
-          "texto": "Reuniones semanales de obra (Last Planner System) · dato sintético",
+          "texto": "Reuniones semanales de planificación de obra",
           "url": null
         }
       },
@@ -41,13 +41,13 @@
         }
       ],
       "fuente_contratos": {
-        "texto": "Cierres de contrato de obras anteriores · dato sintético",
+        "texto": "Cierres de contrato de obras anteriores",
         "url": null
       },
       "accidentabilidad": {
         "tasa": 2.1,
         "fuente": {
-          "texto": "Certificado de tasa de accidentabilidad de su mutualidad · dato sintético",
+          "texto": "Certificado de tasa de accidentabilidad de su mutualidad",
           "url": null
         }
       },
@@ -55,7 +55,7 @@
         "vigente": true,
         "fecha": "2026-12-01",
         "fuente": {
-          "texto": "Certificado F30-1, Dirección del Trabajo · dato sintético",
+          "texto": "Certificado F30-1, Dirección del Trabajo",
           "url": "https://www.dt.gob.cl"
         }
       }
@@ -67,7 +67,7 @@
         "valor": 64,
         "semanas": 25,
         "fuente": {
-          "texto": "Reuniones semanales de obra (Last Planner System) · dato sintético",
+          "texto": "Reuniones semanales de planificación de obra",
           "url": null
         }
       },
@@ -110,13 +110,13 @@
         }
       ],
       "fuente_contratos": {
-        "texto": "Cierres de contrato de obras anteriores · dato sintético",
+        "texto": "Cierres de contrato de obras anteriores",
         "url": null
       },
       "accidentabilidad": {
         "tasa": 3.8,
         "fuente": {
-          "texto": "Certificado de tasa de accidentabilidad de su mutualidad · dato sintético",
+          "texto": "Certificado de tasa de accidentabilidad de su mutualidad",
           "url": null
         }
       },
@@ -124,7 +124,7 @@
         "vigente": true,
         "fecha": "2026-12-01",
         "fuente": {
-          "texto": "Certificado F30-1, Dirección del Trabajo · dato sintético",
+          "texto": "Certificado F30-1, Dirección del Trabajo",
           "url": "https://www.dt.gob.cl"
         }
       }
@@ -136,7 +136,7 @@
         "valor": 74,
         "semanas": 12,
         "fuente": {
-          "texto": "Reuniones semanales de obra (Last Planner System) · dato sintético",
+          "texto": "Reuniones semanales de planificación de obra",
           "url": null
         }
       },
@@ -158,13 +158,13 @@
         }
       ],
       "fuente_contratos": {
-        "texto": "Cierres de contrato de obras anteriores · dato sintético",
+        "texto": "Cierres de contrato de obras anteriores",
         "url": null
       },
       "accidentabilidad": {
         "tasa": 3.0,
         "fuente": {
-          "texto": "Certificado de tasa de accidentabilidad de su mutualidad · dato sintético",
+          "texto": "Certificado de tasa de accidentabilidad de su mutualidad",
           "url": null
         }
       },
@@ -172,7 +172,7 @@
         "vigente": true,
         "fecha": "2026-12-01",
         "fuente": {
-          "texto": "Certificado F30-1, Dirección del Trabajo · dato sintético",
+          "texto": "Certificado F30-1, Dirección del Trabajo",
           "url": "https://www.dt.gob.cl"
         }
       }
@@ -184,7 +184,7 @@
         "valor": 78,
         "semanas": 20,
         "fuente": {
-          "texto": "Reuniones semanales de obra (Last Planner System) · dato sintético",
+          "texto": "Reuniones semanales de planificación de obra",
           "url": null
         }
       },
@@ -207,13 +207,13 @@
         }
       ],
       "fuente_contratos": {
-        "texto": "Cierres de contrato de obras anteriores · dato sintético",
+        "texto": "Cierres de contrato de obras anteriores",
         "url": null
       },
       "accidentabilidad": {
         "tasa": 2.4,
         "fuente": {
-          "texto": "Certificado de tasa de accidentabilidad de su mutualidad · dato sintético",
+          "texto": "Certificado de tasa de accidentabilidad de su mutualidad",
           "url": null
         }
       },
@@ -221,7 +221,7 @@
         "vigente": true,
         "fecha": "2026-12-01",
         "fuente": {
-          "texto": "Certificado F30-1, Dirección del Trabajo · dato sintético",
+          "texto": "Certificado F30-1, Dirección del Trabajo",
           "url": "https://www.dt.gob.cl"
         }
       }
@@ -233,7 +233,7 @@
         "valor": 85,
         "semanas": 28,
         "fuente": {
-          "texto": "Reuniones semanales de obra (Last Planner System) · dato sintético",
+          "texto": "Reuniones semanales de planificación de obra",
           "url": null
         }
       },
@@ -260,13 +260,13 @@
         }
       ],
       "fuente_contratos": {
-        "texto": "Cierres de contrato de obras anteriores · dato sintético",
+        "texto": "Cierres de contrato de obras anteriores",
         "url": null
       },
       "accidentabilidad": {
         "tasa": 1.9,
         "fuente": {
-          "texto": "Certificado de tasa de accidentabilidad de su mutualidad · dato sintético",
+          "texto": "Certificado de tasa de accidentabilidad de su mutualidad",
           "url": null
         }
       },
@@ -274,7 +274,7 @@
         "vigente": true,
         "fecha": "2026-12-01",
         "fuente": {
-          "texto": "Certificado F30-1, Dirección del Trabajo · dato sintético",
+          "texto": "Certificado F30-1, Dirección del Trabajo",
           "url": "https://www.dt.gob.cl"
         }
       }
@@ -286,7 +286,7 @@
         "valor": 82,
         "semanas": 18,
         "fuente": {
-          "texto": "Reuniones semanales de obra (Last Planner System) · dato sintético",
+          "texto": "Reuniones semanales de planificación de obra",
           "url": null
         }
       },
@@ -304,13 +304,13 @@
         }
       ],
       "fuente_contratos": {
-        "texto": "Cierres de contrato de obras anteriores · dato sintético",
+        "texto": "Cierres de contrato de obras anteriores",
         "url": null
       },
       "accidentabilidad": {
         "tasa": 2.6,
         "fuente": {
-          "texto": "Certificado de tasa de accidentabilidad de su mutualidad · dato sintético",
+          "texto": "Certificado de tasa de accidentabilidad de su mutualidad",
           "url": null
         }
       },
@@ -318,7 +318,7 @@
         "vigente": true,
         "fecha": "2026-12-01",
         "fuente": {
-          "texto": "Certificado F30-1, Dirección del Trabajo · dato sintético",
+          "texto": "Certificado F30-1, Dirección del Trabajo",
           "url": "https://www.dt.gob.cl"
         }
       }
@@ -330,7 +330,7 @@
         "valor": 63,
         "semanas": 22,
         "fuente": {
-          "texto": "Reuniones semanales de obra (Last Planner System) · dato sintético",
+          "texto": "Reuniones semanales de planificación de obra",
           "url": null
         }
       },
@@ -364,13 +364,13 @@
         }
       ],
       "fuente_contratos": {
-        "texto": "Cierres de contrato de obras anteriores · dato sintético",
+        "texto": "Cierres de contrato de obras anteriores",
         "url": null
       },
       "accidentabilidad": {
         "tasa": 4.1,
         "fuente": {
-          "texto": "Certificado de tasa de accidentabilidad de su mutualidad · dato sintético",
+          "texto": "Certificado de tasa de accidentabilidad de su mutualidad",
           "url": null
         }
       },
@@ -378,7 +378,7 @@
         "vigente": true,
         "fecha": "2026-12-01",
         "fuente": {
-          "texto": "Certificado F30-1, Dirección del Trabajo · dato sintético",
+          "texto": "Certificado F30-1, Dirección del Trabajo",
           "url": "https://www.dt.gob.cl"
         }
       }

@@ -104,10 +104,10 @@ def leer_y_normalizar(carpeta: Path, recepcion: Recepcion, recursos: Recursos,
 _SIN_SINONIMO = "Diccionario de sinónimos NextBrick: sin coincidencia exacta"
 FUENTES_DUDOSA = {
     Metodo.MODELO: f"{_SIN_SINONIMO}; candidato propuesto por el modelo",
-    Metodo.MODELO_ACOTADO: f"{_SIN_SINONIMO}; el modelo propuso el material y la sugerencia "
-                           "local eligió la medida por precio de referencia",
-    Metodo.SUGERENCIA_LOCAL: f"{_SIN_SINONIMO}; candidato por sugerencia local "
-                             "(texto más parecido del diccionario y el catálogo)",
+    Metodo.MODELO_ACOTADO: f"{_SIN_SINONIMO}; el modelo propuso el material y la medida se "
+                           "eligió por el precio de referencia",
+    Metodo.SUGERENCIA_LOCAL: f"{_SIN_SINONIMO}; se propone la partida cuyo nombre más se parece "
+                             "al de la línea",
     Metodo.SIN_CODIGO: f"{_SIN_SINONIMO}; sin candidato, lo resuelve una persona",
 }
 

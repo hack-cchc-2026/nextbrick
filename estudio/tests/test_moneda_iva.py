@@ -10,6 +10,7 @@ import pytest
 from conftest import LICITACION
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from nextbrick_estudio import textos
 from nextbrick_estudio.api import crear_router, crear_servicio_demo
 from nextbrick_estudio.lectura import leer_cotizacion
 from nextbrick_estudio.limite import LimitePorIP
@@ -211,7 +212,7 @@ def test_proveedor_uf_usa_la_uf_de_esa_fecha_y_avisa_si_no_hay(recursos, uf: Val
     assert uf_para(f"{uf.fecha}T12:00:00-03:00") == (uf, None)  # el día del motor: sin pedir
     assert uf_para("2026-12-10T23:30:00-03:00") == (del_10, None)
     usada, aviso = uf_para("2026-11-02T12:00:00-03:00")
-    assert usada == uf and "02-11-2026" in aviso
+    assert usada == uf and f"UF del {textos.fecha('2026-11-02')}:" in aviso
     assert pedidas == [date(2026, 12, 10), date(2026, 11, 2)]
 
 

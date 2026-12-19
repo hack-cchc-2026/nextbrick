@@ -33,6 +33,30 @@ def unidad(u: str | None) -> str | None:
     return UNIDAD_FRONT.get(u, u.upper() if u else None)
 
 
+# Fichas guardadas antes: la marca iba en cada fuente y el nombre del método en inglés.
+_MARCAS_VIEJAS = ((" · dato sintético", ""),
+                  ("Reuniones semanales de obra (Last Planner System)",
+                   "Reuniones semanales de planificación de obra"),
+                  (" (Last Planner System)", ""))
+NOTA_SINTETICA = "Datos sintéticos de la demostración: no son de ninguna empresa real"
+
+
+def _sin_marca(f: Fuente) -> Fuente:
+    texto = f.texto
+    for vieja, nueva in _MARCAS_VIEJAS:
+        texto = texto.replace(vieja, nueva)
+    return f if texto == f.texto else f.model_copy(update={"texto": texto})
+
+
+def _fuentes_ficha(f: FichaProveedor) -> list[Json]:
+    """Las fuentes de la ficha sin repetir en cada una que es dato sintético: se dice una vez, al
+    final, si la ficha sale de la demostración."""
+    citas = [_sin_marca(x) for x in ([f.fuente_contratos] if f.fuente_contratos else [])
+             + [i.fuente for i in f.indicadores if i.fuente]]
+    nota = [Fuente(texto=NOTA_SINTETICA)] if f.ficticio and not f.sin_historia else []
+    return _fuentes([*citas, *nota])
+
+
 def _fuentes(fuentes: Sequence[Fuente]) -> list[Json]:
     """Sin repetidas (varios indicadores citan la misma fuente), en el orden en que aparecen."""
     unicas = dict.fromkeys((f.texto, f.url) for f in fuentes)
@@ -88,8 +112,7 @@ def hallazgo_ficha(f: FichaProveedor, id_: str, estado: str) -> Json:
         "cnc": [f"{c.causa} ({plural(c.semanas, 'semana')})" for c in f.cnc],
         "cnc_detalle": [c.model_dump() for c in f.cnc],
         "indicadores": [i.model_dump() for i in f.indicadores],
-        "fuentes": _fuentes([x for x in (f.fuente_contratos,) if x]
-                            + [i.fuente for i in f.indicadores if i.fuente]),
+        "fuentes": _fuentes_ficha(f),
         "pilar": "cadena_de_valor",
     }
 

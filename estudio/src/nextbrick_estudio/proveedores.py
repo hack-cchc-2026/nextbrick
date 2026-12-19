@@ -13,6 +13,7 @@ from typing import Any
 
 from nextbrick_estudio.config import Config
 from nextbrick_estudio.modelos import CNC, Contrato, FichaProveedor, Fuente, Indicador, Recepcion
+from nextbrick_estudio.textos import porcentaje_dato
 
 PPC_PISO = 50.0          # bajo este PPC el puntaje es 0
 AUMENTO_TOPE_PCT = 10.0  # aumento de obra promedio que lleva el puntaje a 0
@@ -62,7 +63,8 @@ def indicador_aumentos(contratos: tuple[Contrato, ...], fuente: Fuente | None,
         return _ind("aumentos_de_obra", config, None, "Sin contratos anteriores", None)
     con = [c for c in contratos if c.aumento_pct > 0]
     prom = sum(c.aumento_pct for c in contratos) / len(contratos)
-    texto = f"{len(con)} de {len(contratos)} contratos con aumento de obra (promedio {prom:.1f} %)"
+    texto = (f"{len(con)} de {len(contratos)} contratos con aumento de obra "
+             f"(promedio {porcentaje_dato(prom)})")
     return _ind("aumentos_de_obra", config, _acotar(1 - prom / AUMENTO_TOPE_PCT), texto, fuente)
 
 
@@ -83,8 +85,8 @@ def indicador_accidentabilidad(reg: Mapping[str, Any] | None, config: Config) ->
     tasa = float(dato["tasa"])
     rango = ACCIDENTABILIDAD_MALA - ACCIDENTABILIDAD_BUENA
     puntaje = _acotar(1 - (tasa - ACCIDENTABILIDAD_BUENA) / rango)
-    return _ind("accidentabilidad", config, puntaje, f"Tasa de accidentabilidad {tasa:.1f} %",
-                _fuente(dato))
+    return _ind("accidentabilidad", config, puntaje,
+                f"Tasa de accidentabilidad {porcentaje_dato(tasa)}", _fuente(dato))
 
 
 def indicador_f30(reg: Mapping[str, Any] | None, config: Config) -> Indicador:

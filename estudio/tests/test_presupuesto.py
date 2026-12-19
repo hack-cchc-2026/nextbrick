@@ -201,7 +201,7 @@ def test_herramienta_del_agente_cita_la_diferencia(cliente: TestClient, uf: Valo
                                                           "motivo": "ver"})
     cordillera = next(o for o in res["oferentes"] if o["corto"] == "Cordillera")
     assert cordillera["vs_presupuesto"]["diferencia_pct"] == 1.5
-    assert "Cordillera +1.5%" in resumir("presupuesto", res)
+    assert "Cordillera 1,5 % sobre" in resumir("presupuesto", res)
 
 
 def test_quitar_el_presupuesto_con_lista_vacia_lo_deja_sin_cargar(cliente: TestClient) -> None:
