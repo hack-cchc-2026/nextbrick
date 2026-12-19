@@ -84,6 +84,21 @@ const diaMes = f => new Date(`${f}T12:00:00Z`).toLocaleDateString('es-CL', { day
 /* Para las decisiones sobre condiciones comerciales: no cambian el precio ni el ranking, quedan para quien adjudica. */
 const CONDICION = { rok: 'Confirmada. Queda anotada para quien adjudica.', rno: 'Descartada. No la cuento como problema de esta oferta.' };
 
+/* Las adjudicaciones públicas de un proveedor (Archi): {total, readj, motivo, resumen}. h.resumen_readjudicaciones lo
+   escribe la API («3 de sus 13 adjudicaciones se readjudicaron a otro proveedor (el motivo no está en el dato público)»):
+   el paréntesis es el motivo y va tal cual. */
+export function adjudicacionesDe(h) {
+  const xs = h?.adjudicaciones || [];
+  const total = xs.length, readj = h?.readjudicadas ?? xs.filter(a => a.readjudicada).length;
+  const resumen = String(h?.resumen_readjudicaciones || '').trim();
+  const motivo = resumen.match(/\(([^)]+)\)\s*\.?$/)?.[1] || '';
+  return { total, readj, motivo, resumen };
+}
+/* La etiqueta corta, igual que el historial del ranking de Dell. */
+export const etiquetaAdjudicaciones = ({ total, readj }) => readj
+  ? `${num(readj)} de ${num(total)} adjudicaciones readjudicadas a otro`
+  : `${num(total)} ${total === 1 ? 'adjudicación' : 'adjudicaciones'}, ninguna readjudicada`;
+
 /* Cada tipo: cómo se titula, se explica y qué botones lleva. */
 const TIPOS = {
   codigo_dudoso(h) {
@@ -179,6 +194,24 @@ const TIPOS = {
     const cs = h.contratos || [], n = cs.length;
     const aum = cs.filter(c => c.aumento_pct > 0), atr = cs.filter(c => c.atraso_dias > 0);
     const C = corto(h);
+    /* Adjudicaciones de datos públicos (no son contratos contigo, y por eso no vienen en contratos): cuántas se
+       readjudicaron a otro proveedor. El dato no dice por qué: nunca se lee como incumplimiento. */
+    const ad = adjudicacionesDe(h);
+    if (!n && ad.total) {
+      const { total, readj } = ad;
+      return {
+        codigo: etiquetaAdjudicaciones(ad),
+        titular: readj
+          ? `De las ${num(total)} adjudicaciones de ${C}, ${num(readj)} se ${readj === 1 ? 'readjudicó' : 'readjudicaron'} a otro proveedor`
+          : `${C} tiene ${num(total)} ${total === 1 ? 'adjudicación' : 'adjudicaciones'} y ninguna se readjudicó a otro proveedor`,
+        detalle: readj
+          ? `${mayus(ad.motivo || 'el motivo no está en el dato público')}: puede ser por la empresa o por otra causa, así que no lo leo como un incumplimiento. Tenlo en cuenta al comparar su oferta.`
+          : 'Nada en su historial público cambia la lectura de esta oferta.',
+        ok: 'Tenerlo en cuenta', no: 'No aplica aquí',
+        rok: 'Anotado: queda a la vista de quien adjudica.',
+        rno: 'Descartado: no lo tomo en cuenta para esta oferta.'
+      };
+    }
     const titular = !n ? `${C} no tiene contratos anteriores contigo`
       : aum.length === 1 ? `${C} ya cobró un aumento de obra ${deSus(1, n)}`
       : aum.length ? `${C} ya cobró aumentos de obra ${deSus(aum.length, n)}`
@@ -196,6 +229,8 @@ const TIPOS = {
     } else if (!detalle) detalle = h.ppc != null
       ? `En obra cumplió el ${num(h.ppc)} % de lo que planificó cada semana (PPC)`
       : 'Nada en su historial cambia la lectura de esta oferta';
+    /* Con contratos y además adjudicaciones públicas readjudicadas: se suma, sin cambiar la lectura de los contratos. */
+    if (ad.readj) detalle += `. Además, ${ad.readj} de sus ${ad.total} adjudicaciones públicas se ${ad.readj === 1 ? 'readjudicó' : 'readjudicaron'} a otro proveedor (${ad.motivo || 'el motivo no está en el dato público'})`;
     return {
       codigo: `${n} ${n === 1 ? 'contrato anterior' : 'contratos anteriores'}`,
       titular, detalle: detalle + '.',

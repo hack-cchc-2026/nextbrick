@@ -1,6 +1,6 @@
 /* Dibuja la evidencia de cada hallazgo como HTML. Todo dato pasa por esc(); los enlaces solo si son http(s). */
 
-import { esc, num, clp, corto } from './frases.js';
+import { esc, num, clp, corto, adjudicacionesDe } from './frases.js';
 
 const fila = (nombre, pct, valor, destacada) =>
   `<div class="ev-f${destacada ? ' out' : ''}"><span class="ev-n">${esc(nombre)}</span>` +
@@ -45,6 +45,20 @@ function precio(h) {
     `</div>`;
 }
 
+/* El nombre de una licitación del historial público: «Lota 3017-18-LE26 · COMPRA DE MATERIALES PROYECTO 811 PMU-E -
+   Readjudicada en Id» → sin la cola cortada de la fuente. */
+const licitacionTxt = o => String(o || '').replace(/\s+-\s+Readjud\w*(\s.*)?$/i, '').trim();
+
+/* Adjudicaciones públicas (Archi): primero las readjudicadas, una por fila; las demás se cuentan en una línea. */
+function adjudicaciones(h) {
+  const ad = adjudicacionesDe(h);
+  if (!ad.total) return '';
+  const re = (h.adjudicaciones || []).filter(a => a.readjudicada), resto = ad.total - re.length;
+  const filas = re.map(a => `<tr><th>${esc(licitacionTxt(a.obra))}</th><td class="out">readjudicada a otro</td></tr>`).join('')
+    + (resto ? `<tr><th>${re.length ? `Las otras ${esc(num(resto))}` : `${esc(num(resto))} ${resto === 1 ? 'adjudicación' : 'adjudicaciones'}`}</th><td>sin readjudicar</td></tr>` : '');
+  return `<table class="ev ev-hist ev-adj">${filas}</table>` + nota(ad.resumen ? ad.resumen.replace(/([^.])$/, '$1.') : '');
+}
+
 function historial(h) {
   const cs = h.contratos || [];
   let s = cs.length ? `<table class="ev ev-hist">` + cs.map(c =>
@@ -53,7 +67,7 @@ function historial(h) {
   const extra = [];
   if (h.ppc != null) extra.push(`Plan cumplido (PPC): ${num(h.ppc)} %${h.semanas_registradas ? ` en ${num(h.semanas_registradas)} semanas` : ''}`);
   if (h.cnc?.length) extra.push(`Causas de no cumplimiento: ${h.cnc.join(', ')}`);
-  return s + nota(extra.join(' · '));
+  return s + nota(extra.join(' · ')) + adjudicaciones(h);
 }
 
 /* Condiciones comerciales: lo que pide el oferente contra lo que pide el estudio (o la empresa), en dos barras. */
