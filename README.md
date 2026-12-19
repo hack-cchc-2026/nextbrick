@@ -2,6 +2,40 @@
 
 <p align="center"><img src="docs/marca/nextbrick-marca.png" alt="Paleta y tipografías de NextBrick" width="900"></p>
 
+## Qué es
+
+NextBrick es un agente para el área de Estudios y Subcontratos de una constructora. Hack CChC 2026, Track 01: Agentes para el desarrollo del proyecto.
+
+Cuando llega una cotización, el agente la lee tal como viene (Excel, CSV o PDF) y lleva cada línea a un código único de partidas, el código NextBrick. Después la compara contra dos verdades: lo que cotizaron los demás oferentes (¿midió lo mismo?) y lo que la empresa ya pagó, en UF del día (¿el precio es real?). Suma la ficha del proveedor y pondera con los criterios del mandante. Cada hallazgo trae su fuente. **El agente no adjudica**: una persona confirma o descarta cada hallazgo y elige al oferente.
+
+**Producción:** <https://nextbrick-tawny.vercel.app> · estado en [`/api/salud`](https://nextbrick-tawny.vercel.app/api/salud)
+
+## Cómo está armado
+
+| Carpeta | Qué tiene | Detalle |
+|---|---|---|
+| `web/` | El front «la cuadrilla»: cada integrante de la cuadrilla es un paso del agente y muestra un hallazgo a la vez, con su evidencia y una decisión | HTML + JS estático |
+| `estudio/` | Motor y API de los pasos 01–06: lectura, código NextBrick, las dos verdades, ficha del proveedor, ponderación y consulta al oferente | [`estudio/README.md`](estudio/README.md) |
+| `cad/` | Pasos 07–10: emplazar una vivienda industrializada en un lote y verificar la normativa (en desarrollo, rama `vicente/vit-cad`) | [nota de diseño](datawarehouse/notes/2026-12-18-diseno-vit-en-el-lote.md) |
+| `api/` | FastAPI que monta `/api/estudio` y `/api/cad` y sirve `web/` | sección *Correr y desplegar* |
+| `datawarehouse/` | Notas de investigación y marca de la CChC | `notes/`, `assets/` |
+| `docs/marca/` | Logo y marca de NextBrick | |
+
+## Estado
+
+| Módulo | Estado | PR |
+|---|---|---|
+| Front «la cuadrilla» | En `main` con datos de ejemplo; personajes 3D y conexión a la API en curso | #1, #4 |
+| Deploy (Vercel + FastAPI) | En producción | #2, #3, #6 |
+| Motor de estudio, pasos 01–06 | En producción, con base de datos (Neon) | #5 |
+| Precios públicos MINVU/SERVIU como respaldo | En producción; no entran al cálculo | #7 |
+| Partida dudosa en la demo (el agente pregunta y aprende) | En producción | #8 |
+| Borrador de consulta al oferente | En `main`; una persona lo aprueba, nada se envía solo | #9 |
+| Proveedor del modelo configurable (Anthropic u OpenAI) | En `main` | #10 |
+| CAD, pasos 07–10 | En desarrollo | — |
+
+**Datos.** La licitación de la demo (Edificio Mirador del Puerto) es **ficticia**. Los precios públicos son reales, cada uno con su URL, pero son precios de vivienda social sin gastos generales ni utilidades: se muestran como referencia, no como precio de mercado.
+
 ## Equipo
 
 | Nombre | GitHub |
