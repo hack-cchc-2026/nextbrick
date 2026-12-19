@@ -52,24 +52,43 @@
                               + comparacion (incluye al que omitió: cantidad 0, omitio: true), diferencia_clp
        global_sin_desglose    monto del global (CLP) / cantidad que pide el itemizado / unidad del itemizado
        precio_fuera_de_rango  P.U. ofertado / mediana histórica (CLP por unidad) / unidad
-                              + pu_ofertado, pu_historico_mediana, contratos_referencia: [obra]
+                              + pu_ofertado, pu_historico_mediana, contratos_referencia: [obra],
+                                origen_dato: demo | cargado | mixto   (de dónde son esos precios pagados)
        ficha_proveedor        contratos con aumento / contratos anteriores / 'contratos'  (codigo: null)
                               + rut, ficticio, contratos: [{obra, aumento_pct, atraso_dias, partidas_con_aumento}],
                                 ppc, semanas_registradas, cnc: [texto], cnc_detalle, indicadores: [{clave, pilar,
-                                puntaje, explicacion, fuente}]
+                                puntaje, explicacion, fuente}], origen_dato: demo | cargado | mixto
+       Condiciones comerciales (paso 04, al final de la lista; no tocan el precio ajustado ni el ranking), con texto_original:
+       exclusion              null / cantidad que pide el itemizado / unidad   (codigo: la partida que excluye)
+       validez_corta          días que vale / días hasta la adjudicación probable (o el mínimo de la empresa) / 'DÍAS'
+                              (codigo: null; contra cuál se midió lo dice fuentes[0].texto)
+       anticipo_alto          % de anticipo / % máximo de la empresa / '%'   (codigo: null)
+       plazo_mayor            días ofertados / días del estudio / 'DÍAS'   (codigo: null)
+       iva_o_moneda (paso 02) motivo 'normalizada': neto como venía (en su moneda) / neto en CLP / 'CLP' | 'UF'
+                              + diferencia_clp (el IVA, si venía incluido), moneda_iva: {moneda_original, iva_original:
+                                incluido | neto | desconocido, factor_aplicado, uf_usada: null | {fecha, valor_clp, fuente}}
+                              motivo 'sospecha_iva': neto declarado / sin IVA / 'CLP', delta_pct sobre los demás (no se cambió)
+                              (las cotizaciones de GET /licitaciones/{id} traen moneda_original, iva_original,
+                               factor_aplicado y uf_usada)
+       En una licitación creada, cada línea dudosa del itemizado es un codigo_dudoso con oferente 'Itemizado del estudio'
+       (codigo y partida_nombre null si no hay candidato; referencia null). Llega aunque aún no haya cotizaciones.
 
    POST /hallazgos/{hid}/decision {decision: 'confirmar'|'descartar'}  →  el Hallazgo con su nuevo estado
      (en codigo_dudoso confirmado trae sinonimo_aprendido: lo que entró al diccionario)
    POST /licitaciones/{id}/hallazgos/{hid}/consulta  →  borrador, no envía ni cambia nada
      {hallazgo_id, oferente, asunto, cuerpo, generado_por: 'plantilla'|'modelo', cifras_citadas: [..]}
-     422 si el tipo no amerita consulta (ficha_proveedor)
+     422 si el tipo no amerita consulta (ficha_proveedor, o una línea del itemizado: no tiene oferente)
    POST /licitaciones/{id}/hallazgos/{hid}/consulta/enviada {asunto, cuerpo}  →  Consulta con estado 'enviada'
      la persona la mandó desde su correo (canal 'manual'): NextBrick no le escribe a nadie. 409 si ya tiene respuesta
-   POST /licitaciones/{id}/hallazgos/{hid}/consulta/respuesta {texto, cantidad_corregida?, precio_corregido?, adjunta_partida?}
-     {consulta, hallazgo_antes, hallazgo_despues: Hallazgo | null, nota, ranking: null | {preset, antes, despues}}
+   POST /licitaciones/{id}/hallazgos/{hid}/consulta/respuesta {texto, cantidad_corregida?, precio_corregido?, adjunta_partida?,
+                                                               criterio?}
+     {consulta, hallazgo_antes, hallazgo_despues: Hallazgo | null, cerrado, hallazgo_cambio_id, id_nuevo, nota,
+      ranking: null | {preset, criterio, antes, despues}}
      Con una cifra corregida cambia la línea del oferente y recalcula hallazgos y ranking (antes y despues:
-     [{oferente, posicion, puntaje, ofertado, ajustado}], siempre con el preset 'equilibrado'). hallazgo_despues null:
-     con esa cifra el hallazgo ya no aparece en GET …/hallazgos. Qué cifra acepta cada tipo: cantidad_baja|_alta la
+     [{oferente, posicion, puntaje, ofertado, ajustado}], con el criterio que se mande; sin él, 'equilibrado').
+     cerrado: con esa cifra el hallazgo ya no aparece en GET …/hallazgos (hallazgo_despues null). hallazgo_cambio_id: sigue,
+     pero como otro tipo y con otro id (id_nuevo; p. ej. de cantidad baja a alta): no está cerrado. nota: lo mismo en una
+     frase (nombra campos: el front no la muestra tal cual). Qué cifra acepta cada tipo: cantidad_baja|_alta la
      cantidad total de la partida; precio_fuera_de_rango el P.U.; global_sin_desglose la cantidad (el P.U. es opcional:
      si no viene, divide el monto); omision cantidad y P.U. juntos (adjunta_partida: el oferente mandó la partida que
      faltaba; solo se guarda); codigo_dudoso solo el texto. 409 si no se marcó como enviada, 422 si falta una cifra.
@@ -147,7 +166,8 @@
        corregir_codigo    texto_original de la partida dudosa / {codigo} → {codigo}   (va justo después de su decidir_hallazgo:
                           confirmar aprende el sinónimo, descartar lo olvida)
        adjudicar          oferente / {oferente: el adjudicado antes o null} → {oferente}
-       reiniciar          id / {decisiones, adjudicacion, cotizaciones_subidas} → lo mismo en cero. La auditoría no se borra
+       reiniciar          id / {decisiones, adjudicacion, cotizaciones_subidas} → lo mismo en cero, más borro_cierre y, si
+                          borró un cierre, cierre_oferente y aumento_obra_pct. La auditoría no se borra
        subir_cotizacion   oferente / {reemplazada} → {archivo, partidas_leidas, hallazgos_nuevos: n}
        correr_agente      corrida_id / null → {corrida_id, modo}   (solo corridas nuevas; tras una subida va justo después)
      agregar_sinonimo y borrar_sinonimo quedan con licitacion_id null: no salen aquí (sí en GET /auditoria, la global).
@@ -158,7 +178,8 @@
      El hallazgo sigue confirmado, pero su sinonimo_aprendido pasa a null.
    (POST /sinonimos {texto, codigo} existe, pero el front no da de alta sinónimos a mano.)
 
-   Errores: {detail} con 404 (no existe) o 422 (preset, decisión o consulta inválida).
+   Errores: {detail} con 404 (no existe) o 422 (preset, decisión o consulta inválida). El detail de un 422 viene en español,
+   listo para personas (y errores con el detalle de cada campo): el front lo muestra tal cual.
 
    Histórico de la empresa (la memoria de Billi y Archi: estudio/src/nextbrick_estudio/historico_api.py). Hoy es de
    demostración (ficticio); la empresa puede cargar el suyo. Es de toda la API, no de una licitación: «Repetir la llegada»
@@ -185,7 +206,8 @@
 
    GET  /api/cad/inicio?licitacion=&preset=  →  cómo abre Cady para esta licitación (cad/README.md, «Partir de lo adjudicado»):
      {licitacion: {id, nombre, region, region_nombre, adjudicada, adjudicatario, adjudicacion_frase, encontrada, …},
-      relacion: {frase, …}, proyecto_tipo: {vit: {id, nombre, fabricante, …}, frase},
+      relacion: {frase, frase_corta, …}, proyecto_tipo: {vit: {id, nombre, fabricante, …}, frase, frase_corta},
+      (frase_corta: en primera persona, para ir bajo el título; frase: la entera, para el panel)
       lotes: {hay_en_region, mensaje, lote_inicial, candidatos: [{lote, nombre, comuna, region_nombre, fuera_de_region, …}]},
       avisos: [texto], …}
      404 si el estudio no conoce la licitación. Con licitacion y preset, /verificar, /svg y /dxf usan su región, UF, pesos
@@ -385,7 +407,7 @@ const mock = {
   },
   async decidir(hallazgoId, decision, id) {
     if (decision !== 'confirmar' && decision !== 'descartar')
-      throw new ErrorApi("Input should be 'confirmar' or 'descartar'.", 422);
+      throw new ErrorApi("decision: debe ser uno de: 'confirmar' or 'descartar'.", 422);
     const h = (await leer('hallazgos')).find(x => x.id === hallazgoId);
     if (!h) throw new ErrorApi(`No existe el hallazgo ${hallazgoId}.`, 404);
     const previo = conDecision(h, id);
@@ -475,7 +497,7 @@ const mock = {
     delete estado.decisiones[id];
     delete estado.adjudicacion[id];
     estado.olvidados.clear();
-    anotar(id, 'reiniciar', id, antes, { decisiones: 0, adjudicacion: null, cotizaciones_subidas: 0 });
+    anotar(id, 'reiniciar', id, antes, { decisiones: 0, adjudicacion: null, cotizaciones_subidas: 0, borro_cierre: false });
     delete estado.consultas[id];
     delete ciclos[id];
     delete invitadosM[id];
