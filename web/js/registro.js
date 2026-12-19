@@ -79,9 +79,10 @@ export function escena(r, ctx) {
 
 /* ---------- Uni: lo que aprendió (en su panel «¿De dónde saca esto Uni?») ---------- */
 
-/* El texto como lo escribió el oferente, si la partida está en esta licitación; si no, el normalizado. */
+/* El texto como lo escribió el oferente, si la partida está en esta licitación; si no, el que guardó la API (también el
+   que se enseñó a mano) o, a falta de él, el normalizado. */
 const textoDe = (s, hallazgos) =>
-  hallazgos.find(h => h.sinonimo_aprendido?.texto_normalizado === s.texto_normalizado)?.texto_original || s.texto_normalizado;
+  hallazgos.find(h => h.sinonimo_aprendido?.texto_normalizado === s.texto_normalizado)?.texto_original || s.texto_original || s.texto_normalizado;
 
 /* s: S.sinonimos = {estado: cargando | listo | error, lista, olvidar: id en segundo paso, aviso}. */
 export function aprendidos(s, hallazgos = [], yo = '') {
