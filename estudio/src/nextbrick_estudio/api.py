@@ -28,7 +28,12 @@ Rutas (contrato en `web/js/api.js`):
   POST /licitaciones/{id}/cotizaciones         multipart `archivo` (xlsx/csv/pdf, máx. 5 MB) y
                                                `oferente`: la lee, la suma (o reemplaza la del
                                                mismo oferente) y corre el agente enfocado en esa
-                                               cotización (máx. 3/min/IP)
+                                               cotización (máx. 3/min/IP).
+                                               Cada subida es una versión nueva (`version`,
+                                               `version_anterior`; ver `api_versiones`)
+  GET  /licitaciones/{id}/cotizaciones/{oferente}/versiones[/diff], POST .../versiones/{n}/vigente
+  POST|GET /licitaciones/{id}/rondas, POST /licitaciones/{id}/rondas/{n}/cerrar
+                                               versiones y rondas de mejor oferta (api_versiones)
   POST /licitaciones/{id}/agente?nueva=1       corre el agente con herramientas (sin `nueva`
                                                devuelve la corrida guardada; nueva: máx. 3/min/IP)
   GET  /licitaciones/{id}/agente               última corrida del agente (404 si no hay)
@@ -82,6 +87,7 @@ from nextbrick_estudio.cierre_api import crear_router_cierre
 from nextbrick_estudio.api_respaldo import crear_router_respaldo
 from nextbrick_estudio.api_catalogo import crear_router_catalogo
 from nextbrick_estudio.catalogo_almacen import AlmacenCatalogo, crear_almacen_catalogo
+from nextbrick_estudio.api_versiones import crear_router_versiones
 from nextbrick_estudio.consultas import RedactorLLM, SinConsulta, crear_redactor
 from nextbrick_estudio.config import LICITACIONES_DEMO
 from nextbrick_estudio.historico_almacen import AlmacenHistorico, crear_almacen_historico
@@ -288,7 +294,8 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
                  bandeja_correo: Callable[[], Bandeja] = bandeja_por_defecto,
                  limite_ingesta: LimitePorIP | None = None,
                  limite_catalogo: LimitePorIP | None = None,
-                 limite_invitados: LimitePorIP | None = None) -> APIRouter:
+                 limite_invitados: LimitePorIP | None = None,
+                 limite_rondas: LimitePorIP | None = None) -> APIRouter:
     router = APIRouter(tags=["estudio"])
     router.include_router(crear_router_catalogo(obtener, limite_catalogo))
     router.include_router(crear_router_historico(obtener, limite_historico))
@@ -526,6 +533,7 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
     router.include_router(crear_router_cierre(obtener))
     router.include_router(crear_router_respaldo(obtener))
     router.include_router(crear_router_novedades(obtener))
+    router.include_router(crear_router_versiones(obtener, llm_respuestas, limite_rondas))
     return router
 
 

@@ -19,6 +19,7 @@ from nextbrick_estudio import respuesta_oferente, respuestas
 from nextbrick_estudio import presupuesto as presupuestos
 from nextbrick_estudio import presupuesto_carga
 from nextbrick_estudio import licitaciones_creadas as creadas
+from nextbrick_estudio import versiones
 from nextbrick_estudio.ajuste import ajustados
 from nextbrick_estudio.catalogo_almacen import AlmacenCatalogo, AlmacenCatalogoMemoria
 from nextbrick_estudio.catalogo_vigente import huella as huella_catalogo
@@ -31,7 +32,7 @@ from nextbrick_estudio.modelos import Cotizacion, Resultado, TipoAlerta, ValorUF
 from nextbrick_estudio.normaliza import PartidaCatalogo
 from nextbrick_estudio.numeros import normalizar_texto
 from nextbrick_estudio.pipeline import (
-    Recursos, armar, clave_oferente, con_subidas, id_ficha, slug,
+    Recursos, armar, con_subidas, id_ficha, slug,
 )
 from nextbrick_estudio.ponderar import pesos_indicadores, pesos_pilares, ranking
 from nextbrick_estudio.repositorio import Adjudicacion, EstadoHallazgo, Repositorio
@@ -307,12 +308,13 @@ class Servicio:
     def subir(self, licitacion_id: str, cotizacion: Cotizacion) -> bool:
         """Guarda una cotización subida desde la web. True si reemplazó la de ese oferente
         (sea una subida anterior o una de la carpeta de la licitación)."""
-        base = self.resultado(licitacion_id)
-        clave = clave_oferente(cotizacion.oferente)
-        ya_estaba = any(clave_oferente(c.oferente) == clave for c in base.cotizaciones)
-        self._repo.guardar_cotizacion_subida(licitacion_id, clave,
-                                             cotizacion.model_dump(mode="json"))
-        return ya_estaba
+        return self.subir_version(licitacion_id, cotizacion)["reemplazada"]
+
+    def subir_version(self, licitacion_id: str, cotizacion: Cotizacion,
+                      origen: versiones.Origen = "subida") -> respuestas.Json:
+        """Como `subir`, pero la guarda como versión nueva (ver `versiones`) y devuelve
+        `{reemplazada, version, version_anterior, ronda}`."""
+        return versiones.registrar(self, licitacion_id, cotizacion, origen)
 
     _resultado = resultado
 
