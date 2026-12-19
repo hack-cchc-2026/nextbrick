@@ -213,3 +213,23 @@ export function resumen(ranking, hallazgos) {
   }
   return s + '.';
 }
+
+/* ---------- Uni: una cotización que se suma desde la web ---------- */
+
+/* «12 KB», «4,2 MB». Redondea hacia arriba: un archivo apenas sobre el límite no dice «4 MB». */
+export const peso = b => b < 1024 * 1024 ? `${num(Math.max(1, Math.ceil(b / 1024)))} KB` : `${num(Math.ceil(b / 1024 / 1024 * 10) / 10, 1)} MB`;
+
+/* Lo que cuenta Uni al terminar. r: la respuesta de POST …/cotizaciones; pend: cuántos de sus hallazgos siguen
+   pendientes (si reemplazó la cotización de un oferente, los que ya decidiste conservan tu decisión). */
+export function subida(r, pend) {
+  const n = r.hallazgos_nuevos?.length || 0, p = r.partidas_leidas;
+  const leidas = `Leí ${num(p)} ${p === 1 ? 'partida' : 'partidas'} de ${r.oferente}`;
+  const reemplazo = r.reemplazada ? `Ya tenía una cotización de ${r.oferente}: la reemplacé por esta. ` : '';
+  return {
+    titular: n ? `${leidas}. Encontré ${n} ${n === 1 ? 'cosa' : 'cosas'} para ti.` : `${leidas} y no encontré nada que revisar.`,
+    detalle: reemplazo + (!n ? `Queda en la comparación: ${integrante('dell').nombre} ya la considera en su recomendación.`
+      : !pend ? (n === 1 ? 'Ya la habías revisado: queda como la decidiste.' : 'Ya las habías revisado: quedan como las decidiste.')
+      : pend < n ? `Te muestro ${pend === 1 ? 'la que' : 'las que'} no habías revisado.`
+      : n === 1 ? 'Te la muestro.' : 'Te las muestro una a una.')
+  };
+}

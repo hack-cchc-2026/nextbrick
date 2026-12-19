@@ -48,6 +48,14 @@
                    posicion_ajustado, historial, sin_historia, por_criterio, por_pilar}]}
    POST /licitaciones/{id}/adjudicacion {oferente}  →  {licitacion, oferente, registrada_en}
    POST /licitaciones/{id}/reiniciar  →  {ok: true}   borra decisiones, adjudicación y sinónimos aprendidos
+   POST /licitaciones/{id}/cotizaciones  multipart: archivo (xlsx, csv o pdf) y oferente (1 a 80 caracteres)
+     {oferente, partidas_leidas, reemplazada, avisos_lectura: [texto], hallazgos_nuevos: [Hallazgo],
+      corrida_agente: {…como GET /agente}}
+     Lee el archivo, lo suma a la licitación (si el oferente ya cotizó, reemplaza su cotización: reemplazada true),
+     recalcula los hallazgos sin tocar las decisiones y espera una corrida del agente: ~8 s sin modelo, hasta ~50 s con él.
+     La API acepta hasta 5 MB, pero Vercel corta los cuerpos sobre ~4,5 MB: el front no envía archivos de más de 4 MB.
+     400 (falta oferente o archivo, formato no admitido), 413 (archivo grande), 422 (no se pudo leer una tabla de
+     precios), 429 (más de 3 por minuto por IP). «Repetir la llegada» (POST …/reiniciar) borra lo subido.
    GET  /licitaciones/{id}/agente  →  última corrida del agente (404 si no hay); POST …?nueva=1 corre otra (~40 s). Se muestra en el panel de cada integrante, la pregunta del hallazgo y el párrafo de Dell (app.js + bitacora-frases.js)
 
    Errores: {detail} con 404 (no existe) o 422 (preset, decisión o consulta inválida).
@@ -77,9 +85,10 @@
 const params = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();
 export const MOCK = params.get('mock') === '1';
 
-/* Error con mensaje para personas. status: código HTTP (0 si no hubo respuesta). */
+/* Error con mensaje para personas. status: código HTTP (0 si no hubo respuesta).
+   detalle: el detail que mandó el backend (null si la respuesta no lo traía, p. ej. un 413 de Vercel). */
 export class ErrorApi extends Error {
-  constructor(mensaje, status) { super(mensaje); this.name = 'ErrorApi'; this.status = status; }
+  constructor(mensaje, status, detalle = null) { super(mensaje); this.name = 'ErrorApi'; this.status = status; this.detalle = detalle; }
 }
 
 function detalle(cuerpo) {
@@ -90,13 +99,15 @@ function detalle(cuerpo) {
   return null;
 }
 
+/* cuerpo: un objeto (va como JSON) o un FormData (multipart: el navegador pone el Content-Type con su boundary). */
 async function http(metodo, ruta, cuerpo) {
+  const form = cuerpo instanceof FormData;
   let r;
   try {
     r = await fetch(ruta, {
       method: metodo,
-      headers: cuerpo ? { 'Content-Type': 'application/json' } : undefined,
-      body: cuerpo ? JSON.stringify(cuerpo) : undefined
+      headers: cuerpo && !form ? { 'Content-Type': 'application/json' } : undefined,
+      body: form ? cuerpo : cuerpo ? JSON.stringify(cuerpo) : undefined
     });
   } catch (e) {
     throw new ErrorApi(`La API no responde (${e?.message || 'sin conexión'}).`, 0);
@@ -104,7 +115,7 @@ async function http(metodo, ruta, cuerpo) {
   if (!r.ok) {
     let d = null;
     try { d = detalle(await r.json()); } catch { /* cuerpo no JSON */ }
-    throw new ErrorApi(d ? `${d}.`.replace(/\.\.$/, '.') : `${metodo} ${ruta} respondió ${r.status}.`, r.status);
+    throw new ErrorApi(d ? `${d}.`.replace(/\.\.$/, '.') : `${metodo} ${ruta} respondió ${r.status}.`, r.status, d);
   }
   return r.status === 204 ? null : r.json();
 }
@@ -181,6 +192,10 @@ const mock = {
     estado.adjudicacion[id] = { licitacion: id, oferente, registrada_en: new Date().toISOString().slice(0, 19) + '+00:00' };
     return { ...estado.adjudicacion[id] };
   },
+  async subirCotizacion(id) {
+    await licitacionMock(id);
+    throw new ErrorApi('En modo ejemplo no se pueden subir cotizaciones: eso necesita la API.', 404);
+  },
   async reiniciar(id) {
     await licitacionMock(id);
     delete estado.decisiones[id];
@@ -213,6 +228,12 @@ const real = {
   getRanking: (id, preset) => estudio('GET', `/licitaciones/${enc(id)}/ranking?preset=${enc(preset)}`),
   adjudicar: (id, oferente) => estudio('POST', `/licitaciones/${enc(id)}/adjudicacion`, { oferente }),
   reiniciar: id => estudio('POST', `/licitaciones/${enc(id)}/reiniciar`),
+  subirCotizacion(id, archivo, oferente) {
+    const f = new FormData();
+    f.append('oferente', oferente);
+    f.append('archivo', archivo, archivo.name);
+    return estudio('POST', `/licitaciones/${enc(id)}/cotizaciones`, f);
+  },
   cadVit: () => cad('GET', '/vit'),
   cadLotes: () => cad('GET', '/lotes'),
   verificar: (vit, lote) => cad('POST', '/verificar', { vit, lote, regimen: 'ambos', svg: false, isometrico: false }),
@@ -232,6 +253,8 @@ export const consulta = (id, hallazgoId) => fuente.consulta(id, hallazgoId);
 export const getRanking = (id, preset) => fuente.getRanking(id, preset);
 export const adjudicar = (id, oferente) => fuente.adjudicar(id, oferente);
 export const reiniciar = id => fuente.reiniciar(id);
+/* archivo: un File (el front ya validó extensión y tamaño). Tarda lo que tarda la corrida del agente. */
+export const subirCotizacion = (id, archivo, oferente) => fuente.subirCotizacion(id, archivo, oferente);
 
 /* Cady: lo que calcula el motor no cambia mientras corre la demo. Se guarda la promesa de cada pedido (también
    la que va en camino) y se olvida si falla, para que Reintentar vuelva a pedir. Un /verificar por lote trae
