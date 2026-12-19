@@ -1,8 +1,8 @@
 /* Las pruebas de flujo del front (web/) con jsdom. Ver LEEME.md.
 
-     node web/tests/correr.mjs --mock                          modo ejemplo: sin backend, con web/mock/
-     node web/tests/correr.mjs --api http://127.0.0.1:8000     contra un backend local (escribe y reinicia las demos)
-     node web/tests/correr.mjs --mock cady autocad             solo esos recorridos
+     node tests/web/correr.mjs --mock                          modo ejemplo: sin backend, con web/mock/
+     node tests/web/correr.mjs --api http://127.0.0.1:8000     contra un backend local (escribe y reinicia las demos)
+     node tests/web/correr.mjs --mock cady autocad             solo esos recorridos
 
    Cada recorrido corre en su propio proceso (lib/uno.mjs). En modo ejemplo van en paralelo; contra la API, uno tras
    otro (comparten el backend y sus límites por minuto). «autocad» enciende el puente en 127.0.0.1:8765: corre solo,

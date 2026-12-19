@@ -122,3 +122,13 @@ Como el repo no está conectado a Vercel, Vercel no conoce el commit: sin el fla
 - Ramas en desarrollo: solo preview (`vercel deploy --scope nextbrick-hack`); la URL se comparte en el hilo del aviso en Slack.
 - Después de cada deploy a producción, avisar en el canal con el commit (`/api/salud` lo muestra); si muestra `version: "dev"`, faltó el flag `-e NEXTBRICK_VERSION`).
 - Después de deployar, correr `uv run python scripts/humo.py` (prueba de humo contra producción, solo lectura; sale con error si algo falla).
+
+### Pruebas del front
+
+Recorridos de la app en jsdom (llegada y decisiones, subir, crear y copiar, auditoría, histórico, respuesta del oferente, cierre, Cady y AutoCAD con el puente), en modo ejemplo o contra un backend local. Qué cubren y qué no: [`tests/web/LEEME.md`](tests/web/LEEME.md).
+
+```bash
+npm --prefix tests/web ci
+node tests/web/correr.mjs --mock                          # sin backend, con web/mock/
+node tests/web/correr.mjs --api http://127.0.0.1:8000     # contra el backend local: escribe y deja las demos reiniciadas
+```
