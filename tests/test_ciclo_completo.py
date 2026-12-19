@@ -121,6 +121,31 @@ def _cargar_presupuesto(c: TestClient, base: str, itemizado: list[dict]) -> None
     assert datos["origen"] == "cargado" and datos["total"] > 0
 
 
+FALTANTE = "Instalaciones que no cotizó"
+
+
+def _invitar_y_fijar_plazo(c: TestClient, base: str) -> str:
+    """Fecha de cierre futura e invitados: los tres que cotizarán y uno que no."""
+    detalle = _ok(c.patch(base, json={"fecha_cierre": "2027-01-15"}))
+    assert detalle["estado"] == "abierta" and detalle["dias_para_cierre"] > 0
+    nombres = [*OFERENTES, FALTANTE]
+    _ok(c.post(f"{base}/invitados", json=[{"nombre": n} for n in nombres]), 201)
+    invitados = _ok(c.get(f"{base}/invitados"))
+    faltante = next(i for i in invitados["invitados"] if i["nombre"] == FALTANTE)
+    recordatorio = _ok(c.post(f"{base}/invitados/{faltante['id']}/recordatorio", json={}))
+    assert recordatorio["generado_por"] == "plantilla"
+    return faltante["id"]
+
+
+def _ver_quien_cotizo(c: TestClient, base: str, faltante_id: str) -> None:
+    invitados = _ok(c.get(f"{base}/invitados"))
+    estados = {i["nombre"]: i["estado"] for i in invitados["invitados"]}
+    assert all(estados[o] == "cotizó" for o in OFERENTES), estados
+    assert estados[FALTANTE] == "invitado"
+    declino = _ok(c.post(f"{base}/invitados/{faltante_id}/declino", json={"motivo": "Sin cupo"}))
+    assert declino["estado"] == "declinó"
+
+
 def _subir_cotizaciones(c: TestClient, base: str) -> None:
     for oferente, contenido in OFERENTES.items():
         datos = _ok(c.post(f"{base}/cotizaciones", data={"oferente": oferente},
@@ -193,7 +218,8 @@ def _ranking_tres_criterios(c: TestClient, base: str) -> str:
 def _adjudicar_y_exportar(c: TestClient, base: str, lid: str, ganador: str) -> None:
     datos = _ok(c.post(f"{base}/adjudicacion", json={"oferente": ganador}))
     assert datos["oferente"] == ganador
-    assert _ok(c.get(base))["adjudicacion"]["oferente"] == ganador
+    detalle = _ok(c.get(base))
+    assert detalle["adjudicacion"]["oferente"] == ganador and detalle["estado"] == "adjudicada"
     pdf = _ok(c.get(f"{base}/informe.pdf"))
     assert pdf.content.startswith(b"%PDF") and len(pdf.content) > 1000
     xlsx = _ok(c.get(f"{base}/cuadro.xlsx"))
@@ -231,7 +257,8 @@ def _acciones(c: TestClient, base: str) -> list[str]:
     return [e["accion"] for e in _ok(c.get(f"{base}/auditoria"))]
 
 
-ACCIONES_DEL_CICLO = {"cargar_presupuesto", "subir_cotizacion", "correr_agente",
+ACCIONES_DEL_CICLO = {"cambiar_ciclo_licitacion", "invitar_oferente", "registrar_recordatorio",
+                      "declinar_invitacion", "cargar_presupuesto", "subir_cotizacion", "correr_agente",
                       "decidir_hallazgo", "enviar_consulta", "registrar_respuesta",
                       "adjudicar", "cerrar_contrato"}
 
@@ -251,7 +278,9 @@ def test_ciclo_completo_de_una_licitacion_creada(app: object) -> None:
     assert creada["partidas"] == 13
 
     _cargar_presupuesto(c, base, creada["itemizado"])
+    faltante = _invitar_y_fijar_plazo(c, base)
     _subir_cotizaciones(c, base)
+    _ver_quien_cotizo(c, base, faltante)
     assert _ok(c.get(base))["n_cotizaciones"] == 3
     dudosa, precio = _decidir_hallazgos(c, base)
     _correr_agente(c, base, dudosa)
@@ -290,7 +319,9 @@ def test_ciclo_completo_sobre_la_demo(app: object) -> None:
                  for p in _ok(c.get(f"{base}/presupuesto"))["partidas"]]
 
     _cargar_presupuesto(c, base, itemizado)
+    faltante = _invitar_y_fijar_plazo(c, base)
     _subir_cotizaciones(c, base)
+    _ver_quien_cotizo(c, base, faltante)
     assert _ok(c.get(base))["n_cotizaciones"] == oferentes_demo + 3
     dudosa, precio = _decidir_hallazgos(c, base)
     _correr_agente(c, base, dudosa)
