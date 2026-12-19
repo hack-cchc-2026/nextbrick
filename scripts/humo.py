@@ -291,7 +291,7 @@ def imprimir_resumen(resultados: list[Resultado], total_s: float) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Prueba de humo de NextBrick")
+    parser = argparse.ArgumentParser(description="Prueba de humo de Brickies")
     parser.add_argument("url", nargs="?", default=URL_PRODUCCION, help=f"base (default {URL_PRODUCCION})")
     parser.add_argument("--escritura", action="store_true",
                         help=f"sube una cotización a {LICITACION_ESCRITURA}, decide un hallazgo y reinicia "

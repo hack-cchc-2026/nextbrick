@@ -73,7 +73,7 @@ Regenerar: `uv run python scripts/probar_bordes.py`.
   - subir: hallazgo cantidad_baja en ofertas limpias: Revestimientos Tope SpA (NB-TER-PFL-001), Terminaciones Límite Ltda. (NB-TER-PFL-001)
 - `cantidades-decimales-absurdos` — Los decimales de más no generan hallazgos; la cantidad 0,000001 sí da cantidad baja en su partida.
   - subir: hallazgo cantidad_alta en ofertas limpias: Revestimientos Tope SpA (NB-TER-PAC-001), Terminaciones Límite Ltda. (NB-TER-PAC-001)
-- `oferta-usd` — NextBrick no convierte dólares: debería avisar la moneda (hallazgo de moneda) o rechazar con un mensaje claro; nunca leer los dólares como pesos.
+- `oferta-usd` — Brickies no convierte dólares: debería avisar la moneda (hallazgo de moneda) o rechazar con un mensaje claro; nunca leer los dólares como pesos.
   - subir: falta hallazgo iva_o_moneda
 - `anticipo-100-contradictorio` — Sale el hallazgo de anticipo alto; la contradicción no rompe la lectura.
   - subir: falta hallazgo anticipo_alto

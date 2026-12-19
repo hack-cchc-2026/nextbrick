@@ -1,6 +1,6 @@
 {
  "version": "2026-12-18",
- "descripcion": "Precios en UF para las partidas de complementación de la extensión CAD (fundación, paquete térmico, conexión sanitaria, movimiento de tierras), por código NextBrick y región de los lotes de la demo. Donde hay dato público (MINVU/SERVIU DS27) va con ficticio=false y su URL; el resto es un valor sintético para la demo (ficticio=true).",
+ "descripcion": "Precios en UF para las partidas de complementación de la extensión CAD (fundación, paquete térmico, conexión sanitaria, movimiento de tierras), por código Brickies y región de los lotes de la demo. Donde hay dato público (MINVU/SERVIU DS27) va con ficticio=false y su URL; el resto es un valor sintético para la demo (ficticio=true).",
  "precios": [
   {
    "codigo_nb": "NB-AGR-EST-000",

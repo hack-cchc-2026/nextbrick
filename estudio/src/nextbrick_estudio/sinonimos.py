@@ -104,7 +104,7 @@ def agregar(servicio: Servicio, texto: str, codigo: str, autor: str) -> Json:
     if len(texto) > MAX_TEXTO:
         raise SinonimoInvalido(f"El texto del sinónimo no puede pasar de {MAX_TEXTO} caracteres.")
     if codigo not in servicio.recursos.catalogo:
-        raise SinonimoInvalido(f"El código {codigo or '(vacío)'} no existe en el catálogo NextBrick.")
+        raise SinonimoInvalido(f"El código {codigo or '(vacío)'} no existe en el catálogo Brickies.")
     previo = servicio.repo.sinonimos_aprendidos().get(clave)
     servicio.repo.guardar_sinonimo(texto, codigo, autor)
     auditoria.registrar(servicio.repo, licitacion_id=None, accion="agregar_sinonimo",

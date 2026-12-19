@@ -108,7 +108,7 @@ def leer_y_normalizar(carpeta: Path, recepcion: Recepcion, recursos: Recursos,
                       no_ofertadas=no_ofertadas)
 
 
-_SIN_SINONIMO = "Diccionario de sinónimos NextBrick: sin coincidencia exacta"
+_SIN_SINONIMO = "Diccionario de sinónimos Brickies: sin coincidencia exacta"
 FUENTES_DUDOSA = {
     Metodo.MODELO: f"{_SIN_SINONIMO}; candidato propuesto por el modelo",
     Metodo.MODELO_ACOTADO: f"{_SIN_SINONIMO}; el modelo propuso el material y la medida se "

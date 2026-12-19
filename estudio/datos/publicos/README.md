@@ -1,6 +1,6 @@
 # Precios públicos reales para la base histórica
 
-Base de referencia con precios unitarios **reales y públicos** para las partidas de instalaciones sanitarias y eléctricas que compara NextBrick. Todas las filas de `precios_publicos.csv` salen de un documento oficial descargable, con su URL y la página donde está el número. No hay filas sintéticas.
+Base de referencia con precios unitarios **reales y públicos** para las partidas de instalaciones sanitarias y eléctricas que compara Brickies. Todas las filas de `precios_publicos.csv` salen de un documento oficial descargable, con su URL y la página donde está el número. No hay filas sintéticas.
 
 ## Qué hay
 

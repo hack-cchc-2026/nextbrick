@@ -458,7 +458,7 @@ def exportar(s: Servicio, lic: str) -> Json:
 
 def _leer_cabecera(respaldo: Any) -> tuple[Json, Json]:
     if not isinstance(respaldo, dict) or respaldo.get("formato") != FORMATO:
-        raise RespaldoInvalido(f"No es un respaldo de NextBrick (falta formato «{FORMATO}»).")
+        raise RespaldoInvalido(f"No es un respaldo de Brickies (falta formato «{FORMATO}»).")
     if respaldo.get("version") != VERSION:
         raise VersionDesconocida(f"Versión de respaldo desconocida: {respaldo.get('version')!r}. "
                                  f"Esta instancia lee la versión {VERSION}.")

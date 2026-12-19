@@ -59,7 +59,7 @@ _USD = re.compile(r"\busd\b|\bus\s?\$|\bu\.s\.\s?\$|\bdolar(es)?\b|\bdollars?\b"
 _USD_CONTEXTO = re.compile(r"precio|p\.?\s?u\b|unitario|total|valor|monto|moneda|importe")
 _USD_REFERENCIA = re.compile(r"cambio|reajust\w*|indexad\w*|referencia")
 MAX_CELDA_CORTA = 12
-AVISO_USD = ("La cotización viene en dólares (USD) y NextBrick no convierte dólares: no se "
+AVISO_USD = ("La cotización viene en dólares (USD) y Brickies no convierte dólares: no se "
              "compara con las demás ni entra al ranking. Pide la oferta en pesos o UF.")
 
 

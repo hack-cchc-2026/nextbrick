@@ -18,7 +18,7 @@ from fastapi.responses import HTMLResponse, JSONResponse
 
 logger = logging.getLogger("nextbrick")
 
-TITULO_ESTUDIO = "NextBrick · API del estudio"
+TITULO_ESTUDIO = "Brickies by NextBrick · API del estudio"
 
 
 def _documentar(schema: dict[str, Any], prefijo: str) -> dict[str, Any]:

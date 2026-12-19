@@ -51,7 +51,7 @@ def _leeme(casos: list[dict]) -> str:
     return "\n".join([
         "# Casos borde (FICTICIOS)",
         "",
-        "Casos extremos para encontrar cómo se rompe NextBrick antes de la demo. Todo es "
+        "Casos extremos para encontrar cómo se rompe Brickies antes de la demo. Todo es "
         "inventado: oferentes, RUT y correos (`.example`). Las partidas base son las 19 de "
         "terminaciones del kit (`../kit`), y la memoria (catálogo e histórico) es la del kit.",
         "",

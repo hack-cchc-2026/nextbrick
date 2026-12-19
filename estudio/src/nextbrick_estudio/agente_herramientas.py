@@ -91,7 +91,7 @@ ESPECIFICACIONES: tuple[Json, ...] = (
            "region": _texto("region", "Región en dos dígitos, p. ej. 05")}),
     _spec("ficha_proveedor", "Ficha del oferente (paso 05): PPC, contratos anteriores con "
           "aumentos y atrasos, certificados, y los cierres de contrato reales registrados en "
-          "NextBrick (cómo terminaron sus obras adjudicadas).", {**LIC, **OF}),
+          "Brickies (cómo terminaron sus obras adjudicadas).", {**LIC, **OF}),
     _spec("redactar_consulta", "Borrador de consulta al oferente por un hallazgo. No se envía: "
           "lo revisa la persona.", {**LIC, **HID}),
     _spec("consultas_registradas", "Consultas al oferente ya registradas (borrador, enviada o "
@@ -312,7 +312,7 @@ class Herramientas:
         recursos = self.servicio.recursos
         partida = recursos.catalogo.get(codigo)
         if partida is None:
-            raise ErrorHerramienta(f"El código {codigo} no está en el catálogo NextBrick")
+            raise ErrorHerramienta(f"El código {codigo} no está en el catálogo Brickies")
         region = region.strip().zfill(2)
         p = precio_uf(codigo, partida.unidad, region, recursos.historicos,
                       recursos.config.min_registros_historia)

@@ -40,7 +40,7 @@ class FilaRanking(Inmutable):
     por_pilar: dict[str, float | None]
 
 
-RAZON_USD = ("Cotización en dólares (USD): NextBrick no convierte dólares; pide la oferta en "
+RAZON_USD = ("Cotización en dólares (USD): Brickies no convierte dólares; pide la oferta en "
              "pesos o UF")
 
 
