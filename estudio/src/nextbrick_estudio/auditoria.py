@@ -150,3 +150,27 @@ def correr_agente(servicio: Servicio, licitacion_id: str, corrida: Mapping[str, 
               objetivo=corrida.get("corrida_id"), antes=None,
               despues={"corrida_id": corrida.get("corrida_id"), "modo": corrida.get("modo")},
               autor=autor)
+
+
+def crear_licitacion(servicio: Servicio, campos: Mapping[str, str], archivo: str,
+                     contenido: bytes, autor: str) -> Json:
+    """Crea la licitación (misma respuesta de siempre) y deja el evento `crear_licitacion`."""
+    respuesta = servicio.crear_licitacion(campos, archivo, contenido)
+    registrar(servicio.repo, licitacion_id=respuesta["id"], accion="crear_licitacion",
+              objetivo=respuesta["id"], antes=None,
+              despues={"nombre": respuesta.get("nombre"), "region": respuesta.get("region"),
+                       "archivo_itemizado": archivo, "partidas": respuesta.get("partidas")},
+              autor=autor)
+    return respuesta
+
+
+def borrar_licitacion(servicio: Servicio, licitacion_id: str, autor: str) -> Json:
+    """Borra una licitación creada y deja el evento `borrar_licitacion` (la auditoría queda)."""
+    previa = next((l for l in servicio.licitaciones() if l.get("id") == licitacion_id), None)
+    respuesta = servicio.borrar_licitacion(licitacion_id)
+    registrar(servicio.repo, licitacion_id=licitacion_id, accion="borrar_licitacion",
+              objetivo=licitacion_id,
+              antes={"nombre": previa.get("nombre") if previa else None,
+                     "n_cotizaciones": previa.get("n_cotizaciones") if previa else None},
+              despues=None, autor=autor)
+    return respuesta

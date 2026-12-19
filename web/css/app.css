@@ -126,6 +126,19 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--tinta);outlin
 .subir .acc{margin-top:4px}
 .dice>.hace{color:var(--suave);min-height:1.5em}
 
+/* quién decidió qué (js/registro.js): Archi cuenta lo registrado en palabras; Uni, lo que aprendió */
+.fu button{border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px}
+.reg p{font-size:17px;margin-top:0}
+.reg .reinicio{color:var(--suave)}
+.quien{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:12px;max-width:560px}
+.quien .campo{flex:1 1 240px}
+.quien .acc{margin-top:0}
+.quien .acc button{padding:10px 22px}
+.apr{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:10px}
+.apr-t{display:block;font-weight:600}
+.apr-p{display:block;margin-top:4px}
+.lado .apr button{margin-right:8px}
+
 /* Dell: la recomendación */
 .rk{margin-top:18px;border-top:2px solid var(--tinta);max-width:760px}
 .f{display:grid;grid-template-columns:34px minmax(0,1fr) auto 54px;gap:14px;align-items:baseline;padding:10px 0;border-bottom:1.5px solid var(--linea)}

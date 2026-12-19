@@ -173,9 +173,6 @@ class _ModeloMuySeguro:
         self.codigo = codigo
         self.llamadas: list[str] = []
 
-    def mapear_encabezado(self, grilla: object) -> None:
-        return None
-
     def proponer_codigo(self, linea: object, catalogo: object) -> tuple[str, float]:
         self.llamadas.append(linea.descripcion)  # type: ignore[attr-defined]
         return self.codigo, 0.95
@@ -186,7 +183,7 @@ def test_con_modelo_seguro_la_partida_sin_diametro_sigue_dudosa(
         resultado: Resultado, recursos: Recursos, uf: ValorUF, codigo_modelo: str) -> None:
     """Sin diámetro en el texto nadie puede elegir entre PVC 75 y 110: la historia no cambia."""
     modelo = _ModeloMuySeguro(codigo_modelo)
-    con_modelo = procesar(LICITACION_DEMO, recursos, uf, modelo)
+    con_modelo = procesar(LICITACION_DEMO, recursos, uf, modelo.proponer_codigo)
     assert modelo.llamadas == ["Tubería sanitaria tipo pesado"]
     assert [(a.id, a.tipo, a.codigo) for a in con_modelo.alertas] == [
         (a.id, a.tipo, a.codigo) for a in resultado.alertas]
