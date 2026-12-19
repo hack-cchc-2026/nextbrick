@@ -306,7 +306,7 @@ export function frasesDe(h, todos = []) {
 
 /* ---------- Dell: la recomendación ---------- */
 
-export const PRESETS = ['precio', 'equilibrado', 'cumplimiento'];
+export const PRESETS = ['precio', 'equilibrado', 'cumplimiento', 'integral'];   // integral: Dell explica con integral.js
 export const presetTxt = p => mayus(p);
 export const pesosTxt = pesos => Object.entries(pesos || {}).map(([k, v]) => `${k.replace(/_/g, ' ')} ${num(v)} %`).join(' · ');
 
