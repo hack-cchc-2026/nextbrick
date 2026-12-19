@@ -1,0 +1,89 @@
+{
+  "id_licitacion": "4457-41-L125",
+  "nombre": "CONFECCION DE MUEBLES, REPOSICIÓN DE PUERTAS  E INSTALACIÓN DE LAVADERO CON GRIFERIA PROGRAMA PMI",
+  "organismo": "I MUNICIPALIDAD DE HUALQUI",
+  "unidad_compra": "Direccion de Salud",
+  "comuna": "Hualqui",
+  "region": "Región del Biobío",
+  "region_codigo": "08",
+  "tipo": "L1",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2025-08-08",
+  "fecha_cierre": "2025-08-18",
+  "fecha_adjudicacion": "2025-09-01",
+  "monto_estimado_total": 5179990.0,
+  "monto_estimado_visible": true,
+  "numero_oferentes_declarado": "4",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=4457-41-L125",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2025-8.zip",
+  "archivo_mensual": "lic_2025-8.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "obra-civil",
+  "numero_en_kit": 409,
+  "lineas": 5,
+  "ofertas": [
+    {
+      "archivo": "cot-1-eirl-1.xlsx",
+      "oferente": "Empresa individual 1",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural_o_eirl": true,
+      "fecha_envio": "2025-08-18",
+      "nombre_oferta": "",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 5,
+      "lineas_licitacion": 5,
+      "total_ofertado": 4430000.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2"
+      ]
+    },
+    {
+      "archivo": "cot-2-gp-ingenieria-limitada.csv",
+      "oferente": "GP INGENIERIA LIMITADA",
+      "rut": "77.755.364-K",
+      "persona_natural_o_eirl": false,
+      "fecha_envio": "2025-08-18",
+      "nombre_oferta": "CONFECCION DE MUEBLES REPOSICIÓN DE PUERTAS E INSTALACIÓN DE LAVADERO CON GRIFERIA PROGRAMA PMI",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 5,
+      "lineas_licitacion": 5,
+      "total_ofertado": 4000000.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-3-persona-1.xlsx",
+      "oferente": "Oferente persona natural 1",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural_o_eirl": true,
+      "fecha_envio": "2025-08-18",
+      "nombre_oferta": "",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 5,
+      "lineas_licitacion": 5,
+      "total_ofertado": 4200000.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-4-sociedad-orion-spa.csv",
+      "oferente": "Sociedad Orion SpA",
+      "rut": "76.456.654-8",
+      "persona_natural_o_eirl": false,
+      "fecha_envio": "2025-08-18",
+      "nombre_oferta": "CONFECCION DE MUEBLES REPOSICIÓN DE PUERTAS E INSTALACIÓN DE LAVADERO CON GRIFERIA PROGRAMA PMI",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 5,
+      "lineas_licitacion": 5,
+      "total_ofertado": 8174040.0,
+      "lineas_adjudicadas": [
+        "4"
+      ]
+    }
+  ],
+  "adjudicados": [
+    "Empresa individual 1",
+    "Sociedad Orion SpA"
+  ],
+  "personas_naturales_anonimizadas": 2
+}

@@ -1,0 +1,103 @@
+{
+  "id_licitacion": "2281-313-L124",
+  "nombre": "SERVICIO INSTALACIÓN LUCES ORNAMENTALES, ALCALDIA",
+  "organismo": "I MUNICIPALIDAD VALDIVIA",
+  "unidad_compra": "UNIDAD ADQUISICIONES MUNICIPAL VALDIVIA",
+  "comuna": "Valdivia",
+  "region": "Región de Los Ríos",
+  "region_codigo": "14",
+  "tipo": "L1",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2024-11-11",
+  "fecha_cierre": "2024-11-18",
+  "fecha_adjudicacion": "2024-11-21",
+  "monto_estimado_total": 6307000.0,
+  "monto_estimado_visible": true,
+  "numero_oferentes_declarado": "5",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=2281-313-L124",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2024-11.zip",
+  "archivo_mensual": "lic_2024-11.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "electricas",
+  "numero_en_kit": 408,
+  "lineas": 6,
+  "ofertas": [
+    {
+      "archivo": "cot-1-anmani-servicios-spa.xlsx",
+      "oferente": "ANMANI SERVICIOS SPA",
+      "rut": "76.811.425-0",
+      "persona_natural_o_eirl": false,
+      "fecha_envio": "2024-11-18",
+      "nombre_oferta": "SERVICIO INSTALACIÓN LUCES ORNAMENTALES ALCALDIA",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 6,
+      "lineas_licitacion": 6,
+      "total_ofertado": 4500000.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-2-ciclo-construccion-spa.csv",
+      "oferente": "CICLO CONSTRUCCION SPA",
+      "rut": "77.499.763-6",
+      "persona_natural_o_eirl": false,
+      "fecha_envio": "2024-11-18",
+      "nombre_oferta": "PROPUESTA SERVICIO INSTALACIÓN LUCES ORNAMENTALES ALCALDIA",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 6,
+      "lineas_licitacion": 6,
+      "total_ofertado": 4710000.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ]
+    },
+    {
+      "archivo": "cot-3-eirl-1.xlsx",
+      "oferente": "Empresa individual 1",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural_o_eirl": true,
+      "fecha_envio": "2024-11-18",
+      "nombre_oferta": "",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 6,
+      "lineas_licitacion": 6,
+      "total_ofertado": 4870000.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-4-gescom-ingenieria-y-gestion-.csv",
+      "oferente": "GESCOM INGENIERÍA Y GESTIÓN LOGÍSTICA LIMITADA",
+      "rut": "77.994.821-8",
+      "persona_natural_o_eirl": false,
+      "fecha_envio": "2024-11-12",
+      "nombre_oferta": "SERVICIO INSTALACIN LUCES ORNAMENTALES ALCALDIA",
+      "estado_oferta": "Rechazada",
+      "lineas_ofertadas": 6,
+      "lineas_licitacion": 6,
+      "total_ofertado": 6306996.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-5-persona-1.xlsx",
+      "oferente": "Oferente persona natural 1",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural_o_eirl": true,
+      "fecha_envio": "2024-11-18",
+      "nombre_oferta": "",
+      "estado_oferta": "Rechazada",
+      "lineas_ofertadas": 6,
+      "lineas_licitacion": 6,
+      "total_ofertado": 3500400.0,
+      "lineas_adjudicadas": []
+    }
+  ],
+  "adjudicados": [
+    "CICLO CONSTRUCCION SPA"
+  ],
+  "personas_naturales_anonimizadas": 2
+}

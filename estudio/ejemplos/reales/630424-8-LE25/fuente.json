@@ -1,0 +1,96 @@
+{
+  "id_licitacion": "630424-8-LE25",
+  "nombre": "SUMINISTRO REPARACION Y MATENCION DE CALDERAS",
+  "organismo": "I MUNICIPALIDAD DE LAGO RANCO",
+  "unidad_compra": "adquisiciones daem II",
+  "comuna": "Lago Ranco",
+  "region": "Región de Los Ríos",
+  "region_codigo": "14",
+  "tipo": "LE",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2025-02-04",
+  "fecha_cierre": "2025-02-14",
+  "fecha_adjudicacion": "2025-03-04",
+  "monto_estimado_total": 62000000.0,
+  "monto_estimado_visible": false,
+  "numero_oferentes_declarado": "3",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=630424-8-LE25",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2025-2.zip",
+  "archivo_mensual": "lic_2025-2.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "climatizacion",
+  "numero_en_kit": 407,
+  "lineas": 7,
+  "ofertas": [
+    {
+      "archivo": "cot-1-inversiones-2em-spa.xlsx",
+      "oferente": "INVERSIONES 2EM SPA",
+      "rut": "77.325.183-5",
+      "persona_natural_o_eirl": false,
+      "fecha_envio": "2025-02-14",
+      "nombre_oferta": "SUMINISTRO REPARACION Y MATENCION DE CALDERAS",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 7,
+      "lineas_licitacion": 7,
+      "total_ofertado": 4915967.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ]
+    },
+    {
+      "archivo": "cot-2-persona-1.csv",
+      "oferente": "Oferente persona natural 1",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural_o_eirl": true,
+      "fecha_envio": "2025-02-14",
+      "nombre_oferta": "",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 7,
+      "lineas_licitacion": 7,
+      "total_ofertado": 9705885.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ]
+    },
+    {
+      "archivo": "cot-3-surclima-spa.xlsx",
+      "oferente": "SURCLIMA SPA",
+      "rut": "76.599.177-3",
+      "persona_natural_o_eirl": false,
+      "fecha_envio": "2025-02-14",
+      "nombre_oferta": "CONTRATO SUMINISTRO 2025",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 7,
+      "lineas_licitacion": 7,
+      "total_ofertado": 7.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ]
+    }
+  ],
+  "adjudicados": [
+    "INVERSIONES 2EM SPA",
+    "Oferente persona natural 1",
+    "SURCLIMA SPA"
+  ],
+  "personas_naturales_anonimizadas": 1
+}

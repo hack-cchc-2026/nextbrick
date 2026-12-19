@@ -1,0 +1,303 @@
+{
+  "id_licitacion": "3143-10-LE25",
+  "nombre": "CONTRATO DE SUMINISTRO DE OBRAS MENORES AÑO 2025 MUNICIPALIDAD DE LAGO RANCO",
+  "organismo": "I MUNICIPALIDAD DE LAGO RANCO",
+  "unidad_compra": "Departamento de Secplan",
+  "comuna": "Lago Ranco",
+  "region": "Región de Los Ríos",
+  "region_codigo": "14",
+  "tipo": "LE",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2025-03-24",
+  "fecha_cierre": "2025-04-04",
+  "fecha_adjudicacion": "2025-05-29",
+  "monto_estimado_total": 68034000.0,
+  "monto_estimado_visible": false,
+  "numero_oferentes_declarado": "18",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=3143-10-LE25",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2025-3.zip",
+  "archivo_mensual": "lic_2025-3.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "obra-civil",
+  "numero_en_kit": 420,
+  "lineas": 3,
+  "ofertas": [
+    {
+      "archivo": "cot-1-2p-ingenieria-y-construccion.xlsx",
+      "oferente": "2P INGENIERIA Y CONSTRUCCION SPA",
+      "rut": "78.014.295-2",
+      "persona_natural_o_eirl": false,
+      "fecha_envio": "2025-04-03",
+      "nombre_oferta": "CONTRATO DE SUMINISTRO DE OBRAS MENORES AÑO 2025 MUNICIPALIDAD DE LAGO RANCO",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 1,
+      "lineas_licitacion": 3,
+      "total_ofertado": 89460265.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-2-constructora-del-caulle-spa.csv",
+      "oferente": "CONSTRUCTORA DEL CAULLE SPA",
+      "rut": "77.535.748-7",
+      "persona_natural_o_eirl": false,
+      "fecha_envio": "2025-04-04",
+      "nombre_oferta": "SUMINISTRO OBRAS MENORES 2025",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 3,
+      "lineas_licitacion": 3,
+      "total_ofertado": 37500.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    {
+      "archivo": "cot-3-constructora-e-inmobiliaria-.xlsx",
+      "oferente": "CONSTRUCTORA E INMOBILIARIA CONAM SPA",
+      "rut": "77.285.937-6",
+      "persona_natural_o_eirl": false,
+      "fecha_envio": "2025-04-01",
+      "nombre_oferta": "CONTRATO DE SUMINISTROS DE OBRAS MENORES 2025 LAGO RANCO",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 3,
+      "lineas_licitacion": 3,
+      "total_ofertado": 39300.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    {
+      "archivo": "cot-4-control-de-plagas-kako-rat-s.csv",
+      "oferente": "CONTROL DE PLAGAS KAKO RAT SPA",
+      "rut": "77.327.635-8",
+      "persona_natural_o_eirl": false,
+      "fecha_envio": "2025-04-03",
+      "nombre_oferta": "CONTRATO DE SUMINISTRO DE OBRAS MENORES AÑO 2025 MUNICIPALIDAD DE LAGO RANCO",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 1,
+      "lineas_licitacion": 3,
+      "total_ofertado": 670000.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-5-eirl-1.xlsx",
+      "oferente": "Empresa individual 1",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural_o_eirl": true,
+      "fecha_envio": "2025-04-04",
+      "nombre_oferta": "",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 3,
+      "lineas_licitacion": 3,
+      "total_ofertado": 3000000.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    {
+      "archivo": "cot-6-eirl-2.csv",
+      "oferente": "Empresa individual 2",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural_o_eirl": true,
+      "fecha_envio": "2025-04-04",
+      "nombre_oferta": "",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 3,
+      "lineas_licitacion": 3,
+      "total_ofertado": 39000.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    {
+      "archivo": "cot-7-eirl-3.xlsx",
+      "oferente": "Empresa individual 3",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural_o_eirl": true,
+      "fecha_envio": "2025-04-02",
+      "nombre_oferta": "",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 3,
+      "lineas_licitacion": 3,
+      "total_ofertado": 1450800.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-8-eirl-4.csv",
+      "oferente": "Empresa individual 4",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural_o_eirl": true,
+      "fecha_envio": "2025-04-04",
+      "nombre_oferta": "",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 3,
+      "lineas_licitacion": 3,
+      "total_ofertado": 46534080.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-9-eirl-5.xlsx",
+      "oferente": "Empresa individual 5",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural_o_eirl": true,
+      "fecha_envio": "2025-04-04",
+      "nombre_oferta": "",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 3,
+      "lineas_licitacion": 3,
+      "total_ofertado": 90092460.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-10-felec-spa.csv",
+      "oferente": "FELEC SPA",
+      "rut": "77.507.516-3",
+      "persona_natural_o_eirl": false,
+      "fecha_envio": "2025-04-03",
+      "nombre_oferta": "CONTRATO DE SUMINISTRO DE OBRAS MENORES AÑO 2025 MUNICIPALIDAD DE LAGO RANCO",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 3,
+      "lineas_licitacion": 3,
+      "total_ofertado": 33300.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    {
+      "archivo": "cot-11-persona-1.xlsx",
+      "oferente": "Oferente persona natural 1",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural_o_eirl": true,
+      "fecha_envio": "2025-04-02",
+      "nombre_oferta": "",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 2,
+      "lineas_licitacion": 3,
+      "total_ofertado": 1150040.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2"
+      ]
+    },
+    {
+      "archivo": "cot-12-persona-2.csv",
+      "oferente": "Oferente persona natural 2",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural_o_eirl": true,
+      "fecha_envio": "2025-04-03",
+      "nombre_oferta": "",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 3,
+      "lineas_licitacion": 3,
+      "total_ofertado": 64500.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    {
+      "archivo": "cot-13-persona-3.xlsx",
+      "oferente": "Oferente persona natural 3",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural_o_eirl": true,
+      "fecha_envio": "2025-04-03",
+      "nombre_oferta": "",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 3,
+      "lineas_licitacion": 3,
+      "total_ofertado": 40500.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-14-persona-4.csv",
+      "oferente": "Oferente persona natural 4",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural_o_eirl": true,
+      "fecha_envio": "2025-04-03",
+      "nombre_oferta": "",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 1,
+      "lineas_licitacion": 3,
+      "total_ofertado": 51410542.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-15-persona-5.xlsx",
+      "oferente": "Oferente persona natural 5",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural_o_eirl": true,
+      "fecha_envio": "2025-04-03",
+      "nombre_oferta": "",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 3,
+      "lineas_licitacion": 3,
+      "total_ofertado": 45000.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    {
+      "archivo": "cot-16-persona-6.csv",
+      "oferente": "Oferente persona natural 6",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural_o_eirl": true,
+      "fecha_envio": "2025-04-03",
+      "nombre_oferta": "",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 3,
+      "lineas_licitacion": 3,
+      "total_ofertado": 45000.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-17-persona-7.xlsx",
+      "oferente": "Oferente persona natural 7",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural_o_eirl": true,
+      "fecha_envio": "2025-04-02",
+      "nombre_oferta": "",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 3,
+      "lineas_licitacion": 3,
+      "total_ofertado": 105000.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-18-servi-lafquen-spa.csv",
+      "oferente": "SERVI LAFQUEN SPA",
+      "rut": "77.210.734-K",
+      "persona_natural_o_eirl": false,
+      "fecha_envio": "2025-04-04",
+      "nombre_oferta": "CONTRATO DE SUMINISTRO DE OBRAS MENORES AÑO 2025 MUNICIPALIDAD DE LAGO RANCO",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 1,
+      "lineas_licitacion": 3,
+      "total_ofertado": 1.0,
+      "lineas_adjudicadas": []
+    }
+  ],
+  "adjudicados": [
+    "CONSTRUCTORA DEL CAULLE SPA",
+    "CONSTRUCTORA E INMOBILIARIA CONAM SPA",
+    "Empresa individual 1",
+    "Empresa individual 2",
+    "FELEC SPA",
+    "Oferente persona natural 1",
+    "Oferente persona natural 2",
+    "Oferente persona natural 5"
+  ],
+  "personas_naturales_anonimizadas": 12
+}
