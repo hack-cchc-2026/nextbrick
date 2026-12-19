@@ -180,7 +180,7 @@ def a_fecha(valor: object) -> date | None:
 
 _ROMANOS = {"xv": "15", "i": "01", "ii": "02", "iii": "03", "iv": "04", "v": "05", "vi": "06",
             "vii": "07", "viii": "08", "ix": "09", "x": "10", "xi": "11", "xii": "12",
-            "rm": "13", "xiv": "14", "xvi": "16"}
+            "xiii": "13", "rm": "13", "xiv": "14", "xvi": "16"}
 _NOMBRES = {
     "tarapaca": "01", "antofagasta": "02", "atacama": "03", "coquimbo": "04",
     "valparaiso": "05", "ohiggins": "06", "o higgins": "06", "libertador general bernardo ohiggins": "06",

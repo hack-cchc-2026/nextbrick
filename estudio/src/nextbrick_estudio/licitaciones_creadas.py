@@ -32,6 +32,7 @@ from pydantic import BaseModel
 
 from nextbrick_estudio import precios_publicos
 from nextbrick_estudio.emparejar_local import es_local
+from nextbrick_estudio.historico_lectura import a_region
 from nextbrick_estudio.historicos import precios_referencia_clp, registros_de
 from nextbrick_estudio.itemizado_lectura import avisos_itemizado, leer_itemizado
 from nextbrick_estudio.limite import LimitePorIP, ip_de
@@ -105,10 +106,12 @@ def validar_texto(campo: str, valor: str | None) -> str:
 
 
 def validar_region(region: str | None) -> str:
-    limpio = _limpio(region)
-    codigo = limpio.zfill(2) if limpio.isdigit() else limpio
+    """Código de dos dígitos («13») desde el código, el número romano («XIII», «RM») o el nombre
+    con o sin tildes («Región Metropolitana», «Biobío»)."""
+    codigo = a_region(_limpio(region))
     if codigo not in REGIONES:
-        raise SubidaInvalida("La región debe ser un código entre 01 y 16 (campo «region»).")
+        raise SubidaInvalida("La región no se reconoce (campo «region»): usa el código 01 a 16, el "
+                             "número romano (p. ej. «XIII» o «RM») o el nombre de la región.")
     return codigo
 
 

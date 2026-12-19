@@ -58,17 +58,19 @@ def normalizar_texto(texto: str) -> str:
 
 _UNIDADES = {
     "m": "m", "ml": "m", "mt": "m", "mts": "m", "m.l": "m", "mtl": "m", "metro": "m", "metros": "m",
-    "m2": "m2", "m²": "m2", "mt2": "m2",
-    "m3": "m3", "m³": "m3", "mt3": "m3",
+    "m2": "m2", "m²": "m2", "mt2": "m2", "mts2": "m2",
+    "m3": "m3", "m³": "m3", "mt3": "m3", "mts3": "m3",
     "un": "un", "u": "un", "ud": "un", "und": "un", "unid": "un", "c/u": "un", "cu": "un",
-    "nro": "un", "unidad": "un",
+    "nro": "un", "unidad": "un", "uni": "un", "unidades": "un", "uds": "un", "nº": "un", "n°": "un",
     "kg": "kg", "kgs": "kg", "kilo": "kg",
     "gl": "gl", "glb": "gl", "global": "gl", "gb": "gl",
 }
 
 
 def normalizar_unidad(unidad: object) -> str | None:
-    """Lleva la unidad al vocabulario único {m, m2, m3, un, kg, gl}; None si no se reconoce."""
+    """Lleva la unidad al vocabulario único {m, m2, m3, un, kg, gl}; None si no se reconoce.
+    «ml» es metro lineal (no mililitro). «ton» y «día» quedan sin traducir a propósito: no hay
+    unidad canónica equivalente y pasarlas a kg o a global cambiaría la cantidad."""
     if unidad is None:
         return None
     clave = sin_tildes(str(unidad).strip().lower()).rstrip(".")

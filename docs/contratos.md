@@ -79,7 +79,7 @@ curl -s "$API/api/estudio/licitaciones"
 
 `POST /api/estudio/licitaciones`
 
-Multipart: `nombre`, `obra`, `region` (01-16), `especialidad`, `criterio_mandante` (precio, equilibrado, cumplimiento o integral) e `itemizado` (xlsx o csv: código o descripción, unidad y cantidad; máx. 4 MB y 500 partidas). El itemizado se normaliza sin modelo; las partidas sin código confiable quedan dudosas. Máx. 5 por minuto por IP. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+Multipart: `nombre`, `obra`, `region` (01-16; también acepta «RM», «XIII» o el nombre, y guarda el código), `especialidad`, `criterio_mandante` (precio, equilibrado, cumplimiento o integral) e `itemizado` (xlsx o csv: código o descripción, unidad y cantidad; máx. 4 MB y 500 partidas). El itemizado se normaliza sin modelo; las partidas sin código confiable quedan dudosas. Máx. 5 por minuto por IP. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
 
 - **Entrada:** cuerpo multipart: `nombre`?, `obra`?, `region`?, `especialidad`?, `criterio_mandante`?, `itemizado`?, `autor`?
 - **Salida (201):** objeto con `archivo_itemizado`, `comuna`, `creada_en`, `criterio_mandante`, `demo`, `dudosas`, `especialidad`, `ficticio`, `id`, `itemizado`, `n_cotizaciones`, `nombre`…
