@@ -92,35 +92,6 @@ export function evidencia(h) {
   }
 }
 
-/* Lo que entró al diccionario al confirmar una partida dudosa (paso 09). */
-export function aprendido(s) {
-  if (!s) return '';
-  return mapa(s.texto, 'ahora es', s.codigo) + nota(s.partida_nombre ? `${s.partida_nombre} · diccionario de partidas de Brickies` : 'Diccionario de partidas de Brickies');
-}
-
-const uf = v => num(v, 4);
-
-/* Precios públicos MINVU/SERVIU: solo respaldo, no entran a las alertas ni al ranking. */
-export function referenciaPublica(h) {
-  const r = h.referencia_publica;
-  if (!r) return '';
-  const u = r.unidad || h.unidad || '';
-  const fuentes = (r.fuentes || []).map(f => {
-    const quien = [f.region, f.anio].filter(x => x != null && x !== '').join(', ');
-    const txt = `${f.documento || 'Documento sin nombre'}${f.pagina ? `, ${f.pagina}` : ''}`;
-    return `<li>${quien ? `<b>${esc(quien)}</b> · ` : ''}${esc(uf(f.uf_unidad))} UF · ${enlace(txt, f.url)}${f.proxy ? ' <i>(aproximado)</i>' : ''}</li>`;
-  }).join('');
-  /* Plegada en una línea: los botones de decisión van antes. Solo Billi (precio) la muestra abierta. */
-  const abierta = h.tipo === 'precio_fuera_de_rango' ? ' open' : '';
-  return `<details class="ev refpub"${abierta}>
-    <summary>Referencia pública SERVIU: mediana ${esc(uf(r.mediana_uf))} UF por ${esc(u)}</summary>
-    <div class="refpub-r"><span><small>mín.</small>${esc(uf(r.min_uf))}</span><span class="med"><small>mediana</small>${esc(uf(r.mediana_uf))}</span><span><small>máx.</small>${esc(uf(r.max_uf))}</span><span class="u">UF por ${esc(u)} · ${esc(num(r.n))} ${r.n === 1 ? 'tabla' : 'tablas'}</span></div>
-    <p>Son precios de vivienda social, sin gastos generales ni utilidades: sirven de referencia, no son precio de mercado.</p>
-    ${nota(r.nota + (r.incluye_proxy ? '. Incluye valores aproximados (proxy).' : ''))}
-    ${fuentes ? `<div class="refpub-f">${r.fuentes.length === 1 ? 'Fuente' : `Fuentes (${esc(num(r.fuentes.length))})`}</div><ul>${fuentes}</ul>` : ''}
-  </details>`;
-}
-
 /* «De dónde lo saqué»: el origen de la línea y las citas del hallazgo (sin repetir), con enlace si hay url. */
 export function deDonde(h) {
   const f = h.fuente || {};

@@ -14,7 +14,7 @@
    ?accion= se lleva a lo que hace lo mismo hoy: crear o copiar → ?crear=1; sumar → la ficha con «Sumar» abierto. */
 (function () {
   var q = new URLSearchParams(location.search), id = q.get('licitacion');
-  if (id === null || q.has('vieja')) return;
+  if (id === null) return;
   var a = q.get('accion') || '', n = new URLSearchParams();
   if (a === 'crear' || a === 'copiar') n.set('crear', '1'); else if (id) n.set('obra', id);
   if (q.has('mock')) n.set('mock', q.get('mock') || '1');
@@ -24,11 +24,8 @@
 </script>
 <script type="module" src="js/inicio.js"></script>
 <script type="module" src="js/armando.js"></script>
-<script type="module" src="js/menu-movil.js"></script>
 </head>
 <body>
-<header class="top"><span><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="4" width="27" height="12" rx="3" fill="#FF5A36"/><rect x="31" y="4" width="15" height="12" rx="3" fill="#F2A900"/><rect x="2" y="18" width="15" height="12" rx="3" fill="#149E5C"/><rect x="19" y="18" width="27" height="12" rx="3" fill="#2F6BFF"/><rect x="2" y="32" width="27" height="12" rx="3" fill="#C8102E"/><rect x="31" y="32" width="15" height="12" rx="3" fill="#101014"/><circle cx="28" cy="24" r="4" fill="#fff"/><circle cx="28.9" cy="24.4" r="2.1" fill="#101014"/><circle cx="38" cy="24" r="4" fill="#fff"/><circle cx="38.9" cy="24.4" r="2.1" fill="#101014"/></svg><b>Brickies<span class="por"> by NextBrick</span></b><span id="obra"></span></span><span><span id="prog" role="status">Los Brickies están trabajando</span><button id="quien" type="button" hidden>¿Quién decide?</button><button id="sumar" type="button" aria-label="Sumar cotización de un oferente" hidden>＋ Sumar cotización</button><button id="rep" type="button" aria-label="Repetir la llegada">↻ Repetir</button></span></header>
-<main class="escena" id="escena"></main>
-<nav class="muelle" id="muelle" aria-label="Los Brickies"></nav>
+<header class="top"><span><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="4" width="27" height="12" rx="3" fill="#FF5A36"/><rect x="31" y="4" width="15" height="12" rx="3" fill="#F2A900"/><rect x="2" y="18" width="15" height="12" rx="3" fill="#149E5C"/><rect x="19" y="18" width="27" height="12" rx="3" fill="#2F6BFF"/><rect x="2" y="32" width="27" height="12" rx="3" fill="#C8102E"/><rect x="31" y="32" width="15" height="12" rx="3" fill="#101014"/><circle cx="28" cy="24" r="4" fill="#fff"/><circle cx="28.9" cy="24.4" r="2.1" fill="#101014"/><circle cx="38" cy="24" r="4" fill="#fff"/><circle cx="38.9" cy="24.4" r="2.1" fill="#101014"/></svg><b>Brickies<span class="por"> by NextBrick</span></b></span><span></span></header>
 </body>
 </html>
