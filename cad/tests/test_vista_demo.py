@@ -72,3 +72,9 @@ def test_ruta_y_errores_en_espanol():
     assert c.get("/vista-demo", params={"solo_reales": "true"}).json()["solo_reales"] is True
     mal = c.get("/vista-demo", params={"regimen": "ambos"})
     assert mal.status_code in (400, 422) and isinstance(mal.json()["detail"], str)
+
+
+def test_la_pagina_de_cruce_trae_los_mismos_cruces(datos, vista):
+    from nextbrick_cad.match import datos_match
+    en_pagina = {(v, l) for v, ls in datos_match(datos)["demo"].items() for l in ls}
+    assert en_pagina == {(v["id"], x["lote"]) for v in vista["viviendas"] for x in v["lotes"]}

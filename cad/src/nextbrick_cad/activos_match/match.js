@@ -25,7 +25,7 @@
     pos: null,      // posición manual {x, y, rotacion_grados}, o null = la que elige el motor
     vista: 'planta', zoom: null, paso: 1, ocupado: false, desdeApi: false,
   };
-  // ?demo=1: solo los cruces con todos sus datos (GET /vista-demo). {vit: Set(lotes)} o null = todo.
+  // ?demo=1: solo los cruces con todos sus datos (D.demo, el mismo criterio de GET /vista-demo). {vit: Set(lotes)} o null = todo.
   let DEMO = null;
   const enDemo = (vit, lote) => !DEMO || !!(DEMO[vit] && DEMO[vit].has(lote));
 
@@ -558,9 +558,9 @@
     let base = D.puente || 'http://127.0.0.1:8765';
     const q = Q.get('puente');
     if (q && /^http:\/\/(127\.0\.0\.1|localhost)(:\d{2,5})?$/.test(q)) base = q;
-    async function pedir(ruta, op, crudo) {
+    async function pedir(ruta, op, crudo, ms) {
       const ctl = new AbortController();
-      const t = setTimeout(() => ctl.abort(), 3000);
+      const t = setTimeout(() => ctl.abort(), ms || 3000);
       try {
         const r = await fetch(base + ruta, Object.assign({cache: 'no-store', signal: ctl.signal}, op || {}));
         if (crudo) return r;
@@ -573,7 +573,7 @@
     const post = (ruta, cuerpo) => pedir(ruta, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(cuerpo)});
     return {
       base,
-      estado: () => pedir('/autocad/estado'),
+      estado: ms => pedir('/autocad/estado', null, false, ms),
       dibujar: p => post('/autocad/dibujar', p),
       mover: p => post('/autocad/mover', p),
       pendiente: id => pedir('/autocad/pendiente/' + encodeURIComponent(id)),
@@ -595,9 +595,44 @@
     return p;
   }
   function mismoPar(u) { return !!(u && u.vit === S.vit && u.lote === S.lote); }
-  async function revisarPuente() {
+  // Desde una página publicada (https), el navegador pregunta antes de dejarla hablar con este computador («acceso a
+  // la red local») y deja el pedido esperando la respuesta. Por eso, si va a preguntar, la página no busca el puente
+  // sola (a quien no tiene AutoCAD le saldría un aviso que no viene al caso): la píldora ofrece conectar, y al hacer
+  // clic se espera lo que la persona tarde en responder.
+  const REMOTA = !/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname) && location.protocol === 'https:';
+  async function permisoRedLocal() {
+    if (!REMOTA || !navigator.permissions || !navigator.permissions.query) return null;
+    for (const name of ['loopback-network', 'local-network-access', 'local-network']) {
+      try { return (await navigator.permissions.query({name})).state; } catch (e) { /* nombre que este navegador no conoce */ }
+    }
+    return null;
+  }
+  function pildoraConectar(texto, titulo, clase) {
+    const pl = $('#puente');
+    pl.className = 'puente ' + (clase || 'conectar');
+    pl.textContent = texto; pl.title = titulo;
+    pl.setAttribute('role', 'button'); pl.tabIndex = 0;
+  }
+  async function revisarPuente(pedido) {
     let e = null;
-    try { e = await Puente.estado(); } catch (err) { e = null; }
+    const permiso = AC.hablo ? null : await permisoRedLocal();
+    const pregunta = permiso === 'prompt' || permiso === 'denied';
+    clearTimeout(AC.reloj);
+    if (pregunta && !pedido) {
+      pildoraConectar('Conectar con AutoCAD', 'Si tienes AutoCAD en este computador, haz clic: tu navegador te va a preguntar si esta página puede conectarse con él.');
+      return;
+    }
+    if (pregunta) pildoraConectar('Acepta el aviso de tu navegador…', 'Tu navegador pregunta si esta página puede conectarse con este computador. Dile que sí.', 'espera');
+    try { e = await Puente.estado(pregunta ? 90000 : 3000); } catch (err) { e = null; }
+    if (e && e.ok) AC.hablo = true;
+    if (pregunta && !e) {
+      const ahora = await permisoRedLocal();
+      pildoraConectar(ahora === 'denied' ? 'AutoCAD: conexión bloqueada' : 'AutoCAD: no se conectó · reintentar',
+        ahora === 'denied' ? 'Tu navegador tiene bloqueada la conexión con este computador. Candado de la barra de direcciones → permite el acceso a las apps de este dispositivo → recarga.'
+          : ahora === 'granted' ? 'No se encontró el puente local (' + Puente.base + '). Enciéndelo y haz clic para reintentar.' : 'No se alcanzó a conectar. Haz clic y acepta el aviso de tu navegador.');
+      return;
+    }
+    $('#puente').removeAttribute('role'); $('#puente').removeAttribute('tabindex');
     const antes = AC.on;
     AC.on = !!(e && e.ok);
     AC.cargado = !!(e && e.autocad_cargado);
@@ -622,7 +657,7 @@
     actualizarAc();
     clearTimeout(AC.reloj);
     AC.espera = AC.on ? 4000 : Math.min(AC.espera && !antes ? AC.espera * 2 : 15000, 120000);
-    AC.reloj = setTimeout(revisarPuente, AC.espera);
+    AC.reloj = setTimeout(() => revisarPuente(), AC.espera);
   }
   function actualizarAc() {
     const b = $('#ac-abrir');
@@ -770,6 +805,9 @@
     else if (t.id === 'ac-copiar') copiar();
     else if (t.id === 'ac-traer') traerDeAutocad();
   });
+  const pedirPuente = () => { if ($('#puente').getAttribute('role') === 'button') revisarPuente(true); };
+  $('#puente').addEventListener('click', pedirPuente);
+  $('#puente').addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pedirPuente(); } });
   document.addEventListener('change', ev => {
     if (ev.target.id === 'paso') S.paso = Number(ev.target.value);
     else if (ev.target.id === 'f-comuna' || ev.target.id === 'f-reales') pintarLotes();
@@ -779,21 +817,22 @@
   $('#a-recorrido').href = D.recorrido;
 
   // ------------------------------------------------------------------ inicio
-  async function cargarDemo() {
-    if (Q.get('demo') !== '1') return;
-    try {
-      const r = await fetch(API + '/vista-demo' + (Q.get('reales') === '1' ? '?solo_reales=true' : ''), {cache: 'no-store'});
-      if (!r.ok) return;
-      const d = await r.json(), m = {};
-      for (const v of d.viviendas) if (D.vits[v.id]) m[v.id] = new Set(v.lotes.map(x => x.lote));
-      if (!Object.keys(m).length) return;
+  // ?demo=1 (y &reales=1): los cruces con todos sus datos vienen en la página (D.demo), sin esperar a la API
+  if (Q.get('demo') === '1' && D.demo) {
+    const m = {};
+    for (const [v, ls] of Object.entries(D.demo)) {
+      const q = ls.filter(l => D.lotes[l] && !(Q.get('reales') === '1' && D.lotes[l].ficticio));
+      if (D.vits[v] && q.length) m[v] = new Set(q);
+    }
+    if (Object.keys(m).length) {
       DEMO = m;
       if (!DEMO[S.vit]) S.vit = D.orden_vits.find(id => DEMO[id]);
       if (S.lote && !enDemo(S.vit, S.lote)) S.lote = null;
       S.reg = 'general';
-    } catch (e) { /* sin API (página suelta): se muestra todo */ }
+    }
   }
-  cargarDemo().then(() => {
+  {
+
     pintarVits();
     pintarFiltros();
     const primero = S.lote || D.orden_lotes.find(id => {
@@ -801,7 +840,7 @@
       return enDemo(S.vit, id) && r && D.lotes[id].origen.tipo === 'real_minvu' && ['cabe', 'cabe_con_complementos'].includes(r.g.v);
     }) || D.orden_lotes.find(id => enDemo(S.vit, id)) || D.orden_lotes[0];
     elegirLote(primero);
-  });
+  }
   pintarLicitacion();
   revisarPuente();
   window.NBMatch = {estado: () => ({vit: S.vit, lote: S.lote, regimen: S.reg, pos: S.pos, veredictos: S.res && {general: S.res.g.v, art_6_2_9: S.res.a.v}, puente: {on: AC.on, abrir: AC.abrir, mover: AC.moverOk}}), Puente};

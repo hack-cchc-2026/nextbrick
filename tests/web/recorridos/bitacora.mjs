@@ -25,7 +25,7 @@ export default async function bitacora(t) {
     check(h1() === gatillo, `${donde}: qué la gatilló («${h1()}»)`);
     const dur = B.duracionTxt(c.duracion_s);
     const p = E().querySelector('#bDice > p:not(.resp)')?.textContent;
-    check(p === [quien, `La cuadrilla partió sola, sin que nadie se lo pidiera${dur ? `, y terminó en ${dur}` : ''}.`].filter(Boolean).join(' '), `${donde}: partió sola y cuánto tardó («${p}»)`);
+    check(p === [quien, `Los Brickies partieron solos, sin que nadie se lo pidiera${dur ? `, y terminaron en ${dur}` : ''}.`].filter(Boolean).join(' '), `${donde}: partió sola y cuánto tardó («${p}»)`);
     const rel = B.relato(c, { cotizaciones }), lis = bitLis();
     check(rel.length >= 3 && lis.length === rel.length && rel.every((x, i) => lis[i].querySelector('b').textContent === P.integrante(x.cid).nombre
       && [...lis[i].querySelectorAll('p')].map(q => q.textContent).join('|') === x.lineas.join('|')),
@@ -132,8 +132,8 @@ export default async function bitacora(t) {
   const sub = t.ultima(SUB);
   check(sub?.status === 200 && !!sub.cuerpo.corrida_agente, 'la subida trae la corrida del agente');
   const r = sub.cuerpo, lic = await apiDirecta(`/licitaciones/${LIC}`);
-  const enlace = boton('Ver lo que hizo la cuadrilla');
-  check(!!enlace && antes(enlace, E().querySelector('.dice > .acc')), 'subida: «Ver lo que hizo la cuadrilla» antes de las acciones');
+  const enlace = boton('Ver lo que hicieron los Brickies');
+  check(!!enlace && antes(enlace, E().querySelector('.dice > .acc')), 'subida: «Ver lo que hicieron los Brickies» antes de las acciones');
   let n0 = pedidos.length;
   enlace.click();
   const c1 = r.corrida_agente, gat1 = `Llegó la cotización de ${OFERENTE} por la web.`;
@@ -181,8 +181,8 @@ export default async function bitacora(t) {
   await hasta(() => h1() === F.novedadesTxt(nv.novedades.length), 15000, 'novedades con la revisión');
   const items = () => [...E().querySelectorAll('.dice .chq li')];
   const li = items().find(x => x.querySelector('b').textContent === nc.titulo), b = li?.querySelector('[data-accion=bitacora]');
-  check(b?.textContent === 'Ver lo que hizo la cuadrilla' && b.dataset.corrida === c.corrida_id && items().filter(x => x.querySelector('[data-accion=bitacora]')).length === 1,
-    'novedades: solo la de la revisión trae «Ver lo que hizo la cuadrilla», con su corrida');
+  check(b?.textContent === 'Ver lo que hicieron los Brickies' && b.dataset.corrida === c.corrida_id && items().filter(x => x.querySelector('[data-accion=bitacora]')).length === 1,
+    'novedades: solo la de la revisión trae «Ver lo que hicieron los Brickies», con su corrida');
   b.click();
   const gatillo = `Llegó la cotización de ${OF_BIT} por la web.`, lic2 = await apiDirecta(`/licitaciones/${LIC}`);
   await bitListo(gatillo);

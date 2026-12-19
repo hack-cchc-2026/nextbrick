@@ -131,7 +131,7 @@ export default async function subir(t) {
   check(!!$('subirHace') && !$('cargaT'), 'los botones deshabilitados no hacen nada');
   const frases = new Set(), esperadas = new Set(ESTUDIO.map(id => { const c = P.integrante(id); return `${c.nombre}: ${c.haciendo.toLowerCase()}…`; }));
   await hasta(() => { const x = $('subirHace')?.textContent; if (x) frases.add(x); return /^Leí/.test(h1()); }, 60000, 'resultado de la subida');
-  check(frases.size >= 2 && [...frases].every(x => esperadas.has(x)), `rotan lo que hace la cuadrilla (${[...frases].join(' / ')})`);
+  check(frases.size >= 2 && [...frases].every(x => esperadas.has(x)), `rotan lo que hacen los Brickies (${[...frases].join(' / ')})`);
   check(pedSub() - n0 === 1, 'una sola subida');
   check(t.intervalos.size === int0, 'al terminar, el reloj de las frases se limpia');
   u = t.ultima(SUB);
@@ -141,7 +141,7 @@ export default async function subir(t) {
   check(h1() === F.subida(r, nNuevos).titular && h1().startsWith(`Leí ${r.partidas_leidas} partidas de ${OFERENTE}. Encontré ${nNuevos}`), `resultado: «${h1()}»`);
   check(E().querySelector('.dice>p').textContent === F.subida(r, nNuevos).detalle && !E().querySelector('.dice h2'), `sin reemplazo ni avisos de lectura: «${E().querySelector('.dice>p').textContent}»`);
   check(t.w.document.activeElement === E().querySelector('h1'), 'el foco va al resultado');
-  check(E().querySelector('.lado .mono')?.dataset.e === 'listo' && ESTUDIO.every(id => muelleBtn(id).dataset.e === 'listo'), 'la cuadrilla queda lista');
+  check(E().querySelector('.lado .mono')?.dataset.e === 'listo' && ESTUDIO.every(id => muelleBtn(id).dataset.e === 'listo'), 'los Brickies quedan listos');
   check(!$('sumar').disabled && !$('rep').disabled && [...$('muelle').querySelectorAll('button')].every(b => !b.disabled), 'al terminar, todo vuelve a estar disponible');
   const apiHs = await apiDirecta(`/licitaciones/${LIC}/hallazgos`), lic = await apiDirecta(`/licitaciones/${LIC}`);
   check(HS.every(h => apiHs.find(x => x.id === h.id)?.estado === h.estado), `las ${HS.length} decisiones previas siguen en la API`);

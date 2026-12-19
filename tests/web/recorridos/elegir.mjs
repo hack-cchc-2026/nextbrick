@@ -172,7 +172,7 @@ export default async function elegir(t) {
   check(h1() === `«${hd.texto_original}» no era ${minuscula(hd.partida_nombre)}: es ${minuscula(hn.partida_nombre)}.`, `titular: «${h1()}»`);
   const resp = E().querySelector('.resp').textContent;
   check(resp.startsWith(`Aprendí que «${hd.texto_original}» es ${minuscula(hn.partida_nombre)}. La próxima vez la reconozco sola.`), `Uni cuenta qué aprendió («${resp}»)`);
-  check(nuevos.length ? resp.includes(`la cuadrilla vio ${nuevos.length === 1 ? 'una cosa nueva' : `${nuevos.length} cosas nuevas`}`) : !/nueva/.test(resp), `y los ${nuevos.length} hallazgos nuevos que aparecieron`);
+  check(nuevos.length ? resp.includes(`los Brickies vieron ${nuevos.length === 1 ? 'una cosa nueva' : `${nuevos.length} cosas nuevas`}`) : !/nueva/.test(resp), `y los ${nuevos.length} hallazgos nuevos que aparecieron`);
   const ev = [...E().querySelectorAll('.ev-mapa')].at(-1)?.textContent || '';
   check(ev.includes(hd.texto_original) && ev.includes('NB-ALC-PVC-110') && !E().querySelector('.elige'), 'muestra lo aprendido con el código elegido; el panel se cierra');
   check(prog() === pendTxt(hsApi.filter(x => x.estado === 'pendiente').length), `la barra cuenta lo nuevo («${prog()}»)`);

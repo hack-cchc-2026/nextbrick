@@ -458,6 +458,13 @@ Base `http://127.0.0.1:8765` (`--puerto N` lo cambia; `--sin-http` lo apaga). To
   seguro). Las versiones recientes piden permiso para el «acceso a la red local» la primera vez:
   acéptelo. Probado: la galería abierta como archivo en Chromium, con AutoCAD sin ventana, de punta a
   punta («dibujado: NO CABE»).
+- **Chrome, la primera vez desde la app publicada:** antes de dejar que la página hable con este
+  computador, Chrome muestra un aviso («acceso a la red local» o «apps de este dispositivo») y deja el
+  pedido esperando la respuesta. Por eso, cuando el navegador va a preguntar, Cady y la página de cruce
+  no buscan el puente solas: muestran **«Conectar con AutoCAD»**. Un clic, se acepta el aviso, y aparece
+  «Abrir en AutoCAD»; el permiso queda guardado para ese sitio. Si se rechazó: candado de la barra de
+  direcciones → permitir el acceso → recargar. Con la app en este mismo computador no hay aviso. En
+  un Chrome sin ventana (pruebas automáticas) no hay a quién preguntarle y la conexión se niega sola.
 - **Safari:** puede bloquear una página https que llama a `http://127.0.0.1` (contenido mixto). No se
   probó. Si pasa, use Chrome, o la galería local (`uv run nextbrick-cad demo`), o la app en
   `http://localhost`.

@@ -94,7 +94,7 @@ export function campos(s) {
 export function formulario(s) {
   return `<div class="dice"><div class="cod">Sumar una cotización</div>
     <h1>Pásame la cotización y la leo junto a las demás.</h1>
-    <p>La sumo a esta licitación y la cuadrilla la revisa sola. Si ese oferente ya cotizó, reemplazo su cotización.</p>
+    <p>La sumo a esta licitación y los Brickies la revisan solos. Si ese oferente ya cotizó, reemplazo su cotización.</p>
     <form id="sForm" class="subir" data-accion="subir" novalidate>${campos(s)}</form></div>`;
 }
 
@@ -103,7 +103,7 @@ export function leyendo(s, hace) {
   return `<div class="dice" aria-busy="true"><div class="cod">Sumar una cotización · ${esc(s.archivo?.name)}</div>
     <h1>Estoy leyendo la cotización de ${esc(limpio(s.oferente))}…</h1>
     <p class="hace" id="subirHace">${esc(hace)}</p>
-    <div class="pesos">Después la cuadrilla vuelve a revisar la licitación con la oferta nueva. Puede tardar más de un minuto.</div></div>`;
+    <div class="pesos">Después los Brickies vuelven a revisar la licitación con la oferta nueva. Puede tardar más de un minuto.</div></div>`;
 }
 
 /* s.r: la respuesta de la API; s.pend: cuántos de sus hallazgos siguen pendientes; s.primero: el primero de ellos;

@@ -67,7 +67,7 @@ const S = {
   subir: null,       // la cotización que se está sumando: {volver, oferente, archivo, estado: elige | enviando | listo,
                      //   error: {campo, texto}, frase, reloj, y al terminar r, pend, primero}; null fuera de esa escena
   licitaciones: null, // GET /licitaciones: con más de una, la cabecera deja elegir
-  autocad: { hay: null, sondeando: false, info: null, pedido: null },  // el puente local de AutoCAD (hay: null si no se
+  autocad: { hay: null, sondeando: false, info: null, pedido: null, permiso: null, conectando: false, aviso: null },  // el puente local de AutoCAD (hay: null si no se
                      //   preguntó; info: su último /autocad/estado) y el pedido que se sigue: {vit, lote, regimen,
                      //   estado: enviando | esperando | pasos | abierto | sin_abrir | dibujado | tarde | error, …} (ver cad.autocadTxt)
   crear: null,       // la licitación que se está creando: {volver, nombre, obra, region, itemizado, estado: elige | enviando,
@@ -248,7 +248,7 @@ function barra() {
   if (api.MOCK) obra.push('datos de ejemplo');
   if (!eligeLicitacion()) $('obra').textContent = obra.join(' · ');
   const t = pendientes().length;
-  $('prog').textContent = !S.listo ? 'La cuadrilla está trabajando'
+  $('prog').textContent = !S.listo ? 'Los Brickies están trabajando'
     : S.adj ? `Adjudicada a ${S.adj}`
     : S.lic && !S.lic.n_cotizaciones && !t ? 'Sin cotizaciones todavía'
     : t ? `${t} ${t === 1 ? 'decisión te espera' : 'decisiones te esperan'}`
@@ -380,7 +380,7 @@ function consultaHTML(h) {
     <dl><dt>Para</dt><dd>${esc(d.oferente)}</dd><dt>Asunto</dt><dd>${esc(d.asunto)}</dd></dl>
     <div class="consulta-c">${esc(d.cuerpo)}</div>
     <div class="consulta-n">${d.generado_por === 'modelo' ? 'Lo redactó la inteligencia artificial; cada cifra se verificó contra el hallazgo.' : 'Plantilla con las cifras del hallazgo.'}</div>
-    <div class="consulta-n">La cuadrilla no le escribe a ningún oferente: la mandas tú desde tu correo. Cuando la mandes, avísame y quedo esperando su respuesta.</div>
+    <div class="consulta-n">Los Brickies no le escriben a ningún oferente: la mandas tú desde tu correo. Cuando la mandes, avísame y quedo esperando su respuesta.</div>
     ${c.aviso ? `<p class="aviso" role="alert">${esc(c.aviso)}</p>` : ''}
     <div class="acc"><button class="si" data-accion="copiar-consulta">Copiar</button><button data-accion="consulta-enviada"${c.estado === 'marcando' ? ' disabled' : ''}>Ya la envié</button><button data-accion="cerrar-consulta"${c.estado === 'marcando' ? ' disabled' : ''}>Cerrar</button><span class="copiado" id="copiado" role="status"></span></div>
   </section>`;
@@ -413,7 +413,8 @@ function escenaHallazgo(h, nueva) {
   const hecho = h.estado !== 'pendiente';
   const aprendio = h.tipo === 'codigo_dudoso' && h.estado === 'confirmada' && h.sinonimo_aprendido;
   const q = hecho || cerrado ? null : sinDetener('La pregunta del agente', () => preguntaDe(S.corrida, h.id), null);   // la pregunta del agente; contesta la persona con sus botones
-  const preguntar = f.consulta && !enCurso(h)
+  /* Ya decidido, no se ofrece preguntar: la duda quedó resuelta (salvo que la consulta ya esté abierta en pantalla). */
+  const preguntar = f.consulta && !enCurso(h) && (!hecho || S.consulta?.hid === h.id)
     ? `<button data-accion="consulta" aria-controls="consultaP" aria-expanded="${S.consulta?.hid === h.id}">Preguntarle al oferente</button>` : '';
   E.innerHTML = ladoHTML(c) + `<div class="dice">
     <div class="cod">${esc([f.codigo, f.oferente].filter(Boolean).join(' · '))}</div>
@@ -488,7 +489,7 @@ async function escenaDell(pantalla, nueva, vuelta = null) {
          <div class="acc"><button class="si" data-accion="cady">Ahora, ¿cabe en el lote? →</button><button class="saltar" data-accion="cierre">Cerrar el contrato</button></div>`
       : `${ron.lugar(ron.enDell(S.rondas, nombres(), hoy()))}${avisoPendHTML()}${api.autor() ? '' : `<div class="fu" id="aNombre">Todavía no sé tu nombre: <button type="button" data-accion="nombre">déjamelo</button> y la adjudicación queda a tu nombre. Si no, la anoto igual.</div>`}<div class="acc">${selector({ id: 'aQuien', etiqueta: 'Oferente a adjudicar', oculta: true, accion: 'oferente',
           opciones: os.map(o => ({ valor: o.oferente, texto: o.oferente })) })}<button class="si" data-accion="adjudicar">Adjudicar</button></div><div id="confAdj"></div>
-         <div class="pesos">Adjudicas tú. La cuadrilla no adjudica ni le escribe a ningún oferente.</div>`}${borrarSlot()}
+         <div class="pesos">Adjudicas tú. Los Brickies no adjudican ni le escriben a ningún oferente.</div>`}${borrarSlot()}
   </div>`;
   if (vuelta) volverEnDell(vuelta);
   else if (nueva) arriba();
@@ -509,7 +510,7 @@ const notaDell = o => { const t = cond.notaDell(o, S.hallazgos); return t ? `<sm
 
 /* El informe de adjudicación en PDF, una vez adjudicado: lo que firma quien adjudica. Sin URL (modo ejemplo), nada. */
 const informeHTML = url => url
-  ? `<div class="fu"><a href="${esc(url)}" download>Descargar el informe de adjudicación (PDF)</a>, con el ranking, tus decisiones y lo que revisó la cuadrilla, para firmar.</div>` : '';
+  ? `<div class="fu"><a href="${esc(url)}" download>Descargar el informe de adjudicación (PDF)</a>, con el ranking, tus decisiones y lo que revisaron los Brickies, para firmar.</div>` : '';
 
 /* El cuadro comparativo en Excel con el criterio a la vista: lo que se adjunta al adjudicar. Sin URL (modo ejemplo), nada. */
 const cuadroHTML = (url, preset) => url
@@ -589,6 +590,7 @@ async function escenaCady(pantalla, nueva) {
 
 /* ---------- Cady: abrir en AutoCAD (el puente local, solo en el computador con AutoCAD abierto) ---------- */
 
+const ACAD_PERMISO_MS = 90000;   // lo que se espera a que la persona responda el aviso de permiso del navegador
 const ACAD_CADA_MS = 1000, ACAD_TOPE_MS = 120000, ACAD_TOPE_PASOS_MS = 300000, ACAD_VIGILA_MS = 2000, ACAD_CORTES = 6;
 const ACAD_APAGADO = 'Se apagó el programa que me conecta con AutoCAD en este computador. Vuelve a encenderlo y prueba de nuevo.';
 const ACAD_REINICIO = 'El programa que me conecta con AutoCAD se reinició y perdió el pedido. Vuelve a intentarlo.';
@@ -597,16 +599,40 @@ const acadFallo = e => e.status === 0 ? ACAD_APAGADO : e.message;
 /* Una pregunta al entrar a Cady. Si no responde, no se ofrece nada y no se vuelve a preguntar hasta volver a entrar. */
 async function sondearAutocad() {
   const a = S.autocad;
-  if (a.sondeando) return;
+  if (a.sondeando || a.conectando) return;
   a.sondeando = true;
-  const info = await api.autocadEstado().catch(() => null);
+  /* Si el navegador va a preguntar por el permiso (página publicada → este computador), no se pregunta sola: a quien no
+     tiene AutoCAD le saldría un aviso que no viene al caso, y la pregunta corta lo cerraría. Se ofrece conectar, y solo
+     donde hay mouse (en un teléfono no hay AutoCAD). */
+  let permiso = await api.autocadPermiso().catch(() => null);
+  if (permiso === 'granted') permiso = null;
+  const info = permiso ? null : await api.autocadEstado().catch(() => null);
+  if (globalThis.matchMedia?.('(pointer: fine)').matches === false) permiso = null;
   a.sondeando = false;
   a.info = info;
   const hay = !!info;
-  if (a.hay === hay) return;
-  a.hay = hay;
+  if (a.hay === hay && a.permiso === permiso) return;
+  Object.assign(a, { hay, permiso, aviso: null });
+  pintarRanuraAcad();
+}
+function pintarRanuraAcad() {
   const slot = $('acad');
-  if (slot && S.vista === 'cady') slot.innerHTML = cad.autocad(a);
+  if (slot && S.vista === 'cady') slot.innerHTML = cad.autocad(S.autocad);
+}
+
+/* «Conectar con AutoCAD»: la misma pregunta, esperando lo que la persona tarde en responderle a su navegador. */
+async function conectarAutocad() {
+  const a = S.autocad;
+  if (a.conectando || a.hay) return;
+  Object.assign(a, { conectando: true, aviso: null });
+  pintarRanuraAcad();
+  $('acadC')?.focus();
+  const info = await api.autocadEstado(ACAD_PERMISO_MS).catch(() => null);
+  const permiso = info ? null : await api.autocadPermiso().catch(() => null);
+  Object.assign(a, { conectando: false, info, hay: !!info, permiso: info ? null : permiso || a.permiso,
+    aviso: info ? null : permiso === 'denied' ? 'bloqueado' : permiso === 'granted' ? 'apagado' : 'sin_respuesta' });
+  pintarRanuraAcad();
+  (a.hay ? $('acadB') : $('acadC'))?.focus();
 }
 
 /* Solo el botón y su estado: se cambian en su lugar para no quitarle el foco al botón. */
@@ -1084,7 +1110,7 @@ async function enviarCotizacion() {
       previos: { n: suyos.length, pend: suyos.filter(h => h.estado === 'pendiente').length } });
     ir('subir');
   } catch (e) {
-    console.warn('Sumé la cotización, pero no pude mostrar lo que encontró la cuadrilla; vuelvo a mirar la licitación.', e);
+    console.warn('Sumé la cotización, pero no pude mostrar lo que encontraron los Brickies; vuelvo a mirar la licitación.', e);
     return llegada();
   }
   enfocarTitulo();
@@ -2745,7 +2771,7 @@ E.addEventListener('click', e => {
 function escenaCarga() {
   fondo(null);
   E.innerHTML = `<div class="carga"><div class="fila-m">${CUADRILLA.map(c => monoHTML(c.id, 'carga', `id="g-${c.id}"`)).join('')}</div>
-    <h1 id="cargaT">${S.lic?.n_cotizaciones ? `Llegó la ${esc(ordinal(S.lic.n_cotizaciones))} cotización. La cuadrilla partió sola.` : 'Llegó una cotización nueva. La cuadrilla partió sola.'}</h1>
+    <h1 id="cargaT">${S.lic?.n_cotizaciones ? `Llegó la ${esc(ordinal(S.lic.n_cotizaciones))} cotización. Los Brickies partieron solos.` : 'Llegó una cotización nueva. Los Brickies partieron solos.'}</h1>
     <p id="hace">Nadie tuvo que pedírselo.</p></div>`;
   arriba();
   vivir();
@@ -2779,8 +2805,13 @@ function marcar(c, e) {
 }
 
 /* Los personajes llegan uno tras otro hasta el estado que informa la API; no hay sondeo. */
+/* Desde la portada o la ficha de la obra (?accion=…, js/inicio.js) se entra a revisar: sin la animación de llegada,
+   la cuadrilla queda lista al tiro. La llegada animada se ve al entrar a la plataforma. */
+const DIRECTO = new URLSearchParams(location.search).has('accion');
+
 function llegan(lic) {
   const pasos = lic.pasos || {};
+  if (DIRECTO) { CUADRILLA.forEach(c => { const f = estadoDe(c, pasos); if (f !== 'espera') marcar(c, f); }); return Promise.resolve(); }
   return Promise.all(CUADRILLA.map((c, i) => {
     const final = estadoDe(c, pasos);
     if (final === 'espera') return null;
@@ -2796,13 +2827,13 @@ async function cargar(ronda) {
   try {
     lic = await api.getLicitacion(ID);
   } catch (e) {
-    if (ronda === S.ronda) error('No pude saber cómo va la cuadrilla.', e, () => { escenaCarga(); cargar(ronda); }, true);
+    if (ronda === S.ronda) error('No pude saber cómo van los Brickies.', e, () => { escenaCarga(); cargar(ronda); }, true);
     return;
   }
   if (ronda !== S.ronda) return;
   S.lic = lic;
   S.adj = lic.adjudicacion?.oferente || null;
-  if ($('cargaT') && lic.n_cotizaciones) $('cargaT').textContent = `Llegó la ${ordinal(lic.n_cotizaciones)} cotización. La cuadrilla partió sola.`;
+  if ($('cargaT') && lic.n_cotizaciones) $('cargaT').textContent = `Llegó la ${ordinal(lic.n_cotizaciones)} cotización. Los Brickies partieron solos.`;
   muelle();
   if (!lic.n_cotizaciones) {   // recién creada: nadie entra a trabajar, pero Uni muestra las líneas dudosas del itemizado
     const hs = await api.getHallazgos(ID).catch(e => { console.warn('Sin las líneas dudosas del itemizado:', e); return []; });
@@ -2818,7 +2849,7 @@ async function cargar(ronda) {
 
   if (Object.values(lic.pasos || {}).some(e => e === 'trabajando')) {   // una lectura en curso, no un paso por decidir
     const faltan = Object.entries(lic.pasos || {}).filter(([, e]) => e === 'trabajando').map(([p]) => p);
-    $('cargaT').textContent = 'La cuadrilla sigue trabajando.';
+    $('cargaT').textContent = 'Los Brickies siguen trabajando.';
     const quienes = CUADRILLA.filter(c => c.pasos.some(p => faltan.includes(p))).map(c => c.nombre);
     $('hace').textContent = quienes.length ? `Todavía ${quienes.length === 1 ? 'está' : 'están'} en eso: ${lista(quienes)}.` : 'Todavía hay pasos en curso.';
     E.querySelector('.carga').insertAdjacentHTML('beforeend', `<div class="acc"><button class="si" data-accion="reintentar">Volver a mirar</button></div>`);
@@ -2829,7 +2860,7 @@ async function cargar(ronda) {
   const { hs, e } = await hallazgos;
   const cs = await consultas;
   if (ronda !== S.ronda) return;
-  if (e) { error('No pude traer lo que encontró la cuadrilla.', e, () => { escenaCarga(); cargar(ronda); }, true); return; }
+  if (e) { error('No pude traer lo que encontraron los Brickies.', e, () => { escenaCarga(); cargar(ronda); }, true); return; }
   S.hallazgos = hs;
   S.consultas = porHallazgo(cs);
   S.listo = true;
@@ -3114,7 +3145,10 @@ E.addEventListener('click', e => {
     case 'elegir-no': S.elegir = null; pintarElegir(); E.querySelector('#acciones [data-d=descartar]')?.focus(); break;
     case 'elegir-reintentar': if (h) abrirElegir(h); break;
     case 'despues': ir(siguiente(h ? h.id : null)); break;
-    case 'consulta': if (h) pedirConsulta(h); break;
+    case 'consulta':   // el mismo botón abre el borrador y lo cierra: no lo vuelve a redactar
+      if (h && S.consulta?.hid === h.id) { S.consulta = null; pintarConsulta(h); E.querySelector('[data-accion=consulta]')?.focus(); }
+      else if (h) pedirConsulta(h);
+      break;
     case 'copiar-consulta': copiarConsulta(); break;
     case 'cerrar-consulta': S.consulta = null; if (h) { pintarConsulta(h); E.querySelector('[data-accion=consulta], [data-accion=llego-respuesta]')?.focus(); } break;
     case 'consulta-enviada': if (h) marcarEnviada(h); break;
@@ -3130,6 +3164,7 @@ E.addEventListener('click', e => {
     case 'regimen': S.cady.regimen = b.dataset.r; ir('cady'); break;
     case 'vista': S.cady.vista = b.dataset.v; ir('cady'); break;
     case 'autocad': abrirEnAutocad(); break;
+    case 'autocad-conectar': conectarAutocad(); break;
     case 'reintentar': if (S.reintentar) S.reintentar(); break;
     case 'salida': salidaLenta(b.dataset.r); break;
     case 'salir-subida': ir(S.subir?.volver ?? siguiente(null)); break;
