@@ -117,6 +117,29 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "Borra decisiones, adjudicación, sinónimos aprendidos, cotizaciones subidas y las "
         "corridas del agente: la licitación vuelve a como partió. No toca el histórico. " + AUTOR,
         e404=E404_LICITACION),
+    "GET /licitaciones/{licitacion_id}/reiniciar-demo": _r(
+        "licitaciones", "¿Tiene botón «Reiniciar demo»?",
+        "`{id, disponible, tipo, punto_por_omision, puntos: [{punto, descripcion}]}`. "
+        "`tipo`: `respaldo` (obra de demo con respaldos, hoy Conjunto Los Coigües: puntos "
+        "`antes_correo` y `cero`), `demo_incorporada` (Mirador, Alto Maule: punto `inicial`) o "
+        "null con `disponible: false` (obra real: no mostrar el botón).",
+        e404=E404_LICITACION),
+    "POST /licitaciones/{licitacion_id}/reiniciar-demo": _r(
+        "licitaciones", "Reiniciar una obra de demo a un punto conocido",
+        "`?punto=` (o cuerpo `{punto, autor}`): `antes_correo` (por omisión) deja la obra "
+        "Coigües con las 3 cotizaciones subidas a mano (Cautín, Llaima, Toltén) y sin "
+        "decisiones, adjudicación ni corridas del agente, lista para que lleguen por correo las "
+        "de Ñielol e Imperial; `cero` la deja recién creada (itemizado, presupuesto e "
+        "invitados, sin cotizaciones). Conserva el id (enlaces y `[NB:<id>]` siguen sirviendo) "
+        "y olvida los sinónimos aprendidos con sus partidas dudosas. En Mirador y Alto Maule "
+        "hace lo mismo que `/reiniciar` (punto `inicial`). Sin modelo; repetirlo deja lo mismo. "
+        "Devuelve `{ok, id, punto, tipo, antes, despues, secciones}` (`antes`/`despues`: "
+        "`{decisiones, adjudicacion, cotizaciones_subidas}`). Deja el evento `reiniciar_demo` "
+        "en la auditoría. La bandeja de correo no se toca. " + AUTOR,
+        e404=E404_LICITACION,
+        e409="No es una obra de demo (una obra real nunca se reinicia por aquí), o no se pudo "
+             "restaurar el respaldo.",
+        e422="Punto desconocido para esa obra."),
     "GET /licitaciones/{licitacion_id}/respaldo": _r(
         "licitaciones", "Respaldar una licitación",
         "JSON versionado (`formato: nextbrick-respaldo`, `version: 1`) con la definición (si es "

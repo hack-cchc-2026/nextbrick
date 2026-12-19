@@ -1,0 +1,2358 @@
+{
+ "formato": "nextbrick-respaldo",
+ "generado_en": "2026-12-01T12:00:00+00:00",
+ "licitacion": {
+  "definicion": {
+   "archivo_itemizado": "itemizado.csv",
+   "creada_en": "2026-12-01T12:00:00+00:00",
+   "criterio_mandante": "equilibrado",
+   "especialidad": "climatizacion",
+   "itemizado": [
+    {
+     "codigo": "NB-CLI-CAL-008",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 24.0,
+      "codigo_declarado": "NB-CLI-CAL-008",
+      "descripcion": "Calefactor a pellet 8 kW con ducto de evacuación",
+      "item": null,
+      "origen": {
+       "archivo": "itemizado.csv",
+       "fila": 3,
+       "hoja": null
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "diccionario",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-CLI-VEN-001",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 48.0,
+      "codigo_declarado": "NB-CLI-VEN-001",
+      "descripcion": "Extractor de baño y cocina con ducto a la cubierta",
+      "item": null,
+      "origen": {
+       "archivo": "itemizado.csv",
+       "fila": 4,
+       "hoja": null
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "diccionario",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-CLI-AIS-160",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 1450.0,
+      "codigo_declarado": "NB-CLI-AIS-160",
+      "descripcion": "Aislación térmica de cielo, lana mineral 160 mm",
+      "item": null,
+      "origen": {
+       "archivo": "itemizado.csv",
+       "fila": 5,
+       "hoja": null
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "m2"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "diccionario",
+     "unidad": "m2"
+    },
+    {
+     "codigo": "NB-CLI-EIF-050",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 2600.0,
+      "codigo_declarado": "NB-CLI-EIF-050",
+      "descripcion": "Sistema EIFS 50 mm en muros perimetrales",
+      "item": null,
+      "origen": {
+       "archivo": "itemizado.csv",
+       "fila": 6,
+       "hoja": null
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "m2"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "diccionario",
+     "unidad": "m2"
+    },
+    {
+     "codigo": "NB-CLI-VTP-001",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 310.0,
+      "codigo_declarado": "NB-CLI-VTP-001",
+      "descripcion": "Ventana termopanel de PVC (suministro e instalación)",
+      "item": null,
+      "origen": {
+       "archivo": "itemizado.csv",
+       "fila": 7,
+       "hoja": null
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "m2"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "diccionario",
+     "unidad": "m2"
+    },
+    {
+     "codigo": "NB-CLI-HER-001",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 24.0,
+      "codigo_declarado": "NB-CLI-HER-001",
+      "descripcion": "Sellos de infiltración y prueba de hermeticidad por vivienda",
+      "item": null,
+      "origen": {
+       "archivo": "itemizado.csv",
+       "fila": 8,
+       "hoja": null
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "diccionario",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-CLI-TER-001",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 24.0,
+      "codigo_declarado": "NB-CLI-TER-001",
+      "descripcion": "Termostato programable y puesta en marcha",
+      "item": null,
+      "origen": {
+       "archivo": "itemizado.csv",
+       "fila": 9,
+       "hoja": null
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "diccionario",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-RES-RET-000",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 60.0,
+      "codigo_declarado": "NB-RES-RET-000",
+      "descripcion": "Retiro de residuos a botadero autorizado",
+      "item": null,
+      "origen": {
+       "archivo": "itemizado.csv",
+       "fila": 10,
+       "hoja": null
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "m3"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "diccionario",
+     "unidad": "m3"
+    }
+   ],
+   "licitacion": {
+    "adjudicacion_probable": null,
+    "comuna": "",
+    "especialidad": null,
+    "ficticio": false,
+    "id": "climatizacion-y-envolvente-termica-conjunto-los-2518f1",
+    "nombre": "Climatización y envolvente térmica · Conjunto Los Coigües",
+    "obra": "Conjunto Habitacional Los Coigües (Nueva Imperial)",
+    "plazo_dias": null,
+    "region": "09"
+   },
+   "origen": "ejemplo",
+   "presupuesto_estimado": {},
+   "uf": {
+    "fecha": "2026-12-18",
+    "ficticio": true,
+    "fuente": {
+     "texto": "Valor de respaldo copiado a mano, por si el servicio de la UF no responde",
+     "url": null
+    },
+    "valor_clp": 41574.08
+   }
+  },
+  "demo": false,
+  "id": "climatizacion-y-envolvente-termica-conjunto-los-2518f1",
+  "nombre": "Climatización y envolvente térmica · Conjunto Los Coigües"
+ },
+ "secciones": {
+  "adjudicacion": null,
+  "auditoria": [],
+  "ciclo_e_invitados": {
+   "ciclo": null,
+   "invitados": [
+    {
+     "contacto": "ventas@climatermicacautin.example",
+     "declino": null,
+     "ficticio": false,
+     "id": "climatermica-cautin-spa",
+     "invitado_en": "2026-12-01T12:00:00+00:00",
+     "nombre": "Climatérmica Cautín SpA",
+     "recordatorios": 0,
+     "rut": "76.418.235-9",
+     "ultimo_recordatorio": null
+    },
+    {
+     "contacto": "cotizaciones@termicallaima.example",
+     "declino": null,
+     "ficticio": false,
+     "id": "termica-llaima-ltda",
+     "invitado_en": "2026-12-01T12:00:00+00:00",
+     "nombre": "Térmica Llaima Ltda.",
+     "recordatorios": 0,
+     "rut": "77.562.104-4",
+     "ultimo_recordatorio": null
+    },
+    {
+     "contacto": "ventas@aislacionesnielol.example",
+     "declino": null,
+     "ficticio": false,
+     "id": "aislaciones-nielol-spa",
+     "invitado_en": "2026-12-01T12:00:00+00:00",
+     "nombre": "Aislaciones Ñielol SpA",
+     "recordatorios": 0,
+     "rut": "76.935.417-4",
+     "ultimo_recordatorio": null
+    },
+    {
+     "contacto": "presupuestos@ventanasimperial.example",
+     "declino": null,
+     "ficticio": false,
+     "id": "ventanas-y-climas-del-imperial-ltda",
+     "invitado_en": "2026-12-01T12:00:00+00:00",
+     "nombre": "Ventanas y Climas del Imperial Ltda.",
+     "recordatorios": 0,
+     "rut": "77.840.926-7",
+     "ultimo_recordatorio": null
+    },
+    {
+     "contacto": "contacto@envolventestolten.example",
+     "declino": null,
+     "ficticio": false,
+     "id": "envolventes-tolten-spa",
+     "invitado_en": "2026-12-01T12:00:00+00:00",
+     "nombre": "Envolventes Toltén SpA",
+     "recordatorios": 0,
+     "rut": "76.207.358-7",
+     "ultimo_recordatorio": null
+    }
+   ]
+  },
+  "cierre": null,
+  "consultas_guardadas": {},
+  "consultas_oferente": [],
+  "corrida_agente": null,
+  "cotizaciones_subidas": [
+   {
+    "avisos_lectura": [],
+    "condiciones": {
+     "anticipo_pct": {
+      "origen": {
+       "archivo": "cot-a-climatermica-cautin.xlsx",
+       "fila": 21,
+       "hoja": "Cotización"
+      },
+      "texto": "Anticipo 30% contra firma de contrato.",
+      "valor": 30.0
+     },
+     "exclusiones": [
+      {
+       "codigos": [
+        "NB-RES-RET-000"
+       ],
+       "interpretado_por": "codigo",
+       "origen": {
+        "archivo": "cot-a-climatermica-cautin.xlsx",
+        "fila": 19,
+        "hoja": "Cotización"
+       },
+       "texto": "retiro de residuos a botadero"
+      }
+     ],
+     "exclusiones_texto": [],
+     "forma_pago": {
+      "origen": {
+       "archivo": "cot-a-climatermica-cautin.xlsx",
+       "fila": 23,
+       "hoja": "Cotización"
+      },
+      "texto": "Forma de pago: estados de pago mensuales.",
+      "valor": "estados de pago mensuales"
+     },
+     "garantia_pct": null,
+     "interpretado_por": "codigo",
+     "iva_incluido": {
+      "origen": {
+       "archivo": "cot-a-climatermica-cautin.xlsx",
+       "fila": 18,
+       "hoja": "Cotización"
+      },
+      "texto": "Valores netos, más IVA.",
+      "valor": false
+     },
+     "plazo_dias": {
+      "origen": {
+       "archivo": "cot-a-climatermica-cautin.xlsx",
+       "fila": 22,
+       "hoja": "Cotización"
+      },
+      "texto": "Plazo de ejecución: 120 días.",
+      "valor": 120
+     },
+     "reajuste": null,
+     "retencion_pct": null,
+     "validez_dias": {
+      "origen": {
+       "archivo": "cot-a-climatermica-cautin.xlsx",
+       "fila": 20,
+       "hoja": "Cotización"
+      },
+      "texto": "Validez de la oferta: 10 días.",
+      "valor": 10
+     },
+     "validez_hasta": null
+    },
+    "lineas": [
+     {
+      "codigo": "NB-CLI-CAL-008",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 24.0,
+       "codigo_declarado": null,
+       "descripcion": "Calefactor a pellet 8 kW con ducto de evacuación",
+       "item": "1.1",
+       "origen": {
+        "archivo": "cot-a-climatermica-cautin.xlsx",
+        "fila": 6,
+        "hoja": "Cotización"
+       },
+       "pu": 1370213.0,
+       "tipo": "partida",
+       "total": 32885112.0,
+       "unidad": "un"
+      },
+      "dudosa": false,
+      "emparejada": null,
+      "metodo": "diccionario",
+      "unidad": "un"
+     },
+     {
+      "codigo": "NB-CLI-VEN-001",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 48.0,
+       "codigo_declarado": null,
+       "descripcion": "Extractor de baño y cocina con ducto a la cubierta",
+       "item": "1.2",
+       "origen": {
+        "archivo": "cot-a-climatermica-cautin.xlsx",
+        "fila": 7,
+        "hoja": "Cotización"
+       },
+       "pu": 123486.0,
+       "tipo": "partida",
+       "total": 5927328.0,
+       "unidad": "un"
+      },
+      "dudosa": false,
+      "emparejada": null,
+      "metodo": "diccionario",
+      "unidad": "un"
+     },
+     {
+      "codigo": "NB-CLI-AIS-160",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 1450.0,
+       "codigo_declarado": null,
+       "descripcion": "Aislación térmica de cielo, lana mineral 160 mm",
+       "item": "2.1",
+       "origen": {
+        "archivo": "cot-a-climatermica-cautin.xlsx",
+        "fila": 8,
+        "hoja": "Cotización"
+       },
+       "pu": 15490.0,
+       "tipo": "partida",
+       "total": 22460500.0,
+       "unidad": "m2"
+      },
+      "dudosa": false,
+      "emparejada": null,
+      "metodo": "diccionario",
+      "unidad": "m2"
+     },
+     {
+      "codigo": "NB-CLI-EIF-050",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 2600.0,
+       "codigo_declarado": null,
+       "descripcion": "Sistema EIFS 50 mm en muros perimetrales",
+       "item": "2.2",
+       "origen": {
+        "archivo": "cot-a-climatermica-cautin.xlsx",
+        "fila": 9,
+        "hoja": "Cotización"
+       },
+       "pu": 42337.0,
+       "tipo": "partida",
+       "total": 110076200.0,
+       "unidad": "m2"
+      },
+      "dudosa": false,
+      "emparejada": null,
+      "metodo": "diccionario",
+      "unidad": "m2"
+     },
+     {
+      "codigo": "NB-CLI-VTP-001",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 310.0,
+       "codigo_declarado": null,
+       "descripcion": "Ventana termopanel de PVC (suministro e instalación)",
+       "item": "2.3",
+       "origen": {
+        "archivo": "cot-a-climatermica-cautin.xlsx",
+        "fila": 10,
+        "hoja": "Cotización"
+       },
+       "pu": 211329.0,
+       "tipo": "partida",
+       "total": 65511990.0,
+       "unidad": "m2"
+      },
+      "dudosa": false,
+      "emparejada": null,
+      "metodo": "diccionario",
+      "unidad": "m2"
+     },
+     {
+      "codigo": "NB-CLI-HER-001",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 24.0,
+       "codigo_declarado": null,
+       "descripcion": "Sellos de infiltración y prueba de hermeticidad por vivienda",
+       "item": "2.4",
+       "origen": {
+        "archivo": "cot-a-climatermica-cautin.xlsx",
+        "fila": 11,
+        "hoja": "Cotización"
+       },
+       "pu": 91433.0,
+       "tipo": "partida",
+       "total": 2194392.0,
+       "unidad": "un"
+      },
+      "dudosa": false,
+      "emparejada": null,
+      "metodo": "diccionario",
+      "unidad": "un"
+     },
+     {
+      "codigo": "NB-CLI-TER-001",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 24.0,
+       "codigo_declarado": null,
+       "descripcion": "Termostato programable y puesta en marcha",
+       "item": "1.3",
+       "origen": {
+        "archivo": "cot-a-climatermica-cautin.xlsx",
+        "fila": 12,
+        "hoja": "Cotización"
+       },
+       "pu": 66436.0,
+       "tipo": "partida",
+       "total": 1594464.0,
+       "unidad": "un"
+      },
+      "dudosa": false,
+      "emparejada": null,
+      "metodo": "diccionario",
+      "unidad": "un"
+     },
+     {
+      "codigo": null,
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": null,
+       "codigo_declarado": null,
+       "descripcion": "Total neto",
+       "item": null,
+       "origen": {
+        "archivo": "cot-a-climatermica-cautin.xlsx",
+        "fila": 13,
+        "hoja": "Cotización"
+       },
+       "pu": null,
+       "tipo": "subtotal",
+       "total": 240649986.0,
+       "unidad": null
+      },
+      "dudosa": false,
+      "emparejada": null,
+      "metodo": "sin_codigo",
+      "unidad": null
+     },
+     {
+      "codigo": null,
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": null,
+       "codigo_declarado": null,
+       "descripcion": "IVA 19%",
+       "item": null,
+       "origen": {
+        "archivo": "cot-a-climatermica-cautin.xlsx",
+        "fila": 14,
+        "hoja": "Cotización"
+       },
+       "pu": null,
+       "tipo": "recargo",
+       "total": 45723497.0,
+       "unidad": null
+      },
+      "dudosa": false,
+      "emparejada": null,
+      "metodo": "sin_codigo",
+      "unidad": null
+     },
+     {
+      "codigo": null,
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": null,
+       "codigo_declarado": null,
+       "descripcion": "Total",
+       "item": null,
+       "origen": {
+        "archivo": "cot-a-climatermica-cautin.xlsx",
+        "fila": 15,
+        "hoja": "Cotización"
+       },
+       "pu": null,
+       "tipo": "subtotal",
+       "total": 286373483.0,
+       "unidad": null
+      },
+      "dudosa": false,
+      "emparejada": null,
+      "metodo": "sin_codigo",
+      "unidad": null
+     }
+    ],
+    "neto_ofertado": 240649986.0,
+    "no_ofertadas": [],
+    "normalizacion": {
+     "aviso": null,
+     "evidencias": [
+      {
+       "texto": "cot-a-climatermica-cautin.xlsx, hoja Cotización, fila 13: neto 240.649.986 × 1,19 = total 286.373.483 (cot-a-climatermica-cautin.xlsx, hoja Cotización, fila 15); las partidas suman el neto",
+       "url": null
+      },
+      {
+       "texto": "cot-a-climatermica-cautin.xlsx, hoja Cotización, fila 18: «Valores netos, más IVA.» (IVA neto)",
+       "url": null
+      }
+     ],
+     "factor_aplicado": 1.0,
+     "iva_original": "neto",
+     "manual": false,
+     "moneda_original": "CLP",
+     "neto_original": 240649986.0,
+     "uf_usada": null
+    },
+    "origen": "web",
+    "recepcion": {
+     "archivo": "cot-a-climatermica-cautin.xlsx",
+     "corto": "Climatérmica Cautín SpA",
+     "hash": "292cad3b195ccc2ad43263812cecdfac04ae93e071c8d8560683857d0540ef53",
+     "licitacion_id": "climatizacion-y-envolvente-termica-conjunto-los-2518f1",
+     "oferente": "Climatérmica Cautín SpA",
+     "recibido_en": "2026-12-01T12:00:00+00:00",
+     "rut": "76.418.235-9"
+    },
+    "total_declarado": 240649986.0
+   },
+   {
+    "avisos_lectura": [],
+    "condiciones": {
+     "anticipo_pct": {
+      "origen": {
+       "archivo": "cot-b-termica-llaima.csv",
+       "fila": 21,
+       "hoja": null
+      },
+      "texto": "Anticipo 10% contra firma.",
+      "valor": 10.0
+     },
+     "exclusiones": [],
+     "exclusiones_texto": [],
+     "forma_pago": null,
+     "garantia_pct": null,
+     "interpretado_por": null,
+     "iva_incluido": {
+      "origen": {
+       "archivo": "cot-b-termica-llaima.csv",
+       "fila": 19,
+       "hoja": null
+      },
+      "texto": "Precios con IVA incluido.",
+      "valor": true
+     },
+     "plazo_dias": {
+      "origen": {
+       "archivo": "cot-b-termica-llaima.csv",
+       "fila": 23,
+       "hoja": null
+      },
+      "texto": "Plazo de ejecución: 110 días.",
+      "valor": 110
+     },
+     "reajuste": null,
+     "retencion_pct": {
+      "origen": {
+       "archivo": "cot-b-termica-llaima.csv",
+       "fila": 22,
+       "hoja": null
+      },
+      "texto": "Retención 5% hasta la recepción.",
+      "valor": 5.0
+     },
+     "validez_dias": {
+      "origen": {
+       "archivo": "cot-b-termica-llaima.csv",
+       "fila": 20,
+       "hoja": null
+      },
+      "texto": "Validez de la oferta: 30 días.",
+      "valor": 30
+     },
+     "validez_hasta": null
+    },
+    "lineas": [
+     {
+      "codigo": "NB-CLI-CAL-008",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 24.0,
+       "codigo_declarado": null,
+       "descripcion": "Estufa a pellet 8 kW + kit de ducto",
+       "item": "1.1",
+       "origen": {
+        "archivo": "cot-b-termica-llaima.csv",
+        "fila": 6,
+        "hoja": null
+       },
+       "pu": 1567193.28,
+       "tipo": "partida",
+       "total": 37612638.66,
+       "unidad": "un"
+      },
+      "dudosa": false,
+      "emparejada": null,
+      "metodo": "diccionario",
+      "unidad": "un"
+     },
+     {
+      "codigo": "NB-CLI-VEN-001",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 48.0,
+       "codigo_declarado": null,
+       "descripcion": "Extractor forzado baño/cocina con ducto",
+       "item": "1.2",
+       "origen": {
+        "archivo": "cot-b-termica-llaima.csv",
+        "fila": 7,
+        "hoja": null
+       },
+       "pu": 131802.52,
+       "tipo": "partida",
+       "total": 6326521.01,
+       "unidad": "un"
+      },
+      "dudosa": false,
+      "emparejada": null,
+      "metodo": "diccionario",
+      "unidad": "un"
+     },
+     {
+      "codigo": "NB-CLI-AIS-160",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 1450.0,
+       "codigo_declarado": null,
+       "descripcion": "Lana mineral 160 mm en entretecho",
+       "item": "2.1",
+       "origen": {
+        "archivo": "cot-b-termica-llaima.csv",
+        "fila": 8,
+        "hoja": null
+       },
+       "pu": 18302.52,
+       "tipo": "partida",
+       "total": 26538655.46,
+       "unidad": "m2"
+      },
+      "dudosa": false,
+      "emparejada": null,
+      "metodo": "diccionario",
+      "unidad": "m2"
+     },
+     {
+      "codigo": "NB-CLI-EIF-050",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 2600.0,
+       "codigo_declarado": null,
+       "descripcion": "Revestimiento EIFS e=50 mm muros exteriores",
+       "item": "2.2",
+       "origen": {
+        "archivo": "cot-b-termica-llaima.csv",
+        "fila": 9,
+        "hoja": null
+       },
+       "pu": 50489.92,
+       "tipo": "partida",
+       "total": 131273781.51,
+       "unidad": "m2"
+      },
+      "dudosa": false,
+      "emparejada": null,
+      "metodo": "diccionario",
+      "unidad": "m2"
+     },
+     {
+      "codigo": "NB-CLI-VTP-001",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 310.0,
+       "codigo_declarado": null,
+       "descripcion": "Ventanas PVC con DVH instaladas",
+       "item": "2.3",
+       "origen": {
+        "archivo": "cot-b-termica-llaima.csv",
+        "fila": 10,
+        "hoja": null
+       },
+       "pu": 242721.01,
+       "tipo": "partida",
+       "total": 75243512.61,
+       "unidad": "m2"
+      },
+      "dudosa": false,
+      "emparejada": null,
+      "metodo": "diccionario",
+      "unidad": "m2"
+     },
+     {
+      "codigo": "NB-CLI-HER-001",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 24.0,
+       "codigo_declarado": null,
+       "descripcion": "Sellado de infiltraciones + blower door por depto",
+       "item": "2.4",
+       "origen": {
+        "archivo": "cot-b-termica-llaima.csv",
+        "fila": 11,
+        "hoja": null
+       },
+       "pu": 100385.71,
+       "tipo": "partida",
+       "total": 2409257.14,
+       "unidad": "un"
+      },
+      "dudosa": false,
+      "emparejada": null,
+      "metodo": "diccionario",
+      "unidad": "un"
+     },
+     {
+      "codigo": "NB-CLI-TER-001",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 24.0,
+       "codigo_declarado": null,
+       "descripcion": "Termostato programable con puesta en marcha",
+       "item": "1.3",
+       "origen": {
+        "archivo": "cot-b-termica-llaima.csv",
+        "fila": 12,
+        "hoja": null
+       },
+       "pu": 76405.04,
+       "tipo": "partida",
+       "total": 1833721.01,
+       "unidad": "un"
+      },
+      "dudosa": false,
+      "emparejada": null,
+      "metodo": "diccionario",
+      "unidad": "un"
+     },
+     {
+      "codigo": "NB-RES-RET-000",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 60.0,
+       "codigo_declarado": null,
+       "descripcion": "Retiro de escombros",
+       "item": "3.1",
+       "origen": {
+        "archivo": "cot-b-termica-llaima.csv",
+        "fila": 13,
+        "hoja": null
+       },
+       "pu": 19294.96,
+       "tipo": "partida",
+       "total": 1157697.48,
+       "unidad": "m3"
+      },
+      "dudosa": false,
+      "emparejada": null,
+      "metodo": "diccionario",
+      "unidad": "m3"
+     },
+     {
+      "codigo": null,
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": null,
+       "codigo_declarado": null,
+       "descripcion": "Total neto",
+       "item": null,
+       "origen": {
+        "archivo": "cot-b-termica-llaima.csv",
+        "fila": 14,
+        "hoja": null
+       },
+       "pu": null,
+       "tipo": "subtotal",
+       "total": 282395785.0,
+       "unidad": null
+      },
+      "dudosa": false,
+      "emparejada": null,
+      "metodo": "sin_codigo",
+      "unidad": null
+     },
+     {
+      "codigo": null,
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": null,
+       "codigo_declarado": null,
+       "descripcion": "IVA 19%",
+       "item": null,
+       "origen": {
+        "archivo": "cot-b-termica-llaima.csv",
+        "fila": 15,
+        "hoja": null
+       },
+       "pu": null,
+       "tipo": "recargo",
+       "total": 53655199.0,
+       "unidad": null
+      },
+      "dudosa": false,
+      "emparejada": null,
+      "metodo": "sin_codigo",
+      "unidad": null
+     },
+     {
+      "codigo": null,
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": null,
+       "codigo_declarado": null,
+       "descripcion": "Total",
+       "item": null,
+       "origen": {
+        "archivo": "cot-b-termica-llaima.csv",
+        "fila": 16,
+        "hoja": null
+       },
+       "pu": null,
+       "tipo": "subtotal",
+       "total": 282395784.87,
+       "unidad": null
+      },
+      "dudosa": false,
+      "emparejada": null,
+      "metodo": "sin_codigo",
+      "unidad": null
+     }
+    ],
+    "neto_ofertado": 282395785.0,
+    "no_ofertadas": [],
+    "normalizacion": {
+     "aviso": null,
+     "evidencias": [
+      {
+       "texto": "cot-b-termica-llaima.csv, fila 14: neto 282.395.785 × 1,19 = total 336.050.984 (cot-b-termica-llaima.csv, fila 16); las partidas suman el total: traen IVA",
+       "url": null
+      },
+      {
+       "texto": "cot-b-termica-llaima.csv, fila 19: «Precios con IVA incluido.» (IVA incluido)",
+       "url": null
+      }
+     ],
+     "factor_aplicado": 0.84033613,
+     "iva_original": "incluido",
+     "manual": false,
+     "moneda_original": "CLP",
+     "neto_original": 336050984.0,
+     "uf_usada": null
+    },
+    "origen": "web",
+    "recepcion": {
+     "archivo": "cot-b-termica-llaima.csv",
+     "corto": "Térmica Llaima Ltda.",
+     "hash": "c1fde967adef507c05ad8b52691125b7c7c9b0751755d71aeb9015c7389219b2",
+     "licitacion_id": "climatizacion-y-envolvente-termica-conjunto-los-2518f1",
+     "oferente": "Térmica Llaima Ltda.",
+     "recibido_en": "2026-12-01T12:00:00+00:00",
+     "rut": "77.562.104-4"
+    },
+    "total_declarado": 282395785.0
+   },
+   {
+    "avisos_lectura": [],
+    "condiciones": {
+     "anticipo_pct": null,
+     "exclusiones": [],
+     "exclusiones_texto": [],
+     "forma_pago": null,
+     "garantia_pct": null,
+     "interpretado_por": null,
+     "iva_incluido": {
+      "origen": {
+       "archivo": "cot-e-envolventes-tolten.pdf",
+       "fila": 17,
+       "hoja": "página 1"
+      },
+      "texto": "Valores netos, más IVA.",
+      "valor": false
+     },
+     "plazo_dias": {
+      "origen": {
+       "archivo": "cot-e-envolventes-tolten.pdf",
+       "fila": 19,
+       "hoja": "página 1"
+      },
+      "texto": "Plazo de ejecución: 4 meses.",
+      "valor": 120
+     },
+     "reajuste": null,
+     "retencion_pct": null,
+     "validez_dias": {
+      "origen": {
+       "archivo": "cot-e-envolventes-tolten.pdf",
+       "fila": 18,
+       "hoja": "página 1"
+      },
+      "texto": "Validez de la oferta: 30 días.",
+      "valor": 30
+     },
+     "validez_hasta": null
+    },
+    "lineas": [
+     {
+      "codigo": "NB-CLI-CAL-008",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 24.0,
+       "codigo_declarado": null,
+       "descripcion": "Calefactor a pellet 8 kW con ducto de evacuación",
+       "item": "1.1",
+       "origen": {
+        "archivo": "cot-e-envolventes-tolten.pdf",
+        "fila": 2,
+        "hoja": "página 1"
+       },
+       "pu": 1633973.0,
+       "tipo": "partida",
+       "total": 39215352.0,
+       "unidad": "un"
+      },
+      "dudosa": false,
+      "emparejada": null,
+      "metodo": "diccionario",
+      "unidad": "un"
+     },
+     {
+      "codigo": "NB-CLI-VEN-001",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 48.0,
+       "codigo_declarado": null,
+       "descripcion": "Extractor de baño y cocina con ducto a la cubierta",
+       "item": "1.2",
+       "origen": {
+        "archivo": "cot-e-envolventes-tolten.pdf",
+        "fila": 3,
+        "hoja": "página 1"
+       },
+       "pu": 133519.0,
+       "tipo": "partida",
+       "total": 6408912.0,
+       "unidad": "un"
+      },
+      "dudosa": false,
+      "emparejada": null,
+      "metodo": "diccionario",
+      "unidad": "un"
+     },
+     {
+      "codigo": "NB-CLI-AIS-160",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 1450.0,
+       "codigo_declarado": null,
+       "descripcion": "Aislación térmica de cielo, lana mineral 160 mm",
+       "item": "2.1",
+       "origen": {
+        "archivo": "cot-e-envolventes-tolten.pdf",
+        "fila": 4,
+        "hoja": "página 1"
+       },
+       "pu": 17016.0,
+       "tipo": "partida",
+       "total": 24673200.0,
+       "unidad": "m2"
+      },
+      "dudosa": false,
+      "emparejada": null,
+      "metodo": "diccionario",
+      "unidad": "m2"
+     },
+     {
+      "codigo": "NB-CLI-EIF-050",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 1850.0,
+       "codigo_declarado": null,
+       "descripcion": "Sistema EIFS 50 mm en muros perimetrales",
+       "item": "2.2",
+       "origen": {
+        "archivo": "cot-e-envolventes-tolten.pdf",
+        "fila": 5,
+        "hoja": "página 1"
+       },
+       "pu": 48075.0,
+       "tipo": "partida",
+       "total": 88938750.0,
+       "unidad": "m2"
+      },
+      "dudosa": false,
+      "emparejada": null,
+      "metodo": "diccionario",
+      "unidad": "m2"
+     },
+     {
+      "codigo": "NB-CLI-VTP-001",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 310.0,
+       "codigo_declarado": null,
+       "descripcion": "Ventana termopanel de PVC (suministro e instalación)",
+       "item": "2.3",
+       "origen": {
+        "archivo": "cot-e-envolventes-tolten.pdf",
+        "fila": 6,
+        "hoja": "página 1"
+       },
+       "pu": 235194.0,
+       "tipo": "partida",
+       "total": 72910140.0,
+       "unidad": "m2"
+      },
+      "dudosa": false,
+      "emparejada": null,
+      "metodo": "diccionario",
+      "unidad": "m2"
+     },
+     {
+      "codigo": "NB-CLI-HER-001",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 24.0,
+       "codigo_declarado": null,
+       "descripcion": "Sellos de infiltración y prueba de hermeticidad por vivienda",
+       "item": "2.4",
+       "origen": {
+        "archivo": "cot-e-envolventes-tolten.pdf",
+        "fila": 7,
+        "hoja": "página 1"
+       },
+       "pu": 100560.0,
+       "tipo": "partida",
+       "total": 2413440.0,
+       "unidad": "un"
+      },
+      "dudosa": false,
+      "emparejada": null,
+      "metodo": "diccionario",
+      "unidad": "un"
+     },
+     {
+      "codigo": "NB-CLI-TER-001",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 24.0,
+       "codigo_declarado": null,
+       "descripcion": "Termostato programable y puesta en marcha",
+       "item": "1.3",
+       "origen": {
+        "archivo": "cot-e-envolventes-tolten.pdf",
+        "fila": 8,
+        "hoja": "página 1"
+       },
+       "pu": 74466.0,
+       "tipo": "partida",
+       "total": 1787184.0,
+       "unidad": "un"
+      },
+      "dudosa": false,
+      "emparejada": null,
+      "metodo": "diccionario",
+      "unidad": "un"
+     },
+     {
+      "codigo": "NB-RES-RET-000",
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": 60.0,
+       "codigo_declarado": null,
+       "descripcion": "Retiro de residuos a botadero autorizado",
+       "item": "3.1",
+       "origen": {
+        "archivo": "cot-e-envolventes-tolten.pdf",
+        "fila": 9,
+        "hoja": "página 1"
+       },
+       "pu": 18665.0,
+       "tipo": "partida",
+       "total": 1119900.0,
+       "unidad": "m3"
+      },
+      "dudosa": false,
+      "emparejada": null,
+      "metodo": "diccionario",
+      "unidad": "m3"
+     },
+     {
+      "codigo": null,
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": null,
+       "codigo_declarado": null,
+       "descripcion": "Total neto",
+       "item": null,
+       "origen": {
+        "archivo": "cot-e-envolventes-tolten.pdf",
+        "fila": 10,
+        "hoja": "página 1"
+       },
+       "pu": null,
+       "tipo": "subtotal",
+       "total": 237466878.0,
+       "unidad": null
+      },
+      "dudosa": false,
+      "emparejada": null,
+      "metodo": "sin_codigo",
+      "unidad": null
+     },
+     {
+      "codigo": null,
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": null,
+       "codigo_declarado": null,
+       "descripcion": "IVA 19%",
+       "item": null,
+       "origen": {
+        "archivo": "cot-e-envolventes-tolten.pdf",
+        "fila": 11,
+        "hoja": "página 1"
+       },
+       "pu": null,
+       "tipo": "recargo",
+       "total": 45118707.0,
+       "unidad": null
+      },
+      "dudosa": false,
+      "emparejada": null,
+      "metodo": "sin_codigo",
+      "unidad": null
+     },
+     {
+      "codigo": null,
+      "confianza": 1.0,
+      "cruda": {
+       "cantidad": null,
+       "codigo_declarado": null,
+       "descripcion": "Total",
+       "item": null,
+       "origen": {
+        "archivo": "cot-e-envolventes-tolten.pdf",
+        "fila": 12,
+        "hoja": "página 1"
+       },
+       "pu": null,
+       "tipo": "subtotal",
+       "total": 282585585.0,
+       "unidad": null
+      },
+      "dudosa": false,
+      "emparejada": null,
+      "metodo": "sin_codigo",
+      "unidad": null
+     }
+    ],
+    "neto_ofertado": 237466878.0,
+    "no_ofertadas": [],
+    "normalizacion": {
+     "aviso": null,
+     "evidencias": [
+      {
+       "texto": "cot-e-envolventes-tolten.pdf, página 1, fila 10: neto 237.466.878 × 1,19 = total 282.585.585 (cot-e-envolventes-tolten.pdf, página 1, fila 12); las partidas suman el neto",
+       "url": null
+      },
+      {
+       "texto": "cot-e-envolventes-tolten.pdf, página 1: «- Valores netos, más IVA.» (IVA neto)",
+       "url": null
+      }
+     ],
+     "factor_aplicado": 1.0,
+     "iva_original": "neto",
+     "manual": false,
+     "moneda_original": "CLP",
+     "neto_original": 237466878.0,
+     "uf_usada": null
+    },
+    "origen": "web",
+    "recepcion": {
+     "archivo": "cot-e-envolventes-tolten.pdf",
+     "corto": "Envolventes Toltén SpA",
+     "hash": "2349ca3a2a0d338c28c14fcf121d26a550123b04b5e1ec7d76553c3603c76058",
+     "licitacion_id": "climatizacion-y-envolvente-termica-conjunto-los-2518f1",
+     "oferente": "Envolventes Toltén SpA",
+     "recibido_en": "2026-12-01T12:00:00+00:00",
+     "rut": "76.207.358-7"
+    },
+    "total_declarado": 237466878.0
+   }
+  ],
+  "decisiones": {},
+  "normalizaciones": {},
+  "presupuesto": {
+   "archivo": "presupuesto.csv",
+   "autor": "sin nombre",
+   "cargado_en": "2026-12-01T12:00:00+00:00",
+   "partidas": {
+    "NB-CLI-AIS-160": 17461.11,
+    "NB-CLI-CAL-008": 1579815.04,
+    "NB-CLI-EIF-050": 47810.19,
+    "NB-CLI-HER-001": 99777.79,
+    "NB-CLI-TER-001": 74833.34,
+    "NB-CLI-VEN-001": 133037.06,
+    "NB-CLI-VTP-001": 232814.85,
+    "NB-RES-RET-000": 18708.34
+   }
+  },
+  "sinonimos": [],
+  "versiones_y_rondas": {
+   "rondas": [],
+   "versiones": [
+    {
+     "archivo": "cot-a-climatermica-cautin.xlsx",
+     "clave_oferente": "climatermica cautin spa",
+     "cotizacion": {
+      "avisos_lectura": [],
+      "condiciones": {
+       "anticipo_pct": {
+        "origen": {
+         "archivo": "cot-a-climatermica-cautin.xlsx",
+         "fila": 21,
+         "hoja": "Cotización"
+        },
+        "texto": "Anticipo 30% contra firma de contrato.",
+        "valor": 30.0
+       },
+       "exclusiones": [
+        {
+         "codigos": [
+          "NB-RES-RET-000"
+         ],
+         "interpretado_por": "codigo",
+         "origen": {
+          "archivo": "cot-a-climatermica-cautin.xlsx",
+          "fila": 19,
+          "hoja": "Cotización"
+         },
+         "texto": "retiro de residuos a botadero"
+        }
+       ],
+       "exclusiones_texto": [],
+       "forma_pago": {
+        "origen": {
+         "archivo": "cot-a-climatermica-cautin.xlsx",
+         "fila": 23,
+         "hoja": "Cotización"
+        },
+        "texto": "Forma de pago: estados de pago mensuales.",
+        "valor": "estados de pago mensuales"
+       },
+       "garantia_pct": null,
+       "interpretado_por": "codigo",
+       "iva_incluido": {
+        "origen": {
+         "archivo": "cot-a-climatermica-cautin.xlsx",
+         "fila": 18,
+         "hoja": "Cotización"
+        },
+        "texto": "Valores netos, más IVA.",
+        "valor": false
+       },
+       "plazo_dias": {
+        "origen": {
+         "archivo": "cot-a-climatermica-cautin.xlsx",
+         "fila": 22,
+         "hoja": "Cotización"
+        },
+        "texto": "Plazo de ejecución: 120 días.",
+        "valor": 120
+       },
+       "reajuste": null,
+       "retencion_pct": null,
+       "validez_dias": {
+        "origen": {
+         "archivo": "cot-a-climatermica-cautin.xlsx",
+         "fila": 20,
+         "hoja": "Cotización"
+        },
+        "texto": "Validez de la oferta: 10 días.",
+        "valor": 10
+       },
+       "validez_hasta": null
+      },
+      "lineas": [
+       {
+        "codigo": "NB-CLI-CAL-008",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 24.0,
+         "codigo_declarado": null,
+         "descripcion": "Calefactor a pellet 8 kW con ducto de evacuación",
+         "item": "1.1",
+         "origen": {
+          "archivo": "cot-a-climatermica-cautin.xlsx",
+          "fila": 6,
+          "hoja": "Cotización"
+         },
+         "pu": 1370213.0,
+         "tipo": "partida",
+         "total": 32885112.0,
+         "unidad": "un"
+        },
+        "dudosa": false,
+        "emparejada": null,
+        "metodo": "diccionario",
+        "unidad": "un"
+       },
+       {
+        "codigo": "NB-CLI-VEN-001",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 48.0,
+         "codigo_declarado": null,
+         "descripcion": "Extractor de baño y cocina con ducto a la cubierta",
+         "item": "1.2",
+         "origen": {
+          "archivo": "cot-a-climatermica-cautin.xlsx",
+          "fila": 7,
+          "hoja": "Cotización"
+         },
+         "pu": 123486.0,
+         "tipo": "partida",
+         "total": 5927328.0,
+         "unidad": "un"
+        },
+        "dudosa": false,
+        "emparejada": null,
+        "metodo": "diccionario",
+        "unidad": "un"
+       },
+       {
+        "codigo": "NB-CLI-AIS-160",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 1450.0,
+         "codigo_declarado": null,
+         "descripcion": "Aislación térmica de cielo, lana mineral 160 mm",
+         "item": "2.1",
+         "origen": {
+          "archivo": "cot-a-climatermica-cautin.xlsx",
+          "fila": 8,
+          "hoja": "Cotización"
+         },
+         "pu": 15490.0,
+         "tipo": "partida",
+         "total": 22460500.0,
+         "unidad": "m2"
+        },
+        "dudosa": false,
+        "emparejada": null,
+        "metodo": "diccionario",
+        "unidad": "m2"
+       },
+       {
+        "codigo": "NB-CLI-EIF-050",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 2600.0,
+         "codigo_declarado": null,
+         "descripcion": "Sistema EIFS 50 mm en muros perimetrales",
+         "item": "2.2",
+         "origen": {
+          "archivo": "cot-a-climatermica-cautin.xlsx",
+          "fila": 9,
+          "hoja": "Cotización"
+         },
+         "pu": 42337.0,
+         "tipo": "partida",
+         "total": 110076200.0,
+         "unidad": "m2"
+        },
+        "dudosa": false,
+        "emparejada": null,
+        "metodo": "diccionario",
+        "unidad": "m2"
+       },
+       {
+        "codigo": "NB-CLI-VTP-001",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 310.0,
+         "codigo_declarado": null,
+         "descripcion": "Ventana termopanel de PVC (suministro e instalación)",
+         "item": "2.3",
+         "origen": {
+          "archivo": "cot-a-climatermica-cautin.xlsx",
+          "fila": 10,
+          "hoja": "Cotización"
+         },
+         "pu": 211329.0,
+         "tipo": "partida",
+         "total": 65511990.0,
+         "unidad": "m2"
+        },
+        "dudosa": false,
+        "emparejada": null,
+        "metodo": "diccionario",
+        "unidad": "m2"
+       },
+       {
+        "codigo": "NB-CLI-HER-001",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 24.0,
+         "codigo_declarado": null,
+         "descripcion": "Sellos de infiltración y prueba de hermeticidad por vivienda",
+         "item": "2.4",
+         "origen": {
+          "archivo": "cot-a-climatermica-cautin.xlsx",
+          "fila": 11,
+          "hoja": "Cotización"
+         },
+         "pu": 91433.0,
+         "tipo": "partida",
+         "total": 2194392.0,
+         "unidad": "un"
+        },
+        "dudosa": false,
+        "emparejada": null,
+        "metodo": "diccionario",
+        "unidad": "un"
+       },
+       {
+        "codigo": "NB-CLI-TER-001",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 24.0,
+         "codigo_declarado": null,
+         "descripcion": "Termostato programable y puesta en marcha",
+         "item": "1.3",
+         "origen": {
+          "archivo": "cot-a-climatermica-cautin.xlsx",
+          "fila": 12,
+          "hoja": "Cotización"
+         },
+         "pu": 66436.0,
+         "tipo": "partida",
+         "total": 1594464.0,
+         "unidad": "un"
+        },
+        "dudosa": false,
+        "emparejada": null,
+        "metodo": "diccionario",
+        "unidad": "un"
+       },
+       {
+        "codigo": null,
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": null,
+         "codigo_declarado": null,
+         "descripcion": "Total neto",
+         "item": null,
+         "origen": {
+          "archivo": "cot-a-climatermica-cautin.xlsx",
+          "fila": 13,
+          "hoja": "Cotización"
+         },
+         "pu": null,
+         "tipo": "subtotal",
+         "total": 240649986.0,
+         "unidad": null
+        },
+        "dudosa": false,
+        "emparejada": null,
+        "metodo": "sin_codigo",
+        "unidad": null
+       },
+       {
+        "codigo": null,
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": null,
+         "codigo_declarado": null,
+         "descripcion": "IVA 19%",
+         "item": null,
+         "origen": {
+          "archivo": "cot-a-climatermica-cautin.xlsx",
+          "fila": 14,
+          "hoja": "Cotización"
+         },
+         "pu": null,
+         "tipo": "recargo",
+         "total": 45723497.0,
+         "unidad": null
+        },
+        "dudosa": false,
+        "emparejada": null,
+        "metodo": "sin_codigo",
+        "unidad": null
+       },
+       {
+        "codigo": null,
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": null,
+         "codigo_declarado": null,
+         "descripcion": "Total",
+         "item": null,
+         "origen": {
+          "archivo": "cot-a-climatermica-cautin.xlsx",
+          "fila": 15,
+          "hoja": "Cotización"
+         },
+         "pu": null,
+         "tipo": "subtotal",
+         "total": 286373483.0,
+         "unidad": null
+        },
+        "dudosa": false,
+        "emparejada": null,
+        "metodo": "sin_codigo",
+        "unidad": null
+       }
+      ],
+      "neto_ofertado": 240649986.0,
+      "no_ofertadas": [],
+      "normalizacion": {
+       "aviso": null,
+       "evidencias": [
+        {
+         "texto": "cot-a-climatermica-cautin.xlsx, hoja Cotización, fila 13: neto 240.649.986 × 1,19 = total 286.373.483 (cot-a-climatermica-cautin.xlsx, hoja Cotización, fila 15); las partidas suman el neto",
+         "url": null
+        },
+        {
+         "texto": "cot-a-climatermica-cautin.xlsx, hoja Cotización, fila 18: «Valores netos, más IVA.» (IVA neto)",
+         "url": null
+        }
+       ],
+       "factor_aplicado": 1.0,
+       "iva_original": "neto",
+       "manual": false,
+       "moneda_original": "CLP",
+       "neto_original": 240649986.0,
+       "uf_usada": null
+      },
+      "recepcion": {
+       "archivo": "cot-a-climatermica-cautin.xlsx",
+       "corto": "Climatérmica Cautín SpA",
+       "hash": "292cad3b195ccc2ad43263812cecdfac04ae93e071c8d8560683857d0540ef53",
+       "licitacion_id": "climatizacion-y-envolvente-termica-conjunto-los-2518f1",
+       "oferente": "Climatérmica Cautín SpA",
+       "recibido_en": "2026-12-01T12:00:00+00:00",
+       "rut": "76.418.235-9"
+      },
+      "total_declarado": 240649986.0
+     },
+     "creado_en": "2026-12-01T12:00:00+00:00",
+     "fuera_de_plazo": false,
+     "numero": 1,
+     "origen": "subida",
+     "ronda": null
+    },
+    {
+     "archivo": "cot-e-envolventes-tolten.pdf",
+     "clave_oferente": "envolventes tolten spa",
+     "cotizacion": {
+      "avisos_lectura": [],
+      "condiciones": {
+       "anticipo_pct": null,
+       "exclusiones": [],
+       "exclusiones_texto": [],
+       "forma_pago": null,
+       "garantia_pct": null,
+       "interpretado_por": null,
+       "iva_incluido": {
+        "origen": {
+         "archivo": "cot-e-envolventes-tolten.pdf",
+         "fila": 17,
+         "hoja": "página 1"
+        },
+        "texto": "Valores netos, más IVA.",
+        "valor": false
+       },
+       "plazo_dias": {
+        "origen": {
+         "archivo": "cot-e-envolventes-tolten.pdf",
+         "fila": 19,
+         "hoja": "página 1"
+        },
+        "texto": "Plazo de ejecución: 4 meses.",
+        "valor": 120
+       },
+       "reajuste": null,
+       "retencion_pct": null,
+       "validez_dias": {
+        "origen": {
+         "archivo": "cot-e-envolventes-tolten.pdf",
+         "fila": 18,
+         "hoja": "página 1"
+        },
+        "texto": "Validez de la oferta: 30 días.",
+        "valor": 30
+       },
+       "validez_hasta": null
+      },
+      "lineas": [
+       {
+        "codigo": "NB-CLI-CAL-008",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 24.0,
+         "codigo_declarado": null,
+         "descripcion": "Calefactor a pellet 8 kW con ducto de evacuación",
+         "item": "1.1",
+         "origen": {
+          "archivo": "cot-e-envolventes-tolten.pdf",
+          "fila": 2,
+          "hoja": "página 1"
+         },
+         "pu": 1633973.0,
+         "tipo": "partida",
+         "total": 39215352.0,
+         "unidad": "un"
+        },
+        "dudosa": false,
+        "emparejada": null,
+        "metodo": "diccionario",
+        "unidad": "un"
+       },
+       {
+        "codigo": "NB-CLI-VEN-001",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 48.0,
+         "codigo_declarado": null,
+         "descripcion": "Extractor de baño y cocina con ducto a la cubierta",
+         "item": "1.2",
+         "origen": {
+          "archivo": "cot-e-envolventes-tolten.pdf",
+          "fila": 3,
+          "hoja": "página 1"
+         },
+         "pu": 133519.0,
+         "tipo": "partida",
+         "total": 6408912.0,
+         "unidad": "un"
+        },
+        "dudosa": false,
+        "emparejada": null,
+        "metodo": "diccionario",
+        "unidad": "un"
+       },
+       {
+        "codigo": "NB-CLI-AIS-160",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 1450.0,
+         "codigo_declarado": null,
+         "descripcion": "Aislación térmica de cielo, lana mineral 160 mm",
+         "item": "2.1",
+         "origen": {
+          "archivo": "cot-e-envolventes-tolten.pdf",
+          "fila": 4,
+          "hoja": "página 1"
+         },
+         "pu": 17016.0,
+         "tipo": "partida",
+         "total": 24673200.0,
+         "unidad": "m2"
+        },
+        "dudosa": false,
+        "emparejada": null,
+        "metodo": "diccionario",
+        "unidad": "m2"
+       },
+       {
+        "codigo": "NB-CLI-EIF-050",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 1850.0,
+         "codigo_declarado": null,
+         "descripcion": "Sistema EIFS 50 mm en muros perimetrales",
+         "item": "2.2",
+         "origen": {
+          "archivo": "cot-e-envolventes-tolten.pdf",
+          "fila": 5,
+          "hoja": "página 1"
+         },
+         "pu": 48075.0,
+         "tipo": "partida",
+         "total": 88938750.0,
+         "unidad": "m2"
+        },
+        "dudosa": false,
+        "emparejada": null,
+        "metodo": "diccionario",
+        "unidad": "m2"
+       },
+       {
+        "codigo": "NB-CLI-VTP-001",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 310.0,
+         "codigo_declarado": null,
+         "descripcion": "Ventana termopanel de PVC (suministro e instalación)",
+         "item": "2.3",
+         "origen": {
+          "archivo": "cot-e-envolventes-tolten.pdf",
+          "fila": 6,
+          "hoja": "página 1"
+         },
+         "pu": 235194.0,
+         "tipo": "partida",
+         "total": 72910140.0,
+         "unidad": "m2"
+        },
+        "dudosa": false,
+        "emparejada": null,
+        "metodo": "diccionario",
+        "unidad": "m2"
+       },
+       {
+        "codigo": "NB-CLI-HER-001",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 24.0,
+         "codigo_declarado": null,
+         "descripcion": "Sellos de infiltración y prueba de hermeticidad por vivienda",
+         "item": "2.4",
+         "origen": {
+          "archivo": "cot-e-envolventes-tolten.pdf",
+          "fila": 7,
+          "hoja": "página 1"
+         },
+         "pu": 100560.0,
+         "tipo": "partida",
+         "total": 2413440.0,
+         "unidad": "un"
+        },
+        "dudosa": false,
+        "emparejada": null,
+        "metodo": "diccionario",
+        "unidad": "un"
+       },
+       {
+        "codigo": "NB-CLI-TER-001",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 24.0,
+         "codigo_declarado": null,
+         "descripcion": "Termostato programable y puesta en marcha",
+         "item": "1.3",
+         "origen": {
+          "archivo": "cot-e-envolventes-tolten.pdf",
+          "fila": 8,
+          "hoja": "página 1"
+         },
+         "pu": 74466.0,
+         "tipo": "partida",
+         "total": 1787184.0,
+         "unidad": "un"
+        },
+        "dudosa": false,
+        "emparejada": null,
+        "metodo": "diccionario",
+        "unidad": "un"
+       },
+       {
+        "codigo": "NB-RES-RET-000",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 60.0,
+         "codigo_declarado": null,
+         "descripcion": "Retiro de residuos a botadero autorizado",
+         "item": "3.1",
+         "origen": {
+          "archivo": "cot-e-envolventes-tolten.pdf",
+          "fila": 9,
+          "hoja": "página 1"
+         },
+         "pu": 18665.0,
+         "tipo": "partida",
+         "total": 1119900.0,
+         "unidad": "m3"
+        },
+        "dudosa": false,
+        "emparejada": null,
+        "metodo": "diccionario",
+        "unidad": "m3"
+       },
+       {
+        "codigo": null,
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": null,
+         "codigo_declarado": null,
+         "descripcion": "Total neto",
+         "item": null,
+         "origen": {
+          "archivo": "cot-e-envolventes-tolten.pdf",
+          "fila": 10,
+          "hoja": "página 1"
+         },
+         "pu": null,
+         "tipo": "subtotal",
+         "total": 237466878.0,
+         "unidad": null
+        },
+        "dudosa": false,
+        "emparejada": null,
+        "metodo": "sin_codigo",
+        "unidad": null
+       },
+       {
+        "codigo": null,
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": null,
+         "codigo_declarado": null,
+         "descripcion": "IVA 19%",
+         "item": null,
+         "origen": {
+          "archivo": "cot-e-envolventes-tolten.pdf",
+          "fila": 11,
+          "hoja": "página 1"
+         },
+         "pu": null,
+         "tipo": "recargo",
+         "total": 45118707.0,
+         "unidad": null
+        },
+        "dudosa": false,
+        "emparejada": null,
+        "metodo": "sin_codigo",
+        "unidad": null
+       },
+       {
+        "codigo": null,
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": null,
+         "codigo_declarado": null,
+         "descripcion": "Total",
+         "item": null,
+         "origen": {
+          "archivo": "cot-e-envolventes-tolten.pdf",
+          "fila": 12,
+          "hoja": "página 1"
+         },
+         "pu": null,
+         "tipo": "subtotal",
+         "total": 282585585.0,
+         "unidad": null
+        },
+        "dudosa": false,
+        "emparejada": null,
+        "metodo": "sin_codigo",
+        "unidad": null
+       }
+      ],
+      "neto_ofertado": 237466878.0,
+      "no_ofertadas": [],
+      "normalizacion": {
+       "aviso": null,
+       "evidencias": [
+        {
+         "texto": "cot-e-envolventes-tolten.pdf, página 1, fila 10: neto 237.466.878 × 1,19 = total 282.585.585 (cot-e-envolventes-tolten.pdf, página 1, fila 12); las partidas suman el neto",
+         "url": null
+        },
+        {
+         "texto": "cot-e-envolventes-tolten.pdf, página 1: «- Valores netos, más IVA.» (IVA neto)",
+         "url": null
+        }
+       ],
+       "factor_aplicado": 1.0,
+       "iva_original": "neto",
+       "manual": false,
+       "moneda_original": "CLP",
+       "neto_original": 237466878.0,
+       "uf_usada": null
+      },
+      "recepcion": {
+       "archivo": "cot-e-envolventes-tolten.pdf",
+       "corto": "Envolventes Toltén SpA",
+       "hash": "2349ca3a2a0d338c28c14fcf121d26a550123b04b5e1ec7d76553c3603c76058",
+       "licitacion_id": "climatizacion-y-envolvente-termica-conjunto-los-2518f1",
+       "oferente": "Envolventes Toltén SpA",
+       "recibido_en": "2026-12-01T12:00:00+00:00",
+       "rut": "76.207.358-7"
+      },
+      "total_declarado": 237466878.0
+     },
+     "creado_en": "2026-12-01T12:00:00+00:00",
+     "fuera_de_plazo": false,
+     "numero": 1,
+     "origen": "subida",
+     "ronda": null
+    },
+    {
+     "archivo": "cot-b-termica-llaima.csv",
+     "clave_oferente": "termica llaima ltda",
+     "cotizacion": {
+      "avisos_lectura": [],
+      "condiciones": {
+       "anticipo_pct": {
+        "origen": {
+         "archivo": "cot-b-termica-llaima.csv",
+         "fila": 21,
+         "hoja": null
+        },
+        "texto": "Anticipo 10% contra firma.",
+        "valor": 10.0
+       },
+       "exclusiones": [],
+       "exclusiones_texto": [],
+       "forma_pago": null,
+       "garantia_pct": null,
+       "interpretado_por": null,
+       "iva_incluido": {
+        "origen": {
+         "archivo": "cot-b-termica-llaima.csv",
+         "fila": 19,
+         "hoja": null
+        },
+        "texto": "Precios con IVA incluido.",
+        "valor": true
+       },
+       "plazo_dias": {
+        "origen": {
+         "archivo": "cot-b-termica-llaima.csv",
+         "fila": 23,
+         "hoja": null
+        },
+        "texto": "Plazo de ejecución: 110 días.",
+        "valor": 110
+       },
+       "reajuste": null,
+       "retencion_pct": {
+        "origen": {
+         "archivo": "cot-b-termica-llaima.csv",
+         "fila": 22,
+         "hoja": null
+        },
+        "texto": "Retención 5% hasta la recepción.",
+        "valor": 5.0
+       },
+       "validez_dias": {
+        "origen": {
+         "archivo": "cot-b-termica-llaima.csv",
+         "fila": 20,
+         "hoja": null
+        },
+        "texto": "Validez de la oferta: 30 días.",
+        "valor": 30
+       },
+       "validez_hasta": null
+      },
+      "lineas": [
+       {
+        "codigo": "NB-CLI-CAL-008",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 24.0,
+         "codigo_declarado": null,
+         "descripcion": "Estufa a pellet 8 kW + kit de ducto",
+         "item": "1.1",
+         "origen": {
+          "archivo": "cot-b-termica-llaima.csv",
+          "fila": 6,
+          "hoja": null
+         },
+         "pu": 1567193.28,
+         "tipo": "partida",
+         "total": 37612638.66,
+         "unidad": "un"
+        },
+        "dudosa": false,
+        "emparejada": null,
+        "metodo": "diccionario",
+        "unidad": "un"
+       },
+       {
+        "codigo": "NB-CLI-VEN-001",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 48.0,
+         "codigo_declarado": null,
+         "descripcion": "Extractor forzado baño/cocina con ducto",
+         "item": "1.2",
+         "origen": {
+          "archivo": "cot-b-termica-llaima.csv",
+          "fila": 7,
+          "hoja": null
+         },
+         "pu": 131802.52,
+         "tipo": "partida",
+         "total": 6326521.01,
+         "unidad": "un"
+        },
+        "dudosa": false,
+        "emparejada": null,
+        "metodo": "diccionario",
+        "unidad": "un"
+       },
+       {
+        "codigo": "NB-CLI-AIS-160",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 1450.0,
+         "codigo_declarado": null,
+         "descripcion": "Lana mineral 160 mm en entretecho",
+         "item": "2.1",
+         "origen": {
+          "archivo": "cot-b-termica-llaima.csv",
+          "fila": 8,
+          "hoja": null
+         },
+         "pu": 18302.52,
+         "tipo": "partida",
+         "total": 26538655.46,
+         "unidad": "m2"
+        },
+        "dudosa": false,
+        "emparejada": null,
+        "metodo": "diccionario",
+        "unidad": "m2"
+       },
+       {
+        "codigo": "NB-CLI-EIF-050",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 2600.0,
+         "codigo_declarado": null,
+         "descripcion": "Revestimiento EIFS e=50 mm muros exteriores",
+         "item": "2.2",
+         "origen": {
+          "archivo": "cot-b-termica-llaima.csv",
+          "fila": 9,
+          "hoja": null
+         },
+         "pu": 50489.92,
+         "tipo": "partida",
+         "total": 131273781.51,
+         "unidad": "m2"
+        },
+        "dudosa": false,
+        "emparejada": null,
+        "metodo": "diccionario",
+        "unidad": "m2"
+       },
+       {
+        "codigo": "NB-CLI-VTP-001",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 310.0,
+         "codigo_declarado": null,
+         "descripcion": "Ventanas PVC con DVH instaladas",
+         "item": "2.3",
+         "origen": {
+          "archivo": "cot-b-termica-llaima.csv",
+          "fila": 10,
+          "hoja": null
+         },
+         "pu": 242721.01,
+         "tipo": "partida",
+         "total": 75243512.61,
+         "unidad": "m2"
+        },
+        "dudosa": false,
+        "emparejada": null,
+        "metodo": "diccionario",
+        "unidad": "m2"
+       },
+       {
+        "codigo": "NB-CLI-HER-001",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 24.0,
+         "codigo_declarado": null,
+         "descripcion": "Sellado de infiltraciones + blower door por depto",
+         "item": "2.4",
+         "origen": {
+          "archivo": "cot-b-termica-llaima.csv",
+          "fila": 11,
+          "hoja": null
+         },
+         "pu": 100385.71,
+         "tipo": "partida",
+         "total": 2409257.14,
+         "unidad": "un"
+        },
+        "dudosa": false,
+        "emparejada": null,
+        "metodo": "diccionario",
+        "unidad": "un"
+       },
+       {
+        "codigo": "NB-CLI-TER-001",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 24.0,
+         "codigo_declarado": null,
+         "descripcion": "Termostato programable con puesta en marcha",
+         "item": "1.3",
+         "origen": {
+          "archivo": "cot-b-termica-llaima.csv",
+          "fila": 12,
+          "hoja": null
+         },
+         "pu": 76405.04,
+         "tipo": "partida",
+         "total": 1833721.01,
+         "unidad": "un"
+        },
+        "dudosa": false,
+        "emparejada": null,
+        "metodo": "diccionario",
+        "unidad": "un"
+       },
+       {
+        "codigo": "NB-RES-RET-000",
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": 60.0,
+         "codigo_declarado": null,
+         "descripcion": "Retiro de escombros",
+         "item": "3.1",
+         "origen": {
+          "archivo": "cot-b-termica-llaima.csv",
+          "fila": 13,
+          "hoja": null
+         },
+         "pu": 19294.96,
+         "tipo": "partida",
+         "total": 1157697.48,
+         "unidad": "m3"
+        },
+        "dudosa": false,
+        "emparejada": null,
+        "metodo": "diccionario",
+        "unidad": "m3"
+       },
+       {
+        "codigo": null,
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": null,
+         "codigo_declarado": null,
+         "descripcion": "Total neto",
+         "item": null,
+         "origen": {
+          "archivo": "cot-b-termica-llaima.csv",
+          "fila": 14,
+          "hoja": null
+         },
+         "pu": null,
+         "tipo": "subtotal",
+         "total": 282395785.0,
+         "unidad": null
+        },
+        "dudosa": false,
+        "emparejada": null,
+        "metodo": "sin_codigo",
+        "unidad": null
+       },
+       {
+        "codigo": null,
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": null,
+         "codigo_declarado": null,
+         "descripcion": "IVA 19%",
+         "item": null,
+         "origen": {
+          "archivo": "cot-b-termica-llaima.csv",
+          "fila": 15,
+          "hoja": null
+         },
+         "pu": null,
+         "tipo": "recargo",
+         "total": 53655199.0,
+         "unidad": null
+        },
+        "dudosa": false,
+        "emparejada": null,
+        "metodo": "sin_codigo",
+        "unidad": null
+       },
+       {
+        "codigo": null,
+        "confianza": 1.0,
+        "cruda": {
+         "cantidad": null,
+         "codigo_declarado": null,
+         "descripcion": "Total",
+         "item": null,
+         "origen": {
+          "archivo": "cot-b-termica-llaima.csv",
+          "fila": 16,
+          "hoja": null
+         },
+         "pu": null,
+         "tipo": "subtotal",
+         "total": 282395784.87,
+         "unidad": null
+        },
+        "dudosa": false,
+        "emparejada": null,
+        "metodo": "sin_codigo",
+        "unidad": null
+       }
+      ],
+      "neto_ofertado": 282395785.0,
+      "no_ofertadas": [],
+      "normalizacion": {
+       "aviso": null,
+       "evidencias": [
+        {
+         "texto": "cot-b-termica-llaima.csv, fila 14: neto 282.395.785 × 1,19 = total 336.050.984 (cot-b-termica-llaima.csv, fila 16); las partidas suman el total: traen IVA",
+         "url": null
+        },
+        {
+         "texto": "cot-b-termica-llaima.csv, fila 19: «Precios con IVA incluido.» (IVA incluido)",
+         "url": null
+        }
+       ],
+       "factor_aplicado": 0.84033613,
+       "iva_original": "incluido",
+       "manual": false,
+       "moneda_original": "CLP",
+       "neto_original": 336050984.0,
+       "uf_usada": null
+      },
+      "recepcion": {
+       "archivo": "cot-b-termica-llaima.csv",
+       "corto": "Térmica Llaima Ltda.",
+       "hash": "c1fde967adef507c05ad8b52691125b7c7c9b0751755d71aeb9015c7389219b2",
+       "licitacion_id": "climatizacion-y-envolvente-termica-conjunto-los-2518f1",
+       "oferente": "Térmica Llaima Ltda.",
+       "recibido_en": "2026-12-01T12:00:00+00:00",
+       "rut": "77.562.104-4"
+      },
+      "total_declarado": 282395785.0
+     },
+     "creado_en": "2026-12-01T12:00:00+00:00",
+     "fuera_de_plazo": false,
+     "numero": 1,
+     "origen": "subida",
+     "ronda": null
+    }
+   ],
+   "vigentes": {
+    "climatermica cautin spa": 1,
+    "envolventes tolten spa": 1,
+    "termica llaima ltda": 1
+   }
+  }
+ },
+ "version": 1
+}

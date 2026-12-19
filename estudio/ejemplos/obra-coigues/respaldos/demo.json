@@ -1,0 +1,20 @@
+{
+ "licitacion_id": "climatizacion-y-envolvente-termica-conjunto-los-2518f1",
+ "nombre": "Climatización y envolvente térmica · Conjunto Los Coigües",
+ "nota": "Obra de demo FICTICIA. Lo genera scripts/generar_respaldos_coigues.py.",
+ "olvidar_sinonimos": [
+  "Capacitación a usuarios y manual de operación"
+ ],
+ "puntos": [
+  {
+   "archivo": "antes_correo.json",
+   "descripcion": "Con las 3 cotizaciones subidas a mano (Climatérmica Cautín, Térmica Llaima y Envolventes Toltén), sin decisiones ni adjudicación. Faltan las 2 que llegan por correo (Aislaciones Ñielol y Ventanas del Imperial).",
+   "punto": "antes_correo"
+  },
+  {
+   "archivo": "cero.json",
+   "descripcion": "Recién creada: itemizado, presupuesto e invitados, sin cotizaciones.",
+   "punto": "cero"
+  }
+ ]
+}

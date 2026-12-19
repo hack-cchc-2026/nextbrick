@@ -1,0 +1,316 @@
+{
+ "formato": "nextbrick-respaldo",
+ "generado_en": "2026-12-01T12:00:00+00:00",
+ "licitacion": {
+  "definicion": {
+   "archivo_itemizado": "itemizado.csv",
+   "creada_en": "2026-12-01T12:00:00+00:00",
+   "criterio_mandante": "equilibrado",
+   "especialidad": "climatizacion",
+   "itemizado": [
+    {
+     "codigo": "NB-CLI-CAL-008",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 24.0,
+      "codigo_declarado": "NB-CLI-CAL-008",
+      "descripcion": "Calefactor a pellet 8 kW con ducto de evacuación",
+      "item": null,
+      "origen": {
+       "archivo": "itemizado.csv",
+       "fila": 3,
+       "hoja": null
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "diccionario",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-CLI-VEN-001",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 48.0,
+      "codigo_declarado": "NB-CLI-VEN-001",
+      "descripcion": "Extractor de baño y cocina con ducto a la cubierta",
+      "item": null,
+      "origen": {
+       "archivo": "itemizado.csv",
+       "fila": 4,
+       "hoja": null
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "diccionario",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-CLI-AIS-160",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 1450.0,
+      "codigo_declarado": "NB-CLI-AIS-160",
+      "descripcion": "Aislación térmica de cielo, lana mineral 160 mm",
+      "item": null,
+      "origen": {
+       "archivo": "itemizado.csv",
+       "fila": 5,
+       "hoja": null
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "m2"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "diccionario",
+     "unidad": "m2"
+    },
+    {
+     "codigo": "NB-CLI-EIF-050",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 2600.0,
+      "codigo_declarado": "NB-CLI-EIF-050",
+      "descripcion": "Sistema EIFS 50 mm en muros perimetrales",
+      "item": null,
+      "origen": {
+       "archivo": "itemizado.csv",
+       "fila": 6,
+       "hoja": null
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "m2"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "diccionario",
+     "unidad": "m2"
+    },
+    {
+     "codigo": "NB-CLI-VTP-001",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 310.0,
+      "codigo_declarado": "NB-CLI-VTP-001",
+      "descripcion": "Ventana termopanel de PVC (suministro e instalación)",
+      "item": null,
+      "origen": {
+       "archivo": "itemizado.csv",
+       "fila": 7,
+       "hoja": null
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "m2"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "diccionario",
+     "unidad": "m2"
+    },
+    {
+     "codigo": "NB-CLI-HER-001",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 24.0,
+      "codigo_declarado": "NB-CLI-HER-001",
+      "descripcion": "Sellos de infiltración y prueba de hermeticidad por vivienda",
+      "item": null,
+      "origen": {
+       "archivo": "itemizado.csv",
+       "fila": 8,
+       "hoja": null
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "diccionario",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-CLI-TER-001",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 24.0,
+      "codigo_declarado": "NB-CLI-TER-001",
+      "descripcion": "Termostato programable y puesta en marcha",
+      "item": null,
+      "origen": {
+       "archivo": "itemizado.csv",
+       "fila": 9,
+       "hoja": null
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "un"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "diccionario",
+     "unidad": "un"
+    },
+    {
+     "codigo": "NB-RES-RET-000",
+     "confianza": 1.0,
+     "cruda": {
+      "cantidad": 60.0,
+      "codigo_declarado": "NB-RES-RET-000",
+      "descripcion": "Retiro de residuos a botadero autorizado",
+      "item": null,
+      "origen": {
+       "archivo": "itemizado.csv",
+       "fila": 10,
+       "hoja": null
+      },
+      "pu": null,
+      "tipo": "partida",
+      "total": null,
+      "unidad": "m3"
+     },
+     "dudosa": false,
+     "emparejada": null,
+     "metodo": "diccionario",
+     "unidad": "m3"
+    }
+   ],
+   "licitacion": {
+    "adjudicacion_probable": null,
+    "comuna": "",
+    "especialidad": null,
+    "ficticio": false,
+    "id": "climatizacion-y-envolvente-termica-conjunto-los-2518f1",
+    "nombre": "Climatización y envolvente térmica · Conjunto Los Coigües",
+    "obra": "Conjunto Habitacional Los Coigües (Nueva Imperial)",
+    "plazo_dias": null,
+    "region": "09"
+   },
+   "origen": "ejemplo",
+   "presupuesto_estimado": {},
+   "uf": {
+    "fecha": "2026-12-18",
+    "ficticio": true,
+    "fuente": {
+     "texto": "Valor de respaldo copiado a mano, por si el servicio de la UF no responde",
+     "url": null
+    },
+    "valor_clp": 41574.08
+   }
+  },
+  "demo": false,
+  "id": "climatizacion-y-envolvente-termica-conjunto-los-2518f1",
+  "nombre": "Climatización y envolvente térmica · Conjunto Los Coigües"
+ },
+ "secciones": {
+  "adjudicacion": null,
+  "auditoria": [],
+  "ciclo_e_invitados": {
+   "ciclo": null,
+   "invitados": [
+    {
+     "contacto": "ventas@climatermicacautin.example",
+     "declino": null,
+     "ficticio": false,
+     "id": "climatermica-cautin-spa",
+     "invitado_en": "2026-12-01T12:00:00+00:00",
+     "nombre": "Climatérmica Cautín SpA",
+     "recordatorios": 0,
+     "rut": "76.418.235-9",
+     "ultimo_recordatorio": null
+    },
+    {
+     "contacto": "cotizaciones@termicallaima.example",
+     "declino": null,
+     "ficticio": false,
+     "id": "termica-llaima-ltda",
+     "invitado_en": "2026-12-01T12:00:00+00:00",
+     "nombre": "Térmica Llaima Ltda.",
+     "recordatorios": 0,
+     "rut": "77.562.104-4",
+     "ultimo_recordatorio": null
+    },
+    {
+     "contacto": "ventas@aislacionesnielol.example",
+     "declino": null,
+     "ficticio": false,
+     "id": "aislaciones-nielol-spa",
+     "invitado_en": "2026-12-01T12:00:00+00:00",
+     "nombre": "Aislaciones Ñielol SpA",
+     "recordatorios": 0,
+     "rut": "76.935.417-4",
+     "ultimo_recordatorio": null
+    },
+    {
+     "contacto": "presupuestos@ventanasimperial.example",
+     "declino": null,
+     "ficticio": false,
+     "id": "ventanas-y-climas-del-imperial-ltda",
+     "invitado_en": "2026-12-01T12:00:00+00:00",
+     "nombre": "Ventanas y Climas del Imperial Ltda.",
+     "recordatorios": 0,
+     "rut": "77.840.926-7",
+     "ultimo_recordatorio": null
+    },
+    {
+     "contacto": "contacto@envolventestolten.example",
+     "declino": null,
+     "ficticio": false,
+     "id": "envolventes-tolten-spa",
+     "invitado_en": "2026-12-01T12:00:00+00:00",
+     "nombre": "Envolventes Toltén SpA",
+     "recordatorios": 0,
+     "rut": "76.207.358-7",
+     "ultimo_recordatorio": null
+    }
+   ]
+  },
+  "cierre": null,
+  "consultas_guardadas": {},
+  "consultas_oferente": [],
+  "corrida_agente": null,
+  "cotizaciones_subidas": [],
+  "decisiones": {},
+  "normalizaciones": {},
+  "presupuesto": {
+   "archivo": "presupuesto.csv",
+   "autor": "sin nombre",
+   "cargado_en": "2026-12-01T12:00:00+00:00",
+   "partidas": {
+    "NB-CLI-AIS-160": 17461.11,
+    "NB-CLI-CAL-008": 1579815.04,
+    "NB-CLI-EIF-050": 47810.19,
+    "NB-CLI-HER-001": 99777.79,
+    "NB-CLI-TER-001": 74833.34,
+    "NB-CLI-VEN-001": 133037.06,
+    "NB-CLI-VTP-001": 232814.85,
+    "NB-RES-RET-000": 18708.34
+   }
+  },
+  "sinonimos": [],
+  "versiones_y_rondas": {
+   "rondas": [],
+   "versiones": [],
+   "vigentes": {}
+  }
+ },
+ "version": 1
+}

@@ -71,6 +71,9 @@ CURL_AJUSTES: dict[str, dict[str, Any]] = {
                                  "contenido_base64": "<base64>"}]}},
     "PUT /licitaciones/{licitacion_id}/presupuesto": {
         "cuerpo": [{"codigo": "<codigo_nb>", "pu_estimado_clp": 15900}]},
+    "POST /licitaciones/{licitacion_id}/reiniciar-demo": {
+        "ruta": {"licitacion_id": "climatizacion-y-envolvente-termica-conjunto-los-2518f1"},
+        "cuerpo": {"punto": "antes_correo"}},
     "GET /licitaciones/{licitacion_id}/cuadro.xlsx": {"salida": "cuadro.xlsx"},
     "GET /licitaciones/{licitacion_id}/informe.pdf": {"salida": "informe.pdf"},
 }

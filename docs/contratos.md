@@ -391,6 +391,36 @@ Cuerpo JSON `{nombre, obra?, region?, especialidad?, criterio_mandante?, autor?}
 curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/copiar"
 ```
 
+### ¿Tiene botón «Reiniciar demo»?
+
+`GET /api/estudio/licitaciones/{licitacion_id}/reiniciar-demo`
+
+`{id, disponible, tipo, punto_por_omision, puntos: [{punto, descripcion}]}`. `tipo`: `respaldo` (obra de demo con respaldos, hoy Conjunto Los Coigües: puntos `antes_correo` y `cero`), `demo_incorporada` (Mirador, Alto Maule: punto `inicial`) o null con `disponible: false` (obra real: no mostrar el botón).
+
+- **Entrada:** `licitacion_id` (path, string)
+- **Salida (200):** JSON
+- **Errores:** `404` La licitación no existe. · `422` Validation Error
+
+```bash
+curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/reiniciar-demo"
+```
+
+### Reiniciar una obra de demo a un punto conocido
+
+`POST /api/estudio/licitaciones/{licitacion_id}/reiniciar-demo`
+
+`?punto=` (o cuerpo `{punto, autor}`): `antes_correo` (por omisión) deja la obra Coigües con las 3 cotizaciones subidas a mano (Cautín, Llaima, Toltén) y sin decisiones, adjudicación ni corridas del agente, lista para que lleguen por correo las de Ñielol e Imperial; `cero` la deja recién creada (itemizado, presupuesto e invitados, sin cotizaciones). Conserva el id (enlaces y `[NB:<id>]` siguen sirviendo) y olvida los sinónimos aprendidos con sus partidas dudosas. En Mirador y Alto Maule hace lo mismo que `/reiniciar` (punto `inicial`). Sin modelo; repetirlo deja lo mismo. Devuelve `{ok, id, punto, tipo, antes, despues, secciones}` (`antes`/`despues`: `{decisiones, adjudicacion, cotizaciones_subidas}`). Deja el evento `reiniciar_demo` en la auditoría. La bandeja de correo no se toca. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** `licitacion_id` (path, string); `punto` (query, ); cuerpo JSON: (libre)
+- **Salida (200):** JSON
+- **Errores:** `404` La licitación no existe. · `409` No es una obra de demo (una obra real nunca se reinicia por aquí), o no se pudo restaurar el respaldo. · `422` Punto desconocido para esa obra. También: cuerpo o parámetros inválidos.
+
+```bash
+curl -s -X POST "$API/api/estudio/licitaciones/climatizacion-y-envolvente-termica-conjunto-los-2518f1/reiniciar-demo" \
+  -H 'Content-Type: application/json' \
+  -d '{"punto": "antes_correo"}'
+```
+
 ### Reiniciar una licitación
 
 `POST /api/estudio/licitaciones/{licitacion_id}/reiniciar`
