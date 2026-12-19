@@ -4,8 +4,8 @@ Valida lo que manda el navegador (extensión, tamaño, oferente) y reusa la mism
 demo (`pipeline.leer_y_normalizar`: Excel/CSV por heurística, solo código; PDF por tablas y, si
 hace falta, el modelo). Si hay modelo, sugiere un código para a lo más `MAX_SUGERENCIAS_MODELO`
 líneas dudosas; la sugerencia la confirma una persona. Con modelo también interpreta la prosa de
-condiciones comerciales que el código no entendió (`condiciones_modelo`). No guarda el binario: lo que se persiste
-es la cotización ya leída y normalizada.
+condiciones comerciales que el código no entendió (`condiciones_modelo`). No guarda el binario:
+lo que se persiste es la cotización ya leída y normalizada.
 """
 
 from __future__ import annotations

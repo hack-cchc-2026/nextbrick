@@ -64,7 +64,8 @@ def con_titulos(ruta: Path, oferente: dict, lineas: Sequence[Linea]) -> None:
     hoja.title = f"COT {numero}"
     hoja.append([oferente.get("razon_social", "REDES DEL PACÍFICO LTDA.")])
     hoja.append([f"Cotización N° {numero} · {especialidad}"])
-    hoja.append([f"Obra: {oferente.get('obra', OBRA)}", None, None, oferente.get("validez", "Validez: 30 días")])
+    hoja.append([f"Obra: {oferente.get('obra', OBRA)}", None, None,
+                 oferente.get("validez", "Validez: 30 días")])
     hoja.append([])
     hoja.append(["N°", "Partida", "Und.", "Cant.", "Precio Unit. $", "Valor Total $"])
     hoja.append([None, especialidad.upper()])

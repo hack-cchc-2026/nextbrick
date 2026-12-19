@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import io
 
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from openpyxl import load_workbook
 from pydantic import BaseModel
 
-from nextbrick_estudio.api import crear_servicio_demo
+from nextbrick_estudio import llm
+from nextbrick_estudio.api import crear_router, crear_servicio_demo
 from nextbrick_estudio.condiciones import extraer, leer_condiciones
 from nextbrick_estudio.condiciones_modelo import ExclusionesLLM, ExclusionLLM, interpretar
 from nextbrick_estudio.config import LICITACION_DEMO
@@ -203,16 +205,11 @@ def test_excel_trae_hoja_condiciones(cliente: TestClient) -> None:
 class InterpreteNulo:
     """Hay modelo configurado, pero no sugiere códigos (solo importa que no sea None)."""
 
-    def proponer_codigo(self, linea, catalogo):  # noqa: ANN001, ANN201
+    def proponer_codigo(self, linea, catalogo):
         return None
 
 
-def _subir_con_modelo(uf: ValorUF, monkeypatch, modelo: ModeloFalso) -> dict:  # noqa: ANN001
-    from fastapi import FastAPI
-
-    from nextbrick_estudio import llm
-    from nextbrick_estudio.api import crear_router
-
+def _subir_con_modelo(uf: ValorUF, monkeypatch, modelo: ModeloFalso) -> dict:
     monkeypatch.setattr(llm, "crear_cliente", lambda *a, **k: modelo)
     servicio = crear_servicio_demo(uf=uf)
     app = FastAPI()
@@ -227,7 +224,7 @@ def _subir_con_modelo(uf: ValorUF, monkeypatch, modelo: ModeloFalso) -> dict:  #
                 if o["oferente"] == "Nuevo Oferente")
 
 
-def test_subida_con_modelo_interpreta_la_prosa(uf: ValorUF, monkeypatch) -> None:  # noqa: ANN001
+def test_subida_con_modelo_interpreta_la_prosa(uf: ValorUF, monkeypatch) -> None:
     modelo = ModeloFalso(ExclusionesLLM(exclusiones=[
         ExclusionLLM(frase=0, texto="rotura y reposición de pavimentos", codigo=None)]))
     fila = _subir_con_modelo(uf, monkeypatch, modelo)
@@ -235,7 +232,7 @@ def test_subida_con_modelo_interpreta_la_prosa(uf: ValorUF, monkeypatch) -> None
     assert [e["texto"] for e in fila["exclusiones"]] == ["rotura y reposición de pavimentos"]
 
 
-def test_subida_con_modelo_caido_deja_texto(uf: ValorUF, monkeypatch) -> None:  # noqa: ANN001
+def test_subida_con_modelo_caido_deja_texto(uf: ValorUF, monkeypatch) -> None:
     fila = _subir_con_modelo(uf, monkeypatch, ModeloFalso(falla="timeout"))
     assert fila["interpretado_por"] == "texto"
     assert fila["exclusiones_texto"][0]["texto"].startswith("La rotura y reposición")

@@ -253,11 +253,12 @@ class Herramientas:
                     "retencion_pct": valor(o["retencion_pct"]),
                     "garantia_pct": valor(o["garantia_pct"]), "reajuste": valor(o["reajuste"]),
                     "iva_incluido": valor(o["iva_incluido"]),
-                    "exclusiones": [{"texto": e["texto"], "pide_el_itemizado": e["pide_el_itemizado"],
-                                     "fuente": e["fuente"]} for e in o["exclusiones"]],
+                    "exclusiones": [{"texto": e["texto"], "fuente": e["fuente"],
+                                     "pide_el_itemizado": e["pide_el_itemizado"]}
+                                    for e in o["exclusiones"]],
                     "texto_sin_interpretar": [n["texto"] for n in o["exclusiones_texto"]],
                     "hallazgos": o["hallazgos"]} for o in cuadro["oferentes"]],
-                "fuente": "Notas de cada cotización (celda o página); números leídos por código"}
+                "fuente": "Notas de cada cotización (celda o página); números por código"}
 
     def _h_precio_historico(self, codigo: str, region: str) -> Json:
         recursos = self.servicio.recursos

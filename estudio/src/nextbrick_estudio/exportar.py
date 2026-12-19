@@ -370,8 +370,7 @@ def _fila_condiciones(o: Json) -> list[object]:
     excl = "; ".join(f"{e['texto']}" + (f" (itemizado: {', '.join(e['pide_el_itemizado'])})"
                                         if e["pide_el_itemizado"] else "")
                      for e in o["exclusiones"])
-    fuentes = {f"{x['fuente']['archivo']}" + (f" · {x['fuente']['hoja']}" if x["fuente"].get("hoja")
-                                               else "")
+    fuentes = {" · ".join(str(v) for v in (x["fuente"]["archivo"], x["fuente"].get("hoja")) if v)
                for x in (o.get(k) for k in ("plazo_dias", "validez", "anticipo_pct")) if x}
     return [o["oferente"], _valor(o.get("plazo_dias")), validez.get("dias"),
             validez.get("vence_el"), _valor(o.get("forma_pago")),

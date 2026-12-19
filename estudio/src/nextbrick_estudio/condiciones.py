@@ -30,11 +30,12 @@ DIAS_POR = {"dia": 1, "semana": 7, "mes": 30}
 _NUM = r"(\d{1,4}(?:[.,]\d+)?)"
 _PCT = r"(\d{1,2}(?:[.,]\d+)?)\s*%"
 _UNIDAD_TIEMPO = r"(d[ií]as?|semanas?|mes(?:es)?)"
-PLAZO = re.compile(rf"plazo(?:\s+de\s+(?:ejecuci[oó]n|obra|entrega|los\s+trabajos))?\b[^.;\d]{{0,25}}?"
-                   rf"{_NUM}\s*{_UNIDAD_TIEMPO}", re.I)
-VALIDEZ = re.compile(rf"validez(?:\s+de\s+la\s+(?:oferta|cotizaci[oó]n|propuesta))?\b[^.;\d]{{0,20}}?"
-                     rf"{_NUM}\s*{_UNIDAD_TIEMPO}", re.I)
-VALIDEZ_FECHA = re.compile(r"(?:validez|v[aá]lid[ao])[^.;\d]{0,30}?(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})",
+PLAZO = re.compile(rf"plazo(?:\s+de\s+(?:ejecuci[oó]n|obra|entrega|los\s+trabajos))?\b"
+                   rf"[^.;\d]{{0,25}}?{_NUM}\s*{_UNIDAD_TIEMPO}", re.I)
+VALIDEZ = re.compile(rf"validez(?:\s+de\s+la\s+(?:oferta|cotizaci[oó]n|propuesta))?\b"
+                     rf"[^.;\d]{{0,20}}?{_NUM}\s*{_UNIDAD_TIEMPO}", re.I)
+VALIDEZ_FECHA = re.compile(r"(?:validez|v[aá]lid[ao])[^.;\d]{0,30}?"
+                           r"(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})",
                            re.I)
 ANTICIPO = re.compile(rf"anticipo[^.;%\d]{{0,30}}?{_PCT}|{_PCT}\s*(?:de\s+)?anticipo", re.I)
 SIN_ANTICIPO = re.compile(r"\bsin\s+anticipo|\bno\s+(?:se\s+)?(?:considera|contempla|requiere|"
@@ -45,7 +46,8 @@ GARANTIA = re.compile(rf"(?:boletas?|p[oó]liza)\s+de\s+garant[ií]a[^.;%\d]{{0,
 FORMA_PAGO = re.compile(r"(?:forma|condiciones?|modalidad)\s+de\s+pago\s*[:\-]?\s*([^.;\n]+)", re.I)
 REAJUSTE_NINGUNO = re.compile(r"sin\s+reajuste|no\s+reajustable|precios?\s+fijos?|"
                               r"no\s+(?:se\s+)?reajusta", re.I)
-REAJUSTE = re.compile(r"reajust\w*[^.;]{0,40}?\b(UF|IPC)\b|\b(?:valores|precios)\s+(?:expresados\s+)?"
+REAJUSTE = re.compile(r"reajust\w*[^.;]{0,40}?\b(UF|IPC)\b|"
+                      r"\b(?:valores|precios)\s+(?:expresados\s+)?"
                       r"en\s+(UF)\b|\b(UF|IPC)\b[^.;]{0,20}reajust", re.I)
 IVA_SI = re.compile(r"\biva\s+incluido|\bincluye\s+(?:el\s+)?iva|\bcon\s+iva\b|"
                     r"\bvalores\s+brutos", re.I)
@@ -62,7 +64,8 @@ A_CARGO_DE = re.compile(r"([^.;:\n]{4,120}?)\s+(?:ser[aá]n?|es|son|queda[n]?|co
                         r"(?:de\s+)?(?:por\s+)?(?:cuenta|cargo)\s+del\s+(?:mandante|cliente)", re.I)
 # Prosa que habla de obligaciones del mandante: si ningún patrón la entiende, queda para el modelo.
 PROSA_MANDANTE = re.compile(r"\b(?:mandante|cliente|inspecci[oó]n\s+t[eé]cnica|ito)\b", re.I)
-PROSA_OBLIGACION = re.compile(r"\b(?:deber[aá]n?|ser[aá]n?|proveer[aá]n?|suministr\w+|entregar[aá]n?|"
+PROSA_OBLIGACION = re.compile(r"\b(?:deber[aá]n?|ser[aá]n?|proveer[aá]n?|suministr\w+|"
+                              r"entregar[aá]n?|"
                               r"coordin\w+|responsabilidad|cargo|cuenta|gestion\w+)\b", re.I)
 _SEPARADOR_ITEMS = re.compile(r"\s*(?:,|\bni\b|/|\s-\s)\s*", re.I)
 _PALABRAS_VACIAS = frozenset(
@@ -77,7 +80,8 @@ def _texto_celda(valor: object) -> str | None:
     if not isinstance(valor, str):
         return None
     texto = " ".join(valor.split())
-    return texto if len(texto) >= MIN_LARGO_NOTA and re.search(r"[A-Za-zÁÉÍÓÚáéíóúñÑ]", texto) else None
+    con_letras = re.search(r"[A-Za-zÁÉÍÓÚáéíóúñÑ]", texto)
+    return texto if len(texto) >= MIN_LARGO_NOTA and con_letras else None
 
 
 def notas_de_grillas(archivo: Path, filas_tabla: Iterable[tuple[str | None, int | None]]
