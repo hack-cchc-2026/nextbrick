@@ -6,6 +6,7 @@ Base de referencia con precios unitarios **reales y públicos** para las partida
 
 - `precios_publicos.csv`: 107 filas, 12 códigos NB (9 sanitarios y 3 eléctricos). 103 vienen de tablas MINVU DS27 (8 regiones, 2024 y 2026) y 4 de un presupuesto tipo SUBDERE de 2019. Las eléctricas (26 filas) salen de las mismas tablas DS27.
 - `fuentes/`: copia de los PDF de menos de 2 MB (los más grandes quedan solo como URL en el CSV).
+- `licitaciones/lota-pmu-2026/`: 27 licitaciones reales de materiales de construcción de la Municipalidad de Lota (marzo–abril de 2026, datos abiertos de ChileCompra), con oferta por línea y por oferente. Sirven para probar a Uni, Compi, Billi y Archi con datos reales. Detalle y hallazgos en su `LEEME.md`.
 
 Columnas: `codigo_nb, descripcion_fuente, unidad, precio_clp, precio_uf, fecha, region, fuente_texto, fuente_url, pagina_o_hoja, nota`.
 
