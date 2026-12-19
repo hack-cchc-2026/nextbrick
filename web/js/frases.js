@@ -60,6 +60,13 @@ const sube = h => h.tipo === 'cantidad_alta' || (h.tipo !== 'cantidad_baja' && (
 /* «en 2 de sus 3 contratos contigo» / «en sus 2 contratos contigo» / «en su único contrato contigo» */
 const deSus = (k, n) => n === 1 ? 'en su único contrato contigo' : k === n ? `en sus ${n} contratos contigo` : `en ${k} de sus ${n} contratos contigo`;
 
+/* Precio ofertado contra la mediana de lo pagado: «a más del doble de», «un 12 % más barato que». */
+function cuanto(of, med) {
+  const r = of / med, pct = Math.round(Math.abs(r - 1) * 100);
+  return r >= 3 ? 'a más del triple de' : r >= 2 ? 'a más del doble de'
+    : r > 1 ? `un ${pct} % más caro que` : `un ${pct} % más barato que`;
+}
+
 /* Cada tipo: cómo se titula, se explica y qué botones lleva. */
 const TIPOS = {
   codigo_dudoso(h) {
@@ -121,13 +128,10 @@ const TIPOS = {
   },
 
   precio_fuera_de_rango(h) {
-    const of = h.pu_ofertado ?? h.valor, med = h.pu_historico_mediana ?? h.referencia, r = of / med;
-    const pct = Math.round(Math.abs(r - 1) * 100);
-    const cuanto = r >= 3 ? 'a más del triple de' : r >= 2 ? 'a más del doble de'
-      : r > 1 ? `un ${pct} % más caro que` : `un ${pct} % más barato que`;
+    const of = h.pu_ofertado ?? h.valor, med = h.pu_historico_mediana ?? h.referencia;
     const n = h.contratos_referencia?.length || 0;
     return {
-      titular: `${corto(h)} cobra ${conArticulo(h)} ${cuanto} lo que has pagado`,
+      titular: `${corto(h)} cobra ${conArticulo(h)} ${cuanto(of, med)} lo que has pagado`,
       detalle: n === 1
         ? `En 1 contrato anterior pagaste ${clp(med)} ${porUnidad(h.unidad)}, en UF de hoy. Ofertó ${clp(of)}.`
         : `En ${n} contratos anteriores la mediana fue ${clp(med)} ${porUnidad(h.unidad)}, en UF de hoy. Ofertó ${clp(of)}.`
@@ -233,4 +237,81 @@ export function subida(r, pend) {
       : pend < n ? `Te muestro ${pend === 1 ? 'la que' : 'las que'} no habías revisado.`
       : n === 1 ? 'Te la muestro.' : 'Te las muestro una a una.')
   };
+}
+
+/* ---------- la respuesta del oferente: lo que dice el integrante del hallazgo ---------- */
+
+/* «19 de diciembre», en la hora de Chile. */
+const fecha = iso => iso ? new Date(iso).toLocaleDateString('es-CL', { day: 'numeric', month: 'long', timeZone: 'America/Santiago' }) : '';
+const cifraTxt = (u, cant, pu) => [cant != null ? `${num(cant)} ${unidades(u, cant)}` : '', pu != null ? `${clp(pu)} ${porUnidad(u)}` : '']
+  .filter(Boolean).join(' a ');
+
+/* El formulario de «Llegó la respuesta»: qué pregunta el integrante y cómo se llaman los campos que aplican. */
+export function pideRespuesta(h) {
+  const C = corto(h), u = h.unidad;
+  const ayuda = {
+    cantidad_baja: 'Si corrigió la cantidad, anótala y vuelvo a medir contra los demás.',
+    precio_fuera_de_rango: 'Si corrigió el precio unitario, anótalo y lo vuelvo a comparar con lo que has pagado.',
+    global_sin_desglose: 'Si desglosó el global, anota la cantidad. El precio unitario es opcional: si no viene, reparto el monto del global.',
+    omision: `Si te mandó ${conArticulo(h)}, anota la cantidad y el precio unitario: necesito los dos para sumarla.`,
+    codigo_dudoso: 'Anoto lo que te dijo. La partida la decides tú.'
+  };
+  ayuda.cantidad_alta = ayuda.cantidad_baja;
+  return {
+    titular: `¿Qué te respondió ${C}?`,
+    detalle: (ayuda[h.tipo] || 'Anoto lo que te dijo.') + (h.tipo in ayuda && h.tipo !== 'codigo_dudoso' ? ' Si no corrigió nada, deja las cifras en blanco.' : ''),
+    texto: `Lo que respondió ${C}`,
+    cantidad: esCantidad(h) ? `Cantidad total de ${nombreDe(h)}, en ${unidades(u, 2)}` : `Cantidad, en ${unidades(u, 2)}`,
+    precio: `Precio unitario, en pesos por ${unaUnidad(u)}`
+  };
+}
+
+/* El estado que queda en el hallazgo. k: la consulta (GET …/consultas o la respuesta de «Ya la envié»). */
+export const consultaEnviada = (k, h) => ({
+  titulo: 'Enviada, esperando respuesta',
+  texto: `Le mandaste la consulta a ${corto(h)}${k.enviada_en ? ` el ${fecha(k.enviada_en)}` : ''}. Cuando te responda, cuéntame qué dijo y vuelvo a revisar.`
+});
+
+export function consultaRespondida(k, h) {
+  const u = k.ultima_respuesta || {}, c = u.correccion;
+  const corr = c ? ` Corrigió ${c.cantidad && c.precio ? 'la partida a' : c.cantidad ? 'la cantidad a' : 'el precio unitario a'} ${cifraTxt(h.unidad, c.cantidad?.corregida, c.precio?.corregida)}.` : '';
+  return {
+    titulo: `Respondida${u.recibida_en ? ` el ${fecha(u.recibida_en)}` : ''}`,
+    texto: `${corto(h)} respondió: «${u.resumen || u.texto || ''}».${corr}`
+  };
+}
+
+/* Qué cambió al registrar la respuesta. r: lo que devuelve POST …/consulta/respuesta; h: el hallazgo como estaba.
+   dice: lo que cambió en el hallazgo; ranking: cómo se movió el oferente (o ''); cita: lo que respondió;
+   propuesta: si el modelo leyó la respuesta y el hallazgo sigue, lo que propone (la decisión es de la persona). */
+export function respuestaOferente(r, h) {
+  const u = r.consulta?.ultima_respuesta || {}, c = u.correccion, d = r.hallazgo_despues, C = corto(h);
+  const cant = c?.cantidad?.corregida, pu = c?.precio?.corregida;
+  let dice;
+  if (!c) dice = `Anoté lo que respondió ${C}. No trae una cifra nueva: el hallazgo queda como estaba.`;
+  else if (!d) {
+    const ya = {
+      cantidad_baja: 'ya no cubica menos', cantidad_alta: 'ya no cubica más que los demás',
+      precio_fuera_de_rango: 'ya no se sale de lo que has pagado', omision: `ya cotiza ${conArticulo(h)}`,
+      global_sin_desglose: `ya cotiza ${conArticulo(h)} por ${unaUnidad(h.unidad)}`
+    }[h.tipo] || 'ya no aparece en la revisión';
+    dice = `Con ${cifraTxt(h.unidad, cant, pu)}, ${C} ${ya}. Este hallazgo se cierra.`;
+  } else if (esCantidad(d)) {
+    dice = `Con ${num(d.valor)} ${unidades(d.unidad, d.valor)}, ${C} sigue ${sube(d) ? 'cobrando más' : 'midiendo menos'} que los demás: ellos ven unos ${aprox(d.referencia)}.`;
+  } else if (d.tipo === 'precio_fuera_de_rango') {
+    const of = d.pu_ofertado ?? d.valor;
+    dice = `Sigue fuera de rango: con ${clp(of)} ${porUnidad(d.unidad)}, ${C} cobra ${cuanto(of, d.pu_historico_mediana ?? d.referencia)} lo que has pagado.`;
+  } else dice = `Con la cifra corregida el hallazgo sigue abierto: ${frasesDe(d).titular}`;
+
+  let ranking = '';
+  const a = r.ranking?.antes?.find(o => o.oferente === h.oferente), b = r.ranking?.despues?.find(o => o.oferente === h.oferente);
+  if (a && b) {
+    ranking = a.posicion !== b.posicion
+      ? `${C} pasa de ${a.posicion}.º a ${b.posicion}.º en el ranking con criterio ${r.ranking.preset}.`
+      : `En el ranking con criterio ${r.ranking.preset}, ${C} sigue ${a.posicion}.º.`;
+    if (a.ofertado !== b.ofertado) ranking += ` Su oferta pasa de ${clp(a.ofertado)} a ${clp(b.ofertado)}.`;
+  }
+  const propuesta = d && u.resumen_por === 'modelo' && u.propone_resuelto != null
+    ? `Leyendo su respuesta, creo que ${u.propone_resuelto ? 'lo aclara' : 'no lo aclara'}${u.motivo_propuesta ? `: ${minus(u.motivo_propuesta).replace(/\.$/, '')}` : ''}. Decides tú.` : '';
+  return { dice, ranking, cita: `${C} respondió: «${u.resumen || u.texto || ''}».`, propuesta };
 }

@@ -44,6 +44,24 @@
    POST /licitaciones/{id}/hallazgos/{hid}/consulta  →  borrador, no envía ni cambia nada
      {hallazgo_id, oferente, asunto, cuerpo, generado_por: 'plantilla'|'modelo', cifras_citadas: [..]}
      422 si el tipo no amerita consulta (ficha_proveedor)
+   POST /licitaciones/{id}/hallazgos/{hid}/consulta/enviada {asunto, cuerpo}  →  Consulta con estado 'enviada'
+     la persona la mandó desde su correo (canal 'manual'): NextBrick no le escribe a nadie. 409 si ya tiene respuesta
+   POST /licitaciones/{id}/hallazgos/{hid}/consulta/respuesta {texto, cantidad_corregida?, precio_corregido?, adjunta_partida?}
+     {consulta, hallazgo_antes, hallazgo_despues: Hallazgo | null, nota, ranking: null | {preset, antes, despues}}
+     Con una cifra corregida cambia la línea del oferente y recalcula hallazgos y ranking (antes y despues:
+     [{oferente, posicion, puntaje, ofertado, ajustado}], siempre con el preset 'equilibrado'). hallazgo_despues null:
+     con esa cifra el hallazgo ya no aparece en GET …/hallazgos. Qué cifra acepta cada tipo: cantidad_baja|_alta la
+     cantidad total de la partida; precio_fuera_de_rango el P.U.; global_sin_desglose la cantidad (el P.U. es opcional:
+     si no viene, divide el monto); omision cantidad y P.U. juntos (adjunta_partida: el oferente mandó la partida que
+     faltaba; solo se guarda); codigo_dudoso solo el texto. 409 si no se marcó como enviada, 422 si falta una cifra.
+     enviada y respuesta suman juntas hasta 10 por minuto por IP (429)
+   GET  /licitaciones/{id}/consultas  →  [Consulta]
+     Consulta: {hallazgo_id, oferente, tipo, codigo, partida_nombre, unidad, estado: 'borrador'|'enviada'|'respondida',
+                asunto, cuerpo, enviada_en, canal, respuestas: [Respuesta], ultima_respuesta: Respuesta | null,
+                hallazgo_vigente}   hallazgo_vigente false: la corrección hizo desaparecer el hallazgo
+     Respuesta: {texto, recibida_en, adjunta_partida, resumen, resumen_por: 'texto'|'modelo', propone_resuelto, motivo_propuesta,
+                 correccion: null | {fuente, cantidad, precio}}   cantidad y precio: null | {original, anterior, corregida}
+     El mock guarda en memoria las que se marcan como enviadas; registrar una respuesta necesita la API (recalcula).
    GET  /licitaciones/{id}/ranking?preset=precio|equilibrado|cumplimiento
      {preset, pesos: {criterio: %}, pilares, nota_pilares, sin_datos: [..],
       oferentes: [{oferente, oferente_corto, ofertado, ajustado, puntaje, posicion, posicion_por_precio,
@@ -53,7 +71,8 @@
    GET  /licitaciones/{id}/informe.pdf?criterio=…  →  informe de adjudicación en PDF, para firmar (ranking, hallazgos con
      su decisión y bitácora del agente); también en un <a download>, y tampoco está en el mock (informe() da null)
    POST /licitaciones/{id}/adjudicacion {oferente}  →  {licitacion, oferente, registrada_en}
-   POST /licitaciones/{id}/reiniciar  →  {ok: true}   borra decisiones, adjudicación y sinónimos aprendidos
+   POST /licitaciones/{id}/reiniciar  →  {ok: true}   borra decisiones, adjudicación, sinónimos aprendidos y las consultas
+     enviadas con sus respuestas (y las cifras que corrigieron)
    POST /licitaciones/{id}/cotizaciones  multipart: archivo (xlsx, csv o pdf) y oferente (1 a 80 caracteres)
      {oferente, partidas_leidas, reemplazada, avisos_lectura: [texto], hallazgos_nuevos: [Hallazgo],
       corrida_agente: {…como GET /agente}}
@@ -131,7 +150,7 @@ const cad = (metodo, ruta, cuerpo) => http(metodo, '/api/cad' + ruta, cuerpo);
 /* ---------- mock ---------- */
 
 const cache = {};
-const estado = { decisiones: {}, adjudicacion: {} };
+const estado = { decisiones: {}, adjudicacion: {}, consultas: {} };
 
 async function leer(nombre) {
   if (!cache[nombre]) {
@@ -189,6 +208,27 @@ const mock = {
     if (!c) throw new ErrorApi(`El hallazgo ${hallazgoId} (${h.tipo}) no amerita consulta al oferente.`, 422);
     return c;
   },
+  async consultas(id) {
+    await licitacionMock(id);
+    return Object.values(estado.consultas[id] || {}).map(k => structuredClone(k));
+  },
+  /* Como la API: guarda lo que se mandó (o el borrador) con canal 'manual'. */
+  async marcarConsultaEnviada(id, hallazgoId, asunto, cuerpo) {
+    const c = await mock.consulta(id, hallazgoId);   // 404 y 422 como la API
+    if (estado.consultas[id]?.[hallazgoId]?.estado === 'respondida')
+      throw new ErrorApi('La consulta ya tiene respuesta del oferente: no se reenvía.', 409);
+    const h = (await leer('hallazgos')).find(x => x.id === hallazgoId);
+    const k = { hallazgo_id: h.id, oferente: h.oferente, tipo: h.tipo, codigo: h.codigo, partida_nombre: h.partida_nombre,
+      unidad: h.unidad, estado: 'enviada', asunto: asunto || c.asunto, cuerpo: cuerpo || c.cuerpo,
+      enviada_en: new Date().toISOString().slice(0, 19) + '+00:00', canal: 'manual', respuestas: [], ultima_respuesta: null,
+      hallazgo_vigente: true };
+    (estado.consultas[id] ??= {})[hallazgoId] = k;
+    return structuredClone(k);
+  },
+  async responderConsulta(id) {
+    await licitacionMock(id);
+    throw new ErrorApi('En modo ejemplo no se registran respuestas del oferente: recalcular el hallazgo y el ranking necesita la API.', 404);
+  },
   /* El ranking del mock es el capturado sin decisiones: no recalcula al descartar cantidades. */
   async getRanking(id, preset) {
     await licitacionMock(id);
@@ -212,6 +252,7 @@ const mock = {
     await licitacionMock(id);
     delete estado.decisiones[id];
     delete estado.adjudicacion[id];
+    delete estado.consultas[id];
     return { ok: true };
   },
   cadVit: () => leer('cad/vit'),
@@ -238,6 +279,11 @@ const real = {
   getHallazgos: id => estudio('GET', `/licitaciones/${enc(id)}/hallazgos`),
   decidir: (hallazgoId, decision) => estudio('POST', `/hallazgos/${enc(hallazgoId)}/decision`, { decision }),
   consulta: (id, hallazgoId) => estudio('POST', `/licitaciones/${enc(id)}/hallazgos/${enc(hallazgoId)}/consulta`),
+  consultas: id => estudio('GET', `/licitaciones/${enc(id)}/consultas`),
+  marcarConsultaEnviada: (id, hallazgoId, asunto, cuerpo) =>
+    estudio('POST', `/licitaciones/${enc(id)}/hallazgos/${enc(hallazgoId)}/consulta/enviada`, { asunto, cuerpo }),
+  responderConsulta: (id, hallazgoId, respuesta) =>
+    estudio('POST', `/licitaciones/${enc(id)}/hallazgos/${enc(hallazgoId)}/consulta/respuesta`, respuesta),
   getRanking: (id, preset) => estudio('GET', `/licitaciones/${enc(id)}/ranking?preset=${enc(preset)}`),
   cuadro: (id, criterio) => `/api/estudio/licitaciones/${enc(id)}/cuadro.xlsx?${query({ criterio })}`,
   informe: (id, criterio) => `/api/estudio/licitaciones/${enc(id)}/informe.pdf?${query({ criterio })}`,
@@ -266,6 +312,12 @@ export const getHallazgos = id => fuente.getHallazgos(id);
 /* id de la licitación: la API no lo necesita (el id del hallazgo basta); el mock lo usa para guardar. */
 export const decidir = (hallazgoId, decision, id) => fuente.decidir(hallazgoId, decision, id);
 export const consulta = (id, hallazgoId) => fuente.consulta(id, hallazgoId);
+/* El ciclo de la consulta: en qué va cada una (para pintarlo al volver o al recargar), «Ya la envié» con el asunto y
+   el cuerpo del borrador, y lo que respondió el oferente ({texto, cantidad_corregida?, precio_corregido?,
+   adjunta_partida?}). responderConsulta no existe en modo ejemplo: el mock avisa con un error. */
+export const consultas = id => fuente.consultas(id);
+export const marcarConsultaEnviada = (id, hallazgoId, asunto, cuerpo) => fuente.marcarConsultaEnviada(id, hallazgoId, asunto, cuerpo);
+export const responderConsulta = (id, hallazgoId, respuesta) => fuente.responderConsulta(id, hallazgoId, respuesta);
 export const getRanking = (id, preset) => fuente.getRanking(id, preset);
 /* URL del cuadro comparativo en Excel con ese criterio (para un <a download>); null en modo ejemplo. */
 export const cuadro = (id, criterio) => fuente.cuadro(id, criterio);

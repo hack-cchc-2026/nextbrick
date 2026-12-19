@@ -96,6 +96,17 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--tinta);outlin
 .consulta .acc{margin-top:12px}
 .consulta .acc button{padding:8px 18px;font-size:15px}
 .copiado{font-size:13.5px;color:var(--suave)}
+/* la consulta después del borrador (js/respuesta.js): su estado, «Llegó la respuesta» y lo que cambió */
+.consulta>p{font-size:15px;margin-top:6px;max-width:60ch}
+.consulta .aviso{margin-top:10px}
+.consulta .resp{margin-top:0;font-size:22px}
+.consulta .resp:focus{outline:none}
+.consulta:focus{outline:none}
+.responde{display:grid;gap:14px;margin-top:12px}
+.responde .campo :is(input,textarea){font-size:16px;padding:8px 14px}
+.campo textarea{resize:vertical;min-height:5.5em;line-height:1.4}
+.cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.responde .acc{margin-top:0}
 
 /* carga, y también errores */
 .carga{grid-column:1/-1;display:grid;justify-items:center;gap:26px;text-align:center}
@@ -113,8 +124,8 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--tinta);outlin
 .subir{display:grid;gap:18px;margin-top:22px;max-width:560px}
 .campo{display:grid;gap:6px;min-width:0}
 .campo-e{font-weight:600;font-size:14px}
-.campo input[type=text]{font:inherit;font-size:19px;font-weight:500;color:inherit;width:100%;padding:10px 16px;background:rgba(255,255,255,.7);border:2px solid var(--tinta);border-radius:14px}
-.campo input[type=text]:focus-visible,.soltar input:focus-visible+label{outline:3px solid var(--tinta);outline-offset:3px}
+.campo input[type=text],.campo textarea{font:inherit;font-size:19px;font-weight:500;color:inherit;width:100%;padding:10px 16px;background:rgba(255,255,255,.7);border:2px solid var(--tinta);border-radius:14px}
+.campo input[type=text]:focus-visible,.campo textarea:focus-visible,.soltar input:focus-visible+label{outline:3px solid var(--tinta);outline-offset:3px}
 .soltar{position:relative;min-width:0}
 .soltar input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .soltar label{display:grid;gap:2px;justify-items:start;padding:20px 22px;border:2px dashed var(--tinta);border-radius:18px;background:rgba(255,255,255,.4);cursor:pointer;transition:background-color .15s}
