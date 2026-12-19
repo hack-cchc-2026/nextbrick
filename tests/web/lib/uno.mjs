@@ -12,7 +12,10 @@ try {
   await recorrido(t);
 } catch (e) {
   t.check(false, `el recorrido se cortó: ${e.message}`);
-  if (process.env.VER_PILA) console.log(e.stack);
+  if (process.env.VER_PILA) {
+    console.log(e.stack);
+    try { console.log(`  escena: «${t.h1()}» · ${t.E().textContent.replace(/\s+/g, ' ').slice(0, 400)}`); } catch {}
+  }
 }
 await t.terminar();
 const s = Math.round((Date.now() - t0) / 1000);

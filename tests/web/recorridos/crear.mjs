@@ -155,6 +155,18 @@ export default async function crear(t) {
     // la licitación vacía
     await abrirPagina(u.href);
     const ID = lic.id;
+    // desde #108, sin cotizaciones Uni muestra primero la línea dudosa del itemizado (un hallazgo pendiente); decidida, invita a sumar
+    const hsI = await apiDirecta(`/licitaciones/${ID}/hallazgos`), dudosas = hsI.filter(h => h.estado === 'pendiente');
+    check(dudosas.length === 1 && P.integranteDe(dudosas[0]).id === 'uni', `la API trae la línea dudosa como hallazgo de Uni (${dudosas.length})`);
+    for (const h of dudosas) {
+      await hasta(() => h1() === F.frasesDe(h, hsI).titular, 4000, `línea dudosa: «${F.frasesDe(h, hsI).titular}»`);
+      check(!$('cargaT') && E().querySelector('.lado .nom')?.textContent === 'Uni' && prog() === pendTxt(dudosas.length), `la creada parte en la línea dudosa, con Uni («${h1()}», «${prog()}»)`);
+      check(pedidos.includes(`GET /api/estudio/licitaciones/${ID}/hallazgos`), 'sin cotizaciones pide los hallazgos (las líneas dudosas del itemizado)');
+      boton(F.frasesDe(h, hsI).ok).click();
+      await hasta(() => E().querySelector('.resp'), 3000, 'decidir la línea dudosa');
+    }
+    await hasta(() => h1() === PRIMERA || boton('Seguir →'), 4000, 'tras la línea dudosa');
+    if (h1() !== PRIMERA) boton('Seguir →').click();
     await hasta(() => h1() === PRIMERA, 4000, 'llegada vacía');
     const fila = (await apiDirecta('/licitaciones')).find(l => l.id === ID);
     check(fila?.demo === false && fila.partidas === 13 && fila.n_cotizaciones === 0, 'la lista trae la creada (demo: false)');
@@ -167,7 +179,6 @@ export default async function crear(t) {
     check(prog() === 'Sin cotizaciones todavía' && $('rep').hidden && !$('sumar').hidden, `cabecera: «${prog()}», sin «Repetir la llegada», con «Sumar una cotización»`);
     check(valorDe('licSel') === ID && !!opcion('licSel', ID) && opcionesDe('licSel').at(-1).dataset.valor === CREAR, 'el selector de la cabecera la muestra elegida');
     check(P.CUADRILLA.every(c => muelleBtn(c.id).dataset.e === 'espera' && muelleBtn(c.id).querySelector('.gl').textContent === '0') && muelleBtn('uni').getAttribute('aria-current') === 'true', 'muelle: nadie trabajó, sin contadores, Uni actual');
-    check(!pedidos.some(p => p === `GET /api/estudio/licitaciones/${ID}/hallazgos`), 'sin cotizaciones no pide hallazgos');
     muelleBtn('compi').click(); await espera(30);
     check(h1() === 'Aún no llega ninguna cotización. Cuando llegue, la reviso.' && E().querySelector('.lado .nom').textContent === 'Compi', `Compi sin cotizaciones: «${h1()}»`);
     muelleBtn('dell').click();
@@ -205,7 +216,7 @@ export default async function crear(t) {
     check(prog() === pendTxt(pendApi) && pendApi >= n, `cabecera: «${prog()}» (${n} de la cotización, ${pendApi - n} del itemizado)`);
     if (n) {
       boton(n === 1 ? 'Verla →' : 'Ver la primera →').click();
-      for (const h of hs) {
+      for (const h of hs.filter(x => x.estado === 'pendiente')) {
         await hasta(() => h1() === F.frasesDe(h, hs).titular, 4000, `hallazgo ${h.tipo}`);
         boton(F.frasesDe(h, hs).ok).click();
         await hasta(() => E().querySelector('.resp'), 3000, 'respuesta');

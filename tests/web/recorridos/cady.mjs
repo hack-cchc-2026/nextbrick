@@ -63,8 +63,10 @@ export default async function cady(t) {
     const ctx = [...dice.children].find(x => x.classList.contains('pesos') && antes(h, x) && antes(x, dice.querySelector('.crit')));
     const sinNota = !E().textContent.includes('No pude leer la licitación');
     if (k.ini) {
-      const esperado = [k.ini.licitacion.adjudicacion_frase, primeraOracion(k.ini.relacion.frase), ...(k.ini.avisos || [])].filter(Boolean).join(' ');
-      check(ctx?.textContent === esperado && sinNota, `${etiqueta}: bajo el título, adjudicación y relación («${ctx?.textContent.slice(0, 90)}…»)`);
+      // las frase_corta de /inicio (si la relación no trae la suya, su primera oración); la frase entera va en el panel
+      const esperado = [k.ini.licitacion.adjudicacion_frase, k.ini.relacion.frase_corta ?? primeraOracion(k.ini.relacion.frase),
+        k.ini.proyecto_tipo?.frase_corta, ...(k.ini.avisos || [])].filter(Boolean).join(' ');
+      check(ctx?.textContent === esperado && sinNota, `${etiqueta}: bajo el título, adjudicación, relación y vivienda («${ctx?.textContent.slice(0, 90)}…»)`);
       const m = k.ini.lotes, mm = [...dice.querySelectorAll('.crit ~ p')].find(x => x.textContent === sinRutas(m.mensaje));
       check(!!mm && mm.classList.contains(m.hay_en_region ? 'pesos' : 'aviso') && !mm.textContent.includes('/comparar') && antes(dice.querySelector('.crit'), mm),
         `${etiqueta}: lotes.mensaje bajo el selector, como ${m.hay_en_region ? 'nota' : 'aviso'} y sin rutas de la API («${mm?.textContent.slice(0, 70)}…»)`);
@@ -345,7 +347,9 @@ export default async function cady(t) {
           `creada: /inicio responde (${iniC.licitacion.adjudicacion_frase} ${iniC.lotes.candidatos.length} lotes, lote inicial ${iniC.lotes.lote_inicial})`);
         const eC = errores.length;
         await t.abrirPagina(`${BASE}?licitacion=${encodeURIComponent(nueva.id)}`);
-        await hasta(() => h1().startsWith('Aún no llega ninguna cotización'), 10000, 'creada cargada');
+        // sin cotizaciones parte en la línea dudosa del itemizado (si hay) o en «Súmame la primera»
+        const hsC = await apiDirecta(`/licitaciones/${nueva.id}/hallazgos`), pC = hsC.find(h => h.estado === 'pendiente');
+        await hasta(() => pC ? h1() === F.frasesDe(pC, hsC).titular : h1().startsWith('Aún no llega ninguna cotización'), 10000, 'creada cargada');
         const iC = nInicio(), vC = nVerificar();
         muelleBtn('cady').click(); await espera(300);
         check(h1() === 'Espero la adjudicación para poner la vivienda en el lote.' && nInicio() === iC && nVerificar() === vC,
