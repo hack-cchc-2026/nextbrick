@@ -12,7 +12,6 @@ import * as api from './api.js';
 import { CUADRILLA, integranteDe, svg } from './personajes.js';
 import { frasesDe, PRESETS, presetTxt, pesosTxt, recomendacion, resumen } from './frases.js';
 import * as cad from './cad.js';
-import * as monos3d from './monos3d.js';
 import * as sub from './subir.js';
 import * as resp from './respuesta.js';
 import { evidencia, deDonde } from './evidencia.js';
@@ -1223,105 +1222,27 @@ function pintarLote() {
   if (acad && !K.puente) api.autocadEstado().then(() => { K.puente = true; acad.hidden = false; }).catch(() => {});
 }
 
-/* ---------- la entrada: la llegada de la cuadrilla y un login simple ---------- */
+/* ---------- la sesión de la demo (sin login) ---------- */
 
+const SESION_DEMO = { nombre: 'Demo', empresa: 'NextBrick' };
 const sesion = () => { try { return JSON.parse(localStorage.getItem(SESION)) || null; } catch { return null; } };
 
-/* La cuadrilla llega una y otra vez mientras la persona entra. */
-function animarCuadrilla(raiz) {
-  const ms = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const hace = raiz.querySelector('.en-hace');
-  const monos = CUADRILLA.map(c => raiz.querySelector(`[data-m="${c.id}"]`));
-  /* Los personajes 3D (monos3d.js); si no hay WebGL quedan los dibujos planos. */
-  const vivos3d = {};
-  monos3d.preparar().then(ok => {
-    if (!ok || !raiz.isConnected) return;
-    CUADRILLA.forEach((c, k) => {
-      try { const m = monos3d.montar(monos[k], c.id, { trota: true }); if (m) { vivos3d[c.id] = m; m.estado(estado(monos[k])); } }
-      catch (e) { console.warn(`${c.nombre} sigue en plano en la entrada.`, e); }
-    });
-  }, () => {});
-  const estado = el => el.classList.contains('t') ? 'trabaja' : el.classList.contains('l') ? 'listo' : 'espera';
-  const marcar = (k, e) => {
-    monos[k].classList.remove('t', 'l');
-    if (e !== 'espera') monos[k].classList.add(e === 'trabaja' ? 't' : 'l');
-    vivos3d[CUADRILLA[k].id]?.estado(e);
-  };
-  const destruir3d = () => Object.values(vivos3d).forEach(m => { try { m.destruir(); } catch { /* sigue */ } });
-  if (ms) { CUADRILLA.forEach((c, k) => marcar(k, 'listo')); hace.textContent = 'Cada integrante revisa una parte; tú decides.'; return destruir3d; }
-  let vivo = true, t = [];
-  const esperar = n => new Promise(r => t.push(setTimeout(r, n)));
-  (async () => {
-    while (vivo) {
-      CUADRILLA.forEach((c, k) => marcar(k, 'espera'));
-      hace.textContent = 'Nadie tuvo que pedírselo.';
-      await esperar(900);
-      for (const [k, c] of CUADRILLA.entries()) {
-        if (!vivo) return;
-        marcar(k, 'trabaja');
-        hace.textContent = `${c.nombre}: ${String(c.haciendo || c.rol).toLowerCase()}…`;
-        await esperar(700);
-        marcar(k, 'listo');
-      }
-      hace.textContent = 'Listo. Te esperan las decisiones que solo tú puedes tomar.';
-      await esperar(3200);
-    }
-  })();
-  return () => { vivo = false; t.forEach(clearTimeout); destruir3d(); };
+/* Sin pantalla de entrada: si no hay sesión, se arma una de demo (con el nombre ya guardado, si lo hay) y se entra
+   directo. El nombre va en cada decisión (api.autor). */
+function sesionDemo() {
+  const s = sesion();
+  if (s?.nombre) return s;
+  const nueva = { ...SESION_DEMO, nombre: api.autor() || SESION_DEMO.nombre };
+  try { localStorage.setItem(SESION, JSON.stringify(nueva)); } catch { /* vale mientras dure la visita */ }
+  return nueva;
 }
 
-function entrada(mostrar) {
-  document.body.classList.add('en-intro');
-  const e = document.createElement('section');
-  e.id = 'entrada';
-  e.setAttribute('aria-label', 'Entrar a Brickies');
-  e.innerHTML = `<div class="en-anim" aria-hidden="true">
-      <div class="fila-m">${CUADRILLA.map(c => `<div class="mono" data-m="${c.id}">${svg(c.id)}</div>`).join('')}</div>
-      <h2>Llegó la quinta cotización. Los Brickies partieron solos.</h2>
-      <p class="en-hace">Nadie tuvo que pedírselo.</p>
-    </div>
-    <div class="en-panel">
-      <form class="en-login" novalidate>
-        <p class="en-marca"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true">${$('.top .logo')?.innerHTML || ''}</svg><b>Brickies<span class="por"> by NextBrick</span></b></p>
-        <h1>Entra a tu sesión</h1>
-        <p class="en-sub">Revisa las cotizaciones de tus obras con los Brickies. Tú decides y adjudicas.</p>
-        <label for="enNombre">Tu nombre</label>
-        <input id="enNombre" name="nombre" autocomplete="name" maxlength="${api.MAX_AUTOR}" required value="${esc(api.autor())}">
-        <label for="enEmpresa">Empresa constructora <span>(opcional)</span></label>
-        <input id="enEmpresa" name="empresa" autocomplete="organization" maxlength="60">
-        <p class="en-err" id="enErr" role="alert"></p>
-        <button type="submit" class="en-si">Entrar →</button>
-        <p class="en-nota">Versión de demostración, sin contraseña. Tu nombre queda registrado en cada decisión que tomes.</p>
-      </form>
-    </div>`;
-  document.body.append(e);
-  const parar = animarCuadrilla(e);
-  const f = e.querySelector('form');
-  f.addEventListener('submit', ev => {
-    ev.preventDefault();
-    const nombre = f.nombre.value.trim();
-    if (!nombre) { e.querySelector('#enErr').textContent = 'Escribe tu nombre para entrar.'; f.nombre.focus(); return; }
-    const s = { nombre: api.fijarAutor(nombre), empresa: f.empresa.value.trim().slice(0, 60) };
-    try { localStorage.setItem(SESION, JSON.stringify(s)); } catch { /* vale mientras dure la visita */ }
-    parar();
-    e.classList.add('en-sale');
-    setTimeout(() => { e.remove(); document.body.classList.remove('en-intro'); mostrar(); },
-      matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 350);
-  });
-  e.querySelector('#enNombre').focus();
-}
-
-/* En la portada y la ficha: quién está en la sesión y «Salir». */
+/* En la portada y la ficha: quién está en la sesión. */
 function chipSesion(s) {
   if (!s || $('#inSesion')) return;
   const span = document.createElement('span');
   span.id = 'inSesion';
-  span.innerHTML = `<span>${esc(s.nombre)}${s.empresa ? ` · <span class="in-emp">${esc(s.empresa)}</span>` : ''}</span><button type="button">Salir</button>`;
-  span.querySelector('button').addEventListener('click', () => {
-    try { localStorage.removeItem(SESION); } catch { /* sigue */ }
-    api.fijarAutor('');
-    location.href = urlInicio();
-  });
+  span.innerHTML = `<span>${esc(s.nombre)}${s.empresa ? ` · <span class="in-emp">${esc(s.empresa)}</span>` : ''}</span>`;
   document.querySelector('.top > span:last-child')?.append(span);
 }
 
@@ -1350,9 +1271,9 @@ function iniciar() {
   escucharRevision(v);
   conectarSelectores(v, document.documentElement);
   const mostrar = () => { document.body.classList.add('en-inicio'); chipSesion(sesion()); OBRA ? (PEND ? pintarRevision(OBRA, PEND) : ETAPA === 'recomendacion' ? pintarDell(OBRA) : ETAPA === 'lote' ? pintarCady(OBRA) : pintarFicha(OBRA)) : CREAR ? pintarCrear() : CORREOS ? pintarCorreos() : pintar(); };
-  const s = sesion();
-  if (s?.nombre) { if (api.autor() !== s.nombre) api.fijarAutor(s.nombre); mostrar(); }
-  else entrada(mostrar);
+  const s = sesionDemo();
+  if (api.autor() !== s.nombre) api.fijarAutor(s.nombre);
+  mostrar();
 }
 
 export const enInicio = () => document.body.classList.contains('en-inicio');

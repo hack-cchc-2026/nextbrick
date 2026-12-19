@@ -45,13 +45,12 @@ export function crearEntorno() {
   const ce = console.error;
   console.error = (...a) => { errores.push(a.map(String).join(' ')); };
 
-  /* localStorage y sessionStorage: uno solo por proceso, como el del navegador entre páginas. La sesión de la demo
-     ya está: se entra directo, sin la entrada. */
+  /* localStorage y sessionStorage: uno solo por proceso, como el del navegador entre páginas. Parte sin sesión: la app
+     entra directo con la sesión de demo (no hay login). */
   const almacen = () => { const d = new Map(); return { getItem: k => d.has(String(k)) ? d.get(String(k)) : null,
     setItem: (k, v) => { d.set(String(k), String(v)); }, removeItem: k => { d.delete(String(k)); }, clear: () => d.clear(),
     key: i => [...d.keys()][i] ?? null, get length() { return d.size; } }; };
   const local = almacen(), sesion = almacen();
-  local.setItem('nb.sesion.v1', JSON.stringify({ nombre: 'Prueba', empresa: '' }));
 
   const html = fs.readFileSync(WEB + 'index.html', 'utf8');
   let paginas = 0;

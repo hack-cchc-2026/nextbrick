@@ -17,6 +17,8 @@ export default async function humo(t) {
   await hasta(() => $(`#inicio a[href*="obra=${ID}"]`), 8000, 'Tus obras');
   check(texto('#inicio').includes(lic.obra || lic.nombre), `Tus obras: está «${lic.obra || lic.nombre}»`);
   check(!!$('#inicio a.in-correos[href*="correos=1"]'), 'Tus obras: la entrada a los correos');
+  check(!$('#entrada, .en-login'), 'Tus obras: sin login, se entra directo');
+  check(texto('#inSesion').includes('Demo'), 'Tus obras: la sesión de demo queda a nombre de «Demo»');
   check(!$('#escena, #muelle, #obra, #prog') && !$$('a[href*="licitacion="]').length, 'Tus obras: nada de la vista antigua');
   t.sinNativos('Tus obras');
 
