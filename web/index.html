@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NextBrick</title>
+  <style>
+    body { font-family: Inter, system-ui, sans-serif; background: #F4EFE8; color: #1E2227; margin: 0; padding: 3rem 1.5rem; }
+    main { max-width: 40rem; margin: 0 auto; }
+    h1 { font-family: "JetBrains Mono", monospace; font-weight: 800; }
+    h1 span { color: #C4502F; }
+    pre { background: #1E2227; color: #F4EFE8; padding: 1rem; border-radius: 6px; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Next<span>Brick</span></h1>
+    <p>Página provisoria. El frontend real reemplaza la carpeta <code>web/</code>.</p>
+    <h2>Estado de la API</h2>
+    <pre id="salud">Consultando /api/salud…</pre>
+  </main>
+  <script>
+    const salida = document.getElementById("salud");
+    fetch("/api/salud")
+      .then((r) => {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      })
+      .then((datos) => { salida.textContent = JSON.stringify(datos, null, 2); })
+      .catch((error) => { salida.textContent = "No se pudo consultar la API: " + error.message; });
+  </script>
+</body>
+</html>
