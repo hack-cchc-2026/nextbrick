@@ -1,0 +1,32 @@
+Código;Nombre;Unidad;Especialidad;Sinónimos
+NB-SAN-APO-001;Agua potable fría y caliente (PPR) por departamento;un;sanitarias;Red agua potable PPR fría y caliente (depto)
+NB-SAN-ALC-001;Alcantarillado y ventilaciones (PVC sanitario) por departamento;un;sanitarias;Red alcantarillado y ventilación PVC (depto)
+NB-SAN-ALL-001;Aguas lluvias (bajadas, canaletas, drenes);gl;sanitarias;Evacuación de aguas lluvias
+NB-SAN-GAS-001;Red de gas natural interior y medidores;un;sanitarias;Red gas natural interior + medidores (depto)
+NB-SAN-CAL-011;Calefont ionizado 11 L tiro forzado;un;sanitarias;Calefón ionizado 11 lts tiro forzado
+NB-SAN-BOM-001;Sala de bombas: estanque acumulación + equipo presurizador;gl;sanitarias;Sala de bombas (estanque + presurizador)
+NB-SAN-INC-001;Red húmeda y red seca contra incendio;gl;sanitarias;Redes contra incendio (húmeda y seca)
+NB-SAN-PEL-001;Planta elevadora de aguas servidas subterráneo;gl;sanitarias;Planta elevadora aguas servidas
+NB-ELE-INT-001;Instalación eléctrica interior por departamento (tablero, circuitos, artefactos);un;electricas;Instalación eléctrica interior depto. (tablero + circuitos)
+NB-ELE-SCO-001;Servicios comunes: alumbrado, TDA, tablero general y fuerza;gl;electricas;Servicios comunes (alumbrado, TDA, TG y fuerza)
+NB-ELE-CDE-001;Corrientes débiles: citofonía IP, CCTV, datos y TV;un;electricas;Corrientes débiles por depto. (citofonía, CCTV, datos, TV)
+NB-ELE-EMP-001;Empalme definitivo y medidores (incluye aporte a distribuidora);gl;electricas;Empalme definitivo y medidores
+NB-TER-TAB-001;Tabiquería metalcon/volcometal con yeso-cartón (RH en zonas húmedas);m2;terminaciones;Tabique metalcon con yeso-cartón (RH en húmedos)
+NB-TER-ENL-001;Enlucido de losas y pintura látex cielos;m2;terminaciones;Enlucido y pintura de cielos
+NB-TER-CFA-001;Cielo falso yeso-cartón RH en baños y cocinas;m2;terminaciones;Cielo falso volcanita RH baños y cocinas
+NB-TER-POR-060;Porcelanato 60x60 en zonas húmedas;m2;terminaciones;Porcelanato 60x60 baños y cocinas
+NB-TER-PFL-001;Piso fotolaminado sobre manto acústico en recintos secos;m2;terminaciones;Piso fotolaminado con manto acústico
+NB-TER-POR-001;Porcelanato en pasillos y hall de acceso;m2;terminaciones;Porcelanato pasillos y hall
+NB-TER-CER-001;Revestimiento cerámico muros de baños h=2,0 m;m2;terminaciones;Cerámica muros baños h=2,0 m
+NB-TER-PIN-001;Pintura interior muros (esmalte al agua);m2;terminaciones;Pintura muros interiores esmalte al agua
+NB-TER-FAC-001;Fachada: pasta, imprimante y pintura elastomérica;m2;terminaciones;Fachada pasta + pintura elastomérica
+NB-TER-VEN-001;Ventanas PVC termopanel con quincallería;m2;terminaciones;Ventanas PVC termopanel
+NB-TER-PAC-001;Puerta de acceso departamento (madera sólida, cerradura de seguridad);un;terminaciones;Puerta acceso depto. madera sólida
+NB-TER-PIT-001;Puertas interiores (MDF, marco y quincallería);un;terminaciones;Puertas interiores MDF
+NB-TER-MCO-001;Muebles de cocina (base + mural, cubierta cuarzo);ml;terminaciones;Muebles de cocina base + mural
+NB-TER-CLO-001;Closets en dormitorios;un;terminaciones;Closets dormitorios
+NB-TER-ART-001;Artefactos sanitarios y grifería (set por baño);un;terminaciones;Artefactos sanitarios y grifería
+NB-TER-IMP-001;Impermeabilización de cubierta y terrazas (membrana asfáltica);m2;terminaciones;Impermeabilización cubierta y terrazas
+NB-TER-BAR-001;Barandas metálicas de escaleras y terrazas;ml;terminaciones;Barandas metálicas escaleras y terrazas
+NB-TER-SEN-001;Demarcación y señalética estacionamientos;un;terminaciones;Demarcación y señalética de estacionamientos
+NB-TER-AIS-040;Aislación térmica interior muros perimetrales (EPS 40 mm + yeso-cartón);m2;terminaciones;Aislación térmica EPS 40 mm muros perimetrales
