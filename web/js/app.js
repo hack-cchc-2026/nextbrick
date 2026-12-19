@@ -263,7 +263,7 @@ async function escenaDell(pantalla, nueva) {
       <span class="pt">${esc(o.puntaje)}</span></div>`).join('')}</div>
     <div class="pesos">Pesos: ${esc(pesosTxt(r.pesos))}. Monto mostrado: ajustado por cantidad; tachado, el ofertado.</div>${cuadroHTML(api.cuadro(ID, S.preset), S.preset)}
     ${S.adj
-      ? `<div class="resp">Adjudicado a ${esc(S.adj)}, a tu nombre. ${esc(integrante('billi').nombre)} guarda los precios en UF de hoy y ${esc(integrante('archi').nombre)} registrará aumentos y atrasos al cierre.</div>
+      ? `<div class="resp">Adjudicado a ${esc(S.adj)}, a tu nombre. ${esc(integrante('billi').nombre)} guarda los precios en UF de hoy y ${esc(integrante('archi').nombre)} registrará aumentos y atrasos al cierre.</div>${informeHTML(api.informe(ID, S.preset))}
          <div class="acc"><button class="si" data-accion="cady">Ahora, ¿cabe en el lote? →</button></div>`
       : `<div class="acc">${selector({ id: 'aQuien', etiqueta: 'Oferente a adjudicar', oculta: true, accion: 'oferente',
           opciones: os.map(o => ({ valor: o.oferente, texto: o.oferente })) })}<button class="si" data-accion="adjudicar">Adjudicar</button></div>
@@ -273,6 +273,10 @@ async function escenaDell(pantalla, nueva) {
   vivir();
   muelle();
 }
+
+/* El informe de adjudicación en PDF, una vez adjudicado: lo que firma quien adjudica. Sin URL (modo ejemplo), nada. */
+const informeHTML = url => url
+  ? `<div class="fu"><a href="${esc(url)}" download>Descargar el informe de adjudicación (PDF)</a>, con el ranking, tus decisiones y lo que revisó la cuadrilla, para firmar.</div>` : '';
 
 /* El cuadro comparativo en Excel con el criterio a la vista: lo que se adjunta al adjudicar. Sin URL (modo ejemplo), nada. */
 const cuadroHTML = (url, preset) => url
