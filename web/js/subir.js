@@ -73,12 +73,13 @@ export function leyendo(s, hace) {
     <div class="pesos">Después la cuadrilla vuelve a revisar la licitación con la oferta nueva. Puede tardar más de un minuto.</div></div>`;
 }
 
-/* s.r: la respuesta de la API; s.pend: cuántos de sus hallazgos siguen pendientes; s.primero: el primero de ellos. */
-export function resultado(s) {
+/* s.r: la respuesta de la API; s.pend: cuántos de sus hallazgos siguen pendientes; s.primero: el primero de ellos.
+   extra: HTML antes de las acciones (la entrada a lo que hizo la cuadrilla con la cotización, bitacora.js). */
+export function resultado(s, extra = '') {
   const r = s.r, f = subida(r, s.pend), avisos = r.avisos_lectura || [];
   return `<div class="dice"><div class="cod">Sumé la cotización · ${esc(r.oferente)}</div>
     <h1>${esc(f.titular)}</h1><p>${esc(f.detalle)}</p>
-    ${avisos.length ? `<h2>Al leerla noté</h2><ul class="chq">${avisos.map(a => `<li><p>${esc(a)}</p></li>`).join('')}</ul>` : ''}
+    ${avisos.length ? `<h2>Al leerla noté</h2><ul class="chq">${avisos.map(a => `<li><p>${esc(a)}</p></li>`).join('')}</ul>` : ''}${extra}
     <div class="acc">${s.primero
       ? `<button class="si" data-accion="ver-nuevo">${s.pend === 1 ? 'Verla' : 'Ver la primera'} →</button><button class="saltar" data-accion="salir-subida">Volver a donde estaba</button>`
       : '<button class="si" data-accion="salir-subida">Seguir →</button>'}</div></div>`;

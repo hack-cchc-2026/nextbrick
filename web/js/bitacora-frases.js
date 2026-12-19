@@ -1,9 +1,10 @@
 /* Lo que hizo el agente, contado por cada integrante en primera persona, para los lugares que ya existen:
    el panel «¿De dónde saca esto X?», la frase del hallazgo y el párrafo de Dell (app.js).
    Entra una corrida de GET /licitaciones/{id}/agente (forma en api.js); sale texto plano:
-   quien lo inserte en HTML lo escapa con esc(). Nada de aquí decide: solo cuenta. */
+   quien lo inserte en HTML lo escapa con esc(). Nada de aquí decide: solo cuenta.
+   Al final, lo de la escena «Lo que hice solo» (bitacora.js): la corrida entera por integrante y las revisiones guardadas. */
 
-import { num } from './frases.js';
+import { num, palabra, lista } from './frases.js';
 
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 const de = (pasos, herramienta) => pasos.filter(p => p.herramienta === herramienta);
@@ -99,4 +100,200 @@ export function revisadoTxt(c) {
   if (c?.modo !== 'modelo') return 'Revisado por el agente en modo guion, sin modelo.';
   const quien = [c.proveedor, c.modelo].filter(Boolean).join(' · ');
   return `Revisado por el agente${quien ? ` con ${quien}` : ' con el modelo'}.`;
+}
+
+/* ---------- «Lo que hice solo»: la corrida entera, contada por cada integrante (la escena de bitacora.js) ---------- */
+
+/* «una pregunta», «cinco borradores», «12 líneas». art: el artículo del singular ('una' | 'un'). */
+const cuenta = (n, uno, varios, art = 'una') => n === 1 ? `${art} ${uno}` : `${n <= 10 ? palabra(n) : num(n)} ${varios}`;
+const bien = ps => ps.filter(p => !res(p).error);   // un paso con error no se cuenta: se dice aparte
+const ETIQUETA = { exclusion: 'una exclusión', validez_corta: 'validez corta', anticipo_alto: 'anticipo alto', plazo_mayor: 'plazo mayor' };
+const CANTIDAD = ['cantidad_baja', 'cantidad_alta'];
+/* «Cañería PVC 110 mm» → «cañería PVC 110 mm» dentro de una frase (respeta siglas). */
+const minus = t => t && !/^.[A-ZÁÉÍÓÚÑ]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t || '';
+
+function uniTodo(ps, ctx) {
+  const out = [], leidas = de(ps, 'leer_cotizacion').map(res), lista0 = res(de(ps, 'listar_cotizaciones')[0]);
+  if (leidas.length === 1) {
+    const r = leidas[0], n = r.n_lineas || 0, d = (r.lineas_dudosas || []).length;
+    out.push(`Leí ${plural(n, 'línea', 'líneas')} de ${r.oferente} y ${d ? `reconocí ${num(n - d)}` : n === 1 ? 'la reconocí' : 'las reconocí todas'}.`
+      + ({ true: ' Su total cuadra.', false: ' Su total no cuadra con lo que declara.' }[r.cuadra] ?? ' No trae un total para comparar.'));
+  } else if (leidas.length) {
+    const cuadran = leidas.filter(r => r.cuadra).length, d = leidas.reduce((s, r) => s + (r.lineas_dudosas || []).length, 0);
+    out.push(`Leí las ${palabra(leidas.length)} cotizaciones: ${cuadran === leidas.length ? 'todas cuadran' : `${cuadran} cuadran`} con su total.`
+      + (d ? ` No reconocí ${cuenta(d, 'línea', 'líneas')}.` : ''));
+  } else if (lista0.cotizaciones) out.push(`Miré quién cotizó: ${cuenta(lista0.cotizaciones.length, 'cotización', 'cotizaciones')}.`);
+  const ciclo = lista0.ciclo || {}, faltan = (ciclo.faltan || []).map(f => f.nombre);
+  if (faltan.length) out.push(`Todavía no ${faltan.length === 1 ? 'cotiza' : 'cotizan'} ${lista(faltan)}; ${ciclo.estado === 'vencida' ? 'el plazo ya venció'
+    : ciclo.dias_para_cierre === 0 ? 'la licitación cierra hoy' : ciclo.dias_para_cierre != null ? `la licitación cierra en ${plural(ciclo.dias_para_cierre, 'día', 'días')}` : 'la licitación sigue abierta'}.`);
+  const item = (lista0.itemizado_dudosas || []).filter(x => x.estado === 'pendiente').length;
+  if (item) out.push(`En el itemizado del estudio hay ${cuenta(item, 'línea', 'líneas')} que no reconocí.`);
+  de(ps, 'versiones_cotizacion').map(res).filter(r => r.cambios).forEach(r => {
+    const c = r.cambios, n = ['agregadas', 'quitadas', 'modificadas'].reduce((s, k) => s + (c.resumen?.[k] || 0), 0), pct = c.total?.diferencia_pct;
+    out.push(`${r.oferente} mandó una versión nueva: cambiaron ${cuenta(n, 'partida', 'partidas')}${pct ? ` y el total ${pct > 0 ? 'subió' : 'bajó'} ${num(Math.abs(pct), 1)} %` : ''}.`);
+  });
+  return out;
+}
+
+function compiTodo(ps, ctx) {
+  const rs = de(ps, 'comparar_con_oferentes').map(res);
+  if (!rs.length) return [];
+  /* Las condiciones comerciales (exclusión, validez, anticipo, plazo) vienen en la misma lista, pero las cuenta Dell. */
+  const alertas = rs.flatMap(r => (r.alertas || []).filter(a => !ETIQUETA[a.tipo]).map(a => ({ ...a, oferente: r.oferente })));
+  const hallo = alertas.length ? `encontré ${cuenta(alertas.length, 'diferencia', 'diferencias')}` : 'no encontré diferencias';
+  const otras = (ctx.cotizaciones || 0) - 1;
+  const out = [rs.length === 1
+    ? `Comparé ${rs[0].oferente} con ${otras === 1 ? 'la otra oferta' : otras > 1 ? `las otras ${palabra(otras)} ofertas` : 'las demás ofertas'} y ${hallo}.`
+    : `Comparé las ${palabra(rs.length)} ofertas entre sí y ${hallo}.`];
+  const mayor = alertas.filter(a => CANTIDAD.includes(a.tipo) && Number.isFinite(a.delta_pct))
+    .sort((a, b) => Math.abs(b.delta_pct) - Math.abs(a.delta_pct))[0];
+  if (mayor) out.push(`La más grande: ${rs.length === 1 ? '' : `${mayor.oferente}, `}${minus(mayor.partida)}, ${num(Math.abs(mayor.delta_pct), 0)} % ${mayor.delta_pct < 0 ? 'bajo' : 'sobre'} lo que cotizan los demás.`);
+  return out;
+}
+
+function billiTodo(ps) {
+  const out = [], hs = de(ps, 'precio_historico');
+  if (hs.length) out.push(historico(hs.slice(0, 1))[0] + (hs.length > 1 ? ` Y busqué ${cuenta(hs.length - 1, 'partida más', 'partidas más')}.` : ''));
+  de(ps, 'presupuesto').map(res).forEach(r => {
+    if (r.total_presupuesto_clp == null) return out.push('No hay presupuesto del estudio para comparar las ofertas.');
+    const os = r.oferentes || [], bajo = os.filter(o => o.vs_presupuesto?.diferencia_pct < 0);
+    out.push(`Comparé ${os.length === 1 ? 'la oferta' : `las ${palabra(os.length)} ofertas`} con el presupuesto${r.ficticio ? ' de ejemplo' : ''}: `
+      + (!bajo.length ? `${os.length === 1 ? 'queda' : 'todas quedan'} sobre él.` : bajo.length === 1 ? `solo ${bajo[0].oferente} queda bajo él.` : `${palabra(bajo.length)} quedan bajo él.`)
+      + ((r.alertas_presupuesto || []).length ? ` En ${cuenta(r.alertas_presupuesto.length, 'partida', 'partidas')} el presupuesto se queda corto.` : ''));
+  });
+  return out;
+}
+
+function archiTodo(ps) {
+  const rs = de(ps, 'ficha_proveedor').map(res);
+  if (!rs.length) return [];
+  if (rs.length > 1) return [`Revisé el historial de ${cuenta(rs.length, 'proveedor', 'proveedores', 'un')}.`, ...fichas(ps).slice(1, 3)];
+  const r = rs[0], cs = r.contratos || [], con = cs.filter(c => c.aumento_pct > 0).length, cierre = (r.cierres_reales || [])[0];
+  const out = [r.sin_historia || !cs.length ? `No tengo contratos anteriores con ${r.oferente}.`
+    : `Revisé el historial de ${r.oferente}: ${con ? `${con} de ${cs.length}` : `ninguno de sus ${cs.length}`} contratos terminó con aumento de obra.`];
+  if (cierre) out.push(`El último que cerramos con ellos, ${cierre.obra}, terminó con ${num(cierre.aumento_obra_pct, 1)} % de aumento y ${plural(cierre.atraso_dias || 0, 'día', 'días')} de atraso.`);
+  return out;
+}
+
+function dellTodo(ps, corrida) {
+  const out = [];
+  de(ps, 'condiciones_comerciales').map(res).forEach(r => {
+    const os = r.oferentes || [], con = os.filter(o => (o.hallazgos || []).length);
+    out.push(`Leí las condiciones de ${os.length === 1 ? os[0].oferente : `las ${palabra(os.length)} ofertas`}: `
+      + (con.length ? `${lista(con.map(o => `${lista(o.hallazgos.map(h => ETIQUETA[h.tipo] || h.tipo.replace(/_/g, ' ')))} en ${o.oferente}`))}.` : 'nada fuera de lo normal.'));
+  });
+  de(ps, 'consultas_registradas').map(res).forEach(r => {
+    const cs = r.consultas || [], n = cs.filter(c => c.estado === 'respondida').length;
+    out.push(cs.length ? `Miré las consultas a los oferentes: ${cuenta(cs.length, 'consulta', 'consultas')}, ${n === 1 ? 'una respondida' : `${palabra(n)} respondidas`}.` : 'Todavía no hay consultas a los oferentes.');
+  });
+  de(ps, 'ranking').forEach(p => {
+    const l = lideres(p)[0];
+    if (l) out.push(`Ordené las ofertas con el criterio ${String(res(p).preset).toLowerCase()}: queda primero ${l.oferente}, con ${num(l.puntaje)} puntos.`);
+  });
+  if (corrida.recomendacion && de(ps, 'terminar').length) out.push(corrida.recomendacion);
+  return out;
+}
+
+const TODO = { uni: uniTodo, compi: compiTodo, billi: billiTodo, archi: archiTodo, dell: dellTodo };
+
+/* Lo que hizo cada integrante en la corrida: [{cid, lineas}], en el orden en que entró a trabajar y Dell al final (cierra).
+   Los borradores y las preguntas los cuenta quien los dejó. ctx.cotizaciones: cuántas había (para «las otras cinco»). */
+export function relato(corrida, ctx = {}) {
+  const pasos = corrida?.pasos || [], orden = [...new Set(pasos.map(p => p.personaje))].filter(c => c !== 'cady');
+  const n = res(pasos.find(p => p.herramienta === 'listar_cotizaciones')).cotizaciones?.length ?? ctx.cotizaciones;
+  return [...orden.filter(c => c !== 'dell'), ...orden.filter(c => c === 'dell')].map(cid => {
+    const todos = pasosDe(corrida, cid), ps = bien(todos);
+    const lineas = (TODO[cid]?.(ps, cid === 'dell' ? corrida : { cotizaciones: n }) || []);
+    const borradores = de(ps, 'redactar_consulta').length, preguntas = (corrida.preguntas || []).filter(q => q.personaje === cid);
+    if (borradores) lineas.push(`Dejé ${cuenta(borradores, 'borrador', 'borradores', 'un')} de consulta para el oferente, sin enviar.`);
+    /* La pregunta misma (con archivo, fila y código) va en su hallazgo (preguntaDe): aquí solo se cuenta. */
+    if (preguntas.length) lineas.push(`Te dejé ${preguntas.length === 1 ? 'una pregunta' : `${palabra(preguntas.length)} preguntas`}: ${preguntas.length === 1 ? 'la ves' : 'las ves'} cuando llegues a ${preguntas.length === 1 ? 'ese hallazgo' : 'esos hallazgos'}.`);
+    if (todos.length > ps.length) lineas.push(`${todos.length - ps.length === 1 ? 'Una consulta me falló' : 'Algunas consultas me fallaron'} y seguí con lo demás.`);
+    if (!lineas.length) lineas.push(...todos.map(p => p.pensamiento_corto).filter(Boolean).slice(0, 2));
+    return { cid, lineas };
+  }).filter(x => x.lineas.length);
+}
+
+/* Las herramientas en palabras, en el orden en que se usaron: «la lectura de cada cotización, la comparación…». */
+const HERRAMIENTA = { listar_cotizaciones: 'la lista de quién cotizó', leer_cotizacion: 'la lectura de cada cotización',
+  comparar_con_oferentes: 'la comparación entre ofertas', condiciones_comerciales: 'las condiciones comerciales',
+  precio_historico: 'lo ya pagado', ficha_proveedor: 'el historial de cada proveedor', redactar_consulta: 'los borradores de consulta',
+  consultas_registradas: 'las consultas enviadas', presupuesto: 'el presupuesto del estudio', versiones_cotizacion: 'las versiones de cada cotización',
+  preguntar_a_la_persona: 'las preguntas para ti', ranking: 'el ranking' };
+export function herramientasTxt(corrida) {
+  const usadas = [...new Set((corrida?.pasos || []).map(p => HERRAMIENTA[p.herramienta]).filter(Boolean))];
+  const n = (corrida?.pasos || []).length;
+  return usadas.length ? `Usé ${lista(usadas)}: ${plural(n, 'paso', 'pasos')} en total.` : '';
+}
+
+/* Con o sin modelo de lenguaje, y si se cortó antes de terminar. Sin nombres de proveedor ni de modelo. */
+export function modoTxt(c) {
+  if (!c) return '';
+  if (c.modo === 'modelo') {
+    const corte = { error_modelo: ' El modelo dejó de responder a mitad de camino: esto es lo que alcancé.',
+      max_iteraciones: ' Se me acabaron los turnos antes de cerrar: esto es lo que alcancé.',
+      sin_terminar: ' No alcancé a cerrar la revisión: esto es lo que hice.' }[c.terminado_por] || '';
+    return `Un modelo de lenguaje eligió qué revisar y en qué orden; cada cifra sale de los cálculos de la cuadrilla.${corte}`;
+  }
+  return c.aviso_modelo ? 'El modelo de lenguaje no respondió, así que seguí el orden de siempre, sin él.' : 'Seguí el orden de siempre, sin modelo de lenguaje.';
+}
+
+/* «8 segundos», «menos de un segundo», «1 minuto y 5 segundos»; '' si no se sabe. */
+export function duracionTxt(s) {
+  if (!Number.isFinite(s)) return '';
+  if (s < 1) return 'menos de un segundo';
+  const t = Math.round(s), m = Math.floor(t / 60), r = t % 60;
+  const seg = r === 1 ? 'un segundo' : `${r} segundos`;
+  return !m ? seg : `${m === 1 ? 'un minuto' : `${m} minutos`}${r ? ` y ${seg}` : ''}`;
+}
+
+export const NO_HICE = 'No adjudiqué ni le escribí a nadie: eso lo decides tú.';
+
+/* ---------- las revisiones guardadas: de la auditoría (correr_agente) y las novedades (su resumen) ---------- */
+
+const CORREO = ['ingesta_correo', 'asignar_correo'];
+const cerca = (a, b, s) => Math.abs(new Date(a.fecha) - new Date(b.fecha)) <= s * 1000;
+const oferenteDe = alcance => String(alcance || '').startsWith('cotizacion:') ? String(alcance).slice(11) : null;
+
+/* Qué gatilló la corrida e (un correr_agente): {por: 'web' | 'correo' | 'persona' | null, oferente, autor}. La subida desde la
+   web deja su evento justo antes; el correo deja el suyo cerca y la corrida queda a nombre de «correo». */
+function gatillo(e, eventos, i) {
+  const d = e.despues || {}, of = oferenteDe(d.alcance);
+  if (e.autor === 'correo') {
+    const c = eventos.find(x => CORREO.includes(x.accion) && x.despues?.estado === 'procesado' && cerca(x, e, 120));
+    return { por: 'correo', oferente: c?.despues?.oferente || of, autor: null };
+  }
+  const p = eventos[i - 1];
+  if (p?.accion === 'subir_cotizacion' && p.autor === e.autor && cerca(p, e, 120)) return { por: 'web', oferente: p.objetivo || of, autor: e.autor };
+  return of ? { por: null, oferente: of, autor: null } : { por: 'persona', oferente: null, autor: e.autor };
+}
+
+/* Las revisiones, de la más reciente a la más antigua: [{id, fecha, modo, gatillo, resumen, ultima}].
+   d: {ultima, eventos, novedades} de api.bitacora (eventos y novedades pueden ser null si no se pudieron leer). */
+export function revisiones(d) {
+  const eventos = d?.eventos || [], resumen = new Map((d?.novedades || []).filter(n => n.tipo === 'corrida_agente' && n.enlace?.corrida_id)
+    .map(n => [n.enlace.corrida_id, n.detalle || '']));
+  const out = eventos.map((e, i) => e.accion !== 'correr_agente' ? null : { id: e.despues?.corrida_id || e.objetivo, fecha: e.fecha,
+    modo: e.despues?.modo || null, gatillo: gatillo(e, eventos, i), resumen: resumen.get(e.despues?.corrida_id || e.objetivo) || '' }).filter(Boolean);
+  const u = d?.ultima;
+  if (u && !out.some(r => r.id === u.corrida_id))
+    out.push({ id: u.corrida_id, fecha: u.creada_en, modo: u.modo, gatillo: { por: null, oferente: oferenteDe(u.alcance), autor: null }, resumen: u.resumen || '' });
+  return out.map(r => ({ ...r, ultima: !!u && r.id === u.corrida_id, resumen: r.resumen || (u && r.id === u.corrida_id ? u.resumen || '' : '') }))
+    .sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+}
+
+/* Qué la gatilló, en una frase: «Llegó la cotización de Montajes Quebrada Verde por la web.» yo: el nombre de quien mira. */
+export function gatilloTxt(g, yo = '') {
+  if (!g) return 'Revisé toda la licitación.';
+  if (g.por === 'correo') return g.oferente ? `Llegó por correo la cotización de ${g.oferente}.` : 'Llegó una cotización por correo.';
+  if (g.oferente) return `Llegó la cotización de ${g.oferente}${g.por === 'web' ? ' por la web' : ''}.`;
+  if (g.por === 'persona') return !g.autor || g.autor === 'sin nombre' ? 'Alguien pidió que revisara toda la licitación de nuevo.'
+    : g.autor === yo ? 'Me pediste que revisara toda la licitación de nuevo.' : `${g.autor} pidió que revisara toda la licitación de nuevo.`;
+  return 'Revisé toda la licitación.';
+}
+
+/* Quién la subió, si se sabe: «La subiste tú.», «La subió Nico.»; '' si no. */
+export function quienSubioTxt(g, yo = '') {
+  if (g?.por !== 'web' || !g.autor || g.autor === 'sin nombre') return '';
+  return g.autor === yo ? 'La subiste tú.' : `La subió ${g.autor}.`;
 }

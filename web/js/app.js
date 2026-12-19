@@ -17,6 +17,7 @@ import * as inv from './invitados.js';
 import { selector, conectar as conectarSelectores } from './selector.js';
 import * as monos from './monos3d.js';
 import { loQueHice, preguntaDe, recomendacionDe, revisadoTxt } from './bitacora-frases.js';
+import * as bit from './bitacora.js';
 
 const ID = new URLSearchParams(location.search).get('licitacion') || 'mirador-sanitarias';
 const AVANCE_MS = 1500, AVANCE_APRENDI_MS = 2600;
@@ -69,6 +70,8 @@ const S = {
                      //   error, ocupado: lo que se está guardando, aviso: {donde, texto}, hecho, borrador: el recordatorio
                      //   {iid, estado, datos, error}, quitar: id en segundo paso, invitar: {nombre, contacto, error},
                      //   plazo: {fecha, error}}
+  bitacora: null,    // «Lo que hice solo» (Dell): {volver, sigue, corrida: id elegido (null: la última), estado: cargando | listo |
+                     //   error, datos: api.bitacora(), error, pide}; null hasta que se abre
   temp: null, timers: []
 };
 
@@ -149,6 +152,7 @@ function comoExtra(c) {
   if (c.id === 'uni') return `<div id="aprendi">${reg.aprendidos(S.sinonimos, S.hallazgos, api.autor())}</div>`
     + (S.listo ? inv.panel(S.lic, S.vista === 'invitados') : '');
   if (c.id === 'cady') return cad.deLaLicitacion(S.cady);
+  if (c.id === 'dell') return S.listo && S.vista !== 'bitacora' ? bit.panel() : '';
   if (c.id === 'archi') return `<div><b>Lo que quedó registrado</b>Anoto quién decidió qué y cuándo. <button data-accion="registro">Ver quién decidió qué</button></div>`
     + (S.adj ? `<div><b>Cuando termine la obra</b>Anoto cómo terminó con ${esc(quienCierra().corto)}: lo que se pagó, los aumentos y los atrasos. <button data-accion="cierre">Cerrar el contrato</button></div>` : '');
   return '';
@@ -199,6 +203,7 @@ function actual() {
   if (S.vista === 'historico') return hi.QUIEN[S.historico?.tipo] || null;
   if (S.vista === 'dell' || S.vista === 'cady') return S.vista;
   if (S.vista === 'novedades') return S.novedades?.quien || 'uni';
+  if (S.vista === 'bitacora') return 'dell';
   if (typeof S.vista === 'string' && S.vista.startsWith('vacio:')) return S.vista.slice(6);
   const h = porId(S.vista) || (S.consulta?.hid === S.vista ? S.consulta.antes : null);   // o el que se cerró con la respuesta
   return h ? integranteDe(h)?.id : null;
@@ -246,6 +251,7 @@ function ir(v) {
   if (v === 'cierre') return escenaCierre(nueva);
   if (v === 'novedades') return escenaNovedades(nueva);
   if (v === 'invitados') return escenaInvitados(nueva);
+  if (v === 'bitacora') return escenaBitacora(nueva);
   if (typeof v === 'string' && v.startsWith('vacio:')) return escenaVacia(integrante(v.slice(6)), nueva);
   const h = porId(v);
   if (!h) return ir(siguiente(null));
@@ -592,6 +598,73 @@ async function olvidar(sid) {
   E.querySelector('[data-accion=como]')?.focus();
 }
 
+/* ---------- lo que hice solo (Dell): la revisión que hizo la cuadrilla sin que nadie se lo pidiera ---------- */
+
+const ctxBitacora = () => ({ ultima: S.corrida, yo: api.autor(), retrato: retratoHTML, cotizaciones: S.lic?.n_cotizaciones, mock: api.MOCK });
+
+/* Desde el panel de Dell (la última), una novedad de revisión (la suya) o el resultado de una subida (la que acaba de
+   correr). Desde una novedad o una subida, «Seguir →» lleva a donde iba la persona (el destino de las novedades o el
+   primer hallazgo nuevo). Dentro de la escena, Reintentar vuelve a leer las notas sin perder a dónde se vuelve. */
+function abrirBitacora(corrida = null) {
+  if (!S.listo || subiendo()) return;
+  const k = S.bitacora;
+  if (S.vista === 'bitacora' && k) {
+    Object.assign(k, { corrida: corrida ?? k.corrida, estado: 'cargando', datos: null, error: null });
+    ir('bitacora');
+    return enfocarTitulo();
+  }
+  let volver = S.vista, sigue = false;
+  if (S.vista === 'novedades') { volver = S.novedades?.destino ?? null; sigue = true; }
+  if (S.vista === 'subir' && S.subir?.estado === 'listo') {
+    volver = S.subir.primero ?? S.subir.volver;
+    sigue = !!S.subir.primero;
+    if (sigue) S.nuevos = S.subir.nuevos;
+  }
+  S.bitacora = { volver, sigue, corrida, estado: 'cargando', datos: null, error: null, pide: false };
+  ir('bitacora');
+  enfocarTitulo();
+}
+
+/* Se pinta de inmediato con la corrida que ya tiene la app; las notas (la última al día, la auditoría y las novedades)
+   llegan después y solo se vuelve a pintar lo de adentro. */
+async function escenaBitacora(nueva) {
+  const k = S.bitacora;
+  if (!k) return ir(siguiente(null));
+  const c = integrante('dell');
+  fondo(c);
+  E.innerHTML = ladoHTML(c) + bit.escena(k, ctxBitacora());
+  if (nueva) arriba();
+  vivir();
+  muelle();
+  if (k.estado !== 'cargando' || k.pide) return;
+  k.pide = true;
+  let d = null, fallo = null;
+  try { d = await api.bitacora(ID); } catch (e) { fallo = e; console.error(e); }
+  k.pide = false;
+  if (S.bitacora !== k) return;
+  if (d?.ultima) S.corrida = d.ultima;
+  Object.assign(k, fallo ? { estado: 'error', error: fallo } : { estado: 'listo', datos: d });
+  pintarBitacora();
+}
+
+function pintarBitacora() {
+  const el = $('bDice');
+  if (!el || S.vista !== 'bitacora') return;
+  const foco = el.contains(document.activeElement) && document.activeElement.tagName === 'H1';
+  el.innerHTML = bit.cuerpo(S.bitacora, ctxBitacora());
+  if (foco) enfocarTitulo();
+}
+
+E.addEventListener('click', e => {
+  const b = e.target.closest('[data-accion]');
+  if (!b || b.disabled) return;
+  switch (b.dataset.accion) {
+    case 'bitacora': abrirBitacora(b.dataset.corrida || null); break;
+    case 'bitacora-ver': if (S.bitacora) { S.bitacora.corrida = b.dataset.corrida; pintarBitacora(); arriba(); enfocarTitulo(); } break;
+    case 'salir-bitacora': ir(S.bitacora?.volver ?? siguiente(null)); if (S.vista !== 'dell' && S.vista !== 'cady') enfocarTitulo(); break;
+  }
+});
+
 /* ---------- cierre del contrato (Archi) ---------- */
 
 /* El adjudicado: su nombre, cómo lo nombra la cuadrilla y el monto adjudicado (el neto que ofertó). */
@@ -682,7 +755,7 @@ function escenaSubir(nueva) {
   const c = integrante('uni');
   fondo(c);
   const dice = s.estado === 'enviando' ? sub.leyendo(s, haciendo(s.frase))
-    : s.estado === 'listo' ? sub.resultado(s) : sub.formulario(s);
+    : s.estado === 'listo' ? sub.resultado(s, s.r?.corrida_agente ? bit.enlace() : '') : sub.formulario(s);
   E.innerHTML = ladoHTML(c, 'subir', s.estado === 'enviando' ? 'trabaja' : s.estado === 'listo' ? 'listo' : 'espera') + dice;
   if (nueva) arriba();
   vivir();
@@ -1462,6 +1535,7 @@ async function llegada({ reiniciar = false } = {}) {
   clearTimeout(S.temp); limpiarTimers(); soltarSubida(); soltarCreacion(); S.historico = null;
   soltarAcad();
   Object.assign(S, { lic: null, hallazgos: [], listo: false, vista: 'carga', preset: 'equilibrado', adj: null, estados: {}, consulta: null, consultas: {}, nuevos: null, cady: cady0(), registro: null, sinonimos: null, borrar: null, cierre: null });
+  S.bitacora = null;
   escenaCarga();
   muelle();
   if (reiniciar) {
