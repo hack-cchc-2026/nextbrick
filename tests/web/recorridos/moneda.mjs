@@ -70,8 +70,9 @@ export default async function moneda(t) {
   const cotF = (await apiDirecta(`/licitaciones/${AM}`)).cotizaciones.find(c => c.oferente === hF.oferente);
   check(cotF.iva_original === 'neto' && cotF.normalizacion_manual === true, 'la API la corrigió (a mano)');
   const sigueF = (await apiDirecta(`/licitaciones/${AM}/hallazgos`)).some(h => h.id === hF.id);
-  check($('normOk').textContent === F.normalizadaTxt(cotF, netoAntes) && t.w.document.activeElement === $('normOk'), `resultado: «${$('normOk').textContent}»`);
-  check(sigueF === false && !$('acciones') && !!boton('Seguir →') && h1() === F.frasesDe(hF, hsAM).titular, 'el hallazgo desapareció: queda como estaba, sin decisiones, con «Seguir →»');
+  const cierreF = F.normalizadaCierre(hF.oferente_corto || hF.oferente, cotF, netoAntes);
+  check($('normOk').textContent === cierreF.listo && t.w.document.activeElement === $('normOk'), `resultado: «${$('normOk').textContent}»`);
+  check(sigueF === false && !$('acciones') && !!boton('Seguir →') && h1() === cierreF.titular && E().querySelector('.dice > p').textContent === cierreF.detalle, `el hallazgo desapareció: dice lo que quedó («${h1()}»), sin decisiones, con «Seguir →»`);
   check(muelleBtn('uni').getAttribute('aria-current') === 'true', 'el muelle sigue marcando a Uni');
   boton('Seguir →').click(); await espera(30);
   check(!E().querySelector('#normOk'), '«Seguir →» deja la escena');
