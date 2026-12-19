@@ -12,7 +12,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
-from nextbrick_estudio import invitados, precios_publicos, respuesta_oferente
+from nextbrick_estudio import invitados, precios_publicos, respuesta_oferente, versiones
 from nextbrick_estudio.consultas import RedactorLLM, SinConsulta
 from nextbrick_estudio.historicos import precio_uf
 from nextbrick_estudio.servicio import NoEncontrado, Servicio
@@ -22,15 +22,18 @@ Json = dict[str, Any]
 PERSONAJE_DE_TIPO = {
     "codigo_dudoso": "uni", "cantidad_baja": "compi", "cantidad_alta": "compi",
     "omision": "compi", "global_sin_desglose": "compi", "precio_fuera_de_rango": "billi",
-    "ficha_proveedor": "archi",
+    "ficha_proveedor": "archi", "exclusion": "compi", "validez_corta": "dell",
+    "anticipo_alto": "dell", "plazo_mayor": "dell",
 }
 PERSONAJE_FIJO = {
     "listar_cotizaciones": "uni", "leer_cotizacion": "uni", "comparar_con_oferentes": "compi",
     "precio_historico": "billi", "ficha_proveedor": "archi", "ranking": "dell", "terminar": "dell",
-    "consultas_registradas": "dell", "presupuesto": "billi",
+    "consultas_registradas": "dell", "presupuesto": "billi", "condiciones_comerciales": "dell",
+    "versiones_cotizacion": "uni",
 }
 PROHIBIDAS = ("confirmar", "descartar", "adjudicar", "decidir", "aprobar", "enviar")
 MAX_FUENTES = 3
+MAX_PARTIDAS_DIFF = 10
 
 
 MAX_CONSULTAS_FOCO = 1
@@ -67,6 +70,10 @@ ESPECIFICACIONES: tuple[Json, ...] = (
           "si cuadra con su total declarado y líneas dudosas (paso 03).", {**LIC, **OF}),
     _spec("comparar_con_oferentes", "Alertas del paso 04 (cantidades, omisiones, globales, "
           "precios) de ese oferente contra los demás.", {**LIC, **OF}),
+    _spec("condiciones_comerciales", "Condiciones comerciales de cada oferente leídas de sus "
+          "notas (plazo, validez, anticipo, retención, boleta de garantía, reajuste, IVA, "
+          "exclusiones) y sus hallazgos (exclusión, validez corta, anticipo alto, plazo mayor). "
+          "Solo lectura.", LIC),
     _spec("precio_historico", "Mediana en UF de lo que la empresa ya pagó por un código NB en "
           "una región, y la referencia pública MINVU/SERVIU si existe.",
           {"codigo": _texto("codigo", "Código NB, p. ej. NB-RSE-ACE-100"),
@@ -81,6 +88,10 @@ ESPECIFICACIONES: tuple[Json, ...] = (
     _spec("presupuesto", "Cada oferta contra el presupuesto del estudio: total presupuestado, "
           "diferencia del monto ofertado y ajustado por oferente ($ y %) y partidas donde todos "
           "se pasan (presupuesto bajo). Dice si el presupuesto es ficticio. Solo lectura.", LIC),
+    _spec("versiones_cotizacion", "Versiones de la cotización de un oferente (v1, v2...: "
+          "cotizaciones corregidas o de una ronda de mejor oferta) y qué cambió en la vigente "
+          "contra la anterior, por código: cantidades, precios, partidas agregadas o quitadas, "
+          "total y hallazgos resueltos o nuevos. Solo lectura.", {**LIC, **OF}),
     _spec("preguntar_a_la_persona", "Deja una pregunta pendiente para la persona sobre un "
           "hallazgo. No bloquea: sigue trabajando.",
           {**LIC, **HID, "pregunta": _texto("pregunta", "La pregunta, breve y concreta")}),
@@ -127,7 +138,8 @@ class Herramientas:
         try:
             self._validar_foco(nombre, args)
             return funcion(**args)
-        except (ErrorHerramienta, NoEncontrado, SinConsulta, TypeError, KeyError) as e:
+        except (ErrorHerramienta, NoEncontrado, SinConsulta, TypeError, KeyError,
+                versiones.VersionNoEncontrada) as e:
             return {"error": str(e).strip("'") or type(e).__name__}
 
     def _validar_foco(self, nombre: str, args: Json) -> None:
@@ -200,7 +212,9 @@ class Herramientas:
         return {"licitacion": r.licitacion.id, "obra": r.licitacion.obra,
                 "region": r.licitacion.region, "cotizaciones": [
                     {"oferente": c.oferente, "corto": c.recepcion.corto,
-                     "neto_ofertado_clp": c.neto_ofertado, "archivo": c.recepcion.archivo}
+                     "neto_ofertado_clp": c.neto_ofertado, "archivo": c.recepcion.archivo,
+                     "version": versiones.numero_vigente(self.servicio, licitacion_id,
+                                                         c.oferente)}
                     for c in r.cotizaciones],
                 "ciclo": invitados.resumen_agente(self.servicio, licitacion_id)}
 
@@ -211,7 +225,8 @@ class Herramientas:
         cuadra = None if not dec else abs(cot.neto_ofertado - dec) / dec * 100 <= tol
         dudosas = [{"hallazgo_id": h["id"], "texto_original": h.get("texto_original"),
                     "codigo_sugerido": h.get("codigo"), "confianza": h.get("confianza"),
-                    "cantidad": h.get("valor"), "unidad": h.get("unidad"), "fuente": _fuente(h)}
+                    "cantidad": h.get("valor"), "unidad": h.get("unidad"), "fuente": _fuente(h),
+                    "estado": h["estado"]}
                    for h in self._hallazgos(licitacion_id)
                    if h["tipo"] == "codigo_dudoso" and h["oferente"] == cot.oferente]
         return {"oferente": cot.oferente, "archivo": cot.recepcion.archivo,
@@ -231,6 +246,29 @@ class Herramientas:
         return {"oferente": cot.oferente, "n_alertas": len(alertas), "alertas": alertas,
                 "fuente": "Paso 04: cantidades contra la mediana de los demás oferentes y "
                           "precios contra lo ya pagado"}
+
+    def _h_condiciones_comerciales(self, licitacion_id: str) -> Json:
+        cuadro = self.servicio.condiciones(licitacion_id)
+
+        def valor(d: Json | None) -> Any:
+            return d["valor"] if d else None
+
+        return {"licitacion": cuadro["licitacion"],
+                "plazo_estudio_dias": cuadro["plazo_estudio_dias"],
+                "adjudicacion_probable": cuadro["adjudicacion_probable"],
+                "oferentes": [{
+                    "oferente": o["oferente"], "plazo_dias": valor(o["plazo_dias"]),
+                    "validez": o["validez"] and {k: o["validez"][k] for k in ("dias", "vence_el")},
+                    "anticipo_pct": valor(o["anticipo_pct"]),
+                    "retencion_pct": valor(o["retencion_pct"]),
+                    "garantia_pct": valor(o["garantia_pct"]), "reajuste": valor(o["reajuste"]),
+                    "iva_incluido": valor(o["iva_incluido"]),
+                    "exclusiones": [{"texto": e["texto"], "fuente": e["fuente"],
+                                     "pide_el_itemizado": e["pide_el_itemizado"]}
+                                    for e in o["exclusiones"]],
+                    "texto_sin_interpretar": [n["texto"] for n in o["exclusiones_texto"]],
+                    "hallazgos": o["hallazgos"]} for o in cuadro["oferentes"]],
+                "fuente": "Notas de cada cotización (celda o página); números por código"}
 
     def _h_precio_historico(self, codigo: str, region: str) -> Json:
         recursos = self.servicio.recursos
@@ -299,6 +337,27 @@ class Herramientas:
                 "notas": d["notas"],
                 "fuente": "Presupuesto del estudio (P.U. estimado × cantidad del itemizado)"}
 
+    def _h_versiones_cotizacion(self, licitacion_id: str, oferente: str) -> Json:
+        cot = self._cotizacion(licitacion_id, oferente)
+        lista = versiones.listar(self.servicio, licitacion_id, cot.oferente)
+        salida = {"oferente": lista["oferente"], "vigente": lista["vigente"], "versiones": [
+            {k: v[k] for k in ("numero", "origen", "ronda", "creado_en", "neto_ofertado")}
+            for v in lista["versiones"]], "cambios": None}
+        if len(lista["versiones"]) < 2 or lista["vigente"] == lista["versiones"][0]["numero"]:
+            return salida
+        d = versiones.diff(self.servicio, licitacion_id, cot.oferente)
+        partidas = [{k: f[k] for k in ("codigo", "partida", "descripcion", "cambio",
+                                       "cantidad_de", "cantidad_a", "pu_de", "pu_a",
+                                       "diferencia_total_clp")}
+                    for f in d["partidas"][:MAX_PARTIDAS_DIFF]]
+        return {**salida, "cambios": {
+            "de": d["de"]["numero"], "a": d["a"]["numero"], "total": d["total"],
+            "resumen": d["resumen"], "partidas": partidas,
+            "hallazgos_resueltos": [h["tipo"] + ":" + (h["codigo"] or "")
+                                    for h in d["hallazgos"]["resueltos"]],
+            "hallazgos_nuevos": [h["tipo"] + ":" + (h["codigo"] or "")
+                                 for h in d["hallazgos"]["aparecidos"]]}}
+
     def _h_preguntar_a_la_persona(self, licitacion_id: str, hallazgo_id: str,
                                   pregunta: str) -> Json:
         h = self._hallazgo(licitacion_id, hallazgo_id)
@@ -364,6 +423,9 @@ def resumir(nombre: str, resultado: Json) -> str:
     if nombre == "comparar_con_oferentes":
         tipos = ", ".join(sorted({a["tipo"] for a in r["alertas"]})) or "sin alertas"
         return f"{r['oferente']}: {r['n_alertas']} alertas ({tipos})"
+    if nombre == "condiciones_comerciales":
+        n = sum(len(o["hallazgos"]) for o in r["oferentes"])
+        return f"Condiciones de {len(r['oferentes'])} oferentes: {n} hallazgos de condiciones"
     if nombre == "precio_historico":
         med = r["mediana_uf"]
         hist = f"mediana {med} UF/{r['unidad']}" if med is not None else "historia insuficiente"
@@ -378,6 +440,14 @@ def resumir(nombre: str, resultado: Json) -> str:
     if nombre == "consultas_registradas":
         respondidas = sum(1 for c in r["consultas"] if c["estado"] == "respondida")
         return f"{len(r['consultas'])} consultas registradas, {respondidas} respondidas"
+    if nombre == "versiones_cotizacion":
+        c = r["cambios"]
+        if c is None:
+            return f"{r['oferente']}: {len(r['versiones'])} versión(es), vigente v{r['vigente']}"
+        pct = c["total"]["diferencia_pct"]
+        return (f"{r['oferente']}: v{c['a']} vs v{c['de']}, "
+                f"{sum(c['resumen'][k] for k in ('agregadas', 'quitadas', 'modificadas'))} "
+                f"partidas cambiaron, total {'+' if (pct or 0) > 0 else ''}{pct}%")
     if nombre == "preguntar_a_la_persona":
         return "Pregunta registrada para la persona"
     if nombre == "presupuesto":

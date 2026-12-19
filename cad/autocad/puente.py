@@ -14,6 +14,7 @@ Acciones:
   verificar  la huella y el lote tal como están dibujados → se verifican y se redibuja todo
   leer       solo lee la huella y el lote (para un agente); no cambia el dibujo
   demo       una escena de NBDEMO, la demo guiada (ver demo.py)
+  mover      NBMUEVE: mueve la casa dibujada (en los términos del lote), la verifica y redibuja (ver mover.py)
 
 Otros archivos de la carpeta: `puente.txt` (latido: la hora, cada segundo), `catalogo.lsp`
 (VIT y lotes para las listas de NBVIT y NBLOTE), `ultimo.json` (el último resultado, para el MCP),
@@ -57,7 +58,7 @@ import vivo as V  # noqa: E402
 
 REGIMENES = ("general", "art_6_2_9")
 OTRO = {"general": "art_6_2_9", "art_6_2_9": "general"}
-ACCIONES = ("dibujar", "mejor", "verificar", "leer", "demo")
+ACCIONES = ("dibujar", "mejor", "verificar", "leer", "demo", "mover")
 CADUCA_PEDIDO_S = 60  # nextbrick.lsp deja de esperar a los 15 s: un pedido más viejo ya no lo espera nadie
 CADUCA_RESPUESTA_S = 300
 LATIDO_ESCUCHA_S = 4.0  # NBESCUCHA escribe escucha.txt cada segundo: más viejo que esto, ya no escucha
@@ -255,6 +256,8 @@ class Puente:
     def _resumen_app(self, info: dict[str, Any]) -> dict[str, Any]:
         out = {k: info.get(k) for k in ("vit", "lote", "regimen", "veredicto", "veredicto_txt", "no_cumple", "hora")}
         out["hora"] = out["hora"] or time.strftime("%Y-%m-%dT%H:%M:%S")
+        if info.get("linea"):  # NBMUEVE / POST /autocad/mover: la línea que mostró AutoCAD
+            out["linea"] = info["linea"]
         return out
 
     def _anotar_pedido_app(self, r: "Respuesta") -> None:
@@ -543,6 +546,11 @@ class Puente:
 
         return D.atender(self, pedido)
 
+    def _mover(self, pedido: dict[str, Any], regimen: str) -> Respuesta:
+        import mover as M  # junto a este archivo
+
+        return M.atender(self, pedido, regimen)
+
     def _leer(self, pedido: dict[str, Any], regimen: str) -> Respuesta:
         huella = pedido.get("huella")
         info = {"id": pedido["id"], "accion": "leer", "pendiente": pedido.get("pendiente"),
@@ -577,7 +585,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--teclas", action="store_true",
                     help="modo teclas: escribe NBRUN en AutoCAD cuando la app pide algo (necesita permiso de "
                          "Accesibilidad; también con NEXTBRICK_AUTOCAD_TECLAS=1)")
+    ap.add_argument("--autocad-app", help="la app que abre el enlace /autocad/abrir cuando AutoCAD está cerrado (por "
+                                          "omisión, la versión más nueva en /Applications/Autodesk, o "
+                                          "NEXTBRICK_AUTOCAD_APP)")
     a = ap.parse_args(argv)
+    if a.autocad_app:
+        os.environ["NEXTBRICK_AUTOCAD_APP"] = a.autocad_app
     p = Puente(a.carpeta, cargar_datos(a.datos))
     p.preparar()
     if a.una_vez:
@@ -601,7 +614,13 @@ def main(argv: list[str] | None = None) -> int:
                        "corriendo? Use --puerto o --sin-http.", "rojo"))
         else:
             modo = "teclas (escribe NBRUN en AutoCAD)" if servidor.teclas else "manual (NBRUN o NBESCUCHA en AutoCAD)"
-            print(f"  app web:                http://127.0.0.1:{servidor.server_address[1]}/autocad/estado · modo {modo}")
+            puerto = servidor.server_address[1]
+            print(f"  app web:                http://127.0.0.1:{puerto}/autocad/estado · modo {modo}")
+            import abrir as AB
+
+            app = AB.buscar_autocad()
+            print(f"  enlace:                 http://127.0.0.1:{puerto}/autocad/abrir?vit=…&lote=…  (abre "
+                  f"{app.name if app else 'AutoCAD: no lo encontré; use --autocad-app'})")
     print("  Ctrl+C para salir.\n", flush=True)
     try:
         p.bucle(a.intervalo)

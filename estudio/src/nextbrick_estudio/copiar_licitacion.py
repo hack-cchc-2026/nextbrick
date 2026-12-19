@@ -7,19 +7,21 @@ manda se hereda de la original. Sirve desde una demo o desde una creada.
 
 NO copia cotizaciones, decisiones, adjudicación, consultas ni corridas del agente: la copia
 parte limpia y las cotizaciones se suben después. La licitación guardada lleva `copiada_de`.
+Sí copia los invitados (quiénes son, sin su cotizó/declinó ni recordatorios: la respuesta trae
+`invitados_copiados`); la fecha de cierre no, porque la copia arranca abierta.
 """
 
 from __future__ import annotations
 
 import logging
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
-from nextbrick_estudio import auditoria
+from nextbrick_estudio import auditoria, invitados
 from nextbrick_estudio import licitaciones_creadas as creadas
 from nextbrick_estudio.limite import LimitePorIP, ip_de
 from nextbrick_estudio.modelos import Linea
@@ -49,6 +51,7 @@ class Origen:
     archivo: str
     presupuesto_estimado: Mapping[str, float]  # la columna P.U. del itemizado (creadas)
     presupuesto_cargado: Mapping[str, Any] | None  # lo subido con PUT /presupuesto
+    invitados: tuple[Mapping[str, Any], ...] = ()  # {nombre, rut, contacto}
 
 
 def _cargado(servicio: Servicio, licitacion_id: str) -> Mapping[str, Any] | None:
@@ -99,6 +102,7 @@ Preparada = tuple[dict[str, str], Origen]
 def preparar(servicio: Servicio, licitacion_id: str, cuerpo: CuerpoCopia) -> Preparada:
     """(campos validados, origen). `NoEncontrado` -> 404, `SubidaInvalida` -> 400."""
     origen = _origen(servicio, licitacion_id)
+    origen = replace(origen, invitados=tuple(invitados.para_copia(servicio, licitacion_id)))
     return _campos(cuerpo, origen.heredados), origen
 
 
@@ -120,9 +124,10 @@ def guardar(servicio: Servicio, licitacion_id: str, preparada: Preparada) -> Jso
     if origen.presupuesto_cargado is not None:
         servicio.repo.guardar_presupuesto_cargado(nuevo, {
             **dict(origen.presupuesto_cargado), "copiado_de": licitacion_id})
+    copiados = invitados.copiar_a(servicio, nuevo, origen.invitados)
     con_presupuesto = bool(origen.presupuesto_estimado or origen.presupuesto_cargado)
     return {**creadas.detalle(datos, servicio.recursos_demo), "copiada_de": licitacion_id,
-            "presupuesto_copiado": con_presupuesto}
+            "presupuesto_copiado": con_presupuesto, "invitados_copiados": copiados}
 
 
 def registrar(router: APIRouter, obtener: Callable[[], Servicio],

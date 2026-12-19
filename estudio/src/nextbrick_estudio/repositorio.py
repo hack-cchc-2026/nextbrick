@@ -57,8 +57,9 @@ class Repositorio(Protocol):
         ...
 
     def reiniciar(self, licitacion_id: str) -> None:
-        """Borra decisiones, adjudicación, cotizaciones subidas desde la web y el ciclo de las
-        consultas al oferente (enviadas y respuestas). Los sinónimos se olvidan aparte.
+        """Borra decisiones, adjudicación, cotizaciones subidas desde la web (y sus versiones),
+        rondas de mejor oferta y el ciclo de las consultas al oferente (enviadas y respuestas).
+        Los sinónimos se olvidan aparte.
         No borra las consultas guardadas ni el gasto del modelo: repetir la demo no paga."""
         ...
 
@@ -111,6 +112,33 @@ class Repositorio(Protocol):
         """Guarda la cotización; reemplaza la del mismo oferente. True si reemplazó una."""
         ...
 
+    def borrar_cotizacion_subida(self, licitacion_id: str, clave_oferente: str) -> None:
+        """Quita la subida de ese oferente (vuelve a regir la de la carpeta, si la hay)."""
+        ...
+
+    def versiones_cotizacion(self, licitacion_id: str,
+                             clave_oferente: str) -> tuple[Mapping[str, Any], ...]:
+        """Versiones guardadas de la cotización de un oferente (ver `versiones`), por número."""
+        ...
+
+    def guardar_version_cotizacion(self, licitacion_id: str, clave_oferente: str, numero: int,
+                                   version: Mapping[str, Any]) -> None: ...
+
+    def version_vigente(self, licitacion_id: str, clave_oferente: str) -> int | None:
+        """Número de la versión vigente elegida, o None (rige la última)."""
+        ...
+
+    def marcar_version_vigente(self, licitacion_id: str, clave_oferente: str,
+                               numero: int) -> None: ...
+
+    def rondas(self, licitacion_id: str) -> tuple[Mapping[str, Any], ...]:
+        """Rondas de mejor oferta de la licitación (ver `rondas`), por número."""
+        ...
+
+    def guardar_ronda(self, licitacion_id: str, numero: int, datos: Mapping[str, Any]) -> None:
+        """Crea o reemplaza la ronda con ese número."""
+        ...
+
     def licitaciones_creadas(self) -> tuple[Mapping[str, Any], ...]:
         """Licitaciones creadas desde la web (`licitaciones_creadas`), en orden de creación."""
         ...
@@ -151,6 +179,15 @@ class Repositorio(Protocol):
         """Crea o reemplaza el presupuesto cargado de esa licitación."""
         ...
 
+    def normalizaciones(self, licitacion_id: str) -> Mapping[str, Mapping[str, Any]]:
+        """Correcciones de moneda/IVA de la persona, por clave de oferente. `reiniciar` las borra."""
+        ...
+
+    def guardar_normalizacion(self, licitacion_id: str, clave_oferente: str,
+                              datos: Mapping[str, Any]) -> None:
+        """Crea o reemplaza la corrección de moneda/IVA de ese oferente."""
+        ...
+
 
 def ahora_iso() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -176,6 +213,10 @@ class RepositorioMemoria:
         self._creadas: dict[str, Mapping[str, Any]] = {}
         self._consultas_oferente: dict[str, dict[str, Mapping[str, Any]]] = {}
         self._presupuestos: dict[str, Mapping[str, Any]] = {}
+        self._versiones: dict[tuple[str, str], dict[int, Mapping[str, Any]]] = {}
+        self._vigentes: dict[tuple[str, str], int] = {}
+        self._rondas: dict[str, dict[int, Mapping[str, Any]]] = {}
+        self._normalizaciones: dict[str, dict[str, Mapping[str, Any]]] = {}
 
     def decisiones(self, licitacion_id: str) -> Mapping[str, EstadoHallazgo]:
         return dict(self._decisiones.get(licitacion_id, {}))
@@ -207,6 +248,12 @@ class RepositorioMemoria:
                                         if k != licitacion_id}
             self._presupuestos = {k: v for k, v in self._presupuestos.items()
                                   if k != licitacion_id}
+            self._versiones = {k: v for k, v in self._versiones.items()
+                               if k[0] != licitacion_id}
+            self._vigentes = {k: v for k, v in self._vigentes.items() if k[0] != licitacion_id}
+            self._rondas = {k: v for k, v in self._rondas.items() if k != licitacion_id}
+            self._normalizaciones = {k: v for k, v in self._normalizaciones.items()
+                                     if k != licitacion_id}
 
     def guardar_sinonimo(self, texto: str, codigo: str, autor: str | None = None,
                          licitacion_origen: str | None = None) -> None:
@@ -306,6 +353,43 @@ class RepositorioMemoria:
                              licitacion_id: {**previas, clave_oferente: nueva}}
             return clave_oferente in previas
 
+    def borrar_cotizacion_subida(self, licitacion_id: str, clave_oferente: str) -> None:
+        with self._candado:
+            previas = self._subidas.get(licitacion_id, {})
+            self._subidas = {**self._subidas, licitacion_id: {
+                k: v for k, v in previas.items() if k != clave_oferente}}
+
+    def versiones_cotizacion(self, licitacion_id: str,
+                             clave_oferente: str) -> tuple[Mapping[str, Any], ...]:
+        guardadas = self._versiones.get((licitacion_id, clave_oferente), {})
+        return tuple(guardadas[n] for n in sorted(guardadas))
+
+    def guardar_version_cotizacion(self, licitacion_id: str, clave_oferente: str, numero: int,
+                                   version: Mapping[str, Any]) -> None:
+        clave = (licitacion_id, clave_oferente)
+        with self._candado:
+            previas = self._versiones.get(clave, {})
+            self._versiones = {**self._versiones, clave: {
+                **previas, numero: MappingProxyType({**dict(version), "numero": numero})}}
+
+    def version_vigente(self, licitacion_id: str, clave_oferente: str) -> int | None:
+        return self._vigentes.get((licitacion_id, clave_oferente))
+
+    def marcar_version_vigente(self, licitacion_id: str, clave_oferente: str,
+                               numero: int) -> None:
+        with self._candado:
+            self._vigentes = {**self._vigentes, (licitacion_id, clave_oferente): numero}
+
+    def rondas(self, licitacion_id: str) -> tuple[Mapping[str, Any], ...]:
+        guardadas = self._rondas.get(licitacion_id, {})
+        return tuple(guardadas[n] for n in sorted(guardadas))
+
+    def guardar_ronda(self, licitacion_id: str, numero: int, datos: Mapping[str, Any]) -> None:
+        with self._candado:
+            previas = self._rondas.get(licitacion_id, {})
+            self._rondas = {**self._rondas, licitacion_id: {
+                **previas, numero: MappingProxyType({**dict(datos), "numero": numero})}}
+
     def licitaciones_creadas(self) -> tuple[Mapping[str, Any], ...]:
         return tuple(self._creadas.values())
 
@@ -353,3 +437,14 @@ class RepositorioMemoria:
         with self._candado:
             self._presupuestos = {**self._presupuestos,
                                   licitacion_id: MappingProxyType(dict(datos))}
+
+    def normalizaciones(self, licitacion_id: str) -> Mapping[str, Mapping[str, Any]]:
+        return dict(self._normalizaciones.get(licitacion_id, {}))
+
+    def guardar_normalizacion(self, licitacion_id: str, clave_oferente: str,
+                              datos: Mapping[str, Any]) -> None:
+        with self._candado:
+            previas = self._normalizaciones.get(licitacion_id, {})
+            self._normalizaciones = {
+                **self._normalizaciones,
+                licitacion_id: {**previas, clave_oferente: MappingProxyType(dict(datos))}}

@@ -17,6 +17,7 @@ from nextbrick_estudio.agente import FabricaMotor
 from nextbrick_estudio.consultas import RedactorLLM
 from nextbrick_estudio.interprete import Interprete
 from nextbrick_estudio.servicio import Servicio
+from nextbrick_estudio.versiones import Origen
 
 logger = logging.getLogger("nextbrick.estudio.carga_cotizacion")
 
@@ -30,9 +31,13 @@ class ErrorGuardado(RuntimeError):
 def cargar(servicio: Servicio, licitacion_id: str, oferente: str, nombre_archivo: str,
            contenido: bytes, interprete: Interprete | None,
            redactor: Callable[[], RedactorLLM | None], fabrica_motor: FabricaMotor,
-           correr_agente: bool = True) -> Json:
-    """Lee y suma la cotización (reemplaza la del mismo oferente). Devuelve la respuesta de
-    `POST /cotizaciones`. Lanza `NoEncontrado`, `subida.ArchivoIlegible` o `ErrorGuardado`.
+           correr_agente: bool = True, origen: Origen = "subida") -> Json:
+    """Lee y suma la cotización como versión nueva del oferente (la vigente pasa a ser esta;
+    las anteriores quedan en `versiones`). Devuelve la respuesta de `POST /cotizaciones`.
+    Lanza `NoEncontrado`, `subida.ArchivoIlegible` o `ErrorGuardado`.
+
+    `reemplazada` sigue diciendo si ya había una cotización de ese oferente; `version` es el
+    número de esta y `version_anterior` el de la que regía (None si es la primera).
 
     El agente revisa solo esta cotización (corrida enfocada, `agente_foco`): así la subida
     responde rápido. Con `correr_agente=False`, `corrida_agente` queda en None (la ingesta corre el agente una
@@ -41,7 +46,7 @@ def cargar(servicio: Servicio, licitacion_id: str, oferente: str, nombre_archivo
     cot = subida.leer(base, oferente, nombre_archivo, contenido,
                       sinonimos.recursos_con_aprendidos(servicio), interprete)
     try:
-        reemplazada = servicio.subir(licitacion_id, cot)
+        guardada = servicio.subir_version(licitacion_id, cot, origen)
     except Exception as e:
         logger.exception("No se pudo guardar la cotización subida")
         raise ErrorGuardado(
@@ -51,5 +56,7 @@ def cargar(servicio: Servicio, licitacion_id: str, oferente: str, nombre_archivo
                                      foco=cot.oferente)
                if correr_agente else None)
     return {"oferente": cot.oferente, "partidas_leidas": subida.partidas_leidas(cot),
-            "reemplazada": reemplazada, "avisos_lectura": list(cot.avisos_lectura),
+            "reemplazada": guardada["reemplazada"], "version": guardada["version"],
+            "version_anterior": guardada["version_anterior"],
+            "avisos_lectura": list(cot.avisos_lectura),
             "hallazgos_nuevos": hallazgos, "corrida_agente": corrida}

@@ -11,7 +11,7 @@ escena cuya VIT o lote no existe en los datos se salta con un aviso. Tipos:
 
     dibujar       el motor pone la casa (más un corrimiento dx, dy en metros, si se pide) y la verifica
     mejor         como NBMEJOR: la mejor posición, diciendo cuánto se movió desde la dibujada
-    hazlo         fase 1: invita a mover la casa con el mouse; fase 2: la verifica donde quedó (NBVERIFICA)
+    hazlo         fase 1: invita a mover la casa con NBMUEVE (teclado o un clic); fase 2: la muestra donde quedó
     regimen       la casa donde está, verificada con otro régimen (como NBREGIMEN)
     alternativas  fase 1: miniaturas de la misma casa en todos los lotes, ordenadas (comparar);
                   fase 2: abre a tamaño completo la mejor que todavía no se ha visto
@@ -85,8 +85,10 @@ ESCENAS: list[Escena] = [
            "El motor la {movida}: {veredicto}.",
            VIT, "el-quisco-01"),
     Escena("hazlo", "hazlo", "Hazlo tú",
-           "Hazlo tú: mueva la casa con el mouse y el motor la verifica donde quede",
-           "Hazlo tú: clic en la casa y luego donde dejarla (Enter: seguir sin moverla)",
+           "Hazlo tú: I izquierda, D derecha, F fondo, C calle (y Enter), G gira, L un clic; el motor verifica "
+           "cada paso. A sigue · S sale",
+           "Hazlo tú: I, D, F o C y Enter mueve la casa (izquierda, derecha, fondo, calle), G la gira, L con un "
+           "clic; el motor la verifica en cada paso. A (o Enter sin moverla) sigue · S sale.",
            VIT, "el-quisco-01",
            franja2="Donde usted la dejó: {veredicto} · {motivo}",
            linea2="Donde la dejó: {veredicto}, {falla}."),
@@ -272,13 +274,23 @@ def dibujar_franja(msp: Any, caja: tuple[float, float, float, float], k: float, 
     _rect(msp, x0, yb, x1, yt, COLOR_DEMO, 35)
     _relleno(msp, [(x0, yb), (x0 + barra, yb), (x0 + barra, yt), (x0, yt)], acento)
     _texto(msp, f"DEMO NEXTBRICK · ESCENA {n} DE {total}", (xt, yt - pad - h1), h1, COLOR_DEMO, TextEntityAlignment.LEFT)
-    ayuda = "Enter: seguir · un número: ir a esa escena · Esc: salir"
+    ayuda = "Enter: seguir · un número: ir a esa escena · S o Esc: salir"
     _texto(msp, ayuda, (x1 - pad, yt - pad - h1), _ajustado(ayuda, h1 * 0.9, ancho * 0.45), 8, TextEntityAlignment.RIGHT)
     texto = "".join(_mtexto(t) if c is None else "{\\C%d;%s}" % (c, _mtexto(t)) for t, c in segs)
     mt = msp.add_mtext(texto, dxfattribs={"layer": CAPA_DEMO, "color": 7, "style": ESTILO_TEXTO, "char_height": h2,
                                           "width": ancho})
     mt.set_location((xt, yt - pad - h1 * 1.4 - mm(2.2)), attachment_point=MTextEntityAlignment.TOP_LEFT)
     return (x0, yb, x1, yt)
+
+
+def pie(n: int, total: int, fase: int, fases: int) -> str:
+    """El final de la línea de cada escena: qué hace Enter y cómo salir, siempre a la vista. Los números de
+    escena se mencionan solo en la primera (y si el presentador escribe algo que no se entiende)."""
+    if n == total and fase == fases:
+        return "Enter (o S) termina: "
+    if n == 1 and fase == 1:
+        return "Enter sigue · un número va a esa escena · S sale: "
+    return "Enter sigue · S sale: "
 
 
 def franja(n: int, total: int, segs: list[tuple[str, int | None]], acento: int):
@@ -520,13 +532,9 @@ def atender(pu: "Puente", pedido: dict[str, Any]) -> "Respuesta":
     ctx = contexto(ev, esc, **extra_ctx)
     color = COLOR_VEREDICTO.get(ev.veredicto, 7)
     segs = segmentos(plantilla, ctx, color)
-    ultima = n == total and fase == fases
-    sigue = "Enter para terminar" if ultima else "Enter para seguir"
     texto_linea = f"[{n}/{total}] {linea.format_map(ctx)}"
     if pausa == PAUSA_ENTER:
-        texto_linea += f" {sigue}: "
-    else:
-        texto_linea += ": "
+        texto_linea += " " + pie(n, total, fase, fases)
     extra = {**base, "demo_pausa": pausa, "demo_linea": texto_linea, "demo_franja": _plano(segs),
              "demo_detalle": esc.tipo == "detalle"}
     etiqueta = f"demo {n}/{total}" + (f" ({fase}/{fases})" if fases > 1 else "")
@@ -576,7 +584,7 @@ def _hoja(pu: "Puente", pedido: dict[str, Any], esc: Escena, n: int, total: int,
     E.tablas_de(doc, p, CAPAS_DEMO)
     for e in doc.modelspace():
         p.entidad(E.pares_entidad(e))
-    linea = f"[{n}/{total}] {esc.linea.format_map(ctx)} Enter para seguir: "
+    linea = f"[{n}/{total}] {esc.linea.format_map(ctx)} {pie(n, total, 1, 2)}"
     p.fin({**base, "demo_pausa": PAUSA_ENTER, "demo_linea": linea, "demo_franja": _plano(segs),
            "demo_miniaturas": len(evs), "demo_mejor": mejor, "encuadre": encuadre})
     resumen = (f"{'demo ' + str(n) + '/' + str(total) + ' (1/2)':<15} ¿dónde más cabe? {len(evs)} lotes: {txt_conteo}"

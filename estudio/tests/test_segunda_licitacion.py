@@ -24,6 +24,8 @@ def test_genera_hallazgos_variados_de_otra_especialidad(cliente: TestClient) -> 
     hallazgos = cliente.get(f"{BASE}/hallazgos").json()
     vistos = {(h["tipo"], h["oferente_corto"], h["codigo"]) for h in hallazgos}
     assert vistos == {
+        ("iva_o_moneda", "Faradio", None),  # cotizó con IVA incluido (se normaliza)
+        ("iva_o_moneda", "Ampere", None),  # cotizó en UF (se normaliza)
         ("codigo_dudoso", "Ampere", "NB-CON-CU-040"),
         ("cantidad_baja", "Voltamar", "NB-CON-CU-025"),
         ("cantidad_baja", "Voltamar", "NB-ENC-CEN-000"),
@@ -31,6 +33,11 @@ def test_genera_hallazgos_variados_de_otra_especialidad(cliente: TestClient) -> 
         ("omision", "Voltamar", "NB-TIE-MAL-000"),
         ("precio_fuera_de_rango", "Ohmnia", "NB-TAB-DIS-000"),
         ("ficha_proveedor", "Voltamar", None),
+        # condiciones comerciales (notas de cada cotización)
+        ("exclusion", "Ampere", "NB-PRU-ELE-000"),
+        ("validez_corta", "Voltamar", None),
+        ("plazo_mayor", "Voltamar", None),
+        ("anticipo_alto", "Ohmnia", None),
     }
     assert all(h["id"].startswith(f"{ELECTRICAS}-") for h in hallazgos)
 

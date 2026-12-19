@@ -39,7 +39,8 @@ DSN_DOCKER = f"postgresql://postgres:test@localhost:{PUERTO_DOCKER}/postgres"
 TABLAS = ("estudio_decisiones", "estudio_adjudicaciones", "estudio_sinonimos",
           "estudio_consultas", "estudio_llm_respuestas", "estudio_llm_uso", "estudio_llm_tokens",
           "estudio_corridas", "estudio_cotizaciones_subidas", "estudio_licitaciones_creadas",
-          "estudio_auditoria", "estudio_consultas_oferente", "estudio_presupuestos")
+          "estudio_auditoria", "estudio_consultas_oferente", "estudio_presupuestos",
+          "estudio_cotizacion_versiones", "estudio_cotizacion_vigente", "estudio_rondas")
 
 
 def _esperar_postgres(dsn: str, segundos: float = 30) -> bool:
@@ -414,3 +415,25 @@ def test_presupuesto_cargado_persiste_y_reiniciar_lo_borra(
     nuevo_repo().reiniciar("lic-1")
     assert nuevo_repo().presupuesto_cargado("lic-1") is None
     assert nuevo_repo().presupuesto_cargado("lic-2") is not None
+
+
+def test_versiones_rondas_persisten_y_reiniciar_las_borra(
+        nuevo_repo: Callable[[], Repositorio]) -> None:
+    repo = nuevo_repo()
+    repo.guardar_version_cotizacion("lic-v", "redes", 2, {"origen": "subida", "ronda": None})
+    repo.guardar_version_cotizacion("lic-v", "redes", 3, {"origen": "correo", "ronda": 1})
+    repo.marcar_version_vigente("lic-v", "redes", 2)
+    repo.guardar_ronda("lic-v", 1, {"estado": "abierta", "oferentes": ["Redes"]})
+    repo.guardar_ronda("lic-v", 1, {"estado": "cerrada", "oferentes": ["Redes"]})
+    repo.guardar_cotizacion_subida("lic-v", "redes", {"x": 1})
+    repo.borrar_cotizacion_subida("lic-v", "redes")
+    otra = nuevo_repo()
+    assert [(v["numero"], v["origen"]) for v in otra.versiones_cotizacion("lic-v", "redes")] \
+        == [(2, "subida"), (3, "correo")]
+    assert otra.version_vigente("lic-v", "redes") == 2
+    assert otra.version_vigente("lic-v", "otro") is None
+    assert [(r["numero"], r["estado"]) for r in otra.rondas("lic-v")] == [(1, "cerrada")]
+    assert otra.cotizaciones_subidas("lic-v") == ()
+    otra.reiniciar("lic-v")
+    assert otra.versiones_cotizacion("lic-v", "redes") == ()
+    assert otra.version_vigente("lic-v", "redes") is None and otra.rondas("lic-v") == ()

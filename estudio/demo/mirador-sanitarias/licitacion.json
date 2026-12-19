@@ -8,6 +8,8 @@
     "region": "05",
     "comuna": "Valparaíso",
     "ficticio": true,
+    "plazo_dias": 120,
+    "adjudicacion_probable": "2027-01-08",
     "especialidad": "Instalaciones sanitarias"
   },
   "itemizado": "itemizado-estudio.xlsx",

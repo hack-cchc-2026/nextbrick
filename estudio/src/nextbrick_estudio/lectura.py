@@ -17,6 +17,8 @@ from openpyxl import load_workbook
 
 from nextbrick_estudio.modelos import LineaCruda, Origen, TipoLinea
 from nextbrick_estudio.numeros import a_numero, normalizar_texto, normalizar_unidad
+from nextbrick_estudio.seguridad_archivos import (MAX_COLUMNAS, MAX_HOJAS, ContenidoExcesivo,
+                                                  tope_filas)
 
 Grilla = tuple[tuple[object, ...], ...]
 Mapeo = dict[str, int]
@@ -34,20 +36,34 @@ _SUBTOTAL = re.compile(r"^(sub ?total|total|neto|suma|costo directo|valor neto)"
 
 
 def leer_grillas(archivo: Path) -> list[tuple[str | None, Grilla]]:
-    """Devuelve (hoja, filas) por cada hoja del Excel, o una sola grilla (hoja None) para CSV."""
+    """Devuelve (hoja, filas) por cada hoja del Excel, o una sola grilla (hoja None) para CSV.
+
+    Lee como mucho `MAX_COLUMNAS` columnas y `MAX_FILAS` filas por hoja (más filas:
+    `ContenidoExcesivo`); el Excel se abre en modo solo lectura, sin cargarlo entero."""
     if archivo.suffix.lower() == ".csv":
         texto = archivo.read_text(encoding="utf-8-sig")
         dialecto = csv.Sniffer().sniff(texto[:2048], delimiters=";,\t")
         filas = csv.reader(texto.splitlines(), dialecto)
-        return [(None, tuple(tuple(f) for f in filas))]
+        return [(None, tuple(tuple(f[:MAX_COLUMNAS]) for f in tope_filas(filas)))]
     libro = load_workbook(archivo, data_only=True, read_only=True)
     try:
+        if len(libro.worksheets) > MAX_HOJAS:
+            raise ContenidoExcesivo(f"El Excel trae {len(libro.worksheets)} hojas (máximo "
+                                    f"{MAX_HOJAS}).")
         return [
-            (h.title, tuple(tuple(f) for f in h.iter_rows(values_only=True)))
+            (h.title, tuple(tuple(f[:MAX_COLUMNAS]) for f in tope_filas(
+                h.iter_rows(values_only=True, max_col=_columnas(h)))))
             for h in libro.worksheets
         ]
     finally:
         libro.close()
+
+
+def _columnas(hoja: object) -> int | None:
+    """Columnas a leer: las que declara la hoja, acotadas a `MAX_COLUMNAS` (una dimensión
+    falsa como `A1:XFD1` no obliga a rellenar 16.384 columnas por fila)."""
+    declaradas = getattr(hoja, "max_column", None)
+    return min(declaradas, MAX_COLUMNAS) if declaradas else None
 
 
 def campo_de(encabezado: str) -> str | None:

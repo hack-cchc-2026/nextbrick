@@ -44,6 +44,15 @@ class ConfigCatalogo(BaseModel):
     abreviaturas_especialidad: dict[str, str] = {}
 
 
+class UmbralesCondiciones(BaseModel):
+    """Cuándo una condición comercial se vuelve hallazgo (ver `condiciones_hallazgos`)."""
+
+    model_config = ConfigDict(frozen=True)
+
+    validez_minima_dias: int = 15  # validez menor que esto: `validez_corta`
+    anticipo_maximo_pct: float = 20  # anticipo mayor que esto: `anticipo_alto`
+
+
 class Config(BaseModel):
     """Umbrales y pesos. Inmutable: para probar otro umbral se crea una copia con `model_copy`."""
 
@@ -67,6 +76,7 @@ class Config(BaseModel):
     # presupuesto bajo (`presupuesto.alertas_presupuesto`).
     umbral_presupuesto_pct: float = 10.0
     catalogo: ConfigCatalogo = ConfigCatalogo()
+    condiciones: UmbralesCondiciones = UmbralesCondiciones()
 
 
 def leer_json(ruta: Path) -> Any:

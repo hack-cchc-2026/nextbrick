@@ -31,7 +31,8 @@ SEMILLA = 2026
 UF_RESPALDO = json.loads((DATOS / "config.json").read_text(encoding="utf-8"))["uf"]["respaldo"]["valor_clp"]
 NOTA_FICTICIO = "Datos sintéticos para la demo del Hack CChC 2026; no son de ninguna empresa real."
 MIRADOR = {"id": "mirador-sanitarias", "nombre": "Sanitarias", "obra": "Mirador del Puerto",
-           "region": "05", "comuna": "Valparaíso", "ficticio": True}
+           "region": "05", "comuna": "Valparaíso", "ficticio": True,
+           "plazo_dias": 120, "adjudicacion_probable": "2027-01-08"}
 # (datos de la licitación, tabla, semilla de las cotizaciones). El orden importa: la memoria de
 # la empresa se escribe en este orden y cada licitación usa su propia semilla.
 LICITACIONES: tuple[tuple[dict, ModuleType, int], ...] = (
@@ -73,7 +74,8 @@ def escribir_licitacion(lic: dict, tabla: ModuleType, semilla: int) -> Path:
     carpeta = DEMO / lic["id"]
     rng = random.Random(semilla)
     for o in tabla.OFERENTES:
-        escritor_de(o)(carpeta / "cotizaciones" / o["archivo"], o, lineas_de(tabla, o, rng))
+        escritor_de(o)(carpeta / "cotizaciones" / o["archivo"], {**o, "uf_clp": UF_RESPALDO},
+                       lineas_de(tabla, o, rng))
     extra = ({} if tabla is sanitarias else
              {"obra": lic["obra"], "especialidad": tabla.ESPECIALIDAD, "sin_codigo": tabla.SIN_CODIGO})
     escribir_itemizado(carpeta / "itemizado-estudio.xlsx", tabla.PARTIDAS, **extra)

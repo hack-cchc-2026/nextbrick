@@ -14,10 +14,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
 
-from nextbrick_estudio import consultas, precios_publicos, respuesta_oferente, respuestas
+from nextbrick_estudio import condiciones_hallazgos, consultas, precios_publicos
+from nextbrick_estudio import respuesta_oferente, respuestas
 from nextbrick_estudio import presupuesto as presupuestos
 from nextbrick_estudio import presupuesto_carga
 from nextbrick_estudio import licitaciones_creadas as creadas
+from nextbrick_estudio import versiones
 from nextbrick_estudio.ajuste import ajustados
 from nextbrick_estudio.catalogo_almacen import AlmacenCatalogo, AlmacenCatalogoMemoria
 from nextbrick_estudio.catalogo_vigente import huella as huella_catalogo
@@ -26,7 +28,10 @@ from nextbrick_estudio.correccion_oferente import con_correcciones
 from nextbrick_estudio.cierre_almacen import AlmacenCierres, AlmacenCierresMemoria, aportes
 from nextbrick_estudio.historico_almacen import AlmacenHistorico, AlmacenHistoricoMemoria
 from nextbrick_estudio.historico_vigente import recursos_con_cargado
-from nextbrick_estudio.modelos import Cotizacion, Resultado, TipoAlerta, ValorUF
+from nextbrick_estudio.modelos import (
+    Cotizacion, EstadoIVA, Moneda, Resultado, TipoAlerta, ValorUF,
+)
+from nextbrick_estudio.normalizacion import proveedor_uf, renormalizar
 from nextbrick_estudio.normaliza import PartidaCatalogo
 from nextbrick_estudio.numeros import normalizar_texto
 from nextbrick_estudio.pipeline import (
@@ -166,10 +171,11 @@ class Servicio:
         corregidas = respuesta_oferente.correcciones(
             respuesta_oferente.registros(self._repo, licitacion_id))
         version, recursos = self._recursos_vigentes()
-        if not subidas and not corregidas and recursos is self._recursos:
+        monedas = self._normalizaciones(licitacion_id)
+        if not subidas and not corregidas and not monedas and recursos is self._recursos:
             return base
         huella = hashlib.sha256(json.dumps(
-            [subidas, [c.model_dump() for c in corregidas], version, id(base)],
+            [subidas, [c.model_dump() for c in corregidas], version, id(base), monedas],
             sort_keys=True, default=str).encode()).hexdigest()
         guardado = self._combinados.get(licitacion_id)
         if guardado is not None and guardado[0] == huella:
@@ -182,6 +188,7 @@ class Servicio:
                                 base.uf)
         else:
             con_cargado = base
+        con_cargado = self._con_normalizaciones(con_cargado, monedas, recursos)
         combinado = con_correcciones(con_cargado, corregidas, recursos)
         self._combinados = {**self._combinados, licitacion_id: (huella, combinado)}
         return combinado
@@ -194,6 +201,55 @@ class Servicio:
         if creada is None:
             raise NoEncontrado(f"No existe la licitación {licitacion_id}")
         return creada
+
+    # --- moneda e IVA corregidos por la persona (`normalizacion`) -------------------------
+
+    def _normalizaciones(self, licitacion_id: str) -> dict[str, dict]:
+        try:
+            return {k: dict(v) for k, v in self._repo.normalizaciones(licitacion_id).items()}
+        except Exception:
+            logger.warning("No se pudieron leer las correcciones de moneda/IVA", exc_info=True)
+            return {}
+
+    def _con_normalizaciones(self, r: Resultado, monedas: Mapping[str, Mapping],
+                             recursos: Recursos) -> Resultado:
+        """Rehace moneda/IVA de las cotizaciones corregidas y vuelve a correr los pasos 03–05."""
+        if not monedas:
+            return r
+        uf_para = proveedor_uf(self._recursos.config.uf, r.uf)
+        tol = self._recursos.config.tolerancia_total_pct
+        cots = tuple(
+            renormalizar(c, m.get("moneda"), m.get("iva"), uf_para, tol)
+            if (m := monedas.get(clave_oferente(c.oferente))) else c
+            for c in r.cotizaciones)
+        return armar(r.licitacion, cots, r.itemizado, recursos, r.uf)
+
+    def cotizacion_de(self, licitacion_id: str, oferente: str) -> Cotizacion:
+        """La cotización del oferente (nombre completo o corto, sin importar tildes/mayúsculas)."""
+        clave = clave_oferente(oferente)
+        r = self.resultado(licitacion_id)
+        cot = next((c for c in r.cotizaciones
+                    if clave in (clave_oferente(c.oferente), clave_oferente(c.recepcion.corto))),
+                   None)
+        if cot is None:
+            raise NoEncontrado(f"{oferente} no cotizó en {licitacion_id}")
+        return cot
+
+    def corregir_normalizacion(self, licitacion_id: str, oferente: str, moneda: Moneda | None,
+                               iva: EstadoIVA | None) -> respuestas.Json:
+        """La persona corrige la moneda y/o el IVA detectados; se recalcula todo. Devuelve la
+        cotización como en `GET /licitaciones/{id}` (con las claves de normalización)."""
+        cot = self.cotizacion_de(licitacion_id, oferente)
+        clave = clave_oferente(cot.oferente)
+        previa = self._normalizaciones(licitacion_id).get(clave, {})
+        datos = {"moneda": moneda or previa.get("moneda"), "iva": iva or previa.get("iva")}
+        self._repo.guardar_normalizacion(licitacion_id, clave, datos)
+        return self.cotizacion_json(licitacion_id, cot.oferente)
+
+    def cotizacion_json(self, licitacion_id: str, oferente: str) -> respuestas.Json:
+        nombre = self.cotizacion_de(licitacion_id, oferente).oferente
+        lic = self.licitacion(licitacion_id)
+        return next(c for c in lic["cotizaciones"] if c["oferente"] == nombre)
 
     # --- licitaciones creadas desde la web (`licitaciones_creadas`) ---------------------
 
@@ -216,13 +272,34 @@ class Servicio:
             return None
         uf = self._uf()
         clave_catalogo, recursos = self._recursos_base()
-        huella = f"{datos['creada_en']}|{uf.valor_clp if uf else ''}|{clave_catalogo}"
+        confirmadas = self._itemizado_confirmado(licitacion_id, datos)
+        huella = (f"{datos['creada_en']}|{uf.valor_clp if uf else ''}|{clave_catalogo}"
+                  f"|{sorted(confirmadas)}")
         guardado = self._creadas.get(licitacion_id)
         if guardado is not None and guardado[0] == huella:
             return guardado[1]
-        r = creadas.resultado_de(datos, recursos, uf)
+        r = creadas.resultado_de(datos, recursos, uf, confirmadas)
         self._creadas = {**self._creadas, licitacion_id: (huella, r)}
         return r
+
+    def _itemizado_confirmado(self, licitacion_id: str, datos: Mapping) -> frozenset[str]:
+        """Ids de los hallazgos del itemizado que una persona confirmó (entran a comparar)."""
+        ids = {a.id for a in creadas.alertas_itemizado(datos)}
+        if not ids:
+            return frozenset()
+        try:
+            decisiones = self._repo.decisiones(licitacion_id)
+        except Exception:
+            logger.warning("No se pudieron leer las decisiones", exc_info=True)
+            return frozenset()
+        return frozenset(i for i in ids if decisiones.get(i) == "confirmada")
+
+    def _alertas_itemizado(self, licitacion_id: str) -> tuple:
+        """Las líneas dudosas del itemizado de una licitación creada (las demo no tienen)."""
+        if licitacion_id in self._resultados:
+            return ()
+        datos = self._datos_creada(licitacion_id)
+        return creadas.alertas_itemizado(datos) if datos is not None else ()
 
     def _ids_creadas(self) -> list[str]:
         try:
@@ -306,36 +383,54 @@ class Servicio:
     def subir(self, licitacion_id: str, cotizacion: Cotizacion) -> bool:
         """Guarda una cotización subida desde la web. True si reemplazó la de ese oferente
         (sea una subida anterior o una de la carpeta de la licitación)."""
-        base = self.resultado(licitacion_id)
-        clave = clave_oferente(cotizacion.oferente)
-        ya_estaba = any(clave_oferente(c.oferente) == clave for c in base.cotizaciones)
-        self._repo.guardar_cotizacion_subida(licitacion_id, clave,
-                                             cotizacion.model_dump(mode="json"))
-        return ya_estaba
+        return self.subir_version(licitacion_id, cotizacion)["reemplazada"]
+
+    def subir_version(self, licitacion_id: str, cotizacion: Cotizacion,
+                      origen: versiones.Origen = "subida") -> respuestas.Json:
+        """Como `subir`, pero la guarda como versión nueva (ver `versiones`) y devuelve
+        `{reemplazada, version, version_anterior, ronda}`."""
+        return versiones.registrar(self, licitacion_id, cotizacion, origen)
 
     _resultado = resultado
 
     def licitacion(self, licitacion_id: str) -> respuestas.Json:
         r = self._resultado(licitacion_id)
         return {**respuestas.licitacion(r, self._repo.adjudicacion(licitacion_id)),
-                "presupuesto": presupuestos.resumen(r, self.presupuesto_partidas(licitacion_id))}
+                "presupuesto": presupuestos.resumen(r, self.presupuesto_partidas(licitacion_id)),
+                **self._demo_y_partidas(licitacion_id, r)}
+
+    def _demo_y_partidas(self, licitacion_id: str, r: Resultado) -> respuestas.Json:
+        """`demo` y `partidas` con los mismos valores que la fila de `GET /licitaciones`."""
+        datos = None if licitacion_id in self._resultados else self._datos_creada(licitacion_id)
+        fila = (creadas.resumen(datos, self._recursos) if datos is not None
+                else creadas.resumen_demo(r))
+        return {"demo": fila["demo"], "partidas": fila["partidas"]}
 
     def hallazgos(self, licitacion_id: str) -> list[respuestas.Json]:
         r = self._resultado(licitacion_id)
         decisiones = self._repo.decisiones(licitacion_id)
+        alertas = (*r.alertas, *self._alertas_itemizado(licitacion_id))  # al final: no mueve [0]
         de_alertas = [respuestas.hallazgo_alerta(a, r, decisiones.get(a.id, "pendiente"))
-                      for a in r.alertas]
+                      for a in alertas]
         cfg = self._recursos.config
         fichas = [f for f in r.fichas if respuestas.ficha_destaca(f, cfg.ppc_referencia)]
         de_fichas = [
             respuestas.hallazgo_ficha(f, id_, decisiones.get(id_, "pendiente"))
             for f in fichas for id_ in (id_ficha(licitacion_id, f.oferente),)
         ]
+        de_condiciones = [  # condiciones comerciales: no tocan alertas ni ranking
+            respuestas.hallazgo_alerta(a, r, decisiones.get(a.id, "pendiente"))
+            for a in condiciones_hallazgos.alertas_condiciones(r, cfg.condiciones)]
         aprendidos = self._repo.sinonimos_aprendidos() if any(
-            a.tipo == TipoAlerta.CODIGO_DUDOSO for a in r.alertas) else {}
+            a.tipo == TipoAlerta.CODIGO_DUDOSO for a in alertas) else {}
         return [{**h, **_aprendido(h, aprendidos),
                  "referencia_publica": precios_publicos.referencia(h.get("codigo"))}
-                for h in de_alertas + de_fichas]  # solo respaldo: no toca alertas ni ranking
+                for h in de_alertas + de_fichas + de_condiciones]  # respaldo: no toca el ranking
+
+    def condiciones(self, licitacion_id: str) -> respuestas.Json:
+        """Cuadro comparativo de condiciones comerciales por oferente (solo lectura)."""
+        r = self._resultado(licitacion_id)
+        return condiciones_hallazgos.cuadro(r, self._recursos.config.condiciones)
 
     def _ubicar(self, hallazgo_id: str) -> tuple[str, respuestas.Json]:
         candidatas = [*self._resultados,
@@ -371,6 +466,10 @@ class Servicio:
         h = next((x for x in self.hallazgos(licitacion_id) if x["id"] == hallazgo_id), None)
         if h is None:
             raise NoEncontrado(f"No existe el hallazgo {hallazgo_id} en {licitacion_id}")
+        if h["oferente"] == creadas.OFERENTE_ITEMIZADO:
+            raise consultas.SinConsulta(
+                f"El hallazgo {hallazgo_id} es una línea del itemizado del estudio: no hay "
+                "oferente a quien consultar; confírmalo o descártalo.")
         guardada = self._consulta_guardada(licitacion_id, hallazgo_id)
         if guardada is not None:
             return {**guardada, "desde_cache": True}

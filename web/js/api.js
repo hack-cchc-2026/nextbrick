@@ -18,6 +18,14 @@
      400 (campo inválido o falta el itemizado), 413 (más de 4 MB), 422 (no trae un itemizado legible),
      409 (tope de licitaciones creadas), 429 (más de 5 por minuto por IP)
    DELETE /licitaciones/{id}  →  {ok: true, id}   borra una creada desde la web con todo lo suyo; 403 si es demo
+   POST /licitaciones/{id}/copiar {nombre, obra?, region?, especialidad?, criterio_mandante?}  →  201 lo mismo que
+     POST /licitaciones más {copiada_de, presupuesto_copiado}. Lo que no se manda se hereda de la original (demo o creada).
+     Copia el itemizado y el presupuesto cargado; no copia cotizaciones, decisiones, adjudicación, consultas ni corridas.
+     400 (campo inválido), 404 (la original no existe), 409 (tope de creadas), 429 (comparte el límite de crear)
+   GET  /licitaciones/{id}/novedades?desde=ISO  →  {novedades: [{fecha, tipo, titulo, detalle, enlace}], hasta, no_vistas}
+     lo que pasó después de desde (sin desde: todo), de la más antigua a la más nueva. tipo: licitacion_creada |
+     cotizacion_recibida | corrida_agente | consulta_enviada | consulta_respondida | adjudicacion | cierre; titulo y
+     detalle vienen listos para personas. hasta: la fecha de la última (null si no hay ninguna): el próximo desde
    GET  /licitaciones/{id}
      {id, nombre, obra, n_cotizaciones, region, comuna, ficticio,
       pasos: {'02'..'06': 'pendiente'|'trabajando'|'listo'}   hoy el backend procesa síncrono: todo 'listo'
@@ -393,6 +401,12 @@ const mock = {
   async crearLicitacion() {
     throw new ErrorApi('En modo ejemplo no se pueden crear licitaciones: eso necesita la API.', 404);
   },
+  async copiarLicitacion(id) {
+    await licitacionMock(id);
+    throw new ErrorApi('En modo ejemplo no se pueden copiar licitaciones: eso necesita la API.', 404);
+  },
+  /* En modo ejemplo no hay historia de la licitación: no hay novedades que contar. */
+  novedades: async () => null,
   async borrarLicitacion(id) {
     await licitacionMock(id);
     throw new ErrorApi(`${id} es una licitación demo: no se puede borrar.`, 403);
@@ -496,6 +510,8 @@ const real = {
     return estudio('POST', '/licitaciones', f);
   },
   borrarLicitacion: id => estudio('DELETE', `/licitaciones/${enc(id)}`),
+  copiarLicitacion: (id, datos) => estudio('POST', `/licitaciones/${enc(id)}/copiar`, datos),
+  novedades: (id, desde) => estudio('GET', `/licitaciones/${enc(id)}/novedades${desde ? `?${query({ desde })}` : ''}`),
   cierre: id => estudio('GET', `/licitaciones/${enc(id)}/cierre`),
   cerrarContrato: (id, cierre) => estudio('POST', `/licitaciones/${enc(id)}/cierre`, cierre),
   partidasContrato: async (id, oferente) => (await estudio('GET', `/licitaciones/${enc(id)}/presupuesto`)).partidas
@@ -550,6 +566,17 @@ export const subirCotizacion = (id, archivo, oferente) => fuente.subirCotizacion
 export const crearLicitacion = (datos, itemizado) => fuente.crearLicitacion(datos, itemizado);
 /* Solo las creadas desde la web (demo: false en licitaciones()); una demo responde 403. */
 export const borrarLicitacion = id => fuente.borrarLicitacion(id);
+/* Copia la licitación id con datos {nombre, region?}: lo que no va se hereda. Devuelve la copia, vacía (su id va en
+   ?licitacion=). En modo ejemplo no se puede: lanza ErrorApi. */
+export const copiarLicitacion = (id, datos) => fuente.copiarLicitacion(id, datos);
+/* Lo que pasó en la licitación después de desde (ISO; null: todo). null en modo ejemplo. */
+export const novedades = (id, desde = null) => fuente.novedades(id, desde);
+/* Hasta dónde vio las novedades de cada licitación este navegador (la fecha ISO que guardó, o null si nunca entró). */
+const CLAVE_VISTO = id => `nextbrick.visto.${id}`;
+export const ultimaVisita = id => { try { return almacen()?.getItem(CLAVE_VISTO(id)) || null; } catch { return null; } };
+export function fijarUltimaVisita(id, hasta) {
+  try { almacen()?.setItem(CLAVE_VISTO(id), hasta); } catch { /* sin localStorage: cada visita es la primera */ }
+}
 /* Cierre del contrato (Archi): el guardado (ErrorApi 404 si aún no hay) y registrarlo. cierre: {monto_final_clp,
    fecha_termino, atraso_dias, aumentos, ppc, nota}, ya validado. En modo ejemplo no hay cierres y cerrar lanza ErrorApi. */
 export const cierre = id => fuente.cierre(id);

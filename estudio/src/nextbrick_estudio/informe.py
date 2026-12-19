@@ -17,7 +17,9 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from fpdf import FPDF, FontFace
 
 from nextbrick_estudio import agente
-from nextbrick_estudio.exportar import PIE_DEMO, TIPO_DE, _ahora, _cl, _detalle, _fuente
+from nextbrick_estudio.exportar import (
+    NOTA_MONEDA_IVA, PIE_DEMO, TIPO_DE, _ahora, _cl, _detalle, _fuente, moneda_iva_texto,
+)
 from nextbrick_estudio.servicio import Servicio
 from nextbrick_estudio.uf import uf_respaldo
 
@@ -91,8 +93,10 @@ def informe_pdf(servicio: Servicio, licitacion_id: str, criterio: str) -> bytes:
     _recomendacion(pdf, lic, rk)
     _ranking(pdf, rk, lic.get("adjudicacion"))
     _presupuesto(pdf, pp)
+    _moneda_iva(pdf, lic)
     _mas_barato(pdf, rk, hallazgos)
     _hallazgos(pdf, hallazgos)
+    _condiciones(pdf, servicio.condiciones(licitacion_id))
     _bitacora(pdf, corrida)
     _firma(pdf)
     return bytes(pdf.output())
@@ -116,6 +120,13 @@ def _parrafo(pdf: FPDF, texto: str, estilo: str = "", tam: float = 9.5) -> None:
     pdf.set_font(FUENTE, estilo, tam)
     pdf.multi_cell(0, 5, _txt(texto), new_x="LMARGIN", new_y="NEXT")
     pdf.set_font(FUENTE, "", 9.5)
+
+
+def _moneda_iva(pdf: FPDF, lic: Json) -> None:
+    """Nota con la moneda y el IVA con que llegó cada cotización (todo se compara neto en CLP)."""
+    _parrafo(pdf, NOTA_MONEDA_IVA, "I", 8.5)
+    for c in lic["cotizaciones"]:
+        _parrafo(pdf, f"{c['oferente']}: {moneda_iva_texto(c)}", tam=8.5)
 
 
 def _titulo(pdf: FPDF, lic: Json) -> None:
@@ -285,6 +296,54 @@ def _tabla_hallazgos(pdf: FPDF, hallazgos: Sequence[Json], con_oferente: bool) -
             if con_oferente:
                 celdas.insert(1, h.get("oferente_corto") or h["oferente"])
             _fila(tabla, celdas)
+    pdf.set_font(FUENTE, "", 9.5)
+
+
+def _pct(d: Json | None) -> str:
+    return f"{d['valor']:g}%" if d else "s/d"
+
+
+def _celdas_condiciones(o: Json) -> list[object]:
+    validez = o.get("validez")
+    vence = (f"{validez['dias']} días" if validez and validez.get("dias") is not None else "")
+    if validez and validez.get("vence_el"):
+        vence = f"{vence} (vence {_fecha_corta(validez['vence_el'])})".strip()
+    garantias = " · ".join(f"{n} {_pct(o.get(k))}" for n, k in (("ret.", "retencion_pct"),
+                                                                 ("boleta", "garantia_pct"))
+                           if o.get(k))
+    iva = o.get("iva_incluido")
+    excl = "; ".join(e["texto"] for e in o["exclusiones"])
+    sin_leer = "; ".join(n["texto"] for n in o["exclusiones_texto"])
+    if sin_leer:
+        excl = f"{excl}; sin interpretar: «{sin_leer}»" if excl else f"Sin interpretar: «{sin_leer}»"
+    return [o["oferente_corto"], f"{o['plazo_dias']['valor']} días" if o.get("plazo_dias")
+            else "s/d", vence or "s/d", _pct(o.get("anticipo_pct")), garantias or "-",
+            (o.get("reajuste") or {}).get("valor", "s/d"),
+            ("incluido" if iva["valor"] else "neto") if iva else "s/d", excl or "-"]
+
+
+def _fecha_corta(iso: str) -> str:
+    return f"{iso[8:10]}-{iso[5:7]}-{iso[:4]}"
+
+
+def _condiciones(pdf: FPDF, cuadro: Json) -> None:
+    """Sección corta: condiciones comerciales y exclusiones de cada oferente."""
+    _seccion(pdf, "Condiciones comerciales")
+    plazo = cuadro.get("plazo_estudio_dias")
+    adj = cuadro.get("adjudicacion_probable")
+    marco = " · ".join(x for x in (f"plazo del estudio {plazo} días" if plazo else None,
+                                   f"adjudicación probable {_fecha_corta(adj)}" if adj else None)
+                       if x)
+    _parrafo(pdf, "Mismo monto no es misma oferta: plazo, validez, anticipo y exclusiones de "
+                  f"cada cotización, leídos de sus notas{f' ({marco})' if marco else ''}.")
+    pdf.ln(1)
+    pdf.set_font(FUENTE, "", 7.5)
+    with pdf.table(col_widths=(20, 16, 28, 15, 24, 15, 13, 49), line_height=3.8,
+                   text_align="LEFT", headings_style=ESTILO_ENCABEZADO) as tabla:
+        _fila(tabla, ("Oferente", "Plazo", "Validez", "Anticipo", "Garantías", "Reajuste",
+                      "IVA", "Exclusiones"))
+        for o in cuadro["oferentes"]:
+            _fila(tabla, _celdas_condiciones(o))
     pdf.set_font(FUENTE, "", 9.5)
 
 

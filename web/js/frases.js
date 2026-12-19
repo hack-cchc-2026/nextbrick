@@ -382,6 +382,21 @@ export function asignadoTxt(r, lic, aqui, pend) {
   return `Listo, la sumé a esta licitación.${pend ? ` ${pend === 1 ? 'Hay una cosa nueva' : `Hay ${palabra(pend)} cosas nuevas`} para ti.` : ''}`;
 }
 
+/* ---------- desde tu última visita ---------- */
+
+/* «Desde tu última visita pasaron tres cosas.» n: cuántas novedades. */
+export const novedadesTxt = n => n === 1 ? 'Desde tu última visita pasó una cosa.' : `Desde tu última visita pasaron ${palabra(n)} cosas.`;
+/* Cuándo pasó, con la hora de este computador: «hoy, 10:32», «ayer, 18:05», «12 dic., 09:10». '' si no es una fecha. */
+export function cuandoTxt(iso, ahora = new Date()) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const ayer = new Date(ahora);
+  ayer.setDate(ayer.getDate() - 1);
+  const dia = d.toDateString() === ahora.toDateString() ? 'hoy' : d.toDateString() === ayer.toDateString() ? 'ayer'
+    : d.toLocaleDateString('es-CL', { day: 'numeric', month: 'short' });
+  return `${dia}, ${d.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}`;
+}
+
 /* ---------- Archi: el cierre del contrato ---------- */
 
 /* «+15 %», «−3,5 %», «0 %»; «20 días de atraso» o «sin atraso». */

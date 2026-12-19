@@ -39,10 +39,13 @@ from nextbrick_estudio.lectura import (
     mapear_por_heuristica,
 )
 from nextbrick_estudio.limite import LimitePorIP, ip_de
-from nextbrick_estudio.modelos import Licitacion, Linea, LineaCruda, Resultado, ValorUF
+from nextbrick_estudio.modelos import (
+    Alerta, Fuente, Licitacion, Linea, LineaCruda, Resultado, TipoAlerta, ValorUF,
+)
 from nextbrick_estudio.normaliza import normalizar
-from nextbrick_estudio.pipeline import Recursos, armar, slug
-from nextbrick_estudio.subida import ArchivoMuyGrande, SubidaInvalida
+from nextbrick_estudio.pipeline import Recursos, armar, fuente_dudosa, ordenar_y_numerar, slug
+from nextbrick_estudio.seguridad_archivos import ContenidoExcesivo
+from nextbrick_estudio.subida import ArchivoMuyGrande, SubidaInvalida, validar_contenido
 
 logger = logging.getLogger("nextbrick.estudio.licitaciones_creadas")
 
@@ -63,6 +66,11 @@ NOTA_SIN_HISTORICO = ("Sin histórico de la empresa en la región {region} para 
                       "partidas: esas no tienen hallazgo de precio (no hay contra qué comparar). "
                       "Los hallazgos muestran el precio público MINVU/SERVIU como respaldo "
                       "cuando existe.")
+# Las líneas dudosas del itemizado son hallazgos `codigo_dudoso` con este "oferente": no son de
+# ningún oferente, son del estudio. Confirmarlas (con código sugerido) las suma a la comparación.
+OFERENTE_ITEMIZADO = "Itemizado del estudio"
+TEXTO_ITEMIZADO = ("Línea del itemizado del estudio (fila {fila}): queda fuera de la comparación "
+                   "hasta que una persona confirme su código. {detalle}.")
 
 
 class LicitacionNoBorrable(PermissionError):
@@ -175,6 +183,8 @@ def normalizar_itemizado(nombre_archivo: str, contenido: bytes, region: str, uf:
         archivo.write_bytes(contenido)
         try:
             crudas = leer_itemizado(archivo)
+        except ContenidoExcesivo as e:  # más filas u hojas de las que se leen
+            raise ItemizadoIlegible(str(e)) from e
         except Exception as e:
             logger.warning("No se pudo leer el itemizado %s", nombre_archivo, exc_info=True)
             raise ItemizadoIlegible(
@@ -226,12 +236,47 @@ def lineas_de(datos: Mapping[str, Any]) -> tuple[Linea, ...]:
     return tuple(Linea.model_validate(l) for l in datos["itemizado"])
 
 
-def resultado_de(datos: Mapping[str, Any], recursos: Recursos, uf: ValorUF | None) -> Resultado:
+def _alerta_itemizado(l: Linea) -> Alerta:
+    detalle = fuente_dudosa(l.metodo).texto
+    return Alerta(paso="03", tipo=TipoAlerta.CODIGO_DUDOSO, codigo=l.codigo,
+                  oferente=OFERENTE_ITEMIZADO, valor=l.cruda.cantidad, referencia=None,
+                  delta_pct=None, unidad=l.unidad, origen=l.cruda.origen,
+                  texto_original=l.cruda.descripcion, confianza=l.confianza,
+                  fuentes=(Fuente(texto=TEXTO_ITEMIZADO.format(fila=l.cruda.origen.fila,
+                                                               detalle=detalle)),))
+
+
+def alertas_itemizado(datos: Mapping[str, Any]) -> tuple[Alerta, ...]:
+    """Paso 03 del itemizado: cada línea dudosa es un hallazgo `codigo_dudoso` (con id por
+    contenido, como los de las cotizaciones) para que una persona confirme su código."""
+    dudosas = [_alerta_itemizado(l) for l in lineas_de(datos) if l.dudosa]
+    return ordenar_y_numerar(dudosas, [OFERENTE_ITEMIZADO], datos["licitacion"]["id"])
+
+
+def _clave_origen(l: Linea | Alerta) -> tuple[str, str | None, int | None]:
+    o = l.cruda.origen if isinstance(l, Linea) else l.origen
+    return o.archivo, o.hoja, o.fila
+
+
+def itemizado_vigente(datos: Mapping[str, Any],
+                      confirmadas: frozenset[str] = frozenset()) -> tuple[Linea, ...]:
+    """El itemizado guardado, con las líneas dudosas cuyo hallazgo se confirmó (y que traen
+    código sugerido) ya como comparables. Nunca cambia lo guardado."""
+    ids = {_clave_origen(a): a.id for a in alertas_itemizado(datos)}
+    return tuple(
+        l.model_copy(update={"dudosa": False})
+        if l.dudosa and l.codigo and ids.get(_clave_origen(l)) in confirmadas else l
+        for l in lineas_de(datos))
+
+
+def resultado_de(datos: Mapping[str, Any], recursos: Recursos, uf: ValorUF | None,
+                 confirmadas: frozenset[str] = frozenset()) -> Resultado:
     """La licitación creada como la ve el motor: sin cotizaciones y con las partidas
-    comparables del itemizado (las dudosas no se comparan, igual que en la demo)."""
+    comparables del itemizado (las dudosas no se comparan, igual que en la demo, salvo que
+    una persona haya confirmado su hallazgo: `confirmadas` son ids de hallazgos)."""
     lic = Licitacion.model_validate({**datos["licitacion"],
                                      "especialidad": datos.get("especialidad")})
-    itemizado = tuple(l for l in lineas_de(datos) if l.comparable)
+    itemizado = tuple(l for l in itemizado_vigente(datos, confirmadas) if l.comparable)
     return armar(lic, (), itemizado, recursos, uf or ValorUF.model_validate(datos["uf"]))
 
 
@@ -311,7 +356,8 @@ def _leer_formulario(nombre: str | None, obra: str | None, region: str | None,
     if itemizado is None:
         raise SubidaInvalida("Falta el itemizado del estudio (campo «itemizado»).")
     archivo = nombre_itemizado(itemizado.filename)
-    return campos, archivo, validar_tamano(itemizado.file.read(MAX_BYTES + 1))
+    contenido = validar_tamano(itemizado.file.read(MAX_BYTES + 1))
+    return campos, archivo, validar_contenido(archivo, contenido)
 
 
 class CuerpoAutorBorrar(BaseModel):

@@ -1,12 +1,12 @@
 Histórico de precios pagados (FICTICIO - ejemplo para probar la carga);;;;;;;;;
 fecha;region;rut_proveedor;obra;codigo;descripcion;unidad;precio_unitario;moneda
-2025-02-10;07;76.123.456-0;Edificio Lircay;;Luminaria LED 18 W espacios comunes;un;23.600;CLP
-2025-03-22;Maule;76.123.456-0;Edificio Lircay;;Equipo LED 18W;un;23.800;CLP
-2025-06-05;VII;76.123.456-0;Condominio Piduco;;LUMINARIA LED 18W;un;24.000;$
-2025-08-19;07;77.234.567-4;Condominio Piduco;NB-LUM-LED-018;;un;24.200;CLP
-2025-11-03;Región del Maule;77.234.567-4;Torre Linares;;Luminarias LED 18 W pasillos;un;24.300;CLP
-2026-02-14;07;77.234.567-4;Torre Linares;NB-LUM-LED-018;Luminaria LED 18 W;un;24.500;CLP
-2026-05-27;7;76.123.456-0;Villa San Clemente;;Luminaria LED 18 W espacios comunes;un;24.700;CLP
+2025-02-10;07;76.123.456-0;Edificio Lircay;;Luminaria LED 18 W espacios comunes;un;21.500;CLP
+2025-03-22;Maule;76.123.456-0;Edificio Lircay;;Equipo LED 18W;un;21.700;CLP
+2025-06-05;VII;76.123.456-0;Condominio Piduco;;LUMINARIA LED 18W;un;21.900;$
+2025-08-19;07;77.234.567-4;Condominio Piduco;NB-LUM-LED-018;;un;22.100;CLP
+2025-11-03;Región del Maule;77.234.567-4;Torre Linares;;Luminarias LED 18 W pasillos;un;22.300;CLP
+2026-02-14;07;77.234.567-4;Torre Linares;NB-LUM-LED-018;Luminaria LED 18 W;un;0,581;UF
+2026-05-27;7;76.123.456-0;Villa San Clemente;;Luminaria LED 18 W espacios comunes;un;0,585;UF
 2025-04-11;13;76.123.456-0;Edificio Ñuñoa Centro;NB-TAB-DIS-000;Tablero de distribución de departamento;un;5,31;UF
 2025-09-30;RM;77.234.567-4;Edificio Macul;;Tablero de distribución de departamento;un;5,47;UF
 2026-03-18;Metropolitana;76.123.456-0;Edificio Macul;NB-TAB-DIS-000;;un;5,12;UF

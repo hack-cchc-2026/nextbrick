@@ -1307,7 +1307,8 @@ def _renglones_cajetin(esc: Escena, otro: Evaluacion | None, en_vivo: bool, lam:
             abajo += env(n, 1.6, GRIS, antes=0.6)
     abajo += env(f"Escala 1:{lam.escala} · metros · norte arriba · 1 unidad = 1 m", 1.8, None, antes=2.4, linea=True)
     if en_vivo:
-        abajo += env("NBVERIFICA tras mover la casa · NBMEJOR · NBREGIMEN · NBLOTE · NBVIT · NBDETALLE · NBAYUDA",
+        abajo += env("NBMUEVE mueve y verifica la casa · NBVERIFICA · NBMEJOR · NBREGIMEN · NBLOTE · NBVIT · NBDETALLE · "
+                     "NBAYUDA",
                      1.6, GRIS, antes=0.8)
     return arriba, medio, abajo
 

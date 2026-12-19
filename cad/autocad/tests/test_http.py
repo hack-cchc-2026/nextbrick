@@ -305,7 +305,7 @@ def test_leeme_trae_el_cliente_de_referencia():
 
     leeme = (Path(SL.__file__).with_name("LEEME.md")).read_text(encoding="utf-8")
     assert CLIENTE_AUTOCAD_JS.strip() in leeme
-    for ruta in ("/autocad/estado", "/autocad/dibujar", "/autocad/verificar", "/autocad/pendiente/"):
+    for ruta in ("/autocad/estado", "/autocad/dibujar", "/autocad/verificar", "/autocad/mover", "/autocad/pendiente/"):
         assert ruta in CLIENTE_AUTOCAD_JS and ruta in leeme
     assert "http://127.0.0.1:8765" in CLIENTE_AUTOCAD_JS and "NB_AUTOCAD_URL" in CLIENTE_AUTOCAD_JS
 

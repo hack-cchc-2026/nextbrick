@@ -1,6 +1,8 @@
 /* Crear una licitación desde la web (Uni recibe el itemizado y lo ordena), la licitación vacía que queda y cómo se
    borra. Funciones puras que devuelven HTML: el estado vive en app.js (S.crear y S.borrar). La zona del itemizado es la
-   misma de subir.js. Todo dato pasa por esc(). */
+   misma de subir.js. Todo dato pasa por esc().
+   Copiar (c.copia): parte de la licitación abierta (o: su fila de GET /licitaciones) y pide solo el nombre; la región
+   viene elegida y se puede cambiar. */
 
 import { esc, itemizadoTxt } from './frases.js';
 import { selector } from './selector.js';
@@ -26,6 +28,7 @@ export function validar(c) {
   if (n.length > max) return { campo: 'nombre', texto: `El nombre puede tener hasta ${max} caracteres.` };
   if (limpio(c.obra).length > max) return { campo: 'obra', texto: `El nombre de la obra puede tener hasta ${max} caracteres.` };
   if (!REGIONES.some(r => r.valor === c.region)) return { campo: 'region', texto: 'Elige la región de la obra.' };
+  if (c.copia) return null;   // el itemizado es el de la licitación que se copia
   const a = errorItemizado(c.itemizado);
   return a ? { campo: 'itemizado', texto: a } : null;
 }
@@ -38,6 +41,7 @@ const invalido = (c, campo) => c.error?.campo === campo ? ` aria-invalid="true" 
 
 /* Lo de adentro del formulario: se vuelve a pintar solo, sin repetir la entrada de la escena. */
 export function campos(c) {
+  if (c.copia) return camposCopia(c);
   return `<div class="campo"><label class="campo-e" for="cNombre">Nombre de la licitación</label>
       <input type="text" id="cNombre" data-accion="nombre-licitacion" maxlength="${LARGO[1]}" autocomplete="off" spellcheck="false" value="${esc(c.nombre)}"${invalido(c, 'nombre')}>${aviso(c, 'nombre')}</div>
     <div class="campo"><label class="campo-e" for="cObra">Obra <small>(opcional)</small></label>
@@ -49,18 +53,50 @@ export function campos(c) {
     <div class="acc"><button class="si" type="submit">Crear la licitación</button><button class="saltar" type="button" data-accion="salir-creacion">Volver sin crear</button></div>`;
 }
 
-export function formulario(c) {
+/* o: la licitación abierta, que se puede copiar (null: no se ofrece, como en modo ejemplo). */
+export function formulario(c, o = null) {
+  if (c.copia && o) return formularioCopia(c, o);
   return `<div class="dice"><div class="cod">Crear una licitación</div>
     <h1>Pásame el itemizado y armo la licitación.</h1>
     <p>Le pongo a cada línea su código, para comparar las cotizaciones que vayan llegando. Después me las sumas una a una.</p>
+    ${o ? `<div class="fu">¿Se parece a «${esc(nombreDe(o))}»? <button type="button" data-accion="crear-modo" data-m="copia">Cópiala</button> y te ahorras el itemizado.</div>` : ''}
     <form id="cForm" class="subir" data-accion="crear" novalidate>${campos(c)}</form></div>`;
 }
 
-export function creando(c) {
+export function creando(c, o = null) {
+  if (c.copia && o) return `<div class="dice" aria-busy="true"><div class="cod">Copiar una licitación · ${esc(nombreDe(o))}</div>
+    <h1>Estoy copiando el itemizado para ${esc(limpio(c.nombre))}…</h1>
+    <p class="hace">Le paso cada línea con su código.</p></div>`;
   return `<div class="dice" aria-busy="true"><div class="cod">Crear una licitación · ${esc(c.itemizado?.name)}</div>
     <h1>Estoy ordenando el itemizado de ${esc(limpio(c.nombre))}…</h1>
     <p class="hace">Le busco su código a cada línea.</p></div>`;
 }
+
+/* ---------- copiar la licitación abierta ---------- */
+
+const nombreDe = o => [o.nombre, o.obra].filter(Boolean).join(' · ');
+
+function camposCopia(c) {
+  return `<div class="campo"><label class="campo-e" for="cNombre">Nombre de la copia</label>
+      <input type="text" id="cNombre" data-accion="nombre-licitacion" maxlength="${LARGO[1]}" autocomplete="off" spellcheck="false" value="${esc(c.nombre)}"${invalido(c, 'nombre')}>${aviso(c, 'nombre')}</div>
+    <div class="campo">${selector({ id: 'cRegion', etiqueta: 'Región de la obra', accion: 'region', valor: c.region,
+      opciones: [{ valor: '', texto: 'Elige la región' }, ...REGIONES], attrs: invalido(c, 'region') })}${aviso(c, 'region')}</div>
+    ${aviso(c, null)}
+    <div class="acc"><button class="si" type="submit">Copiar la licitación</button><button class="saltar" type="button" data-accion="salir-creacion">Volver sin copiar</button></div>`;
+}
+
+function formularioCopia(c, o) {
+  const p = o.partidas;
+  return `<div class="dice"><div class="cod">Copiar una licitación</div>
+    <h1>Dame el nombre y la copio.</h1>
+    <p>Parto de «${esc(nombreDe(o))}»: copio su itemizado${p ? `, con ${esc(p)} ${p === 1 ? 'partida' : 'partidas'} y sus códigos,` : ''} y su presupuesto, si lo tiene. La obra queda igual; la región la puedes cambiar.</p>
+    <p>No copio las cotizaciones, tus decisiones, la adjudicación ni las consultas: la copia parte limpia.</p>
+    <div class="fu"><button type="button" data-accion="crear-modo" data-m="nuevo">Prefiero subir otro itemizado</button></div>
+    <form id="cForm" class="subir" data-accion="crear" novalidate>${campos(c)}</form></div>`;
+}
+
+/* El cuerpo de POST …/copiar: el nombre, y la región solo si cambió (lo que no va se hereda). */
+export const cuerpoCopia = (c, o) => ({ nombre: limpio(c.nombre), ...(c.region !== o?.region ? { region: c.region } : {}) });
 
 /* La licitación sin cotizaciones: lo único que hay que hacer es sumar la primera. lic: GET /licitaciones/{id};
    l: su fila de GET /licitaciones (o null mientras no llega); borrar: el HTML de borrarHTML, o ''. */

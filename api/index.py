@@ -22,6 +22,7 @@ from fastapi import APIRouter, FastAPI
 from fastapi.responses import JSONResponse
 
 from api import docs_estudio
+from api.cabeceras import MiddlewareCabeceras
 from api.metricas import PREFIJO_LLM, Metricas, hoy_utc, resumen, sumar
 from api.metricas_pg import AlmacenPostgres, Volcador, dsn_del_entorno
 from api.monitoreo import MiddlewareMonitoreo, configurar_logger
@@ -160,6 +161,7 @@ def crear_app() -> FastAPI:
     metricas = Metricas()
     volcador = _volcador(metricas)
     app.add_middleware(MiddlewareMonitoreo, metricas=metricas, volcador=volcador)
+    app.add_middleware(MiddlewareCabeceras)  # el más externo: también cubre el 500 con error_id
     app.state.metricas = metricas
 
     _agregar_rutas_src()

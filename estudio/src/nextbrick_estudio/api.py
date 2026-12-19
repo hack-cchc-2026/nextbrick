@@ -13,6 +13,9 @@ Rutas (contrato en `web/js/api.js`):
   GET  /licitaciones/{id}/novedades?desde=     novedades derivadas (ver `api_novedades`)
   GET  /novedades?desde=                       las últimas 50 de todas las licitaciones
   GET  /licitaciones/{id}/hallazgos            hallazgos de los pasos 03, 04 y 05
+  GET  /licitaciones/{id}/condiciones          cuadro de condiciones comerciales por oferente
+                                               (plazo, validez, pago, anticipo, garantías,
+                                               reajuste, IVA, exclusiones; ver `condiciones`)
   POST /licitaciones/{id}/hallazgos/{hid}/consulta  borrador de consulta al oferente (no envía;
                                                se guarda; máx. 10 por minuto por IP -> 429)
   POST /licitaciones/{id}/hallazgos/{hid}/consulta/enviada|respuesta  ciclo de la consulta
@@ -25,10 +28,17 @@ Rutas (contrato en `web/js/api.js`):
   POST /licitaciones/{id}/cotizaciones         multipart `archivo` (xlsx/csv/pdf, máx. 5 MB) y
                                                `oferente`: la lee, la suma (o reemplaza la del
                                                mismo oferente) y corre el agente enfocado en esa
-                                               cotización (máx. 3/min/IP)
+                                               cotización (máx. 3/min/IP).
+                                               Cada subida es una versión nueva (`version`,
+                                               `version_anterior`; ver `api_versiones`)
+  GET  /licitaciones/{id}/cotizaciones/{oferente}/versiones[/diff], POST .../versiones/{n}/vigente
+  POST|GET /licitaciones/{id}/rondas, POST /licitaciones/{id}/rondas/{n}/cerrar
+                                               versiones y rondas de mejor oferta (api_versiones)
   POST /licitaciones/{id}/agente?nueva=1       corre el agente con herramientas (sin `nueva`
                                                devuelve la corrida guardada; nueva: máx. 3/min/IP)
   GET  /licitaciones/{id}/agente               última corrida del agente (404 si no hay)
+  POST /licitaciones/{id}/cotizaciones/{oferente}/normalizacion  {moneda?, iva?}: corrige la
+                                               moneda/IVA detectados (ver api_normalizacion)
   GET  /licitaciones/{id}/cuadro.xlsx?criterio=  cuadro comparativo en Excel (Resumen, Partidas,
                                                Hallazgos) para adjuntar a la adjudicación
   GET  /licitaciones/{id}/informe.pdf?criterio=  informe de adjudicación en PDF para firmar
@@ -63,7 +73,7 @@ from functools import lru_cache
 from typing import Any
 
 from fastapi import APIRouter, File, Form, HTTPException, Request, Response, UploadFile
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from nextbrick_estudio import (agente, api_consultas, api_invitados, auditoria,
                                carga_cotizacion, copiar_licitacion, costo, exportar, gasto,
@@ -79,6 +89,8 @@ from nextbrick_estudio.cierre_api import crear_router_cierre
 from nextbrick_estudio.api_respaldo import crear_router_respaldo
 from nextbrick_estudio.api_catalogo import crear_router_catalogo
 from nextbrick_estudio.catalogo_almacen import AlmacenCatalogo, crear_almacen_catalogo
+from nextbrick_estudio.api_versiones import crear_router_versiones
+from nextbrick_estudio.api_normalizacion import crear_router_normalizacion
 from nextbrick_estudio.consultas import RedactorLLM, SinConsulta, crear_redactor
 from nextbrick_estudio.config import LICITACIONES_DEMO
 from nextbrick_estudio.historico_almacen import AlmacenHistorico, crear_almacen_historico
@@ -105,14 +117,17 @@ MAX_CORRIDAS_POR_MINUTO = 3
 CACHE_ESTATICO = "public, max-age=300, s-maxage=3600"
 
 
+MAX_LARGO_CAMPO = 2000  # barrera contra cuerpos enormes; el autor se recorta en `auditoria`
+
+
 class CuerpoDecision(BaseModel):
     decision: Decision
-    autor: str | None = None
+    autor: str | None = Field(None, max_length=MAX_LARGO_CAMPO)
 
 
 class CuerpoAdjudicacion(BaseModel):
-    oferente: str
-    autor: str | None = None
+    oferente: str = Field(max_length=MAX_LARGO_CAMPO)
+    autor: str | None = Field(None, max_length=MAX_LARGO_CAMPO)
     criterio: str | None = None  # preset con que se adjudica; `preset` es sinónimo
     preset: str | None = None
 
@@ -282,7 +297,8 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
                  bandeja_correo: Callable[[], Bandeja] = bandeja_por_defecto,
                  limite_ingesta: LimitePorIP | None = None,
                  limite_catalogo: LimitePorIP | None = None,
-                 limite_invitados: LimitePorIP | None = None) -> APIRouter:
+                 limite_invitados: LimitePorIP | None = None,
+                 limite_rondas: LimitePorIP | None = None) -> APIRouter:
     router = APIRouter(tags=["estudio"])
     router.include_router(crear_router_catalogo(obtener, limite_catalogo))
     router.include_router(crear_router_historico(obtener, limite_historico))
@@ -315,6 +331,13 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
     def get_hallazgos(licitacion_id: str) -> list[dict[str, Any]]:
         try:
             return obtener().hallazgos(licitacion_id)
+        except NoEncontrado as e:
+            raise _no_encontrado(e) from e
+
+    @router.get("/licitaciones/{licitacion_id}/condiciones")
+    def get_condiciones(licitacion_id: str) -> dict[str, Any]:
+        try:
+            return obtener().condiciones(licitacion_id)
         except NoEncontrado as e:
             raise _no_encontrado(e) from e
 
@@ -403,7 +426,8 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
             if archivo is None:
                 raise SubidaInvalida("Falta el archivo de la cotización (campo «archivo»).")
             nombre = subida.nombre_seguro(archivo.filename)
-            contenido = subida.validar_tamano(archivo.file.read(subida.MAX_BYTES + 1))
+            contenido = subida.validar_contenido(
+                nombre, subida.validar_tamano(archivo.file.read(subida.MAX_BYTES + 1)))
         except ArchivoMuyGrande as e:
             raise HTTPException(status_code=413, detail=str(e)) from e
         except SubidaInvalida as e:
@@ -512,6 +536,8 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
     router.include_router(crear_router_cierre(obtener))
     router.include_router(crear_router_respaldo(obtener))
     router.include_router(crear_router_novedades(obtener))
+    router.include_router(crear_router_versiones(obtener, llm_respuestas, limite_rondas))
+    router.include_router(crear_router_normalizacion(obtener))
     return router
 
 

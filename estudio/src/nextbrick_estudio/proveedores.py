@@ -19,6 +19,13 @@ AUMENTO_TOPE_PCT = 10.0  # aumento de obra promedio que lleva el puntaje a 0
 ATRASO_TOPE_DIAS = 30.0  # atraso promedio que lleva el puntaje a 0
 ACCIDENTABILIDAD_BUENA = 2.0
 ACCIDENTABILIDAD_MALA = 6.0
+RUT_DESCONOCIDO = "sin RUT"  # la web no pide RUT al subir una cotización
+
+
+def clave_proveedor(rut: str, oferente: str) -> str:
+    """Con qué clave se guarda y se busca la ficha. Sin RUT, por nombre: si no, el cierre de un
+    oferente sin RUT se le pegaría a todos los demás oferentes sin RUT."""
+    return f"{RUT_DESCONOCIDO} · {oferente.strip()}" if rut == RUT_DESCONOCIDO else rut
 
 
 def cargar_proveedores(ruta: Path) -> dict[str, dict[str, Any]]:
@@ -119,4 +126,5 @@ def ficha(recepcion: Recepcion, reg: Mapping[str, Any] | None, cotizo_residuos: 
             indicador_residuos(cotizo_residuos, recepcion.archivo, config),
         ),
         fuente_contratos=fuente_contratos,
+        origen_dato=(reg or {}).get("origen_dato", "demo"),
     )

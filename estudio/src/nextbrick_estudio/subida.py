@@ -3,8 +3,9 @@
 Valida lo que manda el navegador (extensión, tamaño, oferente) y reusa la misma lectura que la
 demo (`pipeline.leer_y_normalizar`: Excel/CSV por heurística, solo código; PDF por tablas y, si
 hace falta, el modelo). Si hay modelo, sugiere un código para a lo más `MAX_SUGERENCIAS_MODELO`
-líneas dudosas; la sugerencia la confirma una persona. No guarda el binario: lo que se persiste
-es la cotización ya leída y normalizada.
+líneas dudosas; la sugerencia la confirma una persona. Con modelo también interpreta la prosa de
+condiciones comerciales que el código no entendió (`condiciones_modelo`). No guarda el binario:
+lo que se persiste es la cotización ya leída y normalizada.
 """
 
 from __future__ import annotations
@@ -16,12 +17,15 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
+from nextbrick_estudio import proveedores
+from nextbrick_estudio.condiciones_modelo import interpretar
 from nextbrick_estudio.historicos import precios_referencia_clp
 from nextbrick_estudio.interprete import Interprete
 from nextbrick_estudio.lectura_pdf import AVISO_SIN_MODELO
 from nextbrick_estudio.modelos import Cotizacion, Recepcion, Resultado, TipoLinea
 from nextbrick_estudio.normaliza import con_tope
 from nextbrick_estudio.pipeline import Recursos, leer_y_normalizar
+from nextbrick_estudio.seguridad_archivos import ContenidoExcesivo, ContenidoInvalido, revisar
 
 logger = logging.getLogger("nextbrick.estudio.subida")
 
@@ -29,7 +33,7 @@ EXTENSIONES = (".xlsx", ".csv", ".pdf")
 MAX_BYTES = 5 * 1024 * 1024
 MAX_LARGO_OFERENTE = 80
 MAX_LARGO_NOMBRE_ARCHIVO = 80
-RUT_DESCONOCIDO = "sin RUT"  # la web no pide RUT: la ficha del proveedor sale «sin historia»
+RUT_DESCONOCIDO = proveedores.RUT_DESCONOCIDO  # la ficha se busca por nombre (`clave_proveedor`)
 PARTIDAS = (TipoLinea.PARTIDA, TipoLinea.GLOBAL)
 _SIN_TABLA = "No se encontró una tabla de precios"
 MAX_SUGERENCIAS_MODELO = 20  # líneas dudosas por archivo a las que el modelo sugiere código
@@ -79,6 +83,18 @@ def validar_tamano(contenido: bytes) -> bytes:
     return contenido
 
 
+def validar_contenido(nombre_archivo: str, contenido: bytes) -> bytes:
+    """El contenido calza con la extensión y no es una bomba (ver `seguridad_archivos`).
+    `nombre_archivo` ya pasó por `nombre_seguro`; solo se mira su extensión."""
+    try:
+        revisar(Path(nombre_archivo).suffix, contenido)
+    except ContenidoExcesivo as e:
+        raise ArchivoMuyGrande(str(e)) from e
+    except ContenidoInvalido as e:
+        raise SubidaInvalida(str(e)) from e
+    return contenido
+
+
 def _recepcion(licitacion_id: str, oferente: str, archivo: str, contenido: bytes) -> Recepcion:
     return Recepcion(
         licitacion_id=licitacion_id, oferente=oferente, rut=RUT_DESCONOCIDO, corto=oferente,
@@ -101,6 +117,8 @@ def leer(base: Resultado, oferente: str, nombre_archivo: str, contenido: bytes,
         (carpeta / "cotizaciones" / nombre_archivo).write_bytes(contenido)
         try:
             cot = leer_y_normalizar(carpeta, recepcion, recursos, proponer, precios_ref)
+        except ContenidoExcesivo as e:  # más filas u hojas de las que se leen
+            raise ArchivoIlegible(str(e)) from e
         except Exception as e:  # noqa: BLE001 - xlsx dañado, CSV sin separador, otra codificación
             logger.warning("No se pudo leer la cotización subida %s", nombre_archivo,
                            exc_info=True)
@@ -116,7 +134,18 @@ def leer(base: Resultado, oferente: str, nombre_archivo: str, contenido: bytes,
         raise ArchivoIlegible(
             f"{_SIN_TABLA} en {nombre_archivo}. Se espera una tabla con encabezados de "
             f"descripción, cantidad, unidad y precio unitario o total.{' ' + otros if otros else ''}")
-    return cot
+    return _con_condiciones_interpretadas(cot, base, interprete)
+
+
+def _con_condiciones_interpretadas(cot: Cotizacion, base: Resultado,
+                                   interprete: Interprete | None) -> Cotizacion:
+    """Si hay modelo y quedó prosa de condiciones sin interpretar, se la pasa (una llamada)."""
+    cond = cot.condiciones
+    if interprete is None or cond is None or not cond.exclusiones_texto:
+        return cot
+    partidas = {i.codigo: base.nombres_partidas.get(i.codigo, i.cruda.descripcion)
+                for i in base.itemizado if i.codigo}
+    return cot.model_copy(update={"condiciones": interpretar(cond, partidas)})
 
 
 def partidas_leidas(cot: Cotizacion) -> int:

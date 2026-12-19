@@ -87,12 +87,13 @@ def lineas_veredicto(ev: Evaluacion, otro: Evaluacion | None = None, avisos: lis
 
 def dibujo_vivo(ev: Evaluacion, *, id_: str, accion: str, otro: Evaluacion | None = None,
                 avisos: list[str] | None = None, extra: dict[str, Any] | None = None,
-                decorar: Decorar | None = None, capas_extra: dict[str, tuple[int, int, str]] | None = None) -> Dibujo:
+                decorar: Decorar | None = None, capas_extra: dict[str, tuple[int, int, str]] | None = None,
+                encuadrar: bool = True) -> Dibujo:
     """Programa AutoLISP que dibuja `ev` (un régimen) en el dibujo abierto.
 
     `decorar` (opcional) agrega entidades propias al documento antes de traducirlo (la franja de NBDEMO, en
     sus capas `capas_extra`); el encuadre las incluye, pero la zona que se guarda en el dibujo es la de la
-    lámina sola."""
+    lámina sola. Con `encuadrar=False` (NBMUEVE, si la casa sigue a la vista) AutoCAD no cambia el zoom."""
     esc = construir(ev)
     doc = exportar_dxf(ev, otro=otro, en_vivo=True)
     msp = doc.modelspace()
@@ -119,7 +120,7 @@ def dibujo_vivo(ev: Evaluacion, *, id_: str, accion: str, otro: Evaluacion | Non
     entidades = list(msp)
 
     prog = E.Programa(id_, f"{accion} · {ev.verificacion.vit.id} en {ev.verificacion.lote.id} · {ev.regimen}")
-    prog.inicio(encuadre)
+    prog.inicio(encuadre if encuadrar else None)
     E.tablas_de(doc, prog, capas, apagadas=CAPAS_APAGADAS)
     for e in entidades:
         etiqueta = ETIQUETA_VIVIENDA if e.dxf.layer.upper() == CAPA_HUELLA else None
