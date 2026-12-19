@@ -1,0 +1,208 @@
+"""`Repositorio` sobre Postgres (Neon): decisiones, adjudicaciones y sinónimos aprendidos.
+
+Pensado para serverless (Vercel): cada operación abre una conexión corta y la cierra.
+Usar la URL *pooled* de Neon (`DATABASE_URL`, host con `-pooler`): pasa por PgBouncer en
+modo transacción, por eso se desactivan las sentencias preparadas (`prepare_threshold=None`).
+Las tablas (prefijo `estudio_`) se crean solas la primera vez, con `CREATE TABLE IF NOT EXISTS`.
+Nunca se registra la DSN: lleva la contraseña.
+"""
+
+from __future__ import annotations
+
+import logging
+import threading
+from collections.abc import Iterator, Mapping
+from contextlib import contextmanager
+from types import MappingProxyType
+from typing import get_args
+
+import psycopg
+
+from nextbrick_estudio.numeros import normalizar_texto
+from nextbrick_estudio.repositorio import Adjudicacion, EstadoHallazgo
+
+log = logging.getLogger(__name__)
+
+TIEMPO_CONEXION_S = 5
+ESTADOS_VALIDOS: frozenset[str] = frozenset(get_args(EstadoHallazgo))
+
+ESQUEMA = (
+    """
+    CREATE TABLE IF NOT EXISTS estudio_decisiones (
+        licitacion_id  text        NOT NULL,
+        hallazgo_id    text        NOT NULL,
+        estado         text        NOT NULL
+            CHECK (estado IN ('pendiente', 'confirmada', 'descartada')),
+        actualizado_en timestamptz NOT NULL DEFAULT now(),
+        PRIMARY KEY (licitacion_id, hallazgo_id)
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS estudio_adjudicaciones (
+        licitacion_id text        PRIMARY KEY,
+        oferente      text        NOT NULL,
+        registrada_en text        NOT NULL,
+        actualizado_en timestamptz NOT NULL DEFAULT now()
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS estudio_sinonimos (
+        texto_normalizado text        PRIMARY KEY,
+        codigo            text        NOT NULL,
+        creado_en         timestamptz NOT NULL DEFAULT now()
+    )
+    """,
+)
+
+
+class ErrorPersistencia(RuntimeError):
+    """La base no respondió o rechazó la operación. El mensaje no incluye la DSN."""
+
+
+def validar_estado(estado: str) -> EstadoHallazgo:
+    if estado not in ESTADOS_VALIDOS:
+        raise ValueError(f"Estado de hallazgo inválido: {estado!r}. "
+                         f"Válidos: {sorted(ESTADOS_VALIDOS)}")
+    return estado  # type: ignore[return-value]
+
+
+def _no_vacio(nombre: str, valor: str) -> str:
+    if not isinstance(valor, str) or not valor.strip():
+        raise ValueError(f"{nombre} no puede estar vacío")
+    return valor
+
+
+class RepositorioPostgres:
+    """Implementación de `Repositorio` con conexiones cortas por llamada."""
+
+    def __init__(self, dsn: str, tiempo_conexion_s: int = TIEMPO_CONEXION_S) -> None:
+        if not dsn:
+            raise ValueError("Falta la DSN de Postgres")
+        self._dsn = dsn
+        self._tiempo_conexion_s = tiempo_conexion_s
+        self._esquema_listo = False
+        self._candado = threading.Lock()
+
+    def __repr__(self) -> str:  # nunca mostrar la DSN
+        return "RepositorioPostgres(dsn=***)"
+
+    # --- infraestructura -------------------------------------------------
+
+    @contextmanager
+    def _conexion(self) -> Iterator[psycopg.Connection]:
+        self._asegurar_esquema()
+        with self._conectar() as conexion:
+            yield conexion
+
+    @contextmanager
+    def _conectar(self) -> Iterator[psycopg.Connection]:
+        try:
+            conexion = psycopg.connect(self._dsn, connect_timeout=self._tiempo_conexion_s,
+                                       autocommit=True, prepare_threshold=None)
+        except psycopg.Error as error:
+            log.error("No se pudo conectar a Postgres (%s)", type(error).__name__)
+            raise ErrorPersistencia("No se pudo conectar a la base de datos") from error
+        try:
+            yield conexion
+        except psycopg.Error as error:
+            log.error("Error de Postgres en el repositorio del estudio (%s: %s)",
+                      type(error).__name__, getattr(error, "sqlstate", None))
+            raise ErrorPersistencia("La base de datos rechazó la operación") from error
+        finally:
+            conexion.close()
+
+    def _asegurar_esquema(self) -> None:
+        if self._esquema_listo:
+            return
+        with self._candado:
+            if self._esquema_listo:
+                return
+            with self._conectar() as conexion, conexion.transaction():
+                for sentencia in ESQUEMA:
+                    conexion.execute(sentencia)
+            self._esquema_listo = True
+
+    def verificar(self) -> None:
+        """Conecta, crea las tablas si faltan y hace un `SELECT 1`. Lanza `ErrorPersistencia`."""
+        with self._conexion() as conexion:
+            conexion.execute("SELECT 1")
+
+    # --- decisiones ------------------------------------------------------
+
+    def decisiones(self, licitacion_id: str) -> Mapping[str, EstadoHallazgo]:
+        with self._conexion() as conexion:
+            filas = conexion.execute(
+                "SELECT hallazgo_id, estado FROM estudio_decisiones WHERE licitacion_id = %s",
+                (licitacion_id,),
+            ).fetchall()
+        return MappingProxyType({hallazgo: estado for hallazgo, estado in filas})
+
+    def guardar_decision(self, licitacion_id: str, hallazgo_id: str,
+                         estado: EstadoHallazgo) -> None:
+        _no_vacio("licitacion_id", licitacion_id)
+        _no_vacio("hallazgo_id", hallazgo_id)
+        validar_estado(estado)
+        with self._conexion() as conexion:
+            conexion.execute(
+                """
+                INSERT INTO estudio_decisiones (licitacion_id, hallazgo_id, estado)
+                VALUES (%s, %s, %s)
+                ON CONFLICT (licitacion_id, hallazgo_id)
+                DO UPDATE SET estado = EXCLUDED.estado, actualizado_en = now()
+                """,
+                (licitacion_id, hallazgo_id, estado),
+            )
+
+    # --- adjudicaciones --------------------------------------------------
+
+    def adjudicacion(self, licitacion_id: str) -> Adjudicacion | None:
+        with self._conexion() as conexion:
+            fila = conexion.execute(
+                "SELECT licitacion_id, oferente, registrada_en FROM estudio_adjudicaciones "
+                "WHERE licitacion_id = %s",
+                (licitacion_id,),
+            ).fetchone()
+        if fila is None:
+            return None
+        licitacion, oferente, registrada_en = fila
+        return Adjudicacion(licitacion=licitacion, oferente=oferente,
+                            registrada_en=registrada_en)
+
+    def guardar_adjudicacion(self, adjudicacion: Adjudicacion) -> None:
+        _no_vacio("licitacion", adjudicacion.licitacion)
+        _no_vacio("oferente", adjudicacion.oferente)
+        with self._conexion() as conexion:
+            conexion.execute(
+                """
+                INSERT INTO estudio_adjudicaciones (licitacion_id, oferente, registrada_en)
+                VALUES (%s, %s, %s)
+                ON CONFLICT (licitacion_id)
+                DO UPDATE SET oferente = EXCLUDED.oferente,
+                              registrada_en = EXCLUDED.registrada_en,
+                              actualizado_en = now()
+                """,
+                (adjudicacion.licitacion, adjudicacion.oferente, adjudicacion.registrada_en),
+            )
+
+    # --- sinónimos -------------------------------------------------------
+
+    def sinonimos_aprendidos(self) -> Mapping[str, str]:
+        with self._conexion() as conexion:
+            filas = conexion.execute(
+                "SELECT texto_normalizado, codigo FROM estudio_sinonimos"
+            ).fetchall()
+        return MappingProxyType({texto: codigo for texto, codigo in filas})
+
+    def guardar_sinonimo(self, texto: str, codigo: str) -> None:
+        clave = normalizar_texto(_no_vacio("texto", texto))
+        _no_vacio("texto normalizado", clave)
+        _no_vacio("codigo", codigo)
+        with self._conexion() as conexion:
+            conexion.execute(
+                """
+                INSERT INTO estudio_sinonimos (texto_normalizado, codigo)
+                VALUES (%s, %s)
+                ON CONFLICT (texto_normalizado) DO UPDATE SET codigo = EXCLUDED.codigo
+                """,
+                (clave, codigo),
+            )
