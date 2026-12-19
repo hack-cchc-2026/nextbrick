@@ -63,7 +63,7 @@ const GESTOS = ['salta', 'si'];
 function pagina() {
   const q = new URLSearchParams(location.search);
   if (q.has('licitacion')) return null;
-  if (!q.get('obra')) return 'obras';
+  if (!q.get('obra')) return q.has('crear') ? 'crear' : 'obras';
   if (q.get('p')) return 'pendiente';
   return { recomendacion: 'recomendacion', lote: 'lote' }[q.get('etapa')] || 'ficha';
 }
@@ -87,6 +87,12 @@ const GUIONES = {
       texto: 'El número grande es lo que espera tu decisión. Al lado, cada Brickie con lo que te dejó.' },
     { id: 'entra', buscar: () => [$('#inicio .in-obra .in-tit')], ir: () => $('#inicio .in-obra .in-tit'),
       titulo: 'Entra por aquí.', texto: 'Toca el nombre de la obra y ves en qué va y qué encontró cada Brickie.' }
+  ],
+  crear: [
+    { id: 'partir', buscar: () => [$('#inicio .cr-modo')], titulo: 'Partes de un itemizado o de otra obra.',
+      texto: 'Si se parece a una que ya tienes, la copias y te ahorras el itemizado.' },
+    { id: 'campos', buscar: () => [$('#inicio #crForm')], titulo: 'Uni ordena el itemizado.',
+      texto: 'Le pone a cada línea su código. Al crearla, te llevo a su ficha para sumar la primera cotización.' }
   ],
   ficha: [
     { id: 'linea', buscar: () => [$('#inicio .in-linea')], titulo: 'Aquí ves en qué va la obra.',

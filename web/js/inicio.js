@@ -1,10 +1,12 @@
-/* Inicio: la primera vista. Sin ?licitacion= en la URL, antes de entrar a una licitación se ven todas las obras como
-   filas de una lista, cada una con su proceso (cotizaciones → revisión → recomendación → adjudicación → lote) y las alertas de lo
-   pendiente de cada integrante de la cuadrilla. Desde aquí también se ejecutan los procesos del selector de la
-   cabecera: entrar, sumar una cotización, copiar una licitación o crear una nueva.
-
-   Vive aparte de app.js: usa la misma API (api.js) y los colores de personajes.js, y para «sumar», «copiar» o «crear»
-   entra a la licitación con ?accion= y hace el mismo clic que la persona. Las pruebas de tests/web no lo cargan. */
+/* La app: todas las páginas con el aspecto de la ficha.
+   - «Tus obras» (sin parámetros): cada obra es una fila con su proceso (cotizaciones → revisión → recomendación →
+     adjudicación → lote) y lo pendiente de cada integrante de la cuadrilla.
+   - ?crear=1: crear una licitación desde un itemizado, o copiar una obra que ya tienes.
+   - ?obra=<id>: la ficha de la obra, con un apartado por integrante y «Sumar cotización».
+   - ?obra=<id>&p=<hallazgo>: revisar un pendiente (decidir, preguntarle al oferente, corregir la moneda o el IVA).
+   - ?obra=<id>&etapa=recomendacion | lote: la recomendación y adjudicación de Dell, y el lote de Cady.
+   Los enlaces viejos (?licitacion=<id>) los lleva index.html a la ficha antes de pintar. Usa la API de api.js y los
+   colores de personajes.js. */
 import * as api from './api.js';
 import { CUADRILLA, integranteDe, svg } from './personajes.js';
 import { frasesDe, PRESETS, presetTxt, pesosTxt, recomendacion, resumen } from './frases.js';
@@ -15,6 +17,9 @@ import * as resp from './respuesta.js';
 import { evidencia, deDonde } from './evidencia.js';
 import { subida } from './frases.js';
 import * as monos from './monos3d.js';
+import * as mn from './moneda.js';
+import * as cre from './crear.js';
+import { selector, conectar as conectarSelectores } from './selector.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -22,6 +27,7 @@ const params = new URLSearchParams(location.search);
 const EN_INICIO = !params.has('licitacion');
 const OBRA = params.get('obra');   // ?obra=<id>: la ficha de una obra, con un apartado por integrante
 const PEND = params.get('p');
+const CREAR = params.has('crear');   // ?crear=1: crear una licitación
 const ETAPA = params.get('etapa');   // ?obra=<id>&etapa=recomendacion|lote: las páginas de Dell y de Cady   // ?obra=<id>&p=<hallazgo>: la página para revisar un pendiente
 const SESION = 'nb.sesion.v1';   // {nombre, empresa}: la sesión de la demo (sin contraseña), en este navegador
 
@@ -38,15 +44,6 @@ const ETAPAS = [
   { id: 'lote', txt: 'Lote' }
 ];
 
-/* La URL de una licitación, con el modo ejemplo si se está en él y, si va, la acción que se ejecuta al entrar. */
-function url(id, accion = null) {
-  const u = new URL(location.href);
-  u.search = '';
-  u.searchParams.set('licitacion', id);
-  if (api.MOCK) u.searchParams.set('mock', '1');
-  if (accion) u.searchParams.set('accion', accion);
-  return u.pathname + u.search;
-}
 /* La página para revisar un pendiente (inicio.js, con el aspecto de la ficha). */
 const urlPend = (id, h) => `${urlFicha(id)}&p=${encodeURIComponent(h.id ?? h)}`;
 const urlEtapa = (id, e) => `${urlFicha(id)}&etapa=${e}`;
@@ -249,7 +246,7 @@ async function pintar() {
   v.querySelector('.in-res').textContent = total
     ? `${total} ${total === 1 ? 'decisión te espera' : 'decisiones te esperan'} en ${conPend} de ${todas.length} ${todas.length === 1 ? 'licitación' : 'licitaciones'}. Ordenadas por fecha de cierre.`
     : `${todas.length} ${todas.length === 1 ? 'licitación' : 'licitaciones'}, nada pendiente por ahora. Ordenadas por fecha de cierre.`;
-  if (!api.MOCK && todas[0]) v.querySelector('.in-crear').innerHTML = `<a class="in-no" href="${esc(url(todas[0].id, 'crear'))}">＋ Crear una licitación</a>`;
+  if (!api.MOCK) v.querySelector('.in-crear').innerHTML = `<a class="in-no" href="${esc(urlCrear())}">＋ Crear una licitación</a>`;
   const g = v.querySelector('.in-lista');
   const indices = todas.map(indice);
   const input = v.querySelector('#inBuscar');
@@ -278,6 +275,110 @@ async function pintar() {
     const l = todas.find(x => x.id === b.dataset.obra);
     if (l) abrirReinicio(l, b, async r => { await pintar(); avisarReinicio($('#inicio .in-cab'), l, r); });
   });
+}
+
+/* ---------- crear una licitación: una página con el aspecto de la ficha (?crear=1) ---------- */
+
+/* Los campos y avisos de crear.js (nombre, obra, región con el selector propio e itemizado; o, al copiar, la obra de
+   origen, el nombre de la copia y la región). Al crear, lleva a la ficha de la obra nueva. En modo ejemplo no se ofrece. */
+const urlCrear = () => `${urlInicio()}${api.MOCK ? '&' : '?'}crear=1`;
+const CONTROL_CREAR = { nombre: 'cNombre', obra: 'cObra', region: 'cRegion', itemizado: 'cItemizado', origen: 'crOrigen' };
+
+async function pintarCrear() {
+  const v = $('#inicio');
+  document.title = 'Crear una licitación · Brickies by NextBrick';
+  v.innerHTML = `<p class="fi-volver"><a href="${esc(urlInicio())}">← Tus obras</a></p>
+    <div class="in-cab"><h1 tabindex="-1">Crear una licitación</h1>
+      <p class="in-res">Uni recibe el itemizado y le pone a cada línea su código, para comparar las cotizaciones que vayan llegando. Después las sumas una a una desde la ficha de la obra.</p></div>
+    <section class="fi-sumar cr" id="crCaja" aria-labelledby="crT"></section>`;
+  v.querySelector('h1').focus({ preventScroll: true });
+  const caja = v.querySelector('#crCaja');
+  if (api.MOCK) {
+    caja.innerHTML = '<div class="fi-sumar-cab"><h2 id="crT">En modo ejemplo no se pueden crear licitaciones</h2><p>Para eso hace falta la versión conectada.</p></div>';
+    return;
+  }
+  const ls = await api.licitaciones().catch(() => []);
+  const c = { copia: false, origen: '', nombre: '', obra: '', region: '', itemizado: null, estado: 'elige', error: null };
+  const origen = () => ls.find(l => l.id === c.origen) || null;
+  const nombreDe = o => [o.obra || o.nombre, o.obra ? o.nombre : ''].filter(Boolean).join(' · ');
+  const pintarC = foco => {
+    if (c.estado === 'enviando') {
+      caja.innerHTML = `<div class="fi-sumar-cab" aria-busy="true"><h2 id="crT">${c.copia
+        ? `Estoy copiando el itemizado para ${esc(sub.limpio(c.nombre))}…` : `Estoy ordenando el itemizado de ${esc(sub.limpio(c.nombre))}…`}</h2>
+        <p>${c.copia ? 'Le paso cada línea con su código.' : `${esc(c.itemizado?.name)}. Le busco su código a cada línea; puede tardar un poco.`}</p></div>`;
+      return;
+    }
+    const o = origen();
+    const modos = ls.length ? `<div class="rc-crit cr-modo" role="group" aria-label="Cómo partir"><span>¿Cómo partes?</span>
+        <button type="button" data-cr="nuevo" aria-pressed="${!c.copia}">Desde un itemizado</button>
+        <button type="button" data-cr="copia" aria-pressed="${c.copia}">Copiar una obra que ya tienes</button></div>` : '';
+    const elegirOrigen = c.copia ? `<div class="campo">${selector({ id: 'crOrigen', etiqueta: 'Obra que copias', accion: 'cr-origen', valor: c.origen,
+        opciones: [{ valor: '', texto: 'Elige la obra' }, ...ls.map(l => ({ valor: l.id, texto: nombreDe(l) }))],
+        attrs: c.error?.campo === 'origen' ? ' aria-invalid="true" aria-describedby="c-origen-aviso"' : '' })}${c.error?.campo === 'origen' ? `<p class="aviso" id="c-origen-aviso" role="alert">${esc(c.error.texto)}</p>` : ''}
+        ${o ? `<p class="campo-n">Copio su itemizado${o.partidas ? `, con ${esc(o.partidas)} ${o.partidas === 1 ? 'partida' : 'partidas'} y sus códigos,` : ''} y su presupuesto, si lo tiene. No copio las cotizaciones, tus decisiones, la adjudicación ni las consultas: la copia parte limpia.</p>` : ''}</div>` : '';
+    caja.innerHTML = `<div class="fi-sumar-cab"><h2 id="crT">${c.copia ? 'Copiar una obra' : 'Desde el itemizado del estudio'}</h2>
+        <p>${c.copia ? 'Dame el nombre y la copio. La región la puedes cambiar.' : 'Pásame el itemizado (Excel o CSV) y armo la licitación.'}</p></div>
+      ${modos}
+      <form class="subir" id="crForm" novalidate>${elegirOrigen}${cre.campos(c)}</form>`;
+    if (foco) caja.querySelector('#' + foco)?.focus();
+  };
+  caja.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b || c.estado !== 'elige') return;
+    if (b.dataset.cr) { c.copia = b.dataset.cr === 'copia'; c.error = null; pintarC(); caja.querySelector(`[data-cr="${b.dataset.cr}"]`)?.focus(); return; }
+    if (b.dataset.accion === 'salir-creacion') location.href = urlInicio();
+  });
+  caja.addEventListener('input', e => {
+    const campo = { 'nombre-licitacion': 'nombre', 'obra-licitacion': 'obra' }[e.target.dataset.accion];
+    if (!campo) return;
+    c[campo] = e.target.value;
+    if (c.error?.campo === campo) { c.error = null; caja.querySelector(`#c-${campo}-aviso`)?.remove(); e.target.removeAttribute('aria-invalid'); }
+  });
+  caja.addEventListener('change', e => {
+    const t = e.target;
+    if (t.dataset.accion === 'region') { c.region = t.dataset.valor; if (c.error?.campo === 'region') { c.error = null; pintarC('cRegion'); } return; }
+    if (t.dataset.accion === 'cr-origen') {
+      c.origen = t.dataset.valor;
+      const o = origen();
+      if (o && (!c.region || c.copiaRegion === c.region)) c.region = c.copiaRegion = o.region || '';
+      if (c.error?.campo === 'origen') c.error = null;
+      pintarC('crOrigen');
+      return;
+    }
+    if (t.dataset.accion === 'itemizado') elegirItemizado(t.files?.[0]);
+  });
+  const elegirItemizado = f => {
+    if (!f) return;
+    const mal = cre.errorItemizado(f);
+    c.itemizado = mal ? null : f;
+    c.error = mal ? { campo: 'itemizado', texto: mal } : null;
+    pintarC();
+    caja.querySelector('#cItemizado + label')?.focus?.();
+  };
+  caja.addEventListener('dragover', e => { const z = e.target.closest('.soltar'); if (z) { e.preventDefault(); z.classList.add('encima'); } });
+  caja.addEventListener('dragleave', e => e.target.closest('.soltar')?.classList.remove('encima'));
+  caja.addEventListener('drop', e => { if (!e.target.closest('.soltar')) return; e.preventDefault(); elegirItemizado(e.dataTransfer?.files?.[0]); });
+  caja.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (c.estado !== 'elige') return;   // sin doble envío
+    c.error = c.copia && !origen() ? { campo: 'origen', texto: 'Elige la obra que copias.' } : cre.validar(c);
+    if (c.error) { pintarC(CONTROL_CREAR[c.error.campo] || null); return; }
+    c.estado = 'enviando';
+    pintarC();
+    let r;
+    try {
+      r = c.copia ? await api.copiarLicitacion(c.origen, cre.cuerpoCopia(c, origen()))
+        : await api.crearLicitacion({ nombre: sub.limpio(c.nombre), obra: sub.limpio(c.obra), region: c.region }, c.itemizado);
+    } catch (err) {
+      const texto = err?.status === 429 && !err.detalle ? 'Se crearon demasiadas licitaciones seguidas. Espera un minuto y vuelve a intentarlo.' : err?.message || api.FALLO_NUESTRO;
+      Object.assign(c, { estado: 'elige', error: { campo: null, texto } });
+      pintarC();
+      caja.querySelector('[type=submit]')?.focus();
+      return;
+    }
+    location.assign(urlFicha(r.id) + '#sumar');   // la ficha de la obra nueva, con «Sumar una cotización» abierto
+  });
+  pintarC();
 }
 
 /* ---------- «Reiniciar demo»: solo en las obras de demo (GET …/reiniciar-demo dice disponible) ---------- */
@@ -391,30 +492,34 @@ const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 function apartado(l, c) {
   const pend = (l.hallazgos || []).filter(h => h.estado === 'pendiente' && integranteDe(h)?.id === c.id);
   const todos = l.hallazgos || [];
-  let cuerpo, accion, txt;
+  let cuerpo, txt, ir = null;
   if (c.id === 'dell') {
     cuerpo = l.adjudicada ? '<p class="fi-nada">Ya se adjudicó. El ranking y el informe quedan a la vista.</p>'
       : l.pendientes ? `<p class="fi-nada">Recomienda con lo que hay. Cuando resuelvas ${plural(l.pendientes, 'decisión pendiente', 'decisiones pendientes')}, la recomendación queda firme.</p>`
       : '<p class="fi-nada">Todo revisado: su recomendación está lista para que adjudiques.</p>';
-    accion = 'ver-dell'; txt = l.adjudicada ? 'Ver la adjudicación' : 'Ver la recomendación y adjudicar';
+    txt = l.adjudicada ? 'Ver la adjudicación' : 'Ver la recomendación y adjudicar';
   } else if (c.id === 'cady') {
     cuerpo = l.adjudicada ? '<p class="fi-nada">Revisa la vivienda del proyecto en su lote: la norma y los materiales o complementos que faltan.</p>'
       : '<p class="fi-nada">Espera la adjudicación para revisar la vivienda del proyecto en su lote.</p>';
-    accion = 'ver-cady'; txt = l.adjudicada ? 'Ver el lote' : 'Ver qué hará';
+    txt = l.adjudicada ? 'Ver el lote' : 'Ver qué hará';
   } else {
-    cuerpo = pend.length
-      ? `<ul class="fi-items">${pend.slice(0, 4).map(h => { const f = frasesDe(h, todos);
-          return `<li><a class="fi-item" href="${esc(urlPend(l.id, h))}"><span class="fi-cod">${esc([f.codigo, h.oferente_corto || h.oferente].filter(Boolean).join(' · '))}</span>${esc(f.titular)}</a></li>`; }).join('')}</ul>`
-        + (pend.length > 4 ? `<p class="fi-mas">y ${plural(pend.length - 4, 'más', 'más')}</p>` : '')
+    /* Sin pendientes: lo que ya decidiste de lo suyo (cada uno abre su página, como revisado). Si no hay nada, sin enlace. */
+    const hechos = todos.filter(h => h.estado && h.estado !== 'pendiente' && integranteDe(h)?.id === c.id);
+    const items = xs => `<ul class="fi-items">${xs.slice(0, 4).map(h => { const f = frasesDe(h, todos);
+        return `<li><a class="fi-item" href="${esc(urlPend(l.id, h))}"><span class="fi-cod">${esc([f.codigo, h.oferente_corto || h.oferente].filter(Boolean).join(' · '))}</span>${esc(f.titular)}</a></li>`; }).join('')}</ul>`
+      + (xs.length > 4 ? `<p class="fi-mas">y ${plural(xs.length - 4, 'más', 'más')}</p>` : '');
+    cuerpo = pend.length ? items(pend)
+      : hechos.length ? `<p class="fi-nada">Nada pendiente. ${hechos.length === 1 ? 'Ya decidiste esto' : `Ya decidiste ${plural(hechos.length, 'cosa', 'cosas')}`}:</p>${items(hechos)}`
       : '<p class="fi-nada">Nada pendiente.</p>';
-    accion = 'ver-' + c.id; txt = pend.length ? `Revisar ${plural(pend.length, 'pendiente', 'pendientes')}` : `Ver a ${c.nombre}`;
+    txt = pend.length ? `Revisar ${plural(pend.length, 'pendiente', 'pendientes')}` : hechos.length ? 'Ver lo que decidiste' : '';
+    ir = pend.length ? null : hechos[0] ? urlPend(l.id, hechos[0]) : '';
   }
   return `<section class="fi-ap" id="ap-${c.id}" style="--ac:${c.color};--af:${c.fondo}" aria-labelledby="fi-${c.id}">
     <header><span class="fi-mono" aria-hidden="true">${svg(c.id)}</span>
       <div><h2 id="fi-${c.id}">${esc(c.nombre)}</h2><p>${esc(c.rol)}</p></div>
       ${pend.length ? `<span class="fi-n" aria-label="${plural(pend.length, 'pendiente', 'pendientes')}">${pend.length}</span>` : ''}</header>
     ${cuerpo}
-    <a class="fi-ir" href="${esc(pend.length ? urlPend(l.id, pend[0]) : c.id === 'dell' ? urlEtapa(l.id, 'recomendacion') + (l.adjudicada ? '' : '#adjudicar') : c.id === 'cady' ? urlEtapa(l.id, 'lote') : url(l.id, accion))}">${esc(txt)} →</a>
+    ${ir === '' ? '' : `<a class="fi-ir" href="${esc(ir || (pend.length ? urlPend(l.id, pend[0]) : c.id === 'dell' ? urlEtapa(l.id, 'recomendacion') + (l.adjudicada ? '' : '#adjudicar') : urlEtapa(l.id, 'lote')))}">${esc(txt)} →</a>`}
   </section>`;
 }
 
@@ -522,8 +627,8 @@ const cola = l => CUADRILLA.flatMap(c => (l.hallazgos || []).filter(h => h.estad
 
 /* La frase del integrante, la evidencia y de dónde sale; Confirmar / Descartar con api.decidir; «Preguntarle al oferente»
    con el ciclo completo (borrador, «Ya la envié», la respuesta y lo que cambió: respuesta.js). Al decidir, pasa al
-   siguiente pendiente de la obra. Moneda e IVA se corrigen en el detalle de app.js. */
-const R = { l: null, hid: null, consultas: {}, consulta: null, temp: 0 };
+   siguiente pendiente de la obra. En un iva_o_moneda, además, se corrige la moneda o el IVA (moneda.js) en la misma página. */
+const R = { l: null, hid: null, consultas: {}, consulta: null, temp: 0, norm: null };
 
 async function pintarRevision(id, hid, { releer = true } = {}) {
   const v = $('#inicio');
@@ -541,12 +646,15 @@ async function pintarRevision(id, hid, { releer = true } = {}) {
   const l = R.l, todos = l.hallazgos || [];
   const q = cola(l);
   const h = todos.find(x => x.id === hid) || q[0];
-  if (h && R.hid !== h.id) R.consulta = null;
+  if (h && R.hid !== h.id) { R.consulta = null; if (R.norm?.hid !== h.id) R.norm = null; }
   R.hid = h?.id || null;
   if (!h) return pintarRevisado(l);
   const c = integranteDe(h) || CUADRILLA[0];
-  const f = frasesDe(h, todos);
+  const norm = R.norm?.hid === h.id ? R.norm : null;
+  const cerradaMn = h.estado === 'normalizada' && norm ? mn.cerrada(h, norm) : null;   // la corrección lo hizo desaparecer
+  const f = cerradaMn ? { ...frasesDe(h, todos), titular: cerradaMn.titular, detalle: cerradaMn.detalle } : frasesDe(h, todos);
   const hecho = h.estado && h.estado !== 'pendiente';
+  const esMn = h.tipo === 'iva_o_moneda';
   const iq = q.findIndex(x => x.id === h.id);
   const suyos = q.filter(x => integranteDe(x)?.id === c.id);
   const sig = q[iq + 1] || q.find(x => x.id !== h.id) || null;
@@ -571,14 +679,15 @@ async function pintarRevision(id, hid, { releer = true } = {}) {
         <div class="fm-cod">${esc([f.codigo, h.oferente_corto || h.oferente].filter(Boolean).join(' · '))}</div>
         <h1 tabindex="-1">${esc(f.titular)}</h1>
         ${f.detalle ? `<p class="rv-det">${esc(f.detalle)}</p>` : ''}
-        <div class="rv-ev">${evidencia(h)}</div>
-        <div class="fm-de">${deDonde(h)}</div>
-        ${hecho && h.estado !== 'respondida' ? `<div class="fm-resp fm-ok" role="status">${esc(h.estado === 'confirmada' ? f.rok : f.rno)}</div>` : '<div class="fm-resp" role="status"></div>'}
-        <div class="fm-acc rv-acc">${hecho
+        ${cerradaMn ? '' : `<div class="rv-ev">${evidencia(h)}</div>
+        <div class="fm-de">${deDonde(h)}</div>`}
+        ${esMn && !hecho ? `<div id="rvNorm" class="rv-norm">${mn.panel(h, norm, null)}</div>` : ''}
+        ${cerradaMn ? `<div class="fm-resp fm-ok" id="mnOk" role="status" tabindex="-1">${esc(cerradaMn.listo)}</div>`
+          : hecho && h.estado !== 'respondida' ? `<div class="fm-resp fm-ok" role="status">${esc(h.estado === 'confirmada' ? f.rok : f.rno)}</div>` : '<div class="fm-resp" role="status"></div>'}
+        <div class="fm-acc rv-acc"${!hecho && mn.abierta(norm) ? ' hidden' : ''}>${hecho
           ? h.estado === 'respondida' ? '' : (sig ? `<a class="fm-si" href="${esc(urlPend(l.id, sig))}" data-p="${esc(sig.id)}">Siguiente pendiente →</a>` : `<a class="fm-si" href="${esc(urlFicha(l.id))}">Volver a la ficha</a>`)
-          : h.tipo === 'iva_o_moneda'
-            ? `<a class="fm-si" href="${esc(url(l.id, 'ver-' + c.id))}">Corregir la moneda o el IVA →</a>`
-            : `<button type="button" class="fm-si" data-d="confirmar">${esc(f.ok || 'Confirmar')}</button><button type="button" class="fm-no" data-d="descartar">${esc(f.no || 'Descartar')}</button>`}
+          : `<button type="button" class="fm-si" data-d="confirmar">${esc(f.ok || 'Confirmar')}</button><button type="button" class="fm-no" data-d="descartar">${esc(f.no || 'Descartar')}</button>`}
+          ${!hecho && esMn ? `<button type="button" class="fm-no" data-mn="abrir" aria-controls="rvNorm">Corregir la moneda o el IVA</button>` : ''}
           ${!hecho && f.consulta && !enCurso ? `<button type="button" class="fm-no" data-r="consulta" aria-controls="rvConsulta" aria-expanded="${R.consulta?.hid === h.id}">Preguntarle al oferente</button>` : ''}
           ${!hecho && sig ? `<a class="fm-saltar" href="${esc(urlPend(l.id, sig))}" data-p="${esc(sig.id)}">Verlo después →</a>` : ''}</div>
         <div id="rvConsulta" class="rv-consulta">${consultaRv(h)}</div>
@@ -719,6 +828,55 @@ async function registrarRv() {
   $('#rResultado')?.focus({ preventScroll: true });
 }
 
+/* ---------- moneda e IVA a mano (iva_o_moneda): moneda.js ---------- */
+
+const hallazgoNorm = () => (R.l?.hallazgos || []).find(x => x.id === R.norm?.hid) || null;
+function pintarNormRv(foco) {
+  const h = hallazgoNorm(), slot = $('#rvNorm');
+  if (!h || !slot) return;
+  slot.innerHTML = mn.panel(h, R.norm, null);
+  const acc = $('#inicio .rv-acc');
+  if (acc) acc.hidden = mn.abierta(R.norm);
+  if (foco) slot.querySelector(foco)?.focus();
+}
+function abrirNormRv() {
+  const h = (R.l?.hallazgos || []).find(x => x.id === R.hid);
+  if (!h) return;
+  clearTimeout(R.temp);
+  R.norm = { hid: h.id, estado: 'elige', ...mn.leida(h, null), error: null };
+  pintarNormRv('#mnMoneda');
+  $('#mnForm')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+/* La API la vuelve a llevar a neto en CLP y recalcula: se relee la obra. Si el hallazgo desaparece, la página queda con
+   lo que cambió y «Siguiente pendiente →». */
+async function enviarNormRv() {
+  const n = R.norm, h = hallazgoNorm();
+  if (!h || n?.estado !== 'elige') return;   // sin doble envío
+  const antes = mn.leida(h, null);
+  n.error = mn.validar(n, antes);
+  if (n.error) return pintarNormRv('#mnMoneda');
+  n.estado = 'enviando';
+  pintarNormRv();
+  const lic0 = await api.getLicitacion(R.l.id).catch(() => null);
+  const netoAntes = lic0?.cotizaciones?.find(c => c.oferente === h.oferente)?.neto_ofertado ?? null;
+  let cot;
+  try { cot = await api.corregirMoneda(R.l.id, h.oferente, mn.cuerpo(n, antes)); }
+  catch (e) {
+    if (R.norm !== n) return;
+    Object.assign(n, { estado: 'elige', error: { texto: e?.message || api.FALLO_NUESTRO } });
+    return pintarNormRv('[type=submit]');
+  }
+  const ls = await api.licitaciones().catch(() => null);
+  const base = ls?.find(x => x.id === R.l.id);
+  if (base) R.l = await leer(base);
+  if (R.norm !== n) return;
+  const sigue = (R.l.hallazgos || []).some(x => x.id === h.id && x.estado === 'pendiente');
+  Object.assign(n, { estado: 'listo', cot, netoAntes, cerrado: !sigue });
+  if (!sigue) R.l.hallazgos = [...(R.l.hallazgos || []).filter(x => x.id !== h.id), { ...h, estado: 'normalizada' }];
+  await pintarRevision(R.l.id, h.id, { releer: false });
+  $('#mnOk')?.focus({ preventScroll: true });
+}
+
 /* Los clics, formularios y campos de la página de revisión (delegados en #inicio). */
 function escucharRevision(v) {
   v.addEventListener('click', e => {
@@ -728,6 +886,8 @@ function escucharRevision(v) {
     const b = e.target.closest('button');
     if (!b) return;
     if (b.dataset.d) return decidirRv(b.dataset.d);
+    if (b.dataset.mn === 'abrir') return abrirNormRv();
+    if (b.dataset.mn === 'no') { if (R.norm?.estado === 'elige') { R.norm = null; pintarNormRv(); $('[data-mn=abrir]')?.focus(); } return; }
     if (b.dataset.r === 'consulta') return pedirConsultaRv();
     if (b.dataset.r === 'copiar') {
       const d = R.consulta?.datos;
@@ -746,7 +906,15 @@ function escucharRevision(v) {
     const t = e.target;
     if (t.dataset.accion === 'respuesta' && R.consulta) R.consulta[t.dataset.campo] = t.value;
   });
+  v.addEventListener('change', e => {
+    const t = e.target, n = R.norm;
+    if ((t.dataset.accion === 'mn-moneda' || t.dataset.accion === 'mn-iva') && n?.estado === 'elige') {
+      n[t.dataset.accion === 'mn-moneda' ? 'moneda' : 'iva'] = t.dataset.valor;
+      if (n.error) { n.error = null; $('#mnAviso')?.remove(); }
+    }
+  });
   v.addEventListener('submit', e => {
+    if (e.target.id === 'mnForm') { e.preventDefault(); enviarNormRv(); return; }
     if (e.target.id !== 'rForm') return;
     e.preventDefault();
     registrarRv();
@@ -1059,32 +1227,6 @@ function chipSesion(s) {
   document.querySelector('.top > span:last-child')?.append(span);
 }
 
-async function hasta(cond, ms = 30000) {
-  const fin = Date.now() + ms;
-  while (Date.now() < fin) { if (cond()) return true; await new Promise(r => setTimeout(r, 120)); }
-  return false;
-}
-
-async function ejecutarAccion(accion) {
-  document.body.dataset.accion = accion;   // Armando lo mira: no sale sobre sumar, crear o copiar
-  const u = new URL(location.href);
-  u.searchParams.delete('accion');
-  history.replaceState(null, '', u.pathname + u.search);
-  const listo = () => [...document.querySelectorAll('#muelle .m')].some(b => !b.disabled);
-  if (!(await hasta(listo))) return;
-  if (accion.startsWith('ver-')) {   // la ficha de un integrante: entra directo a sus pendientes
-    $(`#muelle .m[data-id="${CSS.escape(accion.slice(4))}"]:not([disabled])`)?.click();
-    return;
-  }
-  if (accion === 'sumar') { const b = $('#sumar'); if (b && !b.hidden && !b.disabled) b.click(); return; }
-  if (accion === 'crear' || accion === 'copiar') {
-    if (!(await hasta(() => $('#licSel'), 8000))) return;
-    const sel = $('#licSel');
-    sel.dataset.valor = accion === 'crear' ? '+crear' : '+copiar';   // el mismo valor que elige la persona en el selector
-    sel.dispatchEvent(new Event('change', { bubbles: true }));
-  }
-}
-
 /* ---------- arranque ---------- */
 
 function volverAInicio() {
@@ -1100,30 +1242,19 @@ function volverAInicio() {
   a.append(logo, nombre);
 }
 
-/* Dentro de una licitación, «← Ficha de la obra» junto a la marca: de la ficha se entra al detalle y se vuelve a ella. */
-function volverAFicha() {
-  const id = params.get('licitacion');
-  const marca = document.querySelector('.top > span:first-child');
-  if (!id || !marca || $('#aFicha')) return;
-  const a = document.createElement('a');
-  a.id = 'aFicha';
-  a.href = urlFicha(id);
-  a.textContent = '← Ficha de la obra';
-  marca.querySelector('#obra')?.before(a);
-}
-
 function iniciar() {
   volverAInicio();
-  volverAFicha();
-  const accion = params.get('accion');
-  if (!EN_INICIO) { if (accion) ejecutarAccion(accion); return; }
+  /* ?licitacion= no llega aquí: index.html lo lleva antes a la ficha (?obra=). Solo con ?vieja=1 (un escape para
+     comparar, que ningún enlace usa) se carga la vista anterior, app.js. */
+  if (!EN_INICIO) { if (params.has('vieja')) import('./app.js'); return; }
   const v = document.createElement('main');
   v.id = 'inicio';
   v.className = 'inicio';
-  v.setAttribute('aria-label', OBRA ? 'Ficha de la obra' : 'Tus obras');
+  v.setAttribute('aria-label', OBRA ? 'Ficha de la obra' : CREAR ? 'Crear una licitación' : 'Tus obras');
   $('#escena').after(v);
   escucharRevision(v);
-  const mostrar = () => { document.body.classList.add('en-inicio'); chipSesion(sesion()); OBRA ? (PEND ? pintarRevision(OBRA, PEND) : ETAPA === 'recomendacion' ? pintarDell(OBRA) : ETAPA === 'lote' ? pintarCady(OBRA) : pintarFicha(OBRA)) : pintar(); };
+  conectarSelectores(v, document.documentElement);
+  const mostrar = () => { document.body.classList.add('en-inicio'); chipSesion(sesion()); OBRA ? (PEND ? pintarRevision(OBRA, PEND) : ETAPA === 'recomendacion' ? pintarDell(OBRA) : ETAPA === 'lote' ? pintarCady(OBRA) : pintarFicha(OBRA)) : CREAR ? pintarCrear() : pintar(); };
   const s = sesion();
   if (s?.nombre) { if (api.autor() !== s.nombre) api.fijarAutor(s.nombre); mostrar(); }
   else entrada(mostrar);

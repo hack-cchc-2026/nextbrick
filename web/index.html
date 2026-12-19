@@ -9,7 +9,19 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@600;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css">
-<script type="module" src="js/app.js"></script>
+<script>
+/* Los enlaces viejos (?licitacion=<id>, de marcadores o correos) van a la ficha de la obra antes de pintar nada.
+   ?accion= se lleva a lo que hace lo mismo hoy: crear o copiar → ?crear=1; sumar → la ficha con «Sumar» abierto. */
+(function () {
+  var q = new URLSearchParams(location.search), id = q.get('licitacion');
+  if (id === null || q.has('vieja')) return;
+  var a = q.get('accion') || '', n = new URLSearchParams();
+  if (a === 'crear' || a === 'copiar') n.set('crear', '1'); else if (id) n.set('obra', id);
+  if (q.has('mock')) n.set('mock', q.get('mock') || '1');
+  var s = n.toString();
+  location.replace(location.pathname + (s ? '?' + s : '') + (a === 'sumar' && id ? '#sumar' : ''));
+})();
+</script>
 <script type="module" src="js/inicio.js"></script>
 <script type="module" src="js/armando.js"></script>
 <script type="module" src="js/menu-movil.js"></script>
