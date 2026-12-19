@@ -123,9 +123,11 @@ function fila(l, i) {
     <div class="in-que">
       <h2 id="in-${esc(l.id)}"><a class="in-tit" href="${esc(urlFicha(l.id))}">${esc(titulo)}</a></h2>
       <p class="in-lugar" title="${esc(sub)}"><span>${esc(sub)}</span>${l.ficticio ? '<span class="in-fict">ficticia</span>' : ''}</p>
-      <p class="in-cifras">${l.n_cotizaciones || 0} ${l.n_cotizaciones === 1 ? 'cotización' : 'cotizaciones'}${l.pendientes ? ` · ${l.pendientes} ${l.pendientes === 1 ? 'decisión te espera' : 'decisiones te esperan'}` : ''}</p>
-      ${etapa(l.etapa)}
-      ${avisos(l)}
+      <div class="in-estado">
+        <p class="in-cifras">${l.n_cotizaciones || 0} ${l.n_cotizaciones === 1 ? 'cotización' : 'cotizaciones'}</p>
+        ${etapa(l.etapa)}
+        ${avisos(l)}
+      </div>
     </div>
     ${quienes(l)}
     <div class="in-acc">
