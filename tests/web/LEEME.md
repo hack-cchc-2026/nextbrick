@@ -85,6 +85,8 @@ reales y deja simular fallas o demoras por ruta), reiniciar el backend, y decidi
 | `catalogo` | Las partidas que conoce Uni: el catálogo por familia con búsqueda, GET caído y Reintentar; agregar (validaciones, 429, red, 422), corregir una agregada y una base, quitar en dos pasos (409 por uso); el enlace de Cady a `/api/cad/match` tras adjudicar. Deja el catálogo como estaba. |
 | `sinonimos` | Enseñarle un sinónimo a Uni con el selector propio de partidas: validación, 422, red, lo que manda y lo que aprendió la API, un texto que ya reconocía llevado a otra partida, «Enseñarle otro» y «Lo que aprendí». Borra lo que enseñó. |
 | `telefono` | La zona de archivo con mouse y con el dedo, y reglas de `app.css`: la columna que no se ensancha, el bloque de 760 px, objetivos de 44 px con el dedo y nada sticky salvo `.lado`. Igual en los dos modos. |
+| `tipos` | Los tipos de hallazgo que sumó el backend (exclusion, validez_corta, anticipo_alto, plazo_mayor, iva_o_moneda) en su escena: frase propia, integrante, evidencia, celda de origen, la consulta; frases sin API (IVA, UF, validez, la línea dudosa del itemizado, cambio de id, el reinicio que borró un cierre). Contra la API, sobre Eléctricas: el muelle, la respuesta con el criterio de Dell y con cambio de id, decidir todo, el registro y «Repetir» que borra un cierre. |
+| `avance` | El avance automático no se pierde y nada decorativo detiene la app: con un doble del 3D (`lib/avance-mono3d-falso.mjs`, cargado con un gancho de Node) que lanza al montar, reaccionar, mover…, la llegada y las decisiones siguen. Contra la API, además: la corrida del agente que llega mientras se guarda la decisión, novedades raras o que no responden, la salida de emergencia (`salida.js`) si la decisión o la llegada no responden, y una respuesta rara al subir. Tarda ~2 min contra la API (espera los topes de 12 y 15 s). |
 | `autocad` | «Abrir en AutoCAD» contra el puente real y un AutoCAD falso (NBRUN, NBESCUCHA, un dibujo que falla): sin puente no hay botón, el estado de cada pedido, el tope de dos minutos, y dejar de seguir el pedido al cambiar de lote, de régimen o de escena. |
 
 ## Qué no cubren
@@ -96,7 +98,7 @@ reales y deja simular fallas o demoras por ruta), reiniciar el backend, y decidi
   prueba lo puro.
 - Las descargas `cuadro.xlsx` e `informe.pdf`, y el `GET /autocad/abrir` del puente (el front no lo usa).
 - Los modos «un clic» y «teclas» del puente, que escriben en un AutoCAD de verdad.
-- Lo visual: los personajes 3D (`monos3d.js`; jsdom no tiene WebGL), el diseño y los colores más allá de unos pocos
+- Lo visual: los personajes 3D de verdad (`monos3d.js`; jsdom no tiene WebGL: `avance` usa un doble), el diseño y los colores más allá de unos pocos
   checks del CSS, el scroll y el foco tal como los ve un navegador. Tampoco `web/dev/mono.html`.
 - La API en producción: solo un backend local.
 

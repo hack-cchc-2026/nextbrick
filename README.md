@@ -126,7 +126,7 @@ Como el repo no está conectado a Vercel, Vercel no conoce el commit: sin el fla
 
 ### Pruebas del front
 
-Recorridos de la app en jsdom (llegada y decisiones, subir, crear y copiar, auditoría, histórico, respuesta del oferente, cierre, Cady y AutoCAD con el puente), en modo ejemplo o contra un backend local. Qué cubren y qué no: [`tests/web/LEEME.md`](tests/web/LEEME.md).
+Recorridos de la app en jsdom (llegada y decisiones, subir, crear y copiar, auditoría, histórico, respuesta del oferente, cierre, Cady, invitados, versiones y ronda, moneda e IVA, criterio integral, «Es otra», condiciones, «Lo que hice solo», bandeja del correo, presupuesto, copia de la licitación, catálogo y sinónimos, teléfono, tipos de hallazgo nuevos, avance automático y AutoCAD con el puente), en modo ejemplo o contra un backend local. Qué cubren y qué no: [`tests/web/LEEME.md`](tests/web/LEEME.md).
 
 ```bash
 npm --prefix tests/web ci
