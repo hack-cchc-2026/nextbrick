@@ -10,10 +10,13 @@
      6    Armando da un saltito para llamarlos y se va a la derecha del escritorio; los seis Brickies llegan
           caminando en fila desde fuera del cuadro por la izquierda (los mueve este módulo, no la transición
           CSS de las .bk) y al volver de lámina se van caminando por donde llegaron.
-     7–14 La semana: el Brickie del día trota y asiente; Jorge lo mira y se le va pasando la pena
-          (el ánimo sube día a día y las pilas bajan). El viernes Jorge timbra la adjudicación.
-     15+  Jorge feliz: erguido, sonriendo, papeles en orden; los Brickies alrededor del escritorio le pasan
-          papeles, él los timbra y los deja en la bandeja de listos.
+     7–14 La semana: el Brickie del día camina al escritorio, toma su parte de una pila de papeles, la lleva
+          y entra con ella al computador (las pilas bajan porque se las llevan); Jorge lo sigue con la mirada
+          y se le va pasando la pena. En el paso de Jorge no entra nadie: él timbra la adjudicación.
+     15+  Jorge feliz: los Brickies salen del computador, se reparten alrededor del escritorio y celebran con
+          saltitos (Armando a la derecha); le pasan papeles, él los timbra y los deja en la bandeja de listos.
+   Cada Brickie tiene un estado derivado de la lámina, así que retroceder o saltar con #N no depende de haber
+   visto la animación anterior.
    Todo cambio de estado es gradual (ánimo, mirada, posiciones), hacia adelante y hacia atrás.
 
    Sin WebGL no hace nada: queda la casa SVG de siempre. Con prefers-reduced-motion: estados fijos.
@@ -236,9 +239,12 @@ export async function iniciar({ monos, H = {} } = {}) {
   pantallas.triste = lamina(false); pantallas.feliz = lamina(true);
   const monitor = new THREE.Group(); mesa.add(monitor);
   const pantalla = malla(new THREE.PlaneGeometry(1.62, 1.0), new THREE.MeshBasicMaterial({ map: pantallas.triste }));
+  // destello de la pantalla cuando un Brickie entra o sale del computador
+  const destello = malla(new THREE.PlaneGeometry(1.62, 1.0), new THREE.MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0, depthWrite: false }));
   {
     const marco = caja(1.84, 1.2, 0.12, 0.08, C.monitor); marco.position.y = 1.15; monitor.add(marco);
     pantalla.position.set(0, 1.15, 0.065); monitor.add(pantalla);
+    destello.position.set(0, 1.15, 0.07); monitor.add(destello);
     const cuello = caja(0.2, 0.6, 0.1, 0.05, C.monitor); cuello.position.set(0, 0.38, -0.12); monitor.add(cuello);
     const pie = caja(0.8, 0.07, 0.5, 0.03, C.monitor); pie.position.set(0, 0.04, -0.08); monitor.add(pie);
     monitor.position.set(1.55, MESA.y, -0.45); monitor.rotation.y = -0.62;
@@ -315,13 +321,13 @@ export async function iniciar({ monos, H = {} } = {}) {
   const hojaM = new THREE.Object3D();
   let ultimoOrden = -1, extraListos = 0;
   function ordenarPapeles(m) {
-    const clave = Math.round(m * 200) + extraListos * 1000;
+    const clave = Math.round(m * 200) + extraListos * 1000 + PILAS.map((p, i) => p.listos ? 0 : pilaN(i)).join(',');
     if (clave === ultimoOrden) return;
     ultimoOrden = clave;
     const desorden = 1 - suave(0.15, 0.95, m);
     hojasInfo.forEach((h, idx) => {
       const p = PILAS[h.pila];
-      let n = Math.round(mezcla(p.max, p.min, suave(0.05, 0.95, m)));
+      let n = p.listos ? Math.round(mezcla(p.max, p.min, suave(0.05, 0.95, m))) : pilaN(h.pila);
       if (p.listos) n = Math.min(Math.max(p.max, p.min) + 3, n + extraListos);
       if (h.i >= n) { hojaM.scale.setScalar(0); hojaM.updateMatrix(); papeles.setMatrixAt(idx, hojaM.matrix); return; }
       const alto = h.i / Math.max(1, n);   // las de arriba se desordenan más
@@ -529,61 +535,220 @@ export async function iniciar({ monos, H = {} } = {}) {
     st.armTimer = setTimeout(() => { hArm?.rumbo(0); hArm?.estado('listo'); alLlegar?.(); }, ms);
   }
 
-  /* Los Brickies: los mueve este módulo con un translateX en línea (off = px desde su lugar en la fila).
-     Lo que index.html pone con !important (el del día destacado, la escena feliz) sigue mandando. */
+  /* ---------- los Brickies ----------
+     Los mueve este módulo entero: posición de los pies (x, y en px del escenario), escala y opacidad van a
+     variables CSS que una regla !important aplica a la .bk (así no pelea con lo que index.html pone en cada
+     lámina). Cada uno tiene un estado lógico (est), derivado de la lámina:
+       fuera  fuera del cuadro por la izquierda (antes de que Armando los llame)
+       fila   en su lugar de la fila (atenuado en las láminas de paso si no es el del día)
+       viaje  el del día: camina al escritorio, toma su parte de una pila, la lleva y entra con ella al monitor
+       dentro ya entró al computador (no se ve); su parte de la pila ya no está en el escritorio
+       feliz  salió del computador y celebra alrededor de Jorge
+     Pasar de un estado a otro arma un plan (tramos con duración) desde donde esté, hacia adelante o atrás. */
+  const PASO = {};                                        // id → índice del paso (data-i) en que trabaja
+  L.forEach(l => { if (l.dataset.bk) PASO[l.dataset.bk] = +l.dataset.i; });
+  /* De qué pila saca cada uno y cuántas hojas: entre todos dejan las pilas en su mínimo. */
+  const CARGA = { uni: [0, 11], compi: [1, 11], billi: [2, 9], archi: [0, 11], dell: [1, 11], cady: [0, 10] };
+  const VIAJE = { v: 520, salto: 1590, escala: 0.22, hop: 55 };   // px/s; x desde donde salta al monitor
+  escena.updateMatrixWorld(true);
+  const monW = V3(); pantalla.getWorldPosition(monW);
+  const MON = aPantalla(monW);
+  const MON_PIE = { x: MON.x, y: MON.y + 18 };           // dónde quedan los pies, ya chiquito, dentro de la pantalla
+  const tomaX = ip => aPantalla(V3(PILAS[ip].x, 0, 0.85)).x;
+  /* px del escenario → punto de la escena en el plano z. */
+  const rayo = V3();
+  function deEscenario(px, py, z) {
+    rayo.set((px - LIENZO.x) / LIENZO.w * 2 - 1, 1 - (py - LIENZO.y) / LIENZO.h * 2, 0.5).unproject(camara).sub(camara.position).normalize();
+    return camara.position.clone().addScaledVector(rayo, (z - camara.position.z) / rayo.z);
+  }
+
   const bks = [...E.querySelectorAll('.bk')].map(el => {
     const id = el.dataset.k || el.querySelector('.bkm')?.dataset.id;
     const izq = parseFloat(el.style.left) || 0, c = izq + BK.tam / 2;
-    return { el, id, izq, c, fuera: FILA.fuera - c, off: FILA.fuera - c, w: null, h: H[id] };
+    return { el, id, izq, c, h: H[id], est: 'fuera', x: FILA.fuera, y: SUELO, s: 1, o: 0, dim: 1, hop: -1,
+      dentro: false, tomo: false, carga: null, plan: null, pila: null };
   });
+  [...bks].sort((p, q) => q.c - p.c).forEach((b, r) => { b.rIn = r; });
+  [...bks].sort((p, q) => p.c - q.c).forEach((b, r) => { b.rOut = r; });
+  [...bks].sort((p, q) => (PASO[p.id] ?? 9) - (PASO[q.id] ?? 9)).forEach((b, r) => { b.rFeliz = r; });
+  /* Dónde va cada uno cuando Jorge está feliz (pies, en px del escenario). */
+  for (const b of bks) {
+    const f = FELIZ[b.id] || { x: b.c };
+    if (f.mesa) { const p = aPantalla(V3(f.mesa[0], MESA.y, f.mesa[1])); b.fx = p.x; b.fy = p.y; }
+    else { b.fx = f.x; b.fy = SUELO; }
+  }
+  /* La pila que carga cada uno: hojas sueltas (y una carpeta), en la escena. */
+  for (const b of bks) {
+    const [, n] = CARGA[b.id] || [0, 8];
+    const g = new THREE.Group(); g.visible = false; escena.add(g);
+    for (let i = 0; i < n; i++) {
+      const hoja = malla(new THREE.BoxGeometry(HOJA.w, HOJA.h, HOJA.d), i % 5 === 2 ? C.carpeta : C.papel);
+      hoja.position.set(Math.sin(i * 2.1) * 0.04, HOJA.h * (i + 0.5) * 1.05, Math.cos(i * 1.7) * 0.04);
+      hoja.rotation.y = Math.sin(i * 1.3) * 0.08; g.add(hoja);
+    }
+    g.scale.setScalar(0.8);
+    b.pila = g;
+  }
+
   function ponBk(b) {
-    b.el.style.transform = `translateX(${b.off.toFixed(1)}px)`;
-    b.el.style.opacity = b.w || b.off > b.fuera + 1 ? '1' : '0';
-    b.el.style.transition = b.w ? 'none' : '';
-    b.el.classList.toggle('j3-camina', !!b.w);
+    const hop = b.hop >= 0 ? Math.abs(Math.sin(Math.min(2, b.hop) * Math.PI)) * 38 : 0;
+    const st = b.el.style;
+    st.setProperty('--j3x', (b.x - b.c).toFixed(1) + 'px');
+    st.setProperty('--j3y', (b.y - SUELO - hop).toFixed(1) + 'px');
+    st.setProperty('--j3s', b.s.toFixed(3));
+    st.setProperty('--j3o', (b.o * b.dim).toFixed(3));
+    b.el.classList.toggle('j3-camina', !!b.plan || b.est !== 'fila');
   }
   bks.forEach(ponBk);
-  /* Llegan (entra) o se van en fila: el de más adentro va primero, así nadie atraviesa a otro. */
-  function caminarBks(entra, t, salto) {
-    const v = entra ? FILA.v : FILA.v * 1.6;
-    [...bks].sort((p, q) => entra ? q.c - p.c : p.c - q.c).forEach((b, r) => {
-      const meta = entra ? 0 : b.fuera;
-      if (b.w?.iniciado) { b.h?.rumbo(0); b.h?.estado('listo'); }
-      b.w = null;
-      if (salto || quieto || Math.abs(meta - b.off) < 1) { b.off = meta; ponBk(b); return; }
-      b.w = { de: b.off, a: meta, t0: t + r * FILA.sep / v, dur: Math.abs(meta - b.off) / v, iniciado: false };
-      ponBk(b);
-    });
+
+  /* Un plan: tramos {t, dur, f(q) → pose, rumbo?, ini?, fin?, medio?} uno tras otro desde la pose actual. */
+  function plan(b, t0) {
+    const cur = { x: b.x, y: b.y, s: b.s, o: b.o }, segs = [];
+    let t = t0;
+    const P = {
+      tramo(dur, f, extra = {}) { const de = { ...cur }; segs.push({ t, dur, f: q => f(q, de), ...extra }); t += dur; Object.assign(cur, f(1, de)); return P; },
+      espera(seg) { return seg > 0 ? P.tramo(seg, (q, de) => de) : P; },
+      camina(x, v = VIAJE.v) {
+        const d = Math.abs(x - cur.x); if (d < 1) return P;
+        return P.tramo(d / v, (q, de) => ({ x: mezcla(de.x, x, q), y: SUELO, s: 1, o: 1 }), { rumbo: Math.sign(x - cur.x) });
+      },
+      alSuelo() {   // si está sobre la mesa, se baja de un salto
+        if (Math.abs(cur.y - SUELO) < 1) return P;
+        return P.tramo(0.55, (q, de) => ({ x: de.x, y: mezcla(de.y, SUELO, q) - Math.sin(q * Math.PI) * 50, s: 1, o: 1 }));
+      },
+      aparece(x) { return P.tramo(0.35, (q) => ({ x, y: SUELO, s: 1, o: q }), { ini: () => { b.dentro = false; b.tomo = false; b.carga = null; } }); },
+      desaparece(fin) { return P.tramo(0.3, (q, de) => ({ ...de, o: de.o * (1 - q) }), { fin }); },
+      toma(ip) {   // un saltito frente a la pila y la pila (su parte) le queda encima
+        return P.tramo(0.75, (q, de) => ({ ...de, y: SUELO - Math.sin(q * Math.PI) * VIAJE.hop }),
+          { medio: 0.45, alMedio: () => { b.tomo = true; b.carga = { t: performance.now() / 1000, ip }; b.h?.reaccionar('si'); } });
+      },
+      entra() {    // salta en arco al monitor achicándose; la pila entra primero
+        return P.tramo(0.9, (q, de) => {
+          const e = suave(0, 1, q);
+          return { x: mezcla(de.x, MON_PIE.x, e), y: mezcla(de.y, MON_PIE.y, e) - Math.sin(q * Math.PI) * 120,
+            s: mezcla(de.s, VIAJE.escala, suave(0.3, 1, q)), o: de.o * (1 - suave(0.72, 1, q)) };
+        }, { ini: () => { b.entrando = performance.now() / 1000; },
+          fin: () => { b.dentro = true; b.tomo = true; b.carga = null; b.entrando = null; st.flash = performance.now() / 1000; } });
+      },
+      sale(x, y) { // salta desde la pantalla, creciendo, hasta (x, y)
+        return P.tramo(0.95, (q, de) => {
+          const e = suave(0, 1, q);
+          return { x: mezcla(MON_PIE.x, x, e), y: mezcla(MON_PIE.y, y, e) - Math.sin(q * Math.PI) * 130,
+            s: mezcla(VIAJE.escala, 1, suave(0, 0.7, q)), o: suave(0, 0.18, q) };
+        }, { ini: () => { b.dentro = false; st.flash = performance.now() / 1000; } });
+      },
+      listo(est, fin) { segs.fin = fin; segs.est = est; return P; }
+    };
+    P.terminar = () => { b.plan = { segs, i: 0 }; };
+    return P;
   }
-  function moverBks(t) {
+  function cortar(b) {
+    const p = b.plan; if (!p) return;
+    const s = p.segs[p.i];
+    if (s?.on && s.rumbo) { b.h?.rumbo(0); b.h?.estado('listo'); }
+    b.plan = null; b.entrando = null;
+  }
+  /* Pone a b de una en el estado (al cargar en una lámina, sin animación o con movimiento reducido). */
+  function fijar(b, est) {
+    cortar(b); b.est = est; b.carga = null; b.hop = -1;
+    const P = { fuera: [FILA.fuera, SUELO, 1, 0, false, false], fila: [b.c, SUELO, 1, 1, false, false],
+      viaje: [MON_PIE.x, MON_PIE.y, VIAJE.escala, 0, true, true], dentro: [MON_PIE.x, MON_PIE.y, VIAJE.escala, 0, true, true],
+      feliz: [b.fx, b.fy, 1, 1, false, true] }[est];
+    [b.x, b.y, b.s, b.o, b.dentro, b.tomo] = P;
+    b.h?.rumbo(0); b.h?.estado('listo');
+    if (est === 'feliz') mirarJorge(b.h); else b.h?.mirar();
+    ponBk(b);
+  }
+  function irA(b, meta, t, salto) {
+    const de = b.est;
+    if (de === meta) return;
+    if (salto || quieto) { fijar(b, meta); return; }
+    if (de === 'viaje' && meta === 'dentro' && b.plan) { b.est = 'dentro'; return; }   // que termine de entrar
+    cortar(b);
+    b.est = meta; b.hop = -1;
+    if (b.carga && meta !== 'dentro' && meta !== 'feliz') { b.carga = null; b.tomo = false; }
+    const P = plan(b, t);
+    if (meta === 'fuera') {
+      if (de === 'fila' || de === 'viaje') P.alSuelo().espera(b.rOut * FILA.sep / (FILA.v * 1.6)).camina(FILA.fuera, FILA.v * 1.6);
+      else P.desaparece();
+      P.listo('fuera', () => fijar(b, 'fuera'));
+    } else if (meta === 'fila') {
+      if (de === 'fuera') P.espera(b.rIn * FILA.sep / FILA.v).camina(b.c, FILA.v);
+      else if (b.dentro) P.sale(VIAJE.salto, SUELO).tramo(0, q => ({ x: VIAJE.salto, y: SUELO, s: 1, o: 1 }), { ini: () => { b.tomo = false; } }).camina(b.c);
+      else P.alSuelo().camina(b.c);
+      P.listo('fila', () => { b.h?.mirar(); });
+    } else if (meta === 'viaje') {
+      const [ip] = CARGA[b.id] || [0];
+      if (b.dentro || de === 'fuera' || de === 'feliz') P.desaparece().aparece(b.c);
+      else P.alSuelo().camina(b.c);
+      P.espera(0.6).camina(tomaX(ip)).toma(ip).espera(0.15).camina(VIAJE.salto).espera(0.2).entra().listo('dentro');
+      b.est = 'viaje';
+    } else if (meta === 'dentro') {
+      if (de === 'feliz') P.espera(b.rFeliz * 0.18).alSuelo().camina(VIAJE.salto).entra();
+      else P.desaparece(() => { b.dentro = true; b.tomo = true; });
+      P.listo('dentro', () => { b.x = MON_PIE.x; b.y = MON_PIE.y; b.s = VIAJE.escala; b.o = 0; });
+    } else if (meta === 'feliz') {
+      if (!b.dentro) {
+        if (de === 'viaje') P.entra();
+        else P.desaparece(() => { b.dentro = true; b.tomo = true; });
+      }
+      P.espera(0.5 + b.rFeliz * 0.3).sale(b.fx, b.fy).listo('feliz', () => { b.hop = 0; mirarJorge(b.h); b.h?.reaccionar('si'); });
+    }
+    P.terminar();
+  }
+  /* Avanza los planes y lo demás de los Brickies; true si alguno se está moviendo. */
+  function moverBks(t, dt) {
     let alguno = false;
+    const pasoAct = st.g.paso >= 0;
     for (const b of bks) {
-      const w = b.w; if (!w) continue;
-      alguno = true;
-      if (t < w.t0) continue;
-      if (!w.iniciado) { w.iniciado = true; b.h?.mirar(); b.h?.rumbo(Math.sign(w.a - w.de)); b.h?.estado('trabaja'); }
-      const q = Math.min(1, (t - w.t0) / w.dur);
-      b.off = mezcla(w.de, w.a, q);
-      if (q >= 1) {
-        b.w = null; b.h?.rumbo(0); b.h?.estado('listo');
-        if (w.a === 0 && st.k >= 6) mirarJorge(b.h);
+      const dimMeta = pasoAct && b.est === 'fila' ? 0.3 : 1;
+      b.dim += (dimMeta - b.dim) * (quieto ? 1 : 1 - Math.exp(-dt * 6));
+      if (b.hop >= 0) { b.hop += dt / 0.42; if (b.hop >= 2) b.hop = -1; alguno = true; }
+      const p = b.plan;
+      if (p) {
+        alguno = true;
+        while (p.i < p.segs.length) {
+          const s = p.segs[p.i];
+          if (t < s.t) break;
+          if (!s.on) { s.on = true; s.ini?.(); if (s.rumbo) { b.h?.mirar(); b.h?.rumbo(s.rumbo); b.h?.estado('trabaja'); } }
+          const q = s.dur > 0 ? Math.min(1, (t - s.t) / s.dur) : 1;
+          if (s.medio != null && !s.yaMedio && q >= s.medio) { s.yaMedio = true; s.alMedio?.(); }
+          Object.assign(b, s.f(q));
+          if (q < 1) break;
+          if (s.rumbo) { b.h?.rumbo(0); b.h?.estado('listo'); }
+          s.fin?.(); p.i++;
+        }
+        if (b.plan === p && p.i >= p.segs.length) { b.plan = null; if (p.segs.est) b.est = p.segs.est; p.segs.fin?.(); }
       }
       ponBk(b);
+      /* La pila que carga: vuela de la pila al Brickie, va sobre su cabeza y entra al monitor. */
+      const pg = b.pila;
+      if (b.carga) {
+        const cab = deEscenario(b.x, b.y - 136 * b.s, 1.3);
+        const q = suave(0, 0.35, t - b.carga.t);
+        if (q < 1) {
+          const ip = b.carga.ip, p = PILAS[ip];
+          const desde = V3(p.x, MESA.y + HOJA.h * pilaN(ip) * 1.05, p.z);
+          cab.lerp(desde, 1 - q); cab.y += Math.sin(q * Math.PI) * 0.3;
+        }
+        let esc = 0.9;
+        if (b.entrando != null) {
+          const e = suave(0, 0.55, t - b.entrando);
+          cab.lerp(monW, e); esc *= 1 - e * 0.9;
+        }
+        pg.position.copy(cab); pg.scale.setScalar(esc * Math.max(0.3, b.s)); pg.visible = esc > 0.06;
+        pg.rotation.set(0, 0.25, Math.sin(t * 9) * 0.03 * (b.plan ? 1 : 0));
+      } else pg.visible = false;
     }
     return alguno;
   }
-  /* Dónde va cada uno cuando Jorge está feliz. */
-  function metasFelices() {
-    for (const b of bks) {
-      const f = FELIZ[b.id]; if (!f) continue;
-      let x, y = SUELO;
-      if (f.mesa) { const p = aPantalla(V3(f.mesa[0], MESA.y, f.mesa[1])); x = p.x; y = p.y; }
-      else x = f.x;
-      b.fx = x - (b.izq + BK.tam / 2); b.fy = y - SUELO; b.mesa = !!f.mesa;
-      b.el.style.setProperty('--fx', b.fx + 'px'); b.el.style.setProperty('--fy', b.fy + 'px');
-    }
+  /* Hojas que quedan en cada pila: las de máximo menos lo que ya se llevaron. */
+  function pilaN(ip) {
+    const p = PILAS[ip];
+    let n = p.max;
+    for (const b of bks) { const c = CARGA[b.id]; if (b.tomo && c && c[0] === ip) n -= c[1]; }
+    return Math.max(p.min, n);
   }
-  metasFelices();
 
   /* ---------- tamaño del lienzo ---------- */
   function medir() {
@@ -599,12 +764,11 @@ export async function iniciar({ monos, H = {} } = {}) {
   const st = {
     k: -1, g: guion(0, L), animo: 0, miraY: 0.4, miraX: 0.1, t0: performance.now() / 1000, cambio: 0,
     armOn: false, armTimer: 0, felizOn: false, timers: [], parpadeo: -1, proxParpadeo: 2, ultimoT: null,
-    tramite: -1, proxTramite: 0, proxBk: 0, armX: ARMANDO.fuera, abre: false, caminan: false
+    tramite: -1, proxTramite: 0, proxBk: 0, armX: ARMANDO.fuera, caminan: false, flash: -9, proxFiesta: 0
   };
   const cabezaPx = () => { const v = V3(); cabeza.getWorldPosition(v); return aPantalla(v); };
 
   function limpiar() { st.timers.forEach(clearTimeout); st.timers = []; }
-  const luego = (ms, f) => st.timers.push(setTimeout(f, quieto ? 0 : ms));
 
   function aLamina(k) {
     if (k === st.k) return;
@@ -639,34 +803,20 @@ export async function iniciar({ monos, H = {} } = {}) {
       }
     }
 
-    /* Los Brickies llegan caminando en fila (o se van) cuando la escena abre (lámina 6 en adelante). */
-    const abre = k >= 6;
-    if (abre !== st.abre || primera) {
-      st.abre = abre;
-      caminarBks(abre, performance.now() / 1000, primera);
+    /* Los Brickies: cada uno va al estado que pide la lámina (ver «los Brickies» arriba). */
+    const ahora = performance.now() / 1000;
+    for (const b of bks) {
+      const i = PASO[b.id];
+      const meta = k < 6 ? 'fuera' : g.feliz ? 'feliz' : g.paso >= 0 && i != null ? (i < g.paso ? 'dentro' : i === g.paso ? 'viaje' : 'fila') : 'fila';
+      irA(b, meta, ahora, primera && meta !== 'viaje');
     }
 
-    /* El Brickie del día trota un momento y asiente. */
-    if (g.paso >= 0 && !primera) {
-      const b = bks.find(x => x.id === L[k].dataset.bk);
-      if (b?.h) { b.h.estado('trabaja'); luego(950, () => b.h.estado('listo')); }
-    }
-
-    /* Feliz: los Brickies van al escritorio; al volver, a su fila. */
+    /* Feliz: Jorge trabaja con ellos alrededor. */
     if (g.feliz !== st.felizOn) {
       limpiar();
       st.felizOn = g.feliz;
-      metasFelices();
       E.classList.toggle('j3-feliz', g.feliz);
-      bks.forEach((b, i) => {
-        const espera = i * 220 + 500, dura = 1150;
-        if (g.feliz && b.mesa) { b.el.classList.add('j3-sube'); luego(espera + dura + 50, () => b.el.classList.remove('j3-sube')); }
-        if (!b.h) return;
-        const va = g.feliz ? b.fx : -b.fx;
-        b.h.rumbo(Math.sign(va)); b.h.estado('trabaja');
-        luego(espera + dura, () => { b.h.rumbo(0); b.h.estado('listo'); if (g.feliz) mirarJorge(b.h); else b.h.mirar(); });
-      });
-      if (g.feliz) { st.proxTramite = 2.6; st.tramite = -1; } else { hojaViaje.visible = false; timbre.visible = false; }
+      if (g.feliz) { st.proxTramite = 4.5; st.tramite = -1; st.proxFiesta = 4.2; } else { hojaViaje.visible = false; timbre.visible = false; }
     }
     pedir();
   }
@@ -689,7 +839,7 @@ export async function iniciar({ monos, H = {} } = {}) {
     }
     else if (g.mira === 'armando') { yaw = hacia(st.armX); pitch = 0.1; }
     else if (g.mira === 'fila') { yaw = hacia(700); pitch = 0.08; }
-    else if (g.mira === 'paso') { const b = bks.find(x => x.id === L[st.k]?.dataset.bk); yaw = b ? hacia(b.izq + 75) : 0.45; pitch = 0.06; if (g.accion === 'timbra') { yaw = 0.05; pitch = 0.3; } }
+    else if (g.mira === 'paso') { const b = bks.find(x => x.id === L[st.k]?.dataset.bk); yaw = b ? hacia(b.x) : 0.45; pitch = 0.06; if (g.accion === 'timbra') { yaw = 0.05; pitch = 0.3; } }
     else if (g.mira === 'feliz') {
       const c = (t % 9) / 9;   // pantalla, público, Uni, pantalla, Dell
       yaw = c < 0.3 ? 0.45 : c < 0.45 ? 0 : c < 0.62 ? -0.55 : c < 0.85 ? 0.45 : 0.75; pitch = c < 0.3 || (c > 0.62 && c < 0.85) ? 0.08 : -0.05;
@@ -815,6 +965,14 @@ export async function iniciar({ monos, H = {} } = {}) {
 
     /* Escritorio: papeles, pantalla, planta, café. */
     ordenarPapeles(m);
+    destello.material.opacity = 0.85 * Math.exp(-Math.max(0, performance.now() / 1000 - st.flash) * 4);
+    /* La fiesta: cada tanto uno (o Armando) da saltitos de alegría. */
+    if (g.feliz && vivo && tl > st.proxFiesta) {
+      st.proxFiesta = tl + 2.2 + Math.random() * 1.8;
+      const libres = bks.filter(b => b.est === 'feliz' && !b.plan && b.hop < 0);
+      if (libres.length) { const b = libres[Math.floor(Math.random() * libres.length)]; b.hop = 0; if (Math.random() < 0.5) b.h?.reaccionar('si'); }
+      if (Math.random() < 0.3) hArm?.reaccionar('salta');
+    }
     bandeja.visible = m > 0.45;
     pantalla.material.map = m >= 0.5 ? pantallas.feliz : pantallas.triste;
     hojas.children.forEach(h => { h.rotation.z = h.userData.rz * mezcla(1.9, 1, m) + triste * 0.25 * (h.userData.rz >= 0 ? 1 : -1); h.rotation.x = triste * 0.5; });
@@ -862,7 +1020,7 @@ export async function iniciar({ monos, H = {} } = {}) {
     st.ultimoT = t;
     const k = L.findIndex(l => l.classList.contains('on'));
     if (k >= 0) aLamina(k);
-    st.caminan = moverBks(performance.now() / 1000);
+    st.caminan = moverBks(performance.now() / 1000, dt);
     posar(t, dt);
     renderer.render(escena, camara);
     if (st.g.ve) mostrar = t;
@@ -873,7 +1031,7 @@ export async function iniciar({ monos, H = {} } = {}) {
   new MutationObserver(pedir).observe(E, { attributes: true, subtree: true, attributeFilter: ['class'] });
   medir();
   window.__jorge = () => ({ k: st.k, animo: +st.animo.toFixed(2), accion: st.g.accion, armando: st.armOn, armX: Math.round(armandoAhora()),
-    feliz: st.felizOn, raf: !!raf, bks: bks.map(b => [b.id, Math.round(b.c + b.off), !!b.w]) });
+    feliz: st.felizOn, raf: !!raf, bks: bks.map(b => [b.id, Math.round(b.x), b.est, +b.o.toFixed(2)]) });
   return true;
 }
 
@@ -887,9 +1045,7 @@ const CSS = `
 .j3 .bk b,.j3 .bk span{transition-delay:.15s}
 .j3 .bk.j3-camina b,.j3 .bk.j3-camina span{opacity:0!important;transition:none!important}
 .j3:not(.j3-arm-on) #dice::after{opacity:0}
-.j3-feliz .bk{transform:translate(var(--fx,0),var(--fy,0))!important;opacity:1!important}
+#escena.j3 .bk{transform:translate(var(--j3x,0px),var(--j3y,0px)) scale(var(--j3s,1))!important;transform-origin:50% 93%;opacity:var(--j3o,1)!important;transition:none!important}
 .j3-feliz .bk b,.j3-feliz .bk span{opacity:0!important;transition:opacity .2s!important}
-.j3-sube .bkm canvas{animation:j3sube 1.15s cubic-bezier(.3,0,.4,1) calc(var(--i) * .22s + .5s) both}
-@keyframes j3sube{45%{transform:translateY(-110px)}}
-.j3-quieto .bk,.j3-quieto .j3-arm{transition:none!important}.j3-quieto .bkm canvas{animation:none!important}
+.j3-quieto .j3-arm{transition:none!important}
 `;
