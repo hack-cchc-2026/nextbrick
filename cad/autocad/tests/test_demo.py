@@ -108,9 +108,24 @@ def test_textos_con_las_cifras_del_motor(demo):
     assert demo[(4, 1)][1]["demo_pausa"] == "mover" and demo[(4, 2)][1]["demo_pausa"] == "enter"
     assert "a 3,21 m" in demo[(4, 2)][1]["demo_franja"]  # la movió 3 m: queda a 3,21 m del vecino
     assert "SUJETO A CONFIRMAR" in demo[(6, 1)][1]["demo_franja"]
-    assert "Enter para terminar" in demo[(9, 1)][1]["demo_linea"]
-    assert all("Enter para seguir" in f["demo_linea"] for k, (_, f) in demo.items()
-               if f.get("demo_pausa") == "enter" and k != (9, 1))
+
+
+def test_cada_escena_dice_como_salir(demo):
+    """El presentador tiene que ver en la misma línea cómo salir: «S sale» (en la última, «Enter (o S)
+    termina»). Los números de escena se mencionan solo en la primera."""
+    ultima = (len(D.ESCENAS), 1)
+    assert set(demo) >= {(1, 1), (4, 1), (7, 1), ultima}
+    for k, (_, f) in demo.items():
+        linea = f["demo_linea"]
+        if k == ultima:
+            assert linea.endswith(" Enter (o S) termina: "), k
+        elif f.get("demo_pausa") == "enter":
+            assert linea.endswith(" Enter sigue · un número va a esa escena · S sale: " if k == (1, 1)
+                                  else " Enter sigue · S sale: "), k
+        else:  # «Hazlo tú»: el bucle de NBMUEVE, que además lo dice en su prompt
+            assert f["demo_pausa"] == "mover" and "S sale." in linea and "A (o Enter sin moverla) sigue" in linea, k
+        assert ("un número" in linea) == (k == (1, 1)), k
+    assert demo[(4, 1)][1]["demo_franja"].endswith("A sigue · S sale")
 
 
 def test_ningun_lote_ficticio_se_llama_real(demo):

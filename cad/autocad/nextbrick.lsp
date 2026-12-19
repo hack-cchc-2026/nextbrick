@@ -14,13 +14,16 @@
 ;;;
 ;;;  AutoLISP puro, sin vla-/ActiveX (no existen en AutoCAD para Mac).
 ;;;  Cada comando es un solo grupo DESHACER: un Cmd+Z (o el comando U) lo revierte entero.
-;;;  Salvo NBDEMO y NBESCUCHA, que dibujan varias veces: U los deshace por partes.
+;;;  Salvo NBDEMO y NBESCUCHA, que dibujan varias veces: U los deshace por partes; y NBMUEVE,
+;;;  donde cada paso es un grupo: U vuelve un paso atrás.
 ;;; ===========================================================================
 
 (setq nb:*version* "1.1")
 (if (not nb:*espera-s*) (setq nb:*espera-s* 15))          ; espera máxima al puente (s)
 (if (not nb:*espera-sin-puente-s*) (setq nb:*espera-sin-puente-s* 4)) ; si el puente no da señales
 (if (not nb:*escucha-ms*) (setq nb:*escucha-ms* 250))      ; NBESCUCHA: cada cuánto mira si hay pedido
+(if (not nb:*paso-m*) (setq nb:*paso-m* 1.0))              ; NBMUEVE: cuántos metros mueve cada paso
+(setq nb:*un-paso* nil)  ; NBMUEVE: esperar sin DELAY y hacer un solo (command ...) por paso (ver nb:inicio)
 (setq nb:*capas* '("NB-LOTE" "NB-ANTEJARDIN" "NB-DISTANCIAMIENTO" "NB-RASANTE"
                    "NB-HUELLA" "NB-FALLA" "NB-COTA" "NB-NOTA" "NB-DETALLE" "NB-DEMO"))
 (setq nb:*permitidas* '(nb:inicio nb:capa nb:tabla nb:estilo-cota nb:e nb:detalle nb:fin nb:error nb:mensaje
@@ -155,8 +158,9 @@
 ;;; ---------------------------------------------------------------------------
 
 (defun nb:pausa (ms / t0)
-  ;; DELAY deja respirar a AutoCAD; si no está disponible, espera activa acotada.
-  (if (vl-catch-all-error-p (vl-catch-all-apply '(lambda () (command "_.DELAY" ms))))
+  ;; DELAY deja respirar a AutoCAD; si no está disponible (o en un paso de NBMUEVE, donde cada (command ...)
+  ;; cortaría el paso de DESHACER en dos), espera activa acotada.
+  (if (or nb:*un-paso* (vl-catch-all-error-p (vl-catch-all-apply '(lambda () (command "_.DELAY" ms)))))
     (progn (setq t0 (getvar "MILLISECS"))
            (while (< 0 (- (+ t0 ms) (getvar "MILLISECS")) (* 2 ms))))))
 
@@ -179,8 +183,9 @@
 ;;;  Pedido al puente y respuesta
 ;;; ---------------------------------------------------------------------------
 
-(defun nb:consultar (accion campos / id req res n i vivo)
-  ;; campos: lista de pares JSON ya escritos con nb:jpar. Devuelve T si llegó la respuesta.
+(defun nb:consultar (accion campos / id req res n i vivo seg paso)
+  ;; campos: lista de pares JSON ya escritos con nb:jpar. Devuelve T si llegó la respuesta (si no, deja
+  ;; nb:*sin-respuesta* en T). En un paso de NBMUEVE (nb:*un-paso*) espera callado: la línea es del veredicto.
   (if (not (nb:asegurar-carpeta))
     (progn (princ (strcat "\nNextBrick: no puedo crear la carpeta " (nb:carpeta) ".")) nil)
     (progn
@@ -197,12 +202,13 @@
                            campos)
                    ", ")
           "}"))
-      (princ "\nNextBrick: consultando el motor")
-      (if (not vivo) (princ " (el puente no da señales; espero unos segundos)"))
-      (setq n (* 10 (if vivo nb:*espera-s* nb:*espera-sin-puente-s*)) i 0)
+      (if (not nb:*un-paso*) (princ "\nNextBrick: consultando el motor"))
+      (if (and (not vivo) (not nb:*un-paso*)) (princ " (el puente no da señales; espero unos segundos)"))
+      (setq seg (if vivo nb:*espera-s* nb:*espera-sin-puente-s*) paso (if nb:*un-paso* 20 100)
+            n (* seg (/ 1000 paso)) i 0 nb:*sin-respuesta* nil)
       (while (and (< i n) (not (findfile res)))
-        (nb:pausa 100)
-        (if (= 0 (rem (setq i (1+ i)) 10)) (princ ".")))
+        (nb:pausa paso)
+        (if (and (= 0 (rem (setq i (1+ i)) 10)) (not nb:*un-paso*)) (princ ".")))
       (if (findfile res)
         (progn (nb:pausa 30)            ; el puente renombra el archivo entero, pero por si acaso
                (nb:ejecutar-respuesta res id)
@@ -210,8 +216,9 @@
                T)
         (progn
           (nb:borrar req)               ; que el puente no lo atienda tarde
+          (setq nb:*sin-respuesta* T)
           (princ "\n")
-          (princ (strcat "\nNextBrick: el motor no respondió en " (itoa (/ n 10)) " s. ¿Está corriendo el puente?"))
+          (princ (strcat "\nNextBrick: el motor no respondió en " (itoa seg) " s. ¿Está corriendo el puente?"))
           (princ "\n  En la Terminal:  cd <carpeta del repo>/cad && uv run python autocad/puente.py")
           (princ (strcat "\n  Carpeta de intercambio: " (nb:carpeta)))
           nil)))))
@@ -264,9 +271,13 @@
   ;; Antes de dibujar: encuadra la zona que ocupará el dibujo y borra lo NB-* anterior (idempotente).
   ;; El zoom va primero porque después no debe haber más (command ...): así AutoCAD deshace el
   ;; comando NextBrick entero con un solo U / Cmd+Z (ver nb:comando).
-  (if zona
-    (vl-catch-all-apply
-      '(lambda () (command "_.ZOOM" "_W" (list (car zona) (cadr zona)) (list (caddr zona) (cadddr zona))))))
+  ;; Sin zona (un paso de NBMUEVE con la casa a la vista) no se toca el zoom del usuario; igual se hace
+  ;; UN (command ...), un DELAY de 1 ms, que cierra el paso anterior: cada paso queda en su grupo DESHACER.
+  (cond
+    (zona
+     (vl-catch-all-apply
+       '(lambda () (command "_.ZOOM" "_W" (list (car zona) (cadr zona)) (list (caddr zona) (cadddr zona))))))
+    (nb:*un-paso* (vl-catch-all-apply '(lambda () (command "_.DELAY" 1)))))
   (setq nb:*vivienda* nil nb:*detalle* nil)
   (regapp "NEXTBRICK")                  ; la huella del motor trae su marca de orden (XDATA)
   (nb:borrar-anterior)
@@ -363,12 +374,16 @@
   (if (and d (dictsearch d nb:*grupo*)) (dictremove d nb:*grupo*)))
 
 (defun nb:borrar-anterior (/ ss i e d f)
+  ;; Borra lo NB-* del espacio modelo. En «Hazlo tú» de NBDEMO (nb:*guardar-franja*) la franja de la escena
+  ;; (capa NB-DEMO) se queda mientras se mueve la casa: la lámina no cambia de lugar.
   (nb:quitar-grupo)
   (foreach c nb:*capas*
     (if (setq e (tblobjname "LAYER" c))
       (progn (setq d (entget e) f (cdr (assoc 70 d)))
              (if (/= 0 (logand f 5)) (entmod (subst (cons 70 (logand f (~ 5))) (assoc 70 d) d))))))
-  (if (setq ss (ssget "_X" '((8 . "NB-*") (410 . "Model"))))
+  (if (setq ss (ssget "_X" (if nb:*guardar-franja*
+                               '((8 . "NB-*") (8 . "~NB-DEMO") (410 . "Model"))
+                               '((8 . "NB-*") (410 . "Model")))))
     (progn (setq i 0)
            (repeat (sslength ss) (entdel (ssname ss i)) (setq i (1+ i))))))
 
@@ -401,6 +416,7 @@
   ;; muestran (LWDISPLAY, del dibujo) si el dibujo es solo de NextBrick; si no, se sugiere.
   (cond ((= 1 (getvar "LWDISPLAY")))
         ((nb:solo-nextbrick-p) (setvar "LWDISPLAY" 1))
+        (nb:*un-paso*)                  ; NBMUEVE: una sola línea por paso (la sugerencia ya salió antes)
         (T (princ "\nNextBrick: para ver los grosores de línea de la lámina, active LWDISPLAY (botón Grosor de línea).")))
   T)
 
@@ -638,6 +654,7 @@
 
 (defun nb:pendiente-ejecutar (p / accion)
   ;; p = ("dibujar" "<id>" vit lote regimen [x y giro]) | ("verificar" "<id>") | ("mejor" "<id>") | ("leer" "<id>")
+  ;;     | ("mover" "<id>" "direccion" d metros) | ("mover" "<id>" "desplazar" dx dy) | ("mover" "<id>" "mejor")
   (nb:borrar (nb:ruta "pendiente.lsp"))
   (setq accion (car p) nb:*pendiente-id* (cadr p))
   (cond
@@ -649,6 +666,7 @@
     ((= accion "verificar") (nb:verificar nil))
     ((= accion "mejor") (nb:mejor))
     ((= accion "leer") (nb:leer-para-agente))
+    ((= accion "mover") (nb:mover-pendiente p))
     (T (princ (strcat "\nNextBrick: pedido pendiente desconocido: " (nb:texto accion)))))
   (setq nb:*pendiente-id* nil))
 
@@ -689,8 +707,9 @@
   (and msg (wcmatch (strcase msg) "*CANCEL*,*QUIT*,*EXIT*,*BREAK*,*SALIR*,*ABANDON*")))
 
 (defun nb:comando (fn / *error* eco r)
-  (setq eco (getvar "CMDECHO"))
+  (setq eco (getvar "CMDECHO") nb:*un-paso* nil nb:*guardar-franja* nil)
   (defun *error* (msg)
+    (setq nb:*un-paso* nil nb:*guardar-franja* nil)
     (nb:deshacer-fin)
     (setvar "CMDECHO" eco)
     (if (not (nb:cancelado-p msg)) (princ (strcat "\nNextBrick: algo falló: " msg)))
@@ -698,7 +717,7 @@
   (setvar "CMDECHO" 0)
   (if (= (getvar "TILEMODE") 0) (setvar "TILEMODE" 1))   ; se dibuja en el espacio modelo
   (nb:deshacer-inicio)
-  (setq r (vl-catch-all-apply fn nil))
+  (setq r (vl-catch-all-apply fn nil) nb:*un-paso* nil nb:*guardar-franja* nil)
   (nb:deshacer-fin)
   (setvar "CMDECHO" eco)
   (if (vl-catch-all-error-p r)
@@ -761,29 +780,17 @@
         ((and (> (atoi s) 0) (= (itoa (atoi s)) s)) s)
         (T "?")))
 
-(defun nb:sel-vivienda (/ d g ss)
-  ;; La casa entera (el grupo que arma nb:agrupar-vivienda) como conjunto de selección; si no hay grupo,
-  ;; lo de la capa NB-HUELLA.
-  (setq ss (ssadd))
-  (if (and (setq d (dictsearch (namedobjdict) "ACAD_GROUP"))
-           (setq g (dictsearch (cdr (assoc -1 d)) nb:*grupo*)))
-    (foreach x g (if (and (= (car x) 340) (entget (cdr x))) (ssadd (cdr x) ss))))
-  (if (> (sslength ss) 0) ss (ssget "_X" '((8 . "NB-HUELLA") (410 . "Model")))))
-
-(defun nb:demo-pausa (/ linea r p ss)
+(defun nb:demo-pausa (/ linea r)
   ;; La pausa de la escena. Devuelve "" (seguir), "S" (salir), "N" (seguir sin mover) o el número de escena.
   (setq linea (nb:des-escapar (nb:texto (nb:demo-valor "demo_linea"))))
   (if (= (nb:demo-valor "demo_pausa") "mover")
     (progn
-      ;; «Hazlo tú»: un clic en la casa y otro donde dejarla (MOVE muestra la casa siguiendo al mouse)
-      (initget 128)
-      (setq p (getpoint (strcat "\n" linea)))
-      (cond ((null p) "N")
-            ((= (type p) 'STR) (if (member (setq r (nb:demo-respuesta p)) '("" "?")) "N" r))
-            ((setq ss (nb:sel-vivienda))
-             (princ "\n  ...y ahora haga clic donde quiere dejarla: ")
-             (command "_.MOVE" ss "" p pause)
-             "")
+      ;; «Hazlo tú»: el bucle de NBMUEVE (I, D, F, C, G, M; L con un clic). Avanzar (o Enter sin haberla movido)
+      ;; sigue: si se movió, la escena muestra dónde quedó; si no, pasa a la próxima. S sale de la demo.
+      (princ (strcat "\n" linea))
+      (setq r (nb:mover-bucle T))
+      (cond ((= (type r) 'STR) r)
+            ((> r 0) "")
             (T "N")))
     (progn
       (while (= "?" (setq r (nb:demo-respuesta (getstring (strcat "\n" linea)))))
@@ -849,6 +856,192 @@
          (princ "\nNextBrick: demo terminada (Esc). La lámina queda como en la última escena."))
         (T (princ (strcat "\nNextBrick: la demo se detuvo: " (vl-catch-all-error-message r)))))))
   T)
+
+;;; ---------------------------------------------------------------------------
+;;;  NBMUEVE (también MOVEBUILDING y NBMOVER): mover la casa por pasos y verificarla en cada paso
+;;; ---------------------------------------------------------------------------
+;;;  Cada paso manda al puente la acción «mover» con lo mismo que NBVERIFICA (el lote y la casa tal como
+;;;  están dibujados) y el movimiento. El puente mueve la casa en los términos del lote (izquierda y derecha
+;;;  a lo largo del frente, fondo y calle alejándose o acercándose a la calle; ver mover.py), la verifica
+;;;  como NBVERIFICA y redibuja la lámina; la línea de comandos recibe una sola línea con el veredicto.
+;;;  DESHACER: AutoCAD (probado en AcCoreConsole 2027 para Mac) corta los grupos de deshacer de un comando
+;;;  LISP en cada (command ...) interno, y entre dos (command ...) seguidos queda un grupo vacío (un U que no
+;;;  hace nada). Por eso un paso hace exactamente UN (command ...) antes de tocar el dibujo (el ZOOM, si la
+;;;  casa sale de la vista, o un DELAY de 1 ms: ver nb:inicio) y espera al puente sin DELAY (nb:*un-paso*):
+;;;  así cada paso es un grupo y U vuelve un paso atrás.
+
+(defun nb:metros (x / c d s)
+  ;; 0.5 → "0,5 m"; 1.0 → "1 m"; 2.25 → "2,25 m"
+  (setq c (fix (+ (* (abs x) 100.0) 0.5)) d (rem c 100)
+        s (strcat (if (minusp x) "-" "") (itoa (/ c 100))))
+  (if (> d 0) (setq s (strcat s "," (vl-string-right-trim "0" (strcat (if (< d 10) "0" "") (itoa d))))))
+  (strcat s " m"))
+
+(defun nb:leer-metros (s / n)
+  ;; "0,5", "0.5", "2", "4 m" → los metros (más de 0 y hasta 100), o nil.
+  (setq s (vl-string-trim " \t" (strcase (if s s "") T)))
+  (if (and (> (strlen s) 1) (= (substr s (strlen s)) "m"))
+    (setq s (vl-string-trim " \t" (substr s 1 (1- (strlen s))))))
+  (setq s (vl-string-translate "," "." s))
+  (if (and (/= s "") (setq n (distof s 2)) (> n 0.0) (<= n 100.0)) n))
+
+(defun nb:pedir-paso (/ s n)
+  (setq s (getstring (strcat "\nPaso en metros (0,5 / 1 / 2 / 4) <" (vl-string-right-trim " m" (nb:metros nb:*paso-m*))
+                             ">: ")))
+  (cond ((= s ""))
+        ((setq n (nb:leer-metros s)) (setq nb:*paso-m* n))
+        (T (princ (strcat "\nNextBrick: «" s "» no es un paso: escriba los metros, por ejemplo 0,5 o 2 (hasta 100)."))))
+  (princ (strcat "\nNextBrick: cada paso mueve la casa " (nb:metros nb:*paso-m*) ".")))
+
+(defun nb:centro (pts / a cx cy p f)
+  ;; Centro (centroide) de un polígono, en las coordenadas de sus puntos.
+  (setq a 0.0 cx 0.0 cy 0.0 p (last pts))
+  (foreach q pts
+    (setq f (- (* (car p) (cadr q)) (* (car q) (cadr p)))
+          a (+ a f) cx (+ cx (* (+ (car p) (car q)) f)) cy (+ cy (* (+ (cadr p) (cadr q)) f)) p q))
+  (if (> (abs a) 1e-9) (list (/ cx (* 3.0 a)) (/ cy (* 3.0 a)) 0.0) (car pts)))
+
+(defun nb:vista (/ sz h w c r)
+  ;; Las 4 esquinas de lo que se ve en pantalla, en coordenadas del dibujo (WCS); nil si no se sabe. El
+  ;; puente no vuelve a encuadrar si la casa movida sigue dentro (se respeta el zoom del usuario).
+  (setq r (vl-catch-all-apply
+            '(lambda ()
+               (setq sz (getvar "SCREENSIZE") h (/ (getvar "VIEWSIZE") 2.0))
+               (if (and (listp sz) (> (cadr sz) 0) (> h 0))
+                 (progn
+                   (setq w (* h (/ (float (car sz)) (cadr sz))) c (trans (getvar "VIEWCTR") 1 2))
+                   (mapcar '(lambda (d) (trans (list (+ (car c) (* (car d) w)) (+ (cadr c) (* (cadr d) h)) (caddr c)) 2 0))
+                           '((-1 -1) (1 -1) (1 1) (-1 1))))))))
+  (if (vl-catch-all-error-p r) nil r))
+
+(defun nb:primero-dibuje ()
+  (princ "\nNextBrick: Primero dibuje con NBDIBUJA (este dibujo todavía no tiene una vivienda de NextBrick)."))
+
+(defun nb:mover-json (mov)
+  (strcat "{"
+          (cond ((= (car mov) "direccion")
+                 (strcat (nb:jpar "direccion" (nb:jtxt (cadr mov))) ", " (nb:jpar "metros" (nb:num (caddr mov)))))
+                ((= (car mov) "girar") (nb:jpar "girar" (nb:num (cadr mov))))
+                ((= (car mov) "desplazar")
+                 (strcat (nb:jpar "dx" (nb:num (cadr mov))) ", " (nb:jpar "dy" (nb:num (caddr mov)))))
+                (T (nb:jpar "mejor" "true")))
+          "}"))
+
+(defun nb:mover-consultar (est mov hu lo avisos / fr v r)
+  ;; Pide el paso al puente (acción «mover»): mueve, verifica como NBVERIFICA y redibuja. T si redibujó.
+  (setq fr (nb:dato "frente" est) v (nb:vista) nb:*un-paso* T)
+  (setq r (nb:consultar "mover"
+            (append (nb:extra-pendiente)
+                    (list (nb:jpar "vit" (nb:jnulo (nb:dato "vit" est)))
+                          (nb:jpar "lote" (nb:jnulo (nb:dato "lote" est)))
+                          (nb:jpar "regimen" (nb:jtxt (cond ((nb:dato "regimen" est)) (T "general"))))
+                          (nb:jpar "frente_arista" (if fr fr "null"))
+                          (nb:jpar "lote_poligono" (if lo (nb:jpts lo) "null"))
+                          (nb:jpar "huella" (if hu (nb:jpts hu) "null"))
+                          (nb:jpar "huella_marcada" (if (and hu nb:*huella-marcada*) "true" "false"))
+                          (nb:jpar "avisos_cad" (nb:jlista (reverse avisos)))
+                          (nb:jpar "vista" (if v (nb:jpts v) "null"))
+                          (nb:jpar "mover" (nb:mover-json mov))))))
+  (setq nb:*un-paso* nil)
+  (and r (null nb:*error-motor*)))
+
+(defun nb:mover-paso (mov / est avisos hu lo)
+  ;; Un paso: mov = ("direccion" "izquierda" metros) | ("girar" grados) | ("desplazar" dx dy) | ("mejor").
+  ;; T si el motor lo verificó y redibujó la lámina. Sin casa o sin lote lo dice y no pregunta al motor (salvo
+  ;; un pedido de la app: se le pregunta igual, para que la app reciba el error).
+  (setq est (nb:estado) avisos nil nb:*sin-respuesta* nil)
+  (cond
+    ((null (nb:dato "vit" est))
+     (nb:primero-dibuje)
+     (if nb:*pendiente-id* (nb:mover-consultar est mov nil nil nil))
+     nil)
+    ((= (car mov) "mejor") (nb:mover-consultar est mov (nb:huella-opcional) nil nil))
+    ((and (setq hu (nb:leer-huella 'avisos)) (setq lo (nb:leer-lote 'avisos)))
+     (nb:mover-consultar est mov hu lo avisos))
+    (T
+     (princ "\n  En NBMUEVE, M (Mejor) pone la casa donde mejor cumple; desde ahí se puede volver a mover.")
+     (if nb:*pendiente-id* (nb:mover-consultar est mov nil nil nil))
+     nil)))
+
+(defun nb:mover-op (op / hu c p)
+  ;; Una opción del bucle que mueve la casa. T si el motor la verificó donde quedó.
+  (cond
+    ((member op '("Izquierda" "Derecha" "Fondo" "Calle"))
+     (nb:mover-paso (list "direccion" (strcase op T) nb:*paso-m*)))
+    ((= op "Girar") (nb:mover-paso '("girar" 90.0)))
+    ((= op "Mejor") (nb:mover-paso '("mejor")))
+    ((setq hu (nb:huella-unica))
+     ;; cLic: el centro de la casa va donde se hace clic (con una línea elástica desde el centro)
+     (setq c (nb:centro (car hu)))
+     (setq p (getpoint (trans c 0 1) "\nHaga clic donde quiere el centro de la casa (Enter: no moverla): "))
+     (if p
+       (progn (setq p (trans p 1 0))
+              (nb:mover-paso (list "desplazar" (- (car p) (car c)) (- (cadr p) (cadr c)))))))
+    (T (nb:mover-paso '("desplazar" 0.0 0.0)))))        ; sin casa: nb:mover-paso dice qué pasa
+
+(defun nb:mover-bucle (en-demo / op ult fin n)
+  ;; El bucle de NBMUEVE: una letra y Enter por paso; Enter solo repite la última dirección. Devuelve cuántos
+  ;; pasos verificó el motor. S siempre sale, y el prompt lo dice. En NBDEMO («Hazlo tú», en-demo = T) hay
+  ;; además «Avanzar» (A, y lo que hace Enter mientras no se haya movido): sigue con la demo; S sale de la
+  ;; demo (se devuelve "S") y un número salta a esa escena (se devuelve ese texto).
+  (setq ult (if en-demo "Avanzar" "Izquierda") n 0 fin nil nb:*sin-respuesta* nil nb:*guardar-franja* en-demo)
+  (while (not fin)
+    (initget (if en-demo 128 0)
+             (strcat "Izquierda Derecha Fondo Calle Girar Paso Mejor cLic " (if en-demo "Avanzar " "") "Salir"))
+    (setq op (getkword (strcat "\nMover la vivienda (" (if en-demo "A sigue la demo, S sale" "S sale")
+                               "): [Izquierda/Derecha/Fondo/Calle/Girar/Paso/Mejor/cLic/"
+                               (if en-demo "Avanzar/" "") "Salir] <" ult ">: ")))
+    (if (null op) (setq op ult))
+    (cond
+      ((= op "Avanzar") (setq fin T))
+      ((= op "Salir") (setq fin T n (if en-demo "S" n)))
+      ((= op "Paso") (nb:pedir-paso))
+      ((member op '("Izquierda" "Derecha" "Fondo" "Calle" "Girar" "Mejor" "cLic"))
+       (if (member op '("Izquierda" "Derecha" "Fondo" "Calle" "Girar")) (setq ult op))
+       (if (nb:mover-op op)
+         (progn (setq n (1+ n))
+                ;; para las pruebas de NBDEMO: un DXF de cada paso de «Hazlo tú» (ver nb:demo-guardar)
+                (if (and en-demo nb:*demo-dxf*)
+                  (command "_.DXFOUT" (strcat nb:*demo-dxf* "/mover-" (itoa n) ".dxf") "_V" "2010" "16"))))
+       (if nb:*sin-respuesta* (setq fin T)))
+      ((and en-demo (> (atoi op) 0) (= (itoa (atoi op)) (vl-string-trim " " op))) (setq fin T n (itoa (atoi op))))
+      (T (princ (strcat "\nNextBrick: I, D, F o C mueve la casa; G la gira; P cambia el paso; M, a la mejor posición; "
+                        "L, con un clic; " (if en-demo "A sigue con la demo; S sale de la demo." "S termina."))))))
+  (setq nb:*guardar-franja* nil)
+  n)
+
+(defun nb:mover (/ est r)
+  (setq est (nb:estado))
+  (cond
+    ((null (nb:dato "vit" est)) (nb:primero-dibuje))
+    ((not (nb:puente-vivo-p))
+     (princ "\nNextBrick: el puente no da señales, y sin él no puedo verificar la casa en cada paso.")
+     (princ "\n  Inícielo en la Terminal:  cd <carpeta del repo>/cad && uv run python autocad/puente.py")
+     (princ (strcat "\n  y vuelva a escribir NBMUEVE. Carpeta de intercambio: " (nb:carpeta))))
+    (T
+     ;; una marca de DESHACER: «DESHACER Retorno» (UNDO Back) vuelve a antes de NBMUEVE; U, un paso
+     (if (not nb:*undo*) (vl-catch-all-apply '(lambda () (command "_.UNDO" "_M"))))
+     (princ (strcat "\nNextBrick: cada paso mueve la casa " (nb:metros nb:*paso-m*)
+                    " (P lo cambia) y el motor la verifica ahí. S o Esc: terminar."))
+     (if (not (nb:leer-huella 'r))
+       (princ "\n  En NBMUEVE, M (Mejor) pone la casa donde mejor cumple; desde ahí se puede volver a mover."))
+     (setq r (vl-catch-all-apply 'nb:mover-bucle (list nil)))
+     (cond
+       ((and (vl-catch-all-error-p r) (not (nb:cancelado-p (vl-catch-all-error-message r))))
+        (princ (strcat "\nNextBrick: NBMUEVE se detuvo: " (vl-catch-all-error-message r))))
+       (nb:*sin-respuesta*)              ; nb:consultar ya dijo qué hacer
+       (T (princ "\nNextBrick: listo, la casa quedó ahí. U deshace el último paso; DESHACER Retorno, todo NBMUEVE.")))))
+  T)
+
+(defun nb:mover-pendiente (p / tipo)
+  ;; Un pedido de la app (POST /autocad/mover): ("mover" "<id>" "direccion" "izquierda" "1.0000"),
+  ;; ("mover" "<id>" "desplazar" "dx" "dy") o ("mover" "<id>" "mejor").
+  (setq tipo (nth 2 p))
+  (cond
+    ((= tipo "direccion") (nb:mover-paso (list "direccion" (nb:texto (nth 3 p)) (atof (nb:texto (nth 4 p))))))
+    ((= tipo "desplazar") (nb:mover-paso (list "desplazar" (atof (nb:texto (nth 3 p))) (atof (nb:texto (nth 4 p))))))
+    ((= tipo "mejor") (nb:mover-paso '("mejor")))
+    (T (princ (strcat "\nNextBrick: pedido de mover desconocido: " (nb:texto tipo))))))
 
 ;;; ---------------------------------------------------------------------------
 ;;;  NBESCUCHA: AutoCAD atiende solo los pedidos de la app web (o de un agente) hasta Esc
@@ -978,6 +1171,10 @@
 
 (defun c:NBDEMO () (nb:comando 'nb:demo))
 
+(defun c:NBMUEVE () (nb:comando 'nb:mover))
+(defun c:NBMOVER () (c:NBMUEVE))          ; el mismo comando, con otros nombres
+(defun c:MOVEBUILDING () (c:NBMUEVE))
+
 (defun c:NBESCUCHA () (nb:comando 'nb:escuchar))
 
 (defun c:NBAYUDA ()
@@ -986,7 +1183,10 @@
       ""
       (strcat "NextBrick · VIT en el lote · nextbrick.lsp " nb:*version*)
       "  NBDIBUJA    elige VIT, lote y régimen; el motor pone la casa y dibuja todo"
-      "  NBVERIFICA  mueva o gire la casa (capa NB-HUELLA) y verifique dónde quedó"
+      "  NBMUEVE     mueve la casa con el teclado y el motor la verifica en cada paso:"
+      "              I izquierda, D derecha, F fondo, C calle (1 m; P cambia el paso), G la gira,"
+      "              M la mejor posición, L con un clic, S termina (también MOVEBUILDING o NBMOVER)"
+      "  NBVERIFICA  si movió o giró la casa a mano (capa NB-HUELLA), la verifica donde quedó"
       "  NBREGIMEN   cambia entre norma general y art. 6.2.9 y vuelve a verificar"
       "  NBLOTE      otro lote de la lista (misma VIT)"
       "  NBVIT       otra VIT de la lista (mismo lote)"

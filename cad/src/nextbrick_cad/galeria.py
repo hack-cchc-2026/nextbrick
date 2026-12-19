@@ -523,6 +523,7 @@ var A = {
     return pedir('POST', '/autocad/dibujar', c);
   },
   verificar: function(){ return pedir('POST', '/autocad/verificar', {}); },
+  mover: function(m){ return pedir('POST', '/autocad/mover', m); },
   pendiente: function(id){ return pedir('GET', '/autocad/pendiente/' + encodeURIComponent(id)); },
   esperar: function(id, max){
     var t0 = Date.now();

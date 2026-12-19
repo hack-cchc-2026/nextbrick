@@ -3,8 +3,10 @@
 El motor de NextBrick dibuja en el AutoCAD abierto. Elige una VIT (vivienda industrializada) y un
 lote, y AutoCAD dibuja una lámina de emplazamiento: la planta con el lote, el antejardín, los
 distanciamientos, la casa y sus cotas; los cortes A-A y B-B con las rasantes; y un cuadro de rótulos
-con el veredicto. Después puede mover o girar la casa con las herramientas de siempre y volver a
-verificarla donde quedó: lo que no cumple aparece en rojo, y la línea de comandos dice por qué.
+con el veredicto. Después puede mover la casa con `NBMUEVE` (I, D, F o C y Enter: un metro a la
+izquierda, a la derecha, al fondo o hacia la calle), y el motor la verifica en cada paso; o moverla y
+girarla con las herramientas de siempre y verificarla con `NBVERIFICA`. Lo que no cumple aparece en
+rojo, y la línea de comandos dice por qué.
 
 Lo usa quien nunca ha programado AutoCAD y también quien lo usa a diario: todo pasa por comandos
 `NB…` escritos en la línea de comandos. Para presentar, `NBDEMO` recorre la demo escena por escena con
@@ -61,7 +63,8 @@ app web (navegador) ──HTTP 127.0.0.1:8765──▶ puente.py ──pendiente
 | Comando | Qué hace | Qué se ve |
 |---|---|---|
 | `NBDIBUJA` | Pide la VIT, el lote y el régimen (General o Art629). El motor ubica la casa y dibuja todo. | Una lista numerada de VIT y otra de lotes: se contesta con el número o el id, y Enter acepta el valor entre `< >`. Luego «consultando el motor» y, en menos de un segundo, el dibujo completo encuadrado. En la línea de comandos queda el veredicto, por ejemplo `NextBrick [general] El Quisco · ZR1 …: CABE`, con una línea por cada cosa que no cumple. |
-| `NBVERIFICA` | Lee la casa (capa NB-HUELLA) y el lote (NB-LOTE) tal como están dibujados, se los manda al motor y redibuja. **Es el centro de la demo.** | Si la casa quedó mal ubicada: achurado rojo (NB-FALLA) donde falla, la cota que no cumple en rojo, el cuadro de rótulos con el nuevo veredicto y una línea corta por falla («Distancia a los vecinos: a 2,21 m; mín. 4 m»). En la línea de comandos, la frase exacta: «queda a 2,21 m del vecino de la izquierda y se exigen 4 m: le faltan 1,79 m». Si en otra posición sí cabe, lo dice y sugiere NBMEJOR. |
+| `NBMUEVE` (también `MOVEBUILDING` o `NBMOVER`) | Mueve la casa por pasos, con el teclado, y el motor la verifica en cada paso. **Es el centro de la demo.** Pregunta `Mover la vivienda (S sale): [Izquierda/Derecha/Fondo/Calle/Girar/Paso/Mejor/cLic/Salir] <Izquierda>:` y se contesta con una letra y Enter: `I` izquierda, `D` derecha, `F` fondo, `C` calle (un paso, 1 m por omisión); `G` la gira 90° en torno a su centro; `P` cambia el paso (`0,5`, `1`, `2`, `4`; con coma o punto); `M` la mejor posición (como NBMEJOR); `L` un clic donde quiere el centro de la casa; `S` o Esc termina. **Enter solo repite el último movimiento.** Izquierda y derecha van a lo largo del frente del lote (como se ve desde la calle), fondo y calle perpendiculares a él: en un lote girado siguen al lote, no a los ejes X e Y; en uno de esquina, el frente principal. | Después de cada paso, el dibujo al día (en rojo lo que falla) y **una sola línea**: `CABE · a 4,21 m del vecino más cercano (mín. 4 m)` o `NO CABE · distancia a los vecinos: a 2,21 m; mín. 4 m; también rasantes · quedó a 4 m a la izquierda de la mejor posición`. No cambia el zoom, salvo que la casa se salga de la vista. Cada paso se deshace con un `U`. |
+| `NBVERIFICA` | Lee la casa (capa NB-HUELLA) y el lote (NB-LOTE) tal como están dibujados, se los manda al motor y redibuja. Para cuando movió o giró la casa a mano (MOVE, ROTATE, arrastrando). | Si la casa quedó mal ubicada: achurado rojo (NB-FALLA) donde falla, la cota que no cumple en rojo, el cuadro de rótulos con el nuevo veredicto y una línea corta por falla («Distancia a los vecinos: a 2,21 m; mín. 4 m»). En la línea de comandos, la frase exacta: «queda a 2,21 m del vecino de la izquierda y se exigen 4 m: le faltan 1,79 m». Si en otra posición sí cabe, lo dice y sugiere NBMEJOR. |
 | `NBREGIMEN` | Cambia entre la norma general (plan regulador + OGUC) y la densificación predial (OGUC art. 6.2.9), y vuelve a verificar la casa donde está. | `NextBrick: régimen → densificación predial (OGUC art. 6.2.9).` y el nuevo veredicto. |
 | `NBLOTE` | Otro lote de la lista, con la misma VIT y el mismo régimen. | La lista de lotes y el dibujo nuevo. |
 | `NBVIT` | Otra VIT de la lista, en el mismo lote. | La lista de VIT y el dibujo nuevo. |
@@ -69,14 +72,15 @@ app web (navegador) ──HTTP 127.0.0.1:8765──▶ puente.py ──pendiente
 | `NBDETALLE` | Muestra u oculta el detalle: cada chequeo con su estado, su frase y su fuente (OGUC, plan regulador, ficha de la VIT). | La primera vez: enciende la capa NB-DETALLE (un texto largo a la derecha de la lámina), encuadra lámina y detalle, y escribe el detalle en la línea de comandos (F2 para leerlo entero). La segunda: apaga la capa y vuelve a encuadrar la lámina. No dibuja ni borra nada. |
 | `NBRUN` | Ejecuta lo que se pidió desde la app web («Abrir en AutoCAD») o desde un agente (Claude, MCP); ver más abajo. | «pedido pendiente (app web o agente): dibujar», etc. Si no hay: «no hay pedidos pendientes de la app web ni de un agente». |
 | `NBESCUCHA` | AutoCAD queda escuchando a la app web: cada «Abrir en AutoCAD» se dibuja solo, sin NBRUN. Esc para salir. | «escuchando la app... (Esc para salir)» y, por cada pedido, el dibujo y el veredicto. Al salir: «dejé de escuchar a la app (N pedido(s) atendidos)». |
-| `NBDEMO` | La demo guiada: Enter avanza escena por escena (ver «Demo guiada»). `NBDEMO` y luego `4` parte en la escena 4. | Arriba de la lámina, una franja naranja «DEMO NEXTBRICK · ESCENA N DE 9» con qué mirar; en la línea de comandos, una sola línea y «Enter para seguir». |
+| `NBDEMO` | La demo guiada: Enter avanza escena por escena (ver «Demo guiada»). `NBDEMO` y luego `4` parte en la escena 4. | Arriba de la lámina, una franja naranja «DEMO NEXTBRICK · ESCENA N DE 9» con qué mirar; en la línea de comandos, una sola línea que termina en «Enter sigue · S sale». |
 | `NBAYUDA` | La ayuda. | La lista de comandos y si el puente está corriendo. |
 
 **Deshacer:** Cmd+Z (o `U`) deshace un comando NextBrick entero de una vez, incluido todo lo que
-borró y dibujó. Excepciones: `NBDEMO` y `NBESCUCHA` dibujan varias veces dentro de un mismo comando, y
+borró y dibujó. Excepciones: `NBMUEVE` deshace **un paso** por cada U (la casa vuelve a la posición
+anterior, con su veredicto); `NBDEMO` y `NBESCUCHA` dibujan varias veces dentro de un mismo comando, y
 U los deshace por partes (una escena o un pedido a la vez, y a veces solo un encuadre). Para volver al
-dibujo de antes de la demo: `DESHACER` → **Retorno** (en inglés `UNDO` → `Back`): NBDEMO deja una marca
-al empezar.
+dibujo de antes de NBMUEVE o de la demo: `DESHACER` → **Retorno** (en inglés `UNDO` → `Back`): los dos
+dejan una marca al empezar.
 
 ### Qué hay en el dibujo
 
@@ -130,20 +134,21 @@ Para presentar sin acordarse de nada: escriba `NBDEMO` y Enter, y después **sol
 se dibuja con el motor (nada está escrito a mano: las cifras y los veredictos salen de la evaluación),
 encuadra la lámina y pone arriba una franja naranja «DEMO NEXTBRICK · ESCENA N DE 9» con lo que hay que
 mirar. La línea de comandos muestra una sola línea, por ejemplo
-`[2/9] NO CABE. Mire lo rojo: distancia a los vecinos: a 2,21 m; mín. 4 m. Enter para seguir:`.
+`[2/9] NO CABE. Mire lo rojo: distancia a los vecinos: a 2,21 m; mín. 4 m. Enter sigue · S sale:`.
+Cada línea dice cómo salir; la primera dice además que un número salta a esa escena.
 
 | Tecla | Qué hace |
 |---|---|
 | Enter | la escena siguiente |
 | un número (`4`, Enter) | salta a esa escena; también al empezar: `NBDEMO`, `4` |
-| `S` y Enter, o Esc | termina: borra la franja, deja la lámina de la última escena y la encuadra |
+| `S` y Enter, o Esc | sale de la demo, en cualquier escena (también en «Hazlo tú»): borra la franja, deja la lámina de la última escena y la encuadra |
 
 | # | Escena | Qué se ve (hoy, con los datos del repo) |
 |---|---|---|
 | 1 | La casa tipo en el lote de ejemplo de El Quisco (ficticio, en la zona ZR1 real), norma general | CABE · a 6,21 m del vecino más cercano (mín. 4 m) |
 | 2 | La misma casa corrida 4 m a la izquierda | NO CABE en rojo · «distancia a los vecinos: a 2,21 m; mín. 4 m» y la rasante |
 | 3 | `NBMEJOR` la devuelve | «El motor la movió 4 m»: CABE |
-| 4 | **Hazlo tú**: un clic en la casa y otro donde dejarla (la casa sigue al mouse); el motor la verifica ahí, como `NBVERIFICA`. Con Enter, sin mover, sigue | el veredicto donde quedó |
+| 4 | **Hazlo tú**: la casa se mueve como en `NBMUEVE`: `I`, `D`, `F` o `C` y Enter (izquierda, derecha, fondo, calle; 1 m), Enter repite, `G` la gira, `P` cambia el paso, `M` la mejor posición, `L` con un clic. El motor la verifica en cada paso y la franja se queda arriba. `A` (Avanzar, o Enter sin haberla movido) sigue con la demo; `S` sale de la demo, como en las otras escenas. El prompt lo dice: `Mover la vivienda (A sigue la demo, S sale): […/Avanzar/Salir] <Avanzar>:` | en cada paso, una línea: «CABE · a 5,21 m…», «CABE · a 4,21 m…», «NO CABE · distancia a los vecinos: a 3,21 m; mín. 4 m · quedó a 3 m a la izquierda de la mejor posición»; al seguir, el veredicto donde quedó |
 | 5 | La misma casa en otro lote de ejemplo, La Dehesa (ZHP-3.1, ficticio, angosto), norma general | NO CABE · a 3,21 m; mín. 4 m |
 | 6 | El mismo lugar con densificación predial (OGUC art. 6.2.9) | CABE, SUJETO A CONFIRMAR · 3 puntos por confirmar con la DOM |
 | 7 | ¿Dónde más cabe? Una hoja con la misma casa en los 12 lotes, en el orden de `comparar`: cada miniatura con el lote, la calle (línea gris doble), la casa en el color de su veredicto, la etiqueta «lote de ejemplo, ficticio» o «sitio mapeado en OpenStreetMap» (y «esquina») y el motivo. Enter abre a tamaño completo la mejor que aún no se vio | 1 cabe, 2 caben con complementos, 1 con datos faltantes, 8 no caben; luego Nueva Imperial (sitio mapeado en OpenStreetMap): CABE CON COMPLEMENTOS · complemento térmico |
@@ -151,7 +156,8 @@ mirar. La línea de comandos muestra una sola línea, por ejemplo
 | 9 | `NBDETALLE`: cada chequeo con su fuente; la franja lista lo que el motor **no** revisa | los 11 temas de `no_revisado` |
 
 Qué decir, en corto: 1 «el motor ubica la casa y verifica la norma»; 2 «la corro hacia el vecino y el
-motor dice exactamente cuánto le falta»; 3 «y encuentra dónde sí cabe»; 4 «háganlo ustedes»; 5–6 «en otro
+motor dice exactamente cuánto le falta»; 3 «y encuentra dónde sí cabe»; 4 «háganlo ustedes: I y Enter,
+un metro a la izquierda; Enter otra vez, otro metro; al tercero ya no cabe, y dice por qué»; 5–6 «en otro
 lote no cabe con la norma general, pero sí con el 6.2.9, con lo que hay que confirmar»; 7 «¿dónde más
 cabe? el motor revisa todos los lotes y abre la mejor alternativa»; 8 «un sitio real del mapa»; 9 «cada
 regla con su fuente, y lo que no revisamos».
@@ -180,15 +186,16 @@ La misma historia con los comandos sueltos (`NBDEMO` la hace sola).
 | Tiempo | Acción | Qué decir |
 |---|---|---|
 | 0:00 | `NBDIBUJA` → `baumax-pequeno-condominio-3p` → `el-quisco-01` → Enter (General). Se puede escribir el número de la lista en vez del id (hoy, 2 y 1). | «Elegimos una vivienda industrializada aprobada y el lote de ejemplo de El Quisco (ficticio, en la zona ZR1 real). El motor la ubica y dibuja el lote, el antejardín, los distanciamientos y los cortes: CABE.» |
-| 0:20 | Clic en la casa (azul) y muévala 4 m a la izquierda: arrástrela, o escriba `M`, Enter, clic en la casa, Enter, Enter (Desplazamiento), `-4,0`, Enter. | «Ahora hago lo que haría un arquitecto: corro la casa hacia el vecino.» |
-| 0:35 | `NBVERIFICA` | «El motor lee la casa donde la dejé: en rojo, el distanciamiento y la rasante. Le faltan 1,79 m al vecino de la izquierda, con el artículo de la OGUC que lo exige.» |
-| 0:50 | `NBMEJOR` | «Y le pedimos la mejor posición válida: la devuelve a su lugar. CABE.» |
+| 0:20 | `NBMUEVE`, luego `I` y Enter, y tres Enter más (cada Enter repite: un metro más a la izquierda). | «Ahora hago lo que haría un arquitecto: corro la casa hacia el vecino, de a un metro. El motor la verifica en cada paso: CABE a 5,21 m, a 4,21 m… y al tercer metro, NO CABE.» |
+| 0:35 | Se mira la línea del cuarto paso: `NO CABE · distancia a los vecinos: a 2,21 m; mín. 4 m; también rasantes · quedó a 4 m a la izquierda de la mejor posición`. | «En rojo, el distanciamiento y la rasante: le faltan 1,79 m al vecino de la izquierda, con el artículo de la OGUC que lo exige (NBDETALLE).» |
+| 0:50 | `M` y Enter (sigue en NBMUEVE), y `S` para terminar. | «Y le pedimos la mejor posición válida: la devuelve a su lugar. CABE.» |
 | 1:00 | `NBLOTE` → `lo-barnechea-02` (La Dehesa, lote angosto de 14 × 50 m; hoy es el 6). | «Otro lote, en Lo Barnechea: angosto. Con la norma general NO CABE por los distanciamientos.» |
 | 1:15 | `NBREGIMEN` | «La misma casa, en el mismo lugar, con densificación predial (art. 6.2.9): CABE, sujeto a confirmar, y el cuadro de rótulos dice qué se confirma con la Dirección de Obras.» |
 | 1:25 | `NBDETALLE` (y otra vez para ocultarlo) | «Y cada chequeo con su fuente: el artículo de la OGUC, el plan regulador, la ficha de la VIT.» |
 | 1:35 | Fin. | |
 
-Cmd+Z deshace cualquiera de estos pasos si algo sale distinto.
+Cmd+Z deshace cualquiera de estos pasos si algo sale distinto (en NBMUEVE, un paso a la vez). Sin
+NBMUEVE, la versión de siempre: mover la casa con MOVE (`-4,0`) y luego `NBVERIFICA`, y `NBMEJOR`.
 
 ## La app web y AutoCAD (ida y vuelta)
 
@@ -196,8 +203,9 @@ El puente abre un pequeño servidor solo para este Mac (`127.0.0.1`, puerto 8765
 (o la galería de `uv run nextbrick-cad demo`) puede:
 - **pedir un dibujo**: el botón «Abrir en AutoCAD» de la casilla abierta deja el pedido, y AutoCAD lo
   dibuja con `NBRUN` (o solo, si está en `NBESCUCHA`);
-- **ver lo que AutoCAD muestra ahora**: después de `NBDIBUJA`, `NBVERIFICA`, `NBMEJOR`, `NBREGIMEN` o
-  `NBDEMO`, la app lee «AutoCAD muestra ahora: Pequeño Condominio 3 pisos en El Quisco …, norma general:
+- **mover la casa dibujada** y verificarla ahí (`POST /autocad/mover`, igual que un paso de `NBMUEVE`);
+- **ver lo que AutoCAD muestra ahora**: después de `NBDIBUJA`, `NBVERIFICA`, `NBMUEVE`, `NBMEJOR`,
+  `NBREGIMEN` o `NBDEMO`, la app lee «AutoCAD muestra ahora: Pequeño Condominio 3 pisos en El Quisco …, norma general:
   NO CABE». Una casa movida a mano se refleja cuando se verifica (`NBVERIFICA`, o el pedido
   `POST /autocad/verificar` de la app).
 
@@ -206,7 +214,8 @@ El puente abre un pequeño servidor solo para este Mac (`127.0.0.1`, puerto 8765
 2. AutoCAD: `APPLOAD` → `nextbrick.lsp`; luego `NBESCUCHA` (o deje `NBRUN` para cada pedido).
 3. App web o galería: abra una casilla y pulse **Abrir en AutoCAD**. La pastilla pasa de «puente
    listo» a «esperando NBRUN» (o «enviado a AutoCAD») y a «dibujado: CABE».
-4. En AutoCAD, Esc sale de `NBESCUCHA`; mueva la casa, `NBVERIFICA`, y la app lo ve en unos segundos.
+4. En AutoCAD, Esc sale de `NBESCUCHA`; mueva la casa con `NBMUEVE` (o a mano y `NBVERIFICA`), y la app lo ve
+   en unos segundos.
 
 Tres maneras de que AutoCAD tome el pedido:
 
@@ -225,10 +234,16 @@ Base `http://127.0.0.1:8765` (`--puerto N` lo cambia; `--sin-http` lo apaga). To
 | `GET /autocad/estado` | `{ok, puente: true, autocad_cargado, ultimo: {vit, lote, regimen, veredicto, veredicto_txt, hora, …} \| null, modo: "manual" \| "teclas", escuchando, pendiente}` |
 | `POST /autocad/dibujar` con `{vit, lote, regimen?, posicion?}` | `{ok, pendiente_id, modo, instruccion}`; en modo manual `instruccion` es «Escribe NBRUN en AutoCAD» |
 | `POST /autocad/verificar` (sin cuerpo o `{}`) | igual que dibujar: verifica la casa tal como está dibujada |
-| `GET /autocad/pendiente/{id}` | `{ok, id, accion, estado: "pendiente" \| "dibujado" \| "error", resultado: {vit, lote, regimen, veredicto, veredicto_txt, no_cumple, hora} \| null, error}` |
+| `POST /autocad/mover` con `{direccion, metros?}`, `{dx_m, dy_m}` o `{mejor: true}` | igual que dibujar: mueve la casa dibujada y la verifica donde queda, como un paso de `NBMUEVE` |
+| `GET /autocad/pendiente/{id}` | `{ok, id, accion, estado: "pendiente" \| "dibujado" \| "error", resultado: {vit, lote, regimen, veredicto, veredicto_txt, no_cumple, hora, linea?} \| null, error}` |
 
 - `regimen`: `general` (por omisión) o `art_6_2_9`. `posicion`: `{x, y, rotacion_grados}` en metros y
   grados, en las coordenadas del lote; sin ella, el motor ubica la casa.
+- `mover`, una sola de tres formas: `{direccion: "izquierda" | "derecha" | "fondo" | "calle", metros}`
+  (por omisión 1 m; las direcciones siguen el frente del lote, como en `NBMUEVE`); `{dx_m, dy_m}` (en
+  metros, en los ejes X e Y del dibujo); o `{mejor: true}` (la mejor posición). Hasta 500 m. Si AutoCAD
+  no tiene una casa de NextBrick dibujada, el pedido termina en `error` («Primero dibuje con
+  NBDIBUJA…»). Su `resultado` trae además `linea`, la misma línea que imprime NBMUEVE.
 - `ultimo` trae además `accion`, `no_cumple`, `dibujado`, `vit_nombre` y `lote_nombre`; `estado` trae
   además `actividad_autocad_hace_s`. `autocad_cargado` dice que `nextbrick.lsp` se cargó alguna vez con
   esta carpeta (o que AutoCAD está escuchando), no que AutoCAD siga abierto.
@@ -293,6 +308,7 @@ var A = {
     return pedir('POST', '/autocad/dibujar', c);
   },
   verificar: function(){ return pedir('POST', '/autocad/verificar', {}); },
+  mover: function(m){ return pedir('POST', '/autocad/mover', m); },
   pendiente: function(id){ return pedir('GET', '/autocad/pendiente/' + encodeURIComponent(id)); },
   esperar: function(id, max){
     var t0 = Date.now();
@@ -401,6 +417,11 @@ claude mcp add nextbrick-autocad -- uv run --directory <carpeta del repo>/cad py
 | La app dice «esperando NBRUN» y no avanza | Escriba `NBRUN` en AutoCAD, o deje AutoCAD en `NBESCUCHA`. |
 | «NBESCUCHA necesita el comando DELAY» | Use `NBRUN` por cada pedido. |
 | Quedó la franja naranja de NBDEMO | `NBDEMO` y `S`: la borra. O cualquier `NBDIBUJA`. |
+| NBMUEVE: «Primero dibuje con NBDIBUJA» | El dibujo no tiene una lámina de NextBrick (o se abrió uno nuevo): `NBDIBUJA` y después `NBMUEVE`. |
+| NBMUEVE: «el puente no da señales» | El puente no corre: iniciarlo (paso 1) y repetir `NBMUEVE`. Si se apaga a mitad, el paso espera unos segundos, lo dice y NBMUEVE termina; la casa queda donde estaba. |
+| NBMUEVE: «no encuentro la vivienda» o «hay 2 polilíneas…» | La casa se borró o se copió: `M` (Mejor) dentro de NBMUEVE la vuelve a poner, y desde ahí se puede mover. |
+| NBMUEVE: «… fuera del lote; «Mejor» la devuelve» | La casa salió del lote (por ejemplo, con un paso largo). El motor igual la verifica; `M` la devuelve a la mejor posición, o `U` vuelve un paso. |
+| NBMUEVE: U deshizo más de lo esperado | Cada paso es un U; si escribió `U` después de terminar, el primero deshace el último paso. Para volver a antes de NBMUEVE: `DESHACER` → Retorno. |
 
 ## Qué NO hace
 
@@ -437,8 +458,10 @@ uv run pytest autocad/tests
 
 Son dos grupos:
 - `test_entmake.py`, `test_puente.py`, `test_mcp.py`, `test_demo.py` (cada escena de NBDEMO contra el
-  motor; ningún lote ficticio llamado real) y `test_http.py` (contrato, CORS, validación, 127.0.0.1,
-  modo teclas con osascript simulado) corren sin AutoCAD, en unos segundos.
+  motor; ningún lote ficticio llamado real), `test_http.py` (contrato, CORS, validación, 127.0.0.1,
+  modo teclas con osascript simulado) y `test_mover.py` (las direcciones de NBMUEVE salen del frente
+  del lote, también girado o de esquina; cada paso da lo mismo que el motor en esa posición; la línea;
+  `POST /autocad/mover`) corren sin AutoCAD, en unos segundos.
 - `test_accoreconsole.py` corre AutoCAD de verdad sin ventana (AcCoreConsole), unos 25 s, y se
   salta si AutoCAD 2027 no está instalado. Hace esto:
   - carga el LISP con el puente corriendo y ejecuta los comandos como un usuario;
@@ -452,13 +475,23 @@ Son dos grupos:
   - prueba los errores del usuario: casa copiada, abierta, con otro número de vértices, en líneas o
     borrada, y el puente apagado.
 - `test_accore_guiado.py`, también en AutoCAD sin ventana (unos 20 s):
-  - recorre NBDEMO entera con Enter (y en «Hazlo tú» mueve la casa 3 m), guarda cada escena y la
+  - recorre NBDEMO entera con Enter (y en «Hazlo tú» mueve la casa 3 m con `I` y dos Enter: cada paso
+    se compara con el motor y la franja sigue arriba), guarda cada escena y la
     compara con el motor: veredicto, casa, franja sobre la lámina sin pisarla, 12 miniaturas en el
     orden de `comparar`; al terminar no queda nada en NB-DEMO; `NBDEMO` `5` `S` salta y sale;
     `DESHACER Retorno` vuelve a antes de la demo;
   - deja AutoCAD en NBESCUCHA y, por HTTP como la app, pide dos dibujos y una verificación: los tres
     se dibujan solos (menos de un segundo cada uno) y `/autocad/estado` dice lo que AutoCAD muestra;
   - verifica en AutoCAD una casa movida en un lote de esquina (dos calles).
+- `test_accore_mueve.py`, también en AutoCAD sin ventana (unos 30 s):
+  - NBMUEVE en El Quisco: `I` y tres Enter (cada paso, una línea, y al cuarto el veredicto del motor
+    con la casa 4 m a la izquierda); U después de dos pasos vuelve uno, y dos U vuelven dos; `M`, `G`,
+    `P` con `0,5` y con `1.5`; los alias `MOVEBUILDING` y `NBMOVER`; `L` con un punto; el zoom del
+    usuario se conserva y solo cambia si la casa se sale de la vista; `DESHACER Retorno` vuelve a antes
+    de NBMUEVE;
+  - los errores: dibujo vacío, casa borrada o copiada (`M` la repone), puente apagado y puente mudo;
+  - un sitio de OpenStreetMap girado (Lo Barnechea) y un lote de esquina: los pasos siguen el frente;
+  - AutoCAD en NBESCUCHA y la app pidiendo `POST /autocad/mover` (izquierda 4 m, `dx_m` 4, `mejor`).
 
   Corre con un perfil aislado (`/isolate`), así que no cambia la configuración de su AutoCAD. Para
   conservar los DXF y lo que imprimió AutoCAD, agregue `NEXTBRICK_ACCORE_SALIDA=/una/carpeta`.
@@ -472,8 +505,11 @@ Son dos grupos:
 - los grosores de línea en pantalla (LWDISPLAY) y la máscara bajo los rótulos;
 - que NBDETALLE encuadre bien en la ventana;
 - el modo teclas;
-- en NBDEMO: «Hazlo tú» con el mouse (la casa siguiendo al cursor), el tamaño de la franja en el
-  proyector, Esc a media escena;
+- en NBDEMO: «Hazlo tú» con el mouse (`L`: la línea elástica desde el centro de la casa), el tamaño de
+  la franja en el proyector, Esc a media escena;
+- en NBMUEVE: que el dibujo se refresque en cada paso (en AcCoreConsole no hay pantalla), que las
+  opciones del prompt se puedan pulsar con el mouse, Cmd+Z en la ventana (un paso por vez, como U) y
+  Esc a mitad de una consulta;
 - en NBESCUCHA: que Esc corte enseguida, que el dibujo se refresque mientras escucha y que se pueda
   hacer zoom con la rueda;
 - la app publicada (https) llamando al puente en Chrome y en Safari.
@@ -483,6 +519,7 @@ Son dos grupos:
 - `nextbrick.lsp` · los comandos NB* (AutoLISP, sin ActiveX).
 - `puente.py` · el puente: vigila la carpeta, llama al motor y escribe la respuesta.
 - `demo.py` · las escenas de NBDEMO (la lista `ESCENAS`), la franja y la hoja de miniaturas.
+- `mover.py` · NBMUEVE del lado del puente: las direcciones del lote, el paso, la línea y `POST /autocad/mover`.
 - `servidor_local.py` · el servidor HTTP de 127.0.0.1 para la app web.
 - `teclas.py` · el modo teclas (osascript), compartido por el puente y el MCP.
 - `vivo.py` · arma el dibujo en vivo: la lámina del DXF del motor, entidad por entidad, y el detalle.

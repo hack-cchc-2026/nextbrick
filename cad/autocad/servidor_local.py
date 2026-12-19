@@ -10,6 +10,8 @@ Contrato (estable; ver LEEME.md):
                                    veredicto_txt, hora} | null, modo: "manual"|"teclas", escuchando, pendiente}
     POST /autocad/dibujar         {vit, lote, regimen?, posicion?} → {ok, pendiente_id, modo, instruccion}
     POST /autocad/verificar       {} (o sin cuerpo)                → {ok, pendiente_id, modo, instruccion}
+    POST /autocad/mover           {dx_m, dy_m} | {direccion: "izquierda"|"derecha"|"fondo"|"calle", metros?} |
+                                  {mejor: true}                    → {ok, pendiente_id, modo, instruccion}
     GET  /autocad/pendiente/{id}  {ok, id, estado: "pendiente"|"dibujado"|"error", resultado, error}
 
 Errores: {ok: false, error: "…"} con 400 (pedido inválido), 403 (origen no permitido), 404 o 413.
@@ -32,6 +34,7 @@ from typing import TYPE_CHECKING, Any
 from nextbrick_cad.escena import VEREDICTO_TXT
 
 
+import mover as MV
 import puente as P
 import teclas as T
 
@@ -44,7 +47,9 @@ ORIGENES = ("https://nextbrick-tawny.vercel.app", "null")
 _LOCAL = re.compile(r"^http://(localhost|127\.0\.0\.1)(:\d{1,5})?$")
 _HOST = re.compile(r"^(localhost|127\.0\.0\.1)(:\d{1,5})?$")
 _ID = re.compile(r"^[0-9A-Za-z-]{1,64}$")
-CLAVES = {"dibujar": {"vit", "lote", "regimen", "posicion"}, "verificar": set()}
+CLAVES = {"dibujar": {"vit", "lote", "regimen", "posicion"}, "verificar": set(),
+          "mover": {"dx_m", "dy_m", "direccion", "metros", "mejor"}}
+RUTAS_POST = ("/autocad/dibujar", "/autocad/verificar", "/autocad/mover")
 INSTRUCCION_MANUAL = "Escribe NBRUN en AutoCAD"
 
 
@@ -143,6 +148,11 @@ class Servidor(ThreadingHTTPServer):
             datos = {"vit": vit, "lote": lote, "regimen": regimen,
                      "posicion": None if pos is None else {"x": pos.x, "y": pos.y,
                                                            "rotacion_grados": pos.rotacion_grados}}
+        elif accion == "mover":  # mueve la casa dibujada y la verifica (lo mismo que un paso de NBMUEVE)
+            try:
+                args, datos = MV.args_pendiente(cuerpo)
+            except P.ErrorPedido as e:
+                raise ErrorHttp(400, str(e)) from e
         with p.cerrojo:  # escribir y anotar juntos: dos pedidos seguidos quedan en orden
             id_ = P.dejar_pendiente(p.carpeta, accion, *args)
             p.nuevo_pedido_app(id_, accion, datos)
@@ -212,14 +222,13 @@ class Manejador(BaseHTTPRequestHandler):
                 if not _ID.match(id_):
                     raise ErrorHttp(400, "Id de pedido inválido.")
                 self._json(200, self.server.pendiente(id_))
-            elif metodo == "POST" and ruta in ("/autocad/dibujar", "/autocad/verificar"):
+            elif metodo == "POST" and ruta in RUTAS_POST:
                 self._json(200, self.server.pedir(ruta.rsplit("/", 1)[1], self._cuerpo()))
-            elif ruta in ("/autocad/estado", "/autocad/dibujar", "/autocad/verificar") or \
-                    ruta.startswith("/autocad/pendiente/"):
+            elif ruta == "/autocad/estado" or ruta in RUTAS_POST or ruta.startswith("/autocad/pendiente/"):
                 raise ErrorHttp(405, "Método no permitido.")
             else:
-                raise ErrorHttp(404, "No existe: use /autocad/estado, /autocad/dibujar, /autocad/verificar o "
-                                     "/autocad/pendiente/{id}.")
+                raise ErrorHttp(404, "No existe: use /autocad/estado, /autocad/dibujar, /autocad/verificar, "
+                                     "/autocad/mover o /autocad/pendiente/{id}.")
         except ErrorHttp as e:
             self._json(e.codigo, {"ok": False, "error": str(e)})
         except Exception as e:  # noqa: BLE001 - el servidor no se cae por un pedido
