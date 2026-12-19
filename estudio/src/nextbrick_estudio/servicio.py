@@ -308,7 +308,8 @@ class Servicio:
         self._repo.guardar_decision(licitacion_id, hallazgo_id, estado)
         es_dudoso = h["tipo"] == TipoAlerta.CODIGO_DUDOSO.value
         if es_dudoso and estado == "confirmada" and h["codigo"]:
-            self._repo.guardar_sinonimo(h["texto_original"], h["codigo"], autor)  # paso 09
+            self._repo.guardar_sinonimo(h["texto_original"], h["codigo"], autor,
+                                        licitacion_origen=licitacion_id)  # paso 09
             return {**h, "estado": estado, "sinonimo_aprendido": _sinonimo(h)}
         if es_dudoso:
             self._repo.olvidar_sinonimos([h["texto_original"]])

@@ -120,6 +120,8 @@ ESQUEMA = (
     """,
 
     "ALTER TABLE estudio_sinonimos ADD COLUMN IF NOT EXISTS autor text",
+    "ALTER TABLE estudio_sinonimos ADD COLUMN IF NOT EXISTS texto_original text",
+    "ALTER TABLE estudio_sinonimos ADD COLUMN IF NOT EXISTS licitacion_origen text",
     """
     CREATE TABLE IF NOT EXISTS estudio_auditoria (
         id            bigserial   PRIMARY KEY,
@@ -319,29 +321,35 @@ class RepositorioPostgres:
             ).fetchall()
         return MappingProxyType({texto: codigo for texto, codigo in filas})
 
-    def guardar_sinonimo(self, texto: str, codigo: str, autor: str | None = None) -> None:
+    def guardar_sinonimo(self, texto: str, codigo: str, autor: str | None = None,
+                         licitacion_origen: str | None = None) -> None:
         clave = normalizar_texto(_no_vacio("texto", texto))
         _no_vacio("texto normalizado", clave)
         _no_vacio("codigo", codigo)
         with self._conexion() as conexion:
             conexion.execute(
                 """
-                INSERT INTO estudio_sinonimos (texto_normalizado, codigo, autor)
-                VALUES (%s, %s, %s)
+                INSERT INTO estudio_sinonimos
+                    (texto_normalizado, codigo, autor, texto_original, licitacion_origen)
+                VALUES (%s, %s, %s, %s, %s)
                 ON CONFLICT (texto_normalizado) DO UPDATE
-                    SET codigo = EXCLUDED.codigo, autor = EXCLUDED.autor, creado_en = now()
+                    SET codigo = EXCLUDED.codigo, autor = EXCLUDED.autor, creado_en = now(),
+                        texto_original = EXCLUDED.texto_original,
+                        licitacion_origen = EXCLUDED.licitacion_origen
                 """,
-                (clave, codigo, autor),
+                (clave, codigo, autor, texto.strip(), licitacion_origen),
             )
 
     def sinonimos_detalle(self) -> tuple[Mapping[str, Any], ...]:
         with self._conexion() as conexion:
             filas = conexion.execute(
-                "SELECT texto_normalizado, codigo, autor, creado_en FROM estudio_sinonimos "
-                "ORDER BY creado_en, texto_normalizado"
+                "SELECT texto_normalizado, codigo, autor, creado_en, texto_original, "
+                "licitacion_origen FROM estudio_sinonimos ORDER BY creado_en, texto_normalizado"
             ).fetchall()
         return tuple(MappingProxyType({"texto_normalizado": t, "codigo": c, "autor": a,
-                                       "creado_en": _iso(f)}) for t, c, a, f in filas)
+                                       "creado_en": _iso(f), "texto_original": o,
+                                       "licitacion_origen": lo})
+                     for t, c, a, f, o, lo in filas)
 
     def olvidar_sinonimos(self, textos: Iterable[str]) -> None:
         claves = sorted({normalizar_texto(t) for t in textos if t and t.strip()})
