@@ -329,6 +329,59 @@ export function itemizadoTxt(l) {
   return d ? `${s} ${d === 1 ? 'Una línea no la reconocí y queda' : `${mayus(palabra(d))} líneas no las reconocí y quedan`} fuera de la comparación.` : s;
 }
 
+/* ---------- Uni: lo que llega por correo ---------- */
+
+/* El nombre del remitente («Hidro Norte <ventas@hidronorte.cl>» → «Hidro Norte»); '' si solo trae la dirección. */
+export const nombreRemitente = c => String(c?.remitente ?? '').match(/^\s*"?([^"<]*?)"?\s*</)?.[1].trim() || '';
+/* Cómo nombra Uni a quien mandó el correo: el oferente que reconoció, el nombre del remitente o su dirección. */
+const deQuien = c => c.oferente || nombreRemitente(c) || String(c.remitente ?? '').replace(/^.*<|>.*$/g, '').trim() || 'alguien sin nombre';
+const cosas = n => `${num(n)} ${n === 1 ? 'cosa' : 'cosas'}`;
+
+/* Una línea de la bandeja: {texto, nota}. lic: el nombre de su licitación (o ''). El motivo lo escribe la API para
+   personas: va tal cual. */
+export function correoTxt(c, lic) {
+  const X = deQuien(c), para = lic ? ` para ${lic}` : '';
+  if (c.estado === 'procesado') {
+    const cs = (c.adjuntos || []).filter(a => a.estado === 'cargado');
+    const p = cs.reduce((s, a) => s + (a.partidas_leidas || 0), 0), n = cs.reduce((s, a) => s + (a.hallazgos_nuevos || 0), 0);
+    const llego = cs.length > 1 ? `Llegaron ${palabra(cs.length)} cotizaciones de ${X}${para}` : `Llegó la cotización de ${X}${para}`;
+    return { texto: `${llego}: leí ${num(p)} ${p === 1 ? 'partida' : 'partidas'} y ${n ? `encontré ${cosas(n)}` : 'no encontré nada que revisar'}.`,
+      nota: c.motivo ? `No pude leer todo: ${conPunto(c.motivo)}` : '' };
+  }
+  if (c.estado === 'sin_licitacion') {
+    const archivos = (c.adjuntos || []).filter(a => a.estado === 'pendiente').map(a => a.nombre);
+    return { texto: `No supe a qué licitación va este correo de ${X}.`,
+      nota: [c.asunto ? `«${c.asunto}»` : 'Sin asunto', lista(archivos)].filter(Boolean).join(' · ') };
+  }
+  if (c.estado === 'error') return { texto: `Llegó un correo de ${X}${para}, pero no pude leer la cotización.`, nota: conPunto(c.motivo) };
+  if (c.estado === 'sin_adjunto') return { texto: `Llegó un correo de ${X} sin la cotización adjunta.`, nota: conPunto(c.motivo) };
+  return { texto: `Llegó un correo de ${X}.`, nota: conPunto(c.motivo) };
+}
+
+/* Lo que dice Uni arriba de la bandeja. n: cuántos correos esperan que la persona los asigne; id: la licitación abierta. */
+export function bandejaTxt(correos, n, id) {
+  const ruta = `Para que llegue sola, el asunto del correo lleva [NB:${id}] (el código de esta licitación).`;
+  if (!correos.length) return { titular: 'Todavía no llega nada por correo.',
+    detalle: `Cuando un oferente mande su cotización por correo con [NB:${id}] en el asunto, la sumo sola a esta licitación y la cuadrilla la revisa. Si no trae el código, te pregunto a cuál va.`, ruta: '' };
+  return { titular: 'Esto llegó por correo.',
+    detalle: !n ? 'Lo más reciente primero.'
+      : n === 1 ? 'Uno necesita que me digas a qué licitación va: está primero.'
+      : `${mayus(palabra(n))} necesitan que me digas a qué licitación van: están primero.`,
+    ruta };
+}
+
+/* El aviso discreto en la escena vacía de Uni: [texto, botón]. */
+export const porAsignarTxt = n => n === 1 ? ['Llegó por correo una cotización que necesita tu ayuda.', 'Verla']
+  : [`Llegaron por correo ${palabra(n)} cotizaciones que necesitan tu ayuda.`, 'Verlas'];
+
+/* Lo que cuenta Uni al asignar un correo. r: el correo como quedó; lic: el nombre de la licitación; aqui: es la abierta;
+   pend: cuántos hallazgos nuevos quedan pendientes en ella. */
+export function asignadoTxt(r, lic, aqui, pend) {
+  if (r.estado !== 'procesado') return 'Lo intenté, pero no pude leer la cotización. Te dejo el motivo arriba.';
+  if (!aqui) return `Listo, la sumé a ${lic || r.licitacion_id}. La ves al abrir esa licitación.`;
+  return `Listo, la sumé a esta licitación.${pend ? ` ${pend === 1 ? 'Hay una cosa nueva' : `Hay ${palabra(pend)} cosas nuevas`} para ti.` : ''}`;
+}
+
 /* ---------- Archi: el cierre del contrato ---------- */
 
 /* «+15 %», «−3,5 %», «0 %»; «20 días de atraso» o «sin atraso». */
@@ -388,6 +441,7 @@ export function cierreTxt(r, C) {
     titular: `La obra con ${C} terminó ${monto} y ${d ? `con ${atrasoTxt(d)}` : 'a tiempo'}.`,
     detalle: detalle.trim(),
     ficha, hallazgo, pondera: pondera(antes, despues), billiNombre: billi,
+    ppc: c.ppc != null ? `De lo que prometía hacer cada semana, cumplía el ${num(c.ppc, 1)} %: lo anoto en su historial.` : '',
     billi: n ? `Suma a su memoria ${n === 1 ? 'el precio' : `los ${num(n)} precios`} que pagaste en esta obra${enUf}.${repartidos}`
       : 'No suma precios: el contrato no traía partidas con precio unitario.',
     reemplazo: c.reemplaza_cierre_previo ? 'Reemplacé el cierre que tenía anotado.' : ''
@@ -406,9 +460,11 @@ const VOZ = {
   pedir: ['Le pediste a la cuadrilla', 'le pidió a la cuadrilla', 'Se le pidió a la cuadrilla'],
   ensenar: ['Le enseñaste a Uni', 'le enseñó a Uni', 'Se le enseñó a Uni'],
   olvidar: ['Le pediste a Uni que olvidara', 'le pidió a Uni que olvidara', 'Se le pidió a Uni que olvidara'],
-  cerrar: ['Cerraste', 'cerró', 'Se cerró'], corregir: ['Corregiste', 'corrigió', 'Se corrigió']
+  cerrar: ['Cerraste', 'cerró', 'Se cerró'], corregir: ['Corregiste', 'corrigió', 'Se corrigió'],
+  asignar: ['Asignaste', 'asignó', 'Se asignó']
 };
 const SIN_NOMBRE = 'sin nombre';
+const CORREO = 'correo', CORREOS = ['ingesta_correo', 'asignar_correo'];   // ingesta_correo.AUTOR_CORREO y sus acciones
 const mismo = (a, b) => normalizado(a) === normalizado(b);
 const normalizado = s => String(s ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 const vozDe = (autor, yo) => !autor || autor === SIN_NOMBRE ? 2 : yo && mismo(autor, yo) ? 0 : 1;
@@ -491,7 +547,16 @@ export function registroLineas(eventos, { hallazgos = [], yo = '' } = {}) {
         if (sig?.accion === 'correr_agente' && juntos(e, sig)) i++;   // la revisión que sigue a la subida ya está dicha
         break;
       }
-      case 'correr_agente': texto = `${di(VOZ.pedir)} otra revisión de toda la licitación`; break;
+      case 'correr_agente':
+        if (e.autor === CORREO && CORREOS.includes(sig?.accion) && Math.abs(new Date(sig.fecha) - new Date(e.fecha)) <= 2000) continue;   // la revisión que sigue a un correo ya está dicha
+        texto = `${di(VOZ.pedir)} otra revisión de toda la licitación`; break;
+      case 'ingesta_correo': case 'asignar_correo': {   // «Llegó por correo la cotización de Hidro Norte: Uni leyó…»
+        const d = e.despues || {}, p = d.partidas_leidas || 0, n = d.hallazgos_nuevos || 0;
+        texto = e.accion === 'asignar_correo' ? `${di(VOZ.asignar)} a esta licitación el correo de ${d.oferente || 'un oferente'}` : `Llegó por correo la cotización de ${d.oferente || 'un oferente'}`;
+        texto += d.estado === 'procesado' ? `: ${uni} leyó ${num(p)} ${p === 1 ? 'partida' : 'partidas'}` + (n ? ` y la cuadrilla encontró ${num(n)} ${n === 1 ? 'cosa' : 'cosas'} para revisar` : '')
+          : `, pero ${uni} no pudo leerla`;
+        break;
+      }
       case 'agregar_sinonimo': texto = `${di(VOZ.ensenar)} que «${e.objetivo}» es ${e.despues?.codigo}`; break;
       case 'borrar_sinonimo': texto = `${di(VOZ.olvidar)} «${e.objetivo}»`; break;
       case 'cerrar_contrato': {   // «Cerraste el contrato con Sanitaria Cordillera: +15 % y 20 días de atraso»
