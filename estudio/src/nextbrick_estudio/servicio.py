@@ -353,7 +353,7 @@ class Servicio:
     def hallazgos(self, licitacion_id: str) -> list[respuestas.Json]:
         r = self._resultado(licitacion_id)
         decisiones = self._repo.decisiones(licitacion_id)
-        alertas = (*self._alertas_itemizado(licitacion_id), *r.alertas)
+        alertas = (*r.alertas, *self._alertas_itemizado(licitacion_id))  # al final: no mueve [0]
         de_alertas = [respuestas.hallazgo_alerta(a, r, decisiones.get(a.id, "pendiente"))
                       for a in alertas]
         cfg = self._recursos.config
