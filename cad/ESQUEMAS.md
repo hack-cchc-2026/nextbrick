@@ -246,6 +246,9 @@ Forma acordada con Nico el 18-dic (su diseño de los pasos 01–06; la versión 
 - `licitacion` trae `id, nombre, region, comuna`; la `obra`, `n_cotizaciones`, `especialidad` (null en las demo: Cady
   usa el nombre y lo dice) y `criterio_mandante` se leen del detalle y del listado del estudio.
 - `pesos_mandante`: los pilares CChC, pendiente de decisión del equipo. El motor acepta cualquier conjunto de claves que sume 100.
+  Una clave sin indicador a nivel de lote no se usa para ordenar lotes: el preset `integral` trae `condiciones: 15`
+  (las condiciones comerciales de las ofertas, que no dependen del lote); se deja fuera, los demás se reescalan a 100
+  y la respuesta lo dice (ver «Pesos recibidos y usados» más abajo). Lo mismo con cualquier clave que no se reconozca.
 - Código NextBrick: `NB-SISTEMA-MATERIAL-DIMENSIÓN` (p. ej. `NB-ALC-PVC-110`). **Unidades con un solo vocabulario: `m`, `m2`, `m3`, `un`, `kg`, `gl`.** Esto vale también para `partidas_nb` en `alternativas.json`.
 
 ### La licitación en cada pedido (`licitacion`, `preset`)
@@ -269,6 +272,24 @@ Licitación desconocida → 404; preset desconocido → 422. Sin `licitacion` na
 - `fuente`: `estudio` (mismo proceso), `url` o `archivo`; `encontrada: false` = no se pudo leer la licitación y los
   precios, la UF y los pesos son los del ejemplo (ficticios); `avisos` dice por qué.
 - En `/comparar` cada fila trae además `region_codigo` y `fuera_de_region`.
+
+#### Pesos recibidos y usados (`/comparar`, `/inicio`)
+
+`/comparar` trae `pesos` (los recibidos, sumando 100, como siempre), `pesos_usados` (los que ordenan los lotes: solo
+los criterios con indicador a nivel de lote, reescalados a 100), `pesos_no_aplican` `[{criterio, peso, motivo}]` y,
+en `notas`, la frase que lo explica. Cada `detalle_puntaje[criterio]` trae `peso` (el usado; 0 si no aplica) y
+`peso_recibido`; con los usados sumando 100, el `puntaje` es la suma de los `aporte`. Con el preset `integral`:
+
+```json
+"pesos": {"productividad": 35, "cadena_de_valor": 35, "trabajadores": 5, "seguridad": 5, "medio_ambiente": 5, "condiciones": 15},
+"pesos_usados": {"productividad": 41.18, "cadena_de_valor": 41.18, "trabajadores": 5.88, "seguridad": 5.88, "medio_ambiente": 5.88},
+"pesos_no_aplican": [{"criterio": "condiciones", "peso": 15.0, "motivo": "Las condiciones comerciales de las ofertas: no dependen del lote."}],
+"notas": ["El criterio «integral» da 15 % a las condiciones comerciales de las ofertas: eso no depende del lote, así que ordeno los lotes con los otros cinco, reescalados a 100."]
+```
+
+`/inicio` trae lo mismo dentro de `pesos`: `valores` (recibidos), `usados`, `no_aplican`, `notas`, `fuente` y `frase`
+(una frase para la persona: con qué pesos ordeno los lotes y, si algo no aplica, por qué). Si ningún criterio
+aplica, se usan pesos iguales (20 % cada pilar) y la nota lo dice.
 
 `GET /inicio?licitacion=&preset=` (forma completa en `cad/ejemplos/inicio-*.json`): `licitacion` (más `obra`,
 `region_nombre`, `especialidad` con `especialidad_fuente`, `adjudicatario_corto`, `adjudicada_en`,
