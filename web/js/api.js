@@ -214,10 +214,12 @@
       terminar | error_modelo | max_iteraciones | sin_terminar, alcance: licitacion | 'cotizacion:{oferente}' (la que la gatilló),
       pasos: [{n, personaje, herramienta, argumentos, pensamiento_corto, resultado_resumido, resultado}], preguntas: [{hallazgo_id,
       pregunta, personaje, estado}], resumen, recomendacion, …}   el agente no tiene herramientas para decidir, adjudicar ni enviar
-   «Lo que hice solo» (bitacora.js) arma las revisiones guardadas con bitacora(): la última trae el paso a paso; de las
-   anteriores solo hay el evento correr_agente de la auditoría {corrida_id, modo, alcance} (lo que la gatilló es el evento de
-   al lado: subir_cotizacion desde la web, o ingesta_correo | asignar_correo con autor 'correo') y, si trajo hallazgos nuevos,
-   la novedad corrida_agente con su resumen (enlace.corrida_id). No hay GET de una corrida por id ni la lista de corridas.
+     canal: subida (web) | correo | manual (POST …/agente) | null (las antiguas).
+   GET  /licitaciones/{id}/corridas?limite=20  →  {total, corridas: [{corrida_id, creada_en, duracion_s, modo, alcance, canal,
+     terminado_por, resumen, recomendacion, n_pasos, n_preguntas}]}, la más reciente primero. Reiniciar las borra.
+   GET  /licitaciones/{id}/corridas/{corrida_id}  →  la corrida completa, como GET …/agente (404 si no es de ahí).
+   «Lo que hice solo» (bitacora.js) arma las revisiones con bitacora(): la última, la lista y la auditoría (de ella sale
+   solo quién subió la cotización: subir_cotizacion justo antes del correr_agente de esa corrida).
 
    A quién se invitó y el plazo (estudio/src/nextbrick_estudio/invitados.py y api_invitados.py; la escena es invitados.js):
    GET /licitaciones y GET /licitaciones/{id} traen además {estado: abierta | vencida | cerrada | adjudicada,
@@ -474,6 +476,11 @@ const cad = (metodo, ruta, cuerpo) => http(metodo, '/api/cad' + ruta, cuerpo);
 
 const cache = {};
 const estado = { decisiones: {}, adjudicacion: {}, eventos: {}, olvidados: new Set(), consultas: {} };
+
+/* Lo que da GET …/corridas de una corrida completa (para el mock). */
+const resumenCorrida = c => ({ corrida_id: c.corrida_id, creada_en: c.creada_en, duracion_s: c.duracion_s, modo: c.modo, alcance: c.alcance,
+  canal: c.canal ?? null, terminado_por: c.terminado_por, resumen: c.resumen, recomendacion: c.recomendacion,
+  n_pasos: (c.pasos || []).length, n_preguntas: (c.preguntas || []).length });
 
 async function leer(nombre) {
   if (!cache[nombre]) {
@@ -738,8 +745,17 @@ const mock = {
   plano: (vit, lote, regimen, vista) => `mock/cad/${vista}-${regimen}.svg`,
   dxf: () => null,
   async agente(id) { await licitacionMock(id); return leer('agente'); },
-  /* Solo la corrida capturada: la auditoría del mock no tiene corridas y no hay novedades. */
-  async bitacora(id) { return { ultima: await mock.agente(id), eventos: await mock.auditoria(id), novedades: null }; },
+  /* Solo la corrida capturada: la lista tiene esa y nada más. */
+  async corridas(id) { const c = await mock.agente(id); return { licitacion_id: id, total: 1, corridas: [resumenCorrida(c)] }; },
+  async corrida(id, cid) {
+    const c = await mock.agente(id);
+    if (c.corrida_id !== cid) throw new ErrorApi('En modo ejemplo solo está la última revisión.', 404);
+    return c;
+  },
+  async bitacora(id) {
+    const ultima = await mock.agente(id);
+    return { ultima, corridas: [resumenCorrida(ultima)], total: 1, eventos: await mock.auditoria(id) };
+  },
   async correrAgente(id) { await new Promise(ok => setTimeout(ok, 1500)); return { ...(await mock.agente(id)), desde_cache: false }; },
   /* El histórico del mock es el de demostración (GET /historico capturado sin nada cargado): no se carga ni se borra. */
   async cargarHistorico() {
@@ -874,14 +890,16 @@ const real = {
   dxf: (vit, lote, regimen, lic) => `/api/cad/dxf?${query({ vit, lote, regimen, ...lic })}`,
   agente: id => estudio('GET', `/licitaciones/${enc(id)}/agente`),
   correrAgente: id => estudio('POST', `/licitaciones/${enc(id)}/agente?nueva=1`),
-  /* La última corrida manda (404: aún no hay, null; otro error se lanza); sin auditoría o sin novedades, null en su lugar. */
+  corridas: (id, limite = 20) => estudio('GET', `/licitaciones/${enc(id)}/corridas?${query({ limite })}`),
+  corrida: (id, cid) => estudio('GET', `/licitaciones/${enc(id)}/corridas/${enc(cid)}`),
+  /* La última corrida manda (404: aún no hay, null; otro error se lanza); sin lista o sin auditoría, null en su lugar. */
   async bitacora(id) {
-    const [ultima, eventos, novedades] = await Promise.all([
+    const [ultima, lista, eventos] = await Promise.all([
       real.agente(id).catch(e => { if (e?.status === 404) return null; throw e; }),
-      real.auditoria(id).catch(() => null),
-      real.novedades(id).then(r => r?.novedades ?? null, () => null)
+      real.corridas(id).catch(() => null),
+      real.auditoria(id).catch(() => null)
     ]);
-    return { ultima, eventos, novedades };
+    return { ultima, corridas: lista?.corridas ?? null, total: lista?.total ?? null, eventos };
   },
   auditoria: id => estudio('GET', `/licitaciones/${enc(id)}/auditoria`),
   sinonimos: () => estudio('GET', '/sinonimos'),
@@ -1012,9 +1030,11 @@ export const dxf = (vit, lote, regimen, lic = null) => fuente.dxf(vit, lote, reg
 /* Agente: última corrida guardada (no gasta) y corrida nueva (~40 s, gasta llamadas al modelo). */
 export const agente = id => fuente.agente(id);
 export const correrAgente = id => fuente.correrAgente(id);
-/* Lo que hizo la cuadrilla sola: {ultima: la corrida o null, eventos: GET …/auditoria o null, novedades: las de GET …/novedades
-   o null}. Lanza ErrorApi solo si la última no se pudo leer. En modo ejemplo, la corrida capturada y nada más. */
+/* Lo que hizo la cuadrilla sola: {ultima: la corrida o null, corridas: la lista resumida (GET …/corridas) o null, total,
+   eventos: GET …/auditoria o null}. Lanza ErrorApi solo si la última no se pudo leer. En modo ejemplo, la corrida capturada. */
 export const bitacora = id => fuente.bitacora(id);
+/* Una revisión guardada, completa (como agente()); 404 si no es de esa licitación. */
+export const corrida = (id, cid) => fuente.corrida(id, cid);
 /* Quién decidió qué: los eventos de la licitación, del más antiguo al más reciente (en el mock, los de esta visita). */
 export const auditoria = id => fuente.auditoria(id);
 /* Lo que aprendió Uni ({aprendidos, catalogo}) y olvidar uno de los aprendidos por su id. */
