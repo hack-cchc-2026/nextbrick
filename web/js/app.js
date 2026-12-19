@@ -64,8 +64,9 @@ const S = {
   subir: null,       // la cotización que se está sumando: {volver, oferente, archivo, estado: elige | enviando | listo,
                      //   error: {campo, texto}, frase, reloj, y al terminar r, pend, primero}; null fuera de esa escena
   licitaciones: null, // GET /licitaciones: con más de una, la cabecera deja elegir
-  autocad: { hay: null, sondeando: false, pedido: null },  // el puente local de AutoCAD (hay: null si no se preguntó) y
-                     //   el pedido que se sigue: {vit, lote, regimen, estado: enviando | esperando | dibujado | tarde | error, …}
+  autocad: { hay: null, sondeando: false, info: null, pedido: null },  // el puente local de AutoCAD (hay: null si no se
+                     //   preguntó; info: su último /autocad/estado) y el pedido que se sigue: {vit, lote, regimen,
+                     //   estado: enviando | esperando | pasos | abierto | sin_abrir | dibujado | tarde | error, …} (ver cad.autocadTxt)
   crear: null,       // la licitación que se está creando: {volver, nombre, obra, region, itemizado, estado: elige | enviando,
                      //   error: {campo, texto}}; null fuera de esa escena. volver null: se dejó la llegada a medias
   borrar: null,      // borrar la licitación (solo las creadas): null | {estado: confirma | borrando, error}
@@ -575,15 +576,20 @@ async function escenaCady(pantalla, nueva) {
 
 /* ---------- Cady: abrir en AutoCAD (el puente local, solo en el computador con AutoCAD abierto) ---------- */
 
-const ACAD_CADA_MS = 1000, ACAD_TOPE_MS = 120000;
+const ACAD_CADA_MS = 1000, ACAD_TOPE_MS = 120000, ACAD_TOPE_PASOS_MS = 300000, ACAD_VIGILA_MS = 2000, ACAD_CORTES = 6;
+const ACAD_APAGADO = 'Se apagó el programa que me conecta con AutoCAD en este computador. Vuelve a encenderlo y prueba de nuevo.';
+const ACAD_REINICIO = 'El programa que me conecta con AutoCAD se reinició y perdió el pedido. Vuelve a intentarlo.';
+const acadFallo = e => e.status === 0 ? ACAD_APAGADO : e.message;
 
 /* Una pregunta al entrar a Cady. Si no responde, no se ofrece nada y no se vuelve a preguntar hasta volver a entrar. */
 async function sondearAutocad() {
   const a = S.autocad;
   if (a.sondeando) return;
   a.sondeando = true;
-  const hay = await api.autocadEstado().then(() => true, () => false);
+  const info = await api.autocadEstado().catch(() => null);
   a.sondeando = false;
+  a.info = info;
+  const hay = !!info;
   if (a.hay === hay) return;
   a.hay = hay;
   const slot = $('acad');
@@ -604,37 +610,88 @@ function soltarAcad() {
   pintarAcad();
 }
 
-/* Manda lo que está en pantalla (VIT, lote y régimen) y sigue el pedido hasta que AutoCAD lo dibuja, falla o se acaba el tope. */
-async function abrirEnAutocad() {
-  const k = S.cady;
-  if (!S.autocad.hay || !k.r || S.autocad.pedido?.estado === 'enviando') return;
-  soltarAcad();
-  const p = { vit: k.vitId, lote: k.lote, regimen: k.regimen, estado: 'enviando' };
-  S.autocad.pedido = p;
-  pintarAcad();
-  try {
-    const r = await api.autocadDibujar(p.vit, p.lote, p.regimen);
-    Object.assign(p, { estado: 'esperando', id: r.pendiente_id, instruccion: r.instruccion, desde: Date.now() });
-  } catch (e) {
-    Object.assign(p, { estado: 'error', error: e.message });
-  }
-  if (S.autocad.pedido !== p) return;
-  pintarAcad();
-  if (p.estado === 'esperando') seguirAcad(p);
+/* Lo que contestó el puente al pedido, como estado del pedido. Con el puente anterior (/autocad/dibujar), siempre esperando. */
+function trasPedir(r, abrir) {
+  if (!abrir) return { estado: 'esperando' };
+  if (r.accion === 'error_al_abrir') return { estado: 'sin_abrir', error: r.instruccion };
+  if (r.paso === 'error') return { estado: 'error', error: cad.fallaUnClic(r.paso_txt) };
+  if (r.un_clic || (r.paso && r.paso !== 'esperando')) return { estado: 'pasos', paso: r.paso, unClic: true };
+  if (r.accion === 'abierto') return { estado: 'abierto' };   // sin modo un clic: AutoCAD abre el DXF y ahí termina
+  return { estado: 'esperando' };
 }
 
+/* Manda lo que está en pantalla (VIT, lote y régimen) y sigue el pedido hasta que AutoCAD lo dibuja, falla o se acaba el tope.
+   El puente de ahora tiene el enlace «Abrir en AutoCAD» (/autocad/abrir): según cómo esté AutoCAD, lo abre con la lámina,
+   deja el pedido para NBRUN o, en su modo un clic, carga NextBrick, lo dibuja y deja AutoCAD atento. El anterior, /dibujar. */
+async function abrirEnAutocad() {
+  const k = S.cady, a = S.autocad;
+  if (!a.hay || !k.r || a.pedido?.estado === 'enviando') return;
+  soltarAcad();
+  const p = { vit: k.vitId, lote: k.lote, regimen: k.regimen, estado: 'enviando', cortes: 0 };
+  a.pedido = p;
+  pintarAcad();
+  let abrir = a.info?.estado_autocad != null;
+  try {
+    let r;
+    try {
+      r = await (abrir ? api.autocadAbrir : api.autocadDibujar)(p.vit, p.lote, p.regimen);
+    } catch (e) {
+      if (!abrir || e.status !== 404) throw e;
+      abrir = false;   // se reinició con una versión anterior, sin el enlace
+      r = await api.autocadDibujar(p.vit, p.lote, p.regimen);
+    }
+    Object.assign(p, { id: r.pendiente_id, instruccion: r.instruccion, desde: Date.now(), nuevo: abrir }, trasPedir(r, abrir));
+  } catch (e) {
+    Object.assign(p, { estado: 'error', error: acadFallo(e) });
+  }
+  if (a.pedido !== p) return;
+  pintarAcad();
+  if (p.estado === 'esperando' || p.estado === 'pasos') seguirAcad(p);
+  else if (p.estado === 'abierto') vigilarAcad(p);
+}
+
+/* Sigue el pedido cada segundo. Si el puente no contesta un par de veces (se está reiniciando), espera antes de rendirse;
+   si contesta que no conoce el pedido, se reinició y lo perdió. */
 function seguirAcad(p) {
   p.reloj = setTimeout(async () => {
     let r = null, fallo = null;
     try { r = await api.autocadPendiente(p.id); } catch (e) { fallo = e; }
     if (S.autocad.pedido !== p) return;   // se cambió de lote, de régimen o de escena
-    if (fallo) Object.assign(p, { estado: 'error', error: fallo.message });
-    else if (r.estado === 'dibujado') p.estado = 'dibujado';
-    else if (r.estado !== 'pendiente') Object.assign(p, { estado: 'error', error: r.error || 'AutoCAD no lo dibujó.' });
-    else if (Date.now() - p.desde > ACAD_TOPE_MS) p.estado = 'tarde';
-    else return seguirAcad(p);
+    if (fallo?.status === 0 && ++p.cortes < ACAD_CORTES) return seguirAcad(p);
+    if (fallo) Object.assign(p, { estado: 'error', error: fallo.status === 404 ? ACAD_REINICIO : acadFallo(fallo) });
+    else if (r.estado === 'error') Object.assign(p, { estado: 'error', error: r.error || 'AutoCAD no lo dibujó.' });
+    else if (r.paso === 'error') Object.assign(p, { estado: 'error', error: cad.fallaUnClic(r.paso_txt) });
+    else if (r.estado === 'dibujado' && (!r.paso || r.paso === 'dibujado' || !p.unClic)) {
+      const t = String(r.paso_txt || '');
+      Object.assign(p, { estado: 'dibujado', escucha: /no quedó escuchando/.test(t) ? false : /quedó escuchando/.test(t) ? true : null });
+      pintarAcad();
+      if (p.nuevo) vigilarAcad(p);
+      return;
+    } else {
+      p.cortes = 0;
+      if (p.unClic && r.paso && r.paso !== 'esperando' && r.paso !== 'dibujado') Object.assign(p, { estado: 'pasos', paso: r.paso });
+      const tope = p.estado === 'pasos' ? ACAD_TOPE_PASOS_MS : ACAD_TOPE_MS;
+      if (Date.now() - p.desde <= tope) { pintarAcad(); return seguirAcad(p); }
+      p.estado = 'tarde';
+    }
     pintarAcad();
   }, ACAD_CADA_MS);
+}
+
+/* Ya en AutoCAD: si la persona mueve la casa (NBMUEVE) o la verifica (NBVERIFICA), el puente lo cuenta en su último
+   veredicto, y Cady dice cómo quedó. Solo con el puente de ahora y mientras siga en la escena; sin respuesta, se deja. */
+function vigilarAcad(p, visto = undefined, sin = 0) {
+  p.reloj = setTimeout(async () => {   // la primera vez, enseguida: lo que muestra AutoCAD recién dibujado
+    const info = await api.autocadEstado(1500).catch(() => null);
+    if (S.autocad.pedido !== p) return;
+    if (!info) return sin + 1 < ACAD_CORTES ? vigilarAcad(p, visto, sin + 1) : undefined;
+    const u = info.ultimo, clave = JSON.stringify(u);
+    if (visto !== undefined && clave !== visto && u && ['mover', 'verificar'].includes(u.accion) && u.vit === p.vit && u.lote === p.lote) {
+      p.movido = u;
+      pintarAcad();
+    }
+    vigilarAcad(p, clave, 0);
+  }, visto === undefined && !sin ? 0 : ACAD_VIGILA_MS);
 }
 
 /* ---------- quién decidió qué (Archi) y lo que aprendió Uni ---------- */
