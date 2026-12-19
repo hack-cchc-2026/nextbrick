@@ -39,10 +39,12 @@ const UNIDADES = {
   M3: ['metro cúbico', 'metros cúbicos', 'el metro cúbico'], UN: ['unidad', 'unidades', 'la unidad'],
   KG: ['kilo', 'kilos', 'el kilo'], GL: ['global', 'globales', 'el global']
 };
-const unidades = (u, n) => (UNIDADES[u] ? UNIDADES[u][n === 1 ? 0 : 1] : u);
-const unaUnidad = u => (UNIDADES[u] ? UNIDADES[u][0] : u);
-export const porUnidad = u => (UNIDADES[u] ? UNIDADES[u][2] : `por ${u}`);
-const unos = u => (UNIDADES[u]?.[2].startsWith('la ') ? 'unas' : 'unos');   // «unas 2 unidades», «unos 120 metros»
+/* Un itemizado sin columna de unidad (formularios de materiales) trae unidad null: se cuenta en unidades, nunca «null». */
+const formas = u => UNIDADES[u] || (u ? null : UNIDADES.UN);
+const unidades = (u, n) => (formas(u) ? formas(u)[n === 1 ? 0 : 1] : u);
+const unaUnidad = u => (formas(u) ? formas(u)[0] : u);
+export const porUnidad = u => (formas(u) ? formas(u)[2] : `por ${u}`);
+const unos = u => (formas(u)?.[2].startsWith('la ') ? 'unas' : 'unos');   // «unas 2 unidades», «unos 120 metros»
 
 const PALABRAS = ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'];
 export const palabra = n => PALABRAS[n] ?? String(n);
@@ -84,9 +86,28 @@ const diaMes = f => new Date(`${f}T12:00:00Z`).toLocaleDateString('es-CL', { day
 /* Para las decisiones sobre condiciones comerciales: no cambian el precio ni el ranking, quedan para quien adjudica. */
 const CONDICION = { rok: 'Confirmada. Queda anotada para quien adjudica.', rno: 'Descartada. No la cuento como problema de esta oferta.' };
 
+/* Una línea que no calzó con ninguna partida: ¿será una que ese mismo oferente «no cotizó», escrita de otra forma?
+   Busca entre sus omisiones la que comparte palabras con el texto (y mejor si la cantidad es la misma que cotizan los demás). */
+const VACIAS = new Set(['de', 'del', 'la', 'el', 'los', 'las', 'en', 'con', 'para', 'por', 'y', 'o', 'a', 'un', 'una']);
+const palabrasDe = t => new Set(String(t || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+  .split(/[^a-z0-9]+/).filter(w => w && !VACIAS.has(w)));
+function partidaProbable(h, todos) {
+  const mias = palabrasDe(h.texto_original);
+  let mejor = null;
+  for (const o of todos) {
+    if (o.tipo !== 'omision' || o.oferente !== h.oferente || o.estado === 'descartada' || !o.partida_nombre) continue;
+    const comunes = [...palabrasDe(o.partida_nombre)].filter(w => mias.has(w)).length;
+    const igual = h.valor != null && h.valor === o.referencia;
+    if (comunes < 2 && !(comunes === 1 && igual)) continue;
+    const puntos = comunes * 2 + (igual ? 1 : 0);
+    if (!mejor || puntos > mejor.puntos) mejor = { o, puntos };
+  }
+  return mejor?.o || null;
+}
+
 /* Cada tipo: cómo se titula, se explica y qué botones lleva. */
 const TIPOS = {
-  codigo_dudoso(h) {
+  codigo_dudoso(h, { todos = [] } = {}) {
     if (delItemizado(h)) {
       const fila = h.fuente?.fila != null ? `la fila ${num(h.fuente.fila)} del itemizado` : 'una línea del itemizado';
       const cuanto = h.valor != null ? `, ${num(h.valor)} ${unidades(h.unidad, h.valor)}` : '';
@@ -105,6 +126,26 @@ const TIPOS = {
           ? 'Aprendí esto. Queda en el diccionario: la próxima vez la reconozco sola.'
           : 'Confirmada. La dejo en la comparación con ese código.',
         rno: 'La saco de la comparación: sin su código, las cotizaciones no se comparan en esa línea.'
+      };
+    }
+    if (!h.codigo) {   // no calzó con ninguna partida: no se «tomó como» nada
+      const son = h.valor != null ? `Son ${num(h.valor)} ${unidades(h.unidad, h.valor)}. No` : 'No';
+      const o = partidaProbable(h, todos), C = corto(h);
+      const titular = `No reconocí «${h.texto_original}» en la cotización de ${C}`;
+      if (!o) return {
+        titular,
+        detalle: `${son} calza con ninguna partida del itemizado, así que queda fuera de la comparación.`,
+        ok: 'Dejarla fuera', no: 'Descartar',
+        rok: `Queda fuera de la comparación. Si es una partida del itemizado, pídele a ${C} que la cotice con ese nombre.`,
+        rno: 'Descartada. No te la vuelvo a mostrar.'
+      };
+      const cuanto = o.referencia != null ? `, ${o.referencia === 1 ? '' : `${unos(o.unidad)} `}${aprox(o.referencia)} ${unidades(o.unidad, o.referencia)}` : '';
+      return {
+        titular,
+        detalle: `${son} calza con ninguna partida del itemizado. Creo que es «${o.partida_nombre}»: así la cotizan los demás${cuanto}, y ${C} no cotizó nada con ese nombre. Por ahora queda fuera de la comparación y esa partida le cuenta como no cotizada.`,
+        ok: 'Sí, es esa', no: 'Es otra',
+        rok: `Anotado: es «${o.partida_nombre}» con otro nombre. Todavía no las puedo unir sola: pídele a ${C} que la cotice con el nombre del itemizado.`,
+        rno: 'Anotado: es otra cosa. Queda fuera de la comparación.'
       };
     }
     const calza = Math.abs(h.delta_pct ?? 0) <= 15;
@@ -160,7 +201,7 @@ const TIPOS = {
       : ' Si queda fuera, se paga después como aumento de obra.';
     return {
       titular: `${corto(h)} no cotizó ${conArticulo(h)}`,
-      detalle: `Los demás cotizan ${unos(h.unidad)} ${aprox(h.referencia)} ${unidades(h.unidad, h.referencia)}.${dif}`
+      detalle: `Los demás cotizan ${h.referencia === 1 ? '' : `${unos(h.unidad)} `}${aprox(h.referencia)} ${unidades(h.unidad, h.referencia)}.${dif}`
     };
   },
 

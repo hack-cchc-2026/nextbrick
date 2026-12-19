@@ -31,7 +31,7 @@ function barras(h) {
   return `<div class="ev ev-barras">` +
     filas.map(f => f.omitio
       ? fila(f.oferente_corto || f.oferente, 0, 'no cotizó', true)
-      : fila(f.oferente_corto || f.oferente, f.cantidad / mx * 100, `${num(f.cantidad)} ${h.unidad}`, f.oferente === h.oferente)).join('') +
+      : fila(f.oferente_corto || f.oferente, f.cantidad / mx * 100, `${num(f.cantidad)} ${h.unidad || 'UN'}`, f.oferente === h.oferente)).join('') +
     (falta ? fila(corto(h), 0, 'no cotizó', true) : '') +
     `</div>`;
 }
@@ -82,10 +82,10 @@ export function evidencia(h) {
       if (!h.codigo) return mapa(h.texto_original, 'no calza con', 'ninguna partida');
       return mapa(h.texto_original, 'la leí como', h.codigo) + (h.estado && h.estado !== 'pendiente' ? '' : dudosa(h.confianza)) +
         nota([h.partida_nombre, h.confianza != null && h.confianza >= DUDOSA ? `seguridad de la lectura: ${num(Math.round(h.confianza * 100))} %` : null].filter(Boolean).join(' · '));
-    case 'global_sin_desglose': return mapa(`1 GL · ${clp(h.valor)}`, 'el itemizado pide', `${num(h.referencia)} ${h.unidad}`);
+    case 'global_sin_desglose': return mapa(`1 GL · ${clp(h.valor)}`, 'el itemizado pide', `${num(h.referencia)} ${h.unidad || 'UN'}`);
     case 'precio_fuera_de_rango': return precio(h);
     case 'ficha_proveedor': return historial(h);
-    case 'exclusion': return mapa(h.texto_original, 'deja fuera', [h.referencia != null ? `${num(h.referencia)} ${h.unidad}` : '', h.codigo].filter(Boolean).join(' · '));
+    case 'exclusion': return mapa(h.texto_original, 'deja fuera', [h.referencia != null ? `${num(h.referencia)} ${h.unidad || 'UN'}` : '', h.codigo].filter(Boolean).join(' · '));
     case 'validez_corta': case 'anticipo_alto': case 'plazo_mayor': return condicion(h);
     case 'iva_o_moneda': return moneda(h);
     default: return h.comparacion ? barras(h) : '';
