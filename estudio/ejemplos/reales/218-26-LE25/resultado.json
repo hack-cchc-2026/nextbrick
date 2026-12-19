@@ -1,0 +1,407 @@
+{
+  "id_licitacion": "218-26-LE25",
+  "fecha_prueba": "2026-12-19T12:27:53",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.01,
+    "agregadas": 4,
+    "actualizadas": 0,
+    "dudosas": 0
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.01,
+    "id_local": "contrato-de-suministro-materiales-de-construccio-b2155d",
+    "partidas": 4,
+    "partidas_dudosas": 0,
+    "lineas_itemizado": 4
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-alma-inversiones-spa.xlsx",
+      "oferente": "ALMA INVERSIONES SPA",
+      "http": 200,
+      "segundos": 0.03,
+      "lineas_en_archivo": 4,
+      "total_en_archivo": 8254890.0,
+      "partidas_leidas": 4,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "iva_o_moneda": 1
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "iva_o_moneda",
+          "oferente": "ALMA INVERSIONES SPA",
+          "valor": 8254890,
+          "referencia": 6936882,
+          "unidad": "CLP",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-2-autoservicio-ferretero-san-m.csv",
+      "oferente": "AUTOSERVICIO FERRETERO SAN MIGUEL LTDA",
+      "http": 200,
+      "segundos": 0.02,
+      "lineas_en_archivo": 4,
+      "total_en_archivo": 7069040.0,
+      "partidas_leidas": 4,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "iva_o_moneda": 1
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "iva_o_moneda",
+          "oferente": "AUTOSERVICIO FERRETERO SAN MIGUEL LTDA",
+          "valor": 7069040,
+          "referencia": 5940370,
+          "unidad": "CLP",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-3-centro-comercial-vicuna-mack.xlsx",
+      "oferente": "CENTRO COMERCIAL VICUNA MACKENNA LTDA",
+      "http": 200,
+      "segundos": 0.03,
+      "lineas_en_archivo": 4,
+      "total_en_archivo": 5644840.0,
+      "partidas_leidas": 4,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "iva_o_moneda": 1
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "iva_o_moneda",
+          "oferente": "CENTRO COMERCIAL VICUNA MACKENNA LTDA",
+          "valor": 5644840,
+          "referencia": 4743563,
+          "unidad": "CLP",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-4-comercial-df-spa.csv",
+      "oferente": "COMERCIAL DF SPA",
+      "http": 200,
+      "segundos": 0.02,
+      "lineas_en_archivo": 4,
+      "total_en_archivo": 7243000.0,
+      "partidas_leidas": 4,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "iva_o_moneda": 1
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "iva_o_moneda",
+          "oferente": "COMERCIAL DF SPA",
+          "valor": 7243000,
+          "referencia": 6086555,
+          "unidad": "CLP",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-5-comercial-idea-spa.xlsx",
+      "oferente": "COMERCIAL IDEA SPA",
+      "http": 200,
+      "segundos": 0.04,
+      "lineas_en_archivo": 4,
+      "total_en_archivo": 8374040.0,
+      "partidas_leidas": 4,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "iva_o_moneda": 1
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "iva_o_moneda",
+          "oferente": "COMERCIAL IDEA SPA",
+          "valor": 8374040,
+          "referencia": 7037008,
+          "unidad": "CLP",
+          "fila": null
+        }
+      ]
+    }
+  ],
+  "ofertas_subidas": "5 de 12",
+  "hallazgos": {
+    "total": 5,
+    "por_tipo": {
+      "iva_o_moneda": 5
+    },
+    "por_oferente": {
+      "ALMA INVERSIONES SPA": {
+        "iva_o_moneda": 1
+      },
+      "AUTOSERVICIO FERRETERO SAN MIGUEL LTDA": {
+        "iva_o_moneda": 1
+      },
+      "CENTRO COMERCIAL VICUNA MACKENNA LTDA": {
+        "iva_o_moneda": 1
+      },
+      "COMERCIAL DF SPA": {
+        "iva_o_moneda": 1
+      },
+      "COMERCIAL IDEA SPA": {
+        "iva_o_moneda": 1
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "iva_o_moneda",
+        "oferente": "ALMA INVERSIONES SPA",
+        "valor": 8254890,
+        "referencia": 6936882,
+        "unidad": "CLP",
+        "fila": null
+      },
+      {
+        "tipo": "iva_o_moneda",
+        "oferente": "AUTOSERVICIO FERRETERO SAN MIGUEL LTDA",
+        "valor": 7069040,
+        "referencia": 5940370,
+        "unidad": "CLP",
+        "fila": null
+      },
+      {
+        "tipo": "iva_o_moneda",
+        "oferente": "CENTRO COMERCIAL VICUNA MACKENNA LTDA",
+        "valor": 5644840,
+        "referencia": 4743563,
+        "unidad": "CLP",
+        "fila": null
+      },
+      {
+        "tipo": "iva_o_moneda",
+        "oferente": "COMERCIAL DF SPA",
+        "valor": 7243000,
+        "referencia": 6086555,
+        "unidad": "CLP",
+        "fila": null
+      },
+      {
+        "tipo": "iva_o_moneda",
+        "oferente": "COMERCIAL IDEA SPA",
+        "valor": 8374040,
+        "referencia": 7037008,
+        "unidad": "CLP",
+        "fila": null
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "CENTRO COMERCIAL VICUNA MACKENNA LTDA",
+        "oferente_corto": "CENTRO COMERCIAL VICUNA MACKENNA LTDA",
+        "ofertado": 4743563,
+        "ajustado": 4743563,
+        "puntaje": 100,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "AUTOSERVICIO FERRETERO SAN MIGUEL LTDA",
+        "oferente_corto": "AUTOSERVICIO FERRETERO SAN MIGUEL LTDA",
+        "ofertado": 5940370,
+        "ajustado": 5940370,
+        "puntaje": 24,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 24.3,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 24.3,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "COMERCIAL DF SPA",
+        "oferente_corto": "COMERCIAL DF SPA",
+        "ofertado": 6086555,
+        "ajustado": 6086555,
+        "puntaje": 15,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 15.1,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 15.1,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "ALMA INVERSIONES SPA",
+        "oferente_corto": "ALMA INVERSIONES SPA",
+        "ofertado": 6936882,
+        "ajustado": 6936882,
+        "puntaje": 0,
+        "posicion_por_precio": 4,
+        "posicion_ajustado": 4,
+        "posicion": 4,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "COMERCIAL IDEA SPA",
+        "oferente_corto": "COMERCIAL IDEA SPA",
+        "ofertado": 7037008,
+        "ajustado": 7037008,
+        "puntaje": 0,
+        "posicion_por_precio": 5,
+        "posicion_ajustado": 5,
+        "posicion": 5,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "ALMA INVERSIONES SPA",
+        "oferente_corto": "ALMA INVERSIONES SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "AUTOSERVICIO FERRETERO SAN MIGUEL LTDA",
+        "oferente_corto": "AUTOSERVICIO FERRETERO SAN MIGUEL LTDA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "CENTRO COMERCIAL VICUNA MACKENNA LTDA",
+        "oferente_corto": "CENTRO COMERCIAL VICUNA MACKENNA LTDA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "COMERCIAL DF SPA",
+        "oferente_corto": "COMERCIAL DF SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "COMERCIAL IDEA SPA",
+        "oferente_corto": "COMERCIAL IDEA SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

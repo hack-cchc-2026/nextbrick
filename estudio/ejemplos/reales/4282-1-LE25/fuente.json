@@ -1,0 +1,170 @@
+{
+  "id_licitacion": "4282-1-LE25",
+  "nombre": "MEJORAMIENTOS ESTABLECIMIENTOS EDUCACIONALES",
+  "organismo": "I MUNICIPALIDAD DE CATEMU",
+  "unidad_compra": "Daem",
+  "comuna": "Catemu",
+  "region": "Región de Valparaíso",
+  "region_codigo": "05",
+  "tipo": "LE",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2025-01-14",
+  "fecha_cierre": "2025-01-23",
+  "fecha_adjudicacion": "2025-01-28",
+  "monto_estimado_total": 24369360.0,
+  "monto_estimado_visible": true,
+  "numero_oferentes_declarado": "10",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=4282-1-LE25",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2025-1.zip",
+  "archivo_mensual": "lic_2025-1.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "obra-civil",
+  "numero_en_kit": 23,
+  "lineas": 4,
+  "ofertas": [
+    {
+      "archivo": "cot-1-c-y-c-gestion-inmobiliaria-y.xlsx",
+      "oferente": "C Y C GESTION INMOBILIARIA Y OBRAS CIVILES SPA",
+      "rut": "77.424.454-9",
+      "anonimizado": false,
+      "fecha_envio": "2025-01-23",
+      "nombre_oferta": "MEJORAMIENTOS ESTABLECIMIENTOS EDUCACIONALES",
+      "estado_oferta": "Rechazada",
+      "lineas_ofertadas": 4,
+      "lineas_licitacion": 4,
+      "total_ofertado": 23299866.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-2-construcciones-y-reparacione.csv",
+      "oferente": "CONSTRUCCIONES Y REPARACIONES TRINIDAD SPA",
+      "rut": "77.127.614-8",
+      "anonimizado": false,
+      "fecha_envio": "2025-01-22",
+      "nombre_oferta": "MEJORAMIENTOS ESTABLECIMIENTOS EDUCACIONALES",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 4,
+      "lineas_licitacion": 4,
+      "total_ofertado": 18545804.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-3-constructora-manantial-spa.xlsx",
+      "oferente": "CONSTRUCTORA MANANTIAL SPA",
+      "rut": "78.079.305-8",
+      "anonimizado": false,
+      "fecha_envio": "2025-01-23",
+      "nombre_oferta": "MEJORAMIENTOS ESTABLECIMIENTOS EDUCACIONALES",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 4,
+      "lineas_licitacion": 4,
+      "total_ofertado": 22600397.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-4-grupo-lmr-spa.csv",
+      "oferente": "GRUPO LMR SPA",
+      "rut": "77.691.451-7",
+      "anonimizado": false,
+      "fecha_envio": "2025-01-19",
+      "nombre_oferta": "Oferta Tecnica Grupo LMR. SpA",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 4,
+      "lineas_licitacion": 4,
+      "total_ofertado": 20474955.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-5-ingenieria-y-construccion-vi.xlsx",
+      "oferente": "INGENIERIA Y CONSTRUCCION VILLALEN LIMITADA",
+      "rut": "76.710.194-5",
+      "anonimizado": false,
+      "fecha_envio": "2025-01-23",
+      "nombre_oferta": "MEJORAMIENTOS ESTABLECIMIENTOS EDUCACIONALES",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 4,
+      "lineas_licitacion": 4,
+      "total_ofertado": 29472027.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-6-oferente-persona-natural-1.csv",
+      "oferente": "Oferente persona natural 1",
+      "rut": "XX.XXX.XXX-X",
+      "anonimizado": true,
+      "fecha_envio": "2025-01-22",
+      "nombre_oferta": "[texto del oferente omitido: oferente anonimizado]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 4,
+      "lineas_licitacion": 4,
+      "total_ofertado": 18313363.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-7-oferente-persona-natural-2.xlsx",
+      "oferente": "Oferente persona natural 2",
+      "rut": "XX.XXX.XXX-X",
+      "anonimizado": true,
+      "fecha_envio": "2025-01-23",
+      "nombre_oferta": "[texto del oferente omitido: oferente anonimizado]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 4,
+      "lineas_licitacion": 4,
+      "total_ofertado": 18021795.0,
+      "lineas_adjudicadas": [
+        "1"
+      ]
+    },
+    {
+      "archivo": "cot-8-proelec-spa.csv",
+      "oferente": "PROELEC SPA",
+      "rut": "76.929.993-9",
+      "anonimizado": false,
+      "fecha_envio": "2025-01-23",
+      "nombre_oferta": "MEJORAMIENTOS ESTABLECIMIENTOS EDUCACIONALES",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 4,
+      "lineas_licitacion": 4,
+      "total_ofertado": 20135608.0,
+      "lineas_adjudicadas": [
+        "3"
+      ]
+    },
+    {
+      "archivo": "cot-9-valle-central-spa.xlsx",
+      "oferente": "VALLE CENTRAL SPA",
+      "rut": "77.550.952-K",
+      "anonimizado": false,
+      "fecha_envio": "2025-01-23",
+      "nombre_oferta": "MEJORAMIENTOS ESTABLECIMIENTOS EDUCACIONALES",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 4,
+      "lineas_licitacion": 4,
+      "total_ofertado": 19213688.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-10-wolf-s-soluciones-integrales.csv",
+      "oferente": "WOLF'S SOLUCIONES INTEGRALES SPA",
+      "rut": "77.722.493-K",
+      "anonimizado": false,
+      "fecha_envio": "2025-01-23",
+      "nombre_oferta": "MEJORAMIENTOS ESTABLECIMIENTOS EDUCACIONALES",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 4,
+      "lineas_licitacion": 4,
+      "total_ofertado": 20420192.0,
+      "lineas_adjudicadas": [
+        "2",
+        "4"
+      ]
+    }
+  ],
+  "adjudicados": [
+    "Oferente persona natural 2",
+    "PROELEC SPA",
+    "WOLF'S SOLUCIONES INTEGRALES SPA"
+  ],
+  "oferentes_anonimizados": 2
+}

@@ -1,0 +1,763 @@
+{
+  "id_licitacion": "2428-51-LQ25",
+  "fecha_prueba": "2026-12-19T12:45:08",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.03,
+    "agregadas": 12,
+    "actualizadas": 0,
+    "dudosas": 0
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.01,
+    "id_local": "adquisicion-de-materiales-kit-reparaciones-y-fal-61b190",
+    "partidas": 12,
+    "partidas_dudosas": 0,
+    "lineas_itemizado": 12
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-constructora-sibesa-spa.xlsx",
+      "oferente": "CONSTRUCTORA SIBESA SPA",
+      "http": 200,
+      "segundos": 0.05,
+      "lineas_en_archivo": 12,
+      "total_en_archivo": 281810666.0,
+      "partidas_leidas": 12,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-2-empresa-individual-1.csv",
+      "oferente": "Empresa individual 1",
+      "http": 200,
+      "segundos": 0.05,
+      "lineas_en_archivo": 12,
+      "total_en_archivo": 227254582.0,
+      "partidas_leidas": 12,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-3-herramientas-integrales-limi.xlsx",
+      "oferente": "HERRAMIENTAS INTEGRALES LIMITADA",
+      "http": 200,
+      "segundos": 0.07,
+      "lineas_en_archivo": 1,
+      "total_en_archivo": 34207908.0,
+      "partidas_leidas": 1,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 11
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L29-001",
+          "oferente": "HERRAMIENTAS INTEGRALES LIMITADA",
+          "referencia": 43,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L29-002",
+          "oferente": "HERRAMIENTAS INTEGRALES LIMITADA",
+          "referencia": 93,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L29-003",
+          "oferente": "HERRAMIENTAS INTEGRALES LIMITADA",
+          "referencia": 88,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L29-004",
+          "oferente": "HERRAMIENTAS INTEGRALES LIMITADA",
+          "referencia": 101,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L29-005",
+          "oferente": "HERRAMIENTAS INTEGRALES LIMITADA",
+          "referencia": 36,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L29-006",
+          "oferente": "HERRAMIENTAS INTEGRALES LIMITADA",
+          "referencia": 64,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L29-008",
+          "oferente": "HERRAMIENTAS INTEGRALES LIMITADA",
+          "referencia": 57,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L29-009",
+          "oferente": "HERRAMIENTAS INTEGRALES LIMITADA",
+          "referencia": 63,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L29-010",
+          "oferente": "HERRAMIENTAS INTEGRALES LIMITADA",
+          "referencia": 45,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L29-011",
+          "oferente": "HERRAMIENTAS INTEGRALES LIMITADA",
+          "referencia": 74,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L29-012",
+          "oferente": "HERRAMIENTAS INTEGRALES LIMITADA",
+          "referencia": 226,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-4-importadora-hevia-spa.csv",
+      "oferente": "IMPORTADORA HEVIA SPA",
+      "http": 200,
+      "segundos": 0.07,
+      "lineas_en_archivo": 5,
+      "total_en_archivo": 158175853.79,
+      "partidas_leidas": 5,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 7
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L29-002",
+          "oferente": "IMPORTADORA HEVIA SPA",
+          "referencia": 93,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L29-005",
+          "oferente": "IMPORTADORA HEVIA SPA",
+          "referencia": 36,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L29-006",
+          "oferente": "IMPORTADORA HEVIA SPA",
+          "referencia": 64,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L29-008",
+          "oferente": "IMPORTADORA HEVIA SPA",
+          "referencia": 57,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L29-009",
+          "oferente": "IMPORTADORA HEVIA SPA",
+          "referencia": 63,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L29-010",
+          "oferente": "IMPORTADORA HEVIA SPA",
+          "referencia": 45,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L29-012",
+          "oferente": "IMPORTADORA HEVIA SPA",
+          "referencia": 226,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-5-oferente-persona-natural-1.xlsx",
+      "oferente": "Oferente persona natural 1",
+      "http": 200,
+      "segundos": 0.08,
+      "lineas_en_archivo": 2,
+      "total_en_archivo": 131320807.0,
+      "partidas_leidas": 2,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 10
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L29-002",
+          "oferente": "Oferente persona natural 1",
+          "referencia": 93,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L29-003",
+          "oferente": "Oferente persona natural 1",
+          "referencia": 88,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L29-005",
+          "oferente": "Oferente persona natural 1",
+          "referencia": 36,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L29-006",
+          "oferente": "Oferente persona natural 1",
+          "referencia": 64,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L29-007",
+          "oferente": "Oferente persona natural 1",
+          "referencia": 84,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L29-008",
+          "oferente": "Oferente persona natural 1",
+          "referencia": 57,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L29-009",
+          "oferente": "Oferente persona natural 1",
+          "referencia": 63,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L29-010",
+          "oferente": "Oferente persona natural 1",
+          "referencia": 45,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L29-011",
+          "oferente": "Oferente persona natural 1",
+          "referencia": 74,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L29-012",
+          "oferente": "Oferente persona natural 1",
+          "referencia": 226,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    }
+  ],
+  "ofertas_subidas": "5 de 6",
+  "hallazgos": {
+    "total": 28,
+    "por_tipo": {
+      "omision": 28
+    },
+    "por_oferente": {
+      "HERRAMIENTAS INTEGRALES LIMITADA": {
+        "omision": 11
+      },
+      "IMPORTADORA HEVIA SPA": {
+        "omision": 7
+      },
+      "Oferente persona natural 1": {
+        "omision": 10
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L29-001",
+        "oferente": "HERRAMIENTAS INTEGRALES LIMITADA",
+        "referencia": 43,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L29-002",
+        "oferente": "HERRAMIENTAS INTEGRALES LIMITADA",
+        "referencia": 93,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L29-003",
+        "oferente": "HERRAMIENTAS INTEGRALES LIMITADA",
+        "referencia": 88,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L29-004",
+        "oferente": "HERRAMIENTAS INTEGRALES LIMITADA",
+        "referencia": 101,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L29-005",
+        "oferente": "HERRAMIENTAS INTEGRALES LIMITADA",
+        "referencia": 36,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L29-006",
+        "oferente": "HERRAMIENTAS INTEGRALES LIMITADA",
+        "referencia": 64,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L29-008",
+        "oferente": "HERRAMIENTAS INTEGRALES LIMITADA",
+        "referencia": 57,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L29-009",
+        "oferente": "HERRAMIENTAS INTEGRALES LIMITADA",
+        "referencia": 63,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L29-010",
+        "oferente": "HERRAMIENTAS INTEGRALES LIMITADA",
+        "referencia": 45,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L29-011",
+        "oferente": "HERRAMIENTAS INTEGRALES LIMITADA",
+        "referencia": 74,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L29-012",
+        "oferente": "HERRAMIENTAS INTEGRALES LIMITADA",
+        "referencia": 226,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L29-002",
+        "oferente": "IMPORTADORA HEVIA SPA",
+        "referencia": 93,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L29-005",
+        "oferente": "IMPORTADORA HEVIA SPA",
+        "referencia": 36,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L29-006",
+        "oferente": "IMPORTADORA HEVIA SPA",
+        "referencia": 64,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L29-008",
+        "oferente": "IMPORTADORA HEVIA SPA",
+        "referencia": 57,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L29-009",
+        "oferente": "IMPORTADORA HEVIA SPA",
+        "referencia": 63,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L29-010",
+        "oferente": "IMPORTADORA HEVIA SPA",
+        "referencia": 45,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L29-012",
+        "oferente": "IMPORTADORA HEVIA SPA",
+        "referencia": 226,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L29-002",
+        "oferente": "Oferente persona natural 1",
+        "referencia": 93,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L29-003",
+        "oferente": "Oferente persona natural 1",
+        "referencia": 88,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L29-005",
+        "oferente": "Oferente persona natural 1",
+        "referencia": 36,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L29-006",
+        "oferente": "Oferente persona natural 1",
+        "referencia": 64,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L29-007",
+        "oferente": "Oferente persona natural 1",
+        "referencia": 84,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L29-008",
+        "oferente": "Oferente persona natural 1",
+        "referencia": 57,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L29-009",
+        "oferente": "Oferente persona natural 1",
+        "referencia": 63,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L29-010",
+        "oferente": "Oferente persona natural 1",
+        "referencia": 45,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L29-011",
+        "oferente": "Oferente persona natural 1",
+        "referencia": 74,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L29-012",
+        "oferente": "Oferente persona natural 1",
+        "referencia": 226,
+        "unidad": "UN",
+        "fila": null
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "ofertado": 227254582,
+        "ajustado": 227254582,
+        "puntaje": 100,
+        "posicion_por_precio": 4,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "IMPORTADORA HEVIA SPA",
+        "oferente_corto": "IMPORTADORA HEVIA SPA",
+        "ofertado": 158175854,
+        "ajustado": 229341739,
+        "puntaje": 97,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 97.2,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 97.2,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "HERRAMIENTAS INTEGRALES LIMITADA",
+        "oferente_corto": "HERRAMIENTAS INTEGRALES LIMITADA",
+        "ofertado": 34207908,
+        "ajustado": 261477276,
+        "puntaje": 55,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 54.8,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 54.8,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "Oferente persona natural 1",
+        "oferente_corto": "Oferente persona natural 1",
+        "ofertado": 131320807,
+        "ajustado": 270754186,
+        "puntaje": 43,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 4,
+        "posicion": 4,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 42.6,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 42.6,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "CONSTRUCTORA SIBESA SPA",
+        "oferente_corto": "CONSTRUCTORA SIBESA SPA",
+        "ofertado": 281810666,
+        "ajustado": 281810666,
+        "puntaje": 28,
+        "posicion_por_precio": 5,
+        "posicion_ajustado": 5,
+        "posicion": 5,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 28.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 28.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "CONSTRUCTORA SIBESA SPA",
+        "oferente_corto": "CONSTRUCTORA SIBESA SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "HERRAMIENTAS INTEGRALES LIMITADA",
+        "oferente_corto": "HERRAMIENTAS INTEGRALES LIMITADA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "IMPORTADORA HEVIA SPA",
+        "oferente_corto": "IMPORTADORA HEVIA SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Oferente persona natural 1",
+        "oferente_corto": "Oferente persona natural 1",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

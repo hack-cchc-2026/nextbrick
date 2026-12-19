@@ -1,0 +1,864 @@
+{
+  "id_licitacion": "4451-10-LE25",
+  "fecha_prueba": "2026-12-19T13:16:40",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.05,
+    "agregadas": 42,
+    "actualizadas": 0,
+    "dudosas": 0
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.01,
+    "id_local": "materiales-construccion-gasfiteria-y-electricos-29f88d",
+    "partidas": 42,
+    "partidas_dudosas": 0,
+    "lineas_itemizado": 42
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-comercial-acoplas-limitada.xlsx",
+      "oferente": "COMERCIAL ACOPLAS LIMITADA",
+      "http": 200,
+      "segundos": 0.09,
+      "lineas_en_archivo": 10,
+      "total_en_archivo": 164420.0,
+      "partidas_leidas": 10,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 32
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L09-001",
+          "oferente": "COMERCIAL ACOPLAS LIMITADA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L09-002",
+          "oferente": "COMERCIAL ACOPLAS LIMITADA",
+          "referencia": 30,
+          "unidad": "KG",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L09-003",
+          "oferente": "COMERCIAL ACOPLAS LIMITADA",
+          "referencia": 30,
+          "unidad": "KG",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L09-014",
+          "oferente": "COMERCIAL ACOPLAS LIMITADA",
+          "referencia": 3,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L09-015",
+          "oferente": "COMERCIAL ACOPLAS LIMITADA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L09-016",
+          "oferente": "COMERCIAL ACOPLAS LIMITADA",
+          "referencia": 20,
+          "unidad": "KG",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L09-017",
+          "oferente": "COMERCIAL ACOPLAS LIMITADA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L09-018",
+          "oferente": "COMERCIAL ACOPLAS LIMITADA",
+          "referencia": 20,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L09-019",
+          "oferente": "COMERCIAL ACOPLAS LIMITADA",
+          "referencia": 250,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L09-020",
+          "oferente": "COMERCIAL ACOPLAS LIMITADA",
+          "referencia": 25,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L09-021",
+          "oferente": "COMERCIAL ACOPLAS LIMITADA",
+          "referencia": 5,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L09-022",
+          "oferente": "COMERCIAL ACOPLAS LIMITADA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L09-023",
+          "oferente": "COMERCIAL ACOPLAS LIMITADA",
+          "referencia": 6,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L09-024",
+          "oferente": "COMERCIAL ACOPLAS LIMITADA",
+          "referencia": 300,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L09-025",
+          "oferente": "COMERCIAL ACOPLAS LIMITADA",
+          "referencia": 300,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L09-026",
+          "oferente": "COMERCIAL ACOPLAS LIMITADA",
+          "referencia": 300,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L09-027",
+          "oferente": "COMERCIAL ACOPLAS LIMITADA",
+          "referencia": 35,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L09-028",
+          "oferente": "COMERCIAL ACOPLAS LIMITADA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L09-029",
+          "oferente": "COMERCIAL ACOPLAS LIMITADA",
+          "referencia": 20,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L09-030",
+          "oferente": "COMERCIAL ACOPLAS LIMITADA",
+          "referencia": 80,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L09-031",
+          "oferente": "COMERCIAL ACOPLAS LIMITADA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L09-032",
+          "oferente": "COMERCIAL ACOPLAS LIMITADA",
+          "referencia": 20,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L09-033",
+          "oferente": "COMERCIAL ACOPLAS LIMITADA",
+          "referencia": 200,
+          "unidad": "ML",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L09-034",
+          "oferente": "COMERCIAL ACOPLAS LIMITADA",
+          "referencia": 25,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L09-035",
+          "oferente": "COMERCIAL ACOPLAS LIMITADA",
+          "referencia": 200,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L09-036",
+          "oferente": "COMERCIAL ACOPLAS LIMITADA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L09-037",
+          "oferente": "COMERCIAL ACOPLAS LIMITADA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L09-038",
+          "oferente": "COMERCIAL ACOPLAS LIMITADA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L09-039",
+          "oferente": "COMERCIAL ACOPLAS LIMITADA",
+          "referencia": 20,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L09-040",
+          "oferente": "COMERCIAL ACOPLAS LIMITADA",
+          "referencia": 12,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L09-041",
+          "oferente": "COMERCIAL ACOPLAS LIMITADA",
+          "referencia": 30,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L09-042",
+          "oferente": "COMERCIAL ACOPLAS LIMITADA",
+          "referencia": 500,
+          "unidad": "ML",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-2-comercial-musan-spa.csv",
+      "oferente": "COMERCIAL MUSAN SPA",
+      "http": 200,
+      "segundos": 0.14,
+      "lineas_en_archivo": 42,
+      "total_en_archivo": 6210059.0,
+      "partidas_leidas": 42,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-3-constructora-construmad-limi.xlsx",
+      "oferente": "CONSTRUCTORA CONSTRUMAD LIMITADA",
+      "http": 200,
+      "segundos": 0.22,
+      "lineas_en_archivo": 42,
+      "total_en_archivo": 8875500.0,
+      "partidas_leidas": 42,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-4-delmar-chile-spa.csv",
+      "oferente": "DELMAR CHILE SPA",
+      "http": 200,
+      "segundos": 0.37,
+      "lineas_en_archivo": 40,
+      "total_en_archivo": 5460595.0,
+      "partidas_leidas": 40,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 2
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L09-019",
+          "oferente": "DELMAR CHILE SPA",
+          "referencia": 250,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L09-040",
+          "oferente": "DELMAR CHILE SPA",
+          "referencia": 12,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-5-esp-ingenieria-y-arquitectur.xlsx",
+      "oferente": "ESP INGENIERÍA Y ARQUITECTURA SPA",
+      "http": 200,
+      "segundos": 0.48,
+      "lineas_en_archivo": 42,
+      "total_en_archivo": 5851372.0,
+      "partidas_leidas": 42,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    }
+  ],
+  "ofertas_subidas": "5 de 17",
+  "hallazgos": {
+    "total": 35,
+    "por_tipo": {
+      "iva_o_moneda": 1,
+      "omision": 34
+    },
+    "por_oferente": {
+      "DELMAR CHILE SPA": {
+        "iva_o_moneda": 1,
+        "omision": 2
+      },
+      "COMERCIAL ACOPLAS LIMITADA": {
+        "omision": 32
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "iva_o_moneda",
+        "oferente": "DELMAR CHILE SPA",
+        "valor": 5460595,
+        "referencia": 4588735,
+        "delta_pct": 16.8,
+        "unidad": "CLP",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L09-001",
+        "oferente": "COMERCIAL ACOPLAS LIMITADA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L09-002",
+        "oferente": "COMERCIAL ACOPLAS LIMITADA",
+        "referencia": 30,
+        "unidad": "KG",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L09-003",
+        "oferente": "COMERCIAL ACOPLAS LIMITADA",
+        "referencia": 30,
+        "unidad": "KG",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L09-014",
+        "oferente": "COMERCIAL ACOPLAS LIMITADA",
+        "referencia": 3,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L09-015",
+        "oferente": "COMERCIAL ACOPLAS LIMITADA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L09-016",
+        "oferente": "COMERCIAL ACOPLAS LIMITADA",
+        "referencia": 20,
+        "unidad": "KG",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L09-017",
+        "oferente": "COMERCIAL ACOPLAS LIMITADA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L09-018",
+        "oferente": "COMERCIAL ACOPLAS LIMITADA",
+        "referencia": 20,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L09-019",
+        "oferente": "COMERCIAL ACOPLAS LIMITADA",
+        "referencia": 250,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L09-020",
+        "oferente": "COMERCIAL ACOPLAS LIMITADA",
+        "referencia": 25,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L09-021",
+        "oferente": "COMERCIAL ACOPLAS LIMITADA",
+        "referencia": 5,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L09-022",
+        "oferente": "COMERCIAL ACOPLAS LIMITADA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L09-023",
+        "oferente": "COMERCIAL ACOPLAS LIMITADA",
+        "referencia": 6,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L09-024",
+        "oferente": "COMERCIAL ACOPLAS LIMITADA",
+        "referencia": 300,
+        "unidad": "ML",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L09-025",
+        "oferente": "COMERCIAL ACOPLAS LIMITADA",
+        "referencia": 300,
+        "unidad": "ML",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L09-026",
+        "oferente": "COMERCIAL ACOPLAS LIMITADA",
+        "referencia": 300,
+        "unidad": "ML",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L09-027",
+        "oferente": "COMERCIAL ACOPLAS LIMITADA",
+        "referencia": 35,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L09-028",
+        "oferente": "COMERCIAL ACOPLAS LIMITADA",
+        "referencia": 10,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L09-029",
+        "oferente": "COMERCIAL ACOPLAS LIMITADA",
+        "referencia": 20,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L09-030",
+        "oferente": "COMERCIAL ACOPLAS LIMITADA",
+        "referencia": 80,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L09-031",
+        "oferente": "COMERCIAL ACOPLAS LIMITADA",
+        "referencia": 10,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L09-032",
+        "oferente": "COMERCIAL ACOPLAS LIMITADA",
+        "referencia": 20,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L09-033",
+        "oferente": "COMERCIAL ACOPLAS LIMITADA",
+        "referencia": 200,
+        "unidad": "ML",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L09-034",
+        "oferente": "COMERCIAL ACOPLAS LIMITADA",
+        "referencia": 25,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L09-035",
+        "oferente": "COMERCIAL ACOPLAS LIMITADA",
+        "referencia": 200,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L09-036",
+        "oferente": "COMERCIAL ACOPLAS LIMITADA",
+        "referencia": 10,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L09-037",
+        "oferente": "COMERCIAL ACOPLAS LIMITADA",
+        "referencia": 10,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L09-038",
+        "oferente": "COMERCIAL ACOPLAS LIMITADA",
+        "referencia": 10,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L09-039",
+        "oferente": "COMERCIAL ACOPLAS LIMITADA",
+        "referencia": 20,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L09-040",
+        "oferente": "COMERCIAL ACOPLAS LIMITADA",
+        "referencia": 12,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L09-041",
+        "oferente": "COMERCIAL ACOPLAS LIMITADA",
+        "referencia": 30,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L09-042",
+        "oferente": "COMERCIAL ACOPLAS LIMITADA",
+        "referencia": 500,
+        "unidad": "ML",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L09-019",
+        "oferente": "DELMAR CHILE SPA",
+        "referencia": 250,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L09-040",
+        "oferente": "DELMAR CHILE SPA",
+        "referencia": 12,
+        "unidad": "UN",
+        "fila": null
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "ESP INGENIERÍA Y ARQUITECTURA SPA",
+        "oferente_corto": "ESP INGENIERÍA Y ARQUITECTURA SPA",
+        "ofertado": 5851372,
+        "ajustado": 5851372,
+        "puntaje": 100,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "COMERCIAL MUSAN SPA",
+        "oferente_corto": "COMERCIAL MUSAN SPA",
+        "ofertado": 6210059,
+        "ajustado": 6210059,
+        "puntaje": 82,
+        "posicion_por_precio": 4,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 81.6,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 81.6,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "COMERCIAL ACOPLAS LIMITADA",
+        "oferente_corto": "COMERCIAL ACOPLAS LIMITADA",
+        "ofertado": 164420,
+        "ajustado": 6529532,
+        "puntaje": 65,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 65.2,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 65.2,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "DELMAR CHILE SPA",
+        "oferente_corto": "DELMAR CHILE SPA",
+        "ofertado": 5460595,
+        "ajustado": 7013417,
+        "puntaje": 40,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 4,
+        "posicion": 4,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 40.4,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 40.4,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "CONSTRUCTORA CONSTRUMAD LIMITADA",
+        "oferente_corto": "CONSTRUCTORA CONSTRUMAD LIMITADA",
+        "ofertado": 8875500,
+        "ajustado": 8875500,
+        "puntaje": 0,
+        "posicion_por_precio": 5,
+        "posicion_ajustado": 5,
+        "posicion": 5,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "COMERCIAL ACOPLAS LIMITADA",
+        "oferente_corto": "COMERCIAL ACOPLAS LIMITADA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "COMERCIAL MUSAN SPA",
+        "oferente_corto": "COMERCIAL MUSAN SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "CONSTRUCTORA CONSTRUMAD LIMITADA",
+        "oferente_corto": "CONSTRUCTORA CONSTRUMAD LIMITADA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "DELMAR CHILE SPA",
+        "oferente_corto": "DELMAR CHILE SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "ESP INGENIERÍA Y ARQUITECTURA SPA",
+        "oferente_corto": "ESP INGENIERÍA Y ARQUITECTURA SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

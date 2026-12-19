@@ -1,0 +1,79 @@
+{
+  "id_licitacion": "2582-115-LR24",
+  "nombre": "MEJORAMIENTO ZONAS JUEGOS INFANTILES COMUNA SANTIA",
+  "organismo": "I MUNICIPALIDAD DE SANTIAGO",
+  "unidad_compra": "SECPLAN",
+  "comuna": "Santiago",
+  "region": "Región Metropolitana de Santiago",
+  "region_codigo": "13",
+  "tipo": "LR",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2024-11-19",
+  "fecha_cierre": "2024-12-20",
+  "fecha_adjudicacion": "2025-07-25",
+  "monto_estimado_total": 901020000.0,
+  "monto_estimado_visible": false,
+  "numero_oferentes_declarado": "3",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=2582-115-LR24",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2024-11.zip",
+  "archivo_mensual": "lic_2024-11.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "obra-civil",
+  "numero_en_kit": 19,
+  "lineas": 6,
+  "ofertas": [
+    {
+      "archivo": "cot-1-empresa-individual-1.xlsx",
+      "oferente": "Empresa individual 1",
+      "rut": "XX.XXX.XXX-X",
+      "anonimizado": true,
+      "fecha_envio": "2024-12-19",
+      "nombre_oferta": "[texto del oferente omitido: oferente anonimizado]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 6,
+      "lineas_licitacion": 6,
+      "total_ofertado": 709880798.0,
+      "lineas_adjudicadas": [
+        "6"
+      ]
+    },
+    {
+      "archivo": "cot-2-infraestructuras-deportivas-.csv",
+      "oferente": "INFRAESTRUCTURAS DEPORTIVAS Y RECREACIONALES CHILE SPA",
+      "rut": "76.176.585-k",
+      "anonimizado": false,
+      "fecha_envio": "2024-12-19",
+      "nombre_oferta": "MEJORAMIENTO ZONAS JUEGOS INFANTILES COMUNA SANTIA",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 5,
+      "lineas_licitacion": 6,
+      "total_ofertado": 614828350.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ]
+    },
+    {
+      "archivo": "cot-3-inversiones-ocat-chile-spa.xlsx",
+      "oferente": "INVERSIONES OCAT CHILE SPA",
+      "rut": "77.062.534-3",
+      "anonimizado": false,
+      "fecha_envio": "2024-12-20",
+      "nombre_oferta": "MEJORAMIENTO ZONA DE JUEGOS INFANTILES EN LA COMUNA DE SANTIAGO- PROYECTO FRIL 2023",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 6,
+      "lineas_licitacion": 6,
+      "total_ofertado": 608656946.0,
+      "lineas_adjudicadas": []
+    }
+  ],
+  "adjudicados": [
+    "Empresa individual 1",
+    "INFRAESTRUCTURAS DEPORTIVAS Y RECREACIONALES CHILE SPA"
+  ],
+  "oferentes_anonimizados": 1
+}

@@ -1,0 +1,594 @@
+{
+  "id_licitacion": "4013-7-LE25",
+  "fecha_prueba": "2026-12-19T13:11:17",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.04,
+    "agregadas": 21,
+    "actualizadas": 0,
+    "dudosas": 3
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.78,
+    "id_local": "compra-de-servicio-de-mantencion-y-reparaciones-2d7cef",
+    "partidas": 21,
+    "partidas_dudosas": 3,
+    "lineas_itemizado": 24
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-a-d-electricidad-spa.xlsx",
+      "oferente": "A&D ELECTRICIDAD SPA",
+      "http": 200,
+      "segundos": 0.91,
+      "lineas_en_archivo": 24,
+      "total_en_archivo": 9460000.0,
+      "partidas_leidas": 24,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 3
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "A&D ELECTRICIDAD SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Reposición de una protección termo magnética operada. Revisando variables eléctricas, y determinando la posible falla asociada a su operación.",
+          "fila": 11
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "A&D ELECTRICIDAD SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Reposición de una protección diferencial operada. Revisando variables eléctricas, y determinando la posible falla asociada a su operación.",
+          "fila": 12
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "A&D ELECTRICIDAD SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Atención de emergencia sin presencia de energía asociado a desperfecto de la instalación interior en distintos centros de salud de la comuna.",
+          "fila": 13
+        }
+      ]
+    },
+    {
+      "archivo": "cot-2-accion-electrica-spa.csv",
+      "oferente": "ACCIÓN ELÉCTRICA SPA",
+      "http": 200,
+      "segundos": 0.93,
+      "lineas_en_archivo": 24,
+      "total_en_archivo": 3470000.0,
+      "partidas_leidas": 24,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 3
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "ACCIÓN ELÉCTRICA SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Reposición de una protección termo magnética operada. Revisando variables eléctricas, y determinando la posible falla asociada a su operación.",
+          "fila": 6
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "ACCIÓN ELÉCTRICA SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Reposición de una protección diferencial operada. Revisando variables eléctricas, y determinando la posible falla asociada a su operación.",
+          "fila": 7
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "ACCIÓN ELÉCTRICA SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Atención de emergencia sin presencia de energía asociado a desperfecto de la instalación interior en distintos centros de salud de la comuna.",
+          "fila": 8
+        }
+      ]
+    },
+    {
+      "archivo": "cot-3-c-m-ingenieria-electrica-spa.xlsx",
+      "oferente": "C & M INGENIERIA ELECTRICA SPA",
+      "http": 200,
+      "segundos": 1.0,
+      "lineas_en_archivo": 24,
+      "total_en_archivo": 9358373.0,
+      "partidas_leidas": 24,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 3
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "C & M INGENIERIA ELECTRICA SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Reposición de una protección termo magnética operada. Revisando variables eléctricas, y determinando la posible falla asociada a su operación.",
+          "fila": 11
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "C & M INGENIERIA ELECTRICA SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Reposición de una protección diferencial operada. Revisando variables eléctricas, y determinando la posible falla asociada a su operación.",
+          "fila": 12
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "C & M INGENIERIA ELECTRICA SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Atención de emergencia sin presencia de energía asociado a desperfecto de la instalación interior en distintos centros de salud de la comuna.",
+          "fila": 13
+        }
+      ]
+    },
+    {
+      "archivo": "cot-4-empresa-individual-1.csv",
+      "oferente": "Empresa individual 1",
+      "http": 200,
+      "segundos": 1.13,
+      "lineas_en_archivo": 24,
+      "total_en_archivo": 10045000.0,
+      "partidas_leidas": 24,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 3
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Reposición de una protección termo magnética operada. Revisando variables eléctricas, y determinando la posible falla asociada a su operación.",
+          "fila": 6
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Reposición de una protección diferencial operada. Revisando variables eléctricas, y determinando la posible falla asociada a su operación.",
+          "fila": 7
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Atención de emergencia sin presencia de energía asociado a desperfecto de la instalación interior en distintos centros de salud de la comuna.",
+          "fila": 8
+        }
+      ]
+    },
+    {
+      "archivo": "cot-5-empresa-individual-2.xlsx",
+      "oferente": "Empresa individual 2",
+      "http": 200,
+      "segundos": 1.03,
+      "lineas_en_archivo": 24,
+      "total_en_archivo": 5588366.0,
+      "partidas_leidas": 24,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 3
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 2",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Reposición de una protección termo magnética operada. Revisando variables eléctricas, y determinando la posible falla asociada a su operación.",
+          "fila": 11
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 2",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Reposición de una protección diferencial operada. Revisando variables eléctricas, y determinando la posible falla asociada a su operación.",
+          "fila": 12
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 2",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Atención de emergencia sin presencia de energía asociado a desperfecto de la instalación interior en distintos centros de salud de la comuna.",
+          "fila": 13
+        }
+      ]
+    }
+  ],
+  "ofertas_subidas": "5 de 6",
+  "hallazgos": {
+    "total": 18,
+    "por_tipo": {
+      "codigo_dudoso": 18
+    },
+    "por_oferente": {
+      "A&D ELECTRICIDAD SPA": {
+        "codigo_dudoso": 3
+      },
+      "ACCIÓN ELÉCTRICA SPA": {
+        "codigo_dudoso": 3
+      },
+      "C & M INGENIERIA ELECTRICA SPA": {
+        "codigo_dudoso": 3
+      },
+      "Empresa individual 1": {
+        "codigo_dudoso": 3
+      },
+      "Empresa individual 2": {
+        "codigo_dudoso": 3
+      },
+      "Itemizado del estudio": {
+        "codigo_dudoso": 3
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "A&D ELECTRICIDAD SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Reposición de una protección termo magnética operada. Revisando variables eléctricas, y determinando la posible falla asociada a su operación.",
+        "fila": 11
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "A&D ELECTRICIDAD SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Reposición de una protección diferencial operada. Revisando variables eléctricas, y determinando la posible falla asociada a su operación.",
+        "fila": 12
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "A&D ELECTRICIDAD SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Atención de emergencia sin presencia de energía asociado a desperfecto de la instalación interior en distintos centros de salud de la comuna.",
+        "fila": 13
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "ACCIÓN ELÉCTRICA SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Reposición de una protección termo magnética operada. Revisando variables eléctricas, y determinando la posible falla asociada a su operación.",
+        "fila": 6
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "ACCIÓN ELÉCTRICA SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Reposición de una protección diferencial operada. Revisando variables eléctricas, y determinando la posible falla asociada a su operación.",
+        "fila": 7
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "ACCIÓN ELÉCTRICA SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Atención de emergencia sin presencia de energía asociado a desperfecto de la instalación interior en distintos centros de salud de la comuna.",
+        "fila": 8
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "C & M INGENIERIA ELECTRICA SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Reposición de una protección termo magnética operada. Revisando variables eléctricas, y determinando la posible falla asociada a su operación.",
+        "fila": 11
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "C & M INGENIERIA ELECTRICA SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Reposición de una protección diferencial operada. Revisando variables eléctricas, y determinando la posible falla asociada a su operación.",
+        "fila": 12
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "C & M INGENIERIA ELECTRICA SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Atención de emergencia sin presencia de energía asociado a desperfecto de la instalación interior en distintos centros de salud de la comuna.",
+        "fila": 13
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Reposición de una protección termo magnética operada. Revisando variables eléctricas, y determinando la posible falla asociada a su operación.",
+        "fila": 6
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Reposición de una protección diferencial operada. Revisando variables eléctricas, y determinando la posible falla asociada a su operación.",
+        "fila": 7
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Atención de emergencia sin presencia de energía asociado a desperfecto de la instalación interior en distintos centros de salud de la comuna.",
+        "fila": 8
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 2",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Reposición de una protección termo magnética operada. Revisando variables eléctricas, y determinando la posible falla asociada a su operación.",
+        "fila": 11
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 2",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Reposición de una protección diferencial operada. Revisando variables eléctricas, y determinando la posible falla asociada a su operación.",
+        "fila": 12
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 2",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Atención de emergencia sin presencia de energía asociado a desperfecto de la instalación interior en distintos centros de salud de la comuna.",
+        "fila": 13
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Reposición de una protección termo magnética operada. Revisando variables eléctricas, y determinando la posible falla asociada a su operación.",
+        "fila": 6
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Reposición de una protección diferencial operada. Revisando variables eléctricas, y determinando la posible falla asociada a su operación.",
+        "fila": 7
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Atención de emergencia sin presencia de energía asociado a desperfecto de la instalación interior en distintos centros de salud de la comuna.",
+        "fila": 8
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "ACCIÓN ELÉCTRICA SPA",
+        "oferente_corto": "ACCIÓN ELÉCTRICA SPA",
+        "ofertado": 3470000,
+        "ajustado": 3470000,
+        "puntaje": 100,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "Empresa individual 2",
+        "oferente_corto": "Empresa individual 2",
+        "ofertado": 5588366,
+        "ajustado": 5588366,
+        "puntaje": 0,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "C & M INGENIERIA ELECTRICA SPA",
+        "oferente_corto": "C & M INGENIERIA ELECTRICA SPA",
+        "ofertado": 9358373,
+        "ajustado": 9358373,
+        "puntaje": 0,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "A&D ELECTRICIDAD SPA",
+        "oferente_corto": "A&D ELECTRICIDAD SPA",
+        "ofertado": 9460000,
+        "ajustado": 9460000,
+        "puntaje": 0,
+        "posicion_por_precio": 4,
+        "posicion_ajustado": 4,
+        "posicion": 4,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "ofertado": 10045000,
+        "ajustado": 10045000,
+        "puntaje": 0,
+        "posicion_por_precio": 5,
+        "posicion_ajustado": 5,
+        "posicion": 5,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "A&D ELECTRICIDAD SPA",
+        "oferente_corto": "A&D ELECTRICIDAD SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "ACCIÓN ELÉCTRICA SPA",
+        "oferente_corto": "ACCIÓN ELÉCTRICA SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "C & M INGENIERIA ELECTRICA SPA",
+        "oferente_corto": "C & M INGENIERIA ELECTRICA SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Empresa individual 2",
+        "oferente_corto": "Empresa individual 2",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

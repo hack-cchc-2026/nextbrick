@@ -1,0 +1,428 @@
+{
+  "id_licitacion": "2427-49-LE25",
+  "fecha_prueba": "2026-12-19T12:43:22",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.05,
+    "agregadas": 48,
+    "actualizadas": 0,
+    "dudosas": 0
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.02,
+    "id_local": "adquisicion-materiales-de-construccion-real-2427-81b5a3",
+    "partidas": 48,
+    "partidas_dudosas": 0,
+    "lineas_itemizado": 48
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-4med-spa.xlsx",
+      "oferente": "4MED SPA",
+      "http": 200,
+      "segundos": 0.09,
+      "lineas_en_archivo": 48,
+      "total_en_archivo": 21762950.0,
+      "partidas_leidas": 48,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-2-comercial-cartagena-spa.csv",
+      "oferente": "COMERCIAL CARTAGENA SPA",
+      "http": 200,
+      "segundos": 0.1,
+      "lineas_en_archivo": 48,
+      "total_en_archivo": 23432054.0,
+      "partidas_leidas": 48,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-3-comercializadora-servicios-l.xlsx",
+      "oferente": "COMERCIALIZADORA SERVICIOS LYG SPA",
+      "http": 200,
+      "segundos": 0.24,
+      "lineas_en_archivo": 41,
+      "total_en_archivo": 33711500.0,
+      "partidas_leidas": 41,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 7
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L26-007",
+          "oferente": "COMERCIALIZADORA SERVICIOS LYG SPA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L26-008",
+          "oferente": "COMERCIALIZADORA SERVICIOS LYG SPA",
+          "referencia": 15,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L26-020",
+          "oferente": "COMERCIALIZADORA SERVICIOS LYG SPA",
+          "referencia": 25,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L26-032",
+          "oferente": "COMERCIALIZADORA SERVICIOS LYG SPA",
+          "referencia": 3,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L26-033",
+          "oferente": "COMERCIALIZADORA SERVICIOS LYG SPA",
+          "referencia": 3,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L26-034",
+          "oferente": "COMERCIALIZADORA SERVICIOS LYG SPA",
+          "referencia": 3,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L26-035",
+          "oferente": "COMERCIALIZADORA SERVICIOS LYG SPA",
+          "referencia": 15,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-4-em-co-spa.csv",
+      "oferente": "EM-CO SPA",
+      "http": 200,
+      "segundos": 0.32,
+      "lineas_en_archivo": 48,
+      "total_en_archivo": 24599870.0,
+      "partidas_leidas": 48,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-5-inversiones-sur-limitada.xlsx",
+      "oferente": "INVERSIONES SUR LIMITADA",
+      "http": 200,
+      "segundos": 0.49,
+      "lineas_en_archivo": 48,
+      "total_en_archivo": 24804928.0,
+      "partidas_leidas": 48,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    }
+  ],
+  "ofertas_subidas": "5 de 7",
+  "hallazgos": {
+    "total": 8,
+    "por_tipo": {
+      "iva_o_moneda": 1,
+      "omision": 7
+    },
+    "por_oferente": {
+      "EM-CO SPA": {
+        "iva_o_moneda": 1
+      },
+      "COMERCIALIZADORA SERVICIOS LYG SPA": {
+        "omision": 7
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "iva_o_moneda",
+        "oferente": "EM-CO SPA",
+        "valor": 24599870,
+        "referencia": 20672160,
+        "delta_pct": 18.0,
+        "unidad": "CLP",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L26-007",
+        "oferente": "COMERCIALIZADORA SERVICIOS LYG SPA",
+        "referencia": 2,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L26-008",
+        "oferente": "COMERCIALIZADORA SERVICIOS LYG SPA",
+        "referencia": 15,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L26-020",
+        "oferente": "COMERCIALIZADORA SERVICIOS LYG SPA",
+        "referencia": 25,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L26-032",
+        "oferente": "COMERCIALIZADORA SERVICIOS LYG SPA",
+        "referencia": 3,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L26-033",
+        "oferente": "COMERCIALIZADORA SERVICIOS LYG SPA",
+        "referencia": 3,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L26-034",
+        "oferente": "COMERCIALIZADORA SERVICIOS LYG SPA",
+        "referencia": 3,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L26-035",
+        "oferente": "COMERCIALIZADORA SERVICIOS LYG SPA",
+        "referencia": 15,
+        "unidad": "UN",
+        "fila": null
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "4MED SPA",
+        "oferente_corto": "4MED SPA",
+        "ofertado": 21762950,
+        "ajustado": 21762950,
+        "puntaje": 100,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "COMERCIAL CARTAGENA SPA",
+        "oferente_corto": "COMERCIAL CARTAGENA SPA",
+        "ofertado": 23432054,
+        "ajustado": 23432054,
+        "puntaje": 77,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 77.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 77.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "EM-CO SPA",
+        "oferente_corto": "EM-CO SPA",
+        "ofertado": 24599870,
+        "ajustado": 24599870,
+        "puntaje": 61,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 60.9,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 60.9,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "INVERSIONES SUR LIMITADA",
+        "oferente_corto": "INVERSIONES SUR LIMITADA",
+        "ofertado": 24804928,
+        "ajustado": 24804928,
+        "puntaje": 58,
+        "posicion_por_precio": 4,
+        "posicion_ajustado": 4,
+        "posicion": 4,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 58.1,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 58.1,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "COMERCIALIZADORA SERVICIOS LYG SPA",
+        "oferente_corto": "COMERCIALIZADORA SERVICIOS LYG SPA",
+        "ofertado": 33711500,
+        "ajustado": 34846740,
+        "puntaje": 0,
+        "posicion_por_precio": 5,
+        "posicion_ajustado": 5,
+        "posicion": 5,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "4MED SPA",
+        "oferente_corto": "4MED SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "COMERCIAL CARTAGENA SPA",
+        "oferente_corto": "COMERCIAL CARTAGENA SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "COMERCIALIZADORA SERVICIOS LYG SPA",
+        "oferente_corto": "COMERCIALIZADORA SERVICIOS LYG SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "EM-CO SPA",
+        "oferente_corto": "EM-CO SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "INVERSIONES SUR LIMITADA",
+        "oferente_corto": "INVERSIONES SUR LIMITADA",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

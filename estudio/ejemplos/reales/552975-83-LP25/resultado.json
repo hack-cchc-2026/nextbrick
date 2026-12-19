@@ -1,0 +1,571 @@
+{
+  "id_licitacion": "552975-83-LP25",
+  "fecha_prueba": "2026-12-19T13:23:43",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.04,
+    "agregadas": 8,
+    "actualizadas": 0,
+    "dudosas": 2
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.06,
+    "id_local": "ejecucion-de-obras-verano-2026-real-552975-83-lp-370ed9",
+    "partidas": 8,
+    "partidas_dudosas": 2,
+    "lineas_itemizado": 10
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-21k-corp-spa.xlsx",
+      "oferente": "21K CORP SPA",
+      "http": 200,
+      "segundos": 0.11,
+      "lineas_en_archivo": 2,
+      "total_en_archivo": 14084875.0,
+      "partidas_leidas": 2,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 6
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L18-002",
+          "oferente": "21K CORP SPA",
+          "referencia": 1,
+          "unidad": "GL",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L18-003",
+          "oferente": "21K CORP SPA",
+          "referencia": 1,
+          "unidad": "GL",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L18-005",
+          "oferente": "21K CORP SPA",
+          "referencia": 1,
+          "unidad": "GL",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L18-006",
+          "oferente": "21K CORP SPA",
+          "referencia": 1,
+          "unidad": "GL",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L18-008",
+          "oferente": "21K CORP SPA",
+          "referencia": 1,
+          "unidad": "GL",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L18-009",
+          "oferente": "21K CORP SPA",
+          "referencia": 1,
+          "unidad": "GL",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-2-az-spa.csv",
+      "oferente": "AZ SPA",
+      "http": 200,
+      "segundos": 0.14,
+      "lineas_en_archivo": 10,
+      "total_en_archivo": 103796794.0,
+      "partidas_leidas": 10,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 2
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "AZ SPA",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "LÍNEA N°4 LICEO ARTURO ALESSANDRI MALLA PELOTERA PERIMETRAL PATIO. CAMBIO URINARIO BAÑO VARONES. AIRE ACONDICIONADO EN COMEDOR DE FUNCIONARIOS.",
+          "fila": 6
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "AZ SPA",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "LÍNEA N°7 LICEO JUAN PABLO DUARTE REPARACIÓN CIELO SALAS DE CLASES 3° PISO (9 SALAS + OFICINA). CAMBIO DE 16 PUERTAS SALAS DE CLASES.",
+          "fila": 9
+        }
+      ]
+    },
+    {
+      "archivo": "cot-3-empresa-individual-1.xlsx",
+      "oferente": "Empresa individual 1",
+      "http": 200,
+      "segundos": 0.15,
+      "lineas_en_archivo": 10,
+      "total_en_archivo": 89220013.0,
+      "partidas_leidas": 10,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 2
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "LÍNEA N°4 LICEO ARTURO ALESSANDRI MALLA PELOTERA PERIMETRAL PATIO. CAMBIO URINARIO BAÑO VARONES. AIRE ACONDICIONADO EN COMEDOR DE FUNCIONARIOS.",
+          "fila": 11
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "LÍNEA N°7 LICEO JUAN PABLO DUARTE REPARACIÓN CIELO SALAS DE CLASES 3° PISO (9 SALAS + OFICINA). CAMBIO DE 16 PUERTAS SALAS DE CLASES.",
+          "fila": 14
+        }
+      ]
+    },
+    {
+      "archivo": "cot-4-ingenieria-y-construccion-al.csv",
+      "oferente": "INGENIERIA Y CONSTRUCCION ALC SPA",
+      "http": 200,
+      "segundos": 0.16,
+      "lineas_en_archivo": 10,
+      "total_en_archivo": 92709018.0,
+      "partidas_leidas": 10,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 2
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "INGENIERIA Y CONSTRUCCION ALC SPA",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "LÍNEA N°4 LICEO ARTURO ALESSANDRI MALLA PELOTERA PERIMETRAL PATIO. CAMBIO URINARIO BAÑO VARONES. AIRE ACONDICIONADO EN COMEDOR DE FUNCIONARIOS.",
+          "fila": 6
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "INGENIERIA Y CONSTRUCCION ALC SPA",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "LÍNEA N°7 LICEO JUAN PABLO DUARTE REPARACIÓN CIELO SALAS DE CLASES 3° PISO (9 SALAS + OFICINA). CAMBIO DE 16 PUERTAS SALAS DE CLASES.",
+          "fila": 9
+        }
+      ]
+    },
+    {
+      "archivo": "cot-5-oferente-persona-natural-1.xlsx",
+      "oferente": "Oferente persona natural 1",
+      "http": 200,
+      "segundos": 0.17,
+      "lineas_en_archivo": 10,
+      "total_en_archivo": 45739590.0,
+      "partidas_leidas": 10,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 2
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 1",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "LÍNEA N°4 LICEO ARTURO ALESSANDRI MALLA PELOTERA PERIMETRAL PATIO. CAMBIO URINARIO BAÑO VARONES. AIRE ACONDICIONADO EN COMEDOR DE FUNCIONARIOS.",
+          "fila": 11
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 1",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "LÍNEA N°7 LICEO JUAN PABLO DUARTE REPARACIÓN CIELO SALAS DE CLASES 3° PISO (9 SALAS + OFICINA). CAMBIO DE 16 PUERTAS SALAS DE CLASES.",
+          "fila": 14
+        }
+      ]
+    }
+  ],
+  "ofertas_subidas": "5 de 8",
+  "hallazgos": {
+    "total": 16,
+    "por_tipo": {
+      "codigo_dudoso": 10,
+      "omision": 6
+    },
+    "por_oferente": {
+      "AZ SPA": {
+        "codigo_dudoso": 2
+      },
+      "Empresa individual 1": {
+        "codigo_dudoso": 2
+      },
+      "INGENIERIA Y CONSTRUCCION ALC SPA": {
+        "codigo_dudoso": 2
+      },
+      "Oferente persona natural 1": {
+        "codigo_dudoso": 2
+      },
+      "21K CORP SPA": {
+        "omision": 6
+      },
+      "Itemizado del estudio": {
+        "codigo_dudoso": 2
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "AZ SPA",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "LÍNEA N°4 LICEO ARTURO ALESSANDRI MALLA PELOTERA PERIMETRAL PATIO. CAMBIO URINARIO BAÑO VARONES. AIRE ACONDICIONADO EN COMEDOR DE FUNCIONARIOS.",
+        "fila": 6
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "AZ SPA",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "LÍNEA N°7 LICEO JUAN PABLO DUARTE REPARACIÓN CIELO SALAS DE CLASES 3° PISO (9 SALAS + OFICINA). CAMBIO DE 16 PUERTAS SALAS DE CLASES.",
+        "fila": 9
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "LÍNEA N°4 LICEO ARTURO ALESSANDRI MALLA PELOTERA PERIMETRAL PATIO. CAMBIO URINARIO BAÑO VARONES. AIRE ACONDICIONADO EN COMEDOR DE FUNCIONARIOS.",
+        "fila": 11
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "LÍNEA N°7 LICEO JUAN PABLO DUARTE REPARACIÓN CIELO SALAS DE CLASES 3° PISO (9 SALAS + OFICINA). CAMBIO DE 16 PUERTAS SALAS DE CLASES.",
+        "fila": 14
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "INGENIERIA Y CONSTRUCCION ALC SPA",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "LÍNEA N°4 LICEO ARTURO ALESSANDRI MALLA PELOTERA PERIMETRAL PATIO. CAMBIO URINARIO BAÑO VARONES. AIRE ACONDICIONADO EN COMEDOR DE FUNCIONARIOS.",
+        "fila": 6
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "INGENIERIA Y CONSTRUCCION ALC SPA",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "LÍNEA N°7 LICEO JUAN PABLO DUARTE REPARACIÓN CIELO SALAS DE CLASES 3° PISO (9 SALAS + OFICINA). CAMBIO DE 16 PUERTAS SALAS DE CLASES.",
+        "fila": 9
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 1",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "LÍNEA N°4 LICEO ARTURO ALESSANDRI MALLA PELOTERA PERIMETRAL PATIO. CAMBIO URINARIO BAÑO VARONES. AIRE ACONDICIONADO EN COMEDOR DE FUNCIONARIOS.",
+        "fila": 11
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 1",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "LÍNEA N°7 LICEO JUAN PABLO DUARTE REPARACIÓN CIELO SALAS DE CLASES 3° PISO (9 SALAS + OFICINA). CAMBIO DE 16 PUERTAS SALAS DE CLASES.",
+        "fila": 14
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L18-002",
+        "oferente": "21K CORP SPA",
+        "referencia": 1,
+        "unidad": "GL",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L18-003",
+        "oferente": "21K CORP SPA",
+        "referencia": 1,
+        "unidad": "GL",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L18-005",
+        "oferente": "21K CORP SPA",
+        "referencia": 1,
+        "unidad": "GL",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L18-006",
+        "oferente": "21K CORP SPA",
+        "referencia": 1,
+        "unidad": "GL",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L18-008",
+        "oferente": "21K CORP SPA",
+        "referencia": 1,
+        "unidad": "GL",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L18-009",
+        "oferente": "21K CORP SPA",
+        "referencia": 1,
+        "unidad": "GL",
+        "fila": null
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "LÍNEA N°4 LICEO ARTURO ALESSANDRI MALLA PELOTERA PERIMETRAL PATIO. CAMBIO URINARIO BAÑO VARONES. AIRE ACONDICIONADO EN COMEDOR DE FUNCIONARIOS.",
+        "fila": 6
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "LÍNEA N°7 LICEO JUAN PABLO DUARTE REPARACIÓN CIELO SALAS DE CLASES 3° PISO (9 SALAS + OFICINA). CAMBIO DE 16 PUERTAS SALAS DE CLASES.",
+        "fila": 9
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "21K CORP SPA",
+        "oferente_corto": "21K CORP SPA",
+        "ofertado": 14084875,
+        "ajustado": 14084875,
+        "puntaje": 100,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "Oferente persona natural 1",
+        "oferente_corto": "Oferente persona natural 1",
+        "ofertado": 45739590,
+        "ajustado": 45739590,
+        "puntaje": 0,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "ofertado": 89220013,
+        "ajustado": 89220013,
+        "puntaje": 0,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "INGENIERIA Y CONSTRUCCION ALC SPA",
+        "oferente_corto": "INGENIERIA Y CONSTRUCCION ALC SPA",
+        "ofertado": 92709018,
+        "ajustado": 92709018,
+        "puntaje": 0,
+        "posicion_por_precio": 4,
+        "posicion_ajustado": 4,
+        "posicion": 4,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "AZ SPA",
+        "oferente_corto": "AZ SPA",
+        "ofertado": 103796794,
+        "ajustado": 103796794,
+        "puntaje": 0,
+        "posicion_por_precio": 5,
+        "posicion_ajustado": 5,
+        "posicion": 5,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "21K CORP SPA",
+        "oferente_corto": "21K CORP SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "AZ SPA",
+        "oferente_corto": "AZ SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "INGENIERIA Y CONSTRUCCION ALC SPA",
+        "oferente_corto": "INGENIERIA Y CONSTRUCCION ALC SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Oferente persona natural 1",
+        "oferente_corto": "Oferente persona natural 1",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "id_licitacion": "1237849-9-LR25",
+  "nombre": "CONSTRUCCIÓN Y HABILITACIÓN DE CENTROS COMUNITARIO",
+  "organismo": "CORPORACION MUNICIPAL DE FOMENTO AL DESARROLLO COMUNAL Y PRODUCTIVO DE LA FLORIDA",
+  "unidad_compra": "CORPORACION MUNICIPAL DE FOMENTO AL DESARROLLO COMUNAL Y PRODUCTIVO DE LA FLORIDA",
+  "comuna": "La Florida",
+  "region": "Región Metropolitana de Santiago",
+  "region_codigo": "13",
+  "tipo": "LR",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2025-07-30",
+  "fecha_cierre": "2025-09-01",
+  "fecha_adjudicacion": "2025-09-10",
+  "monto_estimado_total": 835016175.0,
+  "monto_estimado_visible": false,
+  "numero_oferentes_declarado": "4",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=1237849-9-LR25",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2025-7.zip",
+  "archivo_mensual": "lic_2025-7.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "obra-civil",
+  "numero_en_kit": 42,
+  "lineas": 6,
+  "ofertas": [
+    {
+      "archivo": "cot-1-cvc-aplicaciones-tecnologica.xlsx",
+      "oferente": "CVC APLICACIONES TECNOLÓGICAS S.A.",
+      "rut": "76.142.619-2",
+      "anonimizado": false,
+      "fecha_envio": "2025-08-30",
+      "nombre_oferta": "Servicio de Construcción instalación y habilitación de seis centros comunitarios para la comuna de La Florida",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 6,
+      "lineas_licitacion": 6,
+      "total_ofertado": 700800000.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ]
+    },
+    {
+      "archivo": "cot-2-landspace-spa.csv",
+      "oferente": "LANDSPACE SPA",
+      "rut": "76.347.859-9",
+      "anonimizado": false,
+      "fecha_envio": "2025-09-01",
+      "nombre_oferta": "Propuesta comercial",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 6,
+      "lineas_licitacion": 6,
+      "total_ofertado": 676576008.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-3-lexa-maestranza-spa.xlsx",
+      "oferente": "LEXA MAESTRANZA SPA",
+      "rut": "77.024.268-1",
+      "anonimizado": false,
+      "fecha_envio": "2025-09-01",
+      "nombre_oferta": "CONSTRUCCIÓN Y HABILITACIÓN DE CENTROS COMUNITARIO",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 6,
+      "lineas_licitacion": 6,
+      "total_ofertado": 701694265.2,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-4-simati-ingenieria-y-construc.csv",
+      "oferente": "SIMATI INGENIERÍA Y CONSTRUCCIÓN SPA",
+      "rut": "77.822.818-1",
+      "anonimizado": false,
+      "fecha_envio": "2025-08-31",
+      "nombre_oferta": "CONSTRUCCIÓN Y HABILITACIÓN DE CENTROS COMUNITARIO",
+      "estado_oferta": "Rechazada",
+      "lineas_ofertadas": 6,
+      "lineas_licitacion": 6,
+      "total_ofertado": 690000000.0,
+      "lineas_adjudicadas": []
+    }
+  ],
+  "adjudicados": [
+    "CVC APLICACIONES TECNOLÓGICAS S.A."
+  ],
+  "oferentes_anonimizados": 0
+}

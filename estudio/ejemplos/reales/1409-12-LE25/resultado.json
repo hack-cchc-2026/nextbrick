@@ -1,0 +1,293 @@
+{
+  "id_licitacion": "1409-12-LE25",
+  "fecha_prueba": "2026-12-19T12:25:05",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.02,
+    "agregadas": 30,
+    "actualizadas": 0,
+    "dudosas": 0
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.01,
+    "id_local": "servicio-mejoramientos-varios-aeropuerto-el-tepu-dff714",
+    "partidas": 30,
+    "partidas_dudosas": 0,
+    "lineas_itemizado": 30
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-construcciones-benmarti-spa.xlsx",
+      "oferente": "CONSTRUCCIONES BENMARTI SPA",
+      "http": 200,
+      "segundos": 0.05,
+      "lineas_en_archivo": 30,
+      "total_en_archivo": 416015000.0,
+      "partidas_leidas": 30,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-2-constructora-c-vigal-spa.csv",
+      "oferente": "CONSTRUCTORA C.VIGAL SPA",
+      "http": 200,
+      "segundos": 0.05,
+      "lineas_en_archivo": 30,
+      "total_en_archivo": 41244724.0,
+      "partidas_leidas": 30,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-3-constructora-e-inmobiliaria-.xlsx",
+      "oferente": "CONSTRUCTORA E INMOBILIARIA EGC SPA",
+      "http": 200,
+      "segundos": 0.07,
+      "lineas_en_archivo": 30,
+      "total_en_archivo": 40890000.0,
+      "partidas_leidas": 30,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-4-empresa-individual-1.csv",
+      "oferente": "Empresa individual 1",
+      "http": 200,
+      "segundos": 0.07,
+      "lineas_en_archivo": 30,
+      "total_en_archivo": 40032500.0,
+      "partidas_leidas": 30,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-5-soluciones-origen-austral-sp.xlsx",
+      "oferente": "SOLUCIONES ORIGEN AUSTRAL SPA",
+      "http": 200,
+      "segundos": 0.12,
+      "lineas_en_archivo": 30,
+      "total_en_archivo": 40200750.0,
+      "partidas_leidas": 30,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    }
+  ],
+  "ofertas_subidas": "5 de 5",
+  "hallazgos": {
+    "total": 0,
+    "por_tipo": {},
+    "por_oferente": {},
+    "detalle": []
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "ofertado": 40032500,
+        "ajustado": 40032500,
+        "puntaje": 100,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "SOLUCIONES ORIGEN AUSTRAL SPA",
+        "oferente_corto": "SOLUCIONES ORIGEN AUSTRAL SPA",
+        "ofertado": 40200750,
+        "ajustado": 40200750,
+        "puntaje": 99,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 98.7,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 98.7,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "CONSTRUCTORA E INMOBILIARIA EGC SPA",
+        "oferente_corto": "CONSTRUCTORA E INMOBILIARIA EGC SPA",
+        "ofertado": 40890000,
+        "ajustado": 40890000,
+        "puntaje": 94,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 93.6,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 93.6,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "CONSTRUCTORA C.VIGAL SPA",
+        "oferente_corto": "CONSTRUCTORA C.VIGAL SPA",
+        "ofertado": 41244724,
+        "ajustado": 41244724,
+        "puntaje": 91,
+        "posicion_por_precio": 4,
+        "posicion_ajustado": 4,
+        "posicion": 4,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 90.9,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 90.9,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "CONSTRUCCIONES BENMARTI SPA",
+        "oferente_corto": "CONSTRUCCIONES BENMARTI SPA",
+        "ofertado": 416015000,
+        "ajustado": 416015000,
+        "puntaje": 0,
+        "posicion_por_precio": 5,
+        "posicion_ajustado": 5,
+        "posicion": 5,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "CONSTRUCCIONES BENMARTI SPA",
+        "oferente_corto": "CONSTRUCCIONES BENMARTI SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "CONSTRUCTORA C.VIGAL SPA",
+        "oferente_corto": "CONSTRUCTORA C.VIGAL SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "CONSTRUCTORA E INMOBILIARIA EGC SPA",
+        "oferente_corto": "CONSTRUCTORA E INMOBILIARIA EGC SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "SOLUCIONES ORIGEN AUSTRAL SPA",
+        "oferente_corto": "SOLUCIONES ORIGEN AUSTRAL SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}
