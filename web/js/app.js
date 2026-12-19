@@ -1144,7 +1144,10 @@ function escenaCarga() {
   vivir();
 }
 
+/* Cady no tiene pasos en la API del estudio (los 07 a 10 son de /api/cad): su estado sale de la adjudicación.
+   Adjudicada, ya puede trabajar y llega con los demás; sin adjudicar, espera. */
 function estadoDe(c, pasos) {
+  if (c.id === 'cady') return S.adj ? 'listo' : 'espera';
   const es = c.pasos.map(p => pasos[p] || 'pendiente');
   if (es.every(e => e === 'listo')) return 'listo';
   if (es.some(e => e !== 'pendiente')) return 'trabaja';
@@ -1385,6 +1388,7 @@ async function adjudicar(oferente) {
     return;
   }
   S.adj = r?.oferente || oferente;
+  if (S.estados.cady !== 'trabaja') S.estados.cady = 'listo';   // con la adjudicación, Cady deja de esperar en el muelle
   alDia();
   await ir('dell');
   E.querySelector('.resp')?.scrollIntoView?.({ block: 'center' });   // el resultado y el paso siguiente quedan al final de una escena larga
