@@ -1,5 +1,5 @@
 {
- "nota": "Resultados reales documentados (aprobado, rechazado, recepcionado) frente a lo que dice el motor. «comparacion»: misma_regla = el motor evalúa la regla que decidió el caso; otra_regla = el caso se decidió con otra regla (otro plan o régimen); no_evalua = el motor no modela esa regla; sin_edificio_comparable = no sabemos qué se construyó, así que el veredicto de la VIT no se puede comparar con el resultado. Ningún caso dice que el motor «reproduce» un resultado si no evalúa la misma regla con datos comparables. Los veredictos del motor son con el catálogo de este repo (VIT de referencia: Pequeño Condominio 3 pisos de Baumax; y la casa de 1 piso de Promet) y un test los vuelve a calcular.",
+ "nota": "Resultados reales documentados (aprobado, rechazado, recepcionado) frente a lo que dice el motor. «comparacion»: misma_regla = el motor evalúa la regla que decidió el caso; otra_regla = el caso se decidió con otra regla (otro plan o régimen); no_evalua = el motor no modela esa regla; sin_edificio_comparable = no sabemos qué se construyó, así que el veredicto de la VIT no se puede comparar con el resultado. Ningún caso dice que el motor «reproduce» un resultado si no evalúa la misma regla con datos comparables. Los veredictos del motor son con el catálogo de este repo (VIT de referencia: Pequeño Condominio 3 pisos de Baumax; y la casa de 1 piso de Promet) y un test los vuelve a calcular. «regla_que_decidio» = artículo y URL de la fuente primaria de la regla que decidió el caso, o null con «por_que_sin_regla». «coincide» = true si el motor da la misma respuesta con la misma regla, false si da otra, \"no_comparable\" si no hay una respuesta del motor sobre lo mismo; «por_que» lo dice en una frase. Los textos legales citados están en datawarehouse/notes/2026-12-19-reglas-casos-reales.md.",
  "fecha": "2026-12-19",
  "fuente_general": "Equipo de datos de NextBrick (PREDIOS-Y-CASOS, 19-12-2026), cotejado aquí contra geoide.minvu.cl y las resoluciones citadas.",
  "casos": [
@@ -24,7 +24,16 @@
    "por_que_sin_poligono": "El polígono del predio (rol 3046-009) viene del SIT municipal de Lo Barnechea, sin licencia declarada: se decidió no subirlo. El rol lo cruzó el equipo de datos; no aparece en la resolución.",
    "comparacion": "no_evalua",
    "motor": null,
-   "explicacion": "El motor no reproduce este rechazo: no modela el tope DFL 2 del art. 6.1.8 (oguc.json solo trae su texto, marcado como no resuelto). Con una VIT de 5 pisos (Edificio 5 pisos de Baumax, 13,62 m) en ese predio, el motor revisaría la altura del plan regulador de hoy, no los 4 pisos del DFL 2, ni el plan anterior con que evaluó la DOM. Para reproducirlo haría falta un chequeo DFL 2 (4 pisos y 14 m) que solo se active si el proyecto se acoge al DFL 2."
+   "explicacion": "El motor no reproduce este rechazo: no modela el tope DFL 2 del art. 6.1.8 (oguc.json solo trae su texto, marcado como no resuelto). Con una VIT de 5 pisos (Edificio 5 pisos de Baumax, 13,62 m) en ese predio, el motor revisaría la altura del plan regulador de hoy, no los 4 pisos del DFL 2, ni el plan anterior con que evaluó la DOM. Para reproducirlo haría falta un chequeo DFL 2 (4 pisos y 14 m) que solo se active si el proyecto se acoge al DFL 2.",
+   "regla_que_decidio": {
+    "articulo": "OGUC art. 6.1.8: condición para acogerse al beneficio de los conjuntos de viviendas económicas, «No sobrepasar los cuatro pisos, con una altura máxima de edificación de 14 m».",
+    "url": "https://www.minvu.gob.cl/wp-content/uploads/2019/05/OGUC-Octubre-2026-D.S.-N%C2%B068-D.O.-02-10-2026_JCB_RLP-22-10-26.pdf",
+    "url_caso": "https://www.minvu.gob.cl/wp-content/uploads/2025/05/Resolucion_Reclamacion_Lo-Barnechea_Mayo_2026_603.pdf",
+    "verificado": true,
+    "nota": "Texto del artículo leído en la OGUC de MINVU (oct. 2026, págs. 493-494 del PDF). La Res. Ex. 603 (págs. 3-4) dice que el proyecto pidió acogerse al art. 6.1.8 y que la DOM vio 5 pisos y más de 14 m; también rechazó por otros motivos (estacionamientos de bicicletas, art. 70 LGUC, datos del predio)."
+   },
+   "coincide": "no_comparable",
+   "por_que": "El motor no tiene el chequeo del art. 6.1.8 y no se corrió sobre este proyecto, así que no hay respuesta del motor que comparar con el rechazo."
   },
   {
    "id": "el-quisco-c2-zav",
@@ -55,7 +64,15 @@
     "vivienda_permitida": false,
     "fuente": "geoide.minvu.cl IPT/PRC_Valparaíso/MapServer/56 · interpretación de los planos oficiales · Decreto N° 1688 · D.O. 22/05/2025"
    },
-   "explicacion": "El motor evalúa la misma regla: en el punto, el plan regulador cacheado de geoide da la zona ZAV, con vivienda permitida = False; un lote dibujado ahí daría «no cumple» en el uso de suelo. No se probó con el predio real (no lo tenemos), así que es la misma regla sobre la misma zona, no el mismo expediente."
+   "explicacion": "El motor evalúa la misma regla: en el punto, el plan regulador cacheado de geoide da la zona ZAV, con vivienda permitida = False; un lote dibujado ahí daría «no cumple» en el uso de suelo. No se probó con el predio real (no lo tenemos), así que es la misma regla sobre la misma zona, no el mismo expediente.",
+   "regla_que_decidio": {
+    "articulo": "Uso de suelo del Plan Regulador Comunal de El Quisco: la zona ZAV (área verde), vigente desde mayo de 2025.",
+    "url": "https://www.minvu.gob.cl/wp-content/uploads/2025/05/Res.-Ex.-3274-de-23.10.2025.pdf",
+    "verificado": true,
+    "nota": "Leída el 19-12-2026: el considerando 1 de la Res. Ex. 3274 dice que la DOM rechazó porque la propiedad «se emplaza en un Área Verde (ZAV) establecida por el Plan Regulador Comuna de El Quisco». La SEREMI declaró inadmisible la reclamación, sin pronunciarse sobre el fondo."
+   },
+   "coincide": true,
+   "por_que": "En ese punto el motor lee la zona ZAV, que no admite vivienda, y daría «no cumple» en uso de suelo, que es la regla con que rechazó la DOM (probado en el punto, no con el polígono del predio)."
   },
   {
    "id": "el-quisco-c1-tsunami",
@@ -85,7 +102,16 @@
     "zona_en_el_punto": "ZCH2",
     "vivienda_permitida": true
    },
-   "explicacion": "El motor no reproduce este rechazo: en el punto la zona es ZCH2, que admite vivienda, y el motor no carga las áreas de riesgo del plan (en geoide son otra capa, la 57 de El Quisco). El equipo de datos lo había marcado como «Cady llega»: no es así hoy."
+   "explicacion": "El motor no reproduce este rechazo: en el punto la zona es ZCH2, que admite vivienda, y el motor no carga las áreas de riesgo del plan (en geoide son otra capa, la 57 de El Quisco). El equipo de datos lo había marcado como «Cady llega»: no es así hoy.",
+   "regla_que_decidio": {
+    "articulo": "OGUC art. 2.1.17: áreas de riesgo del plan regulador; el numeral 1 nombra las zonas inundables por «maremotos o tsunamis» y exige un estudio fundado aprobado para dar permiso.",
+    "url": "https://www.minvu.gob.cl/wp-content/uploads/2019/05/OGUC-Octubre-2026-D.S.-N%C2%B068-D.O.-02-10-2026_JCB_RLP-22-10-26.pdf",
+    "url_caso": "https://www.minvu.gob.cl/wp-content/uploads/2026/04/Res.-Ex.-2026.02.20.-157.pdf",
+    "verificado": false,
+    "nota": "El texto del artículo está verificado en la OGUC de MINVU (págs. 120-121 del PDF). Que la DOM rechazó por esta regla no se pudo leer: la Res. Ex. 157 publicada es un PDF escaneado sin texto. El dato es del equipo de datos."
+   },
+   "coincide": false,
+   "por_que": "El motor ve la zona ZCH2, que admite vivienda, y no carga el área de riesgo de tsunami del plan, así que no marcaría lo que, según el equipo de datos, decidió el rechazo."
   },
   {
    "id": "el-quisco-r01-recepcionado",
@@ -133,7 +159,11 @@
      }
     }
    ],
-   "explicacion": "Con recepción total (DS19). La VIT de 3 pisos no cumple la altura de la ZA4 de hoy (8 m) por 0,21 m. No sabemos la altura de los bloques construidos (114 departamentos) ni con qué plan se aprobaron; el sitio toca también la ZR1."
+   "explicacion": "Con recepción total (DS19). La VIT de 3 pisos no cumple la altura de la ZA4 de hoy (8 m) por 0,21 m. No sabemos la altura de los bloques construidos (114 departamentos) ni con qué plan se aprobaron; el sitio toca también la ZR1.",
+   "regla_que_decidio": null,
+   "por_que_sin_regla": "Es un conjunto aprobado con las normas vigentes a su ingreso (OGUC art. 1.1.3) y no sabemos con qué plan ni con qué proyecto: no hay una regla decisiva que citar.",
+   "coincide": "no_comparable",
+   "por_que": "Se recibió con las normas de su época y no sabemos qué edificio se construyó; el motor evalúa una vivienda tipo con el plan de hoy."
   },
   {
    "id": "el-quisco-r02-construido_y_recepcionado",
@@ -181,7 +211,11 @@
      }
     }
    ],
-   "explicacion": "Permiso de 1996 y recepción de 1997, con el plan de entonces. Hoy la ZR4 permite 8 m: la VIT de 3 pisos no cumple la altura. No sabemos cómo son las 172 viviendas construidas."
+   "explicacion": "Permiso de 1996 y recepción de 1997, con el plan de entonces. Hoy la ZR4 permite 8 m: la VIT de 3 pisos no cumple la altura. No sabemos cómo son las 172 viviendas construidas.",
+   "regla_que_decidio": null,
+   "por_que_sin_regla": "Es un conjunto aprobado con las normas vigentes a su ingreso (OGUC art. 1.1.3) y no sabemos con qué plan ni con qué proyecto: no hay una regla decisiva que citar.",
+   "coincide": "no_comparable",
+   "por_que": "Se recibió en 1997 con las normas de su época y no sabemos qué edificio se construyó; el motor evalúa una vivienda tipo con el plan de hoy."
   },
   {
    "id": "lo-barnechea-r01-construido_y_recepcionado",
@@ -227,7 +261,11 @@
      }
     }
    ],
-   "explicacion": "150 viviendas, con permiso y recepción bajo las normas de su época (OGUC art. 1.1.3: rige la norma vigente al ingreso). El motor aplica el plan de hoy a UNA vivienda tipo en todo el sitio: la VIT de 3 pisos da «faltan datos» con la norma general. No sabemos la tipología construida, así que no hay un edificio comparable: sirve para ver que el sitio admite vivienda hoy, no para reproducir la aprobación. En Lo Barnechea el plan (según geoide) no informa ocupación de suelo ni densidad para estas zonas: el motor dice «faltan datos» con la norma general, no «cabe»."
+   "explicacion": "150 viviendas, con permiso y recepción bajo las normas de su época (OGUC art. 1.1.3: rige la norma vigente al ingreso). El motor aplica el plan de hoy a UNA vivienda tipo en todo el sitio: la VIT de 3 pisos da «faltan datos» con la norma general. No sabemos la tipología construida, así que no hay un edificio comparable: sirve para ver que el sitio admite vivienda hoy, no para reproducir la aprobación. En Lo Barnechea el plan (según geoide) no informa ocupación de suelo ni densidad para estas zonas: el motor dice «faltan datos» con la norma general, no «cabe».",
+   "regla_que_decidio": null,
+   "por_que_sin_regla": "Es un conjunto aprobado con las normas vigentes a su ingreso (OGUC art. 1.1.3) y no sabemos con qué plan ni con qué proyecto: no hay una regla decisiva que citar.",
+   "coincide": "no_comparable",
+   "por_que": "Se recibió en 2010 con las normas de su época y no sabemos qué edificio se construyó; el motor evalúa una vivienda tipo con el plan de hoy."
   },
   {
    "id": "lo-barnechea-r02-construido_y_recepcionado",
@@ -273,7 +311,11 @@
      }
     }
    ],
-   "explicacion": "106 viviendas, con permiso y recepción bajo las normas de su época (OGUC art. 1.1.3: rige la norma vigente al ingreso). El motor aplica el plan de hoy a UNA vivienda tipo en todo el sitio: la VIT de 3 pisos da «faltan datos» con la norma general. No sabemos la tipología construida, así que no hay un edificio comparable: sirve para ver que el sitio admite vivienda hoy, no para reproducir la aprobación. En Lo Barnechea el plan (según geoide) no informa ocupación de suelo ni densidad para estas zonas: el motor dice «faltan datos» con la norma general, no «cabe»."
+   "explicacion": "106 viviendas, con permiso y recepción bajo las normas de su época (OGUC art. 1.1.3: rige la norma vigente al ingreso). El motor aplica el plan de hoy a UNA vivienda tipo en todo el sitio: la VIT de 3 pisos da «faltan datos» con la norma general. No sabemos la tipología construida, así que no hay un edificio comparable: sirve para ver que el sitio admite vivienda hoy, no para reproducir la aprobación. En Lo Barnechea el plan (según geoide) no informa ocupación de suelo ni densidad para estas zonas: el motor dice «faltan datos» con la norma general, no «cabe».",
+   "regla_que_decidio": null,
+   "por_que_sin_regla": "Es un conjunto aprobado con las normas vigentes a su ingreso (OGUC art. 1.1.3) y no sabemos con qué plan ni con qué proyecto: no hay una regla decisiva que citar.",
+   "coincide": "no_comparable",
+   "por_que": "Se recibió en 2017 con las normas de su época y no sabemos qué edificio se construyó; el motor evalúa una vivienda tipo con el plan de hoy."
   },
   {
    "id": "lo-barnechea-r03-construido_y_recepcionado",
@@ -319,7 +361,11 @@
      }
     }
    ],
-   "explicacion": "143 viviendas, con permiso y recepción bajo las normas de su época (OGUC art. 1.1.3: rige la norma vigente al ingreso). El motor aplica el plan de hoy a UNA vivienda tipo en todo el sitio: la VIT de 3 pisos da «faltan datos» con la norma general. No sabemos la tipología construida, así que no hay un edificio comparable: sirve para ver que el sitio admite vivienda hoy, no para reproducir la aprobación. En Lo Barnechea el plan (según geoide) no informa ocupación de suelo ni densidad para estas zonas: el motor dice «faltan datos» con la norma general, no «cabe»."
+   "explicacion": "143 viviendas, con permiso y recepción bajo las normas de su época (OGUC art. 1.1.3: rige la norma vigente al ingreso). El motor aplica el plan de hoy a UNA vivienda tipo en todo el sitio: la VIT de 3 pisos da «faltan datos» con la norma general. No sabemos la tipología construida, así que no hay un edificio comparable: sirve para ver que el sitio admite vivienda hoy, no para reproducir la aprobación. En Lo Barnechea el plan (según geoide) no informa ocupación de suelo ni densidad para estas zonas: el motor dice «faltan datos» con la norma general, no «cabe».",
+   "regla_que_decidio": null,
+   "por_que_sin_regla": "Es un conjunto aprobado con las normas vigentes a su ingreso (OGUC art. 1.1.3) y no sabemos con qué plan ni con qué proyecto: no hay una regla decisiva que citar.",
+   "coincide": "no_comparable",
+   "por_que": "Se recibió en 2014 con las normas de su época y no sabemos qué edificio se construyó; el motor evalúa una vivienda tipo con el plan de hoy."
   },
   {
    "id": "nueva-imperial-r01-construido_y_recepcionado",
@@ -369,7 +415,11 @@
      }
     }
    ],
-   "explicacion": "Un sitio de 388 m² con 2 viviendas (2001). La VIT de 3 pisos no cabe por la distancia a los vecinos; la casa de 1 piso cabe con complementos. Es coherente con que ahí se construyeron casas, pero no sabemos cuáles."
+   "explicacion": "Un sitio de 388 m² con 2 viviendas (2001). La VIT de 3 pisos no cabe por la distancia a los vecinos; la casa de 1 piso cabe con complementos. Es coherente con que ahí se construyeron casas, pero no sabemos cuáles.",
+   "regla_que_decidio": null,
+   "por_que_sin_regla": "Es un conjunto aprobado con las normas vigentes a su ingreso (OGUC art. 1.1.3) y no sabemos con qué plan ni con qué proyecto: no hay una regla decisiva que citar.",
+   "coincide": "no_comparable",
+   "por_que": "Se recibió en 2001 con las normas de su época y no sabemos qué edificio se construyó; el motor evalúa una vivienda tipo con el plan de hoy."
   },
   {
    "id": "nueva-imperial-r02-construido_y_recepcionado",
@@ -415,7 +465,11 @@
      }
     }
    ],
-   "explicacion": "7 viviendas, con permiso y recepción bajo las normas de su época (OGUC art. 1.1.3: rige la norma vigente al ingreso). El motor aplica el plan de hoy a UNA vivienda tipo en todo el sitio: la VIT de 3 pisos da «cabe con complementos» con la norma general. No sabemos la tipología construida, así que no hay un edificio comparable: sirve para ver que el sitio admite vivienda hoy, no para reproducir la aprobación."
+   "explicacion": "7 viviendas, con permiso y recepción bajo las normas de su época (OGUC art. 1.1.3: rige la norma vigente al ingreso). El motor aplica el plan de hoy a UNA vivienda tipo en todo el sitio: la VIT de 3 pisos da «cabe con complementos» con la norma general. No sabemos la tipología construida, así que no hay un edificio comparable: sirve para ver que el sitio admite vivienda hoy, no para reproducir la aprobación.",
+   "regla_que_decidio": null,
+   "por_que_sin_regla": "Es un conjunto aprobado con las normas vigentes a su ingreso (OGUC art. 1.1.3) y no sabemos con qué plan ni con qué proyecto: no hay una regla decisiva que citar.",
+   "coincide": "no_comparable",
+   "por_que": "Se recibió en 2001 con las normas de su época y no sabemos qué edificio se construyó; el motor evalúa una vivienda tipo con el plan de hoy."
   },
   {
    "id": "nueva-imperial-r03-construido_y_recepcionado",
@@ -461,7 +515,11 @@
      }
     }
    ],
-   "explicacion": "11 viviendas, con permiso y recepción bajo las normas de su época (OGUC art. 1.1.3: rige la norma vigente al ingreso). El motor aplica el plan de hoy a UNA vivienda tipo en todo el sitio: la VIT de 3 pisos da «cabe con complementos» con la norma general. No sabemos la tipología construida, así que no hay un edificio comparable: sirve para ver que el sitio admite vivienda hoy, no para reproducir la aprobación."
+   "explicacion": "11 viviendas, con permiso y recepción bajo las normas de su época (OGUC art. 1.1.3: rige la norma vigente al ingreso). El motor aplica el plan de hoy a UNA vivienda tipo en todo el sitio: la VIT de 3 pisos da «cabe con complementos» con la norma general. No sabemos la tipología construida, así que no hay un edificio comparable: sirve para ver que el sitio admite vivienda hoy, no para reproducir la aprobación.",
+   "regla_que_decidio": null,
+   "por_que_sin_regla": "Es un conjunto aprobado con las normas vigentes a su ingreso (OGUC art. 1.1.3) y no sabemos con qué plan ni con qué proyecto: no hay una regla decisiva que citar.",
+   "coincide": "no_comparable",
+   "por_que": "Se recibió en 2006 con las normas de su época y no sabemos qué edificio se construyó; el motor evalúa una vivienda tipo con el plan de hoy."
   },
   {
    "id": "nueva-imperial-r04-construido_y_recepcionado",
@@ -507,7 +565,11 @@
      }
     }
    ],
-   "explicacion": "14 viviendas, con permiso y recepción bajo las normas de su época (OGUC art. 1.1.3: rige la norma vigente al ingreso). El motor aplica el plan de hoy a UNA vivienda tipo en todo el sitio: la VIT de 3 pisos da «cabe con complementos» con la norma general. No sabemos la tipología construida, así que no hay un edificio comparable: sirve para ver que el sitio admite vivienda hoy, no para reproducir la aprobación."
+   "explicacion": "14 viviendas, con permiso y recepción bajo las normas de su época (OGUC art. 1.1.3: rige la norma vigente al ingreso). El motor aplica el plan de hoy a UNA vivienda tipo en todo el sitio: la VIT de 3 pisos da «cabe con complementos» con la norma general. No sabemos la tipología construida, así que no hay un edificio comparable: sirve para ver que el sitio admite vivienda hoy, no para reproducir la aprobación.",
+   "regla_que_decidio": null,
+   "por_que_sin_regla": "Es un conjunto aprobado con las normas vigentes a su ingreso (OGUC art. 1.1.3) y no sabemos con qué plan ni con qué proyecto: no hay una regla decisiva que citar.",
+   "coincide": "no_comparable",
+   "por_que": "Se recibió en 1980 con las normas de su época y no sabemos qué edificio se construyó; el motor evalúa una vivienda tipo con el plan de hoy."
   },
   {
    "id": "nueva-imperial-r05-construido_y_recepcionado",
@@ -553,7 +615,11 @@
      }
     }
    ],
-   "explicacion": "22 viviendas, con permiso y recepción bajo las normas de su época (OGUC art. 1.1.3: rige la norma vigente al ingreso). El motor aplica el plan de hoy a UNA vivienda tipo en todo el sitio: la VIT de 3 pisos da «cabe con complementos» con la norma general. No sabemos la tipología construida, así que no hay un edificio comparable: sirve para ver que el sitio admite vivienda hoy, no para reproducir la aprobación."
+   "explicacion": "22 viviendas, con permiso y recepción bajo las normas de su época (OGUC art. 1.1.3: rige la norma vigente al ingreso). El motor aplica el plan de hoy a UNA vivienda tipo en todo el sitio: la VIT de 3 pisos da «cabe con complementos» con la norma general. No sabemos la tipología construida, así que no hay un edificio comparable: sirve para ver que el sitio admite vivienda hoy, no para reproducir la aprobación.",
+   "regla_que_decidio": null,
+   "por_que_sin_regla": "Es un conjunto aprobado con las normas vigentes a su ingreso (OGUC art. 1.1.3) y no sabemos con qué plan ni con qué proyecto: no hay una regla decisiva que citar.",
+   "coincide": "no_comparable",
+   "por_que": "Se recibió en 1979 con las normas de su época y no sabemos qué edificio se construyó; el motor evalúa una vivienda tipo con el plan de hoy."
   },
   {
    "id": "puerto-varas-r01-construido_y_recepcionado",
@@ -599,7 +665,11 @@
      }
     }
    ],
-   "explicacion": "16 viviendas, con permiso y recepción bajo las normas de su época (OGUC art. 1.1.3: rige la norma vigente al ingreso). El motor aplica el plan de hoy a UNA vivienda tipo en todo el sitio: la VIT de 3 pisos da «cabe con complementos» con la norma general. No sabemos la tipología construida, así que no hay un edificio comparable: sirve para ver que el sitio admite vivienda hoy, no para reproducir la aprobación."
+   "explicacion": "16 viviendas, con permiso y recepción bajo las normas de su época (OGUC art. 1.1.3: rige la norma vigente al ingreso). El motor aplica el plan de hoy a UNA vivienda tipo en todo el sitio: la VIT de 3 pisos da «cabe con complementos» con la norma general. No sabemos la tipología construida, así que no hay un edificio comparable: sirve para ver que el sitio admite vivienda hoy, no para reproducir la aprobación.",
+   "regla_que_decidio": null,
+   "por_que_sin_regla": "Es un conjunto aprobado con las normas vigentes a su ingreso (OGUC art. 1.1.3) y no sabemos con qué plan ni con qué proyecto: no hay una regla decisiva que citar.",
+   "coincide": "no_comparable",
+   "por_que": "Se recibió en 2010 con las normas de su época y no sabemos qué edificio se construyó; el motor evalúa una vivienda tipo con el plan de hoy."
   },
   {
    "id": "puerto-varas-r02-construido_y_recepcionado",
@@ -645,7 +715,11 @@
      }
     }
    ],
-   "explicacion": "67 viviendas, con permiso y recepción bajo las normas de su época (OGUC art. 1.1.3: rige la norma vigente al ingreso). El motor aplica el plan de hoy a UNA vivienda tipo en todo el sitio: la VIT de 3 pisos da «cabe con complementos» con la norma general. No sabemos la tipología construida, así que no hay un edificio comparable: sirve para ver que el sitio admite vivienda hoy, no para reproducir la aprobación."
+   "explicacion": "67 viviendas, con permiso y recepción bajo las normas de su época (OGUC art. 1.1.3: rige la norma vigente al ingreso). El motor aplica el plan de hoy a UNA vivienda tipo en todo el sitio: la VIT de 3 pisos da «cabe con complementos» con la norma general. No sabemos la tipología construida, así que no hay un edificio comparable: sirve para ver que el sitio admite vivienda hoy, no para reproducir la aprobación.",
+   "regla_que_decidio": null,
+   "por_que_sin_regla": "Es un conjunto aprobado con las normas vigentes a su ingreso (OGUC art. 1.1.3) y no sabemos con qué plan ni con qué proyecto: no hay una regla decisiva que citar.",
+   "coincide": "no_comparable",
+   "por_que": "Se recibió en 2012 con las normas de su época y no sabemos qué edificio se construyó; el motor evalúa una vivienda tipo con el plan de hoy."
   },
   {
    "id": "puerto-varas-r03-en_ejecucion",
@@ -699,7 +773,15 @@
      }
     }
    ],
-   "explicacion": "El conjunto se aprobó como proyecto en área rural (art. 55 de la LGUC, con informe favorable), antes de que el plan regulador de 2025 pusiera el sitio en la zona ZH4, con altura máxima de 7,2 m. El motor aplica la ZH4 de hoy: la VIT de 3 pisos (8,21 m) no cumple la altura, y un edificio de 4 pisos (lo que informó el equipo de datos; no lo encontramos en el documento del SEA que revisamos) tampoco la cumpliría. No es una contradicción ni una reproducción: son reglas distintas (la de hoy frente a la del ingreso)."
+   "explicacion": "El conjunto se aprobó como proyecto en área rural (art. 55 de la LGUC, con informe favorable), antes de que el plan regulador de 2025 pusiera el sitio en la zona ZH4, con altura máxima de 7,2 m. El motor aplica la ZH4 de hoy: la VIT de 3 pisos (8,21 m) no cumple la altura, y un edificio de 4 pisos (lo que informó el equipo de datos; no lo encontramos en el documento del SEA que revisamos) tampoco la cumpliría. No es una contradicción ni una reproducción: son reglas distintas (la de hoy frente a la del ingreso).",
+   "regla_que_decidio": {
+    "articulo": "LGUC art. 55: conjuntos de viviendas sociales o de hasta 1.000 UF fuera del límite urbano, con informe favorable de la SEREMI Minvu; y OGUC art. 1.1.3: se evalúa con las normas vigentes al ingreso.",
+    "url": "https://www.minvu.gob.cl/wp-content/uploads/2020/05/Ley-General-Junio-2026-Ley-21.826-D.O.-24-06-2026_jcb-avc-21.10.2026vf.pdf",
+    "verificado": false,
+    "nota": "El texto del art. 55 (LGUC de MINVU, jun. 2026, págs. 52-53 del PDF) y del art. 1.1.3 (OGUC, pág. 41) está verificado. Que este proyecto se aprobó por el art. 55 lo dice el equipo de datos citando el SEA; no se leyó aquí el informe de la SEREMI ni el permiso."
+   },
+   "coincide": "no_comparable",
+   "por_que": "Se aprobó con otra regla (área rural, antes del plan de 2025) y su altura no está verificada; el motor aplica la ZH4 de hoy, así que su «no cabe» ni confirma ni contradice esa aprobación."
   },
   {
    "id": "puerto-varas-r04-terminado",
@@ -751,7 +833,11 @@
      }
     }
    ],
-   "explicacion": "68 viviendas, con permiso y recepción bajo las normas de su época (OGUC art. 1.1.3: rige la norma vigente al ingreso). El motor aplica el plan de hoy a UNA vivienda tipo en todo el sitio: la VIT de 3 pisos da «no cabe» con la norma general. No sabemos la tipología construida, así que no hay un edificio comparable: sirve para ver que el sitio admite vivienda hoy, no para reproducir la aprobación."
+   "explicacion": "68 viviendas, con permiso y recepción bajo las normas de su época (OGUC art. 1.1.3: rige la norma vigente al ingreso). El motor aplica el plan de hoy a UNA vivienda tipo en todo el sitio: la VIT de 3 pisos da «no cabe» con la norma general. No sabemos la tipología construida, así que no hay un edificio comparable: sirve para ver que el sitio admite vivienda hoy, no para reproducir la aprobación.",
+   "regla_que_decidio": null,
+   "por_que_sin_regla": "Es un conjunto aprobado con las normas vigentes a su ingreso (OGUC art. 1.1.3) y no sabemos con qué plan ni con qué proyecto: no hay una regla decisiva que citar.",
+   "coincide": "no_comparable",
+   "por_que": "Se terminó con las normas de su época y no sabemos qué edificio se construyó; el motor evalúa una vivienda tipo con el plan de hoy."
   }
  ]
 }
