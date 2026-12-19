@@ -2,6 +2,7 @@
    - «Tus obras» (sin parámetros): cada obra es una fila con su proceso (cotizaciones → revisión → recomendación →
      adjudicación → lote) y lo pendiente de cada integrante de la cuadrilla.
    - ?crear=1: crear una licitación desde un itemizado, o copiar una obra que ya tienes.
+   - ?correos=1: lo que llegó por correo, y asignar a una licitación lo que Uni no supo a cuál va.
    - ?obra=<id>: la ficha de la obra, con un apartado por integrante y «Sumar cotización».
    - ?obra=<id>&p=<hallazgo>: revisar un pendiente (decidir, preguntarle al oferente, corregir la moneda o el IVA).
    - ?obra=<id>&etapa=recomendacion | lote: la recomendación y adjudicación de Dell, y el lote de Cady.
@@ -19,15 +20,16 @@ import { subida } from './frases.js';
 import * as monos from './monos3d.js';
 import * as mn from './moneda.js';
 import * as cre from './crear.js';
+import * as ban from './bandeja.js';
 import { selector, conectar as conectarSelectores } from './selector.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const params = new URLSearchParams(location.search);
-const EN_INICIO = !params.has('licitacion');
 const OBRA = params.get('obra');   // ?obra=<id>: la ficha de una obra, con un apartado por integrante
 const PEND = params.get('p');
 const CREAR = params.has('crear');   // ?crear=1: crear una licitación
+const CORREOS = params.has('correos');   // ?correos=1: lo que llegó por correo
 const ETAPA = params.get('etapa');   // ?obra=<id>&etapa=recomendacion|lote: las páginas de Dell y de Cady   // ?obra=<id>&p=<hallazgo>: la página para revisar un pendiente
 const SESION = 'nb.sesion.v1';   // {nombre, empresa}: la sesión de la demo (sin contraseña), en este navegador
 
@@ -246,7 +248,11 @@ async function pintar() {
   v.querySelector('.in-res').textContent = total
     ? `${total} ${total === 1 ? 'decisión te espera' : 'decisiones te esperan'} en ${conPend} de ${todas.length} ${todas.length === 1 ? 'licitación' : 'licitaciones'}. Ordenadas por fecha de cierre.`
     : `${todas.length} ${todas.length === 1 ? 'licitación' : 'licitaciones'}, nada pendiente por ahora. Ordenadas por fecha de cierre.`;
-  if (!api.MOCK) v.querySelector('.in-crear').innerHTML = `<a class="in-no" href="${esc(urlCrear())}">＋ Crear una licitación</a>`;
+  v.querySelector('.in-crear').innerHTML = `<a class="in-no in-correos" href="${esc(urlCorreos())}">Correos</a>${api.MOCK ? '' : `<a class="in-no" href="${esc(urlCrear())}">＋ Crear una licitación</a>`}`;
+  if (!api.MOCK) api.bandeja().then(cs => {   // cuántos correos esperan que los asignes, junto al enlace
+    const n = (cs || []).filter(ban.esperando).length, a = v.querySelector('.in-correos');
+    if (n && a) a.innerHTML = `Correos <b class="in-cn" aria-label="${n} por asignar">${n}</b>`;
+  }, () => {});
   const g = v.querySelector('.in-lista');
   const indices = todas.map(indice);
   const input = v.querySelector('#inBuscar');
@@ -379,6 +385,96 @@ async function pintarCrear() {
     location.assign(urlFicha(r.id) + '#sumar');   // la ficha de la obra nueva, con «Sumar una cotización» abierto
   });
   pintarC();
+}
+
+/* ---------- lo que llegó por correo: una página con el aspecto de la ficha (?correos=1) ---------- */
+
+/* La bandeja de Uni (bandeja.js): cada correo con lo que pasó y, los que no supo a qué licitación van, «Asignar» en la
+   misma línea (la licitación y el oferente). Al asignar se procesa como una subida y queda el enlace a la obra. */
+const urlCorreos = () => `${urlInicio()}${api.MOCK ? '&' : '?'}correos=1`;
+const B = { correos: null, error: null, asignar: null, asignado: null, licitaciones: [] };
+
+async function pintarCorreos() {
+  const v = $('#inicio');
+  document.title = 'Correos · Brickies by NextBrick';
+  v.innerHTML = `<p class="fi-volver"><a href="${esc(urlInicio())}">← Tus obras</a></p>
+    <div class="in-cab"><h1 tabindex="-1" id="bT">${esc(ban.titulo(B))}</h1></div>
+    <div id="bLista" class="bj" aria-live="polite"></div>`;
+  v.querySelector('h1').focus({ preventScroll: true });
+  const caja = v.querySelector('#bLista');
+  const ctx = () => ({ licitaciones: B.licitaciones, mock: api.MOCK });
+  const pintarB = foco => {
+    v.querySelector('#bT').textContent = ban.titulo(B);
+    caja.innerHTML = ban.lista(B, ctx());
+    if (foco) (typeof foco === 'string' ? caja.querySelector(foco) : foco)?.focus();
+  };
+  const leerB = async () => {
+    Object.assign(B, { correos: null, error: null });
+    pintarB();
+    try { [B.correos, B.licitaciones] = await Promise.all([api.bandeja(), api.licitaciones().catch(() => [])]); }
+    catch (e) { B.error = e; }
+    pintarB();
+  };
+  caja.addEventListener('click', e => {
+    const b = e.target.closest('button[data-b]');
+    if (!b || b.disabled) return;
+    if (b.dataset.b === 'reintentar') return leerB();
+    if (b.dataset.b === 'asignar') {
+      const c = B.correos?.find(x => x.id === b.dataset.id);
+      if (!c || B.asignar?.estado === 'enviando') return;
+      Object.assign(B, { asignar: ban.asignar0(c, B.licitaciones), asignado: null });
+      return pintarB('#' + ban.control('licitacion'));
+    }
+    if (b.dataset.b === 'cancelar' && B.asignar?.estado === 'elige') {
+      const id = B.asignar.id;
+      B.asignar = null;
+      pintarB([...caja.querySelectorAll('[data-b=asignar]')].find(x => x.dataset.id === id));
+    }
+  });
+  caja.addEventListener('input', e => {
+    const a = B.asignar;
+    if (e.target.dataset.accion !== 'correo-oferente' || a?.estado !== 'elige') return;
+    a.oferente = e.target.value;
+    if (a.error?.campo === 'oferente') { a.error = null; caja.querySelector('#b-oferente-aviso')?.remove(); e.target.removeAttribute('aria-invalid'); }
+  });
+  caja.addEventListener('change', e => {
+    const a = B.asignar;
+    if (e.target.dataset.accion !== 'correo-licitacion' || a?.estado !== 'elige') return;
+    a.licitacion = e.target.dataset.valor;
+    if (a.error?.campo === 'licitacion') { a.error = null; pintarB('#' + ban.control('licitacion')); }
+  });
+  caja.addEventListener('submit', async e => {
+    e.preventDefault();
+    const a = B.asignar;
+    if (a?.estado !== 'elige') return;   // sin doble envío
+    a.error = ban.validar(a);
+    if (a.error) return pintarB('#' + ban.control(a.error.campo));
+    a.estado = 'enviando';
+    pintarB();
+    const antes = new Set(((await api.getHallazgos(a.licitacion).catch(() => [])) || []).map(h => h.id));
+    let r;
+    try { r = await api.asignarCorreo(a.id, a.licitacion, sub.limpio(a.oferente)); }
+    catch (err) {
+      /* Ya procesado (o ya no está): la bandeja de nuevo, y lo que pasó en su línea. */
+      if (err?.status === 409 || (err?.status === 404 && /correo/i.test(err.detalle || ''))) {
+        B.correos = await api.bandeja().catch(() => B.correos);
+        Object.assign(B, { asignar: null, asignado: { id: a.id, error: true, texto: err?.message || api.FALLO_NUESTRO, enlace: null } });
+        return pintarB('#bAsignado');
+      }
+      const campo = err?.status === 400 ? 'oferente' : err?.status === 404 ? 'licitacion' : null;
+      Object.assign(a, { estado: 'elige', error: { campo, texto: err?.message || api.FALLO_NUESTRO } });
+      return pintarB(campo ? '#' + ban.control(campo) : '#bForm [type=submit]');
+    }
+    const hs = r.estado === 'procesado' ? await api.getHallazgos(r.licitacion_id).catch(() => []) : [];
+    const nuevos = (hs || []).filter(h => !antes.has(h.id) && h.estado === 'pendiente');
+    const enlace = r.estado !== 'procesado' ? null : nuevos[0]
+      ? { href: urlPend(r.licitacion_id, nuevos[0]), texto: nuevos.length === 1 ? 'Revisarla' : 'Revisar la primera' }
+      : { href: urlFicha(r.licitacion_id), texto: 'Ver la obra' };
+    B.correos = B.correos.map(c => (c.id === r.id ? r : c));
+    Object.assign(B, { asignar: null, asignado: ban.asignado(r, B.licitaciones, nuevos.length, enlace) });
+    pintarB('#bAsignado');
+  });
+  await leerB();
 }
 
 /* ---------- «Reiniciar demo»: solo en las obras de demo (GET …/reiniciar-demo dice disponible) ---------- */
@@ -566,7 +662,7 @@ async function pintarFicha(id) {
 
 /* ---------- sumar una cotización: un formulario en la ficha ---------- */
 
-/* Los mismos campos y avisos que la escena de Uni (subir.js), dentro de la página de la obra. Al terminar, la ficha se
+/* Los campos y avisos de subir.js, dentro de la página de la obra. Al terminar, la ficha se
    vuelve a leer y arriba queda lo que encontró la cuadrilla. */
 function formularioSumar(l, v) {
   const caja = v.querySelector('#fiSumar'), btn = v.querySelector('.in-sumar');
@@ -830,7 +926,7 @@ async function registrarRv() {
 
 /* ---------- moneda e IVA a mano (iva_o_moneda): moneda.js ---------- */
 
-const hallazgoNorm = () => (R.l?.hallazgos || []).find(x => x.id === R.norm?.hid) || null;
+const hallazgoNorm = () => (R.l?.hallazgos || []).find(x => x.id === (R.norm?.hid ?? R.hid)) || null;   // sin R.norm (Cancelar): el de la página
 function pintarNormRv(foco) {
   const h = hallazgoNorm(), slot = $('#rvNorm');
   if (!h || !slot) return;
@@ -980,8 +1076,9 @@ async function pintarDell(id, { l = null, conf = null, aviso = '' } = {}) {
     : !os.length ? '<p class="rv-det">Todavía no hay ofertas que adjudicar.</p>'
     : `${n ? `<p class="aviso-pend" role="note"><b>${n === 1 ? 'Queda 1 decisión' : `Quedan ${n} decisiones`} sin revisar.</b> La recomendación puede cambiar cuando las resuelvas. <a href="${esc(urlPend(id, cola(l)[0]))}">Revisarlas primero →</a></p>` : ''}
        <form class="rc-adj" novalidate>
-         <label for="rcQuien">Oferente a adjudicar</label>
-         <select id="rcQuien">${os.map(o => `<option value="${esc(o.oferente)}"${conf ? (o.oferente === conf ? ' selected' : '') : o.posicion === 1 ? ' selected' : ''}>${esc(o.posicion)}.º · ${esc(o.oferente)}</option>`).join('')}</select>
+         <div class="campo">${selector({ id: 'rcQuien', etiqueta: 'Oferente a adjudicar', accion: 'rc-quien',
+           opciones: os.map(o => ({ valor: o.oferente, texto: `${o.posicion}.º · ${o.oferente}` })),
+           valor: conf || os.find(o => o.posicion === 1)?.oferente })}</div>
          <button type="submit" class="fm-si"${conf ? ' disabled' : ''}>Adjudicar</button>
        </form>
        ${conf ? `<div class="conf-adj" role="alertdialog" aria-labelledby="rcConfT"><p id="rcConfT"><b>¿Adjudicar a ${esc(conf)}?</b> Queda registrada${quien ? ` a nombre de ${esc(quien)}` : ''}${n ? ` con ${n === 1 ? '1 decisión pendiente' : `${n} decisiones pendientes`}` : ''}.</p>
@@ -1015,7 +1112,7 @@ async function pintarDell(id, { l = null, conf = null, aviso = '' } = {}) {
     try { sessionStorage.setItem(PRESET, b.dataset.preset); } catch { /* sigue */ }
     pintarDell(id, { l });
   }));
-  v.querySelector('.rc-adj')?.addEventListener('submit', e => { e.preventDefault(); pintarDell(id, { l, conf: v.querySelector('#rcQuien').value }); });
+  v.querySelector('.rc-adj')?.addEventListener('submit', e => { e.preventDefault(); pintarDell(id, { l, conf: v.querySelector('#rcQuien').dataset.valor }); });
   v.querySelector('[data-adj=no]')?.addEventListener('click', () => pintarDell(id, { l }));
   v.querySelector('[data-adj=si]')?.addEventListener('click', async ev => {
     ev.target.disabled = true;
@@ -1032,7 +1129,8 @@ async function pintarDell(id, { l = null, conf = null, aviso = '' } = {}) {
 /* ---------- Lote (Cady): el plano, la norma y el DXF en el aspecto nuevo ---------- */
 
 /* A la izquierda la vivienda, el régimen y los lotes ordenados por /inicio; a la derecha, el lote elegido: el veredicto,
-   el plano (planta o 3D), lo que revisó de la norma, los complementos y el DXF. El puente con AutoCAD sigue en la escena. */
+   el plano (planta o 3D), lo que revisó de la norma, los complementos y el DXF; si el puente local
+   con AutoCAD responde, también su enlace. */
 const K = { id: null, l: null, ini: null, vit: null, lote: null, regimen: 'general', vista: 'planta', r: null, error: '' };
 const uf = v => v == null ? 'sin precio' : `${Number(v).toLocaleString('es-CL', { maximumFractionDigits: 2 })} UF`;
 
@@ -1129,12 +1227,12 @@ function pintarLote() {
 
 const sesion = () => { try { return JSON.parse(localStorage.getItem(SESION)) || null; } catch { return null; } };
 
-/* La cuadrilla llega una y otra vez (mismo aspecto que la escena de carga de app.js) mientras la persona entra. */
+/* La cuadrilla llega una y otra vez mientras la persona entra. */
 function animarCuadrilla(raiz) {
   const ms = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hace = raiz.querySelector('.en-hace');
   const monos = CUADRILLA.map(c => raiz.querySelector(`[data-m="${c.id}"]`));
-  /* Los mismos personajes 3D de la escena de carga (monos3d.js); si no hay WebGL quedan los dibujos planos. */
+  /* Los personajes 3D (monos3d.js); si no hay WebGL quedan los dibujos planos. */
   const vivos3d = {};
   monos3d.preparar().then(ok => {
     if (!ok || !raiz.isConnected) return;
@@ -1244,17 +1342,14 @@ function volverAInicio() {
 
 function iniciar() {
   volverAInicio();
-  /* ?licitacion= no llega aquí: index.html lo lleva antes a la ficha (?obra=). Solo con ?vieja=1 (un escape para
-     comparar, que ningún enlace usa) se carga la vista anterior, app.js. */
-  if (!EN_INICIO) { if (params.has('vieja')) import('./app.js'); return; }
   const v = document.createElement('main');
   v.id = 'inicio';
   v.className = 'inicio';
-  v.setAttribute('aria-label', OBRA ? 'Ficha de la obra' : CREAR ? 'Crear una licitación' : 'Tus obras');
-  $('#escena').after(v);
+  v.setAttribute('aria-label', OBRA ? 'Ficha de la obra' : CREAR ? 'Crear una licitación' : CORREOS ? 'Lo que llegó por correo' : 'Tus obras');
+  $('header.top').after(v);
   escucharRevision(v);
   conectarSelectores(v, document.documentElement);
-  const mostrar = () => { document.body.classList.add('en-inicio'); chipSesion(sesion()); OBRA ? (PEND ? pintarRevision(OBRA, PEND) : ETAPA === 'recomendacion' ? pintarDell(OBRA) : ETAPA === 'lote' ? pintarCady(OBRA) : pintarFicha(OBRA)) : CREAR ? pintarCrear() : pintar(); };
+  const mostrar = () => { document.body.classList.add('en-inicio'); chipSesion(sesion()); OBRA ? (PEND ? pintarRevision(OBRA, PEND) : ETAPA === 'recomendacion' ? pintarDell(OBRA) : ETAPA === 'lote' ? pintarCady(OBRA) : pintarFicha(OBRA)) : CREAR ? pintarCrear() : CORREOS ? pintarCorreos() : pintar(); };
   const s = sesion();
   if (s?.nombre) { if (api.autor() !== s.nombre) api.fijarAutor(s.nombre); mostrar(); }
   else entrada(mostrar);

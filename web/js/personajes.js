@@ -45,7 +45,7 @@ const DIBUJO = {
     `${OJOS(40, 60, 45)}${BOCA(50, 62, '#fff')}`
 };
 
-/* pasos: qué pasos del estudio atiende (para la escena de carga).
+/* pasos: qué pasos del estudio atiende.
    tipos: qué tipos de hallazgo del paso 04 son suyos (compi y billi comparten paso). Las condiciones comerciales
    (exclusion, validez_corta, anticipo_alto, plazo_mayor) son de Compi: como sus cantidades, miden cada oferta contra lo
    que pide el estudio y no necesitan historia; Billi es la memoria de precios y Dell no presenta hallazgos (las pondera
@@ -84,10 +84,8 @@ export const CUADRILLA = [
     avisa: 'Cuando la vivienda no cabe, cuando el lote pide otro material o complemento (fundación, aislación, conexión sanitaria) o cuando algo hay que confirmarlo con la Dirección de Obras.' }
 ];
 
-export const NEUTRO = { color: '#101014', fondo: '#F2F1EC' };
-
-/* Armando no es de la cuadrilla: es el guía (js/armando.js). No decide ni tiene pendientes, así que no va en CUADRILLA
-   ni en el muelle; vive aquí para tener su color, su dibujo de respaldo y su forma 3D (monos/armando.js). */
+/* Armando no es de la cuadrilla: es el guía (js/armando.js). No decide ni tiene pendientes, así que no va en CUADRILLA;
+   vive aquí para tener su color, su dibujo de respaldo y su forma 3D (monos/armando.js). */
 export const GUIA = { id: 'armando', nombre: 'Armando', rol: 'Te muestra a los Brickies', color: '#C4502F', fondo: '#F4EFE8' };
 
 export const integrante = id => CUADRILLA.find(c => c.id === id) || (id === GUIA.id ? GUIA : undefined);

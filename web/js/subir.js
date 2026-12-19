@@ -1,5 +1,5 @@
-/* Sumar una cotización desde la web (paso 01): lo que dice Uni, como HTML. Funciones puras: el estado vive en app.js
-   (S.subir). El <input type="file"> queda oculto a la vista pero enfocable; lo que se ve es la zona para soltar,
+/* Sumar una cotización desde la web (paso 01): lo que dice Uni, como HTML. Funciones puras: el estado vive en inicio.js
+   (la ficha, #sumar). El <input type="file"> queda oculto a la vista pero enfocable; lo que se ve es la zona para soltar,
    que es su <label>. Todo dato pasa por esc(). */
 
 import { esc, peso, subida } from './frases.js';
@@ -77,7 +77,7 @@ export function zona(f, t = COTIZACION, invalido = '') {
         : `<b><span class="solo-mouse">Suelta aquí el archivo o haz clic para elegirlo</span><span class="solo-dedo">Toca aquí para elegir el archivo</span></b><small>${t.formatos}, hasta ${MAX_MB} MB</small>`}</label></div>`;
 }
 
-/* Lo de adentro del formulario: se vuelve a pintar solo, sin repetir la entrada de la escena. */
+/* Lo de adentro del formulario: se vuelve a pintar solo, sin repetir la entrada. */
 export function campos(s) {
   return `<div class="campo"><label class="campo-e" for="sOferente">Nombre del oferente</label>
       <input type="text" id="sOferente" data-accion="nombre-oferente" maxlength="${MAX_LARGO}" autocomplete="organization" spellcheck="false" value="${esc(s.oferente)}"${invalido(s, 'oferente')}>${aviso(s, 'oferente')}</div>
@@ -98,7 +98,7 @@ export function formulario(s) {
     <form id="sForm" class="subir" data-accion="subir" novalidate>${campos(s)}</form></div>`;
 }
 
-/* hace: la frase de lo que se está haciendo; app.js la rota mientras espera. */
+/* hace: la frase de lo que se está haciendo; inicio.js la rota mientras espera. */
 export function leyendo(s, hace) {
   return `<div class="dice" aria-busy="true"><div class="cod">Sumar una cotización · ${esc(s.archivo?.name)}</div>
     <h1>Estoy leyendo la cotización de ${esc(limpio(s.oferente))}…</h1>
@@ -108,8 +108,7 @@ export function leyendo(s, hace) {
 
 /* s.r: la respuesta de la API; s.pend: cuántos de sus hallazgos siguen pendientes; s.primero: el primero de ellos;
    s.previos: {n, pend} los hallazgos de ese oferente que ya estaban (al reemplazar su cotización).
-   v: si es otra versión de un oferente que ya cotizó, lo que suma versiones.js ({p, boton}: la frase y «Ver qué cambió»).
-   extra: HTML antes de las acciones (la entrada a lo que hizo la cuadrilla con la cotización, bitacora.js). */
+   v: {p, boton}: una frase y un botón más, si quien llama los tiene. extra: HTML antes de las acciones. */
 export function resultado(s, v = {}, extra = '') {
   const r = s.r, f = subida(r, s.pend, s.previos), avisos = r.avisos_lectura || [];
   return `<div class="dice"><div class="cod">Sumé la cotización · ${esc(r.oferente)}</div>

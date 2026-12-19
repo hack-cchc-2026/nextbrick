@@ -3,7 +3,7 @@
    todo lo común: renderer, materiales toon, cara (ojos, boca, parpadeo, mirada), patas, sombra,
    animaciones y la API.
 
-   API (la usa app.js y dev/mono.html)
+   API (la usan inicio.js, armando.js y dev/mono.html)
      preparar({fresco})               → Promise<bool>: carga three, las 5 formas y crea el renderer.
                                         false = sin WebGL o sin three: todo sigue con los SVG.
                                         fresco: true agrega ?t=… a las formas para saltar la caché (dev).
@@ -19,7 +19,7 @@
                                         rumbo(d): se gira hacia la derecha (1), la izquierda (-1) o al frente (0).
                                         mirar(x, y): mira ese punto de la pantalla (px) en vez del puntero; sin
                                         argumentos vuelve a seguir el puntero.
-     retrato(id)                      → dataURL fijo de 96 px para el muelle (46 px a doble resolución), sin sombra y
+     retrato(id)                      → dataURL fijo de 96 px para los retratos chicos (46 px a doble resolución), sin sombra y
                                         ajustado al cuerpo, o null.
 
    Contrato de cada web/js/monos/<id>.js
@@ -29,7 +29,7 @@
        Opcional: grupo.userData.sombra = {x, z}: multiplica la sombra, que sale del ancho de la base
        (el 8 % más bajo del personaje: con patas, los zapatos); por omisión {x: 1, z: 1}.
        Opcional: pieza.userData.encuadre = false: esa pieza (p. ej. un cordel) no cuenta para
-       encuadrar el retrato del muelle; en vivo siempre cuenta.
+       encuadrar el retrato chico; en vivo siempre cuenta.
      ctx = {
        THREE,                          módulo three r187 completo
        color, fondo,                   color del cuerpo y de fondo del integrante (de personajes.js)
@@ -614,7 +614,7 @@ export function preparar({ fresco = false } = {}) {
           const m = await import(`./monos/${c.id}.js${q}`);
           if (typeof m.construir !== 'function') throw new Error(`monos/${c.id}.js no exporta construir(ctx)`);
           FORMAS[c.id] = m;
-          retratos[c.id] = retratar(c.id, 96);   // 46 px en el muelle, a doble resolución; de paso comprueba que construye
+          retratos[c.id] = retratar(c.id, 96);   // 46 px a doble resolución; de paso comprueba que construye
         } catch (e) {
           delete FORMAS[c.id]; FALLAS[c.id] = e;
           console.warn(`${c.nombre} sigue en plano: su forma 3D falló.`, e);
