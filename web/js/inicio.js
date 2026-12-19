@@ -7,11 +7,14 @@
    entra a la licitación con ?accion= y hace el mismo clic que la persona. Las pruebas de tests/web no lo cargan. */
 import * as api from './api.js';
 import { CUADRILLA, integranteDe, svg } from './personajes.js';
+import { frasesDe } from './frases.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const params = new URLSearchParams(location.search);
 const EN_INICIO = !params.has('licitacion');
+const OBRA = params.get('obra');   // ?obra=<id>: la ficha de una obra, con un apartado por integrante
+const INTRO = 'nb.intro.v1';   // la llegada de la cuadrilla se ve una vez por sesión, al entrar a la plataforma
 
 const REGIONES = { '01': 'Tarapacá', '02': 'Antofagasta', '03': 'Atacama', '04': 'Coquimbo', '05': 'Valparaíso', '06': "O'Higgins",
   '07': 'Maule', '08': 'Biobío', '09': 'La Araucanía', '10': 'Los Lagos', '11': 'Aysén', '12': 'Magallanes', '13': 'Metropolitana',
@@ -33,6 +36,13 @@ function url(id, accion = null) {
   u.searchParams.set('licitacion', id);
   if (api.MOCK) u.searchParams.set('mock', '1');
   if (accion) u.searchParams.set('accion', accion);
+  return u.pathname + u.search;
+}
+function urlFicha(id) {
+  const u = new URL(location.href);
+  u.search = '';
+  u.searchParams.set('obra', id);
+  if (api.MOCK) u.searchParams.set('mock', '1');
   return u.pathname + u.search;
 }
 function urlInicio() {
@@ -89,13 +99,14 @@ function tarjeta(l) {
   const sub = [l.obra ? (l.especialidad || l.nombre) : '', l.comuna, REGIONES[l.region] === l.comuna ? '' : region(l.region)].filter(Boolean).join(' · ');
   const principal = l.adjudicada ? 'Ver el lote con Cady' : l.pendientes ? `Revisar ${l.pendientes} ${l.pendientes === 1 ? 'pendiente' : 'pendientes'}` : !l.n_cotizaciones ? 'Sumar la primera cotización' : 'Ver la recomendación';
   return `<article class="in-card" aria-labelledby="in-${esc(l.id)}">
-    <header><h2 id="in-${esc(l.id)}">${esc(titulo)}</h2>${l.pendientes ? `<span class="in-badge" aria-label="${l.pendientes} pendientes">${l.pendientes}</span>` : ''}</header>
+    <header><h2 id="in-${esc(l.id)}"><a class="in-tit" href="${esc(urlFicha(l.id))}">${esc(titulo)}</a></h2>${l.pendientes ? `<span class="in-badge" aria-label="${l.pendientes} pendientes">${l.pendientes}</span>` : ''}</header>
     <p class="in-lugar">${esc(sub)}${l.ficticio ? ' · <span class="in-fict">ficticia</span>' : ''}</p>
     <p class="in-cifras">${l.n_cotizaciones || 0} ${l.n_cotizaciones === 1 ? 'cotización' : 'cotizaciones'}${l.pendientes ? ` · ${l.pendientes} ${l.pendientes === 1 ? 'decisión te espera' : 'decisiones te esperan'}` : ''}</p>
     ${proceso(l.etapa)}
     ${alertas(l)}
     <div class="in-acc">
-      <a class="in-si" href="${esc(url(l.id, !l.n_cotizaciones && !l.adjudicada ? 'sumar' : null))}">${esc(principal)} →</a>
+      <a class="in-si" href="${esc(urlFicha(l.id))}">Ver la obra →</a>
+      <a href="${esc(url(l.id, !l.n_cotizaciones && !l.adjudicada ? 'sumar' : null))}">${esc(principal)}</a>
       ${l.n_cotizaciones && !l.adjudicada ? `<a href="${esc(url(l.id, 'sumar'))}">＋ Sumar cotización</a>` : ''}
       ${api.MOCK ? '' : `<a href="${esc(url(l.id, 'copiar'))}">Copiar</a>`}
     </div>
@@ -130,6 +141,97 @@ async function pintar() {
   g.innerHTML = todas.map(tarjeta).join('') + crearCard(todas[0]?.id);
   g.removeAttribute('aria-busy');
   v.querySelector('h1').focus({ preventScroll: true });
+}
+
+/* ---------- ficha de una obra: un apartado por integrante ---------- */
+
+const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+
+function apartado(l, c) {
+  const pend = (l.hallazgos || []).filter(h => h.estado === 'pendiente' && integranteDe(h)?.id === c.id);
+  const todos = l.hallazgos || [];
+  let cuerpo, accion, txt;
+  if (c.id === 'dell') {
+    cuerpo = l.adjudicada ? '<p class="fi-nada">Ya se adjudicó. El ranking y el informe quedan a la vista.</p>'
+      : l.pendientes ? `<p class="fi-nada">Recomienda con lo que hay. Cuando resuelvas ${plural(l.pendientes, 'decisión pendiente', 'decisiones pendientes')}, la recomendación queda firme.</p>`
+      : '<p class="fi-nada">Todo revisado: su recomendación está lista para que adjudiques.</p>';
+    accion = 'ver-dell'; txt = l.adjudicada ? 'Ver la adjudicación' : 'Ver la recomendación y adjudicar';
+  } else if (c.id === 'cady') {
+    cuerpo = l.adjudicada ? '<p class="fi-nada">Pone la vivienda adjudicada en el lote y revisa la norma.</p>'
+      : '<p class="fi-nada">Espera la adjudicación para poner la vivienda en el lote.</p>';
+    accion = 'ver-cady'; txt = l.adjudicada ? 'Ver el lote' : 'Ver qué hará';
+  } else {
+    cuerpo = pend.length
+      ? `<ol class="fi-items">${pend.slice(0, 4).map(h => { const f = frasesDe(h, todos);
+          return `<li><span class="fi-cod">${esc([f.codigo, h.oferente_corto || h.oferente].filter(Boolean).join(' · '))}</span>${esc(f.titular)}</li>`; }).join('')}</ol>`
+        + (pend.length > 4 ? `<p class="fi-mas">y ${plural(pend.length - 4, 'más', 'más')}</p>` : '')
+      : '<p class="fi-nada">Nada pendiente.</p>';
+    accion = 'ver-' + c.id; txt = pend.length ? `Revisar ${plural(pend.length, 'pendiente', 'pendientes')}` : `Ver a ${c.nombre}`;
+  }
+  return `<section class="fi-ap" style="--ac:${c.color};--af:${c.fondo}" aria-labelledby="fi-${c.id}">
+    <header><span class="fi-mono" aria-hidden="true">${svg(c.id)}</span>
+      <div><h2 id="fi-${c.id}">${esc(c.nombre)}</h2><p>${esc(c.rol)}</p></div>
+      ${pend.length ? `<span class="fi-n" aria-label="${plural(pend.length, 'pendiente', 'pendientes')}">${pend.length}</span>` : ''}</header>
+    ${cuerpo}
+    <a class="fi-ir" href="${esc(url(l.id, accion))}">${esc(txt)} →</a>
+  </section>`;
+}
+
+async function pintarFicha(id) {
+  const v = $('#inicio');
+  v.innerHTML = `<p class="fi-volver"><a href="${esc(urlInicio())}">← Tus obras</a></p><div class="in-cab"><h1 tabindex="-1">Cargando la obra…</h1></div>`;
+  let ls;
+  try { ls = await api.licitaciones(); } catch (e) { v.querySelector('h1').textContent = `No pude leer la obra. ${e?.message || ''}`; return; }
+  const base = ls.find(x => x.id === id);
+  if (!base) { v.querySelector('h1').textContent = 'No encontré esa obra.'; return; }
+  const l = await leer(base);
+  const sub = [l.obra ? (l.especialidad || l.nombre) : '', l.comuna, REGIONES[l.region] === l.comuna ? '' : region(l.region)].filter(Boolean).join(' · ');
+  const datos = [
+    plural(l.n_cotizaciones || 0, 'cotización', 'cotizaciones'),
+    l.pendientes ? plural(l.pendientes, 'decisión te espera', 'decisiones te esperan') : 'nada pendiente',
+    l.estado === 'abierta' && l.dias_para_cierre != null ? (l.dias_para_cierre <= 0 ? 'cierra hoy' : `cierra en ${plural(l.dias_para_cierre, 'día', 'días')}`) : '',
+    l.invitados_pendientes > 0 && !l.adjudicada ? `${plural(l.invitados_pendientes, 'cotización', 'cotizaciones')} por llegar` : '',
+    l.adjudicada ? 'adjudicada' : ''
+  ].filter(Boolean);
+  v.innerHTML = `<p class="fi-volver"><a href="${esc(urlInicio())}">← Tus obras</a></p>
+    <div class="fi-cab"><div><h1 tabindex="-1">${esc(l.obra || l.nombre)}</h1><p class="in-lugar">${esc(sub)}${l.ficticio ? ' · <span class="in-fict">ficticia</span>' : ''}</p>
+      <p class="fi-datos">${datos.map(esc).join(' · ')}</p></div>
+      <div class="in-acc">${l.n_cotizaciones && !l.adjudicada ? `<a href="${esc(url(l.id, 'sumar'))}">＋ Sumar cotización</a>` : ''}${api.MOCK ? '' : `<a href="${esc(url(l.id, 'copiar'))}">Copiar</a>`}
+      <a class="in-si" href="${esc(url(l.id, l.pendientes ? null : 'ver-dell'))}">${l.pendientes ? 'Empezar a revisar' : 'Ir a la recomendación'} →</a></div></div>
+    ${proceso(l.etapa)}
+    <div class="fi-grid">${CUADRILLA.map(c => apartado(l, c)).join('')}</div>`;
+  document.title = `${l.obra || l.nombre} · NextBrick`;
+  v.querySelector('h1').focus({ preventScroll: true });
+}
+
+/* ---------- la llegada de la cuadrilla al entrar ---------- */
+
+/* La animación de llegada (la escena de carga de app.js) se ve al entrar a la plataforma, una vez por sesión; cuando
+   la cuadrilla termina, se pasa a la portada. «Saltar» va directo. */
+async function intro(mostrar) {
+  let vista = false;
+  try { vista = !!sessionStorage.getItem(INTRO); } catch { /* sigue */ }
+  if (vista) return mostrar();
+  try { sessionStorage.setItem(INTRO, '1'); } catch { /* sigue */ }
+  document.body.classList.add('en-intro');
+  const saltar = document.createElement('button');
+  saltar.type = 'button';
+  saltar.className = 'in-saltar';
+  saltar.textContent = 'Saltar →';
+  document.body.append(saltar);
+  let hecho = false;
+  const fin = () => {
+    if (hecho) return;
+    hecho = true;
+    saltar.remove();
+    document.body.classList.add('in-sale');
+    setTimeout(() => { document.body.classList.remove('en-intro', 'in-sale'); mostrar(); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450);
+  };
+  saltar.addEventListener('click', fin);
+  const listo = () => [...document.querySelectorAll('#muelle .m')].some(b => !b.disabled);
+  await hasta(listo, 25000);
+  await new Promise(r => setTimeout(r, 900));   // que se alcance a leer el último paso
+  fin();
 }
 
 /* ---------- entrar con una acción (?accion=sumar|crear|copiar) ---------- */
@@ -178,15 +280,13 @@ function iniciar() {
   volverAInicio();
   const accion = params.get('accion');
   if (!EN_INICIO) { if (accion) ejecutarAccion(accion); return; }
-  document.body.classList.add('en-inicio');
   const v = document.createElement('main');
   v.id = 'inicio';
   v.className = 'inicio';
-  v.setAttribute('aria-label', 'Tus obras');
+  v.setAttribute('aria-label', OBRA ? 'Ficha de la obra' : 'Tus obras');
   $('#escena').after(v);
-  const obra = $('#obra');
-  if (obra) obra.hidden = true;
-  pintar();
+  const mostrar = () => { document.body.classList.add('en-inicio'); OBRA ? pintarFicha(OBRA) : pintar(); };
+  if (OBRA) mostrar(); else intro(mostrar);
 }
 
 export const enInicio = () => document.body.classList.contains('en-inicio');
