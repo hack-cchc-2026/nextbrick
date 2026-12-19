@@ -1,0 +1,42 @@
+{
+  "umbral_cantidad_pct": 25,
+  "umbral_precio_pct": 35,
+  "min_ofertas_para_comparar": 3,
+  "min_registros_historia": 3,
+  "confianza_minima_codigo": 0.75,
+  "tolerancia_total_pct": 1,
+  "modelo": "claude-opus-5-5",
+  "uf": {
+    "url": "https://mindicador.cl/api/uf",
+    "timeout_s": 2.5,
+    "respaldo": {
+      "valor_clp": 41574.08,
+      "fecha": "2026-12-18",
+      "fuente": "Valor fijo de respaldo (UF del 18-12-2026 copiada a mano), usado solo si mindicador.cl no responde",
+      "ficticio": true
+    }
+  },
+  "ppc_referencia": 80,
+  "penalizacion_precio": 3,
+  "indicadores": {
+    "precio_ajustado": "productividad",
+    "ppc": "cadena_de_valor",
+    "aumentos_de_obra": "cadena_de_valor",
+    "atraso": "cadena_de_valor",
+    "accidentabilidad": "seguridad",
+    "f30_1": "trabajadores",
+    "residuos": "medio_ambiente"
+  },
+  "criterios": {
+    "precio_ajustado": {"precio_ajustado": 1.0},
+    "cumplimiento": {"ppc": 0.4, "aumentos_de_obra": 0.4, "f30_1": 0.2},
+    "plazo": {"atraso": 1.0},
+    "seguridad_y_residuos": {"accidentabilidad": 0.5, "residuos": 0.5}
+  },
+  "presets": {
+    "precio": {"precio_ajustado": 70, "cumplimiento": 15, "plazo": 10, "seguridad_y_residuos": 5},
+    "equilibrado": {"precio_ajustado": 40, "cumplimiento": 30, "plazo": 20, "seguridad_y_residuos": 10},
+    "cumplimiento": {"precio_ajustado": 20, "cumplimiento": 50, "plazo": 20, "seguridad_y_residuos": 10}
+  },
+  "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos."
+}

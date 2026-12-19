@@ -43,14 +43,22 @@ uv run pytest
 - `/api/estudio/...` monta `router` de `estudio/src/nextbrick_estudio/api.py` (pasos 01–06) y `/api/cad/...` monta `router` de `cad/src/nextbrick_cad/api.py` (pasos 07–10). Ambos son un `APIRouter()` sin prefijo. Mientras un módulo no exista, su ruta responde `{"estado": "pendiente", "modulo": ...}` (503) y `/api/salud` lo marca en `false`.
 - `GET /api/salud` muestra qué módulos cargaron, la versión y si hay base de datos configurada.
 - El frontend tiene que ser estático (HTML+JS o el build de Vite) dentro de `web/`, consumiendo `/api`.
-- Variables de entorno (en Vercel, nunca en el repo): `DATABASE_URL` (Neon) y `ANTHROPIC_API_KEY`. Para tenerlas en local: `vercel env pull` (crea `.env.local`, ignorado por git).
+- Variables de entorno (en Vercel, nunca en el repo): `DATABASE_URL` (Neon) y la clave del modelo: `ANTHROPIC_API_KEY` u `OPENAI_API_KEY` (opcionales `LLM_PROVIDER` y `OPENAI_MODEL`). Para tenerlas en local: `vercel env pull` (crea `.env.local`, ignorado por git).
 
 Deploy en Vercel (equipo `nextbrick-hack`, proyecto `nextbrick`):
 
 ```bash
 vercel link --yes --project nextbrick --scope nextbrick-hack   # una vez por checkout
 vercel deploy --scope nextbrick-hack                           # preview
-vercel deploy --prod --scope nextbrick-hack                    # producción
+vercel deploy --prod --scope nextbrick-hack -e NEXTBRICK_VERSION=$(git rev-parse --short HEAD)   # producción
 ```
 
 No hay previews automáticas por rama: el repo no está conectado a Vercel (conectarlo requiere un admin de la organización en GitHub). Cada deploy se hace a mano con los comandos de arriba.
+
+Como el repo no está conectado a Vercel, Vercel no conoce el commit: sin el flag `-e NEXTBRICK_VERSION=...` el deploy a producción queda con `/api/salud` mostrando `version: "dev"`.
+
+### Regla de deploy
+
+- Producción (`vercel deploy --prod --scope nextbrick-hack -e NEXTBRICK_VERSION=$(git rev-parse --short HEAD)`) solo desde `main` actualizado: `git switch main && git pull` antes. Nunca desde una rama ni con cambios sin commit: el último deploy pisa al anterior y lo que se sube es la copia local, no GitHub.
+- Ramas en desarrollo: solo preview (`vercel deploy --scope nextbrick-hack`); la URL se comparte en el hilo del aviso en Slack.
+- Después de cada deploy a producción, avisar en el canal con el commit (`/api/salud` lo muestra); si muestra `version: "dev"`, faltó el flag `-e NEXTBRICK_VERSION`).
