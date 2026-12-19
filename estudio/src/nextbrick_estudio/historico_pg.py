@@ -1,6 +1,6 @@
 """`AlmacenHistorico` sobre Postgres (Neon), con las mismas reglas que `repositorio_pg`.
 
-Conexión corta por operación, sin sentencias preparadas (PgBouncer en modo transacción) y
+Conexión del pool de la instancia por operación (`conexiones_pg`), sin sentencias preparadas (PgBouncer en modo transacción) y
 tablas `estudio_historico_*` creadas solas con `CREATE TABLE IF NOT EXISTS`. Nunca se registra
 la DSN.
 """
@@ -15,6 +15,7 @@ from contextlib import contextmanager
 import psycopg
 from psycopg.types.json import Jsonb
 
+from nextbrick_estudio.conexiones_pg import pool_de
 from nextbrick_estudio.historico_almacen import (
     Modo, Modos, PrecioCargado, ProveedorCargado, validar_modo,
 )
@@ -73,9 +74,9 @@ class AlmacenHistoricoPostgres:
 
     @contextmanager
     def _conectar(self) -> Iterator[psycopg.Connection]:
+        pool = pool_de(self._dsn, self._tiempo_conexion_s)
         try:
-            conexion = psycopg.connect(self._dsn, connect_timeout=self._tiempo_conexion_s,
-                                       autocommit=True, prepare_threshold=None)
+            conexion = pool.prestar()
         except psycopg.Error as error:
             log.error("No se pudo conectar a Postgres (%s)", type(error).__name__)
             raise ErrorPersistencia("No se pudo conectar a la base de datos") from error
@@ -86,7 +87,7 @@ class AlmacenHistoricoPostgres:
                       getattr(error, "sqlstate", None))
             raise ErrorPersistencia("La base de datos rechazó la operación") from error
         finally:
-            conexion.close()
+            pool.devolver(conexion)
 
     @contextmanager
     def _conexion(self) -> Iterator[psycopg.Connection]:

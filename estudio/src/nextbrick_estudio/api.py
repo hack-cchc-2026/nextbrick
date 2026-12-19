@@ -45,6 +45,7 @@ from __future__ import annotations
 import logging
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from collections.abc import Callable
 from functools import lru_cache
 from typing import Any
@@ -53,7 +54,7 @@ from fastapi import APIRouter, File, Form, HTTPException, Request, Response, Upl
 from pydantic import BaseModel
 
 from nextbrick_estudio import (agente, api_consultas, auditoria, carga_cotizacion, costo, exportar,
-                               gasto, informe, ingesta_api, licitaciones_creadas, precios_publicos,
+                               gasto, ingesta_api, licitaciones_creadas, precios_publicos,
                                respuesta_oferente, subida)
 from nextbrick_estudio import api_presupuesto
 from nextbrick_estudio.agente import FabricaMotor
@@ -82,6 +83,9 @@ from nextbrick_estudio.uf_api import crear_router_uf
 logger = logging.getLogger("nextbrick.estudio.api")
 
 MAX_CORRIDAS_POR_MINUTO = 3
+# Datos estáticos (archivos del repo): el navegador y la CDN pueden guardarlos. Nunca en rutas que
+# cambian con decisiones, subidas o adjudicaciones.
+CACHE_ESTATICO = "public, max-age=300, s-maxage=3600"
 
 
 class CuerpoDecision(BaseModel):
@@ -159,13 +163,23 @@ class ServicioDemo:
     def __call__(self) -> Servicio:
         with self._lock:
             if self._servicio is None:
-                self._construir(obtener_uf(cargar_recursos().config.uf))
+                self._construir(self._uf_abriendo_almacenes())
             elif self._uf is not None and self._uf.ficticio and self._toca_reintentar():
                 uf = obtener_uf(cargar_recursos().config.uf)
                 if not uf.ficticio:
                     logger.info("UF real obtenida; se reconstruye la demo")
                     self._construir(uf)
             return self._servicio  # type: ignore[return-value]
+
+    @staticmethod
+    def _uf_abriendo_almacenes() -> ValorUF:
+        """Pide la UF mientras otro hilo abre el repositorio y el histórico (Postgres): en frío
+        son las dos esperas de red más largas y no dependen una de la otra."""
+        with ThreadPoolExecutor(max_workers=1) as hilo:
+            almacenes = hilo.submit(_abrir_almacenes)
+            uf = obtener_uf(cargar_recursos().config.uf)
+            almacenes.result()
+        return uf
 
     def _toca_reintentar(self) -> bool:
         ahora = self._reloj()
@@ -184,6 +198,11 @@ class ServicioDemo:
     def cache_clear(self) -> None:
         with self._lock:
             self._servicio, self._uf = None, None
+
+
+def _abrir_almacenes() -> None:
+    repositorio_por_defecto()
+    historico_por_defecto()
 
 
 servicio_por_defecto = ServicioDemo()
@@ -402,6 +421,8 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
 
     @router.get("/licitaciones/{licitacion_id}/informe.pdf")
     def get_informe_pdf(licitacion_id: str, criterio: str = "equilibrado") -> Response:
+        from nextbrick_estudio import informe  # fpdf2 tarda ~0,4 s en importar: solo si se pide
+
         servicio = obtener()
         try:
             contenido = informe.informe_pdf(servicio, licitacion_id, criterio)
@@ -425,14 +446,16 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
             raise HTTPException(status_code=422, detail=f"Preset desconocido: {preset}") from e
 
     @router.get("/precios-publicos")
-    def get_precios_publicos() -> dict[str, Any]:
+    def get_precios_publicos(response: Response) -> dict[str, Any]:
+        response.headers["Cache-Control"] = CACHE_ESTATICO
         return {"codigos": precios_publicos.codigos(), "nota": precios_publicos.NOTA}
 
     @router.get("/precios-publicos/{codigo}")
-    def get_precio_publico(codigo: str) -> dict[str, Any]:
+    def get_precio_publico(codigo: str, response: Response) -> dict[str, Any]:
         ref = precios_publicos.referencia(codigo)
         if ref is None:
             raise HTTPException(status_code=404, detail=f"Sin precios públicos para {codigo}")
+        response.headers["Cache-Control"] = CACHE_ESTATICO
         return ref
 
     router.include_router(crear_router_auditoria(obtener))
