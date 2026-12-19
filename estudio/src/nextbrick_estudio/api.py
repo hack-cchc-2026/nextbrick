@@ -16,6 +16,8 @@ Rutas (contrato en `web/js/api.js`):
   POST /licitaciones/{id}/agente?nueva=1       corre el agente con herramientas (sin `nueva`
                                                devuelve la corrida guardada; nueva: máx. 3/min/IP)
   GET  /licitaciones/{id}/agente               última corrida del agente (404 si no hay)
+  GET  /licitaciones/{id}/cuadro.xlsx?criterio=  cuadro comparativo en Excel (Resumen, Partidas,
+                                               Hallazgos) para adjuntar a la adjudicación
   GET  /licitaciones/{id}/contexto-cad         contrato con la extensión CAD (pasos 07–10)
   GET  /precios-publicos                       códigos NB con precios públicos MINVU/SERVIU
   GET  /precios-publicos/{codigo}              rango y fuentes públicas de un código (respaldo)
@@ -30,10 +32,10 @@ from collections.abc import Callable
 from functools import lru_cache
 from typing import Any
 
-from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
+from fastapi import APIRouter, File, Form, HTTPException, Request, Response, UploadFile
 from pydantic import BaseModel
 
-from nextbrick_estudio import agente, gasto, precios_publicos, subida
+from nextbrick_estudio import agente, exportar, gasto, precios_publicos, subida
 from nextbrick_estudio.agente import FabricaMotor
 from nextbrick_estudio.agente_modelo import crear_motor
 from nextbrick_estudio.consultas import RedactorLLM, SinConsulta, crear_redactor
@@ -294,6 +296,21 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
             raise HTTPException(status_code=404, detail=(
                 f"El agente aún no revisa {licitacion_id}: usa POST para correrlo"))
         return {**corrida, "desde_cache": True}
+
+    @router.get("/licitaciones/{licitacion_id}/cuadro.xlsx")
+    def get_cuadro_xlsx(licitacion_id: str, criterio: str = "equilibrado") -> Response:
+        servicio = obtener()
+        try:
+            contenido = exportar.cuadro_xlsx(servicio, licitacion_id, criterio)
+        except NoEncontrado as e:
+            raise _no_encontrado(e) from e
+        except PresetDesconocido as e:
+            raise HTTPException(status_code=422, detail=(
+                f"Criterio desconocido: {criterio}. Usa uno de {', '.join(servicio.presets())}"
+            )) from e
+        nombre = exportar.nombre_archivo(licitacion_id)
+        return Response(content=contenido, media_type=exportar.MIME_XLSX,
+                        headers={"Content-Disposition": f'attachment; filename="{nombre}"'})
 
     @router.get("/licitaciones/{licitacion_id}/contexto-cad")
     def get_contexto_cad(licitacion_id: str, preset: str = "equilibrado") -> dict[str, Any]:
