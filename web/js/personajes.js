@@ -78,10 +78,10 @@ export const CUADRILLA = [
     fuente: 'Los criterios que el mandante fijó para esta obra.',
     avisa: 'Siempre: entrega la recomendación explicada. Nunca adjudica.' },
   { id: 'cady', nombre: 'Cady', rol: 'Dibuja y verifica el lote', color: '#C8102E', fondo: '#F8D7DC',
-    pasos: ['07', '08', '09', '10'], tipos: null, haciendo: 'Poniendo la vivienda en el lote',
-    mira: 'La vivienda tipo adjudicada y el lote donde se quiere construir.',
+    pasos: ['07', '08', '09', '10'], tipos: null, haciendo: 'Revisando la vivienda en su lote',
+    mira: 'La vivienda tipo del proyecto y el lote donde se va a construir.',
     fuente: 'El plan regulador de la comuna, la OGUC y la aprobación Minvu de la vivienda.',
-    avisa: 'Cuando la vivienda no cabe, cuando al lote le falta un complemento o cuando algo hay que confirmarlo con la Dirección de Obras.' }
+    avisa: 'Cuando la vivienda no cabe, cuando el lote pide otro material o complemento (fundación, aislación, conexión sanitaria) o cuando algo hay que confirmarlo con la Dirección de Obras.' }
 ];
 
 export const NEUTRO = { color: '#101014', fondo: '#F2F1EC' };

@@ -246,7 +246,7 @@ export default async function catalogo(t) {
     check(u1.pathname === '/api/cad/match' && u1.searchParams.get('lote') === valorDe('cLote') && u1.searchParams.get('regimen') === KC.regimenAct()
       && u1.searchParams.get('licitacion') === LIC && u1.searchParams.get('preset') === 'equilibrado' && !!u1.searchParams.get('vit'),
       `con lo que está a la vista (${u1.search})`);
-    check(enlace().closest('.fu').textContent.startsWith('¿Quieres probar otra vivienda u otro predio?'), 'dicho en la voz de Cady');
+    check(enlace().closest('.fu').textContent.startsWith('¿Estás estudiando otro proyecto?'), 'dicho en la voz de Cady');
     E().querySelector('[data-accion=regimen][data-r=art_6_2_9]').click();
     await hasta(() => new URL(enlace()?.href || 'http://x/').searchParams.get('regimen') === 'art_6_2_9', 5000, 'otro régimen');
     check(true, 'cambiar de régimen cambia el enlace');

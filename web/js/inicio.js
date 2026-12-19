@@ -118,7 +118,7 @@ function avisos(l) {
     a.push(`<li>${l.invitados_pendientes === 1 ? 'Falta 1 cotización' : `Faltan ${l.invitados_pendientes} cotizaciones`} por llegar.</li>`);
   if (!l.n_cotizaciones) a.push('<li>Sin cotizaciones todavía: suma la primera.</li>');
   if (l.etapa === 'recomendacion') a.push('<li>Todo revisado: Dell ya tiene su recomendación.</li>');
-  if (l.adjudicada) a.push('<li>Adjudicada. Cady puede revisar si la vivienda cabe en el lote.</li>');
+  if (l.adjudicada) a.push('<li>Adjudicada. Cady puede revisar qué le pide el lote a la vivienda del proyecto.</li>');
   return a.length ? `<ul class="in-avisos">${a.join('')}</ul>` : '';
 }
 
@@ -398,8 +398,8 @@ function apartado(l, c) {
       : '<p class="fi-nada">Todo revisado: su recomendación está lista para que adjudiques.</p>';
     accion = 'ver-dell'; txt = l.adjudicada ? 'Ver la adjudicación' : 'Ver la recomendación y adjudicar';
   } else if (c.id === 'cady') {
-    cuerpo = l.adjudicada ? '<p class="fi-nada">Pone la vivienda adjudicada en el lote y revisa la norma.</p>'
-      : '<p class="fi-nada">Espera la adjudicación para poner la vivienda en el lote.</p>';
+    cuerpo = l.adjudicada ? '<p class="fi-nada">Revisa la vivienda del proyecto en su lote: la norma y los materiales o complementos que faltan.</p>'
+      : '<p class="fi-nada">Espera la adjudicación para revisar la vivienda del proyecto en su lote.</p>';
     accion = 'ver-cady'; txt = l.adjudicada ? 'Ver el lote' : 'Ver qué hará';
   } else {
     cuerpo = pend.length
@@ -808,7 +808,7 @@ async function pintarDell(id, { l = null, conf = null, aviso = '' } = {}) {
   const clp = x => '$' + Math.round(x).toLocaleString('es-CL');
   const adjudicacion = l.adjudicada
     ? `<div class="fm-resp fm-ok">Adjudicado${adj ? ` a ${esc(adj)}` : ''}${quien ? `, a nombre de ${esc(quien)}` : ''}. ${esc(billi.nombre)} guarda los precios en UF de hoy y ${esc(archi.nombre)} registrará aumentos y atrasos al cierre.</div>
-       <div class="fm-acc"><a class="fm-si" href="${esc(urlEtapa(id, 'lote'))}">Siguiente: ¿cabe en el lote? →</a><a class="fm-saltar" href="${esc(api.informe(id, preset))}">Descargar el informe de adjudicación (PDF)</a></div>`
+       <div class="fm-acc"><a class="fm-si" href="${esc(urlEtapa(id, 'lote'))}">Siguiente: ¿qué le pide el lote? →</a><a class="fm-saltar" href="${esc(api.informe(id, preset))}">Descargar el informe de adjudicación (PDF)</a></div>`
     : !os.length ? '<p class="rv-det">Todavía no hay ofertas que adjudicar.</p>'
     : `${n ? `<p class="aviso-pend" role="note"><b>${n === 1 ? 'Queda 1 decisión' : `Quedan ${n} decisiones`} sin revisar.</b> La recomendación puede cambiar cuando las resuelvas. <a href="${esc(urlPend(id, cola(l)[0]))}">Revisarlas primero →</a></p>` : ''}
        <form class="rc-adj" novalidate>
@@ -899,10 +899,10 @@ function chequeosHTML(g) {
 
 function complementosHTML(g) {
   const fichas = g.fichas || [];
-  if (!fichas.length) return '<h2 class="lt-h2">Complementos</h2><p class="rc-nota">El lote no le pide complementos a la vivienda.</p>';
+  if (!fichas.length) return '<h2 class="lt-h2">Complementos</h2><p class="rc-nota">El lote no le pide complementos ni otros materiales a la vivienda.</p>';
   const fict = g.precios_ficticios ? ` · ${esc(g.etiqueta_precios || 'precios de ejemplo (ficticios)')}` : '';
   return `<h2 class="lt-h2">Complementos</h2><ul class="lt-lista">${fichas.map(f => `<li class="lt-chq"><b>${esc(f.titulo)}</b><span>${esc((f.motivo || []).join(' '))}</span><small>desde ${esc(uf(f.costo_minimo_uf))}</small></li>`).join('')}</ul>
-    <p class="rc-nota">Total: ${esc(uf(g.costo_complementos_uf))}${fict}, con la alternativa más barata de cada uno.</p>`;
+    <p class="rc-nota">Total: ${esc(uf(g.costo_complementos_uf))}${fict}, con la alternativa más barata de cada uno. La vivienda no se mueve ni cambia sus piezas: esto se agrega en el lote.</p>`;
 }
 
 function pintarLote() {
@@ -910,8 +910,8 @@ function pintarLote() {
   const cady = CUADRILLA.find(c => c.id === 'cady');
   let lado = '', main;
   if (!l.adjudicada) {
-    main = `<div class="rc-c"><div class="fm-cod">Después de adjudicar</div><h1 tabindex="-1">Espero la adjudicación para poner la vivienda en el lote.</h1>
-      <p class="rv-det">Cuando adjudiques con Dell, tomo la vivienda adjudicada, la pongo en el lote y reviso el plan regulador, la OGUC y la aprobación Minvu. Te muestro el plano y te dejo descargar el DXF.</p>
+    main = `<div class="rc-c"><div class="fm-cod">Después de adjudicar</div><h1 tabindex="-1">Espero la adjudicación para revisar la vivienda del proyecto en su lote.</h1>
+      <p class="rv-det">La licitación adjudica partidas, no la vivienda. La vivienda del proyecto ya está definida y su sistema está aprobado por el Minvu, así que no la muevo ni le cambio piezas. Cuando adjudiques con Dell, reviso qué le pide el lote según el plan regulador, la OGUC y la aprobación Minvu, y qué materiales o complementos hacen falta: fundación, aislación o conexión sanitaria. Te muestro el plano y te dejo descargar el DXF.</p>
       <div class="fm-acc"><a class="fm-si" href="${esc(urlEtapa(id, 'recomendacion'))}#adjudicar">Ir a adjudicar con Dell →</a></div></div>`;
   } else if (!K.ini) {
     main = `<div class="rc-c"><h1 tabindex="-1">No pude buscar el lote.</h1><p class="rv-det">${esc(K.error)}</p></div>`;
@@ -939,7 +939,7 @@ function pintarLote() {
           <div class="rc-crit" role="group" aria-label="Vista del plano"><button type="button" data-vista="planta" aria-pressed="${K.vista === 'planta'}">Planta</button><button type="button" data-vista="isometrica" aria-pressed="${K.vista === 'isometrica'}">Vista 3D</button></div>
           <div class="lt-img"><img src="${esc(api.plano(vit.id, K.lote, K.regimen, K.vista, lic))}" alt="${esc(`${K.vista === 'planta' ? 'Planta' : 'Vista 3D'} de la vivienda en el lote, ${cad.REGIMENES[K.regimen]}`)}" decoding="async"></div>
         </figure>
-        <div class="fm-acc">${dxf ? `<a class="fm-si" href="${esc(dxf)}" download>Descargar DXF para AutoCAD</a>` : ''}${cruce ? `<a class="fm-no" id="ltCruce" href="${esc(cruce)}">Probar otra vivienda u otro lote →</a>` : ''}<a class="fm-saltar" id="ltAcad" href="${esc(api.autocadEnlace(vit.id, K.lote, K.regimen, { ...lic, volver: location.href }))}"${K.puente ? '' : ' hidden'}>Abrir en AutoCAD</a></div>
+        <div class="fm-acc">${dxf ? `<a class="fm-si" href="${esc(dxf)}" download>Descargar DXF para AutoCAD</a>` : ''}${cruce ? `<a class="fm-no" id="ltCruce" href="${esc(cruce)}">Para otro estudio: otra vivienda u otro lote →</a>` : ''}<a class="fm-saltar" id="ltAcad" href="${esc(api.autocadEnlace(vit.id, K.lote, K.regimen, { ...lic, volver: location.href }))}"${K.puente ? '' : ' hidden'}>Abrir en AutoCAD</a></div>
         <div class="lt-dos"><div>${chequeosHTML(g)}</div><div>${complementosHTML(g)}</div></div>
       </div>`;
   }

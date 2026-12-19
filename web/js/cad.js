@@ -8,11 +8,11 @@ import { selector } from './selector.js';
 export const REGIMENES = { general: 'Norma general', art_6_2_9: 'Art. 6.2.9' };
 
 const VEREDICTOS = {
-  cabe: q => `Puse ${q} en el lote y cabe.`,
-  cabe_con_complementos: q => `Puse ${q} en el lote: cabe, con complementos.`,
-  cabe_sujeto_a_confirmacion: q => `Puse ${q} en el lote: cabe, pero hay cosas por confirmar.`,
+  cabe: q => `Revisé ${q} en el lote y cabe.`,
+  cabe_con_complementos: q => `Revisé ${q} en el lote: cabe, con complementos.`,
+  cabe_sujeto_a_confirmacion: q => `Revisé ${q} en el lote: cabe, pero hay cosas por confirmar.`,
   faltan_datos: q => `Me faltan datos para saber si ${q} cabe en este lote.`,
-  no_cabe: q => `Puse ${q} en el lote y no cabe.`
+  no_cabe: q => `Revisé ${q} en el lote y no cabe.`
 };
 
 /* La vivienda por su nombre («el «Edificio 5 pisos (20 departamentos)»»), o «la vivienda» si no se sabe cuál es. */
@@ -83,8 +83,8 @@ const uf = v => `${num(v, 2)} UF`;
 
 export function espera() {
   return `<div class="dice"><div class="cod">La vivienda en el lote</div>
-    <h1>Espero la adjudicación para poner la vivienda en el lote.</h1>
-    <p>Cuando adjudiques con Dell, tomo la vivienda adjudicada, la pongo en el lote y reviso el plan regulador, la OGUC y la aprobación Minvu. Te muestro el plano y te dejo descargar el DXF.</p>
+    <h1>Espero la adjudicación para revisar la vivienda del proyecto en su lote.</h1>
+    <p>La licitación adjudica partidas, no la vivienda. La vivienda del proyecto ya está definida y su sistema está aprobado por el Minvu, así que no la muevo ni le cambio piezas. Cuando adjudiques con Dell, reviso qué le pide el lote según el plan regulador, la OGUC y la aprobación Minvu, y qué materiales o complementos hacen falta: fundación, aislación o conexión sanitaria. Te muestro el plano y te dejo descargar el DXF.</p>
     <div class="acc"><button class="si" data-accion="dell">Ir a adjudicar con Dell →</button><button class="saltar" data-accion="despues">Seguir →</button></div></div>`;
 }
 
@@ -123,12 +123,12 @@ const cabecera = k => `<div class="cod">La vivienda en el lote${k.vit ? ` · VIT
 
 export function cargando(k) {
   return `<div class="dice" aria-busy="true">${cabecera(k)}
-    <h1>Estoy poniendo ${esc(laVivienda(k.vit))} en el lote…</h1>${contexto(k)}${k.lotes ? selectores(k) : ''}</div>`;
+    <h1>Estoy revisando ${esc(laVivienda(k.vit))} en el lote…</h1>${contexto(k)}${k.lotes ? selectores(k) : ''}</div>`;
 }
 
 /* El /verificar del lote falló: los selectores quedan, para elegir otro lote o reintentar. */
 export function fallo(k, e) {
-  return `<div class="dice">${cabecera(k)}<h1>No pude poner ${esc(laVivienda(k.vit))} en este lote.</h1>${contexto(k)}${selectores(k)}
+  return `<div class="dice">${cabecera(k)}<h1>No pude revisar ${esc(laVivienda(k.vit))} en este lote.</h1>${contexto(k)}${selectores(k)}
     <div class="acc" role="alert"><p>${esc(e?.message || 'Error desconocido')}</p><button class="si" data-accion="reintentar">Reintentar</button></div></div>`;
 }
 
@@ -230,7 +230,7 @@ const AHORA = { cabe: 'cabe', cabe_con_complementos: 'cabe, con complementos', c
 /* «4 m a la izquierda», «girada 90°», «desplazada 3 m», «a la mejor posición»: el paso, como lo hizo la persona. */
 const movida = mov => {
   const g = /^girada (.+)/.exec(mov), d = /^desplazada (.+)/.exec(mov);
-  return g ? `Giraste la casa ${g[1]}` : d ? `Moviste la casa ${d[1]}` : `Moviste la casa ${mov}`;
+  return g ? `Probaste la casa girada ${g[1]}` : d ? `Probaste la casa ${d[1]}` : `Probaste la casa ${mov}`;
 };
 /* Dónde quedó respecto de la mejor posición: lo último de la línea de NBMUEVE («… · quedó a 4 m a la izquierda de la
    mejor posición»), si lo trae. */
@@ -240,9 +240,11 @@ const dondeQuedo = linea => {
 };
 /* m: ultimo del puente. Tras mover (puente 1.4), movimiento, cambio y linea dicen el paso y qué cambió; sin ellos (una
    verificación, o un puente anterior), lo que no cumple. */
+/* «Probaste», no «moviste»: la vivienda del proyecto ya está emplazada; probar posiciones sirve para el estudio,
+   antes del permiso. */
 const movidoTxt = m => {
-  const que = m.accion !== 'mover' ? 'Revisé la casa tal como quedó en AutoCAD'
-    : m.movimiento ? `${movida(m.movimiento)} en AutoCAD` : 'Moviste la casa en AutoCAD';
+  const que = m.accion !== 'mover' ? 'Revisé la casa tal como está en AutoCAD'
+    : m.movimiento ? `${movida(m.movimiento)} en AutoCAD` : 'Probaste otra posición de la casa en AutoCAD';
   const det = m.cambio ? `Lo que cambió: ${punto(m.cambio)}`
     : m.movimiento ? 'Con ese paso no cambió ninguna medida.'
     : m.no_cumple?.length ? `No cumple: ${punto(m.no_cumple.join(', '))}` : '';
@@ -289,7 +291,7 @@ export function autocad(a) {
 /* La página de cruce de cad (/api/cad/match) en otra pestaña, con la vivienda, el lote y el régimen a la vista: ahí se
    prueban otras VIT y otros lotes. Sin URL (modo ejemplo), nada. */
 export const probarOtra = url => url
-  ? `<div class="fu">¿Quieres probar otra vivienda u otro predio? <a href="${esc(url)}" target="_blank" rel="noopener">Te abro la página donde los cruzo todos</a> (en otra pestaña), partiendo de este lote y este régimen.</div>` : '';
+  ? `<div class="fu">¿Estás estudiando otro proyecto? Antes del permiso se puede probar otra vivienda u otro predio: <a href="${esc(url)}" target="_blank" rel="noopener">te abro la página donde los cruzo todos</a> (en otra pestaña), partiendo de este lote y este régimen.</div>` : '';
 
 /* La escena con el resultado. r: el /verificar «ambos» del lote; plano y dxf: URLs de la vista actual (dxf puede ser null);
    a: el puente de AutoCAD (S.autocad), que pone su botón al final; match: URL de la página de cruce (null: no se ofrece). */

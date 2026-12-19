@@ -113,7 +113,7 @@ export default async function llegada(t) {
   check(t.cadPedidos().length === 0, 'cargar la app no pide nada a /api/cad');
   check(muelleBtn('cady').dataset.e === 'espera' && muelleBtn('cady').querySelector('.gl').textContent === '0', 'Cady espera en el muelle, sin contador');
   muelleBtn('cady').click(); await espera(30);
-  check(h1() === 'Espero la adjudicación para poner la vivienda en el lote.', `Cady antes de adjudicar: «${h1()}»`);
+  check(h1() === 'Espero la adjudicación para revisar la vivienda del proyecto en su lote.', `Cady antes de adjudicar: «${h1()}»`);
   check(t.cadPedidos().length === 0 && !$('cLote'), 'Cady antes de adjudicar no llama a la API');
   muelleBtn('uni').click(); await espera(30);
   check(h1() === titularDe(h0), 'clic en Uni del muelle vuelve a su pendiente');
@@ -222,7 +222,7 @@ export default async function llegada(t) {
   check(prog() === 'Adjudicada a Aqua Montaje', `barra tras adjudicar: «${prog()}»`);
   check(!$('aQuien'), 'ya no ofrece adjudicar');
   check($('sumar').hidden, 'adjudicada: ya no se ofrece sumar una cotización');
-  check(!!boton('Ahora, ¿cabe en el lote? →'), 'tras adjudicar, un paso claro hacia Cady');
+  check(!!boton('Ahora, ¿qué le pide el lote? →'), 'tras adjudicar, un paso claro hacia Cady');
   if (!MOCK) check((await apiDirecta(`/licitaciones/${LIC}`)).adjudicacion?.oferente === 'Aqua Montaje', 'la API registró la adjudicación');
   muelleBtn('compi').click(); await espera(30);
   check(!!boton('Seguir →') && !boton('Confirmar') && !boton('Preguntarle al oferente'), 'hallazgo ya decidido: respuesta y «Seguir →», sin ofrecer la consulta');
@@ -238,7 +238,7 @@ export default async function llegada(t) {
   check(!$('sumar').hidden && !$('sumar').disabled, 'tras repetir, se puede volver a sumar una cotización');
   const vRep = t.nVerificar();
   muelleBtn('cady').click(); await espera(30);
-  check(h1() === 'Espero la adjudicación para poner la vivienda en el lote.' && t.nVerificar() === vRep, 'tras repetir, Cady vuelve a esperar la adjudicación');
+  check(h1() === 'Espero la adjudicación para revisar la vivienda del proyecto en su lote.' && t.nVerificar() === vRep, 'tras repetir, Cady vuelve a esperar la adjudicación');
   muelleBtn('uni').click(); await espera(30);
   if (!MOCK) {
     check(pedidos.includes(`POST /api/estudio/licitaciones/${LIC}/reiniciar`), 'Repetir llama a POST …/reiniciar');
