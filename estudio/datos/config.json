@@ -8,7 +8,7 @@
   "modelo": "claude-opus-5-5",
   "uf": {
     "url": "https://mindicador.cl/api/uf",
-    "timeout_s": 2.5,
+    "timeout_s": 4,
     "respaldo": {
       "valor_clp": 41574.08,
       "fecha": "2026-12-18",

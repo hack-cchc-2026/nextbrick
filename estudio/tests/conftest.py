@@ -19,7 +19,7 @@ from nextbrick_estudio.config import LICITACION_DEMO  # noqa: E402
 from nextbrick_estudio.modelos import Resultado, ValorUF  # noqa: E402
 from nextbrick_estudio.pipeline import Recursos, cargar_recursos, procesar  # noqa: E402
 from nextbrick_estudio.repositorio import RepositorioMemoria  # noqa: E402
-from nextbrick_estudio.uf import uf_respaldo  # noqa: E402
+from nextbrick_estudio.uf import limpiar_cache, uf_respaldo  # noqa: E402
 
 LICITACION = "mirador-sanitarias"
 COTIZACIONES = LICITACION_DEMO / "cotizaciones"
@@ -35,6 +35,12 @@ def sin_red(monkeypatch: pytest.MonkeyPatch) -> None:
     for nombre in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY", "LLM_PROVIDER", "OPENAI_MODEL",
                    "LLM_MAX_LLAMADAS_DIA"):
         monkeypatch.delenv(nombre, raising=False)
+
+
+@pytest.fixture(autouse=True)
+def uf_sin_cache() -> None:
+    """La caché diaria de la UF no pasa de un test a otro."""
+    limpiar_cache()
 
 
 @pytest.fixture(autouse=True)
