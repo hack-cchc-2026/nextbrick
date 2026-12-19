@@ -284,3 +284,18 @@ def test_detalle_trae_demo_y_partidas_como_el_listado(cliente: TestClient) -> No
     assert cliente.get(f"{BASE}/licitaciones/{LICITACION}").json()["demo"] is True
     detalle_creada = cliente.get(f"{BASE}/licitaciones/{creada}").json()
     assert detalle_creada["demo"] is False and detalle_creada["partidas"] == 13
+
+
+REALES = Path(__file__).resolve().parents[1] / "ejemplos" / "reales"
+
+
+@pytest.mark.parametrize("carpeta", ["892-6-LE25", "892-8-LE25", "892-10-CO25"])
+def test_itemizado_real_con_descripciones_largas_y_comas_se_crea(cliente: TestClient,
+                                                                 carpeta: str) -> None:
+    """Itemizados reales con descripciones de cientos de caracteres llenas de comas daban 422
+    (el Sniffer elegía «,» como separador); se arregló en #172 y aquí queda fijado."""
+    archivo = REALES / carpeta / "itemizado.csv"
+    filas = len(archivo.read_text(encoding="utf-8").splitlines()) - 2
+    r = _crear(cliente, contenido=archivo.read_bytes())
+    assert r.status_code == 201, r.text
+    assert r.json()["partidas"] + r.json()["partidas_dudosas"] == filas
