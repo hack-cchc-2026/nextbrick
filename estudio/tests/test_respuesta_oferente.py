@@ -257,7 +257,8 @@ def test_cantidad_que_pasa_de_baja_a_alta_sigue_abierta_con_id_nuevo(uf: ValorUF
     assert r["hallazgo_despues"]["id"] == nuevo and r["hallazgo_despues"]["tipo"] == "cantidad_alta"
     assert r["hallazgo_cambio_id"] is True and r["id_nuevo"] == nuevo
     assert r["cerrado"] is False
-    assert "sigue abierto" in r["nota"]
+    assert "sigue abierto" in r["nota"] and "«cantidad alta»" in r["nota"]
+    assert "id_nuevo" not in r["nota"]
     assert nuevo in {h["id"] for h in c.get(f"{BASE}/hallazgos").json()}
 
 

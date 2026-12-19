@@ -16,6 +16,7 @@ from collections.abc import Callable
 from typing import Any
 
 from nextbrick_estudio.agente_herramientas import Herramientas, etiqueta_condicion, paso
+from nextbrick_estudio.textos import FRASE_CIFRAS, plural, porcentaje, variacion
 
 Json = dict[str, Any]
 MAX_PASOS_GUION = 30
@@ -81,7 +82,7 @@ def correr_guion(caja: Herramientas, licitacion_id: str,
                         f"{d['codigo_sugerido']}?")
     pres = b.usar("presupuesto", "Comparo las ofertas con el presupuesto del estudio", **lic) \
         if oferentes else {}
-    rk = b.usar("ranking", "Veo cómo queda el ranking con el preset equilibrado", **lic,
+    rk = b.usar("ranking", "Veo cómo queda el ranking con el criterio equilibrado", **lic,
                 preset="equilibrado") if oferentes else {}
     datos = {"oferentes": oferentes, "alertas": alertas, "dudosas": _pendientes(dudosas),
              "item": item, "ciclo": lista.get("ciclo") or {}, "condiciones": cond,
@@ -145,10 +146,19 @@ def _frase_presupuesto(pres: Json) -> str:
     bajo = [c for c, pct in filas if pct <= 0]
     marca = " (ficticio)" if pres.get("ficticio") else ""
     menor = min(filas, key=lambda x: x[1])
-    base = (f"Contra el presupuesto{marca}, {len(bajo)} de {len(filas)} ofertas quedan bajo "
-            f"él; la más baja es {menor[0]} ({menor[1]:+}%).")
+    quedan = "queda" if len(bajo) == 1 else "quedan"
+    base = (f"Contra el presupuesto{marca}, {len(bajo)} de {plural(len(filas), 'oferta')} "
+            f"{quedan} bajo él; la más baja es {menor[0]}, que {_frente(menor[1])}.")
     n_bajo = len(pres.get("alertas_presupuesto") or [])
-    return base + (f" {n_bajo} partidas tienen presupuesto bajo." if n_bajo else "")
+    tienen = "tiene" if n_bajo == 1 else "tienen"
+    return base + (f" {plural(n_bajo, 'partida')} {tienen} presupuesto bajo." if n_bajo else "")
+
+
+def _frente(pct: float) -> str:
+    """-3.2 → «queda 3,2 % bajo»; 1.5 → «queda 1,5 % sobre»."""
+    if pct == 0:
+        return "queda justo en él"
+    return f"queda {porcentaje(pct)} {'sobre' if pct > 0 else 'bajo'}"
 
 
 def _frase_condiciones(cond: Json) -> str:
@@ -158,8 +168,9 @@ def _frase_condiciones(cond: Json) -> str:
 
 
 def _frase_versiones(versiones: list[Json]) -> str:
-    partes = [f"{v['oferente']} v{v['cambios']['a']} ({v['cambios']['total']['diferencia_pct']:+}%"
-              " vs su versión anterior)"
+    partes = [f"{v['oferente']} v{v['cambios']['a']}, que "
+              f"{variacion(v['cambios']['total']['diferencia_pct'], 'sube', 'baja', 'no cambia')}"
+              " frente a su versión anterior"
               for v in versiones if v.get("cambios") and
               v["cambios"]["total"].get("diferencia_pct") is not None]
     return f"Versiones corregidas: {', '.join(partes)}." if partes else ""
@@ -175,19 +186,21 @@ def _frase_fichas(fichas: list[Json]) -> str:
 def cierre(d: Json) -> tuple[str, str]:
     n_dudosas = len(d["dudosas"]) + len(d["item"])
     item = f" ({len(d['item'])} del itemizado)" if d["item"] else ""
-    linea = "línea dudosa pendiente" if n_dudosas == 1 else "líneas dudosas pendientes"
-    frases = [f"Revisé {len(d['oferentes'])} cotizaciones: {len(d['alertas'])} alertas del paso "
-              f"04 y {n_dudosas} {linea}{item}.",
+    dudosas = plural(n_dudosas, "línea dudosa pendiente", "líneas dudosas pendientes",
+                     ninguno="ninguna línea dudosa pendiente")
+    alertas = plural(len(d["alertas"]), "alerta", ninguno="ninguna alerta")
+    frases = [f"Revisé {plural(len(d['oferentes']), 'cotización', 'cotizaciones')}: {alertas} "
+              f"al comparar oferentes y {dudosas}{item}.",
               _frase_ciclo(d["ciclo"]), _frase_presupuesto(d["presupuesto"]),
               _frase_condiciones(d["condiciones"]), _frase_versiones(d["versiones"]),
-              _frase_fichas(d["fichas"]), "Todas las cifras salen de las herramientas."]
+              _frase_fichas(d["fichas"]), FRASE_CIFRAS]
     resumen = " ".join(f for f in frases if f)
     filas = (d["ranking"] or {}).get("oferentes") or []
     if not filas:
         return resumen, "Revisa los hallazgos pendientes antes de ponderar."
     top = filas[0]
     espera = " y considera esperar a los invitados que faltan" if d["ciclo"].get("faltan") else ""
-    recomendacion = (f"Con el preset {d['ranking']['preset']}, {top['oferente']} queda primero "
+    recomendacion = (f"Con el criterio {d['ranking']['preset']}, {top['oferente']} queda primero "
                      f"({top['puntaje']} pts). Antes de decidir, resuelve las preguntas "
                      f"pendientes y las consultas a los oferentes{espera}. "
                      "La adjudicación es tuya.")

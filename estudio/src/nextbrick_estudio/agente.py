@@ -30,7 +30,8 @@ from collections.abc import Callable
 from datetime import datetime, timezone
 from typing import Any
 
-from nextbrick_estudio import agente_foco, agente_guion, datos_terceros, gasto, llm_fallas
+from nextbrick_estudio import (agente_foco, agente_guion, datos_terceros, gasto, llm_fallas,
+                               textos)
 from nextbrick_estudio.agente_herramientas import (ESPECIFICACIONES, ESPECIFICACIONES_FOCO,
                                                    Herramientas, paso)
 from nextbrick_estudio.agente_modelo import Llamada, Motor, crear_motor
@@ -249,7 +250,10 @@ def ultima(servicio: Servicio, licitacion_id: str) -> Json | None:
     except Exception:
         logger.warning("No se pudo leer la última corrida del agente", exc_info=True)
         return None
-    return {"canal": None, **dict(guardada)} if guardada is not None else None
+    if guardada is None:
+        return None
+    return {"canal": None, **guardada,
+            "resumen": textos.resumen_vigente(guardada.get("resumen"))}
 
 
 def correr_o_cache(servicio: Servicio, licitacion_id: str, nueva: bool,

@@ -22,7 +22,8 @@ from collections.abc import Collection, Mapping
 from typing import Any
 
 from nextbrick_estudio import presupuesto as presupuestos
-from nextbrick_estudio.condiciones_hallazgos import alertas_condiciones
+from nextbrick_estudio import textos
+from nextbrick_estudio.condiciones_hallazgos import alertas_condiciones, vence_el
 from nextbrick_estudio.config import Config, ConfigIntegral
 from nextbrick_estudio.indice import cotizo, de_los_otros
 from nextbrick_estudio.modelos import Alerta, Cotizacion, Inmutable, Resultado, TipoAlerta
@@ -61,15 +62,15 @@ def _alerta(tipo: str, texto: str, penalizacion: float, cfg: ConfigIntegral) -> 
 def _pu_referencia(r: Resultado, cot: Cotizacion, codigo: str,
                    ppto: presupuestos.Presupuesto) -> tuple[float | None, str]:
     if codigo in ppto:
-        return ppto[codigo].pu_clp, "P.U. del presupuesto"
+        return ppto[codigo].pu_clp, "el precio unitario del presupuesto"
     otros = mediana(p.pu for _, p in de_los_otros(r.cotizaciones, cot.oferente, codigo) if p.pu)
-    return (otros, "P.U. mediano de los otros oferentes") if otros else (None, "")
+    return (otros, "el precio unitario mediano de los otros oferentes") if otros else (None, "")
 
 
 def _exclusion(a: Alerta, r: Resultado, cot: Cotizacion, ajustado: float,
                ppto: presupuestos.Presupuesto, cfg: ConfigIntegral) -> Json:
-    nombre = r.nombres_partidas.get(a.codigo) or a.codigo
-    base = f"Excluye {nombre} ({a.codigo}), que el itemizado pide"
+    nombre = r.nombres_partidas.get(a.codigo) or f"la partida {a.codigo}"
+    base = f"Excluye {nombre}, que el itemizado pide"
     if not cotizo(cot, a.codigo):
         return _alerta("exclusion", f"{base}; no la cotizó y ya está sumada en su precio "
                                     "ajustado", 0.0, cfg)
@@ -78,8 +79,18 @@ def _exclusion(a: Alerta, r: Resultado, cot: Cotizacion, ajustado: float,
         return _alerta("exclusion", f"{base}; no se pudo valorizar", cfg.exclusion_sin_valor, cfg)
     monto = pu * a.referencia
     pen = max(cfg.exclusion_minima, cfg.exclusion_factor * monto / ajustado)
-    return _alerta("exclusion", f"{base}: unos $ {_cl(monto)} ({fuente} × cantidad del estudio) "
-                                "que habría que contratar aparte", pen, cfg)
+    return _alerta("exclusion", f"{base}: habría que contratarla aparte por unos $ {_cl(monto)}, "
+                                f"según {fuente} y la cantidad del estudio", pen, cfg)
+
+
+def _texto_validez(a: Alerta, r: Resultado, cot: Cotizacion) -> str:
+    vence = vence_el(cot)
+    adjudicacion = r.licitacion.adjudicacion_probable
+    if vence is not None and adjudicacion and vence.isoformat() < adjudicacion[:10]:
+        return (f"Su oferta vence el {textos.fecha(vence)}, antes de la adjudicación probable "
+                f"del {textos.fecha(adjudicacion[:10])}")
+    return (f"Su oferta dura {textos.plural(a.valor or 0, 'día')}, menos que el mínimo de "
+            f"{textos.plural(a.referencia or 0, 'día')}")
 
 
 def _de_hallazgo(a: Alerta, r: Resultado, cot: Cotizacion, ajustado: float,
@@ -87,14 +98,13 @@ def _de_hallazgo(a: Alerta, r: Resultado, cot: Cotizacion, ajustado: float,
     if a.tipo == TipoAlerta.EXCLUSION:
         return _exclusion(a, r, cot, ajustado, ppto, cfg)
     if a.tipo == TipoAlerta.VALIDEZ_CORTA:
-        return _alerta("validez_corta", a.fuentes[0].texto,
-                       cfg.validez_corta, cfg)
+        return _alerta("validez_corta", _texto_validez(a, r, cot), cfg.validez_corta, cfg)
     if a.tipo == TipoAlerta.ANTICIPO_ALTO:
-        return _alerta("anticipo_alto", f"Pide {_g(a.valor)} % de anticipo (máximo "
-                                        f"{_g(a.referencia)} %)", cfg.anticipo_alto, cfg)
+        return _alerta("anticipo_alto", f"Pide {_g(a.valor)} % de anticipo, sobre el "
+                                        f"máximo de {_g(a.referencia)} %", cfg.anticipo_alto, cfg)
     exceso = a.delta_pct or 0.0
     pen = min(cfg.plazo_tope, cfg.plazo_por_pct * exceso)
-    return _alerta("plazo_mayor", f"Pide {_g(a.valor)} días, {_g(exceso)} % sobre los "
+    return _alerta("plazo_mayor", f"Pide {_g(a.valor)} días de plazo, {_g(exceso)} % más que los "
                                   f"{_g(a.referencia)} del estudio", pen, cfg)
 
 

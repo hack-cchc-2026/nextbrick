@@ -16,7 +16,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fpdf import FPDF, FontFace
 
-from nextbrick_estudio import agente
+from nextbrick_estudio import agente, textos
 from nextbrick_estudio.exportar import (
     NOTA_MONEDA_IVA, PIE_DEMO, TIPO_DE, _ahora, _cl, _detalle, _fuente, moneda_iva_texto,
 )
@@ -376,7 +376,7 @@ def _bitacora(pdf: FPDF, corrida: Json | None) -> None:
         _parrafo(pdf, f"Última corrida: {_fecha_local(corrida.get('creada_en'))} · "
                       f"{len(corrida.get('pasos') or [])} pasos · modelo: {modelo}.")
         if corrida.get("resumen"):
-            _parrafo(pdf, f"Resumen: {corrida['resumen']}")
+            _parrafo(pdf, f"Resumen: {textos.resumen_vigente(corrida['resumen'])}")
         if corrida.get("recomendacion"):
             _parrafo(pdf, f"Recomendación del agente: {corrida['recomendacion']}")
     _parrafo(pdf, NOTA_AGENTE, "B")

@@ -16,6 +16,7 @@ from typing import Any
 
 from nextbrick_estudio import datos_terceros, versiones
 from nextbrick_estudio.agente_herramientas import Herramientas, etiqueta_condicion, paso
+from nextbrick_estudio.textos import FRASE_CIFRAS, plural, variacion
 
 Json = dict[str, Any]
 
@@ -130,9 +131,12 @@ def cierre(oferente: str, pasos: list[Json]) -> tuple[str, str]:
                     if d.get("estado", "pendiente") == "pendiente")
     consulta = any(p["herramienta"] == "redactar_consulta" and "error" not in p["resultado"]
                    for p in pasos)
-    resumen = (f"Revisé la cotización nueva de {oferente}: {leida.get('n_lineas', 0)} líneas, "
-               f"{n_alertas} alertas contra los demás oferentes y {n_dudosas} líneas dudosas "
-               f"pendientes.{_extras(pasos)} Todas las cifras salen de las herramientas.")
+    lineas = plural(leida.get("n_lineas", 0), "línea")
+    alertas = plural(n_alertas, "alerta", ninguno="ninguna alerta")
+    dudosas = plural(n_dudosas, "línea dudosa pendiente", "líneas dudosas pendientes",
+                     ninguno="ninguna línea dudosa pendiente")
+    resumen = (f"Revisé la cotización nueva de {oferente}: {lineas}, {alertas} contra los demás "
+               f"oferentes y {dudosas}.{_extras(pasos)} {FRASE_CIFRAS}")
     recomendacion = ("Revisa los hallazgos de esta cotización"
                      + (" y el borrador de consulta antes de enviarlo" if consulta else "")
                      + ". La adjudicación es tuya.")
@@ -150,7 +154,7 @@ def _extras(pasos: list[Json]) -> str:
     cambios = por.get("versiones_cotizacion", {}).get("cambios")
     if cambios and cambios["total"].get("diferencia_pct") is not None:
         pct = cambios["total"]["diferencia_pct"]
-        frases = [*frases, f"Es la v{cambios['a']}: el total cambió {pct:+}% respecto de "
+        frases = [*frases, f"Es la v{cambios['a']}: el total {variacion(pct)} respecto de "
                            f"la v{cambios['de']}."]
     reales = por.get("ficha_proveedor", {}).get("cierres_reales") or []
     if reales:

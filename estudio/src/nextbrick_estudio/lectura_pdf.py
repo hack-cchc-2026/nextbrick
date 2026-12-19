@@ -33,6 +33,7 @@ from nextbrick_estudio.llm_fallas import timeout_pdf_s
 from nextbrick_estudio.modelos import LineaCruda, Origen, TipoLinea
 from nextbrick_estudio.numeros import normalizar_unidad
 from nextbrick_estudio.seguridad_archivos import MAX_PAGINAS_PDF, contar_paginas_pdf
+from nextbrick_estudio.textos import cifra, plural
 
 logger = logging.getLogger("nextbrick.estudio.lectura_pdf")
 
@@ -132,15 +133,16 @@ def validar_pdf(lineas: Sequence[LineaCruda], declarado: float | None,
     """
     tol = tolerancia_pct / 100
     avisos = [
-        f"{_cita(l)}: cantidad × P.U. ({l.cantidad * l.pu:,.0f}) no da el total de la línea "
-        f"({l.total:,.0f})"
+        f"{_cita(l)}: cantidad × P.U. ({cifra(l.cantidad * l.pu)}) no da el total de la línea "
+        f"({cifra(l.total)})"
         for l in lineas
         if l.tipo in (TipoLinea.PARTIDA, TipoLinea.GLOBAL) and None not in (l.cantidad, l.pu, l.total)
         and abs(l.cantidad * l.pu - l.total) > max(1.0, tol * abs(l.cantidad * l.pu))
     ]
     suma = neto_ofertado(lineas)
     if declarado and abs(suma - declarado) > tol * declarado:
-        avisos.append(f"La suma de las líneas ({suma:,.0f}) no da el neto declarado ({declarado:,.0f})")
+        avisos.append(f"La suma de las líneas ({cifra(suma)}) no da el neto declarado "
+                      f"({cifra(declarado)})")
     return tuple(avisos)
 
 
@@ -210,7 +212,8 @@ def leer_con_modelo(archivo: Path, cliente: ClienteLLM | None, tolerancia_pct: f
     avisos = [(f"{archivo.name}: líneas leídas por el modelo (el PDF no trae una tabla legible); "
                "revísalas contra el documento antes de adjudicar")]
     if calculados:
-        avisos.append(f"{archivo.name}: {calculados} línea(s) sin total; se calculó cantidad × P.U.")
+        avisos.append(f"{archivo.name}: {plural(calculados, 'línea')} sin total; se calculó "
+                      "cantidad × P.U.")
     if declarado is None:
         avisos.append(f"{archivo.name}: no se encontró un neto declarado; la suma no se pudo cuadrar")
     validacion = validar_pdf(lineas, declarado, tolerancia_pct)

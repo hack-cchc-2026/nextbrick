@@ -21,6 +21,7 @@ from typing import TYPE_CHECKING, Any
 
 from pydantic import BaseModel, Field
 
+from nextbrick_estudio import textos
 from nextbrick_estudio.llm import ClienteLLM, pedir_estructurado
 from nextbrick_estudio.pipeline import clave_oferente
 from nextbrick_estudio.repositorio import Repositorio, ahora_iso
@@ -185,12 +186,13 @@ class SolicitudLLM(BaseModel):
 
 def _plantilla(licitacion: str, numero: int, fecha_limite: str, nota: str | None) -> Json:
     extra = f"\n\n{nota}" if nota else ""
+    plazo = textos.fecha(fecha_limite)
     cuerpo = (
         "Estimado oferente:\n\n"
         f"Agradecemos su participación en la licitación «{licitacion}». Antes de adjudicar, "
         f"abrimos la ronda {numero} de mejor y última oferta con los oferentes mejor evaluados, "
         "entre los que se encuentra su empresa.\n\n"
-        f"Le pedimos enviar su cotización corregida a más tardar el {fecha_limite}, en el mismo "
+        f"Le pedimos enviar su cotización corregida a más tardar el {plazo}, en el mismo "
         "formato de la original y con todas las partidas del itemizado. Si no envía una nueva "
         "cotización, se considerará vigente la última que nos hizo llegar. Esta será la última "
         f"instancia para ajustar precios antes de la adjudicación.{extra}\n\n{FIRMA}")
@@ -212,7 +214,8 @@ def solicitud(licitacion: str, numero: int, fecha_limite: str, nota: str | None,
               "propuestas de construcción. Nunca mencionas precios, montos, posiciones en el "
               "ranking ni nombres de otros oferentes. No inventas cifras.")
     user = (f"Redacta la solicitud de mejor y última oferta (ronda {numero}) de la licitación "
-            f"«{licitacion}». Fecha límite de envío: {fecha_limite}. Debe pedir la cotización "
+            f"«{licitacion}». Fecha límite de envío: {textos.fecha(fecha_limite)}. Debe pedir "
+            "la cotización "
             "corregida en el mismo formato y con todas las partidas, y aclarar que si no envía "
             "una nueva rige la última. Firma: Equipo de Estudio de Propuestas."
             + (f" Agrega esta nota de la persona: {nota}" if nota else ""))
@@ -225,7 +228,8 @@ def solicitud(licitacion: str, numero: int, fecha_limite: str, nota: str | None,
     salida = r.salida
     if not isinstance(salida, SolicitudLLM):
         return {**plantilla, "aviso_modelo": r.aviso_modelo}
-    permitidas = _cifras_permitidas(licitacion, str(numero), fecha_limite, nota)
+    permitidas = _cifras_permitidas(licitacion, str(numero), fecha_limite,
+                                    textos.fecha(fecha_limite), nota)
     citadas = _cifras_permitidas(salida.asunto, salida.cuerpo)
     if not citadas <= permitidas:
         logger.info("La solicitud del modelo citó cifras que no venían: se usa la plantilla")

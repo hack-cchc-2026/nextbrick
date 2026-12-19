@@ -18,6 +18,8 @@ import logging
 from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any, Literal
 
+from nextbrick_estudio import textos
+
 if TYPE_CHECKING:
     from nextbrick_estudio.servicio import Servicio
 
@@ -35,8 +37,10 @@ class CorridaNoEncontrada(LookupError):
 
 
 def con_canal(corrida: Mapping[str, Any]) -> Json:
-    """La corrida con `canal` siempre presente (None en las guardadas antes del campo)."""
-    return {"canal": None, **dict(corrida)}
+    """La corrida con `canal` siempre presente (None en las guardadas antes del campo) y el
+    resumen con el texto de hoy (las guardadas antes traen plurales y frases viejas)."""
+    return {"canal": None, **dict(corrida),
+            "resumen": textos.resumen_vigente(corrida.get("resumen"))}
 
 
 def resumen(corrida: Mapping[str, Any]) -> Json:
@@ -49,7 +53,7 @@ def resumen(corrida: Mapping[str, Any]) -> Json:
         "alcance": corrida.get("alcance"),
         "canal": corrida.get("canal"),
         "terminado_por": corrida.get("terminado_por"),
-        "resumen": corrida.get("resumen"),
+        "resumen": textos.resumen_vigente(corrida.get("resumen")),
         "recomendacion": corrida.get("recomendacion"),
         "n_pasos": len(corrida.get("pasos") or ()),
         "n_preguntas": len(corrida.get("preguntas") or ()),

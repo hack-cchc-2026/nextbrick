@@ -289,8 +289,8 @@ def _procesar(ctx: Contexto, bandeja: Bandeja, registro: Json, licitacion_id: st
 
 def _licitacion_existente(servicio: Servicio, codigo: str | None) -> tuple[str | None, str]:
     if codigo is None:
-        return None, ("El correo no trae el código de la licitación ([NB:<id>] en el asunto "
-                      "o cotizaciones+<id>@ en la dirección).")
+        return None, ("El correo no dice a qué licitación va: no trae el código de la "
+                      "licitación en el asunto ni en la dirección.")
     try:
         servicio.resultado(codigo)
     except NoEncontrado:

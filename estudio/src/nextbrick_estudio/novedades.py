@@ -25,7 +25,7 @@ from collections.abc import Callable, Iterable, Mapping
 from datetime import datetime, timezone
 from typing import Any
 
-from nextbrick_estudio import respuesta_oferente
+from nextbrick_estudio import respuesta_oferente, textos
 from nextbrick_estudio.modelos import Cotizacion
 from nextbrick_estudio.servicio import NoEncontrado, Servicio
 from nextbrick_estudio.subida import partidas_leidas
@@ -166,7 +166,7 @@ def _corridas(servicio: Servicio, licitacion_id: str) -> list[Json]:
         titulo = ("El agente revisó la licitación: encontró "
                   f"{_plural(nuevos, 'hallazgo nuevo', 'hallazgos nuevos')}")
         items.append(_item(licitacion_id, corrida["creada_en"], "corrida_agente", titulo,
-                           corrida.get("resumen") or "",
+                           textos.resumen_vigente(corrida.get("resumen")) or "",
                            {"corrida_id": corrida["corrida_id"]}))
     return items
 
