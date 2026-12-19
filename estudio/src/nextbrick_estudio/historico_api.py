@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable
+from datetime import date
 from typing import Any
 
 from fastapi import APIRouter, File, HTTPException, Request, UploadFile
@@ -30,6 +31,7 @@ from nextbrick_estudio.historico_vigente import (
 from nextbrick_estudio.limite import LimitePorIP, ip_de
 from nextbrick_estudio.numeros import normalizar_texto
 from nextbrick_estudio.servicio import Servicio
+from nextbrick_estudio.uf_historica import UFEnFecha, uf_por_fecha_por_defecto
 
 logger = logging.getLogger("nextbrick.estudio.historico")
 
@@ -95,10 +97,12 @@ def _diccionario(servicio: Servicio) -> dict[str, str]:
 
 
 def crear_router_historico(obtener: Callable[[], Servicio],
-                           limite: LimitePorIP | None = None) -> APIRouter:
+                           limite: LimitePorIP | None = None,
+                           uf_en: Callable[[date], UFEnFecha] | None = None) -> APIRouter:
     """El histórico se lee solo con código (sin modelo): son datos crudos de la empresa."""
     router = APIRouter(tags=["estudio-historico"])
     limite_escrituras = limite or LimitePorIP(maximo=MAX_ESCRITURAS_POR_MINUTO)
+    uf_en = uf_en or (lambda dia: uf_por_fecha_por_defecto().uf_en(dia))
 
     @router.get("/historico")
     def get_historico() -> dict[str, Any]:
@@ -130,7 +134,8 @@ def crear_router_historico(obtener: Callable[[], Servicio],
         ctx = ContextoPrecios(
             catalogo=demo.catalogo, diccionario=_diccionario(servicio),
             referencia=antes.historicos or demo.historicos, uf=servicio.uf,
-            confianza_minima=demo.config.confianza_minima_codigo, archivo=nombre)
+            confianza_minima=demo.config.confianza_minima_codigo, archivo=nombre,
+            uf_en=uf_en)
         try:
             lectura = leer_precios(hojas, ctx)
         except hl.HistoricoInvalido as e:
