@@ -37,7 +37,9 @@ from nextbrick_estudio.sinonimos import MAX_TEXTO
 
 Json = dict[str, Any]
 
-MAX_NOMBRE = 120
+# Las descripciones de Mercado Público suelen pasar de 120 caracteres (contratos con comuna y
+# línea en el nombre); con 120 quedaban fuera del catálogo y salían como «código dudoso».
+MAX_NOMBRE = 500
 MAX_ESPECIALIDAD = 40
 MAX_SINONIMOS = 20
 FORMATO_CODIGO = re.compile(r"^NB-[A-Z]{2,4}-[A-Z0-9]{2,4}-[0-9]{3}$")
