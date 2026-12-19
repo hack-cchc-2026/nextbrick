@@ -67,7 +67,7 @@ const S = {
   subir: null,       // la cotización que se está sumando: {volver, oferente, archivo, estado: elige | enviando | listo,
                      //   error: {campo, texto}, frase, reloj, y al terminar r, pend, primero}; null fuera de esa escena
   licitaciones: null, // GET /licitaciones: con más de una, la cabecera deja elegir
-  autocad: { hay: null, sondeando: false, info: null, pedido: null },  // el puente local de AutoCAD (hay: null si no se
+  autocad: { hay: null, sondeando: false, info: null, pedido: null, permiso: null, conectando: false, aviso: null },  // el puente local de AutoCAD (hay: null si no se
                      //   preguntó; info: su último /autocad/estado) y el pedido que se sigue: {vit, lote, regimen,
                      //   estado: enviando | esperando | pasos | abierto | sin_abrir | dibujado | tarde | error, …} (ver cad.autocadTxt)
   crear: null,       // la licitación que se está creando: {volver, nombre, obra, region, itemizado, estado: elige | enviando,
@@ -590,6 +590,7 @@ async function escenaCady(pantalla, nueva) {
 
 /* ---------- Cady: abrir en AutoCAD (el puente local, solo en el computador con AutoCAD abierto) ---------- */
 
+const ACAD_PERMISO_MS = 90000;   // lo que se espera a que la persona responda el aviso de permiso del navegador
 const ACAD_CADA_MS = 1000, ACAD_TOPE_MS = 120000, ACAD_TOPE_PASOS_MS = 300000, ACAD_VIGILA_MS = 2000, ACAD_CORTES = 6;
 const ACAD_APAGADO = 'Se apagó el programa que me conecta con AutoCAD en este computador. Vuelve a encenderlo y prueba de nuevo.';
 const ACAD_REINICIO = 'El programa que me conecta con AutoCAD se reinició y perdió el pedido. Vuelve a intentarlo.';
@@ -598,16 +599,40 @@ const acadFallo = e => e.status === 0 ? ACAD_APAGADO : e.message;
 /* Una pregunta al entrar a Cady. Si no responde, no se ofrece nada y no se vuelve a preguntar hasta volver a entrar. */
 async function sondearAutocad() {
   const a = S.autocad;
-  if (a.sondeando) return;
+  if (a.sondeando || a.conectando) return;
   a.sondeando = true;
-  const info = await api.autocadEstado().catch(() => null);
+  /* Si el navegador va a preguntar por el permiso (página publicada → este computador), no se pregunta sola: a quien no
+     tiene AutoCAD le saldría un aviso que no viene al caso, y la pregunta corta lo cerraría. Se ofrece conectar, y solo
+     donde hay mouse (en un teléfono no hay AutoCAD). */
+  let permiso = await api.autocadPermiso().catch(() => null);
+  if (permiso === 'granted') permiso = null;
+  const info = permiso ? null : await api.autocadEstado().catch(() => null);
+  if (globalThis.matchMedia?.('(pointer: fine)').matches === false) permiso = null;
   a.sondeando = false;
   a.info = info;
   const hay = !!info;
-  if (a.hay === hay) return;
-  a.hay = hay;
+  if (a.hay === hay && a.permiso === permiso) return;
+  Object.assign(a, { hay, permiso, aviso: null });
+  pintarRanuraAcad();
+}
+function pintarRanuraAcad() {
   const slot = $('acad');
-  if (slot && S.vista === 'cady') slot.innerHTML = cad.autocad(a);
+  if (slot && S.vista === 'cady') slot.innerHTML = cad.autocad(S.autocad);
+}
+
+/* «Conectar con AutoCAD»: la misma pregunta, esperando lo que la persona tarde en responderle a su navegador. */
+async function conectarAutocad() {
+  const a = S.autocad;
+  if (a.conectando || a.hay) return;
+  Object.assign(a, { conectando: true, aviso: null });
+  pintarRanuraAcad();
+  $('acadC')?.focus();
+  const info = await api.autocadEstado(ACAD_PERMISO_MS).catch(() => null);
+  const permiso = info ? null : await api.autocadPermiso().catch(() => null);
+  Object.assign(a, { conectando: false, info, hay: !!info, permiso: info ? null : permiso || a.permiso,
+    aviso: info ? null : permiso === 'denied' ? 'bloqueado' : permiso === 'granted' ? 'apagado' : 'sin_respuesta' });
+  pintarRanuraAcad();
+  (a.hay ? $('acadB') : $('acadC'))?.focus();
 }
 
 /* Solo el botón y su estado: se cambian en su lugar para no quitarle el foco al botón. */
@@ -3134,6 +3159,7 @@ E.addEventListener('click', e => {
     case 'regimen': S.cady.regimen = b.dataset.r; ir('cady'); break;
     case 'vista': S.cady.vista = b.dataset.v; ir('cady'); break;
     case 'autocad': abrirEnAutocad(); break;
+    case 'autocad-conectar': conectarAutocad(); break;
     case 'reintentar': if (S.reintentar) S.reintentar(); break;
     case 'salida': salidaLenta(b.dataset.r); break;
     case 'salir-subida': ir(S.subir?.volver ?? siguiente(null)); break;

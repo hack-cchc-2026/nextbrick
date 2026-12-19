@@ -267,8 +267,20 @@ export function autocadTxt(p) {
 
 /* El botón y su estado en la misma línea; sin puente, nada. a: S.autocad. Mientras se envía, aria-disabled (no disabled:
    un botón desactivado pierde el foco) y app.js no manda otro. */
+const ACAD_AVISO = {
+  esperando: 'Tu navegador te va a preguntar si esta página puede conectarse con este computador. Dile que sí.',
+  bloqueado: 'Tu navegador tiene bloqueada la conexión con este computador. Haz clic en el candado de la barra de direcciones, permite el acceso a las apps de este dispositivo y recarga la página.',
+  apagado: 'No encontré el programa que me conecta con AutoCAD en este computador. Enciéndelo y vuelve a intentarlo.',
+  sin_respuesta: 'No alcancé a conectarme. Vuelve a intentarlo y acepta el aviso de tu navegador.',
+};
+/* Con el navegador a punto de preguntar por el permiso (a.permiso), Cady no pregunta sola: ofrece conectar. */
+function autocadConectar(a) {
+  const t = a.conectando ? ACAD_AVISO.esperando : ACAD_AVISO[a.aviso] || '¿Tienes AutoCAD en este computador?';
+  return `<div class="acc"><button class="chica" id="acadC" data-accion="autocad-conectar" aria-disabled="${!!a.conectando}">Conectar con AutoCAD</button>
+    <span class="acad-e" id="acadE" role="status">${esc(t)}</span></div>`;
+}
 export function autocad(a) {
-  if (!a?.hay) return '';
+  if (!a?.hay) return a?.permiso || a?.conectando || a?.aviso ? autocadConectar(a) : '';
   return `<div class="acc"><button id="acadB" data-accion="autocad" aria-disabled="${a.pedido?.estado === 'enviando'}">Abrir en AutoCAD</button>
     <span class="acad-e" id="acadE" role="status">${esc(autocadTxt(a.pedido))}</span></div>`;
 }

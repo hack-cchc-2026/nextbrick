@@ -1103,6 +1103,17 @@ async function puente(metodo, ruta, cuerpo, ms = 3000) {
 }
 /* Una pregunta corta: si no contesta en menos de un segundo, se da por que no está. */
 export const autocadEstado = (ms = 800) => puente('GET', '/estado', undefined, ms);
+/* Desde una página publicada (https), Chrome pregunta antes de dejarla hablar con este computador («acceso a la red
+   local») y deja el pedido esperando hasta que la persona responde: la pregunta corta de arriba se rinde antes y cierra
+   el aviso. Devuelve 'prompt' (va a preguntar), 'denied' (lo tiene bloqueado), 'granted', o null si no aplica: la app
+   corre en este mismo computador, o el navegador no lo dice (entonces se pregunta como siempre). */
+export async function autocadPermiso() {
+  if (!globalThis.navigator?.permissions?.query || /^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname)) return null;
+  for (const name of ['loopback-network', 'local-network-access', 'local-network']) {
+    try { return (await navigator.permissions.query({ name })).state; } catch { /* nombre que este navegador no conoce */ }
+  }
+  return null;
+}
 export const autocadDibujar = (vit, lote, regimen) => puente('POST', '/dibujar', { vit, lote, regimen });
 /* Con AutoCAD cerrado, el puente escribe la lámina y espera a que macOS abra AutoCAD: puede tardar unos segundos. */
 export const autocadAbrir = (vit, lote, regimen) => puente('POST', '/abrir', { vit, lote, regimen }, 25000);
