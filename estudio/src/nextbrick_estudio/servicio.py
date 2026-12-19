@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Literal
 
 from nextbrick_estudio import condiciones_hallazgos, consultas, criterio_integral, precios_publicos
-from nextbrick_estudio import respuesta_oferente, respuestas
+from nextbrick_estudio import invitados, pasos_flujo, respuesta_oferente, respuestas
 from nextbrick_estudio import presupuesto as presupuestos
 from nextbrick_estudio import presupuesto_carga
 from nextbrick_estudio import licitaciones_creadas as creadas
@@ -397,9 +397,31 @@ class Servicio:
 
     def licitacion(self, licitacion_id: str) -> respuestas.Json:
         r = self._resultado(licitacion_id)
-        return {**respuestas.licitacion(r, self._repo.adjudicacion(licitacion_id)),
+        adjudicacion = self._repo.adjudicacion(licitacion_id)
+        return {**respuestas.licitacion(r, adjudicacion,
+                                        self._flujo(licitacion_id, r, adjudicacion)),
                 "presupuesto": presupuestos.resumen(r, self.presupuesto_partidas(licitacion_id)),
                 **self._demo_y_partidas(licitacion_id, r)}
+
+    def _flujo(self, licitacion_id: str, r: Resultado,
+               adjudicacion: Adjudicacion | None) -> respuestas.Json:
+        """Estado real de los pasos (ver `pasos_flujo`); lo que no se pueda leer no lo frena."""
+        try:
+            ciclo = invitados.estado(self, licitacion_id)
+            faltan = [f["nombre"] for f in invitados.faltan(self, licitacion_id)]
+        except Exception:
+            logger.warning("No se pudo leer el ciclo de %s", licitacion_id, exc_info=True)
+            ciclo, faltan = {}, []
+        try:
+            cierre = self._cierres.cierre(licitacion_id)
+        except Exception:
+            logger.warning("No se pudo leer el cierre de %s", licitacion_id, exc_info=True)
+            cierre = None
+        return pasos_flujo.calcular(
+            len(r.cotizaciones), self.hallazgos(licitacion_id),
+            respuesta_oferente.registros(self._repo, licitacion_id), ciclo, faltan,
+            adjudicacion.oferente if adjudicacion else None,
+            cierre.model_dump() if cierre is not None else None)
 
     def _demo_y_partidas(self, licitacion_id: str, r: Resultado) -> respuestas.Json:
         """`demo` y `partidas` con los mismos valores que la fila de `GET /licitaciones`."""
