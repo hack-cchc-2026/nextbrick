@@ -38,7 +38,7 @@ const LLEGA_MS = 420, TRABAJA_MS = 700, CIERRE_MS = 250;
    la VIT de los ejemplos del motor (cad/ejemplos; /api/cad/vit solo le pone nombre) y todos los lotes. */
 const VIT = 'baumax-pequeno-condominio-3p', LOTE_INICIAL = 'el-quisco-01';
 const cady0 = () => ({ lote: null, regimen: 'general', vista: 'planta', vit: null, lotes: null, r: null,
-  vitId: VIT, ini: null, inicio: null, lic: null });
+  vitId: VIT, ini: null, inicio: null, lic: null, vits: null, elegida: null, recolocar: false, fuera: null });
 /* Sumar una cotización: Uni la recibe. Mientras la API la lee y corre el agente (hasta ~50 s), rota lo que hace la cuadrilla. */
 const FRASE_MS = 3500;
 /* Respaldo: si una decisión o la adjudicación no continúan en TOPE_MS (o la llegada en TOPE_LLEGADA_MS), aparece una salida
@@ -59,7 +59,10 @@ const S = {
                      //   o {hid, estado: respondida, r, antes, sigue}: lo que cambió (antes: el hallazgo como estaba)
   consultas: {},     // GET …/consultas por hallazgo: en qué va la consulta (borrador | enviada | respondida)
   cady: cady0(),     // lote y régimen elegidos, vista del plano, y r: el /verificar del lote a la vista; ini: el pedido a
-                     //   /inicio {preset, p, caido}, inicio: su respuesta (null: lo fijo) y lic: {licitacion, preset} o null
+                     //   /inicio {preset, vit, p, caido}, inicio: su respuesta (null: lo fijo) y lic: {licitacion, preset} o null;
+                     //   vits: GET /vit, elegida: la vivienda que eligió la persona (null: la que propone /inicio),
+                     //   recolocar: tras cambiar de vivienda, ir al mejor lote si el actual no le sirve; fuera: dónde sí cabe
+                     //   en otra región si en la de la licitación no ({fila, url}) o null
   corrida: null,     // última corrida del agente (GET /agente); null si no hay: todo queda con lo fijo
   subir: null,       // la cotización que se está sumando: {volver, oferente, archivo, estado: elige | enviando | listo,
                      //   error: {campo, texto}, frase, reloj, y al terminar r, pend, primero}; null fuera de esa escena
@@ -524,9 +527,9 @@ function pintarCady(dice, nueva) {
 
 /* /inicio de la licitación con el criterio de Dell. Si falla, caido y null: Cady sigue con lo fijo (sin error en consola) y
    pregunta de nuevo al volver a entrar. En modo ejemplo, null. */
-function pedirInicio() {
-  const ini = { preset: S.preset, caido: false };
-  ini.p = Promise.resolve().then(() => api.cadInicio(ID, ini.preset)).catch(() => { ini.caido = true; return null; });
+function pedirInicio(vit) {
+  const ini = { preset: S.preset, vit, caido: false };
+  ini.p = Promise.resolve().then(() => api.cadInicio(ID, ini.preset, vit)).catch(() => { ini.caido = true; return null; });
   return ini;
 }
 
@@ -536,23 +539,32 @@ async function escenaCady(pantalla, nueva) {
   if (!S.adj) return pintarCady(cad.espera(), nueva);
   if (nueva) sondearAutocad();
   /* Otro criterio en Dell (otros pesos y otro orden de lotes) o un /inicio caído al volver a entrar: se pide de nuevo. */
-  if (k.ini && (k.ini.preset !== S.preset || (nueva && k.ini.caido))) Object.assign(k, { ini: null, r: null });
-  const p = S.autocad.pedido;   // otro lote u otro régimen: el pedido a AutoCAD ya no es el de la pantalla
-  if (p && (p.lote !== k.lote || p.regimen !== k.regimen)) soltarAcad();
-  const listo = k.r?.lote === k.lote;   // mismo lote: cambiar de régimen o de vista no pide nada
+  /* Otra vivienda: otro /inicio (otro orden de lotes, otro semáforo). */
+  if (k.ini && (k.ini.preset !== S.preset || k.ini.vit !== k.elegida || (nueva && k.ini.caido))) Object.assign(k, { ini: null, r: null });
+  const p = S.autocad.pedido;   // otra vivienda, otro lote u otro régimen: el pedido a AutoCAD ya no es el de la pantalla
+  if (p && (p.vit !== (k.elegida ?? k.vitId) || p.lote !== k.lote || p.regimen !== k.regimen)) soltarAcad();
+  const listo = k.r?.lote === k.lote && k.r?.vit === k.vitId;   // mismo lote y vivienda: cambiar de régimen o de vista no pide nada
   if (!listo) { S.estados.cady = 'trabaja'; pintarCady(cad.cargando(k), nueva); }
   let r, fallo = null;
   try {
-    const pedido = k.ini ??= pedirInicio();
+    const pedido = k.ini ??= pedirInicio(k.elegida);
     let ini = await pedido.p;
     if (k.ini !== pedido) return;   // se pidió otro /inicio: esa escena manda
     if (ini && !ini.lotes?.candidatos?.length) ini = null;
-    /* Con /inicio, /lotes solo pone la historia de cada lote: si falla, sin historia. */
-    const [vits, lotes] = await Promise.all([ini ? null : api.cadVit(), ini ? api.cadLotes().catch(() => []) : api.cadLotes()]);
-    const ls = ini ? cad.lotesDeInicio(ini, lotes) : lotes;
-    Object.assign(k, { inicio: ini, lotes: ls, vitId: ini?.proyecto_tipo?.vit?.id || VIT,
-      lic: ini ? { licitacion: ID, preset: pedido.preset } : null });
-    k.vit = (ini ? ini.proyecto_tipo?.vit : vits.find(v => v.id === VIT)) || null;
+    const lic = ini ? { licitacion: ID, preset: pedido.preset } : null, vitPedida = ini?.proyecto_tipo?.vit?.id || k.elegida || VIT;
+    /* Con /inicio, /lotes solo pone la historia de cada lote y /vit las viviendas para elegir: si fallan, sin eso. Si con
+       esta vivienda ningún lote de la región sirve, /comparar dice dónde sí (si falla, no se dice). */
+    const [vits, lotes, filas] = await Promise.all([ini ? api.cadVit().catch(() => []) : api.cadVit(),
+      ini ? api.cadLotes().catch(() => []) : api.cadLotes(),
+      cad.buscarFuera(ini) ? api.cadComparar(vitPedida, lic).then(c => c?.filas, () => null) : null]);
+    const ls = ini ? cad.lotesDeInicio(ini, lotes) : lotes, fila = cad.fueraQueSirve(filas);
+    Object.assign(k, { inicio: ini, lotes: ls, vits, vitId: vitPedida, lic,
+      fuera: fila ? { fila, url: api.cadMatch(vitPedida, fila.lote, 'general', lic) } : null });
+    k.vit = (ini ? ini.proyecto_tipo?.vit : vits.find(v => v.id === vitPedida)) || null;
+    /* Otra vivienda: si el lote a la vista no le sirve, al mejor para ella (el lote inicial de /inicio, ya ordenado). */
+    const actual = k.recolocar && ini ? ini.lotes.candidatos.find(c => c.lote === k.lote) : null;
+    if (k.recolocar && ini && !['verde', 'amarillo'].includes(actual?.semaforo)) k.lote = null;
+    k.recolocar = false;
     if (!ls.some(l => l.id === k.lote)) k.lote = (ls.find(l => l.id === (ini ? ini.lotes.lote_inicial : LOTE_INICIAL)) || ls[0])?.id;
     r = await api.verificar(k.vitId, k.lote, k.lic);
   } catch (e) { fallo = e; }
@@ -3120,6 +3132,11 @@ E.addEventListener('click', e => {
 
 E.addEventListener('change', e => {
   if (e.target.dataset.accion === 'lote') { S.cady.lote = e.target.dataset.valor; ir('cady'); }
+  if (e.target.dataset.accion === 'vivienda') {   // otra vivienda: otro /inicio; la cabecera la nombra mientras calcula
+    const k = S.cady, v = e.target.dataset.valor;
+    Object.assign(k, { elegida: v, recolocar: true, fuera: null, vit: k.vits?.find(x => x.id === v) || k.vit });
+    ir('cady');
+  }
   if (e.target.dataset.accion === 'archivo') elegirArchivo(e.target.files?.[0]);
 });
 

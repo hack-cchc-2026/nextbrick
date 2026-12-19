@@ -18,6 +18,7 @@ export default async function cady(t) {
   t.esperables(/El módulo cad todavía no está disponible|No existe el lote|Régimen desconocido|Datos con forma inesperada|En modo ejemplo solo está El Quisco/);
   await t.arrancar();
   const { F, C, P } = t;
+  const VIT0 = await K.vitDe(VIT);   // el titular nombra la vivienda
   await t.llegar(t.esperado.hallazgos);
   await K.adjudicar('Aqua Montaje');
   await flujoCady();
@@ -27,7 +28,7 @@ export default async function cady(t) {
      sin (true: /inicio no respondió), lic (la licitación; por omisión LIC)}. */
   async function informeCady(r, k, etiqueta) {
     const g = r[k.regimen];
-    await hasta(() => h1() === C.titular(g) && regimenAct() === k.regimen && valorDe('cLote') === k.lote && abierta() === k.vista, 6000, `Cady ${etiqueta}`);
+    await hasta(() => h1() === C.titular(g, VIT0) && regimenAct() === k.regimen && valorDe('cLote') === k.lote && abierta() === k.vista, 6000, `Cady ${etiqueta}`);
     const u = imgUrl(), lic = k.lic || LIC;
     const conLic = q => k.sin ? !q.has('licitacion') && !q.has('preset') : q.get('licitacion') === lic && q.get('preset') === K.presetAct;
     if (MOCK) check(u.pathname === `/mock/cad/${k.vista}-${k.regimen}.svg`, `${etiqueta}: plano del mock (${u.pathname})`);
@@ -146,7 +147,7 @@ export default async function cady(t) {
       check(una === esperada && (!/\bcabe\b/i.test(p1) || !una.includes(p1)), `historia del lote en una línea, sin el veredicto («${una?.slice(0, 60)}»)`);
     }
     aria('cLote', 'Lote', lotes.map(l => l.id), L0, 'selector de lote');
-    check(E().querySelector('.crit .sel-e')?.textContent === 'Lote' && !E().querySelector('.crit .sel-e').classList.contains('oculta'), 'la etiqueta «Lote» se ve');
+    check($('cLote-e')?.textContent === 'Lote' && !$('cLote-e').classList.contains('oculta'), 'la etiqueta «Lote» se ve');
     {
       // teclado sin elegir: abrir, mover, Escape; nada pide /verificar
       const vT = nVerificar(), b = $('cLote'), cambios = cambiosDe('cLote');
@@ -175,8 +176,9 @@ export default async function cady(t) {
         tecla('cLote', 'l'); tecla('cLote', 'a');
         check(activaDe('cLote')?.dataset.valor === 'lo-barnechea-02', `lote: «la» seguidas salta a La Dehesa (${activaDe('cLote')?.dataset.valor})`);
       } else {   // los de El Quisco: «e» recorre los que empiezan así
+        const sigE = opcionesDe('cLote').slice(1).find(o => /^e/i.test(o.textContent));   // con los de Quilpué entre medio
         tecla('cLote', 'e');
-        check(activaDe('cLote') === opcionesDe('cLote')[1], `lote: «e» pasa al siguiente que empieza así (${activaDe('cLote')?.dataset.valor})`);
+        check(activaDe('cLote') === sigE, `lote: «e» pasa al siguiente que empieza así (${activaDe('cLote')?.dataset.valor})`);
       }
       opcionesDe('cLote')[3].dispatchEvent(new t.w.MouseEvent('mouseover', { bubbles: true }));
       check(activaDe('cLote') === opcionesDe('cLote')[3] && opcionesDe('cLote').filter(o => o.hasAttribute('data-activa')).length === 1, 'lote: el puntero marca la opción bajo él');
@@ -261,7 +263,7 @@ export default async function cady(t) {
       cambiarLote(lenta); await espera(30); cambiarLote(L1); k.lote = L1;
       await informeCady(r1, k, 'Cady, cambio rápido de lote');
       await espera(650);
-      check(h1() === C.titular(r1[k.regimen]) && valorDe('cLote') === L1, `la respuesta vieja (${lenta}) se descarta`);
+      check(h1() === C.titular(r1[k.regimen], VIT0) && valorDe('cLote') === L1, `la respuesta vieja (${lenta}) se descarta`);
       check(nInicio() - i0 === 0, `cambiar de lote no vuelve a pedir /inicio (${nInicio() - i0})`);
 
       // ---- cambio de criterio en Dell y vuelta a Cady: otro /inicio, y /verificar, /svg y /dxf con el criterio nuevo ----
@@ -285,8 +287,8 @@ export default async function cady(t) {
         K.cadFalla[`verificar|${LE}`] = [{ status, cuerpo: { detail: detalle } }];
         cambiarLote(LE);
         await hasta(() => E().querySelector('[role=alert]'), 3000, `error ${status}`);
-        check(h1() === 'No pude poner la vivienda en este lote.' && E().querySelector('[role=alert] p').textContent === `${detalle}.`, `error ${status}: «${E().querySelector('[role=alert] p').textContent}»`);
-        if (status < 500) { cambiarLote(LA); await hasta(() => h1() === C.titular(rA[k.regimen]), 3000, 'vuelve'); }
+        check(h1() === `No pude poner ${C.laVivienda(VIT0)} en este lote.` && E().querySelector('[role=alert] p').textContent === `${detalle}.`, `error ${status}: «${E().querySelector('[role=alert] p').textContent}»`);
+        if (status < 500) { cambiarLote(LA); await hasta(() => h1() === C.titular(rA[k.regimen], VIT0), 3000, 'vuelve'); }
       }
       const antesR = nVerificar(), antesI = nInicio();
       boton('Reintentar').click(); k.lote = LE;
@@ -312,6 +314,24 @@ export default async function cady(t) {
       K.presetAct = 'equilibrado'; k.ini = ini; k.lotes = lotes;
       muelleBtn('cady').click();
       await informeCady(await cadDirecta(LS), k, 'Cady, de vuelta al criterio equilibrado');
+    }
+    if (MOCK) check(!$('cVit'), 'modo ejemplo: una sola vivienda, sin selector de vivienda');
+    else {
+      // otra vivienda (el edificio de 5 pisos): otro /inicio con vit, sus lotes con su semáforo, el mejor lote y el titular la nombra
+      const V5 = 'baumax-edificio-5p', v5 = await K.vitDe(V5), i5 = nInicio();
+      check(opcionesDe('cVit').some(o => o.dataset.valor === V5), 'el selector de vivienda trae el edificio de 5 pisos');
+      const ini5 = await (await nativeFetch(`${BASE}api/cad/inicio?licitacion=${LIC}&preset=${K.presetAct}&vit=${V5}`)).json();
+      // si el lote a la vista le sirve al edificio, se queda; si no, va al mejor para él (el lote inicial de /inicio)
+      const sirve = ['verde', 'amarillo'].includes(ini5.lotes.candidatos.find(c => c.lote === valorDe('cLote'))?.semaforo);
+      const L5 = sirve ? valorDe('cLote') : ini5.lotes.lote_inicial, lotes5 = await lotesDe(ini5), reg = regimenAct();
+      const r5 = await (await nativeFetch(`${BASE}api/cad/verificar`, { method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ vit: V5, lote: L5, regimen: 'ambos', svg: false, isometrico: false, licitacion: LIC, preset: K.presetAct }) })).json();
+      elegirClic('cVit', V5);
+      await hasta(() => valorDe('cVit') === V5 && valorDe('cLote') === L5 && h1() === C.titular(r5[reg], v5), 8000, 'Cady con el edificio de 5 pisos');
+      check(nInicio() - i5 === 1 && K.cadUrls.at(-1).searchParams.get('vit') === V5, `otra vivienda: un /inicio más, con vit (${K.cadUrls.at(-1).search})`);
+      check(ultimoCuerpo().vit === V5 && ultimoCuerpo().lote === L5 && imgUrl().searchParams.get('vit') === V5, `otra vivienda: /verificar y el plano con ella, en ${L5}`);
+      check(opcionesDe('cLote').every((o, i) => o.textContent === textoLote(lotes5[i])), 'otra vivienda: los lotes en su orden y con su semáforo');
+      check(E().querySelector('.cod').textContent.includes(v5.nombre), 'otra vivienda: la cabecera la nombra');
     }
     check(!cadPedidos().some(p => p.includes('/svg') || p.includes('/dxf')), 'el JS no pide /svg ni /dxf (los pide el navegador por <img> y el enlace)');
   }

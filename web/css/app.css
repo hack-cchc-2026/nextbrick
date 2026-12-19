@@ -88,7 +88,7 @@ body.espera3d .mono>svg,body.espera3d .muelle svg{visibility:hidden}
 .ev-hist .out{font-weight:700}
 .ev-nota{font-size:13.5px;color:var(--suave);margin-top:8px;max-width:560px}
 
-.fu a,.refpub a,.carga a.ej{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.fu a,.refpub a,.carga a.ej,.dice>p.lotes a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .resp.aprendi{font-size:26px}
 
 /* referencia pública (SERVIU): respaldo bajo la evidencia, nunca precio de mercado */
