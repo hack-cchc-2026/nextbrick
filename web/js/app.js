@@ -12,6 +12,7 @@ import * as hi from './historico.js';
 import * as cre from './crear.js';
 import * as reg from './registro.js';
 import * as cie from './cierre.js';
+import * as ban from './bandeja.js';
 import * as nov from './novedades.js';
 import * as ver from './versiones.js';
 import * as ron from './rondas.js';
@@ -66,6 +67,9 @@ const S = {
                      //   enviando | listo | borrado, error, borrar: null | confirma | borrando, borrarError, y al terminar
                      //   r o rb, cambios, primero}; null fuera de esa escena
   memoria: null,     // GET /historico: qué hay hoy en la memoria de la empresa (demo y cargado); null si no llegó
+  bandeja: null,     // lo que llegó por correo (Uni): {volver, correos: GET /ingesta/bandeja, error, asignar: null | {id, licitacion,
+                     //   oferente, estado: elige | enviando, error: {campo, texto}}, asignado: lo que pasó al asignar}; null fuera de esa escena
+  porAsignar: 0,     // cuántos correos esperan que la persona los asigne: el aviso en la escena vacía de Uni
   novedades: null,   // lo que pasó desde la última visita: {lista, hasta, destino, quien}; null fuera de esa escena
   version: null,     // qué cambió en la cotización de un oferente (Compi o Billi): {volver, oferente, corto, de, a, vigente, diff,
                      //   quien, estado: listo | error | confirma | volviendo | vuelto, error, fallo}; null fuera de esa escena
@@ -87,7 +91,8 @@ const S = {
 const subiendo = () => S.subir?.estado === 'enviando' || S.crear?.estado === 'enviando'   // una cotización o un itemizado
   || S.historico?.estado === 'enviando' || S.historico?.borrar === 'borrando'   // o un histórico
   || S.cierre?.estado === 'enviando'   // o un cierre
-  || S.version?.estado === 'volviendo' || ['abriendo', 'cerrando'].includes(S.mejor?.estado) || S.norm?.estado === 'enviando';   // o una versión, una ronda o la moneda/IVA
+  || S.version?.estado === 'volviendo' || ['abriendo', 'cerrando'].includes(S.mejor?.estado) || S.norm?.estado === 'enviando'   // o una versión, una ronda o la moneda/IVA
+  || S.bandeja?.asignar?.estado === 'enviando';   // o un correo que se asignó
 const pendientes = cid => S.hallazgos.filter(h => h.estado === 'pendiente' && (!cid || integranteDe(h)?.id === cid));
 const porId = id => S.hallazgos.find(h => h.id === id);
 const orden = id => S.hallazgos.findIndex(h => h.id === id);
@@ -158,7 +163,8 @@ function ladoHTML(c, lugar = 'lado', e = '') {
 /* En el panel, Uni muestra lo que aprendió (se pide al abrirlo) y Archi lleva al registro de quién decidió qué. */
 function comoExtra(c) {
   if (c.id === 'uni') return `<div id="aprendi">${reg.aprendidos(S.sinonimos, S.hallazgos, api.autor())}</div>`
-    + (S.listo ? inv.panel(S.lic, S.vista === 'invitados') : '');
+    + (S.listo ? inv.panel(S.lic, S.vista === 'invitados') : '')
+    + (S.listo && S.vista !== 'bandeja' ? ban.entrada() : '');
   if (c.id === 'cady') return cad.deLaLicitacion(S.cady);
   if (c.id === 'archi') return `<div><b>Lo que quedó registrado</b>Anoto quién decidió qué y cuándo. <button data-accion="registro">Ver quién decidió qué</button></div>`
     + (S.adj ? `<div><b>Cuando termine la obra</b>Anoto cómo terminó con ${esc(quienCierra().corto)}: lo que se pagó, los aumentos y los atrasos. <button data-accion="cierre">Cerrar el contrato</button></div>` : '');
@@ -205,7 +211,7 @@ const licitacionesHTML = ls => selector({ id: 'licSel', etiqueta: 'Licitación',
 const creada = () => S.licitaciones?.find(l => l.id === ID)?.demo === false;
 
 function actual() {
-  if (S.vista === 'subir' || S.vista === 'crear' || S.vista === 'primera' || S.vista === 'invitados') return 'uni';
+  if (S.vista === 'subir' || S.vista === 'crear' || S.vista === 'primera' || S.vista === 'invitados' || S.vista === 'bandeja') return 'uni';
   if (S.vista === 'registro' || S.vista === 'cierre') return 'archi';
   if (S.vista === 'historico') return hi.QUIEN[S.historico?.tipo] || null;
   if (S.vista === 'dell' || S.vista === 'cady') return S.vista;
@@ -246,6 +252,7 @@ function ir(v) {
   if (nueva && S.vista === 'crear') soltarCreacion();
   if (nueva && S.vista === 'cierre') S.cierre = null;
   if (nueva && S.vista === 'historico') S.historico = null;
+  if (nueva && S.vista === 'bandeja') S.bandeja = null;
   if (nueva && S.vista === 'novedades') vistas();
   if (nueva && S.vista === 'version') S.version = null;
   if (nueva && S.vista === 'ronda') S.mejor = null;
@@ -261,6 +268,7 @@ function ir(v) {
   if (v === 'cady') return escenaCady(pantalla, nueva);
   if (v === 'registro') return escenaRegistro(pantalla, nueva);
   if (v === 'cierre') return escenaCierre(nueva);
+  if (v === 'bandeja') return escenaBandeja(pantalla, nueva);
   if (v === 'novedades') return escenaNovedades(nueva);
   if (v === 'version') return escenaVersion(nueva);
   if (v === 'ronda') return escenaRonda(nueva);
@@ -338,7 +346,7 @@ function escenaVacia(c, nueva) {
   fondo(c);
   const t = hi.TIPO[c.id];   // Billi y Archi invitan a cargar su histórico
   E.innerHTML = ladoHTML(c) + `<div class="dice"><div class="cod">Sin hallazgos</div>
-    <h1>${esc(cre.nadaQueRevisar(c, S.lic?.n_cotizaciones) || 'Revisé todo y no encontré nada que necesite tu decisión.')}</h1>${t ? `<p>${esc(hi.invitacion(t))}</p>` : ''}${c.id === 'archi' ? reg.enlace() : ''}${c.id === 'uni' ? inv.entrada(S.lic) : ''}
+    <h1>${esc(cre.nadaQueRevisar(c, S.lic?.n_cotizaciones) || 'Revisé todo y no encontré nada que necesite tu decisión.')}</h1>${t ? `<p>${esc(hi.invitacion(t))}</p>` : ''}${c.id === 'archi' ? reg.enlace() : ''}${c.id === 'uni' ? inv.entrada(S.lic) + ban.pendientes(S.porAsignar) : ''}
     <div class="acc">${t ? hi.entrada(t) : ''}<button class="saltar" data-accion="despues">Seguir →</button></div></div>`;
   if (nueva) arriba();
   vivir();
@@ -648,7 +656,7 @@ async function abrirCierre() {
   if (!S.listo || !S.adj || subiendo()) return;
   const q = quienCierra();
   const k = S.cierre = { volver: S.vista === 'cierre' ? S.cierre?.volver : S.vista, estado: 'cargando', monto: '', fecha: '', atraso: '',
-    aumentos: [], nota: '', adjudicado: q.adjudicado, partidas: [], error: null, r: null, guardado: false, fallo: null };
+    aumentos: [], ppc: '', nota: '', adjudicado: q.adjudicado, partidas: [], error: null, r: null, guardado: false, fallo: null };
   ir('cierre');
   enfocarTitulo();
   let fallo = null;
@@ -788,7 +796,9 @@ async function enviarCotizacion() {
   S.hallazgos = hs || [...S.hallazgos.filter(h => !nuevos.has(h.id)), ...r.hallazgos_nuevos];
   if (r.corrida_agente) S.corrida = r.corrida_agente;
   const pend = S.hallazgos.filter(h => nuevos.has(h.id) && h.estado === 'pendiente');
-  Object.assign(s, { estado: 'listo', r, pend: pend.length, primero: pend[0]?.id || null, nuevos: pend.map(h => h.id) });
+  const suyos = r.reemplazada && !nuevos.size ? S.hallazgos.filter(h => h.oferente === r.oferente) : [];   // lo que ya tenía
+  Object.assign(s, { estado: 'listo', r, pend: pend.length, primero: pend[0]?.id || null, nuevos: pend.map(h => h.id),
+    previos: { n: suyos.length, pend: suyos.filter(h => h.estado === 'pendiente').length } });
   ir('subir');
   enfocarTitulo();
 }
@@ -886,7 +896,7 @@ function escenaPrimera(nueva) {
   if (!S.lic || S.lic.n_cotizaciones) return ir(siguiente(null));
   const c = integrante('uni');
   fondo(c);
-  E.innerHTML = ladoHTML(c) + cre.primera(S.lic, S.licitaciones?.find(l => l.id === ID) || null, borrarSlot(),
+  E.innerHTML = ladoHTML(c) + cre.primera(S.lic, S.licitaciones?.find(l => l.id === ID) || null, ban.pendientes(S.porAsignar) + borrarSlot(),
     { recibe: inv.recibe(S.lic), extra: inv.entrada(S.lic) });
   if (nueva) arriba();
   vivir();
@@ -1098,6 +1108,150 @@ async function cargarMemoria() {
   const c = actual();
   if (S.listo && (c === 'billi' || c === 'archi') && (porId(S.vista) || String(S.vista).startsWith('vacio:'))) ir(S.vista);
 }
+
+/* ---------- lo que llega por correo (Uni) ---------- */
+
+/* Las licitaciones a las que se puede asignar un correo: las de la cabecera o, si no llegaron, la abierta. */
+const ctxBandeja = () => ({ id: ID, mock: api.MOCK,
+  licitaciones: S.licitaciones || (S.lic ? [{ id: ID, nombre: S.lic.nombre, obra: S.lic.obra }] : []) });
+
+/* Cuántos correos esperan a la persona, sin abrir la bandeja: si hay, la escena vacía de Uni lo dice. Si falla, nada. */
+async function cargarCorreos() {
+  let cs;
+  try { cs = await api.bandeja(); } catch (e) { console.warn('Sin la bandeja del correo:', e); return; }
+  S.porAsignar = cs.filter(ban.esperando).length;
+  if (S.porAsignar && S.listo && (S.vista === 'vacio:uni' || S.vista === 'primera')) ir(S.vista);
+}
+
+function abrirBandeja() {
+  if (!S.listo || subiendo()) return;
+  S.bandeja = { volver: S.vista === 'bandeja' ? S.bandeja?.volver : S.vista, correos: null, error: null, asignar: null, asignado: null };
+  ir('bandeja');
+  enfocarTitulo();
+}
+
+/* Se pinta de inmediato y la lista llega después, sola. */
+async function escenaBandeja(pantalla, nueva) {
+  const b = S.bandeja;
+  if (!b) return ir(siguiente(null));
+  const c = integrante('uni');
+  fondo(c);
+  E.innerHTML = ladoHTML(c, 'subir', b.asignar?.estado === 'enviando' ? 'trabaja' : 'espera') + ban.escena(b, ctxBandeja());
+  if (nueva) arriba();
+  vivir();
+  muelle();
+  if (b.correos || b.error) return;
+  let correos = null, fallo = null;
+  try { correos = await api.bandeja(); } catch (e) { fallo = e; console.error(e); }
+  if (S.bandeja !== b || pantalla !== S.pantalla) return;
+  Object.assign(b, { correos, error: fallo });
+  if (correos) S.porAsignar = correos.filter(ban.esperando).length;
+  pintarBandeja();
+}
+
+/* Solo el título y lo de abajo: no repite la entrada de la escena. foco: id del control que queda enfocado. */
+function pintarBandeja(foco) {
+  if (S.vista !== 'bandeja' || !$('bLista')) return;
+  $('bT').textContent = ban.titulo(S.bandeja, ctxBandeja());
+  $('bLista').innerHTML = ban.lista(S.bandeja, ctxBandeja());
+  if (foco) $(foco)?.focus();
+}
+
+/* «Asignar» abre, en la misma línea, la licitación (la del correo si se sabe) y el oferente (el que vino o el remitente). */
+function abrirAsignar(id) {
+  const b = S.bandeja, c = b?.correos?.find(x => x.id === id);
+  if (!c || subiendo()) return;
+  Object.assign(b, { asignar: ban.asignar0(c, ctxBandeja().licitaciones), asignado: null });
+  pintarBandeja(ban.control('licitacion'));
+}
+
+/* Lo procesa como una subida. Si fue a la licitación abierta, vuelve a leer la licitación, sus hallazgos y la corrida. */
+async function asignarCorreo() {
+  const b = S.bandeja, a = b?.asignar;
+  if (a?.estado !== 'elige') return;   // sin doble envío
+  a.error = ban.validar(a);
+  if (a.error) return pintarBandeja(ban.control(a.error.campo));
+  const aqui = a.licitacion === ID, antes = new Set(S.hallazgos.map(h => h.id));
+  a.estado = 'enviando';
+  S.estados.uni = 'trabaja';
+  ir('bandeja');
+  let r = null, fallo = null, lic = null, hs = null, corrida = null;
+  try {
+    r = await api.asignarCorreo(a.id, a.licitacion, sub.limpio(a.oferente));
+    if (aqui && r.estado === 'procesado')
+      [lic, hs, corrida] = await Promise.all([api.getLicitacion(ID), api.getHallazgos(ID), api.agente(ID).catch(() => null)])
+        .catch(e => { console.warn('Asigné el correo, pero no pude releer la licitación:', e); return [null, null, null]; });
+  } catch (e) { fallo = e; }
+  S.estados.uni = 'listo';
+  if (S.bandeja !== b) return muelle();
+  if (fallo) {
+    console.error(fallo);
+    /* Ya procesado (o ya no está): la bandeja de nuevo, y lo que pasó en su línea. */
+    if (fallo.status === 409 || (fallo.status === 404 && /correo/i.test(fallo.detalle || ''))) {
+      b.correos = await api.bandeja().catch(() => b.correos);
+      if (S.bandeja !== b) return muelle();
+      S.porAsignar = b.correos.filter(ban.esperando).length;
+      Object.assign(b, { asignar: null, asignado: { id: a.id, error: true, texto: textoError(fallo) } });
+      ir('bandeja');
+      return E.querySelector('#bAsignado')?.focus();
+    }
+    const campo = fallo.status === 400 ? 'oferente' : fallo.status === 404 ? 'licitacion' : null;
+    Object.assign(a, { estado: 'elige', error: { campo, texto: textoError(fallo) } });
+    ir('bandeja');
+    return (campo ? $(ban.control(campo)) : E.querySelector('#bForm [type=submit]'))?.focus();
+  }
+  if (lic) { S.lic = lic; S.adj = lic.adjudicacion?.oferente || null; }
+  if (hs) S.hallazgos = hs;
+  if (corrida) S.corrida = corrida;
+  b.correos = b.correos.map(c => (c.id === r.id ? r : c));
+  S.porAsignar = b.correos.filter(ban.esperando).length;
+  const pend = hs ? hs.filter(h => !antes.has(h.id) && h.estado === 'pendiente') : [];
+  Object.assign(b, { asignar: null, asignado: ban.asignado(r, ctxBandeja().licitaciones, aqui, pend.map(h => h.id)) });
+  ir('bandeja');
+  E.querySelector('#bAsignado')?.focus();
+}
+
+E.addEventListener('click', e => {
+  const t = e.target.closest('[data-accion]'), b = S.bandeja;
+  if (!t || t.disabled) return;
+  switch (t.dataset.accion) {
+    case 'bandeja': abrirBandeja(); break;
+    case 'asignar': abrirAsignar(t.dataset.id); break;
+    case 'cancelar-asignar': {
+      const id = b?.asignar?.id;
+      if (b?.asignar?.estado !== 'elige') break;
+      b.asignar = null;
+      pintarBandeja();
+      [...E.querySelectorAll('[data-accion=asignar]')].find(x => x.dataset.id === id)?.focus();
+      break;
+    }
+    case 'ver-nuevo-correo': if (b?.asignado?.primero) { S.nuevos = b.asignado.nuevos; ir(b.asignado.primero); enfocarTitulo(); } break;
+    case 'salir-bandeja': if (!subiendo()) { ir(b?.volver ?? siguiente(null)); if (S.vista !== 'dell' && S.vista !== 'cady') enfocarTitulo(); } break;
+  }
+});
+/* El oferente se guarda al escribir (y se le quita el aviso); la licitación, al elegirla. Se asigna con Enter o el botón. */
+E.addEventListener('input', e => {
+  const a = S.bandeja?.asignar;
+  if (e.target.dataset.accion !== 'correo-oferente' || a?.estado !== 'elige') return;
+  a.oferente = e.target.value;
+  if (a.error?.campo === 'oferente') {
+    a.error = null;
+    $('b-oferente-aviso')?.remove();
+    e.target.removeAttribute('aria-invalid');
+    e.target.removeAttribute('aria-describedby');
+  }
+});
+E.addEventListener('change', e => {
+  const a = S.bandeja?.asignar;
+  if (e.target.dataset.accion !== 'correo-licitacion' || a?.estado !== 'elige') return;
+  a.licitacion = e.target.dataset.valor;
+  if (a.error?.campo === 'licitacion') { a.error = null; pintarBandeja(ban.control('licitacion')); }
+});
+E.addEventListener('submit', e => {
+  if (e.target.dataset.accion !== 'asignar-correo') return;
+  e.preventDefault();
+  asignarCorreo();
+});
 
 /* conMock: al cargar, si la API no responde, ofrece ver la demo con los datos de ejemplo (nunca en silencio). */
 function error(mensaje, e, reintentar, conMock = false) {
@@ -2161,7 +2315,7 @@ async function cargarAgente() {
     if (e?.status !== 404) console.warn('Sin la corrida del agente:', e);
     return;
   }
-  if (S.listo && !['carga', 'cady', 'subir', 'crear', 'historico', 'cierre', 'invitados', 'version', 'ronda'].includes(S.vista)) ir(S.vista);
+  if (S.listo && !['carga', 'cady', 'subir', 'crear', 'historico', 'cierre', 'invitados', 'bandeja', 'version', 'ronda'].includes(S.vista)) ir(S.vista);
 }
 
 /* Si la lista falla (o, en modo ejemplo, trae una sola), la cabecera queda con el texto de siempre. */
@@ -2181,6 +2335,7 @@ async function cargarLicitaciones() {
 cargarAgente();
 cargarMemoria();
 cargarLicitaciones();
+cargarCorreos();
 llegada();
 /* Mientras carga el 3D no se muestran los dibujos planos de respaldo (se veían un instante antes de los monos): su
    lugar queda reservado y vacío. Si el 3D no llega (sin WebGL, sin three) o tarda más de 6 s, aparecen los dibujos. */
