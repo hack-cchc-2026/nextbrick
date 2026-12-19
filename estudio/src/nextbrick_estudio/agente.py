@@ -30,7 +30,7 @@ from collections.abc import Callable
 from datetime import datetime, timezone
 from typing import Any
 
-from nextbrick_estudio import agente_foco, datos_terceros, gasto, llm_fallas
+from nextbrick_estudio import agente_foco, agente_guion, datos_terceros, gasto, llm_fallas
 from nextbrick_estudio.agente_herramientas import (ESPECIFICACIONES, ESPECIFICACIONES_FOCO,
                                                    Herramientas, paso)
 from nextbrick_estudio.agente_modelo import Llamada, Motor, crear_motor
@@ -51,6 +51,13 @@ Reglas:
 - Cita la fuente (archivo y fila, contrato o referencia) de cada cifra que menciones.
 - Si un oferente tiene versión 2 o más (listar_cotizaciones), usa versiones_cotizacion para \
 decir qué corrigió respecto de su versión anterior.
+- Si listar_cotizaciones dice que faltan invitados por cotizar, menciónalos con los días para \
+el cierre. Si trae líneas dudosas del itemizado del estudio pendientes, pregúntalas a la \
+persona (no son de ningún oferente: no se redacta consulta).
+- Revisa condiciones_comerciales (plazo, validez, anticipo, exclusiones) y presupuesto \
+(cada oferta contra lo presupuestado) y di en el resumen lo que cambie la lectura.
+- En ficha_proveedor, si trae cierres_reales (contratos que ya cerramos con ese oferente), \
+dilo: es lo que pasó de verdad en obra.
 - Si un hallazgo te deja dudas (p. ej. una línea dudosa), usa preguntar_a_la_persona y sigue.
 - Nunca confirmas, descartas ni adjudicas: eso lo hace la persona. Tu recomendación es una \
 sugerencia de qué mirar y por qué.
@@ -61,8 +68,9 @@ Termina con terminar(resumen, recomendacion) en español de Chile, breve.
 
 def pedido_inicial(licitacion_id: str, region: str) -> str:
     return (f"Revisa la licitación {licitacion_id} (región {region}). Mira las cotizaciones, "
-            "las alertas, los precios y proveedores que lo ameriten, redacta consultas donde "
-            "haga falta, revisa el ranking equilibrado y termina con tu recomendación.")
+            "las alertas, las condiciones comerciales, el presupuesto, los precios y proveedores "
+            "que lo ameriten, redacta consultas donde haga falta, revisa el ranking equilibrado "
+            "y termina con tu recomendación.")
 
 
 _paso = paso
@@ -125,66 +133,12 @@ def _fin(pasos: list[Json], llamadas: int, motivo: str, resumen: str = "",
             "llamadas_modelo": llamadas, "terminado_por": motivo, "aviso_modelo": aviso_modelo}
 
 
-# --- modo guion ----------------------------------------------------------------------------
+# --- modo guion (ver `agente_guion`) -------------------------------------------------------
 
 
 def correr_guion(caja: Herramientas, licitacion_id: str) -> Json:
     """Las mismas herramientas en orden fijo, sin modelo. Determinista."""
-    pasos: list[Json] = []
-
-    def usar(nombre: str, motivo: str, **args: Any) -> Json:
-        nonlocal pasos
-        resultado = caja.ejecutar(nombre, args)
-        pasos = [*pasos, _paso(len(pasos) + 1, motivo, nombre, args, resultado, caja)]
-        return resultado
-
-    lic = {"licitacion_id": licitacion_id}
-    lista = usar("listar_cotizaciones", "Parto viendo quiénes cotizaron", **lic)
-    oferentes = [c["oferente"] for c in lista.get("cotizaciones", [])]
-    dudosas: list[Json] = []
-    alertas: list[Json] = []
-    for of in oferentes:
-        leida = usar("leer_cotizacion", f"Leo la cotización de {of}", **lic, oferente=of)
-        dudosas = [*dudosas, *leida.get("lineas_dudosas", [])]
-    for of in oferentes:
-        comp = usar("comparar_con_oferentes", f"Comparo a {of} con los demás", **lic, oferente=of)
-        alertas = [*alertas, *comp.get("alertas", [])]
-    region = lista.get("region", "")
-    for a in (a for a in alertas if a["tipo"] == "precio_fuera_de_rango"):
-        usar("precio_historico", f"El precio de {a['codigo']} se sale: miro lo ya pagado",
-             codigo=a["codigo"], region=region)
-    con_ficha = {h["oferente"] for h in caja.hallazgos(licitacion_id)
-                 if h["tipo"] == "ficha_proveedor"}
-    for of in (o for o in oferentes if o in con_ficha):
-        usar("ficha_proveedor", f"El historial de {of} puede cambiar la lectura", **lic,
-             oferente=of)
-    for d in (d for d in dudosas if d.get("estado", "pendiente") == "pendiente"):
-        usar("redactar_consulta", "La línea es dudosa: preparo la consulta al oferente", **lic,
-             hallazgo_id=d["hallazgo_id"])
-        usar("preguntar_a_la_persona", "No adivino el código: lo confirma la persona", **lic,
-             hallazgo_id=d["hallazgo_id"],
-             pregunta=f"¿«{d['texto_original']}» corresponde a {d['codigo_sugerido']}?")
-    usar("presupuesto", "Comparo las ofertas con el presupuesto del estudio", **lic)
-    rk = usar("ranking", "Veo cómo queda el ranking con el preset equilibrado", **lic,
-              preset="equilibrado")
-    resumen, recomendacion = _cierre_guion(oferentes, alertas, dudosas, rk)
-    usar("terminar", "Cierro la revisión", resumen=resumen, recomendacion=recomendacion)
-    return {"pasos": pasos, "resumen": resumen, "recomendacion": recomendacion,
-            "llamadas_modelo": 0, "terminado_por": "terminar", "aviso_modelo": None}
-
-
-def _cierre_guion(oferentes: list[str], alertas: list[Json], dudosas: list[Json],
-                  rk: Json) -> tuple[str, str]:
-    filas = rk.get("oferentes") or []
-    resumen = (f"Revisé {len(oferentes)} cotizaciones: {len(alertas)} alertas del paso 04 y "
-               f"{len(dudosas)} líneas dudosas. Todas las cifras salen de las herramientas.")
-    if not filas:
-        return resumen, "Revisa los hallazgos pendientes antes de ponderar."
-    top = filas[0]
-    recomendacion = (f"Con el preset {rk['preset']}, {top['oferente']} queda primero "
-                     f"({top['puntaje']} pts). Antes de decidir, resuelve las preguntas "
-                     "pendientes y las consultas a los oferentes. La adjudicación es tuya.")
-    return resumen, recomendacion
+    return agente_guion.correr_guion(caja, licitacion_id)
 
 
 # --- corrida completa ----------------------------------------------------------------------
