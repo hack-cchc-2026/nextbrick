@@ -2699,15 +2699,15 @@ curl -s -X DELETE "$API/api/estudio/sinonimos/<sinonimo_id>"
 
 </details>
 
-### Valor de la UF en una fecha
+### Valor de la UF de una fecha
 
 `GET /api/estudio/uf`
 
-UF de `fecha` (AAAA-MM-DD) desde mindicador.cl, con caché; `aproximada: true` si se usó el valor más cercano disponible.
+`?fecha=AAAA-MM-DD`: `{fecha, valor_clp, fuente, aproximada}` (mindicador.cl, con caché). `aproximada` es true si no había valor para ese día exacto.
 
 - **Entrada:** `fecha` (query, string)
 - **Salida (200):** JSON
-- **Errores:** `422` Fecha con formato inválido o fuera de rango. También: cuerpo o parámetros inválidos.
+- **Errores:** `422` Fecha inválida o fuera de rango. También: cuerpo o parámetros inválidos.
 
 ```bash
 curl -s "$API/api/estudio/uf"
