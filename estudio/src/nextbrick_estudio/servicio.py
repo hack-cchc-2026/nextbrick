@@ -230,8 +230,9 @@ class Servicio:
 
     def licitaciones(self) -> list[respuestas.Json]:
         """Listado: primero las demo (en el orden en que se cargaron), luego las creadas."""
-        demo = [{**respuestas.resumen_licitacion(self.resultado(i), self._repo.adjudicacion(i)),
-                 **creadas.resumen_demo(self.resultado(i))} for i in self._resultados]
+        demo = [{**respuestas.resumen_licitacion(r, self._repo.adjudicacion(i)),
+                 **creadas.resumen_demo(r)}
+                for i in self._resultados for r in (self.resultado(i),)]
         try:
             guardadas = list(self._repo.licitaciones_creadas())
         except Exception:

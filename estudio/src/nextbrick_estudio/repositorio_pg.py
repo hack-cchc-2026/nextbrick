@@ -1,6 +1,7 @@
 """`Repositorio` sobre Postgres (Neon): decisiones, adjudicaciones, sinónimos y gasto del modelo.
 
-Pensado para serverless (Vercel): cada operación abre una conexión corta y la cierra.
+Pensado para serverless (Vercel): cada operación pide una conexión al pool de la instancia
+(`conexiones_pg`: reutiliza el socket, nunca los datos) y la devuelve al terminar.
 Usar la URL *pooled* de Neon (`DATABASE_URL`, host con `-pooler`): pasa por PgBouncer en
 modo transacción, por eso se desactivan las sentencias preparadas (`prepare_threshold=None`).
 Las tablas (prefijo `estudio_`) se crean solas la primera vez, con `CREATE TABLE IF NOT EXISTS`.
@@ -20,6 +21,7 @@ from typing import Any, get_args
 import psycopg
 from psycopg.types.json import Jsonb
 
+from nextbrick_estudio.conexiones_pg import pool_de
 from nextbrick_estudio.numeros import normalizar_texto
 from nextbrick_estudio.repositorio import Adjudicacion, EstadoHallazgo
 
@@ -210,9 +212,9 @@ class RepositorioPostgres:
 
     @contextmanager
     def _conectar(self) -> Iterator[psycopg.Connection]:
+        pool = pool_de(self._dsn, self._tiempo_conexion_s)
         try:
-            conexion = psycopg.connect(self._dsn, connect_timeout=self._tiempo_conexion_s,
-                                       autocommit=True, prepare_threshold=None)
+            conexion = pool.prestar()
         except psycopg.Error as error:
             log.error("No se pudo conectar a Postgres (%s)", type(error).__name__)
             raise ErrorPersistencia("No se pudo conectar a la base de datos") from error
@@ -223,7 +225,7 @@ class RepositorioPostgres:
                       type(error).__name__, getattr(error, "sqlstate", None))
             raise ErrorPersistencia("La base de datos rechazó la operación") from error
         finally:
-            conexion.close()
+            pool.devolver(conexion)
 
     def _asegurar_esquema(self) -> None:
         if self._esquema_listo:
@@ -232,8 +234,8 @@ class RepositorioPostgres:
             if self._esquema_listo:
                 return
             with self._conectar() as conexion, conexion.transaction():
-                for sentencia in ESQUEMA:
-                    conexion.execute(sentencia)
+                # Una sola ida y vuelta (sin parámetros psycopg acepta varias sentencias).
+                conexion.execute(";\n".join(s.strip() for s in ESQUEMA))
             self._esquema_listo = True
 
     def verificar(self) -> None:
