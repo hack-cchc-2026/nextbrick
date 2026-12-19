@@ -70,26 +70,27 @@ function alertas(l) {
     `<li><a class="in-quien" href="${esc(url(l.id, 'ver-' + c.id))}" style="--ac:${c.color};--af:${c.fondo}" title="${esc(c.rol)}"
       aria-label="${esc(c.nombre)}, ${esc(c.rol.toLowerCase())}: ${l.porQuien[c.id]} por revisar"><span class="in-mini" aria-hidden="true">${svg(c.id)}</span>${esc(c.nombre)} <b>${l.porQuien[c.id]}</b></a></li>`);
   const a = [];
-  if (l.hallazgos === null) a.push('<li class="in-al aviso">No pude leer sus hallazgos: entra para verlos.</li>');
-  if (l.estado === 'vencida' && !l.adjudicada) a.push('<li class="in-al urge">Venció el plazo de cotización.</li>');
+  if (l.hallazgos === null) a.push('<li class="in-al">No pude leer sus hallazgos: entra para verlos.</li>');
+  if (l.estado === 'vencida' && !l.adjudicada) a.push('<li class="in-al in-ur">Venció el plazo de cotización.</li>');
   else if (l.estado === 'abierta' && l.dias_para_cierre != null)
-    a.push(`<li class="in-al ${l.dias_para_cierre <= 3 ? 'urge' : 'aviso'}">${l.dias_para_cierre <= 0 ? 'Cierra hoy' : `Cierra en ${l.dias_para_cierre} ${l.dias_para_cierre === 1 ? 'día' : 'días'}`}.</li>`);
+    a.push(`<li class="in-al${l.dias_para_cierre <= 3 ? ' in-ur' : ''}">${l.dias_para_cierre <= 0 ? 'Cierra hoy' : `Cierra en ${l.dias_para_cierre} ${l.dias_para_cierre === 1 ? 'día' : 'días'}`}.</li>`);
   if (l.invitados_pendientes > 0 && !l.adjudicada)
-    a.push(`<li class="in-al aviso">${l.invitados_pendientes === 1 ? 'Falta 1 cotización' : `Faltan ${l.invitados_pendientes} cotizaciones`} por llegar.</li>`);
-  if (!l.n_cotizaciones) a.push('<li class="in-al aviso">Sin cotizaciones todavía: suma la primera.</li>');
-  if (l.etapa === 'recomendacion') a.push('<li class="in-al listo">Todo revisado: Dell ya tiene su recomendación.</li>');
-  if (l.adjudicada) a.push('<li class="in-al listo">Adjudicada. Cady puede revisar si la vivienda cabe en el lote.</li>');
+    a.push(`<li class="in-al">${l.invitados_pendientes === 1 ? 'Falta 1 cotización' : `Faltan ${l.invitados_pendientes} cotizaciones`} por llegar.</li>`);
+  if (!l.n_cotizaciones) a.push('<li class="in-al">Sin cotizaciones todavía: suma la primera.</li>');
+  if (l.etapa === 'recomendacion') a.push('<li class="in-al">Todo revisado: Dell ya tiene su recomendación.</li>');
+  if (l.adjudicada) a.push('<li class="in-al">Adjudicada. Cady puede revisar si la vivienda cabe en el lote.</li>');
   return (fichas.length ? `<p class="in-por">Por revisar</p><ul class="in-fichas">${fichas.join('')}</ul>` : '')
     + (a.length ? `<ul class="in-als">${a.join('')}</ul>` : '');
 }
 
 function tarjeta(l) {
-  const lugar = [l.obra, l.comuna, REGIONES[l.region] === l.comuna ? '' : region(l.region)].filter(Boolean).join(' · ');
-  const urgente = l.pendientes > 0 || (l.estado === 'abierta' && l.dias_para_cierre != null && l.dias_para_cierre <= 3);
+  /* La obra es el título; la especialidad (el subcontrato) y el lugar, debajo. */
+  const titulo = l.obra || l.nombre;
+  const sub = [l.obra ? (l.especialidad || l.nombre) : '', l.comuna, REGIONES[l.region] === l.comuna ? '' : region(l.region)].filter(Boolean).join(' · ');
   const principal = l.adjudicada ? 'Ver el lote con Cady' : l.pendientes ? `Revisar ${l.pendientes} ${l.pendientes === 1 ? 'pendiente' : 'pendientes'}` : !l.n_cotizaciones ? 'Sumar la primera cotización' : 'Ver la recomendación';
-  return `<article class="in-card${urgente ? ' urge' : ''}" aria-labelledby="in-${esc(l.id)}">
-    <header><h2 id="in-${esc(l.id)}">${esc(l.nombre)}</h2>${l.pendientes ? `<span class="in-badge" aria-label="${l.pendientes} pendientes">${l.pendientes}</span>` : ''}</header>
-    <p class="in-lugar">${esc(lugar)}${l.ficticio ? ' · <span class="in-fict">ficticia</span>' : ''}</p>
+  return `<article class="in-card" aria-labelledby="in-${esc(l.id)}">
+    <header><h2 id="in-${esc(l.id)}">${esc(titulo)}</h2>${l.pendientes ? `<span class="in-badge" aria-label="${l.pendientes} pendientes">${l.pendientes}</span>` : ''}</header>
+    <p class="in-lugar">${esc(sub)}${l.ficticio ? ' · <span class="in-fict">ficticia</span>' : ''}</p>
     <p class="in-cifras">${l.n_cotizaciones || 0} ${l.n_cotizaciones === 1 ? 'cotización' : 'cotizaciones'}${l.pendientes ? ` · ${l.pendientes} ${l.pendientes === 1 ? 'decisión te espera' : 'decisiones te esperan'}` : ''}</p>
     ${proceso(l.etapa)}
     ${alertas(l)}
