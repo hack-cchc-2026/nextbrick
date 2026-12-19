@@ -19,7 +19,7 @@ Rutas (contrato en `web/js/api.js`):
   GET  /licitaciones/{id}/consultas            (ver `api_consultas`)
   POST /hallazgos/{id}/decision                {decision: confirmar|descartar}
   GET  /licitaciones/{id}/ranking?preset=      ranking del paso 06
-  POST /licitaciones/{id}/adjudicacion         {oferente}: registra la decisión de la persona
+  POST /licitaciones/{id}/adjudicacion         {oferente, criterio?}: registra la decisión de la persona
   POST /licitaciones/{id}/reiniciar           borra decisiones, adjudicación, sinónimos aprendidos
                                                y cotizaciones subidas (demo)
   POST /licitaciones/{id}/cotizaciones         multipart `archivo` (xlsx/csv/pdf, máx. 5 MB) y
@@ -106,6 +106,8 @@ class CuerpoDecision(BaseModel):
 class CuerpoAdjudicacion(BaseModel):
     oferente: str
     autor: str | None = None
+    criterio: str | None = None  # preset con que se adjudica; `preset` es sinónimo
+    preset: str | None = None
 
 
 def crear_servicio_demo(uf: ValorUF | None = None, repo: Repositorio | None = None,
@@ -338,9 +340,14 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
                           request: Request) -> dict[str, Any]:
         try:
             return auditoria.adjudicar(obtener(), licitacion_id, cuerpo.oferente,
-                                       auditoria.autor_de(request, cuerpo.autor))
+                                       auditoria.autor_de(request, cuerpo.autor),
+                                       cuerpo.criterio or cuerpo.preset)
         except NoEncontrado as e:
             raise _no_encontrado(e) from e
+        except KeyError as e:
+            raise HTTPException(status_code=422, detail=(
+                f"Criterio desconocido: {e.args[0]}. "
+                f"Usa uno de {', '.join(obtener().presets())}")) from e
 
     @router.post("/licitaciones/{licitacion_id}/reiniciar")
     def post_reiniciar(licitacion_id: str, request: Request,

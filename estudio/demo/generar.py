@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import partidas as sanitarias  # noqa: E402
 import partidas_electricas as electricas  # noqa: E402
+from formatos import ESPECIALIDAD as ESPECIALIDAD_SANITARIAS  # noqa: E402
 from formatos import Linea, escribir_itemizado, escritor_de  # noqa: E402
 from proveedores_demo import PROVEEDORES  # noqa: E402
 
@@ -76,7 +77,8 @@ def escribir_licitacion(lic: dict, tabla: ModuleType, semilla: int) -> Path:
              {"obra": lic["obra"], "especialidad": tabla.ESPECIALIDAD, "sin_codigo": tabla.SIN_CODIGO})
     escribir_itemizado(carpeta / "itemizado-estudio.xlsx", tabla.PARTIDAS, **extra)
     _json(carpeta / "licitacion.json", {
-        "ficticio": True, "nota_ficticio": NOTA_FICTICIO, "licitacion": lic,
+        "ficticio": True, "nota_ficticio": NOTA_FICTICIO,
+        "licitacion": {**lic, "especialidad": getattr(tabla, "ESPECIALIDAD", ESPECIALIDAD_SANITARIAS)},
         "itemizado": "itemizado-estudio.xlsx",
         "cotizaciones": [{k: o[k] for k in ("oferente", "corto", "rut", "archivo", "recibido_en")}
                          for o in tabla.OFERENTES],

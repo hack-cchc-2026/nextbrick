@@ -106,6 +106,7 @@ class Licitacion(Inmutable):
     region: str
     comuna: str
     ficticio: bool = True
+    especialidad: str | None = None  # mismo texto libre que guarda `POST /licitaciones`
 
 
 class ValorUF(Inmutable):
