@@ -95,6 +95,27 @@
 
    Errores: {detail} con 404 (no existe) o 422 (preset, decisión o consulta inválida).
 
+   Histórico de la empresa (la memoria de Billi y Archi: estudio/src/nextbrick_estudio/historico_api.py). Hoy es de
+   demostración (ficticio); la empresa puede cargar el suyo. Es de toda la API, no de una licitación: «Repetir la llegada»
+   (POST …/reiniciar) no lo toca. Cargarlo o borrarlo recalcula los hallazgos (p. ej. uno de precio nuevo).
+
+   POST /historico/precios?modo=sumar|reemplazar      multipart: archivo (xlsx o csv, hasta 4 MB)
+     {modo, filas_leidas, filas_cargadas, precios_nuevos, n_filas_dudosas,
+      filas_dudosas: [{fila, hoja, texto, motivo, codigo_sugerido}]   motivo: texto para personas, puede cambiar
+      codigos_nuevos_cubiertos: [{codigo, region, partida_nombre, registros}]   los que ahora alcanzan historia suficiente
+      uf_aproximada, uf_usada: {valor_clp, fecha, ficticio}}
+     sumar agrega sin duplicar; reemplazar deja solo este archivo (sin la demo ni lo cargado antes)
+   POST /historico/proveedores?modo=sumar|reemplazar  multipart: archivo
+     {modo, filas_leidas, filas_cargadas, n_filas_dudosas, filas_dudosas, proveedores: [{rut, nombre, contratos, ppc, nuevo}]}
+   GET  /historico
+     {persistencia, min_registros_historia,
+      precios: {modo, demo, cargados, vigentes, uf_aproximada,
+                por_codigo_region: [{codigo, region, partida_nombre, demo, cargados, total, suficiente}]},
+      proveedores: {modo, demo, cargados, lista: [{rut, nombre, contratos, ppc, origen: demo | cargado | demo+cargado}]}}
+   DELETE /historico/cargado  →  {ok, precios_borrados, proveedores_borrados}   vuelve a la demo
+     Errores: 400 (modo, archivo o encabezados), 413, 422 (ilegible; si ninguna fila sirvió, detail es un objeto
+     {mensaje, filas_leidas, filas_dudosas}: llega en ErrorApi.datos), 429 (más de 5 escrituras por minuto), 503.
+
    Cady, pasos 07–10 (contrato completo y un ejemplo por ruta en cad/ejemplos/LEEME.md):
 
    GET  /api/cad/vit    →  [{id, nombre, fabricante, pisos, altura_total_m, unidades, huella_m, ficticio}]
@@ -134,15 +155,17 @@ const params = typeof location !== 'undefined' ? new URLSearchParams(location.se
 export const MOCK = params.get('mock') === '1';
 
 /* Error con mensaje para personas. status: código HTTP (0 si no hubo respuesta).
-   detalle: el detail que mandó el backend (null si la respuesta no lo traía, p. ej. un 413 de Vercel). */
+   detalle: el detail que mandó el backend (null si la respuesta no lo traía, p. ej. un 413 de Vercel).
+   datos: el detail cuando es un objeto (p. ej. {mensaje, filas_dudosas} al cargar un histórico sin filas válidas). */
 export class ErrorApi extends Error {
-  constructor(mensaje, status, detalle = null) { super(mensaje); this.name = 'ErrorApi'; this.status = status; this.detalle = detalle; }
+  constructor(mensaje, status, detalle = null, datos = null) { super(mensaje); this.name = 'ErrorApi'; this.status = status; this.detalle = detalle; this.datos = datos; }
 }
 
 function detalle(cuerpo) {
   const d = cuerpo?.detail;
   if (typeof d === 'string') return d;
   if (Array.isArray(d)) return d.map(x => x?.msg).filter(Boolean).join('; ');
+  if (typeof d?.mensaje === 'string') return d.mensaje;
   if (cuerpo?.estado === 'pendiente' && cuerpo.modulo) return `El módulo ${cuerpo.modulo} todavía no está disponible en la API`;
   return null;
 }
@@ -184,9 +207,13 @@ async function http(metodo, ruta, cuerpo) {
     throw new ErrorApi(`La API no responde (${e?.message || 'sin conexión'}).`, 0);
   }
   if (!r.ok) {
-    let d = null;
-    try { d = detalle(await r.json()); } catch { /* cuerpo no JSON */ }
-    throw new ErrorApi(d ? `${d}.`.replace(/\.\.$/, '.') : `${metodo} ${ruta} respondió ${r.status}.`, r.status, d);
+    let d = null, datos = null;
+    try {
+      const c = await r.json();
+      d = detalle(c);
+      if (c?.detail && typeof c.detail === 'object' && !Array.isArray(c.detail)) datos = c.detail;
+    } catch { /* cuerpo no JSON */ }
+    throw new ErrorApi(d ? `${d}.`.replace(/\.\.$/, '.') : `${metodo} ${ruta} respondió ${r.status}.`, r.status, d, datos);
   }
   return r.status === 204 ? null : r.json();
 }
@@ -333,7 +360,13 @@ const mock = {
   plano: (vit, lote, regimen, vista) => `mock/cad/${vista}-${regimen}.svg`,
   dxf: () => null,
   async agente(id) { await licitacionMock(id); return leer('agente'); },
-  async correrAgente(id) { await new Promise(ok => setTimeout(ok, 1500)); return { ...(await mock.agente(id)), desde_cache: false }; }
+  async correrAgente(id) { await new Promise(ok => setTimeout(ok, 1500)); return { ...(await mock.agente(id)), desde_cache: false }; },
+  /* El histórico del mock es el de demostración (GET /historico capturado sin nada cargado): no se carga ni se borra. */
+  async cargarHistorico() {
+    throw new ErrorApi('En modo ejemplo no se puede cargar el histórico: eso necesita la API.', 404);
+  },
+  historico: () => leer('historico'),
+  borrarHistorico: async () => ({ ok: true, precios_borrados: 0, proveedores_borrados: 0 })
 };
 
 /* ---------- API real ---------- */
@@ -375,7 +408,14 @@ const real = {
   correrAgente: id => estudio('POST', `/licitaciones/${enc(id)}/agente?nueva=1`),
   auditoria: id => estudio('GET', `/licitaciones/${enc(id)}/auditoria`),
   sinonimos: () => estudio('GET', '/sinonimos'),
-  olvidarSinonimo: sid => estudio('DELETE', `/sinonimos/${enc(sid)}`)
+  olvidarSinonimo: sid => estudio('DELETE', `/sinonimos/${enc(sid)}`),
+  cargarHistorico(tipo, archivo, modo) {
+    const f = new FormData();
+    f.append('archivo', archivo, archivo.name);
+    return estudio('POST', `/historico/${enc(tipo)}?${query({ modo })}`, f);
+  },
+  historico: () => estudio('GET', '/historico'),
+  borrarHistorico: () => estudio('DELETE', '/historico/cargado')
 };
 
 const fuente = MOCK ? mock : real;
@@ -423,6 +463,12 @@ export const auditoria = id => fuente.auditoria(id);
 /* Lo que aprendió Uni ({aprendidos, catalogo}) y olvidar uno de los aprendidos por su id. */
 export const sinonimos = () => fuente.sinonimos();
 export const olvidarSinonimo = sid => fuente.olvidarSinonimo(sid);
+/* Histórico de la empresa. tipo: 'precios' (Billi) | 'proveedores' (Archi); modo: 'sumar' | 'reemplazar';
+   archivo: un File (el front ya validó extensión y tamaño). historico(): qué hay hoy, demo y cargado.
+   borrarHistorico(): vuelve a la demo. En modo ejemplo, cargar avisa que necesita la API. */
+export const cargarHistorico = (tipo, archivo, modo) => fuente.cargarHistorico(tipo, archivo, modo);
+export const historico = () => fuente.historico();
+export const borrarHistorico = () => fuente.borrarHistorico();
 
 /* ---------- AutoCAD: el puente local (otro origen; no depende del backend ni del mock) ---------- */
 

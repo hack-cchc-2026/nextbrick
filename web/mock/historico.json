@@ -1,0 +1,600 @@
+{
+ "persistencia": "memoria",
+ "min_registros_historia": 3,
+ "precios": {
+  "modo": "sumar",
+  "demo": 180,
+  "cargados": 0,
+  "vigentes": 180,
+  "uf_aproximada": false,
+  "por_codigo_region": [
+   {
+    "codigo": "NB-ALC-PVC-075",
+    "region": "05",
+    "partida_nombre": "Cañería PVC 75 mm alcantarillado",
+    "demo": 5,
+    "cargados": 0,
+    "total": 5,
+    "suficiente": true
+   },
+   {
+    "codigo": "NB-ALC-PVC-075",
+    "region": "13",
+    "partida_nombre": "Cañería PVC 75 mm alcantarillado",
+    "demo": 1,
+    "cargados": 0,
+    "total": 1,
+    "suficiente": false
+   },
+   {
+    "codigo": "NB-ALC-PVC-110",
+    "region": "05",
+    "partida_nombre": "Cañería PVC 110 mm alcantarillado",
+    "demo": 5,
+    "cargados": 0,
+    "total": 5,
+    "suficiente": true
+   },
+   {
+    "codigo": "NB-ALC-PVC-110",
+    "region": "13",
+    "partida_nombre": "Cañería PVC 110 mm alcantarillado",
+    "demo": 1,
+    "cargados": 0,
+    "total": 1,
+    "suficiente": false
+   },
+   {
+    "codigo": "NB-ALI-CU-016",
+    "region": "07",
+    "partida_nombre": "Alimentador cobre 16 mm²",
+    "demo": 5,
+    "cargados": 0,
+    "total": 5,
+    "suficiente": true
+   },
+   {
+    "codigo": "NB-ALI-CU-016",
+    "region": "13",
+    "partida_nombre": "Alimentador cobre 16 mm²",
+    "demo": 1,
+    "cargados": 0,
+    "total": 1,
+    "suficiente": false
+   },
+   {
+    "codigo": "NB-APC-PPR-020",
+    "region": "05",
+    "partida_nombre": "Cañería PPR 20 mm agua caliente",
+    "demo": 5,
+    "cargados": 0,
+    "total": 5,
+    "suficiente": true
+   },
+   {
+    "codigo": "NB-APC-PPR-020",
+    "region": "13",
+    "partida_nombre": "Cañería PPR 20 mm agua caliente",
+    "demo": 1,
+    "cargados": 0,
+    "total": 1,
+    "suficiente": false
+   },
+   {
+    "codigo": "NB-APF-PPR-020",
+    "region": "05",
+    "partida_nombre": "Cañería PPR 20 mm agua fría",
+    "demo": 5,
+    "cargados": 0,
+    "total": 5,
+    "suficiente": true
+   },
+   {
+    "codigo": "NB-APF-PPR-020",
+    "region": "13",
+    "partida_nombre": "Cañería PPR 20 mm agua fría",
+    "demo": 1,
+    "cargados": 0,
+    "total": 1,
+    "suficiente": false
+   },
+   {
+    "codigo": "NB-APF-PPR-025",
+    "region": "05",
+    "partida_nombre": "Cañería PPR 25 mm agua fría",
+    "demo": 5,
+    "cargados": 0,
+    "total": 5,
+    "suficiente": true
+   },
+   {
+    "codigo": "NB-APF-PPR-025",
+    "region": "13",
+    "partida_nombre": "Cañería PPR 25 mm agua fría",
+    "demo": 1,
+    "cargados": 0,
+    "total": 1,
+    "suficiente": false
+   },
+   {
+    "codigo": "NB-APF-PPR-032",
+    "region": "05",
+    "partida_nombre": "Cañería PPR 32 mm agua fría",
+    "demo": 5,
+    "cargados": 0,
+    "total": 5,
+    "suficiente": true
+   },
+   {
+    "codigo": "NB-APF-PPR-032",
+    "region": "13",
+    "partida_nombre": "Cañería PPR 32 mm agua fría",
+    "demo": 1,
+    "cargados": 0,
+    "total": 1,
+    "suficiente": false
+   },
+   {
+    "codigo": "NB-ART-INS-000",
+    "region": "05",
+    "partida_nombre": "Artefactos sanitarios instalados",
+    "demo": 5,
+    "cargados": 0,
+    "total": 5,
+    "suficiente": true
+   },
+   {
+    "codigo": "NB-ART-INS-000",
+    "region": "13",
+    "partida_nombre": "Artefactos sanitarios instalados",
+    "demo": 1,
+    "cargados": 0,
+    "total": 1,
+    "suficiente": false
+   },
+   {
+    "codigo": "NB-CAM-HOR-060",
+    "region": "05",
+    "partida_nombre": "Cámara de inspección domiciliaria",
+    "demo": 5,
+    "cargados": 0,
+    "total": 5,
+    "suficiente": true
+   },
+   {
+    "codigo": "NB-CAM-HOR-060",
+    "region": "13",
+    "partida_nombre": "Cámara de inspección domiciliaria",
+    "demo": 1,
+    "cargados": 0,
+    "total": 1,
+    "suficiente": false
+   },
+   {
+    "codigo": "NB-CAN-EMT-032",
+    "region": "07",
+    "partida_nombre": "Canalización EMT 32 mm a la vista",
+    "demo": 5,
+    "cargados": 0,
+    "total": 5,
+    "suficiente": true
+   },
+   {
+    "codigo": "NB-CAN-EMT-032",
+    "region": "13",
+    "partida_nombre": "Canalización EMT 32 mm a la vista",
+    "demo": 1,
+    "cargados": 0,
+    "total": 1,
+    "suficiente": false
+   },
+   {
+    "codigo": "NB-CAN-PVC-020",
+    "region": "07",
+    "partida_nombre": "Canalización conduit PVC 20 mm",
+    "demo": 5,
+    "cargados": 0,
+    "total": 5,
+    "suficiente": true
+   },
+   {
+    "codigo": "NB-CAN-PVC-020",
+    "region": "13",
+    "partida_nombre": "Canalización conduit PVC 20 mm",
+    "demo": 1,
+    "cargados": 0,
+    "total": 1,
+    "suficiente": false
+   },
+   {
+    "codigo": "NB-CAN-PVC-025",
+    "region": "07",
+    "partida_nombre": "Canalización conduit PVC 25 mm",
+    "demo": 5,
+    "cargados": 0,
+    "total": 5,
+    "suficiente": true
+   },
+   {
+    "codigo": "NB-CAN-PVC-025",
+    "region": "13",
+    "partida_nombre": "Canalización conduit PVC 25 mm",
+    "demo": 1,
+    "cargados": 0,
+    "total": 1,
+    "suficiente": false
+   },
+   {
+    "codigo": "NB-CON-CU-025",
+    "region": "07",
+    "partida_nombre": "Conductor cobre 2,5 mm² (enchufes)",
+    "demo": 5,
+    "cargados": 0,
+    "total": 5,
+    "suficiente": true
+   },
+   {
+    "codigo": "NB-CON-CU-025",
+    "region": "13",
+    "partida_nombre": "Conductor cobre 2,5 mm² (enchufes)",
+    "demo": 1,
+    "cargados": 0,
+    "total": 1,
+    "suficiente": false
+   },
+   {
+    "codigo": "NB-CON-CU-040",
+    "region": "07",
+    "partida_nombre": "Conductor cobre 4 mm² (cocina y calefón)",
+    "demo": 5,
+    "cargados": 0,
+    "total": 5,
+    "suficiente": true
+   },
+   {
+    "codigo": "NB-CON-CU-040",
+    "region": "13",
+    "partida_nombre": "Conductor cobre 4 mm² (cocina y calefón)",
+    "demo": 1,
+    "cargados": 0,
+    "total": 1,
+    "suficiente": false
+   },
+   {
+    "codigo": "NB-ENC-CEN-000",
+    "region": "07",
+    "partida_nombre": "Centro de enchufe",
+    "demo": 5,
+    "cargados": 0,
+    "total": 5,
+    "suficiente": true
+   },
+   {
+    "codigo": "NB-ENC-CEN-000",
+    "region": "13",
+    "partida_nombre": "Centro de enchufe",
+    "demo": 1,
+    "cargados": 0,
+    "total": 1,
+    "suficiente": false
+   },
+   {
+    "codigo": "NB-ESC-ACE-000",
+    "region": "07",
+    "partida_nombre": "Escalerilla portaconductores",
+    "demo": 5,
+    "cargados": 0,
+    "total": 5,
+    "suficiente": true
+   },
+   {
+    "codigo": "NB-ESC-ACE-000",
+    "region": "13",
+    "partida_nombre": "Escalerilla portaconductores",
+    "demo": 1,
+    "cargados": 0,
+    "total": 1,
+    "suficiente": false
+   },
+   {
+    "codigo": "NB-EXC-ZAN-000",
+    "region": "05",
+    "partida_nombre": "Excavación de zanjas",
+    "demo": 5,
+    "cargados": 0,
+    "total": 5,
+    "suficiente": true
+   },
+   {
+    "codigo": "NB-EXC-ZAN-000",
+    "region": "13",
+    "partida_nombre": "Excavación de zanjas",
+    "demo": 1,
+    "cargados": 0,
+    "total": 1,
+    "suficiente": false
+   },
+   {
+    "codigo": "NB-ILU-CEN-000",
+    "region": "07",
+    "partida_nombre": "Centro de iluminación",
+    "demo": 5,
+    "cargados": 0,
+    "total": 5,
+    "suficiente": true
+   },
+   {
+    "codigo": "NB-ILU-CEN-000",
+    "region": "13",
+    "partida_nombre": "Centro de iluminación",
+    "demo": 1,
+    "cargados": 0,
+    "total": 1,
+    "suficiente": false
+   },
+   {
+    "codigo": "NB-LUM-LED-018",
+    "region": "07",
+    "partida_nombre": "Luminaria LED 18 W espacios comunes",
+    "demo": 5,
+    "cargados": 0,
+    "total": 5,
+    "suficiente": true
+   },
+   {
+    "codigo": "NB-LUM-LED-018",
+    "region": "13",
+    "partida_nombre": "Luminaria LED 18 W espacios comunes",
+    "demo": 1,
+    "cargados": 0,
+    "total": 1,
+    "suficiente": false
+   },
+   {
+    "codigo": "NB-MED-CU-032",
+    "region": "05",
+    "partida_nombre": "Cañería cobre 32 mm batería de medidores",
+    "demo": 5,
+    "cargados": 0,
+    "total": 5,
+    "suficiente": true
+   },
+   {
+    "codigo": "NB-MED-CU-032",
+    "region": "13",
+    "partida_nombre": "Cañería cobre 32 mm batería de medidores",
+    "demo": 1,
+    "cargados": 0,
+    "total": 1,
+    "suficiente": false
+   },
+   {
+    "codigo": "NB-PRU-ELE-000",
+    "region": "07",
+    "partida_nombre": "Pruebas, mediciones y declaración TE1",
+    "demo": 5,
+    "cargados": 0,
+    "total": 5,
+    "suficiente": true
+   },
+   {
+    "codigo": "NB-PRU-ELE-000",
+    "region": "13",
+    "partida_nombre": "Pruebas, mediciones y declaración TE1",
+    "demo": 1,
+    "cargados": 0,
+    "total": 1,
+    "suficiente": false
+   },
+   {
+    "codigo": "NB-PRU-HID-000",
+    "region": "05",
+    "partida_nombre": "Pruebas hidráulicas y de estanqueidad",
+    "demo": 5,
+    "cargados": 0,
+    "total": 5,
+    "suficiente": true
+   },
+   {
+    "codigo": "NB-PRU-HID-000",
+    "region": "13",
+    "partida_nombre": "Pruebas hidráulicas y de estanqueidad",
+    "demo": 1,
+    "cargados": 0,
+    "total": 1,
+    "suficiente": false
+   },
+   {
+    "codigo": "NB-REL-ZAN-000",
+    "region": "05",
+    "partida_nombre": "Relleno compactado de zanjas",
+    "demo": 5,
+    "cargados": 0,
+    "total": 5,
+    "suficiente": true
+   },
+   {
+    "codigo": "NB-REL-ZAN-000",
+    "region": "13",
+    "partida_nombre": "Relleno compactado de zanjas",
+    "demo": 1,
+    "cargados": 0,
+    "total": 1,
+    "suficiente": false
+   },
+   {
+    "codigo": "NB-RES-RET-000",
+    "region": "05",
+    "partida_nombre": "Retiro de residuos a botadero autorizado",
+    "demo": 5,
+    "cargados": 0,
+    "total": 5,
+    "suficiente": true
+   },
+   {
+    "codigo": "NB-RES-RET-000",
+    "region": "07",
+    "partida_nombre": "Retiro de residuos a botadero autorizado",
+    "demo": 5,
+    "cargados": 0,
+    "total": 5,
+    "suficiente": true
+   },
+   {
+    "codigo": "NB-RES-RET-000",
+    "region": "13",
+    "partida_nombre": "Retiro de residuos a botadero autorizado",
+    "demo": 2,
+    "cargados": 0,
+    "total": 2,
+    "suficiente": false
+   },
+   {
+    "codigo": "NB-RSE-ACE-100",
+    "region": "05",
+    "partida_nombre": "Red seca acero 100 mm",
+    "demo": 5,
+    "cargados": 0,
+    "total": 5,
+    "suficiente": true
+   },
+   {
+    "codigo": "NB-RSE-ACE-100",
+    "region": "13",
+    "partida_nombre": "Red seca acero 100 mm",
+    "demo": 1,
+    "cargados": 0,
+    "total": 1,
+    "suficiente": false
+   },
+   {
+    "codigo": "NB-SOP-ACE-000",
+    "region": "05",
+    "partida_nombre": "Soportes y fijaciones metálicas",
+    "demo": 5,
+    "cargados": 0,
+    "total": 5,
+    "suficiente": true
+   },
+   {
+    "codigo": "NB-SOP-ACE-000",
+    "region": "13",
+    "partida_nombre": "Soportes y fijaciones metálicas",
+    "demo": 1,
+    "cargados": 0,
+    "total": 1,
+    "suficiente": false
+   },
+   {
+    "codigo": "NB-TAB-DIS-000",
+    "region": "07",
+    "partida_nombre": "Tablero de distribución de departamento",
+    "demo": 5,
+    "cargados": 0,
+    "total": 5,
+    "suficiente": true
+   },
+   {
+    "codigo": "NB-TAB-DIS-000",
+    "region": "13",
+    "partida_nombre": "Tablero de distribución de departamento",
+    "demo": 1,
+    "cargados": 0,
+    "total": 1,
+    "suficiente": false
+   },
+   {
+    "codigo": "NB-TAB-GEN-000",
+    "region": "07",
+    "partida_nombre": "Tablero general de servicios comunes",
+    "demo": 5,
+    "cargados": 0,
+    "total": 5,
+    "suficiente": true
+   },
+   {
+    "codigo": "NB-TAB-GEN-000",
+    "region": "13",
+    "partida_nombre": "Tablero general de servicios comunes",
+    "demo": 1,
+    "cargados": 0,
+    "total": 1,
+    "suficiente": false
+   },
+   {
+    "codigo": "NB-TIE-MAL-000",
+    "region": "07",
+    "partida_nombre": "Malla de puesta a tierra",
+    "demo": 5,
+    "cargados": 0,
+    "total": 5,
+    "suficiente": true
+   },
+   {
+    "codigo": "NB-TIE-MAL-000",
+    "region": "13",
+    "partida_nombre": "Malla de puesta a tierra",
+    "demo": 1,
+    "cargados": 0,
+    "total": 1,
+    "suficiente": false
+   }
+  ]
+ },
+ "proveedores": {
+  "modo": "sumar",
+  "demo": 7,
+  "cargados": 0,
+  "lista": [
+   {
+    "rut": "76.111.111-1",
+    "nombre": "Sanitaria Cordillera",
+    "contratos": 3,
+    "ppc": 86,
+    "origen": "demo"
+   },
+   {
+    "rut": "76.333.333-3",
+    "nombre": "Redes del Pacífico",
+    "contratos": 3,
+    "ppc": 64,
+    "origen": "demo"
+   },
+   {
+    "rut": "76.555.555-5",
+    "nombre": "Aqua Montaje",
+    "contratos": 2,
+    "ppc": 78,
+    "origen": "demo"
+   },
+   {
+    "rut": "76.606.606-6",
+    "nombre": "Faradio Montajes",
+    "contratos": 2,
+    "ppc": 85,
+    "origen": "demo"
+   },
+   {
+    "rut": "76.808.808-8",
+    "nombre": "Voltamar Instalaciones",
+    "contratos": 2,
+    "ppc": 63,
+    "origen": "demo"
+   },
+   {
+    "rut": "77.707.707-7",
+    "nombre": "Ohmnia Eléctrica",
+    "contratos": 1,
+    "ppc": 82,
+    "origen": "demo"
+   },
+   {
+    "rut": "78.444.444-4",
+    "nombre": "Instala Sur",
+    "contratos": 1,
+    "ppc": 74,
+    "origen": "demo"
+   }
+  ]
+ }
+}

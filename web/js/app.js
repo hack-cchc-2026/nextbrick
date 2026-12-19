@@ -3,10 +3,11 @@
 
 import * as api from './api.js';
 import { CUADRILLA, NEUTRO, integrante, integranteDe, svg } from './personajes.js';
-import { esc, clp, ordinal, frasesDe, PRESETS, presetTxt, pesosTxt, recomendacion, resumen } from './frases.js';
+import { esc, clp, ordinal, frasesDe, PRESETS, presetTxt, pesosTxt, recomendacion, resumen, memoriaTxt, origenDe } from './frases.js';
 import { evidencia, referenciaPublica, deDonde, aprendido } from './evidencia.js';
 import * as cad from './cad.js';
 import * as sub from './subir.js';
+import * as hi from './historico.js';
 import * as cre from './crear.js';
 import * as reg from './registro.js';
 import { selector, conectar as conectarSelectores } from './selector.js';
@@ -46,12 +47,17 @@ const S = {
   borrar: null,      // borrar la licitación (solo las creadas): null | {estado: confirma | borrando, error}
   registro: null,    // quién decidió qué (Archi): {volver, eventos: GET …/auditoria, error, todo, foco}; null fuera de esa escena
   sinonimos: null,   // lo que aprendió Uni: {estado: cargando | listo | error, lista, olvidar: id en segundo paso, aviso, error}
+  historico: null,   // el histórico que se está cargando (Billi o Archi): {tipo, volver, archivo, modo, estado: elige |
+                     //   enviando | listo | borrado, error, borrar: null | confirma | borrando, borrarError, y al terminar
+                     //   r o rb, cambios, primero}; null fuera de esa escena
+  memoria: null,     // GET /historico: qué hay hoy en la memoria de la empresa (demo y cargado); null si no llegó
   temp: null, timers: []
 };
 
 /* ---------- utilidades ---------- */
 
-const subiendo = () => S.subir?.estado === 'enviando' || S.crear?.estado === 'enviando';   // una cotización o un itemizado
+const subiendo = () => S.subir?.estado === 'enviando' || S.crear?.estado === 'enviando'   // una cotización o un itemizado
+  || S.historico?.estado === 'enviando' || S.historico?.borrar === 'borrando';   // o un histórico
 const pendientes = cid => S.hallazgos.filter(h => h.estado === 'pendiente' && (!cid || integranteDe(h)?.id === cid));
 const porId = id => S.hallazgos.find(h => h.id === id);
 const orden = id => S.hallazgos.findIndex(h => h.id === id);
@@ -116,7 +122,7 @@ function vivir() {
 function ladoHTML(c, lugar = 'lado', e = '') {
   return `<div class="lado">${monoHTML(c.id, lugar, e ? `data-e="${esc(e)}"` : '')}<div class="nom">${esc(c.nombre)}</div><div class="rol">${esc(c.rol)}</div>
     <button data-accion="como" aria-expanded="false" aria-controls="como">¿De dónde saca esto ${esc(c.nombre)}?</button>
-    <div class="como" id="como" hidden><div><b>Qué mira</b>${esc(c.mira)}</div><div><b>De dónde saca la información</b>${esc(c.fuente)}</div><div><b>Cuándo te avisa</b>${esc(c.avisa)}</div>${hiceHTML(c)}${comoExtra(c)}</div></div>`;
+    <div class="como" id="como" hidden><div><b>Qué mira</b>${esc(c.mira)}</div><div><b>De dónde saca la información</b>${esc(c.fuente)}</div>${memoriaHTML(c)}<div><b>Cuándo te avisa</b>${esc(c.avisa)}</div>${hiceHTML(c)}${comoExtra(c)}</div></div>`;
 }
 
 /* En el panel, Uni muestra lo que aprendió (se pide al abrirlo) y Archi lleva al registro de quién decidió qué. */
@@ -168,6 +174,7 @@ const creada = () => S.licitaciones?.find(l => l.id === ID)?.demo === false;
 function actual() {
   if (S.vista === 'subir' || S.vista === 'crear' || S.vista === 'primera') return 'uni';
   if (S.vista === 'registro') return 'archi';
+  if (S.vista === 'historico') return hi.QUIEN[S.historico?.tipo] || null;
   if (S.vista === 'dell' || S.vista === 'cady') return S.vista;
   if (typeof S.vista === 'string' && S.vista.startsWith('vacio:')) return S.vista.slice(6);
   const h = porId(S.vista);
@@ -200,12 +207,14 @@ function ir(v) {
   if (nueva && S.vista === 'subir') soltarSubida();
   if (nueva && S.vista === 'cady') soltarAcad();
   if (nueva && S.vista === 'crear') soltarCreacion();
+  if (nueva && S.vista === 'historico') S.historico = null;
   if (nueva) S.borrar = null;
   S.vista = v;
   const pantalla = ++S.pantalla;
   if (v === 'subir') return escenaSubir(nueva);
   if (v === 'crear') return escenaCrear(nueva);
   if (v === 'primera') return escenaPrimera(nueva);
+  if (v === 'historico') return escenaHistorico(nueva);
   if (v === 'dell') return escenaDell(pantalla, nueva);
   if (v === 'cady') return escenaCady(pantalla, nueva);
   if (v === 'registro') return escenaRegistro(pantalla, nueva);
@@ -255,7 +264,7 @@ function escenaHallazgo(h, nueva) {
   E.innerHTML = ladoHTML(c) + `<div class="dice">
     <div class="cod">${esc([f.codigo, f.oferente].filter(Boolean).join(' · '))}</div>
     <h1>${esc(f.titular)}</h1><p>${esc(f.detalle)}</p>${evidencia(h)}
-    <div class="fu">${deDonde(h)}</div>${q ? `<p class="te-pregunto">${esc(q.pregunta)}</p>` : ''}
+    <div class="fu">${deDonde(h)}</div>${origenHTML(h)}${q ? `<p class="te-pregunto">${esc(q.pregunta)}</p>` : ''}
     ${hecho
       ? `<div class="resp${aprendio ? ' aprendi' : ''}">${esc(h.estado === 'confirmada' ? f.rok : f.rno)}</div>${aprendio ? aprendido(h.sinonimo_aprendido) : ''}
          <div class="acc" id="acciones">${preguntar}<button class="saltar" data-accion="despues">Seguir →</button></div>`
@@ -269,9 +278,10 @@ function escenaHallazgo(h, nueva) {
 
 function escenaVacia(c, nueva) {
   fondo(c);
+  const t = hi.TIPO[c.id];   // Billi y Archi invitan a cargar su histórico
   E.innerHTML = ladoHTML(c) + `<div class="dice"><div class="cod">Sin hallazgos</div>
-    <h1>${esc(cre.nadaQueRevisar(c, S.lic?.n_cotizaciones) || 'Revisé todo y no encontré nada que necesite tu decisión.')}</h1>${c.id === 'archi' ? reg.enlace() : ''}
-    <div class="acc"><button class="saltar" data-accion="despues">Seguir →</button></div></div>`;
+    <h1>${esc(cre.nadaQueRevisar(c, S.lic?.n_cotizaciones) || 'Revisé todo y no encontré nada que necesite tu decisión.')}</h1>${t ? `<p>${esc(hi.invitacion(t))}</p>` : ''}${c.id === 'archi' ? reg.enlace() : ''}
+    <div class="acc">${t ? hi.entrada(t) : ''}<button class="saltar" data-accion="despues">Seguir →</button></div></div>`;
   if (nueva) arriba();
   vivir();
   muelle();
@@ -736,6 +746,184 @@ async function borrarLicitacion() {
   abrirLicitacion(S.licitaciones?.find(l => l.demo)?.id || null);
 }
 
+/* ---------- histórico de la empresa (Billi: precios pagados; Archi: proveedores) ---------- */
+
+/* En el panel «¿De dónde saca esto…?» de Billi y Archi: con qué memoria trabaja hoy y la entrada para cargar la suya. */
+function memoriaHTML(c) {
+  const t = hi.TIPO[c.id];
+  if (!t) return '';
+  const hoy = memoriaTxt(c.id, S.memoria);
+  const entra = S.listo && S.vista !== 'historico' ? hi.entrada(t) : '';
+  return hoy || entra ? `<div><b>Tu memoria hoy</b>${esc(hoy)}${hoy && entra ? ' ' : ''}${entra}</div>` : '';
+}
+
+/* Junto a «De dónde lo saqué» de Billi y Archi: si su evidencia es de demostración o la cargó la empresa. */
+function origenHTML(h) {
+  const t = origenDe(h, S.memoria, S.lic?.region);
+  return t ? `<div class="fu">${esc(t)}</div>` : '';
+}
+
+function escenaHistorico(nueva) {
+  const s = S.historico;
+  if (!s) return ir(siguiente(null));
+  const c = integrante(hi.QUIEN[s.tipo]);
+  fondo(c);
+  const dice = s.estado === 'enviando' ? hi.leyendo(s)
+    : s.estado === 'listo' ? hi.resultado(s, S.memoria)
+    : s.estado === 'borrado' ? hi.borrado(s) : hi.formulario(s, S.memoria);
+  const e = s.estado === 'enviando' ? 'trabaja' : s.estado === 'elige' ? 'espera' : 'listo';
+  E.innerHTML = ladoHTML(c, 'subir', e) + dice;
+  if (nueva) arriba();
+  vivir();
+  muelle();
+}
+
+/* Solo el formulario o solo el bloque de volver a la demo, sin repetir la entrada de la escena. */
+function pintarHistForm(foco) {
+  const f = $('hForm');
+  if (!f || S.vista !== 'historico') return;
+  f.innerHTML = hi.campos(S.historico);
+  if (foco) $(foco)?.focus();
+}
+function pintarVolverDemo(foco) {
+  const b = $('hBorrar');
+  if (!b || S.vista !== 'historico') return;
+  b.innerHTML = hi.borrar(S.historico, S.memoria);
+  if (foco) b.querySelector(foco)?.focus();
+  muelle();   // mientras borra, nada se repite ni se suma
+}
+
+function abrirHistorico(tipo) {
+  if (!S.listo || subiendo() || !hi.QUIEN[tipo]) return;
+  if (S.historico?.tipo !== tipo || S.historico.estado !== 'elige')
+    S.historico = { tipo, volver: S.vista === 'historico' ? S.historico?.volver : S.vista, archivo: null, modo: 'sumar',
+      estado: 'elige', error: null, borrar: null };
+  ir('historico');
+  enfocarTitulo();
+}
+
+/* El primero de Dell con el criterio a la vista, para contar si cambió su recomendación; null si no se pudo. */
+const primeroDell = () => api.getRanking(ID, S.preset)
+  .then(r => r.oferentes.find(o => o.posicion === 1)?.oferente ?? null, () => null);
+
+/* Tras cargar o borrar: la licitación, sus hallazgos (las decisiones vienen en su estado), el ranking y la memoria,
+   de nuevo. antes: ids de los hallazgos que había. Devuelve {cambios, primero}; cambios null si no se pudo releer. */
+async function releer(antes, dellAntes) {
+  const memoria = api.historico().then(m => { S.memoria = m; }, e => console.warn('Sin el resumen del histórico:', e));
+  try {
+    const [lic, hs, dell] = await Promise.all([api.getLicitacion(ID), api.getHallazgos(ID), primeroDell()]);
+    await memoria;
+    S.lic = lic;
+    S.adj = lic.adjudicacion?.oferente || null;
+    S.hallazgos = hs;
+    const nuevos = hs.filter(h => !antes.has(h.id)), pend = nuevos.filter(h => h.estado === 'pendiente');
+    return { cambios: { nuevos: nuevos.length, pend: pend.length, fuera: [...antes].filter(id => !porId(id)).length, dellAntes, dell },
+      primero: pend[0]?.id || null };
+  } catch (e) {
+    await memoria;
+    console.warn('Cambié el histórico, pero no pude releer la licitación:', e);
+    return { cambios: null, primero: null };
+  }
+}
+
+async function enviarHistorico() {
+  const s = S.historico;
+  if (s?.estado !== 'elige' || subiendo()) return;   // sin doble envío, ni mientras vuelve a la demo
+  const mal = hi.errorArchivo(s.archivo);
+  if (mal) { s.error = { campo: 'archivo', texto: mal }; return pintarHistForm('hArchivo'); }
+  const quien = hi.QUIEN[s.tipo], antes = new Set(S.hallazgos.map(h => h.id));
+  Object.assign(s, { estado: 'enviando', error: null, borrar: null, borrarError: null });
+  S.estados[quien] = 'trabaja';
+  ir('historico');
+  enfocarTitulo();
+  const dellAntes = await primeroDell();
+  let r = null, fallo = null, releido = null;
+  try {
+    r = await api.cargarHistorico(s.tipo, s.archivo, s.modo);
+    releido = await releer(antes, dellAntes);
+  } catch (e) { fallo = e; }
+  S.estados[quien] = 'listo';
+  if (S.historico !== s) return muelle();
+  if (fallo) {
+    console.error(fallo);
+    Object.assign(s, { estado: 'elige', error: { campo: null, texto: textoError(fallo), dudosas: fallo.datos?.filas_dudosas || null } });
+    ir('historico');
+    E.querySelector('#hForm [type=submit]')?.focus();
+    return;
+  }
+  Object.assign(s, { estado: 'listo', r, ...releido });
+  ir('historico');
+  enfocarTitulo();
+}
+
+async function volverADemo() {
+  const s = S.historico;
+  if (s?.borrar !== 'confirma' || subiendo()) return;
+  const antes = new Set(S.hallazgos.map(h => h.id));
+  Object.assign(s, { borrar: 'borrando', borrarError: null });
+  pintarVolverDemo();
+  const dellAntes = await primeroDell();
+  let rb = null, fallo = null, releido = null;
+  try {
+    rb = await api.borrarHistorico();
+    releido = await releer(antes, dellAntes);
+  } catch (e) { fallo = e; }
+  if (S.historico !== s) return muelle();
+  if (fallo) {
+    console.error(fallo);
+    Object.assign(s, { borrar: 'confirma', borrarError: textoError(fallo) });
+    return pintarVolverDemo('[data-accion=borrar-hist-si]');
+  }
+  Object.assign(s, { estado: 'borrado', rb, borrar: null, archivo: null, error: null, ...releido });
+  ir('historico');
+  enfocarTitulo();
+}
+
+E.addEventListener('click', e => {
+  const b = e.target.closest('[data-accion]');
+  if (!b || b.disabled) return;
+  const s = S.historico;
+  switch (b.dataset.accion) {
+    case 'historico': abrirHistorico(b.dataset.t); break;
+    case 'modo-hist':
+      if (s?.estado === 'elige' && s.modo !== b.dataset.m) { s.modo = b.dataset.m; pintarHistForm(`hModo-${s.modo}`); }
+      break;
+    case 'salir-hist': if (!subiendo()) ir(s?.volver ?? siguiente(null)); break;
+    case 'ver-nuevo-hist': if (s?.primero) { ir(s.primero); enfocarTitulo(); } break;
+    case 'borrar-hist': if (s && !subiendo()) { s.borrar = 'confirma'; pintarVolverDemo('[data-accion=borrar-hist-no]'); } break;
+    case 'borrar-hist-no': if (s?.borrar === 'confirma') { Object.assign(s, { borrar: null, borrarError: null }); pintarVolverDemo('[data-accion=borrar-hist]'); } break;
+    case 'borrar-hist-si': volverADemo(); break;
+  }
+});
+/* El archivo del histórico: su propio data-accion, como el itemizado de crear.js. */
+function elegirArchivoHist(f) {
+  const s = S.historico;
+  if (!f || s?.estado !== 'elige') return;
+  const mal = hi.errorArchivo(f);
+  s.archivo = mal ? null : f;
+  s.error = mal ? { campo: 'archivo', texto: mal } : null;
+  pintarHistForm('hArchivo');
+}
+E.addEventListener('change', e => { if (e.target.dataset.accion === 'archivo-historico') elegirArchivoHist(e.target.files?.[0]); });
+E.addEventListener('submit', e => {
+  if (e.target.dataset.accion !== 'cargar-hist') return;
+  e.preventDefault();
+  enviarHistorico();
+});
+
+/* El resumen del histórico: dice con qué memoria trabajan Billi y Archi y de dónde viene su evidencia.
+   Si llega con una escena de ellos ya pintada, esa escena se vuelve a pintar. Si falla, no se dice nada del origen. */
+async function cargarMemoria() {
+  try {
+    S.memoria = await api.historico();
+  } catch (e) {
+    console.warn('Sin el resumen del histórico:', e);
+    return;
+  }
+  const c = actual();
+  if (S.listo && (c === 'billi' || c === 'archi') && (porId(S.vista) || String(S.vista).startsWith('vacio:'))) ir(S.vista);
+}
+
 /* conMock: al cargar, si la API no responde, ofrece ver la demo con los datos de ejemplo (nunca en silencio). */
 function error(mensaje, e, reintentar, conMock = false) {
   clearTimeout(S.temp);
@@ -839,7 +1027,7 @@ async function cargar(ronda) {
 async function llegada({ reiniciar = false } = {}) {
   const ronda = ++S.ronda;
   S.pantalla++;
-  clearTimeout(S.temp); limpiarTimers(); soltarSubida(); soltarCreacion();
+  clearTimeout(S.temp); limpiarTimers(); soltarSubida(); soltarCreacion(); S.historico = null;
   soltarAcad();
   Object.assign(S, { lic: null, hallazgos: [], listo: false, vista: 'carga', preset: 'equilibrado', adj: null, estados: {}, consulta: null, nuevos: null, cady: cady0(), registro: null, sinonimos: null, borrar: null });
   escenaCarga();
@@ -1014,6 +1202,7 @@ E.addEventListener('submit', e => {
 });
 /* Soltar el archivo: en toda la escena (si no, el navegador lo abriría en lugar de la app); se marca la zona. */
 const zonaSoltar = () => ((S.vista === 'subir' && S.subir?.estado === 'elige') || (S.vista === 'crear' && S.crear?.estado === 'elige')
+  || (S.vista === 'historico' && S.historico?.estado === 'elige')
   ? E.querySelector('.soltar') : null);
 E.addEventListener('dragover', e => { const z = zonaSoltar(); if (z) { e.preventDefault(); z.classList.add('encima'); } });
 E.addEventListener('dragleave', e => { if (!E.contains(e.relatedTarget)) zonaSoltar()?.classList.remove('encima'); });
@@ -1022,7 +1211,7 @@ E.addEventListener('drop', e => {
   if (!z) return;
   e.preventDefault();
   z.classList.remove('encima');
-  (S.vista === 'crear' ? elegirItemizado : elegirArchivo)(e.dataTransfer?.files?.[0]);
+  (S.vista === 'crear' ? elegirItemizado : S.vista === 'historico' ? elegirArchivoHist : elegirArchivo)(e.dataTransfer?.files?.[0]);
 });
 
 $('muelle').addEventListener('click', e => {
@@ -1059,7 +1248,7 @@ async function cargarAgente() {
     if (e?.status !== 404) console.warn('Sin la corrida del agente:', e);
     return;
   }
-  if (S.listo && !['carga', 'cady', 'subir', 'crear'].includes(S.vista)) ir(S.vista);
+  if (S.listo && !['carga', 'cady', 'subir', 'crear', 'historico'].includes(S.vista)) ir(S.vista);
 }
 
 /* Si la lista falla (o, en modo ejemplo, trae una sola), la cabecera queda con el texto de siempre. */
@@ -1077,6 +1266,7 @@ async function cargarLicitaciones() {
 }
 
 cargarAgente();
+cargarMemoria();
 cargarLicitaciones();
 llegada();
 monos.preparar().then(ok => { if (ok) { vivir(); muelle(); } });
