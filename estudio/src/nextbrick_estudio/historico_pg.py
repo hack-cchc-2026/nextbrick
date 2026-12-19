@@ -1,7 +1,7 @@
 """`AlmacenHistorico` sobre Postgres (Neon), con las mismas reglas que `repositorio_pg`.
 
-Conexión del pool de la instancia por operación (`conexiones_pg`), sin sentencias preparadas (PgBouncer en modo transacción) y
-tablas `estudio_historico_*` creadas solas con `CREATE TABLE IF NOT EXISTS`. Nunca se registra
+Una conexión del pool de la instancia por operación (`conexiones_pg`), sin sentencias
+preparadas (PgBouncer en modo transacción) y tablas `estudio_historico_*` creadas solas con `CREATE TABLE IF NOT EXISTS`. Nunca se registra
 la DSN.
 """
 
