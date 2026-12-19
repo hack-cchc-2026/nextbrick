@@ -134,7 +134,9 @@ Forma común: `{"version": "...", "fuente": {...}, "datos": {...}}`.
 }
 ```
 
-`gana.eje` ∈ `energia_en_uso`, `carbono_incorporado`, `plazo`, `riesgo`. Una alternativa sin `fuente.url` verificable no entra al archivo.
+`gana.eje` ∈ `energia_en_uso`, `carbono_incorporado`, `agua_en_uso`, `plazo`, `riesgo`.
+
+Claves de `aplica_si`: `zona_termica_lote`, `suelo_tipo_lote`, `alcantarillado_red_lote`, `agua_potable_red_lote`, `pct_ventanas_vit_supera_maximo_zona`. Cómo se leen desde el lote está en `convenciones.aplica_si_campos_lote` del propio archivo. El archivo trae además claves extra por ficha (`lo_que_agrega_el_lote`, `advertencias`, `exigencias_por_zona`, `alternativas_excluyentes`, …), listadas en `datawarehouse/notes/2026-12-18-complementos-fuentes.md` §6. Una alternativa sin `fuente.url` verificable no entra al archivo.
 
 ## `data/handoff/ejemplo-pasos-01-06.json` — lo que viene de los pasos 01–06
 
