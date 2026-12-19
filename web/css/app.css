@@ -172,6 +172,13 @@ body.espera3d .mono>svg,body.espera3d .muelle svg{visibility:hidden}
 .aum .fu{margin-top:0}
 #kAgregar{padding:8px 18px;font-size:15px}
 
+/* a quién le pedí cotización (js/invitados.js): una línea por invitado con sus acciones chicas; el recordatorio y la
+   confirmación de quitar quedan dentro de su línea */
+.inv .acc,.inv .confirma{margin-top:8px}
+.inv .acc button:not(.saltar),.acc button.chica{padding:7px 16px;font-size:14.5px}
+.inv .consulta{margin-top:10px}
+#iHecho:empty{display:none}
+
 /* quién decidió qué (js/registro.js): Archi cuenta lo registrado en palabras; Uni, lo que aprendió */
 .fu button{border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px}
 .reg p{font-size:17px;margin-top:0}
