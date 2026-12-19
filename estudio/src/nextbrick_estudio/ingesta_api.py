@@ -10,7 +10,10 @@
                                            `?secreto=`. Sin la variable: 503. Clasifica el
                                            correo (cotizacion | licitacion | otro, ver
                                            `clasificacion_correo`): una licitación se crea
-                                           con el itemizado adjunto (`licitacion_creada`).
+                                           con el itemizado adjunto (`licitacion_creada`)
+                                           solo con `[NB:nueva]`, `[NB:licitacion]` o
+                                           `+nueva`; si solo lo sugiere la heurística o el
+                                           modelo, queda `por_clasificar` sin crear nada.
   GET  /ingesta/bandeja                    correos recibidos con su estado y motivo. Es pública:
                                            el remitente va enmascarado (`v***@dominio.cl`), el
                                            asunto recortado y de los adjuntos solo nombre, tipo

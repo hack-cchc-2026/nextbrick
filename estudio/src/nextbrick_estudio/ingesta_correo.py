@@ -15,10 +15,13 @@ Todo es código (sin modelo):
   su cotización, con tope corto, en vez de rehacer la licitación completa.
 
 Antes de rutear se clasifica el correo (`clasificacion_correo`: regla, heurística y, si sigue
-ambiguo, modelo): `cotizacion` sigue el camino de siempre; `licitacion` crea una licitación con
-el itemizado adjunto (`licitacion_correo`, `origen = correo`) y deja su id en la bandeja;
-`otro`, o sin modelo para decidir, queda `por_clasificar` para una persona. La decisión queda
-en `clasificacion` {etiqueta, metodo, razon} del registro.
+ambiguo, modelo): `cotizacion` sigue el camino de siempre. Una licitación se crea (con el
+itemizado adjunto, `licitacion_correo`, `origen = correo`) SOLO si el correo la pide
+explícitamente (`[NB:nueva]`, `[NB:licitacion]` o `+nueva`, es decir, la regla): el buzón es
+público y nadie debe poder crear licitaciones por un adjunto que «parece» itemizado. Si la
+heurística o el modelo dicen `licitacion` sin ese pedido, el correo queda `por_clasificar`
+(sugerida) sin crear nada. `otro`, o sin modelo para decidir, también queda `por_clasificar`.
+La decisión queda en `clasificacion` {etiqueta, metodo, razon} del registro.
 
 Lo que no se puede rutear queda en la bandeja (`ingesta_bandeja`) para que una persona lo
 asigne. Si la licitación está cerrada o adjudicada (la misma regla que da 409 en la subida web,
@@ -59,6 +62,8 @@ Json = dict[str, Any]
 Estado = Literal["procesado", "sin_licitacion", "sin_adjunto", "error", "descartado",
                  "por_clasificar"]
 ASIGNABLES = ("sin_licitacion", "error", "por_clasificar")
+MOTIVO_SUGERIDA = ("Parece una licitación; para crearla, reenvíala con [NB:nueva] en el "
+                   "asunto.")
 DESCARTABLES = ASIGNABLES  # lo que espera a una persona se puede asignar o descartar
 MAX_MOTIVO_DESCARTE = 300
 AUTOR_CORREO = "correo"
@@ -535,9 +540,9 @@ def _crear_licitacion(ctx: Contexto, bandeja: Bandeja, registro: Json, correo: C
 
 
 def _por_clasificar(bandeja: Bandeja, registro: Json, adjuntos: list[Json],
-                    omitidos: list[Json], razon: str) -> Json:
+                    omitidos: list[Json], motivo: str) -> Json:
     cerrado = _cerrar(_pendientes(registro, adjuntos, omitidos), "por_clasificar",
-                      f"No se sabe si es licitación o cotización: {razon}"[:1000])
+                      motivo[:1000])
     bandeja.guardar(cerrado, adjuntos)
     return cerrado
 
@@ -559,10 +564,13 @@ def recibir(ctx: Contexto, bandeja: Bandeja, correo: CorreoEntrante) -> Json:
     codigo = codigo_licitacion(correo)
     clasif, lecturas = _clasificar(ctx, correo, codigo, adjuntos)
     registro = {**registro, "clasificacion": clasif.json()}
-    if clasif.etiqueta == "licitacion":
+    if clasif.etiqueta == "licitacion" and clasif.metodo == "regla":
         cerrado = _crear_licitacion(ctx, bandeja, registro, correo, adjuntos, omitidos, lecturas)
+    elif clasif.etiqueta == "licitacion":
+        cerrado = _por_clasificar(bandeja, registro, adjuntos, omitidos, MOTIVO_SUGERIDA)
     elif clasif.etiqueta != "cotizacion":
-        cerrado = _por_clasificar(bandeja, registro, adjuntos, omitidos, clasif.razon)
+        cerrado = _por_clasificar(bandeja, registro, adjuntos, omitidos,
+                                  f"No se sabe si es licitación o cotización: {clasif.razon}")
     else:
         licitacion_id, motivo = _licitacion_existente(ctx.servicio, codigo)
         cerrada = _motivo_cerrada(ctx.servicio, licitacion_id) if licitacion_id else None

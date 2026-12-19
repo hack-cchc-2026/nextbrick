@@ -99,7 +99,11 @@ Excel o CSV (xlsx, xls o csv: descripción, unidad y cantidad, sin precios) con:
 - `[NB:nueva]` o `[NB:licitacion]` en el asunto, o
 - la dirección con `+nueva`: `cotizaciones+nueva@<dominio>` o `<buzón>+nueva@cloudmailin.net`.
 
-Sin código también funciona si el adjunto es claramente un itemizado (ver «Clasificación»).
+Sin ese código no se crea nada, aunque el adjunto sea claramente un itemizado: la dirección
+del buzón es pública y no queremos que cualquiera pueda crear licitaciones. Si la heurística o
+el modelo dicen que parece una licitación, el correo queda `por_clasificar` con la
+clasificación sugerida (`etiqueta: licitacion`, su `metodo` y `razon`) y el motivo «Parece una
+licitación; para crearla, reenvíala con [NB:nueva] en el asunto.» (ver «Clasificación»).
 
 Qué se crea (`estudio/src/nextbrick_estudio/licitacion_correo.py`), por el mismo camino que
 `POST /licitaciones` (misma lectura del itemizado y mismos códigos locales sin catálogo):
@@ -132,8 +136,10 @@ Cada correo con adjuntos se clasifica como `cotizacion`, `licitacion` u `otro`
    licitación va una cotización. El cuerpo del correo se usa para clasificar y leer
    región/comuna, pero no se guarda.
 
-Si el modelo no está configurado, está en pausa o sin cupo, o responde `otro`, el correo queda
-`por_clasificar` para una persona. Una cotización clasificada sin código queda `sin_licitacion`,
+Solo la `regla` crea una licitación. Una `licitacion` por `heuristica` o `modelo` es una
+sugerencia: el correo queda `por_clasificar` sin crear nada, con la clasificación guardada para
+que el equipo vea que parecía una licitación. Si el modelo no está configurado, está en pausa o
+sin cupo, o responde `otro`, el correo también queda `por_clasificar` para una persona. Una cotización clasificada sin código queda `sin_licitacion`,
 como antes.
 
 ## Estados de la bandeja
@@ -142,7 +148,7 @@ como antes.
 |---|---|---|
 | `procesado` | Cotización cargada, o licitación creada (`licitacion_creada: true`) | nada |
 | `sin_licitacion` | Cotización sin código o con un id que no existe | asignar o descartar |
-| `por_clasificar` | No se supo si es licitación o cotización | asignar (como cotización) o descartar |
+| `por_clasificar` | No se supo si es licitación o cotización, o parece una licitación pero no trae `[NB:nueva]` | asignar (como cotización), descartar o reenviar con `[NB:nueva]` |
 | `error` | Licitación cerrada, adjunto ilegible o itemizado que no se pudo leer | asignar o descartar |
 | `sin_adjunto` | No trae xlsx, csv ni pdf | nada |
 | `descartado` | Lo descartó una persona | nada |

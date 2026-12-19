@@ -284,10 +284,13 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "razon}`): regla (`[NB:<id>]` -> cotización; `[NB:nueva]`, `[NB:licitacion]` o "
         "`+nueva` -> licitación), heurística de los adjuntos (partidas sin precios -> "
         "licitación, con precios -> cotización) y, solo si sigue ambiguo, una llamada corta al "
-        "modelo (con tope diario y cortacircuito). Una `licitacion` se crea con el itemizado "
-        "adjunto (`origen: correo`; nombre del asunto; región y comuna del cuerpo si se "
+        "modelo (con tope diario y cortacircuito). Solo la regla crea: una `licitacion` se crea con "
+        "el itemizado adjunto (`origen: correo`; nombre del asunto; región y comuna del cuerpo si se "
         "encuentran) y el correo queda `procesado` con `licitacion_creada: true` y el id en "
         "`licitacion_id`; si el itemizado no se puede leer queda `error` sin crear nada. "
+        "Una `licitacion` por heurística o modelo (sin `[NB:nueva]`) no crea nada: queda "
+        "`por_clasificar` con la clasificación sugerida y el motivo «Parece una licitación; "
+        "para crearla, reenvíala con [NB:nueva] en el asunto.». "
         "`otro` o sin modelo para decidir: `por_clasificar`. El mismo `message_id` nunca crea "
         "dos licitaciones. Máx. 20 por minuto por IP.",
         e400="`?proveedor=` desconocido.",

@@ -12,7 +12,9 @@ En orden, y se queda con la primera que decide:
 
 Seguridad: el correo es dato de terceros. El modelo no tiene herramientas, su salida es solo
 la etiqueta (validada) y una razón corta que no se ejecuta; la etiqueta nunca elige a qué
-licitación va una cotización (eso lo deciden solo las reglas). La llamada pasa por
+licitación va una cotización (eso lo deciden solo las reglas) y solo la regla crea una
+licitación: `licitacion` por heurística o modelo es una sugerencia que la ingesta deja
+`por_clasificar`. La llamada pasa por
 `llm.pedir_con_tope` (caché, cortacircuito y tope diario). Si el modelo no está o falla, el
 correo queda sin etiqueta (`etiqueta=None`): la ingesta lo deja `por_clasificar`.
 """

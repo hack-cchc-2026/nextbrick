@@ -1,4 +1,5 @@
-"""Crear una licitación desde un correo clasificado como `licitacion` (ver `ingesta_correo`).
+"""Crear una licitación desde un correo que la pide con `[NB:nueva]`, `[NB:licitacion]` o
+`+nueva` (ver `ingesta_correo`; la heurística o el modelo solo la sugieren, no la crean).
 
 Usa el mismo camino que `POST /licitaciones` (`auditoria.crear_licitacion` ->
 `Servicio.crear_licitacion`): misma lectura del itemizado, mismos códigos locales cuando no hay

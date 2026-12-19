@@ -104,16 +104,41 @@ def _licitaciones(c: TestClient) -> dict[str, dict]:
 
 # --- licitación por correo ---------------------------------------------------------------
 
-def test_correo_con_itemizado_crea_licitacion_con_origen_correo(cliente: TestClient) -> None:
+def _sugerida_sin_crear(c: TestClient, correo: dict, metodo: str, antes: int) -> None:
+    assert correo["estado"] == "por_clasificar" and correo["licitacion_id"] is None
+    assert not correo.get("licitacion_creada")
+    assert correo["clasificacion"]["etiqueta"] == "licitacion"
+    assert correo["clasificacion"]["metodo"] == metodo and correo["clasificacion"]["razon"]
+    assert "[NB:nueva]" in correo["motivo"]
+    assert len(_licitaciones(c)) == antes
+    [en_bandeja] = c.get(BANDEJA).json()
+    assert en_bandeja["estado"] == "por_clasificar"
+    assert en_bandeja["clasificacion"]["etiqueta"] == "licitacion"
+
+
+def test_itemizado_sin_codigo_no_crea_licitacion_queda_por_clasificar(
+        cliente: TestClient) -> None:
+    """El buzón es público: un adjunto que «parece» itemizado no basta para crear nada."""
+    antes = len(_licitaciones(cliente))
     r = cliente.post(WEBHOOK, headers=CABECERA, json=_correo(
         "RV: FW: Invitación a cotizar · Alcantarillado Villa Sur", [_adjunto(ITEMIZADO)],
+        texto="Estimados, los invitamos a cotizar.\nRegión del Maule, comuna de Talca.",
+        id_mensaje="<lic-1@constructora.example>"))
+    assert r.status_code == 200, r.text
+    _sugerida_sin_crear(cliente, r.json(), "heuristica", antes)
+
+
+def test_codigo_nueva_crea_licitacion_con_origen_correo(cliente: TestClient) -> None:
+    r = cliente.post(WEBHOOK, headers=CABECERA, json=_correo(
+        "RV: FW: [NB:nueva] Invitación a cotizar · Alcantarillado Villa Sur",
+        [_adjunto(ITEMIZADO)],
         texto="Estimados, los invitamos a cotizar.\nRegión del Maule, comuna de Talca.",
         id_mensaje="<lic-1@constructora.example>"))
     assert r.status_code == 200, r.text
     correo = r.json()
     assert correo["estado"] == "procesado" and correo["licitacion_creada"] is True
     assert correo["clasificacion"]["etiqueta"] == "licitacion"
-    assert correo["clasificacion"]["metodo"] == "heuristica"
+    assert correo["clasificacion"]["metodo"] == "regla"
     nueva = correo["licitacion_id"]
     fila = _licitaciones(cliente)[nueva]
     assert fila["nombre"] == "Invitación a cotizar · Alcantarillado Villa Sur"
@@ -216,17 +241,18 @@ def test_cotizacion_sin_codigo_sigue_sin_licitacion(cliente: TestClient) -> None
 
 # --- modelo (mockeado en el borde) --------------------------------------------------------
 
-def test_ambiguo_pregunta_al_modelo_y_crea_la_licitacion(uf: ValorUF,
-                                                         monkeypatch: pytest.MonkeyPatch) -> None:
+def test_licitacion_segun_el_modelo_no_crea_nada_queda_por_clasificar(
+        uf: ValorUF, monkeypatch: pytest.MonkeyPatch) -> None:
     llm = LLMFalso("licitacion")
     c, _ = _app(uf, monkeypatch, llm)
+    antes = len(_licitaciones(c))
     correo = c.post(WEBHOOK, headers=CABECERA, json=_correo(
         "Estudio obra", [_adjunto(ITEMIZADO, "estudio.csv", _ambiguo())],
         texto="Adjuntamos el estudio.")).json()
     assert len(llm.pedidos) == 1
     assert correo["clasificacion"] == {"etiqueta": "licitacion", "metodo": "modelo",
                                        "razon": "Trae itemizado sin precios."}
-    assert correo["licitacion_creada"] is True
+    _sugerida_sin_crear(c, correo, "modelo", antes)
 
 
 def test_sin_modelo_el_ambiguo_queda_por_clasificar_y_se_puede_asignar(
