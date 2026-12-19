@@ -271,6 +271,7 @@ class Alerta(Inmutable):
     origen_dato: OrigenDato | None = None  # precio fuera de rango: de dónde viene la historia
     normalizacion: NormalizacionMoneda | None = None  # solo en `iva_o_moneda`
     motivo: str | None = None  # `iva_o_moneda`: normalizada | sospecha_iva
+    pu_mediana_oferentes: float | None = None  # precio fuera de rango contra los otros oferentes
 
 
 class PrecioUF(Inmutable):

@@ -83,6 +83,7 @@ def hallazgo_alerta(a: Alerta, r: Resultado, estado: str) -> Json:
         if a.comparacion is not None else None,
         "diferencia_clp": num(a.diferencia_clp), "pu_ofertado": num(a.pu_ofertado),
         "pu_historico_mediana": num(a.pu_historico_mediana),
+        "pu_mediana_oferentes": num(a.pu_mediana_oferentes),
         "contratos_referencia": list(a.contratos_referencia) if a.contratos_referencia else None,
         "texto_original": a.texto_original, "confianza": a.confianza,
         "origen_dato": a.origen_dato,

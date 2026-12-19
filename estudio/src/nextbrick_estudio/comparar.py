@@ -23,6 +23,7 @@ from nextbrick_estudio.modelos import (
     ValorUF, origen_dato,
 )
 from nextbrick_estudio.numeros import delta_pct, mediana
+from nextbrick_estudio.precio_oferentes import alertas_precio_oferentes
 from nextbrick_estudio.uf import fuente_legible
 
 
@@ -149,6 +150,7 @@ def comparador_por_region(region: str, pilares: dict[str, str | None]) -> Compar
             *alertas_omision(cotizaciones, itemizado, pilares),
             *alertas_global(cotizaciones, itemizado),
             *alertas_precio(cotizaciones, historicos, uf, region, config),
+            *alertas_precio_oferentes(cotizaciones, historicos, region, config),
         )
 
     return comparar

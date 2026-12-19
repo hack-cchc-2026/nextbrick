@@ -278,7 +278,11 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "evidencia, fuente y la decisión de la persona si ya la hay. Incluye los de condiciones "
         "comerciales: `exclusion`, `validez_corta`, `anticipo_alto` y `plazo_mayor`. En una "
         "licitación creada, cada línea dudosa del itemizado es un `codigo_dudoso` con "
-        "`oferente` «Itemizado del estudio».",
+        "`oferente` «Itemizado del estudio». Un `precio_fuera_de_rango` sin precios pagados de "
+        "esa partida compara contra los otros oferentes (P.U. 3× sobre o 1/3 bajo su mediana, "
+        "con 3 o más ofertas): trae `pu_mediana_oferentes` y no trae `pu_historico_mediana` ni "
+        "`contratos_referencia`. Una `omision` puede citar primero la fila donde el oferente puso "
+        "P.U. $1 o $0 («no oferta esta línea»).",
         e404=E404_LICITACION),
     "GET /licitaciones/{licitacion_id}/condiciones": _r(
         "hallazgos", "Cuadro de condiciones comerciales por oferente",

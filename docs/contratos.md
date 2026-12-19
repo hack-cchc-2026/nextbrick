@@ -1127,7 +1127,7 @@ curl -s -X POST "$API/api/estudio/ingesta/bandeja/<correo_id>/descartar"
 
 `GET /api/estudio/licitaciones/{licitacion_id}/hallazgos`
 
-Hallazgos de cantidades, precios y proveedor (pasos 03, 04 y 05), cada uno con su evidencia, fuente y la decisión de la persona si ya la hay. Incluye los de condiciones comerciales: `exclusion`, `validez_corta`, `anticipo_alto` y `plazo_mayor`. En una licitación creada, cada línea dudosa del itemizado es un `codigo_dudoso` con `oferente` «Itemizado del estudio».
+Hallazgos de cantidades, precios y proveedor (pasos 03, 04 y 05), cada uno con su evidencia, fuente y la decisión de la persona si ya la hay. Incluye los de condiciones comerciales: `exclusion`, `validez_corta`, `anticipo_alto` y `plazo_mayor`. En una licitación creada, cada línea dudosa del itemizado es un `codigo_dudoso` con `oferente` «Itemizado del estudio». Un `precio_fuera_de_rango` sin precios pagados de esa partida compara contra los otros oferentes (P.U. 3× sobre o 1/3 bajo su mediana, con 3 o más ofertas): trae `pu_mediana_oferentes` y no trae `pu_historico_mediana` ni `contratos_referencia`. Una `omision` puede citar primero la fila donde el oferente puso P.U. $1 o $0 («no oferta esta línea»).
 
 - **Entrada:** `licitacion_id` (path, string)
 - **Salida (200):** lista de objetos con `codigo`, `codigo_sugerido`, `confianza`, `delta_pct`, `estado`, `fuente`, `fuentes`, `id`, `oferente`, `oferente_corto`, `partida_nombre`, `paso`…
