@@ -85,13 +85,18 @@ def escribir_atomico(ruta: Path, texto: str) -> None:
     os.replace(tmp, ruta)
 
 
+def nuevo_id() -> str:
+    """Un id de pedido nuevo: la hora y seis letras al azar (AAAAMMDD-HHMMSS-xxxxxx)."""
+    return time.strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:6]
+
+
 def dejar_pendiente(carpeta: Path | str, accion: str, *args: str) -> str:
     """Escribe pendiente.lsp: una lista de textos ("accion" "id" ...) que nextbrick.lsp lee con read y ejecuta
     con NBRUN (o solo, si está en NBESCUCHA). Hay un solo pedido pendiente: uno nuevo reemplaza al anterior.
     Devuelve el id del pedido."""
     c = Path(carpeta).expanduser()
     c.mkdir(parents=True, exist_ok=True)
-    id_ = time.strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:6]
+    id_ = nuevo_id()
     linea = "(" + " ".join(E.texto_lisp(x) for x in (accion, id_, *args)) + ")\n"
     escribir_atomico(c / "pendiente.lsp", linea)
     return id_
@@ -301,12 +306,8 @@ class Puente:
         """Deja el puente como recién encendido: descarta los pedidos que AutoCAD todavía no tomó (pendiente.lsp y
         los anotados), olvida el último resultado (ultimo.json) y borra los avisos sueltos de la carpeta. No toca lo
         que AutoCAD está dibujando en este momento ni borra nada del dibujo: el próximo pedido reemplaza la lámina."""
-        descartados = 0
         with self.cerrojo:
-            for p in self.pedidos_app.values():
-                if p["estado"] == "pendiente" and not p.get("en_curso"):
-                    p.update(estado="error", error="Se reinició la demo antes de que AutoCAD lo tomara.")
-                    descartados += 1
+            descartados = self.descartar_pedidos("Se reinició la demo antes de que AutoCAD lo tomara.")
             habia = self.ultimo_veredicto is not None or self.ruta("ultimo.json").exists()
             self.ultimo_veredicto = None
         for nombre in ("pendiente.lsp", "ultimo.json", "un-clic.txt"):
@@ -317,6 +318,17 @@ class Puente:
         self.anotar(self._c(f"reiniciar la demo ({motivo}): {descartados} pedido(s) descartado(s)"
                             + (", último resultado olvidado" if habia else ""), "amarillo"))
         return {"pedidos_descartados": descartados, "habia_ultimo": habia}
+
+    def descartar_pedidos(self, motivo: str) -> int:
+        """Los pedidos de la app que AutoCAD todavía no tomó quedan en `error` con `motivo` (lo que AutoCAD está
+        dibujando ahora no se toca). Devuelve cuántos. No borra archivos: eso lo decide quien llama."""
+        n = 0
+        with self.cerrojo:
+            for p in self.pedidos_app.values():
+                if p["estado"] == "pendiente" and not p.get("en_curso"):
+                    p.update(estado="error", error=motivo)
+                    n += 1
+        return n
 
     def version_disco(self) -> str | None:
         """La versión de nextbrick.lsp en el disco (se vuelve a leer si el archivo cambió)."""
@@ -783,6 +795,10 @@ def main(argv: list[str] | None = None) -> int:
             app = AB.buscar_autocad()
             print(f"  enlace:                 http://127.0.0.1:{puerto}/autocad/abrir?vit=…&lote=…  (abre "
                   f"{app.name if app else 'AutoCAD: no lo encontré; usa --autocad-app o NEXTBRICK_AUTOCAD_APP'})")
+            ids = [x["id"] for x in servidor.proyectos()]
+            if ids:
+                print(f"  proyecto:               http://127.0.0.1:{puerto}/autocad/abrir?proyecto={ids[0]}  "
+                      f"(en planta; también: {', '.join(ids[1:]) or '—'})")
     print("  Ctrl+C para salir.\n", flush=True)
     try:
         p.bucle(a.intervalo)

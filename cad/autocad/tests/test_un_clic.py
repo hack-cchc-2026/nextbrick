@@ -678,3 +678,213 @@ def test_nunca_pide_apretar_el_boton_que_se_apreto(armar, modo, como, ruta):
     e = s.pendiente(r["pendiente_id"])
     for t in _textos(r) + _textos(e):
         assert BOTON not in t and "usted" not in t.lower(), t
+
+
+# --------------------------------------------------------------------------- un proyecto: abrir y cargar, nada más
+
+BOLDOS = "parque-los-boldos"
+
+
+def _sin_dibujar_ni_escuchar(s, r) -> dict:
+    """Un proyecto: solo la carga (a lo más una vez), nunca NBRUN ni NBESCUCHA; termina en «listo» sin escuchar."""
+    assert U.CORRER not in s.ac.escritos and U.ESCUCHAR not in s.ac.escritos, s.ac.escritos
+    assert s.ac.escritos in ([], [U.texto_carga(U.LSP)]), s.ac.escritos
+    e = s.pendiente(r["pendiente_id"])
+    assert e["accion"] == "proyecto" and e["escuchando"] is False and not s.puente.escuchando()
+    assert "escuchando" not in [x["id"] for x in e["pasos"]] and "dibujando" not in [x["id"] for x in e["pasos"]]
+    return e
+
+
+@pytest.mark.parametrize("como", ["cerrado", "abierto_sin_nextbrick", "cargado"])
+def test_proyecto_un_clic_abre_y_carga_una_vez(armar, como):
+    """Esté como esté AutoCAD: `open -a` con el DXF del proyecto, espera esa ventana, escribe la carga UNA vez y
+    termina en «listo» (2D), sin NBRUN aunque NextBrick ya esté cargado en otro dibujo, y sin NBESCUCHA."""
+    s = armar(abierto=como != "cerrado")
+    if como == "cargado":
+        _cargado_al_dia(s)
+    assert s.estado_autocad() == como
+    r = s.abrir({"proyecto": BOLDOS})
+    ruta = Path(r["archivo"])
+    assert r["accion"] == "abierto" and r["un_clic"] is True and s.ac.abiertos == [ruta]
+    assert r["instruccion"].startswith("Enviado a AutoCAD (un clic): abriendo «Condominio Parque Los Boldos»")
+    assert "queda libre" in r["instruccion"] and "escuchando" not in r["instruccion"].replace("nunca escuchando", "")
+    assert s.ac.escritos == [U.texto_carga(U.LSP)]
+    assert s.ac.cuando[0] >= s.ac.ventana_lista_en  # no escribió antes de que la ventana del proyecto estuviera lista
+    e = _sin_dibujar_ni_escuchar(s, r)
+    assert (e["estado"], e["paso"], e["paso_fallido"], e["error"]) == ("abierto", "listo", None, None)
+    assert e["paso_txt"] == ("El proyecto está abierto en planta (2D). En AutoCAD: NB3DMODE lo pasa a 3D, NBAESTHETIC "
+                             "pone la versión visual y NBOPTIMAL muestra las mejores mejoras de material.")
+    assert e["pasos"] == [{"id": "abriendo", "estado": "hecho"}, {"id": "cargando", "estado": "hecho"}]
+    assert pasos(s) == ["abriendo", "cargando"]
+    # NextBrick quedó cargado en ESE dibujo, y nada más: ningún pedido ni nota
+    assert s.puente.lisp()["dibujo"] == ruta.name
+    for f in ("pendiente.lsp", "abrir.txt", "un-clic.txt", "escucha.txt"):
+        assert not s.puente.ruta(f).exists(), f
+    est = s.estado()
+    assert est["un_clic"]["paso"] == "listo" and est["un_clic"]["solo_cargar"] is True and est["escuchando"] is False
+
+
+def test_proyecto_un_clic_en_3d(armar):
+    s = armar(abierto=False)
+    r = s.abrir({"proyecto": BOLDOS, "vista": "3d"})
+    e = _sin_dibujar_ni_escuchar(s, r)
+    assert e["paso"] == "listo" and e["paso_txt"].startswith("El proyecto está abierto en 3D. En AutoCAD: NB2DMODE")
+
+
+def test_proyecto_un_clic_escuchando_suelta_primero(armar):
+    """AutoCAD en NBESCUCHA: se suelta antes de abrir (soltar.txt; NBESCUCHA sale y borra su latido), y el puente
+    carga NextBrick en el proyecto sin volver a dejarlo escuchando."""
+    s = armar()
+    _cargado_al_dia(s)
+    pu = s.puente
+    pu.ruta("escucha.txt").write_text(P.hora_cdate() + " Dibujo1.dwg")
+    assert s.estado_autocad() == "escuchando"
+    visto: list = []
+
+    def nbescucha_sale(dt):  # lo que hace nextbrick.lsp al ver soltar.txt
+        if pu.ruta("soltar.txt").exists():
+            visto.append("soltar")
+            pu.ruta("soltar.txt").unlink()
+            pu.ruta("escucha.txt").unlink(missing_ok=True)
+
+    abrir_real = s.abridor
+    s.abridor = lambda ruta: (visto.append("escuchaba" if pu.escuchando() else "abrir"), abrir_real(ruta))[1]
+    s._dormir = nbescucha_sale
+    r = s.abrir({"proyecto": BOLDOS})
+    assert r["estado_autocad"] == "escuchando" and visto == ["soltar", "abrir"]
+    e = _sin_dibujar_ni_escuchar(s, r)
+    assert e["estado"] == "abierto" and s.ac.escritos == [U.texto_carga(U.LSP)]
+
+
+def test_proyecto_un_clic_cargar_al_inicio_no_escribe_nada(armar):
+    """nextbrick.lsp en «Cargar al inicio»: se anuncia en el proyecto; el puente no escribe nada."""
+    s = armar(abierto=False, al_inicio=True)
+    r = s.abrir({"proyecto": BOLDOS})
+    e = _sin_dibujar_ni_escuchar(s, r)
+    assert s.ac.escritos == [] and e["estado"] == "abierto" and e["paso"] == "listo"
+    assert e["pasos"] == [{"id": "abriendo", "estado": "hecho"}, {"id": "cargando", "estado": "hecho"}]
+    assert any("Cargar al inicio" in ln for ln in s.registro)
+
+
+def test_proyecto_un_clic_no_dibuja_la_lamina_que_esperaba(armar):
+    """Una lámina esperaba (y un un-clic.txt de un apretón de manos que falló): con un saludo, nextbrick.lsp la
+    dibujaría al cargarse, justo en el proyecto. Se descarta, el puente carga sin saludo, y nada se dibuja."""
+    s = armar()
+    pu = s.puente
+    args = (VIT, "el-quisco-01", "general")
+    pid = P.dejar_pendiente(pu.carpeta, "dibujar", *args)
+    pu.nuevo_pedido_app(pid, "dibujar", {"vit": VIT, "lote": "el-quisco-01"}, args)
+    pu.ruta("un-clic.txt").write_text(f"{P.hora_cdate()}\n{pid}\ncargando\n1\n")
+    r = s.abrir({"proyecto": BOLDOS})
+    e = _sin_dibujar_ni_escuchar(s, r)
+    assert e["estado"] == "abierto" and s.ac.escritos == [U.texto_carga(U.LSP)]
+    viejo = s.pendiente(pid)
+    assert viejo["estado"] == "error" and "Se abrió un proyecto" in viejo["error"]
+    assert not list(pu.carpeta.glob("req-*")) and pu.ultimo_veredicto is None  # nada llegó al motor
+    assert pu.lisp()["saludo"] is None
+
+
+def test_proyecto_un_clic_sin_acuse_dice_que_hacer(armar):
+    """Un aviso de seguridad frena la carga: una sola escritura y el error dice qué hacer (APPLOAD y los comandos,
+    nunca NBRUN)."""
+    s = armar(carga=False)
+    r = s.abrir({"proyecto": BOLDOS})
+    e = _sin_dibujar_ni_escuchar(s, r)
+    assert s.ac.escritos == [U.texto_carga(U.LSP)]
+    assert (e["estado"], e["paso"], e["paso_fallido"]) == ("error", "error", "cargando")
+    assert e["pasos"] == [{"id": "abriendo", "estado": "hecho"}, {"id": "cargando", "estado": "error"}]
+    for t in ("aviso de seguridad", "«Cargar»", "APPLOAD", "NB3DMODE"):
+        assert t in e["paso_txt"] and t in e["error"], t
+    assert "NBRUN" not in e["paso_txt"] and "lámina" not in e["paso_txt"]
+    # «Reiniciar» después no lo cuenta como descartado: el proyecto se abrió
+    assert s.reiniciar()["pedidos_descartados"] == 0 and s.pendiente(r["pendiente_id"])["estado"] == "error"
+
+
+def test_proyecto_un_clic_la_ventana_no_llega(armar):
+    s = armar(abierto=False, ventana_tras_s=1e9)
+    r = s.abrir({"proyecto": BOLDOS})
+    e = s.pendiente(r["pendiente_id"])
+    assert s.ac.escritos == [] and (e["estado"], e["paso_fallido"]) == ("error", "abriendo")
+    assert e["pasos"] == [{"id": "abriendo", "estado": "error"}, {"id": "cargando", "estado": "omitido"}]
+    assert "Abre a mano en AutoCAD el archivo del proyecto" in e["paso_txt"] and "NBRUN" not in e["paso_txt"]
+
+
+@pytest.mark.parametrize("codigo", ["NO_FRENTE", "DIALOGO", "PERMISO"])
+def test_proyecto_un_clic_sin_autocad_al_frente_no_sigue(armar, codigo):
+    s = armar(resultado=T.Resultado(False, codigo, "detalle"))
+    r = s.abrir({"proyecto": BOLDOS})
+    e = s.pendiente(r["pendiente_id"])
+    assert len(s.ac.escritos) == 1 and e["paso"] == "error" and e["paso_fallido"] == "cargando"
+    assert T.MENSAJES[codigo] in e["paso_txt"] and "APPLOAD" in e["paso_txt"] and "NBRUN" not in e["paso_txt"]
+
+
+def test_proyecto_dibuja_y_suelta(armar):
+    s = armar(un_clic=False, teclas=True)
+    r = s.abrir({"proyecto": BOLDOS})
+    e = _sin_dibujar_ni_escuchar(s, r)
+    assert r["modo"] == "teclas" and r["instruccion"].startswith("Enviado a AutoCAD (dibuja y suelta)")
+    assert s.ac.escritos == [U.texto_carga(U.LSP)] and e["paso"] == "listo" and e["modo"] == "teclas"
+
+
+def test_proyecto_manual_no_escribe(armar, monkeypatch):
+    for f in ("escribir", "sondear", "teclear"):
+        monkeypatch.setattr(T, f, lambda *a, **k: pytest.fail("en modo manual no se escribe en AutoCAD"))
+    s = armar(un_clic=False)
+    r = s.abrir({"proyecto": BOLDOS})
+    assert s.saludos is None and len(s.ac.abiertos) == 1 and s.ac.escritos == []
+    assert "paso" not in r and "APPLOAD" in r["que_hacer"]
+    assert s.pendiente(r["pendiente_id"])["estado"] == "abierto"
+
+
+def test_proyecto_no_se_suma_a_otro_apreton_de_manos(armar):
+    """Un apretón de manos a la vez: un proyecto durante otro no escribe (y el otro ya no escribirá NBESCUCHA); una
+    lámina durante un proyecto tampoco. Ninguno de los dos cuenta como falla para el siguiente clic."""
+    s = armar()
+    otro = U.Saludo(id="otro", estado_inicial="cargado", escuchar=True)
+    s.saludos.actual = otro
+    r = s.abrir({"proyecto": BOLDOS})
+    e = s.pendiente(r["pendiente_id"])
+    assert len(s.ac.abiertos) == 1 and s.ac.escritos == []  # el archivo se abrió igual; nada escrito
+    assert (e["estado"], e["paso_fallido"]) == ("error", "cargando") and "no escribe dos cosas a la vez" in e["paso_txt"]
+    assert "APPLOAD" in e["paso_txt"] and otro.escuchar is False and s.saludos.actual is otro
+    # al revés: un proyecto en curso, y llega una lámina
+    proy = U.Saludo(id="proy", estado_inicial="cargado", escuchar=False, solo_cargar=True)
+    s.saludos.actual = proy
+    r2 = s.pedir("dibujar", {"vit": VIT, "lote": "el-quisco-01"})
+    assert r2["paso"] == "error" and "no escribe dos cosas a la vez" in r2["instruccion"] and s.ac.escritos == []
+    assert s.saludos.actual is proy
+    proy.fin = s.reloj.t  # terminó: el siguiente clic sí escribe (no quedó «falló hace un momento»)
+    s.pedir("dibujar", {"vit": VIT, "lote": "el-quisco-02"})
+    assert s.ac.escritos == [U.texto_carga(U.LSP), "NBESCUCHA"]
+
+
+def test_proyecto_reiniciar_durante_el_apreton_de_manos(armar):
+    """«Reiniciar» mientras el puente espera la ventana del proyecto: no lo descarta (el archivo ya se abrió), y al
+    llegar la ventana el puente igual carga NextBrick y termina en «listo»."""
+    s = armar(en_hilo=True, tiempos=U.Tiempos(abrir_s=5, anuncio_s=0.05, carga_s=2, intervalo=0.01))
+    s.saludos.reloj, s.saludos.dormir = time.monotonic, time.sleep
+    r = s.abrir({"proyecto": BOLDOS})
+    assert r["paso"] == "abriendo" and s.pendiente(r["pendiente_id"])["estado"] == "pendiente"
+    assert s.reiniciar()["pedidos_descartados"] == 0
+    e = s.pendiente(r["pendiente_id"])
+    assert e["estado"] == "pendiente" and e["paso"] in ("abriendo", "cargando")
+    s.ac.t_abrir = None  # la ventana del proyecto ya está lista
+    t0 = time.time()
+    while s.pendiente(r["pendiente_id"])["paso"] not in ("listo", "error") and time.time() - t0 < 5:
+        time.sleep(0.02)
+    e = _sin_dibujar_ni_escuchar(s, r)
+    assert (e["estado"], e["paso"]) == ("abierto", "listo") and s.ac.escritos == [U.texto_carga(U.LSP)]
+
+
+def test_proyecto_repetido_mientras_sigue_el_apreton_de_manos(armar):
+    s = armar(en_hilo=True, tiempos=U.Tiempos(abrir_s=2, anuncio_s=0.05, carga_s=1, intervalo=0.01))
+    s.saludos.reloj, s.saludos.dormir = time.monotonic, time.sleep
+    r1 = s.abrir({"proyecto": BOLDOS})
+    s._ultimo_abrir = (s._ultimo_abrir[0], time.time() - 10, s._ultimo_abrir[2])  # pasaron los 3 s, pero sigue
+    r2 = s.abrir({"proyecto": BOLDOS})
+    assert r2["repetido"] is True and r2["pendiente_id"] == r1["pendiente_id"] and len(s.ac.abiertos) == 1
+    s.ac.t_abrir = None
+    t0 = time.time()
+    while s.saludos.activo() and time.time() - t0 < 5:
+        time.sleep(0.02)
+    assert s.pendiente(r1["pendiente_id"])["paso"] == "listo"
