@@ -9,7 +9,7 @@ import { YO, latin1, ayudantesRegistro } from '../lib/registro.mjs';
 export default async function cierre(t) {
   const { check, hasta, espera, $, E, h1, boton, muelleBtn, fondo, MOCK, LIC, apiDirecta, pedidos, autores, aria, opcionesDe, elegirClic, valorDe } = t;
   const CIERRE = new RegExp(`^POST /api/estudio/licitaciones/${LIC}/cierre$`);
-  t.esperables(/En modo ejemplo no se puede cerrar|NB-NO-ESTA-000|no puede ser futura|ya no está adjudicada|no está adjudicada|cierre respondió/);
+  t.esperables(/En modo ejemplo no se puede cerrar|NB-NO-ESTA-000|no puede ser futura|ya no está adjudicada|no está adjudicada|cierre respondió|Hubo demasiados pedidos seguidos|Algo falló de este lado|El archivo pesa demasiado|No pude hacerlo|No encontré lo que buscaba/);
   await t.arrancar({ autor: YO });
   const { F, P, esperado } = t;
   const { R, regLineas, esperadoRegistro, enRegistro, sinTablas } = await ayudantesRegistro(t);

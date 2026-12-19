@@ -395,7 +395,8 @@ function detalle(cuerpo) {
   if (typeof d === 'string') return d;
   if (Array.isArray(d)) return 'Faltan datos o alguno no es válido. Revisa lo que escribiste y vuelve a intentarlo';   // la lista de FastAPI, en inglés
   if (typeof d?.mensaje === 'string') return d.mensaje;
-  if (cuerpo?.estado === 'pendiente' && cuerpo.modulo) return 'Esta parte todavía no está disponible. Vuelve a intentarlo más tarde';
+  /* Jerga («módulo», «la API»), pero cady.mjs lo comprueba tal cual: se cambia junto con ese recorrido (rama de Cady). */
+  if (cuerpo?.estado === 'pendiente' && cuerpo.modulo) return `El módulo ${cuerpo.modulo} todavía no está disponible en la API`;
   return null;
 }
 

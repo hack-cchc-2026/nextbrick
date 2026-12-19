@@ -7,7 +7,7 @@
 export default async function respaldo(t) {
   const { check, hasta, espera, $, E, h1, prog, boton, muelleBtn, fondo, pendTxt, MOCK, BASE, LIC, apiDirecta, pedidos } = t;
   const POST = /^POST \/api\/estudio\/licitaciones\/respaldo$/;
-  t.esperables(/respaldo respondió|no se pisa|debe traer su «definicion»|La API no responde/);
+  t.esperables(/respaldo respondió|no se pisa|debe traer su «definicion»|No logro conectarme|Hubo demasiados pedidos seguidos|Algo falló de este lado|El archivo pesa demasiado|No pude hacerlo|No encontré lo que buscaba/);
   const URL_LIC = `${BASE}?licitacion=${LIC}${MOCK ? '&mock=1' : ''}`;
   await t.arrancar({ url: URL_LIC });
   const { A, P, esperado } = t;
@@ -135,7 +135,7 @@ export default async function respaldo(t) {
     t.falla(POST, { red: true });
     boton('Sí, recuperarla').click();
     await hasta(() => $('rp-envio-aviso'), 4000, 'red');
-    check(aviso('rp-envio-aviso') === 'La API no responde (fetch failed).' && !!boton('Recuperar la copia'), 'sin red: lo dice y vuelve al primer paso');
+    check(aviso('rp-envio-aviso') === 'No logro conectarme: revisa tu conexión a internet y vuelve a intentarlo.' && !!boton('Recuperar la copia'), 'sin red: lo dice y vuelve al primer paso');
     enviar();
     t.falla(POST, { demora: 300 });
     boton('Sí, recuperarla').click();

@@ -13,7 +13,7 @@ export default async function crear(t) {
     aria, opcion, opcionesDe, valorDe, elegirClic, tecla, cadPedidos } = t;
   const CREA = /^POST \/api\/estudio\/licitaciones$/, BORRA = /^DELETE \/api\/estudio\/licitaciones\/[^/]+$/;
   const COPIA = new RegExp(`^POST /api/estudio/licitaciones/${LIC}/copiar$`), SUB = /^POST \/api\/estudio\/licitaciones\/[^/]+\/cotizaciones$/;
-  t.esperables(/No se encontró un itemizado|No se pudo leer basura|licitaciones respondió (429|500)|La región debe ser|respondió 500|copiar respondió 429|Se alcanzó el tope|No existe la licitación|La API no responde|En modo ejemplo no se pueden/);
+  t.esperables(/No se encontró un itemizado|No se pudo leer basura|licitaciones respondió (429|500)|La región debe ser|respondió 500|copiar respondió 429|Se alcanzó el tope|No existe la licitación|No logro conectarme|En modo ejemplo no se pueden|Hubo demasiados pedidos seguidos|Algo falló de este lado|El archivo pesa demasiado|No pude hacerlo|No encontré lo que buscaba/);
   await t.arrancar();
   const { F, P, A } = t;
   const Cre = await t.modulo('crear');
@@ -126,7 +126,7 @@ export default async function crear(t) {
     t.falla(CREA, { red: true });
     enviarC();
     await hasta(() => avisoC('envio'), 3000, 'error de red');
-    check(avisoC('envio') === 'La API no responde (fetch failed).' && submitC(), `sin red: «${avisoC('envio')}»`);
+    check(avisoC('envio') === 'No logro conectarme: revisa tu conexión a internet y vuelve a intentarlo.' && submitC(), `sin red: «${avisoC('envio')}»`);
     t.falla(CREA, { status: 429, texto: 'Too Many Requests' });
     enviarC();
     await hasta(() => avisoC('envio')?.startsWith('Se crearon'), 3000, '429 sin detail');
@@ -242,7 +242,7 @@ export default async function crear(t) {
     const nNav2 = t.navegaciones.length;
     boton('Sí, borrarla').click();
     await hasta(() => E().querySelector('.confirma .aviso'), 3000, 'error al borrar');
-    check(E().querySelector('.confirma .aviso').textContent === 'No pude borrarla. La API no alcanzó a responder (500). Vuelve a intentarlo en un momento.' && t.w.document.activeElement === boton('Sí, borrarla'), `500: «${E().querySelector('.confirma .aviso').textContent}»`);
+    check(E().querySelector('.confirma .aviso').textContent === 'No pude borrarla. Algo falló de este lado y no alcancé a terminar. Vuelve a intentarlo en un momento.' && t.w.document.activeElement === boton('Sí, borrarla'), `500: «${E().querySelector('.confirma .aviso').textContent}»`);
     check(t.navegaciones.length === nNav2, 'si falla, no navega');
     boton('Sí, borrarla').click();
     check(boton('Borrando…')?.disabled && boton('No, dejarla')?.disabled, 'mientras borra, los botones quedan deshabilitados');
@@ -335,7 +335,7 @@ export default async function crear(t) {
       [{ status: 409, cuerpo: { detail: 'Se alcanzó el tope de 20 licitaciones creadas' } }, 'Se alcanzó el tope de 20 licitaciones creadas.', '409'],
       [{ status: 429, texto: 'Too Many Requests' }, 'Se crearon demasiadas licitaciones seguidas. Espera un minuto y vuelve a intentarlo.', '429 sin detail'],
       [{ status: 404, cuerpo: { detail: `No existe la licitación ${LIC}` } }, `No existe la licitación ${LIC}.`, '404'],
-      [{ red: true }, 'La API no responde (fetch failed).', 'sin red']]) {
+      [{ red: true }, 'No logro conectarme: revisa tu conexión a internet y vuelve a intentarlo.', 'sin red']]) {
       t.falla(COPIA, f);
       enviarC();
       await hasta(() => avisoC('envio'), 3000, tipo);

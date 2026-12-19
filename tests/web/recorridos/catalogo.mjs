@@ -23,7 +23,7 @@ export default async function catalogo(t) {
   const catDe = (metodo, re) => catPedidos.filter(p => p.metodo === metodo && re.test(p.ruta));
   const RUTA = { get: /^GET \/api\/estudio\/catalogo$/, post: /^POST \/api\/estudio\/catalogo$/,
     patch: /^PATCH \/api\/estudio\/catalogo\//, del: /^DELETE \/api\/estudio\/catalogo\// };
-  t.esperables(/Demasiados cambios al catálogo|falla simulada del catálogo|ya se usa: no se puede|se usa en el estudio|Unidad no válida|La API no responde \(fetch failed\)|En modo ejemplo solo está El Quisco/);
+  t.esperables(/Demasiados cambios al catálogo|falla simulada del catálogo|ya se usa: no se puede|se usa en el estudio|Unidad no válida|No logro conectarme|En modo ejemplo solo está El Quisco/);
 
   await t.arrancar({ autor: AUTOR });
   const { F, A, C, P } = t;
@@ -142,8 +142,8 @@ export default async function catalogo(t) {
     check($('pt-nv-envio-aviso').textContent.startsWith('Demasiados cambios al catálogo') && enfocado() === E().querySelector('#ptNueva [type=submit]'), 'agregar con 429: el detail de la API y el foco en el botón');
     t.falla(RUTA.post, { red: true });
     enviarForm('#ptNueva');
-    await hasta(() => $('pt-nv-envio-aviso')?.textContent.includes('fetch failed'), 3000, 'aviso red');
-    check($('pt-nv-envio-aviso').textContent === 'La API no responde (fetch failed).', 'agregar sin red: lo dice');
+    await hasta(() => $('pt-nv-envio-aviso')?.textContent.includes('No logro conectarme'), 3000, 'aviso red');
+    check($('pt-nv-envio-aviso').textContent === 'No logro conectarme: revisa tu conexión a internet y vuelve a intentarlo.', 'agregar sin red: lo dice');
     t.falla(RUTA.post, { status: 422, cuerpo: { detail: 'Unidad no válida: x. Usa una de m, m2.' } });
     enviarForm('#ptNueva');
     await hasta(() => $('pt-nv-unidad-aviso'), 3000, 'aviso 422 unidad');

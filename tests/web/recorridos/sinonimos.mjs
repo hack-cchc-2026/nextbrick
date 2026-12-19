@@ -15,7 +15,7 @@ export default async function sinonimos(t) {
       posts.push({ cuerpo: o.body ? JSON.parse(o.body) : null, autor: o.headers?.['X-Autor'] ?? null });
   });
   const POST = /^POST \/api\/estudio\/sinonimos$/;
-  t.esperables(/El texto del sinónimo|La API no responde \(fetch failed\)/);
+  t.esperables(/El texto del sinónimo|No logro conectarme/);
 
   await t.arrancar({ autor: AUTOR });
   const { A } = t;
@@ -80,7 +80,7 @@ export default async function sinonimos(t) {
     t.falla(POST, { red: true });
     enviarForm('#snForm');
     await hasta(() => $('sn-envio-aviso'), 3000, 'sin red');
-    check($('sn-envio-aviso').textContent === 'La API no responde (fetch failed).' && enfocado() === E().querySelector('#snForm [type=submit]'), 'sin red: lo dice y el foco en el botón');
+    check($('sn-envio-aviso').textContent === 'No logro conectarme: revisa tu conexión a internet y vuelve a intentarlo.' && enfocado() === E().querySelector('#snForm [type=submit]'), 'sin red: lo dice y el foco en el botón');
     enviarForm('#snForm');
     await hasta(() => h1().startsWith('Listo.'), 5000, 'enseñado');
     check(posts.length === 3 && JSON.stringify(posts.at(-1).cuerpo) === JSON.stringify({ texto: TEXTO, codigo: pvc.codigo }) && posts.at(-1).autor === AUTOR,

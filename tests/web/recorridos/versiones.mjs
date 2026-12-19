@@ -13,7 +13,7 @@ export default async function versiones(t) {
   const { check, hasta, espera, $, E, h1, prog, boton, muelleBtn, fondo, antes, MOCK, BASE, LIC, apiDirecta, pedidos } = t;
   const IS_V2 = fs.readFileSync(new URL('../datos/versiones-instala-sur-v2.xlsx', import.meta.url));
   const OFERENTE_V2 = 'Instala Sur';   // de quién es la planilla
-  t.esperables(/versiones\/diff\?de=1&a=2 respondió 500|versiones\/1\/vigente respondió 500/);
+  t.esperables(/versiones\/diff\?de=1&a=2 respondió 500|versiones\/1\/vigente respondió 500|Hubo demasiados pedidos seguidos|Algo falló de este lado|El archivo pesa demasiado|No pude hacerlo|No encontré lo que buscaba/);
   await t.arrancar();
   const { F, P, A, esperado } = t;
   const HS = structuredClone(esperado.hallazgos);
@@ -78,7 +78,7 @@ export default async function versiones(t) {
   t.falla(/^GET .*\/versiones\/diff$/, { status: 500, texto: '' });
   bVer.click();
   await hasta(() => h1() === 'No pude comparar las versiones.', 5000, 'diff 500');
-  check(E().querySelector('.aviso').textContent.includes('500') && ladoNom() === 'Billi' && !!boton('Reintentar'), 'diff con error: lo dice y ofrece Reintentar');
+  check(E().querySelector('.aviso').textContent === 'Algo falló de este lado y no alcancé a terminar. Vuelve a intentarlo en un momento.' && ladoNom() === 'Billi' && !!boton('Reintentar'), 'diff con error: lo dice y ofrece Reintentar');
   boton('Reintentar').click();
   const fd = F.diffTxt(dAPI, IS.oferente_corto);
   await hasta(() => h1() === fd.titular, 5000, 'diff');
@@ -106,7 +106,7 @@ export default async function versiones(t) {
   t.falla(/^POST .*\/vigente$/, { status: 500, texto: '' });
   boton('Sí, vuelve a la primera').click();
   await hasta(() => E().querySelector('.confirma .aviso'), 3000, 'volver 500');
-  check(E().querySelector('.confirma .aviso').textContent === 'No pude volver. La API no alcanzó a responder (500). Vuelve a intentarlo en un momento.' && t.w.document.activeElement?.dataset.accion === 'volver-version-si',
+  check(E().querySelector('.confirma .aviso').textContent === 'No pude volver. Algo falló de este lado y no alcancé a terminar. Vuelve a intentarlo en un momento.' && t.w.document.activeElement?.dataset.accion === 'volver-version-si',
     'volver con error: lo dice y se puede reintentar');
   boton('Sí, vuelve a la primera').click();
   await hasta(() => h1() === 'Listo: Instala Sur vuelve a su primera versión.', 10000, 'volvió a la v1');

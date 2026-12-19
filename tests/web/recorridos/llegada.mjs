@@ -6,7 +6,7 @@ export default async function llegada(t) {
   const { check, hasta, espera, $, E, h1, prog, boton, muelleBtn, fondo, pendTxt, bajar, antes, MOCK, LIC, apiDirecta, mockJson, pedidos } = t;
   // la caída se simula sobre la API; el modo ejemplo lee archivos y no tiene ese error
   if (!MOCK) t.falla(new RegExp(`^GET /api/estudio/licitaciones/${LIC}$`), { red: true }, { status: 404, cuerpo: { detail: `No existe la licitación ${LIC}` } });
-  t.esperables(/La API no responde|No existe la licitación/);
+  t.esperables(/No logro conectarme|No existe la licitación/);
   await t.arrancar();
   const { F, P, A, esperado } = t;
   let HS = structuredClone(esperado.hallazgos);
@@ -18,7 +18,7 @@ export default async function llegada(t) {
   async function caida() {
   await hasta(() => E().querySelector('[role=alert]'), 6000, 'error de carga');
   check(h1() === 'No pude saber cómo va la cuadrilla.', `API caída: «${h1()}»`);
-  check(E().querySelector('p').textContent.startsWith('La API no responde'), `mensaje de red: «${E().querySelector('p').textContent}»`);
+  check(E().querySelector('p').textContent.startsWith('No logro conectarme'), `mensaje de red: «${E().querySelector('p').textContent}»`);
   const ej = [...E().querySelectorAll('a')].find(a => a.textContent === 'Ver con datos de ejemplo');
   if (MOCK) check(!ej, 'en modo ejemplo no ofrece «Ver con datos de ejemplo»');
   else check(!!ej && new URL(ej.href).searchParams.get('mock') === '1', 'enlace «Ver con datos de ejemplo» recarga con ?mock=1');

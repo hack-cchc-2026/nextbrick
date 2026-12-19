@@ -12,7 +12,7 @@ export default async function ronda(t) {
   const { check, hasta, espera, $, E, h1, boton, muelleBtn, antes, MOCK, BASE, LIC, apiDirecta, pedidos } = t;
   const IS_V2 = fs.readFileSync(new URL('../datos/versiones-instala-sur-v2.xlsx', import.meta.url));
   const OFERENTE_V2 = 'Instala Sur';   // de quién es la planilla
-  t.esperables(/La fecha límite \d{4}-\d\d-\d\d ya pasó|\/rondas respondió 429|La API no responde \(fetch failed\)|\/rondas\/\d+\/cerrar respondió 500/);
+  t.esperables(/La fecha límite \d{4}-\d\d-\d\d ya pasó|\/rondas respondió 429|No logro conectarme|\/rondas\/\d+\/cerrar respondió 500|Hubo demasiados pedidos seguidos|Algo falló de este lado|El archivo pesa demasiado|No pude hacerlo|No encontré lo que buscaba/);
   await t.arrancar();
   const { F, A, esperado } = t;
   const R = await t.modulo('rondas');
@@ -116,7 +116,7 @@ export default async function ronda(t) {
   check($('m-envio-aviso').textContent === 'Se abrieron demasiadas rondas seguidas. Espera un minuto y vuelve a intentarlo.' && t.w.document.activeElement === E().querySelector('#mForm [type=submit]'), '429: aviso para personas, foco en el botón');
   t.falla(ABRIR, { red: true });
   E().querySelector('#mForm [type=submit]').click();
-  await hasta(() => $('m-envio-aviso')?.textContent.startsWith('La API no responde'), 3000, 'ronda sin red');
+  await hasta(() => $('m-envio-aviso')?.textContent.startsWith('No logro conectarme'), 3000, 'ronda sin red');
   check(true, 'sin red: lo dice');
 
   // de verdad: lo que se manda, el borrador y la ronda abierta en Dell

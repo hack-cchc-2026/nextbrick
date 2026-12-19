@@ -11,7 +11,7 @@ import fs from 'node:fs';
 export default async function invitados(t) {
   const { check, hasta, espera, $, E, h1, boton, muelleBtn, fondo, antes, MOCK, LIC, apiDirecta, pedidos } = t;
   t.esperables(MOCK ? /En modo ejemplo no se redactan recordatorios/
-    : /invitados respondió (500|429)|recordatorio respondió 429|declino respondió 500|La API no responde \(fetch failed\)|está cerrada: ya no recibe cotizaciones|No me gusta esa fecha|ya cotizó: no hace falta|PATCH \/api\/estudio\/licitaciones\/[^ ]+ respondió 500/);
+    : /invitados respondió (500|429)|recordatorio respondió 429|declino respondió 500|No logro conectarme|está cerrada: ya no recibe cotizaciones|No me gusta esa fecha|ya cotizó: no hace falta|PATCH \/api\/estudio\/licitaciones\/[^ ]+ respondió 500|Hubo demasiados pedidos seguidos|Algo falló de este lado|El archivo pesa demasiado|No pude hacerlo|No encontré lo que buscaba/);
   await t.arrancar();
   const { A, F, esperado } = t;
   const I = await t.modulo('invitados');
@@ -142,7 +142,7 @@ export default async function invitados(t) {
   check(mqv?.nombre === MQV, `el que falta es ${MQV}`);
   check(lineaDe(mqv.nombre).querySelector('p').textContent === 'Todavía no cotiza.' && lineaDe(mqv.nombre).querySelector('small')?.textContent === mqv.contacto, `el que falta: «Todavía no cotiza.» y su contacto (${mqv.contacto})`);
   for (const [f, txt] of [[{ status: 429, texto: 'Too Many Requests' }, 'Hiciste demasiados cambios seguidos. Espera un minuto y vuelve a intentarlo.'],
-    [{ red: true }, 'La API no responde (fetch failed).'],
+    [{ red: true }, 'No logro conectarme: revisa tu conexión a internet y vuelve a intentarlo.'],
     [{ status: 409, cuerpo: { detail: `${mqv.nombre} ya cotizó: no hace falta recordarle.` } }, `${mqv.nombre} ya cotizó: no hace falta recordarle.`]]) {
     t.falla(/^POST .*\/recordatorio$/, f);
     n0 = nInv();
@@ -177,7 +177,7 @@ export default async function invitados(t) {
   botonEn(lineaDe(mqv.nombre), 'Dijo que no va').click();
   check(E().querySelectorAll('.inv button:disabled').length === E().querySelectorAll('.inv button').length && $('iInvitar').disabled, 'mientras guarda, las acciones quedan quietas');
   await hasta(() => lineaDe(mqv.nombre).querySelector('.aviso'), 3000, 'declino 500');
-  check(lineaDe(mqv.nombre).querySelector('.aviso').textContent === 'La API no alcanzó a responder (500). Vuelve a intentarlo en un momento.' && enfocado(botonEn(lineaDe(mqv.nombre), 'Dijo que no va')), 'declino 500: aviso en su línea, foco en el botón');
+  check(lineaDe(mqv.nombre).querySelector('.aviso').textContent === 'Algo falló de este lado y no alcancé a terminar. Vuelve a intentarlo en un momento.' && enfocado(botonEn(lineaDe(mqv.nombre), 'Dijo que no va')), 'declino 500: aviso en su línea, foco en el botón');
   botonEn(lineaDe(mqv.nombre), 'Dijo que no va').click();
   await hasta(() => hechoTxt() === `Anoté que ${mqv.nombre} no va.`, 4000, 'declino');
   r = await escenaInv('tras «Dijo que no va»');
@@ -261,7 +261,7 @@ export default async function invitados(t) {
   t.falla(new RegExp(`^PATCH /api/estudio/licitaciones/${LIC}$`), { status: 500, texto: 'Internal Server Error' });
   boton('Cerrar la recepción').click();
   await hasta(() => E().querySelector('#iDice > .aviso'), 3000, 'cerrar 500');
-  check(E().querySelector('#iDice > .aviso').textContent === 'La API no alcanzó a responder (500). Vuelve a intentarlo en un momento.' && enfocado(boton('Cerrar la recepción')), 'cerrar 500: aviso en el plazo');
+  check(E().querySelector('#iDice > .aviso').textContent === 'Algo falló de este lado y no alcancé a terminar. Vuelve a intentarlo en un momento.' && enfocado(boton('Cerrar la recepción')), 'cerrar 500: aviso en el plazo');
   boton('Cerrar la recepción').click();
   await hasta(() => hechoTxt() === I.hecho.cerrar(), 4000, 'cerrar');
   l = await apiDirecta(`/licitaciones/${LIC}`);
@@ -315,7 +315,7 @@ export default async function invitados(t) {
   t.falla(/^GET .*\/invitados$/, { red: true });
   botonEn(lineaDell(), 'Ver a quién le pedí').click();
   await hasta(() => h1() === 'No pude revisar a quién invitaste.', 3000, 'error al cargar');
-  check(E().querySelector('[role=alert]').textContent === 'La API no responde (fetch failed).' && !!boton('Reintentar'), 'sin red: el error y «Reintentar»');
+  check(E().querySelector('[role=alert]').textContent === 'No logro conectarme: revisa tu conexión a internet y vuelve a intentarlo.' && !!boton('Reintentar'), 'sin red: el error y «Reintentar»');
   boton('Reintentar').click();
   await hasta(() => lineas().length, 4000, 'tras Reintentar');
   boton('Volver →').click();
