@@ -85,7 +85,9 @@ export default async function subir(t) {
   Object.defineProperty(drop, 'dataTransfer', { value: { files: [csv()] } });
   E().querySelector('h1').dispatchEvent(drop);
   check(drop.defaultPrevented && zona().textContent.includes('cotizacion-ejemplo.csv') && zona().textContent.includes(F.peso(CSV.length)), `soltar elige el archivo (${F.peso(CSV.length)})`);
-  check(pedSub() === 0 && !pedidos.some(p => p.includes('cotizaciones')), 'las validaciones no piden nada');
+  // (Dell sí lee las versiones de cada oferente: GET …/cotizaciones/{oferente}/versiones)
+  const escrituras = () => pedidos.filter(p => !p.startsWith('GET ') && p.includes('cotizaciones'));
+  check(pedSub() === 0 && !escrituras().length, `las validaciones no mandan nada (${escrituras().join(', ')})`);
 
   if (MOCK) {
     enviar();
@@ -179,10 +181,15 @@ export default async function subir(t) {
   await hasta(() => /^Leí/.test(h1()), 60000, 'reemplazo');
   const r2 = t.ultima(SUB).cuerpo, n2 = r2.hallazgos_nuevos.length;
   check(r2.reemplazada === true, 'la API la reemplazó');
-  const pend2 = (await apiDirecta(`/licitaciones/${LIC}/hallazgos`)).filter(h => h.estado === 'pendiente').length;
-  const fr2 = F.subida(r2, pend2);
-  check(h1() === fr2.titular && E().querySelector('.dice>p').textContent === fr2.detalle
-    && fr2.detalle.startsWith(`Ya tenía una cotización de ${OFERENTE}: la reemplacé por esta.`), `reemplazo (${n2} nuevos para la API): «${h1()}» «${E().querySelector('.dice>p').textContent}»`);
+  const hs2 = await apiDirecta(`/licitaciones/${LIC}/hallazgos`), pend2 = hs2.filter(h => h.estado === 'pendiente').length;
+  // previos: lo que ya había de ese oferente (se conserva con sus decisiones al reemplazar)
+  const deEl = hs2.filter(h => h.oferente === OFERENTE), previos = { n: deEl.length, pend: deEl.filter(h => h.estado === 'pendiente').length };
+  const fr2 = F.subida(r2, pend2, previos);
+  // desde #110 el reemplazo es una versión nueva: lo dice la línea de la versión (con «Ver qué cambió»), no el detalle
+  check(h1() === fr2.titular && E().querySelector('.dice>p').textContent === fr2.detalle && !fr2.detalle.startsWith('Ya tenía'),
+    `reemplazo (${n2} nuevos para la API): «${h1()}» «${E().querySelector('.dice>p').textContent}»`);
+  check(r2.version === 2 && /^Esta es la segunda versión de .+\. Guardé la primera por si quieres volver a ella\./.test([...E().querySelectorAll('.dice p')].map(x => x.textContent).find(x => x.startsWith('Esta es')) || '')
+    && !!boton('Ver qué cambió'), `el reemplazo queda como segunda versión, con «Ver qué cambió» (versión ${r2.version})`);
   check(pend2 === 0 && !boton('Ver la primera →') && !boton('Verla →') && !!boton('Seguir →') && prog() === 'Todo revisado', 'sin pendientes nuevos: solo «Seguir →»');
   boton('Seguir →').click(); await t.enDell();
 
