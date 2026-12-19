@@ -141,7 +141,7 @@ html.still .registro,html.still .rol,html.still .flecha{opacity:1;transform:none
 #dice b{display:block;font-family:'JetBrains Mono',monospace;font-size:24px;color:var(--lad);margin-bottom:4px}
 #dice span{display:block;font-size:34px;line-height:1.28;font-weight:500}
 #dice.obra b::after{content:' · todavía en obra';color:var(--suave);font-weight:600}
-#kick{display:none!important}#dice[hidden]{display:none}#dice.pop{animation:popd .45s cubic-bezier(.3,1.6,.5,1)}@keyframes popd{from{transform:scale(.7) translateY(20px);opacity:0}}
+#kick{display:none!important} /* El logo mira de lado a lado. */ .logo circle[r="2.1"][fill="#101014"]{animation:logo-ojos 5s ease-in-out infinite} @keyframes logo-ojos{0%,12%{transform:translateX(0)}30%,48%{transform:translateX(-2.6px)}66%,88%{transform:translateX(.5px)}100%{transform:translateX(0)}} @media (prefers-reduced-motion:reduce){.logo circle[r="2.1"]{animation:none}} #dice[hidden]{display:none}#dice.pop{animation:popd .45s cubic-bezier(.3,1.6,.5,1)}@keyframes popd{from{transform:scale(.7) translateY(20px);opacity:0}}
 .paraque .logros{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:22px}.logros li{display:flex;flex-direction:column;background:#fff;border:4px solid var(--tinta);border-radius:20px;padding:18px 28px;max-width:860px;opacity:0;transform:translateX(-40px)}
 .logros b{font-family:'JetBrains Mono',monospace;font-size:36px}.logros span{font-size:26px;color:var(--suave)}
 .on .logros li{animation:entra2 .45s cubic-bezier(.3,1.4,.5,1) forwards}.on .logros li:nth-child(2){animation-delay:.45s}.on .logros li:nth-child(3){animation-delay:.9s}
