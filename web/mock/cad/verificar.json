@@ -1,0 +1,519 @@
+{
+ "vit": "baumax-pequeno-condominio-3p",
+ "lote": "el-quisco-01",
+ "veredictos": {
+  "general": "cabe",
+  "art_6_2_9": "cabe_sujeto_a_confirmacion"
+ },
+ "comparacion": "Con la norma general cabe; como densificación predial (art. 6.2.9) cabe, sujeto a confirmar que las viviendas sean para beneficiarios de programas del Estado, el financiamiento del Estado y que el predio sea elegible.",
+ "general": {
+  "veredicto": "cabe",
+  "titular": "Cabe.",
+  "fichas": [],
+  "costo_complementos_uf": 0.0,
+  "precios_ficticios": true,
+  "etiqueta_precios": "precios de ejemplo (ficticios)",
+  "origen_lote": {
+   "etiqueta": "lote ficticio"
+  },
+  "chequeos": [
+   {
+    "id": "dentro_del_lote",
+    "titulo": "Dentro del lote",
+    "frase": "La vivienda queda entera dentro del lote.",
+    "estado": "cumple",
+    "valor": 0.0,
+    "limite": 0.0,
+    "unidad": "m2",
+    "fuente": {
+     "texto": "OGUC art. 1.1.2: el distanciamiento se mide desde el deslinde del predio y el adosamiento es contiguo a él; se construye dentro del propio predio",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201"
+    }
+   },
+   {
+    "id": "uso_suelo",
+    "titulo": "Uso de suelo: vivienda",
+    "frase": "En la zona ZR1 de El Quisco se permite construir vivienda.",
+    "estado": "cumple",
+    "valor": "vivienda",
+    "limite": null,
+    "unidad": null,
+    "fuente": {
+     "texto": "geoide.minvu.cl IPT/PRC_Valparaíso/MapServer/56 · interpretación de los planos oficiales · Decreto N° 1688 · D.O. 22/05/2025",
+     "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_Valpara%C3%ADso/MapServer/56"
+    }
+   },
+   {
+    "id": "subdivision_predial_minima",
+    "titulo": "Tamaño mínimo del lote (subdivisión predial mínima)",
+    "frase": "El lote tiene 640 m²; en la zona ZR1 de El Quisco un lote debe tener al menos 300 m².",
+    "estado": "cumple",
+    "valor": 640.0,
+    "limite": 300.0,
+    "unidad": "m2",
+    "fuente": {
+     "texto": "geoide.minvu.cl IPT/PRC_Valparaíso/MapServer/56 · interpretación de los planos oficiales · Decreto N° 1688 · D.O. 22/05/2025",
+     "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_Valpara%C3%ADso/MapServer/56"
+    }
+   },
+   {
+    "id": "antejardin",
+    "titulo": "Antejardín",
+    "frase": "La vivienda queda a 2 m de la reja de la calle; el antejardín exige 2 m.",
+    "estado": "cumple",
+    "valor": 2.0,
+    "limite": 2.0,
+    "unidad": "m",
+    "fuente": {
+     "texto": "geoide.minvu.cl IPT/PRC_Valparaíso/MapServer/56 · interpretación de los planos oficiales · Decreto N° 1688 · D.O. 22/05/2025",
+     "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_Valpara%C3%ADso/MapServer/56"
+    }
+   },
+   {
+    "id": "distanciamientos",
+    "titulo": "Distancia a los vecinos (distanciamientos)",
+    "frase": "La vivienda queda a 6,21 m del vecino de la izquierda, el más cercano; ahí se exigen 4 m (el plan regulador (según geoide) no trae un valor propio; se aplica la OGUC: con 8,21 m de alto, y como la fachada que mira hacia allá no tiene ventanas, pide 4 m).",
+    "estado": "cumple",
+    "valor": 6.21,
+    "limite": 4.0,
+    "unidad": "m",
+    "fuente": {
+     "texto": "OGUC art. 2.6.3 (LeyChile)",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100008850"
+    }
+   },
+   {
+    "id": "rasante",
+    "titulo": "Rasantes",
+    "frase": "Con 8,21 m de alto, la rasante de 70° (el plan regulador (según geoide) no trae un valor propio; se aplica la OGUC: 70° en la región 05) pide quedar a 2,99 m de cada deslinde (hacia la calle, medido desde el eje). El punto más justo está desde el deslinde de la izquierda: a 6,21 m la rasante permite 17,06 m y la vivienda mide 8,21 m.",
+    "estado": "cumple",
+    "valor": 8.21,
+    "limite": 17.06,
+    "unidad": "m",
+    "fuente": {
+     "texto": "OGUC art. 2.6.3 (LeyChile); tabla de regiones como imagen LeyChile https://nuevo.leychile.cl/servicios/Navegar/imagen/JPG/164926.jpg; 2.6.11 en idParte=100018453; aclaración DDU 109 (MINVU, 12.07.2002) https://www.minvu.gob.cl/wp-content/uploads/2019/06/Cir109.pdf",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100008850"
+    }
+   },
+   {
+    "id": "ocupacion_suelo",
+    "titulo": "Ocupación de suelo (COS)",
+    "frase": "La vivienda ocupa 69,5 m² del suelo, el 10,9 % del lote de 640 m²; aquí se permite hasta el 60 %.",
+    "estado": "cumple",
+    "valor": 0.1086,
+    "limite": 0.6,
+    "unidad": "coeficiente",
+    "fuente": {
+     "texto": "geoide.minvu.cl IPT/PRC_Valparaíso/MapServer/56 · interpretación de los planos oficiales · Decreto N° 1688 · D.O. 22/05/2025",
+     "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_Valpara%C3%ADso/MapServer/56"
+    }
+   },
+   {
+    "id": "constructibilidad",
+    "titulo": "Constructibilidad (CC)",
+    "frase": "Se construyen 169,3 m² en total en un lote de 640 m²: 0,26 veces la superficie del lote; aquí se permite hasta 2 veces. La superficie es la declarada en la aprobación de la VIT; el art. 5.1.11 la mide hasta la cara exterior de los muros, lo que puede dar algo más.",
+    "estado": "cumple",
+    "valor": 0.2645,
+    "limite": 2.0,
+    "unidad": "coeficiente",
+    "fuente": {
+     "texto": "geoide.minvu.cl IPT/PRC_Valparaíso/MapServer/56 · interpretación de los planos oficiales · Decreto N° 1688 · D.O. 22/05/2025",
+     "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_Valpara%C3%ADso/MapServer/56"
+    }
+   },
+   {
+    "id": "altura_maxima",
+    "titulo": "Altura máxima",
+    "frase": "La vivienda mide 8,21 m de alto y aquí se permiten 10,5 m; se compara la altura total hasta el coronamiento; la losa de cubierta está a 7,5 m.",
+    "estado": "cumple",
+    "valor": 8.21,
+    "limite": 10.5,
+    "unidad": "m",
+    "fuente": {
+     "texto": "geoide.minvu.cl IPT/PRC_Valparaíso/MapServer/56 · interpretación de los planos oficiales · Decreto N° 1688 · D.O. 22/05/2025",
+     "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_Valpara%C3%ADso/MapServer/56"
+    }
+   },
+   {
+    "id": "densidad",
+    "titulo": "Densidad",
+    "frase": "3 viviendas × 2,8 habitantes = 8,4 habitantes en 740 m² de superficie bruta (el lote de 640 m² más 5 m de calle hasta el eje, a lo largo de los 20 m de frente): 113,5 hab/ha; aquí se permiten 200 hab/ha.",
+    "estado": "cumple",
+    "valor": 113.51,
+    "limite": 200.0,
+    "unidad": "hab/ha",
+    "fuente": {
+     "texto": "geoide.minvu.cl IPT/PRC_Valparaíso/MapServer/56 · interpretación de los planos oficiales · Decreto N° 1688 · D.O. 22/05/2025 · OGUC art. 2.1.22 (LeyChile); definiciones art. 1.1.2 idParte=100008628; art. 2.2.5 idParte=100008834",
+     "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_Valpara%C3%ADso/MapServer/56"
+    }
+   },
+   {
+    "id": "cobertura_regional",
+    "titulo": "Región aprobada",
+    "frase": "La aprobación de la VIT no informa en qué regiones se puede construir.",
+    "estado": "sin_dato",
+    "valor": "05",
+    "limite": null,
+    "unidad": null,
+    "fuente": {
+     "texto": "Minvu, ficha VIT N° 14 «Tipo Pequeño Condominio 3 pisos» (Baumax) con el ORD. N° 2105 de 06-12-2023 (aprobación y código)",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2025/10/14-Ficha-Baumax-departamento-pequeno-condominio-2025.pdf"
+    }
+   },
+   {
+    "id": "zona_termica",
+    "titulo": "Zona térmica",
+    "frase": "El lote está en zona térmica C y la VIT está aprobada para A, B, C y D.",
+    "estado": "cumple",
+    "valor": "C",
+    "limite": "A, B, C, D",
+    "unidad": null,
+    "fuente": {
+     "texto": "MINVU/CEV 'Tabla Zona Térmica, Regiones, Provincias y Comunas', p.2: 'De Valparaíso | San Antonio | El Quisco | C | - | -' · Minvu, ficha VIT N° 14 «Tipo Pequeño Condominio 3 pisos» (Baumax) con el ORD. N° 2105 de 06-12-2023 (aprobación y código)",
+     "url": "https://www.calificacionenergetica.cl/media/TABLA-ZT_REGIONES_PROVINCIAS-Y-COMUNAS.pdf"
+    }
+   },
+   {
+    "id": "zona_sismica",
+    "titulo": "Zona sísmica",
+    "frase": "El lote está en zona sísmica 3 y la VIT está aprobada hasta la zona 3.",
+    "estado": "cumple",
+    "valor": 3,
+    "limite": 3,
+    "unidad": "zona",
+    "fuente": {
+     "texto": "NCh433 (ed. INN 2012) Tabla 4.1, p. 14 (PDF p. 24), fila '5a.', columna 'Zona 3' · Minvu, ficha VIT N° 14 «Tipo Pequeño Condominio 3 pisos» (Baumax) con el ORD. N° 2105 de 06-12-2023 (aprobación y código)",
+     "url": "https://ingenieria-civil.github.io/chile/normas/00-NCh-433-Of-1996-Mod-2009-DS-61-2011-refundido.pdf"
+    }
+   },
+   {
+    "id": "suelo",
+    "titulo": "Tipo de suelo",
+    "frase": "El suelo del lote es tipo D (estudio de suelo ficticio) y la fundación de la VIT está aprobada para suelos A a D.",
+    "estado": "cumple",
+    "valor": "D",
+    "limite": "D",
+    "unidad": null,
+    "fuente": {
+     "texto": "Ficha del lote: tipo de suelo DS 61 (estudio de suelo ficticio) · Minvu, ficha VIT N° 14 «Tipo Pequeño Condominio 3 pisos» (Baumax) con el ORD. N° 2105 de 06-12-2023 (aprobación y código)",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2025/10/14-Ficha-Baumax-departamento-pequeno-condominio-2025.pdf"
+    }
+   },
+   {
+    "id": "sanitario",
+    "titulo": "Agua y alcantarillado",
+    "frase": "El lote tiene agua potable y alcantarillado de red pública (factibilidad ficticia).",
+    "estado": "cumple",
+    "valor": null,
+    "limite": null,
+    "unidad": null,
+    "fuente": {
+     "texto": "Ficha del lote: factibilidad sanitaria (factibilidad ficticia)",
+     "url": null
+    }
+   },
+   {
+    "id": "pisos",
+    "titulo": "Pisos aprobados",
+    "frase": "La VIT tiene 3 pisos y su aprobación permite hasta 3.",
+    "estado": "cumple",
+    "valor": 3,
+    "limite": 3,
+    "unidad": "pisos",
+    "fuente": {
+     "texto": "Minvu, ficha VIT N° 14 «Tipo Pequeño Condominio 3 pisos» (Baumax) con el ORD. N° 2105 de 06-12-2023 (aprobación y código)",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2025/10/14-Ficha-Baumax-departamento-pequeno-condominio-2025.pdf"
+    }
+   }
+  ]
+ },
+ "art_6_2_9": {
+  "veredicto": "cabe_sujeto_a_confirmacion",
+  "titular": "Cabe, sujeto a confirmar que las viviendas sean para beneficiarios de programas del Estado, el financiamiento del Estado y que el predio sea elegible.",
+  "fichas": [],
+  "costo_complementos_uf": 0.0,
+  "precios_ficticios": true,
+  "etiqueta_precios": "precios de ejemplo (ficticios)",
+  "origen_lote": {
+   "etiqueta": "lote ficticio"
+  },
+  "chequeos": [
+   {
+    "id": "dentro_del_lote",
+    "titulo": "Dentro del lote",
+    "frase": "La vivienda queda entera dentro del lote.",
+    "estado": "cumple",
+    "valor": 0.0,
+    "limite": 0.0,
+    "unidad": "m2",
+    "fuente": {
+     "texto": "OGUC art. 1.1.2: el distanciamiento se mide desde el deslinde del predio y el adosamiento es contiguo a él; se construye dentro del propio predio",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201"
+    }
+   },
+   {
+    "id": "uso_suelo",
+    "titulo": "Uso de suelo: vivienda",
+    "frase": "En la zona ZR1 de El Quisco se permite construir vivienda.",
+    "estado": "cumple",
+    "valor": "vivienda",
+    "limite": null,
+    "unidad": null,
+    "fuente": {
+     "texto": "geoide.minvu.cl IPT/PRC_Valparaíso/MapServer/56 · interpretación de los planos oficiales · Decreto N° 1688 · D.O. 22/05/2025",
+     "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_Valpara%C3%ADso/MapServer/56"
+    }
+   },
+   {
+    "id": "subdivision_predial_minima",
+    "titulo": "Tamaño mínimo del lote (subdivisión predial mínima)",
+    "frase": "El lote tiene 640 m²; en la zona ZR1 de El Quisco un lote debe tener al menos 300 m². Da lo mismo cómo se lea el art. 6.2.9: el lote cumple igual.",
+    "estado": "cumple",
+    "valor": 640.0,
+    "limite": 300.0,
+    "unidad": "m2",
+    "fuente": {
+     "texto": "geoide.minvu.cl IPT/PRC_Valparaíso/MapServer/56 · interpretación de los planos oficiales · Decreto N° 1688 · D.O. 22/05/2025",
+     "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_Valpara%C3%ADso/MapServer/56"
+    }
+   },
+   {
+    "id": "antejardin",
+    "titulo": "Antejardín",
+    "frase": "La vivienda queda a 2 m de la reja de la calle; el plan pide 2 m, que no supera el mínimo de 2 m del art. 6.2.9.",
+    "estado": "cumple",
+    "valor": 2.0,
+    "limite": 2.0,
+    "unidad": "m",
+    "fuente": {
+     "texto": "OGUC art. 6.2.9 (LeyChile), texto reemplazado por D.S. 21 (D.O. 26.09.2025); tablas como imágenes LeyChile 200046.jpg y 200047.jpg · geoide.minvu.cl IPT/PRC_Valparaíso/MapServer/56 · interpretación de los planos oficiales · Decreto N° 1688 · D.O. 22/05/2025",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100018684"
+    }
+   },
+   {
+    "id": "distanciamientos",
+    "titulo": "Distancia a los vecinos (distanciamientos)",
+    "frase": "La vivienda queda a 6,21 m del vecino de la izquierda, el más cercano; ahí se exigen 1,4 m (el art. 6.2.9 pide 1,4 m en toda la altura, porque la fachada que mira hacia allá no tiene ventanas); el margen más justo es hacia el vecino de la derecha: 6,21 m contra 2,5 m.",
+    "estado": "cumple",
+    "valor": 6.21,
+    "limite": 1.4,
+    "unidad": "m",
+    "fuente": {
+     "texto": "OGUC art. 6.2.9 (LeyChile), texto reemplazado por D.S. 21 (D.O. 26.09.2025); tablas como imágenes LeyChile 200046.jpg y 200047.jpg",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100018684"
+    }
+   },
+   {
+    "id": "rasante",
+    "titulo": "Rasantes",
+    "frase": "Con 8,21 m de alto, la rasante de 70° (OGUC, 70° en la región 05) pide quedar a 2,99 m de cada deslinde (hacia la calle, medido desde el eje). El punto más justo está desde el deslinde de la izquierda: a 6,21 m la rasante permite 17,06 m y la vivienda mide 8,21 m. El art. 6.2.9 solo deja fuera normas del plan regulador, y la rasante es de la OGUC: no exime de rasantes (criterio a confirmar con la DOM).",
+    "estado": "cumple",
+    "valor": 8.21,
+    "limite": 17.06,
+    "unidad": "m",
+    "fuente": {
+     "texto": "OGUC art. 2.6.3 (LeyChile); tabla de regiones como imagen LeyChile https://nuevo.leychile.cl/servicios/Navegar/imagen/JPG/164926.jpg; 2.6.11 en idParte=100018453; aclaración DDU 109 (MINVU, 12.07.2002) https://www.minvu.gob.cl/wp-content/uploads/2019/06/Cir109.pdf",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100008850"
+    }
+   },
+   {
+    "id": "altura_maxima",
+    "titulo": "Altura máxima",
+    "frase": "Con hasta 4 viviendas, el art. 6.2.9 permite 3 pisos más mansarda (en vez de la altura del plan regulador); la VIT tiene 3.",
+    "estado": "cumple",
+    "valor": 3,
+    "limite": 3,
+    "unidad": "pisos",
+    "fuente": {
+     "texto": "OGUC art. 6.2.9 (LeyChile), texto reemplazado por D.S. 21 (D.O. 26.09.2025); tablas como imágenes LeyChile 200046.jpg y 200047.jpg",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100018684"
+    }
+   },
+   {
+    "id": "cobertura_regional",
+    "titulo": "Región aprobada",
+    "frase": "La aprobación de la VIT no informa en qué regiones se puede construir.",
+    "estado": "sin_dato",
+    "valor": "05",
+    "limite": null,
+    "unidad": null,
+    "fuente": {
+     "texto": "Minvu, ficha VIT N° 14 «Tipo Pequeño Condominio 3 pisos» (Baumax) con el ORD. N° 2105 de 06-12-2023 (aprobación y código)",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2025/10/14-Ficha-Baumax-departamento-pequeno-condominio-2025.pdf"
+    }
+   },
+   {
+    "id": "zona_termica",
+    "titulo": "Zona térmica",
+    "frase": "El lote está en zona térmica C y la VIT está aprobada para A, B, C y D.",
+    "estado": "cumple",
+    "valor": "C",
+    "limite": "A, B, C, D",
+    "unidad": null,
+    "fuente": {
+     "texto": "MINVU/CEV 'Tabla Zona Térmica, Regiones, Provincias y Comunas', p.2: 'De Valparaíso | San Antonio | El Quisco | C | - | -' · Minvu, ficha VIT N° 14 «Tipo Pequeño Condominio 3 pisos» (Baumax) con el ORD. N° 2105 de 06-12-2023 (aprobación y código)",
+     "url": "https://www.calificacionenergetica.cl/media/TABLA-ZT_REGIONES_PROVINCIAS-Y-COMUNAS.pdf"
+    }
+   },
+   {
+    "id": "zona_sismica",
+    "titulo": "Zona sísmica",
+    "frase": "El lote está en zona sísmica 3 y la VIT está aprobada hasta la zona 3.",
+    "estado": "cumple",
+    "valor": 3,
+    "limite": 3,
+    "unidad": "zona",
+    "fuente": {
+     "texto": "NCh433 (ed. INN 2012) Tabla 4.1, p. 14 (PDF p. 24), fila '5a.', columna 'Zona 3' · Minvu, ficha VIT N° 14 «Tipo Pequeño Condominio 3 pisos» (Baumax) con el ORD. N° 2105 de 06-12-2023 (aprobación y código)",
+     "url": "https://ingenieria-civil.github.io/chile/normas/00-NCh-433-Of-1996-Mod-2009-DS-61-2011-refundido.pdf"
+    }
+   },
+   {
+    "id": "suelo",
+    "titulo": "Tipo de suelo",
+    "frase": "El suelo del lote es tipo D (estudio de suelo ficticio) y la fundación de la VIT está aprobada para suelos A a D.",
+    "estado": "cumple",
+    "valor": "D",
+    "limite": "D",
+    "unidad": null,
+    "fuente": {
+     "texto": "Ficha del lote: tipo de suelo DS 61 (estudio de suelo ficticio) · Minvu, ficha VIT N° 14 «Tipo Pequeño Condominio 3 pisos» (Baumax) con el ORD. N° 2105 de 06-12-2023 (aprobación y código)",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2025/10/14-Ficha-Baumax-departamento-pequeno-condominio-2025.pdf"
+    }
+   },
+   {
+    "id": "sanitario",
+    "titulo": "Agua y alcantarillado",
+    "frase": "El lote tiene agua potable y alcantarillado de red pública (factibilidad ficticia).",
+    "estado": "cumple",
+    "valor": null,
+    "limite": null,
+    "unidad": null,
+    "fuente": {
+     "texto": "Ficha del lote: factibilidad sanitaria (factibilidad ficticia)",
+     "url": null
+    }
+   },
+   {
+    "id": "pisos",
+    "titulo": "Pisos aprobados",
+    "frase": "La VIT tiene 3 pisos y su aprobación permite hasta 3.",
+    "estado": "cumple",
+    "valor": 3,
+    "limite": 3,
+    "unidad": "pisos",
+    "fuente": {
+     "texto": "Minvu, ficha VIT N° 14 «Tipo Pequeño Condominio 3 pisos» (Baumax) con el ORD. N° 2105 de 06-12-2023 (aprobación y código)",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2025/10/14-Ficha-Baumax-departamento-pequeno-condominio-2025.pdf"
+    }
+   }
+  ],
+  "condiciones_regimen": [
+   {
+    "id": "uso_residencial",
+    "texto": "El plan admite el uso residencial con destino vivienda.",
+    "frase": "Sí: En la zona ZR1 de El Quisco se permite construir vivienda.",
+    "estado": "cumple",
+    "valor": null,
+    "limite": null,
+    "unidad": null,
+    "fuente": {
+     "texto": "geoide.minvu.cl IPT/PRC_Valparaíso/MapServer/56 · interpretación de los planos oficiales · Decreto N° 1688 · D.O. 22/05/2025",
+     "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_Valpara%C3%ADso/MapServer/56"
+    }
+   },
+   {
+    "id": "superficie_min",
+    "texto": "El predio mide al menos 100 m2.",
+    "frase": "El predio mide 640 m²; el art. 6.2.9 pide al menos 100 m².",
+    "estado": "cumple",
+    "valor": 640.0,
+    "limite": 100.0,
+    "unidad": "m2",
+    "fuente": {
+     "texto": "OGUC art. 6.2.9 (LeyChile), texto reemplazado por D.S. 21 (D.O. 26.09.2025); tablas como imágenes LeyChile 200046.jpg y 200047.jpg",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100018684"
+    }
+   },
+   {
+    "id": "unidades_por_superficie",
+    "texto": "La cantidad de viviendas no supera el máximo para la superficie del predio.",
+    "frase": "La VIT tiene 3 viviendas en un predio de 640 m². La tabla del art. 6.2.9 (condominios de hasta 4 viviendas) llega hasta 200 m²; sobre esa superficie no fija un máximo menor y rige el tope del inciso primero: hasta 4 viviendas nuevas (3 si se conserva una existente). Criterio adoptado: confirmar con la DOM.",
+    "estado": "cumple",
+    "valor": 3,
+    "limite": 4,
+    "unidad": "viviendas",
+    "fuente": {
+     "texto": "OGUC art. 6.2.9 (LeyChile), texto reemplazado por D.S. 21 (D.O. 26.09.2025); tablas como imágenes LeyChile 200046.jpg y 200047.jpg",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100018684"
+    }
+   },
+   {
+    "id": "patio_min",
+    "texto": "Queda un patio de al menos 36 m2.",
+    "frase": "Queda un patio de 570,5 m² contando el antejardín, que el artículo suma (letra B), y 530,5 m² sin él; no se cuentan franjas de menos de 1,4 m. El art. 6.2.9 pide 36 m² hasta 4 viviendas. Los estacionamientos, terrazas y circulaciones que el proyecto agregue se descuentan.",
+    "estado": "cumple",
+    "valor": 570.49,
+    "limite": 36.0,
+    "unidad": "m2",
+    "fuente": {
+     "texto": "OGUC art. 6.2.9 (LeyChile), texto reemplazado por D.S. 21 (D.O. 26.09.2025); tablas como imágenes LeyChile 200046.jpg y 200047.jpg",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100018684"
+    }
+   },
+   {
+    "id": "beneficiarios",
+    "texto": "Las viviendas son para beneficiarios de programas habitacionales del Estado.",
+    "frase": "Las viviendas son para beneficiarios de programas habitacionales del Estado. No se sabe desde los datos: a confirmar con la Dirección de Obras Municipales.",
+    "estado": "por_confirmar",
+    "valor": null,
+    "limite": null,
+    "unidad": null,
+    "fuente": {
+     "texto": "OGUC art. 6.2.9 (LeyChile), texto reemplazado por D.S. 21 (D.O. 26.09.2025); tablas como imágenes LeyChile 200046.jpg y 200047.jpg",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100018684"
+    }
+   },
+   {
+    "id": "financiamiento",
+    "texto": "Se acredita financiamiento total o parcial del Estado al pedir el permiso.",
+    "frase": "Se acredita financiamiento total o parcial del Estado al pedir el permiso. No se sabe desde los datos: a confirmar con la Dirección de Obras Municipales.",
+    "estado": "por_confirmar",
+    "valor": null,
+    "limite": null,
+    "unidad": null,
+    "fuente": {
+     "texto": "OGUC art. 6.2.9 (LeyChile), texto reemplazado por D.S. 21 (D.O. 26.09.2025); tablas como imágenes LeyChile 200046.jpg y 200047.jpg",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100018684"
+    }
+   },
+   {
+    "id": "predio_elegible",
+    "texto": "El predio no tiene viviendas, o tiene o tuvo una vivienda económica, social o con subsidio, o viene de una Operación Sitio.",
+    "frase": "El predio no tiene viviendas, o tiene o tuvo una vivienda económica, social o con subsidio, o viene de una Operación Sitio. No se sabe desde los datos: a confirmar con la Dirección de Obras Municipales.",
+    "estado": "por_confirmar",
+    "valor": null,
+    "limite": null,
+    "unidad": null,
+    "fuente": {
+     "texto": "OGUC art. 6.2.9 (LeyChile), texto reemplazado por D.S. 21 (D.O. 26.09.2025); tablas como imágenes LeyChile 200046.jpg y 200047.jpg",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100018684"
+    }
+   }
+  ],
+  "no_aplican": [
+   {
+    "titulo": "Ocupación de suelo (COS)"
+   },
+   {
+    "titulo": "Constructibilidad (CC)"
+   },
+   {
+    "titulo": "Altura máxima del plan regulador"
+   },
+   {
+    "titulo": "Densidad"
+   }
+  ]
+ }
+}

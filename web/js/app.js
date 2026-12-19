@@ -1,15 +1,22 @@
-/* Estado y escenas: carga → un hallazgo por pantalla → recomendación de Dell. Abajo, el muelle. */
+/* Estado y escenas: carga → un hallazgo por pantalla → recomendación de Dell → Cady pone la vivienda en el lote.
+   Abajo, el muelle. */
 
 import * as api from './api.js';
 import { CUADRILLA, NEUTRO, integrante, integranteDe, svg } from './personajes.js';
 import { esc, clp, ordinal, frasesDe, PRESETS, presetTxt, pesosTxt, recomendacion, resumen } from './frases.js';
 import { evidencia, referenciaPublica, deDonde, aprendido } from './evidencia.js';
+import * as cad from './cad.js';
 import * as monos from './monos3d.js';
+import { loQueHice, preguntaDe, recomendacionDe, revisadoTxt } from './bitacora-frases.js';
 
 const ID = new URLSearchParams(location.search).get('licitacion') || 'mirador-sanitarias';
 const AVANCE_MS = 1500, AVANCE_APRENDI_MS = 2600;
 /* Entrada: el backend procesa síncrono, así que los personajes llegan uno tras otro (~2,5 s en total). */
 const LLEGA_MS = 420, TRABAJA_MS = 700, CIERRE_MS = 250;
+/* Cady (pasos 07–10) no viene en la licitación: no entra a la carga y se pide solo al abrir su escena.
+   La VIT es la de los ejemplos del motor (cad/ejemplos); /api/cad/vit solo le pone nombre. */
+const VIT = 'baumax-pequeno-condominio-3p', LOTE_INICIAL = 'el-quisco-01';
+const cady0 = () => ({ lote: null, regimen: 'general', vista: 'planta', vit: null, lotes: null, r: null });
 
 const $ = id => document.getElementById(id);
 const E = $('escena');
@@ -21,6 +28,8 @@ const S = {
   preset: 'equilibrado', adj: null,
   estados: {},       // integrante → espera | trabaja | listo
   consulta: null,    // {hid, estado: cargando | listo | error, datos, error}
+  cady: cady0(),     // lote y régimen elegidos, vista del plano, y r: el /verificar del lote a la vista
+  corrida: null,     // última corrida del agente (GET /agente); null si no hay: todo queda con lo fijo
   temp: null, timers: []
 };
 
@@ -85,7 +94,14 @@ function vivir() {
 function ladoHTML(c) {
   return `<div class="lado">${monoHTML(c.id, 'lado')}<div class="nom">${esc(c.nombre)}</div><div class="rol">${esc(c.rol)}</div>
     <button data-accion="como" aria-expanded="false" aria-controls="como">¿De dónde saca esto ${esc(c.nombre)}?</button>
-    <div class="como" id="como" hidden><div><b>Qué mira</b>${esc(c.mira)}</div><div><b>De dónde saca la información</b>${esc(c.fuente)}</div><div><b>Cuándo te avisa</b>${esc(c.avisa)}</div></div></div>`;
+    <div class="como" id="como" hidden><div><b>Qué mira</b>${esc(c.mira)}</div><div><b>De dónde saca la información</b>${esc(c.fuente)}</div><div><b>Cuándo te avisa</b>${esc(c.avisa)}</div>${hiceHTML(c)}</div></div>`;
+}
+
+/* Lo que este integrante hizo en la última corrida del agente, dentro del mismo panel. */
+function hiceHTML(c) {
+  const lineas = loQueHice(S.corrida, c.id);
+  if (!lineas.length) return '';
+  return `<div><b>En esta licitación hice</b>${lineas.map(l => esc(l)).join('<br>')}<small>${esc(revisadoTxt(S.corrida))}</small></div>`;
 }
 
 /* ---------- barra superior y muelle ---------- */
@@ -102,7 +118,7 @@ function barra() {
 }
 
 function actual() {
-  if (S.vista === 'dell') return 'dell';
+  if (S.vista === 'dell' || S.vista === 'cady') return S.vista;
   if (typeof S.vista === 'string' && S.vista.startsWith('vacio:')) return S.vista.slice(6);
   const h = porId(S.vista);
   return h ? integranteDe(h)?.id : null;
@@ -134,6 +150,7 @@ function ir(v) {
   S.vista = v;
   const pantalla = ++S.pantalla;
   if (v === 'dell') return escenaDell(pantalla, nueva);
+  if (v === 'cady') return escenaCady(pantalla, nueva);
   if (typeof v === 'string' && v.startsWith('vacio:')) return escenaVacia(integrante(v.slice(6)), nueva);
   const h = porId(v);
   if (!h) return ir(siguiente(null));
@@ -174,12 +191,13 @@ function escenaHallazgo(h, nueva) {
   fondo(c);
   const hecho = h.estado !== 'pendiente';
   const aprendio = h.tipo === 'codigo_dudoso' && h.estado === 'confirmada' && h.sinonimo_aprendido;
+  const q = hecho ? null : preguntaDe(S.corrida, h.id);   // la pregunta del agente; contesta la persona con sus botones
   const preguntar = f.consulta
     ? `<button data-accion="consulta" aria-controls="consultaP" aria-expanded="${S.consulta?.hid === h.id}">Preguntarle al oferente</button>` : '';
   E.innerHTML = ladoHTML(c) + `<div class="dice">
     <div class="cod">${esc([f.codigo, f.oferente].filter(Boolean).join(' · '))}</div>
     <h1>${esc(f.titular)}</h1><p>${esc(f.detalle)}</p>${evidencia(h)}
-    <div class="fu">${deDonde(h)}</div>
+    <div class="fu">${deDonde(h)}</div>${q ? `<p class="te-pregunto">${esc(q.pregunta)}</p>` : ''}
     ${hecho
       ? `<div class="resp${aprendio ? ' aprendi' : ''}">${esc(h.estado === 'confirmada' ? f.rok : f.rno)}</div>${aprendio ? aprendido(h.sinonimo_aprendido) : ''}
          <div class="acc" id="acciones">${preguntar}<button class="saltar" data-accion="despues">Seguir →</button></div>`
@@ -213,8 +231,9 @@ async function escenaDell(pantalla, nueva) {
   if (pantalla !== S.pantalla) return;
   fondo(c);
   const os = [...r.oferentes].sort((a, b) => a.posicion - b.posicion);
+  const rec = recomendacionDe(S.corrida, S.preset);
   E.innerHTML = ladoHTML(c) + `<div class="dice"><div class="cod">Recomendación para quien adjudica</div>
-    <h1 style="max-width:22ch">${esc(recomendacion(r))}</h1><p>${esc(resumen(r, S.hallazgos))}</p>
+    <h1 style="max-width:22ch">${esc(recomendacion(r))}</h1><p>${esc(resumen(r, S.hallazgos))}</p>${rec ? `<p>${esc(rec)}</p>` : ''}
     <div class="crit" role="group" aria-label="Criterio"><span>¿Qué pesa más en esta obra?</span>${PRESETS.map(p =>
       `<button data-accion="preset" data-p="${esc(p)}" aria-pressed="${p === S.preset}">${esc(presetTxt(p))}</button>`).join('')}</div>
     <div class="rk">${os.map(o => `<div class="f"><span class="p">${esc(o.posicion)}</span>
@@ -223,13 +242,53 @@ async function escenaDell(pantalla, nueva) {
       <span class="pt">${esc(o.puntaje)}</span></div>`).join('')}</div>
     <div class="pesos">Pesos: ${esc(pesosTxt(r.pesos))}. Monto mostrado: ajustado por cantidad; tachado, el ofertado.</div>
     ${S.adj
-      ? `<div class="resp">Adjudicado a ${esc(S.adj)}, a tu nombre. ${esc(integrante('billi').nombre)} guarda los precios en UF de hoy y ${esc(integrante('archi').nombre)} registrará aumentos y atrasos al cierre.</div>`
+      ? `<div class="resp">Adjudicado a ${esc(S.adj)}, a tu nombre. ${esc(integrante('billi').nombre)} guarda los precios en UF de hoy y ${esc(integrante('archi').nombre)} registrará aumentos y atrasos al cierre.</div>
+         <div class="acc"><button class="si" data-accion="cady">Ahora, ¿cabe en el lote? →</button></div>`
       : `<div class="acc"><select id="aQuien" aria-label="Oferente a adjudicar">${os.map(o => `<option>${esc(o.oferente)}</option>`).join('')}</select><button class="si" data-accion="adjudicar">Adjudicar</button></div>
          <div class="pesos">Adjudicas tú. La cuadrilla no adjudica ni le escribe a ningún oferente.</div>`}
   </div>`;
   if (nueva) arriba();
   vivir();
   muelle();
+}
+
+/* Cady: una escritura por render. Devuelve el foco al control que lo tenía (lote, régimen, vista). */
+function pintarCady(dice, nueva) {
+  const foco = document.activeElement?.id;
+  E.innerHTML = ladoHTML(integrante('cady')) + dice;
+  if (foco) $(foco)?.focus({ preventScroll: true });
+  if (nueva) arriba();
+  vivir();
+  muelle();
+}
+
+async function escenaCady(pantalla, nueva) {
+  const k = S.cady;
+  fondo(integrante('cady'));
+  if (!S.adj) return pintarCady(cad.espera(), nueva);
+  const listo = k.r?.lote === k.lote;   // mismo lote: cambiar de régimen o de vista no pide nada
+  if (!listo) { S.estados.cady = 'trabaja'; pintarCady(cad.cargando(k), nueva); }
+  let r, fallo = null;
+  try {
+    const [vits, lotes] = await Promise.all([api.cadVit(), api.cadLotes()]);
+    k.vit = vits.find(v => v.id === VIT) || null;
+    k.lotes = lotes;
+    k.lote ??= (lotes.find(l => l.id === LOTE_INICIAL) || lotes[0])?.id;
+    r = await api.verificar(VIT, k.lote);
+  } catch (e) { fallo = e; }
+  /* Si otra escena de Cady ya pidió lo suyo, o se repitió la llegada, esta respuesta no manda en nada.
+     Si la persona se fue a otra escena, solo se actualiza el muelle. */
+  if (k !== S.cady || (pantalla !== S.pantalla && S.vista === 'cady')) return;
+  S.estados.cady = fallo ? 'espera' : 'listo';
+  if (pantalla !== S.pantalla) return muelle();
+  if (fallo && !k.lotes) return error('Cady no pudo traer los lotes.', fallo, () => ir('cady'));
+  if (fallo) {   // sin el /verificar: los selectores quedan, para elegir otro lote o reintentar
+    S.reintentar = () => ir('cady');
+    console.error(fallo);
+    return pintarCady(cad.fallo(k, fallo), false);
+  }
+  k.r = r;
+  pintarCady(cad.informe(k, r, api.plano(VIT, k.lote, k.regimen, k.vista), api.dxf(VIT, k.lote, k.regimen)), nueva && listo);
 }
 
 /* conMock: al cargar, si la API no responde, ofrece ver la demo con los datos de ejemplo (nunca en silencio). */
@@ -332,7 +391,7 @@ async function llegada({ reiniciar = false } = {}) {
   const ronda = ++S.ronda;
   S.pantalla++;
   clearTimeout(S.temp); limpiarTimers();
-  Object.assign(S, { lic: null, hallazgos: [], listo: false, vista: 'carga', preset: 'equilibrado', adj: null, estados: {}, consulta: null });
+  Object.assign(S, { lic: null, hallazgos: [], listo: false, vista: 'carga', preset: 'equilibrado', adj: null, estados: {}, consulta: null, cady: cady0() });
   escenaCarga();
   muelle();
   if (reiniciar) {
@@ -407,7 +466,7 @@ async function adjudicar(oferente) {
 }
 
 function irAIntegrante(cid) {
-  if (cid === 'dell') return ir('dell');
+  if (cid === 'dell' || cid === 'cady') return ir(cid);
   const p = pendientes(cid);
   const h = p[0] || S.hallazgos.find(x => integranteDe(x)?.id === cid);
   ir(h ? h.id : 'vacio:' + cid);
@@ -431,16 +490,36 @@ E.addEventListener('click', e => {
     case 'cerrar-consulta': S.consulta = null; if (h) { pintarConsulta(h); E.querySelector('[data-accion=consulta]')?.focus(); } break;
     case 'preset': S.preset = b.dataset.p; ir('dell'); break;
     case 'adjudicar': adjudicar($('aQuien').value); break;
+    case 'cady': ir('cady'); break;
+    case 'regimen': S.cady.regimen = b.dataset.r; ir('cady'); break;
+    case 'vista': S.cady.vista = b.dataset.v; ir('cady'); break;
     case 'reintentar': if (S.reintentar) S.reintentar(); break;
   }
 });
 
+E.addEventListener('change', e => {
+  if (e.target.dataset.accion === 'lote') { S.cady.lote = e.target.value; ir('cady'); }
+});
+
 $('muelle').addEventListener('click', e => {
   const b = e.target.closest('[data-accion="muelle"]');
-  if (b && !b.disabled) { irAIntegrante(b.dataset.id); if (S.vista !== 'dell') enfocarTitulo(); }
+  if (b && !b.disabled) { irAIntegrante(b.dataset.id); if (S.vista !== 'dell' && S.vista !== 'cady') enfocarTitulo(); }
 });
 
 $('rep').addEventListener('click', () => llegada({ reiniciar: true }));
 
+/* La corrida del agente no gasta (es la última guardada). Si no hay (404) o falla, todo queda con lo fijo.
+   Si llega con una escena ya pintada, esa escena se vuelve a pintar para sumarla. */
+async function cargarAgente() {
+  try {
+    S.corrida = await api.agente(ID);
+  } catch (e) {
+    if (e?.status !== 404) console.warn('Sin la corrida del agente:', e);
+    return;
+  }
+  if (S.listo && S.vista !== 'carga' && S.vista !== 'cady') ir(S.vista);
+}
+
+cargarAgente();
 llegada();
 monos.preparar().then(ok => { if (ok) { vivir(); muelle(); } });

@@ -261,18 +261,21 @@ casa de 8,21 m nunca se adosa.
 
 ## DXF: convención de capas
 
-R2010, en metros (`$INSUNITS = 6`). La planta va con norte arriba y los cortes al lado.
+R2010, en metros (`$INSUNITS = 6`), como una lámina de emplazamiento: planta con norte arriba, cortes
+A-A y B-B al lado y cuadro de rótulos con el veredicto. La escala de lámina (1:250, 1:300…, variable
+`NB_ESCALA`) solo fija el tamaño de letras, trazos y achurados en mm de papel; la geometría es 1:1.
 
-| Capa | Color ACI | Contenido |
-|---|---|---|
-| `NB-LOTE` | 7 (blanco/negro) | una polilínea cerrada: el lote |
-| `NB-ANTEJARDIN` | 30 (naranjo) | franja de antejardín, rayada |
-| `NB-DISTANCIAMIENTO` | 3 (verde) | franja de distancia a los vecinos, área edificable, muros adosados |
-| `NB-RASANTE` | 6 (magenta) | cortes: rasantes, altura máxima y volumen de la casa |
-| `NB-HUELLA` | 5 (azul) | una polilínea cerrada: la casa |
-| `NB-FALLA` | 1 (rojo) | lo que no cumple, rayado |
-| `NB-COTA` | 4 (cian) | cotas reales (DIMENSION) de lados y retiros |
-| `NB-NOTA` | 8 (gris) | calle, norte, escala, rótulos y el bloque de notas (MTEXT) |
+| Capa | Color ACI | Grosor | Contenido |
+|---|---|---|---|
+| `NB-LOTE` | 7 (blanco/negro) | 0,50 | una polilínea cerrada: el lote |
+| `NB-ANTEJARDIN` | 42 (ocre) | 0,13 | franja de antejardín, achurada |
+| `NB-DISTANCIAMIENTO` | 93 (verde) | 0,13 | franja de distancia a los vecinos, área edificable (trazos), muros adosados |
+| `NB-RASANTE` | 200 (violeta) | 0,18 | cortes: rasantes, altura máxima y volumen de la casa |
+| `NB-HUELLA` | 150 (azul) | 0,35 | una polilínea cerrada: la casa (y su tinte y rótulo) |
+| `NB-FALLA` | 1 (rojo) | 0,25 | lo que no cumple, achurado |
+| `NB-COTA` | 8 (gris) | 0,13 | cotas reales (DIMENSION, estilo `NB-METROS-<escala>`: trazo oblicuo, coma decimal) |
+| `NB-NOTA` | 7 | 0,18 | calle, norte, escala, rótulos, cuadro de rótulos (veredicto, lo que falla, notas) y marco |
+| `NB-DETALLE` | 8, apagada | 0,13 | el detalle de cada chequeo con su frase y su fuente (MTEXT) |
 
 Para volver a verificar: mover la polilínea de `NB-HUELLA` en CAD y pasar el archivo a
 `verificar-dxf`. La VIT, el lote y el régimen van en variables del encabezado (`NB_VIT`, `NB_LOTE`,
