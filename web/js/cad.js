@@ -163,7 +163,8 @@ export function informe(k, r, plano, dxf, a, match = null) {
     <figure class="plano"><div class="crit" role="group" aria-label="Vista del plano">
       <button id="cV-planta" data-accion="vista" data-v="planta" aria-pressed="${vista === 'planta'}">Planta</button>
       <button id="cV-isometrica" data-accion="vista" data-v="isometrica" aria-pressed="${vista === 'isometrica'}">Vista 3D</button></div>
-      <img src="${esc(plano)}" alt="${esc(`${vista === 'planta' ? 'Planta' : 'Vista 3D'} de la vivienda en el lote, ${REGIMENES[k.regimen]}`)}" loading="lazy" decoding="async"></figure>
+      <div class="plano-v"><img src="${esc(plano)}" alt="${esc(`${vista === 'planta' ? 'Planta' : 'Vista 3D'} de la vivienda en el lote, ${REGIMENES[k.regimen]}`)}" loading="lazy" decoding="async"></div>
+      <figcaption class="desliza">Desliza el dibujo hacia el lado para verlo entero.</figcaption></figure>
     ${chequeos(g)}${complementos(g)}
     ${fu.length ? `<div class="fu">${fu.join(' · ')}</div>` : ''}${probarOtra(match)}
     <div class="acad" id="acad">${autocad(a)}</div>
