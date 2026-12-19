@@ -1,0 +1,374 @@
+{
+  "licitacion": {
+    "id": "alto-maule-electricas",
+    "nombre": "Eléctricas",
+    "obra": "Alto Maule",
+    "region": "07",
+    "region_nombre": "Maule",
+    "comuna": "Talca",
+    "especialidad": "Eléctricas",
+    "especialidad_fuente": "nombre de la licitación (el estudio no informa una especialidad)",
+    "ficticio": true,
+    "n_cotizaciones": 4,
+    "partidas": 15,
+    "criterio_mandante": "equilibrado",
+    "preset": "equilibrado",
+    "adjudicada": false,
+    "adjudicatario": null,
+    "adjudicatario_corto": null,
+    "adjudicada_en": null,
+    "adjudicacion_fuente": "contexto-cad del estudio",
+    "fuente": "estudio",
+    "ruta": "estudio: licitación alto-maule-electricas, preset equilibrado",
+    "encontrada": true,
+    "adjudicacion_frase": "Todavía sin adjudicar."
+  },
+  "que_usa_cady": "Cady usa de la licitación: región, UF, pesos del mandante y precios de partidas; la vivienda tipo y el lote se eligen aquí.",
+  "relacion": {
+    "es_proyecto_de_vivienda": false,
+    "ficha_parecida": null,
+    "frase": "«Eléctricas» (Alto Maule) es un paquete de partidas, no un proyecto de vivienda: la licitación no adjudicó una casa. Sus 15 precios de la región 07 son del paquete: ninguno es de un complemento de vivienda. Cady usa de la licitación: región, UF, pesos del mandante y precios de partidas; la vivienda tipo y el lote se eligen aquí."
+  },
+  "proyecto_tipo": {
+    "de_la_licitacion": null,
+    "vit": {
+      "id": "baumax-pequeno-condominio-3p",
+      "nombre": "Pequeño Condominio 3 pisos",
+      "fabricante": "Baumax",
+      "pisos": 3,
+      "altura_total_m": 8.21,
+      "unidades": 3,
+      "huella_m": [
+        7.58,
+        9.17
+      ],
+      "sup_edificada_total_m2": 169.26,
+      "ficticio": false
+    },
+    "elegida_por": "omision",
+    "frase": "La licitación no nombra una vivienda tipo: se elige aquí. Propongo la VIT por omisión, «Pequeño Condominio 3 pisos» (Baumax); la puedes cambiar."
+  },
+  "lotes": {
+    "region": "07",
+    "region_nombre": "Maule",
+    "hay_en_region": false,
+    "mensaje": "No hay lotes cargados para la región 07 (Maule): se muestran lotes de otras regiones como referencia, y los precios de los complementos no corresponden a la región.",
+    "regimen": "general",
+    "candidatos": [
+      {
+        "posicion": 1,
+        "lote": "el-quisco-01",
+        "nombre": "El Quisco · ZR1 · lote de 20 × 32 m (aquí cabe)",
+        "comuna": "El Quisco",
+        "region_codigo": "05",
+        "region_nombre": "Valparaíso",
+        "zona": "ZR1",
+        "ficticio": true,
+        "fuera_de_region": true,
+        "misma_comuna": false,
+        "semaforo": "verde",
+        "veredicto": "cabe",
+        "titular": "Cabe.",
+        "puntaje": 99.0,
+        "costo_complementos_uf": 0.0,
+        "fichas": []
+      },
+      {
+        "posicion": 2,
+        "lote": "nueva-imperial-02",
+        "nombre": "Nueva Imperial · ZH3 · sitio real en construcción con frente norte (OSM)",
+        "comuna": "Nueva Imperial",
+        "region_codigo": "09",
+        "region_nombre": "La Araucanía",
+        "zona": "ZH3",
+        "ficticio": false,
+        "fuera_de_region": true,
+        "misma_comuna": false,
+        "semaforo": "amarillo",
+        "veredicto": "cabe_con_complementos",
+        "titular": "Cabe con complementos: paquete térmico.",
+        "puntaje": 50.1,
+        "costo_complementos_uf": 386.66,
+        "fichas": [
+          "termico"
+        ]
+      },
+      {
+        "posicion": 3,
+        "lote": "puerto-varas-02",
+        "nombre": "Puerto Varas · ZC · sitio real en construcción, esquina Turismo / Santa Rosa (OSM)",
+        "comuna": "Puerto Varas",
+        "region_codigo": "10",
+        "region_nombre": "Los Lagos",
+        "zona": "ZC",
+        "ficticio": false,
+        "fuera_de_region": true,
+        "misma_comuna": false,
+        "semaforo": "amarillo",
+        "veredicto": "cabe_con_complementos",
+        "titular": "Cabe con complementos: paquete térmico y refuerzo de fundación; además faltan datos del antejardín.",
+        "puntaje": 22.6,
+        "costo_complementos_uf": 525.96,
+        "fichas": [
+          "termico",
+          "fundacion"
+        ]
+      },
+      {
+        "posicion": 4,
+        "lote": "lo-barnechea-04",
+        "nombre": "Lo Barnechea · ZM-6a · sitio real junto a Av. Las Condes (OSM)",
+        "comuna": "Lo Barnechea",
+        "region_codigo": "13",
+        "region_nombre": "Metropolitana",
+        "zona": "ZM-6a",
+        "ficticio": false,
+        "fuera_de_region": true,
+        "misma_comuna": false,
+        "semaforo": "gris",
+        "veredicto": "faltan_datos",
+        "titular": "Faltan datos de la ocupación de suelo y la densidad.",
+        "puntaje": 97.0,
+        "costo_complementos_uf": 0.0,
+        "fichas": []
+      },
+      {
+        "posicion": 5,
+        "lote": "el-quisco-03",
+        "nombre": "El Quisco · ZR1 · lote mínimo de 9 × 15 m (135 m²)",
+        "comuna": "El Quisco",
+        "region_codigo": "05",
+        "region_nombre": "Valparaíso",
+        "zona": "ZR1",
+        "ficticio": true,
+        "fuera_de_region": true,
+        "misma_comuna": false,
+        "semaforo": "rojo",
+        "veredicto": "no_cabe",
+        "titular": "No cabe por el tamaño mínimo del lote, la distancia a los vecinos, las rasantes y la densidad.",
+        "puntaje": 99.6,
+        "costo_complementos_uf": 0.0,
+        "fichas": []
+      },
+      {
+        "posicion": 6,
+        "lote": "el-quisco-02",
+        "nombre": "El Quisco · ZR1 · lote chico de 11 × 17 m (187 m²)",
+        "comuna": "El Quisco",
+        "region_codigo": "05",
+        "region_nombre": "Valparaíso",
+        "zona": "ZR1",
+        "ficticio": true,
+        "fuera_de_region": true,
+        "misma_comuna": false,
+        "semaforo": "rojo",
+        "veredicto": "no_cabe",
+        "titular": "No cabe por el tamaño mínimo del lote, la distancia a los vecinos, las rasantes y la densidad.",
+        "puntaje": 99.4,
+        "costo_complementos_uf": 0.0,
+        "fichas": []
+      },
+      {
+        "posicion": 7,
+        "lote": "el-quisco-04",
+        "nombre": "El Quisco · ZM5 · zona donde no se permite vivienda",
+        "comuna": "El Quisco",
+        "region_codigo": "05",
+        "region_nombre": "Valparaíso",
+        "zona": "ZM5",
+        "ficticio": true,
+        "fuera_de_region": true,
+        "misma_comuna": false,
+        "semaforo": "rojo",
+        "veredicto": "no_cabe",
+        "titular": "No cabe por el uso de suelo y la densidad.",
+        "puntaje": 99.2,
+        "costo_complementos_uf": 0.0,
+        "fichas": []
+      },
+      {
+        "posicion": 8,
+        "lote": "lo-barnechea-02",
+        "nombre": "La Dehesa · ZHP-3.1 · lote angosto de 14 × 50 m",
+        "comuna": "Lo Barnechea",
+        "region_codigo": "13",
+        "region_nombre": "Metropolitana",
+        "zona": "ZHP-3.1",
+        "ficticio": true,
+        "fuera_de_region": true,
+        "misma_comuna": false,
+        "semaforo": "rojo",
+        "veredicto": "no_cabe",
+        "titular": "No cabe por la distancia a los vecinos.",
+        "puntaje": 98.8,
+        "costo_complementos_uf": 0.0,
+        "fichas": []
+      },
+      {
+        "posicion": 9,
+        "lote": "lo-barnechea-03",
+        "nombre": "Lo Barnechea · ZHP-4.1 · lote de 16 × 22,5 m (360 m²)",
+        "comuna": "Lo Barnechea",
+        "region_codigo": "13",
+        "region_nombre": "Metropolitana",
+        "zona": "ZHP-4.1",
+        "ficticio": true,
+        "fuera_de_region": true,
+        "misma_comuna": false,
+        "semaforo": "rojo",
+        "veredicto": "no_cabe",
+        "titular": "No cabe por la constructibilidad.",
+        "puntaje": 98.4,
+        "costo_complementos_uf": 0.0,
+        "fichas": []
+      },
+      {
+        "posicion": 10,
+        "lote": "puerto-varas-01",
+        "nombre": "Puerto Varas · ZH4 · Altos de Decher (sitio real de esquina, OSM)",
+        "comuna": "Puerto Varas",
+        "region_codigo": "10",
+        "region_nombre": "Los Lagos",
+        "zona": "ZH4",
+        "ficticio": false,
+        "fuera_de_region": true,
+        "misma_comuna": false,
+        "semaforo": "rojo",
+        "veredicto": "no_cabe",
+        "titular": "No cabe por la altura.",
+        "puntaje": 48.2,
+        "costo_complementos_uf": 409.51,
+        "fichas": [
+          "termico"
+        ]
+      },
+      {
+        "posicion": 11,
+        "lote": "lo-barnechea-01",
+        "nombre": "Farellones · PA1 · lote de 32 × 30 m a 2.468 msnm",
+        "comuna": "Lo Barnechea",
+        "region_codigo": "13",
+        "region_nombre": "Metropolitana",
+        "zona": "PA1",
+        "ficticio": true,
+        "fuera_de_region": true,
+        "misma_comuna": false,
+        "semaforo": "rojo",
+        "veredicto": "no_cabe",
+        "titular": "No cabe por la altura.",
+        "puntaje": 43.7,
+        "costo_complementos_uf": 469.46,
+        "fichas": [
+          "termico"
+        ]
+      },
+      {
+        "posicion": 12,
+        "lote": "nueva-imperial-01",
+        "nombre": "Nueva Imperial · ZH3 · lote de 25 × 40 m sin alcantarillado",
+        "comuna": "Nueva Imperial",
+        "region_codigo": "09",
+        "region_nombre": "La Araucanía",
+        "zona": "ZH3",
+        "ficticio": true,
+        "fuera_de_region": true,
+        "misma_comuna": false,
+        "semaforo": "rojo",
+        "veredicto": "no_cabe",
+        "titular": "No cabe por la densidad.",
+        "puntaje": 27.8,
+        "costo_complementos_uf": 507.34,
+        "fichas": [
+          "termico",
+          "sanitario"
+        ]
+      }
+    ],
+    "lote_inicial": "el-quisco-01",
+    "otras_regiones": 0,
+    "orden": "como /comparar: semáforo primero, puntaje con los pesos del mandante dentro de cada color"
+  },
+  "uf_del_dia": {
+    "fecha": "2026-12-19",
+    "valor_clp": 41582.1,
+    "fuente": "mindicador.cl (Banco Central de Chile)",
+    "ficticio": false,
+    "frase": "UF del 19-12-2026: $41.582,1 · fuente: mindicador.cl (Banco Central de Chile)."
+  },
+  "pesos": {
+    "valores": {
+      "productividad": 40.0,
+      "cadena_de_valor": 44.0,
+      "trabajadores": 6.0,
+      "seguridad": 5.0,
+      "medio_ambiente": 5.0
+    },
+    "fuente": "pesos del mandante de la licitación, criterio «equilibrado» (estudio)",
+    "notas": []
+  },
+  "fuente_precios": {
+    "origen": "estudio",
+    "ruta": "estudio: licitación alto-maule-electricas, preset equilibrado",
+    "precios": 163,
+    "reales": 9,
+    "reales_publicos": 9,
+    "ficticios": 154,
+    "historia_insuficiente": 0,
+    "sin_valor": 0,
+    "complementos": {
+      "codigos_con_precio": 37,
+      "por_region": {
+        "05": {
+          "region_nombre": "Valparaíso",
+          "precios": 37,
+          "reales": 3,
+          "ficticios": 34,
+          "historia_insuficiente": 0
+        },
+        "09": {
+          "region_nombre": "La Araucanía",
+          "precios": 37,
+          "reales": 3,
+          "ficticios": 34,
+          "historia_insuficiente": 0
+        },
+        "10": {
+          "region_nombre": "Los Lagos",
+          "precios": 37,
+          "reales": 3,
+          "ficticios": 34,
+          "historia_insuficiente": 0
+        },
+        "13": {
+          "region_nombre": "Metropolitana",
+          "precios": 37,
+          "reales": 0,
+          "ficticios": 37,
+          "historia_insuficiente": 0
+        }
+      }
+    },
+    "region_licitacion": {
+      "region": "07",
+      "precios": 15,
+      "de_complementos": 0
+    },
+    "codigos_de_respaldo": [],
+    "frase": "De 163 precios, 9 son reales (9 de tablas públicas SERVIU/MINVU) y 154 son de ejemplo (ficticios)."
+  },
+  "avisos": [],
+  "siguiente": {
+    "verificar": {
+      "vit": "baumax-pequeno-condominio-3p",
+      "lote": "el-quisco-01",
+      "regimen": "ambos",
+      "licitacion": "alto-maule-electricas",
+      "preset": "equilibrado"
+    },
+    "parametros": {
+      "licitacion": "alto-maule-electricas",
+      "preset": "equilibrado"
+    },
+    "nota": "Pase licitacion y preset en cada /verificar, /comparar, /emplazar/sugerir, /svg y /dxf."
+  }
+}

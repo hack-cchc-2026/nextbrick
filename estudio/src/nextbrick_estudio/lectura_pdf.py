@@ -5,7 +5,9 @@ heurísticas de encabezado de `lectura` (las mismas del Excel). Si no hay una ta
 legible (PDF escaneado o diagramación libre), se le entrega el PDF completo al modelo (Anthropic u
 OpenAI, ver `llm`), que
 solo transcribe; el código recalcula y valida cada línea y marca lo leído por el modelo.
-Sin clave o si el modelo falla: cero líneas y un aviso, nunca una excepción.
+Sin clave o si el modelo falla (timeout, 429, 5xx, clave inválida): cero líneas y un aviso
+«No pude leer el PDF …: sube la cotización en Excel o CSV», nunca una excepción (la subida
+responde 422 con ese texto).
 """
 
 from __future__ import annotations
@@ -34,8 +36,8 @@ logger = logging.getLogger("nextbrick.estudio.lectura_pdf")
 MODELO = "claude-opus-5-5"
 MAX_TOKENS = 16000
 MAX_BYTES_PDF = 32 * 1024 * 1024  # límite de Anthropic con PDF (OpenAI admite 50 MB)
-TIMEOUT_S = 120.0
-AVISO_SIN_MODELO = "No se pudo leer el PDF sin el modelo"
+AVISO_SIN_MODELO = "No pude leer el PDF"
+PIDE_EXCEL = "sube la cotización en Excel o CSV"
 INSTRUCCION = (
     "Este PDF es una cotización de subcontrato de construcción (Chile). Transcribe, en el orden "
     "del documento, cada fila de la tabla de precios: partidas, subtotales, gastos generales, "
@@ -176,17 +178,19 @@ def _a_lineas_crudas(archivo: Path, leidas: Sequence[LineaPDFLLM]) -> tuple[tupl
 def leer_con_modelo(archivo: Path, cliente: ClienteLLM | None, tolerancia_pct: float,
                     modelo: str = MODELO) -> LecturaPDF:
     """`cliente` permite inyectar un proveedor; si no viene, el activo según `llm`."""
-    cliente = cliente if cliente is not None else crear_cliente(modelo, timeout=TIMEOUT_S)
+    cliente = cliente if cliente is not None else crear_cliente(modelo)
     if cliente is None:
-        aviso = (f"{AVISO_SIN_MODELO}: {archivo.name} no trae una tabla legible y no hay "
+        aviso = (f"{AVISO_SIN_MODELO} {archivo.name}: no trae una tabla legible y no hay "
                  "clave del modelo (ANTHROPIC_API_KEY u OPENAI_API_KEY). Pide la cotización en "
-                 "Excel o revísala a mano.")
+                 "Excel o CSV, o revísala a mano.")
         return LecturaPDF((), None, (aviso,), False)
     if archivo.stat().st_size > MAX_BYTES_PDF:
-        return LecturaPDF((), None, (f"{AVISO_SIN_MODELO}: {archivo.name} pesa más de 32 MB.",), False)
+        aviso = f"{AVISO_SIN_MODELO} {archivo.name}: pesa más de 32 MB; {PIDE_EXCEL}."
+        return LecturaPDF((), None, (aviso,), False)
     leida, motivo = _pedir_al_modelo(archivo, cliente)
     if leida is None:
-        return LecturaPDF((), None, (f"{AVISO_SIN_MODELO}: {archivo.name} ({motivo}).",), False)
+        aviso = f"{AVISO_SIN_MODELO} {archivo.name} ({motivo}): {PIDE_EXCEL}."
+        return LecturaPDF((), None, (aviso,), False)
     lineas, calculados = _a_lineas_crudas(archivo, leida.lineas)
     if not lineas:
         return LecturaPDF((), None, (f"El modelo no encontró líneas de precio en {archivo.name}",), True)

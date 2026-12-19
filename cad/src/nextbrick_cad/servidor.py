@@ -18,6 +18,7 @@ try:  # mcp ≥ 2: la clase se llama MCPServer
 except ImportError:  # mcp 1.x
     from mcp.server.fastmcp import FastMCP as _Servidor
 
+from . import licitacion as L
 from . import servicios as S
 from .datos import cargar_datos
 
@@ -31,7 +32,10 @@ INSTRUCCIONES = (
     "«art_6_2_9» (densificación predial, viviendas para programas del Estado) o «ambos». Cada chequeo trae una frase "
     "en castellano y su fuente: cítalas tal cual. Los veredictos son: cabe, cabe_con_complementos, "
     "cabe_sujeto_a_confirmacion, faltan_datos y no_cabe. Además del veredicto, lee «titular» (una línea que no esconde "
-    "complementos ni datos faltantes), «tambien» y «no_revisado» (lo que el motor no revisa): «cabe» no es «cumple todo»."
+    "complementos ni datos faltantes), «tambien» y «no_revisado» (lo que el motor no revisa): «cabe» no es «cumple todo». "
+    "Para partir de una licitación del estudio (pasos 01–06), llama inicio_licitacion y pasa «licitacion» (y «preset») "
+    "a verificar, complementar, comparar_lotes, sugerir_emplazamientos, dibujar_svg y exportar_dxf: así usan la región, "
+    "la UF, los pesos y los precios de esa licitación. La licitación no elige la vivienda tipo ni el lote."
 )
 
 mcp = _Servidor("nextbrick-cad", instructions=INSTRUCCIONES)
@@ -41,8 +45,12 @@ _EMP = ("emplazamiento opcional {\"x\", \"y\", \"rotacion_grados\"}: lleva el (0
         "(x, y) del lote, en metros, girada en grados antihorarios; sin él, el motor busca la mejor posición")
 
 
-def _datos():
-    return cargar_datos()
+_LIC = ("licitacion opcional: id de la licitación del estudio (pasos 01–06) para usar su región, UF, pesos y precios; "
+        "preset: criterio de los pesos (por omisión «equilibrado»)")
+
+
+def _datos(licitacion: str | None = None, preset: str | None = None):
+    return L.datos_para(cargar_datos(), licitacion, preset)
 
 
 def _carpeta(carpeta: str | None) -> Path:
@@ -76,23 +84,34 @@ def emplazar(vit_id: str, lote_id: str, regimen: str = "general", emplazamiento:
                           modo_distanciamiento=modo_distanciamiento)
 
 
-@mcp.tool(description=f"Verifica la VIT en el lote: cada chequeo del plan regulador y de la aprobación de la VIT con estado, frase en castellano y fuente; el veredicto; las fichas de complemento y su costo. {_REG}; con «ambos» devuelve los dos y una frase que los compara. {_EMP}. modo_distanciamiento: «por_fachada» (por omisión) o «conservador».")
+@mcp.tool(description=f"Verifica la VIT en el lote: cada chequeo del plan regulador y de la aprobación de la VIT con estado, frase en castellano y fuente; el veredicto; las fichas de complemento y su costo. {_REG}; con «ambos» devuelve los dos y una frase que los compara. {_EMP}. modo_distanciamiento: «por_fachada» (por omisión) o «conservador». {_LIC}.")
 def verificar(vit_id: str, lote_id: str, regimen: str = "general", emplazamiento: dict[str, float] | None = None,
-              modo_distanciamiento: str = "por_fachada", incluir_verdes: bool = False) -> dict[str, Any]:
-    ev = S.evaluar_ids(_datos(), vit_id, lote_id, regimen=regimen, emplazamiento=emplazamiento,
+              modo_distanciamiento: str = "por_fachada", incluir_verdes: bool = False,
+              licitacion: str | None = None, preset: str | None = None) -> dict[str, Any]:
+    datos = _datos(licitacion, preset)
+    ev = S.evaluar_ids(datos, vit_id, lote_id, regimen=regimen, emplazamiento=emplazamiento,
                        modo_distanciamiento=modo_distanciamiento, incluir_verdes=incluir_verdes)
-    return S.resultado(ev)
+    return S.resultado(ev, datos=datos)
+
+
+@mcp.tool(description="Cómo abre Cady para una licitación del estudio (pasos 01–06), con datos reales: la licitación (región, comuna, especialidad, si está adjudicada y a quién), la vivienda tipo propuesta (la licitación no nombra una: se elige aquí), los lotes candidatos de su región ordenados como comparar_lotes (si la región no tiene lotes, lo dice y marca los de otras regiones con fuera_de_region), la UF del día, los pesos del mandante y cuántos precios son reales y cuántos de ejemplo.")
+def inicio_licitacion(licitacion: str, preset: str | None = None, vit_id: str | None = None,
+                      regimen: str = "general") -> dict[str, Any]:
+    return L.inicio(cargar_datos(), licitacion, preset, vit=vit_id, regimen=regimen)
 
 
 @mcp.tool(description="Lo que el lote le agrega a la VIT: fichas de complemento (térmico, fundación, sanitario) con alternativas, la más barata y su costo con precios históricos. incluir_verdes=true agrega las alternativas más verdes opcionales aunque el lote no las exija.")
-def complementar(vit_id: str, lote_id: str, regimen: str = "general", incluir_verdes: bool = False) -> dict[str, Any]:
-    return S.complementar_ids(_datos(), vit_id, lote_id, regimen=regimen, incluir_verdes=incluir_verdes)
+def complementar(vit_id: str, lote_id: str, regimen: str = "general", incluir_verdes: bool = False,
+                 licitacion: str | None = None, preset: str | None = None) -> dict[str, Any]:
+    return S.complementar_ids(_datos(licitacion, preset), vit_id, lote_id, regimen=regimen,
+                              incluir_verdes=incluir_verdes)
 
 
-@mcp.tool(description=f"Compara la misma VIT en varios lotes (todos si no se indican): semáforo, puntaje según los pesos del mandante (o pesos dados, que suman 100) y el motivo de cada falla. {_REG}.")
+@mcp.tool(description=f"Compara la misma VIT en varios lotes (todos si no se indican): semáforo, puntaje según los pesos del mandante (o pesos dados, que suman 100) y el motivo de cada falla. {_REG}. {_LIC}; con licitación cada fila dice si el lote está fuera de su región.")
 def comparar_lotes(vit_id: str, lote_ids: list[str] | None = None, regimen: str = "general",
-                   pesos: dict[str, float] | None = None) -> dict[str, Any]:
-    return S.comparar_lotes(_datos(), vit_id, lote_ids, regimen=regimen, pesos=pesos)
+                   pesos: dict[str, float] | None = None, licitacion: str | None = None,
+                   preset: str | None = None) -> dict[str, Any]:
+    return S.comparar_lotes(_datos(licitacion, preset), vit_id, lote_ids, regimen=regimen, pesos=pesos)
 
 
 @mcp.tool(description=f"Búsqueda inversa: ¿en qué zonas de los planes reguladores cargados cabría la VIT en un lote rectangular de este tamaño? Indique superficie_m2 (proporción 1:2) o frente_m y fondo_m. {_REG}.")
@@ -105,8 +124,9 @@ def buscar_zonas(vit_id: str, superficie_m2: float | None = None, frente_m: floa
 
 @mcp.tool(description=f"Dibuja el plano para personas (SVG). vista «planta» (por omisión): planta con norte arriba y la calle abajo, antejardín, distancia a los vecinos, cotas, cortes con rasantes y la lista de chequeos; vista «isometrica»: la vivienda en 3D sobre el lote con el volumen permitido y las rasantes. contexto (por omisión true): dibuja de fondo el entorno de OpenStreetMap (calles con nombre, edificios vecinos); es solo visual y no cambia ningún chequeo; en los lotes ficticios la ubicación es ilustrativa y el dibujo lo dice. Lo escribe en `carpeta` y devuelve la ruta. {_REG} (sin «ambos»). {_EMP}.")
 def dibujar_svg(vit_id: str, lote_id: str, regimen: str = "general", emplazamiento: dict[str, float] | None = None,
-                carpeta: str | None = None, vista: str = "planta", contexto: bool = True) -> dict[str, Any]:
-    svg = S.svg_ids(_datos(), vit_id, lote_id, regimen=regimen, emplazamiento=emplazamiento, vista=vista,
+                carpeta: str | None = None, vista: str = "planta", contexto: bool = True,
+                licitacion: str | None = None, preset: str | None = None) -> dict[str, Any]:
+    svg = S.svg_ids(_datos(licitacion, preset), vit_id, lote_id, regimen=regimen, emplazamiento=emplazamiento, vista=vista,
                     contexto=contexto)
     nombre = S.nombre_archivo(vit_id, lote_id, regimen, "svg")
     if vista != "planta":
@@ -117,8 +137,9 @@ def dibujar_svg(vit_id: str, lote_id: str, regimen: str = "general", emplazamien
 
 @mcp.tool(description=f"Propone dónde poner la VIT dentro del lote: hasta n posiciones distintas (adelante, al fondo, a un lado, adosada; con giros de 0°, 90°, 180° y 270°), ordenadas de la mejor a la peor, cada una con su veredicto, retiros y patio. Nunca propone una posición que deje la vivienda fuera del lote; si no cabe en ninguna, la lista viene vacía y «nota» dice por qué. {_REG}.")
 def sugerir_emplazamientos(vit_id: str, lote_id: str, regimen: str = "general", n: int = 5,
-                           modo_distanciamiento: str = "por_fachada") -> dict[str, Any]:
-    return S.sugerir_emplazamientos(_datos(), vit_id, lote_id, regimen=regimen, n=n,
+                           modo_distanciamiento: str = "por_fachada", licitacion: str | None = None,
+                           preset: str | None = None) -> dict[str, Any]:
+    return S.sugerir_emplazamientos(_datos(licitacion, preset), vit_id, lote_id, regimen=regimen, n=n,
                                     modo_distanciamiento=modo_distanciamiento)
 
 
@@ -144,8 +165,8 @@ def correr_casos(caso_id: str | None = None) -> dict[str, Any]:
 
 @mcp.tool(description=f"Exporta el plano para CAD (DXF R2010, metros) con capas NB-LOTE, NB-ANTEJARDIN, NB-DISTANCIAMIENTO, NB-RASANTE, NB-HUELLA, NB-FALLA, NB-COTA y NB-NOTA. Lo escribe en `carpeta` y devuelve la ruta. {_REG} (sin «ambos»). {_EMP}.")
 def exportar_dxf(vit_id: str, lote_id: str, regimen: str = "general", emplazamiento: dict[str, float] | None = None,
-                 carpeta: str | None = None) -> dict[str, Any]:
-    dxf = S.dxf_ids(_datos(), vit_id, lote_id, regimen=regimen, emplazamiento=emplazamiento)
+                 carpeta: str | None = None, licitacion: str | None = None, preset: str | None = None) -> dict[str, Any]:
+    dxf = S.dxf_ids(_datos(licitacion, preset), vit_id, lote_id, regimen=regimen, emplazamiento=emplazamiento)
     ruta = S.guardar(dxf, _carpeta(carpeta), S.nombre_archivo(vit_id, lote_id, regimen, "dxf"))
     return {"ruta": str(ruta), "bytes": len(dxf)}
 

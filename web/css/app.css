@@ -136,6 +136,29 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--tinta);outlin
 .aviso{font-weight:600;font-size:15px;padding-left:10px;border-left:4px solid var(--c);max-width:60ch}
 .subir .acc{margin-top:4px}
 .dice>.hace{color:var(--suave);min-height:1.5em}
+/* crear una licitación (js/crear.js): los mismos campos; la región, con el selector propio del porte de un campo de texto */
+.campo-e small{font-weight:500;font-size:inherit;color:var(--suave)}
+.campo .sel{display:grid;justify-items:start;gap:6px}
+.campo .sel-e{font-weight:600;font-size:14px}
+.campo .sel-b{justify-content:space-between;min-width:min(100%,340px);padding:10px 16px;font-size:19px;font-weight:500;background:rgba(255,255,255,.7);border:2px solid var(--tinta);border-radius:14px}
+/* borrar una licitación creada: la confirmación va dentro de la escena, marcada como los avisos */
+.confirma{margin-top:22px;max-width:560px;padding-left:14px;border-left:4px solid var(--c)}
+.confirma>p:first-child{font-weight:600;font-size:17px}
+.confirma .aviso{margin-top:10px;padding-left:0;border-left:0}
+.confirma .acc{margin-top:14px}
+
+/* quién decidió qué (js/registro.js): Archi cuenta lo registrado en palabras; Uni, lo que aprendió */
+.fu button{border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px}
+.reg p{font-size:17px;margin-top:0}
+.reg .reinicio{color:var(--suave)}
+.quien{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:12px;max-width:560px}
+.quien .campo{flex:1 1 240px}
+.quien .acc{margin-top:0}
+.quien .acc button{padding:10px 22px}
+.apr{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:10px}
+.apr-t{display:block;font-weight:600}
+.apr-p{display:block;margin-top:4px}
+.lado .apr button{margin-right:8px}
 
 /* Dell: la recomendación */
 .rk{margin-top:18px;border-top:2px solid var(--tinta);max-width:760px}
