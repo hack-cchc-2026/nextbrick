@@ -18,7 +18,8 @@ Rutas (contrato en `web/js/api.js`):
                                                y cotizaciones subidas (demo)
   POST /licitaciones/{id}/cotizaciones         multipart `archivo` (xlsx/csv/pdf, máx. 5 MB) y
                                                `oferente`: la lee, la suma (o reemplaza la del
-                                               mismo oferente) y corre el agente (máx. 3/min/IP)
+                                               mismo oferente) y corre el agente enfocado en esa
+                                               cotización (máx. 3/min/IP)
   POST /licitaciones/{id}/agente?nueva=1       corre el agente con herramientas (sin `nueva`
                                                devuelve la corrida guardada; nueva: máx. 3/min/IP)
   GET  /licitaciones/{id}/agente               última corrida del agente (404 si no hay)

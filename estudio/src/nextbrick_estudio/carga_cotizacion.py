@@ -34,7 +34,8 @@ def cargar(servicio: Servicio, licitacion_id: str, oferente: str, nombre_archivo
     """Lee y suma la cotización (reemplaza la del mismo oferente). Devuelve la respuesta de
     `POST /cotizaciones`. Lanza `NoEncontrado`, `subida.ArchivoIlegible` o `ErrorGuardado`.
 
-    Con `correr_agente=False`, `corrida_agente` queda en None (la ingesta corre el agente una
+    El agente revisa solo esta cotización (corrida enfocada, `agente_foco`): así la subida
+    responde rápido. Con `correr_agente=False`, `corrida_agente` queda en None (la ingesta corre el agente una
     sola vez por correo, después de cargar todos los adjuntos)."""
     base = servicio.resultado(licitacion_id)
     cot = subida.leer(base, oferente, nombre_archivo, contenido,
@@ -46,7 +47,8 @@ def cargar(servicio: Servicio, licitacion_id: str, oferente: str, nombre_archivo
         raise ErrorGuardado(
             "No se pudo guardar la cotización. Intenta de nuevo en un momento.") from e
     hallazgos = [h for h in servicio.hallazgos(licitacion_id) if h["oferente"] == cot.oferente]
-    corrida = (agente.correr_o_cache(servicio, licitacion_id, True, redactor, fabrica_motor)
+    corrida = (agente.correr_o_cache(servicio, licitacion_id, True, redactor, fabrica_motor,
+                                     foco=cot.oferente)
                if correr_agente else None)
     return {"oferente": cot.oferente, "partidas_leidas": subida.partidas_leidas(cot),
             "reemplazada": reemplazada, "avisos_lectura": list(cot.avisos_lectura),
