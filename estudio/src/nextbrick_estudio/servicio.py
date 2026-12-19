@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
 
-from nextbrick_estudio import precios_publicos, respuestas
+from nextbrick_estudio import consultas, precios_publicos, respuestas
 from nextbrick_estudio.ajuste import ajustados
 from nextbrick_estudio.modelos import Resultado, TipoAlerta
 from nextbrick_estudio.numeros import normalizar_texto
@@ -94,6 +94,14 @@ class Servicio:
         if es_dudoso:
             self._repo.olvidar_sinonimos([h["texto_original"]])
         return {**h, "estado": estado, **({"sinonimo_aprendido": None} if es_dudoso else {})}
+
+    def consulta(self, licitacion_id: str, hallazgo_id: str,
+                 redactor: consultas.RedactorClaude | None) -> respuestas.Json:
+        """Borrador de consulta al oferente; no guarda ni envía nada (lo aprueba una persona)."""
+        h = next((x for x in self.hallazgos(licitacion_id) if x["id"] == hallazgo_id), None)
+        if h is None:
+            raise NoEncontrado(f"No existe el hallazgo {hallazgo_id} en {licitacion_id}")
+        return consultas.consulta(h, redactor)
 
     def ranking(self, licitacion_id: str, preset: str) -> respuestas.Json:
         r = self._resultado(licitacion_id)

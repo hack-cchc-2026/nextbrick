@@ -3,6 +3,7 @@
 Rutas (contrato en `web/js/api.js`):
   GET  /licitaciones/{id}                      licitación y estado de los pasos
   GET  /licitaciones/{id}/hallazgos            hallazgos de los pasos 03, 04 y 05
+  POST /licitaciones/{id}/hallazgos/{hid}/consulta  borrador de consulta al oferente (no envía)
   POST /hallazgos/{id}/decision                {decision: confirmar|descartar}
   GET  /licitaciones/{id}/ranking?preset=      ranking del paso 06
   POST /licitaciones/{id}/adjudicacion         {oferente}: registra la decisión de la persona
@@ -23,6 +24,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from nextbrick_estudio import precios_publicos
+from nextbrick_estudio.consultas import RedactorClaude, SinConsulta, crear_redactor
 from nextbrick_estudio.config import LICITACION_DEMO
 from nextbrick_estudio.interprete import Interprete, crear_interprete
 from nextbrick_estudio.modelos import ValorUF
@@ -65,11 +67,18 @@ def servicio_por_defecto() -> Servicio:
     return crear_servicio_demo(interprete=crear_interprete(config.modelo), repo=crear_repositorio())
 
 
+@lru_cache(maxsize=1)
+def redactor_por_defecto() -> RedactorClaude | None:
+    """Con `ANTHROPIC_API_KEY` el modelo redacta las consultas; sin ella, plantilla."""
+    return crear_redactor(cargar_recursos().config.modelo)
+
+
 def _no_encontrado(e: LookupError) -> HTTPException:
     return HTTPException(status_code=404, detail=str(e).strip("'"))
 
 
-def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto) -> APIRouter:
+def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
+                 redactor: Callable[[], RedactorClaude | None] = redactor_por_defecto) -> APIRouter:
     router = APIRouter(tags=["estudio"])
 
     @router.get("/licitaciones/{licitacion_id}")
@@ -85,6 +94,15 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto) -> APIR
             return obtener().hallazgos(licitacion_id)
         except NoEncontrado as e:
             raise _no_encontrado(e) from e
+
+    @router.post("/licitaciones/{licitacion_id}/hallazgos/{hallazgo_id}/consulta")
+    def post_consulta(licitacion_id: str, hallazgo_id: str) -> dict[str, Any]:
+        try:
+            return obtener().consulta(licitacion_id, hallazgo_id, redactor())
+        except NoEncontrado as e:
+            raise _no_encontrado(e) from e
+        except SinConsulta as e:
+            raise HTTPException(status_code=422, detail=str(e)) from e
 
     @router.post("/hallazgos/{hallazgo_id}/decision")
     def post_decision(hallazgo_id: str, cuerpo: CuerpoDecision) -> dict[str, Any]:
