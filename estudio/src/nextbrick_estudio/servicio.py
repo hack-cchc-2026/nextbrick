@@ -1,6 +1,6 @@
 """Une el motor (pasos 01–06) con el repositorio y arma las respuestas de la API.
 
-La licitación demo se procesa una vez, al primer uso, desde `estudio/demo/`.
+Las licitaciones demo se procesan una vez, al primer uso, desde `estudio/demo/`.
 El agente nunca adjudica: `adjudicar` solo registra la decisión de la persona.
 """
 
@@ -14,13 +14,16 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
 
-from nextbrick_estudio import consultas, precios_publicos, respuestas
+from nextbrick_estudio import consultas, precios_publicos, respuesta_oferente, respuestas
+from nextbrick_estudio import licitaciones_creadas as creadas
 from nextbrick_estudio.ajuste import ajustados
-from nextbrick_estudio.modelos import Cotizacion, Resultado, TipoAlerta
+from nextbrick_estudio.correccion_oferente import con_correcciones
+from nextbrick_estudio.modelos import Cotizacion, Resultado, TipoAlerta, ValorUF
 from nextbrick_estudio.numeros import normalizar_texto
-from nextbrick_estudio.pipeline import Recursos, clave_oferente, con_subidas, id_ficha
+from nextbrick_estudio.pipeline import Recursos, clave_oferente, con_subidas, id_ficha, slug
 from nextbrick_estudio.ponderar import pesos_indicadores, pesos_pilares, ranking
 from nextbrick_estudio.repositorio import Adjudicacion, EstadoHallazgo, Repositorio
+from nextbrick_estudio.uf import uf_respaldo
 
 logger = logging.getLogger("nextbrick.estudio.servicio")
 
@@ -55,6 +58,7 @@ class Servicio:
         self._repo = repo
         self._resultados = dict(resultados)
         self._combinados: dict[str, tuple[str, Resultado]] = {}
+        self._creadas: dict[str, tuple[str, Resultado]] = {}
 
     @property
     def recursos(self) -> Recursos:
@@ -66,26 +70,122 @@ class Servicio:
 
     def resultado(self, licitacion_id: str) -> Resultado:
         """Salida de los pasos 01–05 (solo lectura: los modelos son inmutables), con las
-        cotizaciones subidas desde la web sumadas. Se recalcula solo si cambian las subidas."""
+        cotizaciones subidas desde la web sumadas y las cifras que los oferentes corrigieron
+        al responder una consulta. Se recalcula solo si cambian las subidas o correcciones."""
         base = self.resultado_base(licitacion_id)
         subidas = self._subidas(licitacion_id)
-        if not subidas:
+        corregidas = respuesta_oferente.correcciones(
+            respuesta_oferente.registros(self._repo, licitacion_id))
+        if not subidas and not corregidas:
             return base
-        huella = hashlib.sha256(json.dumps(subidas, sort_keys=True, default=str)
-                                .encode()).hexdigest()
+        huella = hashlib.sha256(json.dumps([subidas, [c.model_dump() for c in corregidas]],
+                                           sort_keys=True, default=str).encode()).hexdigest()
         guardado = self._combinados.get(licitacion_id)
         if guardado is not None and guardado[0] == huella:
             return guardado[1]
         cots = tuple(Cotizacion.model_validate(d) for d in subidas)
-        combinado = con_subidas(base, cots, self._recursos)
+        combinado = con_correcciones(con_subidas(base, cots, self._recursos), corregidas,
+                                     self._recursos)
         self._combinados = {**self._combinados, licitacion_id: (huella, combinado)}
         return combinado
 
     def resultado_base(self, licitacion_id: str) -> Resultado:
-        """La licitación tal como viene de su carpeta, sin subidas."""
-        if licitacion_id not in self._resultados:
+        """La licitación tal como viene de su carpeta (o como se creó en la web), sin subidas."""
+        if licitacion_id in self._resultados:
+            return self._resultados[licitacion_id]
+        creada = self._creada(licitacion_id)
+        if creada is None:
             raise NoEncontrado(f"No existe la licitación {licitacion_id}")
-        return self._resultados[licitacion_id]
+        return creada
+
+    # --- licitaciones creadas desde la web (`licitaciones_creadas`) ---------------------
+
+    def _uf(self) -> ValorUF | None:
+        """La UF de la instancia (la de las demo); sin demo, la guardada al crear."""
+        return next((r.uf for r in self._resultados.values()), None)
+
+    def _datos_creada(self, licitacion_id: str) -> Mapping | None:
+        try:
+            return self._repo.licitacion_creada(licitacion_id)
+        except Exception:
+            logger.warning("No se pudo leer la licitación creada", exc_info=True)
+            return None
+
+    def _creada(self, licitacion_id: str) -> Resultado | None:
+        """Se lee del repositorio en cada pedido (otra instancia pudo crearla o borrarla);
+        el `Resultado` armado se guarda mientras no cambien los datos ni la UF."""
+        datos = self._datos_creada(licitacion_id)
+        if datos is None:
+            return None
+        uf = self._uf()
+        huella = f"{datos['creada_en']}|{uf.valor_clp if uf else ''}"
+        guardado = self._creadas.get(licitacion_id)
+        if guardado is not None and guardado[0] == huella:
+            return guardado[1]
+        r = creadas.resultado_de(datos, self._recursos, uf)
+        self._creadas = {**self._creadas, licitacion_id: (huella, r)}
+        return r
+
+    def _ids_creadas(self) -> list[str]:
+        try:
+            return [d["licitacion"]["id"] for d in self._repo.licitaciones_creadas()]
+        except Exception:
+            logger.warning("No se pudieron listar las licitaciones creadas", exc_info=True)
+            return []
+
+    def crear_licitacion(self, campos: Mapping[str, str], archivo: str,
+                         contenido: bytes) -> respuestas.Json:
+        """Lee y normaliza el itemizado, guarda la licitación y devuelve su detalle."""
+        if len(self._ids_creadas()) >= creadas.MAX_LICITACIONES:
+            raise creadas.DemasiadasLicitaciones(
+                f"Ya hay {creadas.MAX_LICITACIONES} licitaciones creadas: borra alguna antes.")
+        uf = self._uf() or uf_respaldo(self._recursos.config.uf)
+        try:
+            aprendidos = self._repo.sinonimos_aprendidos()
+        except Exception:
+            logger.warning("No se pudieron leer los sinónimos aprendidos", exc_info=True)
+            aprendidos = {}
+        lineas = creadas.normalizar_itemizado(archivo, contenido, campos["region"], uf,
+                                              self._recursos, aprendidos)
+        id_ = creadas.nuevo_id(campos["nombre"], lambda i: i in self._resultados
+                               or self._datos_creada(i) is not None)
+        datos = creadas.datos_licitacion(id_, campos["nombre"], campos["obra"], campos["region"],
+                                         campos["especialidad"], campos["criterio"], lineas,
+                                         archivo, uf)
+        self._repo.guardar_licitacion_creada(id_, datos)
+        return creadas.detalle(datos, self._recursos)
+
+    def borrar_licitacion(self, licitacion_id: str) -> respuestas.Json:
+        """Solo las creadas desde la web; borra también su estado (decisiones, subidas...)."""
+        if licitacion_id in self._resultados:
+            raise creadas.LicitacionNoBorrable(
+                f"{licitacion_id} es una licitación demo: no se puede borrar (usa reiniciar).")
+        if not self._repo.borrar_licitacion_creada(licitacion_id):
+            raise NoEncontrado(f"No existe la licitación {licitacion_id}")
+        self._creadas = {k: v for k, v in self._creadas.items() if k != licitacion_id}
+        self._combinados = {k: v for k, v in self._combinados.items() if k != licitacion_id}
+        return {"ok": True, "id": licitacion_id}
+
+    def licitaciones(self) -> list[respuestas.Json]:
+        """Listado: primero las demo (en el orden en que se cargaron), luego las creadas."""
+        demo = [{**respuestas.resumen_licitacion(self.resultado(i), self._repo.adjudicacion(i)),
+                 **creadas.resumen_demo(self.resultado(i))} for i in self._resultados]
+        try:
+            guardadas = list(self._repo.licitaciones_creadas())
+        except Exception:
+            logger.warning("No se pudieron listar las licitaciones creadas", exc_info=True)
+            guardadas = []
+        return demo + [{**creadas.resumen(d, self._recursos,
+                                          len(self._subidas(d["licitacion"]["id"]))),
+                        "adjudicada": self._adjudicada(d["licitacion"]["id"])}
+                       for d in guardadas]
+
+    def _adjudicada(self, licitacion_id: str) -> bool:
+        try:
+            return self._repo.adjudicacion(licitacion_id) is not None
+        except Exception:
+            logger.warning("No se pudo leer la adjudicación", exc_info=True)
+            return False
 
     def _subidas(self, licitacion_id: str) -> list[dict]:
         try:
@@ -128,19 +228,24 @@ class Servicio:
                 for h in de_alertas + de_fichas]  # solo respaldo: no toca alertas ni ranking
 
     def _ubicar(self, hallazgo_id: str) -> tuple[str, respuestas.Json]:
-        for licitacion_id in self._resultados:
+        candidatas = [*self._resultados,
+                      *(i for i in self._ids_creadas() if hallazgo_id.startswith(f"{slug(i)}-"))]
+        for licitacion_id in candidatas:
             for h in self.hallazgos(licitacion_id):
                 if h["id"] == hallazgo_id:
                     return licitacion_id, h
         raise NoEncontrado(f"No existe el hallazgo {hallazgo_id}")
 
-    def decidir(self, hallazgo_id: str, decision: Decision) -> respuestas.Json:
+    ubicar = _ubicar  # (licitacion_id, hallazgo) para la auditoría
+
+    def decidir(self, hallazgo_id: str, decision: Decision,
+                autor: str | None = None) -> respuestas.Json:
         licitacion_id, h = self._ubicar(hallazgo_id)
         estado = ESTADO_DE[decision]
         self._repo.guardar_decision(licitacion_id, hallazgo_id, estado)
         es_dudoso = h["tipo"] == TipoAlerta.CODIGO_DUDOSO.value
         if es_dudoso and estado == "confirmada" and h["codigo"]:
-            self._repo.guardar_sinonimo(h["texto_original"], h["codigo"])  # paso 09
+            self._repo.guardar_sinonimo(h["texto_original"], h["codigo"], autor)  # paso 09
             return {**h, "estado": estado, "sinonimo_aprendido": _sinonimo(h)}
         if es_dudoso:
             self._repo.olvidar_sinonimos([h["texto_original"]])

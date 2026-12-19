@@ -1,0 +1,91 @@
+"""Rutas del ciclo de la consulta al oferente (las monta `api.crear_router`).
+
+  POST /licitaciones/{id}/hallazgos/{hid}/consulta/enviada   {asunto?, cuerpo?}: marca el
+       borrador como enviado (canal "manual": no se envía nada). Máx. 10/min por IP -> 429
+  POST /licitaciones/{id}/hallazgos/{hid}/consulta/respuesta {texto, cantidad_corregida?,
+       precio_corregido?, adjunta_partida?}: registra la respuesta y aplica la corrección
+  GET  /licitaciones/{id}/consultas                          consultas con su estado
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from typing import Any
+
+from fastapi import APIRouter, HTTPException, Request
+from pydantic import BaseModel, Field, field_validator
+
+from nextbrick_estudio import respuesta_oferente as ro
+from nextbrick_estudio.limite import LimitePorIP, ip_de
+from nextbrick_estudio.llm import ClienteLLM
+from nextbrick_estudio.servicio import NoEncontrado, Servicio
+
+MAX_ASUNTO = 300
+MAX_TEXTO = 20_000
+
+
+def _limpio(valor: str | None) -> str | None:
+    return valor.strip() or None if valor is not None else None
+
+
+class CuerpoEnviada(BaseModel):
+    asunto: str | None = Field(None, max_length=MAX_ASUNTO)
+    cuerpo: str | None = Field(None, max_length=MAX_TEXTO)
+
+    _limpiar = field_validator("asunto", "cuerpo")(_limpio)
+
+
+class CuerpoRespuesta(BaseModel):
+    texto: str = Field(min_length=1, max_length=MAX_TEXTO)
+    cantidad_corregida: float | None = Field(None, gt=0, allow_inf_nan=False)
+    precio_corregido: float | None = Field(None, gt=0, allow_inf_nan=False)
+    adjunta_partida: bool = False
+
+    @field_validator("texto")
+    @classmethod
+    def _no_vacio(cls, valor: str) -> str:
+        if not valor.strip():
+            raise ValueError("La respuesta del oferente no puede ir vacía")
+        return valor.strip()
+
+
+def agregar_rutas(router: APIRouter, obtener: Callable[[], Servicio],
+                  llm: Callable[[], ClienteLLM | None], limite: LimitePorIP) -> None:
+    def _limitar(request: Request) -> None:
+        if not limite.permitir(ip_de(request)):
+            raise HTTPException(status_code=429, headers={"Retry-After": "60"}, detail=(
+                f"Demasiadas consultas desde tu conexión (máximo {limite.maximo} por minuto). "
+                "Espera un minuto y vuelve a intentarlo."))
+
+    def _correr(funcion: Callable[[], dict[str, Any]]) -> dict[str, Any]:
+        try:
+            return funcion()
+        except NoEncontrado as e:
+            raise HTTPException(status_code=404, detail=str(e).strip("'")) from e
+        except ro.ConsultaFueraDeOrden as e:
+            raise HTTPException(status_code=409, detail=str(e)) from e
+        except (ro.CorreccionInvalida, ro.SinConsulta) as e:
+            raise HTTPException(status_code=422, detail=str(e)) from e
+
+    @router.post("/licitaciones/{licitacion_id}/hallazgos/{hallazgo_id}/consulta/enviada")
+    def post_enviada(licitacion_id: str, hallazgo_id: str, request: Request,
+                     cuerpo: CuerpoEnviada | None = None) -> dict[str, Any]:
+        _limitar(request)
+        c = cuerpo or CuerpoEnviada()
+        return _correr(lambda: ro.marcar_enviada(obtener(), licitacion_id, hallazgo_id,
+                                                 c.asunto, c.cuerpo))
+
+    @router.post("/licitaciones/{licitacion_id}/hallazgos/{hallazgo_id}/consulta/respuesta")
+    def post_respuesta(licitacion_id: str, hallazgo_id: str, request: Request,
+                       cuerpo: CuerpoRespuesta) -> dict[str, Any]:
+        _limitar(request)
+        return _correr(lambda: ro.registrar_respuesta(
+            obtener(), licitacion_id, hallazgo_id, cuerpo.texto, cuerpo.cantidad_corregida,
+            cuerpo.precio_corregido, cuerpo.adjunta_partida, llm))
+
+    @router.get("/licitaciones/{licitacion_id}/consultas")
+    def get_consultas(licitacion_id: str) -> list[dict[str, Any]]:
+        try:
+            return ro.listar(obtener(), licitacion_id)
+        except NoEncontrado as e:
+            raise HTTPException(status_code=404, detail=str(e).strip("'")) from e

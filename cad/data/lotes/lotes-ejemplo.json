@@ -12,6 +12,14 @@
         "lon": -71.687445,
         "lat": -33.40396
       },
+      "ubicacion_ilustrativa": true,
+      "origen_local": {
+        "lon": -71.6880171,
+        "lat": -33.4044243,
+        "rotacion_grados": 13.924,
+        "calle": "Atolón",
+        "nota": "Ubicación ilustrativa: el lote es ficticio y no corresponde a un predio. Se dibuja con su frente sobre «Atolón» (way/172672255), dentro de la zona ZR1; 0 m² de edificios mapeados quedan bajo el lote. (0, 0) del lote en este punto; eje x del lote girado 13,9° (antihorario) respecto del este."
+      },
       "zona": "ZR1",
       "poligono": [
         [
@@ -58,6 +66,14 @@
         "lon": -71.687772,
         "lat": -33.403837
       },
+      "ubicacion_ilustrativa": true,
+      "origen_local": {
+        "lon": -71.6879102,
+        "lat": -33.4044113,
+        "rotacion_grados": 13.924,
+        "calle": "Atolón",
+        "nota": "Ubicación ilustrativa: el lote es ficticio y no corresponde a un predio. Se dibuja con su frente sobre «Atolón» (way/172672255), dentro de la zona ZR1; 0 m² de edificios mapeados quedan bajo el lote. (0, 0) del lote en este punto; eje x del lote girado 13,9° (antihorario) respecto del este."
+      },
       "zona": "ZR1",
       "poligono": [
         [
@@ -103,6 +119,14 @@
       "centro": {
         "lon": -71.687212,
         "lat": -33.403837
+      },
+      "ubicacion_ilustrativa": true,
+      "origen_local": {
+        "lon": -71.6877237,
+        "lat": -33.4044265,
+        "rotacion_grados": -88.125,
+        "calle": "Caracol",
+        "nota": "Ubicación ilustrativa: el lote es ficticio y no corresponde a un predio. Se dibuja con su frente sobre «Caracol» (way/172672260), dentro de la zona ZR1; 0 m² de edificios mapeados quedan bajo el lote. (0, 0) del lote en este punto; eje x del lote girado -88,1° (antihorario) respecto del este."
       },
       "zona": "ZR1",
       "poligono": [
@@ -151,6 +175,14 @@
         "lon": -71.697538,
         "lat": -33.394686
       },
+      "ubicacion_ilustrativa": true,
+      "origen_local": {
+        "lon": -71.6983494,
+        "lat": -33.3947594,
+        "rotacion_grados": -41.055,
+        "calle": "Avenida Costanera",
+        "nota": "Ubicación ilustrativa: el lote es ficticio y no corresponde a un predio. Se dibuja con su frente sobre «Avenida Costanera» (way/172676622), dentro de la zona ZM5; 0 m² de edificios mapeados quedan bajo el lote. (0, 0) del lote en este punto; eje x del lote girado -41,1° (antihorario) respecto del este."
+      },
       "zona": "ZM5",
       "poligono": [
         [
@@ -196,6 +228,14 @@
       "centro": {
         "lon": -70.312605,
         "lat": -33.351409
+      },
+      "ubicacion_ilustrativa": true,
+      "origen_local": {
+        "lon": -70.3120913,
+        "lat": -33.351032,
+        "rotacion_grados": 168.247,
+        "calle": "Camino La Capilla",
+        "nota": "Ubicación ilustrativa: el lote es ficticio y no corresponde a un predio. Se dibuja con su frente sobre «Camino La Capilla» (way/123684469), dentro de la zona PA1; 0 m² de edificios mapeados quedan bajo el lote. (0, 0) del lote en este punto; eje x del lote girado 168,2° (antihorario) respecto del este."
       },
       "zona": "PA1",
       "poligono": [
@@ -246,6 +286,14 @@
       "centro": {
         "lon": -70.487393,
         "lat": -33.363934
+      },
+      "ubicacion_ilustrativa": true,
+      "origen_local": {
+        "lon": -70.4874306,
+        "lat": -33.3646242,
+        "rotacion_grados": 2.75,
+        "calle": "Camino a Farellones",
+        "nota": "Ubicación ilustrativa: el lote es ficticio y no corresponde a un predio. Se dibuja con su frente sobre «Camino a Farellones» (way/97460989), dentro de la zona ZHP-3.1; 0 m² de edificios mapeados quedan bajo el lote. (0, 0) del lote en este punto; eje x del lote girado 2,8° (antihorario) respecto del este."
       },
       "zona": "ZHP-3.1",
       "poligono": [
@@ -351,6 +399,12 @@
         "lon": -70.494804,
         "lat": -33.364658
       },
+      "origen_local": {
+        "lon": -70.4951435,
+        "lat": -33.3649755,
+        "rotacion_grados": 0.0,
+        "nota": "Punto geográfico del (0, 0) de «poligono». Recuperado ajustando la vía OSM 1002132157 al polígono (error máximo 0,4 cm). Marco: plano tangente local WGS84, x al este, y al norte, en metros."
+      },
       "zona": "ZM-6a",
       "poligono": [
         [
@@ -412,6 +466,12 @@
       "centro": {
         "lon": -72.993643,
         "lat": -41.314027
+      },
+      "origen_local": {
+        "lon": -72.994017,
+        "lat": -41.3141461,
+        "rotacion_grados": 0.0,
+        "nota": "Punto geográfico del (0, 0) de «poligono». Recuperado ajustando la vía OSM 962714264 al polígono (error máximo 0,6 cm). Marco: plano tangente local WGS84, x al este, y al norte, en metros."
       },
       "zona": "ZH4",
       "poligono": [
@@ -494,6 +554,12 @@
         "lon": -72.98285,
         "lat": -41.315275
       },
+      "origen_local": {
+        "lon": -72.9830372,
+        "lat": -41.3154318,
+        "rotacion_grados": 0.0,
+        "nota": "Punto geográfico del (0, 0) de «poligono». Recuperado ajustando la vía OSM 566722835 al polígono (error máximo 0,6 cm). Marco: plano tangente local WGS84, x al este, y al norte, en metros."
+      },
       "zona": "ZC",
       "poligono": [
         [
@@ -555,6 +621,14 @@
         "lon": -72.963531,
         "lat": -38.744616
       },
+      "ubicacion_ilustrativa": true,
+      "origen_local": {
+        "lon": -72.9640546,
+        "lat": -38.7443319,
+        "rotacion_grados": -84.24,
+        "calle": "Cerro Malalcahuello",
+        "nota": "Ubicación ilustrativa: el lote es ficticio y no corresponde a un predio. Se dibuja con su frente sobre «Cerro Malalcahuello» (way/150128814), dentro de la zona ZH3; 0 m² de edificios mapeados quedan bajo el lote. (0, 0) del lote en este punto; eje x del lote girado -84,2° (antihorario) respecto del este."
+      },
       "zona": "ZH3",
       "poligono": [
         [
@@ -604,6 +678,12 @@
       "centro": {
         "lon": -72.964725,
         "lat": -38.741922
+      },
+      "origen_local": {
+        "lon": -72.965776,
+        "lat": -38.7424847,
+        "rotacion_grados": 0.0,
+        "nota": "Punto geográfico del (0, 0) de «poligono». Recuperado ajustando la vía OSM 1265679448 al polígono (error máximo 0,7 cm). Marco: plano tangente local WGS84, x al este, y al norte, en metros."
       },
       "zona": "ZH3",
       "poligono": [

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import threading
 from collections.abc import Iterable, Mapping
+from datetime import datetime, timezone
 from types import MappingProxyType
 from typing import Any, Literal, Protocol
 
@@ -38,15 +39,20 @@ class Repositorio(Protocol):
 
     def sinonimos_aprendidos(self) -> Mapping[str, str]: ...
 
-    def guardar_sinonimo(self, texto: str, codigo: str) -> None: ...
+    def guardar_sinonimo(self, texto: str, codigo: str, autor: str | None = None) -> None: ...
+
+    def sinonimos_detalle(self) -> tuple[Mapping[str, Any], ...]:
+        """Los sinónimos aprendidos con quién y cuándo: `texto_normalizado`, `codigo`,
+        `autor` (None si se aprendió antes de la auditoría) y `creado_en` (ISO)."""
+        ...
 
     def olvidar_sinonimos(self, textos: Iterable[str]) -> None:
         """Borra los sinónimos aprendidos de esos textos (los deja como en la semilla)."""
         ...
 
     def reiniciar(self, licitacion_id: str) -> None:
-        """Borra decisiones, adjudicación y cotizaciones subidas desde la web (los sinónimos
-        se olvidan aparte).
+        """Borra decisiones, adjudicación, cotizaciones subidas desde la web y el ciclo de las
+        consultas al oferente (enviadas y respuestas). Los sinónimos se olvidan aparte.
         No borra las consultas guardadas ni el gasto del modelo: repetir la demo no paga."""
         ...
 
@@ -85,6 +91,40 @@ class Repositorio(Protocol):
         """Guarda la cotización; reemplaza la del mismo oferente. True si reemplazó una."""
         ...
 
+    def licitaciones_creadas(self) -> tuple[Mapping[str, Any], ...]:
+        """Licitaciones creadas desde la web (`licitaciones_creadas`), en orden de creación."""
+        ...
+
+    def licitacion_creada(self, licitacion_id: str) -> Mapping[str, Any] | None: ...
+
+    def guardar_licitacion_creada(self, licitacion_id: str, datos: Mapping[str, Any]) -> None: ...
+
+    def borrar_licitacion_creada(self, licitacion_id: str) -> bool:
+        """Borra la licitación y todo su estado (decisiones, adjudicación, subidas, consultas
+        y corridas). False si no existía."""
+        ...
+
+    def registrar_evento(self, evento: Mapping[str, Any]) -> None:
+        """Suma un evento a la auditoría (ver `auditoria`). `reiniciar` nunca la borra."""
+        ...
+
+    def eventos(self, licitacion_id: str | None = None) -> tuple[Mapping[str, Any], ...]:
+        """Eventos en orden cronológico: los de esa licitación o, con None, todos."""
+        ...
+
+    def consultas_oferente(self, licitacion_id: str) -> tuple[Mapping[str, Any], ...]:
+        """Ciclo de cada consulta al oferente (borrador, envío, respuestas), en orden de creación."""
+        ...
+
+    def guardar_consulta_oferente(self, licitacion_id: str, hallazgo_id: str,
+                                  datos: Mapping[str, Any]) -> None:
+        """Crea o reemplaza el ciclo de la consulta de ese hallazgo (conserva su lugar)."""
+        ...
+
+
+def ahora_iso() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
 
 class RepositorioMemoria:
     """Implementación en memoria. Cada escritura reemplaza el diccionario (no lo muta)."""
@@ -94,11 +134,15 @@ class RepositorioMemoria:
         self._decisiones: dict[str, dict[str, EstadoHallazgo]] = {}
         self._adjudicaciones: dict[str, Adjudicacion] = {}
         self._sinonimos: dict[str, str] = {}
+        self._sinonimos_meta: dict[str, tuple[str | None, str]] = {}  # texto -> (autor, creado_en)
+        self._eventos: tuple[Mapping[str, Any], ...] = ()
         self._consultas: dict[tuple[str, str], Mapping[str, Any]] = {}
         self._respuestas_llm: dict[str, Mapping[str, Any]] = {}
         self._llamadas_llm: dict[str, int] = {}
         self._corridas: dict[str, tuple[Mapping[str, Any], ...]] = {}
         self._subidas: dict[str, dict[str, Mapping[str, Any]]] = {}
+        self._creadas: dict[str, Mapping[str, Any]] = {}
+        self._consultas_oferente: dict[str, dict[str, Mapping[str, Any]]] = {}
 
     def decisiones(self, licitacion_id: str) -> Mapping[str, EstadoHallazgo]:
         return dict(self._decisiones.get(licitacion_id, {}))
@@ -126,15 +170,28 @@ class RepositorioMemoria:
             self._adjudicaciones = {k: v for k, v in self._adjudicaciones.items()
                                     if k != licitacion_id}
             self._subidas = {k: v for k, v in self._subidas.items() if k != licitacion_id}
+            self._consultas_oferente = {k: v for k, v in self._consultas_oferente.items()
+                                        if k != licitacion_id}
 
-    def guardar_sinonimo(self, texto: str, codigo: str) -> None:
+    def guardar_sinonimo(self, texto: str, codigo: str, autor: str | None = None) -> None:
+        clave = normalizar_texto(texto)
         with self._candado:
-            self._sinonimos = {**self._sinonimos, normalizar_texto(texto): codigo}
+            self._sinonimos = {**self._sinonimos, clave: codigo}
+            self._sinonimos_meta = {**self._sinonimos_meta, clave: (autor, ahora_iso())}
+
+    def sinonimos_detalle(self) -> tuple[Mapping[str, Any], ...]:
+        sinonimos, meta = self._sinonimos, self._sinonimos_meta
+        return tuple(MappingProxyType({"texto_normalizado": t, "codigo": c,
+                                       "autor": meta.get(t, (None, ""))[0],
+                                       "creado_en": meta.get(t, (None, ""))[1]})
+                     for t, c in sinonimos.items())
 
     def olvidar_sinonimos(self, textos: Iterable[str]) -> None:
         claves = {normalizar_texto(t) for t in textos}
         with self._candado:
             self._sinonimos = {k: v for k, v in self._sinonimos.items() if k not in claves}
+            self._sinonimos_meta = {k: v for k, v in self._sinonimos_meta.items()
+                                    if k not in claves}
 
     def consulta_guardada(self, licitacion_id: str, hallazgo_id: str) -> Mapping[str, Any] | None:
         return self._consultas.get((licitacion_id, hallazgo_id))
@@ -186,3 +243,42 @@ class RepositorioMemoria:
             self._subidas = {**self._subidas,
                              licitacion_id: {**previas, clave_oferente: nueva}}
             return clave_oferente in previas
+
+    def licitaciones_creadas(self) -> tuple[Mapping[str, Any], ...]:
+        return tuple(self._creadas.values())
+
+    def licitacion_creada(self, licitacion_id: str) -> Mapping[str, Any] | None:
+        return self._creadas.get(licitacion_id)
+
+    def guardar_licitacion_creada(self, licitacion_id: str, datos: Mapping[str, Any]) -> None:
+        with self._candado:
+            self._creadas = {**self._creadas, licitacion_id: MappingProxyType(dict(datos))}
+
+    def borrar_licitacion_creada(self, licitacion_id: str) -> bool:
+        if licitacion_id not in self._creadas:
+            return False
+        self.reiniciar(licitacion_id)
+        with self._candado:
+            self._creadas = {k: v for k, v in self._creadas.items() if k != licitacion_id}
+            self._consultas = {k: v for k, v in self._consultas.items() if k[0] != licitacion_id}
+            self._corridas = {k: v for k, v in self._corridas.items() if k != licitacion_id}
+        return True
+
+    def registrar_evento(self, evento: Mapping[str, Any]) -> None:
+        with self._candado:
+            self._eventos = (*self._eventos, MappingProxyType(dict(evento)))
+
+    def eventos(self, licitacion_id: str | None = None) -> tuple[Mapping[str, Any], ...]:
+        return tuple(e for e in self._eventos
+                     if licitacion_id is None or e.get("licitacion_id") == licitacion_id)
+
+    def consultas_oferente(self, licitacion_id: str) -> tuple[Mapping[str, Any], ...]:
+        return tuple(self._consultas_oferente.get(licitacion_id, {}).values())
+
+    def guardar_consulta_oferente(self, licitacion_id: str, hallazgo_id: str,
+                                  datos: Mapping[str, Any]) -> None:
+        with self._candado:
+            previas = self._consultas_oferente.get(licitacion_id, {})
+            self._consultas_oferente = {
+                **self._consultas_oferente,
+                licitacion_id: {**previas, hallazgo_id: MappingProxyType(dict(datos))}}

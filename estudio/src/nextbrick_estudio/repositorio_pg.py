@@ -13,6 +13,7 @@ import logging
 import threading
 from collections.abc import Iterable, Iterator, Mapping
 from contextlib import contextmanager
+from datetime import datetime, timezone
 from types import MappingProxyType
 from typing import Any, get_args
 
@@ -98,7 +99,47 @@ ESQUEMA = (
         PRIMARY KEY (licitacion_id, clave_oferente)
     )
     """,
+    """
+    CREATE TABLE IF NOT EXISTS estudio_licitaciones_creadas (
+        licitacion_id text        PRIMARY KEY,
+        datos         jsonb       NOT NULL,
+        creado_en     timestamptz NOT NULL DEFAULT now()
+    )
+    """,
+
+    "ALTER TABLE estudio_sinonimos ADD COLUMN IF NOT EXISTS autor text",
+    """
+    CREATE TABLE IF NOT EXISTS estudio_auditoria (
+        id            bigserial   PRIMARY KEY,
+        fecha         timestamptz NOT NULL DEFAULT now(),
+        licitacion_id text,
+        accion        text        NOT NULL,
+        objetivo      text,
+        antes         jsonb,
+        despues       jsonb,
+        autor         text        NOT NULL
+    )
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS estudio_auditoria_licitacion
+        ON estudio_auditoria (licitacion_id, id)
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS estudio_consultas_oferente (
+        licitacion_id  text        NOT NULL,
+        hallazgo_id    text        NOT NULL,
+        datos          jsonb       NOT NULL,
+        creado_en      timestamptz NOT NULL DEFAULT now(),
+        actualizado_en timestamptz NOT NULL DEFAULT now(),
+        PRIMARY KEY (licitacion_id, hallazgo_id)
+    )
+    """,
 )
+
+# Al borrar una licitación creada se borra todo lo que cuelga de ella.
+TABLAS_DE_LICITACION = ("estudio_decisiones", "estudio_adjudicaciones",
+                        "estudio_cotizaciones_subidas", "estudio_consultas", "estudio_corridas",
+                        "estudio_consultas_oferente")
 
 
 class ErrorPersistencia(RuntimeError):
@@ -116,6 +157,12 @@ def _no_vacio(nombre: str, valor: str) -> str:
     if not isinstance(valor, str) or not valor.strip():
         raise ValueError(f"{nombre} no puede estar vacío")
     return valor
+
+
+def _iso(fecha: datetime | None) -> str:
+    if fecha is None:
+        return ""
+    return fecha.astimezone(timezone.utc).isoformat(timespec="seconds")
 
 
 class RepositorioPostgres:
@@ -239,6 +286,8 @@ class RepositorioPostgres:
                              (licitacion_id,))
             conexion.execute("DELETE FROM estudio_cotizaciones_subidas WHERE licitacion_id = %s",
                              (licitacion_id,))
+            conexion.execute("DELETE FROM estudio_consultas_oferente WHERE licitacion_id = %s",
+                             (licitacion_id,))
 
     # --- sinónimos -------------------------------------------------------
 
@@ -249,19 +298,29 @@ class RepositorioPostgres:
             ).fetchall()
         return MappingProxyType({texto: codigo for texto, codigo in filas})
 
-    def guardar_sinonimo(self, texto: str, codigo: str) -> None:
+    def guardar_sinonimo(self, texto: str, codigo: str, autor: str | None = None) -> None:
         clave = normalizar_texto(_no_vacio("texto", texto))
         _no_vacio("texto normalizado", clave)
         _no_vacio("codigo", codigo)
         with self._conexion() as conexion:
             conexion.execute(
                 """
-                INSERT INTO estudio_sinonimos (texto_normalizado, codigo)
-                VALUES (%s, %s)
-                ON CONFLICT (texto_normalizado) DO UPDATE SET codigo = EXCLUDED.codigo
+                INSERT INTO estudio_sinonimos (texto_normalizado, codigo, autor)
+                VALUES (%s, %s, %s)
+                ON CONFLICT (texto_normalizado) DO UPDATE
+                    SET codigo = EXCLUDED.codigo, autor = EXCLUDED.autor, creado_en = now()
                 """,
-                (clave, codigo),
+                (clave, codigo, autor),
             )
+
+    def sinonimos_detalle(self) -> tuple[Mapping[str, Any], ...]:
+        with self._conexion() as conexion:
+            filas = conexion.execute(
+                "SELECT texto_normalizado, codigo, autor, creado_en FROM estudio_sinonimos "
+                "ORDER BY creado_en, texto_normalizado"
+            ).fetchall()
+        return tuple(MappingProxyType({"texto_normalizado": t, "codigo": c, "autor": a,
+                                       "creado_en": _iso(f)}) for t, c, a, f in filas)
 
     def olvidar_sinonimos(self, textos: Iterable[str]) -> None:
         claves = sorted({normalizar_texto(t) for t in textos if t and t.strip()})
@@ -386,3 +445,97 @@ class RepositorioPostgres:
                 (licitacion_id, clave_oferente, Jsonb(dict(cotizacion))),
             ).fetchone()
         return bool(fila and fila[0])
+
+    # --- licitaciones creadas desde la web ------------------------------------
+
+    def licitaciones_creadas(self) -> tuple[Mapping[str, Any], ...]:
+        with self._conexion() as conexion:
+            filas = conexion.execute(
+                "SELECT datos FROM estudio_licitaciones_creadas "
+                "ORDER BY creado_en, licitacion_id").fetchall()
+        return tuple(MappingProxyType(fila[0]) for fila in filas)
+
+    def licitacion_creada(self, licitacion_id: str) -> Mapping[str, Any] | None:
+        with self._conexion() as conexion:
+            fila = conexion.execute(
+                "SELECT datos FROM estudio_licitaciones_creadas WHERE licitacion_id = %s",
+                (licitacion_id,)).fetchone()
+        return MappingProxyType(fila[0]) if fila else None
+
+    def guardar_licitacion_creada(self, licitacion_id: str, datos: Mapping[str, Any]) -> None:
+        _no_vacio("licitacion_id", licitacion_id)
+        with self._conexion() as conexion:
+            conexion.execute(
+                """
+                INSERT INTO estudio_licitaciones_creadas (licitacion_id, datos) VALUES (%s, %s)
+                ON CONFLICT (licitacion_id) DO UPDATE SET datos = EXCLUDED.datos
+                """,
+                (licitacion_id, Jsonb(dict(datos))))
+
+    def borrar_licitacion_creada(self, licitacion_id: str) -> bool:
+        _no_vacio("licitacion_id", licitacion_id)
+        with self._conexion() as conexion, conexion.transaction():
+            fila = conexion.execute(
+                "DELETE FROM estudio_licitaciones_creadas WHERE licitacion_id = %s "
+                "RETURNING licitacion_id", (licitacion_id,)).fetchone()
+            if fila is None:
+                return False
+            for tabla in TABLAS_DE_LICITACION:  # nombres fijos de este módulo, no del usuario
+                conexion.execute(f"DELETE FROM {tabla} WHERE licitacion_id = %s",
+                                 (licitacion_id,))
+        return True
+
+    # --- auditoría ------------------------------------------------------------
+
+    def registrar_evento(self, evento: Mapping[str, Any]) -> None:
+        _no_vacio("accion", evento.get("accion", ""))
+        _no_vacio("autor", evento.get("autor", ""))
+        with self._conexion() as conexion:
+            conexion.execute(
+                """
+                INSERT INTO estudio_auditoria
+                    (fecha, licitacion_id, accion, objetivo, antes, despues, autor)
+                VALUES (COALESCE(%s::timestamptz, now()), %s, %s, %s, %s, %s, %s)
+                """,
+                (evento.get("fecha"), evento.get("licitacion_id"), evento["accion"],
+                 evento.get("objetivo"), Jsonb(evento.get("antes")),
+                 Jsonb(evento.get("despues")), evento["autor"]),
+            )
+
+    def eventos(self, licitacion_id: str | None = None) -> tuple[Mapping[str, Any], ...]:
+        consulta = ("SELECT fecha, licitacion_id, accion, objetivo, antes, despues, autor "
+                    "FROM estudio_auditoria")
+        with self._conexion() as conexion:
+            if licitacion_id is None:
+                filas = conexion.execute(consulta + " ORDER BY id").fetchall()
+            else:
+                filas = conexion.execute(consulta + " WHERE licitacion_id = %s ORDER BY id",
+                                         (licitacion_id,)).fetchall()
+        claves = ("fecha", "licitacion_id", "accion", "objetivo", "antes", "despues", "autor")
+        return tuple(MappingProxyType({**dict(zip(claves, fila)), "fecha": _iso(fila[0])})
+                     for fila in filas)
+
+    # --- ciclo de la consulta al oferente --------------------------------------
+
+    def consultas_oferente(self, licitacion_id: str) -> tuple[Mapping[str, Any], ...]:
+        with self._conexion() as conexion:
+            filas = conexion.execute(
+                "SELECT datos FROM estudio_consultas_oferente WHERE licitacion_id = %s "
+                "ORDER BY creado_en, hallazgo_id", (licitacion_id,),
+            ).fetchall()
+        return tuple(MappingProxyType(fila[0]) for fila in filas)
+
+    def guardar_consulta_oferente(self, licitacion_id: str, hallazgo_id: str,
+                                  datos: Mapping[str, Any]) -> None:
+        _no_vacio("licitacion_id", licitacion_id)
+        _no_vacio("hallazgo_id", hallazgo_id)
+        with self._conexion() as conexion:
+            conexion.execute(
+                """
+                INSERT INTO estudio_consultas_oferente (licitacion_id, hallazgo_id, datos)
+                VALUES (%s, %s, %s)
+                ON CONFLICT (licitacion_id, hallazgo_id)
+                DO UPDATE SET datos = EXCLUDED.datos, actualizado_en = now()
+                """,
+                (licitacion_id, hallazgo_id, Jsonb(dict(datos))),
+            )

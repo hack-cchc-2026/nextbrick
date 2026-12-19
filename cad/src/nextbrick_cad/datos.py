@@ -341,6 +341,63 @@ def lote_desde_dict(d: dict[str, Any], donde: str = "lote") -> Lote:
     )
 
 
+# --------------------------------------------------------------------------- Contexto (OSM, solo dibujo)
+
+
+def contexto_desde_dict(d: Any, donde: str = "contexto", lote_id: str | None = None):
+    """`data/contexto/<lote>.json` → `Contexto` (geometrías en metros del lote). Ver ESQUEMAS.md."""
+    from .contexto import AreaCtx, CalleCtx, Contexto, EdificioCtx
+
+    d = _dict(d, donde)
+    if _req(d, "type", donde) != "FeatureCollection":  # type: ignore[arg-type]
+        raise ErrorDatos(f"{donde}: se esperaba una FeatureCollection")
+    lid = _txt(_req(d, "lote", donde), f"{donde}.lote", opcional=False)  # type: ignore[arg-type]
+    if lote_id is not None and lid != lote_id:
+        raise ErrorDatos(f"{donde}.lote: dice {lid!r} y el archivo es de {lote_id!r}")
+    origen = _dict(_req(d, "origen", donde), f"{donde}.origen")  # type: ignore[arg-type]
+    for k in ("lon", "lat"):
+        _num(_req(origen, k, f"{donde}.origen"), f"{donde}.origen.{k}", opcional=False)  # type: ignore[arg-type]
+    _num(origen.get("rotacion_grados"), f"{donde}.origen.rotacion_grados")  # type: ignore[union-attr]
+    calles, edificios, agua, verde = [], [], [], []
+    for k, f in enumerate(_lista(_req(d, "features", donde), f"{donde}.features")):  # type: ignore[arg-type]
+        w = f"{donde}.features[{k}]"
+        f = _dict(f, w)
+        p = _dict(_req(f, "properties", w), f"{w}.properties")  # type: ignore[arg-type]
+        try:
+            g = shape(_dict(_req(f, "geometry", w), f"{w}.geometry"))  # type: ignore[arg-type]
+        except (ValueError, TypeError, AttributeError) as e:
+            raise ErrorDatos(f"{w}.geometry: geometría que no se puede leer ({e})") from e
+        if g.is_empty:
+            continue
+        tipo = _txt(_req(p, "tipo", f"{w}.properties"), f"{w}.properties.tipo", opcional=False)  # type: ignore[arg-type]
+        nombre = _txt(p.get("nombre"), f"{w}.properties.nombre")  # type: ignore[union-attr]
+        osm = _txt(p.get("osm"), f"{w}.properties.osm")  # type: ignore[union-attr]
+        if tipo == "calle":
+            calles.append(CalleCtx(g, nombre, _txt(p.get("highway"), f"{w}.properties.highway") or "road",  # type: ignore[union-attr]
+                                   _num(_req(p, "ancho_m", f"{w}.properties"), f"{w}.properties.ancho_m", opcional=False),  # type: ignore[arg-type]
+                                   bool(_bool(p.get("ancho_supuesto"), f"{w}.properties.ancho_supuesto")), osm))  # type: ignore[union-attr]
+        elif tipo == "edificio":
+            edificios.append(EdificioCtx(
+                g, _num(_req(p, "altura_m", f"{w}.properties"), f"{w}.properties.altura_m", opcional=False),  # type: ignore[arg-type]
+                bool(_bool(p.get("altura_supuesta"), f"{w}.properties.altura_supuesta")),  # type: ignore[union-attr]
+                _ent(p.get("niveles"), f"{w}.properties.niveles"), nombre, osm))  # type: ignore[union-attr]
+        elif tipo in ("agua", "verde"):
+            (agua if tipo == "agua" else verde).append(
+                AreaCtx(g, tipo, _txt(p.get("clase"), f"{w}.properties.clase"), nombre, osm))  # type: ignore[union-attr]
+        else:
+            raise ErrorDatos(f"{w}.properties.tipo: tipo desconocido {tipo!r} (calle, edificio, agua o verde)")
+    fuente = _dict(d.get("fuente"), f"{donde}.fuente", opcional=True) or {}
+    return Contexto(
+        lote_id=lid, calles=tuple(calles), edificios=tuple(edificios), agua=tuple(agua), verde=tuple(verde),  # type: ignore[arg-type]
+        ubicacion_ilustrativa=bool(_bool(d.get("ubicacion_ilustrativa"), f"{donde}.ubicacion_ilustrativa")),
+        origen={"lon": origen["lon"], "lat": origen["lat"], "rotacion_grados": origen.get("rotacion_grados") or 0.0},  # type: ignore[index,union-attr]
+        descargado=_txt(d.get("descargado"), f"{donde}.descargado"),
+        fuente={"texto": fuente.get("texto"), "url": fuente.get("url")},
+        licencia=_txt(d.get("licencia"), f"{donde}.licencia") or "© colaboradores de OpenStreetMap (ODbL)",
+        notas=tuple(_lista_txt(d.get("notas"), f"{donde}.notas") or []),
+    )
+
+
 # --------------------------------------------------------------------------- Zona
 
 
@@ -925,6 +982,22 @@ class Datos:
             return self._lotes[lote_id]
         except KeyError:
             raise KeyError(f"No existe el lote {lote_id!r}. Disponibles: {sorted(self._lotes)}") from None
+
+    # -- Contexto geográfico (OSM): solo para dibujar
+    @cached_property
+    def _contextos(self) -> dict[str, Any]:
+        return {}
+
+    def contexto_de(self, lote_id: str):
+        """Entorno del lote (calles, edificios, agua, verde de OpenStreetMap) en metros del lote, o None si
+        no hay `contexto/<lote_id>.json`. Solo para dibujar: ningún chequeo lo usa. Ver `contexto.Contexto`."""
+        if not isinstance(lote_id, str) or not re.fullmatch(r"[\w.-]+", lote_id) or lote_id.startswith("."):
+            return None  # un id raro no es un nombre de archivo
+        if lote_id not in self._contextos:
+            ruta = self.raiz / "contexto" / f"{lote_id}.json"
+            d = _leer_json(ruta)
+            self._contextos[lote_id] = None if d is None else contexto_desde_dict(d, self._rel(ruta), lote_id)
+        return self._contextos[lote_id]
 
     # -- Zonas
     @cached_property

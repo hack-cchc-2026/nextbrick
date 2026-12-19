@@ -36,6 +36,7 @@ const S = {
   corrida: null,     // última corrida del agente (GET /agente); null si no hay: todo queda con lo fijo
   subir: null,       // la cotización que se está sumando: {volver, oferente, archivo, estado: elige | enviando | listo,
                      //   error: {campo, texto}, frase, reloj, y al terminar r, pend, primero}; null fuera de esa escena
+  licitaciones: null, // GET /licitaciones: con más de una, la cabecera deja elegir
   temp: null, timers: []
 };
 
@@ -118,7 +119,7 @@ function hiceHTML(c) {
 function barra() {
   const obra = S.lic ? [S.lic.nombre, S.lic.obra].filter(Boolean) : [];
   if (api.MOCK) obra.push('datos de ejemplo');
-  $('obra').textContent = obra.join(' · ');
+  if (!eligeLicitacion()) $('obra').textContent = obra.join(' · ');
   const t = pendientes().length;
   $('prog').textContent = !S.listo ? 'La cuadrilla está trabajando'
     : S.adj ? `Adjudicada a ${S.adj}`
@@ -128,6 +129,11 @@ function barra() {
   $('sumar').hidden = !S.listo || !!S.adj;
   $('sumar').disabled = $('rep').disabled = subiendo();
 }
+
+/* Con más de una licitación (y la de la URL entre ellas), el nombre de la cabecera es un selector. */
+const eligeLicitacion = () => S.licitaciones?.length > 1 && S.licitaciones.some(l => l.id === ID);
+const licitacionesHTML = ls => selector({ id: 'licSel', etiqueta: 'Licitación', oculta: true, accion: 'licitacion', valor: ID,
+  opciones: ls.map(l => ({ valor: l.id, texto: [l.nombre, l.obra].filter(Boolean).join(' · ') })) });
 
 function actual() {
   if (S.vista === 'subir') return 'uni';
@@ -255,7 +261,7 @@ async function escenaDell(pantalla, nueva) {
       <span class="n">${esc(o.oferente)}<small>${esc(o.historial)}${o.posicion_por_precio !== o.posicion ? ` · era ${esc(o.posicion_por_precio)}.º por precio` : ''}</small></span>
       <span class="m">${o.ajustado !== o.ofertado ? `<s>${esc(clp(o.ofertado))}</s>` : ''}${esc(clp(o.ajustado))}</span>
       <span class="pt">${esc(o.puntaje)}</span></div>`).join('')}</div>
-    <div class="pesos">Pesos: ${esc(pesosTxt(r.pesos))}. Monto mostrado: ajustado por cantidad; tachado, el ofertado.</div>
+    <div class="pesos">Pesos: ${esc(pesosTxt(r.pesos))}. Monto mostrado: ajustado por cantidad; tachado, el ofertado.</div>${cuadroHTML(api.cuadro(ID, S.preset), S.preset)}
     ${S.adj
       ? `<div class="resp">Adjudicado a ${esc(S.adj)}, a tu nombre. ${esc(integrante('billi').nombre)} guarda los precios en UF de hoy y ${esc(integrante('archi').nombre)} registrará aumentos y atrasos al cierre.</div>
          <div class="acc"><button class="si" data-accion="cady">Ahora, ¿cabe en el lote? →</button></div>`
@@ -267,6 +273,10 @@ async function escenaDell(pantalla, nueva) {
   vivir();
   muelle();
 }
+
+/* El cuadro comparativo en Excel con el criterio a la vista: lo que se adjunta al adjudicar. Sin URL (modo ejemplo), nada. */
+const cuadroHTML = (url, preset) => url
+  ? `<div class="fu"><a href="${esc(url)}" download>Descargar el cuadro comparativo (Excel)</a>, con el criterio ${esc(presetTxt(preset))}, para adjuntar a la adjudicación.</div>` : '';
 
 /* Cady: una escritura por render. Devuelve el foco al control que lo tenía (lote, régimen, vista). */
 function pintarCady(dice, nueva) {
@@ -652,7 +662,16 @@ $('muelle').addEventListener('click', e => {
 $('rep').addEventListener('click', () => llegada({ reiniciar: true }));
 $('sumar').addEventListener('click', abrirSubida);
 
+/* Elegir otra licitación abre su enlace: ?licitacion= cambia (se conserva ?mock=1) y todo parte de cero. */
+$('obra').addEventListener('change', e => {
+  if (e.target.dataset.accion !== 'licitacion') return;
+  const u = new URL(location.href);
+  u.searchParams.set('licitacion', e.target.dataset.valor);
+  location.assign(u.href);
+});
+
 conectarSelectores(E);
+conectarSelectores($('obra'), document.documentElement);
 
 /* La corrida del agente no gasta (es la última guardada). Si no hay (404) o falla, todo queda con lo fijo.
    Si llega con una escena ya pintada, esa escena se vuelve a pintar para sumarla. */
@@ -666,6 +685,18 @@ async function cargarAgente() {
   if (S.listo && !['carga', 'cady', 'subir'].includes(S.vista)) ir(S.vista);
 }
 
+/* Si la lista falla o trae una sola, la cabecera queda con el texto de siempre. */
+async function cargarLicitaciones() {
+  try {
+    S.licitaciones = await api.licitaciones();
+  } catch (e) {
+    console.warn('Sin la lista de licitaciones:', e);
+    return;
+  }
+  if (eligeLicitacion()) $('obra').innerHTML = licitacionesHTML(S.licitaciones);
+}
+
 cargarAgente();
+cargarLicitaciones();
 llegada();
 monos.preparar().then(ok => { if (ok) { vivir(); muelle(); } });

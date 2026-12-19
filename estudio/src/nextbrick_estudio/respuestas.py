@@ -88,6 +88,14 @@ def hallazgo_ficha(f: FichaProveedor, id_: str, estado: str) -> Json:
     }
 
 
+def resumen_licitacion(r: Resultado, adjudicacion: Adjudicacion | None) -> Json:
+    """Fila del listado `GET /licitaciones`."""
+    l = r.licitacion
+    return {"id": l.id, "nombre": l.nombre, "obra": l.obra, "region": l.region,
+            "comuna": l.comuna, "ficticio": l.ficticio, "n_cotizaciones": len(r.cotizaciones),
+            "adjudicada": adjudicacion is not None}
+
+
 def licitacion(r: Resultado, adjudicacion: Adjudicacion | None) -> Json:
     l = r.licitacion
     return {

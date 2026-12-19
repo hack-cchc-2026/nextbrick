@@ -42,6 +42,7 @@ const UNIDADES = {
 const unidades = (u, n) => (UNIDADES[u] ? UNIDADES[u][n === 1 ? 0 : 1] : u);
 const unaUnidad = u => (UNIDADES[u] ? UNIDADES[u][0] : u);
 const porUnidad = u => (UNIDADES[u] ? UNIDADES[u][2] : `por ${u}`);
+const unos = u => (UNIDADES[u]?.[2].startsWith('la ') ? 'unas' : 'unos');   // «unas 2 unidades», «unos 120 metros»
 
 const PALABRAS = ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'];
 const palabra = n => PALABRAS[n] ?? String(n);
@@ -56,8 +57,8 @@ const aprox = v => num(v >= 1000 ? Math.round(v / 100) * 100 : v >= 100 ? Math.r
 
 const esCantidad = h => h && (h.tipo === 'cantidad_baja' || h.tipo === 'cantidad_alta');
 const sube = h => h.tipo === 'cantidad_alta' || (h.tipo !== 'cantidad_baja' && (h.delta_pct ?? h.valor - h.referencia) > 0);
-/* «en 2 de sus 3 contratos contigo» / «en su único contrato contigo» */
-const deSus = (k, n) => n === 1 ? 'en su único contrato contigo' : `en ${k} de sus ${n} contratos contigo`;
+/* «en 2 de sus 3 contratos contigo» / «en sus 2 contratos contigo» / «en su único contrato contigo» */
+const deSus = (k, n) => n === 1 ? 'en su único contrato contigo' : k === n ? `en sus ${n} contratos contigo` : `en ${k} de sus ${n} contratos contigo`;
 
 /* Cada tipo: cómo se titula, se explica y qué botones lleva. */
 const TIPOS = {
@@ -115,7 +116,7 @@ const TIPOS = {
       : ' Si queda fuera, se paga después como aumento de obra.';
     return {
       titular: `${corto(h)} no cotizó ${conArticulo(h)}`,
-      detalle: `Los demás cotizan unos ${aprox(h.referencia)} ${unidades(h.unidad, h.referencia)}.${dif}`
+      detalle: `Los demás cotizan ${unos(h.unidad)} ${aprox(h.referencia)} ${unidades(h.unidad, h.referencia)}.${dif}`
     };
   },
 
@@ -206,10 +207,10 @@ export function resumen(ranking, hallazgos) {
   const ficha = hallazgos.find(h => h.tipo === 'ficha_proveedor' && h.oferente === b.oferente && h.estado !== 'descartada');
   const aum = ficha ? (ficha.contratos || []).filter(c => c.aumento_pct > 0).length : 0;
   if (aum) {
-    const n = ficha.contratos.length;
+    const n = ficha.contratos.length, en = aum === n ? `sus ${n}` : `${aum} de ${n}`;
     s += ajuste
-      ? `, y ${archi} recuerda que ya cobró esa diferencia como aumento de obra en ${aum} de ${n} contratos`
-      : `. ${archi} recuerda que ya cobró aumentos de obra en ${aum} de ${n} contratos`;
+      ? `, y ${archi} recuerda que ya cobró esa diferencia como aumento de obra en ${en} contratos`
+      : `. ${archi} recuerda que ya cobró aumentos de obra en ${en} contratos`;
   }
   return s + '.';
 }

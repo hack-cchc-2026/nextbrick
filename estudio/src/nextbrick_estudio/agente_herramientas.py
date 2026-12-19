@@ -12,7 +12,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
-from nextbrick_estudio import precios_publicos
+from nextbrick_estudio import precios_publicos, respuesta_oferente
 from nextbrick_estudio.consultas import RedactorLLM, SinConsulta
 from nextbrick_estudio.historicos import precio_uf
 from nextbrick_estudio.servicio import NoEncontrado, Servicio
@@ -27,6 +27,7 @@ PERSONAJE_DE_TIPO = {
 PERSONAJE_FIJO = {
     "listar_cotizaciones": "uni", "leer_cotizacion": "uni", "comparar_con_oferentes": "compi",
     "precio_historico": "billi", "ficha_proveedor": "archi", "ranking": "dell", "terminar": "dell",
+    "consultas_registradas": "dell",
 }
 PROHIBIDAS = ("confirmar", "descartar", "adjudicar", "decidir", "aprobar", "enviar")
 MAX_FUENTES = 3
@@ -67,6 +68,9 @@ ESPECIFICACIONES: tuple[Json, ...] = (
           "aumentos y atrasos, certificados.", {**LIC, **OF}),
     _spec("redactar_consulta", "Borrador de consulta al oferente por un hallazgo. No se envía: "
           "lo revisa la persona.", {**LIC, **HID}),
+    _spec("consultas_registradas", "Consultas al oferente ya registradas (borrador, enviada o "
+          "respondida) con el resumen de cada respuesta y las cifras que el oferente corrigió. "
+          "Solo lectura.", LIC),
     _spec("preguntar_a_la_persona", "Deja una pregunta pendiente para la persona sobre un "
           "hallazgo. No bloquea: sigue trabajando.",
           {**LIC, **HID, "pregunta": _texto("pregunta", "La pregunta, breve y concreta")}),
@@ -216,6 +220,19 @@ class Herramientas:
                 "generado_por": c["generado_por"], "enviado": False,
                 "nota": "Borrador: lo revisa y envía la persona"}
 
+    def _h_consultas_registradas(self, licitacion_id: str) -> Json:
+        self.servicio.resultado(licitacion_id)  # NoEncontrado si no existe
+        regs = respuesta_oferente.registros(self.servicio.repo, licitacion_id)
+        return {"licitacion": licitacion_id, "consultas": [
+            {"hallazgo_id": r["hallazgo_id"], "oferente": r["oferente"], "tipo": r["tipo"],
+             "estado": r["estado"], "respuestas": [
+                 {"recibida_en": x["recibida_en"], "resumen": x["resumen"],
+                  "propone_resuelto": x.get("propone_resuelto"), "correccion": x.get("correccion")}
+                 for x in r.get("respuestas") or []]}
+            for r in regs],
+            "nota": "Las cifras corregidas ya están aplicadas en hallazgos y ranking; el estado "
+                    "del hallazgo lo decide la persona"}
+
     def _h_preguntar_a_la_persona(self, licitacion_id: str, hallazgo_id: str,
                                   pregunta: str) -> Json:
         h = self._hallazgo(licitacion_id, hallazgo_id)
@@ -268,6 +285,9 @@ def resumir(nombre: str, resultado: Json) -> str:
                 "con aumento de obra")
     if nombre == "redactar_consulta":
         return f"Borrador ({r['generado_por']}): {r['asunto']}"
+    if nombre == "consultas_registradas":
+        respondidas = sum(1 for c in r["consultas"] if c["estado"] == "respondida")
+        return f"{len(r['consultas'])} consultas registradas, {respondidas} respondidas"
     if nombre == "preguntar_a_la_persona":
         return "Pregunta registrada para la persona"
     if nombre == "ranking":

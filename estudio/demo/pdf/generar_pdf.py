@@ -20,7 +20,7 @@ sys.path.insert(0, str(CARPETA.parent))
 
 from formatos import GG_PCT, IVA_PCT, UTILIDAD_PCT, Linea  # noqa: E402
 from generar import SEMILLA, lineas_de  # noqa: E402
-from partidas import OFERENTES  # noqa: E402
+import partidas  # noqa: E402
 
 CLAVE = "IS"
 SALIDA = CARPETA / "ppto-IS.pdf"
@@ -31,10 +31,10 @@ PIE = "Documento sintético para demo · Hack CChC 2026 · no corresponde a ning
 
 
 def lineas_instala_sur() -> list[Linea]:
-    """Repite el orden de `generar.escribir_cotizaciones` para obtener las mismas cifras."""
+    """Repite el orden de `generar.escribir_licitacion` para obtener las mismas cifras."""
     rng = random.Random(SEMILLA)
-    for oferente in OFERENTES:
-        lineas = lineas_de(oferente, rng)
+    for oferente in partidas.OFERENTES:
+        lineas = lineas_de(partidas, oferente, rng)
         if oferente["clave"] == CLAVE:
             return lineas
     raise ValueError(f"No existe el oferente {CLAVE} en la demo")

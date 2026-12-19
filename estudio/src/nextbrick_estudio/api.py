@@ -1,10 +1,16 @@
 """Router FastAPI del estudio (pasos 01–06). `api/index.py` lo monta en `/api/estudio`.
 
 Rutas (contrato en `web/js/api.js`):
+  GET  /licitaciones                           listado: las demo (`demo: true`) y las creadas
+  POST /licitaciones                           multipart: crea una licitación con su itemizado
+                                               (ver `licitaciones_creadas`; máx. 5/min/IP)
+  DELETE /licitaciones/{id}                    borra una licitación creada (las demo: 403)
   GET  /licitaciones/{id}                      licitación y estado de los pasos
   GET  /licitaciones/{id}/hallazgos            hallazgos de los pasos 03, 04 y 05
   POST /licitaciones/{id}/hallazgos/{hid}/consulta  borrador de consulta al oferente (no envía;
                                                se guarda; máx. 10 por minuto por IP -> 429)
+  POST /licitaciones/{id}/hallazgos/{hid}/consulta/enviada|respuesta  ciclo de la consulta
+  GET  /licitaciones/{id}/consultas            (ver `api_consultas`)
   POST /hallazgos/{id}/decision                {decision: confirmar|descartar}
   GET  /licitaciones/{id}/ranking?preset=      ranking del paso 06
   POST /licitaciones/{id}/adjudicacion         {oferente}: registra la decisión de la persona
@@ -18,9 +24,12 @@ Rutas (contrato en `web/js/api.js`):
   GET  /licitaciones/{id}/agente               última corrida del agente (404 si no hay)
   GET  /licitaciones/{id}/cuadro.xlsx?criterio=  cuadro comparativo en Excel (Resumen, Partidas,
                                                Hallazgos) para adjuntar a la adjudicación
+  GET  /licitaciones/{id}/informe.pdf?criterio=  informe de adjudicación en PDF para firmar
   GET  /licitaciones/{id}/contexto-cad         contrato con la extensión CAD (pasos 07–10)
   GET  /precios-publicos                       códigos NB con precios públicos MINVU/SERVIU
   GET  /precios-publicos/{codigo}              rango y fuentes públicas de un código (respaldo)
+  Auditoría y sinónimos: ver `api_auditoria`. Las acciones que escriben aceptan `autor`
+  opcional (en el cuerpo o en la cabecera `X-Autor`) y dejan un evento en la auditoría.
 """
 
 from __future__ import annotations
@@ -35,13 +44,17 @@ from typing import Any
 from fastapi import APIRouter, File, Form, HTTPException, Request, Response, UploadFile
 from pydantic import BaseModel
 
-from nextbrick_estudio import agente, exportar, gasto, precios_publicos, subida
+from nextbrick_estudio import (agente, api_consultas, auditoria, exportar, gasto, informe,
+                               licitaciones_creadas, precios_publicos, respuesta_oferente,
+                               sinonimos, subida)
 from nextbrick_estudio.agente import FabricaMotor
 from nextbrick_estudio.agente_modelo import crear_motor
+from nextbrick_estudio.api_auditoria import crear_router_auditoria
 from nextbrick_estudio.consultas import RedactorLLM, SinConsulta, crear_redactor
-from nextbrick_estudio.config import LICITACION_DEMO
+from nextbrick_estudio.config import LICITACIONES_DEMO
 from nextbrick_estudio.interprete import Interprete, crear_interprete
 from nextbrick_estudio.limite import LimitePorIP, ip_de
+from nextbrick_estudio.llm import ClienteLLM, crear_cliente
 from nextbrick_estudio.modelos import ValorUF
 from nextbrick_estudio.pipeline import cargar_recursos, procesar
 from nextbrick_estudio.ponderar import PresetDesconocido
@@ -58,15 +71,17 @@ MAX_CORRIDAS_POR_MINUTO = 3
 
 class CuerpoDecision(BaseModel):
     decision: Decision
+    autor: str | None = None
 
 
 class CuerpoAdjudicacion(BaseModel):
     oferente: str
+    autor: str | None = None
 
 
 def crear_servicio_demo(uf: ValorUF | None = None, interprete: Interprete | None = None,
                         repo: Repositorio | None = None) -> Servicio:
-    """Carga la memoria de la empresa y procesa la licitación demo.
+    """Carga la memoria de la empresa y procesa las licitaciones demo (`LICITACIONES_DEMO`).
 
     La demo se procesa con el diccionario semilla (no con los sinónimos aprendidos) para que
     su partida dudosa salga siempre, en cualquier instancia: lo aprendido queda en el
@@ -74,8 +89,8 @@ def crear_servicio_demo(uf: ValorUF | None = None, interprete: Interprete | None
     repo = repo or RepositorioMemoria()
     recursos = cargar_recursos()
     uf = uf or obtener_uf(recursos.config.uf)
-    resultado = procesar(LICITACION_DEMO, recursos, uf, interprete)
-    return Servicio(recursos, repo, {resultado.licitacion.id: resultado})
+    resultados = (procesar(carpeta, recursos, uf, interprete) for carpeta in LICITACIONES_DEMO)
+    return Servicio(recursos, repo, {r.licitacion.id: r for r in resultados})
 
 
 @lru_cache(maxsize=1)
@@ -146,6 +161,13 @@ def redactor_por_defecto() -> RedactorLLM | None:
 
 
 @lru_cache(maxsize=1)
+def llm_por_defecto() -> ClienteLLM | None:
+    """Resume las respuestas de los oferentes; sin clave, None (primeras líneas)."""
+    repositorio_por_defecto()
+    return crear_cliente(cargar_recursos().config.modelo, timeout=30.0)
+
+
+@lru_cache(maxsize=1)
 def interprete_por_defecto() -> Interprete | None:
     """El mismo intérprete de la demo (encabezados raros y códigos dudosos), o None sin clave.
     Se pide después de `obtener()`, que ya conectó el gasto del modelo al repositorio."""
@@ -168,11 +190,20 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
                  fabrica_motor: FabricaMotor = crear_motor,
                  limite_agente: LimitePorIP | None = None,
                  interprete: Callable[[], Interprete | None] = interprete_por_defecto,
-                 limite_subidas: LimitePorIP | None = None) -> APIRouter:
+                 limite_subidas: LimitePorIP | None = None,
+                 limite_creaciones: LimitePorIP | None = None,
+                 llm_respuestas: Callable[[], ClienteLLM | None] = llm_por_defecto,
+                 limite_respuestas: LimitePorIP | None = None) -> APIRouter:
     router = APIRouter(tags=["estudio"])
     limite_consultas = limite or LimitePorIP()
     limite_corridas = limite_agente or LimitePorIP(maximo=MAX_CORRIDAS_POR_MINUTO)
     limite_cotizaciones = limite_subidas or LimitePorIP(maximo=MAX_CORRIDAS_POR_MINUTO)
+
+    @router.get("/licitaciones")
+    def get_licitaciones() -> list[dict[str, Any]]:
+        return obtener().licitaciones()
+
+    licitaciones_creadas.registrar(router, obtener, limite_creaciones)
 
     @router.get("/licitaciones/{licitacion_id}")
     def get_licitacion(licitacion_id: str) -> dict[str, Any]:
@@ -195,16 +226,23 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
                 f"Demasiadas consultas desde tu conexión (máximo {limite_consultas.maximo} por "
                 "minuto). Espera un minuto y vuelve a intentarlo."))
         try:
-            return obtener().consulta(licitacion_id, hallazgo_id, redactor())
+            borrador = obtener().consulta(licitacion_id, hallazgo_id, redactor())
+            respuesta_oferente.registrar_borrador(obtener(), licitacion_id, borrador)
+            return borrador
         except NoEncontrado as e:
             raise _no_encontrado(e) from e
         except SinConsulta as e:
             raise HTTPException(status_code=422, detail=str(e)) from e
 
+    api_consultas.agregar_rutas(router, obtener, llm_respuestas,
+                                limite_respuestas or LimitePorIP())
+
     @router.post("/hallazgos/{hallazgo_id}/decision")
-    def post_decision(hallazgo_id: str, cuerpo: CuerpoDecision) -> dict[str, Any]:
+    def post_decision(hallazgo_id: str, cuerpo: CuerpoDecision,
+                      request: Request) -> dict[str, Any]:
         try:
-            return obtener().decidir(hallazgo_id, cuerpo.decision)
+            return auditoria.decidir(obtener(), hallazgo_id, cuerpo.decision,
+                                     auditoria.autor_de(request, cuerpo.autor))
         except NoEncontrado as e:
             raise _no_encontrado(e) from e
 
@@ -220,23 +258,28 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
                 f"Preset desconocido: {preset}. Usa uno de {', '.join(servicio.presets())}")) from e
 
     @router.post("/licitaciones/{licitacion_id}/adjudicacion")
-    def post_adjudicacion(licitacion_id: str, cuerpo: CuerpoAdjudicacion) -> dict[str, Any]:
+    def post_adjudicacion(licitacion_id: str, cuerpo: CuerpoAdjudicacion,
+                          request: Request) -> dict[str, Any]:
         try:
-            return obtener().adjudicar(licitacion_id, cuerpo.oferente)
+            return auditoria.adjudicar(obtener(), licitacion_id, cuerpo.oferente,
+                                       auditoria.autor_de(request, cuerpo.autor))
         except NoEncontrado as e:
             raise _no_encontrado(e) from e
 
     @router.post("/licitaciones/{licitacion_id}/reiniciar")
-    def post_reiniciar(licitacion_id: str) -> dict[str, Any]:
+    def post_reiniciar(licitacion_id: str, request: Request,
+                       cuerpo: auditoria.CuerpoAutor | None = None) -> dict[str, Any]:
+        autor = auditoria.autor_de(request, cuerpo.autor if cuerpo else None)
         try:
-            return obtener().reiniciar(licitacion_id)
+            return auditoria.reiniciar(obtener(), licitacion_id, autor)
         except NoEncontrado as e:
             raise _no_encontrado(e) from e
 
     @router.post("/licitaciones/{licitacion_id}/cotizaciones")
     def post_cotizacion(licitacion_id: str, request: Request,
                         archivo: UploadFile | None = File(None),
-                        oferente: str | None = Form(None)) -> dict[str, Any]:
+                        oferente: str | None = Form(None),
+                        autor: str | None = Form(None)) -> dict[str, Any]:
         servicio = obtener()
         try:
             base = servicio.resultado(licitacion_id)
@@ -257,8 +300,8 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
                 f"Demasiadas cotizaciones subidas desde tu conexión (máximo "
                 f"{limite_cotizaciones.maximo} por minuto). Espera un minuto."))
         try:
-            cot = subida.leer(base, nombre_oferente, nombre, contenido, servicio.recursos,
-                              interprete())
+            cot = subida.leer(base, nombre_oferente, nombre, contenido,
+                              sinonimos.recursos_con_aprendidos(servicio), interprete())
         except ArchivoIlegible as e:
             raise HTTPException(status_code=422, detail=str(e)) from e
         try:
@@ -270,21 +313,30 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
         hallazgos = [h for h in servicio.hallazgos(licitacion_id)
                      if h["oferente"] == cot.oferente]
         corrida = agente.correr_o_cache(servicio, licitacion_id, True, redactor, fabrica_motor)
-        return {"oferente": cot.oferente, "partidas_leidas": subida.partidas_leidas(cot),
-                "reemplazada": reemplazada, "avisos_lectura": list(cot.avisos_lectura),
-                "hallazgos_nuevos": hallazgos, "corrida_agente": corrida}
+        respuesta = {"oferente": cot.oferente, "partidas_leidas": subida.partidas_leidas(cot),
+                     "reemplazada": reemplazada, "avisos_lectura": list(cot.avisos_lectura),
+                     "hallazgos_nuevos": hallazgos, "corrida_agente": corrida}
+        quien = auditoria.autor_de(request, autor)
+        auditoria.subir_cotizacion(servicio, licitacion_id, respuesta, nombre, quien)
+        auditoria.correr_agente(servicio, licitacion_id, corrida, quien)
+        return respuesta
 
     @router.post("/licitaciones/{licitacion_id}/agente")
-    def post_agente(licitacion_id: str, request: Request, nueva: bool = False) -> dict[str, Any]:
+    def post_agente(licitacion_id: str, request: Request, nueva: bool = False,
+                    cuerpo: auditoria.CuerpoAutor | None = None) -> dict[str, Any]:
         if nueva and not limite_corridas.permitir(ip_de(request)):
             raise HTTPException(status_code=429, headers={"Retry-After": "60"}, detail=(
                 f"Demasiadas corridas del agente desde tu conexión (máximo "
                 f"{limite_corridas.maximo} por minuto). Espera un minuto."))
+        servicio = obtener()
         try:
-            return agente.correr_o_cache(obtener(), licitacion_id, nueva, redactor,
-                                         fabrica_motor)
+            corrida = agente.correr_o_cache(servicio, licitacion_id, nueva, redactor,
+                                            fabrica_motor)
         except NoEncontrado as e:
             raise _no_encontrado(e) from e
+        auditoria.correr_agente(servicio, licitacion_id, corrida,
+                                auditoria.autor_de(request, cuerpo.autor if cuerpo else None))
+        return corrida
 
     @router.get("/licitaciones/{licitacion_id}/agente")
     def get_agente(licitacion_id: str) -> dict[str, Any]:
@@ -312,6 +364,21 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
         return Response(content=contenido, media_type=exportar.MIME_XLSX,
                         headers={"Content-Disposition": f'attachment; filename="{nombre}"'})
 
+    @router.get("/licitaciones/{licitacion_id}/informe.pdf")
+    def get_informe_pdf(licitacion_id: str, criterio: str = "equilibrado") -> Response:
+        servicio = obtener()
+        try:
+            contenido = informe.informe_pdf(servicio, licitacion_id, criterio)
+        except NoEncontrado as e:
+            raise _no_encontrado(e) from e
+        except PresetDesconocido as e:
+            raise HTTPException(status_code=422, detail=(
+                f"Criterio desconocido: {criterio}. Usa uno de {', '.join(servicio.presets())}"
+            )) from e
+        nombre = informe.nombre_archivo(licitacion_id)
+        return Response(content=contenido, media_type=informe.MIME_PDF,
+                        headers={"Content-Disposition": f'attachment; filename="{nombre}"'})
+
     @router.get("/licitaciones/{licitacion_id}/contexto-cad")
     def get_contexto_cad(licitacion_id: str, preset: str = "equilibrado") -> dict[str, Any]:
         try:
@@ -332,6 +399,7 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
             raise HTTPException(status_code=404, detail=f"Sin precios públicos para {codigo}")
         return ref
 
+    router.include_router(crear_router_auditoria(obtener))
     return router
 
 

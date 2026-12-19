@@ -449,7 +449,7 @@
     "altura_max",
     "densidad"
    ],
-   "rasantes": "no mencionadas en el artículo: se calculan y quedan por_confirmar",
+   "rasantes": "rigen: el artículo solo deja fuera normas del plan regulador y la rasante es de la OGUC (art. 2.6.3). Se calculan igual que en la norma general; si la vivienda las pasa, el chequeo queda no_cumple, con la nota «criterio a confirmar con la DOM». Las partes adosadas al deslinde no levantan rasante (art. 2.6.2). Otra lectura: como el artículo fija distanciamientos propios «en toda la altura» y no menciona las rasantes, la DOM podría no exigirlas; con ella, varias casas angostas cabrían.",
    "condiciones": [
     {
      "id": "uso_residencial",

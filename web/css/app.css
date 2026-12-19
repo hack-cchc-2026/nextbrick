@@ -34,6 +34,8 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--tinta);outlin
 .lado button{border:0;background:none;text-decoration:underline;font-size:14px;color:var(--suave)}
 .como{font-size:14px;text-align:left;display:grid;gap:8px;max-width:300px;border-top:1.5px solid var(--tinta);padding-top:10px}
 .como[hidden]{display:none}
+/* Con el panel abierto la columna puede ser más alta que la pantalla: deja de estar fija y hace scroll con el texto. */
+.lado:has(.como:not([hidden])){position:static;height:auto;min-height:calc(100cqh - 28px)}
 .como b{display:block;font-weight:600}
 .como small{display:block;margin-top:4px;color:var(--suave)}
 /* Los personajes están parados: el respaldo plano respira y trota en el lugar, nunca flota ni salta. */
@@ -46,6 +48,8 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--tinta);outlin
 .dice>p+p,.dice>.te-pregunto{margin-top:12px}
 .fu{font-size:13.5px;color:var(--suave);margin-top:12px}
 .acc{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;align-items:center}
+/* Las acciones de la escena quedan siempre a la vista, pegadas sobre el muelle, aunque el texto sea largo. */
+.dice>.acc{position:sticky;bottom:-20px;z-index:2;padding:14px 0 20px;margin-bottom:-20px;background:linear-gradient(transparent,var(--bg) 14px)}
 .acc button{border:2px solid var(--tinta);border-radius:999px;padding:13px 26px;font-weight:600;font-size:17px;background:none;transition:transform .15s ease}
 .acc button.si{background:var(--tinta);color:var(--bg)}
 .acc button:hover:not(:disabled){transform:scale(1.04)}
@@ -55,7 +59,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--tinta);outlin
 
 /* evidencia */
 .ev{margin-top:18px;max-width:560px;font-size:14.5px;font-variant-numeric:tabular-nums}
-.ev-f{display:grid;grid-template-columns:120px 1fr auto;gap:12px;align-items:center;padding:3px 0}
+.ev-f{display:grid;grid-template-columns:132px 1fr auto;gap:12px;align-items:center;padding:3px 0}
 .ev-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ev-b i{display:block;height:12px;border-radius:999px;background:rgba(16,16,20,.22)}
 .ev-f.out{font-weight:600}
@@ -137,6 +141,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--tinta);outlin
 .f:first-child{border-bottom:2px solid var(--tinta)}
 .crit{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px;font-weight:600}
 .crit button{border:2px solid var(--tinta);border-radius:999px;padding:6px 16px;background:none;font-weight:600;font-size:15px}
+.crit button{white-space:nowrap}
 .crit button[aria-pressed=true]{background:var(--tinta);color:var(--bg)}
 .pesos{font-size:13px;color:var(--suave);margin-top:8px;max-width:70ch}
 
@@ -160,11 +165,14 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--tinta);outlin
 /* selector (js/selector.js): la píldora de los botones con el valor y un chevron; la lista, fija y por encima de todo */
 .sel{display:inline-flex;align-items:center;gap:8px;min-width:0;max-width:100%}
 .sel-e{flex:none}
-.crit .sel{max-width:min(100%,30rem)}
+.crit .sel{flex:1 1 100%}
 .sel-e.oculta{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .sel-b{display:inline-flex;align-items:center;gap:10px;min-width:0;max-width:100%;text-align:left}
 .acc .sel-b{padding:12px 18px 12px 20px;font-size:16px}
 .crit .sel-b{padding:6px 14px 6px 16px}
+/* la licitación en la cabecera: del tamaño del texto que reemplaza, sin el subrayado de los botones de la barra */
+.top .sel-b{margin:0;border:1.5px solid var(--linea);border-radius:999px;background:none;padding:3px 12px 3px 14px;font-size:inherit;font-weight:600;text-decoration:none}
+.top .sel-b:hover,.top .sel-b[aria-expanded=true]{border-color:var(--tinta)}
 .sel-v{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* el chevron, también el de <details>: el del selector apunta abajo, el de <details> a la derecha; giran al abrir */
 .sel-b::after,.refpub>summary::before{content:'';display:inline-block;flex:none;width:.42em;height:.42em;border:solid currentColor;border-width:0 2px 2px 0;transition:transform .15s ease}
@@ -190,5 +198,6 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--tinta);outlin
 .muelle .m .gl{position:absolute;top:0;right:4px;min-width:22px;height:22px;border-radius:999px;background:var(--tinta);color:#fff;font-size:12px;display:none;align-items:center;justify-content:center;padding:0 6px}
 .muelle .m.pend .gl{display:flex}
 
-@media (max-width:760px){.escena{grid-template-columns:1fr;align-items:start}.lado{position:static;height:auto}.lado .mono{width:120px}.lado .nom{font-size:28px}.ev-f{grid-template-columns:96px 1fr auto}.f{grid-template-columns:26px 1fr 44px}.f .m{display:none}}
+/* Pantalla angosta: la cabecera pasa a dos líneas y el muelle reparte el ancho entre los seis, para que nada desborde hacia el lado. */
+@media (max-width:760px){.top{flex-wrap:wrap;gap:4px 16px;padding:12px 16px}.top>span{min-width:0}.top button{margin-left:10px}.escena{padding:8px 16px 16px}.muelle{gap:0;padding:8px 6px 10px}.muelle .m{flex:1 1 0;min-width:0;max-width:72px;padding:6px 2px;font-size:12px}.muelle .m svg,.muelle .m img{width:38px;height:38px}.escena{grid-template-columns:1fr;align-items:start}.lado{position:static;height:auto}.lado .mono{width:120px}.lado .nom{font-size:28px}.ev-f{grid-template-columns:96px 1fr auto}.f{grid-template-columns:26px 1fr 44px}.f .m{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

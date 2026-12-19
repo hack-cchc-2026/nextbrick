@@ -37,7 +37,9 @@ VARIABLE_TEST = "NEXTBRICK_TEST_DATABASE_URL"
 PUERTO_DOCKER = 55432
 DSN_DOCKER = f"postgresql://postgres:test@localhost:{PUERTO_DOCKER}/postgres"
 TABLAS = ("estudio_decisiones", "estudio_adjudicaciones", "estudio_sinonimos",
-          "estudio_consultas", "estudio_llm_respuestas", "estudio_llm_uso", "estudio_corridas")
+          "estudio_consultas", "estudio_llm_respuestas", "estudio_llm_uso", "estudio_corridas",
+          "estudio_cotizaciones_subidas", "estudio_licitaciones_creadas", "estudio_auditoria",
+          "estudio_consultas_oferente")
 
 
 def _esperar_postgres(dsn: str, segundos: float = 30) -> bool:
@@ -296,3 +298,82 @@ def test_corrida_del_agente_persiste_y_sobrevive_a_reiniciar(
     ultima = nuevo_repo().ultima_corrida("lic-1")
     assert ultima is not None and ultima["corrida_id"] == "c-2" and ultima["modo"] == "modelo"
     assert nuevo_repo().ultima_corrida("lic-2") is None
+
+
+# --- licitaciones creadas desde la web -----------------------------------
+
+def test_licitacion_creada_persiste_y_se_borra_con_su_estado(
+        nuevo_repo: Callable[[], Repositorio]) -> None:
+    datos = {"licitacion": {"id": "nueva-1", "nombre": "Nueva"}, "itemizado": [{"x": 1}]}
+    assert nuevo_repo().licitacion_creada("nueva-1") is None
+    nuevo_repo().guardar_licitacion_creada("nueva-1", datos)
+    time.sleep(0.01)
+    nuevo_repo().guardar_licitacion_creada("nueva-2", {**datos, "licitacion": {"id": "nueva-2"}})
+    assert dict(nuevo_repo().licitacion_creada("nueva-1")) == datos
+    assert [d["licitacion"]["id"] for d in nuevo_repo().licitaciones_creadas()] == [
+        "nueva-1", "nueva-2"]
+    nuevo_repo().guardar_decision("nueva-1", "h-1", "confirmada")
+    nuevo_repo().guardar_cotizacion_subida("nueva-1", "acme", {"oferente": "Acme"})
+    nuevo_repo().guardar_corrida("nueva-1", "c-n1", {"modo": "guion"})
+
+    assert nuevo_repo().borrar_licitacion_creada("nueva-1") is True
+    assert nuevo_repo().borrar_licitacion_creada("nueva-1") is False
+    otra = nuevo_repo()
+    assert otra.licitacion_creada("nueva-1") is None
+    assert otra.decisiones("nueva-1") == {} and otra.cotizaciones_subidas("nueva-1") == ()
+    assert otra.ultima_corrida("nueva-1") is None
+    assert [d["licitacion"]["id"] for d in otra.licitaciones_creadas()] == ["nueva-2"]
+
+
+# --- auditoría y sinónimos con autor ---------------------------------------
+
+def _evento(licitacion: str | None, accion: str, autor: str = "NdV") -> dict:
+    return {"fecha": "2026-12-19T10:00:00+00:00", "licitacion_id": licitacion,
+            "accion": accion, "objetivo": "h-1", "antes": {"estado": "pendiente"},
+            "despues": {"estado": "confirmada"}, "autor": autor}
+
+
+def test_eventos_en_orden_y_por_licitacion(repo: Repositorio) -> None:
+    repo.registrar_evento(_evento("lic-a", "decidir_hallazgo"))
+    repo.registrar_evento(_evento("lic-b", "adjudicar"))
+    repo.registrar_evento(_evento(None, "agregar_sinonimo"))
+    repo.registrar_evento(_evento("lic-a", "reiniciar", autor="FM"))
+    propios = repo.eventos("lic-a")
+    assert [e["accion"] for e in propios] == ["decidir_hallazgo", "reiniciar"]
+    assert propios[0]["antes"] == {"estado": "pendiente"} and propios[1]["autor"] == "FM"
+    assert propios[0]["fecha"].startswith("2026-12-19T10:00:00")
+    assert len(repo.eventos()) == 4
+
+
+def test_reiniciar_no_borra_la_auditoria(repo: Repositorio) -> None:
+    repo.registrar_evento(_evento("lic-a", "decidir_hallazgo"))
+    repo.reiniciar("lic-a")
+    assert len(repo.eventos("lic-a")) == 1
+
+
+def test_sinonimos_detalle_guarda_autor(repo: Repositorio) -> None:
+    repo.guardar_sinonimo("Codo 90", "IS-03", "NdV")
+    repo.guardar_sinonimo("Tee 110", "IS-04")
+    detalle = {d["texto_normalizado"]: d for d in repo.sinonimos_detalle()}
+    assert (detalle["codo 90"]["codigo"], detalle["codo 90"]["autor"]) == ("IS-03", "NdV")
+    assert detalle["tee 110"]["autor"] is None and detalle["codo 90"]["creado_en"]
+    repo.olvidar_sinonimos(["codo 90"])
+    assert [d["texto_normalizado"] for d in repo.sinonimos_detalle()] == ["tee 110"]
+
+
+def test_ciclo_de_consulta_al_oferente_persiste_y_reiniciar_lo_borra(
+        nuevo_repo: Callable[[], Repositorio]) -> None:
+    nuevo_repo().guardar_consulta_oferente("lic-1", "h-1", {"hallazgo_id": "h-1",
+                                                           "estado": "borrador"})
+    nuevo_repo().guardar_consulta_oferente("lic-1", "h-2", {"hallazgo_id": "h-2",
+                                                           "estado": "enviada"})
+    nuevo_repo().guardar_consulta_oferente("lic-1", "h-1", {"hallazgo_id": "h-1",
+                                                           "estado": "respondida"})
+    nuevo_repo().guardar_consulta_oferente("lic-2", "h-9", {"hallazgo_id": "h-9",
+                                                           "estado": "enviada"})
+    assert [dict(r) for r in nuevo_repo().consultas_oferente("lic-1")] == [
+        {"hallazgo_id": "h-1", "estado": "respondida"},
+        {"hallazgo_id": "h-2", "estado": "enviada"}]
+    nuevo_repo().reiniciar("lic-1")
+    assert nuevo_repo().consultas_oferente("lic-1") == ()
+    assert len(nuevo_repo().consultas_oferente("lic-2")) == 1

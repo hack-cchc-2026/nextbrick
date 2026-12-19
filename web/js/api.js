@@ -5,6 +5,8 @@
 
    Contrato (forma de respuestas.py; el mock tiene exactamente la misma):
 
+   GET  /licitaciones  →  [{id, nombre, obra, region, comuna, ficticio, n_cotizaciones, adjudicada}]
+     las que se pueden elegir en la cabecera; el mock trae solo la suya
    GET  /licitaciones/{id}
      {id, nombre, obra, n_cotizaciones, region, comuna, ficticio,
       pasos: {'02'..'06': 'pendiente'|'trabajando'|'listo'}   hoy el backend procesa síncrono: todo 'listo'
@@ -46,6 +48,8 @@
      {preset, pesos: {criterio: %}, pilares, nota_pilares, sin_datos: [..],
       oferentes: [{oferente, oferente_corto, ofertado, ajustado, puntaje, posicion, posicion_por_precio,
                    posicion_ajustado, historial, sin_historia, por_criterio, por_pilar}]}
+   GET  /licitaciones/{id}/cuadro.xlsx?criterio=precio|equilibrado|cumplimiento  →  descarga del cuadro comparativo
+     (hojas Resumen, Partidas y Hallazgos); va en un <a download>. El mock no lo trae (cuadro() da null)
    POST /licitaciones/{id}/adjudicacion {oferente}  →  {licitacion, oferente, registrada_en}
    POST /licitaciones/{id}/reiniciar  →  {ok: true}   borra decisiones, adjudicación y sinónimos aprendidos
    POST /licitaciones/{id}/cotizaciones  multipart: archivo (xlsx, csv o pdf) y oferente (1 a 80 caracteres)
@@ -155,6 +159,10 @@ async function licitacionMock(id) {
 }
 
 const mock = {
+  async licitaciones() {
+    const { id, nombre, obra, region, comuna, ficticio, n_cotizaciones } = await leer('licitacion');
+    return [{ id, nombre, obra, region, comuna, ficticio, n_cotizaciones, adjudicada: !!estado.adjudicacion[id] }];
+  },
   async getLicitacion(id) {
     const l = await licitacionMock(id);
     return { ...l, adjudicacion: estado.adjudicacion[id] || null };
@@ -186,6 +194,7 @@ const mock = {
     if (!todos[preset]) throw new ErrorApi(`Preset desconocido: ${preset}. Usa uno de ${Object.keys(todos).join(', ')}.`, 422);
     return todos[preset];
   },
+  cuadro: () => null,
   async adjudicar(id, oferente) {
     const l = await licitacionMock(id);
     if (!l.cotizaciones.some(c => c.oferente === oferente)) throw new ErrorApi(`${oferente} no cotizó en ${id}.`, 404);
@@ -221,11 +230,13 @@ const mock = {
 const enc = encodeURIComponent;
 const query = o => new URLSearchParams(o).toString();
 const real = {
+  licitaciones: () => estudio('GET', '/licitaciones'),
   getLicitacion: id => estudio('GET', `/licitaciones/${enc(id)}`),
   getHallazgos: id => estudio('GET', `/licitaciones/${enc(id)}/hallazgos`),
   decidir: (hallazgoId, decision) => estudio('POST', `/hallazgos/${enc(hallazgoId)}/decision`, { decision }),
   consulta: (id, hallazgoId) => estudio('POST', `/licitaciones/${enc(id)}/hallazgos/${enc(hallazgoId)}/consulta`),
   getRanking: (id, preset) => estudio('GET', `/licitaciones/${enc(id)}/ranking?preset=${enc(preset)}`),
+  cuadro: (id, criterio) => `/api/estudio/licitaciones/${enc(id)}/cuadro.xlsx?${query({ criterio })}`,
   adjudicar: (id, oferente) => estudio('POST', `/licitaciones/${enc(id)}/adjudicacion`, { oferente }),
   reiniciar: id => estudio('POST', `/licitaciones/${enc(id)}/reiniciar`),
   subirCotizacion(id, archivo, oferente) {
@@ -245,12 +256,15 @@ const real = {
 
 const fuente = MOCK ? mock : real;
 
+export const licitaciones = () => fuente.licitaciones();
 export const getLicitacion = id => fuente.getLicitacion(id);
 export const getHallazgos = id => fuente.getHallazgos(id);
 /* id de la licitación: la API no lo necesita (el id del hallazgo basta); el mock lo usa para guardar. */
 export const decidir = (hallazgoId, decision, id) => fuente.decidir(hallazgoId, decision, id);
 export const consulta = (id, hallazgoId) => fuente.consulta(id, hallazgoId);
 export const getRanking = (id, preset) => fuente.getRanking(id, preset);
+/* URL del cuadro comparativo en Excel con ese criterio (para un <a download>); null en modo ejemplo. */
+export const cuadro = (id, criterio) => fuente.cuadro(id, criterio);
 export const adjudicar = (id, oferente) => fuente.adjudicar(id, oferente);
 export const reiniciar = id => fuente.reiniciar(id);
 /* archivo: un File (el front ya validó extensión y tamaño). Tarda lo que tarda la corrida del agente. */
