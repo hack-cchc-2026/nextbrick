@@ -1,0 +1,157 @@
+{
+  "id_licitacion": "2674-87-LE25",
+  "nombre": "ADQUIRIR MATERIALES DE CONSTRUCCIÓN Y REPARACIÓN",
+  "organismo": "ILUSTRE MUNICIPALIDAD DE MELIPILLA",
+  "unidad_compra": "ILUSTRE MUNICIPALIDAD DE MELIPILLA",
+  "comuna": "Melipilla",
+  "region": "Región Metropolitana de Santiago",
+  "region_codigo": "13",
+  "tipo": "LE",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2025-09-25",
+  "fecha_cierre": "2025-10-01",
+  "fecha_adjudicacion": "2025-10-20",
+  "monto_estimado_total": 21281824.0,
+  "monto_estimado_visible": true,
+  "numero_oferentes_declarado": "9",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=2674-87-LE25",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2025-9.zip",
+  "archivo_mensual": "lic_2025-9.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "obra-civil",
+  "numero_en_kit": 38,
+  "lineas": 5,
+  "ofertas": [
+    {
+      "archivo": "cot-1-empresa-individual-1.xlsx",
+      "oferente": "Empresa individual 1",
+      "rut": "XX.XXX.XXX-X",
+      "anonimizado": true,
+      "fecha_envio": "2025-10-01",
+      "nombre_oferta": "[texto del oferente omitido: oferente anonimizado]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 4,
+      "lineas_licitacion": 5,
+      "total_ofertado": 14367395.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-2-ferreteria-manquehue-spa.csv",
+      "oferente": "FERRETERIA MANQUEHUE SPA",
+      "rut": "76.171.462-7",
+      "anonimizado": false,
+      "fecha_envio": "2025-09-30",
+      "nombre_oferta": "ADQUIRIR MATERIALES DE CONSTRUCCIÓN Y REPARACIÓN",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 5,
+      "lineas_licitacion": 5,
+      "total_ofertado": 17593900.0,
+      "lineas_adjudicadas": [
+        "2"
+      ]
+    },
+    {
+      "archivo": "cot-3-ingenieria-maitenes-spa.xlsx",
+      "oferente": "INGENIERIA MAITENES SPA",
+      "rut": "76.747.066-5",
+      "anonimizado": false,
+      "fecha_envio": "2025-09-30",
+      "nombre_oferta": "ADQUIRIR MATERIALES DE CONSTRUCCIÓN Y REPARACIÓN",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 2,
+      "lineas_licitacion": 5,
+      "total_ofertado": 6485005.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-4-inversiones-sur-limitada.csv",
+      "oferente": "INVERSIONES SUR LIMITADA",
+      "rut": "78.043.535-6",
+      "anonimizado": false,
+      "fecha_envio": "2025-09-29",
+      "nombre_oferta": "MATERIALES",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 1,
+      "lineas_licitacion": 5,
+      "total_ofertado": 5253800.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-5-oferente-persona-natural-1.xlsx",
+      "oferente": "Oferente persona natural 1",
+      "rut": "XX.XXX.XXX-X",
+      "anonimizado": true,
+      "fecha_envio": "2025-10-01",
+      "nombre_oferta": "[texto del oferente omitido: oferente anonimizado]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 2,
+      "lineas_licitacion": 5,
+      "total_ofertado": 7013000.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-6-oferente-persona-natural-2.csv",
+      "oferente": "Oferente persona natural 2",
+      "rut": "XX.XXX.XXX-X",
+      "anonimizado": true,
+      "fecha_envio": "2025-10-01",
+      "nombre_oferta": "[texto del oferente omitido: oferente anonimizado]",
+      "estado_oferta": "Rechazada",
+      "lineas_ofertadas": 1,
+      "lineas_licitacion": 5,
+      "total_ofertado": 4088762.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-7-oferente-persona-natural-3.xlsx",
+      "oferente": "Oferente persona natural 3",
+      "rut": "XX.XXX.XXX-X",
+      "anonimizado": true,
+      "fecha_envio": "2025-09-26",
+      "nombre_oferta": "[texto del oferente omitido: oferente anonimizado]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 3,
+      "lineas_licitacion": 5,
+      "total_ofertado": 7020560.0,
+      "lineas_adjudicadas": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "archivo": "cot-8-siee-spa.csv",
+      "oferente": "SIEE SPA",
+      "rut": "77.059.383-2",
+      "anonimizado": false,
+      "fecha_envio": "2025-10-01",
+      "nombre_oferta": "ADQUIRIR MATERIALES DE CONSTRUCCIÓN Y REPARACIÓN LINEA 1",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 1,
+      "lineas_licitacion": 5,
+      "total_ofertado": 3648070.0,
+      "lineas_adjudicadas": [
+        "1"
+      ]
+    },
+    {
+      "archivo": "cot-9-sociedad-comercial-m-t-spa.xlsx",
+      "oferente": "SOCIEDAD COMERCIAL M&T SPA",
+      "rut": "77.540.301-2",
+      "anonimizado": false,
+      "fecha_envio": "2025-10-01",
+      "nombre_oferta": "ADQUIRIR MATERIALES DE CONSTRUCCIÓN Y REPARACIÓN",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 5,
+      "lineas_licitacion": 5,
+      "total_ofertado": 23178450.0,
+      "lineas_adjudicadas": []
+    }
+  ],
+  "adjudicados": [
+    "FERRETERIA MANQUEHUE SPA",
+    "Oferente persona natural 3",
+    "SIEE SPA"
+  ],
+  "oferentes_anonimizados": 4
+}

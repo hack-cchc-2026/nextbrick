@@ -1,0 +1,121 @@
+{
+  "id_licitacion": "324-248-LE24",
+  "nombre": "ADQUISICION DE MATERIALES DE MANTENCION",
+  "organismo": "I MUNICIPALIDAD DE CERRILLOS",
+  "unidad_compra": "Administración y Finanzas - Abastecimiento",
+  "comuna": "Cerrillos",
+  "region": "Región Metropolitana de Santiago",
+  "region_codigo": "13",
+  "tipo": "LE",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2024-10-02",
+  "fecha_cierre": "2024-10-09",
+  "fecha_adjudicacion": "2024-12-13",
+  "monto_estimado_total": 7278750.0,
+  "monto_estimado_visible": true,
+  "numero_oferentes_declarado": "5",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=324-248-LE24",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2024-10.zip",
+  "archivo_mensual": "lic_2024-10.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "obra-civil",
+  "numero_en_kit": 37,
+  "lineas": 20,
+  "ofertas": [
+    {
+      "archivo": "cot-1-comercial-asirutek-limitada.xlsx",
+      "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+      "rut": "77.062.099-6",
+      "anonimizado": false,
+      "fecha_envio": "2024-10-09",
+      "nombre_oferta": "LISTADO DE MATERIALES DE JARDIN Y MANTENCION",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 19,
+      "lineas_licitacion": 20,
+      "total_ofertado": 5904630.0,
+      "lineas_adjudicadas": [
+        "4",
+        "7"
+      ]
+    },
+    {
+      "archivo": "cot-2-distribuidora-de-materiales-.csv",
+      "oferente": "DISTRIBUIDORA DE MATERIALES DE CONSTRUCCION RAPEL LIMITADA",
+      "rut": "77.291.503-9",
+      "anonimizado": false,
+      "fecha_envio": "2024-10-09",
+      "nombre_oferta": "MATERIALES DE FERRETERIA Y JARDINERIA",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 20,
+      "lineas_licitacion": 20,
+      "total_ofertado": 5866400.0,
+      "lineas_adjudicadas": [
+        "1",
+        "3",
+        "13",
+        "17",
+        "18",
+        "20"
+      ]
+    },
+    {
+      "archivo": "cot-3-empresa-individual-1.xlsx",
+      "oferente": "Empresa individual 1",
+      "rut": "XX.XXX.XXX-X",
+      "anonimizado": true,
+      "fecha_envio": "2024-10-09",
+      "nombre_oferta": "[texto del oferente omitido: oferente anonimizado]",
+      "estado_oferta": "Rechazada",
+      "lineas_ofertadas": 20,
+      "lineas_licitacion": 20,
+      "total_ofertado": 7608770.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-4-empresa-individual-2.csv",
+      "oferente": "Empresa individual 2",
+      "rut": "XX.XXX.XXX-X",
+      "anonimizado": true,
+      "fecha_envio": "2024-10-09",
+      "nombre_oferta": "[texto del oferente omitido: oferente anonimizado]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 16,
+      "lineas_licitacion": 20,
+      "total_ofertado": 5219212.0,
+      "lineas_adjudicadas": [
+        "6",
+        "15"
+      ]
+    },
+    {
+      "archivo": "cot-5-empresa-individual-3.xlsx",
+      "oferente": "Empresa individual 3",
+      "rut": "XX.XXX.XXX-X",
+      "anonimizado": true,
+      "fecha_envio": "2024-10-08",
+      "nombre_oferta": "[texto del oferente omitido: oferente anonimizado]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 20,
+      "lineas_licitacion": 20,
+      "total_ofertado": 6107752.0,
+      "lineas_adjudicadas": [
+        "2",
+        "8",
+        "9",
+        "10",
+        "12",
+        "14",
+        "16",
+        "19"
+      ]
+    }
+  ],
+  "adjudicados": [
+    "COMERCIAL ASIRUTEK LIMITADA",
+    "DISTRIBUIDORA DE MATERIALES DE CONSTRUCCION RAPEL LIMITADA",
+    "Empresa individual 2",
+    "Empresa individual 3"
+  ],
+  "oferentes_anonimizados": 3
+}

@@ -1,0 +1,85 @@
+{
+  "id_licitacion": "1696-19-LE25",
+  "nombre": "Mejoramientos y reparaciones menores en diferentes unidades Judiares de la Jurisdicción de Arica",
+  "organismo": "CORP ADMINISTRATIVA DEL PODER JUDICIAL",
+  "unidad_compra": "Corp. Adm. del Poder Judicial - Arica",
+  "comuna": "Arica",
+  "region": "Región de Arica y Parinacota",
+  "region_codigo": "15",
+  "tipo": "LE",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2025-06-24",
+  "fecha_cierre": "2025-07-04",
+  "fecha_adjudicacion": "2025-08-11",
+  "monto_estimado_total": 30000000.0,
+  "monto_estimado_visible": false,
+  "numero_oferentes_declarado": "3",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=1696-19-LE25",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2025-6.zip",
+  "archivo_mensual": "lic_2025-6.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "obra-civil",
+  "numero_en_kit": 3,
+  "lineas": 12,
+  "ofertas": [
+    {
+      "archivo": "cot-1-constructora-braca-spa.xlsx",
+      "oferente": "CONSTRUCTORA BRACA SPA",
+      "rut": "78.044.245-K",
+      "anonimizado": false,
+      "fecha_envio": "2025-07-04",
+      "nombre_oferta": "Mejoramientos y reparaciones menores en diferentes unidades Judiares de la Jurisdicción de Arica.",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 10,
+      "lineas_licitacion": 12,
+      "total_ofertado": 18554425.0,
+      "lineas_adjudicadas": [
+        "6",
+        "10"
+      ]
+    },
+    {
+      "archivo": "cot-2-empresa-individual-1.csv",
+      "oferente": "Empresa individual 1",
+      "rut": "XX.XXX.XXX-X",
+      "anonimizado": true,
+      "fecha_envio": "2025-07-04",
+      "nombre_oferta": "[texto del oferente omitido: oferente anonimizado]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 12,
+      "lineas_licitacion": 12,
+      "total_ofertado": 22773500.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "7",
+        "8",
+        "9",
+        "11",
+        "12"
+      ]
+    },
+    {
+      "archivo": "cot-3-ingenieria-y-construccion-co.xlsx",
+      "oferente": "INGENIERIA Y CONSTRUCCION CONTEC SPA",
+      "rut": "76.101.526-5",
+      "anonimizado": false,
+      "fecha_envio": "2025-07-04",
+      "nombre_oferta": "Mejoramientos y reparaciones menores en diferentes unidades Judiares de la Jurisdicción de Arica",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 12,
+      "lineas_licitacion": 12,
+      "total_ofertado": 25199900.0,
+      "lineas_adjudicadas": []
+    }
+  ],
+  "adjudicados": [
+    "CONSTRUCTORA BRACA SPA",
+    "Empresa individual 1"
+  ],
+  "oferentes_anonimizados": 1
+}

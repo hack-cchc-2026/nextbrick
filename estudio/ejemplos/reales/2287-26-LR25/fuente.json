@@ -1,0 +1,116 @@
+{
+  "id_licitacion": "2287-26-LR25",
+  "nombre": "EJ.DE OBRAS DE PROYECTOS FRIL-GORE COMUNA MACUL",
+  "organismo": "ILUSTRE MUNICIPALIDAD DE MACUL",
+  "unidad_compra": "ILUSTRE MUNICIPALIDAD DE MACUL",
+  "comuna": "Macul",
+  "region": "Región Metropolitana de Santiago",
+  "region_codigo": "13",
+  "tipo": "LR",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2025-08-22",
+  "fecha_cierre": "2025-09-22",
+  "fecha_adjudicacion": "2026-02-20",
+  "monto_estimado_total": 773054000.0,
+  "monto_estimado_visible": true,
+  "numero_oferentes_declarado": "6",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=2287-26-LR25",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2025-8.zip",
+  "archivo_mensual": "lic_2025-8.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "obra-civil",
+  "numero_en_kit": 13,
+  "lineas": 4,
+  "ofertas": [
+    {
+      "archivo": "cot-1-construcciones-exal-limitada.xlsx",
+      "oferente": "CONSTRUCCIONES EXAL LIMITADA",
+      "rut": "76.515.413-8",
+      "anonimizado": false,
+      "fecha_envio": "2025-09-22",
+      "nombre_oferta": "EJ.DE OBRAS DE PROYECTOS FRIL-GORE COMUNA MACUL",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 2,
+      "lineas_licitacion": 4,
+      "total_ofertado": 312537625.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-2-empresa-individual-1.csv",
+      "oferente": "Empresa individual 1",
+      "rut": "XX.XXX.XXX-X",
+      "anonimizado": true,
+      "fecha_envio": "2025-09-22",
+      "nombre_oferta": "[texto del oferente omitido: oferente anonimizado]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 2,
+      "lineas_licitacion": 4,
+      "total_ofertado": 289918307.0,
+      "lineas_adjudicadas": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "archivo": "cot-3-iluminacion-y-paisaje-limita.xlsx",
+      "oferente": "ILUMINACION Y PAISAJE LIMITADA",
+      "rut": "77.888.560-3",
+      "anonimizado": false,
+      "fecha_envio": "2025-09-16",
+      "nombre_oferta": "EJ.DE OBRAS DE PROYECTOS FRIL-GORE COMUNA MACUL",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 1,
+      "lineas_licitacion": 4,
+      "total_ofertado": 147270342.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-4-ingenieria-construccion-y-se.csv",
+      "oferente": "INGENIERIA CONSTRUCCION Y SERVICIOS BMP ASOCIADOS SPA",
+      "rut": "77.467.166-8",
+      "anonimizado": false,
+      "fecha_envio": "2025-09-22",
+      "nombre_oferta": "Ej. de Obras Proyectos Fril Gore Comuna de Macul",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 3,
+      "lineas_licitacion": 4,
+      "total_ofertado": 450948665.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-5-ingenieria-y-construccion-al.xlsx",
+      "oferente": "INGENIERIA Y CONSTRUCCION ALC SPA",
+      "rut": "77.679.785-5",
+      "anonimizado": false,
+      "fecha_envio": "2025-09-22",
+      "nombre_oferta": "EJECUCIÓN DE OBRAS DE PROYECTOS FRIL - GORE COMUNA DE MACUL CÓDIGOS BIP N°40063735-0 N°40066301-0 N°40065413-0 Y N°40065915-0.",
+      "estado_oferta": "Rechazada",
+      "lineas_ofertadas": 4,
+      "lineas_licitacion": 4,
+      "total_ofertado": 645365882.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-6-suizcorp-spa.csv",
+      "oferente": "SUIZCORP SPA",
+      "rut": "76.412.413-8",
+      "anonimizado": false,
+      "fecha_envio": "2025-09-22",
+      "nombre_oferta": "OFERTA SCP",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 4,
+      "lineas_licitacion": 4,
+      "total_ofertado": 600016252.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2"
+      ]
+    }
+  ],
+  "adjudicados": [
+    "Empresa individual 1",
+    "SUIZCORP SPA"
+  ],
+  "oferentes_anonimizados": 1
+}

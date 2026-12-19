@@ -1,0 +1,75 @@
+{
+  "id_licitacion": "619568-6-LE25",
+  "nombre": "SERVICIO MANTENCION DE AIRES ACONDICIONADO NP708",
+  "organismo": "I MUNICIPALIDAD DE SAN FELIPE",
+  "unidad_compra": "Direccion De Salud",
+  "comuna": "San Felipe",
+  "region": "Región de Valparaíso",
+  "region_codigo": "05",
+  "tipo": "LE",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2025-09-11",
+  "fecha_cierre": "2025-09-22",
+  "fecha_adjudicacion": "2025-10-17",
+  "monto_estimado_total": 10400000.0,
+  "monto_estimado_visible": false,
+  "numero_oferentes_declarado": "3",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=619568-6-LE25",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2025-9.zip",
+  "archivo_mensual": "lic_2025-9.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "electricas",
+  "numero_en_kit": 40,
+  "lineas": 4,
+  "ofertas": [
+    {
+      "archivo": "cot-1-enauta-spa.xlsx",
+      "oferente": "ENAUTA SPA",
+      "rut": "77.555.194-1",
+      "anonimizado": false,
+      "fecha_envio": "2025-09-22",
+      "nombre_oferta": "Mantención AA",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 4,
+      "lineas_licitacion": 4,
+      "total_ofertado": 1560000.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "archivo": "cot-2-mundo-servi-ingenieria-y-man.csv",
+      "oferente": "MUNDO SERVI INGENIERÍA Y MANTENCIÓN LIMITADA",
+      "rut": "77.120.379-5",
+      "anonimizado": false,
+      "fecha_envio": "2025-09-15",
+      "nombre_oferta": "MANTENCIÓN PREVENTIVA DE EQUIPOS DE CLIMA",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 4,
+      "lineas_licitacion": 4,
+      "total_ofertado": 6110000.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-3-sociedad-de-3-mantencion-y-s.xlsx",
+      "oferente": "SOCIEDAD DE 3 MANTENCION Y SEGURIDAD LIMITADA",
+      "rut": "76.211.519-0",
+      "anonimizado": false,
+      "fecha_envio": "2025-09-22",
+      "nombre_oferta": "SERVICIO MANTENCION DE AIRES ACONDICIONADO",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 4,
+      "lineas_licitacion": 4,
+      "total_ofertado": 9880000.0,
+      "lineas_adjudicadas": []
+    }
+  ],
+  "adjudicados": [
+    "ENAUTA SPA"
+  ],
+  "oferentes_anonimizados": 0
+}
