@@ -242,6 +242,11 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "El cierre guardado, con desvíos de monto y plazo.",
         e404="La licitación no existe o aún no tiene cierre."),
     # --- histórico ---
+    "GET /uf": _r(
+        "histórico", "UF de una fecha",
+        "`fecha` en AAAA-MM-DD: valor de la UF ese día (mindicador.cl, con caché); "
+        "`aproximada` dice si se usó el valor más cercano.",
+        e422="La fecha no es AAAA-MM-DD o está fuera de rango."),
     "GET /historico": _r(
         "histórico", "Resumen del histórico vigente",
         "Cuánto viene de la demo y cuánto cargó la empresa (precios y proveedores).",
