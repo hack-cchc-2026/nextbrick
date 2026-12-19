@@ -66,7 +66,7 @@ export default async function ronda(t) {
   boton('Pedirles una mejor oferta').click();
   await hasta(() => $('mForm'), 3000, 'formulario de la ronda');
   check(h1() === 'Les pido una mejor oferta a los que van adelante.' && ladoNom() === 'Dell' && t.w.document.activeElement === E().querySelector('h1'), 'ronda: la pide Dell, con el foco en el titular');
-  check(E().querySelector('.dice>p').textContent.includes('Con el criterio Precio'), 'ronda: dice con qué criterio eligió a los primeros');
+  check(E().querySelector('.dice>p').textContent.includes('Con el criterio precio'), 'ronda: dice con qué criterio eligió a los primeros');
   const qs = () => [...E().querySelectorAll('[data-accion=ronda-quien]')];
   check(qs().map(b => b.textContent).join('|') === rkP.slice(0, 3).map(o => `${o.posicion}.º ${o.oferente_corto}`).join('|') && qs().every(b => b.getAttribute('aria-pressed') === 'true'),
     `ronda: propone a los 3 primeros con precio (${qs().map(b => b.textContent).join(', ')})`);

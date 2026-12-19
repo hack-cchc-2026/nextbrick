@@ -509,7 +509,7 @@ const informeHTML = url => url
 
 /* El cuadro comparativo en Excel con el criterio a la vista: lo que se adjunta al adjudicar. Sin URL (modo ejemplo), nada. */
 const cuadroHTML = (url, preset) => url
-  ? `<div class="fu"><a href="${esc(url)}" download>Descargar el cuadro comparativo (Excel)</a>, con el criterio ${esc(presetTxt(preset))}, para adjuntar a la adjudicación.</div>` : '';
+  ? `<div class="fu"><a href="${esc(url)}" download>Descargar el cuadro comparativo (Excel)</a>, con el criterio ${esc(presetTxt(preset).toLowerCase())}, para adjuntar a la adjudicación.</div>` : '';
 
 /* Cady: una escritura por render. Devuelve el foco al control que lo tenía (lote, régimen, vista). */
 function pintarCady(dice, nueva) {

@@ -410,7 +410,7 @@ export function consultaRespondida(k, h) {
    dice: lo que cambió en el hallazgo; ranking: cómo se movió el oferente (o ''); cita: lo que respondió;
    propuesta: si el modelo leyó la respuesta y el hallazgo sigue, lo que propone (la decisión es de la persona).
    La API dice si se cerró (cerrado) y si sigue con otro id (hallazgo_cambio_id: p. ej. de cantidad baja a alta); su nota
-   dice lo mismo, pero nombra campos («id_nuevo»): aquí se cuenta con esas marcas, en palabras del integrante. */
+   dice lo mismo sin cifras: aquí se cuenta con esas marcas, en palabras del integrante. */
 export function respuestaOferente(r, h) {
   const u = r.consulta?.ultima_respuesta || {}, c = u.correccion, d = r.hallazgo_despues, C = corto(h);
   const cant = c?.cantidad?.corregida, pu = c?.precio?.corregida;
