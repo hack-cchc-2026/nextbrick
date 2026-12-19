@@ -1,0 +1,31 @@
+{
+ "crear_por_correo": {
+  "archivos": [
+   "itemizado-lota.xlsx"
+  ],
+  "punto": "cero"
+ },
+ "licitacion_id": "licitacion-materiales-proyecto-807-pmu-e-lota-66b9ac",
+ "nombre": "Licitación Materiales proyecto 807 PMU-E · Lota",
+ "nota": "Obra de demo REAL (3017-14-LE26). Lo genera scripts/generar_respaldos_lota.py.",
+ "olvidar_sinonimos": [
+  "Huincha de medir Stanley 8 m"
+ ],
+ "puntos": [
+  {
+   "archivo": null,
+   "descripcion": "Sin la licitación: se crea en vivo mandando el correo [NB:nueva] del guion (itemizado-lota.xlsx y las 6 cotizaciones).",
+   "punto": "sin_licitacion"
+  },
+  {
+   "archivo": "cero.json",
+   "descripcion": "Recién creada por correo: el itemizado de 69 líneas, sin cotizaciones.",
+   "punto": "cero"
+  },
+  {
+   "archivo": "completa.json",
+   "descripcion": "Con las 6 cotizaciones del correo, sin decisiones ni adjudicación.",
+   "punto": "completa"
+  }
+ ]
+}
