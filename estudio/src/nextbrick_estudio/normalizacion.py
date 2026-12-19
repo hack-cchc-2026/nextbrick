@@ -194,14 +194,40 @@ def _fuente_uf(uf: ValorUF) -> Fuente:
                         f"{' · valor de respaldo' if uf.ficticio else ''}", url=uf.fuente.url)
 
 
+_MONEDA_TXT = {"UF": "en UF", "CLP": "en pesos"}
+_IVA_TXT = {"incluido": "con IVA incluido", "neto": "neto (sin IVA)", "exento": "exento de IVA",
+            "desconocido": "sin saber si trae IVA"}
+ANTES_SE_LEIA = " (antes se leía así; lo corrigió una persona)"
+
+
+def evidencias_vigentes(n: NormalizacionMoneda) -> tuple[Fuente, ...]:
+    """La evidencia de la moneda/IVA tal como rige hoy. Si una persona la corrigió, primero va lo
+    que quedó y la lectura original se cita como lo que «antes se leía», no como vigente."""
+    if not n.manual:
+        return n.evidencias
+    quedo = Fuente(texto=f"Moneda e IVA corregidos por una persona: quedó "
+                         f"{_MONEDA_TXT.get(n.moneda_original, n.moneda_original)}, "
+                         f"{_IVA_TXT.get(n.iva_original, n.iva_original)}")
+    antes = tuple(e.model_copy(update={"texto": f"{e.texto}{ANTES_SE_LEIA}"})
+                  for e in n.evidencias)
+    return (quedo, *antes)
+
+
+def _fuentes_normalizada(n: NormalizacionMoneda) -> tuple[Fuente, ...]:
+    uf = (_fuente_uf(n.uf_usada),) if n.uf_usada else ()
+    vigentes = evidencias_vigentes(n)
+    if not n.manual:
+        return (*vigentes, *uf)
+    return (vigentes[0], *uf, *vigentes[1:])  # lo que quedó y la UF que rige, antes de lo viejo
+
+
 def _normalizada(cot: Cotizacion, n: NormalizacionMoneda) -> Alerta:
     iva_clp = round(cot.neto_ofertado * IVA_CHILE) if n.iva_original == "incluido" else None
-    manual = (Fuente(texto="Moneda e IVA corregidos por una persona"),) if n.manual else ()
     return Alerta(
         paso="02", tipo=TipoAlerta.IVA_O_MONEDA, codigo=None, oferente=cot.oferente,
         valor=n.neto_original, referencia=cot.neto_ofertado, delta_pct=None,
         unidad=n.moneda_original, origen=Origen(archivo=cot.recepcion.archivo),
-        fuentes=(*n.evidencias, *((_fuente_uf(n.uf_usada),) if n.uf_usada else ()), *manual),
+        fuentes=_fuentes_normalizada(n),
         diferencia_clp=iva_clp, normalizacion=n, motivo=MOTIVO_NORMALIZADA,
     )
 
@@ -257,5 +283,5 @@ def json_normalizacion(n: NormalizacionMoneda | None) -> dict:
         "uf_usada": ({"fecha": uf.fecha, "valor_clp": uf.valor_clp,
                       "fuente": uf.fuente.model_dump(), "ficticio": uf.ficticio} if uf else None),
         "normalizacion_manual": n.manual, "aviso_normalizacion": n.aviso,
-        "evidencias_normalizacion": [f.model_dump() for f in n.evidencias],
+        "evidencias_normalizacion": [f.model_dump() for f in evidencias_vigentes(n)],
     }
