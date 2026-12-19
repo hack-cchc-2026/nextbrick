@@ -1,0 +1,50 @@
+{
+  "ficticio": true,
+  "nota_ficticio": "Datos sintéticos para la demo del Hack CChC 2026; no son de ninguna empresa real.",
+  "licitacion": {
+    "id": "mirador-sanitarias",
+    "nombre": "Sanitarias",
+    "obra": "Mirador del Puerto",
+    "region": "05",
+    "comuna": "Valparaíso",
+    "ficticio": true
+  },
+  "itemizado": "itemizado-estudio.xlsx",
+  "cotizaciones": [
+    {
+      "oferente": "Sanitaria Cordillera",
+      "corto": "Cordillera",
+      "rut": "76.111.111-1",
+      "archivo": "COT-SC-2026-118.xlsx",
+      "recibido_en": "2026-12-15T09:12:00-03:00"
+    },
+    {
+      "oferente": "Hidro Norte",
+      "corto": "Hidro Norte",
+      "rut": "77.222.222-2",
+      "archivo": "HN-2291.csv",
+      "recibido_en": "2026-12-15T11:40:00-03:00"
+    },
+    {
+      "oferente": "Redes del Pacífico",
+      "corto": "Redes",
+      "rut": "76.333.333-3",
+      "archivo": "COT-RDP-0412.xlsx",
+      "recibido_en": "2026-12-16T08:05:00-03:00"
+    },
+    {
+      "oferente": "Instala Sur",
+      "corto": "Instala Sur",
+      "rut": "78.444.444-4",
+      "archivo": "ppto IS.xlsx",
+      "recibido_en": "2026-12-16T17:30:00-03:00"
+    },
+    {
+      "oferente": "Aqua Montaje",
+      "corto": "Aqua",
+      "rut": "76.555.555-5",
+      "archivo": "AM_presup_v2.xlsx",
+      "recibido_en": "2026-12-17T10:20:00-03:00"
+    }
+  ]
+}

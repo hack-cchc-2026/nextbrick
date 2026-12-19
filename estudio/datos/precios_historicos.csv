@@ -1,0 +1,91 @@
+codigo,region,fecha,precio_uf,unidad,obra,fuente,ficticio
+NB-EXC-ZAN-000,05,2024-03-15,0.332383,m3,Condominio Los Aromos,Contrato de subcontrato cerrado,true
+NB-EXC-ZAN-000,05,2025-04-15,0.34727,m3,Torre Bahía,Contrato de subcontrato cerrado,true
+NB-EXC-ZAN-000,05,2026-05-15,0.328416,m3,Centro Médico Norte,Contrato de subcontrato cerrado,true
+NB-EXC-ZAN-000,05,2024-06-15,0.341345,m3,Edificio Costanera,Contrato de subcontrato cerrado,true
+NB-EXC-ZAN-000,05,2025-07-15,0.344844,m3,Parque Quilpué,Contrato de subcontrato cerrado,true
+NB-EXC-ZAN-000,13,2025-08-20,0.3906,m3,Edificio Ñuñoa Centro,Contrato de subcontrato cerrado,true
+NB-REL-ZAN-000,05,2024-03-15,0.322823,m3,Condominio Los Aromos,Contrato de subcontrato cerrado,true
+NB-REL-ZAN-000,05,2025-04-15,0.296191,m3,Torre Bahía,Contrato de subcontrato cerrado,true
+NB-REL-ZAN-000,05,2026-05-15,0.296064,m3,Centro Médico Norte,Contrato de subcontrato cerrado,true
+NB-REL-ZAN-000,05,2024-06-15,0.311406,m3,Edificio Costanera,Contrato de subcontrato cerrado,true
+NB-REL-ZAN-000,05,2025-07-15,0.299633,m3,Parque Quilpué,Contrato de subcontrato cerrado,true
+NB-REL-ZAN-000,13,2025-08-20,0.3448,m3,Edificio Ñuñoa Centro,Contrato de subcontrato cerrado,true
+NB-ALC-PVC-110,05,2024-03-15,0.23904,m,Condominio Los Aromos,Contrato de subcontrato cerrado,true
+NB-ALC-PVC-110,05,2025-04-15,0.221921,m,Torre Bahía,Contrato de subcontrato cerrado,true
+NB-ALC-PVC-110,05,2026-05-15,0.238295,m,Centro Médico Norte,Contrato de subcontrato cerrado,true
+NB-ALC-PVC-110,05,2024-06-15,0.228249,m,Edificio Costanera,Contrato de subcontrato cerrado,true
+NB-ALC-PVC-110,05,2025-07-15,0.226918,m,Parque Quilpué,Contrato de subcontrato cerrado,true
+NB-ALC-PVC-110,13,2025-08-20,0.2619,m,Edificio Ñuñoa Centro,Contrato de subcontrato cerrado,true
+NB-ALC-PVC-075,05,2024-03-15,0.158584,m,Condominio Los Aromos,Contrato de subcontrato cerrado,true
+NB-ALC-PVC-075,05,2025-04-15,0.161999,m,Torre Bahía,Contrato de subcontrato cerrado,true
+NB-ALC-PVC-075,05,2026-05-15,0.160545,m,Centro Médico Norte,Contrato de subcontrato cerrado,true
+NB-ALC-PVC-075,05,2024-06-15,0.152562,m,Edificio Costanera,Contrato de subcontrato cerrado,true
+NB-ALC-PVC-075,05,2025-07-15,0.148926,m,Parque Quilpué,Contrato de subcontrato cerrado,true
+NB-ALC-PVC-075,13,2025-08-20,0.1724,m,Edificio Ñuñoa Centro,Contrato de subcontrato cerrado,true
+NB-APF-PPR-032,05,2024-03-15,0.14145,m,Condominio Los Aromos,Contrato de subcontrato cerrado,true
+NB-APF-PPR-032,05,2025-04-15,0.134904,m,Torre Bahía,Contrato de subcontrato cerrado,true
+NB-APF-PPR-032,05,2026-05-15,0.135045,m,Centro Médico Norte,Contrato de subcontrato cerrado,true
+NB-APF-PPR-032,05,2024-06-15,0.132954,m,Edificio Costanera,Contrato de subcontrato cerrado,true
+NB-APF-PPR-032,05,2025-07-15,0.136824,m,Parque Quilpué,Contrato de subcontrato cerrado,true
+NB-APF-PPR-032,13,2025-08-20,0.1541,m,Edificio Ñuñoa Centro,Contrato de subcontrato cerrado,true
+NB-APF-PPR-025,05,2024-03-15,0.110802,m,Condominio Los Aromos,Contrato de subcontrato cerrado,true
+NB-APF-PPR-025,05,2025-04-15,0.119493,m,Torre Bahía,Contrato de subcontrato cerrado,true
+NB-APF-PPR-025,05,2026-05-15,0.113709,m,Centro Médico Norte,Contrato de subcontrato cerrado,true
+NB-APF-PPR-025,05,2024-06-15,0.118736,m,Edificio Costanera,Contrato de subcontrato cerrado,true
+NB-APF-PPR-025,05,2025-07-15,0.112896,m,Parque Quilpué,Contrato de subcontrato cerrado,true
+NB-APF-PPR-025,13,2025-08-20,0.1293,m,Edificio Ñuñoa Centro,Contrato de subcontrato cerrado,true
+NB-APF-PPR-020,05,2024-03-15,0.100169,m,Condominio Los Aromos,Contrato de subcontrato cerrado,true
+NB-APF-PPR-020,05,2025-04-15,0.099326,m,Torre Bahía,Contrato de subcontrato cerrado,true
+NB-APF-PPR-020,05,2026-05-15,0.100624,m,Centro Médico Norte,Contrato de subcontrato cerrado,true
+NB-APF-PPR-020,05,2024-06-15,0.100375,m,Edificio Costanera,Contrato de subcontrato cerrado,true
+NB-APF-PPR-020,05,2025-07-15,0.091155,m,Parque Quilpué,Contrato de subcontrato cerrado,true
+NB-APF-PPR-020,13,2025-08-20,0.1078,m,Edificio Ñuñoa Centro,Contrato de subcontrato cerrado,true
+NB-APC-PPR-020,05,2024-03-15,0.105528,m,Condominio Los Aromos,Contrato de subcontrato cerrado,true
+NB-APC-PPR-020,05,2025-04-15,0.106155,m,Torre Bahía,Contrato de subcontrato cerrado,true
+NB-APC-PPR-020,05,2026-05-15,0.102958,m,Centro Médico Norte,Contrato de subcontrato cerrado,true
+NB-APC-PPR-020,05,2024-06-15,0.112153,m,Edificio Costanera,Contrato de subcontrato cerrado,true
+NB-APC-PPR-020,05,2025-07-15,0.104749,m,Parque Quilpué,Contrato de subcontrato cerrado,true
+NB-APC-PPR-020,13,2025-08-20,0.1185,m,Edificio Ñuñoa Centro,Contrato de subcontrato cerrado,true
+NB-MED-CU-032,05,2024-03-15,0.563079,m,Condominio Los Aromos,Contrato de subcontrato cerrado,true
+NB-MED-CU-032,05,2025-04-15,0.575903,m,Torre Bahía,Contrato de subcontrato cerrado,true
+NB-MED-CU-032,05,2026-05-15,0.543297,m,Centro Médico Norte,Contrato de subcontrato cerrado,true
+NB-MED-CU-032,05,2024-06-15,0.529854,m,Edificio Costanera,Contrato de subcontrato cerrado,true
+NB-MED-CU-032,05,2025-07-15,0.578829,m,Parque Quilpué,Contrato de subcontrato cerrado,true
+NB-MED-CU-032,13,2025-08-20,0.6255,m,Edificio Ñuñoa Centro,Contrato de subcontrato cerrado,true
+NB-RSE-ACE-100,05,2024-03-15,1.193961,m,Condominio Los Aromos,Contrato de subcontrato cerrado,true
+NB-RSE-ACE-100,05,2025-04-15,1.238742,m,Torre Bahía,Contrato de subcontrato cerrado,true
+NB-RSE-ACE-100,05,2026-05-15,1.250876,m,Centro Médico Norte,Contrato de subcontrato cerrado,true
+NB-RSE-ACE-100,05,2024-06-15,1.284399,m,Edificio Costanera,Contrato de subcontrato cerrado,true
+NB-RSE-ACE-100,05,2025-07-15,1.320049,m,Parque Quilpué,Contrato de subcontrato cerrado,true
+NB-RSE-ACE-100,13,2025-08-20,1.401,m,Edificio Ñuñoa Centro,Contrato de subcontrato cerrado,true
+NB-SOP-ACE-000,05,2024-03-15,0.080446,kg,Condominio Los Aromos,Contrato de subcontrato cerrado,true
+NB-SOP-ACE-000,05,2025-04-15,0.081734,kg,Torre Bahía,Contrato de subcontrato cerrado,true
+NB-SOP-ACE-000,05,2026-05-15,0.079403,kg,Centro Médico Norte,Contrato de subcontrato cerrado,true
+NB-SOP-ACE-000,05,2024-06-15,0.075264,kg,Edificio Costanera,Contrato de subcontrato cerrado,true
+NB-SOP-ACE-000,05,2025-07-15,0.076803,kg,Parque Quilpué,Contrato de subcontrato cerrado,true
+NB-SOP-ACE-000,13,2025-08-20,0.0889,kg,Edificio Ñuñoa Centro,Contrato de subcontrato cerrado,true
+NB-CAM-HOR-060,05,2024-03-15,8.744169,un,Condominio Los Aromos,Contrato de subcontrato cerrado,true
+NB-CAM-HOR-060,05,2025-04-15,9.041618,un,Torre Bahía,Contrato de subcontrato cerrado,true
+NB-CAM-HOR-060,05,2026-05-15,9.4053,un,Centro Médico Norte,Contrato de subcontrato cerrado,true
+NB-CAM-HOR-060,05,2024-06-15,9.268347,un,Edificio Costanera,Contrato de subcontrato cerrado,true
+NB-CAM-HOR-060,05,2025-07-15,8.805057,un,Parque Quilpué,Contrato de subcontrato cerrado,true
+NB-CAM-HOR-060,13,2025-08-20,10.3718,un,Edificio Ñuñoa Centro,Contrato de subcontrato cerrado,true
+NB-ART-INS-000,05,2024-03-15,0.710251,un,Condominio Los Aromos,Contrato de subcontrato cerrado,true
+NB-ART-INS-000,05,2025-04-15,0.764341,un,Torre Bahía,Contrato de subcontrato cerrado,true
+NB-ART-INS-000,05,2026-05-15,0.762813,un,Centro Médico Norte,Contrato de subcontrato cerrado,true
+NB-ART-INS-000,05,2024-06-15,0.738144,un,Edificio Costanera,Contrato de subcontrato cerrado,true
+NB-ART-INS-000,05,2025-07-15,0.708956,un,Parque Quilpué,Contrato de subcontrato cerrado,true
+NB-ART-INS-000,13,2025-08-20,0.8432,un,Edificio Ñuñoa Centro,Contrato de subcontrato cerrado,true
+NB-PRU-HID-000,05,2024-03-15,2.15575,un,Condominio Los Aromos,Contrato de subcontrato cerrado,true
+NB-PRU-HID-000,05,2025-04-15,2.320232,un,Torre Bahía,Contrato de subcontrato cerrado,true
+NB-PRU-HID-000,05,2026-05-15,2.322007,un,Centro Médico Norte,Contrato de subcontrato cerrado,true
+NB-PRU-HID-000,05,2024-06-15,2.288685,un,Edificio Costanera,Contrato de subcontrato cerrado,true
+NB-PRU-HID-000,05,2025-07-15,2.28548,un,Parque Quilpué,Contrato de subcontrato cerrado,true
+NB-PRU-HID-000,13,2025-08-20,2.5593,un,Edificio Ñuñoa Centro,Contrato de subcontrato cerrado,true
+NB-RES-RET-000,05,2024-03-15,0.462171,m3,Condominio Los Aromos,Contrato de subcontrato cerrado,true
+NB-RES-RET-000,05,2025-04-15,0.442988,m3,Torre Bahía,Contrato de subcontrato cerrado,true
+NB-RES-RET-000,05,2026-05-15,0.462277,m3,Centro Médico Norte,Contrato de subcontrato cerrado,true
+NB-RES-RET-000,05,2024-06-15,0.438603,m3,Edificio Costanera,Contrato de subcontrato cerrado,true
+NB-RES-RET-000,05,2025-07-15,0.428198,m3,Parque Quilpué,Contrato de subcontrato cerrado,true
+NB-RES-RET-000,13,2025-08-20,0.4984,m3,Edificio Ñuñoa Centro,Contrato de subcontrato cerrado,true

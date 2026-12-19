@@ -1,0 +1,232 @@
+"""Contratos de datos de los pasos 01–06.
+
+Convenciones compartidas con `cad/ESQUEMAS.md`: claves en español snake_case,
+`None` significa «sin dato» (nunca cero), toda cifra lleva fuente y lo ficticio se marca.
+Todos los modelos son inmutables: cada paso devuelve objetos nuevos.
+"""
+
+from __future__ import annotations
+
+from enum import StrEnum
+
+from pydantic import BaseModel, ConfigDict
+
+UNIDADES = ("m", "m2", "m3", "un", "kg", "gl")
+
+
+class Inmutable(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+
+class Fuente(Inmutable):
+    texto: str
+    url: str | None = None
+
+
+class Origen(Inmutable):
+    """Dónde está el dato: archivo, hoja (None en CSV) y fila (1 = primera fila del archivo)."""
+
+    archivo: str
+    hoja: str | None = None
+    fila: int | None = None
+
+
+class TipoLinea(StrEnum):
+    PARTIDA = "partida"
+    SUBTOTAL = "subtotal"
+    RECARGO = "recargo"
+    GLOBAL = "global"
+
+
+class LineaCruda(Inmutable):
+    """Paso 02: una fila de la cotización tal como venía."""
+
+    descripcion: str
+    unidad: str | None
+    cantidad: float | None
+    pu: float | None
+    total: float | None
+    tipo: TipoLinea
+    origen: Origen
+    codigo_declarado: str | None = None
+
+
+class Metodo(StrEnum):
+    DICCIONARIO = "diccionario"
+    MODELO = "modelo"
+    PERSONA = "persona"
+    SIN_CODIGO = "sin_codigo"
+
+
+class Linea(Inmutable):
+    """Paso 03: línea con código NextBrick. `dudosa` = la resuelve una persona."""
+
+    cruda: LineaCruda
+    codigo: str | None
+    unidad: str | None
+    confianza: float
+    metodo: Metodo
+    dudosa: bool
+
+    @property
+    def comparable(self) -> bool:
+        return self.codigo is not None and not self.dudosa
+
+
+class Recepcion(Inmutable):
+    """Paso 01: el evento de llegada de una cotización."""
+
+    licitacion_id: str
+    oferente: str
+    rut: str
+    corto: str
+    archivo: str
+    hash: str
+    recibido_en: str
+
+
+class Cotizacion(Inmutable):
+    recepcion: Recepcion
+    lineas: tuple[Linea, ...]
+    total_declarado: float | None
+    neto_ofertado: float
+    avisos_lectura: tuple[str, ...] = ()
+
+    @property
+    def oferente(self) -> str:
+        return self.recepcion.oferente
+
+
+class Licitacion(Inmutable):
+    id: str
+    nombre: str
+    obra: str
+    region: str
+    comuna: str
+    ficticio: bool = True
+
+
+class ValorUF(Inmutable):
+    fecha: str
+    valor_clp: float
+    fuente: Fuente
+    ficticio: bool
+
+
+class RegistroPrecio(Inmutable):
+    """Un precio ya pagado (verdad 2), en UF de la fecha del contrato."""
+
+    codigo: str
+    region: str
+    fecha: str
+    precio_uf: float
+    unidad: str
+    obra: str
+    fuente: str
+    ficticio: bool
+
+
+class TipoAlerta(StrEnum):
+    CODIGO_DUDOSO = "codigo_dudoso"
+    CANTIDAD_BAJA = "cantidad_baja"
+    CANTIDAD_ALTA = "cantidad_alta"
+    OMISION = "omision"
+    GLOBAL = "global_sin_desglose"
+    PRECIO = "precio_fuera_de_rango"
+
+
+class CantidadOferente(Inmutable):
+    oferente: str
+    cantidad: float
+
+
+class Alerta(Inmutable):
+    """Pasos 03 y 04: lo que no calza. Ninguna alerta sin fuente.
+
+    `ajuste_clp` es lo que la alerta suma (o resta) al precio ajustado; `diferencia_clp`
+    es su magnitud, como la muestra el front.
+    """
+
+    id: str = ""
+    paso: str
+    tipo: TipoAlerta
+    codigo: str | None
+    oferente: str
+    valor: float | None
+    referencia: float | None
+    delta_pct: float | None
+    unidad: str | None
+    origen: Origen
+    fuentes: tuple[Fuente, ...]
+    pilar: str | None = None
+    comparacion: tuple[CantidadOferente, ...] | None = None
+    ajuste_clp: float = 0.0
+    diferencia_clp: float | None = None
+    pu_ofertado: float | None = None
+    pu_historico_mediana: float | None = None
+    contratos_referencia: tuple[str, ...] | None = None
+    texto_original: str | None = None
+    confianza: float | None = None
+
+
+class PrecioUF(Inmutable):
+    """Contrato con la extensión de Vicente (`precios_uf`)."""
+
+    codigo_nb: str
+    region: str
+    unidad: str
+    uf_por_unidad: float | None
+    n_registros: int
+    historia_insuficiente: bool
+    fuentes: tuple[Fuente, ...]
+
+
+class CNC(Inmutable):
+    causa: str
+    semanas: int
+
+
+class Contrato(Inmutable):
+    obra: str
+    aumento_pct: float
+    atraso_dias: int
+    partidas_con_aumento: tuple[str, ...] = ()
+
+
+class Indicador(Inmutable):
+    """Un dato de la ficha llevado a puntaje 0–1. `puntaje` None = sin dato (no es cero)."""
+
+    clave: str
+    pilar: str
+    puntaje: float | None
+    explicacion: str
+    fuente: Fuente | None
+
+
+class FichaProveedor(Inmutable):
+    """Paso 05: memoria del agente sobre el oferente (indicadores Last Planner)."""
+
+    rut: str
+    oferente: str
+    corto: str
+    sin_historia: bool
+    ficticio: bool
+    ppc: float | None
+    semanas_registradas: int | None
+    cnc: tuple[CNC, ...]
+    contratos: tuple[Contrato, ...]
+    indicadores: tuple[Indicador, ...]
+    fuente_contratos: Fuente | None
+
+
+class Resultado(Inmutable):
+    """Salida de los pasos 01–05; el paso 06 se calcula a pedido con el preset del mandante."""
+
+    licitacion: Licitacion
+    cotizaciones: tuple[Cotizacion, ...]
+    itemizado: tuple[Linea, ...]
+    alertas: tuple[Alerta, ...]
+    fichas: tuple[FichaProveedor, ...]
+    precios_uf: tuple[PrecioUF, ...]
+    uf: ValorUF
+    nombres_partidas: dict[str, str]

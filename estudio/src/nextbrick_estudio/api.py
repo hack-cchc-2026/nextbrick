@@ -1,0 +1,162 @@
+"""Router FastAPI del estudio (pasos 01–06). `api/index.py` lo monta en `/api/estudio`.
+
+Rutas (contrato en `web/js/api.js`):
+  GET  /licitaciones/{id}                      licitación y estado de los pasos
+  GET  /licitaciones/{id}/hallazgos            hallazgos de los pasos 03, 04 y 05
+  POST /licitaciones/{id}/hallazgos/{hid}/consulta  borrador de consulta al oferente (no envía)
+  POST /hallazgos/{id}/decision                {decision: confirmar|descartar}
+  GET  /licitaciones/{id}/ranking?preset=      ranking del paso 06
+  POST /licitaciones/{id}/adjudicacion         {oferente}: registra la decisión de la persona
+  POST /licitaciones/{id}/reiniciar           borra decisiones, adjudicación y sinónimos aprendidos (demo)
+  GET  /licitaciones/{id}/contexto-cad         contrato con la extensión CAD (pasos 07–10)
+  GET  /precios-publicos                       códigos NB con precios públicos MINVU/SERVIU
+  GET  /precios-publicos/{codigo}              rango y fuentes públicas de un código (respaldo)
+"""
+
+from __future__ import annotations
+
+import logging
+from collections.abc import Callable
+from functools import lru_cache
+from typing import Any
+
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel
+
+from nextbrick_estudio import precios_publicos
+from nextbrick_estudio.consultas import RedactorClaude, SinConsulta, crear_redactor
+from nextbrick_estudio.config import LICITACION_DEMO
+from nextbrick_estudio.interprete import Interprete, crear_interprete
+from nextbrick_estudio.modelos import ValorUF
+from nextbrick_estudio.pipeline import cargar_recursos, procesar
+from nextbrick_estudio.ponderar import PresetDesconocido
+from nextbrick_estudio.repositorio import Repositorio, RepositorioMemoria
+from nextbrick_estudio.repositorio_factory import crear_repositorio
+from nextbrick_estudio.servicio import Decision, NoEncontrado, Servicio
+from nextbrick_estudio.uf import obtener_uf
+
+logger = logging.getLogger("nextbrick.estudio.api")
+
+
+class CuerpoDecision(BaseModel):
+    decision: Decision
+
+
+class CuerpoAdjudicacion(BaseModel):
+    oferente: str
+
+
+def crear_servicio_demo(uf: ValorUF | None = None, interprete: Interprete | None = None,
+                        repo: Repositorio | None = None) -> Servicio:
+    """Carga la memoria de la empresa y procesa la licitación demo.
+
+    La demo se procesa con el diccionario semilla (no con los sinónimos aprendidos) para que
+    su partida dudosa salga siempre, en cualquier instancia: lo aprendido queda en el
+    repositorio (paso 09) y se ve en `sinonimo_aprendido` del hallazgo."""
+    repo = repo or RepositorioMemoria()
+    recursos = cargar_recursos()
+    uf = uf or obtener_uf(recursos.config.uf)
+    resultado = procesar(LICITACION_DEMO, recursos, uf, interprete)
+    return Servicio(recursos, repo, {resultado.licitacion.id: resultado})
+
+
+@lru_cache(maxsize=1)
+def servicio_por_defecto() -> Servicio:
+    """Singleton perezoso: elige el repositorio una sola vez (Postgres o, si no responde, memoria)."""
+    config = cargar_recursos().config
+    return crear_servicio_demo(interprete=crear_interprete(config.modelo), repo=crear_repositorio())
+
+
+@lru_cache(maxsize=1)
+def redactor_por_defecto() -> RedactorClaude | None:
+    """Con `ANTHROPIC_API_KEY` el modelo redacta las consultas; sin ella, plantilla."""
+    return crear_redactor(cargar_recursos().config.modelo)
+
+
+def _no_encontrado(e: LookupError) -> HTTPException:
+    return HTTPException(status_code=404, detail=str(e).strip("'"))
+
+
+def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
+                 redactor: Callable[[], RedactorClaude | None] = redactor_por_defecto) -> APIRouter:
+    router = APIRouter(tags=["estudio"])
+
+    @router.get("/licitaciones/{licitacion_id}")
+    def get_licitacion(licitacion_id: str) -> dict[str, Any]:
+        try:
+            return obtener().licitacion(licitacion_id)
+        except NoEncontrado as e:
+            raise _no_encontrado(e) from e
+
+    @router.get("/licitaciones/{licitacion_id}/hallazgos")
+    def get_hallazgos(licitacion_id: str) -> list[dict[str, Any]]:
+        try:
+            return obtener().hallazgos(licitacion_id)
+        except NoEncontrado as e:
+            raise _no_encontrado(e) from e
+
+    @router.post("/licitaciones/{licitacion_id}/hallazgos/{hallazgo_id}/consulta")
+    def post_consulta(licitacion_id: str, hallazgo_id: str) -> dict[str, Any]:
+        try:
+            return obtener().consulta(licitacion_id, hallazgo_id, redactor())
+        except NoEncontrado as e:
+            raise _no_encontrado(e) from e
+        except SinConsulta as e:
+            raise HTTPException(status_code=422, detail=str(e)) from e
+
+    @router.post("/hallazgos/{hallazgo_id}/decision")
+    def post_decision(hallazgo_id: str, cuerpo: CuerpoDecision) -> dict[str, Any]:
+        try:
+            return obtener().decidir(hallazgo_id, cuerpo.decision)
+        except NoEncontrado as e:
+            raise _no_encontrado(e) from e
+
+    @router.get("/licitaciones/{licitacion_id}/ranking")
+    def get_ranking(licitacion_id: str, preset: str = "equilibrado") -> dict[str, Any]:
+        servicio = obtener()
+        try:
+            return servicio.ranking(licitacion_id, preset)
+        except NoEncontrado as e:
+            raise _no_encontrado(e) from e
+        except PresetDesconocido as e:
+            raise HTTPException(status_code=422, detail=(
+                f"Preset desconocido: {preset}. Usa uno de {', '.join(servicio.presets())}")) from e
+
+    @router.post("/licitaciones/{licitacion_id}/adjudicacion")
+    def post_adjudicacion(licitacion_id: str, cuerpo: CuerpoAdjudicacion) -> dict[str, Any]:
+        try:
+            return obtener().adjudicar(licitacion_id, cuerpo.oferente)
+        except NoEncontrado as e:
+            raise _no_encontrado(e) from e
+
+    @router.post("/licitaciones/{licitacion_id}/reiniciar")
+    def post_reiniciar(licitacion_id: str) -> dict[str, Any]:
+        try:
+            return obtener().reiniciar(licitacion_id)
+        except NoEncontrado as e:
+            raise _no_encontrado(e) from e
+
+    @router.get("/licitaciones/{licitacion_id}/contexto-cad")
+    def get_contexto_cad(licitacion_id: str, preset: str = "equilibrado") -> dict[str, Any]:
+        try:
+            return obtener().contexto_cad(licitacion_id, preset)
+        except NoEncontrado as e:
+            raise _no_encontrado(e) from e
+        except KeyError as e:
+            raise HTTPException(status_code=422, detail=f"Preset desconocido: {preset}") from e
+
+    @router.get("/precios-publicos")
+    def get_precios_publicos() -> dict[str, Any]:
+        return {"codigos": precios_publicos.codigos(), "nota": precios_publicos.NOTA}
+
+    @router.get("/precios-publicos/{codigo}")
+    def get_precio_publico(codigo: str) -> dict[str, Any]:
+        ref = precios_publicos.referencia(codigo)
+        if ref is None:
+            raise HTTPException(status_code=404, detail=f"Sin precios públicos para {codigo}")
+        return ref
+
+    return router
+
+
+router = crear_router()

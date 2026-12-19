@@ -1,0 +1,134 @@
+"""Cómo escribe su cotización cada oferente de la demo: cuatro formatos distintos a propósito."""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Sequence
+from pathlib import Path
+from typing import NamedTuple
+
+from openpyxl import Workbook
+
+GG_PCT, UTILIDAD_PCT, IVA_PCT = 0.08, 0.07, 0.19
+
+
+class Linea(NamedTuple):
+    descripcion: str
+    unidad: str
+    cantidad: float
+    pu: float
+    total: float
+
+
+def _neto(lineas: Sequence[Linea]) -> float:
+    return sum(l.total for l in lineas)
+
+
+def _guardar(libro: Workbook, ruta: Path) -> None:
+    ruta.parent.mkdir(parents=True, exist_ok=True)
+    libro.save(ruta)
+
+
+def limpia(ruta: Path, oferente: dict, lineas: Sequence[Linea]) -> None:
+    """Sanitaria Cordillera: Excel limpio, encabezado en la fila 1 y total neto al final."""
+    libro = Workbook()
+    hoja = libro.active
+    hoja.title = "Cotización"
+    hoja.append(["Item", "Descripción", "Unidad", "Cantidad", "P. Unitario", "Total"])
+    for i, l in enumerate(lineas, start=1):
+        hoja.append([i, l.descripcion, l.unidad, l.cantidad, l.pu, l.total])
+    hoja.append([None, "Total neto", None, None, None, _neto(lineas)])
+    _guardar(libro, ruta)
+
+
+def con_titulos(ruta: Path, oferente: dict, lineas: Sequence[Linea]) -> None:
+    """Redes del Pacífico: filas de título, otros nombres de columna y secciones en mayúscula."""
+    libro = Workbook()
+    hoja = libro.active
+    hoja.title = "COT 0412"
+    hoja.append(["REDES DEL PACÍFICO LTDA."])
+    hoja.append(["Cotización N° 0412 · Instalaciones sanitarias"])
+    hoja.append(["Obra: Mirador del Puerto", None, None, "Validez: 30 días"])
+    hoja.append([])
+    hoja.append(["N°", "Partida", "Und.", "Cant.", "Precio Unit. $", "Valor Total $"])
+    hoja.append([None, "INSTALACIONES SANITARIAS"])
+    for i, l in enumerate(lineas, start=1):
+        hoja.append([i, l.descripcion, l.unidad, l.cantidad, l.pu, l.total])
+    hoja.append([None, "TOTAL", None, None, None, _neto(lineas)])
+    _guardar(libro, ruta)
+
+
+def _cl(valor: float, decimales: int = 0) -> str:
+    """12892890 → '12.892.890'; con decimales, '1.234,50'."""
+    texto = f"{valor:,.{decimales}f}"
+    return texto.replace(",", "_").replace(".", ",").replace("_", ".")
+
+
+def csv_chileno(ruta: Path, oferente: dict, lineas: Sequence[Linea]) -> None:
+    """Hidro Norte: CSV con `;` y números a la chilena (puntos de miles, coma decimal)."""
+    filas = ["Hidro Norte SpA;Presupuesto N° 2291;;;",
+             "Descripcion;Unid;Cantidad;P.U.;Total"]
+    filas += [f"{l.descripcion};{l.unidad};{_cl(l.cantidad)};{_cl(l.pu, 2)};{_cl(l.total)}"
+              for l in lineas]
+    filas.append(f"TOTAL NETO;;;;{_cl(_neto(lineas))}")
+    ruta.parent.mkdir(parents=True, exist_ok=True)
+    ruta.write_text("\n".join(filas) + "\n", encoding="utf-8")
+
+
+def con_recargos(ruta: Path, oferente: dict, lineas: Sequence[Linea]) -> None:
+    """Instala Sur: costo directo, gastos generales, utilidades, neto, IVA y total."""
+    libro = Workbook()
+    hoja = libro.active
+    hoja.title = "Presupuesto"
+    hoja.append(["INSTALA SUR SpA"])
+    hoja.append(["Presupuesto instalaciones sanitarias · Mirador del Puerto"])
+    hoja.append([])
+    hoja.append(["Ítem", "Designación", "Ud", "Cantidad", "Precio unitario", "Importe"])
+    for i, l in enumerate(lineas, start=1):
+        hoja.append([f"2.{i}", l.descripcion, l.unidad, l.cantidad, l.pu, l.total])
+    directo = _neto(lineas)
+    gg, utilidad = round(directo * GG_PCT), round(directo * UTILIDAD_PCT)
+    neto = directo + gg + utilidad
+    iva = round(neto * IVA_PCT)
+    for texto, valor in (("Costo directo", directo), ("Gastos generales 8%", gg),
+                         ("Utilidades 7%", utilidad), ("Total neto", neto),
+                         ("IVA 19%", iva), ("Total", neto + iva)):
+        hoja.append([None, texto, None, None, None, valor])
+    _guardar(libro, ruta)
+
+
+def por_secciones(ruta: Path, oferente: dict, lineas: Sequence[Linea]) -> None:
+    """Aqua Montaje: hoja de resumen sin tabla y hoja de detalle con subtotales por sección."""
+    libro = Workbook()
+    resumen = libro.active
+    resumen.title = "Resumen"
+    resumen.append(["Aqua Montaje Ltda.", "Presupuesto v2"])
+    resumen.append(["Total neto ofertado", _neto(lineas)])
+    hoja = libro.create_sheet("Detalle")
+    hoja.append(["Código interno", "Detalle", "Unid", "Cant.", "Valor unitario", "Valor total"])
+    mitad = len(lineas) // 2
+    for nombre, grupo in (("REDES Y MOVIMIENTO DE TIERRAS", lineas[:mitad]),
+                          ("TERMINACIONES Y PRUEBAS", lineas[mitad:])):
+        hoja.append([None, nombre])
+        for i, l in enumerate(grupo, start=1):
+            hoja.append([f"AM-{i:02d}", l.descripcion, l.unidad, l.cantidad, l.pu, l.total])
+        hoja.append([None, f"Subtotal {nombre.lower()}", None, None, None, _neto(grupo)])
+    hoja.append([None, "Total neto", None, None, None, _neto(lineas)])
+    _guardar(libro, ruta)
+
+
+def escribir_itemizado(ruta: Path, partidas: Sequence[tuple]) -> None:
+    """Itemizado del estudio: código (opcional, dos van sin código), partida, unidad, cantidad."""
+    libro = Workbook()
+    hoja = libro.active
+    hoja.title = "Itemizado"
+    hoja.append(["Itemizado del estudio · Mirador del Puerto · Instalaciones sanitarias"])
+    hoja.append(["Código", "Partida", "Unidad", "Cantidad"])
+    sin_codigo = {"NB-SOP-ACE-000", "NB-PRU-HID-000"}
+    for codigo, nombre, unidad, cantidad, *_ in partidas:
+        hoja.append([None if codigo in sin_codigo else codigo, nombre, unidad, cantidad])
+    _guardar(libro, ruta)
+
+
+ESCRITORES: dict[str, Callable[[Path, dict, Sequence[Linea]], None]] = {
+    "SC": limpia, "RDP": con_titulos, "HN": csv_chileno, "IS": con_recargos, "AM": por_secciones,
+}

@@ -1,0 +1,230 @@
+{
+  "ficticio": true,
+  "nota_ficticio": "Datos sintéticos para la demo del Hack CChC 2026; no son de ninguna empresa real.",
+  "proveedores": {
+    "76.111.111-1": {
+      "nombre": "Sanitaria Cordillera",
+      "ficticio": true,
+      "ppc": {
+        "valor": 86,
+        "semanas": 30,
+        "fuente": {
+          "texto": "Reuniones semanales de obra (Last Planner System) · dato sintético",
+          "url": null
+        }
+      },
+      "cnc": [
+        {
+          "causa": "clima",
+          "semanas": 2
+        },
+        {
+          "causa": "falta de información",
+          "semanas": 2
+        }
+      ],
+      "contratos": [
+        {
+          "obra": "Edificio Costanera",
+          "aumento_pct": 0,
+          "atraso_dias": 0
+        },
+        {
+          "obra": "Parque Quilpué",
+          "aumento_pct": 0,
+          "atraso_dias": 0
+        },
+        {
+          "obra": "Condominio Los Aromos",
+          "aumento_pct": 0,
+          "atraso_dias": 0
+        }
+      ],
+      "fuente_contratos": {
+        "texto": "Cierres de contrato de obras anteriores · dato sintético",
+        "url": null
+      },
+      "accidentabilidad": {
+        "tasa": 2.1,
+        "fuente": {
+          "texto": "Certificado de tasa de accidentabilidad de su mutualidad · dato sintético",
+          "url": null
+        }
+      },
+      "f30_1": {
+        "vigente": true,
+        "fecha": "2026-12-01",
+        "fuente": {
+          "texto": "Certificado F30-1, Dirección del Trabajo · dato sintético",
+          "url": "https://www.dt.gob.cl"
+        }
+      }
+    },
+    "76.333.333-3": {
+      "nombre": "Redes del Pacífico",
+      "ficticio": true,
+      "ppc": {
+        "valor": 64,
+        "semanas": 25,
+        "fuente": {
+          "texto": "Reuniones semanales de obra (Last Planner System) · dato sintético",
+          "url": null
+        }
+      },
+      "cnc": [
+        {
+          "causa": "falta de mano de obra",
+          "semanas": 5
+        },
+        {
+          "causa": "falta de material",
+          "semanas": 3
+        },
+        {
+          "causa": "falta de información",
+          "semanas": 1
+        }
+      ],
+      "contratos": [
+        {
+          "obra": "Condominio Los Aromos",
+          "aumento_pct": 14,
+          "atraso_dias": 0,
+          "partidas_con_aumento": [
+            "NB-ALC-PVC-110",
+            "NB-APF-PPR-032"
+          ]
+        },
+        {
+          "obra": "Torre Bahía",
+          "aumento_pct": 9,
+          "atraso_dias": 21,
+          "partidas_con_aumento": [
+            "NB-ALC-PVC-110"
+          ]
+        },
+        {
+          "obra": "Centro Médico Norte",
+          "aumento_pct": 0,
+          "atraso_dias": 0
+        }
+      ],
+      "fuente_contratos": {
+        "texto": "Cierres de contrato de obras anteriores · dato sintético",
+        "url": null
+      },
+      "accidentabilidad": {
+        "tasa": 3.8,
+        "fuente": {
+          "texto": "Certificado de tasa de accidentabilidad de su mutualidad · dato sintético",
+          "url": null
+        }
+      },
+      "f30_1": {
+        "vigente": true,
+        "fecha": "2026-12-01",
+        "fuente": {
+          "texto": "Certificado F30-1, Dirección del Trabajo · dato sintético",
+          "url": "https://www.dt.gob.cl"
+        }
+      }
+    },
+    "78.444.444-4": {
+      "nombre": "Instala Sur",
+      "ficticio": true,
+      "ppc": {
+        "valor": 74,
+        "semanas": 12,
+        "fuente": {
+          "texto": "Reuniones semanales de obra (Last Planner System) · dato sintético",
+          "url": null
+        }
+      },
+      "cnc": [
+        {
+          "causa": "falta de equipos",
+          "semanas": 2
+        },
+        {
+          "causa": "clima",
+          "semanas": 1
+        }
+      ],
+      "contratos": [
+        {
+          "obra": "Torre Bahía",
+          "aumento_pct": 0,
+          "atraso_dias": 12
+        }
+      ],
+      "fuente_contratos": {
+        "texto": "Cierres de contrato de obras anteriores · dato sintético",
+        "url": null
+      },
+      "accidentabilidad": {
+        "tasa": 3.0,
+        "fuente": {
+          "texto": "Certificado de tasa de accidentabilidad de su mutualidad · dato sintético",
+          "url": null
+        }
+      },
+      "f30_1": {
+        "vigente": true,
+        "fecha": "2026-12-01",
+        "fuente": {
+          "texto": "Certificado F30-1, Dirección del Trabajo · dato sintético",
+          "url": "https://www.dt.gob.cl"
+        }
+      }
+    },
+    "76.555.555-5": {
+      "nombre": "Aqua Montaje",
+      "ficticio": true,
+      "ppc": {
+        "valor": 78,
+        "semanas": 20,
+        "fuente": {
+          "texto": "Reuniones semanales de obra (Last Planner System) · dato sintético",
+          "url": null
+        }
+      },
+      "cnc": [
+        {
+          "causa": "falta de material",
+          "semanas": 2
+        }
+      ],
+      "contratos": [
+        {
+          "obra": "Centro Médico Norte",
+          "aumento_pct": 0,
+          "atraso_dias": 0
+        },
+        {
+          "obra": "Edificio Costanera",
+          "aumento_pct": 0,
+          "atraso_dias": 0
+        }
+      ],
+      "fuente_contratos": {
+        "texto": "Cierres de contrato de obras anteriores · dato sintético",
+        "url": null
+      },
+      "accidentabilidad": {
+        "tasa": 2.4,
+        "fuente": {
+          "texto": "Certificado de tasa de accidentabilidad de su mutualidad · dato sintético",
+          "url": null
+        }
+      },
+      "f30_1": {
+        "vigente": true,
+        "fecha": "2026-12-01",
+        "fuente": {
+          "texto": "Certificado F30-1, Dirección del Trabajo · dato sintético",
+          "url": "https://www.dt.gob.cl"
+        }
+      }
+    }
+  }
+}

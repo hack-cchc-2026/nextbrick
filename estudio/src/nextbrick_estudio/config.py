@@ -1,0 +1,62 @@
+"""Rutas y configuración. Los umbrales viven en `estudio/datos/config.json`, no en el código."""
+
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+from typing import Any
+
+from pydantic import BaseModel, ConfigDict
+
+RAIZ_ESTUDIO = Path(__file__).resolve().parents[2]
+DATOS = Path(os.environ.get("NEXTBRICK_ESTUDIO_DATOS", RAIZ_ESTUDIO / "datos"))
+DEMO = RAIZ_ESTUDIO / "demo"
+LICITACION_DEMO = DEMO / "mirador-sanitarias"
+
+
+class UFRespaldo(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    valor_clp: float
+    fecha: str
+    fuente: str
+    ficticio: bool = True
+
+
+class ConfigUF(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    url: str
+    timeout_s: float
+    respaldo: UFRespaldo
+
+
+class Config(BaseModel):
+    """Umbrales y pesos. Inmutable: para probar otro umbral se crea una copia con `model_copy`."""
+
+    model_config = ConfigDict(frozen=True)
+
+    umbral_cantidad_pct: float
+    umbral_precio_pct: float
+    min_ofertas_para_comparar: int
+    min_registros_historia: int
+    confianza_minima_codigo: float
+    tolerancia_total_pct: float
+    modelo: str
+    uf: ConfigUF
+    ppc_referencia: float
+    penalizacion_precio: float
+    indicadores: dict[str, str]
+    criterios: dict[str, dict[str, float]]
+    presets: dict[str, dict[str, float]]
+    nota_pilares: str
+
+
+def leer_json(ruta: Path) -> Any:
+    with ruta.open(encoding="utf-8") as f:
+        return json.load(f)
+
+
+def cargar_config(ruta: Path | None = None) -> Config:
+    return Config.model_validate(leer_json(ruta or DATOS / "config.json"))

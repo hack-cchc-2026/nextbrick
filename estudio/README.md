@@ -1,0 +1,61 @@
+# estudio · pasos 01–06
+
+Motor del área de Estudios y Subcontratos: lee las cotizaciones, las lleva al código NextBrick,
+las compara contra las dos verdades (los demás oferentes y lo ya pagado en UF), arma la ficha del
+proveedor y pondera con los criterios del mandante. **El modelo lee e interpreta; el código
+calcula.** Toda alerta y todo número sale de código determinista y lleva fuente. El agente nunca
+adjudica: la persona confirma, descarta y adjudica.
+
+| Paso | Módulo | Qué hace |
+|---|---|---|
+| 01 | `pipeline.recibir` | Evento de llegada `{licitacion_id, oferente, archivo, hash, recibido_en}` |
+| 02 | `lectura` | Excel/CSV → líneas; encabezado por heurística (el modelo solo si falla); clasifica partida, subtotal, recargo, global; valida cantidad × P.U. y el neto |
+| 03 | `normaliza` | Código `NB-SISTEMA-MATERIAL-DIMENSION`: diccionario → modelo (opcional) → dudosa para una persona |
+| 04 | `comparar`, `ajuste` | Cantidad baja/alta (±25 % vs. mediana de los otros), omisión, global sin desglose, precio fuera de rango (±35 % vs. mediana histórica en UF); precio ajustado |
+| 05 | `proveedores` | Ficha por RUT: PPC (ref. 80 %), CNC, contratos (aumento, atraso), accidentabilidad, F30-1, residuos |
+| 06 | `ponderar` | Presets `precio`, `equilibrado`, `cumplimiento` sobre 4 criterios; debajo, pilares CChC |
+
+Umbrales y pesos: `datos/config.json` (los mismos umbrales que el motor de Gaba, para comparar).
+
+## API (`api.py`, montado en `/api/estudio`)
+
+`GET /licitaciones/{id}`, `GET /licitaciones/{id}/hallazgos`, `POST /hallazgos/{id}/decision`,
+`GET /licitaciones/{id}/ranking?preset=`, `POST /licitaciones/{id}/adjudicacion` (contrato de
+`web/js/api.js`), más `GET /licitaciones/{id}/contexto-cad` (contrato con la extensión CAD).
+La licitación demo `mirador-sanitarias` se procesa al primer request.
+
+Diferencias con el mock, a propósito: `fuente` es el origen `{archivo, hoja, fila}` como en el
+mock, y las citas `{texto, url}` van en `fuentes`. Se agregan `oferente_corto`, `partida_nombre`,
+`diferencia_clp`, `cantidad_alta`, `omision`, `pilar` y, en el ranking, `posicion_ajustado`,
+`por_criterio`, `por_pilar` y `pilares`.
+
+## Enchufar otro comparador (p. ej. `detectar.py` de Gaba)
+
+El paso 04 vive detrás de `comparar.Comparador`:
+
+```python
+def comparar(cotizaciones, itemizado, historicos, uf, config) -> tuple[Alerta, ...]
+```
+
+Un adaptador que traduzca las líneas de `Cotizacion` al formato de Gaba y sus alertas a `Alerta`
+se pasa como `procesar(carpeta, recursos, uf, comparador=adaptador)`. Ajuste, ficha, ranking y API
+no cambian.
+
+## Modelo (opcional)
+
+`interprete.py` es el único módulo que llama a Claude (`claude-opus-5-5`, `messages.parse` con
+salida estructurada). Sin `ANTHROPIC_API_KEY`, o si la llamada falla o el modelo se niega, la línea
+queda dudosa para una persona. La demo funciona sin modelo: todo está en el diccionario.
+
+## Estado
+
+`repositorio.py`: decisiones, adjudicación y sinónimos aprendidos detrás de `Repositorio`. Hoy en
+memoria (se pierde al reiniciar); falta la implementación Postgres (Neon, `DATABASE_URL`).
+
+## Demo (datos sintéticos)
+
+`uv run python estudio/demo/generar.py` regenera la licitación en `demo/mirador-sanitarias/` y la
+memoria de la empresa en `datos/` (catálogo, sinónimos, `precios_historicos.csv`,
+`proveedores.json`). Todo va marcado `ficticio`.
+
+Tests: `uv run pytest` desde la raíz.
