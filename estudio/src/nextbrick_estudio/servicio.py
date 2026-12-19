@@ -217,13 +217,34 @@ class Servicio:
             return None
         uf = self._uf()
         clave_catalogo, recursos = self._recursos_base()
-        huella = f"{datos['creada_en']}|{uf.valor_clp if uf else ''}|{clave_catalogo}"
+        confirmadas = self._itemizado_confirmado(licitacion_id, datos)
+        huella = (f"{datos['creada_en']}|{uf.valor_clp if uf else ''}|{clave_catalogo}"
+                  f"|{sorted(confirmadas)}")
         guardado = self._creadas.get(licitacion_id)
         if guardado is not None and guardado[0] == huella:
             return guardado[1]
-        r = creadas.resultado_de(datos, recursos, uf)
+        r = creadas.resultado_de(datos, recursos, uf, confirmadas)
         self._creadas = {**self._creadas, licitacion_id: (huella, r)}
         return r
+
+    def _itemizado_confirmado(self, licitacion_id: str, datos: Mapping) -> frozenset[str]:
+        """Ids de los hallazgos del itemizado que una persona confirmó (entran a comparar)."""
+        ids = {a.id for a in creadas.alertas_itemizado(datos)}
+        if not ids:
+            return frozenset()
+        try:
+            decisiones = self._repo.decisiones(licitacion_id)
+        except Exception:
+            logger.warning("No se pudieron leer las decisiones", exc_info=True)
+            return frozenset()
+        return frozenset(i for i in ids if decisiones.get(i) == "confirmada")
+
+    def _alertas_itemizado(self, licitacion_id: str) -> tuple:
+        """Las líneas dudosas del itemizado de una licitación creada (las demo no tienen)."""
+        if licitacion_id in self._resultados:
+            return ()
+        datos = self._datos_creada(licitacion_id)
+        return creadas.alertas_itemizado(datos) if datos is not None else ()
 
     def _ids_creadas(self) -> list[str]:
         try:
@@ -319,13 +340,22 @@ class Servicio:
     def licitacion(self, licitacion_id: str) -> respuestas.Json:
         r = self._resultado(licitacion_id)
         return {**respuestas.licitacion(r, self._repo.adjudicacion(licitacion_id)),
-                "presupuesto": presupuestos.resumen(r, self.presupuesto_partidas(licitacion_id))}
+                "presupuesto": presupuestos.resumen(r, self.presupuesto_partidas(licitacion_id)),
+                **self._demo_y_partidas(licitacion_id, r)}
+
+    def _demo_y_partidas(self, licitacion_id: str, r: Resultado) -> respuestas.Json:
+        """`demo` y `partidas` con los mismos valores que la fila de `GET /licitaciones`."""
+        datos = None if licitacion_id in self._resultados else self._datos_creada(licitacion_id)
+        fila = (creadas.resumen(datos, self._recursos) if datos is not None
+                else creadas.resumen_demo(r))
+        return {"demo": fila["demo"], "partidas": fila["partidas"]}
 
     def hallazgos(self, licitacion_id: str) -> list[respuestas.Json]:
         r = self._resultado(licitacion_id)
         decisiones = self._repo.decisiones(licitacion_id)
+        alertas = (*self._alertas_itemizado(licitacion_id), *r.alertas)
         de_alertas = [respuestas.hallazgo_alerta(a, r, decisiones.get(a.id, "pendiente"))
-                      for a in r.alertas]
+                      for a in alertas]
         cfg = self._recursos.config
         fichas = [f for f in r.fichas if respuestas.ficha_destaca(f, cfg.ppc_referencia)]
         de_fichas = [
@@ -336,7 +366,7 @@ class Servicio:
             respuestas.hallazgo_alerta(a, r, decisiones.get(a.id, "pendiente"))
             for a in condiciones_hallazgos.alertas_condiciones(r, cfg.condiciones)]
         aprendidos = self._repo.sinonimos_aprendidos() if any(
-            a.tipo == TipoAlerta.CODIGO_DUDOSO for a in r.alertas) else {}
+            a.tipo == TipoAlerta.CODIGO_DUDOSO for a in alertas) else {}
         return [{**h, **_aprendido(h, aprendidos),
                  "referencia_publica": precios_publicos.referencia(h.get("codigo"))}
                 for h in de_alertas + de_fichas + de_condiciones]  # respaldo: no toca el ranking
@@ -380,6 +410,10 @@ class Servicio:
         h = next((x for x in self.hallazgos(licitacion_id) if x["id"] == hallazgo_id), None)
         if h is None:
             raise NoEncontrado(f"No existe el hallazgo {hallazgo_id} en {licitacion_id}")
+        if h["oferente"] == creadas.OFERENTE_ITEMIZADO:
+            raise consultas.SinConsulta(
+                f"El hallazgo {hallazgo_id} es una línea del itemizado del estudio: no hay "
+                "oferente a quien consultar; confírmalo o descártalo.")
         guardada = self._consulta_guardada(licitacion_id, hallazgo_id)
         if guardada is not None:
             return {**guardada, "desde_cache": True}
