@@ -1,7 +1,9 @@
 """Cotizaciones que llegan por correo: rutear a la licitación, sacar el oferente y cargarlas.
 
 Todo es código (sin modelo):
-- Licitación: un código `[NB:<id>]` en el asunto o la dirección `cotizaciones+<id>@...`.
+- Licitación: un código `[NB:<id>]` en el asunto o la dirección `cotizaciones+<id>@...`
+  (o `<buzón>+<id>@cloudmailin.net`).
+- Formatos: propio, Postmark y CloudMailin (`ADAPTADORES`; ver docs/correo.md).
 - Oferente: el remitente comparado con los que ya cotizaron y los invitados de la licitación
   (por nombre, correo o dominio); si no calza con ninguno, la razón social escrita en el
   adjunto (`oferente_adjunto`), el nombre del remitente o, al final, su dominio bien escrito.
@@ -51,7 +53,11 @@ MAX_LARGO_CAMPO = 200
 MAX_BASE64 = subida.MAX_BYTES * 4 // 3 + 8
 
 _CODIGO_ASUNTO = re.compile(r"\[\s*NB\s*:\s*([A-Za-z0-9][\w-]{0,79})\s*\]", re.IGNORECASE)
-_CODIGO_DIRECCION = re.compile(r"cotizaciones\+([A-Za-z0-9][\w-]{0,79})@", re.IGNORECASE)
+# `cotizaciones+<id>@` (dominio propio) o `<cualquiera>+<id>@cloudmailin.net` (dirección
+# gratis de CloudMailin, que acepta lo que vaya después del `+`).
+_CODIGO_DIRECCION = re.compile(
+    r"(?:cotizaciones\+([A-Za-z0-9][\w-]{0,79})@"
+    r"|[\w.-]+\+([A-Za-z0-9][\w-]{0,79})@cloudmailin\.net\b)", re.IGNORECASE)
 _DOMINIOS_GENERICOS = frozenset({
     "gmail", "hotmail", "outlook", "live", "yahoo", "icloud", "me", "msn", "protonmail",
     "proton", "aol", "gmx", "mail", "zoho", "yandex",
@@ -115,11 +121,71 @@ def desde_postmark(datos: Mapping[str, Any]) -> CorreoEntrante:
                           adjuntos=adjuntos)
 
 
-def leer_payload(datos: Mapping[str, Any]) -> CorreoEntrante:
-    """Acepta el formato propio o el de Postmark (se reconoce por la clave `From`)."""
-    if "From" in datos and "de" not in datos:
-        return desde_postmark(datos)
-    return CorreoEntrante.model_validate(datos)
+class FormatoInvalido(ValueError):
+    """El JSON no trae lo mínimo del proveedor elegido (422)."""
+
+
+def _texto(valor: Any) -> str:
+    """Una cabecera de CloudMailin: texto, o lista si se repite (se toma la primera)."""
+    if isinstance(valor, list):
+        valor = valor[0] if valor else ""
+    return valor if isinstance(valor, str) else ""
+
+
+def desde_cloudmailin(datos: Mapping[str, Any]) -> CorreoEntrante:
+    """«JSON Normalized» de CloudMailin (`envelope`, `headers` en minúscula, `attachments`
+    con `content` en base64) al formato propio. `para` es el destinatario del sobre (la
+    dirección que recibió este envío) y, si no viene, la cabecera `to`. Un adjunto que llega
+    como `url` (attachment store) no trae `content`: queda vacío y se marca error al cargarlo."""
+    sobre, cabeceras = datos.get("envelope"), datos.get("headers")
+    if not isinstance(sobre, Mapping) or not isinstance(cabeceras, Mapping):
+        raise FormatoInvalido("faltan `envelope` y `headers` de CloudMailin")
+    adjuntos = [AdjuntoEntrante(nombre=a.get("file_name") or "adjunto",
+                                tipo=a.get("content_type") or "",
+                                contenido_base64=a.get("content") or "")
+                for a in datos.get("attachments") or []]
+    return CorreoEntrante(de=_texto(cabeceras.get("from")) or _texto(sobre.get("from")),
+                          para=_texto(sobre.get("to")) or _texto(cabeceras.get("to")),
+                          asunto=_texto(cabeceras.get("subject")), texto="",
+                          fecha=_texto(cabeceras.get("date")) or None,
+                          id_mensaje=_texto(cabeceras.get("message_id")) or None,
+                          adjuntos=adjuntos)
+
+
+# Para sumar un proveedor: una función `desde_<proveedor>` y una entrada aquí (y, si se
+# quiere detectar solo, una regla en `detectar_proveedor`).
+ADAPTADORES: dict[str, Callable[[Mapping[str, Any]], CorreoEntrante]] = {
+    "propio": CorreoEntrante.model_validate,
+    "postmark": desde_postmark,
+    "cloudmailin": desde_cloudmailin,
+}
+
+
+class ProveedorDesconocido(ValueError):
+    """`?proveedor=` con un nombre que no está en `ADAPTADORES` (400)."""
+
+
+def detectar_proveedor(datos: Mapping[str, Any]) -> str:
+    """Por claves características: `de` -> propio; `From` -> Postmark; `envelope` y
+    `headers` -> CloudMailin; si no, propio (y su validación dirá qué falta)."""
+    if "de" in datos:
+        return "propio"
+    if "From" in datos:
+        return "postmark"
+    if isinstance(datos.get("envelope"), Mapping) and isinstance(datos.get("headers"), Mapping):
+        return "cloudmailin"
+    return "propio"
+
+
+def leer_payload(datos: Mapping[str, Any], proveedor: str | None = None) -> CorreoEntrante:
+    """El correo en el formato propio. `proveedor` fuerza el adaptador (`?proveedor=` en la
+    URL); sin él se detecta por las claves. Lanza `ProveedorDesconocido` o `ValidationError`."""
+    nombre = (proveedor or "").strip().lower() or detectar_proveedor(datos)
+    adaptador = ADAPTADORES.get(nombre)
+    if adaptador is None:
+        raise ProveedorDesconocido(
+            f"Proveedor «{nombre[:40]}» desconocido: usa {', '.join(ADAPTADORES)}.")
+    return adaptador(datos)
 
 
 # --- ruteo ---------------------------------------------------------------------------------
@@ -129,7 +195,7 @@ def codigo_licitacion(correo: CorreoEntrante) -> str | None:
     for patron, texto in ((_CODIGO_ASUNTO, correo.asunto), (_CODIGO_DIRECCION, correo.para)):
         encontrado = patron.search(texto or "")
         if encontrado:
-            return encontrado.group(1).lower()
+            return next(g for g in encontrado.groups() if g).lower()
     return None
 
 

@@ -972,11 +972,11 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/cotizaciones/{
 
 `POST /api/estudio/ingesta/correo`
 
-Webhook de correo entrante (formato propio o Postmark). Exige el secreto en la cabecera `X-Ingesta-Secreto` o como contraseña de HTTP Basic. La licitación sale del asunto (`[NB:<id>]`) o de la dirección `cotizaciones+<id>@`. Si reconoce la licitación y el oferente, procesa los adjuntos como una cotización; si no, el correo queda en la bandeja. Si la licitación está cerrada o adjudicada no se carga: queda como `error` con motivo «Licitación cerrada: ...». Después corre una sola vez el agente enfocado en ese oferente (`alcance: "cotizacion:<oferente>"`, como la subida web; su id en `corrida_agente_id`). Máx. 20 por minuto por IP.
+Webhook de correo entrante (formato propio, Postmark o CloudMailin «JSON Normalized»; se detecta por las claves o se fuerza con `?proveedor=propio|postmark|cloudmailin`). Exige el secreto en la cabecera `X-Ingesta-Secreto`, como contraseña de HTTP Basic o como `Authorization: Bearer <secreto>` o en `?secreto=` (para CloudMailin gratis). La licitación sale del asunto (`[NB:<id>]`) o de la dirección `cotizaciones+<id>@` (o `<buzón>+<id>@cloudmailin.net`). Si reconoce la licitación y el oferente, procesa los adjuntos como una cotización; si no, el correo queda en la bandeja. Si la licitación está cerrada o adjudicada no se carga: queda como `error` con motivo «Licitación cerrada: ...». Después corre una sola vez el agente enfocado en ese oferente (`alcance: "cotizacion:<oferente>"`, como la subida web; su id en `corrida_agente_id`). Máx. 20 por minuto por IP.
 
-- **Entrada:** cuerpo JSON: (libre)
+- **Entrada:** `proveedor` (query, ); cuerpo JSON: (libre)
 - **Salida (200):** objeto con `adjuntos`, `asunto`, `corrida_agente_id`, `estado`, `fecha`, `id`, `id_mensaje`, `licitacion_id`, `motivo`, `oferente`, `procesado_en`, `recibido_en`…
-- **Errores:** `401` Secreto de ingesta inválido. · `422` Correo con formato inválido. También: cuerpo o parámetros inválidos. · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After). · `503` Ingesta no configurada (falta INGESTA_SECRETO) o no se pudo procesar.
+- **Errores:** `400` `?proveedor=` desconocido. · `401` Secreto de ingesta inválido. · `422` Correo con formato inválido. También: cuerpo o parámetros inválidos. · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After). · `503` Ingesta no configurada (falta INGESTA_SECRETO) o no se pudo procesar.
 
 ```bash
 curl -s -X POST "$API/api/estudio/ingesta/correo" \
