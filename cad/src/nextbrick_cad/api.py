@@ -22,6 +22,8 @@ dentro del JSON y el DXF como descarga. Los datos se leen de NEXTBRICK_CAD_DATA 
     GET  /proyectos/{id}/cubicacion planos contra presupuesto: parámetros, partidas recalculadas y materiales
     GET  /proyectos/{id}/3d         página 3D (HTML): materiales por capa, corte por piso, Vista 2D / 3D
     GET  /proyectos/{id}/dxf3d      descarga del DXF con la planta y el 3D (capas NB3D-*, una por material)
+    GET  /proyectos/{id}/detalles   Cady: los detalles del proyecto y sus alternativas más económicas o ecológicas
+    GET  /detalles                  la página de Cady (HTML): ?proyecto=<id>; «Abrir en AutoCAD» abre en 2D
     GET  /demo                      galería HTML de todas las VIT × lotes (pide los planos a esta API)
     GET  /recorrido                 recorrido guiado y animado (HTML autocontenido, ?paso=N)
 
@@ -350,6 +352,23 @@ def get_dxf_3d(proyecto_id: str, vista: str = Query("3d", description="3d | 2d: 
     contenido = _llamar(S.dxf_3d, proyecto_id, vista=vista)
     return Response(content=contenido, media_type="application/dxf",
                     headers={"Content-Disposition": f'attachment; filename="{proyecto_id}-3d.dxf"'})
+
+
+@router.get("/proyectos/{proyecto_id}/detalles")
+def get_detalles(proyecto_id: str) -> dict[str, Any]:
+    """Cady: los detalles constructivos del proyecto y sus alternativas más económicas o más ecológicas, con lo que
+    gana, lo que cuesta, lo que arrastra y la fuente de cada una. Sin fuente pública verificada, no se muestra."""
+    return _llamar(S.detalles, proyecto_id)
+
+
+@router.get("/detalles", response_class=HTMLResponse)
+def get_pagina_detalles(request: Request, proyecto: str | None = Query(None, description="id del proyecto; sin él, el primero"),
+                        volver: str | None = Query(None, description="ruta de este mismo sitio para el enlace «Volver»")) -> HTMLResponse:
+    """La página de Cady: cada detalle del proyecto con su corte, sus alternativas y «Abrir en AutoCAD» (abre en 2D)."""
+    if volver is not None and not re.fullmatch(r"/[A-Za-z0-9_./#?=&%-]*", volver):
+        raise HTTPException(status_code=422, detail="«volver» debe ser una ruta de este mismo sitio, como /#/obra/123.")
+    base = request.url.path.rsplit("/detalles", 1)[0] or ""
+    return HTMLResponse(_llamar(S.pagina_detalles, proyecto, base_api=base, volver=volver))
 
 
 @router.get("/casos")

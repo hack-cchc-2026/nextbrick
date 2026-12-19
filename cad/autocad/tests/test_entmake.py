@@ -261,7 +261,9 @@ def test_nextbrick_lsp_bien_formado():
     defs = {f[1].nombre for f in formas if isinstance(f, list) and f and f[0] == Simbolo("DEFUN")}
     comandos = {"C:NBDIBUJA", "C:NBVERIFICA", "C:NBREGIMEN", "C:NBLOTE", "C:NBVIT", "C:NBMEJOR", "C:NBAYUDA", "C:NBRUN",
                 "C:NBDETALLE", "C:NBDEMO", "C:NBESCUCHA", "C:NBMUEVE", "C:NBMOVER", "C:MOVEBUILDING",
-                "C:NB2DMODE", "C:NB3DMODE", "C:NB2D", "C:NB3D", "C:NBRAYOSX"}
+                "C:NB2DMODE", "C:NB3DMODE", "C:NB2D", "C:NB3D", "C:NBRAYOSX",
+                "C:NBAESTHETIC", "C:NBAESTHETHIC", "C:NBESTETICA", "C:NBOPTIMAL", "C:NBOPTIMO", "C:NBREDES",
+                "C:NBHOJA", "C:NBPLANTA", "C:NBD1", "C:NBD2", "C:NBD3", "C:NBD4"}
     assert comandos <= defs
     assert {n.upper() for n in E.PERMITIDAS} <= defs  # todo lo que puede traer una respuesta existe
     assert not any(n.startswith("C:") and n not in comandos for n in defs)  # sin comandos de más

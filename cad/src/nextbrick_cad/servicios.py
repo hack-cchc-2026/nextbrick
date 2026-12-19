@@ -490,3 +490,20 @@ def dxf_3d(proyecto_id: str, *, vista: str = "3d") -> str:
     from .dxf3d import dxf_3d_texto
 
     return dxf_3d_texto(_proyecto(proyecto_id), vista=vista)
+
+
+# --------------------------------------------------------------------------- Cady: el detalle y sus alternativas
+
+def detalles(proyecto_id: str) -> dict[str, Any]:
+    """Los detalles constructivos del proyecto: lo que trae hoy y sus alternativas más económicas o más ecológicas,
+    cada una con lo que gana, lo que cuesta, lo que arrastra y su fuente. Sin fuente, no se muestra."""
+    from .detalles import detalles_de
+
+    return detalles_de(_proyecto(proyecto_id))
+
+
+def pagina_detalles(proyecto_id: str | None = None, *, base_api: str = "", volver: str | None = None) -> str:
+    from .pagina_detalles import generar_pagina
+    from .proyectos import listar_proyectos
+
+    return generar_pagina(_proyecto(proyecto_id or listar_proyectos()[0]), base_api=base_api, volver=volver)

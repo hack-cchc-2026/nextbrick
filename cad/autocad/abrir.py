@@ -1,4 +1,5 @@
-"""El enlace «Abrir en AutoCAD»: GET /autocad/abrir?vit=…&lote=…&regimen=… (y POST con el cuerpo de /dibujar).
+"""El enlace «Abrir en AutoCAD»: GET /autocad/abrir?vit=…&lote=…&regimen=… (y POST con el cuerpo de /dibujar), o
+un proyecto: GET /autocad/abrir?proyecto=…[&vista=2d|3d] (y POST {proyecto, vista?}).
 
 Un enlace normal (<a href>), que sirve desde cualquier página, una lámina de la presentación o un correo en el
 Mac del presentador. Lo que hace depende de lo que el puente sabe de AutoCAD (`estado_autocad`, de verdad: si la app
@@ -17,9 +18,18 @@ corre, por `ps`, y si nextbrick.lsp dio señales después de que se abrió: lisp
               (`puente.py --un-clic`), el puente espera la ventana, carga NextBrick escribiendo en la línea de
               comandos y deja AutoCAD escuchando (ver un_clic.py).
 
-Como es un GET que hace algo, se restringe: solo 127.0.0.1, solo ids del catálogo, ninguna ruta de archivo en el
-pedido, y el mismo enlace dos veces en 3 s cuenta una vez. Cualquier página abierta en este Mac puede usarlo
-(como el botón de la galería): lo peor que logra es dibujar un par VIT × lote del catálogo en AutoCAD.
+Un proyecto (los de `nextbrick_cad.proyectos.listar_proyectos()`: hoy parque-los-boldos y mirador-los-aromos) es un
+dibujo hecho: el motor escribe su DXF (`exportar_dxf_3d`, con la planta y el edificio en 3D; `vista` dice cuál se ve
+al abrir, por omisión la planta) en abrir/ y se lo pasa a AutoCAD con `open -a`, SIEMPRE, esté AutoCAD como esté:
+nunca lo dibuja AutoLISP. Antes, si AutoCAD escuchaba (NBESCUCHA), se suelta; y la lámina que esperaba en
+pendiente.lsp se descarta (nextbrick.lsp no la dibuja en el proyecto). En modo un clic (o dibuja y suelta) el puente
+espera esa ventana y carga NextBrick en ESE dibujo, sin dejarlo escuchando (ver un_clic.py): lo siguiente lo escribe
+la persona (NB3DMODE, NBAESTHETIC, NBOPTIMAL).
+
+Como es un GET que hace algo, se restringe: solo 127.0.0.1, solo ids del catálogo (o de la lista de proyectos),
+ninguna ruta de archivo en el pedido, y el mismo enlace dos veces en 3 s cuenta una vez. Cualquier página abierta en
+este Mac puede usarlo (como el botón de la galería): lo peor que logra es dibujar un par VIT × lote del catálogo, o
+abrir uno de los proyectos, en AutoCAD.
 """
 
 from __future__ import annotations
@@ -36,9 +46,12 @@ from urllib.parse import parse_qsl, quote, urlsplit, urlunsplit
 
 from ezdxf.document import Drawing
 from nextbrick_cad.dxf import APPID, caja_lamina, exportar_dxf, lineas_detalle
+from nextbrick_cad.dxf3d import exportar_dxf_3d
 from nextbrick_cad.escena import VEREDICTO_TXT, construir
 from nextbrick_cad.motor import Evaluacion
+from nextbrick_cad.proyectos import Proyecto
 
+import un_clic as U
 import vivo as V
 
 if TYPE_CHECKING:
@@ -47,8 +60,10 @@ if TYPE_CHECKING:
 ESTADOS = ("escuchando", "cargado", "abierto_sin_nextbrick", "cerrado")
 REPETIDO_S = 3.0  # el mismo enlace dos veces en este lapso (un doble clic, un navegador que precarga) cuenta una
 FRESCO_S = 180  # nextbrick.lsp atiende solo el pedido del enlace si se carga antes de esto (ver nb:al-cargar)
-GUARDAR_DXF = 10  # DXF del enlace que se conservan en la carpeta abrir/
-CAMPOS_GET = {"vit", "lote", "regimen", "posicion", "escuchar", "licitacion", "preset", "volver", "formato"}
+GUARDAR_DXF = 10  # DXF del enlace que se conservan en la carpeta abrir/ (láminas y proyectos, juntos)
+CAMPOS_GET = {"vit", "lote", "regimen", "posicion", "escuchar", "licitacion", "preset", "volver", "formato", "proyecto",
+              "vista"}
+VISTAS = ("2d", "3d")  # en qué vista abre el DXF de un proyecto (2d, la planta, por omisión)
 NO_USADOS = ("licitacion", "preset")  # se aceptan para que un enlace de la app no falle, pero el puente no los usa
 _ID_SEGURO = re.compile(r"[^0-9A-Za-z_-]+")
 _APP = re.compile(r"/AutoCAD (\d{4})\.app$")
@@ -202,13 +217,38 @@ def escribir_dxf(carpeta: Path, ev: Evaluacion, otro: Evaluacion | None, id_: st
     nombre = "-".join(_ID_SEGURO.sub("", x)[:60] for x in ("nextbrick", v.lote.id, ev.regimen, id_)) + ".dxf"
     ruta = d / nombre
     documento(ev, otro).saveas(ruta)
-    viejos = sorted(d.glob("nextbrick-*.dxf"), key=lambda p: p.stat().st_mtime)[:-GUARDAR_DXF]
-    for p in viejos:
+    _podar(d)
+    return ruta
+
+
+def escribir_dxf_proyecto(carpeta: Path, proyecto: Proyecto, vista: str, id_: str) -> Path:
+    """El DXF del proyecto (planta y edificio en 3D; abre en `vista`) en <carpeta>/abrir/, con un nombre nuevo
+    (proyecto-<id>-<pedido>.dxf), y deja solo los últimos GUARDAR_DXF. El nombre sale del id ya validado contra la
+    lista de proyectos y del id del pedido, limpiados igual: nada de la ruta viene del pedido."""
+    if vista not in VISTAS:
+        raise ValueError("La vista debe ser 2d o 3d.")
+    d = carpeta / "abrir"
+    d.mkdir(parents=True, exist_ok=True)
+    nombre = "-".join(_ID_SEGURO.sub("", x)[:60] for x in ("proyecto", proyecto.id, id_)) + ".dxf"
+    ruta = exportar_dxf_3d(proyecto, d / nombre, vista=vista)
+    _podar(d)
+    return ruta
+
+
+def _podar(d: Path) -> None:
+    """Deja en abrir/ solo los últimos GUARDAR_DXF archivos del enlace (láminas nextbrick-*, proyectos proyecto-*)."""
+    def edad(p: Path) -> float:
+        try:
+            return p.stat().st_mtime
+        except OSError:
+            return 0.0
+
+    todos = sorted([*d.glob("nextbrick-*.dxf"), *d.glob("proyecto-*.dxf")], key=edad)
+    for p in todos[:-GUARDAR_DXF]:
         try:
             p.unlink()
         except OSError:
             pass
-    return ruta
 
 
 def nota_para_lisp(carpeta: Path, id_: str, ruta: Path) -> None:
@@ -230,17 +270,20 @@ def borrar_nota(carpeta: Path) -> None:
 
 
 def cuerpo_de_enlace(consulta: str) -> tuple[dict[str, Any], dict[str, str]]:
-    """De ?vit=…&lote=…&regimen=…&posicion=x,y,giro al cuerpo de /dibujar, y lo demás (volver, formato, avisos).
-    posicion: tres números separados por comas, con punto decimal (metros, metros, grados)."""
+    """De ?vit=…&lote=…&regimen=…&posicion=x,y,giro al cuerpo de /dibujar (o de ?proyecto=…&vista=… al de un
+    proyecto), y lo demás (volver, formato, avisos). posicion: tres números separados por comas, con punto decimal
+    (metros, metros, grados). Si viene `proyecto` (aunque vacío), va en el cuerpo: el servidor lo valida."""
     pares = parse_qsl(consulta, keep_blank_values=True, max_num_fields=20)
     vistos: dict[str, str] = {}
     for k, val in pares:
         if k not in CAMPOS_GET:
-            raise ErrorEnlace(f"Parámetro desconocido: {k[:40]}. Usa vit, lote, regimen y posicion.")
+            raise ErrorEnlace(f"Parámetro desconocido: {k[:40]}. Usa vit, lote, regimen y posicion (o proyecto y "
+                              "vista).")
         if k in vistos:
             raise ErrorEnlace(f"El parámetro {k} viene dos veces.")
         vistos[k] = val
     cuerpo: dict[str, Any] = {k: vistos[k] for k in ("vit", "lote", "regimen") if vistos.get(k)}
+    cuerpo.update({k: vistos[k] for k in ("proyecto", "vista") if k in vistos})
     if vistos.get("escuchar"):
         if vistos["escuchar"] not in ("0", "1"):
             raise ErrorEnlace("escuchar: 1 (dejar AutoCAD escuchando) o 0.")
@@ -257,8 +300,9 @@ def cuerpo_de_enlace(consulta: str) -> tuple[dict[str, Any], dict[str, str]]:
     otros = {k: vistos[k] for k in ("volver", "formato") if k in vistos}
     ignorados = [k for k in NO_USADOS if vistos.get(k)]
     if ignorados:
-        otros["nota"] = (f"{' y '.join(ignorados)}: el puente de AutoCAD todavía no los usa; la lámina es la del "
-                         "motor para esa VIT y ese lote.")
+        otros["nota"] = (f"{' y '.join(ignorados)}: el puente de AutoCAD todavía no los usa; "
+                         + ("el dibujo es el del proyecto." if "proyecto" in vistos else
+                            "la lámina es la del motor para esa VIT y ese lote."))
     return cuerpo, otros
 
 
@@ -352,15 +396,50 @@ def que_hacer(estado: str, modo: str = "manual", *, accion: str | None = None, d
     return texto
 
 
+def que_hacer_proyecto(modo: str, accion: str, vista: str = "2d") -> str:
+    """Qué hacer con un proyecto que se abrió (o no se pudo abrir), según el modo del puente. Siempre termina con los
+    comandos que siguen (NB3DMODE, NBAESTHETIC, NBOPTIMAL); nunca NBRUN ni NBESCUCHA."""
+    cmds, en = U.COMANDOS_PROYECTO[vista], U.VISTA_TXT[vista]
+    if accion == "error_al_abrir":
+        return ("No pude abrir AutoCAD: ábrelo tú y abre a mano el archivo del proyecto (abajo). Si NextBrick no "
+                "está cargado en ese dibujo, cárgalo una vez: APPLOAD → nextbrick.lsp → Cargar. Después, en "
+                f"AutoCAD: {cmds}.")
+    if modo == "manual":
+        return (f"AutoCAD abre el proyecto {en} (tarda unos segundos si estaba cerrado). Si NextBrick no está cargado "
+                "en ese dibujo (cada dibujo tiene el suyo; con «Cargar al inicio» se carga solo), cárgalo una vez: "
+                f"APPLOAD → nextbrick.lsp → Cargar. Después, en AutoCAD: {cmds}. Si AutoCAD no se abre, abre el "
+                "archivo a mano.")
+    return (f"El puente lo hace solo: abre el proyecto {en} y carga NextBrick en ese dibujo; AutoCAD queda libre "
+            f"(nunca escuchando). No escribas en AutoCAD mientras tanto. Después, en AutoCAD: {cmds}. Esta página "
+            "muestra cada paso; si uno falla, dice qué hacer a mano.")
+
+
+def listo_manual(vista: str = "2d") -> str:
+    """El paso final de un proyecto en modo manual: se abrió, pero el puente no sabe si NextBrick está cargado."""
+    return (f"Enviado: AutoCAD abre el proyecto {U.VISTA_TXT[vista]}. Si NextBrick no está cargado en ese dibujo, "
+            "cárgalo una vez (APPLOAD → nextbrick.lsp → Cargar); después, en AutoCAD: "
+            f"{U.COMANDOS_PROYECTO[vista]}.")
+
+
 def pagina(r: dict[str, Any], volver: str | None, enlace: str) -> str:
     """La página que ve quien hizo clic: qué se mandó, en qué quedó AutoCAD, qué hacer si no pasa nada. Sigue el
-    pedido (GET /autocad/pendiente/{id}) y cambia a «Ya está dibujado»."""
+    pedido (GET /autocad/pendiente/{id}) y cambia a «Ya está dibujado» (un proyecto: a «El proyecto está
+    abierto…», con los comandos que siguen)."""
     e = html.escape
-    titulo = f"Enviado a AutoCAD: {r['vit_nombre']} en {r['lote_nombre']} · {r['veredicto_txt'].upper()}"
+    proyecto = bool(r.get("proyecto"))
+    comandos = ""
+    if proyecto:
+        vista = r.get("vista") if r.get("vista") in VISTAS else "2d"
+        titulo = f"Enviado a AutoCAD: {r['proyecto_nombre']} · se abre {U.VISTA_TXT[vista]}"
+        comandos = ("<p>Después, en AutoCAD (con NextBrick cargado en ese dibujo):</p><ul>"
+                    + "".join(f"<li><code>{e(c)}</code> {e(t)}</li>" for c, t in U.COMANDOS_LISTA[vista]) + "</ul>")
+    else:
+        titulo = f"Enviado a AutoCAD: {r['vit_nombre']} en {r['lote_nombre']} · {r['veredicto_txt'].upper()}"
     archivo = f"<p class=chica>Archivo: <code>{e(r['archivo'])}</code></p>" if r.get("archivo") else ""
     nota = f"<p class=chica>{e(r['nota'])}</p>" if r.get("nota") else ""
     vuelta = f'<p><a href="{e(volver, quote=True)}">← Volver</a></p>' if volver else ""
-    datos = json.dumps({"id": r["pendiente_id"], "estado": r["estado_autocad"]}).replace("</", "<\\/")
+    datos = json.dumps({"id": r["pendiente_id"], "estado": r["estado_autocad"], "proyecto": proyecto}).replace(
+        "</", "<\\/")
     que = r.get("que_hacer") or QUE_HACER[r["estado_autocad"]]
     return f"""<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -377,7 +456,7 @@ button{{font:inherit;padding:.4em 1em;border-radius:6px;border:1px solid #1E2227
 <p id=estado class=estado>{e(r['instruccion'])}</p>
 <p id=paso class=chica></p>
 <p>{e(que)}</p>
-{archivo}{nota}
+{comandos}{archivo}{nota}
 <p><button id=soltar type=button hidden>Soltar AutoCAD</button> <span id=soltado class=chica></span></p>
 <p class=chica>Este enlace se puede copiar y pegar en otra página o en una presentación:<br><code>{e(enlace)}</code></p>
 {vuelta}
@@ -390,7 +469,8 @@ button{{font:inherit;padding:.4em 1em;border-radius:6px;border:1px solid #1E2227
   // «Soltar AutoCAD»: visible mientras AutoCAD escucha (o va a quedar escuchando); AutoCAD vuelve a ser tuyo
   function mirarEscucha(){{
     fetch('/autocad/estado', {{cache: 'no-store'}}).then(function(r){{ return r.json(); }}).then(function(e){{
-      var u = e.un_clic, va = u && u.en_curso && e.modo === 'un_clic';
+      // un proyecto nunca deja AutoCAD escuchando: el botón solo si de verdad escucha
+      var u = e.un_clic, va = !d.proyecto && u && u.en_curso && !u.solo_cargar && e.modo === 'un_clic';
       soltar.hidden = !(e.escuchando || va);
       if(Date.now() - t0 < 600000){{ setTimeout(mirarEscucha, 2000); }}
     }}, function(){{}});
@@ -404,14 +484,23 @@ button{{font:inherit;padding:.4em 1em;border-radius:6px;border:1px solid #1E2227
   mirarEscucha();
   function vuelta(){{
     fetch('/autocad/pendiente/' + encodeURIComponent(d.id), {{cache: 'no-store'}}).then(function(r){{ return r.json(); }}).then(function(p){{
+      if(p.accion === 'proyecto'){{  // abierto (listo) o error; mientras tanto, el paso
+        if(p.estado === 'abierto'){{
+          caja.className = 'estado listo'; caja.textContent = p.paso_txt; paso.textContent = ''; return;
+        }}
+        if(p.estado === 'error'){{
+          caja.className = 'estado error';
+          caja.textContent = p.paso_txt || ('No se pudo: ' + (p.error || 'error') + '.'); return;
+        }}
+      }}
       var sigue = p.paso && p.paso !== 'dibujado' && p.paso !== 'error' && p.paso !== 'esperando';
-      if(p.estado === 'dibujado' && !sigue){{
+      if(p.accion !== 'proyecto' && p.estado === 'dibujado' && !sigue){{
         caja.className = 'estado listo';
         caja.textContent = 'Ya está dibujado en AutoCAD' + (p.resultado && p.resultado.veredicto_txt ? ': ' + p.resultado.veredicto_txt.toUpperCase() : '') + '.';
         paso.textContent = p.paso_txt && p.paso_txt !== 'Ya está dibujado' ? p.paso_txt.replace(/^Ya está dibujado( · )?/, '') : '';
         return;
       }}
-      if(p.estado === 'error'){{
+      if(p.accion !== 'proyecto' && p.estado === 'error'){{
         caja.className = 'estado error'; caja.textContent = 'AutoCAD no lo dibujó: ' + (p.error || 'error') + '.';
         return;
       }}

@@ -56,7 +56,7 @@ app web (navegador) ──HTTP 127.0.0.1:8765──▶ puente.py ──pendiente
      APPLOAD (opcional; ver «Cargar NextBrick al abrir AutoCAD»).
 
    Si todo va bien, la línea de comandos dice:
-   `NextBrick 1.5 cargado (incluye NBMUEVE, NBESCUCHA con Soltar AutoCAD, los modos un clic y dibuja y suelta, y NB2DMODE / NB3DMODE). Escriba NBAYUDA para ver los comandos (puente corriendo).`
+   `NextBrick 1.6 cargado (incluye NBMUEVE, NBESCUCHA con Soltar AutoCAD, los modos un clic y dibuja y suelta, NB2DMODE / NB3DMODE, NBAESTHETIC y NBOPTIMAL). Escriba NBAYUDA para ver los comandos (puente corriendo).`
    Si dice otra versión (por ejemplo `1.4`), ese AutoCAD tiene un `nextbrick.lsp` viejo: vuelva a cargarlo
    con APPLOAD. El puente también lo nota y lo dice («NextBrick en AutoCAD está desactualizado: vuelva a
    cargar con APPLOAD», en su ventana y en `/autocad/estado`).
@@ -135,6 +135,27 @@ crean si no existen.
 Cada comando NextBrick borra primero todo lo que esté en capas `NB-*` del espacio modelo y vuelve a
 dibujar. Lo suyo, en otras capas, no se toca. Si usted cambió el color de una capa NB-*, se respeta.
 
+## El proyecto con los detalles de Cady (NB3DMODE, NBAESTHETIC, NBOPTIMAL)
+
+Es el camino de la demo. En la página de Cady (`/api/cad/detalles?proyecto=parque-los-boldos`), el botón
+**«Abrir en AutoCAD»** abre el proyecto **en planta (2D)**: la planta de arquitectura y, a su derecha, la hoja
+de detalles de Cady (lo que trae el proyecto y sus alternativas, con cifras y fuentes). Sin el puente, descargue
+el DXF desde la misma página, ábralo y cargue `nextbrick.lsp` con `APPLOAD`.
+
+| Escriba | Qué hace |
+|---|---|
+| `NB3DMODE` | Pasa al edificio en 3D, una capa por material. |
+| `NBAESTHETIC` | La versión visual. En 3D: cada material con su color, con luz y sombra (otra vez: el volumen a línea). En 2D: muros rellenos y grosores de línea. También responde a `NBAESTHETHIC` y `NBESTETICA`. |
+| `NBOPTIMAL` | Las mejores mejoras de material, sobre el dibujo y en la línea de comandos. Pregunta `[Ecologica/ecoNomica/Apagar]`; con Enter avanza a la siguiente. Verde: la más ecológica. Azul: la más económica. En 2D marca el contorno en la planta y la alternativa elegida en la hoja; en 3D, la piel de aislación, la cubierta y las ventanas. |
+| `NB2DMODE` | Vuelve a la planta, con el mismo encuadre con que abrió. |
+| `NBHOJA` | Encuadra la hoja de detalles completa. `NBD1` a `NBD4` encuadran un detalle; `NBPLANTA`, la planta. |
+| `NBREDES` | En la planta, prende o apaga las redes (estructura, sanitario, eléctrico), que abren apagadas. |
+| `NBRAYOSX` | En 3D, deja ver las instalaciones a través de los muros. |
+
+Ninguno toca la geometría: cambian capas, vista y estilo visual. Las capas: `NBDET-*` la hoja de detalles,
+`NBOPT-ECO-*` y `NBOPT-UF-*` las mejoras (`-2D`, `-3D` y `-TXT`, la lista), `NB2D-RELLENO` los muros rellenos.
+Los dos proyectos son ficticios y la hoja lo dice; Cady no decide, elige quien firma el proyecto.
+
 ## El edificio en 3D con sus materiales (NB2DMODE y NB3DMODE)
 
 Para un proyecto con juego de planos (hoy, los dos ficticios del paquete de la Hack: `parque-los-boldos` y
@@ -154,10 +175,12 @@ Para un proyecto con juego de planos (hoy, los dos ficticios del paquete de la H
    ```
 
    Imprime la ruta del archivo. También se descarga de la API: `/api/cad/proyectos/parque-los-boldos/dxf3d`.
-2. Ábralo en AutoCAD (Archivo → Abrir, o arrástrelo a la ventana). Abre mirando el edificio en 3D.
+   Con el puente corriendo, un clic hace los pasos 1 a 3 (abre en planta, 2D): ver «Un proyecto» en «El enlace
+   "Abrir en AutoCAD"».
+2. Ábralo en AutoCAD (Archivo → Abrir, o arrástrelo a la ventana). Abre mirando el edificio en 3D (con `vista='2d'`, en planta).
 3. Cargue NextBrick en ese dibujo: `APPLOAD` → `nextbrick.lsp`.
-4. Escriba **`NB2DMODE`** y Enter: se apaga el 3D, se prende la planta y la vista queda desde arriba.
-5. Escriba **`NB3DMODE`** y Enter: vuelve el edificio, en isométrica y sombreado. Para girarlo, Mayús + rueda
+4. Escriba **`NB2DMODE`** y Enter: se apaga el 3D, se prende la planta de arquitectura con la hoja de detalles y la vista queda desde arriba.
+5. Escriba **`NB3DMODE`** y Enter: vuelve el edificio, en isométrica (a línea; `NBAESTHETIC` lo sombrea con el color de cada material). Para girarlo, Mayús + rueda
    del mouse apretada (o el comando `3DORBIT`).
 
 6. Escriba **`NBRAYOSX`** y Enter para ver las instalaciones (agua, alcantarillado, electricidad) a través de los
@@ -298,7 +321,7 @@ Al partir dice exactamente lo que escribirá: `NBRUN` si NextBrick ya está carg
 si no, `(load "…/cad/autocad/nextbrick.lsp")` (una línea). En cada clic:
 - AutoCAD cerrado: abre la lámina (`open -a`), espera la ventana y escribe la carga; nextbrick.lsp la dibuja.
 - Abierto sin NextBrick, o con uno desactualizado, u otro dibujo al frente: escribe la carga, una vez.
-- Con NextBrick 1.5 cargado en el dibujo que muestra la ventana: escribe solo `NBRUN`. Si NBRUN no toma el pedido
+- Con NextBrick 1.6 cargado en el dibujo que muestra la ventana: escribe solo `NBRUN`. Si NBRUN no toma el pedido
   en 4 s, carga NextBrick una vez.
 - **Nunca escribe `NBESCUCHA`**, ni aunque la app mande `escuchar: true` (se acepta y se ignora). La lista de
   pasos que ve la app (`pasos` en `/autocad/pendiente/{id}`) nunca trae «escuchando».
@@ -397,13 +420,15 @@ Base `http://127.0.0.1:8765` (`--puerto N` lo cambia; `--sin-http` lo apaga). To
 
 | Pedido | Respuesta |
 |---|---|
-| `GET /autocad/estado` | `{ok, puente: true, autocad_cargado, ultimo: {vit, lote, regimen, veredicto, veredicto_txt, hora, linea, cambio, movimiento, …} \| null, modo: "manual" \| "teclas" \| "un_clic", escuchando, pendiente, estado_autocad: "cerrado" \| "abierto_sin_nextbrick" \| "cargado" \| "escuchando", que_hacer, dibujo_nextbrick, version_lisp, version_archivo, desactualizado, version_puente, version_lsp, un_clic: {pendiente_id, paso, paso_txt, paso_fallido, pasos, escuchando, en_curso} \| null}` |
+| `GET /autocad/estado` | `{ok, puente: true, autocad_cargado, ultimo: {vit, lote, regimen, veredicto, veredicto_txt, hora, linea, cambio, movimiento, …} \| null, modo: "manual" \| "teclas" \| "un_clic", escuchando, pendiente, estado_autocad: "cerrado" \| "abierto_sin_nextbrick" \| "cargado" \| "escuchando", que_hacer, dibujo_nextbrick, version_lisp, version_archivo, desactualizado, version_puente, version_lsp, un_clic: {pendiente_id, paso, paso_txt, paso_fallido, pasos, escuchando, en_curso, solo_cargar} \| null, proyectos: [{id, nombre}]}` |
 | `POST /autocad/dibujar` con `{vit, lote, regimen?, posicion?, escuchar?}` | `{ok, pendiente_id, modo, instruccion, estado_autocad, paso?, paso_txt?, repetido?}`; en modo manual, con NextBrick cargado, `instruccion` es «Escribe NBRUN en AutoCAD»; sin NextBrick, «Falta cargar NextBrick en AutoCAD: escriba APPLOAD…»; con AutoCAD cerrado, «AutoCAD está cerrado: use «Abrir en AutoCAD»…». En modo un clic empieza por «Enviado a AutoCAD (un clic)»; en dibuja y suelta, por «Enviado a AutoCAD (dibuja y suelta)». Nunca le pide a quien ya apretó «Abrir en AutoCAD» que lo apriete: con AutoCAD cerrado (modo manual) dice «AutoCAD está cerrado: ábrelo, carga NextBrick (APPLOAD → nextbrick.lsp) y escribe NBRUN; el pedido te espera.» |
 | `POST /autocad/verificar` (sin cuerpo o `{}`) | igual que dibujar: verifica la casa tal como está dibujada |
 | `POST /autocad/mover` con `{direccion, metros?}`, `{dx_m, dy_m}` o `{mejor: true}` | igual que dibujar: mueve la casa dibujada y la verifica donde queda, como un paso de `NBMUEVE` |
 | `GET /autocad/abrir?vit=…&lote=…&regimen=…[&posicion=x,y,giro][&volver=URL]` | un enlace: la lámina en AutoCAD según su estado (ver «El enlace»). Con `Accept: text/html` (un clic en el navegador), una página; con `Accept: application/json` o `&formato=json`, JSON como el de abajo |
 | `POST /autocad/abrir` con `{vit, lote, regimen?, posicion?, escuchar?}` | `{ok, pendiente_id, modo, instruccion, estado_autocad, accion: "pendiente" \| "un_clic" \| "abierto" \| "error_al_abrir", archivo, vit, lote, regimen, vit_nombre, lote_nombre, veredicto, veredicto_txt, que_hacer, un_clic?, paso?, paso_txt?, repetido?, nota?}` |
-| `GET /autocad/pendiente/{id}` | `{ok, id, accion, estado: "pendiente" \| "dibujado" \| "error", resultado: {vit, lote, regimen, veredicto, veredicto_txt, no_cumple, hora, linea?, cambio?, fijo?, cabe_en_alguna?} \| null, error, paso: "esperando" \| "abriendo" \| "cargando" \| "dibujando" \| "escuchando" \| "dibujado" \| "error", paso_txt, paso_fallido, pasos: [{id, estado}], modo, escuchando}` |
+| `GET /autocad/abrir?proyecto=…[&vista=2d\|3d][&volver=URL][&formato=json\|html]` | un **proyecto** (ver «Un proyecto», en «El enlace»): su DXF se abre en AutoCAD, en planta (2D) por omisión. Las mismas reglas del enlace: página o JSON, `Sec-Fetch-Dest`, orígenes, 3 s |
+| `POST /autocad/abrir` con `{proyecto, vista?: "2d" \| "3d"}` | `{ok, pendiente_id, modo, instruccion, estado_autocad, accion: "abierto" \| "error_al_abrir", archivo, proyecto, proyecto_nombre, vista, que_hacer, paso?, paso_txt?, pasos?, un_clic?, repetido?, nota?}`. `proyecto`: un id de `proyectos` del estado; mezclado con `vit`, `lote`, `regimen` o `posicion`, otra `vista` o `escuchar: true`, es un 400 |
+| `GET /autocad/pendiente/{id}` | `{ok, id, accion, estado: "pendiente" \| "dibujado" \| "error", resultado: {vit, lote, regimen, veredicto, veredicto_txt, no_cumple, hora, linea?, cambio?, fijo?, cabe_en_alguna?} \| null, error, paso: "esperando" \| "abriendo" \| "cargando" \| "dibujando" \| "escuchando" \| "dibujado" \| "error", paso_txt, paso_fallido, pasos: [{id, estado}], modo, escuchando}`. Un proyecto (`accion: "proyecto"`): `estado: "pendiente" \| "abierto" \| "error"`, `paso: "abriendo" \| "cargando" \| "listo" \| "error"`, `pasos` de `abriendo` y `cargando`, `resultado: {proyecto, proyecto_nombre, vista, archivo}`, `escuchando: false` |
 | `POST /autocad/soltar` (sin cuerpo) | `{ok, escuchaba, estado_autocad, instruccion}`: AutoCAD deja `NBESCUCHA` en menos de un segundo (ver «Soltar AutoCAD»); si no escuchaba, no pasa nada |
 | `POST /autocad/reiniciar` | «Reiniciar demo», para cuando quedaron pedidos cruzados (dos pestañas, dos personas, un clic de más): descarta los pedidos que AutoCAD todavía no tomó, suelta AutoCAD si escuchaba y olvida el último resultado. Devuelve `{ok, pedidos_descartados, escuchaba, olvido_ultimo, estado_autocad, instruccion}`. No borra el dibujo: el próximo pedido reemplaza la lámina. Lo usan el botón «Reiniciar demo» de la página de cruce y el de la escena de Cady |
 
@@ -420,8 +445,9 @@ Base `http://127.0.0.1:8765` (`--puerto N` lo cambia; `--sin-http` lo apaga). To
   (`NBMUEVE` o `POST /autocad/mover`), `linea` (la línea de NBMUEVE), `cambio` (qué cambió) y `movimiento` (el
   paso, por ejemplo «4 m a la izquierda»); `null` si lo último fue un dibujo o una verificación. `estado` trae
   además `actividad_autocad_hace_s`, `version_puente` (el contrato HTTP de este puente: 1.4 tiene
-  `/autocad/soltar`, `pasos` y dibuja y suelta) y `version_lsp` (el `nextbrick.lsp` de este puente, el que
-  carga; el cargado en AutoCAD es `version_lisp`).
+  `/autocad/soltar`, `pasos` y dibuja y suelta; 1.5, `/autocad/abrir` con un proyecto y `proyectos`),
+  `version_lsp` (el `nextbrick.lsp` de este puente, el que carga; el cargado en AutoCAD es `version_lisp`) y
+  `proyectos`, los que sabe abrir el enlace: `[{id, nombre}]` (hoy `mirador-los-aromos` y `parque-los-boldos`).
 - `pasos` (en `/autocad/pendiente/{id}`, en `un_clic` del estado y en la respuesta de un POST que empezó un
   apretón de manos): los pasos con trabajo, en orden, de `abriendo`, `cargando`, `dibujando` y `escuchando`, cada
   uno `hecho`, `en_curso`, `error`, `pendiente` u `omitido` (no se hizo porque otro falló). `escuchando` aparece
@@ -445,14 +471,15 @@ Base `http://127.0.0.1:8765` (`--puerto N` lo cambia; `--sin-http` lo apaga). To
   el puente escribe `NBESCUCHA` (por omisión, sí). En dibuja y suelta y en manual se acepta y se ignora: nunca
   se escribe `NBESCUCHA`. `paso`/`paso_txt`: en qué va el pedido; sin un clic,
   `esperando` con lo que hay que hacer, `dibujando` y `dibujado`.
-- Errores: `{ok: false, error}` con 400 (id fuera del catálogo, campo desconocido, posición inválida, no
-  es JSON), 403 (origen u Host no permitido), 404, 405 o 413 (más de 4 KB). Un pedido rechazado no deja
-  nada en la carpeta.
+- Errores: `{ok: false, error}` con 400 (id fuera del catálogo o de la lista de proyectos, campo desconocido,
+  posición o vista inválida, un proyecto mezclado con `vit`/`lote`, no es JSON), 403 (origen u Host no
+  permitido), 404, 405, 413 (más de 4 KB) o 500 (no se pudo armar el DXF del proyecto). Un pedido rechazado no
+  deja nada en la carpeta.
 
 - `abrir`: `posicion` va como `x,y,giro` (tres números con punto decimal). `licitacion` y `preset` se
-  aceptan pero el puente todavía no los usa (lo dice en `nota`). El mismo enlace dos veces en 3 s cuenta
-  una vez (`repetido: true`, el mismo `pendiente_id`). `volver` solo se muestra si es http(s) de un origen
-  permitido (abajo). Un `<img>` o `<script>` que apunte al enlace se rechaza (403, por `Sec-Fetch-Dest`).
+  aceptan pero el puente todavía no los usa (lo dice en `nota`; también con un proyecto). El mismo enlace dos
+  veces en 3 s cuenta una vez (`repetido: true`, el mismo `pendiente_id`). `volver` solo se muestra si es
+  http(s) de un origen permitido (abajo). Un `<img>` o `<script>` que apunte al enlace se rechaza (403, por `Sec-Fetch-Dest`).
 
 **Navegadores (CORS):** se aceptan `https://brickies.app`, `https://www.brickies.app`,
 `https://nextbrick-tawny.vercel.app`, `http://localhost:*`,
@@ -516,11 +543,52 @@ Lo que hace depende de AutoCAD (el puente tiene que estar corriendo):
   línea de comandos. Por eso `nextbrick.lsp` solo atiende el pedido que ya está y dice «escriba
   NBESCUCHA».
 - **Seguridad:** el enlace hace algo con un GET, así que solo responde en 127.0.0.1, solo acepta ids del
-  catálogo (nunca rutas de archivo), no se dispara como imagen o script, y el mismo enlace dos veces en 3 s
-  cuenta una. Aun así, **cualquier página abierta en este Mac puede usarlo**: lo peor que logra es abrir
-  AutoCAD y dibujar un par VIT × lote del catálogo.
+  catálogo o de la lista de proyectos (nunca rutas de archivo: el nombre del DXF sale del id ya validado y del
+  id del pedido), no se dispara como imagen o script, y el mismo enlace dos veces en 3 s cuenta una. Aun así,
+  **cualquier página abierta en este Mac puede usarlo**: lo peor que logra es abrir AutoCAD y dibujar un par
+  VIT × lote del catálogo, o abrir uno de los proyectos.
 - En la galería y en el recorrido, el botón «Abrir en AutoCAD» usa el pedido de siempre si AutoCAD está en
   `NBESCUCHA`, y si no, `abrir`. Debajo del botón, «o copie este enlace» trae la dirección.
+
+#### Un proyecto (en planta, 2D)
+
+Cady trabaja sobre los detalles de dos edificios completos que ya están en el motor: `parque-los-boldos`
+(Condominio Parque Los Boldos) y `mirador-los-aromos` (Edificio Mirador Los Aromos). El enlace los abre:
+
+```
+http://127.0.0.1:8765/autocad/abrir?proyecto=parque-los-boldos
+http://127.0.0.1:8765/autocad/abrir?proyecto=mirador-los-aromos&vista=3d
+```
+
+(o `POST /autocad/abrir` con `{"proyecto": "parque-los-boldos"}`; `GET /autocad/estado` trae la lista en
+`proyectos`). Lo que hace, **esté AutoCAD como esté** (cerrado, abierto sin NextBrick, cargado o escuchando):
+
+1. El motor escribe el DXF del proyecto (`exportar_dxf_3d`: la planta y el edificio en 3D en el mismo dibujo; ver
+   «El edificio en 3D») en `~/nextbrick-cad/abrir/proyecto-<id>-<pedido>.dxf`. `vista` dice cuál se ve al abrir:
+   `2d` (por omisión: la planta prendida, las capas `NB3D-…` apagadas) o `3d` (al revés). En `abrir/` quedan los
+   últimos 10 archivos del enlace, láminas y proyectos juntos.
+2. La lámina que esperaba `NBRUN` (si había una) se descarta («Se abrió un proyecto en AutoCAD antes de que
+   AutoCAD lo tomara»): así `nextbrick.lsp` no la dibuja en el proyecto. Si AutoCAD estaba en `NBESCUCHA`, se
+   suelta como con «Soltar AutoCAD», y el puente espera (hasta 2 s) que salga.
+3. `open -a` con ese DXF. Un proyecto es un dibujo hecho: nunca lo dibuja AutoLISP, nunca queda para `NBRUN`.
+4. Con `--un-clic` o `--dibuja-y-suelta`, el puente espera la ventana de ESE dibujo y, si `nextbrick.lsp` no se
+   cargó solo («Cargar al inicio»), escribe la carga, una vez. Y termina: **nunca escribe `NBRUN` ni
+   `NBESCUCHA`** y no espera ningún pedido de dibujo, porque la línea de comandos tiene que quedar libre para lo
+   que sigue. La página (y `/autocad/pendiente/{id}`) muestran «Abriendo el proyecto en AutoCAD…» → «Cargando
+   NextBrick en el dibujo del proyecto…» → **«El proyecto está abierto en planta (2D). En AutoCAD: NB3DMODE lo
+   pasa a 3D, NBAESTHETIC pone la versión visual y NBOPTIMAL muestra las mejores mejoras de material.»** En modo
+   manual, la página dice que hay que cargar NextBrick una vez en ese dibujo (`APPLOAD` → `nextbrick.lsp`; cada
+   dibujo tiene su propio AutoLISP) y después los mismos tres comandos.
+
+La carga va sin `un-clic.txt` (sin «saludo»): con un saludo, `nextbrick.lsp` atendería al cargarse un pedido de
+lámina justo en el proyecto. La confirmación es `lisp.txt`, que dice en qué dibujo se cargó: tiene que ser el DXF
+del proyecto. Un apretón de manos de proyecto no se suma a otro, ni otro a él: si el puente está en medio de otro,
+el archivo se abre igual, pero no escribe nada y lo dice (vuelva a hacer clic en unos segundos, o `APPLOAD`).
+«Reiniciar» no descarta un proyecto ya abierto (el archivo está en AutoCAD); el mismo enlace, justo después de
+reiniciar, se atiende de nuevo.
+
+`NB3DMODE`, `NBAESTHETIC` y `NBOPTIMAL` son comandos de `nextbrick.lsp`: tienen que estar en la versión que se
+carga (`NB3DMODE` y `NB2DMODE`, ver «El edificio en 3D»).
 
 ### Cargar NextBrick al abrir AutoCAD
 
@@ -533,7 +601,7 @@ Es un ajuste de su AutoCAD (NextBrick no lo cambia por usted). Se hace una vez:
 4. Si la carpeta no es de confianza, AutoCAD preguntará al abrir cada dibujo (o dirá «Carga de archivos
    cancelada»): agregue `cad/autocad` a las ubicaciones de confianza (paso 2 de «Puesta en marcha»).
 5. Pruebe: cierre AutoCAD, ábralo con un dibujo nuevo; la línea de comandos debe decir
-   `NextBrick 1.5 cargado…`.
+   `NextBrick 1.6 cargado…`.
 
 Otra forma, para quien ya usa archivos de inicio: un `acaddoc.lsp` en una carpeta de la ruta de soporte
 con la línea `(load "<carpeta del repo>/cad/autocad/nextbrick.lsp")`.
@@ -831,6 +899,14 @@ Son dos grupos:
 - `test_abrir.py` (sin AutoCAD; el «abrir AutoCAD» es un grabador): los cuatro estados, la validación y sus
   400, HTML o JSON, la repetición en 3 s, `volver`, `Sec-Fetch-Dest`, y que el DXF es la lámina del motor
   con el estado de NextBrick.
+- `test_proyecto.py` (sin AutoCAD): el enlace con un proyecto, por GET y POST: se abre en los cuatro estados de
+  AutoCAD (escuchando: se suelta antes de abrir), el DXF existe y `ezdxf` lo lee con la planta prendida y
+  `NB3D-…` apagado en 2D (al revés en 3D), la validación y sus 400 (id fuera de la lista, mezclado con
+  `vit`/`lote`, otra vista, `escuchar`), la repetición en 3 s, la página, `/autocad/pendiente/{id}`, `proyectos`
+  en el estado, la lámina que esperaba se descarta y «Reiniciar» después. En `test_un_clic.py`, el apretón de
+  manos del proyecto: escribe la carga una vez (nada si «Cargar al inicio»), nunca `NBRUN` ni `NBESCUCHA`,
+  termina en «listo», no atiende una lámina vieja, dice qué hacer si falla y no se cruza con otro apretón de
+  manos.
 - `test_accore_abrir.py`, en AutoCAD sin ventana (unos 20 s): AcCoreConsole abre el DXF del enlace y
   carga `nextbrick.lsp` (AcCoreConsole no hace la carga de inicio, así que la carga el guion): el pedido
   se atiende solo, la lámina queda como la de NBDIBUJA y NBMUEVE la mueve; con la nota vieja o en otro
@@ -880,7 +956,9 @@ Son dos grupos:
   título de la ventana traiga el nombre del dibujo (si no, carga NextBrick);
 - la app publicada (https) llamando al puente en Chrome y en Safari;
 - el enlace: que `open -a` abra AutoCAD cuando está cerrado y que, abierto, traiga el DXF como un dibujo
-  más; que «Cargar al inicio» cargue `nextbrick.lsp` en ese dibujo y que `S::STARTUP` lo atienda solo
+  más (también el de un proyecto, que es más pesado: 2 a 3 MB); que `DWGNAME` de un DXF abierto así sea el nombre
+  del archivo (la confirmación de la carga en un proyecto lo compara, sin la extensión); que «Cargar al inicio»
+  cargue `nextbrick.lsp` en ese dibujo y que `S::STARTUP` lo atienda solo
   (AcCoreConsole no hace la carga de inicio); el aviso de seguridad al abrir el DXF; el enlace desde
   Keynote o PowerPoint y desde Safari.
 
@@ -890,7 +968,8 @@ Son dos grupos:
 - `puente.py` · el puente: vigila la carpeta, llama al motor y escribe la respuesta.
 - `demo.py` · las escenas de NBDEMO (la lista `ESCENAS`), la franja y la hoja de miniaturas.
 - `mover.py` · NBMUEVE del lado del puente: las direcciones del lote, el paso, la línea y `POST /autocad/mover`.
-- `abrir.py` · el enlace `/autocad/abrir`: el estado de AutoCAD, el DXF con estado, `open -a` y la página.
+- `abrir.py` · el enlace `/autocad/abrir`: el estado de AutoCAD, el DXF con estado (o el de un proyecto), `open -a`
+  y la página.
 - `servidor_local.py` · el servidor HTTP de 127.0.0.1 para la app web.
 - `un_clic.py` · el apretón de manos del modo un clic: abrir, cargar, dibujar y escuchar, cada paso con
   su confirmación.
