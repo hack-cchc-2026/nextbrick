@@ -91,7 +91,7 @@ Lo que esto corrige de lo que teníamos: `casos-documentados.json` decía «lím
 
 Además, el 6.1.8 de arriba nombra «Zonas de riesgo» entre las normas del plan que siguen aplicando a los conjuntos de viviendas económicas: el beneficio no las libera.
 
-**Estado: verificado** para el texto del artículo. **No verificado** que la resolución del caso El Quisco (Res. Ex. 157, 20-02-2026) cite el 2.1.17: ese PDF no se leyó (lo informó el equipo de datos).
+**Estado: verificado** para el texto del artículo. Para el caso El Quisco (tsunami), **no verificado: no se pudo leer la fuente**. La Res. Ex. 157 del 20-02-2026 está publicada en https://www.minvu.gob.cl/wp-content/uploads/2026/04/Res.-Ex.-2026.02.20.-157.pdf (enlazada desde https://www.minvu.gob.cl/elementos-tecnicos/publicaciones-seremi-minvu/publicaciones/), pero es un PDF escaneado sin capa de texto y no se le pasó OCR. Que la DOM rechazó por el 2.1.17 sigue siendo dato del equipo de datos.
 
 ---
 
@@ -118,3 +118,39 @@ Además, el 6.1.8 de arriba nombra «Zonas de riesgo» entre las normas del plan
 **Caso Las Golondrinas (Puerto Varas):** que el proyecto ingresó por el art. 55 lo dice el equipo de datos citando el SEA; **no se leyó aquí** el informe favorable de la SEREMI ni el permiso. Si ingresó cuando el sitio era rural, se evaluó con el art. 55 y las normas de esa fecha (art. 1.1.3), no con la ZH4 del plan de 2025 que usa el motor.
 
 **Estado: verificado** para el texto de los artículos 55 LGUC y 1.1.3 OGUC. **No verificado** que Las Golondrinas se haya aprobado por el art. 55 (fuente no leída aquí).
+
+---
+
+## Otro caso con resolución leída: El Quisco, zona ZAV
+
+No era una de las tres reglas pedidas, pero su resolución estaba en el repo y se leyó para el campo `coincide`.
+
+**Fuente:** SEREMI Minvu Valparaíso, Res. Ex. 3274 del 23-10-2025, https://www.minvu.gob.cl/wp-content/uploads/2025/05/Res.-Ex.-3274-de-23.10.2025.pdf (2 páginas). Acceso 19-12-2026. Considerando 1, literal, sin los datos personales:
+
+> «[…] se deduce reclamación en contra del Rechazo emitido por la Dirección de Obras Municipales de El Quisco, respecto de la solicitud de permiso N° 2025/382 de fecha 19.06.2025, en atención a que la propiedad que se pretende regularizar, acogida a las disposiciones de la Ley de Catástrofe, se emplaza en un Área Verde (ZAV) establecida por el Plan Regulador Comuna de El Quisco, instrumento vigente a partir del mes de mayo del año 2025 […]»
+
+La SEREMI declaró **inadmisible** la reclamación: no se pronunció sobre el fondo (el reclamante sostenía que debía regir el plan anterior porque la vivienda ya existía).
+
+**Estado: verificado** que la DOM rechazó por estar en la ZAV del plan de 2025.
+
+---
+
+## Tabla: lo que pasó, lo que dice el motor y si coinciden
+
+Viene de `cad/data/casos/casos-documentados.json` (campos `coincide` y `por_que`). «VIT 3p» = Pequeño Condominio 3 pisos de Baumax; «1 piso» = casa de 1 piso de Promet; norma general.
+
+| Caso | Decisión real | Motor (lo que el archivo ya registraba) | Coincide |
+|---|---|---|---|
+| Lo Barnechea · Parque Terraza Andino | Rechazado 2026 (art. 6.1.8 y otros) | No se corrió; no tiene el chequeo 6.1.8 | no_comparable |
+| El Quisco · ZAV | Rechazado 2025 (uso de suelo ZAV) | Zona ZAV, vivienda no permitida | **sí** |
+| El Quisco · tsunami | Rechazado 2026 (art. 2.1.17, según equipo de datos) | Zona ZCH2, vivienda permitida; no carga áreas de riesgo | **no** |
+| El Quisco r01 | Recepcionado | VIT 3p no cabe (altura); 1 piso faltan datos | no_comparable |
+| El Quisco r02 | Recepcionado 1997 | VIT 3p no cabe (altura) | no_comparable |
+| Lo Barnechea r01, r02, r03 | Recepcionados 2010, 2017, 2014 | VIT 3p faltan datos | no_comparable |
+| Nueva Imperial r01 | Recepcionado 2001 | VIT 3p no cabe (distanciamientos); 1 piso cabe con complementos | no_comparable |
+| Nueva Imperial r02 a r05 | Recepcionados 2001, 2006, 1980, 1979 | VIT 3p cabe con complementos | no_comparable |
+| Puerto Varas r01, r02 | Recepcionados 2010, 2012 | VIT 3p cabe con complementos | no_comparable |
+| Puerto Varas r03 · Las Golondrinas | Aprobado, en obra (art. 55, según equipo de datos) | VIT 3p no cabe (altura ZH4 de hoy) | no_comparable |
+| Puerto Varas r04 | Terminado | VIT 3p no cabe (rasante) | no_comparable |
+
+Resumen honesto: de 17 casos, **1 coincide** (ZAV), **1 no coincide** por una regla que el motor no carga (área de riesgo de tsunami) y **15 no son comparables** (no sabemos qué se construyó, o se decidió con otra regla o con un plan anterior).
