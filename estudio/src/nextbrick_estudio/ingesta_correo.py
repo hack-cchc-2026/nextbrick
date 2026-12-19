@@ -27,6 +27,7 @@ import uuid
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from email.utils import parseaddr
+from types import MappingProxyType
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field
@@ -154,11 +155,11 @@ def desde_cloudmailin(datos: Mapping[str, Any]) -> CorreoEntrante:
 
 # Para sumar un proveedor: una función `desde_<proveedor>` y una entrada aquí (y, si se
 # quiere detectar solo, una regla en `detectar_proveedor`).
-ADAPTADORES: dict[str, Callable[[Mapping[str, Any]], CorreoEntrante]] = {
+ADAPTADORES: Mapping[str, Callable[[Mapping[str, Any]], CorreoEntrante]] = MappingProxyType({
     "propio": CorreoEntrante.model_validate,
     "postmark": desde_postmark,
     "cloudmailin": desde_cloudmailin,
-}
+})
 
 
 class ProveedorDesconocido(ValueError):

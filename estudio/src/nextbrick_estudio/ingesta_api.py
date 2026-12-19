@@ -3,10 +3,11 @@
   POST /ingesta/correo                     webhook de correo entrante (formato propio,
                                            Postmark o CloudMailin «JSON Normalized»; se detecta
                                            por las claves o se fuerza con
-                                           `?proveedor=propio|postmark|cloudmailin`). Exige el secreto `INGESTA_SECRETO` en la
-                                           cabecera `X-Ingesta-Secreto`, como contraseña de
-                                           HTTP Basic, como `Authorization: Bearer <secreto>` o
-                                           en `?secreto=`. Sin la variable: 503.
+                                           `?proveedor=propio|postmark|cloudmailin`). Exige el
+                                           secreto `INGESTA_SECRETO` en la cabecera
+                                           `X-Ingesta-Secreto`, como contraseña de HTTP Basic,
+                                           como `Authorization: Bearer <secreto>` o en
+                                           `?secreto=`. Sin la variable: 503.
   GET  /ingesta/bandeja                    correos recibidos con su estado y motivo. Es pública:
                                            el remitente va enmascarado (`v***@dominio.cl`), el
                                            asunto recortado y de los adjuntos solo nombre, tipo
