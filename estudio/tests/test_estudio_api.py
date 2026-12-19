@@ -164,7 +164,7 @@ def test_servicio_por_defecto_con_base_caida_sirve_la_demo_desde_memoria(
         servicio = api.servicio_por_defecto()
         assert isinstance(servicio._repo, RepositorioMemoria)
         assert api.servicio_por_defecto() is servicio  # se elige una sola vez
-        assert servicio.hallazgos(LICITACION)
+        assert servicio.hallazgos("base-cubiertas-rancagua")  # obra base, sembrada en memoria
     finally:
         api.servicio_por_defecto.cache_clear()
 
@@ -194,8 +194,7 @@ def test_servicio_con_uf_ficticia_reintenta_cada_minuto_sin_pedir_red_en_cada_re
     reloj[0] += api.REINTENTO_UF_S
     nuevo = servicio_demo()
     assert nuevo is not inicial and len(pedidos) == 3
-    lic = next(iter(nuevo._resultados))
-    assert nuevo.resultado(lic).uf.ficticio is False
+    assert nuevo.uf.ficticio is False
     reloj[0] += 10 * api.REINTENTO_UF_S
     assert servicio_demo() is nuevo and len(pedidos) == 3  # con UF real no vuelve a pedir
 

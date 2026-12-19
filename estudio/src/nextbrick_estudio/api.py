@@ -159,7 +159,7 @@ def crear_servicio_demo(uf: ValorUF | None = None, repo: Repositorio | None = No
     uf = uf or obtener_uf(recursos.config.uf)
     resultados = (procesar(carpeta, recursos, uf) for carpeta in carpetas)
     return Servicio(recursos, repo, {r.licitacion.id: r for r in resultados}, historico, cierres,
-                    catalogo)
+                    catalogo, uf=uf)
 
 
 @lru_cache(maxsize=1)

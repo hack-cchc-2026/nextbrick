@@ -103,3 +103,28 @@ def test_post_obras_base_crea_las_que_faltan_y_se_puede_repetir(cliente) -> None
     assert {o["accion"] for o in segunda} == {"ya_estaba"}
     estado = cliente.get(f"{BASE}/demo/obras-base").json()["obras"]
     assert all(o["existe"] for o in estado) and len(estado) == len(OBRAS_BASE)
+
+
+def test_en_produccion_limpiar_demo_deja_solo_las_4_obras_base(uf: ValorUF) -> None:
+    """Producción no procesa las demo ficticias (`LICITACIONES_PRODUCCION`) y el botón borra el
+    kit, Coigües y todo lo creado: quedan solo las obras base."""
+    from nextbrick_estudio.config import LICITACIONES_PRODUCCION
+
+    servicio = crear_servicio_demo(uf=uf, repo=RepositorioMemoria(),
+                                   carpetas=LICITACIONES_PRODUCCION)
+    lim = LimitePorIP(maximo=1000)
+    app = FastAPI()
+    app.include_router(crear_router(lambda: servicio, redactor=lambda: None,
+                                    interprete=lambda: None, bandeja_correo=BandejaMemoria,
+                                    limite_creaciones=lim, limite_subidas=lim), prefix=BASE)
+    c = TestClient(app)
+    itemizado = gen.CARPETA.parent / "obra-coigues" / "itemizado.csv"
+    for nombre, origen in (("Sanitarias Los Boldos (kit)", "web"), ("Ficticia", "ejemplo")):
+        r = c.post(f"{BASE}/licitaciones", data={"nombre": nombre, "obra": "O", "region": "13",
+                                                  "origen": origen},
+                   files={"itemizado": (itemizado.name, itemizado.read_bytes(), "text/csv")})
+        assert r.status_code == 201, r.text
+
+    _limpiar(c)
+
+    assert set(_lista(c)) == set(OBRAS_BASE)
