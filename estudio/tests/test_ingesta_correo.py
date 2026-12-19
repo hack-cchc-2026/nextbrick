@@ -1,0 +1,190 @@
+"""Ingesta de cotizaciones por correo: webhook, ruteo, bandeja y asignación manual."""
+
+from __future__ import annotations
+
+import base64
+from pathlib import Path
+
+import pytest
+from conftest import LICITACION
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+from nextbrick_estudio.api import crear_router, crear_servicio_demo
+from nextbrick_estudio.ingesta_bandeja import BandejaMemoria
+from nextbrick_estudio.ingesta_correo import oferente_de
+from nextbrick_estudio.limite import LimitePorIP
+from nextbrick_estudio.modelos import ValorUF
+
+BASE = "/api/estudio"
+WEBHOOK = f"{BASE}/ingesta/correo"
+BANDEJA = f"{BASE}/ingesta/bandeja"
+EJEMPLO = Path(__file__).resolve().parents[1] / "ejemplos" / "cotizacion-ejemplo.csv"
+SECRETO = "secreto-de-prueba-no-real"
+OFERENTE = "Montajes Quebrada Verde"
+CABECERA = {"X-Ingesta-Secreto": SECRETO}
+
+
+@pytest.fixture
+def cliente(uf: ValorUF, monkeypatch: pytest.MonkeyPatch) -> TestClient:
+    monkeypatch.setenv("INGESTA_SECRETO", SECRETO)
+    servicio = crear_servicio_demo(uf=uf)
+    bandeja = BandejaMemoria()
+    app = FastAPI()
+    app.include_router(crear_router(lambda: servicio, redactor=lambda: None,
+                                    interprete=lambda: None, bandeja_correo=lambda: bandeja,
+                                    limite_ingesta=LimitePorIP(maximo=100)), prefix=BASE)
+    return TestClient(app)
+
+
+def _correo(asunto: str = f"Cotización [NB:{LICITACION}]", adjuntos: list | None = None,
+            de: str = f"{OFERENTE} <ventas@quebradaverde.cl>", **extra: object) -> dict:
+    if adjuntos is None:
+        adjuntos = [{"nombre": "cotizacion.csv", "tipo": "text/csv",
+                     "contenido_base64": base64.b64encode(EJEMPLO.read_bytes()).decode()}]
+    return {"de": de, "asunto": asunto, "texto": "Adjunto cotización. Saludos.",
+            "fecha": "2026-12-19T10:00:00-03:00", "adjuntos": adjuntos, **extra}
+
+
+def _n_cotizaciones(cliente: TestClient) -> int:
+    return cliente.get(f"{BASE}/licitaciones/{LICITACION}").json()["n_cotizaciones"]
+
+
+def test_sin_variable_de_entorno_responde_503(cliente: TestClient,
+                                               monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("INGESTA_SECRETO")
+    r = cliente.post(WEBHOOK, json=_correo(), headers=CABECERA)
+    assert r.status_code == 503 and "no configurada" in r.json()["detail"].lower()
+    assert _n_cotizaciones(cliente) == 5
+
+
+def test_secreto_malo_o_ausente_responde_401(cliente: TestClient) -> None:
+    assert cliente.post(WEBHOOK, json=_correo(),
+                        headers={"X-Ingesta-Secreto": "otro"}).status_code == 401
+    assert cliente.post(WEBHOOK, json=_correo()).status_code == 401
+    assert cliente.get(BANDEJA).json() == []
+
+
+def test_secreto_por_basic_auth_tambien_sirve(cliente: TestClient) -> None:
+    r = cliente.post(WEBHOOK, json=_correo(), auth=("ingesta", SECRETO))
+    assert r.status_code == 200 and r.json()["estado"] == "procesado"
+
+
+def test_correo_con_codigo_carga_la_cotizacion_y_genera_hallazgos(cliente: TestClient) -> None:
+    r = cliente.post(WEBHOOK, json=_correo(), headers=CABECERA)
+    assert r.status_code == 200, r.text
+    correo = r.json()
+    assert correo["estado"] == "procesado" and correo["licitacion_id"] == LICITACION
+    assert correo["oferente"] == OFERENTE and correo["corrida_agente_id"]
+    [adjunto] = correo["adjuntos"]
+    assert adjunto["estado"] == "cargado" and adjunto["partidas_leidas"] == 15
+    assert adjunto["hallazgos_nuevos"] > 0
+    assert _n_cotizaciones(cliente) == 6
+    hallazgos = cliente.get(f"{BASE}/licitaciones/{LICITACION}/hallazgos").json()
+    assert any(h["oferente"] == OFERENTE for h in hallazgos)
+    [en_bandeja] = cliente.get(BANDEJA).json()
+    assert en_bandeja["id"] == correo["id"] and "texto" not in en_bandeja
+    eventos = cliente.get(f"{BASE}/licitaciones/{LICITACION}/auditoria").json()
+    assert any(e["accion"] == "ingesta_correo" and e["objetivo"] == correo["id"]
+               and e["despues"]["estado"] == "procesado" for e in eventos)
+
+
+def test_la_direccion_cotizaciones_mas_id_tambien_rutea(cliente: TestClient) -> None:
+    r = cliente.post(WEBHOOK, headers=CABECERA, json=_correo(
+        asunto="Cotización alcantarillado", para=f"cotizaciones+{LICITACION}@nextbrick.cl"))
+    assert r.json()["estado"] == "procesado" and r.json()["licitacion_id"] == LICITACION
+
+
+def test_sin_codigo_queda_sin_licitacion_y_asignar_lo_procesa(cliente: TestClient) -> None:
+    r = cliente.post(WEBHOOK, json=_correo(asunto="Cotización alcantarillado"), headers=CABECERA)
+    correo = r.json()
+    assert r.status_code == 200 and correo["estado"] == "sin_licitacion"
+    assert "código" in correo["motivo"] and _n_cotizaciones(cliente) == 5
+
+    asignado = cliente.post(f"{BANDEJA}/{correo['id']}/asignar",
+                            json={"licitacion_id": LICITACION, "oferente": OFERENTE})
+    assert asignado.status_code == 200, asignado.text
+    assert asignado.json()["estado"] == "procesado"
+    assert asignado.json()["adjuntos"][0]["estado"] == "cargado"
+    assert _n_cotizaciones(cliente) == 6
+    assert cliente.get(BANDEJA).json()[0]["estado"] == "procesado"
+    # ya procesado: no se puede asignar de nuevo
+    otra = cliente.post(f"{BANDEJA}/{correo['id']}/asignar",
+                        json={"licitacion_id": LICITACION, "oferente": OFERENTE})
+    assert otra.status_code == 409
+
+
+def test_codigo_de_licitacion_inexistente_queda_sin_licitacion(cliente: TestClient) -> None:
+    r = cliente.post(WEBHOOK, json=_correo(asunto="[NB:no-existe] cotización"), headers=CABECERA)
+    assert r.json()["estado"] == "sin_licitacion" and "no-existe" in r.json()["motivo"]
+
+
+def test_asignar_a_licitacion_inexistente_da_404(cliente: TestClient) -> None:
+    correo = cliente.post(WEBHOOK, json=_correo(asunto="hola"), headers=CABECERA).json()
+    r = cliente.post(f"{BANDEJA}/{correo['id']}/asignar",
+                     json={"licitacion_id": "otra", "oferente": OFERENTE})
+    assert r.status_code == 404
+    assert cliente.post(f"{BANDEJA}/nada/asignar",
+                        json={"licitacion_id": LICITACION, "oferente": OFERENTE}
+                        ).status_code == 404
+
+
+def test_sin_adjunto_queda_sin_adjunto(cliente: TestClient) -> None:
+    r = cliente.post(WEBHOOK, json=_correo(adjuntos=[]), headers=CABECERA)
+    assert r.json()["estado"] == "sin_adjunto"
+    firma = [{"nombre": "logo.png", "tipo": "image/png", "contenido_base64": "iVBORw0K"}]
+    r = cliente.post(WEBHOOK, json=_correo(adjuntos=firma), headers=CABECERA)
+    assert r.json()["estado"] == "sin_adjunto"
+    assert r.json()["adjuntos"][0]["estado"] == "omitido"
+    assert _n_cotizaciones(cliente) == 5
+
+
+def test_adjunto_ilegible_queda_en_error_con_motivo(cliente: TestClient) -> None:
+    malo = [{"nombre": "c.csv", "tipo": "text/csv",
+             "contenido_base64": base64.b64encode(b"hola;mundo\n1;2\n").decode()}]
+    r = cliente.post(WEBHOOK, json=_correo(adjuntos=malo), headers=CABECERA)
+    assert r.json()["estado"] == "error"
+    assert "No se encontró una tabla de precios" in r.json()["motivo"]
+
+
+def test_reintento_del_proveedor_con_mismo_id_no_duplica(cliente: TestClient) -> None:
+    primero = cliente.post(WEBHOOK, json=_correo(id_mensaje="<abc@x>"), headers=CABECERA).json()
+    segundo = cliente.post(WEBHOOK, json=_correo(id_mensaje="<abc@x>"), headers=CABECERA).json()
+    assert segundo["id"] == primero["id"] and segundo["duplicado"] is True
+    assert len(cliente.get(BANDEJA).json()) == 1
+
+
+def test_formato_postmark(cliente: TestClient) -> None:
+    postmark = {"From": "ventas@quebradaverde.cl", "FromName": OFERENTE,
+                "To": "cotizaciones@nextbrick.cl", "Subject": f"[NB:{LICITACION}] cotización",
+                "TextBody": "adjunto", "MessageID": "pm-1",
+                "Attachments": [{"Name": "cot.csv", "ContentType": "text/csv",
+                                 "Content": base64.b64encode(EJEMPLO.read_bytes()).decode()}]}
+    r = cliente.post(WEBHOOK, json=postmark, headers=CABECERA)
+    assert r.status_code == 200 and r.json()["estado"] == "procesado"
+    assert r.json()["oferente"] == OFERENTE
+
+
+def test_formato_invalido_da_422(cliente: TestClient) -> None:
+    assert cliente.post(WEBHOOK, json={"asunto": "sin remitente"},
+                        headers=CABECERA).status_code == 422
+
+
+def test_post_cotizaciones_sigue_igual(cliente: TestClient) -> None:
+    r = cliente.post(f"{BASE}/licitaciones/{LICITACION}/cotizaciones",
+                     data={"oferente": OFERENTE},
+                     files={"archivo": ("c.csv", EJEMPLO.read_bytes(), "text/csv")})
+    assert r.status_code == 200
+    assert set(r.json()) == {"oferente", "partidas_leidas", "reemplazada", "avisos_lectura",
+                             "hallazgos_nuevos", "corrida_agente"}
+    assert r.json()["corrida_agente"]["corrida_id"]
+
+
+def test_oferente_sale_del_remitente_o_del_dominio() -> None:
+    conocidos = ["Hidro Norte", "Montajes Quebrada Verde"]
+    assert oferente_de("Juan Pérez <jperez@hidronorte.cl>", conocidos) == "Hidro Norte"
+    assert oferente_de("MONTAJES QUEBRADA VERDE <a@gmail.com>", conocidos) == \
+        "Montajes Quebrada Verde"
+    assert oferente_de("Constructora Sur <c@consur.cl>", conocidos) == "Constructora Sur"
+    assert oferente_de("ventas@aguas-claras.cl", conocidos) == "Aguas Claras"
+    assert oferente_de("x@gmail.com", conocidos) == ""

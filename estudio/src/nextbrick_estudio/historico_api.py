@@ -5,6 +5,10 @@
   GET    /historico                                    resumen: demo vs. cargado
   DELETE /historico/cargado                            borra lo cargado (vuelve a la demo)
 
+Los cierres de contrato (paso 11) también suman precios y contratos a la memoria, pero viven
+aparte (`cierre_almacen`): `GET /historico` los resume en `cierres`, `DELETE /historico/cargado`
+no los borra (se deshacen con `reiniciar` de su licitación).
+
 Escrituras: máx. 5 por minuto por IP (429). `reiniciar` de una licitación no toca esto.
 """
 
@@ -17,12 +21,12 @@ from typing import Any
 from fastapi import APIRouter, File, HTTPException, Request, UploadFile
 
 from nextbrick_estudio import historico_lectura as hl
+from nextbrick_estudio.cierre import resumen_cierres
 from nextbrick_estudio.historico_almacen import Modo, validar_modo
 from nextbrick_estudio.historico_carga import ContextoPrecios, leer_precios, leer_proveedores
 from nextbrick_estudio.historico_vigente import (
     fusionar_proveedor, nuevos_cubiertos, resumen,
 )
-from nextbrick_estudio.interprete import Interprete
 from nextbrick_estudio.limite import LimitePorIP, ip_de
 from nextbrick_estudio.numeros import normalizar_texto
 from nextbrick_estudio.servicio import Servicio
@@ -91,8 +95,8 @@ def _diccionario(servicio: Servicio) -> dict[str, str]:
 
 
 def crear_router_historico(obtener: Callable[[], Servicio],
-                           interprete: Callable[[], Interprete | None],
                            limite: LimitePorIP | None = None) -> APIRouter:
+    """El histórico se lee solo con código (sin modelo): son datos crudos de la empresa."""
     router = APIRouter(tags=["estudio-historico"])
     limite_escrituras = limite or LimitePorIP(maximo=MAX_ESCRITURAS_POR_MINUTO)
 
@@ -106,8 +110,13 @@ def crear_router_historico(obtener: Callable[[], Servicio],
         except Exception as e:
             logger.error("No se pudo leer el histórico cargado", exc_info=True)
             raise HTTPException(status_code=503, detail="No se pudo leer el histórico.") from e
-        return resumen(servicio.recursos_demo, servicio.recursos, precios, proveedores, modos,
-                       almacen.persistencia)
+        try:
+            cierres = resumen_cierres(servicio)
+        except Exception:
+            logger.warning("No se pudieron leer los cierres de contrato", exc_info=True)
+            cierres = None
+        return {**resumen(servicio.recursos_demo, servicio.recursos, precios, proveedores,
+                          modos, almacen.persistencia), "cierres": cierres}
 
     @router.post("/historico/precios")
     def post_precios(request: Request, archivo: UploadFile | None = File(None),
@@ -118,12 +127,10 @@ def crear_router_historico(obtener: Callable[[], Servicio],
         servicio = obtener()
         antes = servicio.recursos
         demo = servicio.recursos_demo
-        modelo = interprete()
         ctx = ContextoPrecios(
             catalogo=demo.catalogo, diccionario=_diccionario(servicio),
             referencia=antes.historicos or demo.historicos, uf=servicio.uf,
-            confianza_minima=demo.config.confianza_minima_codigo, archivo=nombre,
-            proponer=modelo.proponer_codigo if modelo else None)
+            confianza_minima=demo.config.confianza_minima_codigo, archivo=nombre)
         try:
             lectura = leer_precios(hojas, ctx)
         except hl.HistoricoInvalido as e:

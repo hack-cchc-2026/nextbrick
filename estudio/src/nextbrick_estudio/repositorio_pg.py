@@ -146,12 +146,19 @@ ESQUEMA = (
         PRIMARY KEY (licitacion_id, hallazgo_id)
     )
     """,
+    """
+    CREATE TABLE IF NOT EXISTS estudio_presupuestos (
+        licitacion_id  text        PRIMARY KEY,
+        datos          jsonb       NOT NULL,
+        actualizado_en timestamptz NOT NULL DEFAULT now()
+    )
+    """,
 )
 
 # Al borrar una licitación creada se borra todo lo que cuelga de ella.
 TABLAS_DE_LICITACION = ("estudio_decisiones", "estudio_adjudicaciones",
                         "estudio_cotizaciones_subidas", "estudio_consultas", "estudio_corridas",
-                        "estudio_consultas_oferente")
+                        "estudio_consultas_oferente", "estudio_presupuestos")
 
 
 class ErrorPersistencia(RuntimeError):
@@ -299,6 +306,8 @@ class RepositorioPostgres:
             conexion.execute("DELETE FROM estudio_cotizaciones_subidas WHERE licitacion_id = %s",
                              (licitacion_id,))
             conexion.execute("DELETE FROM estudio_consultas_oferente WHERE licitacion_id = %s",
+                             (licitacion_id,))
+            conexion.execute("DELETE FROM estudio_presupuestos WHERE licitacion_id = %s",
                              (licitacion_id,))
 
     # --- sinónimos -------------------------------------------------------
@@ -583,3 +592,24 @@ class RepositorioPostgres:
                 """,
                 (licitacion_id, hallazgo_id, Jsonb(dict(datos))),
             )
+
+    # --- presupuesto cargado -------------------------------------------------
+
+    def presupuesto_cargado(self, licitacion_id: str) -> Mapping[str, Any] | None:
+        with self._conexion() as conexion:
+            fila = conexion.execute(
+                "SELECT datos FROM estudio_presupuestos WHERE licitacion_id = %s",
+                (licitacion_id,)).fetchone()
+        return MappingProxyType(fila[0]) if fila else None
+
+    def guardar_presupuesto_cargado(self, licitacion_id: str,
+                                    datos: Mapping[str, Any]) -> None:
+        _no_vacio("licitacion_id", licitacion_id)
+        with self._conexion() as conexion:
+            conexion.execute(
+                """
+                INSERT INTO estudio_presupuestos (licitacion_id, datos) VALUES (%s, %s)
+                ON CONFLICT (licitacion_id)
+                DO UPDATE SET datos = EXCLUDED.datos, actualizado_en = now()
+                """,
+                (licitacion_id, Jsonb(dict(datos))))

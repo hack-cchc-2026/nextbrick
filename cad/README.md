@@ -156,8 +156,11 @@ O copia `cad/.mcp.json.ejemplo` como `.mcp.json` en la raíz del proyecto (cambi
 | `verificar_dxf` | vuelve a verificar un DXF editado |
 | `generar_demo` | escribe la galería HTML (todas las VIT × lotes) y devuelve la ruta de `index.html` |
 | `correr_casos` | el motor contra los casos calculados a mano, caso por caso |
+| `inicio_licitacion` | cómo abre Cady para una licitación del estudio (ver «Partir de lo adjudicado») |
 
-Todas aceptan `regimen` (`general`, `art_6_2_9` o `ambos`; los planos, uno a la vez).
+Todas aceptan `regimen` (`general`, `art_6_2_9` o `ambos`; los planos, uno a la vez). `verificar`,
+`complementar`, `comparar_lotes`, `sugerir_emplazamientos`, `dibujar_svg` y `exportar_dxf` aceptan además
+`licitacion` y `preset`.
 
 Preguntas que se le pueden hacer a Claude con el servidor conectado:
 
@@ -167,6 +170,7 @@ Preguntas que se le pueden hacer a Claude con el servidor conectado:
 4. «Ordena todos los lotes para el Pequeño Condominio según los pesos del mandante y dime por qué falla el último.»
 5. «¿En qué zonas de los planes cargados cabría el Edificio 5 pisos en un terreno de 800 m² con calle de 12 m?»
 6. «Corre los casos calculados a mano y explícame cualquier diferencia con el motor.»
+7. «Parte de la licitación alto-maule-electricas: ¿qué lote me propones y con qué precios?»
 
 ## AutoCAD (Mac)
 
@@ -192,6 +196,7 @@ nada a disco.
 
 | Método y ruta | Qué hace |
 |---|---|
+| `GET /inicio` | `?licitacion=&preset=` (y opcional `vit`, `regimen`) → cómo abre Cady para esa licitación: ver «Partir de lo adjudicado» |
 | `GET /vit` | VIT disponibles |
 | `GET /lotes`, `GET /lotes/{id}` | lotes; un lote con su zona y su `historia` |
 | `POST /verificar` | `{vit, lote, emplazamiento?, regimen?, modo_distanciamiento?, incluir_verdes?, isometrico?, contexto?}` → el resultado del motor **y los SVG regenerados en `svg` (planta) y `svg_isometrico` (3D)**, en la misma respuesta (con `ambos`, dentro de `general` y `art_6_2_9`) |
@@ -204,7 +209,48 @@ nada a disco.
 | `GET /demo` | la galería HTML; pide el detalle de cada casilla a esta misma API |
 | `GET /recorrido` | el recorrido guiado (HTML autocontenido); su enlace a la galería apunta a `GET /demo` de esta API |
 
+`POST /verificar`, `/emplazar/sugerir`, `/comparar` y `GET /svg`, `/dxf` aceptan además `licitacion` y
+`preset` (en el cuerpo o como parámetro): ver «Partir de lo adjudicado».
+
 `cad/ejemplos/` tiene una respuesta real de cada endpoint (`uv run nextbrick-cad ejemplos` la regenera).
+
+### Partir de lo adjudicado (paso 06 → 07)
+
+Cady ya no parte de un ejemplo fijo: cada pedido puede traer la licitación del estudio (pasos 01–06).
+
+```http
+GET  /api/cad/inicio?licitacion=alto-maule-electricas&preset=equilibrado
+POST /api/cad/verificar  {"vit": "…", "lote": "…", "regimen": "ambos", "licitacion": "alto-maule-electricas", "preset": "equilibrado"}
+GET  /api/cad/svg?vit=…&lote=…&regimen=general&licitacion=alto-maule-electricas&preset=equilibrado
+```
+
+- **Qué toma Cady de la licitación**: región, UF del día, pesos del mandante y precios de partidas. **La
+  vivienda tipo y el lote se eligen en Cady.** El estudio manda `proyecto_tipo: null` a propósito (no sabe qué
+  VIT se va a construir): `inicio` lo dice («la licitación no nombra una vivienda tipo: se elige aquí») y
+  propone la VIT por omisión. Las dos licitaciones demo son paquetes de subcontrato (sanitarias y
+  eléctricas), no proyectos de vivienda: `inicio.relacion` lo dice tal cual.
+- **`GET /inicio`** (lee de nuevo cada vez): la licitación (nombre, obra, región, comuna, especialidad, y si
+  está adjudicada y a quién: de `contexto-cad.adjudicacion` cuando viene, si no del detalle
+  `GET /licitaciones/{id}`), la VIT propuesta, los lotes candidatos de su región ordenados como `/comparar`,
+  la UF, los pesos que se usarán y `fuente_precios` (cuántos precios son reales —tablas públicas SERVIU— y
+  cuántos de ejemplo). Si la región no tiene lotes cargados (hoy la 07, Maule) lo dice («No hay lotes
+  cargados para la región 07 (Maule): se muestran lotes de otras regiones como referencia, y los precios de
+  los complementos no corresponden a la región») y cada lote va con `fuera_de_region: true`. Si la región
+  sí tiene lotes, solo se muestran esos: las regiones nunca se mezclan calladas.
+- **Cada resultado con licitación** trae `licitacion` {id, nombre, region, comuna, preset, adjudicada,
+  adjudicatario, fuente, encontrada, lote_fuera_de_region} (y `aviso_region` si el lote está en otra región);
+  en `/comparar`, cada fila dice `fuera_de_region`. `fuente_precios.ruta` dice de qué licitación salieron.
+- **De dónde se lee**, por pedido: el estudio en el mismo proceso (la app de la raíz monta los dos; sin salto
+  HTTP), si no `NEXTBRICK_CAD_HANDOFF_URL` con `{licitacion}` y `{preset}` (o con el tramo
+  `/licitaciones/<id>/contexto-cad` y `preset=` reemplazados), si no el archivo de ejemplo, diciendo en
+  `avisos` que no se pudo leer la licitación (`encontrada: false`). Caché por (licitación, preset) de 60 s
+  (`NEXTBRICK_CAD_LICITACION_TTL`): una licitación nunca ve los precios de otra.
+- **Errores**: licitación desconocida → 404 «No existe la licitación «x» en el estudio (pasos 01–06).»;
+  preset desconocido o id inválido → 422.
+- **Sin `licitacion`, todo es como antes** (byte a byte: `tests/test_licitacion.py`); `preset` solo no hace
+  nada.
+- CLI: `nextbrick-cad inicio --licitacion ID [--preset P]` y `--licitacion/--preset` en `verificar`,
+  `comparar` y `sugerir`. MCP: `inicio_licitacion` y `licitacion`/`preset` en las herramientas del motor.
 
 Además del `veredicto`, cada resultado trae:
 
@@ -369,6 +415,9 @@ se fija un archivo, el motor busca, en este orden:
    `NEXTBRICK_CAD_PRESET` (por omisión `equilibrado`); `NEXTBRICK_CAD_HANDOFF_ESTUDIO=0` lo apaga;
 3. el archivo de ejemplo.
 
+Eso es el traspaso **por omisión** del proceso. Con `licitacion` en el pedido manda la licitación pedida
+(ver «Partir de lo adjudicado»), con el estudio en el mismo proceso primero.
+
 Del estudio salen la UF, los pesos del mandante y los precios que traiga. Los códigos que el estudio no
 trae se completan con el archivo de ejemplo, que sigue marcado ficticio; los precios que el estudio marca
 «(dato sintético)» también cuentan como de ejemplo. Si el estudio falla, se usa el archivo y queda un aviso.
@@ -448,6 +497,13 @@ vuelta del DXF (también con la polilínea redibujada desde otra esquina o inver
 arriba, calle abajo, rótulos que no se montan en ningún par real VIT × lote), vista 3D, galería, API, CLI y
 MCP, y pruebas sobre los datos reales de `cad/data/`:
 
+- `tests/test_licitacion.py`: una licitación por pedido (dos en un proceso no se mezclan, la caché vence),
+  404/422, sin licitación byte a byte igual que antes (`tests/fixtures/compat/`), región sin lotes, `inicio`
+  de las dos licitaciones demo con respuestas reales del estudio (`tests/fixtures/estudio/produccion/`), las
+  dos formas de la adjudicación, por URL, CLI, MCP y el router en Python 3.12 sin `mcp` ni el estudio.
+  `tests/test_licitacion_integracion.py` monta los dos routers como `api/index.py`; necesita las
+  dependencias del estudio: `PYTHONPATH=cad/src uv run pytest cad/tests/test_licitacion_integracion.py`
+  desde la raíz (en `cad/` se salta).
 - `tests/test_casos_reales.py`: cada caso de `data/casos/casos-reales.json` (calculado a mano por el
   equipo de datos) contra el motor. También con `uv run nextbrick-cad casos`.
 - `tests/test_auditoria.py`: una regresión por cada hallazgo de la auditoría de reglas

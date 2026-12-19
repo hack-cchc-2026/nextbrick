@@ -81,6 +81,7 @@ def informe_pdf(servicio: Servicio, licitacion_id: str, criterio: str) -> bytes:
     rk = servicio.ranking(licitacion_id, criterio)
     hallazgos = servicio.hallazgos(licitacion_id)
     corrida = agente.ultima(servicio, licitacion_id)
+    pp = servicio.presupuesto(licitacion_id)
     es_respaldo = servicio.resultado(licitacion_id).uf == uf_respaldo(servicio.recursos.config.uf)
 
     pdf = _Documento(pie_demo=bool(lic.get("ficticio")))
@@ -89,6 +90,7 @@ def informe_pdf(servicio: Servicio, licitacion_id: str, criterio: str) -> bytes:
     _encabezado(pdf, lic, rk, es_respaldo)
     _recomendacion(pdf, lic, rk)
     _ranking(pdf, rk, lic.get("adjudicacion"))
+    _presupuesto(pdf, pp)
     _mas_barato(pdf, rk, hallazgos)
     _hallazgos(pdf, hallazgos)
     _bitacora(pdf, corrida)
@@ -185,6 +187,37 @@ def _ranking(pdf: FPDF, rk: Json, adj: Json | None) -> None:
     _parrafo(pdf, "Monto ajustado: el ofertado más lo omitido o mal cuantificado según los "
                   "hallazgos no descartados. Lugar en papel: orden por monto ofertado.",
              "I", 8)
+
+
+def _signo(valor: float) -> str:
+    return "+" if valor > 0 else ""
+
+
+def _presupuesto(pdf: FPDF, pp: Json) -> None:
+    """Una línea por oferente contra el presupuesto del estudio y las alertas si las hay."""
+    _seccion(pdf, "Contra el presupuesto del estudio")
+    if pp["total"] is None:
+        _parrafo(pdf, "Sin presupuesto del estudio cargado: no hay contra qué comparar.")
+        return
+    marca = " (FICTICIO, datos de demo)" if pp["ficticio"] else ""
+    _parrafo(pdf, f"Presupuesto del estudio: {clp(pp['total'])}{marca}.", "B")
+    for o in pp["oferentes"]:
+        vs = o["vs_presupuesto"]
+        if not vs:
+            continue
+        dif = vs["diferencia_clp"]
+        texto = (f"{o['oferente']}: ofertado {clp(o['ofertado'])}, {'-' if dif < 0 else _signo(dif)}{clp(abs(dif))} "
+                 f"({_signo(dif)}{_cl(vs['diferencia_pct'])}%) "
+                 f"{'sobre' if dif > 0 else 'bajo'} el presupuesto")
+        aj = o["vs_presupuesto_ajustado"]
+        if aj and o["ajustado"] != o["ofertado"]:
+            texto += (f"; ajustado {clp(o['ajustado'])} "
+                      f"({_signo(aj['diferencia_pct'])}{_cl(aj['diferencia_pct'])}%)")
+        _parrafo(pdf, texto + ".")
+    for a in pp["alertas_presupuesto"]:
+        _parrafo(pdf, f"Alerta: {a['mensaje']}", "B")
+    for nota in pp["notas"]:
+        _parrafo(pdf, nota, "I", 8)
 
 
 def _mas_barato(pdf: FPDF, rk: Json, hallazgos: Sequence[Json]) -> None:

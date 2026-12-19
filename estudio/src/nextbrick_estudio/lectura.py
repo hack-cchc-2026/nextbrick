@@ -1,16 +1,16 @@
 """Paso 02 · Lee: separa una cotización (Excel o CSV) en líneas.
 
-El encabezado se detecta por palabras clave; solo si eso falla se le pregunta al modelo
-(`MapeadorEncabezado`). Toda línea conserva su origen (archivo, hoja, fila) para que cada
+El encabezado se detecta solo con código, por palabras clave (sin modelo: es dato crudo). Si no
+aparece, el archivo vuelve con un aviso que dice qué columnas se esperan. Toda línea conserva
+su origen (archivo, hoja, fila) para que cada
 alerta pueda citarlo.
 """
 
 from __future__ import annotations
 
 import csv
-import logging
 import re
-from collections.abc import Callable, Sequence
+from collections.abc import Sequence
 from pathlib import Path
 
 from openpyxl import load_workbook
@@ -21,13 +21,14 @@ from nextbrick_estudio.numeros import a_numero, normalizar_texto, normalizar_uni
 Grilla = tuple[tuple[object, ...], ...]
 Mapeo = dict[str, int]
 Encabezado = tuple[int, Mapeo]
-MapeadorEncabezado = Callable[[Grilla], Encabezado | None]
-
-logger = logging.getLogger("nextbrick.estudio.lectura")
 
 MAX_FILAS_ENCABEZADO = 30
-_CLAVES_UNIDAD = {"u", "un", "ud", "und", "unid", "unidad", "unidades", "uni"}
-_CLAVES_PU = {"pu", "p u", "p/u", "precio"}
+_CLAVES_UNIDAD = {"u", "un", "ud", "und", "unid", "unidad", "unidades", "uni", "um", "u m",
+                  "unidad de medida", "u medida"}
+_CLAVES_PU = {"pu", "p u", "p/u", "precio", "prec"}
+_CLAVES_CANTIDAD = ("cubic", "metrado", "qty")
+COLUMNAS_ESPERADAS = ("Se esperan columnas de descripción, unidad, cantidad y precio unitario o "
+                      "total (p. ej. «Descripción», «Unidad», «Cant.», «P.U.», «Total»).")
 _RECARGO = re.compile(r"gastos generales|\bgg\b|utilidad|imprevist|\biva\b")
 _SUBTOTAL = re.compile(r"^(sub ?total|total|neto|suma|costo directo|valor neto)")
 
@@ -56,9 +57,9 @@ def campo_de(encabezado: str) -> str | None:
         return None
     if h in {"codigo", "cod", "codigo nb", "codigo nextbrick"}:
         return "codigo"
-    if any(c in h for c in ("descrip", "partida", "detalle", "designacion", "glosa")):
+    if any(c in h for c in ("descrip", "partida", "detalle", "designacion", "glosa", "concepto")):
         return "descripcion"
-    if "cant" in h:
+    if any(h.startswith(c) for c in _CLAVES_CANTIDAD) or "cant" in h:
         return "cantidad"
     if h in _CLAVES_PU or "unit" in h or h.startswith("p u "):
         return "pu"
@@ -166,31 +167,18 @@ def validar(lineas: Sequence[LineaCruda], declarado: float | None,
     return tuple(avisos)
 
 
-def _mapear_seguro(mapeador: MapeadorEncabezado, grilla: Grilla) -> Encabezado | None:
-    """El modelo es opcional: si falla o devuelve algo inválido, la hoja queda sin mapeo."""
-    try:
-        encabezado = mapeador(grilla[:MAX_FILAS_ENCABEZADO])
-    except Exception:  # noqa: BLE001 - cualquier falla del modelo deja el archivo como aviso
-        logger.warning("El mapeador de encabezado falló; la hoja queda sin mapeo", exc_info=True)
-        return None
-    if encabezado is None or "descripcion" not in encabezado[1]:
-        return None
-    return encabezado
-
-
 def leer_cotizacion(
-    archivo: Path, tolerancia_pct: float = 1.0, mapeador: MapeadorEncabezado | None = None
+    archivo: Path, tolerancia_pct: float = 1.0
 ) -> tuple[tuple[LineaCruda, ...], float | None, tuple[str, ...]]:
     """Lee todas las hojas con tabla de precios. Devuelve líneas, neto declarado y avisos."""
     lineas: tuple[LineaCruda, ...] = ()
     for hoja, grilla in leer_grillas(archivo):
         encabezado = mapear_por_heuristica(grilla)
-        if encabezado is None and mapeador is not None:
-            encabezado = _mapear_seguro(mapeador, grilla)
         if encabezado is not None:
             lineas = lineas + extraer_lineas(archivo, hoja, grilla, encabezado)
     if not lineas:
-        return (), None, (f"No se encontró una tabla de precios en {archivo.name}",)
+        return (), None, (f"No se encontró una tabla de precios en {archivo.name}: no se "
+                          f"reconoció el encabezado. {COLUMNAS_ESPERADAS}",)
     declarado = total_declarado(lineas)
     return lineas, declarado, validar(lineas, declarado, tolerancia_pct)
 

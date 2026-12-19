@@ -112,6 +112,16 @@ def _uso_llm() -> dict:
                 "llm_costo_hoy_usd": None, "llm_costo_total_usd": None}
 
 
+def _llm_estado() -> str | None:
+    """"ok" o "degradado (hasta HH:MM)" si el modelo viene fallando (cortacircuito)."""
+    try:
+        from nextbrick_estudio.llm_fallas import cortacircuito
+        return cortacircuito.estado()
+    except Exception:
+        logger.warning("No se pudo consultar el estado del modelo", exc_info=True)
+        return None
+
+
 def _escuchar_llm(metricas: Metricas) -> None:
     """Las llamadas reales al modelo suman a las métricas como `LLM <proveedor>`."""
     try:
@@ -168,6 +178,7 @@ def crear_app() -> FastAPI:
             "base_datos": any(os.environ.get(n) for n in DB_ENV_VARS),
             "llm": _llm_activo(),
             **_uso_llm(),
+            "llm_estado": _llm_estado(),
             "metricas_hoy": _metricas_hoy(metricas, volcador),
         }
 

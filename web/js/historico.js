@@ -1,15 +1,22 @@
 /* Cargar el histórico de la empresa (la memoria de Billi y Archi): lo que dicen, como HTML. Funciones puras: el estado
-   vive en app.js (S.historico). La zona del archivo y los avisos son los de subir.js. Todo dato pasa por esc(). */
+   vive en app.js (S.historico). La zona del archivo es la de subir.js, con su propio tipo. Todo dato pasa por esc(). */
 
 import { esc, historicoCargado, cambiosHistorico, borradoHistorico, borrarPregunta, dudosa, otrasDudosas } from './frases.js';
-import { zona, aviso, errorArchivo as errorDe } from './subir.js';
+import { zona, errorArchivo as errorDe } from './subir.js';
 
 /* Quién recibe cada histórico, y al revés. */
 export const QUIEN = { precios: 'billi', proveedores: 'archi' };
 export const TIPO = { billi: 'precios', archi: 'proveedores' };
 
-const ARCHIVO = { id: 'hArchivo', extensiones: ['.xlsx', '.csv'], formatos: 'Excel (.xlsx) o CSV', que: 'tu planilla' };
+const ARCHIVO = { id: 'hArchivo', accion: 'archivo-historico', extensiones: ['.xlsx', '.csv'], formatos: 'Excel (.xlsx) o CSV',
+  falta: 'Elige el archivo de tu planilla.', sube: 'Sube tu planilla' };
 export const errorArchivo = f => errorDe(f, ARCHIVO);
+
+/* campo: 'archivo' | null (lo que respondió la API). */
+const avisoId = campo => `h-${campo || 'envio'}-aviso`;
+const aviso = (s, campo) => s.error && s.error.campo === campo
+  ? `<p class="aviso" id="${avisoId(campo)}" role="alert">${esc(s.error.texto)}</p>` : '';
+const invalido = (s, campo) => s.error?.campo === campo ? ` aria-invalid="true" aria-describedby="${avisoId(campo)}"` : '';
 
 const TEXTO = {
   precios: {
@@ -50,7 +57,7 @@ function dudosasHTML(ds, total) {
 /* Lo de adentro del formulario: se vuelve a pintar solo, sin repetir la entrada de la escena. */
 export function campos(s) {
   const t = TEXTO[s.tipo];
-  return `<div class="campo"><span class="campo-e" id="hArchivo-e">${esc(t.archivo)}</span>${zona(s, ARCHIVO)}${aviso(s, 'archivo')}</div>
+  return `<div class="campo"><span class="campo-e" id="hArchivo-e">${esc(t.archivo)}</span>${zona(s.archivo, ARCHIVO, invalido(s, 'archivo'))}${aviso(s, 'archivo')}</div>
     <div class="campo"><div class="crit" role="group" aria-labelledby="hModo-e"><span id="hModo-e">¿Y lo que ya tengo?</span>${MODOS.map(([m, txt]) =>
       `<button type="button" id="hModo-${m}" data-accion="modo-hist" data-m="${m}" aria-pressed="${s.modo === m}" aria-describedby="hModo-n">${txt}</button>`).join('')}</div>
       <p class="pesos" id="hModo-n">${esc(t[s.modo])}</p></div>

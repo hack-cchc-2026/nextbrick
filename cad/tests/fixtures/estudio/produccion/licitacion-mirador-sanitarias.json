@@ -1,0 +1,93 @@
+{
+    "id": "mirador-sanitarias",
+    "nombre": "Sanitarias",
+    "obra": "Mirador del Puerto",
+    "n_cotizaciones": 5,
+    "pasos": {
+        "02": "listo",
+        "03": "listo",
+        "04": "listo",
+        "05": "listo",
+        "06": "listo"
+    },
+    "region": "05",
+    "comuna": "Valparaíso",
+    "ficticio": true,
+    "uf_del_dia": {
+        "fecha": "2026-12-19",
+        "valor_clp": 41582.1,
+        "fuente": {
+            "texto": "mindicador.cl (Banco Central de Chile)",
+            "url": "https://mindicador.cl/api/uf"
+        },
+        "ficticio": false
+    },
+    "cotizaciones": [
+        {
+            "oferente": "Sanitaria Cordillera",
+            "oferente_corto": "Cordillera",
+            "rut": "76.111.111-1",
+            "archivo": "COT-SC-2026-118.xlsx",
+            "recibido_en": "2026-12-15T09:12:00-03:00",
+            "hash": "b26f09032590817fdaef4ebad4798cdf97f0d6ef1a9dda09e548af9695bec8df",
+            "n_lineas": 16,
+            "lineas_dudosas": 0,
+            "neto_ofertado": 172815290,
+            "total_declarado": 172815290,
+            "avisos_lectura": []
+        },
+        {
+            "oferente": "Hidro Norte",
+            "oferente_corto": "Hidro Norte",
+            "rut": "77.222.222-2",
+            "archivo": "HN-2291.csv",
+            "recibido_en": "2026-12-15T11:40:00-03:00",
+            "hash": "e4c3d0addb459c73d3d6ffd87a9f58ec50f3dc54b63c3a3324821e862d1af491",
+            "n_lineas": 16,
+            "lineas_dudosas": 0,
+            "neto_ofertado": 199762430,
+            "total_declarado": 199762430,
+            "avisos_lectura": []
+        },
+        {
+            "oferente": "Redes del Pacífico",
+            "oferente_corto": "Redes",
+            "rut": "76.333.333-3",
+            "archivo": "COT-RDP-0412.xlsx",
+            "recibido_en": "2026-12-16T08:05:00-03:00",
+            "hash": "706c4ba073745ed4484c3b97119573f99112e462eaffff01a5f2a2c3de573288",
+            "n_lineas": 15,
+            "lineas_dudosas": 0,
+            "neto_ofertado": 151148918,
+            "total_declarado": 151148918,
+            "avisos_lectura": []
+        },
+        {
+            "oferente": "Instala Sur",
+            "oferente_corto": "Instala Sur",
+            "rut": "78.444.444-4",
+            "archivo": "ppto IS.xlsx",
+            "recibido_en": "2026-12-16T17:30:00-03:00",
+            "hash": "bf9f977feed923c19611a35d187091ce3159e4b15a126fa99545b9ab61a4fc03",
+            "n_lineas": 21,
+            "lineas_dudosas": 0,
+            "neto_ofertado": 183441648,
+            "total_declarado": 183441648,
+            "avisos_lectura": []
+        },
+        {
+            "oferente": "Aqua Montaje",
+            "oferente_corto": "Aqua",
+            "rut": "76.555.555-5",
+            "archivo": "AM_presup_v2.xlsx",
+            "recibido_en": "2026-12-17T10:20:00-03:00",
+            "hash": "f0d09a74e9f28889471fcdcf7b47b2fdc78a2afc94a46982eca558cc3244418b",
+            "n_lineas": 18,
+            "lineas_dudosas": 1,
+            "neto_ofertado": 189460722,
+            "total_declarado": 189460722,
+            "avisos_lectura": []
+        }
+    ],
+    "adjudicacion": null
+}

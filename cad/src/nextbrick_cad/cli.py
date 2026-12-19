@@ -1,15 +1,19 @@
 """Línea de comandos: `uv run nextbrick-cad <comando> ...`.
 
-    nextbrick-cad verificar --vit ID --lote ID --salida DIR [--regimen general|art_6_2_9|ambos]
-    nextbrick-cad comparar --vit ID [--lotes a,b] [--regimen ...] [--json]
+    nextbrick-cad verificar --vit ID --lote ID --salida DIR [--regimen general|art_6_2_9|ambos] [--licitacion ID]
+    nextbrick-cad comparar --vit ID [--lotes a,b] [--regimen ...] [--licitacion ID [--preset P]] [--json]
+    nextbrick-cad inicio --licitacion ID [--preset P] [--vit ID] [--json]   (cómo abre Cady para esa licitación)
     nextbrick-cad buscar-zonas --vit ID (--superficie M2 | --frente M --fondo M) [--regimen ...]
     nextbrick-cad verificar-dxf ARCHIVO.dxf [--salida DIR]
-    nextbrick-cad sugerir --vit ID --lote ID [--regimen ...] [-n 5] [--json]
+    nextbrick-cad sugerir --vit ID --lote ID [--regimen ...] [-n 5] [--licitacion ID] [--json]
     nextbrick-cad casos [--archivo casos.json] [--json]       (sale con 1 si algún caso difiere)
     nextbrick-cad demo [--salida cad/demo/salida]             (galería HTML autocontenida)
     nextbrick-cad recorrido [--salida cad/demo/salida]        (recorrido guiado y animado, para presentar)
     nextbrick-cad ejemplos [--salida cad/ejemplos]            (respuestas reales de la API + LEEME.md)
     nextbrick-cad listar
+
+`--licitacion` (id del estudio, pasos 01–06) y `--preset` usan la región, la UF, los pesos y los precios de esa
+licitación (ver licitacion.py): el estudio en este proceso si está instalado, o NEXTBRICK_CAD_HANDOFF_URL.
 """
 
 from __future__ import annotations
@@ -20,11 +24,13 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from . import licitacion as L
 from . import servicios as S
 from .comparar import tabla
 from .datos import Datos, ErrorDatos
 from .dxf import dxf_bytes
 from .dxf import verificar_dxf as _verificar_dxf
+from .formato import region_txt
 from .motor import Evaluacion, EvaluacionAmbos
 from .svg import TITULO_CONDICION, dibujar_svg
 
@@ -57,12 +63,33 @@ def _escribir_planos(ev: Evaluacion, salida: Path, sufijo: str = "", contexto: b
             S.guardar(dxf_bytes(ev), salida, f"plano{sufijo}.dxf")]
 
 
+def _con_licitacion(datos: Datos, a: argparse.Namespace):
+    """Los datos de siempre o, con --licitacion, los de esa licitación; imprime de cuál y sus avisos."""
+    d = L.datos_para(datos, getattr(a, "licitacion", None), getattr(a, "preset", None))
+    lic = L.licitacion_de(d)
+    if lic is not None and not getattr(a, "json", False):
+        print(_linea_licitacion(lic))
+        for aviso in lic.avisos:
+            print(f"aviso: {aviso}")
+    return d
+
+
+def _linea_licitacion(lic: L.Licitacion) -> str:
+    if not lic.encontrada:
+        return f"Licitación {lic.id}: no se pudo leer (se usa el traspaso de ejemplo, ficticio)."
+    adj = {None: "sin dato de adjudicación", False: "sin adjudicar"}.get(
+        lic.adjudicada, f"adjudicada a {lic.adjudicatario or '(sin nombre)'}")
+    return (f"Licitación {lic.id} · {lic.nombre or '—'} · región {region_txt(lic.region)} · {lic.comuna or '—'} · "
+            f"preset {lic.preset} · {adj} · fuente: {lic.fuente}")
+
+
 def cmd_verificar(datos: Datos, a: argparse.Namespace) -> int:
+    datos = _con_licitacion(datos, a)
     emp = {"x": a.x, "y": a.y, "rotacion_grados": a.rotacion} if a.x is not None and a.y is not None else None
     ev = S.evaluar_ids(datos, a.vit, a.lote, regimen=a.regimen, emplazamiento=emp,
                        modo_distanciamiento=a.modo_distanciamiento, incluir_verdes=a.incluir_verdes)
     salida = Path(a.salida)
-    escritos = [S.guardar(_json(S.resultado(ev)), salida, "resultado.json")]
+    escritos = [S.guardar(_json(S.resultado(ev, datos=datos)), salida, "resultado.json")]
     if isinstance(ev, EvaluacionAmbos):
         for reg in ("general", "art_6_2_9"):
             escritos += _escribir_planos(getattr(ev, reg), salida, f"-{reg}", a.contexto)
@@ -76,6 +103,7 @@ def cmd_verificar(datos: Datos, a: argparse.Namespace) -> int:
 
 
 def cmd_comparar(datos: Datos, a: argparse.Namespace) -> int:
+    datos = _con_licitacion(datos, a)
     lotes = [x.strip() for x in a.lotes.split(",")] if a.lotes else None
     res = S.comparar_lotes(datos, a.vit, lotes, regimen=a.regimen, modo_distanciamiento=a.modo_distanciamiento)
     print(_json(res) if a.json else tabla(res))
@@ -110,6 +138,7 @@ def cmd_verificar_dxf(datos: Datos, a: argparse.Namespace) -> int:
 
 
 def cmd_sugerir(datos: Datos, a: argparse.Namespace) -> int:
+    datos = _con_licitacion(datos, a)
     res = S.sugerir_emplazamientos(datos, a.vit, a.lote, regimen=a.regimen, n=a.n,
                                    modo_distanciamiento=a.modo_distanciamiento)
     if a.json:
@@ -125,6 +154,35 @@ def cmd_sugerir(datos: Datos, a: argparse.Namespace) -> int:
         if r["nota"]:
             print(f"  {r['nota']}")
     print("\nPara ver una: nextbrick-cad verificar --vit … --lote … --x X --y Y --rotacion GIRO --salida DIR")
+    return 0
+
+
+def cmd_inicio(datos: Datos, a: argparse.Namespace) -> int:
+    res = L.inicio(datos, a.licitacion, a.preset, vit=a.vit, regimen=a.regimen)
+    if a.json:
+        print(_json(res))
+        return 0
+    li, lo = res["licitacion"], res["lotes"]
+    if li["encontrada"]:
+        print(f"Licitación {li['id']} · {li['nombre'] or '—'} ({li['obra'] or '—'}) · región "
+              f"{li['region'] or '—'} {li['region_nombre'] or ''} · {li['comuna'] or '—'} · preset {li['preset']} · "
+              f"fuente: {li['fuente']}")
+    else:
+        print(f"Licitación {li['id']}: no se pudo leer (se usa el traspaso de ejemplo, ficticio).")
+    print(f"  {li['adjudicacion_frase']}")
+    print(f"  {res['relacion']['frase']}")
+    print(f"  {res['proyecto_tipo']['frase']}")
+    if res["uf_del_dia"]:
+        print(f"  {res['uf_del_dia']['frase']}")
+    print(f"  Pesos ({res['pesos']['fuente']}): " + ", ".join(f"{k} {v:g}" for k, v in res["pesos"]["valores"].items()))
+    print(f"  Precios: {res['fuente_precios']['frase']}")
+    print(f"  Lotes: {lo['mensaje']}")
+    for f in lo["candidatos"]:
+        costo = "—" if f["costo_complementos_uf"] is None else f"{f['costo_complementos_uf']:g} UF"
+        print(f"    {f['posicion']:>2}. {f['lote']:<20} región {f['region_codigo']} {f['semaforo']:<9} "
+              f"puntaje {f['puntaje']:g} · complementos {costo}" + (" · fuera de la región" if f["fuera_de_region"] else ""))
+    for aviso in res["avisos"]:
+        print(f"aviso: {aviso}")
     return 0
 
 
@@ -204,6 +262,11 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--datos", help="carpeta de datos (por omisión NEXTBRICK_CAD_DATA o cad/data)")
     sub = p.add_subparsers(dest="comando", required=True)
 
+    def licitacion(sp: argparse.ArgumentParser, requerida: bool = False) -> None:
+        sp.add_argument("--licitacion", required=requerida,
+                        help="id de la licitación del estudio (pasos 01–06): usa su región, UF, pesos y precios")
+        sp.add_argument("--preset", help="criterio de los pesos en el estudio (por omisión equilibrado)")
+
     def regimen(sp: argparse.ArgumentParser, ambos: bool = True) -> None:
         sp.add_argument("--regimen", default="general", choices=S.REGIMENES_TODOS if ambos else S.REGIMENES_TODOS[:-1],
                         help="general = plan regulador + OGUC; art_6_2_9 = densificación predial; ambos")
@@ -220,6 +283,7 @@ def _parser() -> argparse.ArgumentParser:
     sp.add_argument("--incluir-verdes", action="store_true", help="agrega las alternativas más verdes opcionales")
     sp.add_argument("--contexto", type=_si_no, default=True, metavar="true|false",
                     help="dibujar de fondo el entorno de OpenStreetMap (por omisión true; solo visual)")
+    licitacion(sp)
     sp.set_defaults(fn=cmd_verificar)
 
     sp = sub.add_parser("comparar", help="la misma VIT en varios lotes, con semáforo y puntaje")
@@ -228,6 +292,7 @@ def _parser() -> argparse.ArgumentParser:
     regimen(sp)
     sp.add_argument("--modo-distanciamiento", default="por_fachada", choices=["por_fachada", "conservador"])
     sp.add_argument("--json", action="store_true")
+    licitacion(sp)
     sp.set_defaults(fn=cmd_comparar)
 
     sp = sub.add_parser("buscar-zonas", help="¿en qué zonas cabe esta VIT? (lote rectangular supuesto)")
@@ -258,7 +323,15 @@ def _parser() -> argparse.ArgumentParser:
     sp.add_argument("-n", type=int, default=5, help="cuántas posiciones (1 a 20)")
     sp.add_argument("--modo-distanciamiento", default="por_fachada", choices=["por_fachada", "conservador"])
     sp.add_argument("--json", action="store_true")
+    licitacion(sp)
     sp.set_defaults(fn=cmd_sugerir)
+
+    sp = sub.add_parser("inicio", help="cómo abre Cady para una licitación: VIT, lotes candidatos, UF, pesos y precios")
+    licitacion(sp, requerida=True)
+    sp.add_argument("--vit", help="VIT para ordenar los lotes (por omisión, la que propone Cady)")
+    regimen(sp)
+    sp.add_argument("--json", action="store_true")
+    sp.set_defaults(fn=cmd_inicio)
 
     sp = sub.add_parser("casos", help="casos reales calculados a mano contra el motor (sale con 1 si alguno difiere)")
     sp.add_argument("--archivo", help="por omisión NEXTBRICK_CAD_CASOS o <datos>/casos/casos-reales.json")

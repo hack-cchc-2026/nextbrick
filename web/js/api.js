@@ -5,8 +5,19 @@
 
    Contrato (forma de respuestas.py; el mock tiene exactamente la misma):
 
-   GET  /licitaciones  →  [{id, nombre, obra, region, comuna, ficticio, n_cotizaciones, adjudicada}]
-     las que se pueden elegir en la cabecera; el mock trae solo la suya
+   GET  /licitaciones  →  [{id, nombre, obra, region, comuna, ficticio, n_cotizaciones, adjudicada, demo,
+                            partidas, partidas_dudosas, especialidad, criterio_mandante, creada_en}]
+     las que se pueden elegir en la cabecera: primero las demo (demo: true), luego las creadas desde la web
+     (demo: false; partidas y partidas_dudosas son las de su itemizado). El mock trae solo la suya
+   POST /licitaciones  multipart: nombre (3 a 120 caracteres), region ('01'…'16'), itemizado (xlsx o csv, hasta 4 MB)
+                       y opcionales obra (hasta 120), especialidad y criterio_mandante (se guardan; hoy nada los usa)
+     201 {id, nombre, obra, region, demo: false, partidas, partidas_dudosas, n_cotizaciones: 0, archivo_itemizado,
+          itemizado: [{fila, texto, codigo, partida, unidad, cantidad, …}], dudosas: [{fila, texto, …}],
+          precios: {con_historico, sin_historico, con_referencia_publica, nota}}
+     Lee y ordena el itemizado sin modelo (es rápido); las cotizaciones se suman después con POST …/cotizaciones.
+     400 (campo inválido o falta el itemizado), 413 (más de 4 MB), 422 (no trae un itemizado legible),
+     409 (tope de licitaciones creadas), 429 (más de 5 por minuto por IP)
+   DELETE /licitaciones/{id}  →  {ok: true, id}   borra una creada desde la web con todo lo suyo; 403 si es demo
    GET  /licitaciones/{id}
      {id, nombre, obra, n_cotizaciones, region, comuna, ficticio,
       pasos: {'02'..'06': 'pendiente'|'trabajando'|'listo'}   hoy el backend procesa síncrono: todo 'listo'
@@ -63,6 +74,24 @@
      400 (falta oferente o archivo, formato no admitido), 413 (archivo grande), 422 (no se pudo leer una tabla de
      precios), 429 (más de 3 por minuto por IP). «Repetir la llegada» (POST …/reiniciar) borra lo subido.
    GET  /licitaciones/{id}/agente  →  última corrida del agente (404 si no hay); POST …?nueva=1 corre otra (~40 s). Se muestra en el panel de cada integrante, la pregunta del hallazgo y el párrafo de Dell (app.js + bitacora-frases.js)
+
+   Quién decidió qué (estudio/src/nextbrick_estudio/auditoria.py y api_auditoria.py):
+   GET  /licitaciones/{id}/auditoria  →  [{fecha, licitacion_id, accion, objetivo, antes, despues, autor}], del más antiguo
+     al más reciente. accion / objetivo / antes → despues:
+       decidir_hallazgo   id del hallazgo / {estado} → {estado}
+       corregir_codigo    texto_original de la partida dudosa / {codigo} → {codigo}   (va justo después de su decidir_hallazgo:
+                          confirmar aprende el sinónimo, descartar lo olvida)
+       adjudicar          oferente / {oferente: el adjudicado antes o null} → {oferente}
+       reiniciar          id / {decisiones, adjudicacion, cotizaciones_subidas} → lo mismo en cero. La auditoría no se borra
+       subir_cotizacion   oferente / {reemplazada} → {archivo, partidas_leidas, hallazgos_nuevos: n}
+       correr_agente      corrida_id / null → {corrida_id, modo}   (solo corridas nuevas; tras una subida va justo después)
+     agregar_sinonimo y borrar_sinonimo quedan con licitacion_id null: no salen aquí (sí en GET /auditoria, la global).
+   Todo POST/DELETE manda el autor en la cabecera X-Autor (ver http()); sin él, la API anota «sin nombre».
+   GET  /sinonimos  →  {aprendidos: [{id, texto_normalizado, codigo, partida_nombre, autor, creado_en, usos, origen}],
+                        catalogo: [{texto_normalizado, codigo, partida_nombre, usos, origen}]}
+   DELETE /sinonimos/{id}  →  {ok, id, texto_normalizado, codigo}   olvida un aprendido (404 si no existe o es de catálogo).
+     El hallazgo sigue confirmado, pero su sinonimo_aprendido pasa a null.
+   (POST /sinonimos {texto, codigo} existe, pero el front no da de alta sinónimos a mano.)
 
    Errores: {detail} con 404 (no existe) o 422 (preset, decisión o consulta inválida).
 
@@ -128,14 +157,37 @@ function detalle(cuerpo) {
   return null;
 }
 
+/* Quién decide: un nombre corto que escribe la persona (no hay login). Vive en este navegador (localStorage) y va en
+   todo lo que escribe; sin nombre, todo funciona igual y la API anota «sin nombre». */
+export const MAX_AUTOR = 40;   // auditoria.MAX_AUTOR
+const CLAVE_AUTOR = 'nextbrick.autor';
+const almacen = () => { try { return globalThis.localStorage || null; } catch { return null; } };
+/* Como lo guarda la API (auditoria.limpiar_autor): sin caracteres de control ni espacios de más, hasta MAX_AUTOR. */
+const limpiarAutor = t => String(t ?? '').replace(/\p{C}/gu, ' ').split(/\s+/).filter(Boolean).join(' ').slice(0, MAX_AUTOR).trim();
+let autorActual = (() => { try { return limpiarAutor(almacen()?.getItem(CLAVE_AUTOR)); } catch { return ''; } })();
+export const autor = () => autorActual;
+/* Guarda el nombre ('' lo borra) y lo devuelve como quedó. */
+export function fijarAutor(t) {
+  autorActual = limpiarAutor(t);
+  try {
+    if (autorActual) almacen()?.setItem(CLAVE_AUTOR, autorActual);
+    else almacen()?.removeItem(CLAVE_AUTOR);
+  } catch { /* sin localStorage: vale mientras dure la visita */ }
+  return autorActual;
+}
+/* Una cabecera solo lleva latin-1: el nombre va en sus bytes UTF-8 y la API lo recupera (auditoria._de_cabecera). */
+const cabeceraAutor = () => String.fromCharCode(...new TextEncoder().encode(autorActual));
+
 /* cuerpo: un objeto (va como JSON) o un FormData (multipart: el navegador pone el Content-Type con su boundary). */
 async function http(metodo, ruta, cuerpo) {
   const form = cuerpo instanceof FormData;
+  const headers = cuerpo && !form ? { 'Content-Type': 'application/json' } : {};
+  if (metodo !== 'GET' && autorActual) headers['X-Autor'] = cabeceraAutor();
   let r;
   try {
     r = await fetch(ruta, {
       method: metodo,
-      headers: cuerpo && !form ? { 'Content-Type': 'application/json' } : undefined,
+      headers: Object.keys(headers).length ? headers : undefined,
       body: form ? cuerpo : cuerpo ? JSON.stringify(cuerpo) : undefined
     });
   } catch (e) {
@@ -158,7 +210,7 @@ const cad = (metodo, ruta, cuerpo) => http(metodo, '/api/cad' + ruta, cuerpo);
 /* ---------- mock ---------- */
 
 const cache = {};
-const estado = { decisiones: {}, adjudicacion: {} };
+const estado = { decisiones: {}, adjudicacion: {}, eventos: {}, olvidados: new Set() };
 
 async function leer(nombre) {
   if (!cache[nombre]) {
@@ -173,12 +225,18 @@ const normalizar = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '
 const sinonimo = h => ({ texto: h.texto_original, texto_normalizado: normalizar(h.texto_original),
   codigo: h.codigo, partida_nombre: h.partida_nombre });
 
-/* El hallazgo como lo devolvería la API después de las decisiones guardadas. */
+/* El hallazgo como lo devolvería la API después de las decisiones guardadas (y de los sinónimos olvidados). */
 function conDecision(h, id) {
   const e = estado.decisiones[id]?.[h.id] || h.estado;
   const out = { ...h, estado: e };
-  if (h.tipo === 'codigo_dudoso') out.sinonimo_aprendido = e === 'confirmada' && h.codigo ? sinonimo(h) : null;
+  if (h.tipo === 'codigo_dudoso') out.sinonimo_aprendido = e === 'confirmada' && h.codigo && !estado.olvidados.has(h.id) ? sinonimo(h) : null;
   return out;
+}
+
+/* La auditoría del mock: en memoria, con la misma forma que la de la API. */
+function anotar(id, accion, objetivo, antes, despues) {
+  (estado.eventos[id] ??= []).push({ fecha: new Date().toISOString().slice(0, 19) + '+00:00', licitacion_id: id, accion,
+    objetivo, antes, despues, autor: autorActual || 'sin nombre' });
 }
 
 async function licitacionMock(id) {
@@ -190,7 +248,7 @@ async function licitacionMock(id) {
 const mock = {
   async licitaciones() {
     const { id, nombre, obra, region, comuna, ficticio, n_cotizaciones } = await leer('licitacion');
-    return [{ id, nombre, obra, region, comuna, ficticio, n_cotizaciones, adjudicada: !!estado.adjudicacion[id] }];
+    return [{ id, nombre, obra, region, comuna, ficticio, n_cotizaciones, adjudicada: !!estado.adjudicacion[id], demo: true }];
   },
   async getLicitacion(id) {
     const l = await licitacionMock(id);
@@ -205,8 +263,15 @@ const mock = {
       throw new ErrorApi("Input should be 'confirmar' or 'descartar'.", 422);
     const h = (await leer('hallazgos')).find(x => x.id === hallazgoId);
     if (!h) throw new ErrorApi(`No existe el hallazgo ${hallazgoId}.`, 404);
+    const previo = conDecision(h, id);
     (estado.decisiones[id] ??= {})[hallazgoId] = decision === 'confirmar' ? 'confirmada' : 'descartada';
-    return conDecision(h, id);
+    estado.olvidados.delete(hallazgoId);   // confirmar de nuevo vuelve a aprender
+    const r = conDecision(h, id);
+    anotar(id, 'decidir_hallazgo', hallazgoId, { estado: previo.estado }, { estado: r.estado });
+    const cod = x => x.sinonimo_aprendido?.codigo ?? null;
+    if (h.tipo === 'codigo_dudoso' && cod(previo) !== cod(r))
+      anotar(id, 'corregir_codigo', h.texto_original, { codigo: cod(previo) }, { codigo: cod(r) });
+    return r;
   },
   async consulta(id, hallazgoId) {
     await licitacionMock(id);
@@ -228,6 +293,7 @@ const mock = {
   async adjudicar(id, oferente) {
     const l = await licitacionMock(id);
     if (!l.cotizaciones.some(c => c.oferente === oferente)) throw new ErrorApi(`${oferente} no cotizó en ${id}.`, 404);
+    anotar(id, 'adjudicar', oferente, { oferente: estado.adjudicacion[id]?.oferente ?? null }, { oferente });
     estado.adjudicacion[id] = { licitacion: id, oferente, registrada_en: new Date().toISOString().slice(0, 19) + '+00:00' };
     return { ...estado.adjudicacion[id] };
   },
@@ -235,11 +301,40 @@ const mock = {
     await licitacionMock(id);
     throw new ErrorApi('En modo ejemplo no se pueden subir cotizaciones: eso necesita la API.', 404);
   },
+  async crearLicitacion() {
+    throw new ErrorApi('En modo ejemplo no se pueden crear licitaciones: eso necesita la API.', 404);
+  },
+  async borrarLicitacion(id) {
+    await licitacionMock(id);
+    throw new ErrorApi(`${id} es una licitación demo: no se puede borrar.`, 403);
+  },
   async reiniciar(id) {
     await licitacionMock(id);
+    const antes = { decisiones: Object.keys(estado.decisiones[id] || {}).length, adjudicacion: estado.adjudicacion[id]?.oferente ?? null, cotizaciones_subidas: 0 };
     delete estado.decisiones[id];
     delete estado.adjudicacion[id];
+    estado.olvidados.clear();
+    anotar(id, 'reiniciar', id, antes, { decisiones: 0, adjudicacion: null, cotizaciones_subidas: 0 });
     return { ok: true };
+  },
+  async auditoria(id) { await licitacionMock(id); return structuredClone(estado.eventos[id] || []); },
+  /* Lo aprendido son las partidas dudosas confirmadas (y no olvidadas). El mock no trae el catálogo. */
+  async sinonimos() {
+    const hs = await leer('hallazgos'), id = (await leer('licitacion')).id;
+    const aprendidos = hs.map(h => conDecision(h, id)).filter(h => h.sinonimo_aprendido).map(h => {
+      const { texto_normalizado, codigo, partida_nombre } = h.sinonimo_aprendido;
+      const e = (estado.eventos[id] || []).findLast(x => x.accion === 'corregir_codigo' && x.objetivo === h.texto_original);
+      return { id: h.id, texto_normalizado, codigo, partida_nombre, autor: e?.autor || 'sin nombre', creado_en: e?.fecha || null,
+        usos: 1, origen: 'aprendido' };
+    });
+    return { aprendidos, catalogo: [] };
+  },
+  async olvidarSinonimo(sid) {
+    const h = (await leer('hallazgos')).find(x => x.id === sid);
+    const s = h && conDecision(h, (await leer('licitacion')).id).sinonimo_aprendido;
+    if (!s) throw new ErrorApi(`No existe el sinónimo aprendido ${sid}.`, 404);
+    estado.olvidados.add(sid);
+    return { ok: true, id: sid, texto_normalizado: s.texto_normalizado, codigo: s.codigo };
   },
   cadVit: () => leer('cad/vit'),
   cadLotes: () => leer('cad/lotes'),
@@ -282,6 +377,15 @@ const real = {
     f.append('archivo', archivo, archivo.name);
     return estudio('POST', `/licitaciones/${enc(id)}/cotizaciones`, f);
   },
+  crearLicitacion({ nombre, obra, region }, itemizado) {
+    const f = new FormData();
+    f.append('nombre', nombre);
+    f.append('region', region);
+    if (obra) f.append('obra', obra);
+    f.append('itemizado', itemizado, itemizado.name);
+    return estudio('POST', '/licitaciones', f);
+  },
+  borrarLicitacion: id => estudio('DELETE', `/licitaciones/${enc(id)}`),
   cadVit: () => cad('GET', '/vit'),
   cadLotes: () => cad('GET', '/lotes'),
   verificar: (vit, lote) => cad('POST', '/verificar', { vit, lote, regimen: 'ambos', svg: false, isometrico: false }),
@@ -289,6 +393,9 @@ const real = {
   dxf: (vit, lote, regimen) => `/api/cad/dxf?${query({ vit, lote, regimen })}`,
   agente: id => estudio('GET', `/licitaciones/${enc(id)}/agente`),
   correrAgente: id => estudio('POST', `/licitaciones/${enc(id)}/agente?nueva=1`),
+  auditoria: id => estudio('GET', `/licitaciones/${enc(id)}/auditoria`),
+  sinonimos: () => estudio('GET', '/sinonimos'),
+  olvidarSinonimo: sid => estudio('DELETE', `/sinonimos/${enc(sid)}`),
   cargarHistorico(tipo, archivo, modo) {
     const f = new FormData();
     f.append('archivo', archivo, archivo.name);
@@ -315,6 +422,11 @@ export const adjudicar = (id, oferente) => fuente.adjudicar(id, oferente);
 export const reiniciar = id => fuente.reiniciar(id);
 /* archivo: un File (el front ya validó extensión y tamaño). Tarda lo que tarda la corrida del agente. */
 export const subirCotizacion = (id, archivo, oferente) => fuente.subirCotizacion(id, archivo, oferente);
+/* datos: {nombre, obra, region} ya limpios; itemizado: un File (el front ya validó extensión y tamaño).
+   Devuelve la licitación creada, vacía (su id va en ?licitacion=). En modo ejemplo no se puede: lanza ErrorApi. */
+export const crearLicitacion = (datos, itemizado) => fuente.crearLicitacion(datos, itemizado);
+/* Solo las creadas desde la web (demo: false en licitaciones()); una demo responde 403. */
+export const borrarLicitacion = id => fuente.borrarLicitacion(id);
 
 /* Cady: lo que calcula el motor no cambia mientras corre la demo. Se guarda la promesa de cada pedido (también
    la que va en camino) y se olvida si falla, para que Reintentar vuelva a pedir. Un /verificar por lote trae
@@ -333,6 +445,11 @@ export const dxf = (vit, lote, regimen) => fuente.dxf(vit, lote, regimen);
 /* Agente: última corrida guardada (no gasta) y corrida nueva (~40 s, gasta llamadas al modelo). */
 export const agente = id => fuente.agente(id);
 export const correrAgente = id => fuente.correrAgente(id);
+/* Quién decidió qué: los eventos de la licitación, del más antiguo al más reciente (en el mock, los de esta visita). */
+export const auditoria = id => fuente.auditoria(id);
+/* Lo que aprendió Uni ({aprendidos, catalogo}) y olvidar uno de los aprendidos por su id. */
+export const sinonimos = () => fuente.sinonimos();
+export const olvidarSinonimo = sid => fuente.olvidarSinonimo(sid);
 /* Histórico de la empresa. tipo: 'precios' (Billi) | 'proveedores' (Archi); modo: 'sumar' | 'reemplazar';
    archivo: un File (el front ya validó extensión y tamaño). historico(): qué hay hoy, demo y cargado.
    borrarHistorico(): vuelve a la demo. En modo ejemplo, cargar avisa que necesita la API. */
