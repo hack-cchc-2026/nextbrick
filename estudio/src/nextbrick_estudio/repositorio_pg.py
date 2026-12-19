@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import logging
 import threading
-from collections.abc import Iterator, Mapping
+from collections.abc import Iterable, Iterator, Mapping
 from contextlib import contextmanager
 from types import MappingProxyType
 from typing import get_args
@@ -214,3 +214,11 @@ class RepositorioPostgres:
                 """,
                 (clave, codigo),
             )
+
+    def olvidar_sinonimos(self, textos: Iterable[str]) -> None:
+        claves = sorted({normalizar_texto(t) for t in textos if t and t.strip()})
+        if not claves:
+            return
+        with self._conexion() as conexion:
+            conexion.execute("DELETE FROM estudio_sinonimos WHERE texto_normalizado = ANY(%s)",
+                             (claves,))

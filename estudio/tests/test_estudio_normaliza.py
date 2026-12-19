@@ -72,3 +72,14 @@ def test_lo_que_confirma_la_persona_entra_al_diccionario(recursos: Recursos) -> 
     linea = normalizar_linea(_linea("cañ fusion 32 af"), nuevo, recursos.catalogo, None, 0.75)
     assert linea.codigo == "NB-APF-PPR-032"
     assert normalizar_texto("Cañ. fusión 32 AF") not in recursos.diccionario  # no se mutó
+
+
+def test_sin_modelo_sugiere_candidato_parecido_pero_sigue_dudoso(recursos: Recursos) -> None:
+    linea = _normalizar(recursos, _linea("Tubería sanitaria 75 tipo pesado"))
+    assert linea.codigo == "NB-ALC-PVC-075" and linea.dudosa
+    assert 0 < linea.confianza < recursos.config.confianza_minima_codigo
+
+
+def test_sugerencia_local_exige_las_mismas_medidas(recursos: Recursos) -> None:
+    linea = _normalizar(recursos, _linea("Tubería sanitaria 90 tipo pesado"))
+    assert linea.codigo is None and linea.dudosa

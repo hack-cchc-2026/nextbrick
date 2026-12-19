@@ -7,7 +7,7 @@ sin tocar el resto. Hoy solo existe `RepositorioMemoria` (se pierde al reiniciar
 from __future__ import annotations
 
 import threading
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from typing import Literal, Protocol
 
 from nextbrick_estudio.modelos import Inmutable
@@ -36,8 +36,12 @@ class Repositorio(Protocol):
 
     def guardar_sinonimo(self, texto: str, codigo: str) -> None: ...
 
+    def olvidar_sinonimos(self, textos: Iterable[str]) -> None:
+        """Borra los sinónimos aprendidos de esos textos (los deja como en la semilla)."""
+        ...
+
     def reiniciar(self, licitacion_id: str) -> None:
-        """Borra decisiones y adjudicación de la licitación (los sinónimos aprendidos quedan)."""
+        """Borra decisiones y adjudicación de la licitación (los sinónimos se olvidan aparte)."""
         ...
 
 
@@ -79,3 +83,8 @@ class RepositorioMemoria:
     def guardar_sinonimo(self, texto: str, codigo: str) -> None:
         with self._candado:
             self._sinonimos = {**self._sinonimos, normalizar_texto(texto): codigo}
+
+    def olvidar_sinonimos(self, textos: Iterable[str]) -> None:
+        claves = {normalizar_texto(t) for t in textos}
+        with self._candado:
+            self._sinonimos = {k: v for k, v in self._sinonimos.items() if k not in claves}
