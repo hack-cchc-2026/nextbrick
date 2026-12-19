@@ -176,8 +176,9 @@ export default async function cady(t) {
         tecla('cLote', 'l'); tecla('cLote', 'a');
         check(activaDe('cLote')?.dataset.valor === 'lo-barnechea-02', `lote: «la» seguidas salta a La Dehesa (${activaDe('cLote')?.dataset.valor})`);
       } else {   // los de El Quisco: «e» recorre los que empiezan así
+        const sigE = opcionesDe('cLote').slice(1).find(o => /^e/i.test(o.textContent));   // con los de Quilpué entre medio
         tecla('cLote', 'e');
-        check(activaDe('cLote') === opcionesDe('cLote')[1], `lote: «e» pasa al siguiente que empieza así (${activaDe('cLote')?.dataset.valor})`);
+        check(activaDe('cLote') === sigE, `lote: «e» pasa al siguiente que empieza así (${activaDe('cLote')?.dataset.valor})`);
       }
       opcionesDe('cLote')[3].dispatchEvent(new t.w.MouseEvent('mouseover', { bubbles: true }));
       check(activaDe('cLote') === opcionesDe('cLote')[3] && opcionesDe('cLote').filter(o => o.hasAttribute('data-activa')).length === 1, 'lote: el puntero marca la opción bajo él');
@@ -320,11 +321,15 @@ export default async function cady(t) {
       const V5 = 'baumax-edificio-5p', v5 = await K.vitDe(V5), i5 = nInicio();
       check(opcionesDe('cVit').some(o => o.dataset.valor === V5), 'el selector de vivienda trae el edificio de 5 pisos');
       const ini5 = await (await nativeFetch(`${BASE}api/cad/inicio?licitacion=${LIC}&preset=${K.presetAct}&vit=${V5}`)).json();
-      const L5 = ini5.lotes.lote_inicial, c5 = ini5.lotes.candidatos[0], lotes5 = await lotesDe(ini5);
+      // si el lote a la vista le sirve al edificio, se queda; si no, va al mejor para él (el lote inicial de /inicio)
+      const sirve = ['verde', 'amarillo'].includes(ini5.lotes.candidatos.find(c => c.lote === valorDe('cLote'))?.semaforo);
+      const L5 = sirve ? valorDe('cLote') : ini5.lotes.lote_inicial, lotes5 = await lotesDe(ini5), reg = regimenAct();
+      const r5 = await (await nativeFetch(`${BASE}api/cad/verificar`, { method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ vit: V5, lote: L5, regimen: 'ambos', svg: false, isometrico: false, licitacion: LIC, preset: K.presetAct }) })).json();
       elegirClic('cVit', V5);
-      await hasta(() => valorDe('cVit') === V5 && valorDe('cLote') === L5 && h1() === C.titular({ veredicto: c5.veredicto }, v5), 8000, 'Cady con el edificio de 5 pisos');
+      await hasta(() => valorDe('cVit') === V5 && valorDe('cLote') === L5 && h1() === C.titular(r5[reg], v5), 8000, 'Cady con el edificio de 5 pisos');
       check(nInicio() - i5 === 1 && K.cadUrls.at(-1).searchParams.get('vit') === V5, `otra vivienda: un /inicio más, con vit (${K.cadUrls.at(-1).search})`);
-      check(ultimoCuerpo().vit === V5 && ultimoCuerpo().lote === L5 && imgUrl().searchParams.get('vit') === V5, 'otra vivienda: /verificar y el plano con ella, en su mejor lote');
+      check(ultimoCuerpo().vit === V5 && ultimoCuerpo().lote === L5 && imgUrl().searchParams.get('vit') === V5, `otra vivienda: /verificar y el plano con ella, en ${L5}`);
       check(opcionesDe('cLote').every((o, i) => o.textContent === textoLote(lotes5[i])), 'otra vivienda: los lotes en su orden y con su semáforo');
       check(E().querySelector('.cod').textContent.includes(v5.nombre), 'otra vivienda: la cabecera la nombra');
     }
