@@ -398,3 +398,15 @@ def test_el_tope_total_del_agente_sigue_mandando(uf: ValorUF) -> None:
     # 20 s por turno, pero el tercero solo tiene lo que queda de los 50 s (50 - 36 = 14 s)
     assert motor.timeouts == [20.0, 20.0, 14.0]
     assert salida["terminado_por"] == "tiempo"  # no hay cuarto turno: quedan menos de 5 s
+
+
+def test_el_tope_corto_de_la_subida_enfocada_tambien_manda(uf: ValorUF) -> None:
+    from nextbrick_estudio.agente_foco import TIEMPO_TOTAL_FOCO_S
+
+    servicio = crear_servicio_demo(uf=uf)
+    ahora = [0.0]
+    motor = _MotorLento(ahora)
+    correr_modelo(motor, Herramientas(servicio, None), tiempo_total_s=TIEMPO_TOTAL_FOCO_S,
+                  reloj=lambda: ahora[0])
+    # 25 s en total: el primer turno tiene 20 s y el segundo solo lo que queda (25 - 18 = 7 s)
+    assert TIEMPO_TOTAL_FOCO_S == 25.0 and motor.timeouts == [20.0, 7.0]
