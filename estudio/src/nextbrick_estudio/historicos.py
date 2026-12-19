@@ -8,6 +8,7 @@ from pathlib import Path
 
 from nextbrick_estudio.modelos import Fuente, PrecioUF, RegistroPrecio
 from nextbrick_estudio.numeros import mediana
+from nextbrick_estudio.textos import fecha
 
 
 def cargar_historicos(ruta: Path) -> tuple[RegistroPrecio, ...]:
@@ -39,7 +40,7 @@ def registros_de(historicos: Iterable[RegistroPrecio], codigo: str,
 
 def fuente_de(registro: RegistroPrecio) -> Fuente:
     marca = " (dato sintético)" if registro.ficticio else ""
-    return Fuente(texto=f"{registro.fuente} · {registro.obra}, {registro.fecha}{marca}")
+    return Fuente(texto=f"{registro.fuente} · {registro.obra}, {fecha(registro.fecha)}{marca}")
 
 
 def precio_uf(codigo: str, unidad: str, region: str, historicos: Sequence[RegistroPrecio],

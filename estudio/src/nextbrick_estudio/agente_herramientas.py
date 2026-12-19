@@ -17,7 +17,9 @@ from nextbrick_estudio.consultas import RedactorLLM, SinConsulta
 from nextbrick_estudio.historicos import precio_uf
 from nextbrick_estudio.licitaciones_creadas import OFERENTE_ITEMIZADO
 from nextbrick_estudio.servicio import NoEncontrado, Servicio
-from nextbrick_estudio.textos import plural, tipo_hallazgo
+from nextbrick_estudio.textos import (
+    frente_al_presupuesto, plural, porcentaje, tipo_hallazgo, variacion,
+)
 
 Json = dict[str, Any]
 
@@ -485,7 +487,8 @@ def resumir(nombre: str, resultado: Json) -> str:
         con = sum(1 for c in r["contratos"] if c["aumento_pct"] > 0)
         cierres = r.get("cierres_reales") or []
         real = (f"; último cierre real: {cierres[0]['obra']} con aumento "
-                f"{cierres[0]['aumento_obra_pct']}% y {cierres[0]['atraso_dias']} días de atraso"
+                f"{porcentaje(cierres[0]['aumento_obra_pct'])} y "
+                f"{plural(cierres[0]['atraso_dias'], 'día')} de atraso"
                 if cierres else "")
         return (f"{r['oferente']}: PPC {r['ppc']}, {con} de {len(r['contratos'])} contratos "
                 f"con aumento de obra{real}")
@@ -501,19 +504,21 @@ def resumir(nombre: str, resultado: Json) -> str:
             return (f"{r['oferente']}: {plural(len(r['versiones']), 'versión', 'versiones')}, "
                     f"vigente v{r['vigente']}")
         pct = c["total"]["diferencia_pct"]
-        return (f"{r['oferente']}: v{c['a']} vs v{c['de']}, "
-                f"{sum(c['resumen'][k] for k in ('agregadas', 'quitadas', 'modificadas'))} "
-                f"partidas cambiaron, total {'+' if (pct or 0) > 0 else ''}{pct}%")
+        n = sum(c["resumen"][k] for k in ("agregadas", "quitadas", "modificadas"))
+        total = f" y el total {variacion(pct)}" if pct is not None else ""
+        return (f"{r['oferente']}: v{c['a']} frente a v{c['de']}, "
+                f"{plural(n, 'partida cambió', 'partidas cambiaron')}{total}")
     if nombre == "preguntar_a_la_persona":
         return "Pregunta registrada para la persona"
     if nombre == "presupuesto":
         if r["total_presupuesto_clp"] is None:
             return "Sin presupuesto del estudio cargado"
-        partes = ", ".join(f"{o['corto']} {o['vs_presupuesto']['diferencia_pct']:+}%"
-                           for o in r["oferentes"] if o["vs_presupuesto"])
+        partes = ", ".join(
+            f"{o['corto']} {frente_al_presupuesto(o['vs_presupuesto']['diferencia_pct'])}"
+            for o in r["oferentes"] if o["vs_presupuesto"])
         marca = " (ficticio)" if r["ficticio"] else ""
-        return (f"Vs presupuesto{marca}: {partes}; "
-                f"{len(r['alertas_presupuesto'])} partidas con presupuesto bajo")
+        bajas = plural(len(r["alertas_presupuesto"]), "partida", ninguno="ninguna partida")
+        return f"Frente al presupuesto{marca}: {partes}; {bajas} con presupuesto bajo"
     if nombre == "ranking":
         top = r["oferentes"][0] if r["oferentes"] else None
         return (f"Criterio {r['preset']}: lidera {top['oferente']} ({top['puntaje']} pts)"

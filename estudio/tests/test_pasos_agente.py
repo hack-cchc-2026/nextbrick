@@ -118,7 +118,7 @@ def test_guion_menciona_presupuesto_condiciones_e_invitados(servicio: Servicio) 
     bitacora = {p["herramienta"]: p["resultado_resumido"] for p in c["pasos"]}
     assert "falta Montajes Quebrada Verde" in bitacora["listar_cotizaciones"]
     assert "validez corta" in bitacora["condiciones_comerciales"]
-    assert "Vs presupuesto" in bitacora["presupuesto"]
+    assert "Frente al presupuesto" in bitacora["presupuesto"]
     resumen = c["resumen"]
     assert "Montajes Quebrada Verde" in resumen and "cierra en" in resumen
     assert "presupuesto" in resumen and "Condiciones comerciales" in resumen

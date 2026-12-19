@@ -19,7 +19,7 @@ from collections.abc import Callable, Mapping, Sequence
 from datetime import date
 from typing import Any
 
-from nextbrick_estudio import auditoria, respuestas
+from nextbrick_estudio import auditoria, respuestas, textos
 from nextbrick_estudio.cierre_almacen import AumentoCierre, Cierre, UFCierre, origen_de
 from nextbrick_estudio.historico_almacen import PrecioCargado
 from nextbrick_estudio.modelos import Contrato, Cotizacion, FichaProveedor, ValorUF
@@ -138,8 +138,8 @@ def _avisos(adjudicado: float, final: float, aumentos: Sequence[AumentoCierre],
                       f"entre monto final y adjudicado es {diferencia:,.0f} CLP."
                       .replace(",", "."))
     if uf.aproximada:
-        avisos.append(f"Sin UF del {fecha}: los precios se llevaron a UF con la del "
-                      f"{uf.fecha} (aproximado).")
+        avisos.append(f"Sin UF del {textos.fecha(fecha)}: los precios se llevaron a UF con la "
+                      f"del {textos.fecha(uf.fecha)} (aproximado).")
     return tuple(avisos)
 
 

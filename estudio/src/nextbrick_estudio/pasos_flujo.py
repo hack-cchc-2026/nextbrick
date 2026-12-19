@@ -20,6 +20,8 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Any, Literal
 
+from nextbrick_estudio.textos import porcentaje
+
 Json = dict[str, Any]
 Estado = Literal["pendiente", "en_curso", "listo"]
 
@@ -91,7 +93,7 @@ def _decision(n_cot: int, hallazgos_pend: int, consultas_abiertas: int,
 def _cierre(adjudicado_a: str | None, cierre: Mapping[str, Any] | None) -> Json:
     if cierre is not None:
         return _paso("11", "listo", f"Cierre registrado: aumento de obra "
-                                    f"{cierre['aumento_obra_pct']}%, atraso "
+                                    f"{porcentaje(cierre['aumento_obra_pct'])}, atraso "
                                     f"{_plural(int(cierre['atraso_dias']), 'día')}")
     if adjudicado_a:
         return _paso("11", "pendiente", "Adjudicada: falta registrar cómo terminó el contrato")

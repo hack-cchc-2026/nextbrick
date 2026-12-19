@@ -253,7 +253,8 @@ def ultima(servicio: Servicio, licitacion_id: str) -> Json | None:
     if guardada is None:
         return None
     return {"canal": None, **guardada,
-            "resumen": textos.resumen_vigente(guardada.get("resumen"))}
+            "resumen": textos.resumen_vigente(guardada.get("resumen")),
+            **({"pasos": textos.pasos_vigentes(guardada["pasos"])} if "pasos" in guardada else {})}
 
 
 def correr_o_cache(servicio: Servicio, licitacion_id: str, nueva: bool,

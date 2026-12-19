@@ -10,7 +10,7 @@ from conftest import LICITACION
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from nextbrick_estudio import agente, gasto, invitados
+from nextbrick_estudio import agente, gasto, invitados, textos
 from nextbrick_estudio.api import crear_router, crear_servicio_demo
 from nextbrick_estudio.limite import LimitePorIP
 from nextbrick_estudio.llm import Respuesta
@@ -206,7 +206,8 @@ def test_recordatorio_con_plantilla_sin_modelo(cliente: TestClient,
     b = r.json()
     assert b["generado_por"] == "plantilla" and b["enviado"] is False
     assert b["para"] == "estudios@quebradaverde.example"
-    assert "10-01-2027" in b["cuerpo"] and b["cuerpo"].startswith(f"Estimados {FALTANTE}:")
+    assert f"cierra el {textos.fecha('2027-01-10')} a las" in b["cuerpo"]
+    assert b["cuerpo"].startswith(f"Estimados {FALTANTE}:")
     assert b["dias_para_cierre"] == 3 and b["recordatorios"] == 1
     invitado = next(i for i in _invitados(cliente)["invitados"] if i["id"] == FALTANTE_ID)
     assert invitado["ultimo_recordatorio"] == momento.isoformat(timespec="seconds")

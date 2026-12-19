@@ -6,11 +6,11 @@ historia con la empresa.
 
 from __future__ import annotations
 
-_LPS = {"texto": "Reuniones semanales de obra (Last Planner System) · dato sintético", "url": None}
-_CIERRES = {"texto": "Cierres de contrato de obras anteriores · dato sintético", "url": None}
-_MUTUAL = {"texto": "Certificado de tasa de accidentabilidad de su mutualidad · dato sintético",
+_LPS = {"texto": "Reuniones semanales de planificación de obra", "url": None}
+_CIERRES = {"texto": "Cierres de contrato de obras anteriores", "url": None}
+_MUTUAL = {"texto": "Certificado de tasa de accidentabilidad de su mutualidad",
            "url": None}
-_DT = {"texto": "Certificado F30-1, Dirección del Trabajo · dato sintético",
+_DT = {"texto": "Certificado F30-1, Dirección del Trabajo",
        "url": "https://www.dt.gob.cl"}
 
 

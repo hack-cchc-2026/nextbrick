@@ -178,7 +178,7 @@ def _frase_versiones(versiones: list[Json]) -> str:
 
 def _frase_fichas(fichas: list[Json]) -> str:
     partes = [f"{f['oferente']} cerró {f['cierres_reales'][0]['obra']} con "
-              f"{f['cierres_reales'][0]['aumento_obra_pct']}% de aumento"
+              f"{porcentaje(f['cierres_reales'][0]['aumento_obra_pct'])} de aumento"
               for f in fichas if f.get("cierres_reales")]
     return f"Cierres reales: {'; '.join(partes)}." if partes else ""
 
