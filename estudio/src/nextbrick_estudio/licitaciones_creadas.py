@@ -364,8 +364,11 @@ def registrar(router: APIRouter, obtener: Callable[[], Any],
         from nextbrick_estudio import auditoria
         autor = auditoria.autor_de(request, cuerpo.autor if cuerpo else None)
         try:
-            return auditoria.borrar_licitacion(obtener(), licitacion_id, autor)
+            respuesta = auditoria.borrar_licitacion(obtener(), licitacion_id, autor)
         except LicitacionNoBorrable as e:
             raise HTTPException(status_code=403, detail=str(e)) from e
         except LookupError as e:
             raise HTTPException(status_code=404, detail=str(e).strip("'")) from e
+        from nextbrick_estudio import invitados  # aquí: evita el import circular
+        invitados.olvidar(obtener(), licitacion_id)
+        return respuesta

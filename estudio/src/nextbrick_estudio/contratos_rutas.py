@@ -81,7 +81,9 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         e503=E503_BASE),
     "GET /licitaciones/{licitacion_id}": _r(
         "licitaciones", "Ver una licitación y el estado de sus pasos",
-        "Datos de la licitación, oferentes y el estado de cada paso del agente.",
+        "Datos de la licitación, oferentes y el estado de cada paso del agente, más `estado` "
+        "(abierta, vencida, cerrada o adjudicada), `fecha_cierre`, `dias_para_cierre` e "
+        "`invitados_pendientes`.",
         e404=E404_LICITACION),
     "DELETE /licitaciones/{licitacion_id}": _r(
         "licitaciones", "Borrar una licitación creada",
@@ -130,6 +132,46 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         e400="Falta el archivo, JSON inválido o extensión no válida.", e404=E404_LICITACION,
         e413=E413, e422="Presupuesto inválido (códigos o precios).", e429=E429,
         e503=E503_BASE),
+    # --- invitados (ciclo de vida de la licitación) ---
+    "PATCH /licitaciones/{licitacion_id}": _r(
+        "invitados", "Cambiar la fecha de cierre o el estado",
+        "JSON `{fecha_cierre?: ISO|null, estado?: \"abierta\"|\"cerrada\"}`: solo cambia las "
+        "claves presentes. `2026-12-24` cierra a las 18:00 de Chile; una hora sin zona se lee "
+        "en -03:00. En demo queda como override. Devuelve el detalle de la licitación con "
+        "`estado` (abierta, vencida, cerrada o adjudicada), `fecha_cierre`, `dias_para_cierre` "
+        "e `invitados_pendientes`. " + AUTOR,
+        e404=E404_LICITACION, e422="Fecha no ISO o estado distinto de abierta/cerrada.",
+        e503=E503_BASE),
+    "GET /licitaciones/{licitacion_id}/invitados": _r(
+        "invitados", "Ver los oferentes invitados y quién falta",
+        "Cada invitado con `estado` (invitado, cotizó o declinó; cotizó calza por nombre "
+        "normalizado, nombre corto o RUT), más `resumen`, `faltan`, "
+        "`cotizaron_sin_invitacion` y el estado de la licitación. Las demo se precargan con "
+        "los que cotizaron más uno ficticio que falta.", e404=E404_LICITACION),
+    "POST /licitaciones/{licitacion_id}/invitados": _r(
+        "invitados", "Invitar oferentes",
+        "JSON `[{nombre, rut?, contacto?}]` o `{invitados: [...], autor?}`. Los repetidos "
+        "(mismo nombre normalizado o RUT) no se duplican: vuelven en `repetidos`; los nuevos "
+        "en `agregados` (ids). Máx. 50 por pedido, 100 por licitación y 10 pedidos por minuto "
+        "por IP. Responde 201 con la lista completa. " + AUTOR,
+        e404=E404_LICITACION, e422="Invitado sin nombre, RUT inválido o sobre el máximo.",
+        e429=E429, e503=E503_BASE),
+    "POST /licitaciones/{licitacion_id}/invitados/{invitado_id}/declino": _r(
+        "invitados", "Registrar que un invitado declina",
+        "JSON opcional `{motivo?, autor?}`. Devuelve el invitado con `estado: declinó`. " + AUTOR,
+        e404="La licitación o el invitado no existe.", e503=E503_BASE),
+    "DELETE /licitaciones/{licitacion_id}/invitados/{invitado_id}": _r(
+        "invitados", "Quitar un invitado",
+        "Devuelve `{ok, id}`. " + AUTOR,
+        e404="La licitación o el invitado no existe.", e503=E503_BASE),
+    "POST /licitaciones/{licitacion_id}/invitados/{invitado_id}/recordatorio": _r(
+        "invitados", "Borrador del recordatorio a un invitado",
+        "Redacta el correo (modelo con tope de gasto, o plantilla: `generado_por`) con la fecha "
+        "de cierre y lo que se pide. No se envía: queda `ultimo_recordatorio` en el invitado. "
+        "Máx. 10 por minuto por IP. " + AUTOR,
+        e404="La licitación o el invitado no existe.",
+        e409="La licitación está cerrada o adjudicada, o el invitado ya cotizó o declinó.",
+        e429=E429, e503=E503_BASE),
     # --- cotizaciones ---
     "POST /licitaciones/{licitacion_id}/cotizaciones": _r(
         "cotizaciones", "Subir la cotización de un oferente",
@@ -137,7 +179,8 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "reemplaza la del mismo oferente) y corre el agente; devuelve lo leído, los hallazgos "
         "nuevos y la corrida del agente. Máx. 3 por minuto por IP. " + AUTOR,
         e400="Falta el archivo o el oferente, o la extensión no es válida.",
-        e404=E404_LICITACION, e413=E413, e422="El archivo no se pudo leer.", e429=E429,
+        e404=E404_LICITACION, e409="La licitación está cerrada o adjudicada.", e413=E413,
+        e422="El archivo no se pudo leer.", e429=E429,
         e503=E503_BASE),
     # --- ingesta por correo ---
     "POST /ingesta/correo": _r(

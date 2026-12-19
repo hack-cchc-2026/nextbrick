@@ -39,6 +39,8 @@ Rutas (contrato en `web/js/api.js`):
   GET  /precios-publicos/{codigo}              rango y fuentes públicas de un código (respaldo)
   Auditoría y sinónimos: ver `api_auditoria`. Las acciones que escriben aceptan `autor`
   opcional (en el cuerpo o en la cabecera `X-Autor`) y dejan un evento en la auditoría.
+  PATCH /licitaciones/{id}, /licitaciones/{id}/invitados[...]  ciclo de vida: cierre, estado,
+                                               invitados y recordatorios (ver `api_invitados`)
   POST /historico/precios | /historico/proveedores, GET /historico, DELETE /historico/cargado
                                                histórico real de la empresa (ver historico_api)
   POST /ingesta/correo, GET /ingesta/bandeja, POST /ingesta/bandeja/{id}/asignar
@@ -63,9 +65,10 @@ from typing import Any
 from fastapi import APIRouter, File, Form, HTTPException, Request, Response, UploadFile
 from pydantic import BaseModel
 
-from nextbrick_estudio import (agente, api_consultas, auditoria, carga_cotizacion,
-                               copiar_licitacion, costo, exportar, gasto, ingesta_api,
-                               licitaciones_creadas, precios_publicos, respuesta_oferente, subida)
+from nextbrick_estudio import (agente, api_consultas, api_invitados, auditoria,
+                               carga_cotizacion, copiar_licitacion, costo, exportar, gasto,
+                               ingesta_api, invitados, licitaciones_creadas, precios_publicos,
+                               respuesta_oferente, subida)
 from nextbrick_estudio import api_presupuesto
 from nextbrick_estudio.agente import FabricaMotor
 from nextbrick_estudio.agente_modelo import crear_motor
@@ -276,7 +279,8 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
                  limite_historico: LimitePorIP | None = None,
                  bandeja_correo: Callable[[], Bandeja] = bandeja_por_defecto,
                  limite_ingesta: LimitePorIP | None = None,
-                 limite_catalogo: LimitePorIP | None = None) -> APIRouter:
+                 limite_catalogo: LimitePorIP | None = None,
+                 limite_invitados: LimitePorIP | None = None) -> APIRouter:
     router = APIRouter(tags=["estudio"])
     router.include_router(crear_router_catalogo(obtener, limite_catalogo))
     router.include_router(crear_router_historico(obtener, limite_historico))
@@ -289,7 +293,8 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
 
     @router.get("/licitaciones")
     def get_licitaciones() -> list[dict[str, Any]]:
-        return obtener().licitaciones()
+        servicio = obtener()
+        return invitados.con_ciclo_lista(servicio, servicio.licitaciones())
 
     limite_crear = limite_creaciones or LimitePorIP(
         maximo=licitaciones_creadas.MAX_CREACIONES_POR_MINUTO)
@@ -299,7 +304,8 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
     @router.get("/licitaciones/{licitacion_id}")
     def get_licitacion(licitacion_id: str) -> dict[str, Any]:
         try:
-            return obtener().licitacion(licitacion_id)
+            servicio = obtener()
+            return invitados.con_ciclo(servicio, servicio.licitacion(licitacion_id))
         except NoEncontrado as e:
             raise _no_encontrado(e) from e
 
@@ -328,6 +334,9 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
     api_consultas.agregar_rutas(router, obtener, llm_respuestas,
                                 limite_respuestas or LimitePorIP())
     api_presupuesto.agregar_rutas(router, obtener)
+
+    api_invitados.agregar_rutas(router, obtener, llm_respuestas,
+                                limite_invitados or LimitePorIP())
 
     @router.post("/hallazgos/{hallazgo_id}/decision")
     def post_decision(hallazgo_id: str, cuerpo: CuerpoDecision,
@@ -363,9 +372,11 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
                        cuerpo: auditoria.CuerpoAutor | None = None) -> dict[str, Any]:
         autor = auditoria.autor_de(request, cuerpo.autor if cuerpo else None)
         try:
-            return auditoria.reiniciar(obtener(), licitacion_id, autor)
+            respuesta = auditoria.reiniciar(obtener(), licitacion_id, autor)
         except NoEncontrado as e:
             raise _no_encontrado(e) from e
+        invitados.reiniciar(obtener(), licitacion_id)
+        return respuesta
 
     @router.post("/licitaciones/{licitacion_id}/cotizaciones")
     def post_cotizacion(licitacion_id: str, request: Request,
@@ -375,8 +386,11 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
         servicio = obtener()
         try:
             servicio.resultado(licitacion_id)  # 404 antes de leer el archivo
+            invitados.exigir_abierta(servicio, licitacion_id)
         except NoEncontrado as e:
             raise _no_encontrado(e) from e
+        except invitados.LicitacionCerrada as e:
+            raise HTTPException(status_code=409, detail=str(e)) from e
         try:
             nombre_oferente = subida.validar_oferente(oferente)
             if archivo is None:
