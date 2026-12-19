@@ -59,7 +59,9 @@ def leer_grillas(archivo: Path) -> list[tuple[str | None, Grilla]]:
         libro.close()
 
 
-SEPARADORES_CSV = ";,\t"
+SEPARADORES_CSV = ";,\t|"
+MUESTRA_SEPARADOR = 30  # filas no vacías con que se elige el separador
+MIN_FILAS_CONSISTENTES = 2
 
 
 def texto_csv(contenido: bytes) -> str:
@@ -71,19 +73,51 @@ def texto_csv(contenido: bytes) -> str:
         return contenido.decode("cp1252", errors="replace")
 
 
+def separador_csv(lineas: Sequence[str]) -> str | None:
+    """El separador que parte las primeras filas en un número de columnas parejo (dos o más),
+    prefiriendo el que deja ver un encabezado reconocible; None si ninguno convence.
+
+    Contar caracteres o usar `csv.Sniffer` falla cuando las descripciones traen comas en un
+    CSV separado por «;» (la coma termina siendo el carácter más repetido)."""
+    muestra = [l for l in lineas if l.strip()][:MUESTRA_SEPARADOR]
+    puntajes = {s: _puntaje_separador(muestra, s) for s in SEPARADORES_CSV}
+    validos = {s: p for s, p in puntajes.items() if p[1] >= MIN_FILAS_CONSISTENTES}
+    if not validos:
+        return None
+    return max(validos, key=lambda s: (validos[s], -SEPARADORES_CSV.index(s)))
+
+
+def _puntaje_separador(muestra: Sequence[str], separador: str) -> tuple[bool, int]:
+    """(¿hay una fila con al menos dos encabezados conocidos?, filas con el ancho más común)."""
+    filas = list(csv.reader(muestra, delimiter=separador))
+    anchos = [len(f) for f in filas if len(f) >= 2]
+    if not anchos:
+        return False, 0
+    comun = max(set(anchos), key=anchos.count)
+    con_encabezado = any(
+        len({campo_de(c) for c in f} - {None}) >= 2 for f in filas if len(f) == comun)
+    return con_encabezado, anchos.count(comun)
+
+
 def dialecto_csv(texto: str) -> type[csv.Dialect] | csv.Dialect:
-    """El que detecta `csv.Sniffer`; si no puede (filas de distinto ancho, como un membrete de
-    una columna sobre una tabla de seis), el separador que más se repite."""
-    try:
-        return csv.Sniffer().sniff(texto[:2048], delimiters=SEPARADORES_CSV)
-    except csv.Error:
-        conteo = {s: texto.count(s) for s in SEPARADORES_CSV}
-        separador = max(conteo, key=lambda s: conteo[s]) if any(conteo.values()) else ";"
+    """El separador de `separador_csv`; si ninguno convence, el que detecta `csv.Sniffer` y,
+    si tampoco puede, el que más se repite."""
+    separador = separador_csv(texto.splitlines()) or _separador_respaldo(texto)
+    if isinstance(separador, str):
 
         class _Detectado(csv.excel):
             delimiter = separador
 
         return _Detectado
+    return separador
+
+
+def _separador_respaldo(texto: str) -> str | csv.Dialect | type[csv.Dialect]:
+    try:
+        return csv.Sniffer().sniff(texto[:2048], delimiters=SEPARADORES_CSV)
+    except csv.Error:
+        conteo = {s: texto.count(s) for s in SEPARADORES_CSV}
+        return max(conteo, key=lambda s: conteo[s]) if any(conteo.values()) else ";"
 
 
 def _columnas(hoja: object) -> int | None:
@@ -130,11 +164,12 @@ def mapear_por_heuristica(grilla: Grilla, exige_precio: bool = True) -> Encabeza
 def clasificar(descripcion: str, unidad: str | None, cantidad: float | None,
                pu: float | None, total: float | None = None) -> TipoLinea:
     """Un global que trae solo el total sigue siendo global (cuenta en el neto); subtotal es
-    la fila que se llama así, o la que trae solo un total sin marca de global."""
+    la fila que se llama así sin cantidad o sin unidad, o la que trae solo un total sin marca
+    de global. «VALOR NETO REPARACIÓN …» con unidad y cantidad es una partida de verdad."""
     d = normalizar_texto(descripcion)
     if _RECARGO.search(d):
         return TipoLinea.RECARGO
-    if _SUBTOTAL.match(d):
+    if _SUBTOTAL.match(d) and (cantidad is None or unidad is None):
         return TipoLinea.SUBTOTAL
     if unidad == "gl" or d.startswith("global"):
         return TipoLinea.GLOBAL
