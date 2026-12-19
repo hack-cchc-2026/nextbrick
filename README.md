@@ -29,3 +29,34 @@
 | Textos | **Inter** | [Google Fonts](https://fonts.google.com/specimen/Inter) · licencia OFL |
 
 El logo está en trazos (`docs/marca/`): se ve igual aunque la fuente no esté instalada.
+
+## Correr y desplegar
+
+Un solo proyecto en Vercel: FastAPI en `/api/...` (`api/index.py`) y el frontend estático en `/` (carpeta `web/`). Python 3.12 con [uv](https://docs.astral.sh/uv/).
+
+```bash
+uv sync
+uv run uvicorn api.index:app --reload   # http://127.0.0.1:8000 y http://127.0.0.1:8000/api/salud
+uv run pytest
+```
+
+- `/api/estudio/...` monta `router` de `estudio/src/nextbrick_estudio/api.py` (pasos 01–06) y `/api/cad/...` monta `router` de `cad/src/nextbrick_cad/api.py` (pasos 07–10). Ambos son un `APIRouter()` sin prefijo. Mientras un módulo no exista, su ruta responde `{"estado": "pendiente", "modulo": ...}` (503) y `/api/salud` lo marca en `false`.
+- `GET /api/salud` muestra qué módulos cargaron, la versión y si hay base de datos configurada.
+- El frontend tiene que ser estático (HTML+JS o el build de Vite) dentro de `web/`, consumiendo `/api`.
+- Variables de entorno (en Vercel, nunca en el repo): `DATABASE_URL` (Neon) y `ANTHROPIC_API_KEY`. Para tenerlas en local: `vercel env pull` (crea `.env.local`, ignorado por git).
+
+Deploy en Vercel (equipo `nextbrick-hack`, proyecto `nextbrick`):
+
+```bash
+vercel link --yes --project nextbrick --scope nextbrick-hack   # una vez por checkout
+vercel deploy --scope nextbrick-hack                           # preview
+vercel deploy --prod --scope nextbrick-hack                    # producción
+```
+
+No hay previews automáticas por rama: el repo no está conectado a Vercel (conectarlo requiere un admin de la organización en GitHub). Cada deploy se hace a mano con los comandos de arriba.
+
+### Regla de deploy
+
+- Producción (`vercel deploy --prod --scope nextbrick-hack`) solo desde `main` actualizado: `git switch main && git pull` antes. Nunca desde una rama ni con cambios sin commit: el último deploy pisa al anterior y lo que se sube es la copia local, no GitHub.
+- Ramas en desarrollo: solo preview (`vercel deploy --scope nextbrick-hack`); la URL se comparte en el hilo del aviso en Slack.
+- Después de cada deploy a producción, avisar en el canal con el commit (`/api/salud` lo muestra).

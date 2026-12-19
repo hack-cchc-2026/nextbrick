@@ -1,0 +1,13 @@
+{
+  "id": "mirador-sanitarias",
+  "nombre": "Sanitarias",
+  "obra": "Mirador del Puerto",
+  "n_cotizaciones": 5,
+  "pasos": {
+    "02": "listo",
+    "03": "listo",
+    "04": "listo",
+    "05": "listo",
+    "06": "listo"
+  }
+}
