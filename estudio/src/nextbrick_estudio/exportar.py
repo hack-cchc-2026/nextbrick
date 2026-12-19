@@ -53,8 +53,8 @@ TIPOS_DIFERENCIA = {"cantidad_baja", "cantidad_alta", "precio_fuera_de_rango", "
 Json = dict[str, Any]
 
 
-def nombre_archivo(licitacion_id: str) -> str:
-    return f"cuadro-{licitacion_id}.xlsx"
+def nombre_archivo(licitacion_id: str, criterio: str) -> str:
+    return f"cuadro-{licitacion_id}-{criterio}.xlsx"
 
 
 def cuadro_xlsx(servicio: Servicio, licitacion_id: str, criterio: str) -> bytes:

@@ -74,6 +74,14 @@ def test_archivo_muy_grande_da_413(cliente: TestClient) -> None:
     assert r.status_code == 413 and "5 MB" in r.json()["detail"]
 
 
+def test_422_sin_tabla_dice_la_frase_una_vez_y_las_columnas_esperadas(cliente: TestClient) -> None:
+    r = _subir(cliente, contenido="hola;mundo\n1;2\n".encode())
+    assert r.status_code == 422
+    detalle = r.json()["detail"]
+    assert detalle.count("No se encontró una tabla de precios") == 1
+    assert "descripción" in detalle and "precio" in detalle
+
+
 def test_archivo_sin_tabla_da_422_y_licitacion_inexistente_404(cliente: TestClient) -> None:
     assert _subir(cliente, contenido="hola;mundo\n1;2\n".encode()).status_code == 422
     r = cliente.post(f"{BASE}/licitaciones/otra/cotizaciones", data={"oferente": OFERENTE},

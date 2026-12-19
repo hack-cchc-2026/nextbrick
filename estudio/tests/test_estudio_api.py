@@ -139,6 +139,18 @@ def test_contexto_cad_sigue_el_contrato_de_vicente(cliente: TestClient) -> None:
     assert sum(datos["pesos_mandante"].values()) == 100
 
 
+def test_contexto_cad_trae_la_adjudicacion_vigente_o_null(cliente: TestClient) -> None:
+    url = f"{BASE}/licitaciones/{LICITACION}/contexto-cad"
+    assert cliente.get(url).json()["adjudicacion"] is None
+    oferente = cliente.get(f"{BASE}/licitaciones/{LICITACION}/ranking").json()[
+        "oferentes"][0]["oferente"]
+    assert cliente.post(f"{BASE}/licitaciones/{LICITACION}/adjudicacion",
+                        json={"oferente": oferente}).status_code == 200
+    adj = cliente.get(url, params={"preset": "precio"}).json()["adjudicacion"]
+    assert adj["oferente"] == oferente and adj["oferente_corto"] and adj["fecha"]
+    assert adj["preset"] == "precio"
+
+
 def test_servicio_por_defecto_con_base_caida_sirve_la_demo_desde_memoria(
         monkeypatch, uf) -> None:
     from nextbrick_estudio import api

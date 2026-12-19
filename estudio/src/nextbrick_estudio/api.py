@@ -373,7 +373,7 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
             raise HTTPException(status_code=422, detail=(
                 f"Criterio desconocido: {criterio}. Usa uno de {', '.join(servicio.presets())}"
             )) from e
-        nombre = exportar.nombre_archivo(licitacion_id)
+        nombre = exportar.nombre_archivo(licitacion_id, criterio)
         return Response(content=contenido, media_type=exportar.MIME_XLSX,
                         headers={"Content-Disposition": f'attachment; filename="{nombre}"'})
 
@@ -388,7 +388,7 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
             raise HTTPException(status_code=422, detail=(
                 f"Criterio desconocido: {criterio}. Usa uno de {', '.join(servicio.presets())}"
             )) from e
-        nombre = informe.nombre_archivo(licitacion_id)
+        nombre = informe.nombre_archivo(licitacion_id, criterio)
         return Response(content=contenido, media_type=informe.MIME_PDF,
                         headers={"Content-Disposition": f'attachment; filename="{nombre}"'})
 

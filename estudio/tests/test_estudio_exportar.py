@@ -15,7 +15,7 @@ def test_descarga_cuadro_con_tres_hojas_y_ranking_de_la_api(cliente: TestClient)
     r = cliente.get(f"{BASE}/licitaciones/{LICITACION}/cuadro.xlsx", params={"criterio": "precio"})
     assert r.status_code == 200
     assert r.headers["content-type"].startswith("application/vnd.openxmlformats")
-    assert f'filename="cuadro-{LICITACION}.xlsx"' in r.headers["content-disposition"]
+    assert f'filename="cuadro-{LICITACION}-precio.xlsx"' in r.headers["content-disposition"]
     assert r.headers["content-disposition"].startswith("attachment")
 
     libro = load_workbook(BytesIO(r.content))
