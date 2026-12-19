@@ -29,8 +29,6 @@ FALLAN_HOY: dict[str, str] = {
     "cantidades-decimales-absurdos": _MEDIANA,
     "anticipo-100-contradictorio": "la línea «sin anticipo» pisa el «Anticipo 100%»: queda "
                                    "anticipo 0 y sin hallazgo",
-    "correo-cinco-adjuntos": "cada adjunto del mismo oferente reemplaza al anterior (versión "
-                             "nueva): queda el último y salen 15 omisiones",
     "itemizado-codigos-repetidos": "el código repetido se acepta sin marcar (20 partidas, 0 "
                                    "dudosas)",
 }
