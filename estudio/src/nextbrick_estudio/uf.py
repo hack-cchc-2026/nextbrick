@@ -1,7 +1,7 @@
 """UF del día: mindicador.cl (público, sin clave) con respaldo fijo marcado como ficticio.
 
-Orden de intentos: `/api/uf/{dd-mm-aaaa}` (valor del día exacto), luego `/api/uf` (su último
-valor puede ser el de ayer) y un reintento de la URL por fecha. El primer valor válido del día
+Orden de intentos: `/api/uf` (rápida), un reintento, y luego `/api/uf/{dd-mm-aaaa}` (más lenta,
+se usa solo si la general falla). El primer valor válido del día
 queda en una caché en memoria; el respaldo nunca se guarda, para que la siguiente llamada vuelva
 a intentar la red. Cada fallo se registra con su motivo (logs de Vercel).
 """
@@ -85,12 +85,12 @@ def _desde_mindicador(cuerpo: bytes, url: str) -> ValorUF:
 def _intentos(config: ConfigUF, dia: date) -> tuple[str, ...]:
     base = config.url.rstrip("/")
     por_fecha = f"{base}/{dia.strftime('%d-%m-%Y')}"
-    return (por_fecha, base) + (por_fecha,) * REINTENTOS
+    return (base,) * (1 + REINTENTOS) + (por_fecha,)
 
 
 def obtener_uf(config: ConfigUF, leer: LectorURL = _leer_url,
                hoy: Hoy = hoy_en_chile) -> ValorUF:
-    """UF del día desde mindicador.cl (por fecha, general y reintento); si todo falla, el respaldo."""
+    """UF del día desde mindicador.cl (general, reintento y por fecha); si todo falla, el respaldo."""
     dia = hoy()
     clave = dia.isoformat()
     if clave in _cache:
