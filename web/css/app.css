@@ -32,6 +32,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--tinta);outline
 .como{font-size:14px;text-align:left;display:grid;gap:8px;max-width:300px;border-top:1.5px solid var(--tinta);padding-top:10px}
 .como[hidden]{display:none}
 .como b{display:block;font-weight:600}
+.como small{display:block;margin-top:4px;color:var(--suave)}
 /* Los personajes están parados: el respaldo plano respira y trota en el lugar, nunca flota ni salta. */
 @keyframes respira{50%{transform:scale(1.012,.985)}}
 .dice{min-width:0;animation:llega .45s cubic-bezier(.2,.8,.2,1)}
@@ -39,6 +40,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--tinta);outline
 .cod{font-weight:600;font-size:14px;color:var(--suave)}
 .dice h1{font-family:var(--titulo);font-weight:700;font-size:clamp(30px,4.3vw,58px);line-height:1.04;letter-spacing:-.035em;margin:8px 0 14px;text-wrap:balance;max-width:20ch}
 .dice>p{font-size:18px;max-width:52ch}
+.dice>p+p,.dice>.te-pregunto{margin-top:12px}
 .fu{font-size:13.5px;color:var(--suave);margin-top:12px}
 .acc{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;align-items:center}
 .acc button{border:2px solid var(--tinta);border-radius:999px;padding:13px 26px;font-weight:600;font-size:17px;background:none;transition:transform .15s ease}
