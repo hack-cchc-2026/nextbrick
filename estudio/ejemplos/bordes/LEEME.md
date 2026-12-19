@@ -1,6 +1,6 @@
 # Casos borde (FICTICIOS)
 
-Casos extremos para encontrar cómo se rompe NextBrick antes de la demo. Todo es inventado: oferentes, RUT y correos (`.example`). Las partidas base son las 19 de terminaciones del kit (`../kit`), y la memoria (catálogo e histórico) es la del kit.
+Casos extremos para encontrar cómo se rompe Brickies antes de la demo. Todo es inventado: oferentes, RUT y correos (`.example`). Las partidas base son las 19 de terminaciones del kit (`../kit`), y la memoria (catálogo e histórico) es la del kit.
 
 - Generar: `uv run python scripts/generar_bordes.py` (semilla fija).
 - Correr todos contra el backend en memoria (sin modelo, sin límite de subidas): `uv run python scripts/probar_bordes.py` → escribe `informe.md`.
@@ -30,7 +30,7 @@ Lo mínimo para TODO caso, además de lo de la tabla: nunca un 5xx; si se rechaz
 | `mayusculas-sin-tildes` | Descripciones EN MAYÚSCULAS SIN TILDES | Se reconocen igual: ningún código dudoso. | sí |
 | `partidas-extra` | Tres partidas que no están en el itemizado | Las extras quedan como código dudoso (no se pegan a una partida del itemizado). | sí |
 | `cotiza-1-de-19` | Cotiza solo 1 de las 19 partidas | Se lee y salen 18 omisiones. | sí |
-| `oferta-usd` | Oferta en dólares (USD) | NextBrick no convierte dólares: debería avisar la moneda (hallazgo de moneda) o rechazar con un mensaje claro; nunca leer los dólares como pesos. | sí |
+| `oferta-usd` | Oferta en dólares (USD) | Brickies no convierte dólares: debería avisar la moneda (hallazgo de moneda) o rechazar con un mensaje claro; nunca leer los dólares como pesos. | sí |
 | `oferta-uf-otra-fecha` | Oferta en UF con la UF de otra fecha (mar-2025) | Se detecta UF y se pasa a pesos (hallazgo iva_o_moneda). El neto debería usar la UF del día de la oferta o avisar la diferencia; se registra cuál usó. | sí |
 | `montos-con-texto` | Montos escritos «$ 1.234.567.-» y «1,2 MM» | Se leen los 19 montos; «1,2 MM» son 1.200.000 pesos. | sí |
 | `validez-vencida` | Validez de la oferta con fecha pasada (30-06-2025) | Sale el hallazgo de validez corta (la oferta ya venció). | sí |

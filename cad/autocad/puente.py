@@ -720,7 +720,7 @@ class Puente:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="puente.py", description="Puente NextBrick ↔ AutoCAD (archivos en una carpeta).")
+    ap = argparse.ArgumentParser(prog="puente.py", description="Puente Brickies ↔ AutoCAD (archivos en una carpeta).")
     ap.add_argument("--carpeta", help="carpeta de intercambio (por omisión ~/nextbrick-cad o NEXTBRICK_AUTOCAD_DIR)")
     ap.add_argument("--datos", help="carpeta de datos del motor (por omisión cad/data o NEXTBRICK_CAD_DATA)")
     ap.add_argument("--intervalo", type=float, default=0.1, help="segundos entre revisiones de la carpeta")
@@ -749,7 +749,7 @@ def main(argv: list[str] | None = None) -> int:
     import teclas as T
 
     lsp = LSP
-    print(p._c("Puente NextBrick ↔ AutoCAD", "negrita"))
+    print(p._c("Puente Brickies ↔ AutoCAD", "negrita"))
     print(f"  carpeta de intercambio: {p.carpeta}")
     print(f"  datos del motor:        {p.datos.raiz}  ({len(p.datos.vits())} VIT, {len(p.datos.lotes())} lotes)")
     print(f"  en AutoCAD: APPLOAD → {lsp}  (versión {version_en_disco(lsp)}) y luego NBDIBUJA (o NBDEMO)")

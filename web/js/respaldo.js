@@ -35,10 +35,10 @@ export function panel(url, id, entra) {
 /* El texto del archivo → {datos, info: {id, nombre, demo, generado_en}} o {error}. Solo mira que sea una copia de NextBrick. */
 export function leer(texto) {
   let d;
-  try { d = JSON.parse(texto); } catch { return { error: 'No pude leer este archivo: no es una copia de NextBrick.' }; }
+  try { d = JSON.parse(texto); } catch { return { error: 'No pude leer este archivo: no es una copia de Brickies.' }; }
   const l = d?.licitacion;
   if (d?.formato !== FORMATO || typeof l?.id !== 'string' || !l.id || !d.secciones || typeof d.secciones !== 'object')
-    return { error: 'Este archivo no es una copia de NextBrick. Es el que se descarga con «Guardar una copia de esta licitación».' };
+    return { error: 'Este archivo no es una copia de Brickies. Es el que se descarga con «Guardar una copia de esta licitación».' };
   return { datos: d, info: { id: l.id, nombre: l.nombre || l.id, demo: !!l.demo, generado_en: d.generado_en || null } };
 }
 

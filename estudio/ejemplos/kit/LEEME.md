@@ -1,6 +1,6 @@
-# Kit de pruebas de NextBrick
+# Kit de pruebas de Brickies
 
-Cuatro licitaciones de punta a punta, de simple a compleja, para probar NextBrick de verdad:
+Cuatro licitaciones de punta a punta, de simple a compleja, para probar Brickies de verdad:
 crear la licitación, cargar presupuesto, invitar, subir cotizaciones en Excel, CSV y PDF, y
 recibirlas por correo.
 
@@ -19,7 +19,7 @@ comprueba que cada caso da lo que dice esta tabla.
 
 | Ruta | Para qué |
 |---|---|
-| `catalogo.csv` | Las 31 partidas del kit con su código NextBrick y un sinónimo. **Se carga primero.** |
+| `catalogo.csv` | Las 31 partidas del kit con su código Brickies y un sinónimo. **Se carga primero.** |
 | `historico-precios.csv` | 4 precios pagados por partida y región (en UF). Sin esto no hay «precio fuera de rango». |
 | `historico-proveedores.csv` | Contratos cerrados de los oferentes del kit (aumento de obra, atraso, PPC): alimenta la ficha y el ranking. |
 | `B-sanitarias/` (simple, 5 partidas) | Sanitarias y gas, obra B, región 08. |

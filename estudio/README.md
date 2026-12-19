@@ -1,6 +1,6 @@
 # estudio · pasos 01–06
 
-Motor del área de Estudios y Subcontratos: lee las cotizaciones, las lleva al código NextBrick,
+Motor del área de Estudios y Subcontratos: lee las cotizaciones, las lleva al código Brickies,
 las compara contra las dos verdades (los demás oferentes y lo ya pagado en UF), arma la ficha del
 proveedor y pondera con los criterios del mandante. **El modelo lee e interpreta; el código
 calcula.** Toda alerta y todo número sale de código determinista y lleva fuente. El agente nunca

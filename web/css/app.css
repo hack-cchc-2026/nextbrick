@@ -19,13 +19,15 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--tinta);outlin
 .top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 28px;font-weight:500;font-size:14.5px}
 /* El logo: el muro de la cuadrilla (un ladrillo por integrante) con los ojos de los monos. */
 .top .logo{width:40px;height:40px;flex:none;vertical-align:-10px;margin-right:10px}
-.top b{font-family:var(--titulo);font-weight:800;font-size:24px;letter-spacing:-.04em;margin-right:16px}
+.top b{font-family:var(--titulo);font-weight:800;font-size:24px;letter-spacing:-.04em;margin-right:16px;white-space:nowrap}
+/* «by NextBrick»: chico, suave y en la misma línea base que «Brickies» (también en la entrada). */
+.por{font-family:var(--texto);font-weight:400;font-size:max(10px,.43em);letter-spacing:0;color:var(--suave);white-space:nowrap}
 @media (max-width:760px){.top .logo{width:30px;height:30px;vertical-align:-7px;margin-right:8px}.top b{font-size:22px}}
 .top button{border:0;background:none;text-decoration:underline;font-size:14px;padding:0;margin-left:14px}
 .top button:disabled{opacity:.5}
 /* Una sola línea desde 1100 px: la licitación se acorta con «…» y el estado y las acciones no se parten. Más angosta,
    dos filas: arriba quién es y qué licitación; abajo el estado a la izquierda y las acciones a la derecha.
-   A 1100 px: ~290 px fijos a la izquierda (márgenes, logo de 40 y «NextBrick» de 28 px) y ~520 a la derecha (estado y
+   A 1100 px: ~290 px fijos a la izquierda (márgenes, logo de 40 y «Brickies by NextBrick» de 24 px) y ~520 a la derecha (estado y
    tres acciones; «Decides como …» hasta 20 caracteres): quedan ~290 px para la licitación. */
 .top>span{display:flex;align-items:center;min-width:0}
 .top>span:last-child{flex:none;white-space:nowrap}
@@ -697,6 +699,9 @@ body.in-sale .escena,body.in-sale .muelle{opacity:0;transition:opacity .45s ease
 .fi-ap.fi-foco{box-shadow:0 0 0 3px var(--ac)}
 .fi-ap{scroll-margin-top:12px}
 @media (max-width:760px){#aFicha{margin-right:8px;font-size:13px}}
+/* Teléfono: con «Brickies by NextBrick» no queda sitio para el selector de la licitación en la misma fila; si no le caben
+   150 px, baja a la suya y toma el ancho entero en vez de quedar en un círculo. */
+@media (max-width:760px){.top>span:first-child{flex-wrap:wrap;row-gap:6px}#obra{flex:1 1 150px}}
 /* ---------- Entrada: la cuadrilla llega a la izquierda, login simple a la derecha (inicio.js) ---------- */
 #entrada{position:fixed;inset:0;z-index:60;display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,440px);background:#F2F1EC;transition:opacity .35s ease}
 #entrada.en-sale{opacity:0}
@@ -708,6 +713,7 @@ body.in-sale .escena,body.in-sale .muelle{opacity:0;transition:opacity .45s ease
 .en-login{display:grid;gap:8px;max-width:360px}
 .en-marca{display:flex;align-items:center;gap:10px;font-family:var(--titulo);font-size:20px;margin-bottom:18px}
 .en-marca .logo{width:36px;height:36px}
+.en-marca b{white-space:nowrap}
 .en-login h1{font-family:var(--titulo);font-weight:800;font-size:28px;letter-spacing:-.02em}
 .en-sub{color:var(--suave);font-size:15px;margin-bottom:14px}
 .en-login label{font-weight:600;font-size:14px;margin-top:6px}

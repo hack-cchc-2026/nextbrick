@@ -59,7 +59,7 @@ def generar_visor(proyecto: Proyecto, *, three_url: str | None = None, modelo: d
     cargar, incrustado = _cargador(three_url)
     return f"""<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{proyecto.nombre} · 3D y materiales · NextBrick</title>
+<title>{proyecto.nombre} · 3D y materiales · Brickies by NextBrick</title>
 <style>{css}</style></head><body>
 <canvas id="lienzo"></canvas>
 <div id="error"></div>

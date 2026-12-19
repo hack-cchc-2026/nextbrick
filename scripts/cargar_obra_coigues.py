@@ -96,7 +96,7 @@ def correo_smtp(lid: str, caso: dict, of: dict) -> None:
     m["To"] = BUZON
     m["Subject"] = f"[NB:{lid}] Cotización climatización - {caso['obra']}"
     m.set_content(f"Estimados: adjuntamos nuestra cotización para {caso['obra']}. Saludos, "
-                  f"{of['oferente']} (correo ficticio de la obra de demo NextBrick).")
+                  f"{of['oferente']} (correo ficticio de la obra de demo Brickies).")
     ruta = CARPETA / of["archivo"]
     tipo, sub = TIPOS[ruta.suffix]
     m.add_attachment(ruta.read_bytes(), maintype=tipo, subtype=sub, filename=ruta.name)

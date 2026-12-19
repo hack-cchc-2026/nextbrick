@@ -95,7 +95,7 @@ export function evidencia(h) {
 /* Lo que entró al diccionario al confirmar una partida dudosa (paso 09). */
 export function aprendido(s) {
   if (!s) return '';
-  return mapa(s.texto, 'ahora es', s.codigo) + nota(s.partida_nombre ? `${s.partida_nombre} · diccionario de partidas NextBrick` : 'Diccionario de partidas NextBrick');
+  return mapa(s.texto, 'ahora es', s.codigo) + nota(s.partida_nombre ? `${s.partida_nombre} · diccionario de partidas de Brickies` : 'Diccionario de partidas de Brickies');
 }
 
 const uf = v => num(v, 4);

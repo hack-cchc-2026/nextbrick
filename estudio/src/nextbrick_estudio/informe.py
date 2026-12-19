@@ -64,13 +64,13 @@ class _Documento(FPDF):
         self.set_margins(15, 15, 15)
         self.set_auto_page_break(auto=True, margin=18)
         self.set_title("Informe de adjudicación")
-        self.set_creator("NextBrick")
+        self.set_creator("Brickies by NextBrick")
 
     def footer(self) -> None:
         self.set_y(-12)
         self.set_font(FUENTE, "I", 8)
         self.set_text_color(*GRIS_TEXTO)
-        izquierda = PIE_DEMO if self.pie_demo else "NextBrick · estudio de propuestas"
+        izquierda = PIE_DEMO if self.pie_demo else "Brickies by NextBrick · estudio de propuestas"
         self.cell(0, 5, _txt(izquierda), align="L")
         self.set_x(self.l_margin)
         self.cell(0, 5, f"Página {self.page_no()} de {{nb}}", align="R")

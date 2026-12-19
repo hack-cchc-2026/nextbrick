@@ -83,7 +83,7 @@ export function solicitud(k, nombres) {
     <h1>${esc(titulo)}</h1>
     <p>Cuando manden su versión nueva, súbela como cualquier cotización: la cuento en la ronda y te digo qué cambió.</p>
     <section class="consulta" aria-label="Borrador de la solicitud de mejor oferta">
-      <div class="consulta-t">Borrador de la solicitud. NextBrick no envía nada: lo revisas, lo copias y lo mandas tú a cada uno.</div>
+      <div class="consulta-t">Borrador de la solicitud. Brickies no envía nada: lo revisas, lo copias y lo mandas tú a cada uno.</div>
       <dl><dt>Para</dt><dd>${esc(para.join(', '))}</dd><dt>Asunto</dt><dd>${esc(s.asunto)}</dd></dl>
       <div class="consulta-c">${esc(s.cuerpo)}</div>
       <div class="consulta-n">${s.generado_por === 'modelo' ? 'Lo redactó la inteligencia artificial; revisa que diga lo que quieres.' : 'Plantilla con la fecha límite de la ronda.'}</div>

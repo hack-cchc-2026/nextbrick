@@ -1,12 +1,12 @@
-<p align="center"><img src="docs/marca/nextbrick-logo.svg" alt="NextBrick" width="480"></p>
+<p align="center"><img src="docs/marca/nextbrick-logo.svg" alt="Brickies by NextBrick" width="480"></p>
 
-<p align="center"><img src="docs/marca/nextbrick-marca.png" alt="Paleta y tipografías de NextBrick" width="900"></p>
+<p align="center"><img src="docs/marca/nextbrick-marca.png" alt="Paleta y tipografías de Brickies by NextBrick" width="900"></p>
 
 ## Qué es
 
-NextBrick es un agente para el área de Estudios y Subcontratos de una constructora. Hack CChC 2026, Track 01: Agentes para el desarrollo del proyecto.
+**Brickies** <sub>by NextBrick</sub> es un agente para el área de Estudios y Subcontratos de una constructora. Hack CChC 2026, Track 01: Agentes para el desarrollo del proyecto.
 
-Cuando llega una cotización, el agente la lee tal como viene (Excel, CSV o PDF) y lleva cada línea a un código único de partidas, el código NextBrick. Después la compara contra dos verdades: lo que cotizaron los demás oferentes (¿midió lo mismo?) y lo que la empresa ya pagó, en UF del día (¿el precio es real?). Suma la ficha del proveedor y pondera con los criterios del mandante. Cada hallazgo trae su fuente.
+Cuando llega una cotización, el agente la lee tal como viene (Excel, CSV o PDF) y lleva cada línea a un código único de partidas, el código Brickies. Después la compara contra dos verdades: lo que cotizaron los demás oferentes (¿midió lo mismo?) y lo que la empresa ya pagó, en UF del día (¿el precio es real?). Suma la ficha del proveedor y pondera con los criterios del mandante. Cada hallazgo trae su fuente.
 
 El agente decide solo qué revisar: usa herramientas (leer, comparar, consultar la ficha, rankear, redactar consultas al oferente) y deja una bitácora paso a paso con lo que pensó y lo que encontró. Esa bitácora es la que cuenta cada Brickie en el front. El modelo interpreta y decide qué mirar; **los números salen de código** y se pueden reproducir. **El agente no adjudica**: una persona confirma o descarta cada hallazgo y elige al oferente.
 
@@ -19,11 +19,11 @@ El agente decide solo qué revisar: usa herramientas (leer, comparar, consultar 
 | Carpeta | Qué tiene | Detalle |
 |---|---|---|
 | `web/` | El front «los Brickies»: cada Brickie es un paso del agente y muestra un hallazgo a la vez, con su evidencia y una decisión. **Uni** ordena y codifica (pasos 02–03), **Compi** compara cantidades y **Billi** precios (paso 04), **Archi** recuerda al proveedor (05), **Dell** pondera y recomienda (06) y **Cady**, después de adjudicar, revisa si la vivienda cabe en el lote (07–10) | HTML + JS estático, personajes 3D con Three.js en `web/vendor/` (sin CDN); banco de pruebas en `web/dev/mono.html` |
-| `estudio/` | Motor y API de los pasos 01–06: lectura, código NextBrick, las dos verdades, ficha del proveedor, ponderación y consulta al oferente | [`estudio/README.md`](estudio/README.md) |
+| `estudio/` | Motor y API de los pasos 01–06: lectura, código Brickies, las dos verdades, ficha del proveedor, ponderación y consulta al oferente | [`estudio/README.md`](estudio/README.md) |
 | `cad/` | Pasos 07–10, «VIT en el lote»: pone una vivienda industrializada tipo (catálogo Minvu) en un lote y la verifica contra el plan regulador, la OGUC y el art. 6.2.9, con complementos (fundación, térmico, sanitario). Salidas SVG, vista 3D, DXF por capas, servidor MCP y puente con AutoCAD para Mac | [`cad/README.md`](cad/README.md) · [nota de diseño](datawarehouse/notes/2026-12-18-diseno-vit-en-el-lote.md) |
 | `api/` | FastAPI que monta `/api/estudio` y `/api/cad` y sirve `web/` | sección *Correr y desplegar* |
 | `datawarehouse/` | Notas de investigación y marca de la CChC | `notes/`, `assets/` |
-| `docs/marca/` | Logo y marca de NextBrick | |
+| `docs/marca/` | Logo y marca de Brickies by NextBrick | |
 
 ## Estado
 

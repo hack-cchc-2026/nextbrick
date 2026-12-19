@@ -489,7 +489,7 @@ class Manejador(BaseHTTPRequestHandler):
             r = self.server.abrir(cuerpo, otros.get("nota"))
         except ErrorHttp as e:
             if html_:
-                self._html(e.codigo, f"<!DOCTYPE html><html lang=es><meta charset=utf-8><title>NextBrick</title>"
+                self._html(e.codigo, f"<!DOCTYPE html><html lang=es><meta charset=utf-8><title>Brickies by NextBrick</title>"
                                      f"<p>No se pudo abrir en AutoCAD: {AB.html.escape(str(e))}</p></html>")
                 return
             raise

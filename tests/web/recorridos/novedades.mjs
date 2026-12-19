@@ -39,7 +39,7 @@ export default async function novedades(t) {
 
   // cabecera: rótulos cortos con el nombre completo para lectores, y el logo antes del nombre
   check($('rep').textContent === '↻ Repetir' && $('rep').getAttribute('aria-label') === 'Repetir la llegada', 'cabecera: «↻ Repetir» con aria-label «Repetir la llegada»');
-  check(t.w.document.querySelector('.top .logo + b')?.textContent === 'NextBrick', 'cabecera: el logo va antes de «NextBrick»');
+  check(t.w.document.querySelector('.top .logo + b')?.textContent === 'Brickies by NextBrick' && t.w.document.querySelector('.top .logo + b .por')?.textContent === ' by NextBrick', 'cabecera: el logo va antes de «Brickies», con «by NextBrick» aparte');
   const css = fs.readFileSync(t.WEB + 'css/app.css', 'utf8');
   check(/@media \(max-width:1100px\)\{[^}]*\.top\{[^}]*flex-wrap:wrap/.test(css) && !/\.top[^{]*\{[^}]*sticky/.test(css), 'cabecera: dos filas bajo 1100 px, sin sticky');
   if (MOCK) {

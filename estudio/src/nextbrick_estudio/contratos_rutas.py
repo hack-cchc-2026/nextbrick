@@ -33,8 +33,8 @@ AREAS: MappingProxyType[str, str] = MappingProxyType({
     "histórico": "Precios pagados y fichas de proveedores de la empresa (la memoria).",
     "novedades": "Qué pasó en cada licitación (llegadas, corridas, consultas, adjudicación).",
     "auditoría": "Quién decidió qué y cuándo.",
-    "sinónimos": "Sinónimos aprendidos que llevan una descripción a un código NextBrick.",
-    "catálogo": "Catálogo de partidas NextBrick administrable: agregar, ajustar, borrar e "
+    "sinónimos": "Sinónimos aprendidos que llevan una descripción a un código Brickies.",
+    "catálogo": "Catálogo de partidas Brickies administrable: agregar, ajustar, borrar e "
                 "importar partidas sin tocar código.",
     "referencias": "Precios públicos MINVU/SERVIU, solo como respaldo.",
     "salud": "Estado del servicio, del modelo y métricas del día.",
@@ -116,7 +116,7 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "Cuerpo: el JSON de `GET /respaldo`. Una creada vuelve con id nuevo (`?reemplazar=1`: "
         "mismo id). Una demo solo con `?sobre_demo=1` (la reinicia y carga el respaldo "
         "encima). Devuelve `{ok, id, origen, modo, secciones, secciones_ignoradas}`. " + AUTOR,
-        e400="No es JSON o no es un respaldo de NextBrick.",
+        e400="No es JSON o no es un respaldo de Brickies.",
         e409="Es una demo sin `sobre_demo=1`, `reemplazar` sobre una demo o tope de creadas.",
         e413="El respaldo pesa más de 5 MB.",
         e422="Versión de respaldo desconocida o una sección trae datos inválidos.", e429=E429),
@@ -209,7 +209,7 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
     "GET /licitaciones/{licitacion_id}/cotizaciones/{oferente}/versiones/diff": _r(
         "cotizaciones", "Qué cambió entre dos versiones de una cotización",
         "`?de=1&a=2` (por omisión, la vigente contra la anterior). Diferencias por código "
-        "NextBrick: cantidad, precio unitario, partidas agregadas o quitadas y total; y los "
+        "Brickies: cantidad, precio unitario, partidas agregadas o quitadas y total; y los "
         "hallazgos que se resolvieron o aparecieron con la nueva versión.",
         e404="La licitación, el oferente o la versión no existe."),
     "POST /licitaciones/{licitacion_id}/cotizaciones/{oferente}/versiones/{numero}/vigente": _r(
@@ -527,10 +527,10 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         e422="Fecha inválida o fuera de rango."),
     "GET /precios-publicos": _r(
         "referencias", "Códigos con precios públicos",
-        "Códigos NextBrick con precios públicos MINVU/SERVIU. Son respaldo: no entran al "
+        "Códigos Brickies con precios públicos MINVU/SERVIU. Son respaldo: no entran al "
         "cálculo."),
     "GET /precios-publicos/{codigo}": _r(
         "referencias", "Precio público de un código",
-        "Rango y fuentes públicas (con URL) de un código NextBrick.",
+        "Rango y fuentes públicas (con URL) de un código Brickies.",
         e404="Sin precios públicos para ese código."),
 })

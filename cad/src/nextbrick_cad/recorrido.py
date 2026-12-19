@@ -975,13 +975,18 @@ def _pasos(datos: Datos, vit, R: dict[str, dict[str, Any]], escenas, sug, comp, 
 
 
 def _logo() -> str:
+    """El lockup «Brickies by NextBrick»: el ícono de ladrillos del logo (sin su palabra) y el nombre en texto."""
     ruta = ACTIVOS / "nextbrick-logo.svg"  # copia de docs/marca/nextbrick-logo.svg
+    nombre = '<span class="logo-txt">Brickies</span><small class="logo-por">by NextBrick</small>'
     try:
         s = ruta.read_text(encoding="utf-8")
-        s = re.sub(r'\swidth="[^"]*"\s+height="[^"]*"', "", s, count=1)
-        return s.replace("<svg ", '<svg class="logo" aria-label="NextBrick" role="img" ', 1)
+        iso = re.search(r"<g\b.*?</g>", s, re.S)
+        if not iso:
+            raise OSError("sin ícono")
+        icono = f'<svg class="logo" viewBox="-4 -6 94 82" aria-hidden="true">{iso.group(0)}</svg>'
     except OSError:
-        return '<span class="logo-txt">Next<span>Brick</span></span>'
+        icono = ""
+    return f'<span class="marca" role="img" aria-label="Brickies by NextBrick">{icono}{nombre}</span>'
 
 
 def generar_recorrido(datos: Datos, salida: str | Path | None = None, *, modo: str = "estatico",
@@ -1005,7 +1010,7 @@ def generar_recorrido(datos: Datos, salida: str | Path | None = None, *, modo: s
 <meta charset="utf-8">
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VIT en el lote · recorrido guiado · NextBrick</title>
+<title>VIT en el lote · recorrido guiado · Brickies by NextBrick</title>
 <style>{CSS_SVG}</style>
 <style>{css}</style>
 </head>

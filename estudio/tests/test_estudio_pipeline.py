@@ -57,7 +57,7 @@ def test_la_demo_tiene_una_partida_dudosa_sin_modelo(resultado: Resultado) -> No
     assert d.texto_original == "Tubería sanitaria tipo pesado"
     assert d.confianza is not None and 0 < d.confianza < 0.75
     assert [f.texto for f in d.fuentes] == [
-        "Diccionario de sinónimos NextBrick: sin coincidencia exacta; se propone la partida "
+        "Diccionario de sinónimos Brickies: sin coincidencia exacta; se propone la partida "
         "cuyo nombre más se parece al de la línea"]
     assert "modelo" not in d.fuentes[0].texto
 

@@ -181,14 +181,14 @@ const CIRCULAR = /Abrir en AutoCAD/;
 const punto = s => String(s || '').trim().replace(/([^.…!?])$/, '$1.');
 const PASOS = {
   abriendo: 'Estoy abriendo AutoCAD con la lámina. No escribas en AutoCAD mientras tanto…',
-  cargando: 'Estoy cargando NextBrick en AutoCAD. No escribas en AutoCAD mientras tanto…',
+  cargando: 'Estoy cargando Brickies en AutoCAD. No escribas en AutoCAD mientras tanto…',
   dibujando: 'Lo estoy dibujando en AutoCAD…',
   escuchando: 'Ya está dibujado. Estoy dejando AutoCAD atento a lo próximo que mandes…'
 };
 /* Lo que hay que hacer cuando falla cada paso del modo un clic (o de dibuja y suelta). */
 const POR_PASO = {
   abriendo: 'AutoCAD no terminó de abrir la lámina. Cuando esté abierto, vuelve a intentarlo.',
-  cargando: 'No pude cargar NextBrick en AutoCAD. Si apareció un aviso de seguridad, elige «Cargar»; si no, cárgalo tú (APPLOAD → nextbrick.lsp) y vuelve a intentarlo.',
+  cargando: 'No pude cargar Brickies en AutoCAD. Si apareció un aviso de seguridad, elige «Cargar»; si no, cárgalo tú (APPLOAD → nextbrick.lsp) y vuelve a intentarlo.',
   dibujando: 'AutoCAD no terminó de dibujarlo. Escribe NBRUN en AutoCAD.',
   escuchando: 'Ya está dibujado en AutoCAD, pero AutoCAD no quedó atento a lo próximo: para eso, escribe NBESCUCHA en AutoCAD.'
 };

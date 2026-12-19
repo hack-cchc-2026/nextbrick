@@ -848,14 +848,14 @@ def generar_demo(datos: Datos, salida: str | Path | None = None, *, modo: str = 
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VIT en el lote · galería</title>
+<title>VIT en el lote · galería · Brickies by NextBrick</title>
 <link rel="icon" href="data:,">
 <style>{CSS}</style>
 </head>
 <body>
 <main>
 <header><h1>VIT en el lote</h1>
-<p class="suave">¿Cabe esta vivienda industrializada en este terreno? Galería del motor de NextBrick (Hack CChC 2026).</p>
+<p class="suave">¿Cabe esta vivienda industrializada en este terreno? Galería del motor de Brickies (Hack CChC 2026).</p>
 <p class="suave"><a href="{enlace_match}">¿En qué lote cabe esta casa? (match casa ↔ lote, mover la casa y abrir en AutoCAD)</a></p></header>
 {_intro(glos, modo)}
 {_leyenda(datos, celdas, glos)}

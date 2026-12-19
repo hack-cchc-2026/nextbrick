@@ -158,7 +158,7 @@ function borradorHTML(b) {
     <div class="acc"><button data-accion="inv-borrador-no" data-id="${esc(b.iid)}">Cerrar</button></div></div>`;
   const d = b.datos || {};
   return `<section class="consulta" aria-label="Borrador del recordatorio" tabindex="-1" id="iBorrador">
-    <div class="consulta-t">Borrador del recordatorio. NextBrick no envía nada: lo revisas, lo copias y lo mandas tú.</div>
+    <div class="consulta-t">Borrador del recordatorio. Brickies no envía nada: lo revisas, lo copias y lo mandas tú.</div>
     <dl><dt>Para</dt><dd>${esc([d.oferente, d.para].filter(Boolean).join(' · '))}</dd><dt>Asunto</dt><dd>${esc(d.asunto)}</dd></dl>
     <div class="consulta-c">${esc(d.cuerpo)}</div>
     <div class="consulta-n">${d.generado_por === 'modelo' ? 'Lo redactó la inteligencia artificial; cada fecha y número salen de la licitación.' : 'Plantilla con la fecha de cierre de la licitación.'}</div>
