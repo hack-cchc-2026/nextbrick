@@ -168,7 +168,8 @@ def _linea_sin_unidad(fila: Sequence[object], mapeo: dict[str, int],
     codigo = _celda(fila, mapeo.get("codigo"))
     return LineaCruda(descripcion=descripcion, unidad=None, cantidad=None, pu=pu, total=None,
                       tipo=tipo, origen=origen,
-                      codigo_declarado=str(codigo).strip() if codigo else None)
+                      codigo_declarado=str(codigo).strip() if codigo else None,
+                      item=numero_item(_celda(fila, mapeo.get("item"))))
 
 
 def _celda(fila: Sequence[object], i: int | None) -> object:
