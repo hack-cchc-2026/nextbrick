@@ -25,6 +25,8 @@ Rutas (contrato en `web/js/api.js`):
   POST /licitaciones/{id}/adjudicacion         {oferente, criterio?}: registra la decisión de la persona
   POST /licitaciones/{id}/reiniciar           borra decisiones, adjudicación, sinónimos aprendidos,
                                                cotizaciones subidas y corridas del agente (demo)
+  GET|POST /licitaciones/{id}/reiniciar-demo  obra de demo a un punto conocido, mismo id
+                                               (ver `reinicio_demo`)
   POST /licitaciones/{id}/cotizaciones         multipart `archivo` (xlsx/csv/pdf, máx. 5 MB),
                                                `oferente` y `rut?`: la lee, la suma (o reemplaza la del
                                                mismo oferente) y corre el agente enfocado en esa
@@ -90,6 +92,7 @@ from nextbrick_estudio.api_corridas import crear_router_corridas
 from nextbrick_estudio.cierre_almacen import AlmacenCierres, crear_almacen_cierres
 from nextbrick_estudio.cierre_api import crear_router_cierre
 from nextbrick_estudio.api_respaldo import crear_router_respaldo
+from nextbrick_estudio import reinicio_demo
 from nextbrick_estudio.api_catalogo import crear_router_catalogo
 from nextbrick_estudio.catalogo_almacen import AlmacenCatalogo, crear_almacen_catalogo
 from nextbrick_estudio.api_versiones import crear_router_versiones
@@ -333,6 +336,7 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
         maximo=licitaciones_creadas.MAX_CREACIONES_POR_MINUTO)
     licitaciones_creadas.registrar(router, obtener, limite_crear)
     copiar_licitacion.registrar(router, obtener, limite_crear)
+    reinicio_demo.registrar(router, obtener)
 
     @router.get("/licitaciones/{licitacion_id}")
     def get_licitacion(licitacion_id: str) -> dict[str, Any]:

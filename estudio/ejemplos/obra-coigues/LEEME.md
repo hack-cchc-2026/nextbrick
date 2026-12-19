@@ -34,6 +34,8 @@ encuentra al final (la vivienda necesita un paquete térmico para caber en el lo
 | `cot-a…`, `cot-b…`, `cot-e…` | Las 3 cotizaciones que se suben desde la web. |
 | `cot-c…`, `cot-d…` | Las 2 que **llegan por correo** (adjuntos). `correo-c.json` y `correo-d.json` son los mismos correos en formato Postmark, para probar en local. |
 | `caso.json` | Lo esperado por oferente (lo usa el cargador). |
+| `respaldos/` | Los puntos de «Reiniciar demo» (`antes_correo`, `cero`). |
+| `correo-demo/` | Los 2 adjuntos y el guion para mandarlos por correo en vivo. |
 
 Se regeneran con `uv run python scripts/generar_obra_coigues.py` (determinista) y se cargan con
 `scripts/cargar_obra_coigues.py` (ver abajo).
@@ -127,8 +129,18 @@ cambia la vivienda al **Edificio 5 pisos** (20 departamentos), cabe en `nueva-im
 5. Lote: Cady muestra los 7 lotes que caben con paquete térmico y los 2 que no, con su motivo.
    Cambiar a «Edificio 5 pisos» para ver cómo cambia el resultado.
 
-Después de la demo, si se quiere volver a empezar, se puede borrar la licitación y cargarla de
-nuevo con el cargador (crea otra con otro id).
+## Reiniciar la demo
+
+Botón **Reiniciar demo** (`POST /api/estudio/licitaciones/<id>/reiniciar-demo`, conserva el id):
+
+- `antes_correo` (por omisión): solo las 3 cotizaciones subidas a mano (Cautín, Llaima, Toltén),
+  sin decisiones, adjudicación ni corridas del agente. Así se puede mostrar en vivo cómo llegan
+  por correo las de Ñielol e Imperial: guion y adjuntos en [`correo-demo/`](correo-demo/GUION-CORREO.md).
+- `cero`: recién creada (itemizado, presupuesto e invitados), sin cotizaciones.
+
+Los estados salen de `respaldos/` (`cero.json`, `antes_correo.json` y el manifiesto `demo.json`),
+que se regeneran con `uv run python scripts/generar_respaldos_coigues.py` (determinista; un test
+avisa si quedaron desactualizados respecto de los archivos de la obra).
 
 ## Cargarla
 
