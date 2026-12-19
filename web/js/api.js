@@ -28,7 +28,8 @@
      detalle vienen listos para personas. hasta: la fecha de la última (null si no hay ninguna): el próximo desde
    GET  /licitaciones/{id}
      {id, nombre, obra, n_cotizaciones, region, comuna, ficticio,
-      pasos: {'02'..'06': 'pendiente'|'trabajando'|'listo'}   hoy el backend procesa síncrono: todo 'listo'
+      pasos: {'02'..'11': 'pendiente'|'en_curso'|'listo'}   desde #101, el avance del flujo (en_curso: hay algo por decidir),
+             no la lectura: el backend lee síncrono. 'trabajando' (una lectura en curso) hace esperar la llegada
       uf_del_dia: {fecha, valor_clp, fuente: {texto, url}, ficticio},
       cotizaciones: [{oferente, oferente_corto, rut, archivo, recibido_en, hash, n_lineas, lineas_dudosas,
                       neto_ofertado, total_declarado, avisos_lectura}],
@@ -112,8 +113,10 @@
    POST /licitaciones/{id}/reiniciar  →  {ok: true}   borra decisiones, adjudicación, sinónimos aprendidos y las consultas
      enviadas con sus respuestas (y las cifras que corrigieron)
    POST /licitaciones/{id}/cotizaciones  multipart: archivo (xlsx, csv o pdf) y oferente (1 a 80 caracteres)
-     {oferente, partidas_leidas, reemplazada, avisos_lectura: [texto], hallazgos_nuevos: [Hallazgo],
+     {oferente, partidas_leidas, reemplazada, version, version_anterior, avisos_lectura: [texto], hallazgos_nuevos: [Hallazgo],
       corrida_agente: {…como GET /agente}}
+     version: el número de esta versión del oferente; version_anterior: la que regía (null si es la primera; en las demo,
+     la de la carpeta es la v1 y la primera subida de ese oferente es la v2). 409 si la licitación está adjudicada
      Lee el archivo, lo suma a la licitación (si el oferente ya cotizó, reemplaza su cotización: reemplazada true),
      recalcula los hallazgos sin tocar las decisiones y espera una corrida del agente: ~8 s sin modelo, hasta ~50 s con él.
      La API acepta hasta 5 MB, pero Vercel corta los cuerpos sobre ~4,5 MB: el front no envía archivos de más de 4 MB.
@@ -122,7 +125,7 @@
    Paso 11, cierre del contrato (estudio/src/nextbrick_estudio/cierre.py y cierre_api.py):
    POST /licitaciones/{id}/cierre {monto_final_clp (> 0), fecha_termino ('aaaa-mm-dd', no futura), atraso_dias (0 a 3650),
                                    aumentos: [{partida_codigo: null | código del contrato, descripcion, monto_clp, motivo}],
-                                   ppc?, nota?}
+                                   ppc? (0 a 100: el % del plan semanal que cumplía; null si no se sabe), nota?}
      {aumento_obra_pct, cierre: {oferente, monto_adjudicado_clp, monto_final_clp, fecha_termino, atraso_dias, aumentos, nota,
                                  autor, registrado_en, uf: {valor_clp, fecha, aproximada}, avisos: [texto], n_precios,
                                  reemplaza_cierre_previo},
@@ -133,6 +136,20 @@
      409 (no está adjudicada), 400 (fecha futura, partida que no es del contrato), 422 (validación)
    GET  /licitaciones/{id}/cierre  →  lo mismo, sin reemplaza_cierre_previo; 404 si aún no tiene cierre.
      «Repetir la llegada» (POST …/reiniciar) lo borra, con lo que sumó a la ficha y al histórico.
+   Cotizaciones que llegan por correo (estudio/src/nextbrick_estudio/ingesta_api.py e ingesta_correo.py). La bandeja es
+   de toda la API, no de una licitación: «Repetir la llegada» no la toca. El webhook POST /ingesta/correo no es del front
+   (lo llama el proveedor de correo con un secreto). La licitación sale de [NB:<id>] en el asunto (o cotizaciones+<id>@).
+   GET  /ingesta/bandeja  →  los últimos 100 correos, del más reciente al más antiguo:
+     [{id, recibido_en, remitente (enmascarado: 'v***@dominio.cl', o '***' sin correo), asunto, estado: procesado | sin_licitacion | sin_adjunto | error,
+       motivo (texto para personas, null si no hay), licitacion_id, oferente (null si no se supo),
+       adjuntos: [{nombre, tipo, estado: cargado | pendiente | omitido | error}] (la bandeja es pública: sin contenido ni
+         números; un backend anterior trae además motivo, partidas_leidas y hallazgos_nuevos, que se usan si vienen),
+       corrida_agente_id, procesado_en}]
+     procesado con motivo: algún adjunto no se pudo leer. sin_licitacion y error guardan los adjuntos para asignarlos.
+   POST /ingesta/bandeja/{id}/asignar {licitacion_id, oferente (1 a 80 caracteres)}  →  el correo como quedó (el mismo
+     registro): procesado, o error con su motivo si ningún adjunto se pudo leer. Corre el agente como la subida (~8 a 50 s).
+     404 (correo o licitación que no existe), 409 (ya estaba procesado o sin adjuntos pendientes), 400 (oferente),
+     429 (más de 3 por minuto por IP)
    GET  /licitaciones/{id}/presupuesto  →  {partidas: [{codigo, partida, oferentes: [{oferente, estado: 'partida'|'global'|…}]}], …}
      el front solo la usa para saber las partidas con precio del adjudicado (partidasContrato), que son las del cierre.
    GET  /licitaciones/{id}/agente  →  última corrida del agente (404 si no hay); POST …?nueva=1 corre otra (~40 s). Se muestra en el panel de cada integrante, la pregunta del hallazgo y el párrafo de Dell (app.js + bitacora-frases.js)
@@ -166,6 +183,40 @@
      queda como ultimo_recordatorio del invitado. 409 (cerrada, adjudicada, o ya cotizó o declinó), 429 (10 por minuto)
    El mock guarda en memoria la fecha, el estado y los invitados (parte de mock/invitados.json, con cierre en 7 días desde
    hoy); el recordatorio necesita la API (lo redacta el modelo o la plantilla del backend).
+
+   Versiones de una cotización, ronda de mejor oferta y moneda/IVA a mano (estudio/src/nextbrick_estudio/api_versiones.py,
+   versiones.py, rondas.py y api_normalizacion.py; el front: versiones.js y rondas.js). El oferente va en la ruta por su
+   nombre (sin importar mayúsculas ni tildes) o su nombre corto. Las que escriben dejan un evento en la auditoría.
+   GET  /licitaciones/{id}/cotizaciones/{oferente}/versiones  →  {licitacion_id, oferente, vigente,
+          versiones: [{numero, origen: 'subida'|'correo'|'demo', ronda, creado_en, archivo, fuera_de_plazo, neto_ofertado,
+                       total_declarado, partidas, vigente}]}   404 si el oferente no cotizó
+   GET  …/versiones/diff?de=&a=  (por omisión la vigente contra la anterior; el front manda las dos)  →
+          {oferente, de: {numero, origen, ronda, creado_en, archivo, neto_ofertado}, a: {…},
+           total: {de, a, diferencia_clp (a − de), diferencia_pct}, resumen: {agregadas, quitadas, modificadas, sin_cambio},
+           partidas: [{codigo, partida, descripcion, unidad, cambio: 'agregada'|'quitada'|'modificada', cantidad_de, cantidad_a,
+                       diferencia_cantidad, pu_de, pu_a, diferencia_pu_pct, total_de, total_a, diferencia_total_clp}],
+           hallazgos: {resueltos: [{id, tipo, codigo, partida, texto_original, diferencia_clp}], aparecidos: […],
+                       se_mantienen, aviso?}}   404 si falta una versión (o hay una sola)
+   POST …/versiones/{n}/vigente  →  lo mismo que GET …/versiones más vigente_anterior. 409 si está adjudicada. Recalcula hallazgos y ranking
+   GET  /licitaciones/{id}/rondas  →  [Ronda]
+     Ronda: {numero, estado: 'abierta'|'cerrada', oferentes: [nombre], fecha_limite: 'aaaa-mm-dd', nota, preset, abierta_en,
+             cerrada_en, ranking_antes: [{oferente, posicion, puntaje, ofertado, ajustado, version}], ranking_despues,
+             solicitud: {asunto, cuerpo, generado_por: 'plantilla'|'modelo', aviso_modelo},
+             respuestas: [{oferente, version, creado_en, fuera_de_plazo}],
+             resultado: null | {oferentes: [{oferente, respondio, posicion_antes, posicion_despues, ofertado_antes,
+                                 ofertado_despues, version_antes, version_despues, ahorro_clp}], ahorro_total_clp,
+                                mejor_oferta_antes_clp, mejor_oferta_despues_clp, ahorro_mejor_oferta_clp,
+                                lider_antes, lider_despues, respondieron, invitados}}
+     Mientras una está abierta, lo que suben sus oferentes queda como versión de esa ronda.
+   POST /licitaciones/{id}/rondas {fecha_limite: 'aaaa-mm-dd', oferentes?, preset?, nota?}  →  la Ronda abierta, con el
+     borrador de la solicitud (no envía nada). Sin oferentes, los 3 primeros con el criterio del mandante.
+     400 (fecha pasada o inválida, oferente que no cotizó), 409 (ya hay una abierta), 429 (más de 10 por minuto)
+   POST …/rondas/{n}/cerrar  →  la Ronda cerrada, con ranking_despues y resultado. 409 si ya estaba cerrada
+   POST /licitaciones/{id}/cotizaciones/{oferente}/normalizacion {moneda?: 'CLP'|'UF', iva?: 'incluido'|'neto'|'exento'|
+     'desconocido'}  →  la cotización como en GET /licitaciones/{id} (moneda_original, iva_original, factor_aplicado,
+     uf_usada, normalizacion_manual, neto_ofertado…). La vuelve a llevar a neto en CLP y recalcula hallazgos y ranking.
+     422 si no viene ninguna. El hallazgo iva_o_moneda trae lo mismo en moneda_iva.
+   El mock no tiene versiones ni rondas (versiones() y rondas() dan null: no se ofrecen) y lo que escribe avisa con un error.
 
    Quién decidió qué (estudio/src/nextbrick_estudio/auditoria.py y api_auditoria.py):
    GET  /licitaciones/{id}/auditoria  →  [{fecha, licitacion_id, accion, objetivo, antes, despues, autor}], del más antiguo
@@ -499,6 +550,34 @@ const mock = {
     throw new ErrorApi('En modo ejemplo no se puede cerrar el contrato: eso necesita la API.', 404);
   },
   async partidasContrato(id) { await licitacionMock(id); return []; },
+  /* Sin historia de subidas ni rondas: null (no se ofrecen); lo que escribe avisa que necesita la API. */
+  versiones: async () => null,
+  async diffVersiones(id) {
+    await licitacionMock(id);
+    throw new ErrorApi('En modo ejemplo no hay versiones que comparar: eso necesita la API.', 404);
+  },
+  async volverVersion(id) {
+    await licitacionMock(id);
+    throw new ErrorApi('En modo ejemplo no se puede volver a otra versión: eso necesita la API.', 404);
+  },
+  rondas: async () => null,
+  async abrirRonda(id) {
+    await licitacionMock(id);
+    throw new ErrorApi('En modo ejemplo no se pueden abrir rondas de mejor oferta: eso necesita la API.', 404);
+  },
+  async cerrarRonda(id) {
+    await licitacionMock(id);
+    throw new ErrorApi('En modo ejemplo no se pueden cerrar rondas de mejor oferta: eso necesita la API.', 404);
+  },
+  async corregirMoneda(id) {
+    await licitacionMock(id);
+    throw new ErrorApi('En modo ejemplo no se puede corregir la moneda ni el IVA: eso necesita la API.', 404);
+  },
+  /* En modo ejemplo no llega correo: la bandeja está vacía y no hay nada que asignar. */
+  bandeja: async () => [],
+  async asignarCorreo() {
+    throw new ErrorApi('En modo ejemplo no llegan correos: eso necesita la API.', 404);
+  },
   async reiniciar(id) {
     await licitacionMock(id);
     const antes = { decisiones: Object.keys(estado.decisiones[id] || {}).length, adjudicacion: estado.adjudicacion[id]?.oferente ?? null, cotizaciones_subidas: 0 };
@@ -633,8 +712,19 @@ const real = {
   novedades: (id, desde) => estudio('GET', `/licitaciones/${enc(id)}/novedades${desde ? `?${query({ desde })}` : ''}`),
   cierre: id => estudio('GET', `/licitaciones/${enc(id)}/cierre`),
   cerrarContrato: (id, cierre) => estudio('POST', `/licitaciones/${enc(id)}/cierre`, cierre),
+  versiones: (id, oferente) => estudio('GET', `/licitaciones/${enc(id)}/cotizaciones/${enc(oferente)}/versiones`),
+  diffVersiones: (id, oferente, de, a) =>
+    estudio('GET', `/licitaciones/${enc(id)}/cotizaciones/${enc(oferente)}/versiones/diff?${query({ de, a })}`),
+  volverVersion: (id, oferente, numero) =>
+    estudio('POST', `/licitaciones/${enc(id)}/cotizaciones/${enc(oferente)}/versiones/${enc(numero)}/vigente`),
+  rondas: id => estudio('GET', `/licitaciones/${enc(id)}/rondas`),
+  abrirRonda: (id, ronda) => estudio('POST', `/licitaciones/${enc(id)}/rondas`, ronda),
+  cerrarRonda: (id, numero) => estudio('POST', `/licitaciones/${enc(id)}/rondas/${enc(numero)}/cerrar`),
+  corregirMoneda: (id, oferente, cambio) => estudio('POST', `/licitaciones/${enc(id)}/cotizaciones/${enc(oferente)}/normalizacion`, cambio),
   partidasContrato: async (id, oferente) => (await estudio('GET', `/licitaciones/${enc(id)}/presupuesto`)).partidas
     .filter(p => p.oferentes?.some(o => o.oferente === oferente && o.estado === 'partida')).map(p => ({ codigo: p.codigo, partida: p.partida })),
+  bandeja: () => estudio('GET', '/ingesta/bandeja'),
+  asignarCorreo: (id, licitacion_id, oferente) => estudio('POST', `/ingesta/bandeja/${enc(id)}/asignar`, { licitacion_id, oferente }),
   cadVit: () => cad('GET', '/vit'),
   cadLotes: () => cad('GET', '/lotes'),
   cadInicio: (licitacion, preset) => cad('GET', `/inicio?${query({ licitacion, preset })}`),
@@ -710,11 +800,27 @@ export function fijarUltimaVisita(id, hasta) {
   try { almacen()?.setItem(CLAVE_VISTO(id), hasta); } catch { /* sin localStorage: cada visita es la primera */ }
 }
 /* Cierre del contrato (Archi): el guardado (ErrorApi 404 si aún no hay) y registrarlo. cierre: {monto_final_clp,
-   fecha_termino, atraso_dias, aumentos, nota}, ya validado. En modo ejemplo no hay cierres y cerrar lanza ErrorApi. */
+   fecha_termino, atraso_dias, aumentos, ppc, nota}, ya validado. En modo ejemplo no hay cierres y cerrar lanza ErrorApi. */
 export const cierre = id => fuente.cierre(id);
 export const cerrarContrato = (id, cierre) => fuente.cerrarContrato(id, cierre);
 /* Las partidas con precio unitario del adjudicado [{codigo, partida}]: a cuál se le puede cargar un aumento. [] en modo ejemplo. */
 export const partidasContrato = (id, oferente) => fuente.partidasContrato(id, oferente);
+/* Versiones de la cotización de un oferente (null en modo ejemplo: no se ofrecen), qué cambió entre de y a, y dejar
+   vigente la versión numero (recalcula hallazgos y ranking). */
+export const versiones = (id, oferente) => fuente.versiones(id, oferente);
+export const diffVersiones = (id, oferente, de, a) => fuente.diffVersiones(id, oferente, de, a);
+export const volverVersion = (id, oferente, numero) => fuente.volverVersion(id, oferente, numero);
+/* Rondas de mejor oferta (null en modo ejemplo: no se ofrecen). ronda: {fecha_limite, oferentes, preset}, ya validado. */
+export const rondas = id => fuente.rondas(id);
+export const abrirRonda = (id, ronda) => fuente.abrirRonda(id, ronda);
+export const cerrarRonda = (id, numero) => fuente.cerrarRonda(id, numero);
+/* Corregir la moneda o el IVA con que se leyó la cotización de un oferente. cambio: {moneda?, iva?}, solo lo que cambia. */
+export const corregirMoneda = (id, oferente, cambio) => fuente.corregirMoneda(id, oferente, cambio);
+/* Lo que llegó por correo (Uni): los últimos correos con su estado, y asignar a una licitación y un oferente uno que
+   quedó sin_licitacion o con error (devuelve el correo como quedó; tarda lo que la subida). El autor va en X-Autor.
+   En modo ejemplo la bandeja está vacía y asignar lanza ErrorApi. */
+export const bandeja = () => fuente.bandeja();
+export const asignarCorreo = (id, licitacion_id, oferente) => fuente.asignarCorreo(id, licitacion_id, oferente);
 
 /* Cady: lo que calcula el motor no cambia mientras corre la demo. Se guarda la promesa de cada pedido (también
    la que va en camino) y se olvida si falla, para que Reintentar vuelva a pedir. Un /verificar por lote trae
