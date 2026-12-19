@@ -1,0 +1,27 @@
+[
+  {
+    "nombre": "Climatérmica Cautín SpA",
+    "rut": "76.418.235-9",
+    "contacto": "ventas@climatermicacautin.example"
+  },
+  {
+    "nombre": "Térmica Llaima Ltda.",
+    "rut": "77.562.104-4",
+    "contacto": "cotizaciones@termicallaima.example"
+  },
+  {
+    "nombre": "Aislaciones Ñielol SpA",
+    "rut": "76.935.417-4",
+    "contacto": "ventas@aislacionesnielol.example"
+  },
+  {
+    "nombre": "Ventanas y Climas del Imperial Ltda.",
+    "rut": "77.840.926-7",
+    "contacto": "presupuestos@ventanasimperial.example"
+  },
+  {
+    "nombre": "Envolventes Toltén SpA",
+    "rut": "76.207.358-7",
+    "contacto": "contacto@envolventestolten.example"
+  }
+]
