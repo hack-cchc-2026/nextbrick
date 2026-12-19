@@ -3,63 +3,119 @@
    Devuelve un THREE.Group con el frente hacia +z y arriba +y, de unas 2 unidades de alto con las patas;
    monos3d lo centra, lo encuadra, le pone sombra y lo anima (patas incluidas). */
 
-/* Dell (de «delegar»): un martillo de juez con peluca blanca. La cabeza del martillo, un barril
-   acostado con aros en las puntas, es el cuerpo con cara; el mango de madera sale de arriba,
-   inclinado, y encima va la peluca: una capa de rizos y dos cascadas de rizos a los lados.
-   PROVISORIO: forma simple para probar el contrato; se rehace aparte. */
+/* Dell (de «delegar»): un martillo de juez con peluca blanca de rulos.
+   La cabeza del mazo, un barril acostado a lo ancho, apenas abombado y de cantos redondos, es el cuerpo:
+   lleva la cara al frente y dos anillos torneados cerca de cada punta. El mango de madera sale por
+   detrás, tumbado hacia su izquierda (la derecha en pantalla) y un poco atrás, por sobre la cascada.
+   Peluca: rulos de adelante hacia atrás con la punta a la vista: una fila sobre el lomo (copete) y,
+   en cada punta del barril, una cascada de tres que tapa la mitad de arriba de la punta. */
 export const MEDIDAS = {
-  cabeza: { largo: 1.3, r: 0.4 },                       // barril acostado a lo ancho
-  aro: { ancho: 0.13, sobra: 0.04, color: '#3A3A44' },
-  mango: { largo: 0.95, r: 0.065, atras: 0.35, lado: -0.3, color: '#8A5A2B', pomo: 0.1 },   // atras/lado: inclinación (rad)
-  peluca: { rizo: 0.12, arriba: [5, 2], costado: 3, color: '#FFFFFF' },   // arriba: rizos [a lo ancho, a lo hondo]; costado: rizos que caen a cada lado
-  cara: { y: -0.02, sep: 0.21, r: 0.15, bocaY: -0.21, boca: 0.12, bocaColor: '#FFFFFF' },
-  patas: { sep: 0.26, largo: 0.36 }
+  cuerpo: { aclara: 0.02 },                               // cuánto se aclara ctx.color hacia blanco para que se lea el volumen
+  cabeza: { largo: 1.24, r: 0.46, panza: 0.05, canto: 0.11 },   // panza: cuánto más angosto en las puntas (fracción de r); canto: radio del redondeo de la punta
+  anillo: { desde: 0.13, sep: 0.075, grosor: 0.022, color: '#5A5A66' },   // desde: distancia del primer anillo a la punta; sep: entre los dos anillos
+  mango: { largo: 1.08, r: 0.062, atras: 0.42, lado: -0.85, nace: [0.25, 0.15, -0.35], pomo: 0.095, collar: 0.085, color: '#8A5A2B' },
+  // atras/lado: inclinación (rad); nace: punto de partida [x, y, z] en fracciones de r (dentro del barril)
+  peluca: {
+    color: '#FFFFFF',
+    ranura: { r: 0.52, grosor: 0.1, color: '#D8D4C8' },   // el aro de la punta de cada rulo, en fracciones del radio del rulo
+    copete: { rulos: 5, ancho: 0.5, r: 0.12, largo: 0.6, z: -0.05, hunde: 0.05, arco: 0.03, cabecea: -0.12 },
+    // ancho: x del rulo de cada extremo; hunde: cuánto entra cada rulo en el barril; arco: cuánto más alto el del centro; cabecea: rad, baja la punta
+    cascada: { rulos: 3, r: 0.115, largo: 0.5, acorta: 0.05, achica: 0.08, arriba: 0.72, paso: 0.2, afuera: 0.05, z: -0.03 }
+    // a cada punta: arriba: y del primero (fracción de r); paso: bajada entre rulos; afuera: cuánto sobresale de la punta
+  },
+  cara: { y: -0.04, sep: 0.22, r: 0.165, bocaY: -0.255, boca: 0.12, bocaColor: '#FFFFFF' },
+  patas: { sep: 0.27, largo: 0.36 }
 };
 
 export function construir(ctx) {
-  const { THREE, color } = ctx;
+  const { THREE } = ctx;
   const M = MEDIDAS, K = M.cabeza, g = new THREE.Group();
+  const color = '#' + new THREE.Color(ctx.color).lerp(new THREE.Color('#ffffff'), M.cuerpo.aclara).getHexString();
+  const media = K.largo / 2;
 
-  const barril = ctx.malla(new THREE.CylinderGeometry(K.r, K.r, K.largo - 0.04, 48), ctx.mat(color));
+  // Radio de la superficie del barril a la distancia x del centro (sin contar el redondeo de la punta).
+  const radio = x => K.r * (1 - K.panza * (x / media) ** 2);
+
+  // Barril: perfil torneado (eje y) con panza y punta redondeada; luego se acuesta a lo ancho.
+  const perfil = [], c = K.canto, rc = radio(media - c);
+  perfil.push(new THREE.Vector2(0, -media));
+  for (let i = 0; i <= 8; i++) {                                   // canto de abajo: cuarto de círculo
+    const a = (i / 8) * Math.PI / 2;
+    perfil.push(new THREE.Vector2(rc - c + c * Math.sin(a), -media + c - c * Math.cos(a)));
+  }
+  for (let i = 1; i < 24; i++) {                                    // panza
+    const y = -media + c + (i / 24) * (K.largo - 2 * c);
+    perfil.push(new THREE.Vector2(radio(y), y));
+  }
+  for (let i = 0; i <= 8; i++) {                                   // canto de arriba
+    const a = (i / 8) * Math.PI / 2;
+    perfil.push(new THREE.Vector2(rc - c + c * Math.cos(a), media - c + c * Math.sin(a)));
+  }
+  perfil.push(new THREE.Vector2(0, media));
+  const barril = ctx.malla(new THREE.LatheGeometry(perfil, 64), ctx.mat(color));
   barril.rotation.z = Math.PI / 2;
   g.add(barril);
-  const A = M.aro, aro = ctx.mat(A.color);
-  for (const lado of [-1, 1]) {
-    const a = ctx.malla(new THREE.CylinderGeometry(K.r + A.sobra, K.r + A.sobra, A.ancho, 48), aro);
-    a.rotation.z = Math.PI / 2; a.position.x = lado * (K.largo / 2 - A.ancho / 2);
-    g.add(a);
+
+  // Anillos torneados cerca de cada punta.
+  const A = M.anillo, matAnillo = ctx.mat(A.color);
+  for (const lado of [-1, 1]) for (const k of [0, 1]) {
+    const x = media - A.desde - k * A.sep;
+    const an = ctx.malla(new THREE.TorusGeometry(radio(x), A.grosor, 10, 64), matAnillo);
+    an.rotation.y = Math.PI / 2; an.position.x = lado * x;
+    g.add(an);
   }
 
-  // Mango: sale del centro de arriba, inclinado hacia atrás y hacia un lado, con pomo en la punta.
-  const H = M.mango, mango = new THREE.Group(), madera = ctx.mat(H.color);
-  const palo = ctx.malla(new THREE.CylinderGeometry(H.r, H.r * 1.15, H.largo, 16), madera);
+  // Mango: nace dentro del barril, atrás, y sale inclinado hacia atrás y a un lado; collar y pomo torneados.
+  const H = M.mango, madera = ctx.mat(H.color), mango = new THREE.Group();
+  const palo = ctx.malla(new THREE.CylinderGeometry(H.r, H.r * 1.2, H.largo, 20), madera);
   palo.position.y = H.largo / 2;
-  const pomo = ctx.malla(new THREE.SphereGeometry(H.pomo, 18, 12), madera);
+  const collar = ctx.malla(new THREE.SphereGeometry(H.collar, 20, 14), madera);
+  collar.scale.y = 0.55; collar.position.y = K.r * 0.62;
+  const pomo = ctx.malla(new THREE.SphereGeometry(H.pomo, 20, 14), madera);
   pomo.position.y = H.largo;
-  mango.add(palo, pomo);
-  mango.position.y = K.r * 0.6; mango.rotation.set(-H.atras, 0, H.lado);
+  mango.add(palo, collar, pomo);
+  mango.position.set(H.nace[0] * K.r, H.nace[1] * K.r, H.nace[2] * K.r);
+  mango.rotation.set(-H.atras, 0, H.lado);
   g.add(mango);
 
-  // Peluca: capa de rizos encima del barril y rizos que caen por fuera de cada aro.
-  const P = M.peluca, blanca = ctx.mat(P.color), rizo = new THREE.SphereGeometry(P.rizo, 18, 12);
-  const [nx, nz] = P.arriba;
-  for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
-    const x = (i / (nx - 1) - 0.5) * (K.largo - 0.45), z = (j / Math.max(1, nz - 1) - 0.5) * K.r * 0.9;
-    const r = ctx.malla(rizo, blanca);
-    r.position.set(x, Math.sqrt(K.r ** 2 - z * z) + P.rizo * 0.35, z);
-    g.add(r);
+  // Peluca: todos los rulos son rollos de adelante hacia atrás (eje z) con la punta plana al frente
+  // y una ranura en espiral sugerida (un aro gris claro), para que se lean como rulos y no como bolitas.
+  const P = M.peluca, blanca = ctx.mat(P.color), ranura = ctx.mat(P.ranura.color);
+  const rulo = (largo, r) => {
+    const f = r * 0.4, h = largo / 2, pts = [new THREE.Vector2(0, -h)];
+    for (let i = 0; i <= 6; i++) { const a = (i / 6) * Math.PI / 2; pts.push(new THREE.Vector2(r - f + f * Math.sin(a), -h + f - f * Math.cos(a))); }
+    for (let i = 0; i <= 6; i++) { const a = (i / 6) * Math.PI / 2; pts.push(new THREE.Vector2(r - f + f * Math.cos(a), h - f + f * Math.sin(a))); }
+    pts.push(new THREE.Vector2(0, h));
+    const geo = new THREE.LatheGeometry(pts, 32);
+    geo.rotateX(Math.PI / 2);                                       // eje y → eje z, punta plana hacia +z
+    const o = new THREE.Group(), cuerpo = ctx.malla(geo, blanca);
+    const R = P.ranura, aro = ctx.malla(new THREE.TorusGeometry(r * R.r, r * R.grosor, 8, 32), ranura);
+    aro.position.z = h; aro.scale.z = 0.6;
+    o.add(cuerpo, aro);
+    return o;
+  };
+  // Copete: una fila de rulos a lo ancho sobre el lomo, un poco más altos al centro.
+  const C = P.copete;
+  for (let i = 0; i < C.rulos; i++) {
+    const t = i / (C.rulos - 1), x = (t - 0.5) * 2 * C.ancho;
+    const ru = rulo(C.largo, C.r);
+    ru.position.set(x, radio(x) + C.r - C.hunde + C.arco * (1 - (2 * t - 1) ** 2), C.z);
+    ru.rotation.x = C.cabecea;
+    g.add(ru);
   }
-  for (const lado of [-1, 1]) for (let i = 0; i < P.costado; i++) {
-    const r = ctx.malla(rizo, blanca);
-    r.position.set(lado * (K.largo / 2 + P.rizo * 0.55), K.r * 0.55 - i * P.rizo * 1.6, -K.r * 0.15);
-    r.scale.setScalar(1.15);
-    g.add(r);
+  // Cascadas: en cada punta del barril, rulos apilados hacia abajo que se achican.
+  const S = P.cascada;
+  for (const lado of [-1, 1]) for (let i = 0; i < S.rulos; i++) {
+    const r = S.r * (1 - S.achica * i);
+    const ru = rulo(S.largo - i * S.acorta, r);
+    ru.position.set(lado * (media + S.afuera), S.arriba * K.r - i * S.paso, S.z);
+    g.add(ru);
   }
 
-  // Cara sobre el barril: la superficie no cambia con x.
-  const F = M.cara, sobre = y => Math.sqrt(Math.max(K.r ** 2 - y * y, 0));
-  ctx.cara(g, { ...F, z: sobre(F.y) - F.r * 0.2, bocaZ: sobre(F.bocaY) - 0.005 });
+  // Cara sobre el barril (la superficie apenas cambia con x: se usa el radio en x = sep).
+  const F = M.cara, rs = radio(F.sep), sobre = y => Math.sqrt(Math.max(rs ** 2 - y * y, 0));
+  ctx.cara(g, { ...F, z: sobre(F.y) - F.r * 0.22, bocaZ: Math.sqrt(Math.max(K.r ** 2 - F.bocaY ** 2, 0)) - 0.004 });
 
-  ctx.patas(g, { y: -K.r * 0.88, ...M.patas });
+  ctx.patas(g, { y: -K.r * 0.86, ...M.patas });
   return g;
 }

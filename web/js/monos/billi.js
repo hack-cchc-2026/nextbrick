@@ -3,23 +3,26 @@
    Devuelve un THREE.Group con el frente hacia +z y arriba +y, de unas 2 unidades de alto con las patas;
    monos3d lo centra, lo encuadra, le pone sombra y lo anima (patas incluidas). */
 
-/* Billi: un comprobante de papel. Tira que cuelga de su rollo, levemente curvada, con corte en zigzag
-   abajo, líneas impresas, separador punteado y línea de total; las patas salen de dos puntas del zigzag.
-   PROVISORIO en las patas: el cuerpo es el de antes; se rehace aparte. */
+/* Billi: una boleta de papel. Tira que cuelga de su rollo, levemente curvada, con corte en zigzag de
+   puntas redondeadas abajo; impreso: dos ítems con su precio, separador punteado y el total con un «$».
+   Las patas salen de la 2.ª y 4.ª punta del zigzag, como si la boleta caminara sobre sus puntas. */
 export const MEDIDAS = {
   cuerpo: 'verde',                         // 'verde': papel del color del personaje · 'papel': papel claro con tinta verde
-  ancho: 1.15, alto: 1.6, grosor: 0.12, bisel: 0.035, curva: 0.14,
-  dientes: 5, diente: 0.17,                // corte de abajo: cantidad y alto de cada diente
-  rollo: { r: 0.2, sobra: 0.06, z: -0.04, nucleo: 0.34, vuelta: [0.6, 0.7] },   // sobra: asoma a cada lado; nucleo y vuelta: fracciones del radio
-  lineas: [                                // impresas: y (desde el centro), ancho, x, grueso
-    { y: -0.16, ancho: 0.62 },
-    { y: -0.3, ancho: 0.44, x: -0.09 }
+  ancho: 1.26, alto: 1.58, grosor: 0.12, bisel: 0.03, curva: 0.13,
+  dientes: 5, diente: 0.15,                // corte de abajo: cantidad y alto de cada diente
+  redondeo: { punta: 0.04, valle: 0.025 }, // radio de las puntas y los valles del zigzag (juguete: sin filos)
+  rollo: { r: 0.23, sobra: 0.07, z: -0.03, nucleo: 0.34, vuelta: [0.58, 0.7] },   // sobra: asoma a cada lado; nucleo y vuelta: fracciones del radio
+  impreso: { ancho: 0.74 },                // ancho de la columna impresa, centrada
+  items: [                                 // ítems: y (desde el centro), largo del detalle (izq.) y del precio (der.)
+    { y: -0.1, detalle: 0.36, precio: 0.17 },
+    { y: -0.22, detalle: 0.26, precio: 0.17 }
   ],
-  puntos: { y: -0.44, n: 7, ancho: 0.62 }, // separador punteado antes del total
-  total: { y: -0.57, etiqueta: 0.2, monto: 0.3, grueso: 0.085 },
-  linea: 0.06,                             // grosor de una línea impresa normal
-  cara: { y: 0.3, sep: 0.24, r: 0.16, bocaY: 0.06 },
-  patas: { sep: 0.23, largo: 0.36, alto: 0.03 }   // sep: bajo la 2.ª y 4.ª punta del zigzag; alto: cuánto suben dentro del papel
+  linea: 0.068,                            // grosor de una línea impresa normal
+  puntos: { y: -0.33, n: 7 },              // separador punteado antes del total (a lo ancho del impreso)
+  total: { y: -0.505, etiqueta: 0.2, monto: 0.27, grueso: 0.105, signo: 0.18, trazo: 0.044, aire: 0.035 },
+  // etiqueta: «TOTAL» a la izq.; a la der. «$» + monto grueso; signo: alto del «$»; trazo: grosor de su línea; aire: entre «$» y monto
+  cara: { y: 0.355, sep: 0.25, r: 0.165, bocaY: 0.13 },
+  patas: { sep: 0.252, largo: 0.36, alto: 0.04 }   // sep: bajo la 2.ª y 4.ª punta (= ancho/5); alto: cuánto suben dentro del papel
 };
 
 export function construir(ctx) {
@@ -30,15 +33,15 @@ export function construir(ctx) {
   const tinta = ctx.mat(verde ? ctx.oscuro(color, 0.68) : color);
   const rolloMat = ctx.mat(verde ? ctx.oscuro(color, 0.12) : color);
 
-  // Tira de papel: arriba recta (entra al rollo), abajo en zigzag.
-  const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
-  s.moveTo(x, y + M.diente);
+  // Tira de papel: arriba recta (entra al rollo), abajo en zigzag con puntas y valles redondeados.
+  const x = -w / 2, y = -h / 2, D = M.diente, R0 = M.redondeo;
+  const pts = [[x, y + h, 0], [x, y + D, R0.valle]];
   for (let i = 0; i < M.dientes; i++) {
-    s.lineTo(x + (i + 0.5) * w / M.dientes, y);
-    s.lineTo(x + (i + 1) * w / M.dientes, y + M.diente);
+    pts.push([x + (i + 0.5) * w / M.dientes, y, R0.punta]);
+    pts.push([x + (i + 1) * w / M.dientes, y + D, R0.valle]);
   }
-  s.lineTo(x + w, y + h); s.lineTo(x, y + h); s.lineTo(x, y + M.diente);
-  const tira = ctx.extruir(s, M.grosor, M.bisel, 3);
+  pts.push([x + w, y + h, 0]);
+  const tira = ctx.extruir(poligonoRedondo(THREE, pts), M.grosor, M.bisel, 3);
   g.add(ctx.malla(ctx.doblar(subdividir(THREE, tira), k), papel));
 
   // Rollo arriba: cilindro a lo ancho, tapas con la espiral sugerida (anillo + núcleo).
@@ -57,28 +60,73 @@ export function construir(ctx) {
     g.add(ctx.malla(ctx.doblar(ani, k), ctx.plano(color)));
   }
 
-  // Impreso: píldoras gordas apoyadas en la cara frontal (curvadas con el papel).
-  const z0 = M.grosor / 2;
+  // Impreso: relieves gordos y aplastados apoyados en la cara frontal (curvados con el papel).
+  const z0 = M.grosor / 2, A = M.impreso.ancho, izq = -A / 2, der = A / 2;
+  const relieve = geo => { geo.scale(1, 1, 0.45); geo.translate(0, 0, z0); g.add(ctx.malla(ctx.doblar(geo, k), tinta)); };
   const pildora = (largo, grueso, px, py) => {
     const geo = new THREE.CapsuleGeometry(grueso / 2, Math.max(0.001, largo - grueso), 6, 12, 10);
-    geo.rotateZ(Math.PI / 2); geo.scale(1, 1, 0.45); geo.translate(px, py, z0);
-    g.add(ctx.malla(ctx.doblar(geo, k), tinta));
+    geo.rotateZ(Math.PI / 2); geo.translate(px, py, 0); relieve(geo);
   };
-  for (const Ln of M.lineas) pildora(Ln.ancho, Ln.grueso ? M.total.grueso : M.linea, Ln.x || 0, Ln.y);
-  const P = M.puntos, paso = P.ancho / (P.n - 1);
+  for (const it of M.items) {
+    pildora(it.detalle, M.linea, izq + it.detalle / 2, it.y);
+    pildora(it.precio, M.linea, der - it.precio / 2, it.y);
+  }
+  const P = M.puntos, paso = A / (P.n - 1);
   for (let i = 0; i < P.n; i++) {
-    const d = new THREE.SphereGeometry(M.linea * 0.55, 12, 8);
-    d.scale(1, 1, 0.45); d.translate(-P.ancho / 2 + i * paso, P.y, z0);
-    g.add(ctx.malla(ctx.doblar(d, k), tinta));
+    const d = new THREE.SphereGeometry(M.linea * 0.5, 12, 8);
+    d.translate(izq + i * paso, P.y, 0); relieve(d);
   }
   const T = M.total;
-  pildora(T.etiqueta, M.linea, -P.ancho / 2 + T.etiqueta / 2, T.y);
-  pildora(T.monto, T.grueso, P.ancho / 2 - T.monto / 2, T.y);
+  pildora(T.etiqueta, M.linea, izq + T.etiqueta / 2, T.y);
+  pildora(T.monto, T.grueso, der - T.monto / 2, T.y);
+  pesos(THREE, T.signo, T.trazo, der - T.monto - T.aire - T.signo * 0.2 - T.trazo / 2, T.y).forEach(relieve);
 
   ctx.cara(g, { ...M.cara, z: z0 });
   const { alto, ...patas } = M.patas;
   ctx.patas(g, { ...patas, y: -h / 2 + alto, z: -k * patas.sep ** 2 });
   return g;
+}
+
+/* Contorno cerrado desde puntos [x, y, radio]: cada esquina con radio > 0 se redondea con una curva. */
+function poligonoRedondo(THREE, pts) {
+  const s = new THREE.Shape(), n = pts.length, V = (a, b) => new THREE.Vector2(a, b);
+  const esq = pts.map(([px, py, r], i) => {
+    const p = V(px, py), a = V(...pts[(i - 1 + n) % n]), b = V(...pts[(i + 1) % n]);
+    if (!r) return { p };
+    const da = a.clone().sub(p), db = b.clone().sub(p);
+    const t = Math.min(r, da.length() / 2, db.length() / 2);
+    return { p, ent: p.clone().add(da.setLength(t)), sal: p.clone().add(db.setLength(t)) };
+  });
+  esq.forEach((e, i) => {
+    const ini = e.ent || e.p;
+    i ? s.lineTo(ini.x, ini.y) : s.moveTo(ini.x, ini.y);
+    if (e.ent) s.quadraticCurveTo(e.p.x, e.p.y, e.sal.x, e.sal.y);
+  });
+  s.closePath();
+  return s;
+}
+
+/* Signo «$» de alto `alto` centrado en (cx, cy), en el plano z = 0: una S de tubo con puntas redondas
+   y una barra vertical que la cruza. Devuelve geometrías sueltas (sin material). */
+function pesos(THREE, alto, trazo, cx, cy) {
+  const rx = alto * 0.2, ry = alto * 0.25 - trazo * 0.25, P = [];
+  const arco = (oy, a0, a1) => {
+    for (let i = 0; i <= 16; i++) {
+      const t = a0 + (a1 - a0) * i / 16;
+      P.push(new THREE.Vector3(cx + rx * Math.cos(t), cy + oy + ry * Math.sin(t), 0));
+    }
+  };
+  const g = Math.PI / 180;
+  arco(ry, 25 * g, 270 * g);        // panza de arriba: de la punta derecha, por la izquierda, al centro
+  P.pop();
+  arco(-ry, 90 * g, -155 * g);      // panza de abajo: del centro, por la derecha, a la punta izquierda
+  const geos = [new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P), 64, trazo / 2, 10, false)];
+  for (const q of [P[0], P[P.length - 1]]) {
+    const b = new THREE.SphereGeometry(trazo / 2, 12, 8); b.translate(q.x, q.y, 0); geos.push(b);
+  }
+  const barra = new THREE.CapsuleGeometry(trazo * 0.42, alto * 1.05, 6, 10, 4);
+  barra.translate(cx, cy, 0); geos.push(barra);
+  return geos;
 }
 
 /* La extrusión deja caras largas sin vértices intermedios y doblar() no puede curvarlas:
