@@ -17,6 +17,7 @@ dentro del JSON y el DXF como descarga. Los datos se leen de NEXTBRICK_CAD_DATA 
     GET  /dxf?vit=&lote=&regimen=   descarga del DXF
     GET  /casos                     casos reales calculados a mano contra el motor
     GET  /demo                      galería HTML de todas las VIT × lotes (pide los planos a esta API)
+    GET  /recorrido                 recorrido guiado y animado (HTML autocontenido, ?paso=N)
 
 Este módulo no importa `mcp` ni escribe a disco; el DXF, los SVG y la galería se importan al usarse.
 """
@@ -183,3 +184,19 @@ def get_demo(request: Request) -> HTMLResponse:
     if clave not in _DEMO:
         _DEMO[clave] = _llamar(generar_demo, datos, modo="api", base_api=base)
     return HTMLResponse(_DEMO[clave])
+
+
+_RECORRIDO: dict[tuple[str, str], str] = {}
+
+
+@router.get("/recorrido", response_class=HTMLResponse)
+def get_recorrido(request: Request) -> HTMLResponse:
+    """Recorrido guiado: una página autocontenida que anima, paso a paso, resultados reales del motor."""
+    from .recorrido import generar_recorrido
+
+    base = request.url.path.rsplit("/recorrido", 1)[0] or ""
+    datos = cargar_datos()
+    clave = (str(datos.raiz), base)
+    if clave not in _RECORRIDO:
+        _RECORRIDO[clave] = _llamar(generar_recorrido, datos, modo="api", base_api=base)
+    return HTMLResponse(_RECORRIDO[clave])

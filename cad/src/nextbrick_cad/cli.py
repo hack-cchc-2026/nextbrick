@@ -7,6 +7,7 @@
     nextbrick-cad sugerir --vit ID --lote ID [--regimen ...] [-n 5] [--json]
     nextbrick-cad casos [--archivo casos.json] [--json]       (sale con 1 si algún caso difiere)
     nextbrick-cad demo [--salida cad/demo/salida]             (galería HTML autocontenida)
+    nextbrick-cad recorrido [--salida cad/demo/salida]        (recorrido guiado y animado, para presentar)
     nextbrick-cad ejemplos [--salida cad/ejemplos]            (respuestas reales de la API + LEEME.md)
     nextbrick-cad listar
 """
@@ -153,6 +154,17 @@ def cmd_demo(datos: Datos, a: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_recorrido(datos: Datos, a: argparse.Namespace) -> int:
+    from .recorrido import generar_recorrido
+
+    salida = Path(a.salida) if a.salida else _junto_a_datos(datos, "demo", "salida")
+    html = generar_recorrido(datos, salida)
+    ruta = (salida / "recorrido.html").resolve()
+    print(f"Recorrido: {ruta} ({len(html.encode('utf-8')) / 1e6:.1f} MB)")
+    print("Ábralo en el navegador (no necesita internet ni servidor). Siguiente: → o espacio · Anterior: ← · R: desde el inicio.")
+    return 0
+
+
 def cmd_ejemplos(datos: Datos, a: argparse.Namespace) -> int:
     from .ejemplos import generar_ejemplos
 
@@ -257,6 +269,10 @@ def _parser() -> argparse.ArgumentParser:
     sp = sub.add_parser("demo", help="galería HTML autocontenida de todas las VIT × lotes")
     sp.add_argument("--salida", help="carpeta (por omisión cad/demo/salida)")
     sp.set_defaults(fn=cmd_demo)
+
+    sp = sub.add_parser("recorrido", help="recorrido guiado y animado (HTML autocontenido) para presentar el motor")
+    sp.add_argument("--salida", help="carpeta (por omisión cad/demo/salida)")
+    sp.set_defaults(fn=cmd_recorrido)
 
     sp = sub.add_parser("ejemplos", help="respuestas reales de cada endpoint de la API y LEEME.md")
     sp.add_argument("--salida", help="carpeta (por omisión cad/ejemplos)")
