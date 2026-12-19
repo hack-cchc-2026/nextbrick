@@ -225,7 +225,10 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         e503="Ingesta no configurada (falta INGESTA_SECRETO) o no se pudo procesar."),
     "GET /ingesta/bandeja": _r(
         "ingesta", "Ver la bandeja de correos recibidos",
-        "Correos recibidos con su estado (procesado, sin_licitacion, error...) y motivo."),
+        "Correos recibidos con su estado (procesado, sin_licitacion, error...) y motivo. Es "
+        "pública, así que el `remitente` va enmascarado (`v***@dominio.cl`), el `asunto` "
+        "recortado a 80 caracteres y cada adjunto trae solo `{nombre, tipo, estado}`; nunca "
+        "el cuerpo ni el contenido. Para asignar se usa el `id` del correo."),
     "POST /ingesta/bandeja/{correo_id}/asignar": _r(
         "ingesta", "Asignar un correo a una licitación y oferente",
         "Cuerpo `{licitacion_id, oferente, autor?}`: la persona rutea un correo "
@@ -380,7 +383,8 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "novedades", "Novedades de una licitación",
         "`?desde=ISO` opcional (sin zona = UTC). Lo que pasó después de `desde`, de la más "
         "antigua a la más nueva: `licitacion_creada`, `cotizacion_recibida` (web o correo), "
-        "`corrida_agente` (resumen y hallazgos nuevos), `consulta_enviada`, "
+        "`corrida_agente` (resumen y hallazgos nuevos; las corridas sin hallazgos nuevos no "
+        "salen), `consulta_enviada`, "
         "`consulta_respondida`, `adjudicacion`, `cierre`. Cada item `{fecha, licitacion_id, "
         "tipo, titulo, detalle, enlace: {hallazgo_id?|corrida_id?}}`. Devuelve también "
         "`no_vistas` y `hasta` (guárdalo como próximo `desde`). Se deriva de lo guardado.",

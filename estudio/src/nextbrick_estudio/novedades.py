@@ -2,13 +2,15 @@
 
 No hay tabla propia: todo se deriva de lo que ya se guarda.
 
-- `licitacion_creada`: la licitación creada o copiada (`estudio_licitaciones_creadas`).
+- `licitacion_creada`: la licitación creada o copiada (`estudio_licitaciones_creadas`); la copia
+  nombra a la original por su nombre (o por su id si ya no existe).
 - `cotizacion_recibida`: cotizaciones cargadas desde la web o por correo
   (`estudio_cotizaciones_subidas`, con la hora de llegada); los hallazgos nuevos y si llegó por
   correo salen del evento `subir_cotizacion` / `ingesta_correo` / `asignar_correo` de la
   auditoría.
 - `corrida_agente`: corridas del agente (`estudio_corridas`) con su resumen y cuántos
-  hallazgos no había visto en corridas anteriores.
+  hallazgos no había visto en corridas anteriores. Las que no encontraron nada nuevo no se
+  muestran (meten ruido).
 - `consulta_enviada` / `consulta_respondida`: ciclo de la consulta al oferente.
 - `adjudicacion`: eventos `adjudicar` de la auditoría.
 - `cierre`: eventos `cerrar_contrato` de la auditoría (paso 11).
@@ -25,7 +27,7 @@ from typing import Any
 
 from nextbrick_estudio import respuesta_oferente
 from nextbrick_estudio.modelos import Cotizacion
-from nextbrick_estudio.servicio import Servicio
+from nextbrick_estudio.servicio import NoEncontrado, Servicio
 from nextbrick_estudio.subida import partidas_leidas
 
 logger = logging.getLogger("nextbrick.estudio.novedades")
@@ -79,14 +81,26 @@ def _leer(nombre: str, leer: Callable[[], Iterable[Any]]) -> list[Any]:
 
 # --- cada fuente ---------------------------------------------------------------------------
 
+def _nombre_original(servicio: Servicio, licitacion_id: str) -> str:
+    """El nombre de la licitación original de una copia; su id si ya no existe."""
+    try:
+        return servicio.resultado_base(licitacion_id).licitacion.nombre or licitacion_id
+    except NoEncontrado:
+        return licitacion_id
+    except Exception:
+        logger.warning("No se pudo leer el nombre de %s para las novedades", licitacion_id,
+                       exc_info=True)
+        return licitacion_id
+
+
 def _creada(servicio: Servicio, licitacion_id: str) -> list[Json]:
     if servicio.es_demo(licitacion_id):
         return []
     datos = _leer("la licitación creada",
                   lambda: [d for d in [servicio.repo.licitacion_creada(licitacion_id)] if d])
     return [_item(licitacion_id, d["creada_en"], "licitacion_creada",
-                  f"Licitación copiada de {d['copiada_de']}" if d.get("copiada_de")
-                  else "Licitación creada",
+                  f"Licitación copiada de {_nombre_original(servicio, d['copiada_de'])}"
+                  if d.get("copiada_de") else "Licitación creada",
                   f"{d['licitacion']['nombre']}: "
                   f"{_plural(len(d['itemizado']), 'partida', 'partidas')} en el itemizado.")
             for d in datos]
@@ -147,9 +161,10 @@ def _corridas(servicio: Servicio, licitacion_id: str) -> list[Json]:
         vistos = _ids_vistos(corrida)
         nuevos = len(vistos - previos)
         previos = previos | vistos
+        if not nuevos:  # sin hallazgos nuevos: ruido
+            continue
         titulo = ("El agente revisó la licitación: encontró "
-                  f"{_plural(nuevos, 'hallazgo nuevo', 'hallazgos nuevos')}" if nuevos
-                  else "El agente revisó la licitación: nada nuevo")
+                  f"{_plural(nuevos, 'hallazgo nuevo', 'hallazgos nuevos')}")
         items.append(_item(licitacion_id, corrida["creada_en"], "corrida_agente", titulo,
                            corrida.get("resumen") or "",
                            {"corrida_id": corrida["corrida_id"]}))
