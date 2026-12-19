@@ -1,0 +1,277 @@
+"""Herramientas del agente: envoltorios finos sobre lo que el motor ya calcula.
+
+Ninguna reimplementa lógica: leen el `Resultado` de los pasos 01–05, el ranking del paso 06,
+los históricos y el borrador de consulta. Cada una devuelve un JSON chico, con cifras y fuentes.
+No existe herramienta para confirmar, descartar ni adjudicar: eso lo hace la persona.
+Cada herramienta pide además `motivo` (una frase): es el «pensamiento corto» de la bitácora.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from typing import Any
+
+from nextbrick_estudio import precios_publicos
+from nextbrick_estudio.consultas import RedactorLLM, SinConsulta
+from nextbrick_estudio.historicos import precio_uf
+from nextbrick_estudio.servicio import NoEncontrado, Servicio
+
+Json = dict[str, Any]
+
+PERSONAJE_DE_TIPO = {
+    "codigo_dudoso": "uni", "cantidad_baja": "compi", "cantidad_alta": "compi",
+    "omision": "compi", "global_sin_desglose": "compi", "precio_fuera_de_rango": "billi",
+    "ficha_proveedor": "archi",
+}
+PERSONAJE_FIJO = {
+    "listar_cotizaciones": "uni", "leer_cotizacion": "uni", "comparar_con_oferentes": "compi",
+    "precio_historico": "billi", "ficha_proveedor": "archi", "ranking": "dell", "terminar": "dell",
+}
+PROHIBIDAS = ("confirmar", "descartar", "adjudicar", "decidir", "aprobar", "enviar")
+MAX_FUENTES = 3
+
+
+class ErrorHerramienta(ValueError):
+    """Argumentos inválidos o dato inexistente: se le devuelve al modelo como `error`."""
+
+
+def _texto(nombre: str, descripcion: str) -> Json:
+    return {"type": "string", "description": descripcion}
+
+
+def _spec(nombre: str, descripcion: str, props: dict[str, Json]) -> Json:
+    """Esquema neutro (JSON Schema estricto: todo requerido, sin propiedades extra)."""
+    props = {"motivo": _texto("motivo", "En una frase corta: por qué usas esta herramienta ahora"),
+             **props}
+    return {"name": nombre, "description": descripcion, "parameters": {
+        "type": "object", "properties": props, "required": list(props),
+        "additionalProperties": False}}
+
+
+LIC = {"licitacion_id": _texto("licitacion_id", "Id de la licitación")}
+OF = {"oferente": _texto("oferente", "Nombre del oferente tal como lo entrega listar_cotizaciones")}
+HID = {"hallazgo_id": _texto("hallazgo_id", "Id exacto del hallazgo")}
+
+ESPECIFICACIONES: tuple[Json, ...] = (
+    _spec("listar_cotizaciones", "Oferentes que cotizaron, con su neto ofertado y archivo.", LIC),
+    _spec("leer_cotizacion", "Resumen de la cotización de un oferente: n.º de líneas, totales, "
+          "si cuadra con su total declarado y líneas dudosas (paso 03).", {**LIC, **OF}),
+    _spec("comparar_con_oferentes", "Alertas del paso 04 (cantidades, omisiones, globales, "
+          "precios) de ese oferente contra los demás.", {**LIC, **OF}),
+    _spec("precio_historico", "Mediana en UF de lo que la empresa ya pagó por un código NB en "
+          "una región, y la referencia pública MINVU/SERVIU si existe.",
+          {"codigo": _texto("codigo", "Código NB, p. ej. NB-RSE-ACE-100"),
+           "region": _texto("region", "Región en dos dígitos, p. ej. 05")}),
+    _spec("ficha_proveedor", "Ficha del oferente (paso 05): PPC, contratos anteriores con "
+          "aumentos y atrasos, certificados.", {**LIC, **OF}),
+    _spec("redactar_consulta", "Borrador de consulta al oferente por un hallazgo. No se envía: "
+          "lo revisa la persona.", {**LIC, **HID}),
+    _spec("preguntar_a_la_persona", "Deja una pregunta pendiente para la persona sobre un "
+          "hallazgo. No bloquea: sigue trabajando.",
+          {**LIC, **HID, "pregunta": _texto("pregunta", "La pregunta, breve y concreta")}),
+    _spec("ranking", "Ranking del paso 06 con el preset del mandante (precio ajustado y "
+          "puntaje).", {**LIC, "preset": {"type": "string", "enum": [
+              "precio", "equilibrado", "cumplimiento"], "description": "Preset de pesos"}}),
+    _spec("terminar", "Cierra la revisión con un resumen y una recomendación para la persona "
+          "(nunca una adjudicación).",
+          {"resumen": _texto("resumen", "Qué revisaste y qué encontraste, con cifras citadas"),
+           "recomendacion": _texto("recomendacion", "Qué debería mirar o decidir la persona")}),
+)
+NOMBRES = tuple(e["name"] for e in ESPECIFICACIONES)
+
+
+def _fuente(h: Json) -> Json:
+    f = h.get("fuente") or {}
+    return {"archivo": f.get("archivo"), "fila": f.get("fila")}
+
+
+@dataclass
+class Herramientas:
+    """Una caja de herramientas por corrida. `preguntas` junta lo que queda para la persona."""
+
+    servicio: Servicio
+    redactor: RedactorLLM | None = None
+    preguntas: list[Json] = field(default_factory=list)
+    llamadas_redactor: int = 0
+
+    def ejecutar(self, nombre: str, argumentos: Json) -> Json:
+        """Corre la herramienta. Errores de datos vuelven como {"error": ...}; nunca lanza."""
+        funcion: Callable[..., Json] | None = getattr(self, f"_h_{nombre}", None)
+        if nombre not in NOMBRES or funcion is None:
+            return {"error": f"No existe la herramienta {nombre}"}
+        args = {k: v for k, v in argumentos.items() if k != "motivo"}
+        try:
+            return funcion(**args)
+        except (ErrorHerramienta, NoEncontrado, SinConsulta, TypeError, KeyError) as e:
+            return {"error": str(e).strip("'") or type(e).__name__}
+
+    def personaje(self, nombre: str, argumentos: Json) -> str:
+        if nombre in PERSONAJE_FIJO:
+            return PERSONAJE_FIJO[nombre]
+        h = self._hallazgo_o_none(argumentos.get("licitacion_id"), argumentos.get("hallazgo_id"))
+        return PERSONAJE_DE_TIPO.get(h["tipo"], "dell") if h else "dell"
+
+    # --- apoyo ---------------------------------------------------------------
+
+    def _hallazgos(self, licitacion_id: str) -> list[Json]:
+        return self.servicio.hallazgos(licitacion_id)
+
+    def _hallazgo_o_none(self, licitacion_id: Any, hallazgo_id: Any) -> Json | None:
+        try:
+            return next((h for h in self._hallazgos(str(licitacion_id))
+                         if h["id"] == hallazgo_id), None)
+        except NoEncontrado:
+            return None
+
+    def _hallazgo(self, licitacion_id: str, hallazgo_id: str) -> Json:
+        h = self._hallazgo_o_none(licitacion_id, hallazgo_id)
+        if h is None:
+            raise ErrorHerramienta(f"No existe el hallazgo {hallazgo_id} en {licitacion_id}")
+        return h
+
+    def _cotizacion(self, licitacion_id: str, oferente: str) -> Any:
+        r = self.servicio.resultado(licitacion_id)
+        cot = next((c for c in r.cotizaciones
+                    if oferente in (c.oferente, c.recepcion.corto)), None)
+        if cot is None:
+            nombres = ", ".join(c.oferente for c in r.cotizaciones)
+            raise ErrorHerramienta(f"{oferente} no cotizó en {licitacion_id}. Oferentes: {nombres}")
+        return cot
+
+    # --- herramientas -----------------------------------------------------------
+
+    def _h_listar_cotizaciones(self, licitacion_id: str) -> Json:
+        r = self.servicio.resultado(licitacion_id)
+        return {"licitacion": r.licitacion.id, "obra": r.licitacion.obra,
+                "region": r.licitacion.region, "cotizaciones": [
+                    {"oferente": c.oferente, "corto": c.recepcion.corto,
+                     "neto_ofertado_clp": c.neto_ofertado, "archivo": c.recepcion.archivo}
+                    for c in r.cotizaciones]}
+
+    def _h_leer_cotizacion(self, licitacion_id: str, oferente: str) -> Json:
+        cot = self._cotizacion(licitacion_id, oferente)
+        tol = self.servicio.recursos.config.tolerancia_total_pct
+        dec = cot.total_declarado
+        cuadra = None if not dec else abs(cot.neto_ofertado - dec) / dec * 100 <= tol
+        dudosas = [{"hallazgo_id": h["id"], "texto_original": h.get("texto_original"),
+                    "codigo_sugerido": h.get("codigo"), "confianza": h.get("confianza"),
+                    "cantidad": h.get("valor"), "unidad": h.get("unidad"), "fuente": _fuente(h)}
+                   for h in self._hallazgos(licitacion_id)
+                   if h["tipo"] == "codigo_dudoso" and h["oferente"] == cot.oferente]
+        return {"oferente": cot.oferente, "archivo": cot.recepcion.archivo,
+                "n_lineas": len(cot.lineas), "neto_ofertado_clp": cot.neto_ofertado,
+                "total_declarado_clp": dec, "cuadra": cuadra, "tolerancia_pct": tol,
+                "avisos_lectura": list(cot.avisos_lectura), "lineas_dudosas": dudosas}
+
+    def _h_comparar_con_oferentes(self, licitacion_id: str, oferente: str) -> Json:
+        cot = self._cotizacion(licitacion_id, oferente)
+        alertas = [{"hallazgo_id": h["id"], "tipo": h["tipo"], "codigo": h.get("codigo"),
+                    "partida": h.get("partida_nombre"), "valor": h.get("valor"),
+                    "referencia": h.get("referencia"), "delta_pct": h.get("delta_pct"),
+                    "unidad": h.get("unidad"), "diferencia_clp": h.get("diferencia_clp"),
+                    "fuente": _fuente(h), "estado": h["estado"]}
+                   for h in self._hallazgos(licitacion_id)
+                   if h["paso"] == "04" and h["oferente"] == cot.oferente]
+        return {"oferente": cot.oferente, "n_alertas": len(alertas), "alertas": alertas,
+                "fuente": "Paso 04: cantidades contra la mediana de los demás oferentes y "
+                          "precios contra lo ya pagado"}
+
+    def _h_precio_historico(self, codigo: str, region: str) -> Json:
+        recursos = self.servicio.recursos
+        partida = recursos.catalogo.get(codigo)
+        if partida is None:
+            raise ErrorHerramienta(f"El código {codigo} no está en el catálogo NextBrick")
+        region = region.strip().zfill(2)
+        p = precio_uf(codigo, partida.unidad, region, recursos.historicos,
+                      recursos.config.min_registros_historia)
+        pub = precios_publicos.referencia(codigo)
+        return {"codigo": codigo, "partida": partida.nombre, "region": region,
+                "unidad": partida.unidad, "mediana_uf": p.uf_por_unidad,
+                "n_registros": p.n_registros, "historia_insuficiente": p.historia_insuficiente,
+                "fuentes": [f.texto for f in p.fuentes[:MAX_FUENTES]],
+                "referencia_publica": {k: pub[k] for k in (
+                    "mediana_uf", "min_uf", "max_uf", "n", "nota")} if pub else None}
+
+    def _h_ficha_proveedor(self, licitacion_id: str, oferente: str) -> Json:
+        cot = self._cotizacion(licitacion_id, oferente)
+        r = self.servicio.resultado(licitacion_id)
+        f = next(x for x in r.fichas if x.oferente == cot.oferente)
+        hallazgo = next((h["id"] for h in self._hallazgos(licitacion_id)
+                         if h["tipo"] == "ficha_proveedor" and h["oferente"] == cot.oferente), None)
+        return {"oferente": f.oferente, "rut": f.rut, "sin_historia": f.sin_historia,
+                "ficticio": f.ficticio, "ppc": f.ppc, "semanas_registradas": f.semanas_registradas,
+                "contratos": [c.model_dump() for c in f.contratos],
+                "indicadores": [{"clave": i.clave, "puntaje": i.puntaje,
+                                 "explicacion": i.explicacion} for i in f.indicadores],
+                "fuente": f.fuente_contratos.texto if f.fuente_contratos else None,
+                "hallazgo_id": hallazgo}
+
+    def _h_redactar_consulta(self, licitacion_id: str, hallazgo_id: str) -> Json:
+        self._hallazgo(licitacion_id, hallazgo_id)
+        c = self.servicio.consulta(licitacion_id, hallazgo_id, self.redactor)
+        if c.get("generado_por") == "modelo" and not c.get("desde_cache"):
+            self.llamadas_redactor += 1
+        return {"hallazgo_id": hallazgo_id, "asunto": c["asunto"], "cuerpo": c["cuerpo"],
+                "generado_por": c["generado_por"], "enviado": False,
+                "nota": "Borrador: lo revisa y envía la persona"}
+
+    def _h_preguntar_a_la_persona(self, licitacion_id: str, hallazgo_id: str,
+                                  pregunta: str) -> Json:
+        h = self._hallazgo(licitacion_id, hallazgo_id)
+        if not pregunta.strip():
+            raise ErrorHerramienta("La pregunta no puede ir vacía")
+        registro = {"hallazgo_id": hallazgo_id, "pregunta": pregunta.strip()[:500],
+                    "personaje": PERSONAJE_DE_TIPO.get(h["tipo"], "dell"), "estado": "pendiente"}
+        self.preguntas = [*self.preguntas, registro]
+        return {"registrada": True, "estado": "pendiente",
+                "nota": "Queda para la persona; sigue con el resto"}
+
+    def _h_ranking(self, licitacion_id: str, preset: str) -> Json:
+        try:
+            rk = self.servicio.ranking(licitacion_id, preset)
+        except ValueError as e:
+            raise ErrorHerramienta(f"Preset desconocido: {preset}") from e
+        return {"preset": rk["preset"], "pesos": rk["pesos"], "oferentes": [
+            {k: o[k] for k in ("oferente", "posicion", "puntaje", "ofertado", "ajustado",
+                               "posicion_por_precio", "historial")}
+            for o in rk["oferentes"]],
+            "fuente": "Paso 06: precio ajustado por los hallazgos y ficha del proveedor"}
+
+    def _h_terminar(self, resumen: str, recomendacion: str) -> Json:
+        return {"ok": True}
+
+
+def resumir(nombre: str, resultado: Json) -> str:
+    """Una línea legible del resultado, para la bitácora."""
+    if "error" in resultado:
+        return f"Error: {resultado['error']}"
+    r = resultado
+    if nombre == "listar_cotizaciones":
+        return f"{len(r['cotizaciones'])} cotizaciones en {r['licitacion']}"
+    if nombre == "leer_cotizacion":
+        cuadra = {True: "cuadra", False: "no cuadra", None: "sin total declarado"}[r["cuadra"]]
+        neto = f"{r['neto_ofertado_clp']:,.0f}".replace(",", ".")
+        return (f"{r['oferente']}: {r['n_lineas']} líneas, neto ${neto}, {cuadra}, "
+                f"{len(r['lineas_dudosas'])} dudosas")
+    if nombre == "comparar_con_oferentes":
+        tipos = ", ".join(sorted({a["tipo"] for a in r["alertas"]})) or "sin alertas"
+        return f"{r['oferente']}: {r['n_alertas']} alertas ({tipos})"
+    if nombre == "precio_historico":
+        med = r["mediana_uf"]
+        hist = f"mediana {med} UF/{r['unidad']}" if med is not None else "historia insuficiente"
+        pub = " · con referencia pública" if r["referencia_publica"] else ""
+        return f"{r['codigo']} región {r['region']}: {hist} ({r['n_registros']} registros){pub}"
+    if nombre == "ficha_proveedor":
+        con = sum(1 for c in r["contratos"] if c["aumento_pct"] > 0)
+        return (f"{r['oferente']}: PPC {r['ppc']}, {con} de {len(r['contratos'])} contratos "
+                "con aumento de obra")
+    if nombre == "redactar_consulta":
+        return f"Borrador ({r['generado_por']}): {r['asunto']}"
+    if nombre == "preguntar_a_la_persona":
+        return "Pregunta registrada para la persona"
+    if nombre == "ranking":
+        top = r["oferentes"][0] if r["oferentes"] else None
+        return (f"Preset {r['preset']}: lidera {top['oferente']} ({top['puntaje']} pts)"
+                if top else f"Preset {r['preset']}: sin oferentes")
+    return "Revisión cerrada"
