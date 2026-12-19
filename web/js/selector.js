@@ -49,6 +49,9 @@ function ubicar(b, l, caja) {
 
 function abrir(b, caja, o) {
   caja.querySelectorAll('.sel-b[aria-expanded=true]').forEach(otro => { if (otro !== b) cerrar(otro); });
+  /* Una entrada en curso con transform (la de .dice) haría que la lista fija se ubique respecto de ese ancestro: se termina.
+     Con CSS (animation:none mientras está abierta) la entrada volvía a correr al cerrar. */
+  caja.getAnimations?.({ subtree: true }).forEach(a => { if (a.effect?.target?.contains(b)) a.finish(); });
   const l = lista(b);
   l.hidden = false;
   b.setAttribute('aria-expanded', 'true');
