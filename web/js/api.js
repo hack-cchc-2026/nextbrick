@@ -371,14 +371,22 @@
    http://127.0.0.1:8765, y solo existe en el computador que tiene AutoCAD abierto: no pasa por la API y es igual con
    ?mock=1. Si no responde (no está, o el navegador bloquea https → http://127.0.0.1, como Safari), Cady no lo ofrece.
 
-   GET  /autocad/estado  →  {ok, puente, autocad_cargado, ultimo: null | {vit, lote, regimen, veredicto, veredicto_txt, hora},
-                             modo: 'manual'|'teclas', escuchando}
-   POST /autocad/dibujar {vit, lote, regimen}  →  {ok, pendiente_id, modo, instruccion}
+   GET  /autocad/estado  →  {ok, puente, autocad_cargado, ultimo: null | {vit, lote, regimen, veredicto, veredicto_txt, hora,
+                             accion, no_cumple, cambio?}, modo: 'manual'|'teclas'|'un_clic', escuchando,
+                             estado_autocad?: 'cerrado'|'abierto_sin_nextbrick'|'cargado'|'escuchando', …}
+     Un puente sin estado_autocad es de la versión anterior: no tiene /autocad/abrir y se usa /autocad/dibujar.
+   POST /autocad/abrir {vit, lote, regimen}  →  {ok, pendiente_id, estado_autocad, instruccion, un_clic?, paso?, paso_txt?,
+                             accion: 'abierto' (abrió AutoCAD con la lámina ya dibujada) | 'error_al_abrir' (no pudo
+                             abrirlo) | 'pendiente' (AutoCAD lo dibuja con NBRUN o solo, si escucha) | 'un_clic' (el puente
+                             carga NextBrick, lo dibuja y deja AutoCAD escuchando; los pasos van en /pendiente)}
+   POST /autocad/dibujar {vit, lote, regimen}  →  {ok, pendiente_id, modo, instruccion}   (el puente anterior)
      instruccion: lo que hay que hacer en AutoCAD («Escribe NBRUN en AutoCAD»), o que ya lo toma solo (NBESCUCHA)
-   POST /autocad/verificar  →  igual que dibujar, con la casa tal como quedó dibujada (el front no lo usa)
-   GET  /autocad/pendiente/{id}  →  {ok, id, estado: 'pendiente'|'dibujado'|'error', resultado, error}
+   POST /autocad/verificar, /autocad/mover  →  igual que dibujar, con la casa tal como quedó dibujada (el front no los usa)
+   GET  /autocad/pendiente/{id}  →  {ok, id, estado: 'pendiente'|'dibujado'|'error', resultado, error, paso?, paso_txt?}
+     paso (modo un clic): 'abriendo'|'cargando'|'dibujando'|'escuchando'|'dibujado'|'error'|'esperando'
 
-   Errores: {ok: false, error} con 400 (id fuera del catálogo), 403 (origen no permitido), 404 (pedido desconocido). */
+   Errores: {ok: false, error} con 400 (id fuera del catálogo), 403 (origen no permitido), 404 (pedido desconocido: el
+   puente se reinició). */
 
 const params = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();
 export const MOCK = params.get('mock') === '1';
@@ -1054,6 +1062,8 @@ async function puente(metodo, ruta, cuerpo, ms = 3000) {
   return j;
 }
 /* Una pregunta corta: si no contesta en menos de un segundo, se da por que no está. */
-export const autocadEstado = () => puente('GET', '/estado', undefined, 800);
+export const autocadEstado = (ms = 800) => puente('GET', '/estado', undefined, ms);
 export const autocadDibujar = (vit, lote, regimen) => puente('POST', '/dibujar', { vit, lote, regimen });
+/* Con AutoCAD cerrado, el puente escribe la lámina y espera a que macOS abra AutoCAD: puede tardar unos segundos. */
+export const autocadAbrir = (vit, lote, regimen) => puente('POST', '/abrir', { vit, lote, regimen }, 25000);
 export const autocadPendiente = id => puente('GET', `/pendiente/${enc(id)}`);

@@ -122,14 +122,60 @@ function complementos(g) {
 }
 
 /* Abrir en AutoCAD: lo que va pasando con el pedido, en palabras de Cady. p: S.autocad.pedido (null: nada que decir).
+   estado: enviando | esperando (falta NBRUN, o AutoCAD lo toma solo) | pasos (el modo un clic del puente: p.paso) |
+   abierto (el puente abrió AutoCAD con la lámina ya dibujada) | sin_abrir (no pudo abrirlo: p.error, lo que dijo) |
+   dibujado (p.escucha: si AutoCAD quedó atento a lo próximo; null: no se sabe) | tarde | error (p.error).
+   p.movido: lo último que AutoCAD verificó después (NBMUEVE o NBVERIFICA), si el puente lo cuenta.
    La instrucción del puente solo se muestra si hay que escribir un comando: con NBESCUCHA (o teclas) AutoCAD lo toma solo. */
 const SOLO = /NBESCUCHA|Enviado/;
+/* «use "Abrir en AutoCAD"»: el consejo del puente para quien no está en esta escena; aquí ese botón es el que se apretó. */
+const CIRCULAR = /Abrir en AutoCAD/;
 const punto = s => String(s || '').trim().replace(/([^.…!?])$/, '$1.');
+const PASOS = {
+  abriendo: 'Estoy abriendo AutoCAD con la lámina. No escribas en AutoCAD mientras tanto…',
+  cargando: 'Estoy cargando NextBrick en AutoCAD. No escribas en AutoCAD mientras tanto…',
+  dibujando: 'Lo estoy dibujando en AutoCAD…',
+  escuchando: 'Ya está dibujado. Estoy dejando AutoCAD atento a lo próximo que mandes…'
+};
+/* Lo que dice el puente cuando un paso del modo un clic falla, en lo que hay que hacer. El primero que calza. */
+const FALLAS = [
+  [/hace un momento/, 'El intento anterior falló hace un momento. Espera unos segundos y vuelve a intentarlo.'],
+  [/Accesibilidad/, 'Este computador no me deja escribir en AutoCAD. Dale permiso en Ajustes del Sistema → Privacidad y seguridad → Accesibilidad a la app donde corre el programa que me conecta con AutoCAD, y vuelve a intentarlo.'],
+  [/diálogo|aviso abierto/, 'AutoCAD tiene una ventana de aviso abierta y no escribí nada. Ciérrala y vuelve a intentarlo.'],
+  [/no quedó al frente/, 'AutoCAD no quedó al frente y no escribí nada. Déjalo a la vista y vuelve a intentarlo.'],
+  [/confirmó que cargó/, 'No pude cargar NextBrick en AutoCAD. Si apareció un aviso de seguridad, elige «Cargar»; si no, cárgalo tú (APPLOAD → nextbrick.lsp) y vuelve a intentarlo.'],
+  [/no terminó de abrir/, 'AutoCAD no terminó de abrir la lámina. Cuando esté abierto, vuelve a intentarlo.'],
+  [/no terminó de dibujar/, 'AutoCAD no terminó de dibujarlo. Escribe NBRUN en AutoCAD.'],
+  [/no está abierto|ninguna ventana/, 'AutoCAD se cerró antes de terminar. Ábrelo y vuelve a intentarlo.']
+];
+export const fallaUnClic = txt => {
+  const t = String(txt || '');
+  const f = FALLAS.find(([re]) => re.test(t));
+  return f ? f[1] : `No pude terminar en AutoCAD. ${punto(t.replace(/^No se pudo \([^)]*\):\s*/, '')) || 'AutoCAD no lo dibujó.'}`;
+};
+/* Con AutoCAD cerrado, el puente intentó abrirlo y no pudo (no está instalado donde lo busca, o macOS no lo abrió). */
+const sinAbrir = err => /No encontré AutoCAD/.test(String(err || ''))
+  ? 'No encontré AutoCAD en este computador. Ábrelo y vuelve a intentarlo; si igual no lo encuentro, descarga el DXF y ábrelo en AutoCAD.'
+  : 'No pude abrir AutoCAD. Ábrelo y vuelve a intentarlo.';
+const AHORA = { cabe: 'cabe', cabe_con_complementos: 'cabe, con complementos', cabe_sujeto_a_confirmacion: 'cabe, pero hay cosas por confirmar',
+  faltan_datos: 'me faltan datos para saber si cabe', no_cabe: 'no cabe' };
+const movidoTxt = m => {
+  const que = m.accion === 'mover' ? 'Moviste la casa en AutoCAD' : 'Revisé la casa tal como quedó en AutoCAD';
+  const det = m.cambio ? ` Lo que cambió: ${punto(m.cambio)}` : m.no_cumple?.length ? ` No cumple: ${punto(m.no_cumple.join(', '))}` : '';
+  return `${que}: ahora ${AHORA[m.veredicto] || m.veredicto_txt || m.veredicto}.${det}`;
+};
 export function autocadTxt(p) {
   if (!p) return '';
-  if (p.estado === 'dibujado') return 'Ya está dibujado en AutoCAD.';
+  if (p.movido) return movidoTxt(p.movido);
+  if (p.estado === 'dibujado') return p.escucha === true ? 'Ya está dibujado en AutoCAD, y AutoCAD quedó atento: lo próximo que mandes se dibuja solo.'
+    : p.escucha === false ? 'Ya está dibujado en AutoCAD, pero AutoCAD no quedó atento a lo próximo: para eso, escribe NBESCUCHA en AutoCAD.'
+    : 'Ya está dibujado en AutoCAD.';
+  if (p.estado === 'abierto') return 'Abrí AutoCAD con la lámina ya dibujada. Si estaba cerrado, tarda unos segundos en aparecer.';
+  if (p.estado === 'sin_abrir') return sinAbrir(p.error);
+  if (p.estado === 'pasos') return PASOS[p.paso] || 'Enviándolo a AutoCAD…';
   if (p.estado === 'tarde') return 'Esperé dos minutos y AutoCAD no lo tomó.';
   if (p.estado === 'error') return `No lo pude dibujar en AutoCAD. ${punto(p.error)}`;
+  if (p.estado === 'esperando' && p.instruccion && CIRCULAR.test(p.instruccion)) return 'AutoCAD no está abierto. Ábrelo y vuelve a intentarlo.';
   if (p.estado === 'esperando' && p.instruccion && !SOLO.test(p.instruccion)) return punto(p.instruccion);
   return 'Enviándolo a AutoCAD…';
 }
