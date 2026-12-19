@@ -20,7 +20,9 @@ Contrato (estable; ver LEEME.md; lo nuevo es opcional y las claves de antes sigu
                                   en menos de un segundo (y, si un apretón de manos iba a escribirlo, ya no lo escribe)
     GET  /autocad/pendiente/{id}  {ok, id, estado: "pendiente"|"dibujado"|"error", resultado, error,
                                    paso: "esperando"|"abriendo"|"cargando"|"dibujando"|"escuchando"|"dibujado"|"error",
-                                   paso_txt}
+                                   paso_txt, paso_fallido, pasos: [{id, estado}], modo, escuchando}
+                                  pasos: abriendo|cargando|dibujando|escuchando, cada uno hecho|en_curso|error|
+                                  pendiente|omitido; «escuchando» solo en modo un clic (nunca en dibuja y suelta)
     GET  /autocad/abrir?vit=…&lote=…&regimen=…[&posicion=x,y,giro][&escuchar=0|1][&volver=URL]
                                   un enlace: lo dibuja en AutoCAD según su estado (ver abrir.py); contesta una
                                   página (Accept: text/html) o JSON (Accept: application/json o ?formato=json)
@@ -113,7 +115,7 @@ class Servidor(ThreadingHTTPServer):
         # (escritor, sondeo), los tiempos, el reloj y dormir (ver un_clic.UnClic)
         self.saludos: U.UnClic | None = None
         if self.teclas:
-            self.saludos = U.UnClic(puente, autocad_desde=self.autocad_desde, **un_clic_kw)
+            self.saludos = U.UnClic(puente, autocad_desde=self.autocad_desde, escuchar_permitido=un_clic, **un_clic_kw)
         super().__init__(("127.0.0.1", puerto), Manejador)
 
     def autocad_desde(self) -> float | None:
@@ -149,13 +151,14 @@ class Servidor(ThreadingHTTPServer):
         return AB.estado_autocad(self.puente, self.autocad_desde())
 
     def _escuchar(self, cuerpo: dict[str, Any]) -> bool:
-        """`escuchar` del pedido (verdadero o falso); si no viene, el del modo (un clic: sí; teclas: no)."""
+        """`escuchar` del pedido (verdadero o falso); si no viene, el del modo (un clic: sí). Solo el modo un clic deja
+        AutoCAD escuchando: en dibuja y suelta (--teclas) y en manual es siempre falso, pida lo que pida la app."""
         v = cuerpo.pop("escuchar", None)
-        if v is None:
-            return self.un_clic
-        if not isinstance(v, bool):
+        if v is not None and not isinstance(v, bool):
             raise ErrorHttp(400, "escuchar: true o false.")
-        return v
+        if not self.un_clic:
+            return False
+        return True if v is None else v
 
     # ---- lo que contesta
 
@@ -226,11 +229,11 @@ class Servidor(ThreadingHTTPServer):
         if self.saludos is not None and estado != "cerrado":
             s = self.saludos.iniciar(id_, estado=estado, escuchar=escuchar)
             if s.paso == "error":
-                return s.paso_txt, {"paso": s.paso, "paso_txt": s.paso_txt}
+                return s.paso_txt, {"paso": s.paso, "paso_txt": s.paso_txt, "pasos": s.pasos()}
             que = ("lo dibuja en AutoCAD (escribe NBRUN, o carga NextBrick si hace falta)"
                    + (" y deja AutoCAD escuchando" if escuchar else "; después AutoCAD queda libre"))
             return (f"Enviado a AutoCAD ({self.modo_txt()}): el puente {que}. AutoCAD tiene que quedar al frente: no "
-                    "escriba en él mientras tanto.", {"paso": s.paso, "paso_txt": s.paso_txt})
+                    "escriba en él mientras tanto.", {"paso": s.paso, "paso_txt": s.paso_txt, "pasos": s.pasos()})
         if estado == "cargado":
             return INSTRUCCION_MANUAL, {}
         if estado == "abierto_sin_nextbrick":
@@ -339,7 +342,7 @@ class Servidor(ThreadingHTTPServer):
                 r = {"ok": True, "pendiente_id": id_, "modo": self.modo_nombre(), "instruccion": instruccion}
                 if err is None and self.saludos is not None:
                     sal = self.saludos.iniciar(id_, estado=estado, escuchar=escuchar, archivo=ruta)
-                    r.update(paso=sal.paso, paso_txt=sal.paso_txt, un_clic=True)
+                    r.update(paso=sal.paso, paso_txt=sal.paso_txt, pasos=sal.pasos(), un_clic=True)
                     if sal.paso == "error":
                         r["instruccion"] = f"{instruccion}. {sal.paso_txt}"
                     else:
@@ -396,8 +399,22 @@ class Servidor(ThreadingHTTPServer):
             paso = "esperando"
             txt = ("AutoCAD está escuchando: lo dibuja solo en un momento." if est == "escuchando" else
                    AB.que_hacer(est, "manual", accion="pendiente"))
+        # lo mismo, para máquinas: qué paso falló y la lista de pasos con su estado
+        if s is not None:
+            pasos = s.pasos()
+            fallido = s.paso_fallido if paso == "error" else None
+            if estado == "error" and fallido is None:
+                fallido = "dibujando"
+            if estado == "error" and not any(x["estado"] == "error" for x in pasos):
+                pasos = [x if x["id"] != "dibujando" else {**x, "estado": "error"} for x in pasos]
+        else:
+            fallido = "dibujando" if estado == "error" else None
+            pasos = [{"id": "dibujando", "estado": {"dibujado": "hecho", "error": "error"}.get(
+                estado, "en_curso" if paso == "dibujando" else "pendiente")}]
+        escucha = bool(s is not None and s.escuchando) or (estado == "dibujado" and p.escuchando())
         return {"ok": True, "id": id_, "accion": r.get("accion"), "estado": estado,
-                "resultado": r.get("resultado"), "error": r.get("error"), "paso": paso, "paso_txt": txt}
+                "resultado": r.get("resultado"), "error": r.get("error"), "paso": paso, "paso_txt": txt,
+                "paso_fallido": fallido, "pasos": pasos, "modo": self.modo_nombre(), "escuchando": escucha}
 
 
 class Manejador(BaseHTTPRequestHandler):

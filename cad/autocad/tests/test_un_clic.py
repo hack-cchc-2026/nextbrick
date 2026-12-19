@@ -160,17 +160,18 @@ TIEMPOS = U.Tiempos(abrir_s=60, sin_titulo_s=25, anuncio_s=2, carga_s=20, toma_s
 def armar(tmp_path):
     hechos: list = []
 
-    def _armar(*, un_clic=True, en_hilo=False, tiempos=TIEMPOS, **kw):
+    def _armar(*, un_clic=True, teclas=False, en_hilo=False, tiempos=TIEMPOS, **kw):
         registro: list[str] = []
         pu = P.Puente(tmp_path / f"ipc{len(hechos)}", DATOS, registro=registro.append, colores=False)
         pu.preparar()
         reloj = Reloj()
         ac = AutoCADFalso(pu, reloj, **kw)
         extra = {}
-        if un_clic:
+        if un_clic or teclas:
             extra = dict(escritor=ac.escritor, sondeo=ac.sondeo, tiempos=tiempos, reloj=reloj.ahora,
                          dormir=reloj.dormir, en_hilo=en_hilo)
-        s = SL.Servidor(pu, 0, un_clic=un_clic, abridor=ac.abrir, autocad_desde=ac.autocad_desde, **extra)
+        s = SL.Servidor(pu, 0, un_clic=un_clic, teclas=teclas, abridor=ac.abrir, autocad_desde=ac.autocad_desde,
+                        **extra)
         s.ac, s.reloj, s.registro = ac, reloj, registro
         hechos.append(s)
         return s
@@ -583,3 +584,67 @@ def test_soltar_durante_el_apreton_de_manos_no_escribe_nbescucha(armar):
     while s.saludos.activo() and time.time() - t0 < 3:
         time.sleep(0.02)
     assert "NBESCUCHA" not in s.ac.escritos and s.puente.ruta("soltar.txt").exists()
+
+
+# --------------------------------------------------------------------------- dibuja y suelta: nunca NBESCUCHA
+
+
+def _sin_escucha(s, r) -> None:
+    """Ni se escribió NBESCUCHA, ni la app ve un paso «escuchando» (en la respuesta, en /pendiente, en /estado)."""
+    assert U.ESCUCHAR not in s.ac.escritos, s.ac.escritos
+    e = s.pendiente(r["pendiente_id"])
+    for lista in (r.get("pasos") or [], e["pasos"], (s.estado()["un_clic"] or {}).get("pasos") or []):
+        assert "escuchando" not in [x["id"] for x in lista], lista
+    assert e["paso"] != "escuchando" and "escuchando" not in e["paso_txt"] and e["escuchando"] is False
+    assert e["modo"] == "teclas" and "escuchando" not in pasos(s)
+
+
+@pytest.mark.parametrize("escuchar", [None, True])
+@pytest.mark.parametrize("ruta", ["dibujar", "abrir"])
+@pytest.mark.parametrize("como", ["cargado", "abierto_sin_nextbrick", "cerrado"])
+def test_dibuja_y_suelta_nunca_escribe_nbescucha(armar, ruta, como, escuchar):
+    """--dibuja-y-suelta (= --teclas): ni /autocad/abrir ni /autocad/dibujar escriben NBESCUCHA, aunque la app pida
+    escuchar: true, con AutoCAD cargado, abierto sin NextBrick o cerrado; y la lista de pasos no trae «escuchando»."""
+    s = armar(un_clic=False, teclas=True, abierto=como != "cerrado")
+    if como == "cargado":
+        _cargado_al_dia(s)
+    assert s.estado_autocad() == como
+    cuerpo = {"vit": VIT, "lote": "el-quisco-01"} | ({} if escuchar is None else {"escuchar": escuchar})
+    r = s.abrir(cuerpo) if ruta == "abrir" else s.pedir("dibujar", cuerpo)
+    e = s.pendiente(r["pendiente_id"])
+    assert (e["estado"], e["paso"]) == ("dibujado", "dibujado"), e
+    assert e["paso_txt"] == "Ya está dibujado · AutoCAD quedó libre"
+    assert [x["estado"] for x in e["pasos"]] == ["hecho"] * len(e["pasos"]) and e["paso_fallido"] is None
+    _sin_escucha(s, r)
+    assert "escuchando" not in r["instruccion"] and "queda libre" in r["instruccion"]
+
+
+def test_dibuja_y_suelta_si_falla_dice_que_paso(armar):
+    """Sin acuse de la carga: la app sabe qué paso falló (paso_fallido, y pasos con su estado), sin «escuchando»."""
+    s = armar(un_clic=False, teclas=True, carga=False)
+    r = s.pedir("dibujar", {"vit": VIT, "lote": "el-quisco-01", "escuchar": True})
+    e = s.pendiente(r["pendiente_id"])
+    assert (e["paso"], e["paso_fallido"]) == ("error", "cargando")
+    assert e["pasos"] == [{"id": "cargando", "estado": "error"}, {"id": "dibujando", "estado": "omitido"}]
+    _sin_escucha(s, r)
+
+
+def test_un_clic_pasos_con_escucha(armar):
+    """En modo un clic, la lista sí trae «escuchando» (y todo hecho al final)."""
+    s = armar()
+    sin_nextbrick(s)
+    r = s.pedir("dibujar", {"vit": VIT, "lote": "el-quisco-01"})
+    e = s.pendiente(r["pendiente_id"])
+    assert e["pasos"] == [{"id": p, "estado": "hecho"} for p in ("cargando", "dibujando", "escuchando")]
+    assert e["escuchando"] is True and e["modo"] == "un_clic" and e["paso_fallido"] is None
+
+
+def test_nunca_escribe_nbescucha_sin_permiso_aunque_se_lo_pidan(armar):
+    """La última barrera: un UnClic de dibuja y suelta no escribe NBESCUCHA aunque se le pida directo."""
+    s = armar(un_clic=False, teclas=True)
+    sin_nextbrick(s)
+    sal = s.saludos.iniciar("x1", estado="abierto_sin_nextbrick", escuchar=True)
+    assert sal.escuchar is False
+    with pytest.raises(U._Falla):
+        s.saludos._teclear(sal, U.ESCUCHAR, "escuchando", fatal=True)
+    assert U.ESCUCHAR not in s.ac.escritos

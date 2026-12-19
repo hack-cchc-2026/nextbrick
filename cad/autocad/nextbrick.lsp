@@ -1364,7 +1364,7 @@
       (c:NBRUN)))
   (if escuchar
     (princ "\nNextBrick: ahora el puente escribe NBESCUCHA: AutoCAD queda escuchando a la app (Esc para salir).")
-    (princ "\nNextBrick: para que AutoCAD siga atendiendo la app solo, escriba NBESCUCHA."))
+    (princ "\nNextBrick: listo. AutoCAD queda libre: el próximo clic en la app lo vuelve a dibujar."))
   (princ))
 
 (defun-q nb:al-cargar-q () (nb:al-cargar))   ; lo que se agrega a S::STARTUP (una lista: defun-q)

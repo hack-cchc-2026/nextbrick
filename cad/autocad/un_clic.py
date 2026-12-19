@@ -59,6 +59,7 @@ LSP = Path(__file__).resolve().with_name("nextbrick.lsp")
 ESCUCHAR = "NBESCUCHA"
 CORRER = "NBRUN"  # con NextBrick ya cargado (y al día) en el dibujo que se ve: lo más corto que dibuja
 FINALES = ("dibujado", "error")
+ORDEN = ("abriendo", "cargando", "dibujando", "escuchando")  # los pasos con trabajo, en el orden en que pueden ir
 
 PASOS_TXT = {
     "abriendo": "Abriendo AutoCAD…",
@@ -138,13 +139,37 @@ class Saludo:
     error: str | None = None
     escuchando: bool = False
     escritos: list[str] = field(default_factory=list)  # lo que se intentó escribir, en orden
+    recorrido: list[str] = field(default_factory=list)  # los pasos por los que pasó, en orden (sin repetir)
     id_saludo: str | None = None  # el id que va en un-clic.txt (y vuelve en lisp.txt)
     inicio: float = field(default_factory=time.time)  # hora real (para comparar con archivos)
     fin: float | None = None
 
+    def pasos(self) -> list[dict[str, str]]:
+        """Los pasos de este pedido, para la app: [{id, estado}], en orden. estado: «hecho», «en_curso», «error»,
+        «pendiente» (todavía no llega) u «omitido» (no se hizo porque otro falló). «escuchando» aparece solo si el
+        pedido deja AutoCAD escuchando (nunca en dibuja y suelta)."""
+        hechos = [p for p in self.recorrido if p in ORDEN]
+        quedan = [p for p in ORDEN[ORDEN.index(hechos[-1]) + 1 if hechos else 0:]
+                  if p not in hechos and (p != "escuchando" or self.escuchar) and p != "abriendo"
+                  and (p != "cargando" or (hechos and hechos[-1] == "abriendo"))]
+        fallo = self.paso == "error"
+        out = []
+        for p in hechos:
+            if fallo and p == self.paso_fallido:
+                e = "error"
+            elif p == "escuchando" and self.fin is not None and not self.escuchando:
+                e = "error"  # dibujado, pero AutoCAD no quedó escuchando
+            elif p == self.paso and self.fin is None:
+                e = "en_curso"
+            else:
+                e = "hecho"
+            out.append({"id": p, "estado": e})
+        out += [{"id": p, "estado": "omitido" if fallo or self.fin is not None else "pendiente"} for p in quedan]
+        return out
+
     def vista(self) -> dict[str, Any]:
         return {"paso": self.paso, "paso_txt": self.paso_txt, "escuchando": self.escuchando,
-                "paso_fallido": self.paso_fallido, "en_curso": self.fin is None}
+                "paso_fallido": self.paso_fallido, "en_curso": self.fin is None, "pasos": self.pasos()}
 
 
 class UnClic:
@@ -155,7 +180,8 @@ class UnClic:
     def __init__(self, pu: "Puente", *, escritor: Callable[[str], T.Resultado] | None = None,
                  sondeo: Callable[[], T.Sondeo] | None = None, autocad_desde: Callable[[], float | None] | None = None,
                  lsp: Path = LSP, tiempos: Tiempos | None = None, reloj: Callable[[], float] = time.monotonic,
-                 dormir: Callable[[float], None] = time.sleep, en_hilo: bool = True) -> None:
+                 dormir: Callable[[float], None] = time.sleep, en_hilo: bool = True,
+                 escuchar_permitido: bool = True) -> None:
         import abrir as AB
 
         self.pu = pu
@@ -165,6 +191,8 @@ class UnClic:
         self.texto_carga = texto_carga(lsp)
         self.t = tiempos or Tiempos()
         self.reloj, self.dormir, self.en_hilo = reloj, dormir, en_hilo
+        # False en dibuja y suelta (--teclas): NBESCUCHA no se escribe nunca, ni lo pide un pedido
+        self.escuchar_permitido = escuchar_permitido
         self._cerrojo = threading.Lock()
         self.actual: Saludo | None = None
         self.por_id: dict[str, Saludo] = {}
@@ -193,6 +221,7 @@ class UnClic:
     def iniciar(self, id_: str, *, estado: str, escuchar: bool, archivo: Path | None = None) -> Saludo:
         """Empieza un apretón de manos para el pedido `id_`; si ya hay uno en curso, el pedido se suma a él (no se
         vuelve a escribir nada). Si el último falló hace menos de `entre_fallas_s`, no escribe: queda en error."""
+        escuchar = escuchar and self.escuchar_permitido
         with self._cerrojo:
             s = self.actual
             if s is not None and s.fin is None:
@@ -203,6 +232,7 @@ class UnClic:
             s = Saludo(id=id_, estado_inicial=estado, escuchar=escuchar, archivo=archivo, ids={id_})
             s.paso, s.paso_txt = ("abriendo", PASOS_TXT["abriendo"]) if archivo is not None else \
                 ("cargando", PASOS_TXT["cargando"])
+            s.recorrido = [s.paso]
             self.actual = s
             self.por_id[id_] = s
             if len(self.por_id) > 200:
@@ -242,10 +272,14 @@ class UnClic:
         if corto:
             # NextBrick 1.x al día ya está cargado en el dibujo que AutoCAD muestra: NBRUN basta (y no se recarga
             # nada). Si NBRUN no toma el pedido (otro dibujo al frente, o se perdió el AutoLISP), se carga una vez.
+            with self._cerrojo:  # no hay que cargar: «cargando» era solo lo que se veía al empezar
+                s.recorrido = [p for p in s.recorrido if p != "cargando"]
             self._poner(s, "dibujando")
             self._teclear(s, CORRER, "dibujando", fatal=True)
             if not self._esperar(lambda: self._tomado(s), t.toma_s):
                 self.pu.anotar(f"un clic: NBRUN no tomó el pedido en {t.toma_s:g} s en {corto}: cargo NextBrick")
+                with self._cerrojo:
+                    s.recorrido = [p for p in s.recorrido if p != "dibujando"]
                 self._poner(s, "cargando")
                 self._cargar(s)
         elif not self._anunciado_en(s):
@@ -257,7 +291,7 @@ class UnClic:
         if self._esperar(lambda: self._tomado(s), t.toma_s):
             self._poner(s, "dibujando")
             self._esperar_dibujo(s)
-        if s.escuchar:
+        if s.escuchar and self.escuchar_permitido:
             dibujado = self._final(s)
             self._poner(s, "escuchando", PASOS_TXT["escuchando"] if dibujado else
                         "NextBrick está cargado · dejando AutoCAD escuchando a la app…")
@@ -313,6 +347,8 @@ class UnClic:
 
     def _teclear(self, s: Saludo, texto: str, paso: str, *, fatal: bool) -> bool:
         """Escribe `texto` + Enter en AutoCAD (una sola vez: nunca se reintenta). Con AutoCAD cerrado, no escribe."""
+        if texto == ESCUCHAR and not self.escuchar_permitido:  # dibuja y suelta: nunca deja AutoCAD escuchando
+            raise _Falla(paso, "Este puente está en modo dibuja y suelta: no deja AutoCAD escuchando.")
         if self.autocad_desde() is None:
             msg = f"AutoCAD no está abierto: no escribí nada. {A_MANO[paso]}"
             if fatal:
@@ -402,6 +438,8 @@ class UnClic:
             if s.paso != paso:
                 self.pu.anotar(f"un clic: {paso} · pedido {s.id}")
             s.paso, s.paso_txt = paso, txt or PASOS_TXT[paso]
+            if paso in ORDEN and paso not in s.recorrido:
+                s.recorrido.append(paso)
 
     def _fallar(self, s: Saludo, paso: str, mensaje: str) -> None:
         with self._cerrojo:
