@@ -7,7 +7,8 @@
   color-scheme:light;
 }
 *{box-sizing:border-box}
-html,body{height:100%}
+/* La página no se desplaza: solo la escena (main). Sin esto, la rueda sobre el muelle movía todo y lo dejaba a media pantalla. */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{margin:0;font-family:var(--texto);font-size:16px;line-height:1.45;color:var(--tinta);background:var(--bg);transition:background-color .5s ease;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
 h1,h2,p{margin:0}
 h1:focus{outline:none}
@@ -34,7 +35,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--tinta);outlin
 @media (max-width:1100px){.top{flex-wrap:wrap;row-gap:6px}.top>span:last-child{flex:1 1 100%}#prog{margin-right:auto}}
 
 /* escena */
-.escena{container-type:size;display:grid;grid-template-columns:minmax(220px,36%) minmax(0,1fr);gap:24px 48px;align-items:center;padding:8px 28px 20px;overflow-y:auto;max-width:1280px;width:100%;margin:0 auto}
+.escena{position:relative;container-type:size;display:grid;grid-template-columns:minmax(220px,36%) minmax(0,1fr);gap:24px 48px;align-items:center;padding:8px 28px 20px;overflow-y:auto;max-width:1280px;width:100%;margin:0 auto}
 /* El personaje queda fijo y centrado entre la barra de arriba y el muelle, aunque el texto de la derecha sea largo y haga scroll. */
 .lado{display:grid;justify-items:center;align-content:center;gap:10px;text-align:center;position:sticky;top:0;align-self:start;height:calc(100cqh - 28px)}
 /* personaje: .mono es su caja; adentro va el SVG de respaldo o el canvas del 3D */
