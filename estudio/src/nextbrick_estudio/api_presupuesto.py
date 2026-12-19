@@ -21,7 +21,7 @@ from nextbrick_estudio import licitaciones_creadas as creadas
 from nextbrick_estudio.limite import LimitePorIP, ip_de
 from nextbrick_estudio.presupuesto_carga import PresupuestoInvalido
 from nextbrick_estudio.servicio import NoEncontrado, Servicio
-from nextbrick_estudio.subida import ArchivoMuyGrande, SubidaInvalida
+from nextbrick_estudio.subida import ArchivoMuyGrande, SubidaInvalida, validar_contenido
 
 MAX_CARGAS_POR_MINUTO = 5
 MAX_JSON_BYTES = 256 * 1024
@@ -40,7 +40,8 @@ async def _desde_archivo(request: Request, servicio: Servicio, licitacion_id: st
     if not isinstance(archivo, UploadFile):
         raise SubidaInvalida("Falta el archivo del presupuesto (campo «archivo»).")
     nombre = creadas.nombre_itemizado(archivo.filename)
-    contenido = creadas.validar_tamano(await archivo.read(creadas.MAX_BYTES + 1))
+    contenido = validar_contenido(
+        nombre, creadas.validar_tamano(await archivo.read(creadas.MAX_BYTES + 1)))
     autor = formulario.get("autor")
     pus, ignoradas = presupuesto_carga.desde_archivo(
         nombre, contenido, servicio.recursos_demo, servicio.repo.sinonimos_aprendidos(),

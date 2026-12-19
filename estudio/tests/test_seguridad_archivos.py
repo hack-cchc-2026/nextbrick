@@ -209,6 +209,18 @@ def test_itemizado_y_historico_tambien_revisan_el_contenido(cliente: TestClient)
     assert r.status_code == 413
 
 
+def test_presupuesto_y_catalogo_tambien_revisan_el_contenido(cliente: TestClient) -> None:
+    r = cliente.put(f"{BASE}/licitaciones/{LICITACION}/presupuesto",
+                    files={"archivo": ("presupuesto.xlsx", b"no soy excel")})
+    assert r.status_code == 400 and "Excel" in r.json()["detail"]
+    r = cliente.put(f"{BASE}/licitaciones/{LICITACION}/presupuesto",
+                    files={"archivo": ("presupuesto.xlsx", _bomba_zip())})
+    assert r.status_code == 413
+    r = cliente.post(f"{BASE}/catalogo/importar",
+                     files={"archivo": ("catalogo.xlsx", _bomba_zip())})
+    assert r.status_code == 413
+
+
 def test_cotizacion_legitima_sigue_igual(cliente: TestClient) -> None:
     r = _subir(cliente, "cotizacion.csv", EJEMPLO.read_bytes())
     assert r.status_code == 200 and r.json()["partidas_leidas"] == 15
