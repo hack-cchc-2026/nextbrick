@@ -103,10 +103,11 @@ def buscar_zonas(vit_id: str, superficie_m2: float | None = None, frente_m: floa
                           fondo_m=fondo_m, ancho_calle_m=ancho_calle_m, comuna=comuna, incluir_no_cabe=incluir_no_cabe)
 
 
-@mcp.tool(description=f"Dibuja el plano para personas (SVG). vista «planta» (por omisión): planta con norte arriba y la calle abajo, antejardín, distancia a los vecinos, cotas, cortes con rasantes y la lista de chequeos; vista «isometrica»: la vivienda en 3D sobre el lote con el volumen permitido y las rasantes. Lo escribe en `carpeta` y devuelve la ruta. {_REG} (sin «ambos»). {_EMP}.")
+@mcp.tool(description=f"Dibuja el plano para personas (SVG). vista «planta» (por omisión): planta con norte arriba y la calle abajo, antejardín, distancia a los vecinos, cotas, cortes con rasantes y la lista de chequeos; vista «isometrica»: la vivienda en 3D sobre el lote con el volumen permitido y las rasantes. contexto (por omisión true): dibuja de fondo el entorno de OpenStreetMap (calles con nombre, edificios vecinos); es solo visual y no cambia ningún chequeo; en los lotes ficticios la ubicación es ilustrativa y el dibujo lo dice. Lo escribe en `carpeta` y devuelve la ruta. {_REG} (sin «ambos»). {_EMP}.")
 def dibujar_svg(vit_id: str, lote_id: str, regimen: str = "general", emplazamiento: dict[str, float] | None = None,
-                carpeta: str | None = None, vista: str = "planta") -> dict[str, Any]:
-    svg = S.svg_ids(_datos(), vit_id, lote_id, regimen=regimen, emplazamiento=emplazamiento, vista=vista)
+                carpeta: str | None = None, vista: str = "planta", contexto: bool = True) -> dict[str, Any]:
+    svg = S.svg_ids(_datos(), vit_id, lote_id, regimen=regimen, emplazamiento=emplazamiento, vista=vista,
+                    contexto=contexto)
     nombre = S.nombre_archivo(vit_id, lote_id, regimen, "svg")
     if vista != "planta":
         nombre = nombre.removesuffix(".svg") + f"-{vista}.svg"

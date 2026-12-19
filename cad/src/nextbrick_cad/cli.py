@@ -50,9 +50,9 @@ def _resumen(ev: Evaluacion) -> list[str]:
     return out
 
 
-def _escribir_planos(ev: Evaluacion, salida: Path, sufijo: str = "") -> list[Path]:
-    return [S.guardar(dibujar_svg(ev), salida, f"plano{sufijo}.svg"),
-            S.guardar(dibujar_svg(ev, "isometrica"), salida, f"plano-iso{sufijo}.svg"),
+def _escribir_planos(ev: Evaluacion, salida: Path, sufijo: str = "", contexto: bool = True) -> list[Path]:
+    return [S.guardar(dibujar_svg(ev, contexto=contexto), salida, f"plano{sufijo}.svg"),
+            S.guardar(dibujar_svg(ev, "isometrica", contexto=contexto), salida, f"plano-iso{sufijo}.svg"),
             S.guardar(dxf_bytes(ev), salida, f"plano{sufijo}.dxf")]
 
 
@@ -64,10 +64,10 @@ def cmd_verificar(datos: Datos, a: argparse.Namespace) -> int:
     escritos = [S.guardar(_json(S.resultado(ev)), salida, "resultado.json")]
     if isinstance(ev, EvaluacionAmbos):
         for reg in ("general", "art_6_2_9"):
-            escritos += _escribir_planos(getattr(ev, reg), salida, f"-{reg}")
+            escritos += _escribir_planos(getattr(ev, reg), salida, f"-{reg}", a.contexto)
         lineas = _resumen(ev.general) + _resumen(ev.art_6_2_9) + [ev.comparacion]
     else:
-        escritos += _escribir_planos(ev, salida)
+        escritos += _escribir_planos(ev, salida, contexto=a.contexto)
         lineas = _resumen(ev)
     print("\n".join(lineas))
     print("\nArchivos:\n" + "\n".join(f"  {p}" for p in escritos))
@@ -178,6 +178,15 @@ def cmd_listar(datos: Datos, a: argparse.Namespace) -> int:
     return 0
 
 
+def _si_no(v: str) -> bool:
+    v = v.strip().lower()
+    if v in ("true", "si", "sí", "1", "yes"):
+        return True
+    if v in ("false", "no", "0"):
+        return False
+    raise argparse.ArgumentTypeError(f"use true o false, no «{v}»")
+
+
 def _parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="nextbrick-cad", description="VIT en el lote: ¿cabe esta vivienda en este lote?")
     p.add_argument("--datos", help="carpeta de datos (por omisión NEXTBRICK_CAD_DATA o cad/data)")
@@ -197,6 +206,8 @@ def _parser() -> argparse.ArgumentParser:
     sp.add_argument("--rotacion", type=float, default=0.0, help="emplazamiento manual: giro antihorario (grados)")
     sp.add_argument("--modo-distanciamiento", default="por_fachada", choices=["por_fachada", "conservador"])
     sp.add_argument("--incluir-verdes", action="store_true", help="agrega las alternativas más verdes opcionales")
+    sp.add_argument("--contexto", type=_si_no, default=True, metavar="true|false",
+                    help="dibujar de fondo el entorno de OpenStreetMap (por omisión true; solo visual)")
     sp.set_defaults(fn=cmd_verificar)
 
     sp = sub.add_parser("comparar", help="la misma VIT en varios lotes, con semáforo y puntaje")

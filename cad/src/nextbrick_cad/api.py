@@ -50,6 +50,7 @@ class PedidoVerificar(BaseModel):
     incluir_verdes: bool = False
     svg: bool = Field(True, description="incluir el plano SVG regenerado en la respuesta")
     isometrico: bool = Field(True, description="con svg: incluir también la vista 3D en `svg_isometrico`")
+    contexto: bool = Field(True, description="con svg: dibujar el entorno de OpenStreetMap (solo visual)")
 
 
 class PedidoSugerir(BaseModel):
@@ -104,7 +105,7 @@ def post_verificar(p: PedidoVerificar) -> dict[str, Any]:
     """Resultado del motor y, en la misma respuesta, el SVG regenerado (`svg`; con «ambos», uno por régimen)."""
     ev = _llamar(S.evaluar_ids, cargar_datos(), p.vit, p.lote, regimen=p.regimen, emplazamiento=_emp(p.emplazamiento),
                  modo_distanciamiento=p.modo_distanciamiento, incluir_verdes=p.incluir_verdes)
-    return S.resultado(ev, con_svg=p.svg, isometrico=p.isometrico)
+    return S.resultado(ev, con_svg=p.svg, isometrico=p.isometrico, contexto=p.contexto)
 
 
 @router.post("/emplazar/sugerir")
@@ -149,9 +150,11 @@ def get_svg(
     vit: str, lote: str, regimen: str = Query("general", description="general | art_6_2_9"),
     vista: str = Query("planta", description="planta | isometrica"),
     x: float | None = None, y: float | None = None, rotacion_grados: float = 0.0,
+    contexto: bool = Query(True, description="dibujar el entorno de OpenStreetMap (solo visual)"),
 ) -> Response:
     emp = {"x": x, "y": y, "rotacion_grados": rotacion_grados} if x is not None and y is not None else None
-    contenido = _llamar(S.svg_ids, cargar_datos(), vit, lote, regimen=regimen, emplazamiento=emp, vista=vista)
+    contenido = _llamar(S.svg_ids, cargar_datos(), vit, lote, regimen=regimen, emplazamiento=emp, vista=vista,
+                        contexto=contexto)
     return Response(content=contenido, media_type="image/svg+xml")
 
 

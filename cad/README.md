@@ -67,10 +67,33 @@ uv run nextbrick-cad demo --salida /tmp/galeria                                 
 uv run nextbrick-cad ejemplos                     # respuestas reales de cada endpoint en cad/ejemplos/
 ```
 
-`verificar` también escribe `plano-iso.svg` (vista 3D). La posición manual acepta cualquier ángulo
+`verificar` también escribe `plano-iso.svg` (vista 3D). Los planos llevan de fondo el **entorno real** del lote
+(ver «Entorno de OpenStreetMap» más abajo); `--contexto false` los dibuja sin él. La posición manual acepta cualquier ángulo
 (`--rotacion 30`); la automática prueba 0°, 90°, 180° y 270° respecto del frente.
 
 Los datos se leen de `cad/data/` (o de la carpeta en la variable `NEXTBRICK_CAD_DATA`, o `--datos`).
+
+## Entorno de OpenStreetMap bajo cada dibujo
+
+La planta y la vista 3D muestran, de fondo y en tonos suaves, las calles con su nombre, los edificios vecinos,
+el agua y las áreas verdes que hay alrededor del lote, sacados de OpenStreetMap como vectores (no como
+imagen): la demo funciona sin internet y el dibujo sigue pareciendo un plano. En la vista 3D los vecinos son
+cajas grises bajas (la altura de OSM, o 1 piso si OSM no la trae, y la leyenda lo dice). Es **solo una
+referencia visual**: ningún chequeo lo usa y el veredicto es idéntico con o sin entorno.
+
+- **Lotes reales** (OSM): el entorno es el de su lugar exacto (el origen del polígono se recuperó ajustando la
+  vía OSM, con error bajo 1 cm).
+- **Lotes ficticios**: no existen, así que se dibujan en una **ubicación ilustrativa**: un lugar real dentro de
+  su zona del plan regulador, con el frente sobre una calle real y sin edificios encima. Todo dibujo con
+  entorno de un lote así dice **«ubicación ilustrativa: lote ficticio»**, y la flecha del norte gira con él.
+- Todo dibujo con entorno lleva «© colaboradores de OpenStreetMap (ODbL)».
+- `lo-barnechea-03` no tiene entorno: su zona no toca ninguna calle mapeada en OSM.
+
+Se apaga con `contexto=false`: `--contexto false` en la CLI, `"contexto": false` en `POST /verificar`,
+`&contexto=false` en `GET /svg` y `contexto: false` en la herramienta MCP `dibujar_svg`. Los datos están en
+`data/contexto/` (forma en `ESQUEMAS.md`); para volver a bajarlos (una consulta a Overpass por lote, con
+caché): `uv run python scripts/descargar_contexto.py`. Para el DXF, `Datos.contexto_de(lote_id)` entrega las
+mismas geometrías en metros del lote.
 
 ## Usarlo desde Claude Code (MCP)
 
@@ -127,11 +150,11 @@ nada a disco.
 |---|---|
 | `GET /vit` | VIT disponibles |
 | `GET /lotes`, `GET /lotes/{id}` | lotes; un lote con su zona y su `historia` |
-| `POST /verificar` | `{vit, lote, emplazamiento?, regimen?, modo_distanciamiento?, incluir_verdes?, isometrico?}` → el resultado del motor **y los SVG regenerados en `svg` (planta) y `svg_isometrico` (3D)**, en la misma respuesta (con `ambos`, dentro de `general` y `art_6_2_9`) |
+| `POST /verificar` | `{vit, lote, emplazamiento?, regimen?, modo_distanciamiento?, incluir_verdes?, isometrico?, contexto?}` → el resultado del motor **y los SVG regenerados en `svg` (planta) y `svg_isometrico` (3D)**, en la misma respuesta (con `ambos`, dentro de `general` y `art_6_2_9`) |
 | `POST /emplazar/sugerir` | `{vit, lote, regimen?, n?}` → hasta `n` (1–20) posiciones donde cabe, ordenadas, cada una con su `emplazamiento` listo para `POST /verificar` |
 | `POST /comparar` | `{vit, lotes?, regimen?, pesos?}` → filas ordenadas (con `titular` y `tambien`) |
 | `GET /zonas/buscar` | `?vit=&superficie_m2=` (o `frente_m` y `fondo_m`) `&ancho_calle_m=&comuna=&regimen=` |
-| `GET /svg` | `?vit=&lote=&regimen=&vista=planta\|isometrica` (y opcional `x`, `y`, `rotacion_grados`) → el SVG solo, `image/svg+xml`, para un `<img>` |
+| `GET /svg` | `?vit=&lote=&regimen=&vista=planta\|isometrica` (y opcional `x`, `y`, `rotacion_grados`, `contexto=false`) → el SVG solo, `image/svg+xml`, para un `<img>` |
 | `GET /dxf` | `?vit=&lote=&regimen=` (y opcional `x`, `y`, `rotacion_grados`) → descarga del DXF |
 | `GET /casos` | el motor contra los casos calculados a mano (404 si no hay archivo de casos) |
 | `GET /demo` | la galería HTML; pide el detalle de cada casilla a esta misma API |

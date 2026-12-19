@@ -101,6 +101,7 @@ class Escena:
     dudas: list[tuple[str, BaseGeometry]] = field(default_factory=list)  # zonas de chequeos «por confirmar»
     titular: str = ""  # el veredicto en una línea, con complementos y datos faltantes
     calles_extra: list[Polygon] = field(default_factory=list)  # lote esquina: las otras calles
+    contexto: Any = None  # entorno OSM (`contexto.Contexto`, metros del lote) o None: solo dibujo, fondo suave
 
 
 def _cota_retiro(e, r: RequisitoArista) -> Cota | None:
@@ -221,7 +222,17 @@ def _corte(ev: Evaluacion, eje: str) -> Corte | None:
                  fallas, not fallas, dudas, False)
 
 
-def construir(ev: Evaluacion) -> Escena:
+def contexto_para(ev: Evaluacion, contexto: Any = True) -> Any:
+    """El entorno a dibujar: `True` → el que trae la evaluación (`ev.contexto`); `False`/None → ninguno;
+    un `Contexto` → ese."""
+    if contexto is True:
+        return getattr(ev, "contexto", None)
+    return contexto or None
+
+
+def construir(ev: Evaluacion, contexto: Any = True) -> Escena:
+    """Escena de un régimen. `contexto` (opcional, por omisión el de la evaluación) agrega el entorno OSM
+    como fondo; no cambia ninguna geometría ni chequeo de la escena."""
     if not isinstance(ev, Evaluacion):
         raise TypeError("construir() dibuja un solo régimen: pasa ev.general o ev.art_6_2_9, no la evaluación «ambos».")
     v = ev.verificacion
@@ -283,4 +294,5 @@ def construir(ev: Evaluacion) -> Escena:
         resultado=ev.a_dict(), regimen=v.regimen, regimen_txt=REGIMEN_TXT.get(v.regimen, v.regimen),
         adosamientos=[g for _, g in e.adosamientos()], condiciones=condiciones, dudas=dudas,
         titular=v.titular, calles_extra=[c for c in calles_extra if not c.is_empty],
+        contexto=contexto_para(ev, contexto),
     )

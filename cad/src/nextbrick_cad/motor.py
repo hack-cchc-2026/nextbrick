@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from .complementar import complementar
-from .datos import Datos
+from .datos import Datos, ErrorDatos
 from .emplazar import Emplazamiento, Posicion, emplazar
 from .modelos import Lote, Normativa, Vit, Zona
 from .verificar import Verificacion, frase_comparacion, verificar
@@ -18,6 +18,7 @@ class Evaluacion:
     complementos: dict[str, Any]
     definiciones: dict[str, str]
     normativa: Normativa | None = None  # para los dibujos (p. ej. el tope de altura del art. 6.2.9 en la vista 3D)
+    contexto: Any = None  # entorno OSM del lote (`contexto.Contexto`), solo para los dibujos; no entra en `a_dict`
 
     @property
     def veredicto(self) -> str:
@@ -91,7 +92,20 @@ def evaluar_objetos(
                                  modo_distanciamiento=modo_distanciamiento)
     ver = verificar(vit, lote, zona, nv, emplazamiento, regimen=regimen, modo_distanciamiento=modo_distanciamiento)
     comp = complementar(ver, datos.fichas(), datos.handoff(), incluir_verdes=incluir_verdes)  # type: ignore[arg-type]
-    return Evaluacion(ver, comp, nv.definiciones, nv)  # type: ignore[arg-type]
+    return Evaluacion(ver, comp, nv.definiciones, nv, _contexto(datos, lote))  # type: ignore[arg-type]
+
+
+def _contexto(datos: Datos, lote: Lote) -> Any:
+    """El entorno OSM del lote para los dibujos. Si su archivo está roto, se avisa y se dibuja sin él:
+    el contexto nunca cambia ni tumba un veredicto."""
+    cargar = getattr(datos, "contexto_de", None)
+    if cargar is None:
+        return None
+    try:
+        return cargar(lote.id)
+    except ErrorDatos as e:
+        datos.avisos.append(f"Contexto del lote {lote.id} ilegible; se dibuja sin entorno ({e}).")
+        return None
 
 
 def evaluar(
