@@ -1,7 +1,8 @@
 """NBDEMO y NBESCUCHA en AutoCAD de verdad (AcCoreConsole, sin ventana), comparados con el motor.
 
-- NBDEMO: el guion recorre las 9 escenas con Enter (y en «Hazlo tú» mueve la casa 3 m); cada escena queda
-  guardada en un DXF (nb:*demo-dxf*) y se lee con ezdxf: veredicto, franja, miniaturas.
+- NBDEMO: el guion recorre las 9 escenas con Enter (y en «Hazlo tú» mueve la casa 3 m con NBMUEVE: I, Enter,
+  Enter, y A para seguir); S sale de la demo desde cualquier escena, también desde «Hazlo tú»; cada escena (y cada paso de «Hazlo tú») queda guardada en un DXF (nb:*demo-dxf*) y se lee con
+  ezdxf: veredicto, franja, miniaturas.
 - NBESCUCHA: AutoCAD escucha mientras este proceso hace dos pedidos por HTTP (como la app web) y una
   verificación; los tres se dibujan solos, sin NBRUN.
 
@@ -57,13 +58,14 @@ def guiada(tmp_path_factory):
     escenas.mkdir(exist_ok=True)
     for f in escenas.glob("*.dxf"):
         f.unlink()
-    enters = [""] * 3 + ["0,0", "-3,0"] + [""] * 7  # 1→2→3→4 · «Hazlo tú»: mover 3 m · 4b→5→…→9→fin
+    enters = [""] * 3 + ["I", "", "", "A"] + [""] * 7  # 1→2→3→4 · «Hazlo tú»: 3 pasos a la izquierda · 4b→5→…→9→fin
     pasos = [
         ("antes", ["NBDIBUJA", VIT, "el-quisco-01", "General"]),
         ("demo", [f"(setq nb:*demo-dxf* {accore.lisp_ruta(escenas)})", "NBDEMO", "", *enters,
                   "(setq nb:*demo-dxf* nil)"]),
         ("salto", ["NBDEMO", "5", "S"]),  # otra vez, directo a la escena 5, y salir
         ("retorno", ["_.UNDO", "_B"]),  # DESHACER Retorno: vuelve a antes de esa última demo
+        ("sale_en_4", ["NBDEMO", "4", "I", "S"]),  # en «Hazlo tú», un paso y S: sale de la demo
     ]
     s = correr_sesion(carpeta, pasos)
     s.escenas = {(n, f): escenas / f"escena-{n}-{f}.dxf" for n, f in FASES}
@@ -104,6 +106,22 @@ def test_cada_escena_con_el_veredicto_del_motor(guiada):
             assert collections.Counter({k: n for k, n in conteo(doc).items() if k[1] != D.CAPA_DEMO}) == esperado(ev)
         _, huella = poligono(doc, "NB-HUELLA")
         assert igual(huella, list(ev.emplazamiento.huella.exterior.coords)), clave
+
+
+def test_hazlo_tu_con_nbmueve(guiada):
+    """«Hazlo tú»: cada paso (I, Enter, Enter) se verifica en el momento y la franja de la escena se queda."""
+    auto = nativo("el-quisco-01", "general").emplazamiento
+    t = guiada.pasos["demo"]
+    assert ("Mover la vivienda (A sigue la demo, S sale): [Izquierda/Derecha/Fondo/Calle/Girar/Paso/Mejor/cLic/"
+            "Avanzar/Salir] <Avanzar>: I") in t
+    for k, veredicto in ((1, "cabe"), (2, "cabe"), (3, "no_cabe")):
+        doc = ezdxf.readfile(guiada.carpeta / "escenas" / f"mover-{k}.dxf")
+        ev = nativo("el-quisco-01", "general", Posicion(auto.origen[0] - k, auto.origen[1], auto.rotacion_grados))
+        assert estado(doc)["veredicto"] == ev.veredicto == veredicto, k
+        _, huella = poligono(doc, "NB-HUELLA")
+        assert igual(huella, list(ev.emplazamiento.huella.exterior.coords)), k
+        assert f"ESCENA 4 DE {TOTAL}" in _textos(doc), k  # la franja de «Hazlo tú» sigue arriba
+    assert "NO CABE · distancia a los vecinos: a 3,21 m; mín. 4 m" in t
 
 
 def test_cada_escena_con_su_franja_sobre_la_lamina(guiada):
@@ -161,6 +179,27 @@ def test_nbdemo_salta_a_una_escena_y_sale(guiada):
     assert f"[5/{TOTAL}]" in t and f"[6/{TOTAL}]" not in t and f"[1/{TOTAL}]" not in t
     doc = guiada.doc("salto")
     assert not _en_demo(doc) and estado(doc)["lote"] == "lo-barnechea-02"
+
+
+def test_cada_linea_de_la_demo_dice_como_salir(guiada):
+    t = guiada.pasos["demo"]
+    lineas = [ln for ln in t.splitlines() if re.match(rf"^\[\d+/{TOTAL}\] ", ln)]
+    assert len(lineas) >= TOTAL + 2  # 9 escenas, más la 4 y la 7 en dos tiempos
+    for ln in lineas:
+        assert "S sale" in ln or "Enter (o S) termina" in ln, ln
+    assert sum("un número va a esa escena" in ln for ln in lineas) == 1
+    assert all("(A sigue la demo, S sale)" in ln for ln in t.splitlines() if ln.startswith("Mover la vivienda"))
+
+
+def test_s_en_hazlo_tu_sale_de_la_demo(guiada):
+    t = guiada.pasos["sale_en_4"]
+    assert f"[4/{TOTAL}] Hazlo tú" in t and f"[5/{TOTAL}]" not in t and "Donde la dejó" not in t
+    assert "fin de la demo" in t
+    doc = guiada.doc("sale_en_4")
+    assert not _en_demo(doc)  # la franja se fue
+    auto = nativo("el-quisco-01", "general").emplazamiento
+    ev = nativo("el-quisco-01", "general", Posicion(auto.origen[0] - 1, auto.origen[1], auto.rotacion_grados))
+    assert igual(poligono(doc, "NB-HUELLA")[1], list(ev.emplazamiento.huella.exterior.coords))  # queda donde la dejó
 
 
 def test_deshacer_retorno_vuelve_a_antes_de_la_demo(guiada):
