@@ -413,7 +413,8 @@ function escenaHallazgo(h, nueva) {
   const hecho = h.estado !== 'pendiente';
   const aprendio = h.tipo === 'codigo_dudoso' && h.estado === 'confirmada' && h.sinonimo_aprendido;
   const q = hecho || cerrado ? null : sinDetener('La pregunta del agente', () => preguntaDe(S.corrida, h.id), null);   // la pregunta del agente; contesta la persona con sus botones
-  const preguntar = f.consulta && !enCurso(h)
+  /* Ya decidido, no se ofrece preguntar: la duda quedó resuelta (salvo que la consulta ya esté abierta en pantalla). */
+  const preguntar = f.consulta && !enCurso(h) && (!hecho || S.consulta?.hid === h.id)
     ? `<button data-accion="consulta" aria-controls="consultaP" aria-expanded="${S.consulta?.hid === h.id}">Preguntarle al oferente</button>` : '';
   E.innerHTML = ladoHTML(c) + `<div class="dice">
     <div class="cod">${esc([f.codigo, f.oferente].filter(Boolean).join(' · '))}</div>
@@ -3139,7 +3140,10 @@ E.addEventListener('click', e => {
     case 'elegir-no': S.elegir = null; pintarElegir(); E.querySelector('#acciones [data-d=descartar]')?.focus(); break;
     case 'elegir-reintentar': if (h) abrirElegir(h); break;
     case 'despues': ir(siguiente(h ? h.id : null)); break;
-    case 'consulta': if (h) pedirConsulta(h); break;
+    case 'consulta':   // el mismo botón abre el borrador y lo cierra: no lo vuelve a redactar
+      if (h && S.consulta?.hid === h.id) { S.consulta = null; pintarConsulta(h); E.querySelector('[data-accion=consulta]')?.focus(); }
+      else if (h) pedirConsulta(h);
+      break;
     case 'copiar-consulta': copiarConsulta(); break;
     case 'cerrar-consulta': S.consulta = null; if (h) { pintarConsulta(h); E.querySelector('[data-accion=consulta], [data-accion=llego-respuesta]')?.focus(); } break;
     case 'consulta-enviada': if (h) marcarEnviada(h); break;

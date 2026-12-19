@@ -225,7 +225,7 @@ export default async function llegada(t) {
   check(!!boton('Ahora, ¿cabe en el lote? →'), 'tras adjudicar, un paso claro hacia Cady');
   if (!MOCK) check((await apiDirecta(`/licitaciones/${LIC}`)).adjudicacion?.oferente === 'Aqua Montaje', 'la API registró la adjudicación');
   muelleBtn('compi').click(); await espera(30);
-  check(!!boton('Seguir →') && !boton('Confirmar') && !!boton('Preguntarle al oferente'), 'hallazgo ya decidido: respuesta, «Seguir →» y consulta');
+  check(!!boton('Seguir →') && !boton('Confirmar') && !boton('Preguntarle al oferente'), 'hallazgo ya decidido: respuesta y «Seguir →», sin ofrecer la consulta');
 
   // ---- repetir la llegada ----
   check($('rep').textContent === '↻ Repetir' && $('rep').getAttribute('aria-label') === 'Repetir la llegada', 'cabecera: «↻ Repetir» con aria-label «Repetir la llegada»');
