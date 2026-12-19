@@ -75,7 +75,7 @@ export function leyendo(s, hace) {
 
 /* s.r: la respuesta de la API; s.pend: cuántos de sus hallazgos siguen pendientes; s.primero: el primero de ellos. */
 export function resultado(s) {
-  const r = s.r, f = subida(r, s.pend), avisos = r.avisos_lectura || [];
+  const r = s.r, f = subida(r, s.pend, s.previos), avisos = r.avisos_lectura || [];
   return `<div class="dice"><div class="cod">Sumé la cotización · ${esc(r.oferente)}</div>
     <h1>${esc(f.titular)}</h1><p>${esc(f.detalle)}</p>
     ${avisos.length ? `<h2>Al leerla noté</h2><ul class="chq">${avisos.map(a => `<li><p>${esc(a)}</p></li>`).join('')}</ul>` : ''}
