@@ -1495,11 +1495,11 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/hallazgos/<hal
 
 `POST /api/estudio/licitaciones/{licitacion_id}/hallazgos/{hallazgo_id}/consulta/respuesta`
 
-Cuerpo `{texto, cantidad_corregida?, precio_corregido?, adjunta_partida?}`. Guarda la respuesta, aplica la corrección y devuelve el hallazgo y el ranking antes y después. Máx. 10 por minuto por IP.
+Cuerpo `{texto, cantidad_corregida?, precio_corregido?, adjunta_partida?, criterio?}`. Guarda la respuesta, aplica la corrección y devuelve el hallazgo y el ranking antes y después. `criterio` (o `preset`, como en GET /ranking; en el cuerpo o en la query) elige el ranking; por defecto `equilibrado`. Si la corrección deja la partida con un hallazgo de otro tipo (p. ej. de cantidad baja a alta), vuelve en `hallazgo_despues` con `hallazgo_cambio_id: true` e `id_nuevo`. `cerrado` dice si el hallazgo ya no aparece en GET /hallazgos. Máx. 10 por minuto por IP.
 
-- **Entrada:** `licitacion_id` (path, string); `hallazgo_id` (path, string); cuerpo JSON: `texto`, `cantidad_corregida`?, `precio_corregido`?, `adjunta_partida`?
+- **Entrada:** `licitacion_id` (path, string); `hallazgo_id` (path, string); `criterio` (query, ); `preset` (query, ); cuerpo JSON: `texto`, `cantidad_corregida`?, `precio_corregido`?, `adjunta_partida`?, `criterio`?, `preset`?
 - **Salida (200):** objeto con `consulta`, `hallazgo_antes`, `hallazgo_despues`, `nota`, `ranking`
-- **Errores:** `404` La licitación o el hallazgo no existe. · `409` La consulta aún no se marca como enviada. · `422` Corrección inválida o respuesta vacía. También: cuerpo o parámetros inválidos. · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After).
+- **Errores:** `404` La licitación o el hallazgo no existe. · `409` La consulta aún no se marca como enviada. · `422` Corrección inválida, respuesta vacía o criterio desconocido. También: cuerpo o parámetros inválidos. · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After).
 
 ```bash
 curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/hallazgos/<hallazgo_id>/consulta/respuesta" \
