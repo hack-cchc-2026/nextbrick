@@ -17,9 +17,16 @@ import * as nov from './novedades.js';
 import * as ver from './versiones.js';
 import * as ron from './rondas.js';
 import * as inv from './invitados.js';
+import * as cond from './condiciones.js';
+import * as eleg from './elegir.js';
+import * as integral from './integral.js';
+import * as cat from './catalogo.js';
+import * as pre from './presupuesto.js';
+import * as rsp from './respaldo.js';
 import { selector, conectar as conectarSelectores } from './selector.js';
 import * as monos from './monos3d.js';
 import { loQueHice, preguntaDe, recomendacionDe, revisadoTxt } from './bitacora-frases.js';
+import * as bit from './bitacora.js';
 
 const ID = new URLSearchParams(location.search).get('licitacion') || 'mirador-sanitarias';
 const AVANCE_MS = 1500, AVANCE_APRENDI_MS = 2600;
@@ -71,6 +78,9 @@ const S = {
                      //   oferente, estado: elige | enviando, error: {campo, texto}}, asignado: lo que pasó al asignar}; null fuera de esa escena
   porAsignar: 0,     // cuántos correos esperan que la persona los asigne: el aviso en la escena vacía de Uni
   novedades: null,   // lo que pasó desde la última visita: {lista, hasta, destino, quien}; null fuera de esa escena
+  elegir: null,      // «Es otra» en una línea dudosa: {hid, estado: cargando | elige | enviando | error, partidas, valor,
+                     //   filtro, error, campo}; null si no está abierta (elegir.js)
+  elegidos: {},      // hallazgo → {codigo, partida_nombre, nuevos}: lo que Uni había sugerido antes de que la persona eligiera otra
   version: null,     // qué cambió en la cotización de un oferente (Compi o Billi): {volver, oferente, corto, de, a, vigente, diff,
                      //   quien, estado: listo | error | confirma | volviendo | vuelto, error, fallo}; null fuera de esa escena
   versiones: null,   // GET …/versiones de cada oferente que mostró Dell ({oferente: respuesta}): pone «v2 · ver qué cambió»
@@ -83,6 +93,21 @@ const S = {
                      //   error, ocupado: lo que se está guardando, aviso: {donde, texto}, hecho, borrador: el recordatorio
                      //   {iid, estado, datos, error}, quitar: id en segundo paso, invitar: {nombre, contacto, error},
                      //   plazo: {fecha, error}}
+  bitacora: null,    // «Lo que hice solo» (Dell): {volver, sigue, corrida: id elegido (null: la última), estado: cargando | listo |
+                     //   error, datos: api.bitacora(), error, pide}; null hasta que se abre
+  condiciones: null, // lo que pide cada uno además del precio (Compi): {volver, estado: cargando | listo | error, r: GET
+                     //   …/condiciones, error}; null fuera de esa escena
+  catalogo: null,    // las partidas que conoce Uni: {volver, estado: cargando | listo | error, partidas, especialidades, unidades,
+                     //   persistencia, q: la búsqueda, editar: {codigo, nombre, unidad, estado: elige | guardando, error},
+                     //   quitar: {codigo, estado: confirma | quitando, error}, nueva: {nombre, unidad, familia, otra, estado,
+                     //   error}, aviso: {codigo, texto}, fallo}; null fuera de esa escena
+  ensenar: null,     // enseñarle un sinónimo a Uni: {volver, estado: cargando | elige | enviando | listo | error, partidas,
+                     //   dicc: texto normalizado → código (lo que ya reconocía), texto, codigo, error, r, antes}
+  presupuesto: null, // GET …/presupuesto: el presupuesto del estudio contra las ofertas (Billi y Dell); null si no llegó
+  ppto: null,        // el presupuesto que se está cargando (Billi): {volver, archivo, estado: elige | confirma | enviando |
+                     //   listo | quitado, error, reemplazo, quitar: null | confirma | quitando, quitarError, r}; null fuera de esa escena
+  respaldo: null,    // la copia que se está recuperando (Archi): {volver, archivo, datos, info, estado: elige | confirma |
+                     //   enviando | listo, error, r}; null fuera de esa escena
   temp: null, timers: []
 };
 
@@ -91,6 +116,7 @@ const S = {
 const subiendo = () => S.subir?.estado === 'enviando' || S.crear?.estado === 'enviando'   // una cotización o un itemizado
   || S.historico?.estado === 'enviando' || S.historico?.borrar === 'borrando'   // o un histórico
   || S.cierre?.estado === 'enviando'   // o un cierre
+  || S.ppto?.estado === 'enviando' || S.ppto?.quitar === 'quitando' || S.respaldo?.estado === 'enviando'   // o el presupuesto o una copia
   || S.version?.estado === 'volviendo' || ['abriendo', 'cerrando'].includes(S.mejor?.estado) || S.norm?.estado === 'enviando'   // o una versión, una ronda o la moneda/IVA
   || S.bandeja?.asignar?.estado === 'enviando';   // o un correo que se asignó
 const pendientes = cid => S.hallazgos.filter(h => h.estado === 'pendiente' && (!cid || integranteDe(h)?.id === cid));
@@ -160,14 +186,19 @@ function ladoHTML(c, lugar = 'lado', e = '') {
     <div class="como" id="como" hidden><div><b>Qué mira</b>${esc(c.mira)}</div><div><b>De dónde saca la información</b>${esc(c.fuente)}</div>${memoriaHTML(c)}<div><b>Cuándo te avisa</b>${esc(c.avisa)}</div>${hiceHTML(c)}${comoExtra(c)}</div></div>`;
 }
 
-/* En el panel, Uni muestra lo que aprendió (se pide al abrirlo) y Archi lleva al registro de quién decidió qué. */
+/* En el panel, Uni muestra lo que aprendió (se pide al abrirlo), Billi su presupuesto y Archi lleva al registro de quién
+   decidió qué y guarda o recupera una copia de la licitación. */
 function comoExtra(c) {
   if (c.id === 'uni') return `<div id="aprendi">${reg.aprendidos(S.sinonimos, S.hallazgos, api.autor())}</div>`
-    + (S.listo ? inv.panel(S.lic, S.vista === 'invitados') : '')
+    + (S.listo ? inv.panel(S.lic, S.vista === 'invitados') + cat.panel(S.vista, api.MOCK) : '')
     + (S.listo && S.vista !== 'bandeja' ? ban.entrada() : '');
   if (c.id === 'cady') return cad.deLaLicitacion(S.cady);
+  if (c.id === 'dell') return S.listo && S.vista !== 'bitacora' ? bit.panel() : '';
+  if (c.id === 'compi') return S.listo && S.lic?.n_cotizaciones ? cond.panel(S.vista === 'condiciones') : '';
+  if (c.id === 'billi') return pre.panel(S.presupuesto, entraPpto());
   if (c.id === 'archi') return `<div><b>Lo que quedó registrado</b>Anoto quién decidió qué y cuándo. <button data-accion="registro">Ver quién decidió qué</button></div>`
-    + (S.adj ? `<div><b>Cuando termine la obra</b>Anoto cómo terminó con ${esc(quienCierra().corto)}: lo que se pagó, los aumentos y los atrasos. <button data-accion="cierre">Cerrar el contrato</button></div>` : '');
+    + (S.adj ? `<div><b>Cuando termine la obra</b>Anoto cómo terminó con ${esc(quienCierra().corto)}: lo que se pagó, los aumentos y los atrasos. <button data-accion="cierre">Cerrar el contrato</button></div>` : '')
+    + rsp.panel(api.respaldo(ID), ID, entraPpto());
   return '';
 }
 
@@ -213,9 +244,14 @@ const creada = () => S.licitaciones?.find(l => l.id === ID)?.demo === false;
 function actual() {
   if (S.vista === 'subir' || S.vista === 'crear' || S.vista === 'primera' || S.vista === 'invitados' || S.vista === 'bandeja') return 'uni';
   if (S.vista === 'registro' || S.vista === 'cierre') return 'archi';
+  if (S.vista === 'condiciones') return 'compi';
+  if (S.vista === 'catalogo' || S.vista === 'ensenar') return 'uni';
+  if (S.vista === 'presupuesto') return 'billi';
+  if (S.vista === 'respaldo') return 'archi';
   if (S.vista === 'historico') return hi.QUIEN[S.historico?.tipo] || null;
   if (S.vista === 'dell' || S.vista === 'cady') return S.vista;
   if (S.vista === 'novedades') return S.novedades?.quien || 'uni';
+  if (S.vista === 'bitacora') return 'dell';
   if (S.vista === 'version') return S.version?.quien || null;
   if (S.vista === 'ronda') return 'dell';
   if (typeof S.vista === 'string' && S.vista.startsWith('vacio:')) return S.vista.slice(6);
@@ -254,10 +290,15 @@ function ir(v) {
   if (nueva && S.vista === 'historico') S.historico = null;
   if (nueva && S.vista === 'bandeja') S.bandeja = null;
   if (nueva && S.vista === 'novedades') vistas();
+  if (nueva && S.vista === 'catalogo') S.catalogo = null;
+  if (nueva && S.vista === 'ensenar') S.ensenar = null;
+  if (nueva && S.vista === 'presupuesto') S.ppto = null;
+  if (nueva && S.vista === 'respaldo') S.respaldo = null;
   if (nueva && S.vista === 'version') S.version = null;
   if (nueva && S.vista === 'ronda') S.mejor = null;
   if (nueva) S.norm = null;
   if (nueva) S.borrar = null;
+  if (nueva) S.elegir = null;
   S.vista = v;
   const pantalla = ++S.pantalla;
   if (v === 'subir') return escenaSubir(nueva);
@@ -273,6 +314,12 @@ function ir(v) {
   if (v === 'version') return escenaVersion(nueva);
   if (v === 'ronda') return escenaRonda(nueva);
   if (v === 'invitados') return escenaInvitados(nueva);
+  if (v === 'bitacora') return escenaBitacora(nueva);
+  if (v === 'condiciones') return escenaCondiciones(nueva);
+  if (v === 'catalogo') return escenaCatalogo(nueva);
+  if (v === 'ensenar') return escenaEnsenar(nueva);
+  if (v === 'presupuesto') return escenaPresupuesto(nueva);
+  if (v === 'respaldo') return escenaRespaldo(nueva);
   if (typeof v === 'string' && v.startsWith('vacio:')) return escenaVacia(integrante(v.slice(6)), nueva);
   const h = porId(v);
   if (!h) return ir(siguiente(null));
@@ -319,7 +366,7 @@ const enCurso = h => ['enviada', 'respondida'].includes(S.consultas[h.id]?.estad
    y lo que cambió (con «Seguir →») queda al final. */
 function escenaHallazgo(h, nueva) {
   const c = integranteDe(h) || integrante('dell');
-  const f = frasesDe(h, S.hallazgos);
+  const f = eleg.frases(frasesDe(h, S.hallazgos), h, S.elegidos[h.id], api.MOCK);
   fondo(c);
   const cerrado = !porId(h.id);
   const hecho = h.estado !== 'pendiente';
@@ -330,11 +377,12 @@ function escenaHallazgo(h, nueva) {
   E.innerHTML = ladoHTML(c) + `<div class="dice">
     <div class="cod">${esc([f.codigo, f.oferente].filter(Boolean).join(' · '))}</div>
     <h1>${esc(f.titular)}</h1><p>${esc(f.detalle)}</p>${evidencia(h)}
-    <div class="fu">${deDonde(h)}</div>${origenHTML(h)}${h.tipo === 'iva_o_moneda' ? `<div id="normP">${normHTML(h)}</div>` : ''}${q ? `<p class="te-pregunto">${esc(q.pregunta)}</p>` : ''}
+    <div class="fu">${deDonde(h)}</div>${origenHTML(h)}${cond.desdeHallazgo(h)}${pre.partida(h, S.presupuesto)}${h.tipo === 'iva_o_moneda' ? `<div id="normP">${normHTML(h)}</div>` : ''}${q ? `<p class="te-pregunto">${esc(q.pregunta)}</p>` : ''}
     ${cerrado ? '' : hecho
       ? `<div class="resp${aprendio ? ' aprendi' : ''}">${esc(h.estado === 'confirmada' ? f.rok : f.rno)}</div>${aprendio ? aprendido(h.sinonimo_aprendido) : ''}
          <div class="acc" id="acciones">${preguntar}<button class="saltar" data-accion="despues">Seguir →</button></div>`
-      : `<div class="acc" id="acciones"><button class="si" data-accion="decidir" data-d="confirmar">${esc(f.ok)}</button><button data-accion="decidir" data-d="descartar">${esc(f.no)}</button>${preguntar}<button class="saltar" data-accion="despues">Verlo después →</button></div>`}
+      : `<div class="acc" id="acciones"><button class="si" data-accion="decidir" data-d="confirmar">${esc(f.ok)}</button><button data-accion="decidir" data-d="descartar">${esc(f.no)}</button>${preguntar}<button class="saltar" data-accion="despues">Verlo después →</button></div>
+         <div id="elegirP">${eleg.panel(S.elegir, h)}</div>`}
     <div id="consultaP">${consultaHTML(h)}</div>${referenciaPublica(h)}
   </div>`;
   if (nueva) arriba();
@@ -374,14 +422,15 @@ async function escenaDell(pantalla, nueva) {
   Object.assign(S.rondas ??= { lista: null }, { ranking: os, preset: S.preset });   // los que propone para una ronda de mejor oferta
   const rec = recomendacionDe(S.corrida, S.preset);
   E.innerHTML = ladoHTML(c) + `<div class="dice"><div class="cod">Recomendación para quien adjudica</div>
-    <h1 style="max-width:22ch">${esc(recomendacion(r))}</h1><p>${esc(resumen(r, S.hallazgos))}</p>${rec ? `<p>${esc(rec)}</p>` : ''}${S.adj ? '' : inv.entrada(S.lic)}
+    <h1 style="max-width:22ch">${esc(recomendacion(r))}</h1><p>${esc(resumen(r, S.hallazgos))}</p>
+    ${[integral.queMira(r), integral.porQue(r)].filter(Boolean).map(t => `<p>${esc(t)}</p>`).join('')}${rec ? `<p>${esc(rec)}</p>` : ''}${pre.dell(r, S.presupuesto || S.lic?.presupuesto)}${S.adj ? '' : inv.entrada(S.lic)}
     <div class="crit" role="group" aria-label="Criterio"><span>¿Qué pesa más en esta obra?</span>${PRESETS.map(p =>
       `<button data-accion="preset" data-p="${esc(p)}" aria-pressed="${p === S.preset}">${esc(presetTxt(p))}</button>`).join('')}</div>
     <div class="rk">${os.map(o => `<div class="f"><span class="p">${esc(o.posicion)}</span>
-      <span class="n">${esc(o.oferente)}<small>${esc(o.historial)}${o.posicion_por_precio !== o.posicion ? ` · era ${esc(o.posicion_por_precio)}.º por precio` : ''}${ver.lugarFila(o.oferente, S.versiones?.[o.oferente])}</small></span>
+      <span class="n">${esc(o.oferente)}<small>${esc(o.historial)}${o.posicion_por_precio !== o.posicion ? ` · era ${esc(o.posicion_por_precio)}.º por precio` : ''}${ver.lugarFila(o.oferente, S.versiones?.[o.oferente])}</small>${notaDell(o)}</span>
       <span class="m">${o.ajustado !== o.ofertado ? `<s>${esc(clp(o.ofertado))}</s>` : ''}${esc(clp(o.ajustado))}</span>
       <span class="pt">${esc(o.puntaje)}</span></div>`).join('')}</div>
-    <div class="pesos">Pesos: ${esc(pesosTxt(r.pesos))}. Monto mostrado: ajustado por cantidad; tachado, el ofertado.</div>${cuadroHTML(api.cuadro(ID, S.preset), S.preset)}${reg.enlace()}
+    <div class="pesos">Pesos: ${esc(pesosTxt(r.pesos))}. Monto mostrado: ajustado por cantidad; tachado, el ofertado.</div>${cond.desdeDell()}${cuadroHTML(api.cuadro(ID, S.preset), S.preset)}${reg.enlace()}
     ${S.adj
       ? `<div class="resp">Adjudicado a ${esc(S.adj)}, a tu nombre. ${esc(integrante('billi').nombre)} guarda los precios en UF de hoy y ${esc(integrante('archi').nombre)} registrará aumentos y atrasos al cierre.</div>${informeHTML(api.informe(ID, S.preset))}
          <div class="acc"><button class="si" data-accion="cady">Ahora, ¿cabe en el lote? →</button><button class="saltar" data-accion="cierre">Cerrar el contrato</button></div>`
@@ -394,6 +443,9 @@ async function escenaDell(pantalla, nueva) {
   muelle();
   completarDell(pantalla, os, nueva);
 }
+
+/* Lo que pesa de sus condiciones (alertas_comerciales del ranking), bajo el nombre de cada oferente. */
+const notaDell = o => { const t = cond.notaDell(o, S.hallazgos); return t ? `<small class="cond-n">${esc(t)}</small>` : ''; };
 
 /* El informe de adjudicación en PDF, una vez adjudicado: lo que firma quien adjudica. Sin URL (modo ejemplo), nada. */
 const informeHTML = url => url
@@ -461,7 +513,8 @@ async function escenaCady(pantalla, nueva) {
     return pintarCady(cad.fallo(k, fallo), false);
   }
   k.r = r;
-  pintarCady(cad.informe(k, r, api.plano(k.vitId, k.lote, k.regimen, k.vista, k.lic), api.dxf(k.vitId, k.lote, k.regimen, k.lic), S.autocad), nueva && listo);
+  pintarCady(cad.informe(k, r, api.plano(k.vitId, k.lote, k.regimen, k.vista, k.lic), api.dxf(k.vitId, k.lote, k.regimen, k.lic), S.autocad,
+    api.cadMatch(k.vitId, k.lote, k.regimen, k.lic)), nueva && listo);
 }
 
 /* ---------- Cady: abrir en AutoCAD (el puente local, solo en el computador con AutoCAD abierto) ---------- */
@@ -621,6 +674,73 @@ async function olvidar(sid) {
   E.querySelector('[data-accion=como]')?.focus();
 }
 
+/* ---------- lo que hice solo (Dell): la revisión que hizo la cuadrilla sin que nadie se lo pidiera ---------- */
+
+const ctxBitacora = () => ({ ultima: S.corrida, yo: api.autor(), retrato: retratoHTML, cotizaciones: S.lic?.n_cotizaciones, mock: api.MOCK });
+
+/* Desde el panel de Dell (la última), una novedad de revisión (la suya) o el resultado de una subida (la que acaba de
+   correr). Desde una novedad o una subida, «Seguir →» lleva a donde iba la persona (el destino de las novedades o el
+   primer hallazgo nuevo). Dentro de la escena, Reintentar vuelve a leer las notas sin perder a dónde se vuelve. */
+function abrirBitacora(corrida = null) {
+  if (!S.listo || subiendo()) return;
+  const k = S.bitacora;
+  if (S.vista === 'bitacora' && k) {
+    Object.assign(k, { corrida: corrida ?? k.corrida, estado: 'cargando', datos: null, error: null });
+    ir('bitacora');
+    return enfocarTitulo();
+  }
+  let volver = S.vista, sigue = false;
+  if (S.vista === 'novedades') { volver = S.novedades?.destino ?? null; sigue = true; }
+  if (S.vista === 'subir' && S.subir?.estado === 'listo') {
+    volver = S.subir.primero ?? S.subir.volver;
+    sigue = !!S.subir.primero;
+    if (sigue) S.nuevos = S.subir.nuevos;
+  }
+  S.bitacora = { volver, sigue, corrida, estado: 'cargando', datos: null, error: null, pide: false };
+  ir('bitacora');
+  enfocarTitulo();
+}
+
+/* Se pinta de inmediato con la corrida que ya tiene la app; las notas (la última al día, la auditoría y las novedades)
+   llegan después y solo se vuelve a pintar lo de adentro. */
+async function escenaBitacora(nueva) {
+  const k = S.bitacora;
+  if (!k) return ir(siguiente(null));
+  const c = integrante('dell');
+  fondo(c);
+  E.innerHTML = ladoHTML(c) + bit.escena(k, ctxBitacora());
+  if (nueva) arriba();
+  vivir();
+  muelle();
+  if (k.estado !== 'cargando' || k.pide) return;
+  k.pide = true;
+  let d = null, fallo = null;
+  try { d = await api.bitacora(ID); } catch (e) { fallo = e; console.error(e); }
+  k.pide = false;
+  if (S.bitacora !== k) return;
+  if (d?.ultima) S.corrida = d.ultima;
+  Object.assign(k, fallo ? { estado: 'error', error: fallo } : { estado: 'listo', datos: d });
+  pintarBitacora();
+}
+
+function pintarBitacora() {
+  const el = $('bDice');
+  if (!el || S.vista !== 'bitacora') return;
+  const foco = el.contains(document.activeElement) && document.activeElement.tagName === 'H1';
+  el.innerHTML = bit.cuerpo(S.bitacora, ctxBitacora());
+  if (foco) enfocarTitulo();
+}
+
+E.addEventListener('click', e => {
+  const b = e.target.closest('[data-accion]');
+  if (!b || b.disabled) return;
+  switch (b.dataset.accion) {
+    case 'bitacora': abrirBitacora(b.dataset.corrida || null); break;
+    case 'bitacora-ver': if (S.bitacora) { S.bitacora.corrida = b.dataset.corrida; pintarBitacora(); arriba(); enfocarTitulo(); } break;
+    case 'salir-bitacora': ir(S.bitacora?.volver ?? siguiente(null)); if (S.vista !== 'dell' && S.vista !== 'cady') enfocarTitulo(); break;
+  }
+});
+
 /* ---------- cierre del contrato (Archi) ---------- */
 
 /* El adjudicado: su nombre, cómo lo nombra la cuadrilla y el monto adjudicado (el neto que ofertó). */
@@ -711,7 +831,7 @@ function escenaSubir(nueva) {
   const c = integrante('uni');
   fondo(c);
   const dice = s.estado === 'enviando' ? sub.leyendo(s, haciendo(s.frase))
-    : s.estado === 'listo' ? sub.resultado(s, ver.enSubida(s.r, cortoDe(s.r.oferente), enRonda(s.r.oferente))) : sub.formulario(s);
+    : s.estado === 'listo' ? sub.resultado(s, ver.enSubida(s.r, cortoDe(s.r.oferente), enRonda(s.r.oferente)), s.r?.corrida_agente ? bit.enlace() : '') : sub.formulario(s);
   E.innerHTML = ladoHTML(c, 'subir', s.estado === 'enviando' ? 'trabaja' : s.estado === 'listo' ? 'listo' : 'espera') + dice;
   if (nueva) arriba();
   vivir();
@@ -761,7 +881,7 @@ async function enviarCotizacion() {
   const s = S.subir;
   if (s?.estado !== 'elige') return;   // sin doble envío
   s.error = sub.validar(s);
-  if (s.error) return pintarForm(s.error.campo === 'oferente' ? 'sOferente' : 'sArchivo');
+  if (s.error) return pintarForm(sub.CONTROL[s.error.campo]);
   const trabajan = leen();
   Object.assign(s, { estado: 'enviando', frase: 0 });
   trabajan.forEach(c => { S.estados[c.id] = 'trabaja'; });
@@ -770,7 +890,7 @@ async function enviarCotizacion() {
   s.reloj = setInterval(() => { const p = $('subirHace'); if (p) p.textContent = haciendo(++s.frase); }, FRASE_MS);
   let r = null, fallo = null, lic = null, hs = null;
   try {
-    r = await api.subirCotizacion(ID, s.archivo, sub.limpio(s.oferente));
+    r = await api.subirCotizacion(ID, s.archivo, sub.limpio(s.oferente), sub.rutFormato(s.rut) || '');
     /* Como en la llegada: la licitación y los hallazgos de nuevo (las decisiones ya tomadas vienen en su estado). */
     [lic, hs] = await Promise.all([api.getLicitacion(ID), api.getHallazgos(ID)])
       .catch(e => { console.warn('Sumé la cotización, pero no pude releer la licitación:', e); return [null, null]; });
@@ -785,9 +905,12 @@ async function enviarCotizacion() {
   if (fallo) {
     console.error(fallo);
     if (lic) { S.lic = lic; S.adj = lic.adjudicacion?.oferente || null; }
-    Object.assign(s, { estado: 'elige', error: { campo: null, texto: fallo.status === 409 ? inv.rechazoSubida(lic) : textoError(fallo) } });
+    if (S.adj && S.estados.cady !== 'trabaja') S.estados.cady = 'listo';
+    /* 409: se adjudicó (o cerró) mientras tanto. Lo dice y no ofrece reintentar (subir.js, estado «cerrada»). */
+    if (fallo.status === 409) Object.assign(s, { estado: 'cerrada', error: { campo: null, texto: inv.rechazoSubida(lic) } });
+    else Object.assign(s, { estado: 'elige', error: { campo: fallo.status === 400 && /\bRUT\b/.test(fallo.detalle || '') ? 'rut' : null, texto: textoError(fallo) } });
     ir('subir');
-    E.querySelector('#sForm [type=submit]')?.focus();
+    (s.error.campo ? $(sub.CONTROL[s.error.campo]) : E.querySelector('#sForm .acc .si'))?.focus();
     return;
   }
   if (lic) { S.lic = lic; S.adj = lic.adjudicacion?.oferente || null; }
@@ -801,6 +924,68 @@ async function enviarCotizacion() {
     previos: { n: suyos.length, pend: suyos.filter(h => h.estado === 'pendiente').length } });
   ir('subir');
   enfocarTitulo();
+}
+
+/* ---------- Uni: «Es otra» con la partida elegida (elegir.js) ---------- */
+
+/* Solo el panel, dentro de la escena del hallazgo. */
+function pintarElegir() {
+  const slot = $('elegirP'), h = porId(S.vista);
+  if (!slot || !h) return;
+  slot.innerHTML = eleg.panel(S.elegir, h);
+  E.querySelector('#acciones [data-accion=decidir][data-d=descartar]')?.setAttribute('aria-expanded', String(S.elegir?.hid === h.id));
+}
+
+/* «Es otra»: Uni pide la partida correcta entre las del itemizado o del catálogo (se piden cada vez que se abre). */
+async function abrirElegir(h) {
+  clearTimeout(S.temp);
+  const e = S.elegir = { hid: h.id, estado: 'cargando', partidas: null, valor: '', filtro: '', error: null, campo: null };
+  pintarElegir();
+  E.querySelector('#elegirP .elige')?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+  let partidas = null, fallo = null;
+  try { partidas = await (eleg.delCatalogo(h) ? api.partidasCatalogo() : api.partidasLicitacion(ID)); } catch (x) { fallo = x; console.error(x); }
+  if (S.elegir !== e) return;
+  Object.assign(e, fallo ? { estado: 'error', error: textoError(fallo) } : { estado: 'elige', partidas: partidas || [] });
+  pintarElegir();
+  (fallo ? E.querySelector('[data-accion=elegir-reintentar]') : $('eBuscar') || $('ePartida') || E.querySelector('[data-accion=elegir-ninguna]'))?.focus();
+}
+
+/* Confirma la línea con la partida elegida: Uni la aprende y la línea entra a la comparación, así que los hallazgos se
+   releen (puede haber nuevos: van primero). Avanza solo, como al decidir. */
+async function confirmarElegida(h) {
+  const e = S.elegir;
+  if (e?.hid !== h.id || e.estado !== 'elige') return;   // sin doble envío
+  if (!eleg.opciones(e, h).some(p => p.codigo === e.valor)) {
+    Object.assign(e, { error: 'Elige la partida correcta, o «Ninguna» si no está en el itemizado.', campo: 'partida' });
+    pintarElegir();
+    return ($('ePartida') || $('eBuscar'))?.focus();
+  }
+  const antes = { codigo: h.codigo, partida_nombre: h.partida_nombre }, ids = new Set(S.hallazgos.map(x => x.id)), pantalla = S.pantalla;
+  Object.assign(e, { estado: 'enviando', error: null, campo: null });
+  pintarElegir();
+  E.querySelectorAll('#acciones button').forEach(b => { b.disabled = true; });
+  let r, hs = null;
+  try {
+    r = await api.decidir(h.id, 'confirmar', ID, e.valor);
+    hs = await api.getHallazgos(ID).catch(x => { console.warn('Aprendí la partida, pero no pude releer los hallazgos:', x); return null; });
+  } catch (x) {
+    console.error(x);
+    if (S.elegir !== e) return;
+    Object.assign(e, { estado: 'elige', error: `No pude guardarla. ${textoError(x)}` });
+    E.querySelectorAll('#acciones button').forEach(b => { b.disabled = false; });
+    pintarElegir();
+    return E.querySelector('[data-accion=elegir-si]')?.focus();
+  }
+  if (hs) S.hallazgos = hs; else Object.assign(h, r);
+  const nuevos = S.hallazgos.filter(x => !ids.has(x.id) && x.estado === 'pendiente').map(x => x.id);
+  S.elegidos[h.id] = { ...antes, nuevos: nuevos.length };
+  if (nuevos.length) S.nuevos = nuevos;
+  S.sinonimos = null;   // aprendió: se vuelve a pedir al abrir el panel de Uni
+  if (S.elegir === e) S.elegir = null;
+  if (pantalla !== S.pantalla) return muelle();
+  ir(h.id);
+  vivos.get('lado:uni')?.reaccionar('si');
+  S.temp = setTimeout(() => ir(siguiente(h.id)), AVANCE_APRENDI_MS + (nuevos.length ? AVANCE_MS : 0));
 }
 
 /* ---------- crear una licitación (Uni) y la licitación vacía ---------- */
@@ -1096,6 +1281,217 @@ E.addEventListener('submit', e => {
   enviarHistorico();
 });
 
+/* ---------- el presupuesto del estudio (Billi) y la copia de la licitación (Archi) ---------- */
+
+/* Las entradas de los paneles: después de la llegada, fuera de sus escenas y sin nada subiéndose. */
+const entraPpto = () => S.listo && !subiendo() && S.vista !== 'presupuesto' && S.vista !== 'respaldo';
+
+/* GET …/presupuesto en cada llegada (reiniciar borra lo cargado). Si llega con una escena que lo usa ya pintada (un hallazgo
+   de Billi, su escena vacía o Dell), se vuelve a pintar. Si falla, o en modo ejemplo (null), Billi y Dell no lo nombran. */
+async function cargarPresupuesto(ronda) {
+  let p;
+  try { p = await api.presupuesto(ID); } catch (e) { console.warn('Sin el presupuesto del estudio:', e); return; }
+  if (ronda !== S.ronda) return;
+  S.presupuesto = p;
+  if (S.listo && (actual() === 'billi' && (porId(S.vista) || String(S.vista).startsWith('vacio:')) || S.vista === 'dell')) ir(S.vista);
+}
+
+function escenaPresupuesto(nueva) {
+  const k = S.ppto;
+  if (!k) return ir(siguiente(null));
+  const c = integrante('billi');
+  fondo(c);
+  const dice = k.estado === 'enviando' ? pre.leyendo(k) : k.estado === 'listo' ? pre.resultado(k)
+    : k.estado === 'quitado' ? pre.quitado(S.presupuesto) : pre.formulario(k, S.presupuesto);
+  E.innerHTML = ladoHTML(c, 'subir', k.estado === 'enviando' || k.quitar === 'quitando' ? 'trabaja' : ['listo', 'quitado'].includes(k.estado) ? 'listo' : 'espera') + dice;
+  if (nueva) arriba();
+  vivir();
+  muelle();
+}
+
+/* Solo el formulario o solo el bloque de quitar, sin repetir la escena. foco: selector del control que queda enfocado. */
+function pintarPpto(foco) {
+  const f = $('pForm');
+  if (!f || S.vista !== 'presupuesto') return;
+  f.innerHTML = pre.campos(S.ppto, S.presupuesto);
+  if (foco) f.querySelector(foco)?.focus();
+}
+function pintarQuitar(foco) {
+  const q = $('pQuitar');
+  if (!q || S.vista !== 'presupuesto') return;
+  q.innerHTML = pre.quitar(S.ppto, S.presupuesto);
+  if (foco) q.querySelector(foco)?.focus();
+  muelle();   // mientras quita, nada se repite ni se suma
+}
+
+function abrirPresupuesto() {
+  if (!S.listo || subiendo() || !S.presupuesto) return;
+  S.ppto = { volver: S.vista === 'presupuesto' ? S.ppto?.volver : S.vista, archivo: null, estado: 'elige', error: null, quitar: null };
+  ir('presupuesto');
+  enfocarTitulo();
+}
+
+function elegirPpto(f) {
+  const k = S.ppto;
+  if (!f || !['elige', 'confirma'].includes(k?.estado)) return;
+  const mal = pre.errorArchivo(f);
+  Object.assign(k, { archivo: mal ? null : f, estado: 'elige', error: mal ? { campo: 'archivo', texto: mal } : null });
+  pintarPpto('#pArchivo');
+}
+
+/* Leer la planilla. Con un presupuesto ya cargado, el primer envío pregunta (reemplazarlo) y el segundo lo hace. */
+async function enviarPpto() {
+  const k = S.ppto;
+  if (!['elige', 'confirma'].includes(k?.estado) || subiendo()) return;
+  const mal = pre.errorArchivo(k.archivo);
+  if (mal) { Object.assign(k, { estado: 'elige', error: { campo: 'archivo', texto: mal } }); return pintarPpto('#pArchivo'); }
+  const reemplazo = pre.cargado(S.presupuesto);
+  if (reemplazo && k.estado === 'elige') {
+    Object.assign(k, { estado: 'confirma', error: null, quitar: null });
+    pintarQuitar();
+    return pintarPpto('[data-accion=presupuesto-no]');
+  }
+  Object.assign(k, { estado: 'enviando', error: null, quitar: null, reemplazo });
+  S.estados.billi = 'trabaja';
+  ir('presupuesto');
+  enfocarTitulo();
+  let r = null, fallo = null;
+  try { r = await api.cargarPresupuesto(ID, k.archivo); } catch (e) { fallo = e; }
+  S.estados.billi = 'listo';
+  if (!fallo) { S.presupuesto = r; alDia(); }
+  if (S.ppto !== k) return muelle();
+  if (fallo) {
+    console.error(fallo);
+    const texto = fallo?.status === 429 && !fallo.detalle ? 'Se cargaron demasiados presupuestos seguidos. Espera un minuto y vuelve a intentarlo.' : textoError(fallo);
+    Object.assign(k, { estado: 'elige', error: { campo: null, texto } });
+    ir('presupuesto');
+    E.querySelector('#pForm [type=submit]')?.focus();
+    return;
+  }
+  Object.assign(k, { estado: 'listo', r });
+  ir('presupuesto');
+  enfocarTitulo();
+}
+
+async function quitarPpto() {
+  const k = S.ppto;
+  if (k?.quitar !== 'confirma' || subiendo()) return;
+  Object.assign(k, { quitar: 'quitando', quitarError: null });
+  pintarQuitar();
+  let r = null, fallo = null;
+  try { r = await api.quitarPresupuesto(ID); } catch (e) { fallo = e; }
+  if (!fallo) { S.presupuesto = r; alDia(); }
+  if (S.ppto !== k) return muelle();
+  if (fallo) {
+    console.error(fallo);
+    Object.assign(k, { quitar: 'confirma', quitarError: `No pude quitarlo. ${textoError(fallo)}` });
+    return pintarQuitar('[data-accion=quitar-presupuesto-si]');
+  }
+  Object.assign(k, { estado: 'quitado', quitar: null, archivo: null });
+  ir('presupuesto');
+  enfocarTitulo();
+}
+
+/* ---- recuperar una copia (Archi) ---- */
+
+const ctxRespaldo = () => ({ id: ID, existe: !!S.respaldo?.info && !!S.licitaciones?.some(l => l.id === S.respaldo.info.id) });
+
+function escenaRespaldo(nueva) {
+  const k = S.respaldo;
+  if (!k) return ir(siguiente(null));
+  const c = integrante('archi');
+  fondo(c);
+  const dice = k.estado === 'enviando' ? rsp.recuperando(k) : k.estado === 'listo' ? rsp.resultado(k) : rsp.formulario(k, ctxRespaldo());
+  E.innerHTML = ladoHTML(c, 'subir', k.estado === 'enviando' ? 'trabaja' : k.estado === 'listo' ? 'listo' : 'espera') + dice;
+  if (nueva) arriba();
+  vivir();
+  muelle();
+}
+
+function pintarRespaldo(foco) {
+  const f = $('rpForm');
+  if (!f || S.vista !== 'respaldo') return;
+  f.innerHTML = rsp.campos(S.respaldo, ctxRespaldo());
+  if (foco) f.querySelector(foco)?.focus();
+}
+
+function abrirRespaldo() {
+  if (!S.listo || subiendo() || !api.respaldo(ID)) return;
+  S.respaldo = { volver: S.vista === 'respaldo' ? S.respaldo?.volver : S.vista, archivo: null, datos: null, info: null, estado: 'elige', error: null };
+  ir('respaldo');
+  enfocarTitulo();
+}
+
+/* El archivo se lee aquí: si no es una copia de NextBrick, se dice sin enviar nada. */
+async function elegirCopia(f) {
+  const k = S.respaldo;
+  if (!f || !['elige', 'confirma'].includes(k?.estado)) return;
+  let mal = rsp.errorArchivo(f), leida = null;
+  if (!mal) {
+    try { leida = rsp.leer(await f.text()); } catch { leida = { error: 'No pude leer este archivo.' }; }
+    mal = leida.error || null;
+  }
+  if (S.respaldo !== k) return;
+  Object.assign(k, { archivo: mal ? null : f, datos: leida?.datos || null, info: leida?.info || null, estado: 'elige',
+    error: mal ? { campo: 'archivo', texto: mal } : null });
+  pintarRespaldo('#rpArchivo');
+}
+
+/* Dos pasos: «Recuperar la copia» dice qué va a pasar; «Sí, recuperarla» lo hace. */
+async function enviarCopia() {
+  const k = S.respaldo;
+  if (!['elige', 'confirma'].includes(k?.estado) || subiendo()) return;
+  if (!k.datos) { Object.assign(k, { estado: 'elige', error: { campo: 'archivo', texto: rsp.errorArchivo(null) } }); return pintarRespaldo('#rpArchivo'); }
+  if (k.estado === 'elige') { Object.assign(k, { estado: 'confirma', error: null }); return pintarRespaldo('[data-accion=respaldo-no]'); }
+  k.estado = 'enviando';
+  S.estados.archi = 'trabaja';
+  ir('respaldo');
+  enfocarTitulo();
+  let r = null, fallo = null;
+  try { r = await api.restaurarRespaldo(k.datos, k.info.demo); } catch (e) { fallo = e; }
+  S.estados.archi = 'listo';
+  if (S.respaldo !== k) return muelle();
+  if (fallo) {
+    console.error(fallo);
+    const texto = fallo?.status === 429 && !fallo.detalle ? 'Se recuperaron demasiadas copias seguidas. Espera un minuto y vuelve a intentarlo.' : textoError(fallo);
+    Object.assign(k, { estado: 'elige', error: { campo: null, texto } });
+    ir('respaldo');
+    E.querySelector('#rpForm [type=submit]')?.focus();
+    return;
+  }
+  Object.assign(k, { estado: 'listo', r });
+  ir('respaldo');
+  enfocarTitulo();
+}
+
+E.addEventListener('click', e => {
+  const b = e.target.closest('[data-accion]');
+  if (!b || b.disabled) return;
+  const k = S.ppto, c = S.respaldo;
+  switch (b.dataset.accion) {
+    case 'presupuesto': abrirPresupuesto(); break;
+    case 'presupuesto-no': if (k?.estado === 'confirma') { k.estado = 'elige'; pintarPpto('[type=submit]'); pintarQuitar(); } break;
+    case 'salir-presupuesto': if (!subiendo()) { ir(k?.volver ?? siguiente(null)); if (!['dell', 'cady'].includes(S.vista)) enfocarTitulo(); } break;
+    case 'quitar-presupuesto': if (k && !subiendo()) { Object.assign(k, { quitar: 'confirma', quitarError: null }); if (k.estado === 'confirma') { k.estado = 'elige'; pintarPpto(); } pintarQuitar('[data-accion=quitar-presupuesto-no]'); } break;
+    case 'quitar-presupuesto-no': if (k?.quitar === 'confirma') { Object.assign(k, { quitar: null, quitarError: null }); pintarQuitar('[data-accion=quitar-presupuesto]'); } break;
+    case 'quitar-presupuesto-si': quitarPpto(); break;
+    case 'respaldo': abrirRespaldo(); break;
+    case 'respaldo-no': if (c?.estado === 'confirma') { c.estado = 'elige'; pintarRespaldo('[type=submit]'); } break;
+    case 'salir-respaldo': if (!subiendo()) { ir(c?.volver ?? siguiente(null)); if (!['dell', 'cady'].includes(S.vista)) enfocarTitulo(); } break;
+    case 'abrir-respaldo': if (c?.r) abrirLicitacion(c.r.id); break;   // la licitación cambió entera: se abre de cero
+  }
+});
+E.addEventListener('change', e => {
+  if (e.target.dataset.accion === 'archivo-presupuesto') elegirPpto(e.target.files?.[0]);
+  if (e.target.dataset.accion === 'archivo-respaldo') elegirCopia(e.target.files?.[0]);
+});
+E.addEventListener('submit', e => {
+  const a = e.target.dataset.accion;
+  if (a !== 'cargar-presupuesto' && a !== 'recuperar-respaldo') return;
+  e.preventDefault();
+  (a === 'cargar-presupuesto' ? enviarPpto : enviarCopia)();
+});
+
 /* El resumen del histórico: dice con qué memoria trabajan Billi y Archi y de dónde viene su evidencia.
    Si llega con una escena de ellos ya pintada, esa escena se vuelve a pintar. Si falla, no se dice nada del origen. */
 async function cargarMemoria() {
@@ -1108,6 +1504,281 @@ async function cargarMemoria() {
   const c = actual();
   if (S.listo && (c === 'billi' || c === 'archi') && (porId(S.vista) || String(S.vista).startsWith('vacio:'))) ir(S.vista);
 }
+
+/* ---------- las partidas que conoce Uni y enseñarle un sinónimo (js/catalogo.js) ---------- */
+
+/* Desde el panel de Uni, después de la llegada. En modo ejemplo no hay catálogo (el panel no lo ofrece). Volver: a donde
+   estaba antes de la otra escena de Uni, si se pasó de una a otra. */
+const volverDeUni = () => (S.vista === 'catalogo' ? S.catalogo?.volver : S.vista === 'ensenar' ? S.ensenar?.volver : S.vista);
+
+function abrirCatalogo() {
+  if (!S.listo || subiendo() || api.MOCK) return;
+  if (S.vista !== 'catalogo') S.catalogo = { volver: volverDeUni(), estado: 'cargando', partidas: [], q: '', editar: null, quitar: null, nueva: null, aviso: null };
+  ir('catalogo');
+  enfocarTitulo();
+  if (S.catalogo.estado === 'cargando') cargarCatalogo();
+}
+
+/* Se vuelve a pintar entera solo al entrar, al llegar el catálogo o si llega la corrida del agente: el foco vuelve al control que lo tenía. */
+function escenaCatalogo(nueva) {
+  const k = S.catalogo;
+  if (!k) return ir(siguiente(null));
+  const foco = document.activeElement?.id;
+  fondo(integrante('uni'));
+  E.innerHTML = ladoHTML(integrante('uni'), 'subir', k.estado === 'cargando' ? 'trabaja' : 'espera') + cat.escena(k, api.autor());
+  if (!nueva && foco) $(foco)?.focus({ preventScroll: true });
+  if (nueva) arriba();
+  vivir();
+  muelle();
+}
+
+async function cargarCatalogo() {
+  const k = S.catalogo;
+  let r = null, fallo = null;
+  try { r = await api.catalogo(); } catch (e) { fallo = e; console.error(e); }
+  if (S.catalogo !== k) return;
+  Object.assign(k, fallo ? { estado: 'error', fallo }
+    : { estado: 'listo', partidas: r.partidas, especialidades: r.especialidades, unidades: r.unidades_validas, persistencia: r.persistencia });
+  if (S.vista !== 'catalogo') return;
+  ir('catalogo');
+  enfocarTitulo();
+}
+
+/* Un control de la fila de una partida (la búsqueda por data-codigo no pasa el código por un selector CSS). */
+const enFila = (codigo, sel) => [...E.querySelectorAll('#ptLista li')].find(li => li.dataset.codigo === codigo)?.querySelector(sel) || null;
+
+/* Solo el título, la lista y el bloque de agregar: la búsqueda no se toca. foco: el elemento (o una función que lo da). */
+function pintarCatalogo(foco) {
+  const k = S.catalogo;
+  if (S.vista !== 'catalogo' || !k || !$('ptLista')) return;
+  $('ptT').textContent = cat.titulo(k);
+  $('ptLista').innerHTML = cat.lista(k, api.autor());
+  $('ptNuevaP').innerHTML = cat.nueva(k);
+  const el = typeof foco === 'function' ? foco() : typeof foco === 'string' ? $(foco) : null;
+  el?.focus();
+  return el;
+}
+
+/* El detail de la API; si dice dónde se usa la partida (409), también eso en palabras. */
+const textoPartida = e => [textoError(e), e?.status === 409 ? cat.usosTxt(e.datos?.usos) : ''].filter(Boolean).join(' ');
+
+async function guardarPartida() {
+  const k = S.catalogo, f = k?.editar;
+  if (f?.estado !== 'elige') return;   // sin doble envío
+  const p = k.partidas.find(x => x.codigo === f.codigo);
+  f.error = cat.validarEdicion(f, p);
+  if (f.error) return pintarCatalogo(cat.CONTROL.editar[f.error.campo]);
+  const c = cat.cambios(f, p);
+  if (!Object.keys(c).length) { k.editar = null; return pintarCatalogo(() => enFila(p.codigo, '[data-accion=pt-corregir]')); }
+  f.estado = 'guardando';
+  pintarCatalogo();
+  let r;
+  try {
+    r = await api.corregirPartida(p.codigo, c);
+  } catch (e) {
+    console.error(e);
+    if (S.catalogo !== k) return;
+    const campo = c.unidad && (e?.status === 403 || e?.status === 409) ? 'unidad' : e?.status === 422 && /nombre/i.test(e.detalle || '') ? 'nombre' : null;
+    Object.assign(f, { estado: 'elige', error: { campo, texto: textoPartida(e) } });
+    return pintarCatalogo(campo ? cat.CONTROL.editar[campo] : () => E.querySelector('.pt-form [type=submit]'));
+  }
+  if (S.catalogo !== k) return;
+  Object.assign(p, r);
+  Object.assign(k, { editar: null, aviso: { codigo: p.codigo, texto: cat.corregidaTxt(c, p) } });
+  pintarCatalogo(() => enFila(p.codigo, '.pt-dijo'));
+}
+
+/* Quitar, en dos pasos. La fila queda diciendo que se quitó (sin botones). Un 404: ya no estaba; se da por quitada. */
+async function quitarPartida() {
+  const k = S.catalogo, q = k?.quitar;
+  if (q?.estado !== 'confirma') return;
+  const p = k.partidas.find(x => x.codigo === q.codigo);
+  Object.assign(q, { estado: 'quitando', error: null });
+  pintarCatalogo();
+  try {
+    await api.quitarPartida(p.codigo);
+  } catch (e) {
+    if (e?.status !== 404) {
+      console.error(e);
+      if (S.catalogo !== k) return;
+      Object.assign(q, { estado: 'confirma', error: `No pude quitarla. ${textoPartida(e)}` });
+      return pintarCatalogo(() => enFila(p.codigo, '[data-accion=pt-quitar-no]'));
+    }
+  }
+  S.sinonimos = null;   // con la partida se olvidaron sus sinónimos: el panel los vuelve a pedir
+  if (S.catalogo !== k) return;
+  p.quitada = true;
+  k.quitar = null;
+  pintarCatalogo(() => enFila(p.codigo, '[role=status]'));
+}
+
+async function agregarPartida() {
+  const k = S.catalogo, f = k?.nueva;
+  if (f?.estado !== 'elige') return;   // sin doble envío
+  f.error = cat.validarNueva(f);
+  if (f.error) return pintarCatalogo(cat.CONTROL.nueva[f.error.campo]);
+  f.estado = 'guardando';
+  pintarCatalogo();
+  let r;
+  try {
+    r = await api.agregarPartida(cat.cuerpoNueva(f));
+  } catch (e) {
+    console.error(e);
+    if (S.catalogo !== k) return;
+    const d = e?.status === 422 ? e.detalle || '' : '';
+    const campo = /unidad/i.test(d) ? 'unidad' : /especialidad/i.test(d) ? (f.familia === '+otra' ? 'otra' : 'familia') : /nombre/i.test(d) ? 'nombre' : null;
+    Object.assign(f, { estado: 'elige', error: { campo, texto: textoPartida(e) } });
+    return pintarCatalogo(campo ? cat.CONTROL.nueva[campo] : () => E.querySelector('#ptNueva [type=submit]'));
+  }
+  if (S.catalogo !== k) return;
+  k.partidas.push(r);
+  if (!k.especialidades?.includes(r.especialidad)) k.especialidades = [...(k.especialidades || []), r.especialidad];
+  Object.assign(k, { nueva: null, q: '', aviso: { codigo: r.codigo, texto: cat.agregadaTxt(r) } });
+  if ($('ptBuscar')) $('ptBuscar').value = '';   // sin la búsqueda, para que se vea la nueva
+  pintarCatalogo(() => enFila(r.codigo, '.pt-dijo'))?.scrollIntoView?.({ block: 'center' });
+}
+
+function abrirEnsenar() {
+  if (!S.listo || subiendo() || api.MOCK) return;
+  if (S.vista !== 'ensenar') S.ensenar = { volver: volverDeUni(), estado: 'cargando', partidas: [], dicc: {}, texto: '', codigo: '', error: null };
+  ir('ensenar');
+  enfocarTitulo();
+  if (S.ensenar.estado === 'cargando') cargarEnsenar();
+}
+
+function escenaEnsenar(nueva) {
+  const s = S.ensenar;
+  if (!s) return ir(siguiente(null));
+  const foco = document.activeElement?.id;
+  fondo(integrante('uni'));
+  E.innerHTML = ladoHTML(integrante('uni'), 'subir', s.estado === 'cargando' || s.estado === 'enviando' ? 'trabaja' : s.estado === 'listo' ? 'listo' : 'espera')
+    + cat.escenaSinonimo(s);
+  if (!nueva && foco) $(foco)?.focus({ preventScroll: true });
+  if (nueva) arriba();
+  vivir();
+  muelle();
+}
+
+/* Las partidas para el selector y lo que ya reconoce (para decir si el texto llevaba a otra partida). Sin /sinonimos, igual. */
+async function cargarEnsenar() {
+  const s = S.ensenar;
+  let r = null, sin = null, fallo = null;
+  try {
+    [r, sin] = await Promise.all([api.catalogo(), api.sinonimos().catch(e => { console.warn('Sin los sinónimos de Uni:', e); return null; })]);
+  } catch (e) { fallo = e; console.error(e); }
+  if (S.ensenar !== s) return;
+  const dicc = Object.fromEntries([...(sin?.catalogo || []), ...(sin?.aprendidos || [])].map(x => [x.texto_normalizado, x.codigo]));
+  Object.assign(s, fallo ? { estado: 'error', fallo } : { estado: 'elige', partidas: r.partidas, dicc });
+  if (S.vista !== 'ensenar') return;
+  ir('ensenar');
+  if (s.estado === 'elige') $('snTexto')?.focus(); else enfocarTitulo();
+}
+
+/* Solo el formulario, sin repetir la entrada de la escena. foco: id del control que queda enfocado. */
+function pintarSinonimo(foco) {
+  const f = $('snForm');
+  if (!f || S.vista !== 'ensenar') return;
+  f.innerHTML = cat.camposSinonimo(S.ensenar);
+  if (foco) $(foco)?.focus();
+}
+
+async function enviarSinonimo() {
+  const s = S.ensenar;
+  if (s?.estado !== 'elige') return;   // sin doble envío
+  s.error = cat.validarSinonimo(s);
+  if (s.error) return pintarSinonimo(cat.CONTROL_SIN[s.error.campo]);
+  s.estado = 'enviando';
+  pintarSinonimo();
+  let r;
+  try {
+    r = await api.ensenarSinonimo(sub.limpio(s.texto), s.codigo);
+  } catch (e) {
+    console.error(e);
+    if (S.ensenar !== s) return;
+    const d = e?.status === 422 ? e.detalle || '' : '';
+    const campo = /texto/i.test(d) ? 'texto' : /c[oó]digo/i.test(d) ? 'partida' : null;
+    Object.assign(s, { estado: 'elige', error: { campo, texto: textoError(e) } });
+    pintarSinonimo(campo ? cat.CONTROL_SIN[campo] : null);
+    if (!campo) E.querySelector('#snForm [type=submit]')?.focus();
+    return;
+  }
+  S.sinonimos = null;   // lo aprendido cambió: el panel de Uni lo vuelve a pedir
+  if (S.ensenar !== s) return;
+  Object.assign(s, { estado: 'listo', r, antes: s.dicc[r.texto_normalizado] || null });
+  s.dicc[r.texto_normalizado] = r.codigo;
+  ir('ensenar');
+  enfocarTitulo();
+}
+
+/* Lo escrito se guarda al escribir (y se le quita el aviso de ese campo); la búsqueda vuelve a pintar solo la lista. */
+const quitarAviso = (t, id) => { $(id)?.remove(); t.removeAttribute('aria-invalid'); t.removeAttribute('aria-describedby'); };
+E.addEventListener('input', e => {
+  const t = e.target, k = S.catalogo, s = S.ensenar;
+  if (t.dataset.accion === 'pt-campo' && k) {
+    const [de, campo] = t.dataset.f.split('.');
+    if (!campo) { k.q = t.value; k.aviso = null; pintarCatalogo(); return; }
+    const f = k[de];
+    if (!f) return;
+    f[campo] = t.value;
+    if (f.error?.campo === campo) { f.error = null; quitarAviso(t, `pt-${de === 'editar' ? 'ed' : 'nv'}-${campo}-aviso`); }
+  }
+  if (t.dataset.accion === 'sn-campo' && s?.estado === 'elige') {
+    s.texto = t.value;
+    if (s.error?.campo === 'texto') { s.error = null; quitarAviso(t, 'sn-texto-aviso'); }
+  }
+});
+/* Los selectores (unidad, familia, partida): al elegir. La familia «Otra…» abre su campo. */
+E.addEventListener('change', e => {
+  const t = e.target, k = S.catalogo, s = S.ensenar, v = t.dataset.valor;
+  const campo = { 'pt-unidad-ed': ['editar', 'unidad'], 'pt-unidad-nv': ['nueva', 'unidad'], 'pt-familia-nv': ['nueva', 'familia'] }[t.dataset.accion];
+  if (campo && k?.[campo[0]]) {
+    const f = k[campo[0]], otra = campo[1] === 'familia' && (v === '+otra') !== (f.familia === '+otra');
+    f[campo[1]] = v;
+    const limpia = f.error?.campo === campo[1] || (otra && f.error?.campo === 'otra');
+    if (limpia) f.error = null;
+    if (limpia || otra) pintarCatalogo(t.id);
+  }
+  if (t.dataset.accion === 'sn-partida' && s?.estado === 'elige') {
+    s.codigo = v;
+    if (s.error?.campo === 'partida') { s.error = null; pintarSinonimo('snPartida'); }
+  }
+});
+E.addEventListener('submit', e => {
+  const a = e.target.dataset.accion;
+  if (a !== 'pt-editar' && a !== 'pt-nueva' && a !== 'sn-ensenar') return;
+  e.preventDefault();
+  if (a === 'pt-editar') guardarPartida();
+  else if (a === 'pt-nueva') agregarPartida();
+  else enviarSinonimo();
+});
+E.addEventListener('click', e => {
+  const b = e.target.closest('[data-accion]');
+  if (!b || b.disabled) return;
+  const k = S.catalogo, s = S.ensenar, c = b.dataset.codigo, p = k?.partidas.find(x => x.codigo === c);
+  switch (b.dataset.accion) {
+    case 'catalogo': abrirCatalogo(); break;
+    case 'ensenar': abrirEnsenar(); break;
+    case 'pt-reintentar': if (k) { Object.assign(k, { estado: 'cargando', fallo: null }); ir('catalogo'); cargarCatalogo(); } break;
+    case 'pt-corregir':
+      if (p) { Object.assign(k, { editar: { codigo: c, nombre: p.nombre, unidad: p.unidad, estado: 'elige', error: null }, aviso: null }); pintarCatalogo('ptEdNombre'); }
+      break;
+    case 'pt-cancelar': if (k?.editar) { const cc = k.editar.codigo; k.editar = null; pintarCatalogo(() => enFila(cc, '[data-accion=pt-corregir]')); } break;
+    case 'pt-quitar': if (p) { Object.assign(k, { quitar: { codigo: c, estado: 'confirma', error: null }, aviso: null }); pintarCatalogo(() => enFila(c, '[data-accion=pt-quitar-no]')); } break;
+    case 'pt-quitar-no': if (k?.quitar) { k.quitar = null; pintarCatalogo(() => enFila(c, '[data-accion=pt-quitar]')); } break;
+    case 'pt-quitar-si': quitarPartida(); break;
+    case 'pt-agregar':
+      if (k) {
+        Object.assign(k, { nueva: { nombre: cat.grupos(k).length ? '' : sub.limpio(k.q), unidad: '', familia: '', otra: '', estado: 'elige', error: null }, aviso: null });
+        pintarCatalogo('ptNvNombre')?.scrollIntoView?.({ block: 'center' });
+      }
+      break;
+    case 'pt-agregar-no': if (k) { k.nueva = null; pintarCatalogo(() => E.querySelector('[data-accion=pt-agregar]')); } break;
+    case 'salir-catalogo': ir(k?.volver ?? siguiente(null)); if (S.vista !== 'dell' && S.vista !== 'cady') enfocarTitulo(); break;
+    case 'sn-reintentar': if (s) { Object.assign(s, { estado: 'cargando', fallo: null }); ir('ensenar'); cargarEnsenar(); } break;
+    case 'sn-otro': if (s) { Object.assign(s, { estado: 'elige', texto: '', codigo: '', error: null, r: null, antes: null }); ir('ensenar'); $('snTexto')?.focus(); } break;
+    case 'salir-ensenar': if (s?.estado !== 'enviando') { ir(s?.volver ?? siguiente(null)); if (S.vista !== 'dell' && S.vista !== 'cady') enfocarTitulo(); } break;
+  }
+});
 
 /* ---------- lo que llega por correo (Uni) ---------- */
 
@@ -1841,6 +2512,50 @@ E.addEventListener('submit', e => {
   if (a === 'inv-invitar-form') enviarInvitado(); else enviarFecha();
 });
 
+/* ---------- lo que pide cada uno además del precio (Compi) ---------- */
+
+/* Desde el panel de Compi, cada hallazgo de condiciones y Dell. Reintentar también pasa por aquí. */
+function abrirCondiciones() {
+  if (!S.listo || subiendo()) return;
+  S.condiciones = { volver: S.vista === 'condiciones' ? S.condiciones?.volver : S.vista, estado: 'cargando', r: null, error: null };
+  ir('condiciones');
+  enfocarTitulo();
+}
+
+function escenaCondiciones(nueva) {
+  const k = S.condiciones;
+  if (!k) return ir(siguiente(null));
+  const c = integrante('compi');
+  fondo(c);
+  E.innerHTML = ladoHTML(c, 'subir', k.estado === 'cargando' ? 'trabaja' : 'espera') + (k.estado === 'cargando' ? cond.cargando(codInv())
+    : k.estado === 'error' ? cond.fallo(codInv(), k.error) : cond.escena(k.r, codInv(), S.hallazgos));
+  if (nueva) arriba();
+  vivir();
+  muelle();
+  if (k.estado === 'cargando' && !k.pide) cargarCondiciones(k);
+}
+
+async function cargarCondiciones(k) {
+  const ronda = S.ronda;
+  k.pide = true;
+  let r = null, fallo = null;
+  try { r = await api.condiciones(ID); } catch (e) { fallo = e; console.error(e); }
+  k.pide = false;
+  if (ronda !== S.ronda || S.condiciones !== k) return;
+  Object.assign(k, r ? { estado: 'listo', r } : { estado: 'error', error: fallo });
+  if (S.vista === 'condiciones') { ir('condiciones'); enfocarTitulo(); }
+}
+
+E.addEventListener('click', e => {
+  const b = e.target.closest('[data-accion]');
+  if (!b || b.disabled) return;
+  switch (b.dataset.accion) {
+    case 'condiciones': abrirCondiciones(); break;
+    case 'cond-volver': ir(S.condiciones?.volver ?? siguiente(null)); if (S.vista !== 'dell' && S.vista !== 'cady') enfocarTitulo(); break;
+    case 'cond-hallazgo': if (porId(b.dataset.id)) { ir(b.dataset.id); enfocarTitulo(); } break;
+  }
+});
+
 /* ---------- llegada: la cuadrilla trabaja sola ---------- */
 
 function escenaCarga() {
@@ -1892,6 +2607,7 @@ function llegan(lic) {
 
 async function cargar(ronda) {
   const novedades = pedirNovedades();   // en paralelo con la entrada: no la demora
+  cargarPresupuesto(ronda);
   let lic;
   try {
     lic = await api.getLicitacion(ID);
@@ -1941,9 +2657,14 @@ async function llegada({ reiniciar = false } = {}) {
   const ronda = ++S.ronda;
   S.pantalla++;
   clearTimeout(S.temp); limpiarTimers(); soltarSubida(); soltarCreacion(); S.historico = null;
+  S.ppto = null; S.respaldo = null;
   soltarAcad();
   Object.assign(S, { lic: null, hallazgos: [], listo: false, vista: 'carga', preset: 'equilibrado', adj: null, estados: {}, consulta: null, consultas: {}, nuevos: null, cady: cady0(), registro: null, sinonimos: null, borrar: null, cierre: null,
     version: null, versiones: null, rondas: null, mejor: null, norm: null });
+  S.bitacora = null;
+  S.condiciones = null;
+  Object.assign(S, { elegir: null, elegidos: {} });
+  S.catalogo = S.ensenar = null;
   escenaCarga();
   muelle();
   if (reiniciar) {
@@ -2097,7 +2818,7 @@ async function adjudicar(oferente) {
   E.querySelectorAll('.acc button').forEach(b => { b.disabled = true; });
   let r;
   try {
-    r = await api.adjudicar(ID, oferente);
+    r = await api.adjudicar(ID, oferente, S.preset);
   } catch (e) {
     error('No pude registrar la adjudicación.', e, () => ir('dell'));
     return;
@@ -2129,7 +2850,11 @@ E.addEventListener('click', e => {
       if (!como.hidden && $('aprendi')) cargarSinonimos();
       break;
     }
-    case 'decidir': if (h) decidir(h, b.dataset.d); break;
+    case 'decidir': if (h) (b.dataset.d === 'descartar' && eleg.ofrece(h, api.MOCK) ? abrirElegir(h) : decidir(h, b.dataset.d)); break;
+    case 'elegir-si': if (h) confirmarElegida(h); break;
+    case 'elegir-ninguna': if (h) { S.elegir = null; decidir(h, 'descartar'); } break;
+    case 'elegir-no': S.elegir = null; pintarElegir(); E.querySelector('#acciones [data-d=descartar]')?.focus(); break;
+    case 'elegir-reintentar': if (h) abrirElegir(h); break;
     case 'despues': ir(siguiente(h ? h.id : null)); break;
     case 'consulta': if (h) pedirConsulta(h); break;
     case 'copiar-consulta': copiarConsulta(); break;
@@ -2192,6 +2917,37 @@ E.addEventListener('submit', e => {
   if (e.target.dataset.accion !== 'subir') return;
   e.preventDefault();
   enviarCotizacion();
+});
+/* El RUT de la subida: se guarda al escribir (y se le quita el aviso); al salir del campo queda con puntos y guion. */
+E.addEventListener('input', e => {
+  if (e.target.dataset.accion !== 'rut-oferente' || !S.subir) return;
+  S.subir.rut = e.target.value;
+  if (S.subir.error?.campo === 'rut') {
+    S.subir.error = null;
+    $('s-rut-aviso')?.remove();
+    e.target.removeAttribute('aria-invalid');
+    e.target.setAttribute('aria-describedby', 'sRutN');
+  }
+});
+E.addEventListener('change', e => {
+  if (e.target.dataset.accion !== 'rut-oferente' || !S.subir) return;
+  const f = sub.rutFormato(e.target.value);
+  if (f) S.subir.rut = e.target.value = f;
+});
+/* «Es otra»: la partida elegida en el selector y la búsqueda, que vuelve a pintar solo el selector. */
+E.addEventListener('change', e => {
+  const k = S.elegir;
+  if (e.target.dataset.accion !== 'partida' || k?.estado !== 'elige') return;
+  k.valor = e.target.dataset.valor;
+  if (k.campo === 'partida') { Object.assign(k, { error: null, campo: null }); $('e-aviso')?.remove(); e.target.removeAttribute('aria-invalid'); e.target.removeAttribute('aria-describedby'); }
+});
+E.addEventListener('input', e => {
+  const k = S.elegir, h = porId(S.vista);
+  if (e.target.dataset.accion !== 'buscar-partida' || k?.estado !== 'elige' || !h) return;
+  k.filtro = e.target.value;
+  if (!eleg.opciones(k, h).some(p => p.codigo === k.valor)) k.valor = '';
+  if (k.campo === 'partida') { Object.assign(k, { error: null, campo: null }); $('e-aviso')?.remove(); }
+  $('eSel').innerHTML = eleg.lista(k, h);
 });
 /* La respuesta del oferente: lo escrito se guarda al escribir (y se le quita el aviso de ese campo); se registra con
    Enter en una cifra o con el botón. */
@@ -2270,6 +3026,8 @@ E.addEventListener('submit', e => {
 /* Soltar el archivo: en toda la escena (si no, el navegador lo abriría en lugar de la app); se marca la zona. */
 const zonaSoltar = () => ((S.vista === 'subir' && S.subir?.estado === 'elige') || (S.vista === 'crear' && S.crear?.estado === 'elige')
   || (S.vista === 'historico' && S.historico?.estado === 'elige')
+  || (S.vista === 'presupuesto' && ['elige', 'confirma'].includes(S.ppto?.estado))
+  || (S.vista === 'respaldo' && ['elige', 'confirma'].includes(S.respaldo?.estado))
   ? E.querySelector('.soltar') : null);
 E.addEventListener('dragover', e => { const z = zonaSoltar(); if (z) { e.preventDefault(); z.classList.add('encima'); } });
 E.addEventListener('dragleave', e => { if (!E.contains(e.relatedTarget)) zonaSoltar()?.classList.remove('encima'); });
@@ -2278,7 +3036,8 @@ E.addEventListener('drop', e => {
   if (!z) return;
   e.preventDefault();
   z.classList.remove('encima');
-  (S.vista === 'crear' ? elegirItemizado : S.vista === 'historico' ? elegirArchivoHist : elegirArchivo)(e.dataTransfer?.files?.[0]);
+  (S.vista === 'crear' ? elegirItemizado : S.vista === 'historico' ? elegirArchivoHist : S.vista === 'presupuesto' ? elegirPpto
+    : S.vista === 'respaldo' ? elegirCopia : elegirArchivo)(e.dataTransfer?.files?.[0]);
 });
 
 $('muelle').addEventListener('click', e => {
@@ -2315,7 +3074,7 @@ async function cargarAgente() {
     if (e?.status !== 404) console.warn('Sin la corrida del agente:', e);
     return;
   }
-  if (S.listo && !['carga', 'cady', 'subir', 'crear', 'historico', 'cierre', 'invitados', 'bandeja', 'version', 'ronda'].includes(S.vista)) ir(S.vista);
+  if (S.listo && !['carga', 'cady', 'subir', 'crear', 'historico', 'cierre', 'invitados', 'bandeja', 'version', 'ronda', 'presupuesto', 'respaldo'].includes(S.vista)) ir(S.vista);
 }
 
 /* Si la lista falla (o, en modo ejemplo, trae una sola), la cabecera queda con el texto de siempre. */
