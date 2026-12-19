@@ -16,16 +16,23 @@
 ;;;  Cada comando es un solo grupo DESHACER: un Cmd+Z (o el comando U) lo revierte entero.
 ;;;  Salvo NBDEMO y NBESCUCHA, que dibujan varias veces: U los deshace por partes; y NBMUEVE,
 ;;;  donde cada paso es un grupo: U vuelve un paso atrás.
+;;;
+;;;  Señales para el puente (así sabe en qué está AutoCAD, sin adivinar):
+;;;    lisp.txt         al cargar: versión, dibujo y, si lo cargó el puente («un clic»), saludo=<id>
+;;;    latido-lisp.txt  al empezar cada comando NB*: hora, versión y dibujo
+;;;    escucha.txt      cada segundo mientras NBESCUCHA escucha a la app
+;;;  La versión sube cada vez que cambian los comandos: el puente compara la cargada con la del archivo.
 ;;; ===========================================================================
 
-(setq nb:*version* "1.1")
+(setq nb:*version* "1.3")
+(setq nb:*incluye* "NBMUEVE, NBESCUCHA y el modo un clic")
 (if (not nb:*espera-s*) (setq nb:*espera-s* 15))          ; espera máxima al puente (s)
 (if (not nb:*espera-sin-puente-s*) (setq nb:*espera-sin-puente-s* 4)) ; si el puente no da señales
 (if (not nb:*escucha-ms*) (setq nb:*escucha-ms* 250))      ; NBESCUCHA: cada cuánto mira si hay pedido
 (if (not nb:*paso-m*) (setq nb:*paso-m* 1.0))              ; NBMUEVE: cuántos metros mueve cada paso
 (setq nb:*un-paso* nil)  ; NBMUEVE: esperar sin DELAY y hacer un solo (command ...) por paso (ver nb:inicio)
 (setq nb:*capas* '("NB-LOTE" "NB-ANTEJARDIN" "NB-DISTANCIAMIENTO" "NB-RASANTE"
-                   "NB-HUELLA" "NB-FALLA" "NB-COTA" "NB-NOTA" "NB-DETALLE" "NB-DEMO"))
+                   "NB-HUELLA" "NB-FALLA" "NB-COTA" "NB-NOTA" "NB-DETALLE" "NB-DEMO" "NB-MUEVE" "NB-ESCUCHA"))
 (setq nb:*permitidas* '(nb:inicio nb:capa nb:tabla nb:estilo-cota nb:e nb:detalle nb:fin nb:error nb:mensaje
                         nb:superponer))
 (setq nb:*grupo* "NB_VIVIENDA")       ; grupo con la casa: se mueve entera con un clic
@@ -706,7 +713,14 @@
 (defun nb:cancelado-p (msg)
   (and msg (wcmatch (strcase msg) "*CANCEL*,*QUIT*,*EXIT*,*BREAK*,*SALIR*,*ABANDON*")))
 
+(defun nb:latido ()
+  ;; latido-lisp.txt: NextBrick está cargado en este dibujo y se está usando (el puente lo lee para su estado).
+  (if (nb:asegurar-carpeta)
+    (nb:escribir (nb:ruta "latido-lisp.txt")
+                 (strcat "hora=" (rtos (getvar "CDATE") 2 6) "\nversion=" nb:*version* "\ndibujo=" (getvar "DWGNAME") "\n"))))
+
 (defun nb:comando (fn / *error* eco r)
+  (vl-catch-all-apply 'nb:latido nil)
   (setq eco (getvar "CMDECHO") nb:*un-paso* nil nb:*guardar-franja* nil)
   (defun *error* (msg)
     (setq nb:*un-paso* nil nb:*guardar-franja* nil)
@@ -922,6 +936,7 @@
           (cond ((= (car mov) "direccion")
                  (strcat (nb:jpar "direccion" (nb:jtxt (cadr mov))) ", " (nb:jpar "metros" (nb:num (caddr mov)))))
                 ((= (car mov) "girar") (nb:jpar "girar" (nb:num (cadr mov))))
+                ((= (car mov) "ver") (nb:jpar "ver" "true"))
                 ((= (car mov) "desplazar")
                  (strcat (nb:jpar "dx" (nb:num (cadr mov))) ", " (nb:jpar "dy" (nb:num (caddr mov)))))
                 (T (nb:jpar "mejor" "true")))
@@ -941,9 +956,17 @@
                           (nb:jpar "huella_marcada" (if (and hu nb:*huella-marcada*) "true" "false"))
                           (nb:jpar "avisos_cad" (nb:jlista (reverse avisos)))
                           (nb:jpar "vista" (if v (nb:jpts v) "null"))
+                          (nb:jpar "en_demo" (if nb:*guardar-franja* "true" "false"))
                           (nb:jpar "mover" (nb:mover-json mov))))))
   (setq nb:*un-paso* nil)
   (and r (null nb:*error-motor*)))
+
+(defun nb:mover-al-entrar (/ est avisos hu lo)
+  ;; Al entrar a NBMUEVE: el puente dice el veredicto de partida y si en este lote cabe en alguna posición (lo
+  ;; decide el motor). Sin dibujar ni (command ...): los pasos de DESHACER quedan igual.
+  (setq est (nb:estado) avisos nil
+        hu (car (nb:huella-unica)) lo (nb:lote-opcional) nb:*huella-marcada* (cadr (nb:huella-unica)))
+  (nb:mover-consultar est '("ver") hu lo avisos))
 
 (defun nb:mover-paso (mov / est avisos hu lo)
   ;; Un paso: mov = ("direccion" "izquierda" metros) | ("girar" grados) | ("desplazar" dx dy) | ("mejor").
@@ -1022,9 +1045,10 @@
      ;; una marca de DESHACER: «DESHACER Retorno» (UNDO Back) vuelve a antes de NBMUEVE; U, un paso
      (if (not nb:*undo*) (vl-catch-all-apply '(lambda () (command "_.UNDO" "_M"))))
      (princ (strcat "\nNextBrick: cada paso mueve la casa " (nb:metros nb:*paso-m*)
-                    " (P lo cambia) y el motor la verifica ahí. S o Esc: terminar."))
+                    " (P lo cambia) y el motor la vuelve a calcular ahí: veredicto, qué cambió y si cabe. S o Esc: terminar."))
      (if (not (nb:leer-huella 'r))
        (princ "\n  En NBMUEVE, M (Mejor) pone la casa donde mejor cumple; desde ahí se puede volver a mover."))
+     (nb:mover-al-entrar)
      (setq r (vl-catch-all-apply 'nb:mover-bucle (list nil)))
      (cond
        ((and (vl-catch-all-error-p r) (not (nb:cancelado-p (vl-catch-all-error-message r))))
@@ -1046,41 +1070,81 @@
 ;;; ---------------------------------------------------------------------------
 ;;;  NBESCUCHA: AutoCAD atiende solo los pedidos de la app web (o de un agente) hasta Esc
 ;;; ---------------------------------------------------------------------------
+;;;  Mientras escucha: el latido escucha.txt cada segundo (el puente le dice a la app «AutoCAD escucha»), una
+;;;  franja naranja arriba a la izquierda de la lámina (capa NB-ESCUCHA: «NEXTBRICK ESCUCHA A LA APP - Esc …») y,
+;;;  en la línea de comandos, cómo salir. Al salir (Esc, o el pedido «fin-escucha»), se borran el latido y la franja.
 
 (defun nb:escucha-latido ()
   ;; escucha.txt al día = AutoCAD está escuchando (el puente se lo dice a la app).
   (nb:escribir (nb:ruta "escucha.txt") (strcat (rtos (getvar "CDATE") 2 6) " " (getvar "DWGNAME"))))
 
-(defun nb:escuchar (/ p fin n r t0 tl)
+(defun nb:escucha-franja-borrar (/ ss i)
+  (if (setq ss (ssget "_X" '((8 . "NB-ESCUCHA"))))
+    (progn (setq i 0)
+           (repeat (sslength ss) (entdel (ssname ss i)) (setq i (1+ i))))))
+
+(defun nb:escucha-franja (/ z v x0 y0 x1 y1 h)
+  ;; La franja de NBESCUCHA: dentro del margen de arriba de la lámina (lo que encuadra NextBrick), o arriba a la
+  ;; izquierda de lo que se ve si el dibujo no tiene lámina. Se rehace después de cada pedido (que borra lo NB-*).
+  (nb:escucha-franja-borrar)
+  (cond ((setq z (nb:zona (nb:dato "zona" (nb:estado))))
+         (setq x0 (car z) y0 (cadr z) x1 (caddr z) y1 (cadddr z)))
+        ((setq v (nb:vista))
+         (setq x0 (apply 'min (mapcar 'car v)) y0 (apply 'min (mapcar 'cadr v))
+               x1 (apply 'max (mapcar 'car v)) y1 (apply 'max (mapcar 'cadr v)))))
+  (if (and x0 (> (- x1 x0) 0) (> (- y1 y0) 0))
+    (progn
+      (setq h (* 0.012 (max (- x1 x0) (- y1 y0))))
+      (nb:capa "NB-ESCUCHA" 30 25 "NBESCUCHA: AutoCAD escucha a la app (se borra al salir)")
+      (entmakex (list '(0 . "TEXT") '(8 . "NB-ESCUCHA") (list 10 (+ x0 h) (- y1 (* 2.0 h)) 0.0) (cons 40 h)
+                      '(1 . "NEXTBRICK ESCUCHA A LA APP - cada pedido se dibuja solo - Esc para dejar de escuchar"))))))
+
+(defun nb:escuchar-bucle (/ p fin r t0 tl)
+  (setq fin nil t0 (getvar "MILLISECS") tl t0)
+  (while (not fin)
+    (if (setq p (nb:pendiente-leer))
+      (if (= (car p) "fin-escucha")
+        (progn (nb:borrar (nb:ruta "pendiente.lsp")) (setq fin T))
+        (progn
+          (princ (strcat "\nNextBrick: pedido de la app: " (car p) "."))
+          (nb:pendiente-ejecutar p)
+          (setq nb:*escucha-n* (1+ nb:*escucha-n*))
+          (nb:escucha-franja)
+          (redraw)
+          (princ "\nNextBrick: escuchando la app... (Esc para salir)"))))
+    (if (not fin)
+      (progn
+        (setq r (vl-catch-all-apply '(lambda () (command "_.DELAY" nb:*escucha-ms*))))
+        (cond
+          ((and (vl-catch-all-error-p r) (nb:cancelado-p (vl-catch-all-error-message r))) (setq fin T))
+          ((and nb:*escucha-max-s* (> (- (getvar "MILLISECS") t0) (* 1000 nb:*escucha-max-s*)))
+           (princ "\nNextBrick: NBESCUCHA llegó a su tiempo máximo.")
+           (setq fin T)))
+        (if (> (abs (- (getvar "MILLISECS") tl)) 1000)
+          (progn (nb:escucha-latido) (setq tl (getvar "MILLISECS")))))))
+  T)
+
+(defun nb:escuchar (/ r)
   (if (vl-catch-all-error-p (vl-catch-all-apply '(lambda () (command "_.DELAY" 1))))
     (princ "\nNextBrick: NBESCUCHA necesita el comando DELAY de AutoCAD y aquí no responde: use NBRUN.")
     (progn
       (nb:asegurar-carpeta)
-      (setq fin nil n 0 t0 (getvar "MILLISECS") tl t0)
+      (setq nb:*escucha-n* 0)
       (nb:escucha-latido)
+      (vl-catch-all-apply 'nb:escucha-franja nil)
+      (if nb:*escucha-dxf* (vl-catch-all-apply '(lambda () (command "_.DXFOUT" nb:*escucha-dxf* "_V" "2010" "16"))))
+      (princ "\nNextBrick: AutoCAD escucha a la app: cada «Abrir en AutoCAD» se dibuja solo, sin escribir nada.")
+      (princ "\n  Mientras escucha, la línea de comandos está ocupada: para usar otro comando, pulse Esc.")
       (princ "\nNextBrick: escuchando la app... (Esc para salir)")
-      (while (not fin)
-        (if (setq p (nb:pendiente-leer))
-          (if (= (car p) "fin-escucha")
-            (progn (nb:borrar (nb:ruta "pendiente.lsp")) (setq fin T))
-            (progn
-              (princ (strcat "\nNextBrick: pedido de la app: " (car p) "."))
-              (nb:pendiente-ejecutar p)
-              (setq n (1+ n))
-              (redraw)
-              (princ "\nNextBrick: escuchando la app... (Esc para salir)"))))
-        (if (not fin)
-          (progn
-            (setq r (vl-catch-all-apply '(lambda () (command "_.DELAY" nb:*escucha-ms*))))
-            (cond
-              ((and (vl-catch-all-error-p r) (nb:cancelado-p (vl-catch-all-error-message r))) (setq fin T))
-              ((and nb:*escucha-max-s* (> (- (getvar "MILLISECS") t0) (* 1000 nb:*escucha-max-s*)))
-               (princ "\nNextBrick: NBESCUCHA llegó a su tiempo máximo.")
-               (setq fin T)))
-            (if (> (abs (- (getvar "MILLISECS") tl)) 1000)
-              (progn (nb:escucha-latido) (setq tl (getvar "MILLISECS")))))))
+      ;; pase lo que pase adentro (Esc a mitad de un dibujo, un error), se borran el latido y la franja
+      (setq r (vl-catch-all-apply 'nb:escuchar-bucle nil) nb:*pendiente-id* nil)
       (nb:borrar (nb:ruta "escucha.txt"))
-      (princ (strcat "\nNextBrick: dejé de escuchar a la app (" (itoa n) " pedido(s) atendidos)."))))
+      (vl-catch-all-apply 'nb:escucha-franja-borrar nil)
+      (redraw)
+      (if (and (vl-catch-all-error-p r) (not (nb:cancelado-p (vl-catch-all-error-message r))))
+        (princ (strcat "\nNextBrick: NBESCUCHA se detuvo: " (vl-catch-all-error-message r))))
+      (princ (strcat "\nNextBrick: dejé de escuchar a la app (" (itoa nb:*escucha-n*) " pedido(s) atendidos). "
+                     "AutoCAD vuelve a ser suyo; NBESCUCHA escucha de nuevo."))))
   T)
 
 ;;; ---------------------------------------------------------------------------
@@ -1178,6 +1242,7 @@
 (defun c:NBESCUCHA () (nb:comando 'nb:escuchar))
 
 (defun c:NBAYUDA ()
+  (vl-catch-all-apply 'nb:latido nil)
   (foreach l
     (list
       ""
@@ -1193,7 +1258,8 @@
       "  NBMEJOR     el motor busca la mejor posición válida y mueve la casa allí"
       "  NBDETALLE   muestra u oculta el detalle: cada chequeo con su fuente (capa NB-DETALLE)"
       "  NBRUN       ejecuta el pedido pendiente de la app web o de un agente (MCP)"
-      "  NBESCUCHA   AutoCAD dibuja solo lo que se pide en la app web, hasta Esc"
+      "  NBESCUCHA   AutoCAD dibuja solo lo que se pide en la app web, hasta Esc (con el puente en modo"
+      "              un clic, el puente lo escribe por usted)"
       "  NBDEMO      demo guiada: Enter avanza escena por escena; NBDEMO 4 parte en la 4"
       "  NBAYUDA     esta ayuda"
       "Rojo (capa NB-FALLA) = lo que no cumple; el cuadro de rótulos dice el veredicto y qué mirar."
@@ -1204,14 +1270,28 @@
   (princ))
 
 ;;; ---------------------------------------------------------------------------
-;;;  El enlace «Abrir en AutoCAD» (GET /autocad/abrir): el dibujo que abrió, al cargar
+;;;  Al cargar: el pedido del enlace «Abrir en AutoCAD» y el de «un clic»
 ;;; ---------------------------------------------------------------------------
-;;; Con AutoCAD cerrado, el enlace abre un DXF con la lámina (y el estado de NextBrick) y deja el pedido en
-;;; pendiente.lsp con una nota, abrir.txt: la hora, el id del pedido y el nombre del DXF. Si nextbrick.lsp se
-;;; carga en ESE dibujo antes de 3 minutos (por ejemplo, desde «Cargar al inicio»), lo atiende como NBRUN: la
-;;; lámina queda viva y la app ve «dibujado». En otro dibujo, o más tarde, no hace nada (queda para NBRUN).
-;;; AutoCAD para Mac no tiene reactores (vlr-*) ni ActiveX: nada puede quedar escuchando sin bloquear la línea
-;;; de comandos; para seguir atendiendo la app, NBESCUCHA. (setq nb:*no-atender-al-cargar* T) lo apaga.
+;;; Dos maneras de que nextbrick.lsp atienda solo, al cargarse, el pedido que dejó la app (como NBRUN):
+;;; 1. «Un clic» (puente.py --un-clic o --teclas): el puente deja un-clic.txt (hora, id del pedido, «cargando»,
+;;;    escuchar 1/0) y escribe en la línea de comandos (load "<ruta de nextbrick.lsp>"). Al cargarse, si un-clic.txt
+;;;    tiene menos de 90 s, contesta en lisp.txt («saludo=<id>»), borra la nota y atiende el pedido en ESTE dibujo,
+;;;    sea cual sea (la línea de comandos está libre: el puente acaba de escribir ahí). Después el puente escribe
+;;;    NBESCUCHA (el segundo paso del apretón de manos): nextbrick.lsp no se queda escuchando por su cuenta al
+;;;    cargarse, porque un bucle durante la carga podría congelar la apertura del dibujo.
+;;; 2. El enlace con AutoCAD cerrado abre un DXF con la lámina y deja abrir.txt (hora, id, nombre del DXF): si
+;;;    nextbrick.lsp se carga en ESE dibujo antes de 3 minutos (por ejemplo, desde «Cargar al inicio»), lo atiende.
+;;;    Como la carga de inicio ocurre mientras el dibujo se abre (AutoCAD pide no usar comandos ahí), se deja para
+;;;    S::STARTUP. En otro dibujo, o más tarde, no hace nada (queda para NBRUN).
+;;; AutoCAD para Mac no tiene reactores (vlr-*) ni ActiveX: nada puede quedar escuchando sin ocupar la línea de
+;;; comandos; para seguir atendiendo la app, NBESCUCHA. (setq nb:*no-atender-al-cargar* T) apaga las dos.
+
+(defun nb:un-clic-leer (/ l)
+  ;; Las líneas de un-clic.txt si es fresco (menos de 90 s) y dice «cargando»: (hora id "cargando" escuchar)
+  (setq l (nb:leer-lineas (nb:ruta "un-clic.txt")))
+  (if (and l (cadr l) (= (caddr l) "cargando")
+           (< (abs (- (nb:segundos (getvar "CDATE")) (nb:segundos (atof (car l))))) 90))
+    l))
 
 (defun nb:abrir-pendiente-p (/ l p)
   (setq l (nb:leer-lineas (nb:ruta "abrir.txt")) p (nb:pendiente-leer))
@@ -1229,15 +1309,30 @@
       (princ "\nNextBrick: para que AutoCAD siga atendiendo la app solo, escriba NBESCUCHA.")))
   (princ))
 
+(defun nb:al-cargar-un-clic (escuchar)
+  ;; Lo cargó el puente («un clic»): atiende ya el pedido pendiente, en este dibujo.
+  (nb:borrar (nb:ruta "un-clic.txt"))
+  (nb:borrar (nb:ruta "abrir.txt"))       ; la nota del enlace, si la había, queda atendida aquí
+  (if (and (nb:pendiente-leer) (nb:puente-vivo-p))
+    (progn
+      (princ "\nNextBrick: el puente me cargó (un clic); dibujo lo que pidió la app.")
+      (c:NBRUN)))
+  (if escuchar
+    (princ "\nNextBrick: ahora el puente escribe NBESCUCHA: AutoCAD queda escuchando a la app (Esc para salir).")
+    (princ "\nNextBrick: para que AutoCAD siga atendiendo la app solo, escriba NBESCUCHA."))
+  (princ))
+
 (defun-q nb:al-cargar-q () (nb:al-cargar))   ; lo que se agrega a S::STARTUP (una lista: defun-q)
 
 (defun nb:al-cargar-despues ()
-  ;; Al cargar desde «Cargar al inicio» o acaddoc.lsp, el dibujo todavía no termina de abrirse y AutoCAD pide no
-  ;; usar comandos: se deja para S::STARTUP, que AutoCAD llama después. En un guion (CMDACTIVE 4: así lo prueba
-  ;; AcCoreConsole) o si S::STARTUP no se puede extender, se atiende ya. Con APPLOAD a mano, S::STARTUP no
-  ;; vuelve a correr: se avisa que NBRUN lo dibuja.
+  ;; 1. Lo cargó el puente (un-clic.txt fresco): se atiende ya, en este dibujo.
+  ;; 2. Al cargar desde «Cargar al inicio» o acaddoc.lsp, el dibujo todavía no termina de abrirse y AutoCAD pide no
+  ;;    usar comandos: se deja para S::STARTUP, que AutoCAD llama después. En un guion (CMDACTIVE 4: así lo prueba
+  ;;    AcCoreConsole) o si S::STARTUP no se puede extender, se atiende ya. Con APPLOAD a mano, S::STARTUP no
+  ;;    vuelve a correr: se avisa que NBRUN lo dibuja.
   (cond
     (nb:*no-atender-al-cargar* nil)
+    (nb:*saludo* (nb:al-cargar-un-clic (= (cadddr nb:*un-clic*) "1")))
     ((= 4 (logand 4 (getvar "CMDACTIVE"))) (nb:al-cargar))
     ((not (nb:abrir-pendiente-p)))
     ((or (null S::STARTUP) (= (type S::STARTUP) 'LIST))
@@ -1245,15 +1340,27 @@
      (princ "\nNextBrick: este dibujo lo abrió el enlace de la app: si no queda vivo solo, escriba NBRUN."))
     (T (nb:al-cargar))))
 
+(defun nb:anunciar (/ l)
+  ;; lisp.txt: NextBrick se cargó en este dibujo (la primera línea, para personas; el resto, clave=valor).
+  (if (nb:asegurar-carpeta)
+    (nb:escribir (nb:ruta "lisp.txt")
+                 (strcat "nextbrick.lsp " nb:*version* " cargado en " (getvar "DWGNAME") " " (rtos (getvar "CDATE") 2 6)
+                         "\nversion=" nb:*version*
+                         "\ndibujo=" (getvar "DWGNAME")
+                         "\ncarpeta_dibujo=" (getvar "DWGPREFIX")
+                         "\nhora=" (rtos (getvar "CDATE") 2 6)
+                         "\nsaludo=" (if nb:*saludo* nb:*saludo* "")
+                         "\n"))))
+
 ;;; ---------------------------------------------------------------------------
 ;;;  Al cargar
 ;;; ---------------------------------------------------------------------------
 
-(if (nb:asegurar-carpeta)
-  (nb:escribir (nb:ruta "lisp.txt")
-               (strcat "nextbrick.lsp " nb:*version* " cargado en " (getvar "DWGNAME")
-                       " " (rtos (getvar "CDATE") 2 6))))
-(princ (strcat "\nNextBrick " nb:*version* " cargado. Escriba NBAYUDA para ver los comandos ("
+(setq nb:*un-clic* (if (not nb:*no-atender-al-cargar*) (nb:un-clic-leer))
+      nb:*saludo* (cadr nb:*un-clic*))
+(nb:anunciar)
+(princ (strcat "\nNextBrick " nb:*version* " cargado (incluye " nb:*incluye* "). Escriba NBAYUDA para ver los comandos ("
                (if (nb:puente-vivo-p) "puente corriendo" "el puente aún no da señales") ")."))
 (nb:al-cargar-despues)
+(setq nb:*saludo* nil)
 (princ)

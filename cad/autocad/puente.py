@@ -1,7 +1,7 @@
 """Puente entre AutoCAD y el motor: vigila ~/nextbrick-cad/, llama al motor y contesta en AutoLISP.
 
     cd cad && uv run python autocad/puente.py            # deja esta Terminal abierta durante la demo
-    cd cad && uv run python autocad/puente.py --teclas   # además escribe NBRUN en AutoCAD (ver teclas.py)
+    cd cad && uv run python autocad/puente.py --un-clic  # además carga NextBrick y escribe NBESCUCHA (un_clic.py)
 
 AutoCAD (nextbrick.lsp) deja un pedido `req-<id>.json`; el puente lo toma (lo renombra, así dos
 puentes nunca atienden el mismo), llama al motor y escribe `res-<id>.lsp` de una vez (a un
@@ -18,8 +18,10 @@ Acciones:
 
 Otros archivos de la carpeta: `puente.txt` (latido: la hora, cada segundo), `catalogo.lsp`
 (VIT y lotes para las listas de NBVIT y NBLOTE), `ultimo.json` (el último resultado, para el MCP),
-`pendiente.lsp` (lo que pidió un agente o la app web; AutoCAD lo ejecuta con NBRUN o NBESCUCHA) y
-`escucha.txt` (latido de NBESCUCHA mientras AutoCAD escucha a la app).
+`pendiente.lsp` (lo que pidió un agente o la app web; AutoCAD lo ejecuta con NBRUN o NBESCUCHA),
+`escucha.txt` (latido de NBESCUCHA mientras AutoCAD escucha a la app), `lisp.txt` (nextbrick.lsp se cargó: versión,
+dibujo y, si lo cargó el puente, el saludo), `latido-lisp.txt` (cada comando NB*: hora, versión y dibujo) y
+`un-clic.txt` (el puente va a cargar nextbrick.lsp escribiendo en AutoCAD: ver un_clic.py).
 
 Además, salvo con `--sin-http`, un servidor HTTP local (solo 127.0.0.1, puerto 8765) para que la app web
 pida dibujos y lea lo que AutoCAD muestra: ver servidor_local.py y el contrato en LEEME.md.
@@ -31,6 +33,7 @@ import argparse
 import json
 import math
 import os
+import re
 import sys
 import threading
 import time
@@ -62,6 +65,9 @@ ACCIONES = ("dibujar", "mejor", "verificar", "leer", "demo", "mover")
 CADUCA_PEDIDO_S = 60  # nextbrick.lsp deja de esperar a los 15 s: un pedido más viejo ya no lo espera nadie
 CADUCA_RESPUESTA_S = 300
 LATIDO_ESCUCHA_S = 4.0  # NBESCUCHA escribe escucha.txt cada segundo: más viejo que esto, ya no escucha
+LSP = Path(__file__).resolve().with_name("nextbrick.lsp")
+_VERSION_LSP = re.compile(r'\(setq nb:\*version\* "([^"]+)"\)')
+_VERSION_LINEA = re.compile(r"^nextbrick\.lsp (\S+) cargado")
 
 
 def carpeta_defecto() -> Path:
@@ -89,6 +95,36 @@ def dejar_pendiente(carpeta: Path | str, accion: str, *args: str) -> str:
     linea = "(" + " ".join(E.texto_lisp(x) for x in (accion, id_, *args)) + ")\n"
     escribir_atomico(c / "pendiente.lsp", linea)
     return id_
+
+
+def version_en_disco(lsp: Path = LSP) -> str | None:
+    """La versión de nextbrick.lsp en el disco (la que se cargaría ahora con APPLOAD)."""
+    try:
+        m = _VERSION_LSP.search(lsp.read_text(encoding="utf-8"))
+    except OSError:
+        return None
+    return m.group(1) if m else None
+
+
+def leer_claves(ruta: Path) -> tuple[dict[str, str], float | None]:
+    """Las líneas «clave=valor» de un archivo de nextbrick.lsp (lisp.txt, latido-lisp.txt) y su hora de escritura.
+    La primera línea de lisp.txt («nextbrick.lsp 1.3 cargado en …», también la de versiones viejas) da la versión."""
+    try:
+        t = ruta.stat().st_mtime
+        texto = ruta.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return {}, None
+    out: dict[str, str] = {}
+    lineas = texto.splitlines()
+    if lineas:
+        m = _VERSION_LINEA.match(lineas[0].strip())
+        if m:
+            out["version"] = m.group(1)
+    for ln in lineas:
+        k, sep, v = ln.partition("=")
+        if sep and k.strip() and " " not in k.strip():
+            out[k.strip()] = v.strip()
+    return out, t
 
 
 def edad_archivo(ruta: Path) -> float | None:
@@ -199,6 +235,9 @@ class Puente:
         self.pedidos_app: dict[str, dict[str, Any]] = {}  # id del pendiente → {"estado", "resultado", "error", …}
         self._req_a_pendiente: dict[str, str] = {}  # id del pedido de AutoCAD → id del pendiente que lo originó
         self.actividad_autocad: float | None = None  # hora del último pedido o «hecho» de AutoCAD
+        self._version_pedido: tuple[float, str, str] | None = None  # (hora, versión, dibujo) del último pedido de AutoCAD
+        self._aviso_version: str | None = None  # la versión vieja que ya se avisó en la Terminal
+        self._disco: tuple[float, str | None] | None = None  # (mtime, versión) de nextbrick.lsp en el disco
 
     # ---- archivos
 
@@ -241,23 +280,84 @@ class Puente:
         e = edad_archivo(self.ruta("escucha.txt"))
         return e is not None and e < LATIDO_ESCUCHA_S
 
-    def nuevo_pedido_app(self, id_: str, accion: str, datos: dict[str, Any]) -> None:
+    def version_disco(self) -> str | None:
+        """La versión de nextbrick.lsp en el disco (se vuelve a leer si el archivo cambió)."""
+        try:
+            t = LSP.stat().st_mtime
+        except OSError:
+            return None
+        if self._disco is None or self._disco[0] != t:
+            self._disco = (t, version_en_disco(LSP))
+        return self._disco[1]
+
+    def lisp(self) -> dict[str, Any]:
+        """Lo que se sabe de nextbrick.lsp en AutoCAD, por sus señales: `desde` (la última: se cargó o corrió un
+        comando NB*), `carga` (cuándo se cargó), `dibujo` (en qué dibujo, según la última señal), `version` (la de la
+        última señal, también la que traen los pedidos de AutoCAD), `saludo` (el id, si lo cargó el puente) y
+        `desactualizado` (esa versión no es la del archivo en el disco)."""
+        carga, t_carga = leer_claves(self.ruta("lisp.txt"))
+        latido, t_latido = leer_claves(self.ruta("latido-lisp.txt"))
+        senales = [(t, d) for t, d in ((t_carga, carga), (t_latido, latido)) if t is not None]
+        with self.cerrojo:
+            vp = self._version_pedido
+        if vp is not None:
+            senales.append((vp[0], {"version": vp[1], "dibujo": vp[2]}))
+        senales.sort(key=lambda x: x[0])
+        desde = senales[-1][0] if senales else None
+        dibujo = next((d["dibujo"] for _, d in reversed(senales) if d.get("dibujo")), None)
+        version = next((d["version"] for _, d in reversed(senales) if d.get("version")), None)
+        disco = self.version_disco()
+        return {"desde": desde, "carga": t_carga, "dibujo": dibujo, "version": version, "version_archivo": disco,
+                "saludo": carga.get("saludo") or None,
+                "desactualizado": bool(version and disco and version != disco)}
+
+    def _ver_version(self, pedido: dict[str, Any]) -> None:
+        """Cada pedido de AutoCAD trae la versión de nextbrick.lsp que lo hizo: si no es la del disco, se avisa una vez."""
+        v = pedido.get("version_lisp")
+        if not isinstance(v, str) or not v:
+            return
+        with self.cerrojo:
+            self._version_pedido = (time.time(), v, str(pedido.get("dibujo") or ""))
+        disco = self.version_disco()
+        if disco and v != disco and self._aviso_version != v:
+            self._aviso_version = v
+            self.anotar(self._c(f"NextBrick en AutoCAD está desactualizado ({v}; el archivo es {disco}): vuelva a "
+                                f"cargar con APPLOAD → {LSP}", "amarillo"))
+
+    def nuevo_pedido_app(self, id_: str, accion: str, datos: dict[str, Any], args: tuple[str, ...] = ()) -> None:
         """Anota un pedido que la app dejó en pendiente.lsp; el anterior, si no se ejecutó, queda reemplazado."""
         with self.cerrojo:
             for otro in self.pedidos_app.values():
                 if otro["estado"] == "pendiente" and not otro.get("en_curso"):
                     otro.update(estado="error", error="Lo reemplazó un pedido más nuevo antes de que AutoCAD lo tomara.")
             self.pedidos_app[id_] = {"id": id_, "accion": accion, "estado": "pendiente", "pedido": datos,
-                                     "creado": time.time(), "resultado": None, "error": None}
+                                     "args": (accion, *args), "creado": time.time(), "resultado": None, "error": None}
             if len(self.pedidos_app) > 200:  # solo los recientes
                 for k in sorted(self.pedidos_app, key=lambda k: self.pedidos_app[k]["creado"])[:50]:
                     del self.pedidos_app[k]
 
+    def pendiente_igual(self, accion: str, args: tuple[str, ...]) -> dict[str, Any] | None:
+        """El pedido de la app que sigue esperando en pendiente.lsp con la misma acción y los mismos datos (VIT, lote,
+        régimen, posición), o None. Así seis clics seguidos en «Abrir en AutoCAD» son un solo pedido."""
+        try:
+            linea = self.ruta("pendiente.lsp").read_text(encoding="utf-8")
+        except OSError:
+            return None
+        with self.cerrojo:
+            for p in self.pedidos_app.values():
+                if (p["estado"] == "pendiente" and not p.get("en_curso") and p.get("args") == (accion, *args)
+                        and f'"{p["id"]}"' in linea):
+                    return dict(p)
+        return None
+
     def _resumen_app(self, info: dict[str, Any]) -> dict[str, Any]:
         out = {k: info.get(k) for k in ("vit", "lote", "regimen", "veredicto", "veredicto_txt", "no_cumple", "hora")}
         out["hora"] = out["hora"] or time.strftime("%Y-%m-%dT%H:%M:%S")
-        if info.get("linea"):  # NBMUEVE / POST /autocad/mover: la línea que mostró AutoCAD
-            out["linea"] = info["linea"]
+        if info.get("linea"):  # NBMUEVE / POST /autocad/mover: la línea que mostró AutoCAD, qué cambió y si cabe en
+            out["linea"] = info["linea"]  # alguna posición del lote
+            for k in ("cambio", "fijo", "cabe_en_alguna"):
+                if k in info:
+                    out[k] = info[k]
         return out
 
     def _anotar_pedido_app(self, r: "Respuesta") -> None:
@@ -318,6 +418,7 @@ class Puente:
                 if not isinstance(leido, dict):
                     raise ErrorPedido("El pedido de AutoCAD no es un objeto JSON.")
                 pedido = {**leido, "id": id_}
+                self._ver_version(pedido)
                 r = self.atender(pedido)
             except json.JSONDecodeError as e:
                 r = self._fallo(pedido, f"El pedido de AutoCAD no se pudo leer ({e.msg}).")
@@ -582,9 +683,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--una-vez", action="store_true", help="atiende lo pendiente y termina (para pruebas)")
     ap.add_argument("--puerto", type=int, default=8765, help="puerto del servidor HTTP local para la app (127.0.0.1)")
     ap.add_argument("--sin-http", action="store_true", help="sin servidor HTTP local (solo archivos)")
+    ap.add_argument("--un-clic", action="store_true",
+                    help="modo un clic: cuando la app pide algo, el puente abre AutoCAD si hace falta, carga NextBrick "
+                         "escribiendo (load \"…nextbrick.lsp\") en la línea de comandos, lo dibuja y escribe NBESCUCHA "
+                         "(necesita permiso de Accesibilidad; también con NEXTBRICK_AUTOCAD_UN_CLIC=1)")
     ap.add_argument("--teclas", action="store_true",
-                    help="modo teclas: escribe NBRUN en AutoCAD cuando la app pide algo (necesita permiso de "
-                         "Accesibilidad; también con NEXTBRICK_AUTOCAD_TECLAS=1)")
+                    help="como --un-clic, pero sin dejar AutoCAD escuchando: carga NextBrick y dibuja (también con "
+                         "NEXTBRICK_AUTOCAD_TECLAS=1)")
     ap.add_argument("--autocad-app", help="la app que abre el enlace /autocad/abrir cuando AutoCAD está cerrado (por "
                                           "omisión, la versión más nueva en /Applications/Autodesk, o "
                                           "NEXTBRICK_AUTOCAD_APP)")
@@ -598,24 +703,34 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     import teclas as T
 
-    lsp = Path(__file__).resolve().with_name("nextbrick.lsp")
+    lsp = LSP
     print(p._c("Puente NextBrick ↔ AutoCAD", "negrita"))
     print(f"  carpeta de intercambio: {p.carpeta}")
     print(f"  datos del motor:        {p.datos.raiz}  ({len(p.datos.vits())} VIT, {len(p.datos.lotes())} lotes)")
-    print(f"  en AutoCAD: APPLOAD → {lsp}  y luego NBDIBUJA (o NBDEMO)")
+    print(f"  en AutoCAD: APPLOAD → {lsp}  (versión {version_en_disco(lsp)}) y luego NBDIBUJA (o NBDEMO)")
     servidor = None
+    un_clic = a.un_clic or T.un_clic_activado()
+    teclas = un_clic or a.teclas or T.activado()
     if not a.sin_http:
         from servidor_local import iniciar
 
         try:
-            servidor = iniciar(p, puerto=a.puerto, teclas=a.teclas or T.activado())
+            servidor = iniciar(p, puerto=a.puerto, teclas=teclas, un_clic=un_clic)
         except OSError as e:
             print(p._c(f"  app web: no pude abrir el puerto {a.puerto} ({e.strerror or e}). ¿Hay otro puente "
                        "corriendo? Use --puerto o --sin-http.", "rojo"))
+        except ValueError as e:  # la ruta de nextbrick.lsp no se puede escribir con el teclado
+            print(p._c(f"  {e}", "rojo"))
+            return 2
         else:
-            modo = "teclas (escribe NBRUN en AutoCAD)" if servidor.teclas else "manual (NBRUN o NBESCUCHA en AutoCAD)"
+            modo = {"un_clic": "un clic (abre AutoCAD, carga NextBrick, dibuja y escribe NBESCUCHA)",
+                    "teclas": "teclas (carga NextBrick y dibuja; no deja AutoCAD escuchando)",
+                    "manual": "manual (NBRUN o NBESCUCHA en AutoCAD)"}[servidor.modo_nombre()]
             puerto = servidor.server_address[1]
             print(f"  app web:                http://127.0.0.1:{puerto}/autocad/estado · modo {modo}")
+            if servidor.teclas:
+                print(f"  escribe en AutoCAD solo esto (con permiso de Accesibilidad): {servidor.saludos.texto_carga}"
+                      + ("  y luego  NBESCUCHA" if servidor.un_clic else ""))
             import abrir as AB
 
             app = AB.buscar_autocad()

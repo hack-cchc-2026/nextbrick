@@ -25,9 +25,13 @@ VERCEL = "https://nextbrick-tawny.vercel.app"
 
 @pytest.fixture
 def srv(tmp_path):
+    """El servidor en un puerto libre, con AutoCAD «abierto y con NextBrick cargado» (inyectado: nunca el real)."""
     pu = P.Puente(tmp_path / "ipc", cargar_datos(), registro=lambda s: None, colores=False)
     pu.preparar()
-    s = SL.iniciar(pu, 0)
+    reloj = {"desde": time.time() - 60}
+    s = SL.iniciar(pu, 0, autocad_desde=lambda: reloj["desde"])
+    s.reloj = reloj
+    pu.ruta("lisp.txt").write_text("nextbrick.lsp 1.3 cargado en Dibujo1.dwg 1\nversion=1.3\ndibujo=Dibujo1.dwg\n")
     yield s
     s.shutdown()
     s.server_close()
@@ -62,10 +66,19 @@ def test_solo_escucha_en_127_0_0_1(srv):
 
 
 def test_estado_sin_autocad(srv):
+    srv.reloj["desde"] = None  # AutoCAD cerrado (lisp.txt de antes no cuenta)
     st, h, r = pedir(srv, "GET", "/autocad/estado")
     assert st == 200 and h["content-type"].startswith("application/json")
     assert r["ok"] is True and r["puente"] is True and r["autocad_cargado"] is False
     assert r["ultimo"] is None and r["modo"] == "manual" and r["escuchando"] is False and r["pendiente"] is None
+    assert r["estado_autocad"] == "cerrado" and r["que_hacer"].startswith("AutoCAD está cerrado")
+    assert r["un_clic"] is None and r["version_archivo"] == P.version_en_disco()
+
+
+def test_estado_cargado(srv):
+    r = pedir(srv, "GET", "/autocad/estado")[2]
+    assert (r["estado_autocad"], r["autocad_cargado"], r["dibujo_nextbrick"]) == ("cargado", True, "Dibujo1.dwg")
+    assert "NBRUN" in r["que_hacer"]
 
 
 def test_dibujar_deja_el_mismo_pendiente_que_el_mcp(srv):
@@ -110,7 +123,7 @@ def test_de_pendiente_a_dibujado(srv):
     _, _, st = pedir(srv, "GET", "/autocad/estado")
     u = st["ultimo"]
     assert (u["vit"], u["lote"], u["regimen"], u["veredicto"]) == (VIT, "el-quisco-01", "general", "cabe")
-    assert u["veredicto_txt"] == "Cabe" and u["hora"] and u["dibujado"] is True and st["autocad_cargado"] is False
+    assert u["veredicto_txt"] == "Cabe" and u["hora"] and u["dibujado"] is True and st["autocad_cargado"] is True
 
 
 def test_lo_que_verifica_autocad_vuelve_a_la_app(srv):
@@ -216,46 +229,129 @@ def test_host_ajeno_se_rechaza(srv):
     assert st == 200
 
 
-# --------------------------------------------------------------------------- modo teclas (osascript simulado)
+# --------------------------------------------------------------------------- estados honestos y modo teclas
 
 
-class _Llamadas:
-    def __init__(self, rc=0, err=""):
-        self.args: list = []
-        self.rc, self.err = rc, err
-
-    def __call__(self, args, **kw):
-        self.args.append(args)
-        return type("R", (), {"returncode": self.rc, "stderr": self.err, "stdout": ""})()
-
-
-def test_modo_teclas_escribe_nbrun(srv, monkeypatch):
-    llamadas = _Llamadas()
-    monkeypatch.setattr(T.subprocess, "run", llamadas)
-    srv.teclas = True
+def test_cerrado_no_dice_nbrun(srv):
+    srv.reloj["desde"] = None
     st, _, r = pedir(srv, "POST", "/autocad/dibujar", {"vit": VIT, "lote": "el-quisco-01"})
-    assert st == 200 and r["modo"] == "teclas" and "NBRUN" in r["instruccion"]
-    assert llamadas.args == [["osascript", "-e", T.TECLEAR, T.APP_ID, "NBRUN"]]
-    assert pedir(srv, "GET", "/autocad/estado")[2]["modo"] == "teclas"
+    assert st == 200 and r["estado_autocad"] == "cerrado" and "NBRUN" in r["instruccion"]
+    assert r["instruccion"].startswith("AutoCAD está cerrado: use «Abrir en AutoCAD»")
+    _, _, r = pedir(srv, "POST", "/autocad/mover", {"mejor": True})
+    assert r["instruccion"].startswith("AutoCAD está cerrado") and "NBRUN" not in r["instruccion"]
+    e = pedir(srv, "GET", "/autocad/estado")[2]
+    assert (e["estado_autocad"], e["autocad_cargado"]) == ("cerrado", False)
 
 
-def test_modo_teclas_sin_permiso_cae_a_manual(srv, monkeypatch):
-    monkeypatch.setattr(T.subprocess, "run", _Llamadas(rc=1, err="not allowed assistive access (-1719)"))
-    srv.teclas = True
+def test_abierto_sin_nextbrick_pide_appload_no_nbrun(srv):
+    import os
+
+    viejo = time.time() - 3600
+    os.utime(srv.puente.ruta("lisp.txt"), (viejo, viejo))
     _, _, r = pedir(srv, "POST", "/autocad/dibujar", {"vit": VIT, "lote": "el-quisco-01"})
-    assert r["instruccion"].startswith("Escribe NBRUN en AutoCAD (") and "Accesibilidad" in r["instruccion"]
+    assert r["estado_autocad"] == "abierto_sin_nextbrick"
+    assert r["instruccion"].startswith("Falta cargar NextBrick en AutoCAD: escriba APPLOAD")
+    _, _, e = pedir(srv, "GET", f"/autocad/pendiente/{r['pendiente_id']}")
+    assert e["paso"] == "esperando" and "APPLOAD" in e["paso_txt"] and "NBRUN" not in e["paso_txt"]
 
 
-def test_manual_y_escucha_no_tocan_autocad(srv, monkeypatch):
-    llamadas = _Llamadas()
-    monkeypatch.setattr(T.subprocess, "run", llamadas)
-    pedir(srv, "POST", "/autocad/dibujar", {"vit": VIT, "lote": "el-quisco-01"})  # manual
-    srv.teclas = True
-    srv.puente.ruta("escucha.txt").write_text("escuchando")  # AutoCAD en NBESCUCHA: no hace falta teclear
+def test_pedidos_iguales_son_uno_solo(srv):
+    """La app reenvió seis veces el mismo dibujo en 2 s: queda un pedido, con el mismo id."""
+    ids = {pedir(srv, "POST", "/autocad/dibujar", {"vit": VIT, "lote": "el-quisco-01"})[2]["pendiente_id"]
+           for _ in range(6)}
+    assert len(ids) == 1
     _, _, r = pedir(srv, "POST", "/autocad/dibujar", {"vit": VIT, "lote": "el-quisco-01"})
-    assert llamadas.args == [] and "NBESCUCHA" in r["instruccion"]
-    st = pedir(srv, "GET", "/autocad/estado")[2]
-    assert st["escuchando"] is True and st["autocad_cargado"] is True
+    assert r["repetido"] is True and r["pendiente_id"] in ids
+    _, _, e = pedir(srv, "GET", f"/autocad/pendiente/{r['pendiente_id']}")
+    assert e["estado"] == "pendiente"  # no lo reemplazó su propio repetido
+    otro = pedir(srv, "POST", "/autocad/dibujar", {"vit": VIT, "lote": "el-quisco-01", "regimen": "art_6_2_9"})[2]
+    assert otro["pendiente_id"] not in ids and "repetido" not in otro
+    _, _, e = pedir(srv, "GET", f"/autocad/pendiente/{r['pendiente_id']}")
+    assert e["estado"] == "error" and "más nuevo" in e["error"]
+
+
+def test_version_vieja_en_autocad_lo_dice(srv):
+    srv.puente.ruta("lisp.txt").write_text("nextbrick.lsp 1.1 cargado en Dibujo1.dwg 46000.5\n")
+    e = pedir(srv, "GET", "/autocad/estado")[2]
+    assert e["desactualizado"] is True and (e["version_lisp"], e["version_archivo"]) == ("1.1", P.version_en_disco())
+    assert e["que_hacer"].startswith("NextBrick en AutoCAD está desactualizado: vuelva a cargar con APPLOAD")
+    srv.puente.ruta("lisp.txt").write_text(f"nextbrick.lsp {P.version_en_disco()} cargado en X.dwg 1\n")
+    assert pedir(srv, "GET", "/autocad/estado")[2]["desactualizado"] is False
+
+
+class _Escritor:
+    def __init__(self, resultado=None):
+        self.escritos: list[str] = []
+        self.resultado = resultado or T.Resultado(True, "OK", "OK:AXStandardWindow:Dibujo1.dwg")
+
+    def __call__(self, texto: str):
+        self.escritos.append(texto)
+        return self.resultado
+
+
+def _teclas(srv, escritor, **kw):
+    """Otro servidor sobre la misma carpeta, en modo teclas, con un escritor falso (nunca osascript)."""
+    import un_clic as U
+
+    t = U.Tiempos(carga_s=0.3, toma_s=0.1, dibujo_s=0.3, escucha_s=0.3, intervalo=0.02, entre_fallas_s=0)
+    s = SL.iniciar(srv.puente, 0, teclas=True, autocad_desde=lambda: srv.reloj["desde"], escritor=escritor,
+                   sondeo=lambda: T.Sondeo(True, True, True, "AXStandardWindow", "Dibujo1.dwg", "OK", ""),
+                   tiempos=t, **kw)
+    return s
+
+
+def _esperar_paso(s, id_, finales=("dibujado", "error"), segundos=5.0):
+    t0 = time.time()
+    while time.time() - t0 < segundos:
+        _, _, e = pedir(s, "GET", f"/autocad/pendiente/{id_}")
+        if e["paso"] in finales:
+            return e
+        time.sleep(0.02)
+    raise AssertionError(f"no llegó a {finales}: {e}")
+
+
+def test_modo_teclas_carga_nextbrick_y_nunca_escribe_nbrun(srv):
+    """Sin acuse de carga (no hay AutoCAD de verdad): una sola carga escrita, sin NBRUN, sin reintentar."""
+    esc = _Escritor()
+    s = _teclas(srv, esc)
+    try:
+        st, _, r = pedir(s, "POST", "/autocad/dibujar", {"vit": VIT, "lote": "el-quisco-01"})
+        assert st == 200 and r["modo"] == "teclas" and r["instruccion"].startswith("Enviado a AutoCAD (un clic)")
+        e = _esperar_paso(s, r["pendiente_id"])
+        assert e["paso"] == "error" and "APPLOAD" in e["paso_txt"] and e["estado"] == "pendiente"
+        assert esc.escritos == [s.saludos.texto_carga] and "NBRUN" not in " ".join(esc.escritos)
+        assert pedir(s, "GET", "/autocad/estado")[2]["modo"] == "teclas"
+    finally:
+        s.shutdown()
+        s.server_close()
+
+
+def test_modo_teclas_sin_permiso_lo_dice(srv):
+    esc = _Escritor(T.Resultado(False, "PERMISO", "not allowed assistive access (-1719)"))
+    s = _teclas(srv, esc)
+    try:
+        _, _, r = pedir(s, "POST", "/autocad/dibujar", {"vit": VIT, "lote": "el-quisco-01"})
+        e = _esperar_paso(s, r["pendiente_id"])
+        assert e["paso"] == "error" and "Accesibilidad" in e["paso_txt"] and "APPLOAD" in e["paso_txt"]
+        assert len(esc.escritos) == 1  # una vez: nunca reintenta solo
+    finally:
+        s.shutdown()
+        s.server_close()
+
+
+def test_manual_y_escucha_no_tocan_autocad(srv):
+    pedir(srv, "POST", "/autocad/dibujar", {"vit": VIT, "lote": "el-quisco-01"})  # manual: el guardia de conftest
+    esc = _Escritor()
+    s = _teclas(srv, esc)
+    try:
+        srv.puente.ruta("escucha.txt").write_text("escuchando")  # AutoCAD en NBESCUCHA: no hace falta teclear
+        _, _, r = pedir(s, "POST", "/autocad/dibujar", {"vit": VIT, "lote": "el-quisco-02"})
+        assert esc.escritos == [] and "NBESCUCHA" in r["instruccion"]
+        st = pedir(s, "GET", "/autocad/estado")[2]
+        assert st["escuchando"] is True and st["autocad_cargado"] is True and st["estado_autocad"] == "escuchando"
+    finally:
+        s.shutdown()
+        s.server_close()
 
 
 def test_escucha_vieja_no_cuenta(srv):
@@ -276,23 +372,25 @@ def test_teclas_apagado_por_defecto(monkeypatch):
 
 
 def test_el_puente_sin_http_ni_teclas_por_defecto(monkeypatch):
-    """`puente.py` abre el servidor en 8765 salvo --sin-http, y el modo teclas solo con --teclas."""
+    """`puente.py` abre el servidor en 8765 salvo --sin-http; escribe en AutoCAD solo con --teclas o --un-clic."""
     abiertos = []
 
-    def iniciar(p, puerto, teclas):
-        abiertos.append((puerto, teclas))
+    def iniciar(p, puerto, teclas, un_clic=False):
+        abiertos.append((puerto, teclas, un_clic))
         raise OSError(48, "Address already in use")
 
     monkeypatch.setattr(SL, "iniciar", iniciar)
     monkeypatch.setattr(P.Puente, "bucle", lambda self, intervalo=0.1, parar=None: None)
     monkeypatch.delenv("NEXTBRICK_AUTOCAD_TECLAS", raising=False)
+    monkeypatch.delenv("NEXTBRICK_AUTOCAD_UN_CLIC", raising=False)
     import tempfile
 
     with tempfile.TemporaryDirectory() as c:
         assert P.main(["--carpeta", c]) == 0
         assert P.main(["--carpeta", c, "--puerto", "9999", "--teclas"]) == 0
+        assert P.main(["--carpeta", c, "--puerto", "9998", "--un-clic"]) == 0
         assert P.main(["--carpeta", c, "--sin-http"]) == 0
-    assert abiertos == [(8765, False), (9999, True)]
+    assert abiertos == [(8765, False, False), (9999, True, False), (9998, True, True)]
 
 
 # --------------------------------------------------------------------------- el cliente de la galería
