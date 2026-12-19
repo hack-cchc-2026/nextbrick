@@ -55,9 +55,11 @@ El agente decide solo qué revisar: usa herramientas (leer, comparar, consultar 
 | Corridas del agente (lista, detalle y canal de llegada), reiniciar las borra; evidencia de moneda e IVA sin celdas repetidas | En producción; la bitácora («Lo que hice solo») muestra las revisiones anteriores completas | #127, #128, #137 |
 | Detalle de los errores 5xx en `/api/salud`, partidas con las dudosas confirmadas, agente enfocado en la cotización que llega por correo y fecha de cierre en hora de Chile | En producción | #132 |
 | Repaso del camino de la demo a 1280×800 y 1440×900 (foco, scroll, «¿De dónde saca esto…?», «¿Quién decide?», Cady «La vivienda en el lote») | En producción | #143, #144 |
-| Notas de backend de Felipe: nombre del oferente en el correo, resumen en la bandeja, RUT con dígito verificador (avisa sin rechazar), `codigo_sugerido` en líneas dudosas, `reemplazo` en sinónimos | En `main` | #136 |
+| Notas de backend de Felipe: nombre del oferente en el correo, resumen en la bandeja, RUT con dígito verificador (avisa sin rechazar), `codigo_sugerido` en líneas dudosas, `reemplazo` en sinónimos | En producción | #136 |
 | Detalles del camino de la demo: nombres en Compi, frases de Cady, «alguien que no dejó su nombre», bitácora vacía tras adjudicar | En producción | #146 |
-| En curso: probar AutoCAD con AutoCAD real (Vicente); elegir la vivienda tipo en la escena de Cady, para mostrar el edificio de 5 pisos (Felipe, `felipe/web-cady-vivienda`); Armando, guía de primera visita (Gaba, #140) y mejoras de UX con portada «Tus obras» y «Adjudicar» con confirmación (Gaba, #142, sobre #140) | En curso | — |
+| Cady deja elegir la vivienda tipo junto al lote: al cambiarla se recalculan veredicto, normas, plano, 3D, DXF y AutoCAD; se ve el edificio de 5 pisos cabiendo en Quilpué | En producción | #148 |
+| Entrada a la demo: llegada de la cuadrilla, portada «Tus obras» con la ficha de cada obra (`?obra=`), Armando (guía de primera visita), «Adjudicar» con aviso de pendientes y confirmación, lectura dudosa visible y menú «⋯» en teléfono | En producción | #140, #142 |
+| En curso: probar AutoCAD con AutoCAD real (Vicente); segunda pasada de textos y los tres puntos del repaso de Felipe (Nico) | En curso | — |
 | UF real desde mindicador.cl, con respaldo rotulado si falla | En producción; además UF por fecha para convertir el histórico (`GET /uf?fecha=`) | #27, #30, #33, #70 |
 | Agente con herramientas: recorre la licitación solo, pregunta lo dudoso, redacta consultas y recomienda sin adjudicar; deja bitácora (`GET /api/estudio/licitaciones/{id}/agente`) | En producción; se muestra en el front | #17, #22, #24 |
 | Precios públicos MINVU/SERVIU como respaldo (sanitarias y eléctricas DS27) | En producción; no entran al cálculo | #7, #37 |
