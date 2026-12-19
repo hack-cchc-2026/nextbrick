@@ -126,7 +126,8 @@ def test_las_respuestas_existentes_no_cambian_de_forma(cliente: TestClient) -> N
     subida = _subir(cliente, autor="NdV").json()  # antes de adjudicar: adjudicada da 409
     assert set(subida) == {"oferente", "partidas_leidas", "reemplazada", "avisos_lectura",
                            "hallazgos_nuevos", "corrida_agente",
-                           "version", "version_anterior", "ronda"}  # claves nuevas
+                           "version", "version_anterior", "ronda",
+                           "rut_valido", "aviso_rut"}  # claves nuevas
     oferente = cliente.get(f"{LIC}/ranking").json()["oferentes"][0]["oferente"]
     adj = cliente.post(f"{LIC}/adjudicacion", json={"oferente": oferente, "autor": "NdV"})
     assert set(adj.json()) == {"licitacion", "oferente", "registrada_en",
@@ -228,3 +229,53 @@ def test_texto_original_de_un_sinonimo_antiguo_sale_de_las_lineas(uf: ValorUF) -
     antiguo_sin_lineas = {**antiguo, "texto_normalizado": "texto que ninguna linea trae"}
     servicio.repo.sinonimos_detalle = lambda: (antiguo_sin_lineas,)  # type: ignore[method-assign]
     assert sinonimos.listar(servicio)["aprendidos"][0]["texto_original"] is None
+
+
+def test_post_sinonimo_dice_que_reemplazo(cliente: TestClient) -> None:
+    nuevo = cliente.post(f"{BASE}/sinonimos", json={"texto": "tubo raro", "codigo": "NB-ALC-PVC-075"})
+    assert nuevo.status_code == 201 and nuevo.json()["reemplazo"] is None
+    igual = cliente.post(f"{BASE}/sinonimos", json={"texto": "Tubo  RARO", "codigo": "NB-ALC-PVC-075"})
+    assert igual.json()["reemplazo"] is None  # ya llevaba al mismo código: nada que avisar
+    otro = cliente.post(f"{BASE}/sinonimos", json={"texto": "tubo raro", "codigo": "NB-ALC-PVC-110"})
+    assert otro.status_code == 201
+    assert otro.json()["codigo"] == "NB-ALC-PVC-110"
+    assert otro.json()["reemplazo"] == {"antes": "NB-ALC-PVC-075"}
+
+
+def test_post_sinonimo_tiene_limite_por_ip(uf: ValorUF) -> None:
+    servicio = crear_servicio_demo(uf=uf)
+    app = FastAPI()
+    app.include_router(crear_router(lambda: servicio, redactor=lambda: None,
+                                    interprete=lambda: None,
+                                    limite_sinonimos=LimitePorIP(maximo=2)), prefix=BASE)
+    cliente = TestClient(app)
+    cuerpo = {"texto": "tubo raro", "codigo": "NB-ALC-PVC-075"}
+    assert [cliente.post(f"{BASE}/sinonimos", json=cuerpo).status_code
+            for _ in range(3)] == [201, 201, 429]
+    r = cliente.post(f"{BASE}/sinonimos", json=cuerpo)
+    assert r.status_code == 429 and r.headers["Retry-After"] == "60"
+    otra_ip = cliente.post(f"{BASE}/sinonimos", json=cuerpo,
+                           headers={"X-Forwarded-For": "10.0.0.9"})
+    assert otra_ip.status_code == 201
+
+
+def test_confirmar_con_otro_codigo_guarda_el_que_sugirio_uni(cliente: TestClient) -> None:
+    h = next(x for x in _hallazgos(cliente) if x["tipo"] == "codigo_dudoso")
+    sugerido = h["codigo"]
+    assert h["codigo_sugerido"] == sugerido
+    elegido = "NB-ALC-PVC-110" if sugerido != "NB-ALC-PVC-110" else "NB-ALC-PVC-075"
+    r = cliente.post(f"{BASE}/hallazgos/{h['id']}/decision",
+                     json={"decision": "confirmar", "codigo": elegido, "autor": "NdV"})
+    assert r.status_code == 200, r.text
+    assert (r.json()["codigo"], r.json()["codigo_sugerido"]) == (elegido, sugerido)
+    despues = next(x for x in _hallazgos(cliente) if x["id"] == h["id"])
+    assert (despues["codigo"], despues["codigo_sugerido"]) == (elegido, sugerido)
+    evento = next(e for e in _auditoria(cliente) if e["accion"] == "decidir_hallazgo")
+    assert evento["despues"]["codigo"] == elegido
+    assert evento["despues"]["codigo_sugerido"] == sugerido
+    # otras decisiones (no dudosas) no suman esas claves
+    otro = next(x for x in _hallazgos(cliente) if x["tipo"] != "codigo_dudoso")
+    assert "codigo_sugerido" not in otro
+    cliente.post(f"{BASE}/hallazgos/{otro['id']}/decision", json={"decision": "descartar"})
+    ultimo = [e for e in _auditoria(cliente) if e["accion"] == "decidir_hallazgo"][-1]
+    assert set(ultimo["despues"]) == {"estado", "oferente"}

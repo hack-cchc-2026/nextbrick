@@ -479,6 +479,13 @@ def _validar_definicion(s: Servicio, definicion: Json) -> None:
         raise DatosInvalidos(f"La definición de la licitación no se puede cargar ({e}).") from e
 
 
+def _exigir_cupo(s: Servicio) -> None:
+    """El mismo tope de licitaciones creadas vivas que al crear una."""
+    if len(s.repo.licitaciones_creadas()) >= creadas.MAX_LICITACIONES:
+        raise ConflictoRestauracion(f"Ya hay {creadas.MAX_LICITACIONES} licitaciones creadas: "
+                                    "borra alguna antes de restaurar.")
+
+
 def _destino(s: Servicio, lic: Json, reemplazar: bool, sobre_demo: bool) -> tuple[str, Modo]:
     origen = lic["id"]
     if lic.get("demo"):
@@ -492,10 +499,10 @@ def _destino(s: Servicio, lic: Json, reemplazar: bool, sobre_demo: bool) -> tupl
     if reemplazar:
         if _es_demo(s, origen):
             raise ConflictoRestauracion(f"{origen} es una demo en esta instancia: no se pisa.")
+        if s.repo.licitacion_creada(origen) is None:  # no pisa nada: suma una, como crear
+            _exigir_cupo(s)
         return origen, "reemplazar"
-    if len(s.repo.licitaciones_creadas()) >= creadas.MAX_LICITACIONES:
-        raise ConflictoRestauracion(f"Ya hay {creadas.MAX_LICITACIONES} licitaciones creadas: "
-                                    "borra alguna antes de restaurar.")
+    _exigir_cupo(s)
     nombre = lic["definicion"]["licitacion"].get("nombre") or origen
     nuevo = creadas.nuevo_id(nombre, lambda i: s.repo.licitacion_creada(i) is not None
                              or _es_demo(s, i))

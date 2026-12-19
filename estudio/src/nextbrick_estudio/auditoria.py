@@ -93,16 +93,21 @@ def decidir(servicio: Servicio, hallazgo_id: str, decision: Decision, autor: str
     `corregir_codigo`."""
     licitacion_id, antes = servicio.ubicar(hallazgo_id)
     despues = servicio.decidir(hallazgo_id, decision, autor, codigo)
+    dudosa = antes["tipo"] == TipoAlerta.CODIGO_DUDOSO.value
+    sugerido = {"codigo": despues.get("codigo"),
+                "codigo_sugerido": despues.get("codigo_sugerido")} if dudosa else {}
     registrar(servicio.repo, licitacion_id=licitacion_id, accion="decidir_hallazgo",
               objetivo=hallazgo_id, antes={"estado": antes["estado"]},
-              despues={"estado": despues["estado"], "oferente": antes.get("oferente")},
+              despues={"estado": despues["estado"], "oferente": antes.get("oferente"),
+                       **sugerido},
               autor=autor)
-    if antes["tipo"] == TipoAlerta.CODIGO_DUDOSO.value:
+    if dudosa:
         codigo_antes, codigo_despues = _codigo_aprendido(antes), _codigo_aprendido(despues)
         if codigo_antes != codigo_despues:
             registrar(servicio.repo, licitacion_id=licitacion_id, accion="corregir_codigo",
                       objetivo=antes.get("texto_original"),
-                      antes={"codigo": codigo_antes}, despues={"codigo": codigo_despues},
+                      antes={"codigo": codigo_antes},
+                      despues={"codigo": codigo_despues},
                       autor=autor)
     return despues
 

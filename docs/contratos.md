@@ -101,7 +101,7 @@ curl -s -X POST "$API/api/estudio/licitaciones" \
 {
   "archivo_itemizado": "itemizado-ejemplo.csv",
   "comuna": "",
-  "creada_en": "2026-12-19T11:17:53+00:00",
+  "creada_en": "2026-12-19T11:55:59+00:00",
   "criterio_mandante": "equilibrado",
   "demo": false,
   "dudosas": [
@@ -118,7 +118,7 @@ curl -s -X POST "$API/api/estudio/licitaciones" \
   ],
   "especialidad": "sanitarias",
   "ficticio": false,
-  "id": "edificio-de-prueba-bc9fb5",
+  "id": "edificio-de-prueba-437c82",
   "itemizado": [
     {
       "cantidad": 820.0,
@@ -181,7 +181,7 @@ curl -s -X DELETE "$API/api/estudio/licitaciones/<id_de_una_creada>"
 ```json
 {
   "borro_cierre": false,
-  "id": "edificio-de-prueba-bc9fb5",
+  "id": "edificio-de-prueba-437c82",
   "ok": true
 }
 ```
@@ -680,7 +680,7 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/invitados/{inv
 Multipart `archivo` (xlsx, csv o pdf; máx. 5 MB), `oferente` y `rut` opcional (formato 76.123.456-7; sin él, el del invitado que calza con el oferente). La lee, la suma (o reemplaza la del mismo oferente) y corre el agente; devuelve lo leído, los hallazgos nuevos (solo los que no estaban antes de esta subida) y la corrida del agente. Máx. 3 por minuto por IP. Cada subida es una versión nueva del oferente: `version` es su número y `version_anterior` el de la que regía (None si es la primera; en las demo, la de la carpeta es la v1). `ronda`: número de la ronda de mejor oferta abierta en que entró esta versión, o null. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
 
 - **Entrada:** `licitacion_id` (path, string); cuerpo multipart: `archivo`?, `oferente`?, `autor`?, `rut`?
-- **Salida (200):** objeto con `avisos_lectura`, `corrida_agente`, `hallazgos_nuevos`, `oferente`, `partidas_leidas`, `reemplazada`, `ronda`, `version`, `version_anterior`
+- **Salida (200):** objeto con `aviso_rut`, `avisos_lectura`, `corrida_agente`, `hallazgos_nuevos`, `oferente`, `partidas_leidas`, `reemplazada`, `ronda`, `rut_valido`, `version`, `version_anterior`
 - **Errores:** `400` Falta el archivo o el oferente, la extensión no es válida o el RUT no tiene forma de RUT. · `404` La licitación no existe. · `409` La licitación está cerrada o adjudicada. · `413` El archivo supera el tamaño máximo. · `422` El archivo no se pudo leer. También: cuerpo o parámetros inválidos. · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After). · `503` La base de datos no respondió; reintenta en un momento.
 
 ```bash
@@ -693,14 +693,15 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/cotizaciones" 
 
 ```json
 {
+  "aviso_rut": "El dígito verificador del RUT 79.121.212-1 no calza: revisa que esté bien escrito (se guardó igual).",
   "avisos_lectura": [],
   "corrida_agente": {
     "alcance": "cotizacion:Montajes Quebrada Verde",
     "aviso": null,
     "aviso_modelo": null,
     "canal": "subida",
-    "corrida_id": "50681c6b2c5e",
-    "creada_en": "2026-12-19T11:17:53+00:00",
+    "corrida_id": "1570d516ecca",
+    "creada_en": "2026-12-19T11:56:00+00:00",
     "desde_cache": false,
     "duracion_s": 0.0,
     "licitacion_id": "mirador-sanitarias",
@@ -903,6 +904,7 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/cotizaciones" 
   "partidas_leidas": 15,
   "reemplazada": false,
   "ronda": null,
+  "rut_valido": false,
   "version": 1,
   "version_anterior": null
 }
@@ -998,14 +1000,15 @@ curl -s -X POST "$API/api/estudio/ingesta/correo" \
   "corrida_agente_id": null,
   "estado": "sin_licitacion",
   "fecha": "",
-  "id": "f84c8b12652b4a18",
+  "id": "22581fcfaf0043f7",
   "id_mensaje": null,
   "licitacion_id": null,
   "motivo": "El correo no dice a qué licitación va: no trae el código de la licitación en el asunto ni en la dirección.",
   "oferente": null,
   "procesado_en": null,
-  "recibido_en": "2026-12-19T11:17:54+00:00",
-  "remitente": "ventas@desconocido.cl"
+  "recibido_en": "2026-12-19T11:56:00+00:00",
+  "remitente": "ventas@desconocido.cl",
+  "resumen": null
 }
 ```
 
@@ -1015,7 +1018,7 @@ curl -s -X POST "$API/api/estudio/ingesta/correo" \
 
 `GET /api/estudio/ingesta/bandeja`
 
-Correos recibidos con su estado (procesado, sin_licitacion, sin_adjunto, error o descartado) y motivo. Es pública, así que el `remitente` va enmascarado (`v***@dominio.cl`), el `asunto` recortado a 80 caracteres y cada adjunto trae solo `{nombre, tipo, estado}`; nunca el cuerpo ni el contenido. Para asignar se usa el `id` del correo.
+Correos recibidos con su estado (procesado, sin_licitacion, sin_adjunto, error o descartado) y motivo. Es pública, así que el `remitente` va enmascarado (`v***@dominio.cl`), el `asunto` recortado a 80 caracteres y cada adjunto trae solo `{nombre, tipo, estado}`; nunca el cuerpo ni el contenido. Los procesados traen `resumen` `{adjuntos_cargados, partidas, hallazgos_nuevos}` (solo conteos; null en los demás). Para asignar se usa el `id` del correo.
 
 - **Entrada:** nada
 - **Salida (200):** lista de objetos con `adjuntos`, `asunto`, `corrida_agente_id`, `estado`, `fecha`, `id`, `id_mensaje`, `licitacion_id`, `motivo`, `oferente`, `procesado_en`, `recibido_en`…
@@ -1040,14 +1043,15 @@ curl -s "$API/api/estudio/ingesta/bandeja"
     "corrida_agente_id": null,
     "estado": "sin_licitacion",
     "fecha": "",
-    "id": "f84c8b12652b4a18",
+    "id": "22581fcfaf0043f7",
     "id_mensaje": null,
     "licitacion_id": null,
     "motivo": "El correo no dice a qué licitación va: no trae el código de la licitación en el asunto ni en la dirección.",
     "oferente": null,
     "procesado_en": null,
-    "recibido_en": "2026-12-19T11:17:54+00:00",
-    "remitente": "v***@desconocido.cl"
+    "recibido_en": "2026-12-19T11:56:00+00:00",
+    "remitente": "v***@desconocido.cl",
+    "resumen": null
   }
 ]
 ```
@@ -1082,17 +1086,22 @@ curl -s -X POST "$API/api/estudio/ingesta/bandeja/<correo_id>/asignar" \
     }
   ],
   "asunto": "Cotización",
-  "corrida_agente_id": "dfda27bc2cee",
+  "corrida_agente_id": "c5edfcdcbb23",
   "estado": "procesado",
   "fecha": "",
-  "id": "f84c8b12652b4a18",
+  "id": "22581fcfaf0043f7",
   "id_mensaje": null,
-  "licitacion_id": "edificio-de-prueba-bc9fb5",
+  "licitacion_id": "edificio-de-prueba-437c82",
   "motivo": null,
   "oferente": "Montajes Quebrada Verde",
-  "procesado_en": "2026-12-19T11:17:54+00:00",
-  "recibido_en": "2026-12-19T11:17:54+00:00",
-  "remitente": "v***@desconocido.cl"
+  "procesado_en": "2026-12-19T11:56:00+00:00",
+  "recibido_en": "2026-12-19T11:56:00+00:00",
+  "remitente": "v***@desconocido.cl",
+  "resumen": {
+    "adjuntos_cargados": 1,
+    "hallazgos_nuevos": 0,
+    "partidas": 15
+  }
 }
 ```
 
@@ -1121,7 +1130,7 @@ curl -s -X POST "$API/api/estudio/ingesta/bandeja/<correo_id>/descartar"
 Hallazgos de cantidades, precios y proveedor (pasos 03, 04 y 05), cada uno con su evidencia, fuente y la decisión de la persona si ya la hay. Incluye los de condiciones comerciales: `exclusion`, `validez_corta`, `anticipo_alto` y `plazo_mayor`. En una licitación creada, cada línea dudosa del itemizado es un `codigo_dudoso` con `oferente` «Itemizado del estudio».
 
 - **Entrada:** `licitacion_id` (path, string)
-- **Salida (200):** lista de objetos con `codigo`, `confianza`, `delta_pct`, `estado`, `fuente`, `fuentes`, `id`, `oferente`, `oferente_corto`, `partida_nombre`, `paso`, `pilar`…
+- **Salida (200):** lista de objetos con `codigo`, `codigo_sugerido`, `confianza`, `delta_pct`, `estado`, `fuente`, `fuentes`, `id`, `oferente`, `oferente_corto`, `partida_nombre`, `paso`…
 - **Errores:** `404` La licitación no existe. · `422` Validation Error
 
 ```bash
@@ -1134,6 +1143,7 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/hallazgos"
 [
   {
     "codigo": "NB-ALC-PVC-075",
+    "codigo_sugerido": "NB-ALC-PVC-075",
     "confianza": 0.43,
     "delta_pct": 3.7,
     "estado": "pendiente",
@@ -1288,7 +1298,7 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/condiciones"
 Cuerpo `{decision: confirmar|descartar, codigo?, autor?}`. La decisión es de la persona; el agente nunca decide. Confirmar una línea dudosa (de una cotización o del itemizado) la deja con su código sugerido o con `codigo` (el que elige la persona, del catálogo), la suma a la comparación y aprende el sinónimo; el hallazgo sigue, confirmado y con ese `codigo`. Descartarla la vuelve dudosa. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
 
 - **Entrada:** `hallazgo_id` (path, string); cuerpo JSON: `decision`, `autor`?, `codigo`?
-- **Salida (200):** objeto con `codigo`, `confianza`, `delta_pct`, `estado`, `fuente`, `fuentes`, `id`, `oferente`, `oferente_corto`, `partida_nombre`, `paso`, `pilar`…
+- **Salida (200):** objeto con `codigo`, `codigo_sugerido`, `confianza`, `delta_pct`, `estado`, `fuente`, `fuentes`, `id`, `oferente`, `oferente_corto`, `partida_nombre`, `paso`…
 - **Errores:** `404` El hallazgo no existe. · `422` `codigo` no está en el catálogo o el hallazgo no es una línea dudosa. También: cuerpo o parámetros inválidos.
 
 ```bash
@@ -1302,6 +1312,7 @@ curl -s -X POST "$API/api/estudio/hallazgos/<hallazgo_id>/decision" \
 ```json
 {
   "codigo": "NB-ALC-PVC-075",
+  "codigo_sugerido": "NB-ALC-PVC-075",
   "confianza": 0.43,
   "delta_pct": 3.7,
   "estado": "confirmada",
@@ -1390,8 +1401,8 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/agente"
   "aviso": null,
   "aviso_modelo": null,
   "canal": "subida",
-  "corrida_id": "50681c6b2c5e",
-  "creada_en": "2026-12-19T11:17:53+00:00",
+  "corrida_id": "1570d516ecca",
+  "creada_en": "2026-12-19T11:56:00+00:00",
   "desde_cache": true,
   "duracion_s": 0.0,
   "licitacion_id": "mirador-sanitarias",
@@ -1505,8 +1516,8 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/agente"
   "aviso": null,
   "aviso_modelo": null,
   "canal": "subida",
-  "corrida_id": "50681c6b2c5e",
-  "creada_en": "2026-12-19T11:17:53+00:00",
+  "corrida_id": "1570d516ecca",
+  "creada_en": "2026-12-19T11:56:00+00:00",
   "desde_cache": true,
   "duracion_s": 0.0,
   "licitacion_id": "mirador-sanitarias",
@@ -1683,24 +1694,24 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/hallazgos/<hal
 
 ```json
 {
-  "actualizado_en": "2026-12-19T11:17:53+00:00",
+  "actualizado_en": "2026-12-19T11:56:00+00:00",
   "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
   "borrador": {
     "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
-    "creado_en": "2026-12-19T11:17:53+00:00",
+    "creado_en": "2026-12-19T11:56:00+00:00",
     "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
     "generado_por": "plantilla"
   },
   "canal": "manual",
   "codigo": "NB-ALC-PVC-075",
-  "creado_en": "2026-12-19T11:17:53+00:00",
+  "creado_en": "2026-12-19T11:56:00+00:00",
   "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
-  "enviada_en": "2026-12-19T11:17:53+00:00",
+  "enviada_en": "2026-12-19T11:56:00+00:00",
   "envio": {
     "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
     "canal": "manual",
     "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
-    "enviada_en": "2026-12-19T11:17:53+00:00"
+    "enviada_en": "2026-12-19T11:56:00+00:00"
   },
   "estado": "enviada",
   "hallazgo_id": "mirador-sanitarias-codigo_dudoso-aqua-montaje-nb-alc-pvc-075-2523e96b",
@@ -1745,24 +1756,24 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/hallazgos/<hal
 {
   "cerrado": false,
   "consulta": {
-    "actualizado_en": "2026-12-19T11:17:53+00:00",
+    "actualizado_en": "2026-12-19T11:56:00+00:00",
     "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
     "borrador": {
       "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
-      "creado_en": "2026-12-19T11:17:53+00:00",
+      "creado_en": "2026-12-19T11:56:00+00:00",
       "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
       "generado_por": "plantilla"
     },
     "canal": "manual",
     "codigo": "NB-ALC-PVC-075",
-    "creado_en": "2026-12-19T11:17:53+00:00",
+    "creado_en": "2026-12-19T11:56:00+00:00",
     "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
-    "enviada_en": "2026-12-19T11:17:53+00:00",
+    "enviada_en": "2026-12-19T11:56:00+00:00",
     "envio": {
       "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
       "canal": "manual",
       "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
-      "enviada_en": "2026-12-19T11:17:53+00:00"
+      "enviada_en": "2026-12-19T11:56:00+00:00"
     },
     "estado": "respondida",
     "hallazgo_id": "mirador-sanitarias-codigo_dudoso-aqua-montaje-nb-alc-pvc-075-2523e96b",
@@ -1782,7 +1793,7 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/hallazgos/<hal
         "correccion": null,
         "motivo_propuesta": null,
         "propone_resuelto": null,
-        "recibida_en": "2026-12-19T11:17:53+00:00",
+        "recibida_en": "2026-12-19T11:56:00+00:00",
         "resumen": "Revisamos la cantidad: corresponde a lo del plano.",
         "resumen_por": "texto",
         "texto": "Revisamos la cantidad: corresponde a lo del plano."
@@ -1795,7 +1806,7 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/hallazgos/<hal
       "correccion": null,
       "motivo_propuesta": null,
       "propone_resuelto": null,
-      "recibida_en": "2026-12-19T11:17:53+00:00",
+      "recibida_en": "2026-12-19T11:56:00+00:00",
       "resumen": "Revisamos la cantidad: corresponde a lo del plano.",
       "resumen_por": "texto",
       "texto": "Revisamos la cantidad: corresponde a lo del plano."
@@ -1805,6 +1816,7 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/hallazgos/<hal
   },
   "hallazgo_antes": {
     "codigo": "NB-ALC-PVC-075",
+    "codigo_sugerido": "NB-ALC-PVC-075",
     "confianza": 0.43,
     "delta_pct": 3.7,
     "estado": "pendiente",
@@ -1865,6 +1877,7 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/hallazgos/<hal
   "hallazgo_cambio_id": false,
   "hallazgo_despues": {
     "codigo": "NB-ALC-PVC-075",
+    "codigo_sugerido": "NB-ALC-PVC-075",
     "confianza": 0.43,
     "delta_pct": 3.7,
     "estado": "pendiente",
@@ -1949,24 +1962,24 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/consultas"
 ```json
 [
   {
-    "actualizado_en": "2026-12-19T11:17:53+00:00",
+    "actualizado_en": "2026-12-19T11:56:00+00:00",
     "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
     "borrador": {
       "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
-      "creado_en": "2026-12-19T11:17:53+00:00",
+      "creado_en": "2026-12-19T11:56:00+00:00",
       "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
       "generado_por": "plantilla"
     },
     "canal": "manual",
     "codigo": "NB-ALC-PVC-075",
-    "creado_en": "2026-12-19T11:17:53+00:00",
+    "creado_en": "2026-12-19T11:56:00+00:00",
     "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
-    "enviada_en": "2026-12-19T11:17:53+00:00",
+    "enviada_en": "2026-12-19T11:56:00+00:00",
     "envio": {
       "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
       "canal": "manual",
       "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
-      "enviada_en": "2026-12-19T11:17:53+00:00"
+      "enviada_en": "2026-12-19T11:56:00+00:00"
     },
     "estado": "respondida",
     "hallazgo_id": "mirador-sanitarias-codigo_dudoso-aqua-montaje-nb-alc-pvc-075-2523e96b",
@@ -1987,7 +2000,7 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/consultas"
         "correccion": null,
         "motivo_propuesta": null,
         "propone_resuelto": null,
-        "recibida_en": "2026-12-19T11:17:53+00:00",
+        "recibida_en": "2026-12-19T11:56:00+00:00",
         "resumen": "Revisamos la cantidad: corresponde a lo del plano.",
         "resumen_por": "texto",
         "texto": "Revisamos la cantidad: corresponde a lo del plano."
@@ -2000,7 +2013,7 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/consultas"
       "correccion": null,
       "motivo_propuesta": null,
       "propone_resuelto": null,
-      "recibida_en": "2026-12-19T11:17:53+00:00",
+      "recibida_en": "2026-12-19T11:56:00+00:00",
       "resumen": "Revisamos la cantidad: corresponde a lo del plano.",
       "resumen_por": "texto",
       "texto": "Revisamos la cantidad: corresponde a lo del plano."
@@ -2164,7 +2177,7 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/adjudicacion" 
   "borro_cierre": false,
   "licitacion": "mirador-sanitarias",
   "oferente": "Sanitaria Cordillera",
-  "registrada_en": "2026-12-19T11:17:54+00:00"
+  "registrada_en": "2026-12-19T11:56:00+00:00"
 }
 ```
 
@@ -2266,7 +2279,7 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/contexto-cad"
 {
   "adjudicacion": {
     "criterio": "equilibrado",
-    "fecha": "2026-12-19T11:17:54+00:00",
+    "fecha": "2026-12-19T11:56:00+00:00",
     "oferente": "Sanitaria Cordillera",
     "oferente_corto": "Cordillera",
     "preset": "equilibrado"
@@ -2395,7 +2408,7 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/cierre" \
     "ppc": null,
     "reemplaza_cierre_previo": false,
     "region": "05",
-    "registrado_en": "2026-12-19T11:17:54+00:00",
+    "registrado_en": "2026-12-19T11:56:00+00:00",
     "rut": "76.111.111-1",
     "uf": {
       "aproximada": true,
@@ -2548,7 +2561,7 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/cierre"
     "origen": "cierre:mirador-sanitarias",
     "ppc": null,
     "region": "05",
-    "registrado_en": "2026-12-19T11:17:54+00:00",
+    "registrado_en": "2026-12-19T11:56:00+00:00",
     "rut": "76.111.111-1",
     "uf": {
       "aproximada": true,
@@ -2920,7 +2933,7 @@ curl -s "$API/api/estudio/sinonimos"
     {
       "autor": "Ana",
       "codigo": "NB-ALC-PVC-075",
-      "creado_en": "2026-12-19T11:17:53+00:00",
+      "creado_en": "2026-12-19T11:56:00+00:00",
       "id": "356be1547ab9",
       "licitacion_origen": "mirador-sanitarias",
       "origen": "aprendido",
@@ -2955,11 +2968,11 @@ curl -s "$API/api/estudio/sinonimos"
 
 `POST /api/estudio/sinonimos`
 
-Cuerpo `{texto, codigo, autor?}`: desde ahora esa descripción se lleva a ese código. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+Cuerpo `{texto, codigo, autor?}`: desde ahora esa descripción se lleva a ese código. Si ese texto ya llevaba a otro código, lo reemplaza y lo dice en `reemplazo` (`{antes}`; null si era nuevo). Máx. 10 por minuto por IP. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
 
 - **Entrada:** cuerpo JSON: `texto`, `codigo`, `autor`?
-- **Salida (201):** objeto con `autor`, `codigo`, `creado_en`, `id`, `licitacion_origen`, `origen`, `partida_nombre`, `texto_normalizado`, `texto_original`, `usos`
-- **Errores:** `422` El código no está en el catálogo o el texto es inválido. También: cuerpo o parámetros inválidos.
+- **Salida (201):** objeto con `autor`, `codigo`, `creado_en`, `id`, `licitacion_origen`, `origen`, `partida_nombre`, `reemplazo`, `texto_normalizado`, `texto_original`, `usos`
+- **Errores:** `422` El código no está en el catálogo o el texto es inválido. También: cuerpo o parámetros inválidos. · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After).
 
 ```bash
 curl -s -X POST "$API/api/estudio/sinonimos" \
@@ -2973,11 +2986,12 @@ curl -s -X POST "$API/api/estudio/sinonimos" \
 {
   "autor": "sin nombre",
   "codigo": "NB-RSE-ACE-100",
-  "creado_en": "2026-12-19T11:17:54+00:00",
+  "creado_en": "2026-12-19T11:56:00+00:00",
   "id": "1ed316c6ef0e",
   "licitacion_origen": null,
   "origen": "aprendido",
   "partida_nombre": "Red seca acero 100 mm",
+  "reemplazo": null,
   "texto_normalizado": "zanja excavada a mano",
   "texto_original": "zanja excavada a mano",
   "usos": 0
@@ -3138,7 +3152,7 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/auditoria"
       "partidas_leidas": 15,
       "version": 1
     },
-    "fecha": "2026-12-19T11:17:53+00:00",
+    "fecha": "2026-12-19T11:56:00+00:00",
     "licitacion_id": "mirador-sanitarias",
     "objetivo": "Montajes Quebrada Verde"
   },
@@ -3148,12 +3162,12 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/auditoria"
     "autor": "sin nombre",
     "despues": {
       "alcance": "cotizacion:Montajes Quebrada Verde",
-      "corrida_id": "50681c6b2c5e",
+      "corrida_id": "1570d516ecca",
       "modo": "guion"
     },
-    "fecha": "2026-12-19T11:17:53+00:00",
+    "fecha": "2026-12-19T11:56:00+00:00",
     "licitacion_id": "mirador-sanitarias",
-    "objetivo": "50681c6b2c5e"
+    "objetivo": "1570d516ecca"
   }
 ]
 ```
@@ -3187,9 +3201,9 @@ curl -s "$API/api/estudio/auditoria"
       "partidas": 13,
       "region": "07"
     },
-    "fecha": "2026-12-19T11:17:53+00:00",
-    "licitacion_id": "edificio-de-prueba-bc9fb5",
-    "objetivo": "edificio-de-prueba-bc9fb5"
+    "fecha": "2026-12-19T11:55:59+00:00",
+    "licitacion_id": "edificio-de-prueba-437c82",
+    "objetivo": "edificio-de-prueba-437c82"
   },
   {
     "accion": "subir_cotizacion",
@@ -3204,7 +3218,7 @@ curl -s "$API/api/estudio/auditoria"
       "partidas_leidas": 15,
       "version": 1
     },
-    "fecha": "2026-12-19T11:17:53+00:00",
+    "fecha": "2026-12-19T11:56:00+00:00",
     "licitacion_id": "mirador-sanitarias",
     "objetivo": "Montajes Quebrada Verde"
   }

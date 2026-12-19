@@ -301,7 +301,8 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
                  limite_ingesta: LimitePorIP | None = None,
                  limite_catalogo: LimitePorIP | None = None,
                  limite_invitados: LimitePorIP | None = None,
-                 limite_rondas: LimitePorIP | None = None) -> APIRouter:
+                 limite_rondas: LimitePorIP | None = None,
+                 limite_sinonimos: LimitePorIP | None = None) -> APIRouter:
     router = APIRouter(tags=["estudio"])
     router.include_router(crear_router_catalogo(obtener, limite_catalogo))
     router.include_router(crear_router_historico(obtener, limite_historico))
@@ -547,7 +548,7 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
         response.headers["Cache-Control"] = CACHE_ESTATICO
         return ref
 
-    router.include_router(crear_router_auditoria(obtener))
+    router.include_router(crear_router_auditoria(obtener, limite_sinonimos))
     router.include_router(crear_router_cierre(obtener))
     router.include_router(crear_router_respaldo(obtener))
     router.include_router(crear_router_novedades(obtener))
