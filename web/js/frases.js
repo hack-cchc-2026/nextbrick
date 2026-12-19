@@ -41,7 +41,7 @@ const UNIDADES = {
 };
 const unidades = (u, n) => (UNIDADES[u] ? UNIDADES[u][n === 1 ? 0 : 1] : u);
 const unaUnidad = u => (UNIDADES[u] ? UNIDADES[u][0] : u);
-const porUnidad = u => (UNIDADES[u] ? UNIDADES[u][2] : `por ${u}`);
+export const porUnidad = u => (UNIDADES[u] ? UNIDADES[u][2] : `por ${u}`);
 const unos = u => (UNIDADES[u]?.[2].startsWith('la ') ? 'unas' : 'unos');   // «unas 2 unidades», «unos 120 metros»
 
 const PALABRAS = ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'];
@@ -306,7 +306,7 @@ export function frasesDe(h, todos = []) {
 
 /* ---------- Dell: la recomendación ---------- */
 
-export const PRESETS = ['precio', 'equilibrado', 'cumplimiento'];
+export const PRESETS = ['precio', 'equilibrado', 'cumplimiento', 'integral'];   // integral: Dell explica con integral.js
 export const presetTxt = p => mayus(p);
 export const pesosTxt = pesos => Object.entries(pesos || {}).map(([k, v]) => `${k.replace(/_/g, ' ')} ${num(v)} %`).join(' · ');
 

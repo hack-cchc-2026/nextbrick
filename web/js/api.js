@@ -74,8 +74,11 @@
        En una licitación creada, cada línea dudosa del itemizado es un codigo_dudoso con oferente 'Itemizado del estudio'
        (codigo y partida_nombre null si no hay candidato; referencia null). Llega aunque aún no haya cotizaciones.
 
-   POST /hallazgos/{hid}/decision {decision: 'confirmar'|'descartar'}  →  el Hallazgo con su nuevo estado
+   POST /hallazgos/{hid}/decision {decision: 'confirmar'|'descartar', codigo?}  →  el Hallazgo con su nuevo estado
      (en codigo_dudoso confirmado trae sinonimo_aprendido: lo que entró al diccionario)
+     codigo (solo en codigo_dudoso, al confirmar): la partida que eligió la persona, en vez de la sugerida. El hallazgo
+     vuelve con ese codigo y su partida_nombre, y la línea entra a la comparación: puede haber hallazgos nuevos (el front
+     relee GET …/hallazgos). 422 si el código no está en el catálogo o el hallazgo no es una línea dudosa
    POST /licitaciones/{id}/hallazgos/{hid}/consulta  →  borrador, no envía ni cambia nada
      {hallazgo_id, oferente, asunto, cuerpo, generado_por: 'plantilla'|'modelo', cifras_citadas: [..]}
      422 si el tipo no amerita consulta (ficha_proveedor, o una línea del itemizado: no tiene oferente)
@@ -101,27 +104,53 @@
      Respuesta: {texto, recibida_en, adjunta_partida, resumen, resumen_por: 'texto'|'modelo', propone_resuelto, motivo_propuesta,
                  correccion: null | {fuente, cantidad, precio}}   cantidad y precio: null | {original, anterior, corregida}
      El mock guarda en memoria las que se marcan como enviadas; registrar una respuesta necesita la API (recalcula).
-   GET  /licitaciones/{id}/ranking?preset=precio|equilibrado|cumplimiento
+   GET  /licitaciones/{id}/ranking?preset=precio|equilibrado|cumplimiento|integral
      {preset, pesos: {criterio: %}, pilares, nota_pilares, sin_datos: [..],
       oferentes: [{oferente, oferente_corto, ofertado, ajustado, puntaje, posicion, posicion_por_precio,
-                   posicion_ajustado, historial, sin_historia, por_criterio, por_pilar}]}
+                   posicion_ajustado, historial, sin_historia, por_criterio, por_pilar,
+                   alertas_comerciales: [{tipo, texto, impacto: bajo | medio | alto, puntos}]}]}
+     alertas_comerciales, en todo preset: exclusion | validez_corta | anticipo_alto | plazo_mayor (de sus hallazgos de
+     condiciones, sin los descartados) | retencion_baja | garantia_baja | sobre_presupuesto | baja_temeraria. Dell dice las
+     de condiciones en una nota de su fila (condiciones.js); el texto es del backend y no se muestra tal cual
+   GET  /licitaciones/{id}/condiciones  →  lo que pide cada oferente además del precio (Compi; la escena es condiciones.js)
+     {licitacion, plazo_estudio_dias, adjudicacion_probable: 'aaaa-mm-dd' | null,
+      umbrales: {validez_minima_dias, anticipo_maximo_pct}, nota,
+      oferentes: [{oferente, oferente_corto, leidas (false: no se encontraron condiciones en su cotización),
+                   plazo_dias, anticipo_pct, retencion_pct, garantia_pct: Dato (número; % o días),
+                   forma_pago: Dato (texto), reajuste: Dato ('UF' | 'IPC' | 'ninguno' | texto), iva_incluido: Dato (bool),
+                   validez: null | {dias: null | n, vence_el: 'aaaa-mm-dd' | null, texto, fuente},
+                   exclusiones: [{texto, codigos, pide_el_itemizado: [codigo], interpretado_por, fuente}],
+                   exclusiones_texto: [{texto, fuente}]   prosa que no se supo leer como exclusión
+                   interpretado_por: null | codigo | modelo | texto, hallazgos: [{id, tipo}]   sus hallazgos de condiciones}]}
+     Dato: null (la cotización no lo dice) | {valor, texto: lo que escribió el oferente, fuente: {archivo, hoja, fila}}.
+     Solo lectura; 404 si la licitación no existe. El mock la trae (mock/condiciones.json, capturada de la API)
    GET  /licitaciones/{id}/cuadro.xlsx?criterio=precio|equilibrado|cumplimiento  →  descarga del cuadro comparativo
+                   vs_presupuesto: null | {diferencia_clp, diferencia_pct, diferencia_ajustado_clp, diferencia_ajustado_pct},
+                   alertas_comerciales: [{tipo, texto, impacto: alto|medio|bajo, puntos}]}]}
+     integral pondera además el criterio condiciones (pesos.condiciones): las condiciones comerciales (anticipo, plazo,
+     validez, retención y garantía, exclusiones) y el desvío contra el presupuesto. alertas_comerciales viene en todo
+     preset; sus puntos (0 a 100) restan solo cuando el preset pondera condiciones (hoy, integral). texto, listo para personas
+   GET  /licitaciones/{id}/cuadro.xlsx?criterio=precio|equilibrado|cumplimiento|integral  →  descarga del cuadro comparativo
      (hojas Resumen, Partidas y Hallazgos); va en un <a download>. El mock no lo trae (cuadro() da null)
    GET  /licitaciones/{id}/informe.pdf?criterio=…  →  informe de adjudicación en PDF, para firmar (ranking, hallazgos con
      su decisión y bitácora del agente); también en un <a download>, y tampoco está en el mock (informe() da null)
-   POST /licitaciones/{id}/adjudicacion {oferente}  →  {licitacion, oferente, registrada_en}
+   POST /licitaciones/{id}/adjudicacion {oferente, criterio?}  →  {licitacion, oferente, registrada_en}
+     criterio: el preset con que se decidió (sin él, la API guarda equilibrado). Adjudicada, ya no recibe cotizaciones (409)
    POST /licitaciones/{id}/reiniciar  →  {ok: true}   borra decisiones, adjudicación, sinónimos aprendidos y las consultas
      enviadas con sus respuestas (y las cifras que corrigieron)
-   POST /licitaciones/{id}/cotizaciones  multipart: archivo (xlsx, csv o pdf) y oferente (1 a 80 caracteres)
+   POST /licitaciones/{id}/cotizaciones  multipart: archivo (xlsx, csv o pdf), oferente (1 a 80 caracteres) y rut opcional
+     (76.123.456-0; sin él, la API usa el del invitado que calza con el oferente)
      {oferente, partidas_leidas, reemplazada, version, version_anterior, avisos_lectura: [texto], hallazgos_nuevos: [Hallazgo],
       corrida_agente: {…como GET /agente}}
      version: el número de esta versión del oferente; version_anterior: la que regía (null si es la primera; en las demo,
      la de la carpeta es la v1 y la primera subida de ese oferente es la v2). 409 si la licitación está adjudicada
      Lee el archivo, lo suma a la licitación (si el oferente ya cotizó, reemplaza su cotización: reemplazada true),
      recalcula los hallazgos sin tocar las decisiones y espera una corrida del agente: ~8 s sin modelo, hasta ~50 s con él.
+     hallazgos_nuevos: solo los que no estaban antes de esta subida (al reemplazar, los de antes siguen con su decisión).
      La API acepta hasta 5 MB, pero Vercel corta los cuerpos sobre ~4,5 MB: el front no envía archivos de más de 4 MB.
-     400 (falta oferente o archivo, formato no admitido), 413 (archivo grande), 422 (no se pudo leer una tabla de
-     precios), 429 (más de 3 por minuto por IP). «Repetir la llegada» (POST …/reiniciar) borra lo subido.
+     400 (falta oferente o archivo, formato no admitido, RUT sin forma de RUT: la API no revisa el dígito verificador; el
+     front sí), 409 (la licitación está adjudicada o cerrada: ya no recibe cotizaciones), 413 (archivo grande), 422 (no se
+     pudo leer una tabla de precios), 429 (más de 3 por minuto por IP). «Repetir la llegada» (POST …/reiniciar) borra lo subido.
    Paso 11, cierre del contrato (estudio/src/nextbrick_estudio/cierre.py y cierre_api.py):
    POST /licitaciones/{id}/cierre {monto_final_clp (> 0), fecha_termino ('aaaa-mm-dd', no futura), atraso_dias (0 a 3650),
                                    aumentos: [{partida_codigo: null | código del contrato, descripcion, monto_clp, motivo}],
@@ -150,9 +179,45 @@
      registro): procesado, o error con su motivo si ningún adjunto se pudo leer. Corre el agente como la subida (~8 a 50 s).
      404 (correo o licitación que no existe), 409 (ya estaba procesado o sin adjuntos pendientes), 400 (oferente),
      429 (más de 3 por minuto por IP)
-   GET  /licitaciones/{id}/presupuesto  →  {partidas: [{codigo, partida, oferentes: [{oferente, estado: 'partida'|'global'|…}]}], …}
-     el front solo la usa para saber las partidas con precio del adjudicado (partidasContrato), que son las del cierre.
+   GET  /licitaciones/{id}/presupuesto  →  {partidas: [{codigo, partida, unidad, oferentes: [{oferente, estado: 'partida'|'global'|…}]}], …}
+     partidas: las del itemizado de la licitación. El front la usa para las partidas con precio del adjudicado
+     (partidasContrato), que son las del cierre, y para las que Uni ofrece al corregir una línea dudosa (partidasLicitacion).
+   GET  /catalogo  →  {partidas: [{codigo, nombre, unidad, especialidad, …}], total, …}: el catálogo NextBrick; el front lo
+     usa para las opciones de una línea dudosa del itemizado mismo (partidasCatalogo). POST …/decision valida codigo contra él.
+   GET  /licitaciones/{id}/presupuesto  →  el presupuesto del estudio contra las ofertas (estudio/…/presupuesto.py):
+     {total, origen: 'cargado'|'itemizado'|'demo_ficticio'|'mixto'|null, ficticio, partidas_con_presupuesto, partidas_itemizado,
+      cargado: null | {archivo, autor, cargado_en}, notas: [texto], umbral_alerta_pct,
+      oferentes: [{oferente, oferente_corto, ofertado, ajustado, vs_presupuesto, vs_presupuesto_ajustado}]   vs: null | {diferencia_clp, diferencia_pct}
+      partidas: [{codigo, partida, unidad, cantidad, pu_estimado_clp, total_estimado_clp, origen, ficticio,
+                  oferentes: [{oferente, oferente_corto, estado: 'partida'|'global'|'dudosa'|'no_cotizo', pu_clp, total_clp, desviacion_pct}]}],
+      alertas_presupuesto: [{codigo, partida, n_oferentes, desviacion_min_pct, …}]}   partidas donde TODOS se pasan del umbral
+     Lo cargado manda partida por partida; la base es la columna P.U. del itemizado (creadas) o un ficticio (demo). Billi
+     (presupuesto.js) solo compara contra el de la persona (cargado, itemizado o mixto), nunca contra el ficticio. También da
+     las partidas con precio del adjudicado (partidasContrato), que son las del cierre. GET /licitaciones/{id} trae el
+     resumen {total, origen, ficticio} en `presupuesto`, y GET …/ranking trae vs_presupuesto por oferente.
+   PUT  /licitaciones/{id}/presupuesto  multipart: archivo (xlsx o csv: código o descripción y «P.U. presupuesto», en $ o UF)
+     o JSON [{codigo, pu_estimado_clp}]: reemplaza lo cargado; [] lo quita (vuelve a la base).
+     → lo mismo que GET más {partidas_cargadas, ignoradas: [{fila, texto, codigo?, motivo}]}
+     400 (falta el archivo, extensión), 413, 422 (no trae precios para partidas del itemizado), 429 (más de 5 por minuto), 503.
+     «Repetir la llegada» (POST …/reiniciar) lo borra.
+   Respaldo de una licitación completa (estudio/…/respaldo.py y api_respaldo.py):
+   GET  /licitaciones/{id}/respaldo  →  {formato: 'nextbrick-respaldo', version: 1, generado_en, licitacion: {id, nombre, demo,
+     definicion}, secciones: {cotizaciones_subidas, normalizaciones, versiones_y_rondas, sinonimos, decisiones, consultas_guardadas,
+     consultas_oferente, presupuesto, adjudicacion, cierre, ciclo_e_invitados, corrida_agente, auditoria}}; va en un <a download>.
+   POST /licitaciones/respaldo?sobre_demo=1 | ?reemplazar=1  cuerpo: ese JSON. El destino lo dice el archivo (licitacion.id): una
+     demo se reinicia y carga la copia encima (sobre_demo); una creada vuelve con su mismo id (reemplazar: borra la que hubiera).
+     201 {ok, id, origen, modo, secciones: {nombre: cuántos}, secciones_ignoradas}
+     400 (no es un respaldo), 409 (demo sin sobre_demo, reemplazar sobre una demo), 413 (más de 5 MB), 422 (versión o datos), 429.
+   Presupuesto y respaldo no están en el mock: presupuesto() y respaldo() dan null (no se ofrecen) y cargar o recuperar avisan.
    GET  /licitaciones/{id}/agente  →  última corrida del agente (404 si no hay); POST …?nueva=1 corre otra (~40 s). Se muestra en el panel de cada integrante, la pregunta del hallazgo y el párrafo de Dell (app.js + bitacora-frases.js)
+     {corrida_id, creada_en, duracion_s, modo: modelo | guion, aviso_modelo (el modelo falló y corrió el guion), terminado_por:
+      terminar | error_modelo | max_iteraciones | sin_terminar, alcance: licitacion | 'cotizacion:{oferente}' (la que la gatilló),
+      pasos: [{n, personaje, herramienta, argumentos, pensamiento_corto, resultado_resumido, resultado}], preguntas: [{hallazgo_id,
+      pregunta, personaje, estado}], resumen, recomendacion, …}   el agente no tiene herramientas para decidir, adjudicar ni enviar
+   «Lo que hice solo» (bitacora.js) arma las revisiones guardadas con bitacora(): la última trae el paso a paso; de las
+   anteriores solo hay el evento correr_agente de la auditoría {corrida_id, modo, alcance} (lo que la gatilló es el evento de
+   al lado: subir_cotizacion desde la web, o ingesta_correo | asignar_correo con autor 'correo') y, si trajo hallazgos nuevos,
+   la novedad corrida_agente con su resumen (enlace.corrida_id). No hay GET de una corrida por id ni la lista de corridas.
 
    A quién se invitó y el plazo (estudio/src/nextbrick_estudio/invitados.py y api_invitados.py; la escena es invitados.js):
    GET /licitaciones y GET /licitaciones/{id} traen además {estado: abierta | vencida | cerrada | adjudicada,
@@ -227,7 +292,23 @@
                         catalogo: [{texto_normalizado, codigo, partida_nombre, usos, origen}]}
    DELETE /sinonimos/{id}  →  {ok, id, texto_normalizado, codigo}   olvida un aprendido (404 si no existe o es de catálogo).
      El hallazgo sigue confirmado, pero su sinonimo_aprendido pasa a null.
-   (POST /sinonimos {texto, codigo} existe, pero el front no da de alta sinónimos a mano.)
+   POST /sinonimos {texto (hasta 200), codigo}  →  201 {id, texto_normalizado, texto_original, codigo, partida_nombre, autor,
+     creado_en, usos, origen: 'aprendido', licitacion_origen: null}   «Enseñarle uno» (catalogo.js): desde ahora ese texto se
+     lleva a ese código al leer las cotizaciones que se suben. Si el texto ya llevaba a otro código, lo reemplaza. 422 (texto
+     vacío o largo, código que no está en el catálogo)
+
+   El catálogo de partidas (las que conoce Uni; estudio/src/nextbrick_estudio/catalogo.py y api_catalogo.py):
+   GET  /catalogo  →  {partidas: [{codigo, nombre, unidad, especialidad, origen: 'base'|'agregada', n_sinonimos, tiene_historico,
+                                   referencia_publica, autor, actualizado_en}], total, especialidades, unidades_validas, persistencia}
+     acepta ?especialidad=&q=; el front lo pide entero (son unas decenas) y filtra al escribir. persistencia 'memoria': los
+     cambios duran lo que dure la API. Las licitaciones demo se leen con el catálogo base: los cambios no las tocan
+   POST   /catalogo {nombre (hasta 120), unidad (de unidades_validas), especialidad}  →  201 la partida, con su código generado
+     (NB-<ESP>-<MAT>-<NNN>). 409 (código repetido), 422 (dato inválido)
+   PATCH  /catalogo/{codigo} {nombre?, unidad?}  →  la partida. Las base solo cambian el nombre visible (403 si se les cambia la
+     unidad); una agregada que ya se usa no cambia de unidad (409, detail {mensaje, usos}). 404, 422
+   DELETE /catalogo/{codigo}  →  {ok, codigo, sinonimos_borrados}   solo las agregadas sin uso (borra sus sinónimos aprendidos).
+     403 (es base), 404, 409 (se usa: detail {mensaje, usos: {lineas: [{licitacion_id, lineas}], itemizados: [id], historico: n}})
+   Las escrituras: hasta 10 por minuto por IP (429) y 503 si no se pudo guardar. En modo ejemplo no hay catálogo: no se ofrece.
 
    Errores: {detail} con 404 (no existe) o 422 (preset, decisión o consulta inválida). El detail de un 422 viene en español,
    listo para personas (y errores con el detalle de cada campo): el front lo muestra tal cual.
@@ -278,6 +359,9 @@
      Sin svg la respuesta baja de ~210 KB a ~38 KB: el plano se pide aparte, como imagen.
    GET  /api/cad/svg?vit=&lote=&regimen=&vista=planta|isometrica  →  image/svg+xml (va en un <img>)
    GET  /api/cad/dxf?vit=&lote=&regimen=  →  descarga del DXF
+   GET  /api/cad/match?vit=&lote=&regimen=&licitacion=&preset=  →  página HTML «¿en qué lote cabe esta casa?» (cad/README.md,
+     «Match casa ↔ lote»): todas las VIT y los lotes, mover la casa y AutoCAD. Cady la abre en otra pestaña con lo que tiene a
+     la vista («Probar otra vivienda u otro predio»). El mock no la trae (cadMatch() da null)
 
    Errores: {detail} con 404 (VIT o lote desconocido), 422 (régimen inválido) o 500 (datos mal formados).
    Si el módulo no cargó, toda ruta /api/cad responde 503 {estado: 'pendiente', modulo: 'cad'}.
@@ -456,9 +540,10 @@ const mock = {
     await licitacionMock(id);
     return (await leer('hallazgos')).map(h => conDecision(h, id));
   },
-  async decidir(hallazgoId, decision, id) {
+  async decidir(hallazgoId, decision, id, codigo) {
     if (decision !== 'confirmar' && decision !== 'descartar')
       throw new ErrorApi("decision: debe ser uno de: 'confirmar' or 'descartar'.", 422);
+    if (codigo) throw new ErrorApi('En modo ejemplo no se puede elegir otra partida: eso necesita la API.', 404);
     const h = (await leer('hallazgos')).find(x => x.id === hallazgoId);
     if (!h) throw new ErrorApi(`No existe el hallazgo ${hallazgoId}.`, 404);
     const previo = conDecision(h, id);
@@ -501,6 +586,7 @@ const mock = {
     throw new ErrorApi('En modo ejemplo no se registran respuestas del oferente: recalcular el hallazgo y el ranking necesita la API.', 404);
   },
   /* El ranking del mock es el capturado sin decisiones: no recalcula al descartar cantidades. */
+  async condiciones(id) { await licitacionMock(id); return leer('condiciones'); },
   async getRanking(id, preset) {
     await licitacionMock(id);
     const todos = await leer('ranking');
@@ -542,6 +628,20 @@ const mock = {
     throw new ErrorApi('En modo ejemplo no se puede cerrar el contrato: eso necesita la API.', 404);
   },
   async partidasContrato(id) { await licitacionMock(id); return []; },
+  /* Sin presupuesto ni respaldos en modo ejemplo: no se ofrecen, y si se piden, avisan. */
+  presupuesto: async () => null,
+  async cargarPresupuesto(id) {
+    await licitacionMock(id);
+    throw new ErrorApi('En modo ejemplo no se puede cargar el presupuesto: eso necesita la API.', 404);
+  },
+  async quitarPresupuesto(id) {
+    await licitacionMock(id);
+    throw new ErrorApi('En modo ejemplo no se puede quitar el presupuesto: eso necesita la API.', 404);
+  },
+  respaldo: () => null,
+  async restaurarRespaldo() {
+    throw new ErrorApi('En modo ejemplo no se pueden recuperar copias: eso necesita la API.', 404);
+  },
   /* Sin historia de subidas ni rondas: null (no se ofrecen); lo que escribe avisa que necesita la API. */
   versiones: async () => null,
   async diffVersiones(id) {
@@ -570,6 +670,9 @@ const mock = {
   async asignarCorreo() {
     throw new ErrorApi('En modo ejemplo no llegan correos: eso necesita la API.', 404);
   },
+  /* Sin el itemizado ni el catálogo en el mock: Uni no ofrece elegir otra partida (null). */
+  async partidasLicitacion(id) { await licitacionMock(id); return null; },
+  partidasCatalogo: async () => null,
   async reiniciar(id) {
     await licitacionMock(id);
     const antes = { decisiones: Object.keys(estado.decisiones[id] || {}).length, adjudicacion: estado.adjudicacion[id]?.oferente ?? null, cotizaciones_subidas: 0 };
@@ -613,6 +716,8 @@ const mock = {
   plano: (vit, lote, regimen, vista) => `mock/cad/${vista}-${regimen}.svg`,
   dxf: () => null,
   async agente(id) { await licitacionMock(id); return leer('agente'); },
+  /* Solo la corrida capturada: la auditoría del mock no tiene corridas y no hay novedades. */
+  async bitacora(id) { return { ultima: await mock.agente(id), eventos: await mock.auditoria(id), novedades: null }; },
   async correrAgente(id) { await new Promise(ok => setTimeout(ok, 1500)); return { ...(await mock.agente(id)), desde_cache: false }; },
   /* El histórico del mock es el de demostración (GET /historico capturado sin nada cargado): no se carga ni se borra. */
   async cargarHistorico() {
@@ -660,7 +765,14 @@ const mock = {
     if ('fecha_cierre' in cambios) c.fecha_cierre = cambios.fecha_cierre ? cierreEl(cambios.fecha_cierre) : null;
     if ('estado' in cambios) c.estado = cambios.estado;
     return mock.getLicitacion(id);
-  }
+  },
+  /* El catálogo de partidas y enseñarle un sinónimo a Uni necesitan la API: catalogo.js no los ofrece en modo ejemplo. */
+  async catalogo() { throw new ErrorApi('En modo ejemplo no está el catálogo de partidas: eso necesita la API.', 404); },
+  async agregarPartida() { throw new ErrorApi('En modo ejemplo no se agregan partidas: eso necesita la API.', 404); },
+  async corregirPartida() { throw new ErrorApi('En modo ejemplo no se corrigen partidas: eso necesita la API.', 404); },
+  async quitarPartida() { throw new ErrorApi('En modo ejemplo no se quitan partidas: eso necesita la API.', 404); },
+  async ensenarSinonimo() { throw new ErrorApi('En modo ejemplo no se le enseñan sinónimos a Uni: eso necesita la API.', 404); },
+  cadMatch: () => null
 };
 
 /* ---------- API real ---------- */
@@ -671,7 +783,8 @@ const real = {
   licitaciones: () => estudio('GET', '/licitaciones'),
   getLicitacion: id => estudio('GET', `/licitaciones/${enc(id)}`),
   getHallazgos: id => estudio('GET', `/licitaciones/${enc(id)}/hallazgos`),
-  decidir: (hallazgoId, decision) => estudio('POST', `/hallazgos/${enc(hallazgoId)}/decision`, { decision }),
+  decidir: (hallazgoId, decision, id, codigo) =>
+    estudio('POST', `/hallazgos/${enc(hallazgoId)}/decision`, { decision, ...(codigo ? { codigo } : {}) }),
   consulta: (id, hallazgoId) => estudio('POST', `/licitaciones/${enc(id)}/hallazgos/${enc(hallazgoId)}/consulta`),
   consultas: id => estudio('GET', `/licitaciones/${enc(id)}/consultas`),
   marcarConsultaEnviada: (id, hallazgoId, asunto, cuerpo) =>
@@ -679,13 +792,16 @@ const real = {
   responderConsulta: (id, hallazgoId, respuesta) =>
     estudio('POST', `/licitaciones/${enc(id)}/hallazgos/${enc(hallazgoId)}/consulta/respuesta`, respuesta),
   getRanking: (id, preset) => estudio('GET', `/licitaciones/${enc(id)}/ranking?preset=${enc(preset)}`),
+  condiciones: id => estudio('GET', `/licitaciones/${enc(id)}/condiciones`),
   cuadro: (id, criterio) => `/api/estudio/licitaciones/${enc(id)}/cuadro.xlsx?${query({ criterio })}`,
   informe: (id, criterio) => `/api/estudio/licitaciones/${enc(id)}/informe.pdf?${query({ criterio })}`,
-  adjudicar: (id, oferente) => estudio('POST', `/licitaciones/${enc(id)}/adjudicacion`, { oferente }),
+  adjudicar: (id, oferente, criterio) =>
+    estudio('POST', `/licitaciones/${enc(id)}/adjudicacion`, { oferente, ...(criterio ? { criterio } : {}) }),
   reiniciar: id => estudio('POST', `/licitaciones/${enc(id)}/reiniciar`),
-  subirCotizacion(id, archivo, oferente) {
+  subirCotizacion(id, archivo, oferente, rut) {
     const f = new FormData();
     f.append('oferente', oferente);
+    if (rut) f.append('rut', rut);
     f.append('archivo', archivo, archivo.name);
     return estudio('POST', `/licitaciones/${enc(id)}/cotizaciones`, f);
   },
@@ -713,8 +829,21 @@ const real = {
   corregirMoneda: (id, oferente, cambio) => estudio('POST', `/licitaciones/${enc(id)}/cotizaciones/${enc(oferente)}/normalizacion`, cambio),
   partidasContrato: async (id, oferente) => (await estudio('GET', `/licitaciones/${enc(id)}/presupuesto`)).partidas
     .filter(p => p.oferentes?.some(o => o.oferente === oferente && o.estado === 'partida')).map(p => ({ codigo: p.codigo, partida: p.partida })),
+  presupuesto: id => estudio('GET', `/licitaciones/${enc(id)}/presupuesto`),
+  cargarPresupuesto(id, archivo) {
+    const f = new FormData();
+    f.append('archivo', archivo, archivo.name);
+    return estudio('PUT', `/licitaciones/${enc(id)}/presupuesto`, f);
+  },
+  quitarPresupuesto: id => estudio('PUT', `/licitaciones/${enc(id)}/presupuesto`, []),
+  respaldo: id => `/api/estudio/licitaciones/${enc(id)}/respaldo`,
+  restaurarRespaldo: (datos, demo) => estudio('POST', `/licitaciones/respaldo?${query(demo ? { sobre_demo: 1 } : { reemplazar: 1 })}`, datos),
   bandeja: () => estudio('GET', '/ingesta/bandeja'),
   asignarCorreo: (id, licitacion_id, oferente) => estudio('POST', `/ingesta/bandeja/${enc(id)}/asignar`, { licitacion_id, oferente }),
+  partidasLicitacion: async id => (await estudio('GET', `/licitaciones/${enc(id)}/presupuesto`)).partidas
+    .map(p => ({ codigo: p.codigo, partida: p.partida, unidad: p.unidad })),
+  partidasCatalogo: async () => (await estudio('GET', '/catalogo')).partidas
+    .map(p => ({ codigo: p.codigo, partida: p.nombre, unidad: p.unidad })),
   cadVit: () => cad('GET', '/vit'),
   cadLotes: () => cad('GET', '/lotes'),
   cadInicio: (licitacion, preset) => cad('GET', `/inicio?${query({ licitacion, preset })}`),
@@ -723,6 +852,15 @@ const real = {
   dxf: (vit, lote, regimen, lic) => `/api/cad/dxf?${query({ vit, lote, regimen, ...lic })}`,
   agente: id => estudio('GET', `/licitaciones/${enc(id)}/agente`),
   correrAgente: id => estudio('POST', `/licitaciones/${enc(id)}/agente?nueva=1`),
+  /* La última corrida manda (404: aún no hay, null; otro error se lanza); sin auditoría o sin novedades, null en su lugar. */
+  async bitacora(id) {
+    const [ultima, eventos, novedades] = await Promise.all([
+      real.agente(id).catch(e => { if (e?.status === 404) return null; throw e; }),
+      real.auditoria(id).catch(() => null),
+      real.novedades(id).then(r => r?.novedades ?? null, () => null)
+    ]);
+    return { ultima, eventos, novedades };
+  },
   auditoria: id => estudio('GET', `/licitaciones/${enc(id)}/auditoria`),
   sinonimos: () => estudio('GET', '/sinonimos'),
   olvidarSinonimo: sid => estudio('DELETE', `/sinonimos/${enc(sid)}`),
@@ -738,7 +876,13 @@ const real = {
   declinarInvitacion: (id, iid) => estudio('POST', `/licitaciones/${enc(id)}/invitados/${enc(iid)}/declino`),
   quitarInvitado: (id, iid) => estudio('DELETE', `/licitaciones/${enc(id)}/invitados/${enc(iid)}`),
   recordatorio: (id, iid) => estudio('POST', `/licitaciones/${enc(id)}/invitados/${enc(iid)}/recordatorio`),
-  cambiarCiclo: (id, cambios) => estudio('PATCH', `/licitaciones/${enc(id)}`, cambios)
+  cambiarCiclo: (id, cambios) => estudio('PATCH', `/licitaciones/${enc(id)}`, cambios),
+  catalogo: () => estudio('GET', '/catalogo'),
+  agregarPartida: partida => estudio('POST', '/catalogo', partida),
+  corregirPartida: (codigo, cambios) => estudio('PATCH', `/catalogo/${enc(codigo)}`, cambios),
+  quitarPartida: codigo => estudio('DELETE', `/catalogo/${enc(codigo)}`),
+  ensenarSinonimo: (texto, codigo) => estudio('POST', '/sinonimos', { texto, codigo }),
+  cadMatch: (vit, lote, regimen, lic) => `/api/cad/match?${query({ vit, lote, regimen, ...lic })}`
 };
 
 const fuente = MOCK ? mock : real;
@@ -746,8 +890,9 @@ const fuente = MOCK ? mock : real;
 export const licitaciones = () => fuente.licitaciones();
 export const getLicitacion = id => fuente.getLicitacion(id);
 export const getHallazgos = id => fuente.getHallazgos(id);
-/* id de la licitación: la API no lo necesita (el id del hallazgo basta); el mock lo usa para guardar. */
-export const decidir = (hallazgoId, decision, id) => fuente.decidir(hallazgoId, decision, id);
+/* id de la licitación: la API no lo necesita (el id del hallazgo basta); el mock lo usa para guardar.
+   codigo: al confirmar una línea dudosa, la partida que eligió la persona (el mock no lo admite: lanza ErrorApi). */
+export const decidir = (hallazgoId, decision, id, codigo = null) => fuente.decidir(hallazgoId, decision, id, codigo);
 export const consulta = (id, hallazgoId) => fuente.consulta(id, hallazgoId);
 /* El ciclo de la consulta: en qué va cada una (para pintarlo al volver o al recargar), «Ya la envié» con el asunto y
    el cuerpo del borrador, y lo que respondió el oferente ({texto, cantidad_corregida?, precio_corregido?,
@@ -756,14 +901,19 @@ export const consultas = id => fuente.consultas(id);
 export const marcarConsultaEnviada = (id, hallazgoId, asunto, cuerpo) => fuente.marcarConsultaEnviada(id, hallazgoId, asunto, cuerpo);
 export const responderConsulta = (id, hallazgoId, respuesta) => fuente.responderConsulta(id, hallazgoId, respuesta);
 export const getRanking = (id, preset) => fuente.getRanking(id, preset);
+/* Las condiciones comerciales de cada oferente (plazo, validez, pago, anticipo, retención, garantía, reajuste, IVA y
+   exclusiones), cada dato con su celda. También en modo ejemplo. */
+export const condiciones = id => fuente.condiciones(id);
 /* URL del cuadro comparativo en Excel con ese criterio (para un <a download>); null en modo ejemplo. */
 export const cuadro = (id, criterio) => fuente.cuadro(id, criterio);
 /* URL del informe de adjudicación en PDF con ese criterio; null en modo ejemplo. */
 export const informe = (id, criterio) => fuente.informe(id, criterio);
-export const adjudicar = (id, oferente) => fuente.adjudicar(id, oferente);
+/* criterio: el preset a la vista en Dell (queda en la adjudicación y en su informe). */
+export const adjudicar = (id, oferente, criterio = null) => fuente.adjudicar(id, oferente, criterio);
 export const reiniciar = id => fuente.reiniciar(id);
-/* archivo: un File (el front ya validó extensión y tamaño). Tarda lo que tarda la corrida del agente. */
-export const subirCotizacion = (id, archivo, oferente) => fuente.subirCotizacion(id, archivo, oferente);
+/* archivo: un File (el front ya validó extensión y tamaño); rut: '' o ya validado (con dígito verificador) y con
+   puntos. Tarda lo que tarda la corrida del agente. */
+export const subirCotizacion = (id, archivo, oferente, rut = '') => fuente.subirCotizacion(id, archivo, oferente, rut);
 /* datos: {nombre, obra, region} ya limpios; itemizado: un File (el front ya validó extensión y tamaño).
    Devuelve la licitación creada, vacía (su id va en ?licitacion=). En modo ejemplo no se puede: lanza ErrorApi. */
 export const crearLicitacion = (datos, itemizado) => fuente.crearLicitacion(datos, itemizado);
@@ -786,6 +936,15 @@ export const cierre = id => fuente.cierre(id);
 export const cerrarContrato = (id, cierre) => fuente.cerrarContrato(id, cierre);
 /* Las partidas con precio unitario del adjudicado [{codigo, partida}]: a cuál se le puede cargar un aumento. [] en modo ejemplo. */
 export const partidasContrato = (id, oferente) => fuente.partidasContrato(id, oferente);
+/* El presupuesto del estudio (Billi): GET …/presupuesto (null en modo ejemplo), cargar una planilla (archivo: un File ya
+   validado; reemplaza lo cargado) y quitar lo cargado. Cargar y quitar devuelven el presupuesto que queda. */
+export const presupuesto = id => fuente.presupuesto(id);
+export const cargarPresupuesto = (id, archivo) => fuente.cargarPresupuesto(id, archivo);
+export const quitarPresupuesto = id => fuente.quitarPresupuesto(id);
+/* La copia de la licitación (Archi): la URL de la descarga (null en modo ejemplo) y recuperarla. datos: el JSON ya leído
+   del archivo; demo: la copia es de una demo (se reinicia y se carga encima); si no, vuelve con su mismo id. */
+export const respaldo = id => fuente.respaldo(id);
+export const restaurarRespaldo = (datos, demo) => fuente.restaurarRespaldo(datos, demo);
 /* Versiones de la cotización de un oferente (null en modo ejemplo: no se ofrecen), qué cambió entre de y a, y dejar
    vigente la versión numero (recalcula hallazgos y ranking). */
 export const versiones = (id, oferente) => fuente.versiones(id, oferente);
@@ -802,6 +961,12 @@ export const corregirMoneda = (id, oferente, cambio) => fuente.corregirMoneda(id
    En modo ejemplo la bandeja está vacía y asignar lanza ErrorApi. */
 export const bandeja = () => fuente.bandeja();
 export const asignarCorreo = (id, licitacion_id, oferente) => fuente.asignarCorreo(id, licitacion_id, oferente);
+/* Las partidas del itemizado de la licitación [{codigo, partida, unidad}]: entre ellas, la que elige la persona para una
+   línea dudosa. null en modo ejemplo (no se ofrece). */
+export const partidasLicitacion = id => fuente.partidasLicitacion(id);
+/* Las partidas del catálogo NextBrick, con la misma forma: las que se ofrecen para una línea dudosa del itemizado mismo
+   (licitación creada). null en modo ejemplo. */
+export const partidasCatalogo = () => fuente.partidasCatalogo();
 
 /* Cady: lo que calcula el motor no cambia mientras corre la demo. Se guarda la promesa de cada pedido (también
    la que va en camino) y se olvida si falla, para que Reintentar vuelva a pedir. Un /verificar por lote trae
@@ -825,6 +990,9 @@ export const dxf = (vit, lote, regimen, lic = null) => fuente.dxf(vit, lote, reg
 /* Agente: última corrida guardada (no gasta) y corrida nueva (~40 s, gasta llamadas al modelo). */
 export const agente = id => fuente.agente(id);
 export const correrAgente = id => fuente.correrAgente(id);
+/* Lo que hizo la cuadrilla sola: {ultima: la corrida o null, eventos: GET …/auditoria o null, novedades: las de GET …/novedades
+   o null}. Lanza ErrorApi solo si la última no se pudo leer. En modo ejemplo, la corrida capturada y nada más. */
+export const bitacora = id => fuente.bitacora(id);
 /* Quién decidió qué: los eventos de la licitación, del más antiguo al más reciente (en el mock, los de esta visita). */
 export const auditoria = id => fuente.auditoria(id);
 /* Lo que aprendió Uni ({aprendidos, catalogo}) y olvidar uno de los aprendidos por su id. */
@@ -845,6 +1013,15 @@ export const declinarInvitacion = (id, iid) => fuente.declinarInvitacion(id, iid
 export const quitarInvitado = (id, iid) => fuente.quitarInvitado(id, iid);
 export const recordatorio = (id, iid) => fuente.recordatorio(id, iid);
 export const cambiarCiclo = (id, cambios) => fuente.cambiarCiclo(id, cambios);
+/* Las partidas que conoce Uni (GET /catalogo entero), agregar una ({nombre, unidad, especialidad}), corregirla (solo lo que
+   cambió: {nombre?, unidad?}) y quitarla; y enseñarle un sinónimo a mano. En modo ejemplo lanzan ErrorApi (no se ofrecen). */
+export const catalogo = () => fuente.catalogo();
+export const agregarPartida = partida => fuente.agregarPartida(partida);
+export const corregirPartida = (codigo, cambios) => fuente.corregirPartida(codigo, cambios);
+export const quitarPartida = codigo => fuente.quitarPartida(codigo);
+export const ensenarSinonimo = (texto, codigo) => fuente.ensenarSinonimo(texto, codigo);
+/* URL de la página de cruce de cad con lo que Cady tiene a la vista (para un <a target=_blank>); null en modo ejemplo. */
+export const cadMatch = (vit, lote, regimen, lic = null) => fuente.cadMatch(vit, lote, regimen, lic);
 
 /* ---------- AutoCAD: el puente local (otro origen; no depende del backend ni del mock) ---------- */
 
