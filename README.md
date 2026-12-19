@@ -16,7 +16,7 @@ El agente decide solo qué revisar: usa herramientas (leer, comparar, consultar 
 
 | Carpeta | Qué tiene | Detalle |
 |---|---|---|
-| `web/` | El front «la cuadrilla»: cada integrante es un paso del agente y muestra un hallazgo a la vez, con su evidencia y una decisión. **Uni** ordena y codifica (pasos 02–03), **Compi** compara cantidades y **Billi** precios (paso 04), **Archi** recuerda al proveedor (05) y **Dell** pondera y recomienda (06) | HTML + JS estático, personajes 3D con Three.js en `web/vendor/` (sin CDN); banco de pruebas en `web/dev/mono.html` |
+| `web/` | El front «la cuadrilla»: cada integrante es un paso del agente y muestra un hallazgo a la vez, con su evidencia y una decisión. **Uni** ordena y codifica (pasos 02–03), **Compi** compara cantidades y **Billi** precios (paso 04), **Archi** recuerda al proveedor (05), **Dell** pondera y recomienda (06) y **Cady**, después de adjudicar, revisa si la vivienda cabe en el lote (07–10) | HTML + JS estático, personajes 3D con Three.js en `web/vendor/` (sin CDN); banco de pruebas en `web/dev/mono.html` |
 | `estudio/` | Motor y API de los pasos 01–06: lectura, código NextBrick, las dos verdades, ficha del proveedor, ponderación y consulta al oferente | [`estudio/README.md`](estudio/README.md) |
 | `cad/` | Pasos 07–10, «VIT en el lote»: pone una vivienda industrializada tipo (catálogo Minvu) en un lote y la verifica contra el plan regulador, la OGUC y el art. 6.2.9, con complementos (fundación, térmico, sanitario). Salidas SVG, vista 3D, DXF por capas, servidor MCP y puente con AutoCAD para Mac | [`cad/README.md`](cad/README.md) · [nota de diseño](datawarehouse/notes/2026-12-18-diseno-vit-en-el-lote.md) |
 | `api/` | FastAPI que monta `/api/estudio` y `/api/cad` y sirve `web/` | sección *Correr y desplegar* |
@@ -27,7 +27,7 @@ El agente decide solo qué revisar: usa herramientas (leer, comparar, consultar 
 
 | Módulo | Estado | PR |
 |---|---|---|
-| Front «la cuadrilla» con personajes 3D, conectado a `/api/estudio` (con `?mock=1` para ensayar sin red) | En `main`; entra a producción con el próximo deploy. Cady, sexto integrante para CAD, en curso (`felipe/web-cady`) | #1, #4, #18 |
+| Front «la cuadrilla» con personajes 3D, conectado a `/api/estudio` (con `?mock=1` para ensayar sin red) | En `main`, con Cady conectada a `/api/cad` (veredicto, selector de lote y régimen, plano en planta o 3D, chequeos con fuente, complementos y descarga del DXF); entra a producción con el próximo deploy. Bitácora del agente en cada personaje, en curso (`nico/web-bitacora`) | #1, #4, #18, #21 |
 | Deploy (Vercel + FastAPI) | En producción | #2, #3, #6 |
 | Motor de estudio, pasos 01–06 | En producción, con base de datos (Neon) | #5, #19 |
 | Agente con herramientas: recorre la licitación solo, pregunta lo dudoso, redacta consultas y recomienda sin adjudicar; deja bitácora (`GET /api/estudio/licitaciones/{id}/agente`) | En producción | #17 |
