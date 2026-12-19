@@ -792,7 +792,7 @@ async function olvidar(sid) {
 
 /* ---------- lo que hice solo (Dell): la revisión que hizo la cuadrilla sin que nadie se lo pidiera ---------- */
 
-const ctxBitacora = () => ({ ultima: S.corrida, yo: api.autor(), retrato: retratoHTML, cotizaciones: S.lic?.n_cotizaciones, mock: api.MOCK });
+const ctxBitacora = () => ({ ultima: S.corrida, yo: api.autor(), retrato: retratoHTML, cotizaciones: S.lic?.n_cotizaciones });
 
 /* Desde el panel de Dell (la última), una novedad de revisión (la suya) o el resultado de una subida (la que acaba de
    correr). Desde una novedad o una subida, «Seguir →» lleva a donde iba la persona (el destino de las novedades o el
@@ -801,7 +801,7 @@ function abrirBitacora(corrida = null) {
   if (!S.listo || subiendo()) return;
   const k = S.bitacora;
   if (S.vista === 'bitacora' && k) {
-    Object.assign(k, { corrida: corrida ?? k.corrida, estado: 'cargando', datos: null, error: null });
+    Object.assign(k, { corrida: corrida ?? k.corrida, estado: 'cargando', datos: null, error: null, vistas: {} });
     ir('bitacora');
     return enfocarTitulo();
   }
@@ -812,7 +812,7 @@ function abrirBitacora(corrida = null) {
     sigue = !!S.subir.primero;
     if (sigue) S.nuevos = S.subir.nuevos;
   }
-  S.bitacora = { volver, sigue, corrida, estado: 'cargando', datos: null, error: null, pide: false };
+  S.bitacora = { volver, sigue, corrida, estado: 'cargando', datos: null, error: null, pide: false, vistas: {} };
   ir('bitacora');
   enfocarTitulo();
 }
@@ -837,6 +837,22 @@ async function escenaBitacora(nueva) {
   if (d?.ultima) S.corrida = d.ultima;
   Object.assign(k, fallo ? { estado: 'error', error: fallo } : { estado: 'listo', datos: d });
   pintarBitacora();
+  if (k.corrida) verRevision(k.corrida);
+}
+
+/* Elegir una revisión de la lista (id vacío: la última). Una anterior se pide una vez; mientras llega, lo que dice la lista. */
+async function verRevision(id) {
+  const k = S.bitacora;
+  if (!k) return;
+  k.corrida = id || null;
+  const ultima = k.datos?.ultima?.corrida_id ?? S.corrida?.corrida_id;
+  const v = k.vistas[id];
+  if (!id || id === ultima || k.estado === 'cargando' || v?.estado === 'listo' || v?.estado === 'cargando') return pintarBitacora();
+  const w = k.vistas[id] = { estado: 'cargando', corrida: null, error: null };
+  pintarBitacora();
+  try { Object.assign(w, { estado: 'listo', corrida: await api.corrida(ID, id) }); }
+  catch (e) { console.error(e); Object.assign(w, { estado: 'error', error: e }); }
+  if (S.bitacora === k && k.vistas[id] === w) pintarBitacora();
 }
 
 function pintarBitacora() {
@@ -852,7 +868,12 @@ E.addEventListener('click', e => {
   if (!b || b.disabled) return;
   switch (b.dataset.accion) {
     case 'bitacora': abrirBitacora(b.dataset.corrida || null); break;
-    case 'bitacora-ver': if (S.bitacora) { S.bitacora.corrida = b.dataset.corrida; pintarBitacora(); arriba(); enfocarTitulo(); } break;
+    case 'bitacora-ver': if (S.bitacora) {
+      const id = b.dataset.corrida || null, otra = id !== (S.bitacora.corrida || null);
+      if (!otra && S.bitacora.vistas[id]?.estado === 'error') delete S.bitacora.vistas[id];   // Reintentar
+      verRevision(id);
+      if (otra) { arriba(); enfocarTitulo(); }
+    } break;
     case 'salir-bitacora': ir(S.bitacora?.volver ?? siguiente(null)); if (S.vista !== 'dell' && S.vista !== 'cady') enfocarTitulo(); break;
   }
 });
