@@ -19,7 +19,7 @@ import pytest
 from apoyo import MAULE, MIRADOR, VIT_REAL
 
 RAIZ = Path(__file__).resolve().parents[2]
-MSG_MAULE = ("No hay lotes cargados para la región 07 (Maule): se muestran lotes de otras regiones como referencia, "
+MSG_MAULE = ("No hay lotes cargados para la Región del Maule: se muestran lotes de otras regiones como referencia, "
              "y los precios de los complementos no corresponden a la región.")
 
 
@@ -103,3 +103,34 @@ def test_cady_lee_la_licitacion_del_estudio_en_el_mismo_proceso(app):
     r = app.post("/api/cad/verificar", json={"vit": VIT_REAL, "lote": "el-quisco-01", "svg": False})
     assert r.status_code == 200 and "licitacion" not in r.json()
     assert "nextbrick_estudio" in sys.modules
+
+
+@pytest.mark.parametrize("preset", ["precio", "equilibrado", "cumplimiento", "integral"])
+def test_los_cuatro_presets_del_estudio_de_verdad(app, preset):
+    """Los cuatro criterios del estudio por /inicio, /comparar y /verificar. «integral» trae `condiciones`, que no
+    depende del lote: no se usa, los otros cinco se reescalan a 100 y la respuesta lo dice."""
+    ctx = app.get(f"/api/estudio/licitaciones/{MIRADOR}/contexto-cad", params={"preset": preset}).json()
+    recibidos = {k: float(v) for k, v in ctx["pesos_mandante"].items()}
+    r = app.get("/api/cad/inicio", params={"licitacion": MIRADOR, "preset": preset})
+    assert r.status_code == 200, r.text
+    pesos = r.json()["pesos"]
+    assert pesos["valores"] == recibidos
+    assert abs(sum(pesos["usados"].values()) - 100) < 0.05
+    cmp = app.post("/api/cad/comparar", json={"vit": VIT_REAL, "licitacion": MIRADOR, "preset": preset}).json()
+    assert cmp["pesos"] == recibidos and cmp["pesos_usados"] == pesos["usados"]
+    if "condiciones" in recibidos:
+        assert preset == "integral"
+        assert [x["criterio"] for x in pesos["no_aplican"]] == ["condiciones"] == cmp["pilares_sin_indicador"]
+        assert pesos["notas"] == cmp["notas"] == [
+            f"El criterio «integral» da {recibidos['condiciones']:g} % a las condiciones comerciales de las ofertas: "
+            "eso no depende del lote, así que ordeno los lotes con los otros cinco, reescalados a 100."]
+        assert "condiciones" not in pesos["usados"]
+    else:
+        assert pesos["usados"] == recibidos and pesos["no_aplican"] == [] and pesos["notas"] == []
+    for f in cmp["filas"]:
+        aportes = sum(d["aporte"] for d in f["detalle_puntaje"].values() if d["aporte"] is not None)
+        assert abs(f["puntaje"] - aportes) < 0.15
+    lote = r.json()["lotes"]["lote_inicial"]
+    v = app.post("/api/cad/verificar", json={"vit": VIT_REAL, "lote": lote, "svg": False, "licitacion": MIRADOR,
+                                             "preset": preset})
+    assert v.status_code == 200 and v.json()["licitacion"]["preset"] == preset

@@ -4,7 +4,8 @@ Y la búsqueda inversa: ¿en qué zonas cabe esta VIT? («¿a dónde más lo lle
 Puntaje (explicable a propósito):
     puntaje = 100 × Σ (peso_pilar × indicador_pilar) / Σ peso_pilar
 con un indicador entre 0 y 1 por pilar, calculado solo con datos del lote (ver INDICADORES).
-Pilares sin indicador a nivel de lote no cuentan (se informan en `pilares_sin_indicador`).
+Criterios sin indicador a nivel de lote (p. ej. `condiciones`, las condiciones comerciales del preset «integral»
+del estudio) no cuentan: los demás pesos se reescalan a 100 (`pesos_usados`), y `pesos_no_aplican` y `notas` lo dicen.
 El semáforo manda: primero los que caben, luego los que caben con complementos, luego los que caben
 sujetos a confirmación (art. 6.2.9), luego los que tienen datos faltantes y al final los que no caben;
 el puntaje ordena dentro de cada color.
@@ -19,7 +20,7 @@ import math
 from typing import Any, Callable
 
 from .datos import Datos
-from .formato import normalizar, num_es
+from .formato import lista_es, normalizar, num_es
 from .modelos import APROBACION_DEPENDE_DEL_LOTE, Lote, Zona, veredicto
 from .motor import Evaluacion, EvaluacionAmbos, evaluar, evaluar_objetos
 
@@ -103,7 +104,8 @@ def _pilar(clave: str) -> str | None:
 
 
 def pesos_efectivos(datos: Datos, pesos: dict[str, float] | None) -> tuple[dict[str, float], list[str]]:
-    """Pesos a usar: los dados, o los del handoff, o iguales. Se reescalan para sumar 100."""
+    """Pesos recibidos: los dados, o los del handoff, o iguales. Se reescalan para sumar 100.
+    (Los que de verdad ordenan los lotes son los de `repartir_pesos`, que deja fuera los que no aplican a un lote.)"""
     notas = []
     if pesos is None:
         h = datos.handoff()
@@ -118,19 +120,103 @@ def pesos_efectivos(datos: Datos, pesos: dict[str, float] | None) -> tuple[dict[
     return dict(pesos), notas
 
 
-def puntuar(evs: list[Evaluacion], pesos: dict[str, float]) -> list[dict[str, Any]]:
+# Criterios del estudio que existen pero no dicen nada de un lote, en palabras (para la frase que lo explica).
+NO_DEPENDEN_DEL_LOTE = {
+    "condiciones": "las condiciones comerciales de las ofertas",
+}
+NOMBRE_PILAR = {"productividad": "productividad", "cadena_de_valor": "cadena de valor", "seguridad": "seguridad",
+                "trabajadores": "trabajadores", "medio_ambiente": "medio ambiente"}
+_OTROS = {2: "los otros dos", 3: "los otros tres", 4: "los otros cuatro", 5: "los otros cinco", 6: "los otros seis"}
+
+
+def _pct(v: float) -> str:
+    return f"{num_es(v, 1)} %"
+
+
+def _motivo_no_aplica(clave: str) -> str:
+    desc = NO_DEPENDEN_DEL_LOTE.get(normalizar(clave).replace(" ", "_"))
+    if desc:
+        return f"{desc[:1].upper()}{desc[1:]}: no dependen del lote."
+    return f"«{clave}» no tiene un indicador que se pueda medir en un lote."
+
+
+def _frase_no_aplican(no_aplican: list[dict[str, Any]], usados: dict[str, float], origen: str) -> str:
+    """«El criterio «integral» da 15 % a las condiciones comerciales de las ofertas: eso no depende del lote, así
+    que ordeno los lotes con los otros cinco, reescalados a 100.»"""
+    partes, conocidos = [], True
+    for x in no_aplican:
+        desc = NO_DEPENDEN_DEL_LOTE.get(normalizar(x["criterio"]).replace(" ", "_"))
+        conocidos = conocidos and desc is not None
+        partes.append(f"{_pct(x['peso'])} a {desc or '«' + x['criterio'] + '»'}")
+    da = "da" if origen.startswith("El ") else "dan"
+    motivo = "eso no depende del lote" if conocidos else "eso no se puede medir en un lote"
+    n = len(usados)
+    if n == 1:
+        resto = f"solo con {NOMBRE_PILAR.get(_pilar(next(iter(usados))) or '', next(iter(usados)))}, que pasa a pesar 100"
+    else:
+        resto = f"con {_OTROS.get(n, f'los otros {n}')}, reescalados a 100"
+    return f"{origen} {da} {lista_es(partes)}: {motivo}, así que ordeno los lotes {resto}."
+
+
+def _origen_pesos(datos: Any, pesos: dict[str, float] | None) -> str:
+    """Quién da los pesos, para empezar la frase: el criterio de la licitación, el pedido o el mandante."""
+    if pesos is not None:
+        return "Los pesos que recibí"
+    lic = getattr(datos, "licitacion", None) if hasattr(datos, "_handoff_licitacion") else None
+    if lic is not None and lic.encontrada and lic.fuente != "archivo":
+        return f"El criterio «{lic.preset}»"
+    return "Los pesos del mandante"
+
+
+def repartir_pesos(datos: Datos, pesos: dict[str, float] | None) -> dict[str, Any]:
+    """Los pesos recibidos y los que de verdad ordenan los lotes.
+
+    `recibidos`: los dados, los del handoff o iguales, sumando 100 (como `pesos_efectivos`).
+    `usados`: solo los criterios con indicador a nivel de lote, reescalados a 100. Un criterio que no dice nada
+    del lote (las condiciones comerciales del preset «integral», o una clave que no se reconoce) no se usa:
+    queda en `no_aplican` [{criterio, peso, motivo}] y `notas` lo dice en una frase. Si ninguno aplica, iguales.
+    """
+    recibidos, notas = pesos_efectivos(datos, pesos)
+    usados = {k: v for k, v in recibidos.items() if _pilar(k) is not None}
+    no_aplican = [{"criterio": k, "peso": round(v, 2), "motivo": _motivo_no_aplica(k)}
+                  for k, v in recibidos.items() if _pilar(k) is None]
+    total = sum(usados.values())
+    aviso = None
+    if no_aplican and total > 0:
+        usados = {k: v * 100 / total for k, v in usados.items()}
+        aviso = _frase_no_aplican(no_aplican, usados, _origen_pesos(datos, pesos))
+    elif no_aplican:
+        usados = {p: 20.0 for p in PILARES}
+        aviso = (f"Ninguno de los pesos recibidos ({lista_es(['«' + x['criterio'] + '»' for x in no_aplican])}) se "
+                 "puede medir en un lote: ordeno los lotes con pesos iguales (20 % cada pilar).")
+    if aviso:
+        notas.append(aviso)
+    lista = ", ".join(f"{NOMBRE_PILAR.get(_pilar(k) or '', k)} {_pct(v)}" for k, v in usados.items())
+    frase = f"{aviso} Quedan así: {lista}." if aviso else f"Ordeno los lotes con estos pesos: {lista}."
+    return {"recibidos": recibidos, "usados": usados, "no_aplican": no_aplican, "notas": notas, "frase": frase}
+
+
+def puntuar(evs: list[Evaluacion], pesos: dict[str, float],
+            recibidos: dict[str, float] | None = None) -> list[dict[str, Any]]:
+    """Puntaje de cada evaluación con los pesos `pesos` (los usados). Con `recibidos`, el detalle también muestra
+    los criterios que no aplican a un lote (peso usado 0) y el peso recibido de cada uno (`peso_recibido`)."""
     costos = [e.complementos["costo_complementos_uf"] for e in evs if e.complementos["costo_complementos_uf"] is not None]
     ctx = {"costo_max": max(costos) if costos else None}
+    claves = list(recibidos) + [k for k in pesos if k not in recibidos] if recibidos is not None else list(pesos)
     out = []
     for ev in evs:
         det, num, den = {}, 0.0, 0.0
-        for clave, w in pesos.items():
+        for clave in claves:
+            w = pesos.get(clave, 0.0)
+            extra = {"peso_recibido": round(recibidos.get(clave, 0.0), 2)} if recibidos is not None else {}
             p = _pilar(clave)
-            if p is None:
-                det[clave] = {"peso": w, "indicador": None, "aporte": None, "explicacion": "sin indicador a nivel de lote: no cuenta"}
+            if p is None or clave not in pesos:
+                det[clave] = {"peso": round(w, 2), **extra, "indicador": None, "aporte": None,
+                              "explicacion": "sin indicador a nivel de lote: no cuenta"}
                 continue
             s, txt = INDICADORES[p](ev, ctx)
-            det[clave] = {"peso": round(w, 2), "indicador": round(s, 3), "aporte": round(w * s, 2), "explicacion": txt}
+            det[clave] = {"peso": round(w, 2), **extra, "indicador": round(s, 3), "aporte": round(w * s, 2),
+                          "explicacion": txt}
             num += w * s
             den += w
         out.append({"puntaje": round(100 * num / den, 1) if den else None, "detalle_puntaje": det})
@@ -186,13 +272,14 @@ def comparar(
     """
     _validar(regimen)
     ids = lote_ids or sorted(datos.lotes())
-    pesos_u, notas = pesos_efectivos(datos, pesos)
+    rep = repartir_pesos(datos, pesos)
+    pesos_r, pesos_u, notas = rep["recibidos"], rep["usados"], rep["notas"]
     regs = ("general", "art_6_2_9") if regimen == "ambos" else (regimen,)
     evs = {i: evaluar(datos, vit_id, i, regimen=regimen, modo_distanciamiento=modo_distanciamiento) for i in ids}
     por_reg: dict[str, dict[str, dict[str, Any]]] = {}
     for r in regs:
         lista = [getattr(evs[i], r) if regimen == "ambos" else evs[i] for i in ids]
-        por_reg[r] = {i: dict(_fila(ev), **p) for i, ev, p in zip(ids, lista, puntuar(lista, pesos_u))}
+        por_reg[r] = {i: dict(_fila(ev), **p) for i, ev, p in zip(ids, lista, puntuar(lista, pesos_u, pesos_r))}
     if regimen == "ambos":
         filas = []
         for i in ids:
@@ -207,9 +294,10 @@ def comparar(
     for i, f in enumerate(filas, 1):
         f["posicion"] = i
     return {
-        "vit": vit_id, "regimen": regimen, "pesos": {k: round(v, 2) for k, v in pesos_u.items()},
+        "vit": vit_id, "regimen": regimen, "pesos": {k: round(v, 2) for k, v in pesos_r.items()},
+        "pesos_usados": {k: round(v, 2) for k, v in pesos_u.items()}, "pesos_no_aplican": rep["no_aplican"],
         "formula": "puntaje = 100 × Σ(peso × indicador) / Σ peso; el semáforo ordena primero y el puntaje dentro de cada color",
-        "pilares_sin_indicador": [k for k in pesos_u if _pilar(k) is None], "notas": notas, "filas": filas,
+        "pilares_sin_indicador": [k for k in pesos_r if _pilar(k) is None], "notas": notas, "filas": filas,
     }
 
 

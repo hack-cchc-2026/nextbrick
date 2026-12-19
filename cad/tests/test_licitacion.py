@@ -30,7 +30,7 @@ from nextbrick_cad import servicios as S
 from nextbrick_cad.datos import Datos
 
 COMPAT = Path(__file__).parent / "fixtures" / "compat"
-MSG_MAULE = ("No hay lotes cargados para la región 07 (Maule): se muestran lotes de otras regiones como referencia, "
+MSG_MAULE = ("No hay lotes cargados para la Región del Maule: se muestran lotes de otras regiones como referencia, "
              "y los precios de los complementos no corresponden a la región.")
 
 
@@ -244,8 +244,8 @@ def test_region_sin_lotes_lo_dice_y_marca_cada_lote(estudio, monkeypatch):
                                            "svg": False, "licitacion": MAULE})
     lic = r.json()["licitacion"]
     assert lic["lote_fuera_de_region"] is True
-    assert lic["aviso_region"] == ("El lote está en la región 10 (Los Lagos) y la licitación en la 07 (Maule): los "
-                                   "precios de los complementos son los de la región 10, no los de la licitación.")
+    assert lic["aviso_region"] == ("El lote está en la Región de Los Lagos y la licitación en la Región del Maule: los "
+                                   "precios de los complementos son los de la Región de Los Lagos, no los de la licitación.")
     r = c.post("/api/cad/comparar", json={"vit": VIT_REAL, "licitacion": MAULE})
     assert all(f["fuera_de_region"] is True for f in r.json()["filas"])
     r = c.post("/api/cad/comparar", json={"vit": VIT_REAL, "licitacion": MIRADOR})
@@ -298,7 +298,7 @@ def test_inicio_mirador_sanitarias(estudio, base):
     assert lo["hay_en_region"] is True and lo["otras_regiones"] == 20
     assert {x["region_codigo"] for x in lo["candidatos"]} == {"05"}  # nunca se mezclan regiones
     assert all(x["fuera_de_region"] is False and x["misma_comuna"] is False for x in lo["candidatos"])
-    assert lo["mensaje"].startswith("Hay 6 lotes cargados en la región 05 (Valparaíso), en El Quisco. Ninguno en "
+    assert lo["mensaje"].startswith("Hay 6 lotes cargados en la Región de Valparaíso, en El Quisco. Ninguno en "
                                     "Valparaíso, la comuna de la licitación.")
     assert lo["lote_inicial"] == "el-quisco-01"
     assert r["pesos"]["valores"]["cadena_de_valor"] == 44
@@ -315,7 +315,7 @@ def test_inicio_alto_maule_electricas(estudio, base):
                                      "seguridad": 2.5, "medio_ambiente": 2.5}
     rel = r["relacion"]
     assert rel["ficha_parecida"] is None
-    assert "Sus 15 precios de la región 07 son del paquete: ninguno es de un complemento de vivienda." in rel["frase"]
+    assert "Sus 15 precios de la Región del Maule son del paquete: ninguno es de un complemento de vivienda." in rel["frase"]
     assert r["lotes"]["mensaje"] == MSG_MAULE and r["lotes"]["otras_regiones"] == 0
     r = L.inicio(base, MAULE)  # con equilibrado, la forma completa
     _forma_inicio(r)

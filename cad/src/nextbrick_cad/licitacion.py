@@ -41,7 +41,7 @@ from typing import Any
 from .datos import (
     ENV_HANDOFF_ESTUDIO, ENV_HANDOFF_URL, PRESET_POR_OMISION, Datos, combinar_handoff, handoff_desde_dict,
 )
-from .formato import NOMBRE_REGION, normalizar_region, num_es, region_txt
+from .formato import NOMBRE_REGION, normalizar_region, num_es, region_oficial
 from .modelos import Handoff
 
 ENV_TTL = "NEXTBRICK_CAD_LICITACION_TTL"
@@ -419,9 +419,9 @@ def bloque_resultado(lic: Licitacion, region_lote: str | None = None) -> dict[st
         fuera = region_lote != lic.region
         d["lote_fuera_de_region"] = fuera
         if fuera:
-            d["aviso_region"] = (f"El lote está en la región {region_txt(region_lote)} y la licitación en la "
-                                 f"{region_txt(lic.region)}: los precios de los complementos son los de la región "
-                                 f"{region_lote}, no los de la licitación.")
+            d["aviso_region"] = (f"El lote está en la {region_oficial(region_lote)} y la licitación en la "
+                                 f"{region_oficial(lic.region)}: los precios de los complementos son los de la "
+                                 f"{region_oficial(region_lote)}, no los de la licitación.")
     if lic.avisos:
         d["avisos"] = list(lic.avisos)
     return d
@@ -528,10 +528,10 @@ def _relacion(lic: Licitacion, resumen: dict[str, Any]) -> dict[str, Any]:
                       "no las del complemento de este lote.")
     if reg.get("precios") is not None and lic.region:
         if reg.get("de_complementos"):
-            partes.append(f"De los {reg['precios']} precios de la región {lic.region}, {reg['de_complementos']} son de "
+            partes.append(f"De los {reg['precios']} precios de la {region_oficial(lic.region)}, {reg['de_complementos']} son de "
                           "partidas de complementos (los agrega el estudio para Cady); los demás son del paquete.")
         else:
-            partes.append(f"Sus {reg['precios']} precios de la región {lic.region} son del paquete: ninguno es de un "
+            partes.append(f"Sus {reg['precios']} precios de la {region_oficial(lic.region)} son del paquete: ninguno es de un "
                           "complemento de vivienda.")
     partes.append(QUE_USA_CADY)
     return {"es_proyecto_de_vivienda": False, "ficha_parecida": parecida, "frase": " ".join(partes),
@@ -593,13 +593,13 @@ def _lotes(datos, lic: Licitacion, vit_id: str, regimen: str) -> dict[str, Any]:
     elif en_region:
         comunas = sorted({todos[i].comuna for i in en_region if todos[i].comuna})
         mensaje = (f"Hay {len(en_region)} lote{'s' if len(en_region) != 1 else ''} cargado{'s' if len(en_region) != 1 else ''} "
-                   f"en la región {region_txt(lic.region)}" + (f", en {', '.join(comunas)}" if comunas else "") + ".")
+                   f"en la {region_oficial(lic.region)}" + (f", en {', '.join(comunas)}" if comunas else "") + ".")
         if lic.comuna and not any(x["misma_comuna"] for x in filas):
             mensaje += f" Ninguno en {lic.comuna}, la comuna de la licitación."
         if otras:
             mensaje += (f" Hay {len(otras)} más en otras regiones: no se mezclan aquí.")
     else:
-        mensaje = (f"No hay lotes cargados para la región {region_txt(lic.region)}: se muestran lotes de otras "
+        mensaje = (f"No hay lotes cargados para la {region_oficial(lic.region)}: se muestran lotes de otras "
                    "regiones como referencia, y los precios de los complementos no corresponden a la región.")
     return {
         "region": lic.region, "region_nombre": NOMBRE_REGION.get(lic.region or ""), "hay_en_region": bool(en_region),
@@ -649,9 +649,9 @@ def inicio(base: Datos, licitacion: str, preset: str | None = None, *, vit: str 
     lotes = _lotes(datos, lic, vit_id, regimen)
     comp_codes = codigos_complementos(datos.fichas())
     precios = resumen_precios(h, comp_codes, lic.region)
-    from .comparar import pesos_efectivos
+    from .comparar import repartir_pesos
 
-    pesos, notas = pesos_efectivos(datos, None)
+    rep = repartir_pesos(datos, None)
     if h and h.pesos_mandante:
         pesos_fuente = (f"pesos del mandante de la licitación, criterio «{lic.preset}» ({lic.fuente})"
                         if lic.encontrada and lic.fuente != "archivo" else "pesos del archivo de ejemplo (ficticios)")
@@ -675,14 +675,16 @@ def inicio(base: Datos, licitacion: str, preset: str | None = None, *, vit: str 
         licit["adjudicacion_frase"] = (f"Adjudicada a {quien}." if quien else "Adjudicada (el estudio no dice a quién).")
     else:
         licit["adjudicacion_frase"] = "Todavía sin adjudicar."
-    return {
+    return S.para_personas({
         "licitacion": licit,
         "que_usa_cady": QUE_USA_CADY,
         "relacion": _relacion(lic, precios),
         "proyecto_tipo": pt,
         "lotes": lotes,
         "uf_del_dia": _uf(h),
-        "pesos": {"valores": {k: round(v, 2) for k, v in pesos.items()}, "fuente": pesos_fuente, "notas": notas},
+        "pesos": {"valores": {k: round(v, 2) for k, v in rep["recibidos"].items()}, "fuente": pesos_fuente,
+                  "notas": rep["notas"], "usados": {k: round(v, 2) for k, v in rep["usados"].items()},
+                  "no_aplican": rep["no_aplican"], "frase": rep["frase"]},
         "fuente_precios": precios,
         "avisos": list(dict.fromkeys(datos.avisos)),
         "siguiente": {
@@ -691,4 +693,4 @@ def inicio(base: Datos, licitacion: str, preset: str | None = None, *, vit: str 
             "parametros": {"licitacion": lic.id, "preset": lic.preset},
             "nota": "Pase licitacion y preset en cada /verificar, /comparar, /emplazar/sugerir, /svg y /dxf.",
         },
-    }
+    })

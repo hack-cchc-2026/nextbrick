@@ -114,6 +114,63 @@ NOMBRE_REGION = {
 }
 
 
+# El nombre oficial de cada región, con su artículo: es lo que se escribe en un texto para personas. El código
+# («05») queda solo en los campos para máquinas (`region`, `region_codigo`); `NOMBRE_REGION` es el nombre corto.
+REGION_OFICIAL = {
+    "01": "Región de Tarapacá", "02": "Región de Antofagasta", "03": "Región de Atacama",
+    "04": "Región de Coquimbo", "05": "Región de Valparaíso",
+    "06": "Región del Libertador General Bernardo O'Higgins", "07": "Región del Maule", "08": "Región del Biobío",
+    "09": "Región de La Araucanía", "10": "Región de Los Lagos",
+    "11": "Región de Aysén del General Carlos Ibáñez del Campo", "12": "Región de Magallanes y de la Antártica Chilena",
+    "13": "Región Metropolitana de Santiago", "14": "Región de Los Ríos", "15": "Región de Arica y Parinacota",
+    "16": "Región de Ñuble",
+}
+
+
+def region_oficial(codigo: Any) -> str:
+    """«Región de Valparaíso»: el nombre oficial, para textos que lee una persona. Acepta lo mismo que
+    `normalizar_region` (5, «05», «V», «Valparaíso»…). Sin código, o uno que no es de Chile: «región sin dato».
+
+    >>> region_oficial("05"), region_oficial(13), region_oficial("VII"), region_oficial(None)
+    ('Región de Valparaíso', 'Región Metropolitana de Santiago', 'Región del Maule', 'región sin dato')
+    """
+    return REGION_OFICIAL.get(normalizar_region(codigo) or "", "región sin dato")
+
+
+_COD = r"(?:0[1-9]|1[0-6])"
+_LA_REGION_COD = re.compile(rf"\b([Ll]a) región ({_COD})\b(?: \([^)]*\))?")
+_SOLO_PARA_CODS = re.compile(rf"\bsolo para ({_COD}(?:(?:, | y ){_COD})*)\b")
+
+
+def nombrar_regiones(texto: str) -> str:
+    """Cambia los códigos de región de un texto para personas por el nombre oficial (los textos del motor dicen
+    «la región 05»). Solo toca las formas que el motor escribe: «la región 05» y «solo para 05, 13 y 08».
+
+    >>> nombrar_regiones("La VIT está aprobada para la región 05, donde está el lote.")
+    'La VIT está aprobada para la Región de Valparaíso, donde está el lote.'
+    >>> nombrar_regiones("El lote está en la región 10 y la VIT está aprobada solo para 05 y 13.")
+    'El lote está en la Región de Los Lagos y la VIT está aprobada solo para la Región de Valparaíso y la Región Metropolitana de Santiago.'
+    """
+    if "regi" not in texto and "solo para" not in texto:
+        return texto
+    texto = _LA_REGION_COD.sub(lambda m: f"{m.group(1)} {REGION_OFICIAL[m.group(2)]}", texto)
+    return _SOLO_PARA_CODS.sub(
+        lambda m: "solo para " + lista_es([f"la {REGION_OFICIAL[c]}" for c in re.findall(_COD, m.group(1))]), texto)
+
+
+def nombrar_regiones_en(obj: Any, *, saltar: frozenset[str] = frozenset({"svg", "svg_isometrico"})) -> Any:
+    """`nombrar_regiones` en cada texto de un resultado JSON (dicts y listas, en el lugar), menos los SVG."""
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if k in saltar:
+                continue
+            obj[k] = nombrar_regiones(v) if isinstance(v, str) else nombrar_regiones_en(v, saltar=saltar)
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            obj[i] = nombrar_regiones(v) if isinstance(v, str) else nombrar_regiones_en(v, saltar=saltar)
+    return obj
+
+
 def region_txt(codigo: str | None) -> str:
     """«07 (Maule)»; el código solo si no se conoce el nombre; «sin dato» si no hay código."""
     if not codigo:

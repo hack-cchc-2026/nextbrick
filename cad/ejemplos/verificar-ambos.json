@@ -290,7 +290,7 @@
         "id": "rasante",
         "grupo": "plan_regulador",
         "titulo": "Rasantes",
-        "frase": "Con 8,21 m de alto, la rasante de 70° (el plan regulador (según geoide) no trae un valor propio; se aplica la OGUC: 70° en la región 05) pide quedar a 2,99 m de cada deslinde (hacia la calle, medido desde el eje). El punto más justo está desde el deslinde de la izquierda: a 6,21 m la rasante permite 17,06 m y la vivienda mide 8,21 m.",
+        "frase": "Con 8,21 m de alto, la rasante de 70° (el plan regulador (según geoide) no trae un valor propio; se aplica la OGUC: 70° en la Región de Valparaíso) pide quedar a 2,99 m de cada deslinde (hacia la calle, medido desde el eje). El punto más justo está desde el deslinde de la izquierda: a 6,21 m la rasante permite 17,06 m y la vivienda mide 8,21 m.",
         "valor": 8.21,
         "limite": 17.06,
         "unidad": "m",
@@ -423,7 +423,9 @@
           "texto": "Minvu, ficha VIT N° 14 «Tipo Pequeño Condominio 3 pisos» (Baumax) con el ORD. N° 2105 de 06-12-2023 (aprobación y código)",
           "url": "https://www.minvu.gob.cl/wp-content/uploads/2025/10/14-Ficha-Baumax-departamento-pequeno-condominio-2025.pdf"
         },
-        "geometria_falla": null
+        "geometria_falla": null,
+        "valor_texto": "Región de Valparaíso",
+        "limite_texto": null
       },
       {
         "id": "zona_termica",
@@ -910,7 +912,7 @@
         "id": "rasante",
         "grupo": "plan_regulador",
         "titulo": "Rasantes",
-        "frase": "Con 8,21 m de alto, la rasante de 70° (OGUC, 70° en la región 05) pide quedar a 2,99 m de cada deslinde (hacia la calle, medido desde el eje). El punto más justo está desde el deslinde de la izquierda: a 6,21 m la rasante permite 17,06 m y la vivienda mide 8,21 m. El art. 6.2.9 solo deja fuera normas del plan regulador, y la rasante es de la OGUC: no exime de rasantes (criterio a confirmar con la DOM).",
+        "frase": "Con 8,21 m de alto, la rasante de 70° (OGUC, 70° en la Región de Valparaíso) pide quedar a 2,99 m de cada deslinde (hacia la calle, medido desde el eje). El punto más justo está desde el deslinde de la izquierda: a 6,21 m la rasante permite 17,06 m y la vivienda mide 8,21 m. El art. 6.2.9 solo deja fuera normas del plan regulador, y la rasante es de la OGUC: no exime de rasantes (criterio a confirmar con la DOM).",
         "valor": 8.21,
         "limite": 17.06,
         "unidad": "m",
@@ -985,7 +987,9 @@
           "texto": "Minvu, ficha VIT N° 14 «Tipo Pequeño Condominio 3 pisos» (Baumax) con el ORD. N° 2105 de 06-12-2023 (aprobación y código)",
           "url": "https://www.minvu.gob.cl/wp-content/uploads/2025/10/14-Ficha-Baumax-departamento-pequeno-condominio-2025.pdf"
         },
-        "geometria_falla": null
+        "geometria_falla": null,
+        "valor_texto": "Región de Valparaíso",
+        "limite_texto": null
       },
       {
         "id": "zona_termica",

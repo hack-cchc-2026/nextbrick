@@ -56,6 +56,34 @@
     "historia": "Puesto a propósito en una zona que no admite vivienda (ZM5 de El Quisco: en geoide, vivienda no permitida). El lote de 600 m² cumpliría casi todo lo demás, pero el uso de suelo manda: no se puede construir la vivienda, ni con la norma general ni con el art. 6.2.9, que exige que el plan admita el uso residencial."
   },
   {
+    "id": "el-quisco-r01",
+    "nombre": "El Quisco · ZA4 · Portal de Isla Negra (proyecto Minvu)",
+    "comuna": "El Quisco",
+    "region_codigo": "05",
+    "zona": "ZA4",
+    "centro": {
+      "lon": -71.6876839,
+      "lat": -33.4302879
+    },
+    "ancho_calle_m": null,
+    "ficticio": false,
+    "historia": null
+  },
+  {
+    "id": "el-quisco-r02",
+    "nombre": "El Quisco · ZR4 · P. Tralcamahuida (proyecto Minvu)",
+    "comuna": "El Quisco",
+    "region_codigo": "05",
+    "zona": "ZR4",
+    "centro": {
+      "lon": -71.6970112,
+      "lat": -33.4132578
+    },
+    "ancho_calle_m": 9.6,
+    "ficticio": false,
+    "historia": null
+  },
+  {
     "id": "lo-barnechea-01",
     "nombre": "Farellones · PA1 · lote de 32 × 30 m a 2.468 msnm",
     "comuna": "Lo Barnechea",
@@ -112,6 +140,48 @@
     "historia": "Un sitio real de forma irregular (5 lados, 1.653,71 m²) en La Dehesa. Su zona, ZM-6a, es más exigente que la OGUC: pide 8 m a cada vecino (la OGUC, 4 m) y una rasante de 60° (la OGUC, 70° en la Región Metropolitana). La VIT Baumax cabe igual, porque el sitio es grande: dejando 5 m de antejardín y 8 m a los demás deslindes queda un área libre de unos 516 m². Pero geoide no trae el COS ni la densidad de la zona, así que el veredicto es «faltan datos». CC 169,26 / 1.653,71 = 0,10 (máx. 2,0); altura 8,21 de 14 m; a 860 msnm, zona térmica D."
   },
   {
+    "id": "lo-barnechea-r01",
+    "nombre": "Lo Barnechea · ZEP-8 · Bicentenario Etapa I (proyecto Minvu)",
+    "comuna": "Lo Barnechea",
+    "region_codigo": "13",
+    "zona": "ZEP-8",
+    "centro": {
+      "lon": -70.5117786,
+      "lat": -33.3637686
+    },
+    "ancho_calle_m": 12.1,
+    "ficticio": false,
+    "historia": null
+  },
+  {
+    "id": "lo-barnechea-r02",
+    "nombre": "Lo Barnechea · ZHP-4.3 · Las Lomas II (proyecto Minvu)",
+    "comuna": "Lo Barnechea",
+    "region_codigo": "13",
+    "zona": "ZHP-4.3",
+    "centro": {
+      "lon": -70.5051601,
+      "lat": -33.3626291
+    },
+    "ancho_calle_m": 11.1,
+    "ficticio": false,
+    "historia": null
+  },
+  {
+    "id": "lo-barnechea-r03",
+    "nombre": "Lo Barnechea · ZHP-4.3 · Esperanza de las Lomas (proyecto Minvu)",
+    "comuna": "Lo Barnechea",
+    "region_codigo": "13",
+    "zona": "ZHP-4.3",
+    "centro": {
+      "lon": -70.5025574,
+      "lat": -33.3629363
+    },
+    "ancho_calle_m": null,
+    "ficticio": false,
+    "historia": null
+  },
+  {
     "id": "nueva-imperial-01",
     "nombre": "Nueva Imperial · ZH3 · lote de 25 × 40 m sin alcantarillado",
     "comuna": "Nueva Imperial",
@@ -140,6 +210,76 @@
     "historia": "Un sitio real grande (5.747 m²) con el frente mirando al norte, en una zona de baja densidad (ZH3: 40 hab/ha, 9 m de altura). El edificio Baumax de 5 pisos no cabe: mide 13,62 m (máx. 9) y trae 20 departamentos × 2,8 = 56 habitantes en 5.747,11 + 109,27 × 7,1 = 6.522,9 m² brutos = 85,9 hab/ha (caben 9 departamentos). La VIT de 3 pisos sí cabe (8,4 / 0,65229 = 12,9 hab/ha; 8,21 de 9 m), con un paquete térmico porque Nueva Imperial es zona térmica F."
   },
   {
+    "id": "nueva-imperial-r01",
+    "nombre": "Nueva Imperial · ZH1 · Vista Hermosa 7 (proyecto Minvu)",
+    "comuna": "Nueva Imperial",
+    "region_codigo": "09",
+    "zona": "ZH1",
+    "centro": {
+      "lon": -72.9421906,
+      "lat": -38.7424694
+    },
+    "ancho_calle_m": 6.4,
+    "ficticio": false,
+    "historia": null
+  },
+  {
+    "id": "nueva-imperial-r02",
+    "nombre": "Nueva Imperial · ZH1 · Vista Hermosa 6 (proyecto Minvu)",
+    "comuna": "Nueva Imperial",
+    "region_codigo": "09",
+    "zona": "ZH1",
+    "centro": {
+      "lon": -72.9423368,
+      "lat": -38.7421783
+    },
+    "ancho_calle_m": null,
+    "ficticio": false,
+    "historia": null
+  },
+  {
+    "id": "nueva-imperial-r03",
+    "nombre": "Nueva Imperial · ZH1 · Los Altos de Imperial 3 (proyecto Minvu)",
+    "comuna": "Nueva Imperial",
+    "region_codigo": "09",
+    "zona": "ZH1",
+    "centro": {
+      "lon": -72.9437613,
+      "lat": -38.7392392
+    },
+    "ancho_calle_m": null,
+    "ficticio": false,
+    "historia": null
+  },
+  {
+    "id": "nueva-imperial-r04",
+    "nombre": "Nueva Imperial · ZH1 · Huincul 2 (proyecto Minvu)",
+    "comuna": "Nueva Imperial",
+    "region_codigo": "09",
+    "zona": "ZH1",
+    "centro": {
+      "lon": -72.9571246,
+      "lat": -38.7393259
+    },
+    "ancho_calle_m": null,
+    "ficticio": false,
+    "historia": null
+  },
+  {
+    "id": "nueva-imperial-r05",
+    "nombre": "Nueva Imperial · ZH1 · Los Caciques (proyecto Minvu)",
+    "comuna": "Nueva Imperial",
+    "region_codigo": "09",
+    "zona": "ZH1",
+    "centro": {
+      "lon": -72.9518224,
+      "lat": -38.739801
+    },
+    "ancho_calle_m": 5.9,
+    "ficticio": false,
+    "historia": null
+  },
+  {
     "id": "puerto-varas-01",
     "nombre": "Puerto Varas · ZH4 · Altos de Decher (sitio real de esquina, OSM)",
     "comuna": "Puerto Varas",
@@ -166,5 +306,61 @@
     "ancho_calle_m": 8.4,
     "ficticio": false,
     "historia": "Un sitio real en el centro de Puerto Varas (zona ZC), en esquina y con el frente mirando al norte-noreste. Tres cosas para ver: el plan no informa antejardín en ZC (con la norma general queda «sin dato»; con el art. 6.2.9, si el plan no lo exige no se necesita); el suelo es tipo E (inventado) y la VIT Baumax tiene fundación aprobada hasta suelo D, así que necesita la ficha de fundación; y la zona térmica es G. Los coeficientes sobran: COS 69,51 / 766,29 = 0,091 (máx. 0,8), CC 0,221 (máx. 3,2), densidad 8,4 / (766,29 + 24,52 × 4,2 = 869,3 m² brutos) = 96,6 hab/ha (máx. 400)."
+  },
+  {
+    "id": "puerto-varas-r01",
+    "nombre": "Puerto Varas · ZM · Comité Habitacional de Allegados (proyecto Minvu)",
+    "comuna": "Puerto Varas",
+    "region_codigo": "10",
+    "zona": "ZM",
+    "centro": {
+      "lon": -72.9740726,
+      "lat": -41.3252494
+    },
+    "ancho_calle_m": 8.7,
+    "ficticio": false,
+    "historia": null
+  },
+  {
+    "id": "puerto-varas-r02",
+    "nombre": "Puerto Varas · ZMT · Comité Habitacional Pablo Neruda (proyecto Minvu)",
+    "comuna": "Puerto Varas",
+    "region_codigo": "10",
+    "zona": "ZMT",
+    "centro": {
+      "lon": -72.9655891,
+      "lat": -41.3294842
+    },
+    "ancho_calle_m": null,
+    "ficticio": false,
+    "historia": null
+  },
+  {
+    "id": "puerto-varas-r03",
+    "nombre": "Puerto Varas · ZH4 · Condominio Las Golondrinas (proyecto Minvu)",
+    "comuna": "Puerto Varas",
+    "region_codigo": "10",
+    "zona": "ZH4",
+    "centro": {
+      "lon": -72.9679763,
+      "lat": -41.3393041
+    },
+    "ancho_calle_m": null,
+    "ficticio": false,
+    "historia": null
+  },
+  {
+    "id": "puerto-varas-r04",
+    "nombre": "Puerto Varas · ZH5 · Brisas de Puerto Varas II (proyecto Minvu)",
+    "comuna": "Puerto Varas",
+    "region_codigo": "10",
+    "zona": "ZH5",
+    "centro": {
+      "lon": -72.9698772,
+      "lat": -41.3368219
+    },
+    "ancho_calle_m": 8.0,
+    "ficticio": false,
+    "historia": null
   }
 ]
