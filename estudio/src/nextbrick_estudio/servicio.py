@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
 
-from nextbrick_estudio import respuestas
+from nextbrick_estudio import precios_publicos, respuestas
 from nextbrick_estudio.ajuste import ajustados
 from nextbrick_estudio.modelos import Resultado, TipoAlerta
 from nextbrick_estudio.pipeline import Recursos, id_ficha
@@ -54,7 +54,8 @@ class Servicio:
             respuestas.hallazgo_ficha(f, id_, decisiones.get(id_, "pendiente"))
             for f in fichas for id_ in (id_ficha(licitacion_id, f.oferente),)
         ]
-        return de_alertas + de_fichas
+        return [{**h, "referencia_publica": precios_publicos.referencia(h.get("codigo"))}
+                for h in de_alertas + de_fichas]  # solo respaldo: no toca alertas ni ranking
 
     def _ubicar(self, hallazgo_id: str) -> tuple[str, respuestas.Json]:
         for licitacion_id in self._resultados:
