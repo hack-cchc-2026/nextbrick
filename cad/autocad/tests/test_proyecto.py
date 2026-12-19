@@ -140,8 +140,12 @@ def test_el_dxf_2d_trae_la_planta_prendida_y_el_3d_apagado(srv):
     r = post(srv, "/autocad/abrir", {"proyecto": BOLDOS, "vista": "2d"})[1]
     dos, tres = capas(r["archivo"])
     assert dos and tres
-    assert all(dos.values()), [k for k, v in dos.items() if not v]
+    # en planta abre la arquitectura (A-*); las redes (E-, S-, EL-) quedan apagadas hasta NBREDES
+    assert all(v for k, v in dos.items() if k.startswith("A-")), [k for k, v in dos.items() if not v]
+    assert not any(v for k, v in dos.items() if not k.startswith("A-"))
     assert not any(tres.values()), [k for k, v in tres.items() if v]
+    doc = ezdxf.readfile(r["archivo"])
+    assert all(not c.is_off() for c in doc.layers if c.dxf.name.startswith("NBDET-")) and doc.views.has_entry("NB-2D")
 
 
 def test_el_dxf_3d_al_reves(srv):
