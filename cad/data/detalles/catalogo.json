@@ -1,0 +1,585 @@
+{
+ "version": 1,
+ "nota": "Catálogo curado de detalles de edificios de hormigón armado y sus alternativas. Una alternativa solo se muestra si todas sus fuentes están aquí con título y dirección. Los valores de λ y de resistencia superficial son los de NCh853 según el documento público citado.",
+ "fuentes": {
+  "nch853": {
+   "titulo": "NCh853: Acondicionamiento térmico. Envolvente térmica de edificios. Cálculo de resistencias y transmitancias térmicas",
+   "organismo": "INN",
+   "url": "https://por-confirmar.invalid",
+   "anio": null,
+   "cita": null,
+   "provisional": true
+  },
+  "oguc_4110": {
+   "titulo": "OGUC art. 4.1.10",
+   "organismo": "MINVU",
+   "url": "https://por-confirmar.invalid",
+   "anio": null,
+   "cita": null,
+   "provisional": true
+  },
+  "manual_rt": {
+   "titulo": "Manual de aplicación de la reglamentación térmica",
+   "organismo": "MINVU",
+   "url": "https://por-confirmar.invalid",
+   "anio": null,
+   "cita": null,
+   "provisional": true
+  },
+  "eifs": {
+   "titulo": "EIFS",
+   "organismo": "CDT",
+   "url": "https://por-confirmar.invalid",
+   "anio": null,
+   "cita": null,
+   "provisional": true
+  },
+  "hoja_ruta": {
+   "titulo": "Hoja de ruta cemento y hormigón",
+   "organismo": "FICEM / ICH",
+   "url": "https://por-confirmar.invalid",
+   "anio": null,
+   "cita": null,
+   "provisional": true
+  },
+  "ventanas": {
+   "titulo": "Listado oficial",
+   "organismo": "MINVU",
+   "url": "https://por-confirmar.invalid",
+   "anio": null,
+   "cita": null,
+   "provisional": true
+  },
+  "ficha": {
+   "titulo": "Ficha de proyecto y memorias técnicas (documento 04 del paquete «Documentación tipo», ficticio)",
+   "organismo": "Hack CChC 2026",
+   "url": "https://github.com/hack-cchc-2026/nextbrick/tree/main/cad/data/proyectos",
+   "anio": 2026,
+   "cita": null
+  }
+ },
+ "resistencias_superficiales": {
+  "muro": {
+   "rsi": 0.12,
+   "rse": 0.05,
+   "fuente": "nch853"
+  },
+  "techo": {
+   "rsi": 0.09,
+   "rse": 0.05,
+   "fuente": "nch853"
+  }
+ },
+ "materiales": {
+  "hormigon_armado": {
+   "nombre": "Hormigón armado",
+   "lambda": 1.63,
+   "fuente": "nch853",
+   "color": "#9BA1A8",
+   "trama": "hormigon"
+  },
+  "eps_10": {
+   "nombre": "Poliestireno expandido 10 kg/m³",
+   "lambda": 0.043,
+   "fuente": "nch853",
+   "color": "#F4D35E",
+   "trama": "aislacion"
+  },
+  "eps_15": {
+   "nombre": "Poliestireno expandido 15 kg/m³",
+   "lambda": 0.0413,
+   "fuente": "nch853",
+   "color": "#F4D35E",
+   "trama": "aislacion"
+  },
+  "eps_20": {
+   "nombre": "Poliestireno expandido 20 kg/m³",
+   "lambda": 0.0384,
+   "fuente": "nch853",
+   "color": "#F4D35E",
+   "trama": "aislacion"
+  },
+  "eps_30": {
+   "nombre": "Poliestireno expandido 30 kg/m³",
+   "lambda": 0.0361,
+   "fuente": "nch853",
+   "color": "#F4D35E",
+   "trama": "aislacion"
+  },
+  "lana_mineral": {
+   "nombre": "Lana mineral 40 kg/m³",
+   "lambda": 0.042,
+   "fuente": "nch853",
+   "color": "#E9C46A",
+   "trama": "aislacion"
+  },
+  "yeso_carton": {
+   "nombre": "Yeso-cartón",
+   "lambda": 0.24,
+   "fuente": "nch853",
+   "color": "#EFE7DA",
+   "trama": "placa"
+  },
+  "mortero": {
+   "nombre": "Mortero de terminación",
+   "lambda": 1.4,
+   "fuente": "nch853",
+   "color": "#C9C2B6",
+   "trama": "placa"
+  },
+  "membrana": {
+   "nombre": "Membrana impermeable",
+   "lambda": null,
+   "fuente": null,
+   "color": "#3C434B",
+   "trama": "placa"
+  }
+ },
+ "zonas": {
+  "mirador-los-aromos": {
+   "zona": "por confirmar",
+   "u_muro": null,
+   "u_techo": null,
+   "u_ventana": null,
+   "fuente": "oguc_4110"
+  },
+  "parque-los-boldos": {
+   "zona": "por confirmar",
+   "u_muro": null,
+   "u_techo": null,
+   "u_ventana": null,
+   "fuente": "oguc_4110"
+  }
+ },
+ "detalles": [
+  {
+   "id": "muro-canto-losa",
+   "codigo": "D1",
+   "nombre": "Muro perimetral y canto de losa",
+   "donde": "Fachada: el encuentro del muro perimetral con cada losa",
+   "calculo": "muro_canto",
+   "dibujo": "muro_canto",
+   "partida": "4.20",
+   "exigencia": "u_muro",
+   "por_que": "Aquí se decide cuánta calefacción pierde el edificio: la aislación va por dentro y la losa la corta en cada piso.",
+   "metodo": "Transmitancia por capas (R = e/λ, método de NCh853) y promedio por área entre el paño de muro y la franja del canto de losa. Es una simplificación: no es un cálculo de puente térmico lineal.",
+   "actual": {
+    "nombre": "Hormigón con aislación por dentro",
+    "titulo": "Lo que llega",
+    "descripcion": "Muro de hormigón armado con EPS 40 mm y yeso-cartón por el interior. La losa atraviesa hasta la fachada: en cada piso queda una franja de hormigón sin aislar.",
+    "en_el_proyecto": "Ficha 2.2: «Aislación térmica: EPS 40 mm + yeso-cartón por el interior de muros perimetrales».",
+    "capas": [
+     {
+      "material": "yeso_carton",
+      "mm": 10,
+      "lado": "interior"
+     },
+     {
+      "material": "eps_15",
+      "mm": 40,
+      "lado": "interior"
+     },
+     {
+      "material": "hormigon_armado",
+      "mm": "e_ext",
+      "lado": "muro"
+     }
+    ],
+    "canto": "expuesto",
+    "fuentes": [
+     "ficha"
+    ],
+    "costo": {
+     "orden": "igual"
+    }
+   },
+   "alternativas": [
+    {
+     "id": "exterior",
+     "letra": "A",
+     "nombre": "Aislación continua por el exterior",
+     "titulo": "Envolvente",
+     "descripcion": "La aislación pasa a la cara exterior (sistema EIFS) y cubre el canto de losa. Se corta el puente térmico sin tocar la estructura.",
+     "enfoques": [
+      "ecologica"
+     ],
+     "gana": "Energía en uso",
+     "gana_en": [
+      "energia"
+     ],
+     "cuesta": "Detalle de ventana y andamios en toda la fachada",
+     "capas": [
+      {
+       "material": "hormigon_armado",
+       "mm": "e_ext",
+       "lado": "muro"
+      },
+      {
+       "material": "eps_20",
+       "mm": 60,
+       "lado": "exterior",
+       "nuevo": true
+      },
+      {
+       "material": "mortero",
+       "mm": 5,
+       "lado": "exterior",
+       "nuevo": true
+      }
+     ],
+     "canto": "cubierto",
+     "arrastra": {
+      "especialidades": [
+       "Arquitectura: detalle de vanos, alféizares y cortagoteras",
+       "Estructura: sin cambios"
+      ],
+      "partidas": [
+       "4.20 Aislación interior: se reemplaza",
+       "4.9 Fachada: la pasta y pintura pasan al sistema EIFS"
+      ],
+      "obra": [
+       "Andamio de fachada por más tiempo",
+       "Cuadrilla que sepa instalar EIFS"
+      ]
+     },
+     "costo": {
+      "orden": "medio"
+     },
+     "fuentes": [
+      "eifs",
+      "manual_rt"
+     ]
+    },
+    {
+     "id": "canto",
+     "letra": "B",
+     "nombre": "Lo actual más una banda aislante en el canto de losa",
+     "titulo": "Corte del puente",
+     "descripcion": "Se mantiene la aislación interior y se suma una banda de EPS en el canto de cada losa, por fuera, bajo la misma terminación de fachada.",
+     "enfoques": [
+      "economica",
+      "ecologica"
+     ],
+     "gana": "Energía en uso, con poco material",
+     "gana_en": [
+      "energia"
+     ],
+     "cuesta": "Un resalte o rebaje en la fachada a la altura de cada losa",
+     "capas": [
+      {
+       "material": "yeso_carton",
+       "mm": 10,
+       "lado": "interior"
+      },
+      {
+       "material": "eps_15",
+       "mm": 40,
+       "lado": "interior"
+      },
+      {
+       "material": "hormigon_armado",
+       "mm": "e_ext",
+       "lado": "muro"
+      },
+      {
+       "material": "eps_20",
+       "mm": 30,
+       "lado": "canto",
+       "nuevo": true
+      }
+     ],
+     "canto": "banda",
+     "arrastra": {
+      "especialidades": [
+       "Arquitectura: la banda se ve en fachada o se rebaja el canto en el moldaje"
+      ],
+      "partidas": [
+       "4.20 Aislación interior: se mantiene",
+       "Partida nueva: banda en canto de losa (metros de fachada por piso)"
+      ],
+      "obra": [
+       "Moldaje de canto con rebaje, o banda adherida antes de la pasta"
+      ]
+     },
+     "costo": {
+      "orden": "bajo"
+     },
+     "fuentes": [
+      "manual_rt"
+     ]
+    },
+    {
+     "id": "liviana",
+     "letra": "C",
+     "nombre": "Antepechos livianos aislados en su espesor",
+     "titulo": "Sistema",
+     "descripcion": "El hormigón queda en los muros que trabajan y los antepechos bajo ventana pasan a panel liviano con la aislación en su espesor. Menos hormigón en fachada.",
+     "enfoques": [
+      "ecologica"
+     ],
+     "gana": "Peso y carbono incorporado",
+     "gana_en": [
+      "carbono"
+     ],
+     "cuesta": "Recalcular: en este proyecto los muros perimetrales son estructurales",
+     "capas": [],
+     "arrastra": {
+      "especialidades": [
+       "Estructura: el sistema es de muros (memoria estructural), hay que verificar qué paños pueden salir",
+       "Resistencia al fuego de la fachada"
+      ],
+      "partidas": [
+       "3.7 Hormigón muros perimetrales: baja",
+       "Partida nueva: panel liviano de fachada"
+      ],
+      "obra": [
+       "Coordinar dos sistemas en la misma fachada"
+      ]
+     },
+     "costo": {
+      "orden": "alto"
+     },
+     "fuentes": []
+    }
+   ]
+  },
+  {
+   "id": "hormigon-mezcla",
+   "codigo": "D2",
+   "nombre": "Hormigón de la estructura",
+   "donde": "Muros, losas y fundaciones",
+   "calculo": "ninguno",
+   "dibujo": "mezcla",
+   "partida": "3.9",
+   "por_que": "El hormigón es la mayor parte del carbono incorporado del edificio, y la mezcla se elige en la especificación.",
+   "actual": {
+    "nombre": "Hormigón H30 sin exigencia de cemento",
+    "titulo": "Lo que llega",
+    "descripcion": "La memoria pide H30 en muros y losas y no dice nada del tipo de cemento.",
+    "en_el_proyecto": "Memoria estructural: «Hormigón H30 en muros y losas».",
+    "capas": [],
+    "fuentes": [
+     "ficha"
+    ],
+    "costo": {
+     "orden": "igual"
+    }
+   },
+   "alternativas": [
+    {
+     "id": "adiciones",
+     "letra": "A",
+     "nombre": "Cemento con más adiciones en losas y muros",
+     "titulo": "Mezcla",
+     "descripcion": "Se especifica cemento con escoria o puzolana en los elementos donde el plazo de descimbre lo permite. Mismo detalle, menos clínker.",
+     "enfoques": [
+      "ecologica"
+     ],
+     "gana": "Carbono incorporado",
+     "gana_en": [
+      "carbono"
+     ],
+     "cuesta": "Plazos de descimbre más largos",
+     "capas": [],
+     "arrastra": {
+      "especialidades": [
+       "Estructura: resistencia a edad temprana y plazo de descimbre"
+      ],
+      "partidas": [
+       "3.7, 3.8 y 3.9 Hormigón H30: cambia la especificación, no la cantidad"
+      ],
+      "obra": [
+       "Ciclo de losas: días por piso",
+       "Curado más cuidado"
+      ]
+     },
+     "costo": {
+      "orden": "igual"
+     },
+     "fuentes": [
+      "hoja_ruta"
+     ]
+    },
+    {
+     "id": "fundaciones",
+     "letra": "B",
+     "nombre": "Cemento con más adiciones solo en fundaciones y radier",
+     "titulo": "Mezcla, donde no apura",
+     "descripcion": "En fundaciones y radier no hay descimbre que esperar: se especifica ahí el cemento con más adiciones y la elevación queda como está.",
+     "enfoques": [
+      "economica",
+      "ecologica"
+     ],
+     "gana": "Carbono incorporado, sin tocar el ciclo de pisos",
+     "gana_en": [
+      "carbono"
+     ],
+     "cuesta": "Dos especificaciones de hormigón en la obra",
+     "capas": [],
+     "arrastra": {
+      "especialidades": [
+       "Estructura: aprueba la especificación por elemento"
+      ],
+      "partidas": [
+       "3.2 Hormigón fundaciones y 3.6 radier: cambia la especificación"
+      ],
+      "obra": [
+       "Pedidos de hormigón diferenciados por elemento"
+      ]
+     },
+     "costo": {
+      "orden": "igual"
+     },
+     "fuentes": [
+      "hoja_ruta"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ventanas",
+   "codigo": "D3",
+   "nombre": "Ventanas",
+   "donde": "Vanos de fachada",
+   "calculo": "declarado",
+   "dibujo": "ventana",
+   "partida": "4.10",
+   "exigencia": "u_ventana",
+   "por_que": "Por cada metro cuadrado, la ventana pierde varias veces más calor que el muro.",
+   "actual": {
+    "nombre": "PVC con termopanel 4-12-4",
+    "titulo": "Lo que llega",
+    "descripcion": "Marco de PVC con doble vidriado hermético 4-12-4, vidrios claros y cámara de aire.",
+    "en_el_proyecto": "Ficha 2.2: «Ventanas: PVC con termopanel (DVH 4-12-4)».",
+    "capas": [],
+    "u_declarado": null,
+    "u_fuente": "ventanas",
+    "fuentes": [
+     "ficha"
+    ],
+    "costo": {
+     "orden": "igual"
+    }
+   },
+   "alternativas": [
+    {
+     "id": "lowe",
+     "letra": "A",
+     "nombre": "Termopanel con vidrio de baja emisividad",
+     "titulo": "Vidrio",
+     "descripcion": "El mismo marco y el mismo espesor, con un vidrio de baja emisividad (low-e) en la cámara.",
+     "enfoques": [
+      "ecologica",
+      "economica"
+     ],
+     "gana": "Energía en uso",
+     "gana_en": [
+      "energia"
+     ],
+     "cuesta": "Vidrio más caro y plazo de fabricación",
+     "capas": [],
+     "u_declarado": null,
+     "u_fuente": "ventanas",
+     "arrastra": {
+      "especialidades": [
+       "Arquitectura: aspecto del vidrio"
+      ],
+      "partidas": [
+       "4.10 Ventanas PVC termopanel: sube el precio unitario"
+      ],
+      "obra": [
+       "Sin cambios de instalación"
+      ]
+     },
+     "costo": {
+      "orden": "bajo"
+     },
+     "fuentes": [
+      "ventanas"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cubierta",
+   "codigo": "D4",
+   "nombre": "Cubierta",
+   "donde": "Losa de cubierta",
+   "calculo": "techo",
+   "dibujo": "capas",
+   "partida": "4.16",
+   "exigencia": "u_techo",
+   "por_que": "El último piso pierde por arriba, y la ficha no rotula aislación en la cubierta.",
+   "metodo": "Transmitancia por capas (R = e/λ, método de NCh853). La membrana no se cuenta.",
+   "actual": {
+    "nombre": "Losa con membrana, sin aislación rotulada",
+    "titulo": "Lo que llega",
+    "descripcion": "Losa de hormigón armado con impermeabilización. La ficha y el presupuesto no mencionan aislación térmica en la cubierta: hay que confirmarlo con arquitectura.",
+    "en_el_proyecto": "Presupuesto 4.16: impermeabilización de cubierta y terrazas. La ficha 2.2 solo rotula aislación en muros.",
+    "capas": [
+     {
+      "material": "hormigon_armado",
+      "mm": "e_losa",
+      "lado": "muro"
+     }
+    ],
+    "fuentes": [
+     "ficha"
+    ],
+    "costo": {
+     "orden": "igual"
+    }
+   },
+   "alternativas": [
+    {
+     "id": "sobre-losa",
+     "letra": "A",
+     "nombre": "Aislación sobre la losa, bajo la impermeabilización",
+     "titulo": "Envolvente",
+     "descripcion": "Planchas de poliestireno de alta densidad sobre la losa, con sobrelosa de pendiente y la membrana encima.",
+     "enfoques": [
+      "ecologica",
+      "economica"
+     ],
+     "gana": "Energía en uso y confort del último piso",
+     "gana_en": [
+      "energia"
+     ],
+     "cuesta": "Altura de antepechos y evacuación de aguas lluvias",
+     "capas": [
+      {
+       "material": "eps_30",
+       "mm": 100,
+       "lado": "exterior",
+       "nuevo": true
+      },
+      {
+       "material": "hormigon_armado",
+       "mm": "e_losa",
+       "lado": "muro"
+      }
+     ],
+     "arrastra": {
+      "especialidades": [
+       "Arquitectura: nivel de terminación y altura de antepechos",
+       "Sanitario: sumideros y pendientes"
+      ],
+      "partidas": [
+       "4.16 Impermeabilización: se mantiene",
+       "Partida nueva: aislación de cubierta"
+      ],
+      "obra": [
+       "Secuencia: aislación antes de la membrana"
+      ]
+     },
+     "costo": {
+      "orden": "bajo"
+     },
+     "fuentes": [
+      "manual_rt"
+     ]
+    }
+   ]
+  }
+ ]
+}
