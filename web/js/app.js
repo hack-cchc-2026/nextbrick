@@ -70,6 +70,7 @@ const S = {
                      //   error: {campo, texto}}; null fuera de esa escena. volver null: se dejó la llegada a medias
   borrar: null,      // borrar la licitación (solo las creadas): null | {estado: confirma | borrando, error}
   registro: null,    // quién decidió qué (Archi): {volver, eventos: GET …/auditoria, error, todo, foco}; null fuera de esa escena
+  enDell: null,      // lo que se abrió desde Dell, para volver adonde se estaba: {a: la escena, y: la altura, foco: su data-accion}
   sinonimos: null,   // lo que aprendió Uni: {estado: cargando | listo | error, lista, olvidar: id en segundo paso, aviso, error}
   cierre: null,      // el cierre del contrato (Archi): {volver, estado: cargando | elige | enviando | listo | error, monto, fecha,
                      //   atraso, aumentos: [{descripcion, monto, motivo, partida}], nota, adjudicado, partidas, error: {campo, texto},
@@ -150,6 +151,20 @@ function fondo(c) {
 function enfocarTitulo() {
   const h = E.querySelector('h1');
   if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+}
+
+/* Repintar sin que salte lo que se está mirando: se llama antes de pintar y devuelve qué hacer después. El control (sel, o el
+   enfocado por su id) vuelve a quedar a la misma altura de la pantalla y con el foco. */
+function anclar(sel = null) {
+  const f = document.activeElement;
+  const q = sel || (f && f !== E && E.contains(f) && f.id ? `#${CSS.escape(f.id)}` : null);
+  const y = q ? E.querySelector(q)?.getBoundingClientRect().top : null;
+  return () => {
+    const n = y == null ? null : E.querySelector(q);
+    if (!n) return;
+    E.scrollTop += n.getBoundingClientRect().top - y;
+    n.focus({ preventScroll: true });
+  };
 }
 
 function urlMock() {
@@ -312,13 +327,17 @@ function ir(v) {
   if (nueva) S.norm = null;
   if (nueva) S.borrar = null;
   if (nueva) S.elegir = null;
+  /* Lo que se abre desde Dell vuelve adonde estaba: la altura y el botón que lo abrió. */
+  if (nueva && S.vista === 'dell') S.enDell = { a: v, y: E.scrollTop, foco: E.contains(document.activeElement) ? document.activeElement.dataset.accion : null };
+  const vuelta = nueva && v === 'dell' && S.enDell?.a === S.vista ? S.enDell : null;
+  if (nueva && v === 'dell') S.enDell = null;
   S.vista = v;
   const pantalla = ++S.pantalla;
   if (v === 'subir') return escenaSubir(nueva);
   if (v === 'crear') return escenaCrear(nueva);
   if (v === 'primera') return escenaPrimera(nueva);
   if (v === 'historico') return escenaHistorico(nueva);
-  if (v === 'dell') return escenaDell(pantalla, nueva);
+  if (v === 'dell') return escenaDell(pantalla, nueva, vuelta);
   if (v === 'cady') return escenaCady(pantalla, nueva);
   if (v === 'registro') return escenaRegistro(pantalla, nueva);
   if (v === 'cierre') return escenaCierre(nueva);
@@ -414,7 +433,7 @@ function escenaVacia(c, nueva) {
   muelle();
 }
 
-async function escenaDell(pantalla, nueva) {
+async function escenaDell(pantalla, nueva, vuelta = null) {
   const c = integrante('dell');
   let r;
   try {
@@ -451,10 +470,18 @@ async function escenaDell(pantalla, nueva) {
           opciones: os.map(o => ({ valor: o.oferente, texto: o.oferente })) })}<button class="si" data-accion="adjudicar">Adjudicar</button></div>
          <div class="pesos">Adjudicas tú. La cuadrilla no adjudica ni le escribe a ningún oferente.</div>`}${borrarSlot()}
   </div>`;
-  if (nueva) arriba();
+  if (vuelta) volverEnDell(vuelta);
+  else if (nueva) arriba();
   vivir();
   muelle();
   completarDell(pantalla, os, nueva);
+}
+
+/* Al volver a Dell desde lo que se abrió ahí: la misma altura y el foco en el botón que lo abrió, si sigue. */
+function volverEnDell(v) {
+  E.scrollTop = v.y;
+  const b = v.foco && E.querySelector(`[data-accion="${CSS.escape(v.foco)}"]`);
+  if (b) b.focus({ preventScroll: true }); else enfocarTitulo();
 }
 
 /* Lo que pesa de sus condiciones (alertas_comerciales del ranking), bajo el nombre de cada oferente. */
@@ -470,9 +497,10 @@ const cuadroHTML = (url, preset) => url
 
 /* Cady: una escritura por render. Devuelve el foco al control que lo tenía (lote, régimen, vista). */
 function pintarCady(dice, nueva) {
-  const foco = document.activeElement?.id;
+  const foco = document.activeElement?.id, fijar = nueva ? null : anclar();   // lo de arriba cambia de alto: el control no salta
   E.innerHTML = ladoHTML(integrante('cady')) + dice;
   if (foco) $(foco)?.focus({ preventScroll: true });
+  fijar?.();
   if (nueva) arriba();
   vivir();
   muelle();
@@ -626,8 +654,10 @@ async function escenaRegistro(pantalla, nueva) {
 /* Solo el título y la lista: no toca el nombre que se está escribiendo. */
 function pintarRegistro() {
   if (S.vista !== 'registro' || !$('regLista')) return;
+  const fijar = anclar();   // la lista llega con el nombre ya enfocado: el campo no se va más abajo
   $('regT').textContent = reg.titulo(S.registro, ctxRegistro());
   $('regLista').innerHTML = reg.lista(S.registro, ctxRegistro());
+  fijar();
 }
 
 function guardarAutor() {
@@ -2000,7 +2030,10 @@ async function pedirRondas(nueva) {
 }
 function pintarRondaDell() {
   const slot = $('rondaP');
-  if (slot && S.vista === 'dell') slot.innerHTML = ron.enDell(S.rondas, nombres(), hoy());
+  if (!slot || S.vista !== 'dell') return;
+  const f = document.activeElement, fijar = slot.contains(f) && f.dataset.accion ? anclar(`#rondaP [data-accion="${CSS.escape(f.dataset.accion)}"]`) : null;
+  slot.innerHTML = ron.enDell(S.rondas, nombres(), hoy());
+  fijar?.();
 }
 
 /* «Ver qué cambió» (b: el botón, con el oferente y las dos versiones). El diff se pide antes de abrir la escena: así se sabe
@@ -2892,6 +2925,7 @@ async function adjudicar(oferente) {
   alDia();
   await ir('dell');
   sinDetener('Bajar al resultado', () => E.querySelector('.resp')?.scrollIntoView?.({ block: 'center' }));   // el resultado y el paso siguiente quedan al final de una escena larga
+  E.querySelector('[data-accion=cady]')?.focus({ preventScroll: true });   // el botón que se apretó ya no está: el foco, al paso siguiente
 }
 
 function irAIntegrante(cid) {
@@ -2926,7 +2960,7 @@ E.addEventListener('click', e => {
     case 'consulta-enviada': if (h) marcarEnviada(h); break;
     case 'llego-respuesta': if (h) abrirRespuesta(h); break;
     case 'seguir-consulta': ir(S.consulta?.sigue ?? siguiente(null)); enfocarTitulo(); break;
-    case 'preset': S.preset = b.dataset.p; ir('dell'); break;
+    case 'preset': { const fijar = anclar(`[data-accion=preset][data-p="${CSS.escape(b.dataset.p)}"]`); S.preset = b.dataset.p; ir('dell').then(fijar); break; }
     case 'adjudicar': adjudicar($('aQuien').dataset.valor); break;
     case 'cady': ir('cady'); break;
     case 'regimen': S.cady.regimen = b.dataset.r; ir('cady'); break;
