@@ -136,9 +136,11 @@ def subir_cotizacion(servicio: Servicio, licitacion_id: str, respuesta: Mapping[
                      archivo: str, autor: str) -> None:
     registrar(servicio.repo, licitacion_id=licitacion_id, accion="subir_cotizacion",
               objetivo=respuesta["oferente"],
-              antes={"reemplazada": respuesta["reemplazada"]},
+              antes={"reemplazada": respuesta["reemplazada"],
+                     "version": respuesta.get("version_anterior")},
               despues={"archivo": archivo, "partidas_leidas": respuesta["partidas_leidas"],
-                       "hallazgos_nuevos": len(respuesta["hallazgos_nuevos"])},
+                       "hallazgos_nuevos": len(respuesta["hallazgos_nuevos"]),
+                       "version": respuesta.get("version")},
               autor=autor)
 
 

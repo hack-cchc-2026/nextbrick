@@ -12,7 +12,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
-from nextbrick_estudio import invitados, precios_publicos, respuesta_oferente
+from nextbrick_estudio import invitados, precios_publicos, respuesta_oferente, versiones
 from nextbrick_estudio.consultas import RedactorLLM, SinConsulta
 from nextbrick_estudio.historicos import precio_uf
 from nextbrick_estudio.servicio import NoEncontrado, Servicio
@@ -29,9 +29,11 @@ PERSONAJE_FIJO = {
     "listar_cotizaciones": "uni", "leer_cotizacion": "uni", "comparar_con_oferentes": "compi",
     "precio_historico": "billi", "ficha_proveedor": "archi", "ranking": "dell", "terminar": "dell",
     "consultas_registradas": "dell", "presupuesto": "billi", "condiciones_comerciales": "dell",
+    "versiones_cotizacion": "uni",
 }
 PROHIBIDAS = ("confirmar", "descartar", "adjudicar", "decidir", "aprobar", "enviar")
 MAX_FUENTES = 3
+MAX_PARTIDAS_DIFF = 10
 
 
 MAX_CONSULTAS_FOCO = 1
@@ -86,6 +88,10 @@ ESPECIFICACIONES: tuple[Json, ...] = (
     _spec("presupuesto", "Cada oferta contra el presupuesto del estudio: total presupuestado, "
           "diferencia del monto ofertado y ajustado por oferente ($ y %) y partidas donde todos "
           "se pasan (presupuesto bajo). Dice si el presupuesto es ficticio. Solo lectura.", LIC),
+    _spec("versiones_cotizacion", "Versiones de la cotización de un oferente (v1, v2...: "
+          "cotizaciones corregidas o de una ronda de mejor oferta) y qué cambió en la vigente "
+          "contra la anterior, por código: cantidades, precios, partidas agregadas o quitadas, "
+          "total y hallazgos resueltos o nuevos. Solo lectura.", {**LIC, **OF}),
     _spec("preguntar_a_la_persona", "Deja una pregunta pendiente para la persona sobre un "
           "hallazgo. No bloquea: sigue trabajando.",
           {**LIC, **HID, "pregunta": _texto("pregunta", "La pregunta, breve y concreta")}),
@@ -132,7 +138,8 @@ class Herramientas:
         try:
             self._validar_foco(nombre, args)
             return funcion(**args)
-        except (ErrorHerramienta, NoEncontrado, SinConsulta, TypeError, KeyError) as e:
+        except (ErrorHerramienta, NoEncontrado, SinConsulta, TypeError, KeyError,
+                versiones.VersionNoEncontrada) as e:
             return {"error": str(e).strip("'") or type(e).__name__}
 
     def _validar_foco(self, nombre: str, args: Json) -> None:
@@ -205,7 +212,9 @@ class Herramientas:
         return {"licitacion": r.licitacion.id, "obra": r.licitacion.obra,
                 "region": r.licitacion.region, "cotizaciones": [
                     {"oferente": c.oferente, "corto": c.recepcion.corto,
-                     "neto_ofertado_clp": c.neto_ofertado, "archivo": c.recepcion.archivo}
+                     "neto_ofertado_clp": c.neto_ofertado, "archivo": c.recepcion.archivo,
+                     "version": versiones.numero_vigente(self.servicio, licitacion_id,
+                                                         c.oferente)}
                     for c in r.cotizaciones],
                 "ciclo": invitados.resumen_agente(self.servicio, licitacion_id)}
 
@@ -327,6 +336,27 @@ class Herramientas:
                 "notas": d["notas"],
                 "fuente": "Presupuesto del estudio (P.U. estimado × cantidad del itemizado)"}
 
+    def _h_versiones_cotizacion(self, licitacion_id: str, oferente: str) -> Json:
+        cot = self._cotizacion(licitacion_id, oferente)
+        lista = versiones.listar(self.servicio, licitacion_id, cot.oferente)
+        salida = {"oferente": lista["oferente"], "vigente": lista["vigente"], "versiones": [
+            {k: v[k] for k in ("numero", "origen", "ronda", "creado_en", "neto_ofertado")}
+            for v in lista["versiones"]], "cambios": None}
+        if len(lista["versiones"]) < 2 or lista["vigente"] == lista["versiones"][0]["numero"]:
+            return salida
+        d = versiones.diff(self.servicio, licitacion_id, cot.oferente)
+        partidas = [{k: f[k] for k in ("codigo", "partida", "descripcion", "cambio",
+                                       "cantidad_de", "cantidad_a", "pu_de", "pu_a",
+                                       "diferencia_total_clp")}
+                    for f in d["partidas"][:MAX_PARTIDAS_DIFF]]
+        return {**salida, "cambios": {
+            "de": d["de"]["numero"], "a": d["a"]["numero"], "total": d["total"],
+            "resumen": d["resumen"], "partidas": partidas,
+            "hallazgos_resueltos": [h["tipo"] + ":" + (h["codigo"] or "")
+                                    for h in d["hallazgos"]["resueltos"]],
+            "hallazgos_nuevos": [h["tipo"] + ":" + (h["codigo"] or "")
+                                 for h in d["hallazgos"]["aparecidos"]]}}
+
     def _h_preguntar_a_la_persona(self, licitacion_id: str, hallazgo_id: str,
                                   pregunta: str) -> Json:
         h = self._hallazgo(licitacion_id, hallazgo_id)
@@ -409,6 +439,14 @@ def resumir(nombre: str, resultado: Json) -> str:
     if nombre == "consultas_registradas":
         respondidas = sum(1 for c in r["consultas"] if c["estado"] == "respondida")
         return f"{len(r['consultas'])} consultas registradas, {respondidas} respondidas"
+    if nombre == "versiones_cotizacion":
+        c = r["cambios"]
+        if c is None:
+            return f"{r['oferente']}: {len(r['versiones'])} versión(es), vigente v{r['vigente']}"
+        pct = c["total"]["diferencia_pct"]
+        return (f"{r['oferente']}: v{c['a']} vs v{c['de']}, "
+                f"{sum(c['resumen'][k] for k in ('agregadas', 'quitadas', 'modificadas'))} "
+                f"partidas cambiaron, total {'+' if (pct or 0) > 0 else ''}{pct}%")
     if nombre == "preguntar_a_la_persona":
         return "Pregunta registrada para la persona"
     if nombre == "presupuesto":

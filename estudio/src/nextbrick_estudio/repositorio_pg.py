@@ -158,12 +158,46 @@ ESQUEMA = (
         actualizado_en timestamptz NOT NULL DEFAULT now()
     )
     """,
+    """
+    CREATE TABLE IF NOT EXISTS estudio_cotizacion_versiones (
+        licitacion_id  text        NOT NULL,
+        clave_oferente text        NOT NULL,
+        numero         integer     NOT NULL CHECK (numero > 0),
+        datos          jsonb       NOT NULL,
+        creado_en      timestamptz NOT NULL DEFAULT now(),
+        PRIMARY KEY (licitacion_id, clave_oferente, numero)
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS estudio_cotizacion_vigente (
+        licitacion_id  text        NOT NULL,
+        clave_oferente text        NOT NULL,
+        numero         integer     NOT NULL,
+        actualizado_en timestamptz NOT NULL DEFAULT now(),
+        PRIMARY KEY (licitacion_id, clave_oferente)
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS estudio_rondas (
+        licitacion_id  text        NOT NULL,
+        numero         integer     NOT NULL CHECK (numero > 0),
+        datos          jsonb       NOT NULL,
+        creado_en      timestamptz NOT NULL DEFAULT now(),
+        actualizado_en timestamptz NOT NULL DEFAULT now(),
+        PRIMARY KEY (licitacion_id, numero)
+    )
+    """,
 )
 
 # Al borrar una licitación creada se borra todo lo que cuelga de ella.
 TABLAS_DE_LICITACION = ("estudio_decisiones", "estudio_adjudicaciones",
                         "estudio_cotizaciones_subidas", "estudio_consultas", "estudio_corridas",
-                        "estudio_consultas_oferente", "estudio_presupuestos")
+                        "estudio_consultas_oferente", "estudio_presupuestos",
+                        "estudio_cotizacion_versiones", "estudio_cotizacion_vigente",
+                        "estudio_rondas")
+# Versiones de cotización y rondas de mejor oferta: `reiniciar` también las borra.
+TABLAS_VERSIONES = ("estudio_cotizacion_versiones", "estudio_cotizacion_vigente",
+                    "estudio_rondas")
 
 
 class ErrorPersistencia(RuntimeError):
@@ -317,6 +351,9 @@ class RepositorioPostgres:
                              (licitacion_id,))
             conexion.execute("DELETE FROM estudio_presupuestos WHERE licitacion_id = %s",
                              (licitacion_id,))
+            for tabla in TABLAS_VERSIONES:  # nombres fijos de este módulo, no del usuario
+                conexion.execute(f"DELETE FROM {tabla} WHERE licitacion_id = %s",
+                                 (licitacion_id,))
 
     # --- sinónimos -------------------------------------------------------
 
@@ -520,6 +557,80 @@ class RepositorioPostgres:
                 (licitacion_id, clave_oferente, Jsonb(dict(cotizacion))),
             ).fetchone()
         return bool(fila and fila[0])
+
+    def borrar_cotizacion_subida(self, licitacion_id: str, clave_oferente: str) -> None:
+        with self._conexion() as conexion:
+            conexion.execute(
+                "DELETE FROM estudio_cotizaciones_subidas "
+                "WHERE licitacion_id = %s AND clave_oferente = %s",
+                (licitacion_id, clave_oferente))
+
+    # --- versiones de cotización y rondas de mejor oferta ----------------------
+
+    def versiones_cotizacion(self, licitacion_id: str,
+                             clave_oferente: str) -> tuple[Mapping[str, Any], ...]:
+        with self._conexion() as conexion:
+            filas = conexion.execute(
+                "SELECT numero, datos FROM estudio_cotizacion_versiones "
+                "WHERE licitacion_id = %s AND clave_oferente = %s ORDER BY numero",
+                (licitacion_id, clave_oferente)).fetchall()
+        return tuple(MappingProxyType({**fila[1], "numero": fila[0]}) for fila in filas)
+
+    def guardar_version_cotizacion(self, licitacion_id: str, clave_oferente: str, numero: int,
+                                   version: Mapping[str, Any]) -> None:
+        _no_vacio("licitacion_id", licitacion_id)
+        _no_vacio("clave_oferente", clave_oferente)
+        with self._conexion() as conexion:
+            conexion.execute(
+                """
+                INSERT INTO estudio_cotizacion_versiones
+                    (licitacion_id, clave_oferente, numero, datos)
+                VALUES (%s, %s, %s, %s)
+                ON CONFLICT (licitacion_id, clave_oferente, numero)
+                DO UPDATE SET datos = EXCLUDED.datos
+                """,
+                (licitacion_id, clave_oferente, numero,
+                 Jsonb({**dict(version), "numero": numero})))
+
+    def version_vigente(self, licitacion_id: str, clave_oferente: str) -> int | None:
+        with self._conexion() as conexion:
+            fila = conexion.execute(
+                "SELECT numero FROM estudio_cotizacion_vigente "
+                "WHERE licitacion_id = %s AND clave_oferente = %s",
+                (licitacion_id, clave_oferente)).fetchone()
+        return int(fila[0]) if fila else None
+
+    def marcar_version_vigente(self, licitacion_id: str, clave_oferente: str,
+                               numero: int) -> None:
+        _no_vacio("licitacion_id", licitacion_id)
+        _no_vacio("clave_oferente", clave_oferente)
+        with self._conexion() as conexion:
+            conexion.execute(
+                """
+                INSERT INTO estudio_cotizacion_vigente (licitacion_id, clave_oferente, numero)
+                VALUES (%s, %s, %s)
+                ON CONFLICT (licitacion_id, clave_oferente)
+                DO UPDATE SET numero = EXCLUDED.numero, actualizado_en = now()
+                """,
+                (licitacion_id, clave_oferente, numero))
+
+    def rondas(self, licitacion_id: str) -> tuple[Mapping[str, Any], ...]:
+        with self._conexion() as conexion:
+            filas = conexion.execute(
+                "SELECT numero, datos FROM estudio_rondas WHERE licitacion_id = %s "
+                "ORDER BY numero", (licitacion_id,)).fetchall()
+        return tuple(MappingProxyType({**fila[1], "numero": fila[0]}) for fila in filas)
+
+    def guardar_ronda(self, licitacion_id: str, numero: int, datos: Mapping[str, Any]) -> None:
+        _no_vacio("licitacion_id", licitacion_id)
+        with self._conexion() as conexion:
+            conexion.execute(
+                """
+                INSERT INTO estudio_rondas (licitacion_id, numero, datos) VALUES (%s, %s, %s)
+                ON CONFLICT (licitacion_id, numero)
+                DO UPDATE SET datos = EXCLUDED.datos, actualizado_en = now()
+                """,
+                (licitacion_id, numero, Jsonb({**dict(datos), "numero": numero})))
 
     # --- licitaciones creadas desde la web ------------------------------------
 

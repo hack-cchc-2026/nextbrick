@@ -125,7 +125,8 @@ def test_las_respuestas_existentes_no_cambian_de_forma(cliente: TestClient) -> N
     assert set(sin.json()) == set(h1) and set(con.json()) == set(h2)
     subida = _subir(cliente, autor="NdV").json()  # antes de adjudicar: adjudicada da 409
     assert set(subida) == {"oferente", "partidas_leidas", "reemplazada", "avisos_lectura",
-                           "hallazgos_nuevos", "corrida_agente"}
+                           "hallazgos_nuevos", "corrida_agente",
+                           "version", "version_anterior"}  # claves nuevas (versiones)
     oferente = cliente.get(f"{LIC}/ranking").json()["oferentes"][0]["oferente"]
     adj = cliente.post(f"{LIC}/adjudicacion", json={"oferente": oferente, "autor": "NdV"})
     assert set(adj.json()) == {"licitacion", "oferente", "registrada_en"}
