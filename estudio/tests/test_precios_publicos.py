@@ -34,3 +34,20 @@ def test_hallazgos_traen_referencia_sin_cambiar_la_historia(cliente: TestClient)
     assert pvc["referencia_publica"]["n"] == 10
     sin_codigo = [h for h in datos if not h.get("codigo")]
     assert all(h["referencia_publica"] is None for h in sin_codigo)
+
+
+def test_partidas_electricas_traen_precio_publico_del_maule(cliente: TestClient) -> None:
+    for codigo, n in (("NB-TAB-DIS-000", 8), ("NB-ILU-CEN-000", 9), ("NB-ENC-CEN-000", 9)):
+        d = cliente.get(f"{BASE}/precios-publicos/{codigo}").json()
+        assert d["n"] == n and not d["incluye_proxy"]
+        maule = [f for f in d["fuentes"] if f["region"] == "07 Maule"]
+        assert {f["anio"] for f in maule} == {2024, 2026}
+        assert all("minvu.gob.cl" in f["url"] for f in d["fuentes"])
+
+
+def test_hallazgos_electricos_traen_referencia_publica(cliente: TestClient) -> None:
+    datos = cliente.get(f"{BASE}/licitaciones/alto-maule-electricas/hallazgos").json()
+    con_ref = {h["codigo"] for h in datos if h["referencia_publica"]}
+    assert {"NB-TAB-DIS-000", "NB-ENC-CEN-000"} <= con_ref
+    sin_fuente = next(h for h in datos if h["codigo"] == "NB-TIE-MAL-000")
+    assert sin_fuente["referencia_publica"] is None
