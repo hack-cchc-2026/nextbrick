@@ -1,8 +1,9 @@
 """Paso 03 · Normaliza: lleva cada línea al código NextBrick (`NB-SISTEMA-MATERIAL-DIMENSION`).
 
-Tres pasadas: diccionario de sinónimos (exacto, gratis), luego el modelo propone un código
-del catálogo, y lo que queda bajo la confianza mínima espera a una persona (paso 08).
-Nunca se fuerza un código: sin propuesta confiable la línea queda dudosa.
+Código primero: código declarado y diccionario de sinónimos (exacto, gratis). Lo que no calza
+queda dudoso y espera a una persona (paso 08). Si hay un `Proponedor` (el modelo, solo para
+cotizaciones subidas), su código es una sugerencia que la persona confirma: nunca se aplica solo.
+Nunca se fuerza un código.
 """
 
 from __future__ import annotations
@@ -195,12 +196,26 @@ def normalizar_linea(cruda: LineaCruda, diccionario: Diccionario, catalogo: Cata
         propuesta, usa_local = _acotar_ambigua(cruda, propuesta, diccionario, catalogo,
                                                precios_ref, confianza_minima)
         metodo = Metodo.MODELO_ACOTADO if usa_local else Metodo.MODELO
-    if propuesta and propuesta[0] in catalogo and propuesta[1] >= confianza_minima:
-        return _con_codigo(cruda, propuesta[0], catalogo, propuesta[1], Metodo.MODELO)
     if not (propuesta and propuesta[0] in catalogo):
         propuesta = candidato_local(cruda, diccionario, catalogo, precios_ref)
         metodo = Metodo.SUGERENCIA_LOCAL
+    # Lo que propone el modelo, por seguro que se crea, es sugerencia: la persona lo confirma.
     return _dudosa(cruda, propuesta, catalogo, metodo)
+
+
+def con_tope(proponer: Proponedor | None, tope: int) -> Proponedor | None:
+    """El proponedor responde a lo más `tope` líneas (el resto queda dudoso sin sugerencia)."""
+    if proponer is None:
+        return None
+    usadas = {"n": 0}
+
+    def acotado(linea: LineaCruda, catalogo: Catalogo) -> Propuesta | None:
+        if usadas["n"] >= tope:
+            return None
+        usadas["n"] += 1
+        return proponer(linea, catalogo)
+
+    return acotado
 
 
 def normalizar(lineas: Sequence[LineaCruda], diccionario: Diccionario, catalogo: Catalogo,

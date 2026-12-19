@@ -91,18 +91,13 @@ def test_sin_tabla_no_inventa_lineas(tmp_path: Path) -> None:
     assert "No se encontró una tabla" in avisos[0]
 
 
-def test_mapeador_del_modelo_se_usa_solo_si_falla_la_heuristica(tmp_path: Path) -> None:
+def test_encabezado_sin_cantidad_no_se_adivina_y_dice_que_columnas_espera(tmp_path: Path) -> None:
+    """Sin modelo: «Glosa» es descripción pero falta la cantidad; el aviso dice qué se espera."""
     archivo = tmp_path / "raro.csv"
     archivo.write_text("Glosa larga;X;Y;Z;W\nPVC sanitario 110;m;10;1.000;10.000\n", encoding="utf-8")
-    llamadas: list[int] = []
-
-    def mapeador(grilla: tuple) -> tuple[int, dict[str, int]]:
-        llamadas.append(len(grilla))
-        return 0, {"descripcion": 0, "unidad": 1, "cantidad": 2, "pu": 3, "total": 4}
-
-    lineas, _, _ = leer_cotizacion(archivo, mapeador=mapeador)
-    assert llamadas  # «Glosa» es descripción pero no hay cantidad: la heurística no basta
-    assert lineas[0].cantidad == 10 and lineas[0].pu == 1000
+    lineas, declarado, avisos = leer_cotizacion(archivo)
+    assert lineas == () and declarado is None
+    assert "cantidad" in avisos[0] and "precio unitario o total" in avisos[0]
 
 
 def test_itemizado_lee_codigo_opcional_y_cantidades() -> None:

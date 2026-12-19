@@ -50,8 +50,11 @@ const pendientes = cid => S.hallazgos.filter(h => h.estado === 'pendiente' && (!
 const porId = id => S.hallazgos.find(h => h.id === id);
 const orden = id => S.hallazgos.findIndex(h => h.id === id);
 
+/* Tras «Ver la primera» de una subida, primero van los hallazgos nuevos que queden (S.nuevos); después, el orden general. */
 function siguiente(id) {
   const p = pendientes().filter(h => h.id !== id), k = orden(id);
+  const nuevo = (S.nuevos || []).find(n => p.some(h => h.id === n));
+  if (nuevo) return nuevo;
   return (p.find(h => orden(h.id) > k) ?? p[0])?.id ?? 'dell';
 }
 
@@ -434,7 +437,8 @@ async function olvidar(sid) {
 
 /* Lo que hace cada integrante mientras la API lee la cotización y corre el agente: los mismos textos de la llegada. */
 const leen = () => CUADRILLA.filter(c => c.pasos.some(p => p in (S.lic?.pasos || {})));
-const haciendo = i => { const c = leen()[i % leen().length]; return c ? `${c.nombre}: ${c.haciendo.toLowerCase()}…` : ''; };
+/* Una vuelta por la cuadrilla y después una frase fija: con el modelo la espera pasa del minuto y repetir la vuelta parece atasco. */
+const haciendo = i => { const c = leen()[i]; return c ? `${c.nombre}: ${c.haciendo.toLowerCase()}…` : 'Ya la leyeron todos. Ahora la cruzan con las demás ofertas; esto es lo que más tarda…'; };
 
 function escenaSubir(nueva) {
   const s = S.subir;
@@ -521,7 +525,7 @@ async function enviarCotizacion() {
   S.hallazgos = hs || [...S.hallazgos.filter(h => !nuevos.has(h.id)), ...r.hallazgos_nuevos];
   if (r.corrida_agente) S.corrida = r.corrida_agente;
   const pend = S.hallazgos.filter(h => nuevos.has(h.id) && h.estado === 'pendiente');
-  Object.assign(s, { estado: 'listo', r, pend: pend.length, primero: pend[0]?.id || null });
+  Object.assign(s, { estado: 'listo', r, pend: pend.length, primero: pend[0]?.id || null, nuevos: pend.map(h => h.id) });
   ir('subir');
   enfocarTitulo();
 }
@@ -626,7 +630,7 @@ async function llegada({ reiniciar = false } = {}) {
   const ronda = ++S.ronda;
   S.pantalla++;
   clearTimeout(S.temp); limpiarTimers(); soltarSubida();
-  Object.assign(S, { lic: null, hallazgos: [], listo: false, vista: 'carga', preset: 'equilibrado', adj: null, estados: {}, consulta: null, cady: cady0(), registro: null, sinonimos: null });
+  Object.assign(S, { lic: null, hallazgos: [], listo: false, vista: 'carga', preset: 'equilibrado', adj: null, estados: {}, consulta: null, nuevos: null, cady: cady0(), registro: null, sinonimos: null });
   escenaCarga();
   muelle();
   if (reiniciar) {
@@ -733,7 +737,7 @@ E.addEventListener('click', e => {
     case 'vista': S.cady.vista = b.dataset.v; ir('cady'); break;
     case 'reintentar': if (S.reintentar) S.reintentar(); break;
     case 'salir-subida': ir(S.subir?.volver ?? siguiente(null)); break;
-    case 'ver-nuevo': ir(S.subir.primero); enfocarTitulo(); break;
+    case 'ver-nuevo': S.nuevos = S.subir.nuevos; ir(S.subir.primero); enfocarTitulo(); break;
     case 'registro': abrirRegistro(); break;
     case 'registro-todo': S.registro.todo = true; pintarRegistro(); break;
     case 'salir-registro': ir(S.registro?.volver ?? siguiente(null)); if (S.vista !== 'dell' && S.vista !== 'cady') enfocarTitulo(); break;

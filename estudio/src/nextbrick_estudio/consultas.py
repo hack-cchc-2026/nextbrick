@@ -16,7 +16,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
-from nextbrick_estudio.llm import ClienteLLM, crear_cliente, estructurado
+from nextbrick_estudio.llm import ClienteLLM, Respuesta, crear_cliente, pedir_estructurado
 from nextbrick_estudio.numeros import a_numero
 
 logger = logging.getLogger("nextbrick.estudio.consultas")
@@ -154,31 +154,37 @@ class RedactorLLM:
     def __init__(self, llm: ClienteLLM) -> None:
         self._llm = llm
 
-    def redactar(self, h: Json, citables: list[Json]) -> BorradorLLM | None:
-        borrador = estructurado(None, _instruccion(h, citables), BorradorLLM, cliente=self._llm,
-                                max_tokens=MAX_TOKENS)
-        if borrador is None:
-            logger.warning("El modelo no redactó la consulta; se usa la plantilla")
-        return borrador
+    def redactar(self, h: Json, citables: list[Json]) -> Respuesta:
+        """`salida` es el `BorradorLLM`, o None con el motivo (y `aviso_modelo` si falló)."""
+        respuesta = pedir_estructurado(None, _instruccion(h, citables), BorradorLLM,
+                                       cliente=self._llm, max_tokens=MAX_TOKENS)
+        if respuesta.salida is None:
+            logger.warning("El modelo no redactó la consulta (%s); se usa la plantilla",
+                           respuesta.motivo)
+        return respuesta
 
 
 def consulta(h: Json, redactor: RedactorLLM | None) -> Json:
-    """Borrador para que la persona lo revise. `generado_por` dice si lo escribió el modelo."""
+    """Borrador para que la persona lo revise. `generado_por` dice si lo escribió el modelo;
+    `aviso_modelo` dice por qué no, si el modelo falló (timeout, 429, pausa…)."""
     citables = cifras(h)
     asunto, cuerpo = plantilla(h)
     generado_por: GeneradoPor = "plantilla"
-    borrador = redactor.redactar(h, citables) if redactor else None
-    if borrador is not None:
+    respuesta = redactor.redactar(h, citables) if redactor else None
+    borrador = respuesta.salida if respuesta is not None else None
+    aviso_modelo = respuesta.aviso_modelo if respuesta is not None else None
+    if isinstance(borrador, BorradorLLM):
         ajenos = numeros_ajenos(f"{borrador.asunto}\n{borrador.cuerpo}", h, citables)
         if ajenos:
             logger.warning("El borrador del modelo trae números ajenos %s; se usa la plantilla", ajenos)
         else:
             asunto, cuerpo, generado_por = borrador.asunto, borrador.cuerpo, "modelo"
     return {"hallazgo_id": h["id"], "oferente": h["oferente"], "asunto": asunto, "cuerpo": cuerpo,
-            "generado_por": generado_por, "cifras_citadas": citadas(cuerpo, citables)}
+            "generado_por": generado_por, "aviso_modelo": aviso_modelo,
+            "cifras_citadas": citadas(cuerpo, citables)}
 
 
 def crear_redactor(modelo: str) -> RedactorLLM | None:
     """Con clave, el redactor real; sin clave (o sin SDK), None: queda la plantilla."""
-    llm = crear_cliente(modelo, timeout=30.0)
+    llm = crear_cliente(modelo)
     return RedactorLLM(llm) if llm is not None else None

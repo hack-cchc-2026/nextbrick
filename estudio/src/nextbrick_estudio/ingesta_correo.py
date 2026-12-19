@@ -1,0 +1,318 @@
+"""Cotizaciones que llegan por correo: rutear a la licitación, sacar el oferente y cargarlas.
+
+Todo es código (sin modelo):
+- Licitación: un código `[NB:<id>]` en el asunto o la dirección `cotizaciones+<id>@...`.
+- Oferente: el remitente comparado con los oferentes que ya cotizaron en la licitación (por
+  nombre o por dominio); si no calza con ninguno, el nombre del remitente (o su dominio).
+- Cada adjunto xlsx/csv/pdf pasa por `carga_cotizacion.cargar`, el mismo camino que la subida
+  desde la web; el agente corre una sola vez por correo, después de cargar los adjuntos.
+
+Lo que no se puede rutear queda en la bandeja (`ingesta_bandeja`) para que una persona lo
+asigne. Cada correo deja un evento en la auditoría.
+"""
+
+from __future__ import annotations
+
+import base64
+import binascii
+import re
+import uuid
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
+from email.utils import parseaddr
+from typing import Any, Literal
+
+from pydantic import BaseModel, Field
+
+from nextbrick_estudio import agente, auditoria, carga_cotizacion, subida
+from nextbrick_estudio.agente import FabricaMotor
+from nextbrick_estudio.consultas import RedactorLLM
+from nextbrick_estudio.ingesta_bandeja import Bandeja
+from nextbrick_estudio.interprete import Interprete
+from nextbrick_estudio.pipeline import clave_oferente
+from nextbrick_estudio.repositorio import ahora_iso
+from nextbrick_estudio.servicio import NoEncontrado, Servicio
+
+Json = dict[str, Any]
+Estado = Literal["procesado", "sin_licitacion", "sin_adjunto", "error"]
+ASIGNABLES = ("sin_licitacion", "error")
+AUTOR_CORREO = "correo"
+MAX_ADJUNTOS = 10
+MAX_LARGO_CAMPO = 200
+MAX_BASE64 = subida.MAX_BYTES * 4 // 3 + 8
+
+_CODIGO_ASUNTO = re.compile(r"\[\s*NB\s*:\s*([A-Za-z0-9][\w-]{0,79})\s*\]", re.IGNORECASE)
+_CODIGO_DIRECCION = re.compile(r"cotizaciones\+([A-Za-z0-9][\w-]{0,79})@", re.IGNORECASE)
+_DOMINIOS_GENERICOS = frozenset({
+    "gmail", "hotmail", "outlook", "live", "yahoo", "icloud", "me", "msn", "protonmail",
+    "proton", "aol", "gmx", "mail", "zoho", "yandex",
+})
+_SUBDOMINIOS = frozenset({"mail", "correo", "email", "smtp", "ventas", "www"})
+
+
+class AdjuntoEntrante(BaseModel):
+    nombre: str = Field(max_length=255)
+    tipo: str = Field(default="", max_length=120)
+    contenido_base64: str
+
+
+class CorreoEntrante(BaseModel):
+    """Formato propio del webhook (ver README de estudio)."""
+
+    de: str = Field(max_length=320)
+    para: str = Field(default="", max_length=1000)
+    asunto: str = Field(default="", max_length=1000)
+    texto: str = ""  # se acepta pero NO se guarda
+    fecha: str | None = Field(default=None, max_length=80)
+    id_mensaje: str | None = Field(default=None, max_length=300)
+    adjuntos: list[AdjuntoEntrante] = Field(default_factory=list, max_length=MAX_ADJUNTOS)
+
+
+class AsignacionCorreo(BaseModel):
+    licitacion_id: str = Field(max_length=120)
+    oferente: str = Field(max_length=200)
+    autor: str | None = None
+
+
+class Conflicto(ValueError):
+    """El correo no se puede asignar en su estado actual (409)."""
+
+
+@dataclass(frozen=True)
+class Contexto:
+    servicio: Servicio
+    interprete: Interprete | None
+    redactor: Callable[[], RedactorLLM | None]
+    fabrica_motor: FabricaMotor
+
+
+# --- adaptadores de formato --------------------------------------------------------------
+
+def desde_postmark(datos: Mapping[str, Any]) -> CorreoEntrante:
+    """Inbound de Postmark (JSON con `From`, `Subject`, `Attachments`...) al formato propio."""
+    nombre, direccion = datos.get("FromName") or "", datos.get("From") or ""
+    de = f"{nombre} <{direccion}>" if nombre and "<" not in direccion else direccion
+    adjuntos = [AdjuntoEntrante(nombre=a.get("Name") or "adjunto", tipo=a.get("ContentType") or "",
+                                contenido_base64=a.get("Content") or "")
+                for a in datos.get("Attachments") or []]
+    return CorreoEntrante(de=de, para=datos.get("OriginalRecipient") or datos.get("To") or "",
+                          asunto=datos.get("Subject") or "", texto="",
+                          fecha=datos.get("Date"), id_mensaje=datos.get("MessageID"),
+                          adjuntos=adjuntos)
+
+
+def leer_payload(datos: Mapping[str, Any]) -> CorreoEntrante:
+    """Acepta el formato propio o el de Postmark (se reconoce por la clave `From`)."""
+    if "From" in datos and "de" not in datos:
+        return desde_postmark(datos)
+    return CorreoEntrante.model_validate(datos)
+
+
+# --- ruteo ---------------------------------------------------------------------------------
+
+def codigo_licitacion(correo: CorreoEntrante) -> str | None:
+    """El código del asunto manda; si no, el de la dirección `cotizaciones+<id>@`."""
+    for patron, texto in ((_CODIGO_ASUNTO, correo.asunto), (_CODIGO_DIRECCION, correo.para)):
+        encontrado = patron.search(texto or "")
+        if encontrado:
+            return encontrado.group(1).lower()
+    return None
+
+
+def _compacto(texto: str) -> str:
+    return clave_oferente(texto).replace(" ", "")
+
+
+def _raiz_dominio(direccion: str) -> str | None:
+    """`ventas@mail.hidronorte.cl` -> `hidronorte`; None para gmail, hotmail, etc."""
+    dominio = direccion.rpartition("@")[2].lower()
+    partes = [p for p in dominio.split(".") if p and p not in _SUBDOMINIOS]
+    if len(partes) < 2:
+        return None
+    raiz = partes[-3] if len(partes) >= 3 and partes[-2] in ("com", "co", "gob", "net") \
+        else partes[-2]
+    return None if raiz in _DOMINIOS_GENERICOS else raiz
+
+
+def oferente_de(de: str, conocidos: Sequence[str]) -> str:
+    """Nombre del oferente a partir del remitente. '' si no hay cómo saberlo."""
+    nombre, direccion = parseaddr(de)
+    nombre = " ".join(nombre.split())
+    raiz = _raiz_dominio(direccion)
+    for conocido in conocidos:
+        if nombre and clave_oferente(nombre) == clave_oferente(conocido):
+            return conocido
+    if raiz and len(raiz) >= 4:
+        for conocido in conocidos:
+            compacto = _compacto(conocido)
+            if raiz in compacto or (len(compacto) >= 4 and compacto in raiz):
+                return conocido
+    if nombre:
+        return nombre
+    return raiz.replace("-", " ").title() if raiz else ""
+
+
+# --- procesamiento -------------------------------------------------------------------------
+
+def _corto(texto: str | None) -> str:
+    return " ".join((texto or "").split())[:MAX_LARGO_CAMPO]
+
+
+def _registro_base(correo: CorreoEntrante) -> Json:
+    return {"id": uuid.uuid4().hex[:16], "id_mensaje": correo.id_mensaje,
+            "recibido_en": ahora_iso(), "fecha": _corto(correo.fecha),
+            "remitente": _corto(correo.de), "asunto": _corto(correo.asunto),
+            "estado": None, "motivo": None, "licitacion_id": None, "oferente": None,
+            "adjuntos": [], "corrida_agente_id": None, "procesado_en": None}
+
+
+def _aceptables(adjuntos: Sequence[AdjuntoEntrante]) -> tuple[list[Json], list[Json]]:
+    """Separa los adjuntos con extensión de cotización (xlsx/csv/pdf) del resto (firmas,
+    imágenes), que se anotan como `omitido`."""
+    aceptados, omitidos = [], []
+    for a in adjuntos:
+        try:
+            nombre = subida.nombre_seguro(a.nombre)
+        except subida.SubidaInvalida:
+            omitidos.append({"nombre": _corto(a.nombre), "tipo": _corto(a.tipo),
+                             "estado": "omitido", "motivo": "No es xlsx, csv ni pdf."})
+            continue
+        aceptados.append({"nombre": nombre, "tipo": _corto(a.tipo),
+                          "contenido_base64": a.contenido_base64})
+    return aceptados, omitidos
+
+
+def _decodificar(adjunto: Mapping[str, Any]) -> bytes:
+    crudo = adjunto.get("contenido_base64") or ""
+    if len(crudo) > MAX_BASE64:
+        raise subida.ArchivoMuyGrande(
+            f"El archivo pesa más de {subida.MAX_BYTES // (1024 * 1024)} MB.")
+    try:
+        contenido = base64.b64decode(crudo, validate=False)
+    except (binascii.Error, ValueError) as e:
+        raise subida.SubidaInvalida("El contenido no es base64 válido.") from e
+    return subida.validar_tamano(contenido)
+
+
+def _cargar_adjunto(ctx: Contexto, licitacion_id: str, oferente: str,
+                    adjunto: Mapping[str, Any]) -> Json:
+    resumen = {"nombre": adjunto["nombre"], "tipo": adjunto.get("tipo", "")}
+    try:
+        contenido = _decodificar(adjunto)
+        respuesta = carga_cotizacion.cargar(ctx.servicio, licitacion_id, oferente,
+                                            adjunto["nombre"], contenido, ctx.interprete,
+                                            ctx.redactor, ctx.fabrica_motor, correr_agente=False)
+    except (subida.SubidaInvalida, subida.ArchivoIlegible, carga_cotizacion.ErrorGuardado) as e:
+        return {**resumen, "estado": "error", "motivo": str(e)}
+    return {**resumen, "bytes": len(contenido), "estado": "cargado", "motivo": None,
+            "partidas_leidas": respuesta["partidas_leidas"],
+            "reemplazada": respuesta["reemplazada"],
+            "hallazgos_nuevos": len(respuesta["hallazgos_nuevos"])}
+
+
+def _cerrar(registro: Json, estado: Estado, motivo: str | None) -> Json:
+    return {**registro, "estado": estado, "motivo": motivo}
+
+
+def _auditar(ctx: Contexto, registro: Json, accion: str, autor: str,
+             antes: Any = None) -> None:
+    cargados = [a for a in registro["adjuntos"] if a.get("estado") == "cargado"]
+    auditoria.registrar(
+        ctx.servicio.repo, licitacion_id=registro.get("licitacion_id"), accion=accion,
+        objetivo=registro["id"], antes=antes,
+        despues={"estado": registro["estado"], "motivo": registro["motivo"],
+                 "oferente": registro.get("oferente"), "adjuntos_cargados": len(cargados),
+                 "partidas_leidas": sum(a["partidas_leidas"] for a in cargados),
+                 "hallazgos_nuevos": sum(a["hallazgos_nuevos"] for a in cargados)},
+        autor=autor)
+
+
+def _procesar(ctx: Contexto, bandeja: Bandeja, registro: Json, licitacion_id: str,
+              oferente: str, adjuntos: list[Json], omitidos: list[Json]) -> Json:
+    registro = {**registro, "licitacion_id": licitacion_id, "oferente": oferente or None}
+    try:
+        nombre_oferente = subida.validar_oferente(oferente)
+    except subida.SubidaInvalida as e:
+        cerrado = _cerrar({**registro, "adjuntos": omitidos + [
+            {"nombre": a["nombre"], "tipo": a["tipo"], "estado": "pendiente"}
+            for a in adjuntos]}, "error", f"No se pudo saber el oferente: {e}")
+        bandeja.guardar(cerrado, adjuntos)
+        return cerrado
+    resumenes = [_cargar_adjunto(ctx, licitacion_id, nombre_oferente, a) for a in adjuntos]
+    registro = {**registro, "oferente": nombre_oferente, "adjuntos": omitidos + resumenes,
+                "procesado_en": ahora_iso()}
+    if not any(r["estado"] == "cargado" for r in resumenes):
+        motivos = "; ".join(f"{r['nombre']}: {r['motivo']}" for r in resumenes)
+        cerrado = _cerrar(registro, "error", motivos[:1000])
+        bandeja.guardar(cerrado, adjuntos)
+        return cerrado
+    corrida = agente.correr_o_cache(ctx.servicio, licitacion_id, True, ctx.redactor,
+                                    ctx.fabrica_motor)
+    auditoria.correr_agente(ctx.servicio, licitacion_id, corrida, AUTOR_CORREO)
+    con_error = [r for r in resumenes if r["estado"] == "error"]
+    motivo = ("; ".join(f"{r['nombre']}: {r['motivo']}" for r in con_error)[:1000]
+              if con_error else None)
+    cerrado = _cerrar({**registro, "corrida_agente_id": corrida.get("corrida_id")},
+                      "procesado", motivo)
+    bandeja.guardar(cerrado, None)  # ya cargado: no se guardan los archivos
+    return cerrado
+
+
+def _licitacion_existente(servicio: Servicio, codigo: str | None) -> tuple[str | None, str]:
+    if codigo is None:
+        return None, ("El correo no trae el código de la licitación ([NB:<id>] en el asunto "
+                      "o cotizaciones+<id>@ en la dirección).")
+    try:
+        servicio.resultado(codigo)
+    except NoEncontrado:
+        return None, f"El código «{codigo}» no corresponde a ninguna licitación."
+    return codigo, ""
+
+
+def recibir(ctx: Contexto, bandeja: Bandeja, correo: CorreoEntrante) -> Json:
+    """Procesa un correo entrante y lo deja en la bandeja con su estado."""
+    if correo.id_mensaje:
+        ya = bandeja.por_mensaje(correo.id_mensaje)
+        if ya is not None:
+            return {**ya, "duplicado": True}
+    registro = _registro_base(correo)
+    adjuntos, omitidos = _aceptables(correo.adjuntos)
+    if not adjuntos:
+        cerrado = _cerrar({**registro, "adjuntos": omitidos}, "sin_adjunto",
+                          "El correo no trae adjuntos xlsx, csv ni pdf.")
+        bandeja.guardar(cerrado, None)
+    else:
+        licitacion_id, motivo = _licitacion_existente(ctx.servicio, codigo_licitacion(correo))
+        if licitacion_id is None:
+            cerrado = _cerrar({**registro, "adjuntos": omitidos + [
+                {"nombre": a["nombre"], "tipo": a["tipo"], "estado": "pendiente"}
+                for a in adjuntos]}, "sin_licitacion", motivo)
+            bandeja.guardar(cerrado, adjuntos)
+        else:
+            conocidos = [c.oferente for c in ctx.servicio.resultado(licitacion_id).cotizaciones]
+            cerrado = _procesar(ctx, bandeja, registro, licitacion_id,
+                                oferente_de(correo.de, conocidos), adjuntos, omitidos)
+    _auditar(ctx, cerrado, "ingesta_correo", AUTOR_CORREO)
+    return cerrado
+
+
+def asignar(ctx: Contexto, bandeja: Bandeja, correo_id: str, asignacion: AsignacionCorreo,
+            autor: str) -> Json:
+    """Una persona dice a qué licitación y oferente va un correo que no se pudo rutear.
+    Lanza `NoEncontrado` (correo o licitación), `Conflicto` o `subida.SubidaInvalida`."""
+    registro = bandeja.obtener(correo_id)
+    if registro is None:
+        raise NoEncontrado(f"No hay un correo {correo_id} en la bandeja")
+    if registro["estado"] not in ASIGNABLES:
+        raise Conflicto(f"El correo está «{registro['estado']}»: no hay nada que asignar.")
+    adjuntos = bandeja.adjuntos_pendientes(correo_id)
+    if not adjuntos:
+        raise Conflicto("El correo no tiene adjuntos pendientes para cargar.")
+    ctx.servicio.resultado(asignacion.licitacion_id)  # NoEncontrado -> 404
+    oferente = subida.validar_oferente(asignacion.oferente)
+    omitidos = [a for a in registro["adjuntos"] if a.get("estado") == "omitido"]
+    antes = {"estado": registro["estado"], "licitacion_id": registro.get("licitacion_id")}
+    cerrado = _procesar(ctx, bandeja, {**registro, "motivo": None}, asignacion.licitacion_id,
+                        oferente, adjuntos, omitidos)
+    _auditar(ctx, cerrado, "asignar_correo", autor, antes=antes)
+    return cerrado
