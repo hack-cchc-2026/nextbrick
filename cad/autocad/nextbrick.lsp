@@ -14,14 +14,17 @@
 ;;;
 ;;;  AutoLISP puro, sin vla-/ActiveX (no existen en AutoCAD para Mac).
 ;;;  Cada comando es un solo grupo DESHACER: un Cmd+Z (o el comando U) lo revierte entero.
+;;;  Salvo NBDEMO y NBESCUCHA, que dibujan varias veces: U los deshace por partes.
 ;;; ===========================================================================
 
-(setq nb:*version* "1.0")
+(setq nb:*version* "1.1")
 (if (not nb:*espera-s*) (setq nb:*espera-s* 15))          ; espera máxima al puente (s)
 (if (not nb:*espera-sin-puente-s*) (setq nb:*espera-sin-puente-s* 4)) ; si el puente no da señales
+(if (not nb:*escucha-ms*) (setq nb:*escucha-ms* 250))      ; NBESCUCHA: cada cuánto mira si hay pedido
 (setq nb:*capas* '("NB-LOTE" "NB-ANTEJARDIN" "NB-DISTANCIAMIENTO" "NB-RASANTE"
-                   "NB-HUELLA" "NB-FALLA" "NB-COTA" "NB-NOTA" "NB-DETALLE"))
-(setq nb:*permitidas* '(nb:inicio nb:capa nb:tabla nb:estilo-cota nb:e nb:detalle nb:fin nb:error nb:mensaje))
+                   "NB-HUELLA" "NB-FALLA" "NB-COTA" "NB-NOTA" "NB-DETALLE" "NB-DEMO"))
+(setq nb:*permitidas* '(nb:inicio nb:capa nb:tabla nb:estilo-cota nb:e nb:detalle nb:fin nb:error nb:mensaje
+                        nb:superponer))
 (setq nb:*grupo* "NB_VIVIENDA")       ; grupo con la casa: se mueve entera con un clic
 (setq nb:*diccionario* "NEXTBRICK")   ; estado guardado en el dibujo (VIT, lote, régimen)
 (setq nb:*dicc-detalle* "NEXTBRICK_DETALLE") ; renglones del detalle (los imprime NBDETALLE)
@@ -222,7 +225,7 @@
 
 (defun nb:ejecutar-respuesta (ruta id / l forma args r malas)
   (setq nb:*hechas* 0 nb:*fallos* 0 nb:*alternativas* 0 nb:*tipos-fallidos* nil
-        nb:*error-motor* nil malas 0)
+        nb:*error-motor* nil nb:*vivienda* nil nb:*detalle* nil malas 0)
   (foreach l (nb:leer-lineas ruta)
     (setq l (vl-string-trim " \t\r\n" l))
     (if (and (/= l "") (/= (substr l 1 1) ";"))
@@ -267,6 +270,16 @@
   (setq nb:*vivienda* nil nb:*detalle* nil)
   (regapp "NEXTBRICK")                  ; la huella del motor trae su marca de orden (XDATA)
   (nb:borrar-anterior)
+  T)
+
+(defun nb:superponer (id zona)
+  ;; Antes de un dibujo que va encima de la lámina (las miniaturas de NBDEMO): encuadra la zona y borra
+  ;; solo lo de la capa NB-DEMO. La lámina, su casa y su estado quedan como estaban.
+  (if zona
+    (vl-catch-all-apply
+      '(lambda () (command "_.ZOOM" "_W" (list (car zona) (cadr zona)) (list (caddr zona) (cadddr zona))))))
+  (setq nb:*vivienda* nil nb:*detalle* nil)
+  (nb:demo-borrar)
   T)
 
 (defun nb:capa (nombre color grosor descripcion / e d f)
@@ -603,7 +616,7 @@
 (defun nb:dibujar-interactivo (/ est p vit lote reg)
   (setq est (nb:estado) p (nb:pendiente-leer))
   (if (and p (= (car p) "dibujar"))
-    (progn (princ (strcat "\nNextBrick: pedido pendiente del agente: " (nth 2 p) " en " (nth 3 p) "."))
+    (progn (princ (strcat "\nNextBrick: pedido pendiente (app web o agente): " (nth 2 p) " en " (nth 3 p) "."))
            (nb:pendiente-ejecutar p))
     (if (and (setq vit (nb:elegir "VIT" (nb:catalogo "vit") (nb:dato "vit" est)))
              (setq lote (nb:elegir "lote" (nb:catalogo "lote") (nb:dato "lote" est))))
@@ -615,7 +628,7 @@
   (princ "\nNextBrick: este dibujo todavía no tiene una vivienda de NextBrick. Use NBDIBUJA."))
 
 ;;; ---------------------------------------------------------------------------
-;;;  Pedidos pendientes del agente (MCP): pendiente.lsp, una lista de datos
+;;;  Pedidos pendientes de la app web (HTTP) o de un agente (MCP): pendiente.lsp, una lista de datos
 ;;; ---------------------------------------------------------------------------
 
 (defun nb:pendiente-leer (/ l x)
@@ -624,11 +637,15 @@
   (if (and x (not (vl-catch-all-error-p x)) (listp x) (= (type (car x)) 'STR)) x))
 
 (defun nb:pendiente-ejecutar (p / accion)
-  ;; p = ("dibujar" "<id>" vit lote regimen) | ("verificar" "<id>") | ("mejor" "<id>") | ("leer" "<id>")
+  ;; p = ("dibujar" "<id>" vit lote regimen [x y giro]) | ("verificar" "<id>") | ("mejor" "<id>") | ("leer" "<id>")
   (nb:borrar (nb:ruta "pendiente.lsp"))
   (setq accion (car p) nb:*pendiente-id* (cadr p))
   (cond
-    ((= accion "dibujar") (nb:pedir-dibujo "dibujar" (nth 2 p) (nth 3 p) (nth 4 p) (nb:extra-pendiente)))
+    ((= accion "dibujar")
+     ;; ("dibujar" "<id>" vit lote regimen [x y giro]): con posición, la casa va ahí (pedido de la app)
+     (nb:pedir-dibujo "dibujar" (nth 2 p) (nth 3 p) (nth 4 p)
+                      (append (nb:extra-pendiente)
+                              (if (nth 7 p) (list (nb:jpar "posicion" (nb:jlista (list (nth 5 p) (nth 6 p) (nth 7 p)))))))))
     ((= accion "verificar") (nb:verificar nil))
     ((= accion "mejor") (nb:mejor))
     ((= accion "leer") (nb:leer-para-agente))
@@ -690,6 +707,188 @@
       (princ (strcat "\nNextBrick: algo falló: " (vl-catch-all-error-message r)
                      ". Si quedó algo a medias, U (o Cmd+Z) lo deshace."))))
   (princ))
+
+;;; ---------------------------------------------------------------------------
+;;;  NBDEMO: la demo guiada, escena por escena (las escenas las arma el puente: demo.py)
+;;; ---------------------------------------------------------------------------
+
+(defun nb:demo-borrar (/ e d f ss i)
+  ;; Borra la franja y las miniaturas de NBDEMO (capa NB-DEMO). La lámina no se toca.
+  (if (setq e (tblobjname "LAYER" "NB-DEMO"))
+    (progn (setq d (entget e) f (cdr (assoc 70 d)))
+           (if (/= 0 (logand f 5)) (entmod (subst (cons 70 (logand f (~ 5))) (assoc 70 d) d)))))
+  (if (setq ss (ssget "_X" '((8 . "NB-DEMO"))))
+    (progn (setq i 0)
+           (repeat (sslength ss) (entdel (ssname ss i)) (setq i (1+ i))))))
+
+(defun nb:huella-unica (/ c)
+  ;; (puntos marcada-p) de la casa si hay una sola polilínea cerrada en NB-HUELLA; si no, nil (sin mensajes).
+  (setq c (vl-remove-if-not 'cadr (nb:polilineas "NB-HUELLA")))
+  (if (and (= (length c) 1) (>= (length (caddr (car c))) 3))
+    (list (caddr (car c)) (nb:marcada-p (car (car c))))))
+
+(defun nb:lote-opcional (/ c mayor)
+  ;; Los puntos del lote dibujado (la polilínea cerrada más grande de NB-LOTE), o nil (sin mensajes).
+  (setq c (vl-remove-if-not 'cadr (nb:polilineas "NB-LOTE")))
+  (if c
+    (progn (setq mayor (car c))
+           (foreach x (cdr c) (if (> (nb:area (caddr x)) (nb:area (caddr mayor))) (setq mayor x)))
+           (caddr mayor))))
+
+(defun nb:demo-valor (clave) (cdr (assoc clave nb:*resultado*)))
+
+(defun nb:demo-pedir (n fase / est hu lo fr)
+  ;; Pide al puente la escena n (fase) con lo que hay dibujado. T si llegó la escena.
+  (setq est (nb:estado) hu (nb:huella-unica) lo (nb:lote-opcional) fr (nb:dato "frente" est)
+        nb:*resultado* nil nb:*error-motor* nil)
+  (and (nb:consultar "demo"
+         (list (nb:jpar "escena" (itoa n)) (nb:jpar "fase" (itoa fase))
+               (nb:jpar "vit" (nb:jnulo (nb:dato "vit" est))) (nb:jpar "lote" (nb:jnulo (nb:dato "lote" est)))
+               (nb:jpar "regimen" (nb:jnulo (nb:dato "regimen" est)))
+               (nb:jpar "frente_arista" (if fr fr "null"))
+               (nb:jpar "zona" (nb:jnulo (nb:dato "zona" est)))
+               (nb:jpar "lote_poligono" (if lo (nb:jpts lo) "null"))
+               (nb:jpar "huella" (if hu (nb:jpts (car hu)) "null"))
+               (nb:jpar "huella_marcada" (if (cadr hu) "true" "false"))))
+       (null nb:*error-motor*)
+       (nb:demo-valor "demo")))
+
+(defun nb:demo-respuesta (s)
+  ;; Lo que escribió el presentador: "" sigue, "S" sale, "4" va a la escena 4, "?" no se entendió.
+  (setq s (strcase (vl-string-trim " \t" (if s s ""))))
+  (cond ((= s "") "")
+        ((member s '("S" "SALIR" "FIN")) "S")
+        ((and (> (atoi s) 0) (= (itoa (atoi s)) s)) s)
+        (T "?")))
+
+(defun nb:sel-vivienda (/ d g ss)
+  ;; La casa entera (el grupo que arma nb:agrupar-vivienda) como conjunto de selección; si no hay grupo,
+  ;; lo de la capa NB-HUELLA.
+  (setq ss (ssadd))
+  (if (and (setq d (dictsearch (namedobjdict) "ACAD_GROUP"))
+           (setq g (dictsearch (cdr (assoc -1 d)) nb:*grupo*)))
+    (foreach x g (if (and (= (car x) 340) (entget (cdr x))) (ssadd (cdr x) ss))))
+  (if (> (sslength ss) 0) ss (ssget "_X" '((8 . "NB-HUELLA") (410 . "Model")))))
+
+(defun nb:demo-pausa (/ linea r p ss)
+  ;; La pausa de la escena. Devuelve "" (seguir), "S" (salir), "N" (seguir sin mover) o el número de escena.
+  (setq linea (nb:des-escapar (nb:texto (nb:demo-valor "demo_linea"))))
+  (if (= (nb:demo-valor "demo_pausa") "mover")
+    (progn
+      ;; «Hazlo tú»: un clic en la casa y otro donde dejarla (MOVE muestra la casa siguiendo al mouse)
+      (initget 128)
+      (setq p (getpoint (strcat "\n" linea)))
+      (cond ((null p) "N")
+            ((= (type p) 'STR) (if (member (setq r (nb:demo-respuesta p)) '("" "?")) "N" r))
+            ((setq ss (nb:sel-vivienda))
+             (princ "\n  ...y ahora haga clic donde quiere dejarla: ")
+             (command "_.MOVE" ss "" p pause)
+             "")
+            (T "N")))
+    (progn
+      (while (= "?" (setq r (nb:demo-respuesta (getstring (strcat "\n" linea)))))
+        (princ "\nNextBrick: Enter sigue, un número va a esa escena, S (o Esc) sale."))
+      r)))
+
+(defun nb:demo-ver-detalle (/ z)
+  ;; La escena del detalle: enciende NB-DETALLE y encuadra lámina, detalle y franja.
+  (if (tblobjname "LAYER" "NB-DETALLE") (command "_.-LAYER" "_ON" "NB-DETALLE" ""))
+  (if (setq z (nb:demo-valor "encuadre_detalle"))
+    (command "_.ZOOM" "_W" (list (car z) (cadr z)) (list (caddr z) (cadddr z)))))
+
+(defun nb:demo-guardar (n fase)
+  ;; Para las pruebas: con nb:*demo-dxf* (una carpeta) guarda un DXF de cada escena antes de la pausa.
+  (if nb:*demo-dxf*
+    (command "_.DXFOUT" (strcat nb:*demo-dxf* "/escena-" (itoa n) "-" (itoa fase) ".dxf") "_V" "2010" "16")))
+
+(defun nb:demo-bucle (n / fase p total fases)
+  (setq fase 1)
+  (while n
+    (if (not (nb:demo-pedir n fase))
+      (progn (princ "\nNextBrick: la demo se detuvo: el puente no devolvió la escena.") (setq n nil))
+      (progn
+        (setq total (nb:demo-valor "demo_total") fases (nb:demo-valor "demo_fases"))
+        (if (nb:demo-valor "demo_saltar")
+          (setq p "N")
+          (progn
+            (if (nb:demo-valor "demo_detalle") (nb:demo-ver-detalle))
+            (nb:demo-guardar n fase)
+            (setq p (nb:demo-pausa))))
+        (cond
+          ((= p "S") (setq n nil))
+          ((> (atoi p) 0)
+           (if (<= (atoi p) total)
+             (setq n (atoi p) fase 1)
+             (princ (strcat "\nNextBrick: la demo tiene " (itoa total) " escenas."))))
+          ((and (= p "") (< fase fases)) (setq fase (1+ fase)))
+          ((< n total) (setq n (1+ n) fase 1))
+          (T (setq n nil)))))))
+
+(defun nb:demo-final (/ est e z)
+  ;; Sin la franja, encuadra la lámina (con el detalle, si quedó encendido).
+  (setq est (nb:estado) e (tblobjname "LAYER" "NB-DETALLE"))
+  (if (setq z (nb:zona (nb:dato (if (and e (not (minusp (cdr (assoc 62 (entget e)))))) "zona_detalle" "zona") est)))
+    (vl-catch-all-apply
+      '(lambda () (command "_.ZOOM" "_W" (list (car z) (cadr z)) (list (caddr z) (cadddr z)))))))
+
+(defun nb:demo (/ s r)
+  (setq s (nb:demo-respuesta
+            (getstring "\nNBDEMO: demo guiada. Enter para empezar (o el número de escena; S o Esc para salir): ")))
+  (if (= s "S")
+    (princ "\nNextBrick: demo cancelada.")
+    (progn
+      ;; una marca de DESHACER: «DESHACER Retorno» (UNDO Back) vuelve al dibujo de antes de la demo
+      (if (not nb:*undo*) (vl-catch-all-apply '(lambda () (command "_.UNDO" "_M"))))
+      (setq r (vl-catch-all-apply 'nb:demo-bucle (list (if (> (atoi s) 0) (atoi s) 1))))
+      (nb:demo-borrar)                  ; Esc o fin: la franja y las miniaturas se van, la lámina queda
+      (nb:demo-final)
+      (cond
+        ((not (vl-catch-all-error-p r))
+         (princ "\nNextBrick: fin de la demo. La lámina queda como en la última escena; NBDEMO la repite."))
+        ((nb:cancelado-p (vl-catch-all-error-message r))
+         (princ "\nNextBrick: demo terminada (Esc). La lámina queda como en la última escena."))
+        (T (princ (strcat "\nNextBrick: la demo se detuvo: " (vl-catch-all-error-message r)))))))
+  T)
+
+;;; ---------------------------------------------------------------------------
+;;;  NBESCUCHA: AutoCAD atiende solo los pedidos de la app web (o de un agente) hasta Esc
+;;; ---------------------------------------------------------------------------
+
+(defun nb:escucha-latido ()
+  ;; escucha.txt al día = AutoCAD está escuchando (el puente se lo dice a la app).
+  (nb:escribir (nb:ruta "escucha.txt") (strcat (rtos (getvar "CDATE") 2 6) " " (getvar "DWGNAME"))))
+
+(defun nb:escuchar (/ p fin n r t0 tl)
+  (if (vl-catch-all-error-p (vl-catch-all-apply '(lambda () (command "_.DELAY" 1))))
+    (princ "\nNextBrick: NBESCUCHA necesita el comando DELAY de AutoCAD y aquí no responde: use NBRUN.")
+    (progn
+      (nb:asegurar-carpeta)
+      (setq fin nil n 0 t0 (getvar "MILLISECS") tl t0)
+      (nb:escucha-latido)
+      (princ "\nNextBrick: escuchando la app... (Esc para salir)")
+      (while (not fin)
+        (if (setq p (nb:pendiente-leer))
+          (if (= (car p) "fin-escucha")
+            (progn (nb:borrar (nb:ruta "pendiente.lsp")) (setq fin T))
+            (progn
+              (princ (strcat "\nNextBrick: pedido de la app: " (car p) "."))
+              (nb:pendiente-ejecutar p)
+              (setq n (1+ n))
+              (redraw)
+              (princ "\nNextBrick: escuchando la app... (Esc para salir)"))))
+        (if (not fin)
+          (progn
+            (setq r (vl-catch-all-apply '(lambda () (command "_.DELAY" nb:*escucha-ms*))))
+            (cond
+              ((and (vl-catch-all-error-p r) (nb:cancelado-p (vl-catch-all-error-message r))) (setq fin T))
+              ((and nb:*escucha-max-s* (> (- (getvar "MILLISECS") t0) (* 1000 nb:*escucha-max-s*)))
+               (princ "\nNextBrick: NBESCUCHA llegó a su tiempo máximo.")
+               (setq fin T)))
+            (if (> (abs (- (getvar "MILLISECS") tl)) 1000)
+              (progn (nb:escucha-latido) (setq tl (getvar "MILLISECS")))))))
+      (nb:borrar (nb:ruta "escucha.txt"))
+      (princ (strcat "\nNextBrick: dejé de escuchar a la app (" (itoa n) " pedido(s) atendidos)."))))
+  T)
 
 ;;; ---------------------------------------------------------------------------
 ;;;  Comandos
@@ -773,9 +972,13 @@
   (nb:comando
     '(lambda (/ p)
        (if (setq p (nb:pendiente-leer))
-         (progn (princ (strcat "\nNextBrick: pedido del agente: " (car p) "."))
+         (progn (princ (strcat "\nNextBrick: pedido pendiente (app web o agente): " (car p) "."))
                 (nb:pendiente-ejecutar p))
-         (princ "\nNextBrick: no hay pedidos pendientes del agente.")))))
+         (princ "\nNextBrick: no hay pedidos pendientes de la app web ni de un agente.")))))
+
+(defun c:NBDEMO () (nb:comando 'nb:demo))
+
+(defun c:NBESCUCHA () (nb:comando 'nb:escuchar))
 
 (defun c:NBAYUDA ()
   (foreach l
@@ -789,7 +992,9 @@
       "  NBVIT       otra VIT de la lista (mismo lote)"
       "  NBMEJOR     el motor busca la mejor posición válida y mueve la casa allí"
       "  NBDETALLE   muestra u oculta el detalle: cada chequeo con su fuente (capa NB-DETALLE)"
-      "  NBRUN       ejecuta el pedido pendiente de un agente (MCP)"
+      "  NBRUN       ejecuta el pedido pendiente de la app web o de un agente (MCP)"
+      "  NBESCUCHA   AutoCAD dibuja solo lo que se pide en la app web, hasta Esc"
+      "  NBDEMO      demo guiada: Enter avanza escena por escena; NBDEMO 4 parte en la 4"
       "  NBAYUDA     esta ayuda"
       "Rojo (capa NB-FALLA) = lo que no cumple; el cuadro de rótulos dice el veredicto y qué mirar."
       "Cmd+Z deshace un comando NextBrick entero."

@@ -34,6 +34,8 @@ from puente import Puente
 pytestmark = pytest.mark.skipif(not accore.disponible(), reason="AutoCAD 2027 para Mac no está instalado")
 
 LSP = Path(M.__file__).resolve().with_name("nextbrick.lsp")
+VERSION_LSP = re.search(r'\(setq nb:\*version\* "([^"]+)"\)', LSP.read_text(encoding="utf-8")).group(1)
+CARGADO = f"NextBrick {VERSION_LSP} cargado"
 VIT = "baumax-pequeno-condominio-3p"
 PERFIL_USUARIO = Path.home() / "Library/Application Support/Autodesk/AutoCAD 2027/R26.0/local/HKCU_V1.plist"
 MARCA = re.compile(r"<<<PASO (\S+)>>>")
@@ -204,8 +206,8 @@ def comprobar_dibujo(doc, ev: Evaluacion, lote: str) -> None:
 def sin_errores_lisp(texto: str) -> None:
     # antes de cargar nextbrick.lsp, AutoCAD intenta su propio acad2027.LSP y el perfil aislado (sin
     # carpetas de confianza) lo cancela con «; error: Carga de archivos cancelada»: eso no es nuestro
-    assert "NextBrick 1.0 cargado" in texto, "nextbrick.lsp no se cargó"
-    texto = texto[texto.index("NextBrick 1.0 cargado"):]
+    assert CARGADO in texto, "nextbrick.lsp no se cargó"
+    texto = texto[texto.index(CARGADO):]
     for malo in ("; error", "algo falló", "Backtrace", "función errónea", "no hay definición de función"):
         assert malo not in texto, f"«{malo}» en la salida de AutoCAD"
     assert "\\U+" not in texto, "un escape \\U+XXXX llegó sin convertir a la línea de comandos"
@@ -242,7 +244,7 @@ def demo(tmp_path_factory) -> Sesion:
 
 def test_demo_dibuja_lo_del_motor(demo):
     sin_errores_lisp(demo.salida)
-    assert "NextBrick 1.0 cargado" in demo.salida
+    assert CARGADO in demo.salida
     ev = nativo("el-quisco-01", "general")
     comprobar_dibujo(demo.doc("dibujado"), ev, "el-quisco-01")
     t = demo.pasos["dibujado"]
@@ -475,9 +477,9 @@ def agente(tmp_path_factory) -> Sesion:
 
 def test_agente_nbrun_ejecuta_el_pedido(agente):
     sin_errores_lisp(agente.salida)
-    assert "pedido del agente: dibujar" in agente.pasos["dibujar"]
+    assert "pedido pendiente (app web o agente): dibujar" in agente.pasos["dibujar"]
     comprobar_dibujo(agente.doc("dibujar"), nativo("lo-barnechea-01", "general"), "lo-barnechea-01")
-    assert "pedido del agente: verificar" in agente.pasos["verificar"]
+    assert "pedido pendiente (app web o agente): verificar" in agente.pasos["verificar"]
     assert not (agente.carpeta / "ipc" / "pendiente.lsp").exists()
 
 
