@@ -158,7 +158,7 @@ export default async function tipos(t) {
   await hasta(() => $('aQuien'), 8000, 'Dell para adjudicar');
   boton('Adjudicar').click();
   boton('Sí, adjudicar').click();   // adjudicar pide confirmación
-  await hasta(() => boton('Ahora, ¿cabe en el lote? →'), 8000, 'adjudicada');
+  await hasta(() => boton('Ahora, ¿qué le pide el lote? →'), 8000, 'adjudicada');
   const adj = (await apiDirecta(`/licitaciones/${LE}`)).adjudicacion.oferente;
   const dd = n => String(n).padStart(2, '0'), d = new Date(Date.now() - 9 * 864e5);
   const ci = await apiDirecta(`/licitaciones/${LE}/cierre`, 'POST', { monto_final_clp: 150000000, fecha_termino: `${d.getFullYear()}-${dd(d.getMonth() + 1)}-${dd(d.getDate())}`, atraso_dias: 12, aumentos: [] });

@@ -75,7 +75,7 @@ export default async function integral(t) {
   const inf = [...E().querySelectorAll('a')].find(a => a.textContent.startsWith('Descargar el informe'));
   check(inf && new URL(inf.href).searchParams.get('criterio') === 'integral', 'el informe se descarga con el criterio Integral');
   const nIni = inicios.length;
-  boton('Ahora, ¿cabe en el lote? →').click();
+  boton('Ahora, ¿qué le pide el lote? →').click();
   await hasta(() => inicios.length > nIni, 3000, 'Cady pide /inicio');
   check(new URLSearchParams(inicios.at(-1)).get('preset') === 'integral', `Cady parte con el preset integral (${inicios.at(-1)})`);
   await hasta(() => E().querySelector('.plano'), 10000, 'Cady con el plano');

@@ -92,7 +92,7 @@ export default async function cady(t) {
     }
   }
   async function flujoCady() {
-    check(!!boton('Ahora, ¿cabe en el lote? →'), 'tras adjudicar, un paso claro hacia Cady');
+    check(!!boton('Ahora, ¿qué le pide el lote? →'), 'tras adjudicar, un paso claro hacia Cady');
     let v0, i0;
     if (!MOCK) {
       // /inicio caído (503 dos veces) y /vit 503: error legible; Reintentar vuelve a preguntar por /inicio y cae a lo fijo
@@ -100,7 +100,7 @@ export default async function cady(t) {
       K.cadFalla['/api/cad/inicio'] = [{ status: 503, cuerpo: { estado: 'pendiente', modulo: 'cad' } }, { status: 503, cuerpo: { estado: 'pendiente', modulo: 'cad' } }];
       K.cadFalla['/api/cad/vit'] = [{ status: 503, cuerpo: { estado: 'pendiente', modulo: 'cad' } }];
       const eAntes = errores.length;
-      boton('Ahora, ¿cabe en el lote? →').click();
+      boton('Ahora, ¿qué le pide el lote? →').click();
       await hasta(() => E().querySelector('[role=alert]'), 4000, 'cad pendiente');
       check(h1() === 'Cady no pudo traer los lotes.' && E().querySelector('[role=alert] p').textContent === 'El módulo cad todavía no está disponible en la API.', `cad no disponible: «${E().querySelector('[role=alert] p').textContent}»`);
       check(nInicio() - iC0 === 1, 'al abrir Cady se pide /inicio');
@@ -116,7 +116,7 @@ export default async function cady(t) {
       // al volver a entrar, /inicio responde
       v0 = nVerificar(); i0 = nInicio();
       await aCady();
-    } else { v0 = nVerificar(); i0 = nInicio(); boton('Ahora, ¿cabe en el lote? →').click(); }
+    } else { v0 = nVerificar(); i0 = nInicio(); boton('Ahora, ¿qué le pide el lote? →').click(); }
     const ini = MOCK ? null : await inicioDirecto();
     const lotes = MOCK ? await cadLotes() : await lotesDe(ini);
     const L0 = MOCK ? LOTE0 : ini.lotes.lote_inicial;
@@ -287,7 +287,7 @@ export default async function cady(t) {
         K.cadFalla[`verificar|${LE}`] = [{ status, cuerpo: { detail: detalle } }];
         cambiarLote(LE);
         await hasta(() => E().querySelector('[role=alert]'), 3000, `error ${status}`);
-        check(h1() === `No pude poner ${C.laVivienda(VIT0)} en este lote.` && E().querySelector('[role=alert] p').textContent === `${detalle}.`, `error ${status}: «${E().querySelector('[role=alert] p').textContent}»`);
+        check(h1() === `No pude revisar ${C.laVivienda(VIT0)} en este lote.` && E().querySelector('[role=alert] p').textContent === `${detalle}.`, `error ${status}: «${E().querySelector('[role=alert] p').textContent}»`);
         if (status < 500) { cambiarLote(LA); await hasta(() => h1() === C.titular(rA[k.regimen], VIT0), 3000, 'vuelve'); }
       }
       const antesR = nVerificar(), antesI = nInicio();
@@ -385,7 +385,7 @@ export default async function cady(t) {
         await hasta(() => pC ? h1() === F.frasesDe(pC, hsC).titular : h1().startsWith('Aún no llega ninguna cotización'), 10000, 'creada cargada');
         const iC = nInicio(), vC = nVerificar();
         muelleBtn('cady').click(); await espera(300);
-        check(h1() === 'Espero la adjudicación para poner la vivienda en el lote.' && nInicio() === iC && nVerificar() === vC,
+        check(h1() === 'Espero la adjudicación para revisar la vivienda del proyecto en su lote.' && nInicio() === iC && nVerificar() === vC,
           `creada sin adjudicar: Cady espera la adjudicación sin pedir /inicio ni /verificar («${h1()}»)`);
         check(errores.length === eC, `creada: sin errores en consola (${errores.length - eC})`);
       } finally {

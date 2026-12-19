@@ -186,7 +186,7 @@ export default async function crear(t) {
     check(!$('aQuien') && !E().querySelector('.rk') && !E().querySelector('.crit') && !!boton('＋ Sumar una cotización') && !!boton('Borrar esta licitación'), 'Dell sin oferentes: sin ranking ni adjudicar; sumar y borrar');
     const cad0 = cadPedidos().length;
     muelleBtn('cady').click(); await espera(30);
-    check(h1() === 'Espero la adjudicación para poner la vivienda en el lote.' && cadPedidos().length === cad0, 'Cady espera la adjudicación sin pedir nada');
+    check(h1() === 'Espero la adjudicación para revisar la vivienda del proyecto en su lote.' && cadPedidos().length === cad0, 'Cady espera la adjudicación sin pedir nada');
     muelleBtn('uni').click(); await espera(30);
     check(h1() === PRIMERA, 'Uni en el muelle vuelve a la invitación');
 
