@@ -234,7 +234,9 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "del asunto (`[NB:<id>]`) o de la dirección `cotizaciones+<id>@`. Si reconoce la "
         "licitación y el oferente, procesa los adjuntos como una cotización; si no, el correo "
         "queda en la bandeja. Si la licitación está cerrada o adjudicada no se carga: queda "
-        "como `error` con motivo «Licitación cerrada: ...». Máx. 20 por minuto por IP.",
+        "como `error` con motivo «Licitación cerrada: ...». Después corre una sola vez el "
+        "agente enfocado en ese oferente (`alcance: \"cotizacion:<oferente>\"`, como la "
+        "subida web; su id en `corrida_agente_id`). Máx. 20 por minuto por IP.",
         e401="Secreto de ingesta inválido.", e422="Correo con formato inválido.", e429=E429,
         e503="Ingesta no configurada (falta INGESTA_SECRETO) o no se pudo procesar."),
     "GET /ingesta/bandeja": _r(
@@ -243,7 +245,9 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "descartado) y motivo. Es "
         "pública, así que el `remitente` va enmascarado (`v***@dominio.cl`), el `asunto` "
         "recortado a 80 caracteres y cada adjunto trae solo `{nombre, tipo, estado}`; nunca "
-        "el cuerpo ni el contenido. Para asignar se usa el `id` del correo."),
+        "el cuerpo ni el contenido. Los procesados traen `resumen` "
+        "`{adjuntos_cargados, partidas, hallazgos_nuevos}` (solo conteos; null en los demás). "
+        "Para asignar se usa el `id` del correo."),
     "POST /ingesta/bandeja/{correo_id}/asignar": _r(
         "ingesta", "Asignar un correo a una licitación y oferente",
         "Cuerpo `{licitacion_id, oferente, autor?}`: la persona rutea un correo "
@@ -458,7 +462,9 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
     "POST /sinonimos": _r(
         "sinónimos", "Agregar un sinónimo",
         "Cuerpo `{texto, codigo, autor?}`: desde ahora esa descripción se lleva a ese código. "
-        + AUTOR, e422="El código no está en el catálogo o el texto es inválido."),
+        "Si ese texto ya llevaba a otro código, lo reemplaza y lo dice en `reemplazo` "
+        "(`{antes}`; null si era nuevo). Máx. 10 por minuto por IP. "
+        + AUTOR, e422="El código no está en el catálogo o el texto es inválido.", e429=E429),
     "DELETE /sinonimos/{sinonimo_id}": _r(
         "sinónimos", "Borrar un sinónimo aprendido",
         AUTOR, e404="No existe o es de catálogo."),

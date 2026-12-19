@@ -163,6 +163,23 @@ def test_base_solo_cambia_el_nombre_visible(cliente: TestClient) -> None:
     assert cliente.delete(f"{BASE}/catalogo/NB-ALC-PVC-110").status_code == 403
 
 
+def test_volver_al_nombre_original_quita_la_marca_de_corregido(cliente: TestClient) -> None:
+    url = f"{BASE}/catalogo/NB-ALC-PVC-110"
+    original = cliente.get(url).json()
+    assert original["autor"] is None
+    corregida = cliente.patch(url, json={"nombre": "Tubo PVC 110 alcantarillado",
+                                         "autor": "Felipe"}).json()
+    assert corregida["autor"] == "Felipe"
+    r = cliente.patch(url, json={"nombre": f"  {original['nombre']} ", "autor": "Felipe"})
+    assert r.status_code == 200, r.text
+    assert r.json()["nombre"] == original["nombre"] and r.json()["autor"] is None
+    assert r.json()["origen"] == "base"
+    assert cliente.get(url).json() == original
+    eventos = [e for e in cliente.get(f"{BASE}/auditoria").json()
+               if e["accion"] == "actualizar_partida"]
+    assert eventos[-1]["despues"]["nombre"] == original["nombre"]
+
+
 def test_agregada_cambia_nombre_y_unidad(cliente: TestClient) -> None:
     codigo = _agregar(cliente)["codigo"]
     r = cliente.patch(f"{BASE}/catalogo/{codigo}", json={"nombre": "Porcelanato 60x60",

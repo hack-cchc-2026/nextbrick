@@ -145,6 +145,25 @@ def test_linea_del_itemizado_sin_sugerencia_se_resuelve_con_codigo(cliente: Test
     assert confirmada["codigo"] == codigo and confirmada["estado"] == "confirmada"
 
 
+def test_confirmar_la_dudosa_del_itemizado_suma_a_partidas(cliente: TestClient) -> None:
+    lic = _crear(cliente)
+    url = f"{BASE}/licitaciones/{lic}"
+
+    def fila() -> dict:
+        return next(f for f in cliente.get(f"{BASE}/licitaciones").json() if f["id"] == lic)
+
+    antes, antes_fila = cliente.get(url).json()["partidas"], fila()
+    assert antes_fila["partidas"] == antes and antes_fila["partidas_dudosas"] == 1
+    h = next(h for h in _hallazgos(cliente, lic)
+             if h["oferente"] == licitaciones_creadas.OFERENTE_ITEMIZADO)
+    assert _decidir(cliente, h["id"]).status_code == 200  # sin código no entra: no cuenta
+    assert cliente.get(url).json()["partidas"] == antes
+
+    assert _decidir(cliente, h["id"], codigo="NB-ALC-PVC-110").status_code == 200
+    assert cliente.get(url).json()["partidas"] == antes + 1
+    assert fila()["partidas"] == antes + 1 and fila()["partidas_dudosas"] == 0
+
+
 # --- 2. adjudicar por nombre corto ---------------------------------------------------------
 
 

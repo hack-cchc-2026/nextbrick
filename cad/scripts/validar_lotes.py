@@ -95,6 +95,7 @@ SERVICIOS = {
     "el-quisco": "IPT/PRC_Valparaíso/MapServer/56",
     "puerto-varas": "IPT/PRC_Los_Lagos/MapServer/13",
     "nueva-imperial": "IPT/PRC_Araucania/MapServer/16",
+    "quilpue": "IPT/PRC_Valparaíso/MapServer/28",  # solo nombre de zona; las cifras salen de la ordenanza
 }
 
 

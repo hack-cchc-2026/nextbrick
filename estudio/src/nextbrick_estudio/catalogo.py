@@ -297,6 +297,12 @@ def _ajuste_agregada(servicio: Servicio, previa: PartidaAdministrada, nombre: st
         "unidad": nueva_unidad})
 
 
+def _vuelve_al_original(servicio: Servicio, nueva: PartidaAdministrada) -> bool:
+    """Una partida base cuyo nombre corregido quedó igual al del catálogo base."""
+    base = servicio.recursos_base_catalogo.get(nueva.codigo)
+    return nueva.origen == "base" and base is not None and nueva.nombre == base.nombre
+
+
 def actualizar(servicio: Servicio, codigo: str, nombre: str | None, unidad: str | None,
                autor: str) -> Json:
     codigo = codigo.strip().upper()
@@ -310,7 +316,11 @@ def actualizar(servicio: Servicio, codigo: str, nombre: str | None, unidad: str 
     else:
         nueva = _ajuste_agregada(servicio, _cambios(servicio)[codigo], nombre, unidad)
     nueva = nueva.model_copy(update={"autor": autor, "actualizado_en": ahora_iso()})
-    servicio.catalogo.guardar([nueva])
+    if _vuelve_al_original(servicio, nueva):  # deshacer: sin marca de «corregido por…»
+        if codigo in _cambios(servicio):
+            servicio.catalogo.borrar(codigo)
+    else:
+        servicio.catalogo.guardar([nueva])
     _evento(servicio, "actualizar_partida", codigo, _vista(vigente), _vista(nueva), autor)
     return partida(servicio, codigo)
 

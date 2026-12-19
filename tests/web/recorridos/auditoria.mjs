@@ -28,7 +28,7 @@ export default async function auditoria(t) {
   boton('Adjudicar').click();
   boton('Sí, adjudicar').click();   // adjudicar pide confirmación
   await hasta(() => E().querySelector('.resp'), 4000, 'adjudicación');
-  check(E().querySelector('.resp').textContent.startsWith('Adjudicado a Aqua Montaje, a tu nombre.'), 'adjudica a nombre de quien decide');
+  check(E().querySelector('.resp').textContent.startsWith(`Adjudicado a Aqua Montaje, a nombre de ${t.w.localStorage.getItem('nextbrick.autor')}.`), 'adjudica a nombre de quien decide');
   await flujoRegistro();
   await espera(1100);
   $('rep').click();
@@ -67,7 +67,7 @@ export default async function auditoria(t) {
     check(MOCK ? !corte : !!corte, `${MOCK ? 'mock: sin reinicio previo' : 'la API trae el reinicio del inicio de la prueba'}`);
     if (corte) {
       const fu = E().querySelector('#regLista .fu')?.textContent || '';
-      check(fu.startsWith('Lo último: se repitió la llegada') && fu.includes('sin nombre') && fu.includes('Lo de antes sigue guardado'), `corte del reinicio: «${fu.slice(0, 120)}»`);
+      check(fu.startsWith('Lo último: se repitió la llegada') && fu.includes('alguien que no dejó su nombre') && fu.includes('Lo de antes sigue guardado'), `corte del reinicio: «${fu.slice(0, 120)}»`);
       boton('verlo también').click();
       const todo = await esperadoRegistro(true);
       check(JSON.stringify(regLineas()) === JSON.stringify(todo.lineas), `«verlo también» muestra todo lo guardado (${todo.lineas.length} líneas)`);

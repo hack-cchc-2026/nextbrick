@@ -161,7 +161,9 @@ def test_decidir_hallazgo_suma_el_oferente_sin_cambiar_lo_demas(cliente: TestCli
     cliente.post(f"{BASE}/hallazgos/{h['id']}/decision", json={"decision": "confirmar"})
     [e] = [e for e in _auditoria(cliente) if e["accion"] == "decidir_hallazgo"]
     assert e["objetivo"] == h["id"] and e["antes"] == {"estado": "pendiente"}
-    assert e["despues"] == {"estado": "confirmada", "oferente": h["oferente"]}
+    dudosa = {"codigo": h["codigo"], "codigo_sugerido": h["codigo_sugerido"]} \
+        if h["tipo"] == "codigo_dudoso" else {}  # aditivo: el código que sugirió Uni
+    assert e["despues"] == {"estado": "confirmada", "oferente": h["oferente"], **dudosa}
 
 
 # --- 7. Respuesta del oferente que le cambia el id al hallazgo ---------------------------------

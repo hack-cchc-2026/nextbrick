@@ -481,9 +481,9 @@ async function escenaDell(pantalla, nueva, vuelta = null) {
       <span class="pt">${esc(o.puntaje)}</span></div>`).join('')}</div>
     <div class="pesos">Pesos: ${esc(pesosTxt(r.pesos))}. Monto mostrado: ajustado por cantidad; tachado, el ofertado.</div>${cond.desdeDell()}${cuadroHTML(api.cuadro(ID, S.preset), S.preset)}${reg.enlace()}
     ${S.adj
-      ? `<div class="resp">Adjudicado a ${esc(S.adj)}, a tu nombre. ${esc(integrante('billi').nombre)} guarda los precios en UF de hoy y ${esc(integrante('archi').nombre)} registrará aumentos y atrasos al cierre.</div>${informeHTML(api.informe(ID, S.preset))}
+      ? `<div class="resp">Adjudicado a ${esc(S.adj)}${api.autor() ? `, a nombre de ${esc(api.autor())}` : ''}. ${esc(integrante('billi').nombre)} guarda los precios en UF de hoy y ${esc(integrante('archi').nombre)} registrará aumentos y atrasos al cierre.</div>${informeHTML(api.informe(ID, S.preset))}
          <div class="acc"><button class="si" data-accion="cady">Ahora, ¿cabe en el lote? →</button><button class="saltar" data-accion="cierre">Cerrar el contrato</button></div>`
-      : `${ron.lugar(ron.enDell(S.rondas, nombres(), hoy()))}${avisoPendHTML()}<div class="acc">${selector({ id: 'aQuien', etiqueta: 'Oferente a adjudicar', oculta: true, accion: 'oferente',
+      : `${ron.lugar(ron.enDell(S.rondas, nombres(), hoy()))}${avisoPendHTML()}${api.autor() ? '' : `<div class="fu" id="aNombre">Todavía no sé tu nombre: <button type="button" data-accion="nombre">déjamelo</button> y la adjudicación queda a tu nombre. Si no, la anoto igual.</div>`}<div class="acc">${selector({ id: 'aQuien', etiqueta: 'Oferente a adjudicar', oculta: true, accion: 'oferente',
           opciones: os.map(o => ({ valor: o.oferente, texto: o.oferente })) })}<button class="si" data-accion="adjudicar">Adjudicar</button></div><div id="confAdj"></div>
          <div class="pesos">Adjudicas tú. La cuadrilla no adjudica ni le escribe a ningún oferente.</div>`}${borrarSlot()}
   </div>`;
@@ -733,6 +733,12 @@ function pintarRegistro() {
   $('regT').textContent = reg.titulo(S.registro, ctxRegistro());
   $('regLista').innerHTML = reg.lista(S.registro, ctxRegistro());
   fijar();
+  /* Con el nombre enfocado, basta que el campo se vea: si cabe sin bajar, la escena vuelve arriba y el título no queda cortado. */
+  const q = $('rQuien');
+  if (q && document.activeElement === q && E.clientHeight) {
+    const abajo = q.getBoundingClientRect().bottom - E.getBoundingClientRect().top + E.scrollTop;
+    E.scrollTop = Math.min(E.scrollTop, Math.max(0, abajo + 24 - E.clientHeight));
+  }
 }
 
 function guardarAutor() {
@@ -795,7 +801,7 @@ async function olvidar(sid) {
 
 /* ---------- lo que hice solo (Dell): la revisión que hizo la cuadrilla sin que nadie se lo pidiera ---------- */
 
-const ctxBitacora = () => ({ ultima: S.corrida, yo: api.autor(), retrato: retratoHTML, cotizaciones: S.lic?.n_cotizaciones });
+const ctxBitacora = () => ({ ultima: S.corrida, yo: api.autor(), retrato: retratoHTML, cotizaciones: S.lic?.n_cotizaciones, adj: S.adj || null });
 
 /* Desde el panel de Dell (la última), una novedad de revisión (la suya) o el resultado de una subida (la que acaba de
    correr). Desde una novedad o una subida, «Seguir →» lleva a donde iba la persona (el destino de las novedades o el
@@ -2875,6 +2881,10 @@ async function decidir(h, d) {
   clearTimeout(S.temp);
   S.temp = setTimeout(() => avanzar(h.id), aprendio ? AVANCE_APRENDI_MS : AVANCE_MS);
   try { ir(h.id); } catch (e) { console.warn('Guardé tu decisión, pero no pude mostrarla; sigo al siguiente igual.', e); }
+  /* En pantallas bajas la respuesta queda bajo el muelle y se va antes de verla: se baja lo justo para que se lea. */
+  const resp = E.querySelector('.resp'), fin = aprendio ? resp?.nextElementSibling || resp : resp;
+  const sobra = fin ? fin.getBoundingClientRect().bottom - (E.getBoundingClientRect().bottom - 72) : 0;
+  if (sobra > 0 && E.clientHeight) E.scrollBy?.({ top: sobra, behavior: 'smooth' });   // sin diseño (pruebas), nada
   sinDetener('La reacción del personaje 3D', () => vivos.get('lado:' + integranteDe(h)?.id)?.reaccionar(d === 'confirmar' ? 'si' : 'no'));
 }
 
@@ -3029,7 +3039,7 @@ function avisoPendHTML() {
 function confAdjHTML() {
   if (!S.confAdj) return '';
   const n = pendientes().length;
-  return `<div class="conf-adj" role="group" aria-labelledby="confAdjT"><p id="confAdjT"><b>¿Adjudicar a ${esc(S.confAdj)}?</b> Queda registrado a tu nombre${api.autor() ? ` (${esc(api.autor())})` : ''}${n ? ` con ${n === 1 ? '1 decisión pendiente' : `${n} decisiones pendientes`}` : ''}.</p>
+  return `<div class="conf-adj" role="group" aria-labelledby="confAdjT"><p id="confAdjT"><b>¿Adjudicar a ${esc(S.confAdj)}?</b> Queda registrada${api.autor() ? ` a nombre de ${esc(api.autor())}` : ''}${n ? ` con ${n === 1 ? '1 decisión pendiente' : `${n} decisiones pendientes`}` : ''}.</p>
     <div class="acc"><button class="si" data-accion="adjudicar-si">Sí, adjudicar</button><button data-accion="adjudicar-no">Cancelar</button></div></div>`;
 }
 function pintarConfAdj() {
@@ -3077,9 +3087,12 @@ E.addEventListener('click', e => {
   const h = porId(S.vista);
   switch (b.dataset.accion) {
     case 'como': {
-      const como = $('como');
+      const como = $('como'), y0 = b.getBoundingClientRect().top;
       como.hidden = !como.hidden;
       b.setAttribute('aria-expanded', String(!como.hidden));
+      /* Abierto, el lado deja de ir pegado y corre con la escena: si estaba más abajo, el panel
+         quedaba fuera de la vista. Se deja el botón donde estaba, bajo el dedo. */
+      E.scrollTop += b.getBoundingClientRect().top - y0;
       if (!como.hidden && $('aprendi')) cargarSinonimos();
       break;
     }
@@ -3117,6 +3130,7 @@ E.addEventListener('click', e => {
     case 'borrar-no': S.borrar = null; pintarBorrar('borrar'); break;
     case 'borrar-si': borrarLicitacion(); break;
     case 'registro': abrirRegistro(); break;
+    case 'nombre': abrirRegistro('rQuien'); break;   // desde Dell, antes de adjudicar sin nombre
     case 'registro-todo': S.registro.todo = true; pintarRegistro(); break;
     case 'salir-registro': ir(S.registro?.volver ?? siguiente(null)); if (S.vista !== 'dell' && S.vista !== 'cady') enfocarTitulo(); break;
     case 'aprendi-reintentar': cargarSinonimos(); break;

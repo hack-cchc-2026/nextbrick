@@ -75,8 +75,9 @@ body.espera3d .mono>svg,body.espera3d .muelle svg{visibility:hidden}
 
 /* evidencia */
 .ev{margin-top:18px;max-width:560px;font-size:14.5px;font-variant-numeric:tabular-nums}
-.ev-f{display:grid;grid-template-columns:132px 1fr auto;gap:12px;align-items:center;padding:3px 0}
-.ev-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev-f{display:grid;grid-template-columns:180px 1fr auto;gap:12px;align-items:center;padding:3px 0}
+/* el nombre entero: si no cabe, en dos líneas (la columna no cambia, las barras siguen alineadas) */
+.ev-n{overflow-wrap:anywhere;line-height:1.25}
 .ev-b i{display:block;height:12px;border-radius:999px;background:rgba(16,16,20,.22)}
 .ev-f.out{font-weight:600}
 .ev-f.out .ev-b i{background:var(--c)}

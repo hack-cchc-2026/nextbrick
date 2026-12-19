@@ -138,7 +138,7 @@ def origen(lote: Any) -> str:
     """De dónde sale el lote, sin llamar real a uno de ejemplo."""
     o = origen_lote(lote)
     return {"ficticio": "lote de ejemplo, ficticio", "real_osm": "sitio mapeado en OpenStreetMap"}.get(
-        o["tipo"], "lote real")
+        o["tipo"], "sitio de un conjunto completo, no un lote individual")
 
 
 def es_esquina(lote: Any) -> bool:

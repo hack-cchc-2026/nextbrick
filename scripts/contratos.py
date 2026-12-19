@@ -178,7 +178,8 @@ def capturar() -> dict[str, Any]:
     guardar("GET /licitaciones/{licitacion_id}/contexto-cad",
             lambda: c.get(f"{PREFIJO}{lic}/contexto-cad"))
     _capturar_memoria(c, guardar)
-    _capturar_ingesta(c, guardar)
+    # la demo ya está adjudicada (no recibe cotizaciones): el correo se asigna a la creada
+    _capturar_ingesta(c, guardar, creada["id"] if creada else LICITACION)
     guardar("GET /licitaciones/{licitacion_id}/auditoria",
             lambda: c.get(f"{PREFIJO}{lic}/auditoria"))
     guardar("GET /auditoria", lambda: c.get(f"{PREFIJO}/auditoria"))
@@ -228,7 +229,7 @@ def _capturar_memoria(c, guardar) -> None:
                     lambda: c.delete(f"{PREFIJO}/sinonimos/{nuevo['id']}"))
 
 
-def _capturar_ingesta(c, guardar) -> None:
+def _capturar_ingesta(c, guardar, destino: str) -> None:
     adjunto = base64.b64encode((EJEMPLOS_DIR / "cotizacion-ejemplo.csv").read_bytes()).decode()
     correo = {"de": "ventas@desconocido.cl", "para": "cotizaciones@nextbrick.cl",
               "asunto": "Cotización", "adjuntos": [
@@ -240,7 +241,7 @@ def _capturar_ingesta(c, guardar) -> None:
     if recibido and recibido.get("id"):
         guardar("POST /ingesta/bandeja/{correo_id}/asignar", lambda: c.post(
             f"{PREFIJO}/ingesta/bandeja/{recibido['id']}/asignar",
-            json={"licitacion_id": LICITACION, "oferente": "Montajes Quebrada Verde"}))
+            json={"licitacion_id": destino, "oferente": "Montajes Quebrada Verde"}))
 
 
 # --- documento -------------------------------------------------------------------------------

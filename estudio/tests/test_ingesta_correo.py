@@ -178,7 +178,8 @@ def test_post_cotizaciones_sigue_igual(cliente: TestClient) -> None:
     assert r.status_code == 200
     assert set(r.json()) == {"oferente", "partidas_leidas", "reemplazada", "avisos_lectura",
                              "hallazgos_nuevos", "corrida_agente",
-                             "version", "version_anterior", "ronda"}  # claves nuevas (versiones)
+                             "version", "version_anterior", "ronda",
+                           "rut_valido", "aviso_rut"}  # claves nuevas (versiones)
     assert r.json()["corrida_agente"]["corrida_id"]
 
 
@@ -305,3 +306,115 @@ def test_la_corrida_de_un_correo_lleva_canal_correo(cliente: TestClient) -> None
     ok = cliente.post(WEBHOOK, json=_correo(), headers=CABECERA).json()
     corrida = cliente.get(f"{BASE}/licitaciones/{LICITACION}/corridas/{ok['corrida_agente_id']}")
     assert corrida.status_code == 200 and corrida.json()["canal"] == "correo"
+
+
+class _MotorFalso:
+    """Motor falso (el modelo es un borde externo): pide una herramienta inocua, nunca cierra."""
+
+    proveedor, modelo = "openai", "falso"
+
+    def __init__(self, system: str, pedido: str, specs: tuple[dict, ...]) -> None:
+        self.system, self.pedido, self.turnos = system, pedido, 0
+
+    def turno(self, resultados: list, timeout: float):
+        from nextbrick_estudio.agente_modelo import Llamada, Turno
+        self.turnos += 1
+        return Turno("", (Llamada("k", "precio_historico",
+                                  {"motivo": "m", "codigo": "NB-RSE-ACE-100", "region": "05"}),))
+
+
+def test_el_correo_corre_el_agente_enfocado_en_su_oferente(
+        uf: ValorUF, monkeypatch: pytest.MonkeyPatch) -> None:
+    from nextbrick_estudio import agente_foco
+    monkeypatch.setenv("INGESTA_SECRETO", SECRETO)
+    motores: list[_MotorFalso] = []
+
+    def fabrica(system: str, pedido: str, specs: tuple[dict, ...]) -> _MotorFalso:
+        motores.append(_MotorFalso(system, pedido, specs))
+        return motores[-1]
+
+    servicio = crear_servicio_demo(uf=uf)
+    bandeja = BandejaMemoria()
+    app = FastAPI()
+    app.include_router(crear_router(lambda: servicio, redactor=lambda: None,
+                                    interprete=lambda: None, bandeja_correo=lambda: bandeja,
+                                    fabrica_motor=fabrica,
+                                    limite_ingesta=LimitePorIP(maximo=100)), prefix=BASE)
+    cliente = TestClient(app)
+    ok = cliente.post(WEBHOOK, json=_correo(), headers=CABECERA).json()
+    assert ok["estado"] == "procesado"
+    (motor,) = motores  # una sola corrida por correo, enfocada
+    assert motor.system == agente_foco.SYSTEM_FOCO and OFERENTE in motor.pedido
+    assert motor.turnos == agente_foco.MAX_ITERACIONES_FOCO  # tope corto, no el de la completa
+    corrida = cliente.get(
+        f"{BASE}/licitaciones/{LICITACION}/corridas/{ok['corrida_agente_id']}").json()
+    assert corrida["alcance"] == f"cotizacion:{OFERENTE}" and corrida["canal"] == "correo"
+
+
+def test_sin_modelo_el_correo_corre_el_guion_enfocado(cliente: TestClient) -> None:
+    ok = cliente.post(WEBHOOK, json=_correo(), headers=CABECERA).json()
+    corrida = cliente.get(
+        f"{BASE}/licitaciones/{LICITACION}/corridas/{ok['corrida_agente_id']}").json()
+    assert corrida["alcance"] == f"cotizacion:{OFERENTE}" and corrida["llamadas_modelo"] == 0
+
+
+def test_bandeja_resume_lo_que_dejo_un_correo_procesado(cliente: TestClient) -> None:
+    procesado = cliente.post(WEBHOOK, headers=CABECERA, json=_correo()).json()
+    sin = cliente.post(WEBHOOK, headers=CABECERA,
+                       json=_correo(asunto="Cotización alcantarillado")).json()
+    [adjunto] = procesado["adjuntos"]
+    esperado = {"adjuntos_cargados": 1, "partidas": adjunto["partidas_leidas"],
+                "hallazgos_nuevos": adjunto["hallazgos_nuevos"]}
+    assert esperado["partidas"] == 15 and esperado["hallazgos_nuevos"] > 0
+    assert procesado["resumen"] == esperado and sin["resumen"] is None
+    por_id = {c["id"]: c for c in cliente.get(BANDEJA).json()}
+    assert por_id[procesado["id"]]["resumen"] == esperado
+    assert por_id[sin["id"]]["resumen"] is None
+    assert set(por_id[procesado["id"]]["resumen"]) == {"adjuntos_cargados", "partidas",
+                                                       "hallazgos_nuevos"}
+    asignado = cliente.post(f"{BANDEJA}/{sin['id']}/asignar",
+                            json={"licitacion_id": LICITACION, "oferente": OFERENTE}).json()
+    assert asignado["resumen"]["adjuntos_cargados"] == 1
+
+
+def test_oferente_invitado_luego_adjunto_luego_dominio_legible() -> None:
+    invitados_ = [("Tubos del Sur Ltda.", "contacto@tubosdelsur.cl")]
+    # 1) invitado, por correo o dominio, aunque el adjunto diga otra cosa
+    assert oferente_de("ventas@tubosdelsur.cl", [], invitados_,
+                       del_adjunto="Otro Nombre SpA") == "Tubos del Sur Ltda."
+    # 2) sin invitado: el proveedor del adjunto (y si es un conocido, el nombre conocido)
+    assert oferente_de("Juan Pérez <jp@tubosdelsur.cl>", [], (),
+                       del_adjunto="TUBOS DEL SUR SpA") == "TUBOS DEL SUR SpA"
+    assert oferente_de("jp@otrodominio.cl", ["Hidro Norte"], (),
+                       del_adjunto="Hidro Norte SpA") == "Hidro Norte"
+    # 3) último recurso: el dominio escrito como nombre
+    assert oferente_de("ventas@tubosdelsur.cl", []) == "Tubos del Sur"
+    assert oferente_de("ventas@aguas-claras.cl", []) == "Aguas Claras"
+    assert oferente_de("ventas@xyzqw.cl", []) == "Xyzqw"
+
+
+def test_proveedor_se_lee_de_la_cabecera_del_adjunto() -> None:
+    from nextbrick_estudio.oferente_adjunto import proveedor_del_adjunto
+    demo = Path(__file__).resolve().parents[1] / "demo" / "mirador-sanitarias" / "cotizaciones"
+    assert proveedor_del_adjunto("HN-2291.csv", (demo / "HN-2291.csv").read_bytes()) \
+        == "Hidro Norte SpA"
+    assert proveedor_del_adjunto("COT-RDP-0412.xlsx",
+                                 (demo / "COT-RDP-0412.xlsx").read_bytes()) \
+        == "REDES DEL PACÍFICO LTDA."
+    etiqueta = "Proveedor:;Tubos del Sur;;;\nDescripcion;Unid;Cantidad;P.U.;Total\nX;m;1;2;2\n"
+    assert proveedor_del_adjunto("c.csv", etiqueta.encode()) == "Tubos del Sur"
+    assert proveedor_del_adjunto("c.csv", EJEMPLO.read_bytes()) is None  # no hay razón social
+    assert proveedor_del_adjunto("c.pdf", b"%PDF-1.4") is None
+    assert proveedor_del_adjunto("c.xlsx", b"no es un excel") is None
+
+
+def test_correo_sin_invitado_usa_el_proveedor_del_adjunto(cliente: TestClient) -> None:
+    contenido = ("Proveedor: Tubos del Sur SpA;;;;\n"
+                 + EJEMPLO.read_text(encoding="utf-8").split("\n", 1)[1]).encode()
+    adjuntos = [{"nombre": "cot.csv", "tipo": "text/csv",
+                 "contenido_base64": base64.b64encode(contenido).decode()}]
+    r = cliente.post(WEBHOOK, headers=CABECERA, json=_correo(
+        adjuntos=adjuntos, de="Juan Pérez <jperez@tubosdelsur.cl>"))
+    assert r.status_code == 200, r.text
+    assert r.json()["estado"] == "procesado"
+    assert r.json()["oferente"] == "Tubos del Sur SpA"

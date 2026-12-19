@@ -89,6 +89,14 @@ def _con_codigo_confirmado(alertas: Sequence[Alerta],
                  if a.id in codigos and a.codigo != codigos[a.id] else a for a in alertas)
 
 
+def _sugerido(h: respuestas.Json, sugeridos: Mapping[str, str | None]) -> respuestas.Json:
+    """En las partidas dudosas: `codigo_sugerido`, el que propuso Uni (aunque se confirme
+    con otro, `codigo` dice con cuál quedó)."""
+    if h["tipo"] != TipoAlerta.CODIGO_DUDOSO.value:
+        return {}
+    return {"codigo_sugerido": sugeridos.get(h["id"], h.get("codigo"))}
+
+
 def _aprendido(h: respuestas.Json, aprendidos: Mapping[str, str]) -> respuestas.Json:
     """En las partidas dudosas: el sinónimo ya aprendido para su texto (o None)."""
     if h["tipo"] != TipoAlerta.CODIGO_DUDOSO.value:
@@ -376,6 +384,17 @@ class Servicio:
         self._creadas = {**self._creadas, licitacion_id: (huella, r)}
         return r
 
+    def _itemizado_vigente(self, licitacion_id: str, datos: Mapping) -> tuple:
+        """El itemizado con las líneas dudosas confirmadas ya comparables (para contarlas)."""
+        confirmadas = self._itemizado_confirmado(licitacion_id, datos)
+        codigos = self._codigos_confirmados(licitacion_id, creadas.alertas_itemizado(datos))
+        return creadas.itemizado_vigente(datos, confirmadas, codigos)
+
+    def _resumen_creada(self, datos: Mapping, n_cotizaciones: int = 0) -> respuestas.Json:
+        """Fila de una creada: `partidas` cuenta también las dudosas confirmadas."""
+        return creadas.resumen(datos, self.recursos_demo, n_cotizaciones,
+                               self._itemizado_vigente(datos["licitacion"]["id"], datos))
+
     def _itemizado_confirmado(self, licitacion_id: str, datos: Mapping) -> frozenset[str]:
         """Ids de los hallazgos del itemizado que una persona confirmó (entran a comparar)."""
         ids = {a.id for a in creadas.alertas_itemizado(datos)}
@@ -462,8 +481,7 @@ class Servicio:
         except Exception:
             logger.warning("No se pudieron listar las licitaciones creadas", exc_info=True)
             guardadas = []
-        return demo + [{**creadas.resumen(d, self.recursos_demo,
-                                          len(self._subidas(d["licitacion"]["id"]))),
+        return demo + [{**self._resumen_creada(d, len(self._subidas(d["licitacion"]["id"]))),
                         "adjudicada": self._adjudicada(d["licitacion"]["id"])}
                        for d in guardadas]
 
@@ -525,7 +543,7 @@ class Servicio:
     def _demo_y_partidas(self, licitacion_id: str, r: Resultado) -> respuestas.Json:
         """`demo` y `partidas` con los mismos valores que la fila de `GET /licitaciones`."""
         datos = None if licitacion_id in self._resultados else self._datos_creada(licitacion_id)
-        fila = (creadas.resumen(datos, self._recursos) if datos is not None
+        fila = (self._resumen_creada(datos) if datos is not None
                 else creadas.resumen_demo(r))
         return {"demo": fila["demo"], "partidas": fila["partidas"]}
 
@@ -544,11 +562,21 @@ class Servicio:
             respuestas.hallazgo_alerta(a, r, decisiones.get(a.id, "pendiente"))
             for a in condiciones_hallazgos.alertas_condiciones(
                 r, self._recursos.config.condiciones)]
-        aprendidos = self._repo.sinonimos_aprendidos() if any(
-            a.tipo == TipoAlerta.CODIGO_DUDOSO for a in alertas) else {}
-        return [{**h, **_aprendido(h, aprendidos),
+        hay_dudosas = any(a.tipo == TipoAlerta.CODIGO_DUDOSO for a in alertas)
+        aprendidos = self._repo.sinonimos_aprendidos() if hay_dudosas else {}
+        sugeridos = self._codigos_sugeridos(licitacion_id) if hay_dudosas else {}
+        return [{**h, **_aprendido(h, aprendidos), **_sugerido(h, sugeridos),
                  "referencia_publica": precios_publicos.referencia(h.get("codigo"))}
                 for h in de_alertas + de_fichas + de_condiciones]  # respaldo: no toca el ranking
+
+    def _codigos_sugeridos(self, licitacion_id: str) -> dict[str, str | None]:
+        """Id de línea dudosa -> el código que sugirió Uni (el de la lectura, antes de que una
+        persona lo confirmara con otro)."""
+        crudas = list(self._con_cargado(licitacion_id)[1].alertas)
+        if licitacion_id not in self._resultados:
+            datos = self._datos_creada(licitacion_id)
+            crudas += list(creadas.alertas_itemizado(datos)) if datos is not None else []
+        return {a.id: a.codigo for a in crudas if a.tipo == TipoAlerta.CODIGO_DUDOSO}
 
     def condiciones(self, licitacion_id: str) -> respuestas.Json:
         """Cuadro comparativo de condiciones comerciales por oferente (solo lectura)."""

@@ -217,6 +217,18 @@
           "url": "https://www.calificacionenergetica.cl/media/TABLA-ZT_REGIONES_PROVINCIAS-Y-COMUNAS.pdf"
         },
         "observaciones": "Coincide con la Res. Ex. 1802/2025 Anexo 1: p.3 'A Antofagasta ≥ 70°' (verificado en render) y 'B Antofagasta < 70° < 3.000'; p.9 'H Antofagasta ≥ 3.000'. También DITEC 2023 p.1, ORD 1163 p.12 y ECSV 2016 p.82 (A/B/H). MINVU DITEC (Actualizacion-RT_DITEC p.8 y p.14) nombra a 'Antofagasta' como localidad representativa de la zona A, lo que respalda A para la ciudad costera. Para un lote hay que verificar longitud y altitud. Zona 1–7 anterior no verificada."
+      },
+      "Quilpué": {
+        "region_codigo": "05",
+        "zona": "D",
+        "posibles_zonas": null,
+        "regla": null,
+        "anterior_zona_1_a_7": null,
+        "fuente": {
+          "texto": "MINVU/CEV 'Tabla Zona Térmica, Regiones, Provincias y Comunas', p.1: 'De Valparaíso | Marga Marga | Quilpué | D | -'",
+          "url": "https://www.calificacionenergetica.cl/media/TABLA-ZT_REGIONES_PROVINCIAS-Y-COMUNAS.pdf"
+        },
+        "observaciones": "Leído el 19-12-2026 (texto del PDF). No se cotejó con la Res. Ex. 1802/2025 ni con DITEC 2023. Zona 1–7 anterior no verificada."
       }
     }
   },
