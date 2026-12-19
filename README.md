@@ -59,7 +59,8 @@ El agente decide solo qué revisar: usa herramientas (leer, comparar, consultar 
 | Detalles del camino de la demo: nombres en Compi, frases de Cady, «alguien que no dejó su nombre», bitácora vacía tras adjudicar | En producción | #146 |
 | Cady deja elegir la vivienda tipo junto al lote: al cambiarla se recalculan veredicto, normas, plano, 3D, DXF y AutoCAD; se ve el edificio de 5 pisos cabiendo en Quilpué | En producción | #148 |
 | Entrada a la demo: llegada de la cuadrilla, portada «Tus obras» con la ficha de cada obra (`?obra=`), Armando (guía de primera visita), «Adjudicar» con aviso de pendientes y confirmación, lectura dudosa visible y menú «⋯» en teléfono | En producción | #140, #142 |
-| En curso: probar AutoCAD con AutoCAD real (Vicente); segunda pasada de textos y los tres puntos del repaso de Felipe (Nico) | En curso | — |
+| Segunda pasada de textos: fechas «22 de diciembre a las 18:00» en hora de Chile, fuentes de Billi y Archi, porcentajes con coma; en `cad/`, la rasante dice la región con su nombre | En producción (textos de `cad/` en `main`) | #150, `ac1a61d` |
+| En curso: probar AutoCAD con AutoCAD real (Vicente); los tres puntos del repaso de Felipe y un kit de prueba con 4 licitaciones ficticias en `estudio/ejemplos/kit/` (Nico); Armando en versión demo, guion corto (Felipe, `felipe/web-armando-demo`) | En curso | — |
 | UF real desde mindicador.cl, con respaldo rotulado si falla | En producción; además UF por fecha para convertir el histórico (`GET /uf?fecha=`) | #27, #30, #33, #70 |
 | Agente con herramientas: recorre la licitación solo, pregunta lo dudoso, redacta consultas y recomienda sin adjudicar; deja bitácora (`GET /api/estudio/licitaciones/{id}/agente`) | En producción; se muestra en el front | #17, #22, #24 |
 | Precios públicos MINVU/SERVIU como respaldo (sanitarias y eléctricas DS27) | En producción; no entran al cálculo | #7, #37 |

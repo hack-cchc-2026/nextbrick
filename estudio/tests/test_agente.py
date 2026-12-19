@@ -144,6 +144,22 @@ def test_modo_guion_sin_proveedor(servicio: Servicio) -> None:
         c["pasos"][3]["resultado_resumido"]  # determinista
 
 
+def test_billi_dice_el_mismo_precio_en_pesos_en_la_bitacora_y_en_su_escena(
+        servicio: Servicio) -> None:
+    """Repaso de Felipe: la escena decía «$52.014 el metro» y la bitácora «1,251 UF/m»."""
+    c = agente.correr(servicio, LICITACION)
+    paso = next(p for p in c["pasos"] if p["herramienta"] == "precio_historico")
+    r = paso["resultado"]
+    alerta = next(h for h in servicio.hallazgos(LICITACION)
+                  if h["tipo"] == "precio_fuera_de_rango" and h["codigo"] == r["codigo"])
+    assert r["mediana_clp"] == alerta["pu_historico_mediana"]  # la cifra de la escena
+    pesos = f"${r['mediana_clp']:,}".replace(",", ".")
+    assert r["mediana_texto"].startswith(f"{pesos} por ")
+    assert r["mediana_texto"].endswith(" UF)")  # la UF, solo junto al peso
+    assert pesos in paso["resultado_resumido"] and "UF/" not in paso["resultado_resumido"]
+    assert r["mediana_uf"] is not None and r["unidad"]  # los campos que lee el front, intactos
+
+
 def test_si_el_modelo_falla_de_entrada_corre_el_guion(servicio: Servicio) -> None:
     class Roto(MotorFalso):
         def turno(self, resultados, timeout):  # type: ignore[override]
