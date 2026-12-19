@@ -40,18 +40,22 @@ const DIBUJO = {
 };
 
 /* pasos: qué pasos del estudio atiende (para la escena de carga).
-   tipos: qué tipos de hallazgo del paso 04 son suyos (compi y billi comparten paso). */
+   tipos: qué tipos de hallazgo del paso 04 son suyos (compi y billi comparten paso). Las condiciones comerciales
+   (exclusion, validez_corta, anticipo_alto, plazo_mayor) son de Compi: como sus cantidades, miden cada oferta contra lo
+   que pide el estudio y no necesitan historia; Billi es la memoria de precios y Dell no presenta hallazgos (las pondera
+   en su ranking). iva_o_moneda es del paso 02: de Uni, que lee cada cotización tal como llega. */
 export const CUADRILLA = [
   { id: 'uni', nombre: 'Uni', rol: 'Ordena y codifica', color: '#FF5A36', fondo: '#FFE1D7',
     pasos: ['02', '03'], tipos: null, haciendo: 'Ordenando las líneas',
     mira: 'Las cotizaciones tal como llegan (Excel y CSV) y el itemizado del estudio.',
     fuente: 'El diccionario de partidas NextBrick, que crece con cada corrección.',
-    avisa: 'Cuando no reconoce una partida con seguridad. La asume, sigue y te pide confirmarla.' },
+    avisa: 'Cuando no reconoce una partida con seguridad: la asume, sigue y te pide confirmarla. También cuando una cotización viene en UF o con IVA y la lleva a pesos netos.' },
   { id: 'compi', nombre: 'Compi', rol: 'Compara cantidades', color: '#F2A900', fondo: '#FFEFBF',
-    pasos: ['04'], tipos: ['cantidad_baja', 'cantidad_alta', 'global_sin_desglose', 'omision'], haciendo: 'Midiendo contra los demás',
-    mira: 'La cantidad de cada partida en todos los oferentes.',
-    fuente: 'Las mismas cotizaciones. No necesita historia: sirve desde la primera licitación.',
-    avisa: 'Cuando una cantidad se sale del rango de las demás o una partida viene en global.' },
+    pasos: ['04'], tipos: ['cantidad_baja', 'cantidad_alta', 'global_sin_desglose', 'omision',
+      'exclusion', 'validez_corta', 'anticipo_alto', 'plazo_mayor'], haciendo: 'Midiendo contra los demás',
+    mira: 'La cantidad de cada partida en todos los oferentes, y las condiciones de cada oferta: plazo, validez, anticipo y lo que deja fuera.',
+    fuente: 'Las mismas cotizaciones y lo que pide el estudio. No necesita historia: sirve desde la primera licitación.',
+    avisa: 'Cuando una cantidad se sale del rango de las demás, una partida viene en global o una condición de la oferta se aparta de lo que pide el estudio.' },
   { id: 'billi', nombre: 'Billi', rol: 'Compara precios', color: '#149E5C', fondo: '#D5F3E3',
     pasos: ['04'], tipos: ['precio_fuera_de_rango'], haciendo: 'Revisando lo ya pagado',
     mira: 'Cada precio unitario ofertado.',

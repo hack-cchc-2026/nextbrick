@@ -1,0 +1,96 @@
+{
+ "licitacion_id": "mirador-sanitarias",
+ "estado": "abierta",
+ "fecha_cierre": "2026-12-26T18:00:00-03:00",
+ "dias_para_cierre": 7,
+ "invitados": [
+  {
+   "id": "sanitaria-cordillera",
+   "nombre": "Sanitaria Cordillera",
+   "rut": "76.111.111-1",
+   "contacto": null,
+   "invitado_en": "2026-12-19T06:11:00+00:00",
+   "declino": null,
+   "recordatorios": 0,
+   "ultimo_recordatorio": null,
+   "ficticio": false,
+   "estado": "cotizó",
+   "oferente_cotizacion": "Sanitaria Cordillera"
+  },
+  {
+   "id": "hidro-norte",
+   "nombre": "Hidro Norte",
+   "rut": "77.222.222-2",
+   "contacto": null,
+   "invitado_en": "2026-12-19T06:11:00+00:00",
+   "declino": null,
+   "recordatorios": 0,
+   "ultimo_recordatorio": null,
+   "ficticio": false,
+   "estado": "cotizó",
+   "oferente_cotizacion": "Hidro Norte"
+  },
+  {
+   "id": "redes-del-pacifico",
+   "nombre": "Redes del Pacífico",
+   "rut": "76.333.333-3",
+   "contacto": null,
+   "invitado_en": "2026-12-19T06:11:00+00:00",
+   "declino": null,
+   "recordatorios": 0,
+   "ultimo_recordatorio": null,
+   "ficticio": false,
+   "estado": "cotizó",
+   "oferente_cotizacion": "Redes del Pacífico"
+  },
+  {
+   "id": "instala-sur",
+   "nombre": "Instala Sur",
+   "rut": "78.444.444-4",
+   "contacto": null,
+   "invitado_en": "2026-12-19T06:11:00+00:00",
+   "declino": null,
+   "recordatorios": 0,
+   "ultimo_recordatorio": null,
+   "ficticio": false,
+   "estado": "cotizó",
+   "oferente_cotizacion": "Instala Sur"
+  },
+  {
+   "id": "aqua-montaje",
+   "nombre": "Aqua Montaje",
+   "rut": "76.555.555-5",
+   "contacto": null,
+   "invitado_en": "2026-12-19T06:11:00+00:00",
+   "declino": null,
+   "recordatorios": 0,
+   "ultimo_recordatorio": null,
+   "ficticio": false,
+   "estado": "cotizó",
+   "oferente_cotizacion": "Aqua Montaje"
+  },
+  {
+   "id": "montajes-quebrada-verde",
+   "nombre": "Montajes Quebrada Verde",
+   "rut": "79.121.212-1",
+   "contacto": "estudios@quebradaverde.example",
+   "invitado_en": "2026-12-19T06:11:00+00:00",
+   "declino": null,
+   "recordatorios": 0,
+   "ultimo_recordatorio": null,
+   "ficticio": true,
+   "estado": "invitado",
+   "oferente_cotizacion": null
+  }
+ ],
+ "resumen": {
+  "total": 6,
+  "cotizaron": 5,
+  "declinaron": 0,
+  "faltan": 1
+ },
+ "faltan": [
+  "Montajes Quebrada Verde"
+ ],
+ "cotizaron_sin_invitacion": []
+}

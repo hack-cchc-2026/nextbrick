@@ -19,7 +19,7 @@ const nombreDe = h => minus(h.partida_nombre) || (h.codigo ? `la partida ${h.cod
 
 /* Artículo por la terminación de la primera palabra: regla del castellano, no una lista de partidas. */
 function articulo(nombre) {
-  const w = (nombre || '').split(/\s+/)[0].toLowerCase();
+  const w = (nombre || '').split(/\s+/)[0].toLowerCase().replace(/[^\p{L}]/gu, '');   // «Pruebas, mediciones…» → «pruebas»
   if (!w || /^la partida$/.test(nombre)) return null;
   if (/as$/.test(w)) return 'las';
   if (/[oe]s$/.test(w)) return 'los';
@@ -45,12 +45,12 @@ const porUnidad = u => (UNIDADES[u] ? UNIDADES[u][2] : `por ${u}`);
 const unos = u => (UNIDADES[u]?.[2].startsWith('la ') ? 'unas' : 'unos');   // «unas 2 unidades», «unos 120 metros»
 
 const PALABRAS = ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'];
-const palabra = n => PALABRAS[n] ?? String(n);
+export const palabra = n => PALABRAS[n] ?? String(n);
 const ORDINALES = ['', 'primera', 'segunda', 'tercera', 'cuarta', 'quinta', 'sexta', 'séptima', 'octava', 'novena', 'décima'];
 export const ordinal = n => ORDINALES[n] ?? `${n}.ª`;
 
-const lista = xs => xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} y ${xs.at(-1)}`;
-const mayus = s => s.charAt(0).toUpperCase() + s.slice(1);
+export const lista = xs => xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} y ${xs.at(-1)}`;
+export const mayus = s => s.charAt(0).toUpperCase() + s.slice(1);
 
 /* «unos 2.400»: redondea a la centena sobre mil, a la decena sobre cien. */
 const aprox = v => num(v >= 1000 ? Math.round(v / 100) * 100 : v >= 100 ? Math.round(v / 10) * 10 : Math.round(v));
@@ -67,9 +67,48 @@ function cuanto(of, med) {
     : r > 1 ? `un ${pct} % más caro que` : `un ${pct} % más barato que`;
 }
 
+/* Una línea dudosa del itemizado del estudio (licitación creada desde la web): no es de un oferente, no se le consulta a nadie. */
+export const ITEMIZADO = 'Itemizado del estudio';   // licitaciones_creadas.OFERENTE_ITEMIZADO
+export const delItemizado = h => h?.oferente === ITEMIZADO;
+
+/* Condiciones comerciales: días como los dice una persona, y la validez según contra qué se midió (la adjudicación probable
+   o el mínimo de la empresa; solo lo dice su fuente). */
+const dias = n => `${num(n)} ${n === 1 ? 'día' : 'días'}`;
+const antesDeAdjudicar = h => (h.fuentes || []).some(f => /adjudicaci/i.test(f.texto || ''));
+const suCotizacion = h => h.texto_original ? ` En su cotización dice: «${String(h.texto_original).trim().replace(/[.:;,]+$/, '')}».` : '';
+/* Moneda e IVA: cómo venía la cotización (h.moneda_iva o, si no viene, lo que se sabe del hallazgo). */
+const venia = h => {
+  const m = h.moneda_iva || {};
+  return { uf: (m.moneda_original || h.unidad) === 'UF', iva: m.iva_original === 'incluido', uf_usada: m.uf_usada };
+};
+/* «18 de diciembre» de una fecha 'aaaa-mm-dd'. */
+const diaMes = f => new Date(`${f}T12:00:00Z`).toLocaleDateString('es-CL', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+/* Para las decisiones sobre condiciones comerciales: no cambian el precio ni el ranking, quedan para quien adjudica. */
+const CONDICION = { rok: 'Confirmada. Queda anotada para quien adjudica.', rno: 'Descartada. No la cuento como problema de esta oferta.' };
+
 /* Cada tipo: cómo se titula, se explica y qué botones lleva. */
 const TIPOS = {
   codigo_dudoso(h) {
+    if (delItemizado(h)) {
+      const fila = h.fuente?.fila != null ? `la fila ${num(h.fuente.fila)} del itemizado` : 'una línea del itemizado';
+      const cuanto = h.valor != null ? `, ${num(h.valor)} ${unidades(h.unidad, h.valor)}` : '';
+      if (!h.codigo) return {
+        titular: `No reconocí «${h.texto_original}» en el itemizado`,
+        detalle: `Es ${fila}${cuanto}. No sé a qué partida corresponde, así que queda fuera de la comparación: las cotizaciones no se comparan en esa línea.`,
+        ok: 'Dejarla fuera', no: 'Descartar',
+        rok: 'Queda fuera de la comparación. Si la necesitas, corrige su descripción en el itemizado.',
+        rno: 'Descartada. No te la vuelvo a mostrar.'
+      };
+      return {
+        titular: `«${h.texto_original}» la tomé como ${nombreDe(h)}`,
+        detalle: `Es ${fila}${cuanto}. Las demás líneas calzaron solas; esta no la había visto escrita así.`,
+        ok: 'Sí, es esa', no: 'Es otra',
+        rok: h.sinonimo_aprendido
+          ? 'Aprendí esto. Queda en el diccionario: la próxima vez la reconozco sola.'
+          : 'Confirmada. La dejo en la comparación con ese código.',
+        rno: 'La saco de la comparación: sin su código, las cotizaciones no se comparan en esa línea.'
+      };
+    }
     const calza = Math.abs(h.delta_pct ?? 0) <= 15;
     const otros = h.referencia != null ? `, unos ${aprox(h.referencia)}` : '';
     return {
@@ -166,6 +205,81 @@ const TIPOS = {
       rok: 'Lo considero en el puntaje de cumplimiento.',
       rno: 'Lo dejo fuera de esta recomendación.'
     };
+  },
+
+  /* Condiciones comerciales (Compi, paso 04): lo que dice cada cotización contra lo que pide el estudio. No cambian el
+     precio ni el ranking: la persona decide o consulta. */
+  exclusion(h) {
+    const pide = h.referencia != null ? `pide ${num(h.referencia)} ${unidades(h.unidad, h.referencia)}` : 'la pide';
+    return {
+      titular: `${corto(h)} deja fuera ${conArticulo(h)}`,
+      detalle: `En sus condiciones excluye «${h.texto_original}», y el itemizado ${pide}. Si queda fuera, se paga después como aumento de obra.`,
+      ok: 'Sí, la deja fuera', no: 'No, la incluye',
+      rok: CONDICION.rok, rno: 'Descartada. La doy por incluida en su oferta.'
+    };
+  },
+
+  validez_corta(h) {
+    const adj = antesDeAdjudicar(h);
+    return {
+      codigo: 'Validez de la oferta',
+      titular: adj ? `La oferta de ${corto(h)} vence antes de que alcances a adjudicar` : `La oferta de ${corto(h)} vale solo ${dias(h.valor)}`,
+      detalle: (adj ? `Vale ${dias(h.valor)} desde que llegó, y la adjudicación probable es a los ${dias(h.referencia)}.`
+        : `Tu empresa pide que dure al menos ${dias(h.referencia)}.`) + ` Si vence antes de adjudicar, puede cambiar el precio.${suCotizacion(h)}`,
+      ok: 'Sí, vence antes', no: 'Alcanza igual',
+      rok: 'Confirmada. Conviene pedirle que extienda la validez.', rno: CONDICION.rno
+    };
+  },
+
+  anticipo_alto(h) {
+    return {
+      codigo: 'Forma de pago',
+      titular: `${corto(h)} pide un ${num(h.valor)} % de anticipo`,
+      detalle: `Es más que el ${num(h.referencia)} % que acepta la empresa como máximo: pagarías una parte grande antes de ver avance en obra.${suCotizacion(h)}`,
+      ok: 'Sí, es alto', no: 'Lo acepto',
+      rok: CONDICION.rok, rno: 'Descartada. Ese anticipo te sirve.'
+    };
+  },
+
+  plazo_mayor(h) {
+    const mas = h.valor - h.referencia, pct = h.delta_pct != null ? `, un ${num(Math.round(h.delta_pct))} %` : '';
+    return {
+      codigo: 'Plazo de ejecución',
+      titular: `${corto(h)} pide ${dias(h.valor)} para la obra; el estudio considera ${num(h.referencia)}`,
+      detalle: `Son ${dias(mas)} más${pct}. Si la obra no tiene esa holgura, el atraso se arrastra a lo que viene después.${suCotizacion(h)}`,
+      ok: 'Sí, es mucho', no: 'Alcanza',
+      rok: CONDICION.rok, rno: 'Descartada. Ese plazo te sirve.'
+    };
+  },
+
+  /* Uni (paso 02): la cotización venía en UF o con IVA y la llevé a pesos netos (motivo normalizada), o creo que trae IVA
+     sin decirlo (sospecha_iva: no la cambié). */
+  iva_o_moneda(h) {
+    const C = corto(h);
+    if (h.motivo === 'sospecha_iva') return {
+      codigo: 'Moneda e IVA',
+      titular: `Creo que ${C} cotizó con IVA y no lo dice`,
+      detalle: `Sus precios quedan ${h.delta_pct != null ? `un ${num(Math.abs(h.delta_pct), 1)} %` : 'casi un 19 %'} sobre los de los demás, justo lo que suma el IVA, y la cotización no dice si lo trae. Sin IVA serían ${clp(h.referencia)} en vez de ${clp(h.valor)}. No lo cambié: confírmalo con ${C}.`,
+      ok: 'Sí, trae IVA', no: 'No, es neta',
+      rok: 'Anotado: su oferta trae el IVA adentro. Para compararla bien, pídele la cotización neta.',
+      rno: 'Anotado: la dejo como neta, tal como viene.'
+    };
+    const v = venia(h), u = v.uf_usada;
+    const titular = v.uf && v.iva ? `${C} cotizó en UF y con IVA: la llevé a pesos netos`
+      : v.uf ? `${C} cotizó en UF: la llevé a pesos para compararla`
+      : v.iva ? `${C} cotizó con IVA incluido: se lo saqué para compararla`
+      : `Llevé la cotización de ${C} a pesos netos para compararla`;
+    const aUf = u?.valor_clp ? `, con la UF del ${u.fecha ? diaMes(u.fecha) : 'día'} ($${num(u.valor_clp, 2)}),` : '';
+    const detalle = v.uf ? `Sus ${num(h.valor, 2)} UF${v.iva ? ' con IVA' : ''}${aUf} son ${clp(h.referencia)} netos.`
+      : v.iva ? `Su total, ${clp(h.valor)}, trae el IVA${h.diferencia_clp ? ` (${clp(h.diferencia_clp)})` : ''}: sin él son ${clp(h.referencia)}.`
+      : `Quedó en ${clp(h.referencia)} netos.`;
+    return {
+      codigo: 'Moneda e IVA',
+      titular, detalle: `${detalle} Así la comparo con los demás.`,
+      ok: 'Está bien', no: 'La leí mal',
+      rok: 'Confirmada. Queda en pesos netos en la comparación.',
+      rno: `Anotado. Para corregirla necesito saber cómo viene: pregúntale a ${C}.`
+    };
   }
 };
 
@@ -186,7 +300,7 @@ export function frasesDe(h, todos = []) {
     ok: f.ok || 'Confirmar', no: f.no || 'Descartar',
     rok: f.rok || 'Confirmada. Va marcada en el cuadro.',
     rno: f.rno || 'Descartada. Ajusto el umbral de esa partida.',
-    consulta: h.tipo !== 'ficha_proveedor'
+    consulta: h.tipo !== 'ficha_proveedor' && !delItemizado(h)   // una línea del itemizado no tiene oferente a quien preguntarle
   };
 }
 
@@ -291,13 +405,16 @@ export function consultaRespondida(k, h) {
 
 /* Qué cambió al registrar la respuesta. r: lo que devuelve POST …/consulta/respuesta; h: el hallazgo como estaba.
    dice: lo que cambió en el hallazgo; ranking: cómo se movió el oferente (o ''); cita: lo que respondió;
-   propuesta: si el modelo leyó la respuesta y el hallazgo sigue, lo que propone (la decisión es de la persona). */
+   propuesta: si el modelo leyó la respuesta y el hallazgo sigue, lo que propone (la decisión es de la persona).
+   La API dice si se cerró (cerrado) y si sigue con otro id (hallazgo_cambio_id: p. ej. de cantidad baja a alta); su nota
+   dice lo mismo, pero nombra campos («id_nuevo»): aquí se cuenta con esas marcas, en palabras del integrante. */
 export function respuestaOferente(r, h) {
   const u = r.consulta?.ultima_respuesta || {}, c = u.correccion, d = r.hallazgo_despues, C = corto(h);
   const cant = c?.cantidad?.corregida, pu = c?.precio?.corregida;
   let dice;
   if (!c) dice = `Anoté lo que respondió ${C}. No trae una cifra nueva: el hallazgo queda como estaba.`;
-  else if (!d) {
+  else if (r.hallazgo_cambio_id && d) dice = `Con ${cifraTxt(h.unidad, cant, pu)}, el hallazgo sigue, ahora de otra forma: ${frasesDe(d).titular}`;
+  else if (r.cerrado ?? !d) {
     const ya = {
       cantidad_baja: 'ya no cubica menos', cantidad_alta: 'ya no cubica más que los demás',
       precio_fuera_de_rango: 'ya no se sale de lo que has pagado', omision: `ya cotiza ${conArticulo(h)}`,
@@ -494,6 +611,7 @@ const VOZ = {
   ensenar: ['Le enseñaste a Uni', 'le enseñó a Uni', 'Se le enseñó a Uni'],
   olvidar: ['Le pediste a Uni que olvidara', 'le pidió a Uni que olvidara', 'Se le pidió a Uni que olvidara'],
   cerrar: ['Cerraste', 'cerró', 'Se cerró'], corregir: ['Corregiste', 'corrigió', 'Se corrigió'],
+  preguntar: ['Le preguntaste a', 'le preguntó a', 'Se le preguntó a'], anotar: ['Anotaste', 'anotó', 'Se anotó'],
   asignar: ['Asignaste', 'asignó', 'Se asignó']
 };
 const SIN_NOMBRE = 'sin nombre';
@@ -512,6 +630,15 @@ function afirmacion(h) {
     case 'global_sin_desglose': return `${C} cotizó ${conArticulo(h)} en un global`;
     case 'precio_fuera_de_rango':
       return `${C} cobra ${conArticulo(h)} más ${(h.pu_ofertado ?? h.valor) >= (h.pu_historico_mediana ?? h.referencia) ? 'caro' : 'barato'} de lo que has pagado`;
+    case 'exclusion': return `${C} deja fuera ${conArticulo(h)}`;
+    case 'validez_corta': return `la oferta de ${C} vence antes de lo necesario`;
+    case 'anticipo_alto': return `${C} pide un ${num(h.valor)} % de anticipo`;
+    case 'plazo_mayor': return `${C} pide más plazo que el del estudio`;
+    case 'iva_o_moneda': {
+      if (h.motivo === 'sospecha_iva') return `${C} cotizó con IVA sin decirlo`;
+      const v = venia(h);
+      return `la cotización de ${C} venía ${v.uf && v.iva ? 'en UF y con IVA' : v.uf ? 'en UF' : v.iva ? 'con IVA' : 'en otra moneda'} y quedó en pesos netos`;
+    }
     default: return null;
   }
 }
@@ -522,6 +649,8 @@ function decision(e, h, di, aprendio) {
   if (!h) return `${di(si ? VOZ.confirmar : VOZ.descartar)} un hallazgo que ya no está en la licitación`;
   if (h.tipo === 'ficha_proveedor') return `${di(si ? VOZ.considerar : VOZ.dejar)} el historial de ${corto(h)}`;
   const uni = aprendio ? `, y ${integrante('uni').nombre} lo aprendió` : aprendio === null ? `, y ${integrante('uni').nombre} lo olvidó` : '';
+  if (h.tipo === 'codigo_dudoso' && !h.codigo)   // una línea del itemizado sin partida: confirmarla la deja fuera
+    return si ? `${di(VOZ.dejar)} «${h.texto_original}» de la comparación` : `${di(VOZ.descartar)} el aviso de «${h.texto_original}»`;
   if (h.tipo === 'codigo_dudoso')
     return `${di(si ? VOZ.confirmar : VOZ.decir)} que «${h.texto_original}» ${si ? 'es' : 'no es'} ${nombreDe(h)}${uni}`;
   const a = afirmacion(h);
@@ -534,6 +663,8 @@ function reinicio(e, di) {
   if (a.decisiones) partes.push(`${num(a.decisiones)} ${a.decisiones === 1 ? 'decisión' : 'decisiones'}`);
   if (a.adjudicacion) partes.push(`la adjudicación a ${a.adjudicacion}`);
   if (n) partes.push(n === 1 ? 'la cotización que se sumó' : `las ${num(n)} cotizaciones que se sumaron`);
+  const d = e.despues || {};   // borro_cierre: se borró el cierre del contrato (y lo que sumó a la ficha y al histórico)
+  if (d.borro_cierre) partes.push(`el cierre del contrato${d.cierre_oferente ? ` con ${d.cierre_oferente}` : ''}${d.aumento_obra_pct != null ? ` (${pctTxt(d.aumento_obra_pct)})` : ''}`);
   return `${di(VOZ.repetir)} la llegada` + (partes.length ? ` y se borró todo: ${lista(partes)}` : '; no había nada que borrar');
 }
 
@@ -588,6 +719,19 @@ export function registroLineas(eventos, { hallazgos = [], yo = '' } = {}) {
         texto = e.accion === 'asignar_correo' ? `${di(VOZ.asignar)} a esta licitación el correo de ${d.oferente || 'un oferente'}` : `Llegó por correo la cotización de ${d.oferente || 'un oferente'}`;
         texto += d.estado === 'procesado' ? `: ${uni} leyó ${num(p)} ${p === 1 ? 'partida' : 'partidas'}` + (n ? ` y la cuadrilla encontró ${num(n)} ${n === 1 ? 'cosa' : 'cosas'} para revisar` : '')
           : `, pero ${uni} no pudo leerla`;
+        break;
+      }
+      /* La consulta al oferente: el hallazgo puede ya no estar (una cifra nueva lo cierra o le cambia el id). */
+      case 'enviar_consulta': {
+        const h = hallazgos.find(x => x.id === e.objetivo);
+        texto = `${di(VOZ.preguntar)} ${h ? `${corto(h)} por ${nombreDe(h)}` : 'un oferente por uno de sus hallazgos'}`;
+        break;
+      }
+      case 'registrar_respuesta': {
+        const h = hallazgos.find(x => x.id === e.objetivo), d = e.despues || {};
+        texto = `${di(VOZ.anotar)} la respuesta de ${h ? corto(h) : 'un oferente'}`;
+        if (d.cantidad_corregida != null) texto += `: corrigió la cantidad a ${num(d.cantidad_corregida)}${h?.unidad ? ' ' + unidades(h.unidad, d.cantidad_corregida) : ''}`;
+        else if (d.precio_corregido != null) texto += `: corrigió el precio unitario a ${clp(d.precio_corregido)}`;
         break;
       }
       case 'agregar_sinonimo': texto = `${di(VOZ.ensenar)} que «${e.objetivo}» es ${e.despues?.codigo}`; break;
@@ -691,21 +835,23 @@ export function memoriaTxt(id, m) {
 }
 
 /* De dónde viene la evidencia de Billi (precios pagados de esa partida en la región de la licitación) y de Archi
-   (la ficha del proveedor). El hallazgo no trae su origen: sale de GET /historico. '' si no se sabe. */
+   (la ficha del proveedor): el hallazgo lo trae en origen_dato (demo | cargado | mixto). Si es mixto, GET /historico (m)
+   dice cuántos precios de cada lado; sin él, se dice sin cifras. '' si el hallazgo no lo trae. */
 export function origenDe(h, m, region) {
-  if (!m) return '';
+  const o = h.origen_dato;
   if (h.tipo === 'precio_fuera_de_rango') {
-    const f = (m.precios?.por_codigo_region || []).find(x => x.codigo === h.codigo && x.region === region);
-    if (!f) return '';
-    if (!f.cargados) return 'Estos precios pagados son de demostración (ficticios), no de tu empresa.';
-    if (!f.demo) return 'Estos precios pagados los cargó tu empresa.';
-    return `De los ${num(f.total)} precios pagados de esta partida ${enRegion(region)}, ${num(f.cargados)} los cargó tu empresa y ${num(f.demo)} son de demostración.`;
+    if (o === 'demo') return 'Estos precios pagados son de demostración (ficticios), no de tu empresa.';
+    if (o === 'cargado') return 'Estos precios pagados los cargó tu empresa.';
+    if (o !== 'mixto') return '';
+    const f = (m?.precios?.por_codigo_region || []).find(x => x.codigo === h.codigo && x.region === region);
+    return f?.cargados && f.demo
+      ? `De los ${num(f.total)} precios pagados de esta partida ${enRegion(region)}, ${num(f.cargados)} los cargó tu empresa y ${num(f.demo)} son de demostración.`
+      : 'Estos precios pagados juntan los que cargó tu empresa con otros de demostración.';
   }
   if (h.tipo === 'ficha_proveedor') {
-    const o = (m.proveedores?.lista || []).find(p => p.rut === h.rut)?.origen;
     return o === 'demo' ? 'Esta ficha es de demostración (ficticia), no de tu empresa.'
       : o === 'cargado' ? 'Esta ficha la cargó tu empresa.'
-      : o === 'demo+cargado' ? 'Esta ficha junta datos de demostración con lo que cargó tu empresa.' : '';
+      : o === 'mixto' ? 'Esta ficha junta datos de demostración con lo que cargó tu empresa.' : '';
   }
   return '';
 }

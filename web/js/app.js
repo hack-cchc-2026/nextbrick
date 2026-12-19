@@ -14,6 +14,7 @@ import * as reg from './registro.js';
 import * as cie from './cierre.js';
 import * as ban from './bandeja.js';
 import * as nov from './novedades.js';
+import * as inv from './invitados.js';
 import { selector, conectar as conectarSelectores } from './selector.js';
 import * as monos from './monos3d.js';
 import { loQueHice, preguntaDe, recomendacionDe, revisadoTxt } from './bitacora-frases.js';
@@ -68,6 +69,10 @@ const S = {
                      //   oferente, estado: elige | enviando, error: {campo, texto}}, asignado: lo que pasó al asignar}; null fuera de esa escena
   porAsignar: 0,     // cuántos correos esperan que la persona los asigne: el aviso en la escena vacía de Uni
   novedades: null,   // lo que pasó desde la última visita: {lista, hasta, destino, quien}; null fuera de esa escena
+  invitados: null,   // a quién se le pidió cotización (Uni): {volver, estado: cargando | listo | error, r: GET …/invitados,
+                     //   error, ocupado: lo que se está guardando, aviso: {donde, texto}, hecho, borrador: el recordatorio
+                     //   {iid, estado, datos, error}, quitar: id en segundo paso, invitar: {nombre, contacto, error},
+                     //   plazo: {fecha, error}}
   temp: null, timers: []
 };
 
@@ -86,7 +91,7 @@ function siguiente(id) {
   const p = pendientes().filter(h => h.id !== id), k = orden(id);
   const nuevo = (S.nuevos || []).find(n => p.some(h => h.id === n));
   if (nuevo) return nuevo;
-  return (p.find(h => orden(h.id) > k) ?? p[0])?.id ?? 'dell';
+  return (p.find(h => orden(h.id) > k) ?? p[0])?.id ?? (S.lic && !S.lic.n_cotizaciones ? 'primera' : 'dell');   // sin cotizaciones: sumar la primera
 }
 
 function fondo(c) {
@@ -147,6 +152,7 @@ function ladoHTML(c, lugar = 'lado', e = '') {
 /* En el panel, Uni muestra lo que aprendió (se pide al abrirlo) y Archi lleva al registro de quién decidió qué. */
 function comoExtra(c) {
   if (c.id === 'uni') return `<div id="aprendi">${reg.aprendidos(S.sinonimos, S.hallazgos, api.autor())}</div>`
+    + (S.listo ? inv.panel(S.lic, S.vista === 'invitados') : '')
     + (S.listo && S.vista !== 'bandeja' ? ban.entrada() : '');
   if (c.id === 'cady') return cad.deLaLicitacion(S.cady);
   if (c.id === 'archi') return `<div><b>Lo que quedó registrado</b>Anoto quién decidió qué y cuándo. <button data-accion="registro">Ver quién decidió qué</button></div>`
@@ -170,11 +176,11 @@ function barra() {
   const t = pendientes().length;
   $('prog').textContent = !S.listo ? 'La cuadrilla está trabajando'
     : S.adj ? `Adjudicada a ${S.adj}`
-    : S.lic && !S.lic.n_cotizaciones ? 'Sin cotizaciones todavía'
+    : S.lic && !S.lic.n_cotizaciones && !t ? 'Sin cotizaciones todavía'
     : t ? `${t} ${t === 1 ? 'decisión te espera' : 'decisiones te esperan'}`
     : 'Todo revisado';
   /* Sumar una cotización: después de la llegada y antes de adjudicar. Mientras se lee, nada se repite ni se suma. */
-  $('sumar').hidden = !S.listo || !!S.adj;
+  $('sumar').hidden = !S.listo || !!S.adj || !inv.recibe(S.lic);   // ni con la recepción cerrada
   $('sumar').disabled = $('rep').disabled = subiendo();
   $('rep').hidden = creada();   // en una creada, reiniciar borraría las cotizaciones que subió la persona
   /* Quién decide: después de la llegada; lleva al registro, donde se escribe el nombre. */
@@ -194,7 +200,7 @@ const licitacionesHTML = ls => selector({ id: 'licSel', etiqueta: 'Licitación',
 const creada = () => S.licitaciones?.find(l => l.id === ID)?.demo === false;
 
 function actual() {
-  if (S.vista === 'subir' || S.vista === 'crear' || S.vista === 'primera' || S.vista === 'bandeja') return 'uni';
+  if (S.vista === 'subir' || S.vista === 'crear' || S.vista === 'primera' || S.vista === 'invitados' || S.vista === 'bandeja') return 'uni';
   if (S.vista === 'registro' || S.vista === 'cierre') return 'archi';
   if (S.vista === 'historico') return hi.QUIEN[S.historico?.tipo] || null;
   if (S.vista === 'dell' || S.vista === 'cady') return S.vista;
@@ -247,6 +253,7 @@ function ir(v) {
   if (v === 'cierre') return escenaCierre(nueva);
   if (v === 'bandeja') return escenaBandeja(pantalla, nueva);
   if (v === 'novedades') return escenaNovedades(nueva);
+  if (v === 'invitados') return escenaInvitados(nueva);
   if (typeof v === 'string' && v.startsWith('vacio:')) return escenaVacia(integrante(v.slice(6)), nueva);
   const h = porId(v);
   if (!h) return ir(siguiente(null));
@@ -320,7 +327,7 @@ function escenaVacia(c, nueva) {
   fondo(c);
   const t = hi.TIPO[c.id];   // Billi y Archi invitan a cargar su histórico
   E.innerHTML = ladoHTML(c) + `<div class="dice"><div class="cod">Sin hallazgos</div>
-    <h1>${esc(cre.nadaQueRevisar(c, S.lic?.n_cotizaciones) || 'Revisé todo y no encontré nada que necesite tu decisión.')}</h1>${t ? `<p>${esc(hi.invitacion(t))}</p>` : ''}${c.id === 'archi' ? reg.enlace() : ''}${c.id === 'uni' ? ban.pendientes(S.porAsignar) : ''}
+    <h1>${esc(cre.nadaQueRevisar(c, S.lic?.n_cotizaciones) || 'Revisé todo y no encontré nada que necesite tu decisión.')}</h1>${t ? `<p>${esc(hi.invitacion(t))}</p>` : ''}${c.id === 'archi' ? reg.enlace() : ''}${c.id === 'uni' ? inv.entrada(S.lic) + ban.pendientes(S.porAsignar) : ''}
     <div class="acc">${t ? hi.entrada(t) : ''}<button class="saltar" data-accion="despues">Seguir →</button></div></div>`;
   if (nueva) arriba();
   vivir();
@@ -339,7 +346,7 @@ async function escenaDell(pantalla, nueva) {
   if (pantalla !== S.pantalla) return;
   fondo(c);
   if (!r.oferentes.length) {   // licitación sin cotizaciones: nada que ponderar ni adjudicar
-    E.innerHTML = ladoHTML(c) + cre.sinOferentes(borrarSlot());
+    E.innerHTML = ladoHTML(c) + cre.sinOferentes(borrarSlot(), { recibe: inv.recibe(S.lic), extra: inv.entrada(S.lic) });
     if (nueva) arriba();
     vivir();
     return muelle();
@@ -347,7 +354,7 @@ async function escenaDell(pantalla, nueva) {
   const os = [...r.oferentes].sort((a, b) => a.posicion - b.posicion);
   const rec = recomendacionDe(S.corrida, S.preset);
   E.innerHTML = ladoHTML(c) + `<div class="dice"><div class="cod">Recomendación para quien adjudica</div>
-    <h1 style="max-width:22ch">${esc(recomendacion(r))}</h1><p>${esc(resumen(r, S.hallazgos))}</p>${rec ? `<p>${esc(rec)}</p>` : ''}
+    <h1 style="max-width:22ch">${esc(recomendacion(r))}</h1><p>${esc(resumen(r, S.hallazgos))}</p>${rec ? `<p>${esc(rec)}</p>` : ''}${S.adj ? '' : inv.entrada(S.lic)}
     <div class="crit" role="group" aria-label="Criterio"><span>¿Qué pesa más en esta obra?</span>${PRESETS.map(p =>
       `<button data-accion="preset" data-p="${esc(p)}" aria-pressed="${p === S.preset}">${esc(presetTxt(p))}</button>`).join('')}</div>
     <div class="rk">${os.map(o => `<div class="f"><span class="p">${esc(o.posicion)}</span>
@@ -699,7 +706,7 @@ function pintarForm(foco) {
 }
 
 function abrirSubida() {
-  if (!S.listo || S.adj || subiendo()) return;
+  if (!S.listo || S.adj || !inv.recibe(S.lic) || subiendo()) return;
   if (S.subir?.estado !== 'elige')   // ya en el formulario, lo deja como está; si no, uno nuevo que vuelve a donde estaba
     S.subir = { volver: S.vista === 'subir' ? S.subir?.volver : S.vista, oferente: '', archivo: null, estado: 'elige', error: null };
   ir('subir');
@@ -746,14 +753,18 @@ async function enviarCotizacion() {
     /* Como en la llegada: la licitación y los hallazgos de nuevo (las decisiones ya tomadas vienen en su estado). */
     [lic, hs] = await Promise.all([api.getLicitacion(ID), api.getHallazgos(ID)])
       .catch(e => { console.warn('Sumé la cotización, pero no pude releer la licitación:', e); return [null, null]; });
-  } catch (e) { fallo = e; }
+  } catch (e) {
+    fallo = e;
+    if (e?.status === 409) lic = await api.getLicitacion(ID).catch(() => null);   // dejó de recibir: se cerró o se adjudicó
+  }
   clearInterval(s.reloj);
   if (!fallo) alDia();
   trabajan.forEach(c => { S.estados[c.id] = 'listo'; });
   if (S.subir !== s) return muelle();
   if (fallo) {
     console.error(fallo);
-    Object.assign(s, { estado: 'elige', error: { campo: null, texto: textoError(fallo) } });
+    if (lic) { S.lic = lic; S.adj = lic.adjudicacion?.oferente || null; }
+    Object.assign(s, { estado: 'elige', error: { campo: null, texto: fallo.status === 409 ? inv.rechazoSubida(lic) : textoError(fallo) } });
     ir('subir');
     E.querySelector('#sForm [type=submit]')?.focus();
     return;
@@ -863,7 +874,8 @@ function escenaPrimera(nueva) {
   if (!S.lic || S.lic.n_cotizaciones) return ir(siguiente(null));
   const c = integrante('uni');
   fondo(c);
-  E.innerHTML = ladoHTML(c) + cre.primera(S.lic, S.licitaciones?.find(l => l.id === ID) || null, ban.pendientes(S.porAsignar) + borrarSlot());
+  E.innerHTML = ladoHTML(c) + cre.primera(S.lic, S.licitaciones?.find(l => l.id === ID) || null, ban.pendientes(S.porAsignar) + borrarSlot(),
+    { recibe: inv.recibe(S.lic), extra: inv.entrada(S.lic) });
   if (nueva) arriba();
   vivir();
   muelle();
@@ -1287,6 +1299,221 @@ async function alDia() {
   } catch (e) { console.warn('Sin las novedades para marcarlas como vistas:', e); }
 }
 
+/* ---------- a quién le pedí cotización y el plazo (Uni) ---------- */
+
+const codInv = () => [S.lic?.nombre, S.lic?.obra].filter(Boolean).join(' · ');
+const invitadoDe = iid => S.invitados?.r?.invitados.find(i => i.id === iid) || null;
+
+/* La fecha, el estado y cuántos faltan quedan en S.lic (los usan la cabecera, Dell y el panel de Uni). x: la lista de
+   GET …/invitados o el detalle que devuelve PATCH. */
+function alCiclo(x) {
+  if (!S.lic || !x) return;
+  const { estado, fecha_cierre, dias_para_cierre } = x;
+  Object.assign(S.lic, { estado, fecha_cierre, dias_para_cierre,
+    invitados_pendientes: x.invitados_pendientes ?? x.resumen?.faltan ?? S.lic.invitados_pendientes });
+}
+
+/* Desde el panel de Uni, la línea de Dell o la licitación vacía. Reintentar también pasa por aquí. */
+function abrirInvitados() {
+  if (!S.listo || subiendo()) return;
+  S.invitados = { volver: S.vista === 'invitados' ? S.invitados?.volver : S.vista, estado: 'cargando', r: null, error: null,
+    ocupado: null, aviso: null, hecho: null, borrador: null, quitar: null, invitar: null, plazo: null };
+  ir('invitados');
+  enfocarTitulo();
+}
+
+/* Al entrar se pide la lista; al volver (p. ej. tras sumar una cotización desde aquí) se pide de nuevo. */
+function escenaInvitados(nueva) {
+  const k = S.invitados;
+  if (!k) return ir(siguiente(null));
+  if (nueva && k.estado !== 'cargando') Object.assign(k, { estado: 'cargando', ocupado: null, aviso: null, hecho: null, borrador: null, quitar: null });
+  const c = integrante('uni');
+  fondo(c);
+  E.innerHTML = ladoHTML(c, 'subir', k.estado === 'cargando' ? 'trabaja' : 'espera') + (k.estado === 'cargando' ? inv.cargando(codInv())
+    : k.estado === 'error' ? inv.fallo(codInv(), k.error) : inv.escena(k, codInv()));
+  if (nueva) arriba();
+  vivir();
+  muelle();
+  if (k.estado === 'cargando' && !k.pide) cargarInvitados(k);
+}
+
+async function cargarInvitados(k) {
+  k.pide = true;
+  await releerInvitados(k);
+  k.pide = false;
+  if (S.invitados === k && S.vista === 'invitados') { ir('invitados'); enfocarTitulo(); }
+}
+
+/* GET …/invitados. Si falla al entrar, la escena lo dice; si falla después de un cambio, queda la lista de antes con un aviso. */
+async function releerInvitados(k) {
+  const ronda = S.ronda;
+  let r = null, fallo = null;
+  try { r = await api.invitados(ID); } catch (e) { fallo = e; console.error(e); }
+  if (ronda !== S.ronda) return;
+  if (r) { alCiclo(r); Object.assign(k, { estado: 'listo', r, error: null }); }
+  else if (k.estado === 'cargando') Object.assign(k, { estado: 'error', error: fallo });
+  else k.aviso = { donde: 'lista', texto: `No pude volver a mirar la lista. ${textoInv(fallo)}` };
+}
+
+/* El detail de la API; sin él, uno para personas (el 429 de textoError habla de cotizaciones). */
+const textoInv = e => e?.status === 429 && !e.detalle ? 'Hiciste demasiados cambios seguidos. Espera un minuto y vuelve a intentarlo.' : textoError(e);
+
+/* Solo lo de adentro de la escena y el panel de Uni, sin repetir la entrada. foco: selector (o función de k) del control
+   que queda enfocado. */
+function pintarInvitados(foco) {
+  const d = $('iDice'), k = S.invitados;
+  if (!d || S.vista !== 'invitados' || k?.estado !== 'listo') return;
+  d.innerHTML = inv.cuerpo(k, codInv());
+  const p = $('invPanel');
+  if (p) p.outerHTML = inv.panel(S.lic, true);
+  muelle();   // la cabecera: con la recepción cerrada no se ofrece sumar
+  const sel = typeof foco === 'function' ? foco(k) : foco;
+  if (sel) E.querySelector(sel)?.focus();
+}
+
+/* Una escritura: los botones quedan quietos mientras se guarda y después se vuelve a leer la lista (también si otro ya
+   la había cambiado: 404 o 409). escribir(k) devuelve lo que se dice en #iHecho. alFallar(k, e): dónde se dice el error
+   (por omisión, junto a donde se pidió). */
+async function cambiarInvitados(que, escribir, { donde = que, foco = '#iT', focoError = null, alFallar = null } = {}) {
+  const k = S.invitados, ronda = S.ronda;
+  if (k?.estado !== 'listo' || k.ocupado) return;
+  Object.assign(k, { ocupado: que, aviso: null, hecho: null });
+  pintarInvitados();
+  let hecho = null, fallo = null;
+  try { hecho = await escribir(k); } catch (e) { fallo = e; console.error(e); }
+  if (ronda !== S.ronda) return;
+  if (!fallo || [404, 409].includes(fallo.status)) await releerInvitados(k);
+  if (ronda !== S.ronda) return;
+  k.ocupado = null;
+  if (S.invitados !== k || S.vista !== 'invitados') return muelle();
+  if (fallo) { if (alFallar) alFallar(k, fallo); else k.aviso = { donde, texto: textoInv(fallo) }; }
+  else k.hecho = hecho;
+  pintarInvitados(fallo ? focoError : foco);
+}
+
+/* «Recordarle»: el agente redacta el correo (y anota cuándo); la persona lo copia y lo manda. */
+async function pedirRecordatorio(iid) {
+  const k = S.invitados, ronda = S.ronda;
+  if (k?.estado !== 'listo' || k.ocupado || k.borrador?.estado === 'cargando') return;
+  Object.assign(k, { borrador: { iid, estado: 'cargando' }, aviso: null, hecho: null, quitar: null });
+  pintarInvitados();
+  let datos = null, fallo = null;
+  try { datos = await api.recordatorio(ID, iid); } catch (e) { fallo = e; console.error(e); }
+  if (ronda !== S.ronda) return;
+  if (!fallo || [404, 409].includes(fallo.status)) await releerInvitados(k);   // la fecha del recordatorio, o lo que cambió
+  if (S.invitados !== k || k.borrador?.iid !== iid) return;
+  k.borrador = fallo ? { iid, estado: 'error', error: textoInv(fallo) } : { iid, estado: 'listo', datos };
+  if (fallo && !invitadoDe(iid)) Object.assign(k, { borrador: null, aviso: { donde: 'lista', texto: textoInv(fallo) } });
+  pintarInvitados(fallo ? (k.borrador ? `[data-accion=inv-borrador-no][data-id="${iid}"]` : '#iT') : '#iBorrador');
+  if (!fallo) $('iBorrador')?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+}
+
+async function copiarRecordatorio() {
+  const d = S.invitados?.borrador?.datos;
+  if (!d) return;
+  let ok = false;
+  const para = d.para ? `${d.oferente} <${d.para}>` : d.oferente;
+  try { await navigator.clipboard.writeText(`Para: ${para}\nAsunto: ${d.asunto}\n\n${d.cuerpo}`); ok = true; } catch { /* sin portapapeles */ }
+  const s = $('iCopiado');
+  if (s) s.textContent = ok ? 'Copiado.' : 'No pude copiar: selecciona el texto y cópialo a mano.';
+}
+
+function enviarInvitado() {
+  const k = S.invitados, f = k?.invitar;
+  if (!f || k.ocupado) return;
+  f.error = inv.validarInvitado(f);
+  if (f.error) return pintarInvitados(f.error.campo === 'contacto' ? '#iContacto' : '#iNombre');
+  const cuerpo = inv.cuerpoInvitado(f);
+  cambiarInvitados('invitar', async () => {
+    const r = await api.invitar(ID, [cuerpo]);
+    if (!r.agregados?.length) { f.error = { campo: 'nombre', texto: inv.hecho.repetido(cuerpo.nombre) }; return null; }
+    k.invitar = null;
+    return inv.hecho.invitar(r.invitados?.find(i => i.id === r.agregados[0]) || cuerpo);
+  }, { foco: x => (x.invitar ? '#iNombre' : '#iInvitar'), focoError: '#iInvForm [type=submit]',
+    alFallar: (x, e) => { f.error = { campo: e.status === 422 ? 'nombre' : null, texto: textoInv(e) }; } });
+}
+
+function enviarFecha() {
+  const k = S.invitados, p = k?.plazo;
+  if (!p || k.ocupado) return;
+  p.error = inv.validarFecha(p);
+  if (p.error) return pintarInvitados('#iFecha');
+  cambiarInvitados('plazo', async x => {
+    const d = await api.cambiarCiclo(ID, { fecha_cierre: inv.fechaNueva(p) });
+    alCiclo(d);
+    x.plazo = null;
+    return inv.hecho.fecha(d);
+  }, { foco: '#iCambiar', focoError: '#iPlazoForm [type=submit]',
+    alFallar: (x, e) => { p.error = { campo: e.status === 422 ? 'fecha' : null, texto: textoInv(e) }; } });
+}
+
+/* Cerrar o volver a abrir la recepción. Cerrada, no se recuerda ni se invita a nadie más. */
+function recepcion(estado) {
+  cambiarInvitados('plazo', async x => {
+    const d = await api.cambiarCiclo(ID, { estado });
+    alCiclo(d);
+    if (estado === 'cerrada') Object.assign(x, { invitar: null, borrador: null });
+    return estado === 'cerrada' ? inv.hecho.cerrar() : inv.hecho.abrir(d);
+  }, { donde: 'plazo', foco: estado === 'cerrada' ? '[data-accion=inv-abrir]' : '[data-accion=inv-cerrar]',
+    focoError: `[data-accion=${estado === 'cerrada' ? 'inv-cerrar' : 'inv-abrir'}]` });
+}
+
+E.addEventListener('click', e => {
+  const b = e.target.closest('[data-accion]');
+  if (!b || b.disabled) return;
+  const k = S.invitados, iid = b.dataset.id, i = invitadoDe(iid);
+  switch (b.dataset.accion) {
+    case 'invitados': abrirInvitados(); break;
+    case 'inv-volver': ir(k?.volver ?? siguiente(null)); if (S.vista !== 'dell' && S.vista !== 'cady') enfocarTitulo(); break;
+    case 'inv-recordar': if (i) pedirRecordatorio(i.id); break;
+    case 'inv-copiar': copiarRecordatorio(); break;
+    case 'inv-borrador-no': if (k) { k.borrador = null; pintarInvitados(`[data-accion=inv-recordar][data-id="${iid}"]`); } break;
+    case 'inv-declino':
+      if (i) cambiarInvitados('declino', async x => {
+        await api.declinarInvitacion(ID, i.id);
+        if (x.borrador?.iid === i.id) x.borrador = null;
+        return inv.hecho.declino(i.nombre);
+      }, { donde: i.id, focoError: `[data-accion=inv-declino][data-id="${i.id}"]` });
+      break;
+    case 'inv-quitar': if (k && i && !k.ocupado) { Object.assign(k, { quitar: i.id, aviso: null, hecho: null }); pintarInvitados('[data-accion=inv-quitar-no]'); } break;
+    case 'inv-quitar-no': if (k) { k.quitar = null; pintarInvitados(`[data-accion=inv-quitar][data-id="${iid}"]`); } break;
+    case 'inv-quitar-si':
+      if (i) cambiarInvitados('quitar', async x => {
+        try { await api.quitarInvitado(ID, i.id); } catch (err) { if (err?.status !== 404) throw err; }   // 404: ya no estaba
+        Object.assign(x, { quitar: null }, x.borrador?.iid === i.id ? { borrador: null } : {});
+        return inv.hecho.quitar(i.nombre);
+      }, { donde: i.id, focoError: '[data-accion=inv-quitar-si]' });
+      break;
+    case 'inv-invitar': if (k && !k.ocupado) { Object.assign(k, { invitar: { nombre: '', contacto: '', error: null }, hecho: null }); pintarInvitados('#iNombre'); } break;
+    case 'inv-invitar-no': if (k) { k.invitar = null; pintarInvitados('#iInvitar'); } break;
+    case 'inv-plazo': if (k && !k.ocupado) { Object.assign(k, { plazo: { fecha: inv.fechaInicial(k.r.fecha_cierre), error: null }, hecho: null, aviso: null }); pintarInvitados('#iFecha'); } break;
+    case 'inv-plazo-no': if (k) { k.plazo = null; pintarInvitados('#iCambiar'); } break;
+    case 'inv-cerrar': recepcion('cerrada'); break;
+    case 'inv-abrir': recepcion('abierta'); break;
+  }
+});
+/* Lo escrito se guarda al escribir (y se le quita su aviso); bajo la fecha, qué día queda. */
+E.addEventListener('input', e => {
+  const t = e.target, k = S.invitados;
+  if (t.dataset.accion !== 'inv-campo' || !k) return;
+  const f = t.dataset.campo === 'fecha' ? k.plazo : k.invitar;
+  if (!f) return;
+  f[t.dataset.campo] = t.value;
+  if (t.dataset.campo === 'fecha' && $('iFechaTxt')) $('iFechaTxt').textContent = inv.fechaEnPalabras(t.value);
+  if (f.error?.campo === t.dataset.campo) {
+    f.error = null;
+    $(`i-${t.dataset.campo}-aviso`)?.remove();
+    t.removeAttribute('aria-invalid');
+    if ($(`${t.id}-n`)) t.setAttribute('aria-describedby', `${t.id}-n`); else t.removeAttribute('aria-describedby');
+  }
+});
+E.addEventListener('submit', e => {
+  const a = e.target.dataset.accion;
+  if (a !== 'inv-invitar-form' && a !== 'inv-plazo-form') return;
+  e.preventDefault();
+  if (a === 'inv-invitar-form') enviarInvitado(); else enviarFecha();
+});
+
 /* ---------- llegada: la cuadrilla trabaja sola ---------- */
 
 function escenaCarga() {
@@ -1350,9 +1577,11 @@ async function cargar(ronda) {
   S.adj = lic.adjudicacion?.oferente || null;
   if ($('cargaT') && lic.n_cotizaciones) $('cargaT').textContent = `Llegó la ${ordinal(lic.n_cotizaciones)} cotización. La cuadrilla partió sola.`;
   muelle();
-  if (!lic.n_cotizaciones) {   // recién creada: no hay nada que revisar, así que nadie entra a trabajar
-    Object.assign(S, { hallazgos: [], listo: true });
-    return llegar(ronda, novedades, 'primera');
+  if (!lic.n_cotizaciones) {   // recién creada: nadie entra a trabajar, pero Uni muestra las líneas dudosas del itemizado
+    const hs = await api.getHallazgos(ID).catch(e => { console.warn('Sin las líneas dudosas del itemizado:', e); return []; });
+    if (ronda !== S.ronda) return;
+    Object.assign(S, { hallazgos: hs, listo: true });
+    return llegar(ronda, novedades, pendientes()[0]?.id || 'primera');
   }
 
   const hallazgos = api.getHallazgos(ID).then(hs => ({ hs }), e => ({ e }));
@@ -1506,7 +1735,7 @@ async function registrarRespuesta(h) {
   pintarConsulta(h);
   let r, hs = null, cs = null;
   try {
-    r = await api.responderConsulta(ID, h.id, resp.cuerpo(c, h));
+    r = await api.responderConsulta(ID, h.id, resp.cuerpo(c, h, S.preset));
     [hs, cs] = await Promise.all([api.getHallazgos(ID), api.consultas(ID)])
       .catch(e => { console.warn('Registré la respuesta, pero no pude releer los hallazgos:', e); return [null, null]; });
   } catch (e) {
@@ -1523,9 +1752,11 @@ async function registrarRespuesta(h) {
   if (cs) S.consultas = porHallazgo(cs); else S.consultas[h.id] = r.consulta;
   if (S.consulta !== c) return muelle();
   Object.assign(c, { estado: 'respondida', r, antes: { ...h, ...(r.hallazgo_antes || {}) }, sigue });
+  /* Con otro id (p. ej. de cantidad baja a alta) no se cerró: lo que cambió se cuenta en el hallazgo nuevo. */
+  if (r.hallazgo_cambio_id && porId(r.id_nuevo)) c.hid = r.id_nuevo;
   if (S.vista !== h.id) return muelle();
-  const ahora = porId(h.id);
-  if (ahora) ir(h.id);
+  const ahora = porId(c.hid);
+  if (ahora) ir(c.hid);
   else {
     escenaHallazgo(c.antes, false);
     vivos.get('lado:' + integranteDe(c.antes)?.id)?.reaccionar('si');
@@ -1552,7 +1783,7 @@ async function adjudicar(oferente) {
 
 function irAIntegrante(cid) {
   if (cid === 'dell' || cid === 'cady') return ir(cid);
-  if (cid === 'uni' && S.lic && !S.lic.n_cotizaciones) return ir('primera');
+  if (cid === 'uni' && S.lic && !S.lic.n_cotizaciones && !pendientes('uni').length) return ir('primera');
   const p = pendientes(cid);
   const h = p[0] || S.hallazgos.find(x => integranteDe(x)?.id === cid);
   ir(h ? h.id : 'vacio:' + cid);
@@ -1756,7 +1987,7 @@ async function cargarAgente() {
     if (e?.status !== 404) console.warn('Sin la corrida del agente:', e);
     return;
   }
-  if (S.listo && !['carga', 'cady', 'subir', 'crear', 'historico', 'cierre', 'bandeja'].includes(S.vista)) ir(S.vista);
+  if (S.listo && !['carga', 'cady', 'subir', 'crear', 'historico', 'cierre', 'invitados', 'bandeja'].includes(S.vista)) ir(S.vista);
 }
 
 /* Si la lista falla (o, en modo ejemplo, trae una sola), la cabecera queda con el texto de siempre. */
