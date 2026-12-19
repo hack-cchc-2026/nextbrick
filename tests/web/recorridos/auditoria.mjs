@@ -26,6 +26,7 @@ export default async function auditoria(t) {
   if (!MOCK) await subirUna();
   t.elegirClic('aQuien', 'Aqua Montaje');
   boton('Adjudicar').click();
+  boton('Sí, adjudicar').click();   // adjudicar pide confirmación
   await hasta(() => E().querySelector('.resp'), 4000, 'adjudicación');
   check(E().querySelector('.resp').textContent.startsWith('Adjudicado a Aqua Montaje, a tu nombre.'), 'adjudica a nombre de quien decide');
   await flujoRegistro();

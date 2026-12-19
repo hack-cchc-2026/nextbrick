@@ -34,6 +34,7 @@ export default async function cierre(t) {
     await hasta(() => $('aQuien'), 4000, 'Dell para adjudicar');
     elegirClic('aQuien', oferente);
     boton('Adjudicar').click();
+    boton('Sí, adjudicar').click();   // adjudicar pide confirmación
     await hasta(() => E().querySelector('.resp'), 4000, `adjudicada a ${oferente}`);
   }
 
