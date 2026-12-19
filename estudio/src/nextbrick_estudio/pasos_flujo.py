@@ -1,8 +1,8 @@
 """Estado real de cada paso del flujo, calculado con código a partir de los datos.
 
-`pasos` (02–06) sigue siendo `{paso: estado}`, ahora con el estado de verdad; `pasos_detalle`
-suma un motivo corto en español y el paso 11 (cierre de contrato). Estados: `pendiente` (aún no
-se puede hacer), `en_curso` (hay algo por hacer) o `listo`.
+`pasos` es `{paso: estado}` para 02–06 (estudio), 07–10 (CAD: la vivienda en el lote) y 11
+(cierre de contrato); `pasos_detalle` trae lo mismo con un motivo corto en español. Estados:
+`pendiente` (aún no se puede hacer), `en_curso` (hay algo por hacer) o `listo`.
 
 Qué mira cada paso:
 - 02 recepción: cotizaciones recibidas, invitados que faltan y el ciclo (abierta, vencida...).
@@ -11,7 +11,8 @@ Qué mira cada paso:
 - 05 fichas: hallazgos de ficha de proveedor sin decidir.
 - 06 decisión: adjudicación; si no la hay, lo que falta antes de adjudicar (hallazgos y
   consultas al oferente sin responder).
-- 11 cierre de contrato: si ya se registró lo que pasó en la obra.
+- 07–10 CAD: listos (disponibles) cuando la licitación está adjudicada; si no, pendientes.
+- 11 cierre de contrato: listo si ya se registró lo que pasó en la obra; si no, pendiente.
 """
 
 from __future__ import annotations
@@ -22,10 +23,14 @@ from typing import Any, Literal
 Json = dict[str, Any]
 Estado = Literal["pendiente", "en_curso", "listo"]
 
-PASOS = ("02", "03", "04", "05", "06")
+PASOS_ESTUDIO = ("02", "03", "04", "05", "06")
+PASOS_CAD = ("07", "08", "09", "10")
+PASO_CIERRE = "11"
+PASOS = (*PASOS_ESTUDIO, *PASOS_CAD, PASO_CIERRE)
 NOMBRES = {"02": "Recepción de cotizaciones", "03": "Lectura y códigos",
            "04": "Comparación", "05": "Fichas de proveedores", "06": "Ponderación y decisión",
-           "11": "Cierre de contrato"}
+           "07": "CAD: lote", "08": "CAD: vivienda tipo", "09": "CAD: emplazamiento",
+           "10": "CAD: entrega", "11": "Cierre de contrato"}
 CONSULTAS_ABIERTAS = ("borrador", "enviada")
 
 
@@ -89,8 +94,15 @@ def _cierre(adjudicado_a: str | None, cierre: Mapping[str, Any] | None) -> Json:
                                     f"{cierre['aumento_obra_pct']}%, atraso "
                                     f"{_plural(int(cierre['atraso_dias']), 'día')}")
     if adjudicado_a:
-        return _paso("11", "en_curso", "Adjudicada: falta registrar cómo terminó el contrato")
+        return _paso("11", "pendiente", "Adjudicada: falta registrar cómo terminó el contrato")
     return _paso("11", "pendiente", "Se registra cuando termine el contrato adjudicado")
+
+
+def _cad(codigo: str, adjudicado_a: str | None) -> Json:
+    if adjudicado_a:
+        return _paso(codigo, "listo", f"Adjudicada a {adjudicado_a}: Cady puede poner la "
+                                      "vivienda en el lote")
+    return _paso(codigo, "pendiente", "Se abre cuando la licitación esté adjudicada")
 
 
 def calcular(n_cotizaciones: int, hallazgos: Sequence[Mapping[str, Any]],
@@ -111,6 +123,7 @@ def calcular(n_cotizaciones: int, hallazgos: Sequence[Mapping[str, Any]],
         "05": _por_decidir("05", n_cotizaciones, por_paso["05"], "ficha",
                            "Sin fichas de proveedor pendientes"),
         "06": _decision(n_cotizaciones, len(pend), abiertas, adjudicado_a),
+        **{p: _cad(p, adjudicado_a) for p in PASOS_CAD},
         "11": _cierre(adjudicado_a, cierre),
     }
     return {"pasos": {p: detalle[p]["estado"] for p in PASOS}, "pasos_detalle": detalle}

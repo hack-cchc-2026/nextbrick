@@ -83,8 +83,9 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
     "GET /licitaciones/{licitacion_id}": _r(
         "licitaciones", "Ver una licitación y el estado de sus pasos",
         "Datos de la licitación, oferentes y el estado real de cada paso: `pasos` "
-        "{02..06: pendiente | en_curso | listo} y `pasos_detalle` {02..06 y 11 (cierre de "
-        "contrato): {estado, motivo, nombre}}, calculados de cotizaciones, invitados que "
+        "{02..11: pendiente | en_curso | listo} (07-10 CAD: listos al adjudicar; 11 cierre de "
+        "contrato) y `pasos_detalle` {paso: {estado, motivo, nombre}}, calculados de "
+        "cotizaciones, invitados que "
         "faltan, hallazgos sin decidir, consultas sin responder, adjudicación y cierre. "
         "Más `estado` "
         "(abierta, vencida, cerrada o adjudicada), `fecha_cierre`, `dias_para_cierre` e "

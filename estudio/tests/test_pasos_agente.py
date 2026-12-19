@@ -53,6 +53,7 @@ def _estados(cliente: TestClient) -> dict[str, str]:
 def test_sin_cotizaciones_los_pasos_quedan_pendientes() -> None:
     flujo = pasos_flujo.calcular(0, (), (), {"estado": "abierta", "dias_para_cierre": 3},
                                  ("Hidro Norte",), None, None)
+    assert set(flujo["pasos"]) == {f"{n:02d}" for n in range(2, 12)}
     assert set(flujo["pasos"].values()) == {"pendiente"}
     assert "cierra en 3 días" in flujo["pasos_detalle"]["02"]["motivo"]
     assert flujo["pasos_detalle"]["11"]["estado"] == "pendiente"
@@ -67,6 +68,7 @@ def test_los_pasos_cambian_de_estado_al_avanzar_el_ciclo(cliente: TestClient,
     assert "cierra en" in pasos["02"]["motivo"]
     assert {pasos[p]["estado"] for p in ("03", "04", "05", "06")} == {"en_curso"}
     assert "sin decidir" in pasos["06"]["motivo"]
+    assert {pasos[p]["estado"] for p in ("07", "08", "09", "10", "11")} == {"pendiente"}
 
     for h in servicio.hallazgos(LICITACION):  # la persona decide todos los hallazgos
         assert cliente.post(f"{BASE}/hallazgos/{h['id']}/decision",
@@ -79,7 +81,8 @@ def test_los_pasos_cambian_de_estado_al_avanzar_el_ciclo(cliente: TestClient,
     pasos = _pasos(cliente)
     assert pasos["06"]["estado"] == "listo" and OFERENTE in pasos["06"]["motivo"]
     assert pasos["02"]["estado"] == "listo"  # adjudicada: ya no recibe más
-    assert pasos["11"]["estado"] == "en_curso"
+    assert {pasos[p]["estado"] for p in ("07", "08", "09", "10")} == {"listo"}  # Cady
+    assert pasos["11"]["estado"] == "pendiente"
 
     neto = next(c for c in servicio.resultado(LICITACION).cotizaciones
                 if c.oferente == OFERENTE).neto_ofertado

@@ -26,11 +26,11 @@ def test_licitacion_tiene_las_claves_del_mock(cliente: TestClient) -> None:
     mock = _mock("licitacion")
     datos = cliente.get(f"{BASE}/licitaciones/{mock['id']}").json()
     assert set(mock) <= set(datos)
-    assert set(datos["pasos"]) == set(mock["pasos"])
+    assert set(mock["pasos"]) <= set(datos["pasos"])
     assert (datos["nombre"], datos["obra"], datos["n_cotizaciones"]) == (
         mock["nombre"], mock["obra"], mock["n_cotizaciones"])
     assert set(datos["pasos"].values()) <= {"pendiente", "en_curso", "listo"}
-    assert set(datos["pasos_detalle"]) == set(mock["pasos"]) | {"11"}
+    assert set(datos["pasos_detalle"]) == set(datos["pasos"])
 
 
 def test_hallazgos_tienen_las_claves_del_mock_por_tipo(cliente: TestClient) -> None:
