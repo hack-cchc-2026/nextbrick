@@ -1204,7 +1204,8 @@ function pintarLote() {
           <div class="rc-crit" role="group" aria-label="Vista del plano"><button type="button" data-vista="planta" aria-pressed="${K.vista === 'planta'}">Planta</button><button type="button" data-vista="isometrica" aria-pressed="${K.vista === 'isometrica'}">Vista 3D</button></div>
           <div class="lt-img"><img src="${esc(api.plano(vit.id, K.lote, K.regimen, K.vista, lic))}" alt="${esc(`${K.vista === 'planta' ? 'Planta' : 'Vista 3D'} de la vivienda en el lote, ${cad.REGIMENES[K.regimen]}`)}" decoding="async"></div>
         </figure>
-        <div class="fm-acc">${dxf ? `<a class="fm-si" href="${esc(dxf)}" download>Descargar DXF para AutoCAD</a>` : ''}${cruce ? `<a class="fm-no" id="ltCruce" href="${esc(cruce)}">Para otro estudio: otra vivienda u otro lote →</a>` : ''}<a class="fm-saltar" id="ltAcad" href="${esc(api.autocadEnlace(vit.id, K.lote, K.regimen, { ...lic, volver: location.href }))}"${K.puente ? '' : ' hidden'}>Abrir en AutoCAD</a></div>
+        <div class="fm-acc">${dxf ? `<a class="fm-si" href="${esc(dxf)}" download>Descargar DXF para AutoCAD</a>` : ''}${cruce ? `<a class="fm-no" id="ltCruce" href="${esc(cruce)}">Para otro estudio: otra vivienda u otro lote →</a>` : ''}<button type="button" class="fm-saltar" id="ltCon"${!K.puente && K.conectar ? '' : ' hidden'}>Conectar con AutoCAD</button><a class="fm-saltar" id="ltAcad" href="${esc(api.autocadEnlace(vit.id, K.lote, K.regimen, { ...lic, volver: location.href }))}"${K.puente ? '' : ' hidden'}>Abrir en AutoCAD</a><button type="button" class="fm-saltar" id="ltRein"${K.puente ? '' : ' hidden'}>Reiniciar AutoCAD</button></div>
+        <p class="rv-det" id="ltAcadN" role="status"></p>
         <div class="lt-dos"><div>${chequeosHTML(g)}</div><div>${complementosHTML(g)}</div></div>
       </div>`;
   }
@@ -1217,9 +1218,38 @@ function pintarLote() {
   v.querySelectorAll('[data-lote]').forEach(b => b.addEventListener('click', async () => { K.lote = b.dataset.lote; K.r = null; pintarLote(); await verificarLote(); pintarLote(); }));
   v.querySelectorAll('[data-reg]').forEach(b => b.addEventListener('click', () => { K.regimen = b.dataset.reg; pintarLote(); }));
   v.querySelectorAll('[data-vista]').forEach(b => b.addEventListener('click', () => { K.vista = b.dataset.vista; pintarLote(); }));
-  /* «Abrir en AutoCAD» es el enlace del puente local de Vicente: solo se muestra si el puente responde en este Mac. */
-  const acad = v.querySelector('#ltAcad');
-  if (acad && !K.puente) api.autocadEstado().then(() => { K.puente = true; acad.hidden = false; }).catch(() => {});
+  acadLote(v);
+}
+
+/* «Abrir en AutoCAD» es el enlace del puente local de Vicente: solo se muestra si el puente responde en este computador.
+   Desde la página publicada Chrome pide permiso para hablar con 127.0.0.1 y el sondeo corto se rinde antes de que la
+   persona conteste: ahí se ofrece «Conectar con AutoCAD», que pregunta con calma después de un clic (nunca al cargar).
+   «Reiniciar AutoCAD» deja el puente como recién encendido, para cuando dos pedidos se pisaron. */
+const ACAD_PERMISO_MS = 90000;
+async function acadLote(v) {
+  const con = v.querySelector('#ltCon'), acad = v.querySelector('#ltAcad'), rein = v.querySelector('#ltRein'), nota = v.querySelector('#ltAcadN');
+  if (!acad) return;
+  const listo = () => { K.puente = true; K.conectar = false; con.hidden = true; acad.hidden = false; rein.hidden = false; };
+  con.addEventListener('click', async () => {
+    con.disabled = true; nota.textContent = 'Si tu navegador pregunta por el acceso a la red local, acéptalo…';
+    try { await api.autocadEstado(ACAD_PERMISO_MS); listo(); nota.textContent = ''; }
+    catch { nota.textContent = 'No encontré AutoCAD en este computador. Enciende el puente de AutoCAD (o permite el acceso a la red local en el navegador) y vuelve a intentar.'; }
+    con.disabled = false;
+  });
+  rein.addEventListener('click', async () => {
+    rein.disabled = true;
+    try { await api.autocadReiniciar(); nota.textContent = 'AutoCAD quedó libre: descarté lo que estaba esperando.'; }
+    catch (e) { nota.textContent = e.status ? e.message : 'AutoCAD no responde: revisa que el puente siga encendido.'; }
+    rein.disabled = false;
+  });
+  if (K.puente || K.conectar) return;
+  if (K.permiso === undefined) K.permiso = await api.autocadPermiso().catch(() => null);
+  if (K.permiso === 'prompt' || K.permiso === 'denied') {
+    /* Sin sondear (despertaría el aviso del navegador). En un teléfono no hay AutoCAD: no se ofrece. */
+    if (matchMedia('(pointer: fine)').matches) { K.conectar = true; con.hidden = false; }
+    return;
+  }
+  api.autocadEstado().then(listo).catch(() => {});
 }
 
 /* ---------- la sesión de la demo (sin login) ---------- */

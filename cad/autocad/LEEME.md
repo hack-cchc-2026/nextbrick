@@ -454,7 +454,8 @@ Base `http://127.0.0.1:8765` (`--puerto N` lo cambia; `--sin-http` lo apaga). To
   una vez (`repetido: true`, el mismo `pendiente_id`). `volver` solo se muestra si es http(s) de un origen
   permitido (abajo). Un `<img>` o `<script>` que apunte al enlace se rechaza (403, por `Sec-Fetch-Dest`).
 
-**Navegadores (CORS):** se aceptan `https://nextbrick-tawny.vercel.app`, `http://localhost:*`,
+**Navegadores (CORS):** se aceptan `https://brickies.app`, `https://www.brickies.app`,
+`https://nextbrick-tawny.vercel.app`, `http://localhost:*`,
 `http://127.0.0.1:*` y `null` (una página abierta como archivo, como la galería). Responde el preflight
 `OPTIONS` y, si el navegador lo pide, `Access-Control-Allow-Private-Network: true`.
 - **Chrome:** la página publicada (https) puede llamar a `http://127.0.0.1` (Chrome lo considera

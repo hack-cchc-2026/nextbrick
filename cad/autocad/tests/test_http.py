@@ -194,7 +194,7 @@ def test_rechaza_cuerpos_raros(srv):
 # --------------------------------------------------------------------------- CORS y red privada
 
 
-@pytest.mark.parametrize("origen", [VERCEL, "http://localhost:3000", "http://127.0.0.1:5173", "http://localhost",
+@pytest.mark.parametrize("origen", [VERCEL, "https://brickies.app", "https://www.brickies.app", "http://localhost:3000", "http://127.0.0.1:5173", "http://localhost",
                                     "null"])
 def test_origenes_permitidos(srv, origen):
     st, h, _ = pedir(srv, "GET", "/autocad/estado", origen=origen)
@@ -202,7 +202,9 @@ def test_origenes_permitidos(srv, origen):
 
 
 @pytest.mark.parametrize("origen", ["https://evil.example", "http://localhost.evil.example", "https://localhost:3000",
-                                    "http://192.168.1.5:3000", "https://nextbrick-tawny.vercel.app.evil.example"])
+                                    "http://192.168.1.5:3000", "https://nextbrick-tawny.vercel.app.evil.example",
+                                    "http://brickies.app", "https://brickies.app.evil.example",
+                                    "https://otro.brickies.app"])
 def test_origenes_rechazados_sin_efectos(srv, origen):
     st, h, r = pedir(srv, "POST", "/autocad/dibujar", {"vit": VIT, "lote": "el-quisco-01"}, origen=origen)
     assert st == 403 and "access-control-allow-origin" not in h and r["ok"] is False
