@@ -1,4 +1,5 @@
-/* Lo que hizo el agente, contado por cada integrante en primera persona.
+/* Lo que hizo el agente, contado por cada integrante en primera persona, para los lugares que ya existen:
+   el panel «¿De dónde saca esto X?», la frase del hallazgo y el párrafo de Dell (app.js).
    Entra una corrida de GET /licitaciones/{id}/agente (forma en api.js); sale texto plano:
    quien lo inserte en HTML lo escapa con esc(). Nada de aquí decide: solo cuenta. */
 
@@ -85,20 +86,17 @@ export function loQueHice(corrida, cid, max = 4) {
 /* Pregunta del agente para un hallazgo puntual (la persona responde con sus botones). */
 export const preguntaDe = (corrida, hid) => (corrida?.preguntas || []).find(q => q.hallazgo_id === hid) || null;
 
-/* Lo que el agente ya dejó hecho sobre este hallazgo (hoy: el borrador de consulta). */
-export function sobreHallazgo(corrida, hid) {
-  const borrador = (corrida?.pasos || []).some(p => p.herramienta === 'redactar_consulta' && p.argumentos?.hallazgo_id === hid);
-  return borrador ? 'Ya dejé redactado un borrador de consulta para este caso; no se envía solo.' : null;
+/* Recomendación del agente para Dell, solo si el agente ordenó con el mismo criterio que está a la vista. */
+export function recomendacionDe(corrida, preset) {
+  if (!corrida?.recomendacion) return null;
+  const p = (corrida.pasos || []).filter(x => x.herramienta === 'ranking').at(-1);
+  const suyo = p ? res(p).preset : null;
+  return !suyo || suyo === preset ? corrida.recomendacion : null;
 }
 
-/* Quién lidera según el ranking que miró el agente (para la nota de Dell). */
-export function liderDelAgente(corrida) {
-  const p = (corrida?.pasos || []).filter(x => x.herramienta === 'ranking').at(-1);
-  return p ? { oferente: lideres(p)[0]?.oferente || null, preset: res(p).preset || null } : null;
+/* Quién revisó: «Revisado por el agente con openai · gpt-…» o en modo guion. */
+export function revisadoTxt(c) {
+  if (c?.modo !== 'modelo') return 'Revisado por el agente en modo guion, sin modelo.';
+  const quien = [c.proveedor, c.modelo].filter(Boolean).join(' · ');
+  return `Revisado por el agente${quien ? ` con ${quien}` : ' con el modelo'}.`;
 }
-
-export const modoTxt = c => c?.modo === 'modelo'
-  ? `con modelo${c.proveedor ? ` (${c.proveedor}${c.modelo ? ` · ${c.modelo}` : ''})` : ''}`
-  : 'en modo guion, sin modelo';
-
-export const duracionTxt = c => Number.isFinite(c?.duracion_s) ? `${num(c.duracion_s, 0)} s` : '';

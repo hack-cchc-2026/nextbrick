@@ -193,7 +193,7 @@ export const pesosTxt = pesos => Object.entries(pesos || {}).map(([k, v]) => `${
 
 export function recomendacion(ranking) {
   const primero = ranking.oferentes.find(o => o.posicion === 1) || ranking.oferentes[0];
-  return primero ? `Con tu criterio, adjudicaría a ${primero.oferente}.` : 'No tengo oferentes para recomendar.';
+  return primero ? `Con tu criterio, te recomendaría ${primero.oferente}.` : 'No tengo oferentes para recomendar.';
 }
 
 export function resumen(ranking, hallazgos) {

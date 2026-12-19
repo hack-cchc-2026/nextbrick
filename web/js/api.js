@@ -48,7 +48,7 @@
                    posicion_ajustado, historial, sin_historia, por_criterio, por_pilar}]}
    POST /licitaciones/{id}/adjudicacion {oferente}  →  {licitacion, oferente, registrada_en}
    POST /licitaciones/{id}/reiniciar  →  {ok: true}   borra decisiones, adjudicación y sinónimos aprendidos
-   GET  /licitaciones/{id}/agente  →  última corrida del agente (404 si no hay); POST …?nueva=1 corre otra (~40 s). Vista: bitacora.js
+   GET  /licitaciones/{id}/agente  →  última corrida del agente (404 si no hay); POST …?nueva=1 corre otra (~40 s). Se muestra en el panel de cada integrante, la pregunta del hallazgo y el párrafo de Dell (app.js + bitacora-frases.js)
 
    Errores: {detail} con 404 (no existe) o 422 (preset, decisión o consulta inválida).
 
@@ -247,6 +247,6 @@ export const verificar = (vit, lote) => recordar(`verificar|${vit}|${lote}`, () 
 /* URL del plano (para un <img>) y del DXF; null si no hay (el mock no trae DXF). */
 export const plano = (vit, lote, regimen, vista) => fuente.plano(vit, lote, regimen, vista);
 export const dxf = (vit, lote, regimen) => fuente.dxf(vit, lote, regimen);
-/* Agente (bitacora.js): última corrida guardada (no gasta) y corrida nueva (~40 s, gasta llamadas al modelo). */
+/* Agente: última corrida guardada (no gasta) y corrida nueva (~40 s, gasta llamadas al modelo). */
 export const agente = id => fuente.agente(id);
 export const correrAgente = id => fuente.correrAgente(id);
