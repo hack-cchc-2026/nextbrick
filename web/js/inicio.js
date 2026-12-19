@@ -143,7 +143,7 @@ function fila(l, i) {
     ${quienes(l)}
     <div class="in-acc">
       <a class="in-si" href="${esc(l.adjudicada ? urlEtapa(l.id, 'lote') : l.pendientes ? urlPend(l.id, cola(l)[0]) : !l.n_cotizaciones ? urlFicha(l.id) + '#sumar' : urlEtapa(l.id, 'recomendacion'))}">${esc(principal)} →</a>
-      <p class="in-otras"><a href="${esc(urlFicha(l.id))}">Ver la obra</a>${l.n_cotizaciones && !l.adjudicada ? `<a href="${esc(urlFicha(l.id) + '#sumar')}">＋ Sumar cotización</a>` : ''}${api.MOCK ? '' : `<a href="${esc(url(l.id, 'copiar'))}">Copiar</a>`}</p>
+      <p class="in-otras"><a href="${esc(urlFicha(l.id))}">Ver la obra</a>${l.n_cotizaciones && !l.adjudicada ? `<a href="${esc(urlFicha(l.id) + '#sumar')}">＋ Sumar cotización</a>` : ''}</p>
     </div>
   </li>`;
 }
@@ -298,7 +298,7 @@ async function pintarFicha(id) {
   v.innerHTML = `<p class="fi-volver"><a href="${esc(urlInicio())}">← Tus obras</a></p>
     <div class="fi-cab"><div><h1 tabindex="-1">${esc(l.obra || l.nombre)}</h1><p class="in-lugar">${esc(sub)}${l.ficticio ? ' · <span class="in-fict">ficticia</span>' : ''}</p>
       <p class="fi-datos">${datos.map(esc).join(' · ')}</p></div>
-      <div class="in-acc">${!l.adjudicada ? `<button type="button" class="in-sumar" aria-expanded="false" aria-controls="fiSumar">＋ Sumar cotización</button>` : ''}${api.MOCK ? '' : `<a href="${esc(url(l.id, 'copiar'))}">Copiar</a>`}
+      <div class="in-acc">${!l.adjudicada ? `<button type="button" class="in-sumar" aria-expanded="false" aria-controls="fiSumar">＋ Sumar cotización</button>` : ''}
       ${l.pendientes ? `<a class="in-si" href="${esc(urlPend(l.id, cola(l)[0]))}">Empezar a revisar →</a>`
         : `<a class="in-si" href="${esc(urlEtapa(l.id, l.adjudicada ? 'lote' : 'recomendacion'))}">${l.adjudicada ? 'Ver el lote' : 'Ir a la recomendación'} →</a>`}</div></div>
     <section id="fiSumar" class="fi-sumar" hidden aria-labelledby="fiSumarT"></section>
