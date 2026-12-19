@@ -1,0 +1,114 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>NextBrick · presentación</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--tinta:#101014;--suave:#5b5b66;--bg:#F6F6F4;--lad:#C4502F;--am:#F2C230}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#escena{position:absolute;width:1920px;height:1080px;transform-origin:0 0;background:var(--bg);color:var(--tinta);font-family:'Instrument Sans',sans-serif;overflow:hidden}
+.marca{position:absolute;left:90px;top:56px;display:flex;align-items:center;gap:16px;font-family:'JetBrains Mono',monospace;font-weight:800;font-size:34px;letter-spacing:-.04em}
+.marca .logo{width:58px;height:58px}
+.lam{position:absolute;left:90px;top:230px;width:900px;opacity:0;transform:translateY(26px);transition:opacity .4s,transform .6s cubic-bezier(.2,.9,.3,1);pointer-events:none}
+.lam.on{opacity:1;transform:none;transition-delay:.15s}
+h1{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:66px;line-height:1.12;letter-spacing:-.045em;margin:0 0 34px;text-wrap:balance}
+p{font-size:36px;line-height:1.34;margin:0 0 18px;color:#2b2b33;max-width:23em;text-wrap:pretty}
+.portada h1{font-size:120px;margin-bottom:20px}.portada .logo{width:150px;height:150px;display:block;margin-bottom:36px}
+.barras{display:grid;gap:14px;margin:6px 0 30px;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:26px}
+.barras div{display:flex;align-items:center;gap:18px}.barras i{display:block;height:46px;border-radius:8px;background:#c9c9c4;width:0;transition:width 1s cubic-bezier(.2,.9,.3,1) .5s}
+.on .barras i{width:var(--w)}.barras .mal i{background:var(--lad)}.barras .mal{color:var(--lad)}
+#suelo{position:absolute;left:0;right:0;top:905px;height:4px;background:var(--tinta);transform:scaleX(0);transform-origin:100% 50%;transition:transform 1s cubic-bezier(.2,.9,.3,1)}
+#suelo.on{transform:none}
+#casa{position:absolute;left:1060px;top:250px;width:760px;height:779px;overflow:visible}
+.p{opacity:0;transition:transform .8s cubic-bezier(.25,1.45,.45,1),opacity .25s;transform-box:fill-box;transform-origin:50% 100%}
+.p.on{opacity:1;transform:none!important}
+.estacas{transform:translateY(40px)}.cim{transform:translateY(-700px)}.hil{transform:translateY(-640px) rotate(-3deg)}
+.techo{transform:translateY(-520px) rotate(9deg)}.vent{transform:scale(0);transform-origin:50% 50%}.puerta{transform:scaleY(0)}
+.vent.on .pup{animation:mira 4s ease-in-out infinite}@keyframes mira{0%,100%{transform:translate(0,0)}30%{transform:translate(-14px,2px)}60%{transform:translate(8px,-4px)}80%{transform:translate(-20px,10px)}}
+.brazos{transform:scale(0);transform-origin:50% 60%}.abre .bd{transform-box:view-box;transform-origin:660px 520px;animation:saluda .5s ease-in-out 1s infinite alternate}@keyframes saluda{from{transform:rotate(0)}to{transform:rotate(-22deg)}}
+.tresd .bkm{animation:none!important}.bkm canvas{display:block;width:100%;height:100%}
+.hoja{transform-box:fill-box;transform-origin:0 50%;transition:transform .7s cubic-bezier(.3,1.3,.5,1)}
+.abre .hoja{transform:scaleX(.14) skewY(-8deg)}
+.abre #casa{animation:pum .5s ease-out}@keyframes pum{30%{transform:scale(1.03,.97)}60%{transform:scale(.99,1.02)}}
+#casa{transform-origin:50% 84%}
+.bk{position:absolute;top:765px;width:150px;text-align:center;opacity:0;transform:translateX(var(--dx)) scale(.3);transform-origin:50% 93%;transition:transform 1.15s cubic-bezier(.3,1.05,.4,1),opacity .25s;transition-delay:calc(var(--i) * .22s + .5s)}
+.abre .bk{opacity:1;transform:none}
+.bkm{width:150px;height:150px}.bk svg{width:150px;height:150px;display:block;overflow:visible}
+.abre .bkm{animation:trote .38s ease-in-out calc(var(--i) * .22s + .5s) 3 alternate,bob 1.5s ease-in-out calc(var(--i) * .22s + 1.9s) infinite alternate;transform-origin:50% 95%}
+@keyframes trote{from{transform:translateY(0) rotate(-7deg)}to{transform:translateY(-26px) rotate(7deg)}}
+@keyframes bob{from{transform:translateY(0) scale(1,1)}to{transform:translateY(-9px) scale(.98,1.03)}}
+.bk b{display:block;margin-top:14px;font-family:'JetBrains Mono',monospace;font-weight:800;font-size:26px;letter-spacing:-.03em}
+.bk span{display:block;font-size:20px;color:var(--suave)}
+.bk b,.bk span{opacity:0;transition:opacity .4s 2.4s}.abre .bk b,.abre .bk span{opacity:1}
+.pts{position:absolute;right:90px;top:78px;display:flex;gap:8px}.pts i{width:28px;height:7px;border-radius:4px;background:#d9d9d4;transition:background .4s}.pts i.on{background:var(--tinta)}
+</style></head><body><div id="escena">
+<div class="marca" id="marca"><svg class="logo" viewBox="0 0 48 48"><rect x="2" y="4" width="27" height="12" rx="3" fill="#FF5A36"/><rect x="31" y="4" width="15" height="12" rx="3" fill="#F2A900"/><rect x="2" y="18" width="15" height="12" rx="3" fill="#149E5C"/><rect x="19" y="18" width="27" height="12" rx="3" fill="#2F6BFF"/><rect x="2" y="32" width="27" height="12" rx="3" fill="#C8102E"/><rect x="31" y="32" width="15" height="12" rx="3" fill="#101014"/><circle cx="28" cy="24" r="4" fill="#fff"/><circle cx="28.9" cy="24.4" r="2.1" fill="#101014"/><circle cx="38" cy="24" r="4" fill="#fff"/><circle cx="38.9" cy="24.4" r="2.1" fill="#101014"/></svg><span>NextBrick</span></div><div class="pts" id="pts"></div>
+
+<section class="lam portada"><svg class="logo" viewBox="0 0 48 48"><rect x="2" y="4" width="27" height="12" rx="3" fill="#FF5A36"/><rect x="31" y="4" width="15" height="12" rx="3" fill="#F2A900"/><rect x="2" y="18" width="15" height="12" rx="3" fill="#149E5C"/><rect x="19" y="18" width="27" height="12" rx="3" fill="#2F6BFF"/><rect x="2" y="32" width="27" height="12" rx="3" fill="#C8102E"/><rect x="31" y="32" width="15" height="12" rx="3" fill="#101014"/><circle cx="28" cy="24" r="4" fill="#fff"/><circle cx="28.9" cy="24.4" r="2.1" fill="#101014"/><circle cx="38" cy="24" r="4" fill="#fff"/><circle cx="38.9" cy="24.4" r="2.1" fill="#101014"/></svg><h1>NextBrick</h1><p>Hack CChC 2026 · Agentes para el desarrollo del proyecto</p></section>
+
+<section class="lam"><h1>Para un mismo subcontrato llegan cuatro cotizaciones.</h1>
+<p>Cada oferente describe las mismas partidas a su manera, en Excel, en PDF o por correo.</p><p>Compararlas a mano toma días. Y casi siempre gana la más barata.</p></section>
+
+<section class="lam"><h1>Pero la más barata midió menos.</h1>
+<div class="barras"><div><i style="--w:520px"></i>unos 2.400 m</div><div><i style="--w:520px"></i>unos 2.400 m</div><div><i style="--w:520px"></i>unos 2.400 m</div><div class="mal"><i style="--w:198px"></i>912 m · la más barata</div></div>
+<p>Es la misma cañería de PVC. Lo que falta se cobra después, en plena obra, como aumento de obra.</p></section>
+
+<section class="lam"><h1>NextBrick las revisa antes de adjudicar.</h1>
+<p>Trabaja para quien toma la decisión: el jefe o la jefa de Estudios.</p><p>Cada decisión queda registrada con su nombre.</p></section>
+
+<section class="lam"><h1>Empieza solo, apenas llega una cotización.</h1>
+<p>Por la web o por correo.</p><p>No espera a tenerlas todas ni a que alguien se lo pida.</p></section>
+
+<section class="lam"><h1>Lee, compara y recomienda. No adjudica.</h1>
+<p>Tampoco les escribe a los oferentes ni toca el ERP.</p><p>Ese es su techo: la decisión es de la persona.</p></section>
+
+<section class="lam"><h1>Muestra de dónde sale cada número.</h1>
+<p>El archivo, la hoja y la fila de la cotización, o la fuente pública con su fecha.</p><p>Si se equivoca, lo corriges, y esa corrección le sirve para la próxima vez.</p></section>
+
+<section class="lam"><h1>Parte con lo que tengas.</h1>
+<p>Con tus contratos y tus compras ya pagadas.</p><p>Y si la empresa todavía no tiene historia, con datos públicos: la UF, los precios del SERVIU y ChileCompra.</p></section>
+
+<section class="lam"><h1>Él es Armando. Adentro trabajan los Brickies.</h1>
+<p>Seis agentes, cada uno con una parte de la revisión.</p></section>
+
+<section class="lam"><h1>Veámoslos trabajar.</h1>
+<p>Una licitación completa, desde que llega la cotización hasta la adjudicación.</p></section>
+
+<section class="lam"><h1>NextBrick propone y cita. La persona decide.</h1>
+<p>Siguiente paso: un piloto con una constructora real.</p><p style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:28px">nextbrick-tawny.vercel.app</p></section>
+
+<div id="suelo"></div>
+<svg id="casa" viewBox="0 0 800 820">
+ <g class="p estacas" data-p="1" data-h="4"><path d="M140 690v-60M660 690v-60" stroke="#101014" stroke-width="8" stroke-linecap="round"/><path d="M140 640H660" stroke="#101014" stroke-width="4" stroke-dasharray="14 14"/><path d="M660 630l44 12-44 12z" fill="#F2C230" stroke="#101014" stroke-width="4" stroke-linejoin="round"/></g>
+ <g class="p cim" data-p="3"><rect x="110" y="640" width="580" height="50" rx="8" fill="#8f8f96"/><rect x="110" y="640" width="580" height="14" rx="7" fill="#a9a9b0"/></g>
+ <g class="p hil" data-p="4" style="transition-delay:0s"><rect x="140" y="563" width="520" height="77" fill="#E9B9A6"/><rect x="143" y="567" width="164" height="69" rx="9" fill="#C4502F"/><rect x="317" y="567" width="164" height="69" rx="9" fill="#C4502F"/><rect x="491" y="567" width="164" height="69" rx="9" fill="#C4502F"/></g><g class="p hil" data-p="4" style="transition-delay:0.13s"><rect x="140" y="488" width="520" height="77" fill="#E9B9A6"/><rect x="143" y="492" width="77" height="69" rx="9" fill="#C4502F"/><rect x="230" y="492" width="164" height="69" rx="9" fill="#C4502F"/><rect x="404" y="492" width="164" height="69" rx="9" fill="#C4502F"/><rect x="578" y="492" width="79" height="69" rx="9" fill="#C4502F"/></g><g class="p hil" data-p="4" style="transition-delay:0.26s"><rect x="140" y="413" width="520" height="77" fill="#E9B9A6"/><rect x="143" y="417" width="164" height="69" rx="9" fill="#C4502F"/><rect x="317" y="417" width="164" height="69" rx="9" fill="#C4502F"/><rect x="491" y="417" width="164" height="69" rx="9" fill="#C4502F"/></g><g class="p hil" data-p="4" style="transition-delay:0.39s"><rect x="140" y="338" width="520" height="77" fill="#E9B9A6"/><rect x="143" y="342" width="77" height="69" rx="9" fill="#C4502F"/><rect x="230" y="342" width="164" height="69" rx="9" fill="#C4502F"/><rect x="404" y="342" width="164" height="69" rx="9" fill="#C4502F"/><rect x="578" y="342" width="79" height="69" rx="9" fill="#C4502F"/></g>
+ <g class="p techo" data-p="5"><path d="M150 350a250 200 0 0 1 500 0z" fill="#F2C230"/><rect x="374" y="150" width="52" height="150" rx="22" fill="#E0B020"/><rect x="92" y="318" width="616" height="54" rx="27" fill="#F2C230" stroke="#101014" stroke-width="11"/></g>
+ <g class="p vent" data-p="6"><circle cx="290" cy="455" r="58" fill="#fff"/><circle class="pup" cx="298" cy="461" r="27" fill="#101014"/></g>
+ <g class="p vent" data-p="6" style="transition-delay:.12s"><circle cx="510" cy="455" r="58" fill="#fff"/><circle class="pup" cx="518" cy="461" r="27" fill="#101014"/></g>
+ <g class="p puerta" data-p="7"><path d="M325 640V590a75 62 0 0 1 150 0v50z" fill="#101014"/><g class="hoja"><path d="M325 640V590a75 62 0 0 1 150 0v50z" fill="#F7F3E3" stroke="#101014" stroke-width="10" stroke-linejoin="round"/><circle cx="452" cy="600" r="8" fill="#101014"/></g></g>
+ <g class="p brazos" data-p="8"><path d="M142 520q-78 22-70 104" fill="none" stroke="#101014" stroke-width="24" stroke-linecap="round"/>
+  <g class="bd"><path d="M658 520q70-24 84-120" fill="none" stroke="#101014" stroke-width="24" stroke-linecap="round"/><rect x="706" y="330" width="74" height="74" rx="18" fill="#F2C230" stroke="#101014" stroke-width="10"/></g></g>
+</svg>
+<div class="bk" style="--i:0;left:100px;--dx:1265px"><div class="bkm" data-id="uni"><svg viewBox="0 0 100 100" aria-hidden="true" ><path d="M40 66V90M60 66V90" stroke="#101014" stroke-width="4.5" stroke-linecap="round"/><ellipse cx="42" cy="93" rx="8" ry="4.5" fill="#101014"/><ellipse cx="62" cy="93" rx="8" ry="4.5" fill="#101014"/><rect x="16" y="8" width="68" height="66" rx="10" fill="#FF5A36"/><rect x="16" y="8" width="11" height="66" rx="5" fill="#101014" opacity=".22"/><path d="M77 13h5v56h-5z" fill="#F7F3E3"/><rect x="38" y="58" width="28" height="7" rx="3.5" fill="#fff" opacity=".8"/><circle cx="42" cy="32" r="7.5" fill="#fff"/><circle cx="64" cy="32" r="7.5" fill="#fff"/><circle cx="43.5" cy="33" r="3.6" fill="#101014"/><circle cx="65.5" cy="33" r="3.6" fill="#101014"/><g fill="none" stroke="#101014" stroke-width="3"><circle cx="42" cy="32" r="11"/><circle cx="64" cy="32" r="11"/><path d="M50 29q3-3 6 0M31 30h-5M75 30h5"/></g><path d="M45 48q8 7 16 0" fill="none" stroke="#101014" stroke-width="3.2" stroke-linecap="round"/></svg></div><b>Uni</b><span>ordena</span></div><div class="bk" style="--i:1;left:280px;--dx:1085px"><div class="bkm" data-id="compi"><svg viewBox="0 0 100 100" aria-hidden="true" ><path d="M40 74V90M60 74V90" stroke="#101014" stroke-width="4.5" stroke-linecap="round"/><ellipse cx="42" cy="93" rx="8" ry="4.5" fill="#101014"/><ellipse cx="62" cy="93" rx="8" ry="4.5" fill="#101014"/><path d="M50 20v30" stroke="#101014" stroke-width="6"/><path d="M16 22l-8 15M16 22l8 15M84 22l-8 15M84 22l8 15" stroke="#101014" stroke-width="2"/><rect x="12" y="16" width="76" height="6" rx="3" fill="#101014"/><circle cx="50" cy="15" r="5" fill="#F2A900"/><path d="M5 37h22a11 7 0 0 1-22 0zM73 37h22a11 7 0 0 1-22 0z" fill="#F2A900"/><path d="M20 80a30 34 0 0 1 60 0z" fill="#F2A900"/><circle cx="40" cy="62" r="7.5" fill="#fff"/><circle cx="60" cy="62" r="7.5" fill="#fff"/><circle cx="41.5" cy="63" r="3.6" fill="#101014"/><circle cx="61.5" cy="63" r="3.6" fill="#101014"/><path d="M42 72q8 7 16 0" fill="none" stroke="#101014" stroke-width="3.2" stroke-linecap="round"/></svg></div><b>Compi</b><span>cantidades</span></div><div class="bk" style="--i:2;left:460px;--dx:905px"><div class="bkm" data-id="billi"><svg viewBox="0 0 100 100" aria-hidden="true" ><path d="M40 66V90M60 66V90" stroke="#101014" stroke-width="4.5" stroke-linecap="round"/><ellipse cx="42" cy="93" rx="8" ry="4.5" fill="#101014"/><ellipse cx="62" cy="93" rx="8" ry="4.5" fill="#101014"/><path d="M18 12a8 8 0 0 1 8-8h48a8 8 0 0 1 8 8v60l-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6z" fill="#149E5C"/><rect x="14" y="2" width="72" height="10" rx="5" fill="#101014" opacity=".3"/><circle cx="38" cy="30" r="7.5" fill="#fff"/><circle cx="62" cy="30" r="7.5" fill="#fff"/><circle cx="39.5" cy="31" r="3.6" fill="#101014"/><circle cx="63.5" cy="31" r="3.6" fill="#101014"/><path d="M42 44q8 7 16 0" fill="none" stroke="#101014" stroke-width="3.2" stroke-linecap="round"/><path d="M34 54h32M34 61h20" stroke="#101014" stroke-width="3" stroke-linecap="round" opacity=".35"/></svg></div><b>Billi</b><span>precios</span></div><div class="bk" style="--i:3;left:640px;--dx:725px"><div class="bkm" data-id="archi"><svg viewBox="0 0 100 100" aria-hidden="true" ><path d="M40 74V90M60 74V90" stroke="#101014" stroke-width="4.5" stroke-linecap="round"/><ellipse cx="42" cy="93" rx="8" ry="4.5" fill="#101014"/><ellipse cx="62" cy="93" rx="8" ry="4.5" fill="#101014"/><path d="M80 66l11-22" stroke="#8A5A2B" stroke-width="5" stroke-linecap="round"/><path d="M87 45l4-13 7 3-5 12z" fill="#F7F3E3" stroke="#101014" stroke-width="1.5"/><ellipse cx="50" cy="56" rx="29" ry="25" fill="#2F6BFF"/><path d="M32 34a18 17 0 0 1 36 0z" fill="#D9C48A"/><rect x="32" y="28" width="36" height="5" fill="#8A5A2B"/><ellipse cx="50" cy="35" rx="35" ry="6" fill="#D9C48A"/><circle cx="40" cy="52" r="7.5" fill="#fff"/><circle cx="60" cy="52" r="7.5" fill="#fff"/><circle cx="41.5" cy="53" r="3.6" fill="#101014"/><circle cx="61.5" cy="53" r="3.6" fill="#101014"/><path d="M42 66q8 7 16 0" fill="none" stroke="#101014" stroke-width="3.2" stroke-linecap="round"/></svg></div><b>Archi</b><span>historial</span></div><div class="bk" style="--i:4;left:820px;--dx:545px"><div class="bkm" data-id="dell"><svg viewBox="0 0 100 100" aria-hidden="true" ><path d="M40 70V90M60 70V90" stroke="#101014" stroke-width="4.5" stroke-linecap="round"/><ellipse cx="42" cy="93" rx="8" ry="4.5" fill="#101014"/><ellipse cx="62" cy="93" rx="8" ry="4.5" fill="#101014"/><path d="M54 40L78 8" stroke="#8A5A2B" stroke-width="7" stroke-linecap="round"/><rect x="18" y="36" width="64" height="36" rx="10" fill="#101014"/><rect x="13" y="33" width="10" height="42" rx="4" fill="#3A3A44"/><rect x="77" y="33" width="10" height="42" rx="4" fill="#3A3A44"/><path d="M24 42a26 17 0 0 1 52 0z" fill="#fff"/><g fill="#fff" stroke="#D8D6CE" stroke-width="1.5"><circle cx="14" cy="44" r="6"/><circle cx="14" cy="55" r="6"/><circle cx="14" cy="66" r="6"/><circle cx="86" cy="44" r="6"/><circle cx="86" cy="55" r="6"/><circle cx="86" cy="66" r="6"/></g><circle cx="39" cy="53" r="7.5" fill="#fff"/><circle cx="61" cy="53" r="7.5" fill="#fff"/><circle cx="40.5" cy="54" r="3.6" fill="#101014"/><circle cx="62.5" cy="54" r="3.6" fill="#101014"/><path d="M42 63q8 7 16 0" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg></div><b>Dell</b><span>recomienda</span></div><div class="bk" style="--i:5;left:1000px;--dx:365px"><div class="bkm" data-id="cady"><svg viewBox="0 0 100 100" aria-hidden="true" ><path d="M27 76V90M71 76V90" stroke="#101014" stroke-width="4.5" stroke-linecap="round"/><ellipse cx="29" cy="93" rx="8" ry="4.5" fill="#101014"/><ellipse cx="73" cy="93" rx="8" ry="4.5" fill="#101014"/><path d="M14 78L37 4H63L86 78H65L57 64H43L35 78zM40.5 36H59.5L50 15z" fill="#C8102E" fill-rule="evenodd" stroke="#C8102E" stroke-width="6" stroke-linejoin="round"/><circle cx="41" cy="42" r="7.5" fill="#fff"/><circle cx="59" cy="42" r="7.5" fill="#fff"/><circle cx="42.5" cy="43" r="3.6" fill="#101014"/><circle cx="60.5" cy="43" r="3.6" fill="#101014"/><path d="M42 54q8 7 16 0" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M64 20H90M77 7V33" stroke="#101014" stroke-width="3" stroke-linecap="round"/><rect x="72" y="15" width="10" height="10" rx="1.5" fill="#C9F26B" stroke="#101014" stroke-width="2.5"/></svg></div><b>Cady</b><span>el lote</span></div>
+</div>
+<script>
+const L=[...document.querySelectorAll('.lam')],P=[...document.querySelectorAll('.p')],E=document.getElementById('escena'),pts=document.getElementById('pts');
+L.forEach(()=>pts.append(document.createElement('i')));
+let k=Math.max(0,Math.min(L.length-1,(+location.hash.slice(1)||1)-1));
+function ir(n){k=Math.max(0,Math.min(L.length-1,n));L.forEach((l,i)=>l.classList.toggle('on',i===k));
+ P.forEach(p=>p.classList.toggle('on',k>=+p.dataset.p&&!(p.dataset.h&&k>=+p.dataset.h)));
+ document.getElementById('suelo').classList.toggle('on',k>=1);E.classList.toggle('abre',k>=8);
+ document.getElementById('marca').style.opacity=k?1:0;pts.style.opacity=k?1:0;
+ [...pts.children].forEach((d,i)=>d.classList.toggle('on',i<=k));history.replaceState(null,'','#'+(k+1));}
+addEventListener('keydown',e=>{if(['ArrowRight',' ','PageDown','Enter'].includes(e.key))ir(k+1);if(['ArrowLeft','PageUp'].includes(e.key))ir(k-1);});
+addEventListener('click',e=>ir(k+(e.clientX<innerWidth/3?-1:1)));
+function esc(){const s=Math.min(innerWidth/1920,innerHeight/1080);E.style.left=(innerWidth-1920*s)/2+'px';E.style.top=(innerHeight-1080*s)/2+'px';E.style.transform='scale('+s+')';}
+addEventListener('resize',esc);esc();setTimeout(()=>ir(k),150);
+</script>
+<script type="module">
+import * as monos from '../js/monos3d.js';
+const E=document.getElementById('escena'),H={};let fuera=false;
+if(await monos.preparar()){for(const el of document.querySelectorAll('.bkm')){const h=monos.montar(el,el.dataset.id,{tamaño:150});if(h)H[el.dataset.id]=h;}
+ if(Object.keys(H).length)E.classList.add('tresd');}
+new MutationObserver(()=>{const a=E.classList.contains('abre');if(a===fuera)return;fuera=a;
+ Object.values(H).forEach((h,i)=>{if(a){h.rumbo(-1);setTimeout(()=>h.estado('trabaja'),i*220+450);setTimeout(()=>{h.rumbo(0);h.estado('listo')},i*220+1750);}else{h.rumbo(0);h.estado('espera');}});
+}).observe(E,{attributes:true,attributeFilter:['class']});
+window.__monos=()=>({tresd:Object.keys(H),fallas:Object.keys(monos.fallas())});
+</script></body></html>
