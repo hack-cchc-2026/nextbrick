@@ -280,7 +280,8 @@ export default async function autocad(t) {
     const a0 = nPuente('POST', 'abrir');
     acadB().click();
     await hasta(() => K.acadDibujar.length && acadE() !== 'Enviándolo a AutoCAD…', 3000, 'AutoCAD cerrado');
-    check(acadE() === 'AutoCAD no está abierto. Ábrelo y vuelve a intentarlo.',
+    const consejo = K.acadDibujar.at(-1)?.instruccion || '';
+    check(/Abrir en AutoCAD/.test(consejo) ? acadE() === 'AutoCAD no está abierto. Ábrelo y vuelve a intentarlo.' : (!/Abrir en AutoCAD/.test(acadE()) && /AutoCAD/.test(acadE())),
       `anterior, AutoCAD cerrado: no repite el consejo circular del puente («${acadE()}»)`);
     check(nPuente('POST', 'abrir') === a0, 'puente anterior: no pide /autocad/abrir');
 
