@@ -45,6 +45,22 @@ Si algo sale mal: si el itemizado se manda con otro nombre de archivo se crea un
 `sin_licitacion` y mandarlo con `itemizado-coigues.xlsx`. Una cotización mandada antes de crear
 la licitación queda «sin licitación» en la bandeja: se asigna a mano o se vuelve a mandar.
 
+## Camino B · todo en un correo
+
+Lo que haría una empresa que porta su historia: un solo correo con todo adjunto.
+
+1. **Reiniciar demo** con el punto `sin_licitacion` (comando del paso 0).
+2. Mandar UN correo a `bea451aa98e9d8257ebc@cloudmailin.net`, asunto
+   `[NB:nueva] Licitación Climatización y envolvente térmica · Conjunto Los Coigües`, con estos 6
+   adjuntos de esta carpeta: `itemizado-coigues.xlsx`, `cot-a-climatermica-cautin.xlsx`,
+   `cot-b-termica-llaima.csv`, `cot-c-aislaciones-nielol-uf.xlsx`,
+   `cot-d-ventanas-imperial.xlsx` y `cot-e-envolventes-tolten.pdf`.
+3. Queda la licitación (mismo id) con las **5 cotizaciones**, todas «llegaron por correo». El
+   itemizado crea la licitación y cada cotización se separa por oferente con la razón social del
+   archivo (el PDF de Toltén, por el nombre del archivo). En la bandeja cada adjunto dice en qué
+   quedó: «Licitación creada», «Cotización de X» o «No reconocido». Reenviar el mismo correo no
+   duplica nada.
+
 ## Antes de la demo (corta)
 
 1. En la obra «Climatización y envolvente térmica · Conjunto Los Coigües» apretar **Reiniciar

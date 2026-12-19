@@ -297,3 +297,69 @@ def test_respaldos_al_dia_con_la_obra(monkeypatch: pytest.MonkeyPatch) -> None:
         guardado = json.loads((COI / "respaldos" / nombre).read_text(encoding="utf-8"))
         assert datos == guardado, (f"respaldos/{nombre} desactualizado: correr "
                                    "uv run python scripts/generar_respaldos_coigues.py")
+
+
+# --- un correo con varios adjuntos: se separan por oferente --------------------------------
+
+DEMO = COI / "correo-demo"
+COTIZACIONES_DEMO = ("cot-a-climatermica-cautin.xlsx", "cot-b-termica-llaima.csv",
+                     "cot-c-aislaciones-nielol-uf.xlsx", "cot-d-ventanas-imperial.xlsx",
+                     "cot-e-envolventes-tolten.pdf")
+
+
+def _adjuntos(*rutas: Path) -> list[dict]:
+    return [{"Name": r.name, "ContentType": TIPOS[r.suffix],
+             "Content": base64.b64encode(r.read_bytes()).decode()} for r in rutas]
+
+
+def _correo_todo(message_id: str, cotizaciones: tuple[str, ...] = COTIZACIONES_DEMO) -> dict:
+    """Camino B: `[NB:nueva]` + el itemizado + las cotizaciones, todo en un correo."""
+    return {**_correo_nueva(message_id), "Attachments": _adjuntos(
+        DEMO / "itemizado-coigues.xlsx", *(DEMO / n for n in cotizaciones))}
+
+
+def test_un_correo_con_itemizado_y_las_cinco_cotizaciones(cliente: TestClient) -> None:
+    assert _reiniciar(cliente, "sin_licitacion").status_code == 200
+    d = _enviar(cliente, _correo_todo("<todo-1@gmail.example>"))
+    assert d["estado"] == "procesado" and d["licitacion_creada"], d
+    assert d["licitacion_id"] == LID and d["motivo"] is None, d
+    resultados = {a["nombre"]: a["resultado"] for a in d["adjuntos"]}
+    assert resultados["itemizado-coigues.xlsx"] == "Licitación creada"
+    assert resultados["cot-e-envolventes-tolten.pdf"] == f"Cotización de {TOLTEN}"
+    assert resultados["cot-b-termica-llaima.csv"] == f"Cotización de {LLAIMA}"
+    v = _vista(cliente)
+    assert v["cotizaciones"] == {o: "correo" for o in (CAUTIN, LLAIMA, NIELOL, IMPERIAL, TOLTEN)}
+    # la bandeja pública dice en qué quedó cada adjunto
+    publico = next(c for c in cliente.get(f"{BASE}/ingesta/bandeja").json()
+                   if c["id"] == d["id"])
+    assert {a["nombre"]: a["resultado"] for a in publico["adjuntos"]} == resultados
+    # reenviar el mismo correo no duplica nada
+    otra_vez = _enviar(cliente, _correo_todo("<todo-1@gmail.example>"))
+    assert otra_vez.get("duplicado") is True
+    assert _vista(cliente) == v
+    assert len([l for l in cliente.get(f"{BASE}/licitaciones").json() if l["id"] == LID]) == 1
+
+
+def test_correo_a_la_licitacion_con_tres_oferentes_los_separa(cliente: TestClient) -> None:
+    assert _reiniciar(cliente, "cero").status_code == 200
+    correo = {**_correo(CORREO[0], "<tres@gmail.example>"),
+              "From": "porta.historia@gmail.com", "FromName": "Persona que porta",
+              "Attachments": _adjuntos(*(DEMO / n for n in COTIZACIONES_DEMO[:3]))}
+    d = _enviar(cliente, correo)
+    assert d["estado"] == "procesado", d
+    assert {a["oferente"] for a in d["adjuntos"]} == {CAUTIN, LLAIMA, NIELOL}
+    assert set(_vista(cliente)["cotizaciones"]) == {CAUTIN, LLAIMA, NIELOL}
+
+
+def test_dos_archivos_del_mismo_oferente_quedan_en_una_cotizacion(cliente: TestClient) -> None:
+    assert _reiniciar(cliente, "cero").status_code == 200
+    ruta = DEMO / "cot-c-aislaciones-nielol-uf.xlsx"
+    copia = {"Name": "cot-c-parte-2.xlsx", "ContentType": TIPOS[".xlsx"],
+             "Content": base64.b64encode(ruta.read_bytes()).decode()}
+    correo = {**_correo(CORREO[0], "<partida@gmail.example>"),
+              "Attachments": [*_adjuntos(ruta), copia]}
+    d = _enviar(cliente, correo)
+    assert d["estado"] == "procesado" and d["oferente"] == NIELOL, d
+    assert all(a["estado"] == "cargado" for a in d["adjuntos"])
+    assert len({a["version"] for a in d["adjuntos"]}) == 1  # una sola versión combinada
+    assert _vista(cliente)["cotizaciones"] == {NIELOL: "correo"}

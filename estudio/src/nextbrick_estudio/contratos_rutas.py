@@ -307,7 +307,8 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "sin_adjunto, error o descartado), motivo, `clasificacion` {etiqueta, metodo, razon} y "
         "`licitacion_creada` (true si el correo creó la licitación de `licitacion_id`). Es "
         "pública, así que el `remitente` va enmascarado (`v***@dominio.cl`), el `asunto` "
-        "recortado a 80 caracteres y cada adjunto trae solo `{nombre, tipo, estado}`; nunca "
+        "recortado a 80 caracteres y cada adjunto trae solo `{nombre, tipo, estado, resultado}` "
+        "(`resultado`: «Licitación creada», «Cotización de X» o «No reconocido…»); nunca "
         "el cuerpo ni el contenido. Los procesados traen `resumen` "
         "`{adjuntos_cargados, partidas, hallazgos_nuevos}` (solo conteos; null en los demás). "
         "Para asignar se usa el `id` del correo."),

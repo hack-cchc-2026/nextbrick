@@ -246,7 +246,7 @@ def test_bandeja_no_expone_el_correo_completo_ni_el_contenido(cliente: TestClien
         assert len(correo["asunto"]) <= 80
         assert {"id", "estado", "motivo", "licitacion_id", "oferente", "adjuntos",
                 "recibido_en"} <= set(correo)
-        assert all(set(a) == {"nombre", "tipo", "estado"} for a in correo["adjuntos"])
+        assert all(set(a) == {"nombre", "tipo", "estado", "resultado"} for a in correo["adjuntos"])
     procesado = next(c for c in bandeja.json() if c["estado"] == "procesado")
     assert procesado["oferente"] == OFERENTE
     # asignar sigue funcionando por id del correo y tampoco devuelve el correo completo
