@@ -53,8 +53,9 @@ El agente decide solo qué revisar: usa herramientas (leer, comparar, consultar 
 | Memoria consistente: borrar una licitación creada o readjudicar borra su cierre, el histórico cuenta los cierres, UF compartida y respaldo con versiones y rondas | En producción | #102 |
 | Pruebas de flujo del front en `tests/web/` (26 recorridos en jsdom, modo ejemplo o contra el backend local) | En `main` | #120, #125 |
 | Corridas del agente (lista, detalle y canal de llegada), reiniciar las borra; evidencia de moneda e IVA sin celdas repetidas | En producción; la bitácora («Lo que hice solo») muestra las revisiones anteriores completas | #127, #128, #137 |
-| Detalle de los errores 5xx en `/api/salud`, partidas con las dudosas confirmadas, agente enfocado en la cotización que llega por correo y fecha de cierre en hora de Chile | En `main` | #132 |
-| En curso: probar AutoCAD con AutoCAD real (Vicente); lotes donde quepa el edificio de 5 pisos (`vicente/cad-lotes-en-altura`); notas de backend de Felipe (Nico, #136); Armando, guía de primera visita (Gaba, #140) y mejoras de UX en `web/` (`gabriela/ux-mejoras`) | En curso | — |
+| Detalle de los errores 5xx en `/api/salud`, partidas con las dudosas confirmadas, agente enfocado en la cotización que llega por correo y fecha de cierre en hora de Chile | En producción | #132 |
+| Repaso del camino de la demo a 1280×800 y 1440×900 (foco, scroll, «¿De dónde saca esto…?», «¿Quién decide?», Cady «La vivienda en el lote») | En producción | #143, #144 |
+| En curso: probar AutoCAD con AutoCAD real (Vicente); lotes donde quepa el edificio de 5 pisos (`vicente/cad-lotes-en-altura`); notas de backend de Felipe (Nico, #136); Armando, guía de primera visita (Gaba, #140) y mejoras de UX con portada «Tus obras» y «Adjudicar» con confirmación (Gaba, #142, sobre #140) | En curso | — |
 | UF real desde mindicador.cl, con respaldo rotulado si falla | En producción; además UF por fecha para convertir el histórico (`GET /uf?fecha=`) | #27, #30, #33, #70 |
 | Agente con herramientas: recorre la licitación solo, pregunta lo dudoso, redacta consultas y recomienda sin adjudicar; deja bitácora (`GET /api/estudio/licitaciones/{id}/agente`) | En producción; se muestra en el front | #17, #22, #24 |
 | Precios públicos MINVU/SERVIU como respaldo (sanitarias y eléctricas DS27) | En producción; no entran al cálculo | #7, #37 |
