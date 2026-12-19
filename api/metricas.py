@@ -1,10 +1,12 @@
 """Contadores de requests y llamadas al modelo, por día (UTC) y por ruta, en memoria de la instancia.
 
 Cada clave es `"<MÉTODO> <plantilla de ruta>"` (p. ej. `GET /api/estudio/licitaciones/{licitacion_id}`)
-o `"LLM <proveedor>"`; nunca la URL real. Cada respuesta 5xx suma además a
-`"5XX <MÉTODO> <plantilla> <status> <tipo>"` (`tipo`: la clase de la excepción sin manejar, o
-`respuesta` si la ruta devolvió el 5xx a propósito), sin mensaje ni datos del pedido. Se guarda n, errores, suma y máximo de la duración, que
+o `"LLM <proveedor>"`; nunca la URL real. Se guarda n, errores, suma y máximo de la duración, que
 basta para la media y el peor caso sin guardar cada muestra.
+
+Cada respuesta 5xx suma además a `"5XX <MÉTODO> <plantilla> <status> <tipo>"` (`tipo`: la clase
+de la excepción sin manejar, o `respuesta` si la ruta devolvió el 5xx a propósito), sin mensaje
+ni datos del pedido: `/api/salud` lo muestra en `detalle_5xx`.
 
 Además de lo acumulado del día se lleva lo `pendiente` de volcar a la base (ver `metricas_pg`):
 así `/api/salud` puede sumar lo ya guardado por todas las instancias más lo que esta aún no subió.
