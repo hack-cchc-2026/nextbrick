@@ -1,0 +1,314 @@
+{
+  "id": "baumax-pequeno-condominio-3p",
+  "nombre": "Pequeño Condominio 3 pisos",
+  "fabricante": "Baumax",
+  "programa": "DS49",
+  "codigo_aprobacion": "00 – DITEC – BAUMAX– 01 – 56.42",
+  "huella": [
+    [
+      0,
+      0
+    ],
+    [
+      7.58,
+      0
+    ],
+    [
+      7.58,
+      9.17
+    ],
+    [
+      0,
+      9.17
+    ]
+  ],
+  "fachadas": [
+    {
+      "arista": 0,
+      "con_vano": true
+    },
+    {
+      "arista": 1,
+      "con_vano": false
+    },
+    {
+      "arista": 2,
+      "con_vano": true
+    },
+    {
+      "arista": 3,
+      "con_vano": false
+    }
+  ],
+  "frente_arista": 0,
+  "pisos": 3,
+  "altura_piso_m": 2.5,
+  "altura_total_m": 8.21,
+  "unidades": 3,
+  "sup_unidad_m2": 56.42,
+  "sup_edificada_total_m2": 169.26,
+  "habitantes_por_unidad": 2.8,
+  "sistema_constructivo": "Muros y losas de hormigón prefabricado",
+  "aprobacion": {
+    "zonas_termicas": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "zona_sismica": 3,
+    "suelo_tipo": "D",
+    "cobertura_regiones": null,
+    "fundacion_tipo": null,
+    "pisos_max": 3
+  },
+  "aprobacion_detalle": {
+    "documento": "ORD. N° 2105, Ditec Minvu, Santiago, 06 diciembre 2023 (oficio electrónico)",
+    "nombre_en_aprobacion": "VIT DS49_BAUMAX_MINICONDOMINIO 3 PISOS",
+    "propietario_proyecto": "Ministerio de Vivienda y Urbanismo",
+    "empresa_industrializadora": "Baumax SpA (autorizada por Res. Ex. N° 834 de 21.04.2023)",
+    "tipologia": "Edificio Departamentos 3 Pisos",
+    "zona_termica_texto": "A - B - C - D",
+    "itemizado_tecnico": "Res. Ex. N° 7713 del 16.06.2017",
+    "cuadro_normativo": "Res. Ex. N° 7712 del 16.06.2017",
+    "superficie_texto": "56.42 m² (piso 1, 2 y 3). Total 169,26 m² + áreas comunes",
+    "sistema_constructivo_texto": "Hormigón Armado",
+    "materialidad": "Hormigón Armado",
+    "suelo_y_zona_sismica_texto": "Suelo Tipo D - Zona Sísmica 3",
+    "soluciones_por_piso": 1,
+    "terminaciones": "Hormigón a la vista, Smart Panel pintado al exterior, placas de yeso cartón y fibrocemento.",
+    "ord_aprobacion_anterior": "NO HAY",
+    "nota_pda": "El oficio dice: «El proyecto aprobado cumple las exigencias de comportamiento higrotérmico establecidas en los Planes de Descontaminación Atmosférica – PDA, decretados por el Ministerio del Medio Ambiente vigentes a la fecha, correspondientes a la Zona Térmica D, indicada en el numeral 1. precedente.»",
+    "nota_obsolescencia": "Numeral 3 del oficio: «Si una vez aprobado el “Proyecto de Vivienda Industrializada Tipo “, se modifica alguna norma aplicable al caso, que se encontraba vigente al momento de su aprobación, el proyecto quedará obsoleto y para ser utilizado, se deberá ajustar a los nuevos requerimientos normativos y hacer un nuevo ingreso, lo que implica un nuevo proceso de revisión y aprobación.»",
+    "campos_res59_ausentes": "La Res. 59 (numeral 5.4) pide que el oficio detalle «como mínimo» también Tipo de Fundación, Valor Kit/Módulo, Cobertura (regiones y provincias), mínimo de viviendas y rendimiento de producción. El ORD 2105 no trae esos campos; por eso cobertura_regiones y fundacion_tipo quedan en null.",
+    "fuente": {
+      "texto": "Minvu, ficha VIT N° 14 «Tipo Pequeño Condominio 3 pisos» (Baumax), p. 2–3: ORD. N° 2105 de 06-12-2023",
+      "url": "https://www.minvu.gob.cl/wp-content/uploads/2025/10/14-Ficha-Baumax-departamento-pequeno-condominio-2025.pdf"
+    }
+  },
+  "aprobacion_referencia_otra_vit": {
+    "advertencia": "NO es la aprobación del Pequeño Condominio: es la de otra VIT con sistema Baumax, un block de 5 pisos («VIT Valle Verde»). Se incluye solo para mostrar qué registra una aprobación.",
+    "documento": "ORD. N° 810, Ditec Minvu, Santiago, 03 mayo 2023 (reemplaza y deroga el ORD N° 803 del 03.05.2023)",
+    "propietario_proyecto": "Constructora Nova Unión SpA",
+    "nombre": "VIT VALLE VERDE (ficha Minvu: «Vivienda Industrializada (N) Tipo Valle Verde, Departamento Base, Sistema BAUMAX»)",
+    "programa": "DS49",
+    "tipologia": "Block Departamentos",
+    "zona_termica": "D",
+    "itemizado_tecnico": "Res. Ex. N° 7713 del 16.06.2017",
+    "cuadro_normativo": "Res. Ex. N° 7712 del 16.06.2017",
+    "superficie_texto": "53,84 m² (depto. interior) + 2,38 m² (1/2 sup. balcón) = 56,22 m²",
+    "sistema_constructivo": "Hormigón Armado",
+    "suelo_y_zona_sismica_texto": "Suelo Tipo C - Zona Sísmica 2",
+    "pisos": 5,
+    "terminaciones": "Hormigón a la vista",
+    "codigo_aprobacion": "00 – DITEC – NOVAUNIÓN – 01 – 56,22",
+    "condiciones_del_oficio": [
+      "3. Si cambia una norma vigente al aprobar, el proyecto queda obsoleto y requiere nuevo ingreso.",
+      "4. Solo puede usarse en el marco de la Res. N° 59 del 17.01.2023.",
+      "5. Cumple las exigencias higrotérmicas de los PDA (Ministerio del Medio Ambiente) para las zonas térmicas indicadas.",
+      "6. Su uso queda condicionado a la aprobación Ditec de las acreditaciones del «Estándar Higrotérmico para Viviendas Industrializadas»; antes de calificar el proyecto, Serviu debe verificar esa aprobación y el oficio complementario."
+    ],
+    "fuente": {
+      "texto": "Minvu, ficha VIT N° 13 «Tipo Departamento Base» (Baumax), p. 2–3: ORD. N° 810 de 03-05-2023",
+      "url": "https://www.minvu.gob.cl/wp-content/uploads/2025/10/13-VI-Ficha-BAUMAX-2025.pdf"
+    }
+  },
+  "alturas_m": {
+    "nivel_piso_1": 0.0,
+    "nivel_piso_2": 2.5,
+    "nivel_piso_3": 5.0,
+    "nivel_cubierta": 7.5,
+    "coronamiento_sobre_piso_1": 8.05,
+    "terreno_bajo_piso_1": 0.16,
+    "altura_total_desde_terreno": 8.21,
+    "nota": "Elevación frontal: cota total 821 desde la línea de terreno; las cotas 250+250+250 llegan a «+750 CUBIERTA». Elevación posterior: rótulo 806 sobre ±0. Coronamiento y terreno medidos en píxeles sobre la elevación frontal (683 px = 250 cm).",
+    "fuente": {
+      "texto": "Baumax, Ficha Pequeño Condominio, p. 2, Fachada frontal y Fachada posterior",
+      "url": "https://baumax.cl/wp-content/uploads/2025/01/Ficha-Pequeno-Condominio-1.pdf"
+    }
+  },
+  "lote_referencia_ficha": {
+    "descripcion": "La planta del 1er piso de la ficha Baumax dibuja un lote tipo: edificio adosado al deslinde izquierdo (eje A, nota «ADOSAMIENTO CONFORME A ART 6.2.9 OGUC 50%»), a 1,40 m del deslinde derecho (cotas 140 y 142 desde el muro del eje C; en esa franja, una rampa «PLANO INCLINADO» y un descanso de acceso al hall común), un patio común atrás («SUPERFICIE 40,11 m² PATIO COMÚN», cotas 363 y 374) y una franja de acceso, estacionamiento y medidores adelante (cotas 500 y 521).",
+    "ancho_aprox_m": 8.98,
+    "inferido": true,
+    "fuente": {
+      "texto": "Baumax, Ficha Pequeño Condominio, p. 2, Planta 1er piso",
+      "url": "https://baumax.cl/wp-content/uploads/2025/01/Ficha-Pequeno-Condominio-1.pdf"
+    }
+  },
+  "condiciones_emplazamiento": [
+    {
+      "id": "itemizado_cuadro_normativo",
+      "numeral": "Resuelvo 2, Procedimiento, numeral 3.2, punto 1",
+      "verifica": "Serviu",
+      "texto_literal": "Cumplimiento de los requisitos establecidos en los Itemizados Técnicos y/o Cuadros Normativos regionales formalizados y debidamente aprobados mediante resolución, según lo señalado en el Decreto respectivo.",
+      "chequeo_motor": null,
+      "fuente": {
+        "texto": "Res. Ex. 59/2023 MINVU, texto LeyChile «Última Versión» 11-FEB-2026 (modificada por Res. Ex. 596/2024 y 190/2026), PDF publicado por Minvu · Resuelvo 2, numeral 3.2, punto 1",
+        "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/03/Resolucion-EX-N-59_MOD-596_MOD-190.pdf"
+      }
+    },
+    {
+      "id": "zona_termica",
+      "numeral": "Resuelvo 2, Procedimiento, numeral 3.2, punto 2",
+      "verifica": "Serviu",
+      "texto_literal": "Que el diseño higrotérmico de la Vivienda industrializada Tipo, se encuentra acorde a las condiciones de zona térmica y climáticas de la zona donde será emplazada la vivienda.",
+      "chequeo_motor": "aprobacion.zonas_termicas contra la zona térmica de la comuna del lote (zonas-termicas.json)",
+      "fuente": {
+        "texto": "Res. Ex. 59/2023 MINVU, texto LeyChile «Última Versión» 11-FEB-2026 (modificada por Res. Ex. 596/2024 y 190/2026), PDF publicado por Minvu · Resuelvo 2, numeral 3.2, punto 2",
+        "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/03/Resolucion-EX-N-59_MOD-596_MOD-190.pdf"
+      }
+    },
+    {
+      "id": "topografia",
+      "numeral": "Resuelvo 2, Procedimiento, numeral 3.2, punto 3",
+      "verifica": "Serviu",
+      "texto_literal": "Existencia de levantamiento topográfico, cuando sea exigible.",
+      "chequeo_motor": "pendiente_pct del lote (dato ficticio en la demo)",
+      "fuente": {
+        "texto": "Res. Ex. 59/2023 MINVU, texto LeyChile «Última Versión» 11-FEB-2026 (modificada por Res. Ex. 596/2024 y 190/2026), PDF publicado por Minvu · Resuelvo 2, numeral 3.2, punto 3",
+        "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/03/Resolucion-EX-N-59_MOD-596_MOD-190.pdf"
+      }
+    },
+    {
+      "id": "estudio_suelos",
+      "numeral": "Resuelvo 2, Procedimiento, numeral 3.2, punto 4",
+      "verifica": "Serviu",
+      "texto_literal": "Estudio de Suelos respectivo.",
+      "chequeo_motor": "suelo.tipo del lote (dato ficticio en la demo)",
+      "fuente": {
+        "texto": "Res. Ex. 59/2023 MINVU, texto LeyChile «Última Versión» 11-FEB-2026 (modificada por Res. Ex. 596/2024 y 190/2026), PDF publicado por Minvu · Resuelvo 2, numeral 3.2, punto 4",
+        "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/03/Resolucion-EX-N-59_MOD-596_MOD-190.pdf"
+      }
+    },
+    {
+      "id": "fundacion_tipo",
+      "numeral": "Resuelvo 2, Procedimiento, numeral 3.2, punto 5",
+      "verifica": "Serviu",
+      "texto_literal": "Que el diseño de fundaciones tipo es adecuado al terreno y emplazamiento definitivo.",
+      "chequeo_motor": "aprobacion.suelo_tipo y aprobacion.zona_sismica contra suelo y zona sísmica del lote (zonas-sismicas.json)",
+      "fuente": {
+        "texto": "Res. Ex. 59/2023 MINVU, texto LeyChile «Última Versión» 11-FEB-2026 (modificada por Res. Ex. 596/2024 y 190/2026), PDF publicado por Minvu · Resuelvo 2, numeral 3.2, punto 5",
+        "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/03/Resolucion-EX-N-59_MOD-596_MOD-190.pdf"
+      }
+    },
+    {
+      "id": "factibilidad_sanitaria_electrica",
+      "numeral": "Resuelvo 2, Procedimiento, numeral 3.2, punto 6",
+      "verifica": "Serviu",
+      "texto_literal": "Que los Proyectos Tipo de instalaciones sanitarias y eléctricas son coherentes con lo establecido en los Certificados de Factibilidad de Servicios emitidos por las empresas sanitarias y eléctricas, respectivamente.",
+      "chequeo_motor": "sanitario del lote (dato ficticio en la demo)",
+      "fuente": {
+        "texto": "Res. Ex. 59/2023 MINVU, texto LeyChile «Última Versión» 11-FEB-2026 (modificada por Res. Ex. 596/2024 y 190/2026), PDF publicado por Minvu · Resuelvo 2, numeral 3.2, punto 6",
+        "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/03/Resolucion-EX-N-59_MOD-596_MOD-190.pdf"
+      }
+    },
+    {
+      "id": "solucion_sanitaria_particular",
+      "numeral": "Resuelvo 2, Procedimiento, numeral 3.2, punto 7",
+      "verifica": "Serviu",
+      "texto_literal": "La existencia de un proyecto aprobado por la Seremi de Salud respectiva, en el caso de Soluciones Sanitarias Particulares de Abastos de Agua Potable y Sistemas de Evacuación de Aguas Servidas, cuando corresponda.",
+      "chequeo_motor": "sanitario.agua_potable_red o sanitario.alcantarillado_red = false gatilla esta condición",
+      "fuente": {
+        "texto": "Res. Ex. 59/2023 MINVU, texto LeyChile «Última Versión» 11-FEB-2026 (modificada por Res. Ex. 596/2024 y 190/2026), PDF publicado por Minvu · Resuelvo 2, numeral 3.2, punto 7",
+        "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/03/Resolucion-EX-N-59_MOD-596_MOD-190.pdf"
+      }
+    },
+    {
+      "id": "presupuesto",
+      "numeral": "Resuelvo 2, Procedimiento, numeral 3.2, punto 8",
+      "verifica": "Serviu",
+      "texto_literal": "Presupuesto Detallado.",
+      "chequeo_motor": null,
+      "fuente": {
+        "texto": "Res. Ex. 59/2023 MINVU, texto LeyChile «Última Versión» 11-FEB-2026 (modificada por Res. Ex. 596/2024 y 190/2026), PDF publicado por Minvu · Resuelvo 2, numeral 3.2, punto 8",
+        "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/03/Resolucion-EX-N-59_MOD-596_MOD-190.pdf"
+      }
+    },
+    {
+      "id": "plan_regulador_oguc",
+      "numeral": "Resuelvo 2, Procedimiento, numeral 3.3, letra b)",
+      "verifica": "Seremi Minvu (Departamento de Desarrollo Urbano e Infraestructura), no Serviu",
+      "texto_literal": "En ese contexto y considerando que a los Proyectos de Vivienda Industrializada Tipo no se les exigirá obtener Permiso de Edificación (entre otros permisos de los que se eximen) y, sin embargo, deberán ajustarse a la Ordenanza General y al Plan Regulador respectivo (norma urbanística), es que la Seremi Minvu, a través de su Departamento de Desarrollo Urbano e Infraestructura, deberá revisar los antecedentes del proyecto a fin de asegurar y certificar el cumplimiento de dichas exigencias.",
+      "chequeo_motor": "grupo plan_regulador completo (antejardín, distanciamientos, rasantes, COS, CC, altura, densidad, subdivisión mínima)",
+      "fuente": {
+        "texto": "Res. Ex. 59/2023 MINVU, texto LeyChile «Última Versión» 11-FEB-2026 (modificada por Res. Ex. 596/2024 y 190/2026), PDF publicado por Minvu · Resuelvo 2, numeral 3.3, letra b)",
+        "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/03/Resolucion-EX-N-59_MOD-596_MOD-190.pdf"
+      }
+    },
+    {
+      "id": "loteo_urbanizacion_dom",
+      "numeral": "Resuelvo 2, Procedimiento, numeral 3.3, letra a) (cita la Glosa N° 6 de la Ley de Presupuestos)",
+      "verifica": "Dirección de Obras Municipales",
+      "texto_literal": "Esto no incluye la autorización, aprobación y recepción del loteo y sus obras de urbanización, las cuales deberán ser aprobadas y recibidas por las Direcciones de Obras Municipales y demás entidades de acuerdo a la ley. [...] Todas estas obras deberán ajustarse a las Normas Técnicas, a la Ordenanza General y al Plan Regulador respectivo, en su caso.",
+      "chequeo_motor": null,
+      "fuente": {
+        "texto": "Res. Ex. 59/2023 MINVU, texto LeyChile «Última Versión» 11-FEB-2026 (modificada por Res. Ex. 596/2024 y 190/2026), PDF publicado por Minvu · Resuelvo 2, numeral 3.3, letra a)",
+        "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/03/Resolucion-EX-N-59_MOD-596_MOD-190.pdf"
+      }
+    },
+    {
+      "id": "fundacion_vs_geotecnia_al_emplazar",
+      "numeral": "Resuelvo 1, numeral 5.3.2 (unidades funcionales independientes, p. ej. departamentos)",
+      "verifica": "Serviu o Ditec al aprobar la VIT; se verifica al definir el emplazamiento",
+      "texto_literal": "Será evaluado con soluciones de fundación tipo en base a criterios claramente especificados por el proyectista, los que deberán verificarse con los antecedentes geotécnicos correspondientes al momento de definirse el emplazamiento definitivo de la vivienda.",
+      "chequeo_motor": "ficha de fundación",
+      "fuente": {
+        "texto": "Res. Ex. 59/2023 MINVU, texto LeyChile «Última Versión» 11-FEB-2026 (modificada por Res. Ex. 596/2024 y 190/2026), PDF publicado por Minvu · Resuelvo 1, numeral 5.3.2",
+        "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/03/Resolucion-EX-N-59_MOD-596_MOD-190.pdf"
+      }
+    },
+    {
+      "id": "agua_alcantarillado_al_calificar",
+      "numeral": "Resuelvo 1, numerales 5.3.3 y 5.3.4",
+      "verifica": "Serviu, al calificar el proyecto",
+      "texto_literal": "Se evaluará la red de distribución interior. Al momento de presentar el proyecto para su calificación, este se evaluará según lo establecido en el certificado de factibilidad emitido por la Empresa Sanitaria respectiva o deberá presentar un proyecto aprobado y autorizado por la Seremi de Salud respectiva, según corresponda.",
+      "chequeo_motor": "ficha de conexión sanitaria",
+      "fuente": {
+        "texto": "Res. Ex. 59/2023 MINVU, texto LeyChile «Última Versión» 11-FEB-2026 (modificada por Res. Ex. 596/2024 y 190/2026), PDF publicado por Minvu · Resuelvo 1, numerales 5.3.3 y 5.3.4",
+        "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/03/Resolucion-EX-N-59_MOD-596_MOD-190.pdf"
+      }
+    }
+  ],
+  "fuentes": [
+    {
+      "texto": "Minvu, ficha VIT N° 14 «Tipo Pequeño Condominio 3 pisos» (Baumax) con el ORD. N° 2105 de 06-12-2023 (aprobación y código)",
+      "url": "https://www.minvu.gob.cl/wp-content/uploads/2025/10/14-Ficha-Baumax-departamento-pequeno-condominio-2025.pdf"
+    },
+    {
+      "texto": "Baumax, Ficha Pequeño Condominio («Mini Condominio 3 Pisos»), 2 láminas: plantas del 1er piso y del 2do-3er piso, fachadas frontal y posterior, tabla de aprobación",
+      "url": "https://baumax.cl/wp-content/uploads/2025/01/Ficha-Pequeno-Condominio-1.pdf"
+    },
+    {
+      "texto": "Minvu, listado de fichas de Viviendas Industrializadas Tipo (las N° 13, 14 y 15 son Baumax)",
+      "url": "https://www.minvu.gob.cl/construccion-industrializada/"
+    },
+    {
+      "texto": "Minvu, ficha VIT N° 13 «Tipo Departamento Base» con el ORD. N° 810 (VIT Valle Verde, 5 pisos), solo como referencia",
+      "url": "https://www.minvu.gob.cl/wp-content/uploads/2025/10/13-VI-Ficha-BAUMAX-2025.pdf"
+    },
+    {
+      "texto": "Res. Ex. 59/2023 MINVU, texto LeyChile «Última Versión» 11-FEB-2026 (modificada por Res. Ex. 596/2024 y 190/2026), PDF publicado por Minvu (LeyChile idNorma 1188149)",
+      "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/03/Resolucion-EX-N-59_MOD-596_MOD-190.pdf"
+    },
+    {
+      "texto": "Res. Ex. 59/2023 en LeyChile (enlace corto impreso en el PDF: https://bcn.cl/p59AfF)",
+      "url": "https://www.bcn.cl/leychile/navegar?idNorma=1188149"
+    }
+  ],
+  "observaciones": [
+    "LEÍDO DIRECTO (ficha Baumax y ORD 2105): 3 pisos; 1 unidad por piso, o sea 3 unidades; altura de piso 250 cm (cotas 250/250/250; niveles ±0, +250, +500, +750 CUBIERTA); ancho total 758 cm (cadena 22+82+200+6+70+96+200+60+22, rótulo 758); fondo total 917 cm (rótulo 917 a ambos lados de ambas plantas; en la capa de texto de las elevaciones laterales, ejes 1-2 = 436 y 2-3 = 441); ejes A-B 480 y B-C 252; 56,42 m² por departamento y total 169,26 m² + áreas comunes; zonas térmicas A-B-C-D; suelo tipo D y zona sísmica 3; código 00 – DITEC – BAUMAX– 01 – 56.42.",
+    "LEÍDO DIRECTO, con matiz: altura total 8,21 m, no 7,5 m. La elevación frontal acota 821 cm desde la línea de terreno hasta el coronamiento; la posterior rotula 806 (desde ±0, sin línea de cota visible). «+750 CUBIERTA» es el nivel de la losa de cubierta: el coronamiento (antepecho o borde del techo) queda unos 55 cm más arriba. Medido en píxeles sobre la elevación frontal: coronamiento a ~805 cm sobre ±0 y terreno ~16 cm bajo ±0, lo que cuadra con 821 y 806. Si el suelo natural del lote está más bajo que el terreno dibujado, la altura desde suelo natural sería mayor.",
+    "LEÍDO DIRECTO: los rótulos de superficie de las plantas difieren del 56,42 declarado: departamento piso 1 «SUP: 56,89 m2», pisos 2 y 3 «SUP: 56,72 m2»; área común piso 1 «SUP: 5,56 m2», pisos 2 y 3 «SUP: 5,87 m2» (17,30 m² en total).",
+    "INFERIDO: huella = rectángulo de 7,58 × 9,17 m = 69,51 m², por el contorno exterior de los muros. La escalera y el hall común quedan DENTRO del rectángulo (vano B-C entre los ejes 2 y 3), abiertos hacia la fachada frontal con barandas. La rampa lateral de 1,40 m («PLANO INCLINADO») y su descanso van a nivel de terreno, fuera del rectángulo, y no se cuentan como huella edificada.",
+    "LEÍDO DIRECTO + criterio normativo: sup_edificada_total_m2 = 169,26 m² (ORD 2105: «Total 169,26 m² + áreas comunes»). Es la cifra que corresponde para el coeficiente de constructibilidad: la definición de superficie edificada (OGUC 1.1.2) excluye las escaleras de evacuación; el art. 5.1.11 no cuenta los espacios cubiertos y abiertos de uso común del primer piso; y para viviendas económicas el art. 6.1.5 no cuenta la superficie común si es menor al 20% de la útil (aquí 17,30 m² rotulados, menos del 20% de 169,26). Cota superior, si un revisor contara todo el contorno: 3 × 69,51 = 208,53 m².",
+    "INFERIDO (orientación): x a lo largo de la fachada frontal (eje 3, de A a C); y hacia el fondo (eje 1). Arista 0 = fachada frontal (eje 3): ventanas V-01, V-02 y V-03 más el vano abierto de la escalera; da a la calle (la lámina la llama «FACHADA FRONTAL» y el lote tipo pone ahí el antejardín y el estacionamiento). Arista 1 = costado derecho (eje C): sin ventanas en planta; en el 1er piso tiene la abertura de acceso al hall (≈1,8 m, entre el eje 2 y el arranque de la escalera) desde la rampa lateral. Se marca sin vano; si el motor quiere ser estricto con esa abertura, puede tratarla como con vano. Arista 2 = fachada posterior (eje 1): ventanas V-04, V-05 y V-04 en los 3 pisos. Arista 3 = costado izquierdo (eje A): muro ciego, rotulado «ADOSAMIENTO CONFORME A ART 6.2.9 OGUC 50%».",
+    "INFERIDO: la VIT está pensada para ir adosada por el costado izquierdo (OGUC art. 6.2.9) y a 1,40 m del deslinde derecho. El motor solo debería aceptar distanciamiento 0 en la arista 3 si la regla de adosamiento aplicable lo permite en ese lote (ver oguc.json: adosamiento y excepciones de vivienda social).",
+    "SIN DATO: la ficha no publica las elevaciones laterales ni los cortes A-A a D-D. La lámina conserva sus rótulos y algunas cotas en la capa de texto, pero no el dibujo.",
+    "SIN DATO: el ORD 2105 no trae cobertura regional, tipo de fundación, valor del kit ni rendimiento, aunque la Res. 59 (numeral 5.4) los pide como contenido mínimo del oficio. La ficha Baumax muestra «FUNDACIÓN TRADICIONAL (10 DÍAS)» en un diagrama de montaje; no es un dato de la aprobación.",
+    "OJO (vigencia): el ORD 2105 (06-12-2023) dice en su numeral 3 que si cambia una norma aplicable que regía al aprobarse, el proyecto queda obsoleto y debe reingresarse. La reglamentación térmica de la OGUC (art. 4.1.10) cambió el 28-11-2025 (D. 15 V. y U., ver zonas-termicas.json). No se encontró un oficio de Ditec que revalide esta VIT después de esa fecha.",
+    "INFERIDO (régimen de diseño): la VIT calza con un condominio de densificación predial (OGUC art. 6.2.9): nota de adosamiento «6.2.9 50%», escalera abierta a 1,40 m del deslinde (el 6.2.9 N°5 permite 1,4 m para escaleras abiertas en proyectos de hasta 4 viviendas), patio común de 40,11 m² (el 6.2.9 exige 36 m² hasta 4 viviendas), 3 viviendas y 3 pisos. El ORD 2105 no menciona el 6.2.9. Con la regla general (2.6.2 y 2.6.3), en cambio, la VIT necesitaría 4,0 m a cada deslinde y no podría adosarse con un muro de 3 pisos. Ver oguc.json.",
+    "NORMATIVO, no es dato de la ficha: habitantes_por_unidad = 2,8 es el coeficiente vigente del art. 2.1.22 de la OGUC para convertir densidad (hab/ha) en viviendas; lo fijó el D.S. 68 (D.O. 02-10-2026), que reemplazó el 4 anterior. Usar 1,4 si el lote está a ≤ 600 m a pie de una estación de metro, tren o teleférico, o con acceso a ≤ 200 m del eje de una vía expresa o ≤ 100 m de una vía troncal. El «4 habitantes por vivienda» del art. 2.2.5 es solo para cesiones de loteos. La VIT tiene 3 dormitorios por departamento. Fuente: oguc.json → datos.densidad (https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100018431).",
+    "LEÍDO DIRECTO: aprobacion.pisos_max = 3 (ORD 2105: tipología de 3 pisos, 1 vivienda por piso). El motor la lee como tope de pisos de la aprobación."
+  ]
+}

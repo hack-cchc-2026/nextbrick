@@ -1,0 +1,514 @@
+{
+ "version": "OGUC (D.S. N°47/1992 MINVU) - LeyChile idNorma 8201, 'Última Versión - 02-OCT-2026' (última modificación: D.S. N°68 VIVIENDA, D.O. 02.10.2026)",
+ "fuente": {
+  "texto": "Ordenanza General de Urbanismo y Construcciones (Decreto 47 de 1992, MINVU), texto vigente en LeyChile (BCN), 'Última Versión - 02-OCT-2026'. Contrastado con copia oficial MINVU 'OGUC actualizada por D.S. N°68 - D.O. 02-10-2026' (PDF, sha256 cfccd50d...89262).",
+  "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100008850",
+  "url_copia_minvu": "https://www.minvu.gob.cl/wp-content/uploads/2019/05/OGUC-Octubre-2026-D.S.-N°68-D.O.-02-10-2026_JCB_RLP-22-10-26.pdf"
+ },
+ "datos": {
+  "distanciamientos": {
+   "articulo": "2.6.3",
+   "texto_literal": "Artículo 2.6.3. Las edificaciones aisladas deberán cumplir los distanciamientos a los deslindes señalados en el presente artículo. Asimismo, no podrán sobrepasar en ningún punto las rasantes que se indican más adelante, salvo que se acojan al procedimiento y condiciones que establece el artículo 2.6.11. de este mismo Capítulo.\n[...] Las normas de distanciamiento y rasantes contenidas en el presente artículo se aplicarán en forma simultánea y regirán para las edificaciones aisladas, las partes aisladas de edificaciones pareadas y las que se construyan en sectores en que el Instrumento de Planificación Territorial permita edificación aislada por sobre la altura máxima de la edificación continua.\n[...] Los distanciamientos, medidos en cada una de las alturas de la edificación que se señalan en la siguiente tabla, consideradas separadamente, serán:\nAltura de la Edificación | Distanciamiento: Fachada con vano | Fachada sin vano\nHasta 3,5 m | 3,0 m | 1,4 m\nSobre 3,5 m y hasta 7,0 m | 3,0 m | 2,5 m\nSobre 7,0 m | 4,0 m | 4,0 m.\nEn las fachadas en que existan tramos con vanos y otros sin vanos los distanciamientos se aplicarán a cada tramo por separado.\nLos vanos incorporados a techumbres o planos inclinados deberán cumplir con los distanciamientos indicados en la tabla anterior, salvo aquellos cuyo nivel inferior esté a más de 1,8 m de altura con respecto al piso que sirven.\nSin perjuicio del cumplimiento de las rasantes, a las techumbres de viviendas unifamiliares les serán aplicables los distanciamientos sólo respecto de los vanos.\nEn casos de edificación aislada por sobre la edificación continua, para la aplicación de la tabla anterior, la altura de la edificación se medirá a partir de la altura máxima permitida para la edificación continua en el Instrumento de Planificación Territorial.\n[...] Las instalaciones y equipos que sobrepasen la altura de 2 m, tales como salas de máquinas, estanques, chimeneas, ductos, equipos de climatización y paneles solares, ubicadas sobre el terreno o incorporadas a la edificación, deberán considerarse como fachadas sin vano y cumplir con los distanciamientos y rasantes exigidos en el presente artículo.\n[...] Los Planes Reguladores Comunales, según sean las características ambientales, topográficas o de asoleamiento, podrán disponer mayores exigencias que las señaladas en las tablas contenidas en el presente artículo. Excepcionalmente, para las Regiones de Arica y Parinacota, de Tarapacá, de Antofagasta, de Aysén del General Carlos Ibáñez del Campo y de Magallanes y de la Antártica Chilena, los Planes Reguladores Comunales podrán disponer menores exigencias.",
+   "medicion_altura": "Texto: 'Los distanciamientos, medidos en cada una de las alturas de la edificación que se señalan en la siguiente tabla, consideradas separadamente'. La altura se mide desde el suelo natural (def. 'Altura de edificación', art. 1.1.2). Lectura (interpretación, no textual): la tabla se aplica por tramo de altura, no por altura total; cada parte del edificio situada en un tramo de altura debe cumplir el distanciamiento de ese tramo, y en una misma fachada los tramos con vano y sin vano se evalúan por separado. Excepción textual: si es edificación aislada sobre continua, la altura se mide desde la altura máxima permitida para la continua.",
+   "tramos": [
+    {
+     "altura_desde_m": 0.0,
+     "incluye_limite_inferior": true,
+     "altura_hasta_m": 3.5,
+     "incluye_limite_superior": true,
+     "con_vano_m": 3.0,
+     "sin_vano_m": 1.4,
+     "etiqueta_literal": "Hasta 3,5 m"
+    },
+    {
+     "altura_desde_m": 3.5,
+     "incluye_limite_inferior": false,
+     "altura_hasta_m": 7.0,
+     "incluye_limite_superior": true,
+     "con_vano_m": 3.0,
+     "sin_vano_m": 2.5,
+     "etiqueta_literal": "Sobre 3,5 m y hasta 7,0 m"
+    },
+    {
+     "altura_desde_m": 7.0,
+     "incluye_limite_inferior": false,
+     "altura_hasta_m": null,
+     "incluye_limite_superior": null,
+     "con_vano_m": 4.0,
+     "sin_vano_m": 4.0,
+     "etiqueta_literal": "Sobre 7,0 m"
+    }
+   ],
+   "notas": [
+    "Límites de tramo: 'Hasta 3,5 m' incluye 3,5; 'Sobre 3,5 m y hasta 7,0 m' excluye 3,5 e incluye 7,0; 'Sobre 7,0 m' excluye 7,0 y no tiene tope (hasta_inclusivo=null porque no hay límite superior). El tramo inferior parte en el suelo natural (0 m).",
+    "Qué es 'con vano' (art. 1.1.2, 'Fachada con vano'): 'paramento exterior de una edificación, desde el suelo natural hasta su punto más alto, que incluye entrantes y salientes, tales como puertas, ventanas, bow-windows, balcones, terrazas, azoteas, loggias, escaleras y pasillos exteriores, salvo que los vanos se ubiquen a una altura superior a 1,8 m con respecto al nivel interior del piso que sirven.' Por lo tanto balcones, escaleras y pasillos exteriores cuentan como fachada con vano; ventanas altas (antepecho >1,8 m sobre el piso interior) no.",
+    "El distanciamiento se mide al 'punto más cercano de la edificación, sin contar los elementos de techumbre en volado, aleros, vigas, jardineras o marquesinas' (def. 'Distanciamiento', art. 1.1.2).",
+    "No hay regla especial de 'primer piso' en la tabla de 2.6.3: el primer piso cae en el tramo 'Hasta 3,5 m'.",
+    "Techumbres: 'a las techumbres de viviendas unifamiliares les serán aplicables los distanciamientos sólo respecto de los vanos'. Es solo para viviendas unifamiliares; si un bloque de 3 unidades cuenta como tal no está resuelto en el texto (ver observaciones).",
+    "Las instalaciones y equipos de más de 2 m de altura (estanques, paneles solares, etc.) cuentan como fachadas sin vano.",
+    "Las partes que se acogen a adosamiento (art. 2.6.2) quedan exentas de los distanciamientos y rasantes de 2.6.3: 'Los distanciamientos mínimos y rasantes que contempla el artículo 2.6.3. [...] no serán aplicables a las partes de una construcción que se acojan a las disposiciones de este artículo.'",
+    "El PRC puede exigir más; en las regiones 15, 01, 02, 11 y 12 el PRC también puede exigir menos. Hay que leer el PRC/CIP de cada caso.",
+    "Para 'condominios de densificación predial' (art. 6.2.9) la regla es otra: 2,5 m con vano / 1,4 m sin vano en toda la altura (ver excepciones_vivienda_social).",
+    "CÁLCULO DERIVADO (no es texto normativo), edificio de 7,5 m con fachada con vano: las partes hasta 7,0 m necesitan 3,0 m y la parte entre 7,0 y 7,5 m (p. ej. la cumbrera) necesita 4,0 m del deslinde. Fachada sin vano: 1,4 m hasta 3,5 m, 2,5 m hasta 7,0 m y 4,0 m sobre 7,0 m.",
+    "CÁLCULO DERIVADO para la VIT Baumax (altura total 8,21 m desde el terreno; losa de cubierta a +7,50): toda la fachada queda en el tramo 'Sobre 7,0 m' en su parte alta, así que con la regla general del 2.6.3 necesita 4,0 m del deslinde en todo el paramento (con o sin vano, porque el muro es vertical). Con 7,5 m pasa lo mismo. Solo bajo 7,0 m de altura total valdrían 3,0 m (con vano) y 2,5 m (sin vano)."
+   ],
+   "fuente": {
+    "texto": "OGUC art. 2.6.3 (LeyChile)",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100008850"
+   },
+   "version_norma": "OGUC (D.S. N°47/1992 MINVU) - LeyChile idNorma 8201, 'Última Versión - 02-OCT-2026' (última modificación: D.S. N°68 VIVIENDA, D.O. 02.10.2026); tabla de distanciamientos según D.S. 177 (D.O. 25.01.2003), sin cambios del D.S. 68"
+  },
+  "rasantes": {
+   "articulo": "2.6.3",
+   "texto_literal": "Las rasantes se levantarán en todos los puntos que forman los deslindes con otros predios y en el punto medio entre líneas oficiales del espacio público que enfrenta el predio, salvo que el predio colinde con un área verde pública, en cuyo caso las rasantes se aplicarán en el deslinde entre ambos. En los casos que el ancho entre líneas oficiales sea superior a 100 m o no exista línea oficial en el lado opuesto, no se aplicarán rasantes en tal frente. Excepcionalmente, en los casos en que un predio deslinde con un retazo de terreno, retazo que a su vez enfrente una vía de uso público y la aplicación de las normas urbanísticas no permitieren en él la materialización de un proyecto de edificación, se entenderá para todo efecto, que aquel predio deslinda con la vía que enfrenta el señalado retazo.\nLas normas de distanciamiento y rasantes contenidas en el presente artículo se aplicarán en forma simultánea y regirán para las edificaciones aisladas, las partes aisladas de edificaciones pareadas y las que se construyan en sectores en que el Instrumento de Planificación Territorial permita edificación aislada por sobre la altura máxima de la edificación continua.\nEl nivel de aplicación general de las rasantes corresponde al nivel de suelo natural, excepto cuando el Plan Regulador Comunal o Seccional permite construcción aislada por sobre la construcción continua, en cuyo caso el nivel de aplicación de las rasantes será el de la altura máxima permitida para la construcción continua.\nEn todos los casos las rasantes se aplicarán haciéndolas rotar verticalmente sobre sus puntos de aplicación, con el grado de inclinación que corresponda según el presente artículo.\nEl ángulo máximo de las rasantes con respecto al plano horizontal, expresado en grados sexagesimales, será el que se indica en la siguiente tabla:\nRegiones | Ángulo de las Rasantes\n- De Arica y Parinacota - De Tarapacá - De Antofagasta - De Atacama | 80°\n- De Coquimbo - De Valparaíso - Metropolitana de Santiago - Del Libertador General Bernardo O'Higgins - Del Maule - De Ñuble - De Biobío - De La Araucanía | 70°\n- De Los Ríos - De Los Lagos - De Aysén del General Carlos Ibáñez del Campo - De Magallanes y de la Antártica Chilena | 60°\nEn cualquier caso, los edificios aislados de cinco o más pisos ubicados en zonas sin límite de altura, no podrán ocupar un volumen edificado superior al 90% del volumen teórico.",
+   "grados_por_region": {
+    "01": 80,
+    "02": 80,
+    "03": 80,
+    "04": 70,
+    "05": 70,
+    "06": 70,
+    "07": 70,
+    "08": 70,
+    "09": 70,
+    "10": 60,
+    "11": 60,
+    "12": 60,
+    "13": 70,
+    "14": 60,
+    "15": 80,
+    "16": 70
+   },
+   "resolucion_regiones": [
+    "01: Nombrada explícitamente en la tabla vigente (reemplazada por D.S. 57, D.O. 06.04.2023) como '- De Tarapacá' en el grupo de 80°. No hace falta resolver por región de origen.",
+    "02: Nombrada explícitamente en la tabla vigente (reemplazada por D.S. 57, D.O. 06.04.2023) como '- De Antofagasta' en el grupo de 80°. No hace falta resolver por región de origen.",
+    "03: Nombrada explícitamente en la tabla vigente (reemplazada por D.S. 57, D.O. 06.04.2023) como '- De Atacama' en el grupo de 80°. No hace falta resolver por región de origen.",
+    "04: Nombrada explícitamente en la tabla vigente (reemplazada por D.S. 57, D.O. 06.04.2023) como '- De Coquimbo' en el grupo de 70°. No hace falta resolver por región de origen.",
+    "05: Nombrada explícitamente en la tabla vigente (reemplazada por D.S. 57, D.O. 06.04.2023) como '- De Valparaíso' en el grupo de 70°. No hace falta resolver por región de origen.",
+    "06: Nombrada explícitamente en la tabla vigente (reemplazada por D.S. 57, D.O. 06.04.2023) como '- Del Libertador General Bernardo O'Higgins' en el grupo de 70°. No hace falta resolver por región de origen.",
+    "07: Nombrada explícitamente en la tabla vigente (reemplazada por D.S. 57, D.O. 06.04.2023) como '- Del Maule' en el grupo de 70°. No hace falta resolver por región de origen.",
+    "08: Nombrada explícitamente en la tabla vigente (reemplazada por D.S. 57, D.O. 06.04.2023) como '- De Biobío' en el grupo de 70°. No hace falta resolver por región de origen.",
+    "09: Nombrada explícitamente en la tabla vigente (reemplazada por D.S. 57, D.O. 06.04.2023) como '- De La Araucanía' en el grupo de 70°. No hace falta resolver por región de origen.",
+    "10: Nombrada explícitamente en la tabla vigente (reemplazada por D.S. 57, D.O. 06.04.2023) como '- De Los Lagos' en el grupo de 60°. No hace falta resolver por región de origen.",
+    "11: Nombrada explícitamente en la tabla vigente (reemplazada por D.S. 57, D.O. 06.04.2023) como '- De Aysén del General Carlos Ibáñez del Campo' en el grupo de 60°. No hace falta resolver por región de origen.",
+    "12: Nombrada explícitamente en la tabla vigente (reemplazada por D.S. 57, D.O. 06.04.2023) como '- De Magallanes y de la Antártica Chilena' en el grupo de 60°. No hace falta resolver por región de origen.",
+    "13: Nombrada explícitamente en la tabla vigente (reemplazada por D.S. 57, D.O. 06.04.2023) como '- Metropolitana de Santiago' en el grupo de 70°. No hace falta resolver por región de origen.",
+    "14: Nombrada explícitamente en la tabla vigente (reemplazada por D.S. 57, D.O. 06.04.2023) como '- De Los Ríos' en el grupo de 60°. No hace falta resolver por región de origen.",
+    "15: Nombrada explícitamente en la tabla vigente (reemplazada por D.S. 57, D.O. 06.04.2023) como '- De Arica y Parinacota' en el grupo de 80°. No hace falta resolver por región de origen.",
+    "16: Nombrada explícitamente en la tabla vigente (reemplazada por D.S. 57, D.O. 06.04.2023) como '- De Ñuble' en el grupo de 70°. No hace falta resolver por región de origen."
+   ],
+   "punto_de_aplicacion": {
+    "deslindes": "'en todos los puntos que forman los deslindes con otros predios', al 'nivel de suelo natural' (altura 0 sobre el suelo natural). Excepción: si el PRC o Seccional permite aislada sobre continua, se aplica a 'la altura máxima permitida para la construcción continua'. Se aplican 'haciéndolas rotar verticalmente sobre sus puntos de aplicación'.",
+    "frente_a_via_publica": "'en el punto medio entre líneas oficiales del espacio público que enfrenta el predio': es el punto medio entre la línea oficial del predio y la línea oficial del frente, no el eje de la calzada. La DDU 109 (2002) aclara que se aplica ahí 'incluso cuando la vía no se encuentre en el eje del espacio público'. Si el predio colinda con un área verde pública, la rasante se aplica en el deslinde entre ambos. Si el ancho entre líneas oficiales es mayor a 100 m o no hay línea oficial al frente, no hay rasante en ese frente.",
+    "altura_inicio_rasante_m": 0.0,
+    "altura_inicio_nota": "0 m = nivel de suelo natural (regla general). La única excepción es aislada sobre continua. No hay altura de inicio distinta de cero en la regla general de la OGUC; un PRC podría fijar otra cosa ('mayores exigencias')."
+   },
+   "rasante_vs_distanciamiento": "'Las normas de distanciamiento y rasantes contenidas en el presente artículo se aplicarán en forma simultánea': se deben cumplir ambas, y en cada punto manda la más exigente. El texto no dice que una prevalezca sobre la otra.",
+   "reglas_relevantes_3_pisos_aislado": [
+    "Rasantes y distanciamientos se aplican a la vez a toda edificación aislada (y a las partes aisladas de las pareadas).",
+    "La regla del 90% del volumen teórico es solo para 'edificios aislados de cinco o más pisos ubicados en zonas sin límite de altura'; no aplica a 3 pisos.",
+    "La exigencia extra del art. 2.6.12 (distanciamiento de 1/6, 1/5 o 1/4 de la altura total) es solo para quienes se acogen al art. 2.6.11 y rige 'a partir de los 10,5 m de altura'; no aplica a 7,5 m.",
+    "La OGUC no exime de rasantes a los edificios de hasta X pisos. Las exenciones existen para antenas, puentes/pasarelas entre inmuebles (ancho ≤3,50 m) y las partes adosadas según 2.6.2.",
+    "Los elementos sobre la cubierta (salas de máquinas, estanques, paneles) deben cumplir rasantes; los de más de 2 m cuentan como fachada sin vano.",
+    "CÁLCULO DERIVADO (no es texto normativo): una rasante de ángulo θ desde el deslinde a nivel de suelo permite una altura h = d·tan(θ) a la distancia d. Para que un punto a 7,5 m de altura quepa bajo la rasante: 80° → d ≥ 1,32 m; 70° → d ≥ 2,73 m; 60° → d ≥ 4,33 m. Para 7,0 m: 80° → 1,23 m; 70° → 2,55 m; 60° → 4,04 m. Con 70° u 80° manda la tabla de distanciamientos (3,0/4,0 m); con 60° (regiones 10, 11, 12, 14) manda la rasante en la parte alta.",
+    "CÁLCULO DERIVADO para 8,21 m (altura total de la VIT, ver data/vit): distancia mínima al deslinde para que el coronamiento quede bajo la rasante, d = h / tan(θ): 80° → 1.45 m; 70° → 2.99 m; 60° → 4.74 m. Con 60° (regiones 10, 11, 12 y 14) la rasante exige más que los 4,0 m de la tabla."
+   ],
+   "alternativa_art_2_6_11": "Opcional: una edificación aislada puede sobrepasar las rasantes si su sombra sobre los predios vecinos no supera la del volumen teórico edificable, y debe demostrarlo con un plano comparativo de sombras (arts. 2.6.12 a 2.6.14). Cita: 'las edificaciones aisladas podrán sobrepasar opcionalmente éstas siempre que la sombra del edificio propuesto, proyectada sobre los predios vecinos no supere la sombra del volumen teórico edificable en el mismo predio y se cumplan las condiciones que señalan los artículos siguientes, todo lo cual deberá graficarse en un plano comparativo que permita verificar su cumplimiento.' Art. 2.6.12 agrega, 'a partir de los 10,5 m. de altura', un distanciamiento no inferior a 1/6, 1/5 o 1/4 de la altura total según el grupo de regiones de la tabla de rasantes (80°/70°/60°).",
+   "fuente": {
+    "texto": "OGUC art. 2.6.3 (LeyChile); tabla de regiones como imagen LeyChile https://nuevo.leychile.cl/servicios/Navegar/imagen/JPG/164926.jpg; 2.6.11 en idParte=100018453; aclaración DDU 109 (MINVU, 12.07.2002) https://www.minvu.gob.cl/wp-content/uploads/2019/06/Cir109.pdf",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100008850"
+   },
+   "fuentes_adicionales": [
+    {
+     "texto": "OGUC art. 2.6.11 y 2.6.12 (LeyChile)",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100018453"
+    },
+    {
+     "texto": "Tabla de ángulos de rasante (imagen en LeyChile)",
+     "url": "https://nuevo.leychile.cl/servicios/Navegar/imagen/JPG/164926.jpg"
+    },
+    {
+     "texto": "Circular DDU 109 'Aplicación rasantes' (aclaratoria, no es OGUC)",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2019/06/Cir109.pdf"
+    }
+   ],
+   "version_norma": "OGUC (D.S. N°47/1992 MINVU) - LeyChile idNorma 8201, 'Última Versión - 02-OCT-2026' (última modificación: D.S. N°68 VIVIENDA, D.O. 02.10.2026); tabla de ángulos reemplazada por D.S. 57 (D.O. 06.04.2023)"
+  },
+  "adosamiento": {
+   "articulo": "2.6.2",
+   "longitud_max_pct_deslinde": 40,
+   "altura_max_m": 3.5,
+   "angulo_envolvente_grados": 45,
+   "texto_literal": "Artículo 2.6.2. Sin perjuicio de lo dispuesto en el artículo anterior y como una norma complementaria de los tres tipos de agrupamiento indicados, se entenderá por adosamiento, para los efectos de la aplicación de este artículo, la edificación no subterránea que se ubica contigua a los deslindes, o bien aquélla inscrita en la envolvente que describen los puntos que se señalan a continuación:\n1. La longitud del adosamiento no podrá exceder del 40% de la longitud total del deslinde común con el vecino. Cuando la edificación existente sea pareada o continua, a la longitud total de dicho deslinde debe descontarse el tramo ocupado por la parte pareada o continua. El adosamiento no podrá en ningún caso ocupar el antejardín. El Plan Regulador Comunal podrá determinar la distancia mínima de los adosamientos respecto de la línea de edificación.\nEl porcentaje de adosamiento podrá excederse, tanto para construcciones nuevas como para regularizaciones, con autorización expresa del propietario del predio vecino, suscrita ante Notario. No obstante, cuando el adosamiento coincida con una edificación existente aprobada con mayor porcentaje de adosamiento, se podrá contemplar una mayor longitud, siempre que no sobrepase la edificación vecina existente.\n2. La altura del adosamiento en el deslinde no sobrepasará los 3,5 m. No obstante, cuando el adosamiento coincida con una edificación existente aprobada, de mayor altura, ubicada en el predio vecino a partir del deslinde común, se podrá contemplar una mayor altura para dicho adosamiento, siempre que no sobrepase la de la edificación vecina existente.\n3. Las alturas se medirán desde el nivel del suelo natural. [...]\nEl adosamiento deberá inscribirse dentro de un ángulo no superior a 45 grados sexagesimales, aplicado en el deslinde común, desde la altura máxima de adosamiento permitida.\n[...] los vanos ubicados a una altura superior a la del muro de adosamiento y, a su vez, a menos de 1,8 m. respecto del piso que sirven, deberán cumplir con los distanciamientos señalados en el cuadro respectivo del artículo 2.6.3. de este mismo Capítulo.\nEn toda el área de adosamiento deberá construirse en el deslinde un muro de adosamiento con una altura mínima de 2,0 m y con una resistencia mínima al fuego de F-60 [...]\n[...] Los distanciamientos mínimos y rasantes que contempla el artículo 2.6.3. y las normas sobre las mismas materias contenidas en ordenanzas locales, no serán aplicables a las partes de una construcción que se acojan a las disposiciones de este artículo.\n[...] En los predios de superficie superior a 500 m2 de uso habitacional, como asimismo en predios de cualquier superficie destinados a otros usos, el Plan Regulador Comunal o el Plan Seccional podrán prohibir los adosamientos.",
+   "notas": [
+    "Regla general: hasta 40% del largo del deslinde común; hasta 3,5 m de altura en el deslinde; desde ahí, envolvente de 45°. No puede ocupar el antejardín. El % puede excederse con autorización notarial del vecino. Se permite más largo o más alto si coincide con una edificación vecina existente aprobada que sea mayor (sin sobrepasarla).",
+    "Muro de adosamiento obligatorio: mínimo 2,0 m de alto y F-60; en edificaciones adosadas debe llegar hasta la cubierta del cuerpo adosado.",
+    "El PRC puede prohibir adosamientos en predios habitacionales de más de 500 m2.",
+    "Consecuencia para el VIT (lectura, no textual): con 2.6.2 solo, un muro ciego de 3 pisos (~7,5 m) en el deslinde NO cabe, porque la altura máxima en el deslinde es 3,5 m. Se podría solo si se adosa a un edificio vecino existente aprobado más alto, o por el régimen especial del art. 6.2.9.",
+    "Art. 6.2.9 vigente (condominios de densificación predial, texto del D.S. 21, D.O. 26.09.2025): tabla 'Altura de la Edificación (en pisos) | Altura máxima de adosamiento | Porcentaje máximo de adosamiento': '1 piso | hasta 3,5 m', '2 pisos | hasta 6,0 m', '3 pisos o más | hasta 9,0 m', con '60%' para todas las filas (celda combinada; verificado en la imagen de LeyChile 200047.jpg y en el PDF del MINVU). Hasta 80% solo en el primer piso en los casos que indica; el adosamiento no puede ocupar el antejardín; envolvente de 45° desde la altura máxima; en proyectos de hasta 4 unidades el muro puede ir a ≤0,5 m del deslinde, con cierres F-60 de ≥2,0 m.",
+    "La nota del plano VIT 'ADOSAMIENTO CONFORME A ART 6.2.9 OGUC 50%' coincide con el texto ANTERIOR del 6.2.9 (D.S. 32, D.O. 13.06.2020, vigente hasta el 25-SEP-2025), cuya tabla decía '3 pisos o 3 pisos más mansarda | Hasta 9,0 m | 50%' (y 60% para 1 y 2 pisos). El texto vigente (D.S. 21) dice 60% para todas las alturas. Fuente de la versión histórica: https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100018684&idVersion=2025-09-25 (LeyChile 'Versión: Intermedio - de 27-JUN-2025 a 25-SEP-2025')."
+   ],
+   "fuente": {
+    "texto": "OGUC art. 2.6.2 (LeyChile)",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100008849"
+   },
+   "fuentes_adicionales": [
+    {
+     "texto": "OGUC art. 6.2.9 vigente (LeyChile)",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100018684"
+    },
+    {
+     "texto": "Tabla de adosamiento 6.2.9 (imagen LeyChile)",
+     "url": "https://nuevo.leychile.cl/servicios/Navegar/imagen/JPG/200047.jpg"
+    },
+    {
+     "texto": "OGUC art. 6.2.9 versión anterior (D.S. 32/2020, no vigente)",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100018684&idVersion=2025-09-25"
+    }
+   ],
+   "version_norma": "OGUC (D.S. N°47/1992 MINVU) - LeyChile idNorma 8201, 'Última Versión - 02-OCT-2026' (última modificación: D.S. N°68 VIVIENDA, D.O. 02.10.2026)"
+  },
+  "densidad": {
+   "articulo": "2.1.22",
+   "habitantes_por_vivienda": 2.8,
+   "habitantes_por_vivienda_cerca_transporte": 1.4,
+   "factor_prc_en_viviendas_por_ha": 4,
+   "texto_literal": "Artículo 2.1.22. Los Instrumentos de Planificación Territorial que fijen densidad, deberán expresarla en densidad bruta en habitantes por hectárea y se entenderá que su equivalencia o conversión en número de viviendas será igual al valor que resulte de dividir la densidad establecida por el coeficiente 2,8.\nEl parámetro de densidad establecido en los instrumentos de planificación territorial sólo se aplicará al destino de vivienda del tipo de uso de suelo residencial.\nSe considerará un coeficiente de 1,4 habitantes por vivienda para aquellos proyectos que se encuentren en alguna de las siguientes situaciones:\n1. Que el proyecto se emplace a una distancia no superior a 600 metros de recorrido peatonal, por vías de tránsito público, de una estación de metro, tren, teleférico o similar, existentes o proyectadas. Tratándose de estaciones proyectadas, deberá acreditarse que las obras de construcción de la estación, o del tramo en que ésta se emplaza, cuentan con contrato de construcción o de concesión adjudicado, según corresponda, mediante el respectivo acto administrativo o instrumento que dé cuenta de dicha adjudicación.\n2. Que el acceso del proyecto se encuentre dentro de una franja de 400 metros de ancho total, equivalente a 200 metros medidos a cada costado del eje de vías expresas existentes.\n3. Que el acceso del proyecto se encuentre dentro de una franja de 200 metros de ancho total, equivalente a 100 metros medidos a cada costado del eje de vías troncales existentes.\nEn los planes reguladores comunales que establezcan la norma urbanística de densidad en vivienda por hectárea, corresponderá multiplicar el respectivo valor de densidad por 4 constituyendo el resultado de dicha operación, para todos los efectos a que hubiere lugar, la norma urbanística sobre la cual deben aplicarse los coeficientes de densidad señalados en los incisos precedentes, según corresponda.",
+   "superficie_de_calculo": "bruta",
+   "superficie_bruta_incluye": "El predio, más la superficie exterior hasta el eje del espacio público adyacente (existente o previsto en el IPT), en una franja de un ancho máximo de 30 m (def. «Densidad bruta», art. 1.1.2). Es decir: la mitad del espacio público de enfrente (de línea oficial a eje), con la franja tope de 30 m.",
+   "formula_derivada": "CÁLCULO DERIVADO (no textual): viviendas_max = densidad_bruta[hab/ha] × superficie_bruta[ha] / 2,8 (o / 1,4 si se cumple alguna de las 3 situaciones de cercanía a transporte). Si el PRC fija la densidad en viv/ha: hab/ha = viv/ha × 4, y luego se divide por 2,8 (o 1,4); equivale a viv/ha × 1,4286 (o × 2,857). Solo se aplica al destino vivienda del uso residencial.",
+   "notas": [
+    "CAMBIO RECIENTE: el D.S. 68 (D.O. 02.10.2026) reemplazó el coeficiente: antes era 4 ('dividir la densidad establecida por el coeficiente 4.', LeyChile 'Versión: Intermedio - de 25-ABR-2026 a 21-JUN-2026'), ahora es 2,8. También agregó los incisos 3° (1,4 hab/viv cerca de transporte) y 4° (PRC en viv/ha × 4). Mucha documentación secundaria todavía dice 4.",
+    "El art. 2.2.5 (cesiones en loteos) usa otro factor para otro fin: 'Vivienda con construcción sumultánea [sic en LeyChile]: se aplicará la densidad del proyecto, considerando 4 habitantes por vivienda.' Ese 4 es solo para calcular el porcentaje de cesión del loteo, no para la densidad máxima del PRC. El art. 2.2.5 también dice: 'La densidad a que se refiere el presente artículo corresponde a densidad bruta, en los términos definidos en el artículo 1.1.2. de esta Ordenanza.'",
+    "Disposición transitoria (art. 2° transitorio del D.S. 75, D.O. 25.06.2001, en el anexo de la copia MINVU, no en el articulado de LeyChile): 'Cuando los Instrumentos de Planificación Territorial vigentes a la fecha de entrada en vigencia del presente decreto se refieran a densidad bruta, o a densidad neta, las superficies se considerarán de acuerdo a las definiciones del artículo 1.1.2. Cuando los Instrumentos de Planificación Territorial mencionados precedentemente no contengan normas sobre tipo de densidad, ésta se calculará conforme a la densidad neta.' Es decir, un PRC anterior a 2001 que no diga el tipo de densidad se calcula como NETA.",
+    "Art. 6.1.8: en los conjuntos de viviendas económicas de hasta 4 pisos, la densidad del IPT 'podrán ser incrementadas en un 25%'. Art. 6.2.9: en los condominios de densificación predial de hasta 4 unidades 'no aplicará la norma urbanística de densidad' (ver excepciones).",
+    "D.S. 68 también agregó en el art. 2.4.1 que los proyectos de vivienda que cumplan una de las situaciones del inciso 3° del 2.1.22 'podrán rebajar hasta la mitad la dotación de estacionamientos' (excepto los condominios de viviendas de interés público).",
+    "Verificación del coordinador en la copia MINVU (PDF 'OCTUBRE 2026', p. PLANIF. 1-50): el inciso 1° del art. 2.1.22 dice 'dividir la densidad establecida por el coeficiente 2,8' con nota al margen 'Modificado por D.S. 68 – D.O. 02.10.26, reemplaza guarismo'; los incisos 3° (1,4) y 4° (× 4) llevan 'Modificado por D.S. 68 – D.O. 02.10.26'. No se verificó si el D.S. 68 tiene vigencia diferida para este artículo; LeyChile lo muestra en la 'Última Versión - 02-OCT-2026'."
+   ],
+   "fuente": {
+    "texto": "OGUC art. 2.1.22 (LeyChile); definiciones art. 1.1.2 idParte=100008628; art. 2.2.5 idParte=100008834",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100018431"
+   },
+   "fuentes_adicionales": [
+    {
+     "texto": "OGUC art. 1.1.2 (densidad bruta/neta)",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100008628"
+    },
+    {
+     "texto": "OGUC art. 2.2.5 (cesiones; 4 hab/viv en loteos)",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100008834"
+    },
+    {
+     "texto": "Versión anterior del art. 2.1.22 (coeficiente 4)",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100018431&idVersion=2026-05-22"
+    },
+    {
+     "texto": "Copia MINVU de la OGUC (anexo de disposiciones transitorias, D.S. 75 art. 2° transitorio)",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2019/05/OGUC-Octubre-2026-D.S.-N°68-D.O.-02-10-2026_JCB_RLP-22-10-26.pdf"
+    }
+   ],
+   "version_norma": "OGUC (D.S. N°47/1992 MINVU) - LeyChile idNorma 8201, 'Última Versión - 02-OCT-2026' (última modificación: D.S. N°68 VIVIENDA, D.O. 02.10.2026); incisos 1° (guarismo 2,8), 3° y 4° según D.S. 68 (D.O. 02.10.2026)"
+  },
+  "definiciones": {
+   "antejardin": {
+    "texto": "Es la franja del terreno entre el límite con la vereda o calle (línea oficial) y la línea desde donde se permite construir; el plan regulador fija su ancho.",
+    "definicion_legal": "«Antejardín»: área entre la línea oficial y la línea de edificación, regulada en el instrumento de planificación territorial.",
+    "fuente": {
+     "texto": "OGUC art. 1.1.2 (LeyChile)",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100008628"
+    },
+    "version_norma": "OGUC (D.S. N°47/1992 MINVU) - LeyChile idNorma 8201, 'Última Versión - 02-OCT-2026' (última modificación: D.S. N°68 VIVIENDA, D.O. 02.10.2026)"
+   },
+   "coeficiente_constructibilidad": {
+    "texto": "Es un número que, multiplicado por la superficie del terreno (sin contar las partes reservadas para obras públicas), da el máximo de metros cuadrados que se pueden construir en total sobre el terreno.",
+    "definicion_legal": "«Coeficiente de constructibilidad»: número que multiplicado por la superficie total del predio, descontadas de esta última las áreas declaradas de utilidad pública, fija el máximo de metros cuadrados posibles de construir sobre el terreno.",
+    "fuente": {
+     "texto": "OGUC art. 1.1.2 (LeyChile)",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100008628"
+    },
+    "version_norma": "OGUC (D.S. N°47/1992 MINVU) - LeyChile idNorma 8201, 'Última Versión - 02-OCT-2026' (última modificación: D.S. N°68 VIVIENDA, D.O. 02.10.2026)"
+   },
+   "coeficiente_ocupacion_suelo": {
+    "texto": "Es un número que, multiplicado por la superficie del terreno (sin contar las partes reservadas para obras públicas), da el máximo de metros cuadrados que se pueden construir en el primer piso.",
+    "definicion_legal": "«Coeficiente de ocupación del suelo»: número que multiplicado por la superficie total del predio, descontadas de esta última las áreas declaradas de utilidad pública, fija el máximo de metros cuadrados posibles de construir en el nivel de primer piso.",
+    "fuente": {
+     "texto": "OGUC art. 1.1.2 (LeyChile)",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100008628"
+    },
+    "version_norma": "OGUC (D.S. N°47/1992 MINVU) - LeyChile idNorma 8201, 'Última Versión - 02-OCT-2026' (última modificación: D.S. N°68 VIVIENDA, D.O. 02.10.2026)"
+   },
+   "altura_maxima": {
+    "texto": "La altura de un edificio es la distancia vertical, en metros, desde el terreno natural (antes de rellenos o excavaciones) hacia arriba; el plan regulador fija la altura máxima permitida.",
+    "definicion_legal": "«Altura de edificación»: la distancia vertical, expresada en metros, entre el suelo natural y un plano paralelo superior al mismo.",
+    "fuente": {
+     "texto": "OGUC art. 1.1.2 (LeyChile)",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100008628"
+    },
+    "version_norma": "OGUC (D.S. N°47/1992 MINVU) - LeyChile idNorma 8201, 'Última Versión - 02-OCT-2026' (última modificación: D.S. N°68 VIVIENDA, D.O. 02.10.2026)",
+    "nota": "La OGUC no define 'altura máxima' en el art. 1.1.2; solo define 'Altura de edificación'. El art. 2.1.23 dice: 'En los Instrumentos de Planificación Territorial la altura máxima de edificación se expresará siempre en metros, sin perjuicio de fijar, además, número máximo de pisos en sectores determinados. En los casos en que un Instrumento de Planificación Territorial haya fijado la altura de edificación en pisos, sin explicitar su medida en metros, ésta se determinará multiplicando 3,50 m por el número de pisos.' (art. 2.1.23, idParte=100018432, leído en la página LeyChile abierta en https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100018431).",
+    "definicion_suelo_natural": "«Suelo natural»: estado natural del terreno anterior a cualquier modificación artificial practicada en él."
+   },
+   "densidad": {
+    "texto": "Es la cantidad de algo (personas, familias, viviendas, etc.) por cada unidad de superficie, por ejemplo habitantes por hectárea.",
+    "definicion_legal": "«Densidad»: número de unidades (personas, familias, viviendas, locales, metros cuadrados construidos, etc.), por unidad de superficie (predio, lote, manzana, hectárea, etc.).",
+    "fuente": {
+     "texto": "OGUC art. 1.1.2 (LeyChile)",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100008628"
+    },
+    "version_norma": "OGUC (D.S. N°47/1992 MINVU) - LeyChile idNorma 8201, 'Última Versión - 02-OCT-2026' (última modificación: D.S. N°68 VIVIENDA, D.O. 02.10.2026)"
+   },
+   "densidad_bruta": {
+    "texto": "Es la densidad calculada sobre el terreno más la mitad de la calle o espacio público de enfrente (hasta su eje), con un máximo de 30 m de franja.",
+    "definicion_legal": "«Densidad bruta»: Número de unidades por unidad de superficie, en que la superficie a considerar es la del predio en que se emplaza el proyecto, más la superficie exterior, hasta el eje del espacio público adyacente, sea éste existente o previsto en el Instrumento de Planificación Territorial, en una franja de un ancho máximo de 30 m.",
+    "fuente": {
+     "texto": "OGUC art. 1.1.2 (LeyChile)",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100008628"
+    },
+    "version_norma": "OGUC (D.S. N°47/1992 MINVU) - LeyChile idNorma 8201, 'Última Versión - 02-OCT-2026' (última modificación: D.S. N°68 VIVIENDA, D.O. 02.10.2026)"
+   },
+   "densidad_neta": {
+    "texto": "Es la densidad calculada solo sobre el terreno del proyecto, descontando la parte reservada por el plan regulador para obras públicas.",
+    "definicion_legal": "«Densidad neta»: Número de unidades por unidad de superficie, siendo esta última la del predio en que se emplaza el proyecto, descontada, en su caso, la parte afecta a declaración de utilidad pública establecida en el respectivo Instrumento de Planificación Territorial.",
+    "fuente": {
+     "texto": "OGUC art. 1.1.2 (LeyChile)",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100008628"
+    },
+    "version_norma": "OGUC (D.S. N°47/1992 MINVU) - LeyChile idNorma 8201, 'Última Versión - 02-OCT-2026' (última modificación: D.S. N°68 VIVIENDA, D.O. 02.10.2026)"
+   },
+   "rasante": {
+    "texto": "Es una línea imaginaria inclinada, trazada desde el borde del terreno, que el edificio no puede sobrepasar; así se define el volumen máximo dentro del cual se puede construir.",
+    "definicion_legal": "«Rasante»: recta imaginaria que, mediante un determinado ángulo de inclinación, define la envolvente teórica dentro de la cual puede desarrollarse un proyecto de edificación.",
+    "fuente": {
+     "texto": "OGUC art. 1.1.2 (LeyChile)",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100008628"
+    },
+    "version_norma": "OGUC (D.S. N°47/1992 MINVU) - LeyChile idNorma 8201, 'Última Versión - 02-OCT-2026' (última modificación: D.S. N°68 VIVIENDA, D.O. 02.10.2026)"
+   },
+   "distanciamiento": {
+    "texto": "Es la distancia mínima que debe quedar entre el deslinde del terreno y el punto más cercano del edificio, sin contar aleros, vigas, jardineras o marquesinas que sobresalgan.",
+    "definicion_legal": "«Distanciamiento»: distancia mínima horizontal entre el deslinde del predio y el punto más cercano de la edificación, sin contar los elementos de techumbre en volado, aleros, vigas, jardineras o marquesinas.",
+    "fuente": {
+     "texto": "OGUC art. 1.1.2 (LeyChile)",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100008628"
+    },
+    "version_norma": "OGUC (D.S. N°47/1992 MINVU) - LeyChile idNorma 8201, 'Última Versión - 02-OCT-2026' (última modificación: D.S. N°68 VIVIENDA, D.O. 02.10.2026)"
+   },
+   "adosamiento": {
+    "texto": "Es construir pegado al deslinde con el vecino (o dentro de un volumen limitado junto a él), con límites de largo y de altura.",
+    "definicion_legal": "Art. 2.6.2: 'se entenderá por adosamiento, para los efectos de la aplicación de este artículo, la edificación no subterránea que se ubica contigua a los deslindes, o bien aquélla inscrita en la envolvente que describen los puntos que se señalan a continuación'.",
+    "fuente": {
+     "texto": "OGUC art. 2.6.2 (LeyChile); el art. 1.1.2 NO define 'Adosamiento'",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100008849"
+    },
+    "version_norma": "OGUC (D.S. N°47/1992 MINVU) - LeyChile idNorma 8201, 'Última Versión - 02-OCT-2026' (última modificación: D.S. N°68 VIVIENDA, D.O. 02.10.2026)",
+    "nota": "Verificado: el art. 1.1.2 vigente no tiene una entrada «Adosamiento»; la palabra aparece solo dentro de la definición de «Normas urbanísticas». La definición operativa está en el art. 2.6.2."
+   },
+   "superficie_edificada": {
+    "texto": "Son los metros cuadrados construidos, sumados piso por piso y medidos hasta la cara exterior de los muros, sin contar huecos, ductos verticales ni escaleras de evacuación.",
+    "definicion_legal": "«Superficie edificada»: superficie de una construcción calculada horizontalmente por pisos, sin incluir los vacíos, los ductos verticales y las escaleras de evacuación, medida hasta la cara exterior de los muros perimetrales.",
+    "fuente": {
+     "texto": "OGUC art. 1.1.2 (LeyChile)",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100008628"
+    },
+    "version_norma": "OGUC (D.S. N°47/1992 MINVU) - LeyChile idNorma 8201, 'Última Versión - 02-OCT-2026' (última modificación: D.S. N°68 VIVIENDA, D.O. 02.10.2026)",
+    "nota_calculo_art_5_1_11": "Art. 5.1.11 (idParte=100008986): 'La superficie edificada de una construcción comprenderá la suma de las siguientes superficies parciales: 1. En cada piso, el 100% de la superficie construida, techada y lateralmente cerrada en forma total, medida desde la cara exterior de los muros perimetrales, incluyendo todos sus elementos excepto los vacíos y ductos verticales. En el caso de escaleras, sólo se calculará su superficie edificada en cada piso si éstas no forman parte de una vía de evacuación. 2. En cada piso, el 50% de la superficie construida, techada y lateralmente abierta, siempre que su profundidad no sea superior al frente abierto, debiendo considerar como superficie completa el área que sobrepase dicha profundidad. En cada piso no se contabilizarán las superficies abiertas cuya cubierta esté en volado por dos o más lados convergentes, las jardineras exteriores y los espacios cubiertos y abiertos del primer piso que sean de uso común. En el caso de planos inclinados, la superficie edificada se determinará por el área definida en un plano paralelo al piso trazado a la altura de 1,60 m sobre él. En el caso de cuerpos salientes, se computará la superficie horizontal de ellos si su altura libre interior es igual o superior a 1,60 m.' Resumen: los muros cuentan (medición a cara exterior); los vacíos y ductos no; las escaleras solo si no son vía de evacuación; lo techado y abierto lateralmente cuenta al 50%; lo techado y abierto de uso común del primer piso no cuenta. Art. 5.1.12: para el coeficiente de constructibilidad no se cuenta lo subterráneo (salvo unidades residenciales en subterráneo). Viviendas económicas, art. 6.1.5: la superficie común habitacional no se cuenta para el coeficiente de constructibilidad si es menor al 20% de la superficie útil habitacional.",
+    "fuente_5_1_11": {
+     "texto": "OGUC art. 5.1.11 (LeyChile)",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100008986"
+    }
+   }
+  },
+  "excepciones_vivienda_social": [
+   {
+    "articulo": "6.2.9",
+    "aplica_a": "Condominios de densificación predial (art. 79 de la Ley 21.442), que son Condominios Tipo A. Predios sin viviendas, o que tienen o tuvieron una vivienda económica, social o con subsidio del Estado, o que vienen de Operaciones Sitio. Por una sola vez se permiten hasta 3 viviendas nuevas además de la existente, o hasta 4 nuevas si el predio no tiene edificaciones o se demuelen. Hasta 12 unidades si es un programa de densificación predial del MINVU y la densidad neta es ≤220 viv/ha. Predio de al menos 100 m2. Las viviendas deben ser para beneficiarios de los Programas Habitacionales del Estado.",
+    "que_relaja": "No se aplican las normas urbanísticas del IPT salvo las que el artículo menciona expresamente. Densidad: no aplica hasta 4 unidades; el máximo sale de una tabla por superficie del predio (100-150 m2 → 2; >150-200 m2 → 4); de 5 a 12 unidades rige el tope de 220 viv/ha de densidad neta. Altura: hasta 3 pisos más mansarda para ≤4 unidades (hasta 5 pisos más mansarda para >4 y ≤12). Adosamiento: 60% del deslinde, hasta 3,5 / 6,0 / 9,0 m para 1 / 2 / 3 o más pisos (80% en el primer piso en los casos que indica). Distanciamientos: 2,5 m con vano y 1,4 m sin vano en toda la altura, solo hacia predios vecinos. Antejardín: el exigido por el IPT puede bajar a un mínimo de 2 m, y si el IPT no lo exige no se necesita. Estacionamientos: no se exigen para ≤4 viviendas. Permiso por procedimiento de obra menor si son ≤4 viviendas. No requiere revisor de cálculo hasta 3 pisos. No hay obligación de urbanizar del art. 2.2.4 N°2 si son ≤4 unidades.",
+    "condiciones": "Uso de suelo residencial con destino vivienda admitido por el IPT. Acreditar financiamiento total o parcial del Estado al pedir el permiso. Patio mínimo de 36 m2 para hasta 4 viviendas (60 m2 para 5 a 8, 90 m2 para 9 a 12). Habitabilidad según el Título 4 Cap. 1. Mansarda de ≤3,5 m de altura libre interior. El artículo NO menciona las rasantes (ver observaciones).",
+    "texto_literal": "Artículo 6.2.9. Los condominios de densificación predial a los que se refiere el artículo 79 de la ley Nº 21.442, que aprueba la nueva Ley de Copropiedad Inmobiliaria, o aquella que la reemplace, corresponderán a Condominios Tipo A que se regirán por las disposiciones de este título, y en especial, por lo regulado en el presente artículo. Asimismo, a estos proyectos no les serán aplicables las normas urbanísticas del respectivo Instrumento de Planificación Territorial, salvo aquellas que estén expresamente referidas en el presente artículo.\nEn los predios donde no existan viviendas, en los que cuentan u originalmente contaron con una vivienda económica, social o construida con subsidio del Estado, así como en aquellos predios provenientes de Operaciones Sitio, podrá autorizarse en un mismo predio y por una sola vez, la construcción simultánea de hasta tres nuevas viviendas adicionales a la vivienda existente, si la hubiere, o la construcción simultánea de hasta cuatro nuevas viviendas en aquellos predios donde no existieren en él edificaciones o cuando el proyecto presentado contemple su demolición.\nAsimismo, se permitirá la construcción de hasta doce unidades en un mismo predio, incluida la vivienda o las viviendas existentes, si las hubiere, cuando el proyecto a desarrollar se ejecute a través de programas de densificación predial impulsados por el Ministerio de Vivienda y Urbanismo y en tanto la densidad neta del predio no exceda las doscientas veinte viviendas por hectárea.\nSin perjuicio de lo anterior, no podrán acogerse a las disposiciones del presente artículo aquellos predios que tengan una superficie menor a 100 m2.\nEn ambos casos, las viviendas de los condominios de densificación predial a que se refieren los incisos anteriores deberán ser destinadas a la adquisición o arriendo por parte de beneficiarios de los Programas Habitacionales del Estado.\n[...] 2. Densidad: En los condominios de densificación predial de hasta cuatro unidades, no aplicará la norma urbanística de densidad, siendo la cantidad máxima de viviendas a construir en el predio la que resulte de la aplicación de la siguiente tabla: [Superficie del predio | Cantidad máxima de viviendas por predio: Entre 100 y 150 m² | 2 viviendas; Sobre 150 y hasta 200 m² | 4 viviendas]\n3. Altura máxima de edificación: Los condominios que contemplen hasta cuatro unidades podrán tener una altura máxima de edificación de hasta 3 pisos más mansarda, pudiendo esta última constituirse como parte de una unidad, o en una o más unidades en sí mismas, en tanto se dé cumplimiento a las condiciones de habitabilidad contenidas en el Capítulo 1 del Título 4 de esta Ordenanza y no excedan los 3,5 m de altura libre interior. [...]\n4. Adosamiento: La altura y porcentaje máximo de adosamiento serán los que se indican en la siguiente tabla: [Altura de la Edificación (en pisos) | Altura máxima de adosamiento | Porcentaje máximo de adosamiento: 1 piso | hasta 3,5 m; 2 pisos | hasta 6,0 m; 3 pisos o más | hasta 9,0 m; 60% (celda única)] [...] Con todo, el adosamiento no podrá en ningún caso ocupar el antejardín. El adosamiento se ejecutará contiguo al muro de deslinde, y deberá inscribirse dentro de un ángulo no superior a 45 grados sexagesimales, aplicado en el deslinde común, desde la altura máxima de adosamiento permitida. Excepcionalmente, en proyectos de hasta cuatro unidades, el muro de adosamiento se podrá construir a una distancia máxima de 0,5 m del deslinde. [...]\n5. Distanciamientos: Las edificaciones deberán respetar un distanciamiento mínimo de 2,5 m en fachadas con vano y 1,4 m en fachadas sin vano en toda la altura de la edificación. En las fachadas en que existan tramos con vanos y otros sin vanos los distanciamientos se aplicarán a cada tramo por separado. [...] Los distanciamientos a que se refiere el presente numeral solo aplicarán respecto de los deslindes con los predios vecinos al predio en donde se emplaza el condominio de densificación predial.\n6. Antejardín: En aquellos casos en que el Instrumento de Planificación Territorial exija antejardín, éste podrá aumentarse o rebajarse si fuere el caso, hasta un mínimo de 2 m. En el caso de sitios de esquina este podrá aumentarse o rebajarse por ambos frentes del predio. En caso de no ser exigido por el respectivo Instrumento de Planificación Territorial, no será necesario contemplar antejardín.\n[...] Al momento de solicitarse los respectivos permisos, deberá acreditarse que el proyecto de viviendas a ejecutar cuenta con financiamiento total o parcial del Estado.",
+    "fuente": {
+     "texto": "OGUC art. 6.2.9 (LeyChile), texto reemplazado por D.S. 21 (D.O. 26.09.2025); tablas como imágenes LeyChile 200046.jpg y 200047.jpg",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100018684"
+    },
+    "version_norma": "OGUC (D.S. N°47/1992 MINVU) - LeyChile idNorma 8201, 'Última Versión - 02-OCT-2026' (última modificación: D.S. N°68 VIVIENDA, D.O. 02.10.2026); art. 6.2.9 según D.S. 21 (D.O. 26.09.2025)",
+    "notas_coordinador": [
+     "Numeral 5 (Distanciamientos), inciso 2°, verificado en la copia MINVU: 'En aquellos proyectos de hasta cuatro viviendas que consulten escaleras abiertas, el distanciamiento de la escalera respecto de cualquier punto del deslinde podrá reducirse hasta 1,4 m, en cuyo caso deberá incorporarse a la escalera, en su tramo más cercano al deslinde, un paramento que resguarde la privacidad con el predio vecino. La altura de dicho paramento sumada a la altura de la baranda, incluido el pasamanos, deberá tener al menos 1,80 m [...]'. La VIT Baumax tiene la escalera abierta en el vano B-C y el lote tipo de su ficha la deja a 1,40 m del deslinde derecho.",
+     "Numeral 5, inciso 3°: los locales no habitables (art. 4.1.1) con celosías fijas o elementos fijos translúcidos y antepecho ≥ 0,9 m se tratan como fachada sin vano.",
+     "Numeral 5, inciso final: 'Los distanciamientos a que se refiere el presente numeral solo aplicarán respecto de los deslindes con los predios vecinos al predio en donde se emplaza el condominio de densificación predial.' (no hacia la calle; allí rige el antejardín del numeral 6).",
+     "Letra B: patio mínimo 'Hasta 4 viviendas 36 m2' (suma de antejardín y áreas comunes, descontando estacionamientos, azoteas o terrazas, distanciamientos menores a 1,4 m y circulaciones interiores). La ficha Baumax dibuja un 'PATIO COMÚN' de 40,11 m².",
+     "Varios rasgos de la VIT calzan con este régimen: nota 'ADOSAMIENTO CONFORME A ART 6.2.9 OGUC 50%', escalera abierta a 1,40 m, patio común de 40,11 m², 3 viviendas y 3 pisos. Si el emplazamiento se tramita así, el motor debería usar estas reglas y no las del plan regulador (COS, CC, altura en metros y densidad del PRC no aplican). Es una inferencia de diseño: la aprobación ORD 2105 no menciona el 6.2.9."
+    ],
+    "fuente_copia_minvu": {
+     "texto": "OGUC actualizada por D.S. N°68 (MINVU), Título 6, Cap. 2, art. 6.2.9, pp. ECONOM. 2-3 a 2-8 (texto D.S. 21, 'SEPTIEMBRE 2025')",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2019/05/OGUC-Octubre-2026-D.S.-N°68-D.O.-02-10-2026_JCB_RLP-22-10-26.pdf"
+    }
+   },
+   {
+    "articulo": "6.1.8",
+    "aplica_a": "'conjuntos de viviendas económicas de hasta 4 pisos de altura'. Vivienda económica = DFL 2 con superficie edificada ≤140 m2 (art. 6.1.2).",
+    "que_relaja": "Del IPT solo se aplican: rasantes y distanciamiento respecto de los predios vecinos; antejardines, rasantes y agrupamiento respecto de las vías públicas; zonas de riesgo; uso de suelo; estacionamientos; densidades (que pueden subir un 25%); y vialidad. Así, los coeficientes de constructibilidad y de ocupación de suelo, la altura máxima y la subdivisión mínima del IPT NO se aplican.",
+    "condiciones": "No sobrepasar 4 pisos ni 14 m. Donde el IPT admite solo viviendas de 3 pisos/10,5 m o menos, no superar 3 pisos y 10,5 m, salvo que haya un distanciamiento de al menos 10 m a los deslindes vecinos. Patio mínimo de 24 m2 por vivienda (o área verde común equivalente). Las reglas generales de la OGUC (p. ej. 2.6.3) siguen rigiendo por el art. 6.1.1 inciso 2°.",
+    "texto_literal": "Artículo 6.1.8. A los conjuntos de viviendas económicas de hasta 4 pisos de altura sólo les serán aplicables las siguientes normas de los respectivos Instrumentos de Planificación Territorial:\n- Rasantes y distanciamiento, respecto de los predios vecinos al proyecto.\n- Antejardines, rasantes y sistemas de agrupamiento con respecto a la o las vías públicas, existentes o previstas en el Instrumento de Planificación Territorial.\n- Zonas de riesgo.\n- Uso de suelo.\n- Dotación de estacionamientos.\n- Densidades, las que podrán ser incrementadas en un 25%.\n- Vialidad.\nPara acceder al beneficio señalado en el inciso anterior, estos conjuntos deberán cumplir las siguientes condiciones:\n- No sobrepasar los cuatro pisos, con una altura máxima de edificación de 14 m.\n- No superar los 3 pisos y 10,5 m de altura en zonas en que el Instrumento de Planificación Territorial admite sólo viviendas con esta altura máxima o menor, salvo que se contemple un distanciamiento hacia los deslindes de los predios vecinos de al menos 10 m, en cuyo caso no les será aplicable esta restricción.\n- Cumplir con una superficie mínima de patio de 24 m2 por cada unidad de vivienda, salvo que se contemple una superficie equivalente de área verde para uso común.",
+    "fuente": {
+     "texto": "OGUC art. 6.1.8 (LeyChile)",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100018613"
+    },
+    "version_norma": "OGUC (D.S. N°47/1992 MINVU) - LeyChile idNorma 8201, 'Última Versión - 02-OCT-2026' (última modificación: D.S. N°68 VIVIENDA, D.O. 02.10.2026)"
+   },
+   {
+    "articulo": "6.1.10",
+    "aplica_a": "Viviendas unifamiliares que forman parte de un conjunto del art. 6.1.8, y las de un loteo con construcción simultánea del art. 6.2.5 cuando se desarrollan en extensión.",
+    "que_relaja": "ENTRE ELLAS (dentro del conjunto) no se aplica el art. 2.6.3 (distanciamientos y rasantes); en su lugar se aplican las distancias del art. 4.1.15.",
+    "condiciones": "Solo para viviendas unifamiliares del mismo conjunto o loteo; no cambia nada hacia los predios vecinos.",
+    "texto_literal": "Artículo 6.1.10. Las viviendas unifamiliares que forman parte de un conjunto a que se refiere el artículo 6.1.8, y las que forman parte de un loteo con construcción simultánea conforme al artículo 6.2.5. cuando se desarrollan en extensión, deberán cumplir, entre ellas, con las distancias mínimas horizontales señaladas en el artículo 4.1.15, sin que les sean aplicables las disposiciones del artículo 2.6.3, todos de esta Ordenanza.",
+    "fuente": {
+     "texto": "OGUC art. 6.1.10 (LeyChile)",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100018630"
+    },
+    "version_norma": "OGUC (D.S. N°47/1992 MINVU) - LeyChile idNorma 8201, 'Última Versión - 02-OCT-2026' (última modificación: D.S. N°68 VIVIENDA, D.O. 02.10.2026)"
+   },
+   {
+    "articulo": "6.2.4",
+    "aplica_a": "Predios urbanos con una vivienda económica (inciso 1°) o con una vivienda social (inciso 2°).",
+    "que_relaja": "Con una vivienda económica: subdividir en dos o construir otra vivienda, una sola vez, sin las normas del IPT. Con una vivienda social: subdividir o construir otras viviendas sociales sin las normas del IPT.",
+    "condiciones": "Los sitios resultantes no pueden ser menores que lo del art. 6.2.5 inciso 3° (60 m2 para viviendas de 2 o más pisos y 100 m2 para viviendas de 1 piso). En el caso de vivienda social, las edificaciones deben cumplir 'las rasantes y distanciamientos que establece esta Ordenanza hacia los predios vecinos' (es decir, el 2.6.3 de la OGUC).",
+    "texto_literal": "Artículo 6.2.4. En áreas urbanas, los predios con una vivienda económica podrán subdividirse en dos o contemplar la construcción de otra vivienda, por una sola vez, sin que les sean aplicables las normas del Instrumento de Planificación Territorial respectivo, siempre que los sitios resultantes no sean inferiores a lo establecido en el inciso tercero del artículo 6.2.5.\nAsimismo, en áreas urbanas los predios con una vivienda social podrán subdividirse o contemplar la construcción de otras viviendas sociales, sin que les sean aplicables las normas de instrumentos de planificación territorial respectivos, siempre que los sitios resultantes no sean inferiores a lo establecido en el inciso tercero del artículo 6.2.5. y que las edificaciones cumplan con las rasantes y distanciamientos que establece esta Ordenanza hacia los predios vecinos.",
+    "fuente": {
+     "texto": "OGUC art. 6.2.4 (LeyChile)",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100009215"
+    },
+    "version_norma": "OGUC (D.S. N°47/1992 MINVU) - LeyChile idNorma 8201, 'Última Versión - 02-OCT-2026' (última modificación: D.S. N°68 VIVIENDA, D.O. 02.10.2026)"
+   },
+   {
+    "articulo": "6.1.5",
+    "aplica_a": "Viviendas económicas (para el cálculo de la superficie edificada por vivienda y del coeficiente de constructibilidad).",
+    "que_relaja": "La superficie común habitacional no se cuenta para el coeficiente de constructibilidad si es menor al 20% de la superficie útil habitacional.",
+    "condiciones": "Si la superficie común supera el 20%, el excedente se prorratea y sí se cuenta. Para los derechos municipales se usa la superficie total.",
+    "texto_literal": "Artículo 6.1.5. Para el cálculo de la superficie edificada por unidad de vivienda o departamento, se aplicará lo dispuesto en el artículo 5.1.11. de la presente Ordenanza. Con todo, no se contabilizará como parte de la misma la superficie edificada que le corresponde en el prorrateo de los bienes comunes, si ésta es inferior al 20% de la superficie de cada vivienda o departamento. Consecuentemente, cuando la superficie común habitacional del proyecto sea inferior al 20% de la superficie útil habitacional, dicha superficie común no se contabilizará para la aplicación del coeficiente de constructibilidad.",
+    "fuente": {
+     "texto": "OGUC art. 6.1.5 (texto de la copia MINVU, versión D.S. 68 Oct-2026; no se abrió el deep link de LeyChile de este artículo)",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2019/05/OGUC-Octubre-2026-D.S.-N°68-D.O.-02-10-2026_JCB_RLP-22-10-26.pdf"
+    },
+    "version_norma": "Copia MINVU 'OGUC actualizada por D.S. N°68 - D.O. 02-10-2026' (misma versión que LeyChile 02-OCT-2026)"
+   },
+   {
+    "articulo": "6.2.5",
+    "aplica_a": "Loteos con construcción simultánea de viviendas ('Loteos D.F.L. N°2') en terrenos de 1 ha o más.",
+    "que_relaja": "Pueden alterar las normas del IPT, salvo las del inciso 1° del art. 6.1.8, siempre que cumplan las condiciones del inciso 2° del 6.1.8.",
+    "condiciones": "Terreno de 1 ha o más; lotes de al menos 60 m2 (viviendas de 2 o más pisos) o 100 m2 (1 piso). Poco relevante para un lote individual.",
+    "texto_literal": "Artículo 6.2.5. Los proyectos de loteo con construcción simultánea de viviendas, que se emplacen en terrenos de una superficie igual o superior a 1 ha, podrán alterar las normas del Instrumento de Planificación Territorial respectivo, con excepción de aquéllas consignadas en el inciso primero del artículo 6.1.8. de esta Ordenanza, siempre que cumplan los requisitos que señala el inciso segundo del mismo artículo. [...] En estos conjuntos no se podrá consultar tamaños prediales inferiores a 60 m2 para viviendas en dos pisos o más y a 100 m2 para viviendas en un piso.",
+    "fuente": {
+     "texto": "OGUC art. 6.2.5 (texto de la copia MINVU, versión D.S. 68 Oct-2026; aparece en la ventana LeyChile abierta en idParte=100009215, sin deep link propio verificado)",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2019/05/OGUC-Octubre-2026-D.S.-N°68-D.O.-02-10-2026_JCB_RLP-22-10-26.pdf"
+    },
+    "version_norma": "Copia MINVU 'OGUC actualizada por D.S. N°68 - D.O. 02-10-2026'"
+   }
+  ],
+  "densificacion_predial_6_2_9": {
+   "descripcion": "Valores del art. 6.2.9 OGUC en forma legible por el motor. El texto literal y las condiciones completas están en excepciones_vivienda_social (articulo 6.2.9).",
+   "superficie_predio_min_m2": 100,
+   "unidades_max_por_superficie": [
+    {
+     "desde_m2": 100,
+     "hasta_m2": 150,
+     "incluye_hasta": true,
+     "unidades_max": 2
+    },
+    {
+     "desde_m2": 150,
+     "hasta_m2": 200,
+     "incluye_hasta": true,
+     "unidades_max": 4
+    },
+    {
+     "desde_m2": 200,
+     "hasta_m2": null,
+     "unidades_max": null,
+     "nota": "El artículo no da la tabla sobre 200 m2 para hasta 4 unidades; por confirmar con la DOM."
+    }
+   ],
+   "pisos_max_hasta_4_unidades": 3,
+   "adosamiento": {
+    "porcentaje_max_deslinde": 60,
+    "altura_max_m_por_pisos": {
+     "1": 3.5,
+     "2": 6.0,
+     "3": 9.0
+    }
+   },
+   "distanciamiento_m": {
+    "con_vano": 2.5,
+    "sin_vano": 1.4,
+    "solo_hacia_predios_vecinos": true
+   },
+   "antejardin_min_m": 2.0,
+   "patio_min_m2_hasta_4_viviendas": 36,
+   "no_aplican_del_plan": [
+    "cos",
+    "cc",
+    "altura_max",
+    "densidad"
+   ],
+   "rasantes": "no mencionadas en el artículo: se calculan y quedan por_confirmar",
+   "condiciones": [
+    {
+     "id": "uso_residencial",
+     "texto": "El plan admite el uso residencial con destino vivienda.",
+     "verificable": "motor"
+    },
+    {
+     "id": "superficie_min",
+     "texto": "El predio mide al menos 100 m2.",
+     "verificable": "motor"
+    },
+    {
+     "id": "unidades_por_superficie",
+     "texto": "La cantidad de viviendas no supera el máximo para la superficie del predio.",
+     "verificable": "motor"
+    },
+    {
+     "id": "patio_min",
+     "texto": "Queda un patio de al menos 36 m2.",
+     "verificable": "motor"
+    },
+    {
+     "id": "beneficiarios",
+     "texto": "Las viviendas son para beneficiarios de programas habitacionales del Estado.",
+     "verificable": "por_confirmar"
+    },
+    {
+     "id": "financiamiento",
+     "texto": "Se acredita financiamiento total o parcial del Estado al pedir el permiso.",
+     "verificable": "por_confirmar"
+    },
+    {
+     "id": "predio_elegible",
+     "texto": "El predio no tiene viviendas, o tiene o tuvo una vivienda económica, social o con subsidio, o viene de una Operación Sitio.",
+     "verificable": "por_confirmar"
+    }
+   ],
+   "fuente": {
+    "texto": "OGUC art. 6.2.9 (LeyChile), texto reemplazado por D.S. 21 (D.O. 26.09.2025); tablas como imágenes LeyChile 200046.jpg y 200047.jpg",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100018684"
+   },
+   "version_norma": "OGUC (D.S. N°47/1992 MINVU) - LeyChile idNorma 8201, 'Última Versión - 02-OCT-2026' (última modificación: D.S. N°68 VIVIENDA, D.O. 02.10.2026); art. 6.2.9 según D.S. 21 (D.O. 26.09.2025)"
+  }
+ },
+ "observaciones": [
+  "VERSIÓN: LeyChile muestra 'Última Versión - 02-OCT-2026' (D.S. 68). La copia PDF del MINVU ('actualizada por D.S. N°68 - D.O. 02-10-2026') coincide en todo lo contrastado. Los textos literales vienen del render de LeyChile (navegador real, Playwright), sin las anotaciones de modificación que LeyChile intercala; las tablas, que en LeyChile son imágenes, se verificaron con la imagen y con el PDF del MINVU.",
+  "CAMBIO IMPORTANTE (D.S. 68, 02.10.2026): el divisor del art. 2.1.22 para pasar de hab/ha a viviendas bajó de 4 a 2,8 (1,4 cerca de metro/tren/vías expresas o troncales). Si el PRC fija viv/ha, se multiplica por 4 y luego se divide por 2,8 o 1,4.",
+  "ART. 6.2.9 Y LA NOTA '50%' DEL PLANO VIT: el 50% viene del 6.2.9 anterior (D.S. 32/2020, vigente hasta el 25-SEP-2025). El 6.2.9 vigente (D.S. 21, 26.09.2025) dice 60% para 1, 2, 3 o más pisos, con alturas de adosamiento de 3,5 / 6,0 / 9,0 m. Un 50% cumple holgadamente con el 60%. El 6.2.9 solo sirve si el proyecto es un 'condominio de densificación predial' (Ley 21.442 art. 79) para beneficiarios de programas del Estado y con financiamiento estatal; si no lo es, rige el 2.6.2 general (40% y 3,5 m), y un muro ciego de 3 pisos en el deslinde no cumpliría.",
+  "NO RESUELTO: el 6.2.9 excluye las normas urbanísticas del IPT y fija distanciamientos propios (2,5/1,4 m), pero no dice nada de las rasantes. No queda claro si las rasantes de la OGUC (art. 2.6.3) siguen aplicando a los condominios de densificación predial. No encontré una circular DDU que lo aclare (revisé el índice de circulares generales hasta la DDU 555; la DDU 553 trata solo declaraciones juradas en zonas de catástrofe). Recomendación conservadora para el motor: verificar también las rasantes del 2.6.3 y marcar el resultado como 'a confirmar con la DOM'.",
+  "NO RESUELTO: la tabla de densidad del 6.2.9 solo cubre predios de 100 a 200 m2 ('Entre 100 y 150 m² → 2'; 'Sobre 150 y hasta 200 m² → 4'). No dice cuántas viviendas caben con ≤4 unidades en predios de más de 200 m2 (presumiblemente 4, por el tope del inciso 2°, pero el texto no lo dice). Para 3 unidades, en lectura literal, el predio debe tener más de 150 m2.",
+  "NO RESUELTO: el art. 2.6.3 libera las techumbres de 'viviendas unifamiliares' (solo cuentan los vanos). Un bloque de 3 viviendas probablemente no es 'vivienda unifamiliar' (término no definido en el 1.1.2). Si no lo es, la parte de la techumbre sobre 7,0 m (7,0 a 7,5 m) debe quedar a 4,0 m del deslinde.",
+  "NO RESUELTO: el 6.1.8 habla de 'conjuntos de viviendas económicas' y la OGUC no define cuántas viviendas hacen un 'conjunto'. Tampoco es seguro que un bloque de 3 unidades en un lote califique; habría que confirmarlo con la DOM o con una circular DDU.",
+  "La medición de distanciamientos 'en cada una de las alturas [...] consideradas separadamente' se interpretó como evaluación por tramo de altura (cada parte del edificio según su altura sobre el suelo natural). Es la lectura natural del texto, pero no está definida de forma explícita.",
+  "D.S. 21 (D.O. 26.09.2025): según la copia MINVU, solo reemplazó el art. 6.2.9 y agregó el inciso final del 2.6.17 (accesibilidad en condominios de densificación predial de hasta 4 unidades). No cambió los arts. 2.6.2, 2.6.3, 1.1.2, 2.1.22 ni 6.1.8.",
+  "Otros regímenes revisados y descartados para un lote urbano individual: Título 7 (zonas de catástrofe; el art. 7.2.3 permite acogerse al 6.2.9 y exime de rasantes y distanciamientos a la 'vivienda singular' en predio existente, solo en zonas decretadas); arts. 6.6.1 a 6.6.8 (viviendas integradas: beneficios solo por resolución MINVU en polígonos definidos, no automáticos); arts. 2.1.19 y 2.2.10 (área rural); art. 6.1.11 (solo ampliaciones de viviendas sociales); art. 2.6.4 y siguientes (conjunto armónico, desde 2.500 m2).",
+  "Búsqueda de excepciones: busqué en todo el texto MINVU 'vivienda social', 'vivienda económica', 'interés público', 'programas habitacionales', 'D.F.L. N°2', 'densificación predial' y 'subsidio', y revisé cada artículo con resultados. Las excepciones con efecto en densidad, constructibilidad, ocupación de suelo, distanciamientos, rasantes o antejardín son las listadas (6.2.9, 6.1.8, 6.1.10, 6.2.4, 6.1.5 y 6.2.5).",
+  "Circulares DDU: se usaron solo para aclarar. DDU 109 (rasantes en el punto medio entre líneas oficiales aunque la calzada no esté centrada). No leí DDU-ESP 013-09 (densidad bruta en fondos de saco) ni DDU 348 (densidad 2.1.22; anterior al D.S. 68, por lo que su referencia al coeficiente 4 está desactualizada).",
+  "Deep links verificados abriéndolos en LeyChile: 1.1.2=100008628, 2.1.22=100018431, 2.2.5=100008834, 2.6.2=100008849, 2.6.3=100008850, 2.6.11=100018453, 5.1.11=100008986, 6.1.2=8733977, 6.1.8=100018613, 6.1.10=100018630, 6.2.4=100009215, 6.2.9=100018684. Vistos dentro de la ventana renderizada, pero no abiertos como URL propia: 2.1.23=100018432 y 2.6.12=100018454.",
+  "Verificación del coordinador (2026-12-18) contra la copia PDF del MINVU: tabla de distanciamientos ('Hasta 3,5 m 3,0 m 1,4 m / Sobre 3,5 m y hasta 7,0 m 3,0 m 2,5 m / Sobre 7,0 m 4,0 m 4,0 m'), tabla de rasantes (80°/70°/60° con las 16 regiones nombradas, página fechada 'ABRIL 2023'), art. 2.1.22 (coeficiente 2,8 por D.S. 68) y art. 6.2.9 (texto D.S. 21). Todo coincide con este archivo.",
+  "Para la VIT de 3 pisos (8,21 m) hay dos regímenes posibles y el motor debería decir cuál usa: (a) régimen general: plan regulador + OGUC 2.6.3 (4,0 m a cada deslinde por superar 7,0 m; rasante desde el suelo natural en los deslindes y desde el punto medio entre líneas oficiales hacia la calle) y 2.6.2 para adosar (máx. 3,5 m de alto en el deslinde, así que un muro ciego de 3 pisos no cabe); (b) condominio de densificación predial, art. 6.2.9 (predio ≥ 100 m², viviendas para beneficiarios de programas del Estado, financiamiento estatal): no aplican COS, CC, altura ni densidad del PRC; hasta 3 pisos + mansarda; densidad por tabla (3 unidades exigen predio > 150 m² en lectura literal); adosamiento 60% hasta 9,0 m; distanciamientos 2,5 m con vano / 1,4 m sin vano solo hacia predios vecinos; escalera abierta a 1,4 m; antejardín del PRC rebajable a 2 m; patio ≥ 36 m². La aplicación de rasantes bajo el 6.2.9 no está resuelta en el texto.",
+  "Forma: en 'definiciones', 'texto' es la frase simple para el tooltip y 'definicion_legal' el texto de la OGUC. En 'tramos', 'incluye_limite_inferior' / 'incluye_limite_superior' dicen si el borde del tramo está incluido (el motor usa altura ≤ altura_hasta_m)."
+ ]
+}

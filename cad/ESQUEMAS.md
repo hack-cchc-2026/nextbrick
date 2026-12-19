@@ -101,6 +101,8 @@ Lista de las mismas `properties`, una por zona distinta, para la búsqueda inver
 }
 ```
 
+`altitud_m` (opcional) resuelve la zona térmica en comunas donde depende de la altitud (Lo Barnechea: D bajo 2.000 m, H sobre).
+
 `poligono` en metros locales; `centro` es el punto real (dentro del polígono de la zona en geoide) donde se ancla. `frente_arista` es la arista que da a la calle.
 
 ## `data/normativa/*.json`
@@ -180,9 +182,11 @@ Forma acordada con Nico el 18-dic (su diseño de los pasos 01–06; la versión 
 }
 ```
 
-- `estado` ∈ `cumple`, `no_cumple`, `sin_dato`, `requiere_complemento`.
+- `estado` ∈ `cumple`, `no_cumple`, `sin_dato`, `requiere_complemento`, `por_confirmar`.
+- **Régimen normativo.** Todo resultado lleva `regimen`: `general` (plan regulador + OGUC art. 2.6.3) o `art_6_2_9` (densificación predial, para la que está diseñada la VIT: no aplican COS, constructibilidad, altura ni densidad del plan, y rigen distanciamientos y adosamiento propios). Con `regimen: "ambos"` el motor devuelve los dos resultados y una frase que los compara.
+- Bajo `art_6_2_9` el resultado trae `condiciones_regimen`: las condiciones para acogerse al artículo, cada una `cumple`, `no_cumple` o `por_confirmar` («a confirmar con la Dirección de Obras Municipales»). Las rasantes se calculan igual y quedan `por_confirmar`, porque el artículo no las menciona.
 - `grupo` ∈ `plan_regulador`, `aprobacion_vit`.
-- `veredicto` ∈ `cabe`, `cabe_con_complementos`, `no_cabe`, `faltan_datos`. Regla: algún `no_cumple` → `no_cabe`; si no, algún `requiere_complemento` → `cabe_con_complementos`; si no, algún `sin_dato` en un chequeo de `plan_regulador` → `faltan_datos`; si no → `cabe`.
+- `veredicto` ∈ `cabe`, `cabe_con_complementos`, `cabe_sujeto_a_confirmacion`, `no_cabe`, `faltan_datos`. Sin `no_cumple` pero con algún `por_confirmar` → `cabe_sujeto_a_confirmacion`. Regla: algún `no_cumple` → `no_cabe`; si no, algún `requiere_complemento` → `cabe_con_complementos`; si no, algún `sin_dato` en un chequeo de `plan_regulador` → `faltan_datos`; si no → `cabe`.
 - `geometria_falla`: polígono o línea (metros locales) para dibujar en rojo.
 
 ## Capas DXF

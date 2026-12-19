@@ -1,0 +1,234 @@
+{
+  "version": "OGUC art. 4.1.10 según Decreto N° 15 (V. y U.) de 2021, publicado en el D.O. el 2024-05-27 y vigente desde el 2025-11-28; listado de comunas MINVU/CEV (planos NCh1079:2019) y Res. Ex. N° 1.802 (V. y U.) de 2025 (D.O. 2025-12-03); consultado el 2026-12-18",
+  "fuente": {
+    "texto": "MINVU, página 'Nueva Reglamentación Térmica' (enlaza la tabla 'Tabla Zona Térmica, Regiones, Provincias y Comunas', el plano nacional y la modificación del art. 4.1.10)",
+    "url": "https://www.minvu.gob.cl/nueva-reglamentacion-termica"
+  },
+  "datos": {
+    "zonificacion_vigente": {
+      "nombre": "Zonificación térmica para la reglamentación térmica, 9 zonas (A a I). Los planos están en la NCh1079:2019 'Arquitectura y construcción – Zonificación climática y térmica para el diseño de edificaciones'",
+      "norma": "Decreto N° 15 (V. y U.) de 2021 (Santiago, 9 de junio de 2021), que modifica el DS N° 47 (V. y U.) de 1992 (OGUC) y reemplaza los arts. 4.1.10 y 4.1.10 Bis",
+      "publicacion_diario_oficial": "2024-05-27",
+      "entrada_en_vigencia": "2025-11-28",
+      "vigencia_escalonada": [
+        {
+          "alcance": "Todas las modificaciones a la OGUC, incluida la zonificación A–I del art. 4.1.10",
+          "regla": "Disposición transitoria, artículo primero: 'comenzarán a regir una vez transcurridos dieciocho meses desde la fecha de su publicación en el Diario Oficial'",
+          "fecha": "2025-11-28",
+          "fuente_fecha": "LeyChile get_norma_json idNorma 1203817: inicio_vigencia 2025-11-28. MINVU (Actualizacion-RT_DITEC p.4): 'Entrada en vigor <28 NOVIEMBRE 2025>'"
+        },
+        {
+          "alcance": "Valor de demanda de energía para viviendas (inciso quinto del art. 4.1.10, vía alternativa Informe de Precalificación Energética)",
+          "regla": "Disposición transitoria, artículo segundo: 'comenzará a regir una vez transcurridos treinta y seis meses contados desde la fecha de publicación de este decreto en el Diario Oficial'",
+          "fecha": null,
+          "fuente_fecha": "Ninguna fuente publica la fecha. Por cálculo da cerca del 2027-05-27/28"
+        }
+      ],
+      "zonas": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H",
+        "I"
+      ],
+      "donde_esta_el_listado_de_comunas": "El decreto no trae listado. Remite a 'los planos de zonificación térmica para la reglamentación térmica, contenidos en la NCh 1079'. El listado comuna por comuna está publicado por MINVU en (1) la 'Tabla Zona Térmica, Regiones, Provincias y Comunas' (sitio CEV de MINVU, enlazada desde minvu.gob.cl/nueva-reglamentacion-termica), con columnas Región, Provincia, Comuna, Zona Térmica y LÍMITE (MERIDIANO, ALTITUD [MSNM]), y (2) el Anexo 1 de la Res. Ex. N° 1.802 (V. y U.), D.O. 2025-12-03, que asigna zona por comuna 'según los planos de zonificación térmica para la reglamentación térmica contenidos en la versión oficial de la NCh1079'",
+      "fuente": {
+        "texto": "Diario Oficial N° 43.860, 27-05-2024, CVE 2494861, Decreto N° 15 (V. y U.): Artículo único N° 1, nuevo art. 4.1.10 (Tabla 1 con zonas A–I, p.4) y Disposiciones Transitorias (p.19)",
+        "url": "https://www.diariooficial.interior.gob.cl/publicaciones/2024/05/27/43860/01/2494861.pdf"
+      },
+      "fuentes_adicionales": [
+        {
+          "texto": "LeyChile, OGUC (Decreto 47), Artículo 4.1.10 con nota 'Decreto 15, VIVIENDA, Art. único N° 1, D.O. 27.05.2024'; texto: '...de acuerdo con los planos de zonificación térmica para la reglamentación térmica, contenidos en la NCh 1079.' (abierto con navegador headless; última versión de la OGUC: 02-OCT-2026, Decreto 68)",
+          "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100015833"
+        },
+        {
+          "texto": "LeyChile JSON, norma 1203817 (Decreto 15, MINVU): fecha_promulgacion 2021-06-09, fecha_publicacion 2024-05-27, inicio_vigencia 2025-11-28",
+          "url": "https://nuevo.leychile.cl/servicios/Navegar/get_norma_json?idNorma=1203817"
+        },
+        {
+          "texto": "MINVU/CEV, 'Tabla Zona Térmica, Regiones, Provincias y Comunas' (PDF, 5 páginas)",
+          "url": "https://www.calificacionenergetica.cl/media/TABLA-ZT_REGIONES_PROVINCIAS-Y-COMUNAS.pdf"
+        },
+        {
+          "texto": "Diario Oficial N° 44.315, 03-12-2025, CVE 2735266, Res. Ex. N° 1.802 (V. y U.) de 26-11-2025, Anexo 1 (pp.3–10): zona térmica por comuna y localidad, con meridiano y altitud",
+          "url": "https://www.diariooficial.interior.gob.cl/publicaciones/2025/12/03/44315/01/2735266.pdf"
+        },
+        {
+          "texto": "MINVU DITEC, 'Actualización de la Reglamentación Térmica – Implicancias' (2025), p.4: publicación D.O. 27-05-2024 y entrada en vigor 28-11-2025; p.7: '9 zonas: letras de la A a la I. Definición de zonas y planos en: NCh1079:2019 Arquitectura y construcción – Zonificación climática y térmica para el diseño de edificaciones'",
+          "url": "https://www.minvu.gob.cl/wp-content/uploads/2025/11/Actualizacion-RT_DITEC.pdf"
+        },
+        {
+          "texto": "MINVU, Plano Nacional de la Zonificación Térmica (PDF)",
+          "url": "https://www.minvu.gob.cl/wp-content/uploads/2024/10/ZONIFICACION-TERMICA-final.pdf"
+        }
+      ]
+    },
+    "zonificacion_anterior": {
+      "nombre": "Zonificación térmica de la Reglamentación Térmica 1ª etapa (2000, techumbres) y 2ª etapa (2007: muros, pisos ventilados, ventanas), 7 zonas (1 a 7), definida por planos",
+      "norma": "Art. 4.1.10 de la OGUC (DS N° 47 (V. y U.) de 1992), texto vigente hasta su reemplazo por el DS N° 15. La 2ª etapa viene del Decreto N° 192 (V. y U.) de 11-11-2005 y rige desde el 4-01-2007 (según el Manual de Aplicación de la Reglamentación Térmica). No verifiqué el decreto de la 1ª etapa",
+      "zonas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "listado_de_comunas": "No encontré un listado oficial comuna por comuna de las zonas 1–7 en sitios MINVU. Según el Manual, la zona se determinaba con planos de zonificación térmica. La única equivalencia oficial que encontré es 'en la RM, ZT \"D\" (ex ZT \"3\")' (MINVU DITEC, Actualizacion-RT_DITEC p.15)",
+      "fuente": {
+        "texto": "Manual de Aplicación Reglamentación Térmica, OGUC art. 4.1.10, Instituto de la Construcción para MINVU, 1ª ed. nov. 2006 (copia alojada en curriculumnacional.cl, no en minvu.gob.cl): 2ª etapa 'entra en vigencia el día 4 de enero de 2007'; 'Decreto N°192.- que modifica Decreto N°47 ... Santiago, 11 de noviembre de 2005'",
+        "url": "https://www.curriculumnacional.cl/614/articles-230010_recurso_7.pdf"
+      }
+    },
+    "zonificacion_de_la_vit": {
+      "conclusion": "Las letras de las VIT ('A – B – C – D', 'A – B – C – D – E – F', 'Zona Térmica D', 'MACRO ZONA D') son las zonas A–I de la zonificación térmica de la NCh1079:2019. Es el mismo mapa y el mismo listado de comunas que el DS 15 adoptó para el art. 4.1.10 vigente desde el 28-11-2025. En 2023 esas letras no venían de la OGUC (que usaba zonas 1–7) ni del Itemizado Res. Ex. 7713/2017, que solo remite al art. 4.1.10 'o sus modificaciones vigentes'. Venían del 'Estándar Higrotérmico para Viviendas Industrializadas MINVU' (DITEC), que la Res. Ex. 59/2023 exige a toda VIT. Ese estándar usa las zonas A–I con los mismos valores U/Rt que la Tabla 1 del DS 15. Su adjunto 'Zonas térmicas_DITEC' (PDF en minvu.gob.cl, Last-Modified 14-04-2023, anterior al ORD 810 del 03-05-2023) coincide fila por fila (414 filas) con la tabla MINVU/CEV vigente. Las 'macrozonas' son agrupaciones de esas mismas letras, no una zonificación aparte",
+      "evidencia": [
+        "Res. Ex. 59/2023 MINVU (texto LeyChile), 5.2.7 y 5.3.7: 'Todos los proyectos de Vivienda Industrializada Tipo deberán cumplir las exigencias establecidas en el documento anexo \"Estándar Hogrotérmico para Viviendas Industrializadas Minvu\"' [sic]. 5.4: el oficio de aprobación debe indicar la 'Zona Térmica para la cual se desarrolló'. URL: https://www.minvu.gob.cl/wp-content/uploads/2026/03/Resolucion-EX-N-59_MOD-596_MOD-190.pdf",
+        "MINVU DITEC, 'ESTÁNDAR HIGROTÉRMICO PARA VIVIENDAS INDUSTRIALIZADAS MINVU', p.1: 'Las viviendas industrializadas aprobadas por DITEC deberán cumplir, como mínimo, con el estándar higrotérmico indicado a continuación... para zona térmica de emplazamiento.' La Tabla n°1 usa las zonas A–I con los mismos valores que la Tabla 1 del DS 15 (p.ej. D: techumbre U 0,38, muro 0,80, piso ventilado 0,60). p.8: 'Adjuntos: - Zonas térmicas_DITEC'. URL: https://www.minvu.gob.cl/wp-content/uploads/2023/04/Estandar-higrotermico-Ditec.pdf",
+        "MINVU DITEC, 'Zonas Termicas DITEC' (PDF de 6 páginas, Last-Modified 14-04-2023): tabla Región/Provincia/Comuna/Zona Térmica/Límite meridiano–altitud con zonas A–I. Comparada fila por fila, es idéntica a la tabla MINVU/CEV vigente. URL: https://www.minvu.gob.cl/wp-content/uploads/2023/04/Zonas-Termicas-DITEC.pdf",
+        "MINVU DITEC, 'Estándar Higrotérmico Zona Térmica F y G para viviendas del FSEV' (abril 2023), p.1: 'Las viviendas que se construyan en la zona térmica F y G, según los mapas de zonificación térmica contenidos en la NCh 1079...'. URL: https://www.minvu.gob.cl/wp-content/uploads/2023/04/Estandar-higrotermico_ZT-FyG.pdf",
+        "DITEC ORD N° 1163 de 20-07-2023 (Estándar de Comportamiento Higrotérmico para Viviendas del FSEV), p.12: 'Las zonas térmicas indicadas a continuación corresponden a los mapas de Zonificación Térmica contenidos en la NCh 1079, y a las que utiliza el sistema de Calificación Energética de Viviendas – CEV'. Sigue el listado de comunas A–I. URL: https://www.minvu.gob.cl/wp-content/uploads/2026/06/Oficio-Ord-1163-de-20-7-2023-de-DITEC.pdf",
+        "MINVU, 'Qué debes saber sobre la actualización de la Reglamentación Térmica', p.1: 'en 2022 el Minvu comenzó a aplicar estos nuevos estándares térmicos en viviendas nuevas de los programas de subsidio, en las zonas del centro y sur del país.' URL: https://www.minvu.gob.cl/wp-content/uploads/2025/11/COMUNICADO-R-TERMICA.pdf",
+        "Res. Ex. 7713/2017, Itemizado Técnico DS 49, 1.6.2 (PDF p.15): los complejos de la envolvente 'tienen que cumplir, según zona térmica en donde se emplace el proyecto, con las exigencias térmicas indicadas en el artículo 4.1.10 de la OGUC o sus modificaciones vigentes'. El itemizado no tiene zonificación propia con letras. URL: https://www.minvu.gob.cl/wp-content/uploads/2019/05/Res_7713-16062017_Itemizado-Tecnico.pdf",
+        "MINVU DITEC, 'Procedimiento para presentación de proyectos de VIT según criterios higrotérmicos' (H&EE/DITEC/MINVU/ABRIL 2024), p.1: 'se podrán presentar viviendas diseñadas conforme a las exigencias higrotérmicas correspondientes a una zona térmica específica, o bien, a una agrupación de zonas térmicas denominada \"Macrozona\"'. Define MZ.BCD (B C D), MZ.BCDE (B C D E), MZ.FG (F G) y MZ.HI (H I). 'Los proyectos de VIT para la zona térmica \"A\" solo podrán presentarse conforme a las exigencias establecidas para dicha zona'. 'Los proyectos de VIT ingresados por Macrozona deberán acreditar el cumplimiento del estándar más exigente del grupo'. URL: https://minvu.gob.cl/wp-content/uploads/2024/08/Procedimiento-Presentacion-VIT-Higrotermico.pdf",
+        "Res. Ex. 1802/2025, Anexo 1 (D.O. 03-12-2025, p.10–11): para condensación 'se podrán agrupar Zonas Térmicas en \"Macrozonas Térmicas\"' B/C/D, B/C/D/E, F/G y H/I. 'La Zona Térmica A ... no pueden ser incluidos en una Macrozona Térmica'. URL: https://www.diariooficial.interior.gob.cl/publicaciones/2025/12/03/44315/01/2735266.pdf",
+        "DITEC ORD N° 248 de 17-02-2025 (VIT Huechuraba I, Baumax), p.2: 'Zona Térmica para la cual se desarrolló MACRO ZONA D'. Usa el mismo Itemizado Res. Ex. 7713 y el mismo Cuadro Normativo Res. Ex. 7712. La ficha dice 'ZONAS TÉRMICAS EN DONDE SE PUEDE IMPLEMENTAR: D'. URL: https://www.minvu.gob.cl/wp-content/uploads/2025/10/16-Ficha-Vivienda-VIT-HUECHURABA-I-2025.pdf",
+        "MINVU DITEC, Actualizacion-RT_DITEC p.8: localidades representativas por zona (A: Arica, Iquique, Antofagasta; C: Coquimbo, Valparaíso; D: Santiago, Rancagua, Talca; F: Chillán, Temuco, Río Bueno; G: Valdivia, Osorno, Puerto Montt; I: Coyhaique, Natales, Punta Arenas) y PDA por zona. p.15: 'en la RM, ZT \"D\" (ex ZT \"3\")'. URL: https://www.minvu.gob.cl/wp-content/uploads/2025/11/Actualizacion-RT_DITEC.pdf"
+      ],
+      "ambiguedad": "(1) 'MACRO ZONA D' (ORD 248/2025) no corresponde a ninguna macrozona definida por DITEC (MZ.BCD, MZ.BCDE, MZ.FG, MZ.HI) ni por la Res. 1802 (B/C/D, B/C/D/E, F/G, H/I). La ficha la restringe a 'D'. No queda claro si significa 'solo zona D' o 'MZ.BCD acreditada con el estándar de D'. En ambos casos las letras son las de la zonificación A–I. (2) El texto del Estándar Higrotérmico VIT publicado (abril 2023) no nombra la NCh1079. El vínculo con NCh1079 pasa por su adjunto 'Zonas térmicas_DITEC' (idéntico a la tabla vigente) y por los documentos DITEC hermanos (Estándar ZT F y G y ORD 1163), que sí la citan. No pude ver la versión exacta del Estándar aplicada en el ORD 810 (03-05-2023). (3) Los 'A – B – C – D' del Pequeño Condominio (ORD 2105, 06-12-2023, según el coordinador) incluyen la zona A junto con otras. El procedimiento de abril 2024 lo prohíbe para aprobaciones posteriores; no afecta qué zonificación es. (4) Existe una zonificación A–I anterior y distinta: la de los 'Estándares de Construcción Sustentable para Viviendas' (MINVU, nov. 2016, Anexo 2.1 y Tabla 1.1). Difiere de la tabla vigente en varias comunas (p.ej. Las Condes, Pirque y Calle Larga figuran D/H en ECSV y solo D en la tabla vigente; Copiapó figura B/H en ECSV y A/B/H en la vigente; María Elena figura B/H en ECSV y B en la vigente; Pozo Almonte figura B en ECSV y B/H en la vigente). Para las 9 comunas consultadas coincide. Las VIT 2023+ se rigen por la versión DITEC 2023 (= NCh1079:2019), no por ECSV. (5) Los PDA (decretos MMA) fijan exigencias por área del plan (comunas), no por letras propias. Solo revisé el manual del PDA Temuco–Padre Las Casas (SERVIU Araucanía); DITEC asocia cada PDA a una zona A–I (Actualizacion-RT_DITEC p.8)."
+    },
+    "comunas": {
+      "Lo Barnechea": {
+        "region_codigo": "13",
+        "zona": null,
+        "posibles_zonas": [
+          "D",
+          "H"
+        ],
+        "regla": "Por altitud: D si altitud < 2.000 msnm; H si altitud ≥ 2.000 msnm (columna LÍMITE ALTITUD [MSNM])",
+        "anterior_zona_1_a_7": null,
+        "fuente": {
+          "texto": "MINVU/CEV 'Tabla Zona Térmica, Regiones, Provincias y Comunas', p.2: 'Metropolitana de Santiago | Santiago | Lo Barnechea | D | - | < 2.000' y '... Lo Barnechea | H | - | ≥ 2.000'",
+          "url": "https://www.calificacionenergetica.cl/media/TABLA-ZT_REGIONES_PROVINCIAS-Y-COMUNAS.pdf"
+        },
+        "observaciones": "Coincide con la Res. Ex. 1802/2025 Anexo 1 (D.O. 03-12-2025): p.5 'D Lo Barnechea - < 2.000' y p.9 'H Lo Barnechea - ≥ 2.000' (verificado en render, el texto extraído muestra '>'). También coinciden DITEC 'Zonas Termicas DITEC' 2023 p.2 y ORD 1163/2023 p.14. MINVU DITEC p.9: 'El límite entre la zona térmica D y la H, es la cota \"2.000\" (msnm)'. La zona depende de la cota del lote: hay que obtener su altitud (DEM). Sin fuente: el área urbana está muy por debajo de 2.000 m (D); los centros de esquí (Farellones/Valle Nevado) quedarían en H. Zona 1–7 anterior no verificada."
+      },
+      "El Quisco": {
+        "region_codigo": "05",
+        "zona": "C",
+        "posibles_zonas": null,
+        "regla": null,
+        "anterior_zona_1_a_7": null,
+        "fuente": {
+          "texto": "MINVU/CEV 'Tabla Zona Térmica, Regiones, Provincias y Comunas', p.2: 'De Valparaíso | San Antonio | El Quisco | C | - | -'",
+          "url": "https://www.calificacionenergetica.cl/media/TABLA-ZT_REGIONES_PROVINCIAS-Y-COMUNAS.pdf"
+        },
+        "observaciones": "Coincide con la Res. Ex. 1802/2025 Anexo 1 p.4 ('C El Quisco - - 4,8 90'), DITEC 2023 p.2 y ORD 1163 p.13. Zona 1–7 anterior no verificada."
+      },
+      "Puerto Varas": {
+        "region_codigo": "10",
+        "zona": "G",
+        "posibles_zonas": null,
+        "regla": null,
+        "anterior_zona_1_a_7": null,
+        "fuente": {
+          "texto": "MINVU/CEV 'Tabla Zona Térmica, Regiones, Provincias y Comunas', p.5: 'De Los Lagos | Llanquihue | Puerto Varas | G | - | -'",
+          "url": "https://www.calificacionenergetica.cl/media/TABLA-ZT_REGIONES_PROVINCIAS-Y-COMUNAS.pdf"
+        },
+        "observaciones": "Coincide con la Res. Ex. 1802/2025 Anexo 1 p.8 ('G Puerto Varas - - 3,5 98'), DITEC 2023 p.5 y ORD 1163 p.17. DITEC p.8 lista 'Macrozona Norte Reg. De Los Lagos' como PDA (vigente/desarrollo) de la zona G. No verifiqué si incluye Puerto Varas; si el lote cae en un área con PDA, rigen las exigencias térmicas del PDA (art. 4.1.10 inciso 2°). Zona 1–7 anterior no verificada."
+      },
+      "Nueva Imperial": {
+        "region_codigo": "09",
+        "zona": "F",
+        "posibles_zonas": null,
+        "regla": null,
+        "anterior_zona_1_a_7": null,
+        "fuente": {
+          "texto": "MINVU/CEV 'Tabla Zona Térmica, Regiones, Provincias y Comunas', p.4: 'De La Araucanía | Cautín | Nueva Imperial | F | - | -'",
+          "url": "https://www.calificacionenergetica.cl/media/TABLA-ZT_REGIONES_PROVINCIAS-Y-COMUNAS.pdf"
+        },
+        "observaciones": "Coincide con la Res. Ex. 1802/2025 Anexo 1 p.7 ('F Nueva Imperial - - 3,8 94'), DITEC 2023 p.5, ORD 1163 p.16, Estándar ZT F y G Tabla n°9 p.7 y ECSV 2016 Tabla 1.1 p.85 (169 impresa). Zona 1–7 anterior no verificada."
+      },
+      "Valparaíso": {
+        "region_codigo": "05",
+        "zona": "C",
+        "posibles_zonas": null,
+        "regla": null,
+        "anterior_zona_1_a_7": null,
+        "fuente": {
+          "texto": "MINVU/CEV 'Tabla Zona Térmica, Regiones, Provincias y Comunas', p.1: 'De Valparaíso | Valparaíso | Valparaíso | C | - | -'",
+          "url": "https://www.calificacionenergetica.cl/media/TABLA-ZT_REGIONES_PROVINCIAS-Y-COMUNAS.pdf"
+        },
+        "observaciones": "Coincide con la Res. Ex. 1802/2025 Anexo 1 p.4 ('C Valparaíso - - 4,8 90'), DITEC 2023 p.1, ORD 1163 p.13 y ECSV 2016 p.82. DITEC (Actualizacion-RT_DITEC p.8) pone a Valparaíso como localidad representativa de la zona C. Zona 1–7 anterior no verificada."
+      },
+      "Santiago": {
+        "region_codigo": "13",
+        "zona": "D",
+        "posibles_zonas": null,
+        "regla": null,
+        "anterior_zona_1_a_7": "3",
+        "fuente": {
+          "texto": "MINVU/CEV 'Tabla Zona Térmica, Regiones, Provincias y Comunas', p.2: 'Metropolitana de Santiago | Santiago | Santiago | D | - | -'",
+          "url": "https://www.calificacionenergetica.cl/media/TABLA-ZT_REGIONES_PROVINCIAS-Y-COMUNAS.pdf"
+        },
+        "observaciones": "Coincide con la Res. Ex. 1802/2025 Anexo 1 p.6 ('D Santiago - - 2,2 92'), DITEC 2023 p.2, ORD 1163 p.13 y ECSV 2016 p.88. Zona anterior '3': MINVU DITEC, Actualizacion-RT_DITEC p.15, 'en la RM, ZT \"D\" (ex ZT \"3\")' (https://www.minvu.gob.cl/wp-content/uploads/2025/11/Actualizacion-RT_DITEC.pdf). La frase se refiere a la RM en general, con Santiago como ejemplo."
+      },
+      "Temuco": {
+        "region_codigo": "09",
+        "zona": "F",
+        "posibles_zonas": null,
+        "regla": null,
+        "anterior_zona_1_a_7": null,
+        "fuente": {
+          "texto": "MINVU/CEV 'Tabla Zona Térmica, Regiones, Provincias y Comunas', p.4: 'De La Araucanía | Cautín | Temuco | F | - | -'",
+          "url": "https://www.calificacionenergetica.cl/media/TABLA-ZT_REGIONES_PROVINCIAS-Y-COMUNAS.pdf"
+        },
+        "observaciones": "Coincide con la Res. Ex. 1802/2025 Anexo 1 p.8 ('F Temuco - - 3,8 94'), DITEC 2023 p.5, ORD 1163 p.16, Estándar ZT F y G Tabla n°9 y ECSV 2016 p.85. Temuco está en el PDA de Temuco y Padre Las Casas (DS N° 8 de 2015, MMA, citado en el considerando 5 del DS 15). Según el art. 4.1.10 inciso 2°, en área PDA rigen las exigencias térmicas del Plan. Zona 1–7 anterior no verificada."
+      },
+      "Punta Arenas": {
+        "region_codigo": "12",
+        "zona": "I",
+        "posibles_zonas": null,
+        "regla": null,
+        "anterior_zona_1_a_7": null,
+        "fuente": {
+          "texto": "MINVU/CEV 'Tabla Zona Térmica, Regiones, Provincias y Comunas', p.5: 'De Magallanes y de La Antártica Chilena | Magallanes | Punta Arenas | I | - | -'",
+          "url": "https://www.calificacionenergetica.cl/media/TABLA-ZT_REGIONES_PROVINCIAS-Y-COMUNAS.pdf"
+        },
+        "observaciones": "Coincide con la Res. Ex. 1802/2025 Anexo 1 p.10 ('I Punta Arenas - - -1,6 93'), DITEC 2023 p.6 y ORD 1163 p.18. Zona 1–7 anterior no verificada."
+      },
+      "Antofagasta": {
+        "region_codigo": "02",
+        "zona": null,
+        "posibles_zonas": [
+          "A",
+          "B",
+          "H"
+        ],
+        "regla": "Por meridiano y altitud: A si 'MERIDIANO ≥ 70°'; B si 'MERIDIANO < 70°' y altitud < 3.000 msnm; H si altitud ≥ 3.000 msnm. Interpretación (la tabla no lo explicita): grados de longitud oeste, así que '≥ 70°' es el sector al oeste del meridiano 70° O (costa)",
+        "anterior_zona_1_a_7": null,
+        "fuente": {
+          "texto": "MINVU/CEV 'Tabla Zona Térmica, Regiones, Provincias y Comunas', p.1: 'De Antofagasta | Antofagasta | Antofagasta | A | ≥ 70° | -', '... | B | < 70° | < 3.000', '... | H | - | ≥ 3.000'",
+          "url": "https://www.calificacionenergetica.cl/media/TABLA-ZT_REGIONES_PROVINCIAS-Y-COMUNAS.pdf"
+        },
+        "observaciones": "Coincide con la Res. Ex. 1802/2025 Anexo 1: p.3 'A Antofagasta ≥ 70°' (verificado en render) y 'B Antofagasta < 70° < 3.000'; p.9 'H Antofagasta ≥ 3.000'. También DITEC 2023 p.1, ORD 1163 p.12 y ECSV 2016 p.82 (A/B/H). MINVU DITEC (Actualizacion-RT_DITEC p.8 y p.14) nombra a 'Antofagasta' como localidad representativa de la zona A, lo que respalda A para la ciudad costera. Para un lote hay que verificar longitud y altitud. Zona 1–7 anterior no verificada."
+      }
+    }
+  },
+  "observaciones": [
+    "Fecha de vigencia: el DS 15 dice 'dieciocho meses desde la fecha de su publicación' (27-05-2024). MINVU (comunicado y presentación DITEC) y LeyChile (inicio_vigencia) dan el 28-11-2025. El cálculo ingenuo daría 27-11-2025; usar 2025-11-28. DITEC p.4: 'Todas las solicitudes de P.E. que ingresen a la DOM a partir del 28/11/2025 les serán aplicables las nuevas exigencias del art. 4.1.10 OGUC'.",
+    "El DS 15 no contiene el listado de comunas. Remite a los planos de la NCh 1079 (NCh1079:2019 según DITEC; INN vende además una versión en inglés 'NCh1079:2022 IN'). No abrí la NCh1079 (norma INN de pago) ni encontré el decreto que la declara oficial. Las asignaciones por comuna vienen de la tabla MINVU/CEV y de la Res. Ex. 1802/2025 publicada en el D.O., que coinciden para las 9 comunas.",
+    "La tabla 'Zonas Termicas DITEC' (abril 2023, adjunto del Estándar Higrotérmico VIT) y la tabla MINVU/CEV vigente son idénticas fila por fila (414 filas normalizadas). La zonificación A–I usada en las VIT desde 2023 es la misma que rige por OGUC desde el 28-11-2025.",
+    "En áreas con PDA, el art. 4.1.10 inciso 2° dispone que para viviendas (obra nueva, ampliación, reconstrucción) 'deberá estarse, en materia de exigencias de acondicionamiento térmico, a lo dispuesto en dicho Plan'. Es relevante para Temuco y posiblemente para otras comunas.",
+    "En el texto extraído de la Res. 1802 aparece '>' donde el PDF impreso tiene '≥' subrayado (verificado en render para Antofagasta A y Lo Barnechea H). Las reglas usan '≥', igual que la tabla MINVU/CEV.",
+    "Compatibilidad VIT (solo como referencia para la herramienta, según las letras de las fichas Baumax). 3 pisos 'A–B–C–D': El Quisco C, Valparaíso C y Santiago D son compatibles; Lo Barnechea solo bajo 2.000 msnm (D); Antofagasta solo en A o B, no en H; Puerto Varas G, Nueva Imperial F, Temuco F y Punta Arenas I no son compatibles. 5 pisos 'A–F': suma Temuco F y Nueva Imperial F; siguen fuera Puerto Varas G, Punta Arenas I y las partes H.",
+    "Vigencia de aprobaciones VIT: el ORD 248/2025, punto 3, dice 'Si una vez aprobado el \"Proyecto de Vivienda Industrializada Tipo\", se modifica alguna norma aplicable al caso, que se encontraba vigente al momento de su aprobación, el proyecto quedará obsoleto y para ser utilizado, se deberá ajustar a los nuevos requerimientos normativos y hacer un nuevo ingreso'. El DS 15 modificó el art. 4.1.10 el 28-11-2025, después de los ORD 810 (2023), 2105 (2023) y 248 (2025). No verifiqué si los ORD 810/2105 traen la misma cláusula ni si DITEC las ha revalidado.",
+    "LeyChile: el enlace profundo https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100015833 muestra el Artículo 4.1.10 de la OGUC con nota 'Decreto 15, VIVIENDA, Art. único N° 1, D.O. 27.05.2024' (navegador headless, 2026-12-18; la última versión de la OGUC es del 02-OCT-2026, Decreto 68).",
+    "Revisión del coordinador (2026-12-18): se volvió a extraer el texto de la tabla MINVU/CEV descargada y coincide en las 9 comunas (Lo Barnechea D <2.000 / H ≥2.000; El Quisco C; Puerto Varas G; Nueva Imperial F; Valparaíso C; Santiago D; Temuco F; Punta Arenas I; Antofagasta A ≥70° / B <70° y <3.000 / H ≥3.000)."
+  ]
+}
