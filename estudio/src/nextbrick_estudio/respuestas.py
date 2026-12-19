@@ -9,7 +9,8 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from nextbrick_estudio.modelos import Alerta, FichaProveedor, Fuente, Resultado
+from nextbrick_estudio.complementos import con_complementos
+from nextbrick_estudio.modelos import Alerta, FichaProveedor, Fuente, PrecioUF, Resultado
 from nextbrick_estudio.ponderar import Ranking
 from nextbrick_estudio.repositorio import Adjudicacion
 
@@ -123,12 +124,17 @@ def ranking(rk: Ranking, nota_pilares: str) -> Json:
     }
 
 
-def contexto_cad(r: Resultado, pesos_pilares: Mapping[str, float]) -> Json:
-    """Contrato con la extensión de Vicente (pasos 07–10)."""
+def contexto_cad(r: Resultado, pesos_pilares: Mapping[str, float],
+                 complementos: Sequence[PrecioUF] = ()) -> Json:
+    """Contrato con la extensión de Vicente (pasos 07–10).
+
+    `precios_uf` trae los precios del itemizado (región de la licitación) y los de las partidas
+    de complementación de CAD (regiones de sus lotes). Cada precio dice si es `ficticio`.
+    """
     l = r.licitacion
     return {
         "licitacion": {"id": l.id, "nombre": l.nombre, "region": l.region, "comuna": l.comuna},
         "proyecto_tipo": None, "uf_del_dia": uf_del_dia(r),
-        "precios_uf": [p.model_dump() for p in r.precios_uf],
+        "precios_uf": [p.model_dump() for p in con_complementos(r.precios_uf, complementos)],
         "pesos_mandante": {k: num(v) for k, v in pesos_pilares.items()},
     }
