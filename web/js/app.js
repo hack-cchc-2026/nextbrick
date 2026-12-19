@@ -403,6 +403,8 @@ function escenaHallazgo(h, nueva) {
   const f = eleg.frases(frasesDe(h, S.hallazgos), h, S.elegidos[h.id], api.MOCK);
   fondo(c);
   const cerrado = !porId(h.id);
+  const n = S.norm?.hid === h.id ? S.norm : null;
+  if (cerrado && n?.estado === 'listo') return escenaNormCerrada(h, n, c, [f.codigo, f.oferente].filter(Boolean).join(' · '));   // la moneda/IVA corregida lo hizo desaparecer
   const hecho = h.estado !== 'pendiente';
   const aprendio = h.tipo === 'codigo_dudoso' && h.estado === 'confirmada' && h.sinonimo_aprendido;
   const q = hecho || cerrado ? null : sinDetener('La pregunta del agente', () => preguntaDe(S.corrida, h.id), null);   // la pregunta del agente; contesta la persona con sus botones
@@ -415,11 +417,22 @@ function escenaHallazgo(h, nueva) {
     ${cerrado ? '' : hecho
       ? `<div class="resp${aprendio ? ' aprendi' : ''}">${esc(h.estado === 'confirmada' ? f.rok : f.rno)}</div>${aprendio ? aprendido(h.sinonimo_aprendido) : ''}
          <div class="acc" id="acciones">${preguntar}<button class="saltar" data-accion="despues">Seguir →</button></div>`
-      : `<div class="acc" id="acciones"><button class="si" data-accion="decidir" data-d="confirmar">${esc(f.ok)}</button><button data-accion="decidir" data-d="descartar">${esc(f.no)}</button>${preguntar}<button class="saltar" data-accion="despues">Verlo después →</button></div>
+      : `<div class="acc" id="acciones"${ver.abierta(n) ? ' hidden' : ''}><button class="si" data-accion="decidir" data-d="confirmar">${esc(f.ok)}</button><button data-accion="decidir" data-d="descartar">${esc(f.no)}</button>${preguntar}<button class="saltar" data-accion="despues">Verlo después →</button></div>
          <div id="elegirP">${eleg.panel(S.elegir, h)}</div>`}
     <div id="consultaP">${consultaHTML(h)}</div>${referenciaPublica(h)}
   </div>`;
   if (nueva) arriba();
+  vivir();
+  muelle();
+}
+
+/* La moneda o el IVA corregidos hicieron desaparecer el hallazgo: lo que quedó, sin la evidencia de la lectura anterior,
+   y «Seguir →». */
+function escenaNormCerrada(h, n, c, cod) {
+  const f = ver.cerrada(h, n);
+  E.innerHTML = ladoHTML(c) + `<div class="dice"><div class="cod">${esc(cod)}</div>
+    <h1>${esc(f.titular)}</h1><p>${esc(f.detalle)}</p><div id="normP">${normHTML(h)}</div></div>`;
+  arriba();
   vivir();
   muelle();
 }
@@ -2216,6 +2229,8 @@ function pintarNorm(h, foco) {
   const slot = $('normP');
   if (!slot || S.vista !== h.id) return;
   slot.innerHTML = normHTML(h);
+  const acc = $('acciones');   // mientras se corrige, «Volver a leerla» es lo único principal
+  if (acc && h.estado === 'pendiente') acc.hidden = ver.abierta(S.norm);
   if (foco) slot.querySelector(foco)?.focus();
 }
 

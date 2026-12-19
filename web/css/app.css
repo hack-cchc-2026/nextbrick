@@ -234,6 +234,8 @@ body.espera3d .mono>svg,body.espera3d .muelle svg{visibility:hidden}
 .ronda>p{font-weight:600;font-size:17px}
 .ronda .acc{margin-top:12px}
 .norm{margin-top:14px}
+/* mientras se corrige la moneda o el IVA, los botones de decidir se esconden: una sola acción principal */
+.acc[hidden]{display:none}
 .norm>p{font-size:15px;max-width:52ch}
 #normP .resp:focus{outline:none}
 
