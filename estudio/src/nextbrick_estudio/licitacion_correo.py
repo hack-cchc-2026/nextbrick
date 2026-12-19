@@ -10,6 +10,8 @@ catálogo y mismo evento de auditoría. Lo propio del correo:
     «Región: RM», «Región VIII», «Comuna: Talca»); si no, quedan vacías;
   - `origen = correo` y, en su JSON, `correo.id_mensaje`: si el proveedor reintenta el mismo
     mensaje, se devuelve la licitación ya creada en vez de crear otra.
+  - si el itemizado es el de una obra de demo (Coigües: `itemizado-coigues.xlsx`), no se arma
+    otra: `reinicio_demo.crear_desde_correo` restaura su respaldo `cero` con el mismo id.
 """
 
 from __future__ import annotations
@@ -20,7 +22,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from nextbrick_estudio import auditoria
+from nextbrick_estudio import auditoria, reinicio_demo
 from nextbrick_estudio import licitaciones_creadas as creadas
 from nextbrick_estudio.clasificacion_correo import LecturaAdjunto
 from nextbrick_estudio.historico_lectura import a_region
@@ -115,10 +117,14 @@ def crear(servicio: Servicio, asunto: str, texto: str, id_mensaje: str | None,
                       str(previa.get("archivo_itemizado") or archivo), ya_existia=True)
     nombre_archivo = creadas.nombre_itemizado(archivo)
     contenido = creadas.validar_tamano(contenido)
+    extra = {"correo": {"id_mensaje": id_mensaje, "bandeja_id": bandeja_id}}
+    demo = reinicio_demo.crear_desde_correo(servicio, nombre_archivo, contenido, extra["correo"],
+                                            AUTOR)
+    if demo is not None:
+        return Creada(demo["id"], demo["partidas"], nombre_archivo, ya_existia=demo["ya_existia"])
     campos = {"nombre": nombre_desde_asunto(asunto, nombre_archivo), "obra": "",
               "region": region_del_texto(texto), "comuna": comuna_del_texto(texto),
               "especialidad": "", "criterio": creadas.CRITERIO_POR_DEFECTO, "origen": "correo"}
     respuesta = auditoria.crear_licitacion(
-        servicio, campos, nombre_archivo, contenido, AUTOR,
-        extra={"correo": {"id_mensaje": id_mensaje, "bandeja_id": bandeja_id}})
+        servicio, campos, nombre_archivo, contenido, AUTOR, extra=extra)
     return Creada(respuesta["id"], int(respuesta.get("partidas") or 0), nombre_archivo)

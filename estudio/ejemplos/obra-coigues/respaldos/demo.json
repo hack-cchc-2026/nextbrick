@@ -1,4 +1,10 @@
 {
+ "crear_por_correo": {
+  "archivos": [
+   "itemizado-coigues.xlsx"
+  ],
+  "punto": "cero"
+ },
  "licitacion_id": "climatizacion-y-envolvente-termica-conjunto-los-2518f1",
  "nombre": "Climatización y envolvente térmica · Conjunto Los Coigües",
  "nota": "Obra de demo FICTICIA. Lo genera scripts/generar_respaldos_coigues.py.",
@@ -15,6 +21,11 @@
    "archivo": "cero.json",
    "descripcion": "Recién creada: itemizado, presupuesto e invitados, sin cotizaciones.",
    "punto": "cero"
+  },
+  {
+   "archivo": null,
+   "descripcion": "Sin la licitación: se crea en vivo mandando el itemizado por correo con [NB:nueva]. Después llegan las cotizaciones.",
+   "punto": "sin_licitacion"
   }
  ]
 }

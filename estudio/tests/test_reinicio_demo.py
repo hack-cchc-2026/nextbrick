@@ -3,6 +3,7 @@ mismo id, y los correos que llegan después dan lo que dice su LEEME (sin modelo
 
 from __future__ import annotations
 
+import base64
 import json
 from pathlib import Path
 
@@ -123,7 +124,7 @@ def _desordenar(c: TestClient) -> None:
 def test_disponibilidad_dice_los_puntos(cliente: TestClient) -> None:
     d = cliente.get(f"{BASE}/licitaciones/{LID}/reiniciar-demo").json()
     assert d["disponible"] and d["punto_por_omision"] == "antes_correo"
-    assert [p["punto"] for p in d["puntos"]] == ["antes_correo", "cero"]
+    assert [p["punto"] for p in d["puntos"]] == ["antes_correo", "cero", "sin_licitacion"]
     mirador = cliente.get(f"{BASE}/licitaciones/mirador-sanitarias/reiniciar-demo").json()
     assert mirador["disponible"] and mirador["tipo"] == "demo_incorporada"
     assert cliente.get(f"{BASE}/licitaciones/no-existe/reiniciar-demo").status_code == 404
@@ -193,6 +194,70 @@ def test_correo_desde_cualquier_casilla_por_la_direccion(cliente: TestClient) ->
         assert d["estado"] == "procesado" and d["oferente"] == of["oferente"], d
     assert sorted((t, of) for _, t, of, _ in _vista(cliente)["hallazgos"]) == HALLAZGOS_LEEME
     assert _ganadores(cliente) == GANADORES
+
+
+def _correo_nueva(message_id: str, archivo: Path = COI / "correo-demo" / "itemizado-coigues.xlsx"
+                  ) -> dict:
+    """Lo que manda la persona en vivo: `[NB:nueva]` con el itemizado de la demo adjunto."""
+    return {"From": "demo.brickies@gmail.com", "FromName": "Persona de la demo",
+            "To": "bea451aa98e9d8257ebc@cloudmailin.net",
+            "OriginalRecipient": "bea451aa98e9d8257ebc@cloudmailin.net",
+            "Subject": "[NB:nueva] Licitación Climatización y envolvente térmica · "
+                       "Conjunto Los Coigües",
+            "MessageID": message_id, "Date": "Sat, 19 Dec 2026 09:00:00 -0300",
+            "TextBody": "Adjunto el itemizado.",
+            "Attachments": [{"Name": archivo.name, "ContentType": TIPOS[archivo.suffix],
+                             "Content": base64.b64encode(archivo.read_bytes()).decode()}]}
+
+
+def test_sin_licitacion_y_crearla_por_correo_con_el_mismo_id(cliente: TestClient) -> None:
+    assert _reiniciar(cliente, "cero").status_code == 200
+    cero = cliente.get(f"{BASE}/licitaciones/{LID}").json()
+    _desordenar(cliente)
+    r = _reiniciar(cliente, "sin_licitacion")
+    assert r.status_code == 200, r.text
+    assert r.json()["despues"] == {"decisiones": 0, "adjudicacion": None,
+                                   "cotizaciones_subidas": 0}
+    assert cliente.get(f"{BASE}/licitaciones/{LID}").status_code == 404
+    assert LID not in {l["id"] for l in cliente.get(f"{BASE}/licitaciones").json()}
+    # el botón sigue disponible y se puede repetir aunque no exista
+    d = cliente.get(f"{BASE}/licitaciones/{LID}/reiniciar-demo")
+    assert d.status_code == 200 and d.json()["disponible"]
+    assert _reiniciar(cliente, "sin_licitacion").status_code == 200
+    # una cotización antes de crearla queda sin licitación
+    antes = _enviar(cliente, _correo(CORREO[0], "<antes-de-crear@prueba.example>"))
+    assert antes["estado"] == "sin_licitacion"
+    # el correo [NB:nueva] la crea con el mismo id y los datos de `cero`
+    creado = _enviar(cliente, _correo_nueva("<nueva-1@gmail.example>"))
+    assert creado["estado"] == "procesado" and creado["licitacion_creada"], creado
+    assert creado["licitacion_id"] == LID
+    lic = cliente.get(f"{BASE}/licitaciones/{LID}").json()
+    for campo in ("nombre", "obra", "region", "especialidad"):
+        assert lic.get(campo) == cero.get(campo), campo
+    assert lic["cotizaciones"] == []
+    listado = {l["id"]: l for l in cliente.get(f"{BASE}/licitaciones").json()}
+    assert listado[LID]["origen"] == "correo"
+    assert len(cliente.get(f"{BASE}/licitaciones/{LID}/invitados").json()["invitados"]) == 5
+    # reintento del proveedor (mismo message_id): duplicado, no otra licitación
+    assert _enviar(cliente, _correo_nueva("<nueva-1@gmail.example>")).get("duplicado")
+    # otro [NB:nueva] con la licitación viva no la pisa
+    otra = _enviar(cliente, _correo_nueva("<nueva-2@gmail.example>"))
+    assert otra["licitacion_id"] == LID
+    # después llegan las cotizaciones con [NB:<id>]
+    _enviar_los_dos(cliente, "tras-crear")
+    v = _vista(cliente)
+    assert v["cotizaciones"] == {o["oferente"]: "correo" for o in CORREO}
+    # y se puede volver a cualquier punto
+    assert _reiniciar(cliente).status_code == 200
+    assert _vista(cliente)["cotizaciones"] == {o: "web" for o in WEB}
+
+
+def test_itemizado_cualquiera_por_correo_crea_otra_licitacion(cliente: TestClient) -> None:
+    """Solo el itemizado de la demo (nombre y códigos) cae en el id de la demo."""
+    assert _reiniciar(cliente, "sin_licitacion").status_code == 200
+    creado = _enviar(cliente, _correo_nueva("<nueva-csv@gmail.example>", COI / "itemizado.csv"))
+    assert creado["estado"] == "procesado" and creado["licitacion_id"] != LID, creado
+    assert cliente.get(f"{BASE}/licitaciones/{LID}").status_code == 404
 
 
 def test_obra_real_no_se_reinicia(cliente: TestClient) -> None:
