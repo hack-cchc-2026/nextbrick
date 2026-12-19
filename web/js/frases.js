@@ -1,4 +1,5 @@
 /* Arma lo que dice cada integrante a partir de los campos del hallazgo.
+   Nombres (partida_nombre, oferente_corto) y números vienen de la API: aquí solo se redacta.
    Todo lo que sale de aquí es texto plano: quien lo inserte en HTML lo escapa con esc(). */
 
 import { integrante } from './personajes.js';
@@ -6,26 +7,32 @@ import { integrante } from './personajes.js';
 export const esc = v => String(v ?? '').replace(/[&<>"']/g, c =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-export const num = v => Number(v).toLocaleString('es-CL');
+export const num = (v, decimales = 3) => Number(v).toLocaleString('es-CL', { maximumFractionDigits: decimales });
 export const clp = v => '$' + num(Math.round(v));
 
-/* Nombre corto con el que la cuadrilla habla de cada oferente. */
-const CORTO = {
-  'Sanitaria Cordillera': 'Cordillera', 'Redes del Pacífico': 'Redes', 'Aqua Montaje': 'Aqua'
-};
-export const corto = oferente => CORTO[oferente] || oferente;
+/* Cómo la cuadrilla nombra a un oferente: el nombre corto que da la API. */
+export const corto = h => h?.oferente_corto || h?.oferente || '';
 
-/* Cómo se nombra cada partida del diccionario NextBrick.
-   nombre: la descripción completa; breve: cómo se dice al pasar; art: artículo de «breve». */
-const PARTIDAS = {
-  'NB-APF-PPR-032': { nombre: 'cañería PPR de 32 mm en agua fría', breve: 'PPR 32', art: 'el' },
-  'NB-ALC-PVC-110': { nombre: 'cañería de PVC 110 en alcantarillado', breve: 'PVC 110', art: 'el' },
-  'NB-MED-CU-032': { nombre: 'cañería de cobre en medidores', breve: 'cobre en medidores', art: 'el' },
-  'NB-ART-INS-000': { nombre: 'artefactos sanitarios instalados', breve: 'artefactos', art: 'los' },
-  'NB-RSE-ACE-100': { nombre: 'red de acero D=100', breve: 'acero D=100', art: 'el' }
+/* Nombre de la partida dentro de una frase: «Cañería PVC 110 mm» → «cañería PVC 110 mm» (respeta siglas). */
+const minus = s => (s && !/^.[A-ZÁÉÍÓÚÑ]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s || '');
+const nombreDe = h => minus(h.partida_nombre) || (h.codigo ? `la partida ${h.codigo}` : 'esa partida');
+
+/* Artículo por la terminación de la primera palabra: regla del castellano, no una lista de partidas. */
+function articulo(nombre) {
+  const w = (nombre || '').split(/\s+/)[0].toLowerCase();
+  if (!w || /^la partida$/.test(nombre)) return null;
+  if (/as$/.test(w)) return 'las';
+  if (/[oe]s$/.test(w)) return 'los';
+  if (/ma$/.test(w)) return 'el';
+  if (/(a|ión|dad|tad|ed|ud|umbre)$/.test(w)) return 'la';
+  return 'el';
+}
+const conArticulo = h => {
+  if (!h.partida_nombre) return nombreDe(h);
+  const n = nombreDe(h), a = articulo(h.partida_nombre);
+  return a ? `${a} ${n}` : n;
 };
-const partida = codigo => PARTIDAS[codigo] || { nombre: `la partida ${codigo}`, breve: codigo, art: null };
-const conArticulo = p => p.art ? `${p.art} ${p.breve}` : p.breve;
+const PRONOMBRE = { el: 'lo', la: 'la', los: 'los', las: 'las' };
 
 const UNIDADES = {
   ML: ['metro', 'metros', 'el metro'], M2: ['metro cuadrado', 'metros cuadrados', 'el metro cuadrado'],
@@ -47,91 +54,106 @@ const mayus = s => s.charAt(0).toUpperCase() + s.slice(1);
 /* «unos 2.400»: redondea a la centena sobre mil, a la decena sobre cien. */
 const aprox = v => num(v >= 1000 ? Math.round(v / 100) * 100 : v >= 100 ? Math.round(v / 10) * 10 : Math.round(v));
 
-const esCantidad = h => h && h.tipo.startsWith('cantidad');
-const sube = h => (h.delta_pct ?? h.valor - h.referencia) > 0;
+const esCantidad = h => h && (h.tipo === 'cantidad_baja' || h.tipo === 'cantidad_alta');
+const sube = h => h.tipo === 'cantidad_alta' || (h.tipo !== 'cantidad_baja' && (h.delta_pct ?? h.valor - h.referencia) > 0);
+/* «en 2 de sus 3 contratos contigo» / «en su único contrato contigo» */
+const deSus = (k, n) => n === 1 ? 'en su único contrato contigo' : `en ${k} de sus ${n} contratos contigo`;
 
 /* Cada tipo: cómo se titula, se explica y qué botones lleva. */
 const TIPOS = {
   codigo_dudoso(h) {
     const calza = Math.abs(h.delta_pct ?? 0) <= 15;
+    const otros = h.referencia != null ? `, unos ${aprox(h.referencia)}` : '';
     return {
-      titular: `«${h.texto_original}» la tomé como ${partida(h.codigo).nombre}`,
-      detalle: `Las demás líneas calzaron solas. Esta no la había visto escrita así; la cantidad (${num(h.valor)} ${h.unidad}) ${calza ? 'calza' : 'no calza'} con esa partida en los demás.`,
+      titular: `«${h.texto_original}» la tomé como ${nombreDe(h)}`,
+      detalle: h.valor != null
+        ? `Las demás líneas calzaron solas. Esta no la había visto escrita así; la cantidad, ${num(h.valor)} ${unidades(h.unidad, h.valor)}, ${calza ? 'calza' : 'no calza'} con lo que cotizan los demás en esa partida${otros}.`
+        : 'Las demás líneas calzaron solas. Esta no la había visto escrita así.',
       ok: 'Sí, es esa', no: 'Es otra',
-      rok: 'Anotado en el diccionario. No lo vuelvo a preguntar.',
+      rok: h.sinonimo_aprendido
+        ? 'Aprendí esto. Queda en el diccionario: la próxima vez la reconozco sola.'
+        : 'Confirmada. La dejo en la comparación con ese código.',
       rno: 'La saco de la comparación y te pido el código correcto.'
     };
   },
 
   cantidad(h, { anterior }) {
-    const p = partida(h.codigo), n = h.valor, otros = (h.comparacion?.length || 1) - 1;
+    const p = nombreDe(h), n = h.valor, otros = h.comparacion?.length ? h.comparacion.length - 1 : null;
     const tambien = esCantidad(anterior) && anterior.oferente === h.oferente && sube(anterior) === sube(h);
     const dif = h.diferencia_clp != null ? clp(h.diferencia_clp) : null;
+    const losOtros = otros ? `los otros ${palabra(otros)}` : 'los demás';
     if (sube(h)) {
       return {
         titular: tambien
-          ? `También cobra más ${p.breve}: ${num(n)} ${unidades(h.unidad, n)} contra unos ${aprox(h.referencia)}`
-          : `${corto(h.oferente)} cobra ${num(n)} ${unidades(h.unidad, n)} de ${p.breve}. Los demás ven unos ${aprox(h.referencia)}`,
+          ? `También cobra más ${p}: ${num(n)} ${unidades(h.unidad, n)} contra unos ${aprox(h.referencia)}`
+          : `${corto(h)} cobra ${num(n)} ${unidades(h.unidad, n)} de ${p}. Los demás ven unos ${aprox(h.referencia)}`,
         detalle: dif ? `Son ${dif} por una cantidad que nadie más ve.`
-          : `Es ${Math.round(Math.abs(h.delta_pct))} % más de lo que ven los otros ${palabra(otros)}.`
+          : `Es ${Math.round(Math.abs(h.delta_pct))} % más de lo que ven ${losOtros}.`
       };
     }
     return {
       titular: tambien
-        ? `También midió menos ${p.breve}: ${num(n)} ${unidades(h.unidad, n)} contra unos ${aprox(h.referencia)}`
-        : `${corto(h.oferente)} midió ${num(n)} ${unidades(h.unidad, n)} de ${p.breve}. Los demás, unos ${aprox(h.referencia)}`,
-      detalle: !dif ? `Es ${Math.round(Math.abs(h.delta_pct))} % menos de lo que ven los otros ${palabra(otros)}.`
+        ? `También midió menos ${p}: ${num(n)} ${unidades(h.unidad, n)} contra unos ${aprox(h.referencia)}`
+        : `${corto(h)} midió ${num(n)} ${unidades(h.unidad, n)} de ${p}. Los demás, unos ${aprox(h.referencia)}`,
+      detalle: !dif ? `Es ${Math.round(Math.abs(h.delta_pct))} % menos de lo que ven ${losOtros}.`
         : tambien ? `Faltan ${dif} a su propio precio unitario.`
-        : `A su propio precio unitario le faltan ${dif} para cubrir la cantidad que ven los otros ${palabra(otros)}.`
+        : `A su propio precio unitario le faltan ${dif} para cubrir la cantidad que ven ${losOtros}.`
     };
   },
 
   global_sin_desglose(h) {
-    const p = partida(h.codigo);
-    const pron = p.art === 'los' ? 'los' : p.art === 'las' ? 'las' : p.art === 'la' ? 'la' : 'lo';
+    const pron = PRONOMBRE[articulo(h.partida_nombre)] || 'lo';
+    const pide = h.referencia != null ? `: ${num(h.referencia)} ${unidades(h.unidad, h.referencia)}` : '';
     return {
-      titular: `${corto(h.oferente)} cotizó ${conArticulo(p)} en un global, sin desglose`,
-      detalle: `El itemizado ${pron} pide por ${unaUnidad(h.unidad)}. Así no se puede comparar ni controlar después en los estados de pago.`
+      titular: `${corto(h)} cotizó ${conArticulo(h)} en un global, sin desglose`,
+      detalle: `Un solo monto de ${clp(h.valor)}, y el itemizado ${pron} pide por ${unaUnidad(h.unidad)}${pide}. Así no se puede comparar ni controlar después en los estados de pago.`
     };
   },
 
   omision(h) {
-    const p = partida(h.codigo);
+    const dif = h.diferencia_clp ? ` A los precios de los demás son ${clp(h.diferencia_clp)}; si queda fuera, se pagan después como aumento de obra.`
+      : ' Si queda fuera, se paga después como aumento de obra.';
     return {
-      titular: `${corto(h.oferente)} no cotizó ${conArticulo(p)}`,
-      detalle: `Los demás cotizan unos ${aprox(h.referencia)} ${unidades(h.unidad, h.referencia)}. Si queda fuera, se paga después como aumento de obra.`
+      titular: `${corto(h)} no cotizó ${conArticulo(h)}`,
+      detalle: `Los demás cotizan unos ${aprox(h.referencia)} ${unidades(h.unidad, h.referencia)}.${dif}`
     };
   },
 
   precio_fuera_de_rango(h) {
-    const p = partida(h.codigo);
     const of = h.pu_ofertado ?? h.valor, med = h.pu_historico_mediana ?? h.referencia, r = of / med;
     const pct = Math.round(Math.abs(r - 1) * 100);
     const cuanto = r >= 3 ? 'a más del triple de' : r >= 2 ? 'a más del doble de'
       : r > 1 ? `un ${pct} % más caro que` : `un ${pct} % más barato que`;
     const n = h.contratos_referencia?.length || 0;
     return {
-      titular: `${corto(h.oferente)} cobra ${conArticulo(p)} ${cuanto} lo que has pagado`,
+      titular: `${corto(h)} cobra ${conArticulo(h)} ${cuanto} lo que has pagado`,
       detalle: n === 1
-        ? `En 1 contrato anterior pagaste ${clp(med)} ${porUnidad(h.unidad)}, en UF de hoy.`
-        : `En ${n} contratos anteriores la mediana fue ${clp(med)} ${porUnidad(h.unidad)}, en UF de hoy.`
+        ? `En 1 contrato anterior pagaste ${clp(med)} ${porUnidad(h.unidad)}, en UF de hoy. Ofertó ${clp(of)}.`
+        : `En ${n} contratos anteriores la mediana fue ${clp(med)} ${porUnidad(h.unidad)}, en UF de hoy. Ofertó ${clp(of)}.`
     };
   },
 
   ficha_proveedor(h, { todos }) {
     const cs = h.contratos || [], n = cs.length;
     const aum = cs.filter(c => c.aumento_pct > 0), atr = cs.filter(c => c.atraso_dias > 0);
-    const C = corto(h.oferente);
-    const titular = aum.length === 1 ? `${C} ya cobró un aumento de obra en 1 de sus ${n} contratos contigo`
-      : aum.length ? `${C} ya cobró aumentos de obra en ${aum.length} de sus ${n} contratos contigo`
-      : atr.length ? `${C} se atrasó en ${atr.length} de sus ${n} contratos contigo`
-      : `${C} cumplió sin aumentos ni atrasos en sus ${n} contratos contigo`;
+    const C = corto(h);
+    const titular = !n ? `${C} no tiene contratos anteriores contigo`
+      : aum.length === 1 ? `${C} ya cobró un aumento de obra ${deSus(1, n)}`
+      : aum.length ? `${C} ya cobró aumentos de obra ${deSus(aum.length, n)}`
+      : atr.length ? `${C} se atrasó ${deSus(atr.length, n)}`
+      : `${C} cumplió sin aumentos ni atrasos ${n === 1 ? 'en su único contrato contigo' : `en sus ${n} contratos contigo`}`;
     const bajas = todos.filter(x => esCantidad(x) && x.oferente === h.oferente && !sube(x) && x.estado !== 'descartada')
-      .map(x => partida(x.codigo).breve);
+      .map(nombreDe);
     const pcts = lista(aum.map(c => `${num(c.aumento_pct)} %`));
     let detalle = aum.length === 1 ? `El aumento fue de ${pcts}` : aum.length ? `Los ${palabra(aum.length)} aumentos fueron de ${pcts}` : '';
     if (bajas.length) detalle += `${detalle ? ', y ahora' : 'Ahora'} vuelve a cubicar bajo la mediana: ${lista([...new Set(bajas)])}`;
-    else if (!detalle) detalle = atr.length ? `Sumó ${num(atr.reduce((a, c) => a + c.atraso_dias, 0))} días de atraso en total` : 'Nada en su historial cambia la lectura de esta oferta';
+    else if (!detalle && atr.length) {
+      const dias = atr.reduce((a, c) => a + c.atraso_dias, 0);
+      detalle = `Sumó ${num(dias)} ${dias === 1 ? 'día' : 'días'} de atraso${n > 1 ? ' en total' : ''}`;
+      if (h.ppc != null) detalle += `, y en obra cumplió el ${num(h.ppc)} % de lo que planificó cada semana (PPC)`;
+    } else if (!detalle) detalle = h.ppc != null
+      ? `En obra cumplió el ${num(h.ppc)} % de lo que planificó cada semana (PPC)`
+      : 'Nada en su historial cambia la lectura de esta oferta';
     return {
       codigo: `${n} ${n === 1 ? 'contrato anterior' : 'contratos anteriores'}`,
       titular, detalle: detalle + '.',
@@ -142,39 +164,24 @@ const TIPOS = {
   }
 };
 
-function fuenteTxt(h) {
-  const f = h.fuente || {};
-  if (h.tipo === 'ficha_proveedor') return 'cierres de contrato registrados al terminar cada obra';
-  let s = f.archivo || 'archivo sin nombre';
-  if (f.hoja) s += `, hoja ${f.hoja}`;
-  if (f.fila != null) s += `, ${/\.csv$/i.test(f.archivo || '') ? 'línea' : 'fila'} ${f.fila}`;
-  if (esCantidad(h) || h.tipo === 'omision') {
-    const otros = (h.comparacion?.length || 1) - 1;
-    if (otros > 0) s += ` · comparado con las otras ${otros} cotizaciones`;
-  }
-  if (h.tipo === 'global_sin_desglose') s += ' · itemizado del estudio';
-  if (h.tipo === 'precio_fuera_de_rango' && h.contratos_referencia?.length) s += ` · contratos ${lista(h.contratos_referencia)}`;
-  return s;
-}
-
-/* Todo lo que se muestra de un hallazgo. todos: la lista completa, en orden (da contexto: «También…»). */
+/* Todo lo que se dice de un hallazgo. todos: la lista completa, en orden (da contexto: «También…»). */
 export function frasesDe(h, todos = []) {
   const i = todos.findIndex(x => x.id === h.id);
   const ctx = { todos, anterior: i > 0 ? todos[i - 1] : null };
   const arma = TIPOS[h.tipo] || (esCantidad(h) ? TIPOS.cantidad : null);
   const f = arma ? arma(h, ctx) : {
-    titular: `${corto(h.oferente)}: ${h.tipo.replace(/_/g, ' ')} en ${h.codigo ?? 'una partida'}`,
-    detalle: `Valor ${num(h.valor)} contra ${num(h.referencia)} de referencia.`
+    titular: `${corto(h)}: ${String(h.tipo).replace(/_/g, ' ')} en ${h.partida_nombre || h.codigo || 'una partida'}`,
+    detalle: h.valor != null && h.referencia != null ? `Valor ${num(h.valor)} contra ${num(h.referencia)} de referencia.` : ''
   };
   return {
     codigo: f.codigo ?? h.codigo ?? '',
     oferente: h.oferente,
     titular: f.titular + '.',
     detalle: f.detalle,
-    fuente: fuenteTxt(h),
     ok: f.ok || 'Confirmar', no: f.no || 'Descartar',
     rok: f.rok || 'Confirmada. Va marcada en el cuadro.',
-    rno: f.rno || 'Descartada. Ajusto el umbral de esa partida.'
+    rno: f.rno || 'Descartada. Ajusto el umbral de esa partida.',
+    consulta: h.tipo !== 'ficha_proveedor'
   };
 }
 
@@ -182,7 +189,7 @@ export function frasesDe(h, todos = []) {
 
 export const PRESETS = ['precio', 'equilibrado', 'cumplimiento'];
 export const presetTxt = p => mayus(p);
-export const pesosTxt = pesos => Object.entries(pesos).map(([k, v]) => `${k.replace(/_/g, ' ')} ${v} %`).join(' · ');
+export const pesosTxt = pesos => Object.entries(pesos || {}).map(([k, v]) => `${k.replace(/_/g, ' ')} ${num(v)} %`).join(' · ');
 
 export function recomendacion(ranking) {
   const primero = ranking.oferentes.find(o => o.posicion === 1) || ranking.oferentes[0];

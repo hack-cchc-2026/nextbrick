@@ -62,6 +62,33 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--tinta);outline
 .ev-hist .out{font-weight:700}
 .ev-nota{font-size:13.5px;color:var(--suave);margin-top:8px;max-width:560px}
 
+.fu a,.refpub a,.carga a.ej{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.resp.aprendi{font-size:26px}
+
+/* referencia pública (SERVIU): respaldo bajo la evidencia, nunca precio de mercado */
+.refpub{border-top:1.5px solid var(--linea);padding-top:10px}
+.refpub summary{cursor:pointer;font-weight:600;font-size:13.5px}
+.refpub-f{font-size:13px;font-weight:600;color:var(--suave);margin-top:10px}
+.refpub-r{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;margin-top:6px}
+.refpub-r span{font-weight:600;font-size:17px}
+.refpub-r small{display:block;font-weight:500;font-size:12px;color:var(--suave)}
+.refpub-r .med{font-size:21px}
+.refpub-r .u{font-weight:500;font-size:13.5px;color:var(--suave)}
+.refpub p{font-size:13.5px;margin-top:8px;max-width:60ch}
+.refpub ul{margin:6px 0 0;padding-left:18px;display:grid;gap:4px;font-size:13px;color:var(--suave)}
+.refpub li b{font-weight:600;color:var(--tinta)}
+
+/* borrador de consulta al oferente: dentro de la escena, se copia; NextBrick no envía nada */
+.consulta{margin-top:18px;max-width:620px;background:rgba(255,255,255,.7);border:2px solid var(--tinta);border-radius:18px;padding:16px 18px;animation:llega .3s ease}
+.consulta-t{font-weight:600;font-size:13.5px}
+.consulta dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:10px 0 0;font-size:14.5px}
+.consulta dt{color:var(--suave)}.consulta dd{margin:0;font-weight:600}
+.consulta-c{white-space:pre-wrap;font-size:14.5px;margin-top:10px;padding-top:10px;border-top:1.5px solid var(--linea)}
+.consulta-n{font-size:12.5px;color:var(--suave);margin-top:8px}
+.consulta .acc{margin-top:12px}
+.consulta .acc button{padding:8px 18px;font-size:15px}
+.copiado{font-size:13.5px;color:var(--suave)}
+
 /* carga, y también errores */
 .carga{grid-column:1/-1;display:grid;justify-items:center;gap:26px;text-align:center}
 .fila-m{display:flex;gap:clamp(10px,3vw,34px);align-items:end}
@@ -72,6 +99,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--tinta);outline
 .carga h1{font-family:var(--titulo);font-weight:700;font-size:clamp(30px,4.4vw,56px);letter-spacing:-.035em;line-height:1.05;max-width:18ch;text-wrap:balance}
 .carga p{font-size:18px;color:var(--suave);min-height:1.5em}
 .carga .acc{justify-content:center;margin-top:0}
+.carga a.ej{font-weight:500;font-size:15px}
 
 /* Dell: la recomendación */
 .rk{margin-top:18px;border-top:2px solid var(--tinta);max-width:760px}

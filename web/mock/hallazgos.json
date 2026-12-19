@@ -1,129 +1,1085 @@
 [
-  {
-    "id": "h1",
-    "paso": "03",
-    "tipo": "codigo_dudoso",
-    "codigo": "NB-APF-PPR-032",
-    "oferente": "Instala Sur",
-    "valor": 3990,
-    "referencia": 4106,
-    "delta_pct": -2.8,
-    "unidad": "ML",
-    "fuente": { "archivo": "ppto IS.xlsx", "hoja": null, "fila": 17 },
-    "estado": "pendiente",
-    "texto_original": "Cañ. fusión 32 AF",
-    "confianza": 0.71
+ {
+  "id": "mirador-sanitarias-codigo_dudoso-aqua-montaje-nb-alc-pvc-075-2523e96b",
+  "paso": "03",
+  "tipo": "codigo_dudoso",
+  "codigo": "NB-ALC-PVC-075",
+  "oferente": "Aqua Montaje",
+  "oferente_corto": "Aqua",
+  "partida_nombre": "Cañería PVC 75 mm alcantarillado",
+  "valor": 1394,
+  "referencia": 1334,
+  "delta_pct": 4.5,
+  "unidad": "ML",
+  "fuente": {
+   "archivo": "AM_presup_v2.xlsx",
+   "hoja": "Detalle",
+   "fila": 6
   },
-  {
-    "id": "h2",
-    "paso": "04",
-    "tipo": "cantidad_baja",
-    "codigo": "NB-ALC-PVC-110",
-    "oferente": "Redes del Pacífico",
-    "valor": 912,
-    "referencia": 2409,
-    "delta_pct": -62.1,
-    "unidad": "ML",
-    "fuente": { "archivo": "COT-RDP-0412.xlsx", "hoja": null, "fila": 14 },
-    "estado": "pendiente",
-    "diferencia_clp": 14114906,
-    "comparacion": [
-      { "oferente": "Sanitaria Cordillera", "cantidad": 2409 },
-      { "oferente": "Hidro Norte", "cantidad": 2568 },
-      { "oferente": "Redes del Pacífico", "cantidad": 912 },
-      { "oferente": "Instala Sur", "cantidad": 2308 },
-      { "oferente": "Aqua Montaje", "cantidad": 2410 }
-    ]
-  },
-  {
-    "id": "h3",
-    "paso": "04",
-    "tipo": "cantidad_baja",
-    "codigo": "NB-APF-PPR-032",
-    "oferente": "Redes del Pacífico",
-    "valor": 3010,
-    "referencia": 4106,
-    "delta_pct": -26.7,
-    "unidad": "ML",
-    "fuente": { "archivo": "COT-RDP-0412.xlsx", "hoja": null, "fila": 22 },
-    "estado": "pendiente",
-    "diferencia_clp": 6080948,
-    "comparacion": [
-      { "oferente": "Sanitaria Cordillera", "cantidad": 4107 },
-      { "oferente": "Hidro Norte", "cantidad": 4338 },
-      { "oferente": "Redes del Pacífico", "cantidad": 3010 },
-      { "oferente": "Instala Sur", "cantidad": 3990 },
-      { "oferente": "Aqua Montaje", "cantidad": 4105 }
-    ]
-  },
-  {
-    "id": "h4",
-    "paso": "04",
-    "tipo": "cantidad_baja",
-    "codigo": "NB-MED-CU-032",
-    "oferente": "Aqua Montaje",
-    "valor": 228,
-    "referencia": 61,
-    "delta_pct": 273.8,
-    "unidad": "ML",
-    "fuente": { "archivo": "AM_presup_v2.xlsx", "hoja": null, "fila": 40 },
-    "estado": "pendiente",
-    "diferencia_clp": 4187848,
-    "comparacion": [
-      { "oferente": "Sanitaria Cordillera", "cantidad": 61 },
-      { "oferente": "Hidro Norte", "cantidad": 62 },
-      { "oferente": "Redes del Pacífico", "cantidad": 60 },
-      { "oferente": "Instala Sur", "cantidad": 61 },
-      { "oferente": "Aqua Montaje", "cantidad": 228 }
-    ]
-  },
-  {
-    "id": "h5",
-    "paso": "04",
-    "tipo": "global_sin_desglose",
-    "codigo": "NB-ART-INS-000",
-    "oferente": "Instala Sur",
-    "valor": 12892890,
-    "referencia": 412,
-    "delta_pct": null,
-    "unidad": "UN",
-    "fuente": { "archivo": "ppto IS.xlsx", "hoja": null, "fila": 9 },
-    "estado": "pendiente"
-  },
-  {
-    "id": "h6",
-    "paso": "04",
-    "tipo": "precio_fuera_de_rango",
-    "codigo": "NB-RSE-ACE-100",
-    "oferente": "Hidro Norte",
-    "valor": 135200,
-    "referencia": 52004,
-    "delta_pct": 160.0,
-    "unidad": "ML",
-    "fuente": { "archivo": "HN-2291.csv", "hoja": null, "fila": 31 },
-    "estado": "pendiente",
-    "pu_ofertado": 135200,
-    "pu_historico_mediana": 52004,
-    "contratos_referencia": ["Los Aromos", "Torre Bahía", "Centro Médico Norte"]
-  },
-  {
-    "id": "h7",
-    "paso": "05",
-    "tipo": "ficha_proveedor",
-    "codigo": null,
-    "oferente": "Redes del Pacífico",
-    "valor": 2,
-    "referencia": 3,
-    "delta_pct": null,
-    "unidad": "contratos",
-    "fuente": { "archivo": "cierres de contrato", "hoja": null, "fila": null },
-    "estado": "pendiente",
-    "contratos": [
-      { "obra": "Condominio Los Aromos", "aumento_pct": 14, "atraso_dias": 0 },
-      { "obra": "Torre Bahía", "aumento_pct": 9, "atraso_dias": 21 },
-      { "obra": "Centro Médico Norte", "aumento_pct": 0, "atraso_dias": 0 }
-    ],
-    "ppc": null,
-    "cnc": []
+  "estado": "pendiente",
+  "fuentes": [
+   {
+    "texto": "Diccionario de sinónimos NextBrick y propuesta del modelo",
+    "url": null
+   }
+  ],
+  "pilar": null,
+  "texto_original": "Tubería sanitaria 75 tipo pesado",
+  "confianza": 0.39,
+  "sinonimo_aprendido": null,
+  "referencia_publica": {
+   "codigo": "NB-ALC-PVC-075",
+   "unidad": "m",
+   "min_uf": 0.1452,
+   "mediana_uf": 0.2042,
+   "max_uf": 0.2925,
+   "n": 10,
+   "incluye_proxy": false,
+   "nota": "Precio referencial MINVU/SERVIU DS27 de vivienda social, costo directo sin GG ni utilidades",
+   "fuentes": [
+    {
+     "region": "03 Atacama",
+     "anio": 2026,
+     "uf_unidad": 0.2021,
+     "documento": "SERVIU Región de Atacama, Res. Ex. N°2953 del 04-09-2026, Tabla de Precios Referenciales DS27 2026",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/09/Resolucion-03R-2026.pdf",
+     "pagina": "página 14 del PDF",
+     "proxy": false
+    },
+    {
+     "region": "04 Coquimbo",
+     "anio": 2026,
+     "uf_unidad": 0.2063,
+     "documento": "SERVIU Región de Coquimbo, Tabla de Precios Referenciales DS27 2026 (publicada en minvu.gob.cl en 07-2026)",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/TABLA-DE-PRECIOS-REFERENCIALES-DS27-REGION-DE-COQUIMBO-2026.pdf",
+     "pagina": "página 8 del PDF",
+     "proxy": false
+    },
+    {
+     "region": "05 Valparaíso",
+     "anio": 2026,
+     "uf_unidad": 0.2001,
+     "documento": "SERVIU Región de Valparaíso, Tabla de Precios Referenciales DS27 2026 (anexo de Res. Ex. N°6620 del 02-07-2026)",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/TABLA-DE-PRECIOS-REFERENCIALES-DS27-REGION-DE-VALPARAISO-2026.pdf",
+     "pagina": "página 7 del PDF",
+     "proxy": false
+    },
+    {
+     "region": "06 O'Higgins",
+     "anio": 2026,
+     "uf_unidad": 0.1888,
+     "documento": "SERVIU Región de O'Higgins, Res. Ex. N°3583 del 13-08-2026, Tabla de Precios Referenciales DS27 2026",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/08/Resolucion-06R-2026.pdf",
+     "pagina": "página 8 del PDF",
+     "proxy": false
+    },
+    {
+     "region": "07 Maule",
+     "anio": 2024,
+     "uf_unidad": 0.223,
+     "documento": "SERVIU Región del Maule, Res. Ex. N°3990 del 15-07-2024, Tabla de Valores Referenciales DS27 2024",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2024/07/Sanciona-Tabla-de-Precios-Referenciales-DS27-Maule-2024.pdf",
+     "pagina": "página 17 del PDF",
+     "proxy": false
+    },
+    {
+     "region": "07 Maule",
+     "anio": 2026,
+     "uf_unidad": 0.2556,
+     "documento": "SERVIU Región del Maule, Res. Ex. N°3155 del 03-06-2026, Tabla de Precios Referenciales DS27 2026",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/06/Resolucion-07R-2026.pdf",
+     "pagina": "página 20 del PDF",
+     "proxy": false
+    },
+    {
+     "region": "08 Biobío",
+     "anio": 2026,
+     "uf_unidad": 0.2322,
+     "documento": "SERVIU Región del Biobío, Res. Ex. N°1054 del 27-03-2026, Tabla de Precios Referenciales DS27 2026",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/06/Resolucion-08R-2026.pdf",
+     "pagina": "página 19 del PDF",
+     "proxy": false
+    },
+    {
+     "region": "09 La Araucanía",
+     "anio": 2026,
+     "uf_unidad": 0.1797,
+     "documento": "SERVIU Región de La Araucanía, Res. Ex. N°6007 del 06-08-2026, Anexo N°1 Tabla de Precios Referenciales DS27 2026",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/08/Resolucion-09R-2026.pdf",
+     "pagina": "página 14 del PDF",
+     "proxy": false
+    },
+    {
+     "region": "10 Los Lagos",
+     "anio": 2026,
+     "uf_unidad": 0.2925,
+     "documento": "SERVIU Región de Los Lagos, Res. Ex. N°3701 de 2026 (fecha de firma no legible en el texto; PDF creado 10-07-2026), Tabla de Valores Referenciales DS27 2026",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/Resolucion-10R-2026.pdf",
+     "pagina": "página 14 del PDF",
+     "proxy": false
+    },
+    {
+     "region": "nacional (presupuesto tipo, sin región)",
+     "anio": 2019,
+     "uf_unidad": 0.1452,
+     "documento": "Subsecretaría del Interior / SUBDERE, Anexo 3.1 Presupuesto Tipo Sede Social albañilería armada (bases de programa, 2019)",
+     "url": "https://subinterior-2018.interior.gob.cl/media/2019/02/ANEXO-3.1-PRESUPUESTO-SEDE-SOCIAL.pdf",
+     "pagina": "página 2 del PDF",
+     "proxy": false
+    }
+   ]
   }
+ },
+ {
+  "id": "mirador-sanitarias-cantidad_baja-redes-del-pacifico-nb-alc-pvc-110",
+  "paso": "04",
+  "tipo": "cantidad_baja",
+  "codigo": "NB-ALC-PVC-110",
+  "oferente": "Redes del Pacífico",
+  "oferente_corto": "Redes",
+  "partida_nombre": "Cañería PVC 110 mm alcantarillado",
+  "valor": 912,
+  "referencia": 2409.5,
+  "delta_pct": -62.1,
+  "unidad": "ML",
+  "fuente": {
+   "archivo": "COT-RDP-0412.xlsx",
+   "hoja": "COT 0412",
+   "fila": 9
+  },
+  "estado": "pendiente",
+  "fuentes": [
+   {
+    "texto": "Cotizaciones de la licitación: mediana de los otros 4 oferentes",
+    "url": null
+   }
+  ],
+  "pilar": "productividad",
+  "comparacion": [
+   {
+    "oferente": "Sanitaria Cordillera",
+    "oferente_corto": "Cordillera",
+    "cantidad": 2409
+   },
+   {
+    "oferente": "Hidro Norte",
+    "oferente_corto": "Hidro Norte",
+    "cantidad": 2568
+   },
+   {
+    "oferente": "Redes del Pacífico",
+    "oferente_corto": "Redes",
+    "cantidad": 912
+   },
+   {
+    "oferente": "Instala Sur",
+    "oferente_corto": "Instala Sur",
+    "cantidad": 2308
+   },
+   {
+    "oferente": "Aqua Montaje",
+    "oferente_corto": "Aqua",
+    "cantidad": 2410
+   }
+  ],
+  "diferencia_clp": 14119928,
+  "referencia_publica": {
+   "codigo": "NB-ALC-PVC-110",
+   "unidad": "m",
+   "min_uf": 0.1761,
+   "mediana_uf": 0.326,
+   "max_uf": 0.4821,
+   "n": 10,
+   "incluye_proxy": false,
+   "nota": "Precio referencial MINVU/SERVIU DS27 de vivienda social, costo directo sin GG ni utilidades",
+   "fuentes": [
+    {
+     "region": "03 Atacama",
+     "anio": 2026,
+     "uf_unidad": 0.3259,
+     "documento": "SERVIU Región de Atacama, Res. Ex. N°2953 del 04-09-2026, Tabla de Precios Referenciales DS27 2026",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/09/Resolucion-03R-2026.pdf",
+     "pagina": "página 14 del PDF",
+     "proxy": false
+    },
+    {
+     "region": "04 Coquimbo",
+     "anio": 2026,
+     "uf_unidad": 0.3564,
+     "documento": "SERVIU Región de Coquimbo, Tabla de Precios Referenciales DS27 2026 (publicada en minvu.gob.cl en 07-2026)",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/TABLA-DE-PRECIOS-REFERENCIALES-DS27-REGION-DE-COQUIMBO-2026.pdf",
+     "pagina": "página 8 del PDF",
+     "proxy": false
+    },
+    {
+     "region": "05 Valparaíso",
+     "anio": 2026,
+     "uf_unidad": 0.2929,
+     "documento": "SERVIU Región de Valparaíso, Tabla de Precios Referenciales DS27 2026 (anexo de Res. Ex. N°6620 del 02-07-2026)",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/TABLA-DE-PRECIOS-REFERENCIALES-DS27-REGION-DE-VALPARAISO-2026.pdf",
+     "pagina": "página 7 del PDF",
+     "proxy": false
+    },
+    {
+     "region": "06 O'Higgins",
+     "anio": 2026,
+     "uf_unidad": 0.3035,
+     "documento": "SERVIU Región de O'Higgins, Res. Ex. N°3583 del 13-08-2026, Tabla de Precios Referenciales DS27 2026",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/08/Resolucion-06R-2026.pdf",
+     "pagina": "página 8 del PDF",
+     "proxy": false
+    },
+    {
+     "region": "07 Maule",
+     "anio": 2024,
+     "uf_unidad": 0.3261,
+     "documento": "SERVIU Región del Maule, Res. Ex. N°3990 del 15-07-2024, Tabla de Valores Referenciales DS27 2024",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2024/07/Sanciona-Tabla-de-Precios-Referenciales-DS27-Maule-2024.pdf",
+     "pagina": "página 17 del PDF",
+     "proxy": false
+    },
+    {
+     "region": "07 Maule",
+     "anio": 2026,
+     "uf_unidad": 0.4272,
+     "documento": "SERVIU Región del Maule, Res. Ex. N°3155 del 03-06-2026, Tabla de Precios Referenciales DS27 2026",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/06/Resolucion-07R-2026.pdf",
+     "pagina": "página 20 del PDF",
+     "proxy": false
+    },
+    {
+     "region": "08 Biobío",
+     "anio": 2026,
+     "uf_unidad": 0.3929,
+     "documento": "SERVIU Región del Biobío, Res. Ex. N°1054 del 27-03-2026, Tabla de Precios Referenciales DS27 2026",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/06/Resolucion-08R-2026.pdf",
+     "pagina": "página 19 del PDF",
+     "proxy": false
+    },
+    {
+     "region": "09 La Araucanía",
+     "anio": 2026,
+     "uf_unidad": 0.2761,
+     "documento": "SERVIU Región de La Araucanía, Res. Ex. N°6007 del 06-08-2026, Anexo N°1 Tabla de Precios Referenciales DS27 2026",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/08/Resolucion-09R-2026.pdf",
+     "pagina": "página 14 del PDF",
+     "proxy": false
+    },
+    {
+     "region": "10 Los Lagos",
+     "anio": 2026,
+     "uf_unidad": 0.4821,
+     "documento": "SERVIU Región de Los Lagos, Res. Ex. N°3701 de 2026 (fecha de firma no legible en el texto; PDF creado 10-07-2026), Tabla de Valores Referenciales DS27 2026",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/Resolucion-10R-2026.pdf",
+     "pagina": "página 14 del PDF",
+     "proxy": false
+    },
+    {
+     "region": "nacional (presupuesto tipo, sin región)",
+     "anio": 2019,
+     "uf_unidad": 0.1761,
+     "documento": "Subsecretaría del Interior / SUBDERE, Anexo 3.1 Presupuesto Tipo Sede Social albañilería armada (bases de programa, 2019)",
+     "url": "https://subinterior-2018.interior.gob.cl/media/2019/02/ANEXO-3.1-PRESUPUESTO-SEDE-SOCIAL.pdf",
+     "pagina": "página 2 del PDF",
+     "proxy": false
+    }
+   ]
+  }
+ },
+ {
+  "id": "mirador-sanitarias-cantidad_baja-redes-del-pacifico-nb-apf-ppr-032",
+  "paso": "04",
+  "tipo": "cantidad_baja",
+  "codigo": "NB-APF-PPR-032",
+  "oferente": "Redes del Pacífico",
+  "oferente_corto": "Redes",
+  "partida_nombre": "Cañería PPR 32 mm agua fría",
+  "valor": 3010,
+  "referencia": 4106,
+  "delta_pct": -26.7,
+  "unidad": "ML",
+  "fuente": {
+   "archivo": "COT-RDP-0412.xlsx",
+   "hoja": "COT 0412",
+   "fila": 11
+  },
+  "estado": "pendiente",
+  "fuentes": [
+   {
+    "texto": "Cotizaciones de la licitación: mediana de los otros 4 oferentes",
+    "url": null
+   }
+  ],
+  "pilar": "productividad",
+  "comparacion": [
+   {
+    "oferente": "Sanitaria Cordillera",
+    "oferente_corto": "Cordillera",
+    "cantidad": 4107
+   },
+   {
+    "oferente": "Hidro Norte",
+    "oferente_corto": "Hidro Norte",
+    "cantidad": 4338
+   },
+   {
+    "oferente": "Redes del Pacífico",
+    "oferente_corto": "Redes",
+    "cantidad": 3010
+   },
+   {
+    "oferente": "Instala Sur",
+    "oferente_corto": "Instala Sur",
+    "cantidad": 3990
+   },
+   {
+    "oferente": "Aqua Montaje",
+    "oferente_corto": "Aqua",
+    "cantidad": 4105
+   }
+  ],
+  "diferencia_clp": 6080608,
+  "referencia_publica": {
+   "codigo": "NB-APF-PPR-032",
+   "unidad": "m",
+   "min_uf": 0.2002,
+   "mediana_uf": 0.2791,
+   "max_uf": 0.4017,
+   "n": 8,
+   "incluye_proxy": false,
+   "nota": "Precio referencial MINVU/SERVIU DS27 de vivienda social, costo directo sin GG ni utilidades",
+   "fuentes": [
+    {
+     "region": "03 Atacama",
+     "anio": 2026,
+     "uf_unidad": 0.229,
+     "documento": "SERVIU Región de Atacama, Res. Ex. N°2953 del 04-09-2026, Tabla de Precios Referenciales DS27 2026",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/09/Resolucion-03R-2026.pdf",
+     "pagina": "página 13 del PDF",
+     "proxy": false
+    },
+    {
+     "region": "04 Coquimbo",
+     "anio": 2026,
+     "uf_unidad": 0.2575,
+     "documento": "SERVIU Región de Coquimbo, Tabla de Precios Referenciales DS27 2026 (publicada en minvu.gob.cl en 07-2026)",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/TABLA-DE-PRECIOS-REFERENCIALES-DS27-REGION-DE-COQUIMBO-2026.pdf",
+     "pagina": "página 8 del PDF",
+     "proxy": false
+    },
+    {
+     "region": "05 Valparaíso",
+     "anio": 2026,
+     "uf_unidad": 0.2557,
+     "documento": "SERVIU Región de Valparaíso, Tabla de Precios Referenciales DS27 2026 (anexo de Res. Ex. N°6620 del 02-07-2026)",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/TABLA-DE-PRECIOS-REFERENCIALES-DS27-REGION-DE-VALPARAISO-2026.pdf",
+     "pagina": "página 7 del PDF",
+     "proxy": false
+    },
+    {
+     "region": "07 Maule",
+     "anio": 2024,
+     "uf_unidad": 0.3179,
+     "documento": "SERVIU Región del Maule, Res. Ex. N°3990 del 15-07-2024, Tabla de Valores Referenciales DS27 2024",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2024/07/Sanciona-Tabla-de-Precios-Referenciales-DS27-Maule-2024.pdf",
+     "pagina": "página 17 del PDF",
+     "proxy": false
+    },
+    {
+     "region": "07 Maule",
+     "anio": 2026,
+     "uf_unidad": 0.3342,
+     "documento": "SERVIU Región del Maule, Res. Ex. N°3155 del 03-06-2026, Tabla de Precios Referenciales DS27 2026",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/06/Resolucion-07R-2026.pdf",
+     "pagina": "página 19 del PDF",
+     "proxy": false
+    },
+    {
+     "region": "08 Biobío",
+     "anio": 2026,
+     "uf_unidad": 0.3007,
+     "documento": "SERVIU Región del Biobío, Res. Ex. N°1054 del 27-03-2026, Tabla de Precios Referenciales DS27 2026",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/06/Resolucion-08R-2026.pdf",
+     "pagina": "página 19 del PDF",
+     "proxy": false
+    },
+    {
+     "region": "09 La Araucanía",
+     "anio": 2026,
+     "uf_unidad": 0.2002,
+     "documento": "SERVIU Región de La Araucanía, Res. Ex. N°6007 del 06-08-2026, Anexo N°1 Tabla de Precios Referenciales DS27 2026",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/08/Resolucion-09R-2026.pdf",
+     "pagina": "página 14 del PDF",
+     "proxy": false
+    },
+    {
+     "region": "10 Los Lagos",
+     "anio": 2026,
+     "uf_unidad": 0.4017,
+     "documento": "SERVIU Región de Los Lagos, Res. Ex. N°3701 de 2026 (fecha de firma no legible en el texto; PDF creado 10-07-2026), Tabla de Valores Referenciales DS27 2026",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/Resolucion-10R-2026.pdf",
+     "pagina": "página 14 del PDF",
+     "proxy": false
+    }
+   ]
+  }
+ },
+ {
+  "id": "mirador-sanitarias-cantidad_alta-aqua-montaje-nb-med-cu-032",
+  "paso": "04",
+  "tipo": "cantidad_alta",
+  "codigo": "NB-MED-CU-032",
+  "oferente": "Aqua Montaje",
+  "oferente_corto": "Aqua",
+  "partida_nombre": "Cañería cobre 32 mm batería de medidores",
+  "valor": 228,
+  "referencia": 61,
+  "delta_pct": 273.8,
+  "unidad": "ML",
+  "fuente": {
+   "archivo": "AM_presup_v2.xlsx",
+   "hoja": "Detalle",
+   "fila": 13
+  },
+  "estado": "pendiente",
+  "fuentes": [
+   {
+    "texto": "Cotizaciones de la licitación: mediana de los otros 4 oferentes",
+    "url": null
+   }
+  ],
+  "pilar": "productividad",
+  "comparacion": [
+   {
+    "oferente": "Sanitaria Cordillera",
+    "oferente_corto": "Cordillera",
+    "cantidad": 61
+   },
+   {
+    "oferente": "Hidro Norte",
+    "oferente_corto": "Hidro Norte",
+    "cantidad": 62
+   },
+   {
+    "oferente": "Redes del Pacífico",
+    "oferente_corto": "Redes",
+    "cantidad": 60
+   },
+   {
+    "oferente": "Instala Sur",
+    "oferente_corto": "Instala Sur",
+    "cantidad": 61
+   },
+   {
+    "oferente": "Aqua Montaje",
+    "oferente_corto": "Aqua",
+    "cantidad": 228
+   }
+  ],
+  "diferencia_clp": 4187859,
+  "referencia_publica": null
+ },
+ {
+  "id": "mirador-sanitarias-omision-redes-del-pacifico-nb-res-ret-000",
+  "paso": "04",
+  "tipo": "omision",
+  "codigo": "NB-RES-RET-000",
+  "oferente": "Redes del Pacífico",
+  "oferente_corto": "Redes",
+  "partida_nombre": "Retiro de residuos a botadero autorizado",
+  "valor": null,
+  "referencia": 142.5,
+  "delta_pct": null,
+  "unidad": "M3",
+  "fuente": {
+   "archivo": "COT-RDP-0412.xlsx",
+   "hoja": null,
+   "fila": null
+  },
+  "estado": "pendiente",
+  "fuentes": [
+   {
+    "texto": "Itemizado del estudio, fila 17",
+    "url": null
+   },
+   {
+    "texto": "Cotizaciones de la licitación: mediana de los otros 4 oferentes",
+    "url": null
+   }
+  ],
+  "pilar": "medio_ambiente",
+  "comparacion": [
+   {
+    "oferente": "Sanitaria Cordillera",
+    "oferente_corto": "Cordillera",
+    "cantidad": 145
+   },
+   {
+    "oferente": "Hidro Norte",
+    "oferente_corto": "Hidro Norte",
+    "cantidad": 144
+   },
+   {
+    "oferente": "Instala Sur",
+    "oferente_corto": "Instala Sur",
+    "cantidad": 138
+   },
+   {
+    "oferente": "Aqua Montaje",
+    "oferente_corto": "Aqua",
+    "cantidad": 141
+   }
+  ],
+  "diferencia_clp": 2724529,
+  "referencia_publica": {
+   "codigo": "NB-RES-RET-000",
+   "unidad": "m3",
+   "min_uf": 0.3681,
+   "mediana_uf": 0.4352,
+   "max_uf": 1.0524,
+   "n": 9,
+   "incluye_proxy": false,
+   "nota": "Precio referencial MINVU/SERVIU DS27 de vivienda social, costo directo sin GG ni utilidades",
+   "fuentes": [
+    {
+     "region": "03 Atacama",
+     "anio": 2026,
+     "uf_unidad": 0.6873,
+     "documento": "SERVIU Región de Atacama, Res. Ex. N°2953 del 04-09-2026, Tabla de Precios Referenciales DS27 2026",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/09/Resolucion-03R-2026.pdf",
+     "pagina": "página 4 del PDF",
+     "proxy": false
+    },
+    {
+     "region": "04 Coquimbo",
+     "anio": 2026,
+     "uf_unidad": 0.4337,
+     "documento": "SERVIU Región de Coquimbo, Tabla de Precios Referenciales DS27 2026 (publicada en minvu.gob.cl en 07-2026)",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/TABLA-DE-PRECIOS-REFERENCIALES-DS27-REGION-DE-COQUIMBO-2026.pdf",
+     "pagina": "página 1 del PDF",
+     "proxy": false
+    },
+    {
+     "region": "05 Valparaíso",
+     "anio": 2026,
+     "uf_unidad": 0.4842,
+     "documento": "SERVIU Región de Valparaíso, Tabla de Precios Referenciales DS27 2026 (anexo de Res. Ex. N°6620 del 02-07-2026)",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/TABLA-DE-PRECIOS-REFERENCIALES-DS27-REGION-DE-VALPARAISO-2026.pdf",
+     "pagina": "página 1 del PDF",
+     "proxy": false
+    },
+    {
+     "region": "06 O'Higgins",
+     "anio": 2026,
+     "uf_unidad": 0.4062,
+     "documento": "SERVIU Región de O'Higgins, Res. Ex. N°3583 del 13-08-2026, Tabla de Precios Referenciales DS27 2026",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/08/Resolucion-06R-2026.pdf",
+     "pagina": "página 2 del PDF",
+     "proxy": false
+    },
+    {
+     "region": "07 Maule",
+     "anio": 2024,
+     "uf_unidad": 0.4352,
+     "documento": "SERVIU Región del Maule, Res. Ex. N°3990 del 15-07-2024, Tabla de Valores Referenciales DS27 2024",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2024/07/Sanciona-Tabla-de-Precios-Referenciales-DS27-Maule-2024.pdf",
+     "pagina": "página 4 del PDF",
+     "proxy": false
+    },
+    {
+     "region": "07 Maule",
+     "anio": 2026,
+     "uf_unidad": 0.4452,
+     "documento": "SERVIU Región del Maule, Res. Ex. N°3155 del 03-06-2026, Tabla de Precios Referenciales DS27 2026",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/06/Resolucion-07R-2026.pdf",
+     "pagina": "página 4 del PDF",
+     "proxy": false
+    },
+    {
+     "region": "08 Biobío",
+     "anio": 2026,
+     "uf_unidad": 0.3681,
+     "documento": "SERVIU Región del Biobío, Res. Ex. N°1054 del 27-03-2026, Tabla de Precios Referenciales DS27 2026",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/06/Resolucion-08R-2026.pdf",
+     "pagina": "página 4 del PDF",
+     "proxy": false
+    },
+    {
+     "region": "09 La Araucanía",
+     "anio": 2026,
+     "uf_unidad": 0.3878,
+     "documento": "SERVIU Región de La Araucanía, Res. Ex. N°6007 del 06-08-2026, Anexo N°1 Tabla de Precios Referenciales DS27 2026",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/08/Resolucion-09R-2026.pdf",
+     "pagina": "página 4 del PDF",
+     "proxy": false
+    },
+    {
+     "region": "10 Los Lagos",
+     "anio": 2026,
+     "uf_unidad": 1.0524,
+     "documento": "SERVIU Región de Los Lagos, Res. Ex. N°3701 de 2026 (fecha de firma no legible en el texto; PDF creado 10-07-2026), Tabla de Valores Referenciales DS27 2026",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/Resolucion-10R-2026.pdf",
+     "pagina": "página 3 del PDF",
+     "proxy": false
+    }
+   ]
+  }
+ },
+ {
+  "id": "mirador-sanitarias-global_sin_desglose-instala-sur-nb-art-ins-000",
+  "paso": "04",
+  "tipo": "global_sin_desglose",
+  "codigo": "NB-ART-INS-000",
+  "oferente": "Instala Sur",
+  "oferente_corto": "Instala Sur",
+  "partida_nombre": "Artefactos sanitarios instalados",
+  "valor": 12892890,
+  "referencia": 412,
+  "delta_pct": null,
+  "unidad": "UN",
+  "fuente": {
+   "archivo": "ppto IS.xlsx",
+   "hoja": "Presupuesto",
+   "fila": 17
+  },
+  "estado": "pendiente",
+  "fuentes": [
+   {
+    "texto": "Itemizado del estudio, fila 15",
+    "url": null
+   }
+  ],
+  "pilar": "productividad",
+  "referencia_publica": {
+   "codigo": "NB-ART-INS-000",
+   "unidad": "u",
+   "min_uf": 0.4533,
+   "mediana_uf": 0.5612,
+   "max_uf": 0.9252,
+   "n": 7,
+   "incluye_proxy": true,
+   "nota": "Precio referencial MINVU/SERVIU DS27 de vivienda social, costo directo sin GG ni utilidades",
+   "fuentes": [
+    {
+     "region": "03 Atacama",
+     "anio": 2026,
+     "uf_unidad": 0.4921,
+     "documento": "SERVIU Región de Atacama, Res. Ex. N°2953 del 04-09-2026, Tabla de Precios Referenciales DS27 2026",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/09/Resolucion-03R-2026.pdf",
+     "pagina": "página 13 del PDF",
+     "proxy": true
+    },
+    {
+     "region": "05 Valparaíso",
+     "anio": 2026,
+     "uf_unidad": 0.4956,
+     "documento": "SERVIU Región de Valparaíso, Tabla de Precios Referenciales DS27 2026 (anexo de Res. Ex. N°6620 del 02-07-2026)",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/TABLA-DE-PRECIOS-REFERENCIALES-DS27-REGION-DE-VALPARAISO-2026.pdf",
+     "pagina": "página 7 del PDF",
+     "proxy": true
+    },
+    {
+     "region": "06 O'Higgins",
+     "anio": 2026,
+     "uf_unidad": 0.4533,
+     "documento": "SERVIU Región de O'Higgins, Res. Ex. N°3583 del 13-08-2026, Tabla de Precios Referenciales DS27 2026",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/08/Resolucion-06R-2026.pdf",
+     "pagina": "página 7 del PDF",
+     "proxy": true
+    },
+    {
+     "region": "07 Maule",
+     "anio": 2024,
+     "uf_unidad": 0.7233,
+     "documento": "SERVIU Región del Maule, Res. Ex. N°3990 del 15-07-2024, Tabla de Valores Referenciales DS27 2024",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2024/07/Sanciona-Tabla-de-Precios-Referenciales-DS27-Maule-2024.pdf",
+     "pagina": "página 16 del PDF",
+     "proxy": true
+    },
+    {
+     "region": "07 Maule",
+     "anio": 2026,
+     "uf_unidad": 0.7179,
+     "documento": "SERVIU Región del Maule, Res. Ex. N°3155 del 03-06-2026, Tabla de Precios Referenciales DS27 2026",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/06/Resolucion-07R-2026.pdf",
+     "pagina": "página 19 del PDF",
+     "proxy": true
+    },
+    {
+     "region": "08 Biobío",
+     "anio": 2026,
+     "uf_unidad": 0.5612,
+     "documento": "SERVIU Región del Biobío, Res. Ex. N°1054 del 27-03-2026, Tabla de Precios Referenciales DS27 2026",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/06/Resolucion-08R-2026.pdf",
+     "pagina": "página 3 del PDF",
+     "proxy": true
+    },
+    {
+     "region": "10 Los Lagos",
+     "anio": 2026,
+     "uf_unidad": 0.9252,
+     "documento": "SERVIU Región de Los Lagos, Res. Ex. N°3701 de 2026 (fecha de firma no legible en el texto; PDF creado 10-07-2026), Tabla de Valores Referenciales DS27 2026",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/Resolucion-10R-2026.pdf",
+     "pagina": "página 3 del PDF",
+     "proxy": true
+    }
+   ]
+  }
+ },
+ {
+  "id": "mirador-sanitarias-precio_fuera_de_rango-hidro-norte-nb-rse-ace-100",
+  "paso": "04",
+  "tipo": "precio_fuera_de_rango",
+  "codigo": "NB-RSE-ACE-100",
+  "oferente": "Hidro Norte",
+  "oferente_corto": "Hidro Norte",
+  "partida_nombre": "Red seca acero 100 mm",
+  "valor": 135200,
+  "referencia": 52004,
+  "delta_pct": 160.0,
+  "unidad": "ML",
+  "fuente": {
+   "archivo": "HN-2291.csv",
+   "hoja": null,
+   "fila": 12
+  },
+  "estado": "pendiente",
+  "fuentes": [
+   {
+    "texto": "Contrato de subcontrato cerrado · Condominio Los Aromos, 2024-03-15 (dato sintético)",
+    "url": null
+   },
+   {
+    "texto": "Contrato de subcontrato cerrado · Torre Bahía, 2025-04-15 (dato sintético)",
+    "url": null
+   },
+   {
+    "texto": "Contrato de subcontrato cerrado · Centro Médico Norte, 2026-05-15 (dato sintético)",
+    "url": null
+   },
+   {
+    "texto": "Contrato de subcontrato cerrado · Edificio Costanera, 2024-06-15 (dato sintético)",
+    "url": null
+   },
+   {
+    "texto": "Contrato de subcontrato cerrado · Parque Quilpué, 2025-07-15 (dato sintético)",
+    "url": null
+   },
+   {
+    "texto": "mindicador.cl (Banco Central de Chile)",
+    "url": "https://mindicador.cl/api/uf"
+   }
+  ],
+  "pilar": "productividad",
+  "pu_ofertado": 135200,
+  "pu_historico_mediana": 52004,
+  "contratos_referencia": [
+   "Condominio Los Aromos",
+   "Torre Bahía",
+   "Centro Médico Norte",
+   "Edificio Costanera",
+   "Parque Quilpué"
+  ],
+  "referencia_publica": null
+ },
+ {
+  "id": "mirador-sanitarias-ficha_proveedor-redes-del-pacifico",
+  "paso": "05",
+  "tipo": "ficha_proveedor",
+  "codigo": null,
+  "oferente": "Redes del Pacífico",
+  "oferente_corto": "Redes",
+  "partida_nombre": null,
+  "valor": 2,
+  "referencia": 3,
+  "delta_pct": null,
+  "unidad": "contratos",
+  "fuente": {
+   "archivo": "cierres de contrato",
+   "hoja": null,
+   "fila": null
+  },
+  "estado": "pendiente",
+  "rut": "76.333.333-3",
+  "ficticio": true,
+  "contratos": [
+   {
+    "obra": "Condominio Los Aromos",
+    "aumento_pct": 14,
+    "atraso_dias": 0,
+    "partidas_con_aumento": [
+     "NB-ALC-PVC-110",
+     "NB-APF-PPR-032"
+    ]
+   },
+   {
+    "obra": "Torre Bahía",
+    "aumento_pct": 9,
+    "atraso_dias": 21,
+    "partidas_con_aumento": [
+     "NB-ALC-PVC-110"
+    ]
+   },
+   {
+    "obra": "Centro Médico Norte",
+    "aumento_pct": 0,
+    "atraso_dias": 0,
+    "partidas_con_aumento": []
+   }
+  ],
+  "ppc": 64,
+  "semanas_registradas": 25,
+  "cnc": [
+   "falta de mano de obra (5 semanas)",
+   "falta de material (3 semanas)",
+   "falta de información (1 semanas)"
+  ],
+  "cnc_detalle": [
+   {
+    "causa": "falta de mano de obra",
+    "semanas": 5
+   },
+   {
+    "causa": "falta de material",
+    "semanas": 3
+   },
+   {
+    "causa": "falta de información",
+    "semanas": 1
+   }
+  ],
+  "indicadores": [
+   {
+    "clave": "ppc",
+    "pilar": "cadena_de_valor",
+    "puntaje": 0.467,
+    "explicacion": "PPC 64 % (referencia 80 %); CNC: falta de mano de obra (5), falta de material (3), falta de información (1)",
+    "fuente": {
+     "texto": "Reuniones semanales de obra (Last Planner System) · dato sintético",
+     "url": null
+    }
+   },
+   {
+    "clave": "aumentos_de_obra",
+    "pilar": "cadena_de_valor",
+    "puntaje": 0.233,
+    "explicacion": "2 de 3 contratos con aumento de obra (promedio 7.7 %)",
+    "fuente": {
+     "texto": "Cierres de contrato de obras anteriores · dato sintético",
+     "url": null
+    }
+   },
+   {
+    "clave": "atraso",
+    "pilar": "cadena_de_valor",
+    "puntaje": 0.767,
+    "explicacion": "21 días de atraso en 3 contratos (promedio 7)",
+    "fuente": {
+     "texto": "Cierres de contrato de obras anteriores · dato sintético",
+     "url": null
+    }
+   },
+   {
+    "clave": "accidentabilidad",
+    "pilar": "seguridad",
+    "puntaje": 0.55,
+    "explicacion": "Tasa de accidentabilidad 3.8 %",
+    "fuente": {
+     "texto": "Certificado de tasa de accidentabilidad de su mutualidad · dato sintético",
+     "url": null
+    }
+   },
+   {
+    "clave": "f30_1",
+    "pilar": "trabajadores",
+    "puntaje": 1.0,
+    "explicacion": "F30-1 vigente",
+    "fuente": {
+     "texto": "Certificado F30-1, Dirección del Trabajo · dato sintético",
+     "url": "https://www.dt.gob.cl"
+    }
+   },
+   {
+    "clave": "residuos",
+    "pilar": "medio_ambiente",
+    "puntaje": 0.0,
+    "explicacion": "No cotizó el retiro de residuos",
+    "fuente": {
+     "texto": "Cotización COT-RDP-0412.xlsx contra el itemizado",
+     "url": null
+    }
+   }
+  ],
+  "fuentes": [
+   {
+    "texto": "Cierres de contrato de obras anteriores · dato sintético",
+    "url": null
+   },
+   {
+    "texto": "Reuniones semanales de obra (Last Planner System) · dato sintético",
+    "url": null
+   },
+   {
+    "texto": "Cierres de contrato de obras anteriores · dato sintético",
+    "url": null
+   },
+   {
+    "texto": "Cierres de contrato de obras anteriores · dato sintético",
+    "url": null
+   },
+   {
+    "texto": "Certificado de tasa de accidentabilidad de su mutualidad · dato sintético",
+    "url": null
+   },
+   {
+    "texto": "Certificado F30-1, Dirección del Trabajo · dato sintético",
+    "url": "https://www.dt.gob.cl"
+   },
+   {
+    "texto": "Cotización COT-RDP-0412.xlsx contra el itemizado",
+    "url": null
+   }
+  ],
+  "pilar": "cadena_de_valor",
+  "referencia_publica": null
+ },
+ {
+  "id": "mirador-sanitarias-ficha_proveedor-instala-sur",
+  "paso": "05",
+  "tipo": "ficha_proveedor",
+  "codigo": null,
+  "oferente": "Instala Sur",
+  "oferente_corto": "Instala Sur",
+  "partida_nombre": null,
+  "valor": 0,
+  "referencia": 1,
+  "delta_pct": null,
+  "unidad": "contratos",
+  "fuente": {
+   "archivo": "cierres de contrato",
+   "hoja": null,
+   "fila": null
+  },
+  "estado": "pendiente",
+  "rut": "78.444.444-4",
+  "ficticio": true,
+  "contratos": [
+   {
+    "obra": "Torre Bahía",
+    "aumento_pct": 0,
+    "atraso_dias": 12,
+    "partidas_con_aumento": []
+   }
+  ],
+  "ppc": 74,
+  "semanas_registradas": 12,
+  "cnc": [
+   "falta de equipos (2 semanas)",
+   "clima (1 semanas)"
+  ],
+  "cnc_detalle": [
+   {
+    "causa": "falta de equipos",
+    "semanas": 2
+   },
+   {
+    "causa": "clima",
+    "semanas": 1
+   }
+  ],
+  "indicadores": [
+   {
+    "clave": "ppc",
+    "pilar": "cadena_de_valor",
+    "puntaje": 0.8,
+    "explicacion": "PPC 74 % (referencia 80 %); CNC: falta de equipos (2), clima (1)",
+    "fuente": {
+     "texto": "Reuniones semanales de obra (Last Planner System) · dato sintético",
+     "url": null
+    }
+   },
+   {
+    "clave": "aumentos_de_obra",
+    "pilar": "cadena_de_valor",
+    "puntaje": 1.0,
+    "explicacion": "0 de 1 contratos con aumento de obra (promedio 0.0 %)",
+    "fuente": {
+     "texto": "Cierres de contrato de obras anteriores · dato sintético",
+     "url": null
+    }
+   },
+   {
+    "clave": "atraso",
+    "pilar": "cadena_de_valor",
+    "puntaje": 0.6,
+    "explicacion": "12 días de atraso en 1 contratos (promedio 12)",
+    "fuente": {
+     "texto": "Cierres de contrato de obras anteriores · dato sintético",
+     "url": null
+    }
+   },
+   {
+    "clave": "accidentabilidad",
+    "pilar": "seguridad",
+    "puntaje": 0.75,
+    "explicacion": "Tasa de accidentabilidad 3.0 %",
+    "fuente": {
+     "texto": "Certificado de tasa de accidentabilidad de su mutualidad · dato sintético",
+     "url": null
+    }
+   },
+   {
+    "clave": "f30_1",
+    "pilar": "trabajadores",
+    "puntaje": 1.0,
+    "explicacion": "F30-1 vigente",
+    "fuente": {
+     "texto": "Certificado F30-1, Dirección del Trabajo · dato sintético",
+     "url": "https://www.dt.gob.cl"
+    }
+   },
+   {
+    "clave": "residuos",
+    "pilar": "medio_ambiente",
+    "puntaje": 1.0,
+    "explicacion": "Cotizó el retiro de residuos",
+    "fuente": {
+     "texto": "Cotización ppto IS.xlsx contra el itemizado",
+     "url": null
+    }
+   }
+  ],
+  "fuentes": [
+   {
+    "texto": "Cierres de contrato de obras anteriores · dato sintético",
+    "url": null
+   },
+   {
+    "texto": "Reuniones semanales de obra (Last Planner System) · dato sintético",
+    "url": null
+   },
+   {
+    "texto": "Cierres de contrato de obras anteriores · dato sintético",
+    "url": null
+   },
+   {
+    "texto": "Cierres de contrato de obras anteriores · dato sintético",
+    "url": null
+   },
+   {
+    "texto": "Certificado de tasa de accidentabilidad de su mutualidad · dato sintético",
+    "url": null
+   },
+   {
+    "texto": "Certificado F30-1, Dirección del Trabajo · dato sintético",
+    "url": "https://www.dt.gob.cl"
+   },
+   {
+    "texto": "Cotización ppto IS.xlsx contra el itemizado",
+    "url": null
+   }
+  ],
+  "pilar": "cadena_de_valor",
+  "referencia_publica": null
+ }
 ]
