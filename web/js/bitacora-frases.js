@@ -12,13 +12,16 @@ const res = p => p?.resultado || {};
 
 export const pasosDe = (corrida, cid) => (corrida?.pasos || []).filter(p => p.personaje === cid);
 
+/* «ninguna cuadra», «una cuadra», «3 cuadran». */
+const cuantasCuadran = n => !n ? 'ninguna cuadra' : n === 1 ? 'una cuadra' : `${n} cuadran`;
+
 function leer(pasos) {
   const ps = de(pasos, 'leer_cotizacion');
   if (!ps.length) return [];
   const cuadran = ps.filter(p => res(p).cuadra).length;
-  const out = [cuadran === ps.length
-    ? `Leí las ${ps.length} cotizaciones: todas cuadran con su total.`
-    : `Leí ${plural(ps.length, 'cotización', 'cotizaciones')}: ${cuadran} cuadran con su total.`];
+  const out = [ps.length === 1 ? `Leí una cotización: ${cuadran ? 'cuadra' : 'no cuadra'} con su total.`
+    : cuadran === ps.length ? `Leí las ${ps.length} cotizaciones: todas cuadran con su total.`
+    : `Leí ${plural(ps.length, 'cotización', 'cotizaciones')}: ${cuantasCuadran(cuadran)} con su total.`];
   const dudosa = ps.flatMap(p => (res(p).lineas_dudosas || []).map(l => ({ ...l, oferente: res(p).oferente })))[0];
   if (dudosa) out.push(`En ${dudosa.oferente} no reconocí «${dudosa.texto_original}» con seguridad.`);
   return out;
@@ -120,7 +123,7 @@ function uniTodo(ps, ctx) {
       + ({ true: ' Su total cuadra.', false: ' Su total no cuadra con lo que declara.' }[r.cuadra] ?? ' No trae un total para comparar.'));
   } else if (leidas.length) {
     const cuadran = leidas.filter(r => r.cuadra).length, d = leidas.reduce((s, r) => s + (r.lineas_dudosas || []).length, 0);
-    out.push(`Leí las ${palabra(leidas.length)} cotizaciones: ${cuadran === leidas.length ? 'todas cuadran' : `${cuadran} cuadran`} con su total.`
+    out.push(`Leí las ${palabra(leidas.length)} cotizaciones: ${cuadran === leidas.length ? 'todas cuadran' : cuantasCuadran(cuadran)} con su total.`
       + (d ? ` No reconocí ${cuenta(d, 'línea', 'líneas')}.` : ''));
   } else if (lista0.cotizaciones) out.push(`Miré quién cotizó: ${cuenta(lista0.cotizaciones.length, 'cotización', 'cotizaciones')}.`);
   const ciclo = lista0.ciclo || {}, faltan = (ciclo.faltan || []).map(f => f.nombre);

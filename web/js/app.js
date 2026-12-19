@@ -200,8 +200,8 @@ function ladoHTML(c, lugar = 'lado', e = '') {
 /* En el panel, Uni muestra lo que aprendió (se pide al abrirlo), Billi su presupuesto y Archi lleva al registro de quién
    decidió qué y guarda o recupera una copia de la licitación. */
 function comoExtra(c) {
-  if (c.id === 'uni') return `<div id="aprendi">${reg.aprendidos(S.sinonimos, S.hallazgos, api.autor())}</div>`
-    + (S.listo ? inv.panel(S.lic, S.vista === 'invitados') + cat.panel(S.vista, api.MOCK) : '')
+  if (c.id === 'uni') return `<div id="aprendi">${reg.aprendidos(S.sinonimos, S.hallazgos, api.autor())}</div>`   // lo que sabe y,
+    + (S.listo ? cat.panel(S.vista, api.MOCK) + inv.panel(S.lic, S.vista === 'invitados') : '')   // después, lo que recibe
     + (S.listo && S.vista !== 'bandeja' ? ban.entrada() : '');
   if (c.id === 'cady') return cad.deLaLicitacion(S.cady);
   if (c.id === 'dell') return S.listo && S.vista !== 'bitacora' ? bit.panel() : '';
@@ -389,7 +389,7 @@ function escenaHallazgo(h, nueva) {
     ? `<button data-accion="consulta" aria-controls="consultaP" aria-expanded="${S.consulta?.hid === h.id}">Preguntarle al oferente</button>` : '';
   E.innerHTML = ladoHTML(c) + `<div class="dice">
     <div class="cod">${esc([f.codigo, f.oferente].filter(Boolean).join(' · '))}</div>
-    <h1>${esc(f.titular)}</h1><p>${esc(f.detalle)}</p>${evidencia(h)}
+    <h1>${esc(f.titular)}</h1><p>${esc(f.detalle)}</p>${evidencia(eleg.leida(h, S.elegidos[h.id]))}
     <div class="fu">${deDonde(h)}</div>${origenHTML(h)}${cond.desdeHallazgo(h)}${pre.partida(h, S.presupuesto)}${h.tipo === 'iva_o_moneda' ? `<div id="normP">${normHTML(h)}</div>` : ''}${q ? `<p class="te-pregunto">${esc(q.pregunta)}</p>` : ''}
     ${cerrado ? '' : hecho
       ? `<div class="resp${aprendio ? ' aprendi' : ''}">${esc(h.estado === 'confirmada' ? f.rok : f.rno)}</div>${aprendio ? aprendido(h.sinonimo_aprendido) : ''}
@@ -1004,8 +1004,9 @@ async function confirmarElegida(h) {
   if (S.elegir === e) S.elegir = null;
   if (pantalla !== S.pantalla) return muelle();
   ir(h.id);
+  enfocarTitulo();   // el panel que tenía el foco ya no está
   vivos.get('lado:uni')?.reaccionar('si');
-  S.temp = setTimeout(() => ir(siguiente(h.id)), AVANCE_APRENDI_MS + (nuevos.length ? AVANCE_MS : 0));
+  S.temp = setTimeout(() => avanzar(h.id), AVANCE_APRENDI_MS + (nuevos.length ? AVANCE_MS : 0));
 }
 
 /* ---------- crear una licitación (Uni) y la licitación vacía ---------- */
@@ -1732,6 +1733,7 @@ async function enviarSinonimo() {
   Object.assign(s, { estado: 'listo', r, antes: s.dicc[r.texto_normalizado] || null });
   s.dicc[r.texto_normalizado] = r.codigo;
   ir('ensenar');
+  arriba();   // del formulario a lo aprendido: se lee desde arriba
   enfocarTitulo();
 }
 
@@ -2715,6 +2717,12 @@ async function llegada({ reiniciar = false } = {}) {
 
 /* ---------- acciones ---------- */
 
+/* El avance solo tras decidir: los botones que tenían el foco ya no están, así que el foco pasa al titular nuevo. */
+function avanzar(id) {
+  ir(siguiente(id));
+  if (document.activeElement === document.body) enfocarTitulo();
+}
+
 async function decidir(h, d) {
   E.querySelectorAll('#acciones button').forEach(b => { b.disabled = true; });
   /* Manda que la persona siga en este hallazgo (y en esta llegada): volver a pintarlo mientras se guarda (llega la corrida
@@ -2733,7 +2741,7 @@ async function decidir(h, d) {
   const aprendio = h.tipo === 'codigo_dudoso' && h.estado === 'confirmada' && h.sinonimo_aprendido;
   /* El avance se programa antes de pintar: ni la escena ni la reacción del personaje lo pueden impedir. */
   clearTimeout(S.temp);
-  S.temp = setTimeout(() => ir(siguiente(h.id)), aprendio ? AVANCE_APRENDI_MS : AVANCE_MS);
+  S.temp = setTimeout(() => avanzar(h.id), aprendio ? AVANCE_APRENDI_MS : AVANCE_MS);
   try { ir(h.id); } catch (e) { console.warn('Guardé tu decisión, pero no pude mostrarla; sigo al siguiente igual.', e); }
   sinDetener('La reacción del personaje 3D', () => vivos.get('lado:' + integranteDe(h)?.id)?.reaccionar(d === 'confirmar' ? 'si' : 'no'));
 }

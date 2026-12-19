@@ -350,7 +350,7 @@ export function subida(r, pend, previos = null) {
   if (!n && r.reemplazada && previos?.n) return {
     titular: `${leidas} y no encontré nada nuevo.`,
     detalle: reemplazo + (!previos.pend ? 'Lo que ya había encontrado en su cotización sigue como lo decidiste.'
-      : `Lo que ya había encontrado en su cotización sigue ahí: ${previos.pend === 1 ? 'queda una cosa' : `quedan ${palabra(previos.pend)} cosas`} por decidir.`)
+      : `De lo que ya había encontrado en su cotización, ${previos.pend === 1 ? 'queda una cosa' : `quedan ${palabra(previos.pend)} cosas`} por decidir.`)
   };
   return {
     titular: n ? `${leidas}. Encontré ${n} ${n === 1 ? 'cosa' : 'cosas'} para ti.` : `${leidas} y no encontré nada que revisar.`,
