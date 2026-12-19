@@ -25,11 +25,13 @@ from nextbrick_estudio.catalogo_almacen import AlmacenCatalogo, AlmacenCatalogoM
 from nextbrick_estudio.catalogo_vigente import huella as huella_catalogo
 from nextbrick_estudio.catalogo_vigente import recursos_con_catalogo
 from nextbrick_estudio.correccion_oferente import con_correcciones
-from nextbrick_estudio.cierre_almacen import AlmacenCierres, AlmacenCierresMemoria, aportes
+from nextbrick_estudio.cierre_almacen import (
+    AlmacenCierres, AlmacenCierresMemoria, Cierre, aportes, ficha_sin_cierre,
+)
 from nextbrick_estudio.historico_almacen import AlmacenHistorico, AlmacenHistoricoMemoria
 from nextbrick_estudio.historico_vigente import recursos_con_cargado
 from nextbrick_estudio.modelos import (
-    Cotizacion, EstadoIVA, Moneda, Resultado, TipoAlerta, ValorUF,
+    Cotizacion, EstadoIVA, FichaProveedor, Moneda, Resultado, TipoAlerta, ValorUF,
 )
 from nextbrick_estudio.normalizacion import proveedor_uf, renormalizar
 from nextbrick_estudio.normaliza import PartidaCatalogo
@@ -412,15 +414,15 @@ class Servicio:
         alertas = (*r.alertas, *self._alertas_itemizado(licitacion_id))  # al final: no mueve [0]
         de_alertas = [respuestas.hallazgo_alerta(a, r, decisiones.get(a.id, "pendiente"))
                       for a in alertas]
-        cfg = self._recursos.config
-        fichas = [f for f in r.fichas if respuestas.ficha_destaca(f, cfg.ppc_referencia)]
+        fichas = self._fichas_que_destacan(licitacion_id, r.fichas)
         de_fichas = [
             respuestas.hallazgo_ficha(f, id_, decisiones.get(id_, "pendiente"))
             for f in fichas for id_ in (id_ficha(licitacion_id, f.oferente),)
         ]
         de_condiciones = [  # condiciones comerciales: no tocan alertas ni ranking
             respuestas.hallazgo_alerta(a, r, decisiones.get(a.id, "pendiente"))
-            for a in condiciones_hallazgos.alertas_condiciones(r, cfg.condiciones)]
+            for a in condiciones_hallazgos.alertas_condiciones(
+                r, self._recursos.config.condiciones)]
         aprendidos = self._repo.sinonimos_aprendidos() if any(
             a.tipo == TipoAlerta.CODIGO_DUDOSO for a in alertas) else {}
         return [{**h, **_aprendido(h, aprendidos),
@@ -431,6 +433,27 @@ class Servicio:
         """Cuadro comparativo de condiciones comerciales por oferente (solo lectura)."""
         r = self._resultado(licitacion_id)
         return condiciones_hallazgos.cuadro(r, self._recursos.config.condiciones)
+
+    def _cierre_propio(self, licitacion_id: str) -> Cierre | None:
+        try:
+            return self._cierres.cierre(licitacion_id)
+        except Exception:
+            logger.warning("No se pudo leer el cierre de %s", licitacion_id, exc_info=True)
+            return None
+
+    def _fichas_que_destacan(self, licitacion_id: str, fichas: tuple[FichaProveedor, ...]
+                             ) -> list[FichaProveedor]:
+        """Las fichas que son hallazgo. La del adjudicado no cuenta lo que sumó el cierre de
+        esta misma licitación: esa memoria es para las licitaciones que vienen."""
+        ref = self._recursos.config.ppc_referencia
+        propio = self._cierre_propio(licitacion_id)
+
+        def destaca(f: FichaProveedor) -> bool:
+            if propio is not None and propio.oferente == f.oferente:
+                f = ficha_sin_cierre(f, propio)
+            return respuestas.ficha_destaca(f, ref)
+
+        return [f for f in fichas if destaca(f)]
 
     def _ubicar(self, hallazgo_id: str) -> tuple[str, respuestas.Json]:
         candidatas = [*self._resultados,
