@@ -199,20 +199,24 @@ def _res_consultas(s: Servicio, lic: str, datos: list[Json], _: str) -> int:
 
 def _exp_adjudicacion(s: Servicio, lic: str) -> Json | None:
     adj = s.repo.adjudicacion(lic)
-    return {"oferente": adj.oferente, "registrada_en": adj.registrada_en} if adj else None
+    return ({"oferente": adj.oferente, "registrada_en": adj.registrada_en,
+             "criterio": adj.criterio} if adj else None)
 
 
 def _val_adjudicacion(_: Servicio, datos: Any) -> None:
     if datos is not None and not (isinstance(datos, dict) and isinstance(datos.get("oferente"), str)
                                   and isinstance(datos.get("registrada_en"), str)):
         raise DatosInvalidos("La adjudicación necesita «oferente» y «registrada_en».")
+    if datos is not None and not isinstance(datos.get("criterio"), (str, type(None))):
+        raise DatosInvalidos("El «criterio» de la adjudicación debe ser texto.")
 
 
 def _res_adjudicacion(s: Servicio, lic: str, datos: Json | None, _: str) -> int:
     if datos is None:
         return 0
     s.repo.guardar_adjudicacion(Adjudicacion(licitacion=lic, oferente=datos["oferente"],
-                                             registrada_en=datos["registrada_en"]))
+                                             registrada_en=datos["registrada_en"],
+                                             criterio=datos.get("criterio")))  # viejo: None
     return 1
 
 
