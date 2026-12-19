@@ -176,6 +176,11 @@ function partidaProbable(h, todos) {
   return mejor?.o || null;
 }
 
+/* Precio fuera de rango sin historia pagada: la API lo midió contra la mediana de los otros oferentes de la misma
+   licitación (pu_mediana_oferentes, sin pu_historico_mediana). No se dice «lo que has pagado». */
+export const contraOferentes = h => h?.pu_mediana_oferentes != null && h?.pu_historico_mediana == null;
+const PRECIO_DEMAS = 'lo que cobran los demás';
+
 /* Cada tipo: cómo se titula, se explica y qué botones lleva. */
 const TIPOS = {
   codigo_dudoso(h, { todos = [] } = {}) {

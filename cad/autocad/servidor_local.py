@@ -3,14 +3,17 @@
 Escucha SOLO en 127.0.0.1 (por defecto el puerto 8765; `--puerto` lo cambia, `--sin-http` lo apaga). No sirve
 archivos ni recibe rutas: solo deja el mismo pedido pendiente que la herramienta MCP `autocad_dibujar`, que
 AutoCAD ejecuta con NBRUN (o solo, si está en NBESCUCHA; o, en modo un clic, el puente carga NextBrick y escribe
-NBESCUCHA: ver un_clic.py).
+NBESCUCHA: ver un_clic.py). O abre un PROYECTO (parque-los-boldos, mirador-los-aromos): su DXF, hecho por el motor,
+se abre con `open -a` en planta (2D) y, en modo un clic, el puente carga NextBrick en ese dibujo y lo deja libre
+para NB3DMODE, NBAESTHETIC y NBOPTIMAL (ver abrir.py).
 
 Contrato (estable; ver LEEME.md; lo nuevo es opcional y las claves de antes siguen iguales):
 
     GET  /autocad/estado          {ok, puente: true, autocad_cargado, ultimo: {vit, lote, regimen, veredicto,
                                    veredicto_txt, hora} | null, modo: "manual"|"teclas"|"un_clic", escuchando,
                                    pendiente, estado_autocad: "cerrado"|"abierto_sin_nextbrick"|"cargado"|"escuchando",
-                                   que_hacer, dibujo_nextbrick, version_lisp, version_archivo, desactualizado, un_clic}
+                                   que_hacer, dibujo_nextbrick, version_lisp, version_archivo, desactualizado, un_clic,
+                                   proyectos: [{id, nombre}]}
     POST /autocad/dibujar         {vit, lote, regimen?, posicion?, escuchar?} → {ok, pendiente_id, modo, instruccion,
                                    estado_autocad, paso?, paso_txt?, repetido?}
     POST /autocad/verificar       {escuchar?} (o sin cuerpo)       → lo mismo
@@ -25,12 +28,21 @@ Contrato (estable; ver LEEME.md; lo nuevo es opcional y las claves de antes sigu
                                    paso: "esperando"|"abriendo"|"cargando"|"dibujando"|"escuchando"|"dibujado"|"error",
                                    paso_txt, paso_fallido, pasos: [{id, estado}], modo, escuchando}
                                   pasos: abriendo|cargando|dibujando|escuchando, cada uno hecho|en_curso|error|
-                                  pendiente|omitido; «escuchando» solo en modo un clic (nunca en dibuja y suelta)
+                                  pendiente|omitido; «escuchando» solo en modo un clic (nunca en dibuja y suelta).
+                                  Un proyecto (accion "proyecto"): estado "pendiente"|"abierto"|"error", paso
+                                  "abriendo"|"cargando"|"listo"|"error", pasos abriendo|cargando; escuchando: false
     GET  /autocad/abrir?vit=…&lote=…&regimen=…[&posicion=x,y,giro][&escuchar=0|1][&volver=URL]
                                   un enlace: lo dibuja en AutoCAD según su estado (ver abrir.py); contesta una
                                   página (Accept: text/html) o JSON (Accept: application/json o ?formato=json)
     POST /autocad/abrir           {vit, lote, regimen?, posicion?, escuchar?} → {ok, pendiente_id, estado_autocad,
                                    accion, instruccion, archivo, vit_nombre, lote_nombre, veredicto, veredicto_txt, …}
+    GET  /autocad/abrir?proyecto=…[&vista=2d|3d][&volver=URL][&formato=…]   un proyecto, con las mismas reglas
+    POST /autocad/abrir           {proyecto, vista?: "2d"|"3d"} → {ok, pendiente_id, modo, instruccion,
+                                   estado_autocad, accion: "abierto"|"error_al_abrir", archivo, proyecto,
+                                   proyecto_nombre, vista,
+                                   que_hacer, paso?, paso_txt?, pasos?, un_clic?, repetido?}: el DXF del proyecto se
+                                   abre SIEMPRE con `open -a` (si AutoCAD escuchaba, antes se suelta). Solo ids de
+                                   listar_proyectos(); mezclado con vit/lote, o con otra vista, es un 400
 
 `autocad_cargado` es verdadero solo si AutoCAD está abierto y nextbrick.lsp dio señales en esta sesión de AutoCAD
 (o si escucha). Un pedido igual a otro que sigue esperando (misma acción, VIT, lote, régimen y posición) no crea uno
@@ -57,6 +69,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Callable
 
 from nextbrick_cad.escena import VEREDICTO_TXT
+from nextbrick_cad.proyectos import cargar_proyecto, listar_proyectos
 
 
 import abrir as AB
@@ -82,7 +95,10 @@ DESTINOS_ENLACE = ("document", "iframe", "frame", "empty")  # Sec-Fetch-Dest: un
 INSTRUCCION_MANUAL = "Escribe NBRUN en AutoCAD"
 INSTRUCCION_ESCUCHANDO = "AutoCAD está en NBESCUCHA: lo dibuja solo en un momento"
 PS_CACHE_S = 1.0  # `ps` a lo más una vez por segundo (la app pregunta el estado seguido)
-VERSION_PUENTE = "1.4"  # sube cuando cambia el contrato HTTP (1.4: /autocad/soltar, pasos, dibuja y suelta)
+VERSION_PUENTE = "1.5"  # sube cuando cambia el contrato HTTP (1.4: /autocad/soltar, pasos, dibuja y suelta;
+                       # 1.5: /autocad/abrir con un proyecto, que se abre en 2D, y `proyectos` en el estado)
+CON_PROYECTO = {"vit", "lote", "regimen", "posicion"}  # lo que no se mezcla con un proyecto
+SOLTAR_ESPERA_S = 2.0  # antes de abrir un proyecto: cuánto se espera, a lo más, a que NBESCUCHA suelte AutoCAD
 
 
 def origen_permitido(origen: str | None) -> bool:
@@ -116,6 +132,9 @@ class Servidor(ThreadingHTTPServer):
         self._ps: tuple[float, float | None] | None = None
         self._ultimo_abrir: tuple[tuple, float, dict[str, Any]] | None = None
         self._cerrojo_abrir = threading.Lock()
+        # antes de abrir un proyecto con AutoCAD escuchando: cuánto se espera que lo suelte, y cómo se duerme
+        self.espera_soltar_s = SOLTAR_ESPERA_S
+        self._dormir: Callable[[float], None] = time.sleep
         # el apretón de manos del modo un clic (y --teclas): las pruebas inyectan quién escribe y quién mira
         # (escritor, sondeo), los tiempos, el reloj y dormir (ver un_clic.UnClic)
         self.saludos: U.UnClic | None = None
@@ -159,6 +178,8 @@ class Servidor(ThreadingHTTPServer):
         if self.saludos is not None:
             self.saludos.no_escuchar()
         o = p.olvidar()   # antes de soltar: con un nextbrick.lsp viejo, soltar deja «fin-escucha» en pendiente.lsp
+        with self._cerrojo_abrir:  # el mismo enlace, justo después de reiniciar, se atiende de nuevo (no «repetido»)
+            self._ultimo_abrir = None
         estaba = p.soltar("«Reiniciar la demo» en la app")["escuchaba"]
         n = o["pedidos_descartados"]
         partes = [("Descarté 1 pedido que esperaba." if n == 1 else f"Descarté {n} pedidos que esperaban.") if n
@@ -247,7 +268,19 @@ class Servidor(ThreadingHTTPServer):
             "version_lsp": li["version_archivo"],  # el nextbrick.lsp de este puente (el cargado: version_lisp)
             "desactualizado": desactualizado,
             "un_clic": None if s is None else {"pendiente_id": s.id, **s.vista()},
+            "proyectos": self.proyectos(),
         }
+
+    def proyectos(self) -> list[dict[str, str]]:
+        """Los proyectos que el enlace sabe abrir: [{id, nombre}] (uno que no se puede leer no se ofrece)."""
+        raiz = getattr(self.puente.datos, "raiz", None)
+        out = []
+        for pid in listar_proyectos(raiz):
+            try:
+                out.append({"id": pid, "nombre": cargar_proyecto(pid, raiz).nombre})
+            except Exception:  # noqa: BLE001 - un proyecto roto no tumba el estado
+                continue
+        return out
 
     def _instruccion(self, accion: str, estado: str, id_: str, escuchar: bool) -> tuple[str, dict[str, Any]]:
         """Qué hacer (o qué hizo el puente) según el estado de AutoCAD y el modo. En modo un clic / teclas, empieza
@@ -334,6 +367,8 @@ class Servidor(ThreadingHTTPServer):
         """El enlace «Abrir en AutoCAD» (ver abrir.py): según AutoCAD, deja el pedido (escuchando, cargado) o abre
         la lámina en un DXF (cerrado, o abierto sin NextBrick). En modo un clic, además carga NextBrick y deja
         AutoCAD escuchando. El mismo enlace dos veces en 3 s (o mientras su apretón de manos sigue) cuenta una vez."""
+        if "proyecto" in cuerpo:
+            return self.abrir_proyecto(cuerpo, nota)
         p = self.puente
         cuerpo = dict(cuerpo)
         escuchar = self._escuchar(cuerpo)
@@ -397,6 +432,134 @@ class Servidor(ThreadingHTTPServer):
             self._ultimo_abrir = (clave, time.time(), r)
             return r
 
+    # ---- un proyecto
+
+    def validar_proyecto(self, cuerpo: dict[str, Any]) -> tuple[str, str]:
+        """{proyecto, vista?} → (id, vista). Solo ids de listar_proyectos(); vista 2d (por omisión) o 3d. Un proyecto
+        no se mezcla con vit, lote, regimen ni posicion, y nunca deja AutoCAD escuchando."""
+        cuerpo = dict(cuerpo)
+        if CON_PROYECTO & set(cuerpo):
+            raise ErrorHttp(400, "Un proyecto se abre solo: no se mezcla con vit, lote, regimen ni posicion (pide "
+                                 "uno u otro).")
+        if cuerpo.pop("escuchar", None) not in (None, False):
+            raise ErrorHttp(400, "Un proyecto nunca deja AutoCAD escuchando: escuchar solo puede ser false.")
+        extra = set(cuerpo) - {"proyecto", "vista"}
+        if extra:
+            raise ErrorHttp(400, f"Campos desconocidos: {', '.join(sorted(extra))}.")
+        ids = listar_proyectos(getattr(self.puente.datos, "raiz", None))
+        pid = cuerpo.get("proyecto")
+        if not isinstance(pid, str) or pid not in ids:
+            raise ErrorHttp(400, "Proyecto desconocido: usa " + (" o ".join(ids) if ids else "un proyecto de la lista")
+                            + ".")
+        vista = cuerpo.get("vista")
+        vista = "2d" if vista in (None, "") else vista
+        if vista not in AB.VISTAS:
+            raise ErrorHttp(400, "Vista desconocida: usa 2d (la planta) o 3d.")
+        return pid, vista
+
+    def _esperar_soltar(self) -> bool:
+        """Tras soltar AutoCAD: espera (a lo más `espera_soltar_s`) que NBESCUCHA termine (borra escucha.txt al
+        salir)."""
+        t0 = time.monotonic()
+        while self.puente.escuchando():
+            if time.monotonic() - t0 >= self.espera_soltar_s:
+                return False
+            self._dormir(0.1)
+        return True
+
+    def abrir_proyecto(self, cuerpo: dict[str, Any], nota: str | None = None) -> dict[str, Any]:
+        """Un proyecto: su DXF (planta y edificio en 3D, abre en `vista`) en abrir/, y `open -a` SIEMPRE, esté AutoCAD
+        como esté: es un dibujo hecho, AutoLISP no lo dibuja. Antes se descarta la lámina que esperaba (nextbrick.lsp
+        no la dibuja en el proyecto) y, si AutoCAD escuchaba, se suelta (como /autocad/soltar). En modo un clic o
+        dibuja y suelta, el puente carga NextBrick en ese dibujo y termina sin dejarlo escuchando (un_clic.py,
+        solo_cargar). El mismo proyecto dos veces en 3 s (o mientras su apretón de manos sigue) cuenta una vez."""
+        p = self.puente
+        pid, vista = self.validar_proyecto(cuerpo)
+        clave = ("proyecto", pid, vista)
+        with self._cerrojo_abrir:
+            u = self._ultimo_abrir
+            if u is not None and u[0] == clave:
+                s_ = self.saludos.de(u[2]["pendiente_id"]) if self.saludos else None
+                if time.time() - u[1] < AB.REPETIDO_S or (s_ is not None and s_.fin is None):
+                    return {**u[2], "repetido": True}
+            proyecto = cargar_proyecto(pid, getattr(p.datos, "raiz", None))
+            estado = self.estado_autocad()
+            id_ = P.nuevo_id()
+            try:
+                ruta = AB.escribir_dxf_proyecto(p.carpeta, proyecto, vista, id_)
+            except Exception as e:  # noqa: BLE001 - se dice claro, y AutoCAD no se toca
+                raise ErrorHttp(500, f"No pude armar el DXF del proyecto ({type(e).__name__}: {e}).") from e
+            # lo que esperaba en pendiente.lsp (una lámina) ya no se dibuja: tampoco en el proyecto, al cargar
+            descartados = p.descartar_pedidos("Se abrió un proyecto en AutoCAD antes de que AutoCAD lo tomara.")
+            for nombre in ("pendiente.lsp", "abrir.txt"):
+                try:
+                    p.ruta(nombre).unlink()
+                except OSError:
+                    pass
+            # AutoCAD escuchando: se suelta antes de abrir (como /autocad/soltar), así el dibujo nuevo no queda trabado
+            if self.saludos is not None:
+                self.saludos.no_escuchar()
+            soltado = None
+            if estado == "escuchando":
+                p.soltar("se abre un proyecto")
+                soltado = self._esperar_soltar()
+            err = self.abridor(ruta)
+            archivo, nombre = str(ruta), proyecto.nombre
+            accion = "abierto" if err is None else "error_al_abrir"
+            un_clic = err is None and self.saludos is not None
+            error = None if err is None else f"{err} El archivo del proyecto quedó en {ruta}"
+            with p.cerrojo:  # en curso mientras el puente carga NextBrick: «Reiniciar» no lo descarta
+                p.nuevo_pedido_app(id_, "proyecto", {"proyecto": pid, "vista": vista})
+                p.pedidos_app[id_].update(
+                    estado="error" if err else "pendiente" if un_clic else "abierto", en_curso=un_clic, error=error,
+                    resultado={"proyecto": pid, "proyecto_nombre": nombre, "vista": vista, "archivo": archivo})
+            instruccion = (f"Abriendo «{nombre}» en AutoCAD, {U.VISTA_TXT[vista]}" if err is None else error)
+            r: dict[str, Any] = {"ok": True, "pendiente_id": id_, "modo": self.modo_nombre(),
+                                 "instruccion": instruccion}
+            if un_clic:
+                assert self.saludos is not None
+                sal = self.saludos.iniciar(id_, estado=estado, escuchar=False, archivo=ruta, solo_cargar=True,
+                                           vista=vista)
+                r.update(paso=sal.paso, paso_txt=sal.paso_txt, pasos=sal.pasos(), un_clic=True)
+                r["instruccion"] = (f"{instruccion}. {sal.paso_txt}" if sal.paso == "error" else
+                                    f"Enviado a AutoCAD ({self.modo_txt()}): " + instruccion[0].lower()
+                                    + instruccion[1:] + "; el puente carga NextBrick en ese dibujo y AutoCAD queda "
+                                    "libre.")
+            r.update(estado_autocad=estado, accion=accion, archivo=archivo, proyecto=pid, proyecto_nombre=nombre,
+                     vista=vista, que_hacer=AB.que_hacer_proyecto(self.modo_nombre(), accion, vista))
+            if nota:
+                r["nota"] = nota
+            p.anotar(f"{'enlace':<15} proyecto {pid} ({vista}) → {ruta.name} · {r['instruccion']}"
+                     + (f" · descarté {descartados} pedido(s) que esperaban" if descartados else "")
+                     + ("" if soltado is None else " · AutoCAD soltado" if soltado else
+                        " · AutoCAD seguía escuchando al abrir"))
+            self._ultimo_abrir = (clave, time.time(), r)
+            return r
+
+    def _pendiente_proyecto(self, id_: str, r: dict[str, Any], s: "U.Saludo | None") -> dict[str, Any]:
+        """/autocad/pendiente/{id} de un proyecto: estado «pendiente» (el puente sigue: abriendo, cargando),
+        «abierto» (listo: abierto y, en modo un clic, con NextBrick cargado) o «error» (con el texto). Nunca queda
+        escuchando."""
+        estado = r["estado"]
+        if s is not None and s.solo_cargar:
+            estado = {"listo": "abierto", "error": "error"}.get(s.paso, "pendiente")
+            paso, txt, pasos = s.paso, s.paso_txt, s.pasos()
+            fallido, error = (s.paso_fallido, s.error) if s.paso == "error" else (None, None)
+        elif estado == "error":
+            error = r.get("error")
+            paso, txt, fallido = "error", f"No se pudo abrir el proyecto: {error}", "abriendo"
+            pasos = [{"id": "abriendo", "estado": "error"}]
+        else:  # modo manual (o un apretón de manos que ya se olvidó)
+            vista = (r.get("pedido") or {}).get("vista") or "2d"
+            fin = estado == "abierto"
+            paso = "listo" if fin else "abriendo"
+            txt = AB.listo_manual(vista) if fin else U.PROYECTO_TXT["abriendo"]
+            fallido, error = None, None
+            pasos = [{"id": "abriendo", "estado": "hecho" if fin else "en_curso"}]
+        return {"ok": True, "id": id_, "accion": "proyecto", "estado": estado, "resultado": r.get("resultado"),
+                "error": error, "paso": paso, "paso_txt": txt, "paso_fallido": fallido, "pasos": pasos,
+                "modo": self.modo_nombre(), "escuchando": False}
+
     def pendiente(self, id_: str) -> dict[str, Any]:
         """El pedido, con `paso` y `paso_txt`: en qué va (abriendo, cargando, dibujando, escuchando, dibujado, error,
         o esperando a que alguien escriba NBRUN), en castellano."""
@@ -407,6 +570,8 @@ class Servidor(ThreadingHTTPServer):
         if r is None:
             raise ErrorHttp(404, "No conozco ese pedido (¿se reinició el puente?).")
         s = self.saludos.de(id_) if self.saludos else None
+        if r.get("accion") == "proyecto":
+            return self._pendiente_proyecto(id_, r, s)
         estado = r["estado"]
         if estado == "dibujado":
             if s is not None and s.paso == "dibujado":
@@ -499,8 +664,9 @@ class Manejador(BaseHTTPRequestHandler):
             return
         host = self.headers.get("Host", "127.0.0.1")
         enlace = f"http://{host}/autocad/abrir?" + "&".join(
-            f"{k}={AB.quote(str(r[k]))}" for k in ("vit", "lote", "regimen"))
-        if cuerpo.get("posicion"):
+            f"{k}={AB.quote(str(r[k]))}" for k in (("proyecto", "vista") if r.get("proyecto") else
+                                                    ("vit", "lote", "regimen")))
+        if cuerpo.get("posicion") and not r.get("proyecto"):
             q = cuerpo["posicion"]
             enlace += f"&posicion={q['x']:g},{q['y']:g},{q['rotacion_grados']:g}"
         self._html(200, AB.pagina(r, AB.volver_seguro(otros.get("volver"), _volver_permitido), enlace))

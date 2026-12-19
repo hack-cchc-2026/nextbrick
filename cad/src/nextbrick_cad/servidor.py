@@ -220,11 +220,23 @@ def dibujar_3d(proyecto_id: str, carpeta: str | None = None) -> dict[str, Any]:
     return {"ruta": str(ruta), "bytes": len(html.encode("utf-8"))}
 
 
-@mcp.tool(description="Exporta el proyecto a un DXF para AutoCAD (R2010, metros) con las dos vistas en el mismo dibujo: la planta en sus capas de origen (A-*, E-*, S-*, EL-*) y el edificio en 3D, una capa por material (NB3D-HORMIGON-MUROS, NB3D-TABIQUE, NB3D-VENTANA, NB3D-AGUA-FRIA…), cada una con su color y, en la descripción, la cantidad cubicada. vista: «3d» (por omisión) o «2d», la vista con que abre. Dentro de AutoCAD se cambia con los comandos NB2DMODE y NB3DMODE (nextbrick.lsp). Devuelve la ruta.")
+@mcp.tool(description="Exporta el proyecto a un DXF para AutoCAD (R2010, metros) con las dos vistas en el mismo dibujo: la planta en sus capas de origen (A-*, E-*, S-*, EL-*) y el edificio en 3D, una capa por material (NB3D-HORMIGON-MUROS, NB3D-TABIQUE, NB3D-VENTANA, NB3D-AGUA-FRIA…), cada una con su color y, en la descripción, la cantidad cubicada. vista: «3d» (por omisión) o «2d», la vista con que abre. El dibujo trae además la hoja de detalles de Cady (capas NBDET-*) y las mejores mejoras de material (capas NBOPT-*). Dentro de AutoCAD (nextbrick.lsp): NB2DMODE y NB3DMODE cambian de vista, NBAESTHETIC pone la versión visual y NBOPTIMAL muestra las mejoras óptimas. Devuelve la ruta.")
 def exportar_dxf_3d(proyecto_id: str, vista: str = "3d", carpeta: str | None = None) -> dict[str, Any]:
     dxf = S.dxf_3d(proyecto_id, vista=vista)
     ruta = S.guardar(dxf, _carpeta(carpeta), f"{proyecto_id}-3d.dxf")
-    return {"ruta": str(ruta), "bytes": len(dxf), "vista": vista, "comandos_autocad": ["NB2DMODE", "NB3DMODE", "NBRAYOSX"]}
+    return {"ruta": str(ruta), "bytes": len(dxf), "vista": vista, "comandos_autocad": ["NB2DMODE", "NB3DMODE", "NBAESTHETIC", "NBOPTIMAL", "NBHOJA", "NBREDES", "NBRAYOSX"]}
+
+
+@mcp.tool(description="Cady: los detalles constructivos de un proyecto y sus alternativas. Para cada detalle (muro perimetral y canto de losa, mezcla del hormigón, ventanas, cubierta) devuelve lo que el proyecto trae hoy («actual», con su partida del presupuesto) y las alternativas más económicas o más ecológicas, cada una con: qué cambia, la transmitancia U calculada capa por capa (NCh853), cuánto mejora, qué gana, qué cuesta, qué arrastra (especialidades, partidas, obra) y sus fuentes. «optimas» dice cuál es la mejor de cada detalle según el enfoque (ecologica o economica). Regla: una alternativa sin fuente pública verificada no se muestra (va en «descartadas»). Cady propone; quien firma el proyecto decide. Los dos proyectos son FICTICIOS: dilo siempre.")
+def detalles_del_proyecto(proyecto_id: str) -> dict[str, Any]:
+    return S.detalles(proyecto_id)
+
+
+@mcp.tool(description="Escribe la página de Cady con los detalles del proyecto (un HTML que abre directo en el navegador): cada detalle con su corte dibujado, sus alternativas, la óptima más ecológica o más económica y las fuentes. Devuelve la ruta.")
+def dibujar_detalles(proyecto_id: str, carpeta: str | None = None) -> dict[str, Any]:
+    html = S.pagina_detalles(proyecto_id)
+    ruta = S.guardar(html, _carpeta(carpeta), f"{proyecto_id}-detalles.html")
+    return {"ruta": str(ruta), "bytes": len(html.encode("utf-8"))}
 
 
 def main() -> None:

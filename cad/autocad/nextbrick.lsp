@@ -24,8 +24,8 @@
 ;;;  La versión sube cada vez que cambian los comandos: el puente compara la cargada con la del archivo.
 ;;; ===========================================================================
 
-(setq nb:*version* "1.5")
-(setq nb:*incluye* "NBMUEVE, NBESCUCHA con Soltar AutoCAD, los modos un clic y dibuja y suelta, y NB2DMODE / NB3DMODE")
+(setq nb:*version* "1.6")
+(setq nb:*incluye* "NBMUEVE, NBESCUCHA con Soltar AutoCAD, los modos un clic y dibuja y suelta, NB2DMODE / NB3DMODE, NBAESTHETIC y NBOPTIMAL")
 (if (not nb:*espera-s*) (setq nb:*espera-s* 15))          ; espera máxima al puente (s)
 (if (not nb:*espera-sin-puente-s*) (setq nb:*espera-sin-puente-s* 4)) ; si el puente no da señales
 (if (not nb:*escucha-ms*) (setq nb:*escucha-ms* 200))      ; NBESCUCHA: cada cuánto mira si hay pedido
@@ -1353,30 +1353,69 @@
                       (getvar (if tres "USERR4" "USERR5"))))
     (nb:intenta (list "_.ZOOM" "_E"))))
 
-(defun nb:modo-vista (tres / eco hay3 hay2)
+;; Capas de un proyecto (dxf3d.py y dxf_detalles.py): NB3D-* el edificio, NBCTX-* el barrio, A-* la planta de
+;; arquitectura, E-*/S-*/EL-* las redes, NBDET-* la hoja de detalles de Cady, NBOPT-ECO-*/NBOPT-UF-* las mejores
+;; mejoras (-2D, -3D y -TXT) y NB2D-RELLENO los muros rellenos de la versión visual.
+(setq nb:*capas-2d* "A-*,NBDET-*")        ; lo que se ve en 2D: arquitectura y la hoja de detalles
+(setq nb:*capas-redes* "E-*,S-*,EL-*")    ; las redes, con NBREDES
+
+(defun nb:capas (modo patron)   ; "_ON" o "_OFF" sobre las capas que calzan; si no hay ninguna, no hace nada
+  (if (nb:hay-capas-p (strcase patron)) (nb:intenta (list "_.-LAYER" modo patron ""))))
+
+(defun nb:en-3d-p (/ d)         ; la vista actual no mira desde arriba
+  (setq d (getvar "VIEWDIR"))
+  (or (> (abs (car d)) 1e-6) (> (abs (cadr d)) 1e-6)))
+
+(defun nb:vista-guardada (nombre)   ; las vistas que trae el DXF: NB-2D, NB-PLANTA, NB-DETALLES, NB-D1...
+  (if (tblsearch "VIEW" nombre) (progn (nb:intenta (list "_.-VIEW" "_R" nombre)) T)))
+
+(defun nb:capas-optimas (tres / s)  ; las mejoras elegidas con NBOPTIMAL, en la vista en que se está
+  (nb:capas "_OFF" "NBOPT-*")
+  (if nb:*optima*
+    (progn
+      (setq s (strcat "NBOPT-" nb:*optima* "-"))
+      (nb:capas "_ON" (if tres (strcat s "3D") (strcat s "2D," s "TXT"))))))
+
+;; La versión visual (NBAESTHETIC) o la sobria. En 3D: sombreado con el color de cada material y luces propias, o
+;; líneas ocultas (el volumen, sin color). En 2D: los muros rellenos y los grosores de línea a la vista, o la
+;; planta a línea. AcCoreConsole (AutoCAD sin ventana, el de las pruebas) no tiene gráficos y se cae con VSCURRENT:
+;; allí se pone nb:*sin-sombra* en T.
+(defun nb:estetica-aplica (tres)
+  (if tres
+    (if (not nb:*sin-sombra*)
+      (progn
+        (nb:intenta (list "_.VSCURRENT" (if nb:*estetica* "_E" "_H")))   ; sombreado con aristas / líneas ocultas
+        (if nb:*estetica* (progn (nb:luces) (setq nb:*rayos* nil) (nb:aristas-ocultas nil)))
+        (nb:encuadra T)))   ; cambiar de estilo visual o crear las luces mueve el encuadre
+    (progn
+      (if (not nb:*sin-sombra*) (nb:intenta (list "_.VSCURRENT" "_2")))
+      (nb:capas (if nb:*estetica* "_ON" "_OFF") "NB2D-RELLENO")
+      (nb:pone "LWDISPLAY" (if nb:*estetica* 1 0)))))
+
+(defun nb:modo-vista (tres / eco hay3)
   (vl-catch-all-apply 'nb:latido nil)
-  (setq eco (getvar "CMDECHO") hay3 (nb:hay-capas-p "NB3D-*") hay2 (nb:hay-capas-p nb:*capas-planta*))
+  (setq eco (getvar "CMDECHO") hay3 (nb:hay-capas-p "NB3D-*"))
   (setvar "CMDECHO" 0)
   (if (= (getvar "TILEMODE") 0) (setvar "TILEMODE" 1))
   (if hay3
     (progn
       (setvar "CLAYER" "0")   ; apagar la capa actual haría una pregunta en medio del comando
-      (nb:intenta (list "_.-LAYER" (if tres "_ON" "_OFF") "NB3D-*" ""))
-      (if hay2 (nb:intenta (list "_.-LAYER" (if tres "_OFF" "_ON") nb:*capas-planta* "")))))
+      (nb:capas (if tres "_ON" "_OFF") "NB3D-*,NBCTX-*")
+      (nb:capas "_OFF" nb:*capas-planta*)
+      (nb:capas "_OFF" "NBDET-*,NB2D-RELLENO")
+      (if (not tres)
+        (progn (nb:capas "_ON" nb:*capas-2d*) (if nb:*redes* (nb:capas "_ON" nb:*capas-redes*))))
+      (nb:capas-optimas tres)))
   (nb:intenta (list "_.-VIEW" (if tres "_SWISO" "_TOP")))
-  (nb:encuadra tres)
-  ;; El estilo visual va al final: si falla, las capas y la vista ya quedaron. AcCoreConsole (AutoCAD sin
-  ;; ventana, el de las pruebas) no tiene gráficos y se cae con VSCURRENT: allí se pone nb:*sin-sombra* en T.
-  (if (not nb:*sin-sombra*)
-    (progn
-      (nb:intenta (list "_.VSCURRENT" (if tres "_E" "_2")))   ; sombreado con aristas / estructura alámbrica 2D
-      (if tres (progn (nb:luces) (setq nb:*rayos* nil) (nb:aristas-ocultas nil)))
-      (nb:encuadra tres)))   ; otra vez: cambiar de estilo visual o crear las luces mueve el encuadre
+  (if tres (nb:encuadra T) (if (not (nb:vista-guardada "NB-2D")) (nb:encuadra nil)))
+  ;; El estilo visual va al final: si falla, las capas y la vista ya quedaron.
+  (nb:estetica-aplica tres)
+  (if (not tres) (if (not (nb:vista-guardada "NB-2D")) (nb:encuadra nil)))
   (setvar "CMDECHO" eco)
   (princ (strcat "\nNextBrick: "
-                 (cond ((and tres hay3) "vista 3D: una capa por material (NB3D-...). Orbite con Mayus + rueda del mouse. NBRAYOSX deja ver las instalaciones; NB2DMODE vuelve a la planta.")
-                       (tres "vista 3D. Este dibujo no trae el edificio levantado (capas NB3D-...): abra el DXF 3D de un proyecto.")
-                       (hay3 "vista 2D: la planta con sus capas. NB3DMODE vuelve al edificio en 3D.")
+                 (cond ((and tres hay3) "vista 3D: una capa por material (NB3D-...). Orbite con Mayus + rueda del mouse. NBAESTHETIC pone la versión visual, NBOPTIMAL muestra las mejores mejoras de material, NBRAYOSX deja ver las instalaciones y NB2DMODE vuelve a la planta.")
+                       (tres "vista 3D. Este dibujo no trae el edificio levantado (capas NB3D-...): abra el proyecto desde la app.")
+                       (hay3 "vista 2D: la planta con sus capas. A la derecha, la hoja de detalles de Cady (NBHOJA la encuadra). NB3DMODE pasa al edificio en 3D, NBAESTHETIC pone la versión visual y NBOPTIMAL muestra las mejores mejoras de material.")
                        (T "vista 2D, en planta."))))
   (princ))
 
@@ -1392,6 +1431,95 @@
   (princ))
 (defun c:NB3D () (c:NB3DMODE))          ; los mismos comandos, más cortos
 (defun c:NB2D () (c:NB2DMODE))
+
+;;; ---------------------------------------------------------------------------
+;;;  NBAESTHETIC, NBOPTIMAL, NBREDES, NBHOJA: la versión visual y las mejoras de Cady
+;;; ---------------------------------------------------------------------------
+(defun nb:estetica (/ eco tres)
+  (vl-catch-all-apply 'nb:latido nil)
+  (setq eco (getvar "CMDECHO") tres (nb:en-3d-p))
+  (setvar "CMDECHO" 0)
+  (setvar "CLAYER" "0")
+  (setq nb:*estetica* (not nb:*estetica*))
+  (nb:estetica-aplica tres)
+  (setvar "CMDECHO" eco)
+  (princ (strcat "\nNextBrick: "
+                 (cond ((and nb:*estetica* tres) "versión visual: cada material con su color, con luz y sombra. NBAESTHETIC otra vez vuelve a las líneas.")
+                       (nb:*estetica* "versión visual: muros rellenos y grosores de línea. NBAESTHETIC otra vez vuelve a la planta a línea.")
+                       (tres "versión sobria: el volumen a línea, sin color.")
+                       (T "versión sobria: la planta a línea."))))
+  (princ))
+(defun c:NBAESTHETIC () (nb:estetica))
+(defun c:NBAESTHETHIC () (nb:estetica))   ; como se suele escribir de apuro
+(defun c:NBESTETICA () (nb:estetica))
+
+;; La lista de mejoras viene escrita en el dibujo (textos de la capa NBOPT-...-TXT): se repite en la línea de
+;; comandos, de arriba hacia abajo.
+(defun nb:lista-optima (capa / ss i ed lst)
+  (if (setq ss (ssget "_X" (list '(0 . "TEXT") (cons 8 capa))))
+    (progn
+      (setq i 0)
+      (while (< i (sslength ss))
+        (setq ed (entget (ssname ss i)))
+        (setq lst (cons (cons (caddr (assoc 10 ed)) (cdr (assoc 1 ed))) lst) i (1+ i)))
+      (foreach par (vl-sort lst '(lambda (a b) (> (car a) (car b))))
+        (princ (strcat "\n  " (cdr par)))))))
+
+(defun nb:optimal (/ eco sig op tres)
+  (vl-catch-all-apply 'nb:latido nil)
+  (if (not (nb:hay-capas-p "NBOPT-*"))
+    (princ "\nNextBrick: este dibujo no trae las mejoras de Cady (capas NBOPT-...): abra el proyecto desde la app.")
+    (progn
+      (setq sig (cond ((null nb:*optima*) "Ecologica") ((= nb:*optima* "ECO") "ecoNomica") (T "Apagar")))
+      (initget "Ecologica ecoNomica Apagar")
+      (setq op (getkword (strcat "\nMejoras óptimas de material [Ecologica/ecoNomica/Apagar] <" sig ">: ")))
+      (if (null op) (setq op sig))
+      (setq nb:*optima* (cond ((= op "Ecologica") "ECO") ((= op "ecoNomica") "UF") (T nil)))
+      (setq eco (getvar "CMDECHO") tres (nb:en-3d-p))
+      (setvar "CMDECHO" 0)
+      (setvar "CLAYER" "0")
+      (nb:capas-optimas tres)
+      (setvar "CMDECHO" eco)
+      (if nb:*optima*
+        (progn
+          (princ (strcat "\nNextBrick: las mejores mejoras, "
+                         (if (= nb:*optima* "ECO") "más ecológicas (verde)" "más económicas (azul)")
+                         (if tres ", sobre el edificio." ", sobre la planta y marcadas en la hoja de detalles.")))
+          (nb:lista-optima (strcat "NBOPT-" nb:*optima* "-TXT"))
+          (princ "\n  NBOPTIMAL otra vez pasa a la siguiente (ecológica, económica, apagar)."))
+        (princ "\nNextBrick: mejoras apagadas: el proyecto como llegó."))))
+  (princ))
+(defun c:NBOPTIMAL () (nb:optimal))
+(defun c:NBOPTIMO () (nb:optimal))
+
+(defun c:NBREDES (/ eco)   ; en la planta, prende o apaga las redes (estructura, sanitario, eléctrico)
+  (vl-catch-all-apply 'nb:latido nil)
+  (setq nb:*redes* (not nb:*redes*) eco (getvar "CMDECHO"))
+  (setvar "CMDECHO" 0)
+  (setvar "CLAYER" "0")
+  (if (not (nb:en-3d-p)) (nb:capas (if nb:*redes* "_ON" "_OFF") nb:*capas-redes*))
+  (setvar "CMDECHO" eco)
+  (princ (strcat "\nNextBrick: " (if nb:*redes* "redes a la vista en la planta (estructura, sanitario y eléctrico)."
+                                                "redes apagadas: queda la arquitectura.")))
+  (princ))
+
+(defun nb:ir-a (vista que / eco)
+  (vl-catch-all-apply 'nb:latido nil)
+  (setq eco (getvar "CMDECHO"))
+  (setvar "CMDECHO" 0)
+  (if (nb:en-3d-p)
+    (princ "\nNextBrick: eso se ve en la planta. Escriba NB2DMODE primero.")
+    (if (nb:vista-guardada vista)
+      (princ (strcat "\nNextBrick: " que "."))
+      (princ "\nNextBrick: este dibujo no trae la hoja de detalles de Cady: abra el proyecto desde la app.")))
+  (setvar "CMDECHO" eco)
+  (princ))
+(defun c:NBHOJA () (nb:ir-a "NB-DETALLES" "la hoja de detalles completa"))
+(defun c:NBPLANTA () (nb:ir-a "NB-PLANTA" "la planta"))
+(defun c:NBD1 () (nb:ir-a "NB-D1" "detalle D1"))
+(defun c:NBD2 () (nb:ir-a "NB-D2" "detalle D2"))
+(defun c:NBD3 () (nb:ir-a "NB-D3" "detalle D3"))
+(defun c:NBD4 () (nb:ir-a "NB-D4" "detalle D4"))
 
 (defun c:NBAYUDA ()
   (vl-catch-all-apply 'nb:latido nil)
@@ -1413,8 +1541,13 @@
       "  NBESCUCHA   AutoCAD dibuja solo lo que se pide en la app web, hasta Esc (con el puente en modo"
       "              un clic, el puente lo escribe por usted)"
       "  NBDEMO      demo guiada: Enter avanza escena por escena; NBDEMO 4 parte en la 4"
-      "  NB3DMODE    el edificio en 3D, una capa por material (en el DXF 3D de un proyecto)"
-      "  NB2DMODE    de vuelta a la planta en 2D"
+      "Proyecto abierto desde la app (planta, edificio en 3D y la hoja de detalles de Cady):"
+      "  NB3DMODE    el edificio en 3D, una capa por material"
+      "  NB2DMODE    de vuelta a la planta en 2D, con la hoja de detalles a la derecha"
+      "  NBAESTHETIC la versión visual: en 3D, color, luz y sombra; en 2D, muros rellenos (otra vez, la apaga)"
+      "  NBOPTIMAL   las mejores mejoras de material: ecológica (verde), económica (azul) o apagar"
+      "  NBHOJA      encuadra la hoja de detalles; NBD1 a NBD4, un detalle; NBPLANTA, la planta"
+      "  NBREDES     en la planta, prende o apaga las redes (estructura, sanitario, eléctrico)"
       "  NBRAYOSX    en 3D, deja ver las instalaciones a través de los muros (y otra vez, lo apaga)"
       "  NBAYUDA     esta ayuda"
       "Rojo (capa NB-FALLA) = lo que no cumple; el cuadro de rótulos dice el veredicto y qué mirar."
