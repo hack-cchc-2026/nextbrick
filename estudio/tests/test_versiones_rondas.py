@@ -21,7 +21,8 @@ LIC = f"{BASE}/licitaciones/{LICITACION}"
 EJEMPLO = Path(__file__).resolve().parents[1] / "ejemplos" / "cotizacion-ejemplo.csv"
 OFERENTE = "Montajes Quebrada Verde"
 CLAVES_SUBIDA = {"oferente", "partidas_leidas", "reemplazada", "avisos_lectura",
-                 "hallazgos_nuevos", "corrida_agente", "version", "version_anterior", "ronda"}
+                 "hallazgos_nuevos", "corrida_agente", "version", "version_anterior", "ronda",
+                 "rut_valido", "aviso_rut"}
 MANANA = (date.today() + timedelta(days=2)).isoformat()
 
 

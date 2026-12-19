@@ -262,3 +262,19 @@ def test_respaldo_trae_la_correccion_de_moneda_e_iva(cliente: TestClient) -> Non
     voltamar = next(c for c in cliente.get(f"{BASE}/licitaciones/{lic}").json()["cotizaciones"]
                     if c["oferente_corto"] == "Voltamar")
     assert (voltamar["iva_original"], voltamar["normalizacion_manual"]) == ("incluido", True)
+
+
+def test_reemplazar_respeta_el_tope_de_licitaciones_creadas(
+        cliente: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    from nextbrick_estudio import licitaciones_creadas
+    lic = _creada_con_estado(cliente)
+    respaldo = cliente.get(f"{BASE}/licitaciones/{lic}/respaldo").json()
+    monkeypatch.setattr(licitaciones_creadas, "MAX_LICITACIONES", 1)
+    # pisar la que ya existe no suma ninguna: entra aunque se esté en el tope
+    r = cliente.post(f"{BASE}/licitaciones/respaldo?reemplazar=1", json=respaldo)
+    assert r.status_code == 201, r.text
+    # con el id libre, reemplazar crea una más: igual que crear, 409 en el tope
+    otro = {**respaldo, "licitacion": {**respaldo["licitacion"], "id": "otra-licitacion-libre"}}
+    r = cliente.post(f"{BASE}/licitaciones/respaldo?reemplazar=1", json=otro)
+    assert r.status_code == 409 and "licitaciones creadas" in r.json()["detail"]
+    assert cliente.get(f"{BASE}/licitaciones/otra-licitacion-libre").status_code == 404

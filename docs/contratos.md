@@ -1015,7 +1015,7 @@ curl -s -X POST "$API/api/estudio/ingesta/correo" \
 
 `GET /api/estudio/ingesta/bandeja`
 
-Correos recibidos con su estado (procesado, sin_licitacion, sin_adjunto, error o descartado) y motivo. Es pública, así que el `remitente` va enmascarado (`v***@dominio.cl`), el `asunto` recortado a 80 caracteres y cada adjunto trae solo `{nombre, tipo, estado}`; nunca el cuerpo ni el contenido. Para asignar se usa el `id` del correo.
+Correos recibidos con su estado (procesado, sin_licitacion, sin_adjunto, error o descartado) y motivo. Es pública, así que el `remitente` va enmascarado (`v***@dominio.cl`), el `asunto` recortado a 80 caracteres y cada adjunto trae solo `{nombre, tipo, estado}`; nunca el cuerpo ni el contenido. Los procesados traen `resumen` `{adjuntos_cargados, partidas, hallazgos_nuevos}` (solo conteos; null en los demás). Para asignar se usa el `id` del correo.
 
 - **Entrada:** nada
 - **Salida (200):** lista de objetos con `adjuntos`, `asunto`, `corrida_agente_id`, `estado`, `fecha`, `id`, `id_mensaje`, `licitacion_id`, `motivo`, `oferente`, `procesado_en`, `recibido_en`…
@@ -2955,11 +2955,11 @@ curl -s "$API/api/estudio/sinonimos"
 
 `POST /api/estudio/sinonimos`
 
-Cuerpo `{texto, codigo, autor?}`: desde ahora esa descripción se lleva a ese código. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+Cuerpo `{texto, codigo, autor?}`: desde ahora esa descripción se lleva a ese código. Si ese texto ya llevaba a otro código, lo reemplaza y lo dice en `reemplazo` (`{antes}`; null si era nuevo). Máx. 10 por minuto por IP. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
 
 - **Entrada:** cuerpo JSON: `texto`, `codigo`, `autor`?
 - **Salida (201):** objeto con `autor`, `codigo`, `creado_en`, `id`, `licitacion_origen`, `origen`, `partida_nombre`, `texto_normalizado`, `texto_original`, `usos`
-- **Errores:** `422` El código no está en el catálogo o el texto es inválido. También: cuerpo o parámetros inválidos.
+- **Errores:** `422` El código no está en el catálogo o el texto es inválido. También: cuerpo o parámetros inválidos. · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After).
 
 ```bash
 curl -s -X POST "$API/api/estudio/sinonimos" \

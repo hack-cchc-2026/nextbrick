@@ -2,8 +2,9 @@
 
 Todo es código (sin modelo):
 - Licitación: un código `[NB:<id>]` en el asunto o la dirección `cotizaciones+<id>@...`.
-- Oferente: el remitente comparado con los oferentes que ya cotizaron en la licitación (por
-  nombre o por dominio); si no calza con ninguno, el nombre del remitente (o su dominio).
+- Oferente: el remitente comparado con los que ya cotizaron y los invitados de la licitación
+  (por nombre, correo o dominio); si no calza con ninguno, la razón social escrita en el
+  adjunto (`oferente_adjunto`), el nombre del remitente o, al final, su dominio bien escrito.
 - Cada adjunto xlsx/csv/pdf pasa por `carga_cotizacion.cargar`, el mismo camino que la subida
   desde la web; el agente corre una sola vez por correo, después de cargar los adjuntos, y
   enfocado en el oferente que mandó el correo (`agente_foco`, como la subida web): revisa solo
@@ -33,6 +34,8 @@ from nextbrick_estudio.agente import FabricaMotor
 from nextbrick_estudio.consultas import RedactorLLM
 from nextbrick_estudio.ingesta_bandeja import Bandeja
 from nextbrick_estudio.interprete import Interprete
+from nextbrick_estudio.oferente_adjunto import (dominio_legible, proveedor_del_adjunto,
+                                                sin_forma_legal)
 from nextbrick_estudio.pipeline import clave_oferente
 from nextbrick_estudio.repositorio import ahora_iso
 from nextbrick_estudio.servicio import NoEncontrado, Servicio
@@ -155,18 +158,28 @@ def _por_contacto(direccion: str, raiz: str | None,
     return next((n for n, c in contactos if c and _raiz_dominio(c) == raiz), None)
 
 
+def _mismo_nombre(nombre: str, candidatos: Sequence[str]) -> str | None:
+    """El candidato que se llama igual (sin contar mayúsculas, tildes ni SpA/Ltda.)."""
+    claves = {clave_oferente(nombre), clave_oferente(sin_forma_legal(nombre))} - {""}
+    return next((c for c in candidatos if {clave_oferente(c),
+                                           clave_oferente(sin_forma_legal(c))} & claves), None)
+
+
 def oferente_de(de: str, conocidos: Sequence[str],
-                invitados_: Sequence[tuple[str, str | None]] = ()) -> str:
-    """Nombre del oferente a partir del remitente. '' si no hay cómo saberlo.
+                invitados_: Sequence[tuple[str, str | None]] = (),
+                del_adjunto: str | None = None) -> str:
+    """Nombre del oferente. '' si no hay cómo saberlo. En orden: un conocido o invitado que
+    calce por nombre del remitente, por correo o por dominio; el proveedor escrito en el
+    adjunto (`del_adjunto`); el nombre del remitente; el dominio escrito como nombre.
     `conocidos`: los que ya cotizaron; `invitados_`: (nombre, contacto) de los invitados."""
     nombre, direccion = parseaddr(de)
     nombre = " ".join(nombre.split())
     raiz = _raiz_dominio(direccion)
     claves = {clave_oferente(c) for c in conocidos}
     candidatos = [*conocidos, *(n for n, _ in invitados_ if clave_oferente(n) not in claves)]
-    for conocido in candidatos:
-        if nombre and clave_oferente(nombre) == clave_oferente(conocido):
-            return conocido
+    por_nombre = _mismo_nombre(nombre, candidatos) if nombre else None
+    if por_nombre:
+        return por_nombre
     por_contacto = _por_contacto(direccion, raiz, invitados_)
     if por_contacto:
         return por_contacto
@@ -175,9 +188,25 @@ def oferente_de(de: str, conocidos: Sequence[str],
             compacto = _compacto(conocido)
             if raiz in compacto or (len(compacto) >= 4 and compacto in raiz):
                 return conocido
+    adjunto = " ".join((del_adjunto or "").split())
+    if adjunto:
+        return _mismo_nombre(adjunto, candidatos) or adjunto
     if nombre:
         return nombre
-    return raiz.replace("-", " ").title() if raiz else ""
+    return dominio_legible(raiz) if raiz else ""
+
+
+def proveedor_en_adjuntos(adjuntos: Sequence[Mapping[str, Any]]) -> str | None:
+    """La razón social escrita en el primer adjunto que la traiga (solo una pista)."""
+    for adjunto in adjuntos:
+        try:
+            contenido = subida.validar_contenido(adjunto["nombre"], _decodificar(adjunto))
+        except (subida.SubidaInvalida, subida.ArchivoMuyGrande):
+            continue
+        encontrado = proveedor_del_adjunto(adjunto["nombre"], contenido)
+        if encontrado:
+            return encontrado[:MAX_LARGO_CAMPO]
+    return None
 
 
 # --- procesamiento -------------------------------------------------------------------------
@@ -341,9 +370,10 @@ def recibir(ctx: Contexto, bandeja: Bandeja, correo: CorreoEntrante) -> Json:
             bandeja.guardar(cerrado, adjuntos)
         else:
             conocidos = [c.oferente for c in ctx.servicio.resultado(licitacion_id).cotizaciones]
-            cerrado = _procesar(ctx, bandeja, registro, licitacion_id,
-                                oferente_de(correo.de, conocidos,
-                                            invitados.para_ingesta(ctx.servicio, licitacion_id)),
+            oferente = oferente_de(correo.de, conocidos,
+                                   invitados.para_ingesta(ctx.servicio, licitacion_id),
+                                   proveedor_en_adjuntos(adjuntos))
+            cerrado = _procesar(ctx, bandeja, registro, licitacion_id, oferente,
                                 adjuntos, omitidos)
     _auditar(ctx, cerrado, "ingesta_correo", AUTOR_CORREO)
     return cerrado

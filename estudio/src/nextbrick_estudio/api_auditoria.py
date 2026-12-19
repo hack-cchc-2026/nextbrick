@@ -5,8 +5,9 @@
   GET    /auditoria                     todos los eventos (los de sinónimos no tienen
                                         licitación); los últimos `MAX_EVENTOS_GLOBAL`
   GET    /sinonimos                     {aprendidos: [...], catalogo: [...]}
-  POST   /sinonimos                     {texto, codigo, autor?} -> 201 con el sinónimo
-                                        (422 si el código no está en el catálogo)
+  POST   /sinonimos                     {texto, codigo, autor?} -> 201 con el sinónimo y
+                                        `reemplazo` ({antes} o null); 422 si el código no
+                                        está en el catálogo; 429 sobre el límite por IP
   DELETE /sinonimos/{id}                borra un aprendido (404 si no existe o es de catálogo)
 """
 
@@ -19,11 +20,13 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from nextbrick_estudio import auditoria, sinonimos
+from nextbrick_estudio.limite import LimitePorIP, ip_de
 from nextbrick_estudio.servicio import NoEncontrado, Servicio
 
 MAX_EVENTOS_GLOBAL = 500
 MAX_LARGO_CUERPO = 2000  # barrera contra cuerpos enormes; el recorte fino lo hace cada módulo
 MAX_LARGO_CODIGO = 40
+MAX_SINONIMOS_POR_MINUTO = 10  # el mismo tope que las otras escrituras (catálogo)
 
 
 class CuerpoSinonimo(BaseModel):
@@ -36,8 +39,10 @@ def _404(e: LookupError) -> HTTPException:
     return HTTPException(status_code=404, detail=str(e).strip("'"))
 
 
-def crear_router_auditoria(obtener: Callable[[], Servicio]) -> APIRouter:
+def crear_router_auditoria(obtener: Callable[[], Servicio],
+                           limite: LimitePorIP | None = None) -> APIRouter:
     router = APIRouter(tags=["estudio"])
+    limite_sinonimos = limite or LimitePorIP(maximo=MAX_SINONIMOS_POR_MINUTO)
 
     @router.get("/licitaciones/{licitacion_id}/auditoria")
     def get_auditoria(licitacion_id: str) -> list[dict[str, Any]]:
@@ -58,6 +63,10 @@ def crear_router_auditoria(obtener: Callable[[], Servicio]) -> APIRouter:
 
     @router.post("/sinonimos", status_code=201)
     def post_sinonimo(cuerpo: CuerpoSinonimo, request: Request) -> dict[str, Any]:
+        if not limite_sinonimos.permitir(ip_de(request)):
+            raise HTTPException(status_code=429, headers={"Retry-After": "60"}, detail=(
+                f"Demasiados sinónimos desde tu conexión (máximo {limite_sinonimos.maximo} "
+                "por minuto). Espera un minuto."))
         try:
             return sinonimos.agregar(obtener(), cuerpo.texto, cuerpo.codigo,
                                      auditoria.autor_de(request, cuerpo.autor))

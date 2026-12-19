@@ -7,7 +7,9 @@
   GET  /ingesta/bandeja                    correos recibidos con su estado y motivo. Es pública:
                                            el remitente va enmascarado (`v***@dominio.cl`), el
                                            asunto recortado y de los adjuntos solo nombre, tipo
-                                           y estado (nunca el cuerpo ni el contenido)
+                                           y estado (nunca el cuerpo ni el contenido);
+                                           `resumen` {adjuntos_cargados, partidas,
+                                           hallazgos_nuevos} en los procesados (null si no)
   POST /ingesta/bandeja/{id}/asignar       {licitacion_id, oferente}: la persona rutea un correo
                                            `sin_licitacion` o `error` y se procesa
   POST /ingesta/bandeja/{id}/descartar     {motivo?, autor?}: la persona descarta un correo
@@ -64,10 +66,22 @@ def _recortar(texto: str | None, largo: int) -> str:
     return limpio if len(limpio) <= largo else limpio[:largo - 1].rstrip() + "…"
 
 
+def resumen_carga(correo: Mapping[str, Any]) -> dict[str, int] | None:
+    """Cuánto dejó un correo `procesado`: adjuntos cargados, partidas leídas y hallazgos
+    nuevos (solo conteos: nada del remitente ni del contenido). None si no se procesó."""
+    if correo.get("estado") != "procesado":
+        return None
+    cargados = [a for a in correo.get("adjuntos") or [] if a.get("estado") == "cargado"]
+    return {"adjuntos_cargados": len(cargados),
+            "partidas": sum(int(a.get("partidas_leidas") or 0) for a in cargados),
+            "hallazgos_nuevos": sum(int(a.get("hallazgos_nuevos") or 0) for a in cargados)}
+
+
 def vista_publica(correo: Mapping[str, Any]) -> dict[str, Any]:
     """El correo como lo ve cualquiera (la bandeja no pide secreto): mismas claves, remitente
-    enmascarado, asunto recortado y adjuntos sin contenido."""
-    return {**correo, "remitente": enmascarar_correo(correo.get("remitente")),
+    enmascarado, asunto recortado y adjuntos sin contenido, más `resumen` (conteos)."""
+    return {**correo, "resumen": resumen_carga(correo),
+            "remitente": enmascarar_correo(correo.get("remitente")),
             "asunto": _recortar(correo.get("asunto"), MAX_ASUNTO_PUBLICO),
             "adjuntos": [{c: a.get(c) for c in CAMPOS_ADJUNTO_PUBLICO}
                          for a in correo.get("adjuntos") or []]}
@@ -132,7 +146,8 @@ def crear_router_ingesta(obtener: Callable[[], Servicio],
             raise HTTPException(status_code=422,
                                 detail=f"Correo con formato inválido ({campos}).") from e
         try:
-            return ingesta_correo.recibir(contexto(), bandeja(), correo)
+            recibido = ingesta_correo.recibir(contexto(), bandeja(), correo)
+            return {**recibido, "resumen": resumen_carga(recibido)}
         except Exception as e:
             logger.exception("No se pudo procesar el correo entrante")
             raise HTTPException(status_code=503, detail=(
