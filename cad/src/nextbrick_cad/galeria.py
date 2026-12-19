@@ -401,6 +401,7 @@ _DETALLE = """<section class="tarjeta" id="detalle" hidden tabindex="-1" aria-la
 <button type="button" class="boton reg-boton" data-reg="general" aria-pressed="true">Norma general <span class="reg-ver" data-ver="general"></span></button>
 <button type="button" class="boton reg-boton" data-reg="art_6_2_9" aria-pressed="false">Densificación predial (art. 6.2.9) <span class="reg-ver" data-ver="art_6_2_9"></span></button>
 </div>
+<div id="det-autocad" class="det-autocad" aria-label="AutoCAD"></div>
 <p id="det-comparacion" class="comparacion"></p>
 <div class="vistas" role="group" aria-label="Vista del dibujo">
 <button type="button" class="boton vista-boton" data-vista="planta" aria-pressed="true">Planta (desde arriba)</button>
@@ -483,6 +484,107 @@ details summary{cursor:pointer;color:var(--suave);font-size:13.5px}
 dl.glosario dt{font-family:var(--mono);font-weight:700;margin-top:10px}
 dl.glosario dd{margin:2px 0 0 0}
 .aviso{background:var(--alerta);color:#1E2227;border-radius:8px;padding:6px 10px}
+.det-autocad{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:8px 0;padding:8px 12px;border:1px dashed var(--borde);border-radius:12px}
+.nb-acad-abrir[disabled]{opacity:.5;cursor:not-allowed}
+.nb-acad-pill{border-radius:999px;padding:1px 10px;font-size:13px;font-weight:700;color:#FFFFFF;background:var(--gris)}
+.nb-acad-pill[data-estado=listo],.nb-acad-pill[data-estado=dibujado]{background:var(--plano)}
+.nb-acad-pill[data-estado=esperando]{background:var(--alerta);color:#1E2227}
+.nb-acad-pill[data-estado=error]{background:var(--rojo)}
+.nb-acad-ahora{flex-basis:100%;font-size:13.5px;color:var(--suave)}
+.nb-acad-ahora:empty{display:none}
+"""
+
+CLIENTE_AUTOCAD_JS = r"""
+/* NextBrick · cliente del puente local de AutoCAD (cad/autocad/puente.py, http://127.0.0.1:8765).
+   Autocontenido: se pega tal cual en cualquier página. Otra dirección: window.NB_AUTOCAD_URL = '...'.
+   NBAutoCAD.montar(elemento, () => ({vit, lote, regimen})) pone el botón «Abrir en AutoCAD», el estado
+   del puente y la línea «AutoCAD muestra ahora: …». Si el puente está apagado, solo dice «puente apagado». */
+(function(g){
+'use strict';
+var VER = {cabe:'CABE', cabe_con_complementos:'CABE CON COMPLEMENTOS', cabe_sujeto_a_confirmacion:'CABE, SUJETO A CONFIRMAR',
+           no_cabe:'NO CABE', faltan_datos:'FALTAN DATOS'};
+var REG = {general:'norma general', art_6_2_9:'densificación predial (art. 6.2.9)'};
+function base(){ return String(g.NB_AUTOCAD_URL || 'http://127.0.0.1:8765').replace(/\/+$/, ''); }
+function pedir(metodo, ruta, cuerpo){
+  var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+  var t = ctl ? setTimeout(function(){ ctl.abort(); }, 3000) : null;
+  var op = {method: metodo, signal: ctl ? ctl.signal : undefined};
+  if(cuerpo !== undefined){ op.headers = {'Content-Type': 'application/json'}; op.body = JSON.stringify(cuerpo); }
+  return fetch(base() + ruta, op).then(function(r){
+    return r.json().then(function(j){ if(!r.ok || !j.ok) throw new Error(j.error || ('HTTP ' + r.status)); return j; });
+  }).finally(function(){ if(t) clearTimeout(t); });
+}
+var A = {
+  estado: function(){ return pedir('GET', '/autocad/estado'); },
+  dibujar: function(vit, lote, regimen, posicion){
+    var c = {vit: vit, lote: lote};
+    if(regimen) c.regimen = regimen;
+    if(posicion) c.posicion = posicion;
+    return pedir('POST', '/autocad/dibujar', c);
+  },
+  verificar: function(){ return pedir('POST', '/autocad/verificar', {}); },
+  pendiente: function(id){ return pedir('GET', '/autocad/pendiente/' + encodeURIComponent(id)); },
+  esperar: function(id, max){
+    var t0 = Date.now();
+    return new Promise(function(ok, mal){
+      (function vuelta(){
+        A.pendiente(id).then(function(p){
+          if(p.estado !== 'pendiente') ok(p);
+          else if(Date.now() - t0 > (max || 300000)) mal(new Error('AutoCAD todavía no lo toma'));
+          else setTimeout(vuelta, 800);
+        }, mal);
+      })();
+    });
+  },
+  veredicto: function(v){ return VER[v] || v || ''; },
+  texto: function(u){
+    return (u.vit_nombre || u.vit) + ' en ' + (u.lote_nombre || u.lote) + ', ' + (REG[u.regimen] || u.regimen) +
+           ': ' + A.veredicto(u.veredicto);
+  },
+  montar: function(el, obtener){
+    if(!el) return null;
+    el.innerHTML = '<button type="button" class="boton nb-acad-abrir" disabled>Abrir en AutoCAD</button> ' +
+      '<span class="nb-acad-pill" data-estado="apagado" title="Inicie el puente: cd cad &amp;&amp; uv run python autocad/puente.py">puente apagado</span>' +
+      '<span class="nb-acad-ahora" aria-live="polite"></span>';
+    var boton = el.querySelector('.nb-acad-abrir'), pill = el.querySelector('.nb-acad-pill');
+    var ahora = el.querySelector('.nb-acad-ahora'), esperando = null;
+    function pill_(estado, txt){ pill.setAttribute('data-estado', estado); pill.textContent = txt; }
+    function refrescar(){
+      if(document.hidden || el.offsetParent === null) return;
+      A.estado().then(function(s){
+        boton.disabled = false;
+        if(!esperando) pill_(s.ultimo ? 'dibujado' : 'listo', s.ultimo ? 'dibujado: ' + A.veredicto(s.ultimo.veredicto) : 'puente listo');
+        ahora.textContent = s.ultimo ? 'AutoCAD muestra ahora: ' + A.texto(s.ultimo) :
+          (s.autocad_cargado ? 'AutoCAD todavía no muestra nada de NextBrick.' : 'Falta cargar nextbrick.lsp en AutoCAD (APPLOAD).');
+      }, function(){
+        boton.disabled = true; esperando = null; pill_('apagado', 'puente apagado'); ahora.textContent = '';
+      });
+    }
+    boton.addEventListener('click', function(){
+      var q = obtener && obtener();
+      if(!q) return;
+      boton.disabled = true;
+      A.dibujar(q.vit, q.lote, q.regimen, q.posicion).then(function(r){
+        esperando = r.pendiente_id;
+        pill_('esperando', /NBESCUCHA|Enviado/.test(r.instruccion) ? 'enviado a AutoCAD' : 'esperando NBRUN');
+        ahora.textContent = r.instruccion + '.';
+        boton.disabled = false;
+        return A.esperar(r.pendiente_id).then(function(p){
+          if(esperando !== r.pendiente_id) return;
+          esperando = null;
+          if(p.estado === 'dibujado') pill_('dibujado', 'dibujado: ' + A.veredicto((p.resultado || {}).veredicto));
+          else { pill_('error', 'no se dibujó'); ahora.textContent = p.error || ''; }
+          refrescar();
+        });
+      }).catch(function(e){ boton.disabled = false; esperando = null; pill_('error', 'error'); ahora.textContent = e.message; });
+    });
+    refrescar();
+    setInterval(refrescar, 4000);
+    return {refrescar: refrescar};
+  }
+};
+g.NBAutoCAD = A;
+})(window);
 """
 
 JS = r"""
@@ -618,7 +720,7 @@ function abrir(boton){
   if(botonActual) botonActual.setAttribute('aria-expanded','false');
   botonActual = boton; boton.setAttribute('aria-expanded','true');
   const det = document.getElementById('detalle'); det.hidden = false;
-  const listo = c=>{ actual = c; pintar(); det.scrollIntoView({behavior:'smooth', block:'start'}); det.focus({preventScroll:true}); };
+  const listo = c=>{ actual = c; pintar(); det.scrollIntoView({behavior:'smooth', block:'start'}); det.focus({preventScroll:true}); if(acad) acad.refrescar(); };
   if(D.modo==='api'){
     const base = D.celdas[clave];
     if(cache[clave]) return listo(cache[clave]);
@@ -632,6 +734,9 @@ function abrir(boton){
   } else listo(D.celdas[clave]);
 }
 
+// AutoCAD (puente local, opcional): «Abrir en AutoCAD» dibuja la casilla abierta con el régimen elegido
+const acad = window.NBAutoCAD ? window.NBAutoCAD.montar(document.getElementById('det-autocad'),
+  ()=> actual ? {vit: actual.vit, lote: actual.lote, regimen: regActual} : null) : null;
 document.querySelectorAll('button.celda').forEach(b=>b.addEventListener('click', ()=>abrir(b)));
 document.querySelectorAll('.reg-boton').forEach(b=>b.addEventListener('click', ()=>{ regActual = b.dataset.reg; pintar(); }));
 function mostrarVista(){
@@ -703,7 +808,8 @@ def generar_demo(datos: Datos, salida: str | Path | None = None, *, modo: str = 
 <footer class="suave"><p>El veredicto es una ayuda para decidir, no un permiso: la Dirección de Obras Municipales tiene la última palabra.</p></footer>
 </main>
 <script type="application/json" id="nb-datos">{_json_script(datos_js)}</script>
-{plantillas}<script>{JS}</script>
+{plantillas}<script>{CLIENTE_AUTOCAD_JS}</script>
+<script>{JS}</script>
 </body>
 </html>
 """

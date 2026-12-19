@@ -294,3 +294,15 @@ def test_el_puente_sin_http_ni_teclas_por_defecto(monkeypatch):
         assert P.main(["--carpeta", c, "--sin-http"]) == 0
     assert abiertos == [(8765, False), (9999, True)]
 
+
+# --------------------------------------------------------------------------- el cliente de la galería
+
+
+def test_galeria_con_boton_de_autocad():
+    from nextbrick_cad.galeria import CLIENTE_AUTOCAD_JS, generar_demo
+
+    html = generar_demo(cargar_datos(), modo="api")
+    assert 'id="det-autocad"' in html and CLIENTE_AUTOCAD_JS in html
+    assert "NBAutoCAD.montar(document.getElementById('det-autocad')" in html
+    for txt in ("Abrir en AutoCAD", "puente apagado", "esperando NBRUN", "dibujado: ", "AutoCAD muestra ahora: "):
+        assert txt in html
