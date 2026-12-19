@@ -219,8 +219,15 @@ html,body{height:100dvh}
 #armandoBtn .arm-mini :is(svg,img){width:24px;height:24px;display:block}
 #armando{position:fixed;inset:0;z-index:1000;--a:176px;--curva:cubic-bezier(.2,.8,.2,1);--ladrillo:#C4502F}
 #armando[hidden]{display:none}
-#armando:is(.asoma,.chao){pointer-events:none}
+/* La capa no recibe clics: los recibe la tapa (lo oscuro, que avanza), el globo y Armando. La tapa tiene un hueco en el
+   sector iluminado (clip-path, lo pone armando.js): ahí los clics llegan a la página, para quien presenta. */
+#armando{pointer-events:none}
+#armando:not(.asoma):not(.chao) :is(.arm-tapa,.arm-globo,.arm-yo){pointer-events:auto}
 #armando.asoma :is(.arm-globo,.arm-yo){pointer-events:auto}
+#armando .arm-tapa{position:fixed;inset:0}
+#armando:is(.asoma,.chao) .arm-tapa{display:none}
+/* El control que Armando aprieta: se hunde un poco con un aro amarillo casco. */
+#inicio .arm-aprieta,.top .arm-aprieta{transform:scale(.94);box-shadow:0 0 0 4px #F2C230;transition:transform .12s ease,box-shadow .12s ease}
 #armando .arm-foco{position:fixed;border-radius:16px;box-shadow:0 0 0 3px #fff,0 0 0 9999px rgba(16,16,20,.6);transition:left .55s var(--curva),top .55s var(--curva),width .55s var(--curva),height .55s var(--curva),opacity .3s ease;pointer-events:none;animation:aparece .3s ease}
 #armando.sin-sector .arm-foco{box-shadow:0 0 0 9999px rgba(16,16,20,.6)}
 #armando:is(.asoma,.chao) .arm-foco{opacity:0}
@@ -252,6 +259,11 @@ html,body{height:100dvh}
 #armando .arm-pie .arm-salto{border:0;padding:6px 2px;text-decoration:underline;font-weight:500;font-size:14px;color:var(--suave)}
 #armando .arm-pie .arm-salto:hover{transform:none}
 #armando .arm-pie>:first-child{margin-right:auto}
+/* «Un momento…» mientras cambia de página: los puntos laten. */
+#armando .arm-va{color:var(--suave)}
+#armando .arm-va i{font-style:normal;animation:arm-punto 1.2s ease-in-out infinite}
+#armando .arm-va i:nth-child(2){animation-delay:.2s}#armando .arm-va i:nth-child(3){animation-delay:.4s}
+@keyframes arm-punto{0%,100%{opacity:.2}40%{opacity:1}}
 #armando .arm-n{margin-left:auto;font-size:13px;font-weight:600;color:var(--suave);font-variant-numeric:tabular-nums;white-space:nowrap}
 /* Proyectado en pantalla grande (1920×1080): el globo y la letra, más grandes. */
 @media (min-width:1600px){
