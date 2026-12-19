@@ -29,7 +29,7 @@ export default async function telefono(t) {
   const b760 = bloque(tel, '@media (max-width:760px)');
   check(b760.includes('grid-template-columns:72px minmax(0,1fr)') && b760.includes('.lado .mono{grid-row:1/4;width:72px}') && b760.includes('.lado .como{grid-column:1/-1'),
     'CSS 760: el integrante en una fila (mono de 72 px) y su panel debajo, a todo el ancho');
-  check(b760.includes('.f .m{display:block;grid-column:2') && b760.includes('.plano{overflow-x:auto') && b760.includes('.plano img{width:620px')
+  check(b760.includes('.f .m{display:block;grid-column:2') && b760.includes('.plano-v{overflow-x:auto') && b760.includes('.plano img{width:620px')
     && b760.includes('.ev-hist td{white-space:nowrap}') && b760.includes('.refpub .chq{grid-template-columns:minmax(0,1fr)}'),
     'CSS 760: el monto de Dell bajo el oferente, el plano de Cady de lado, cifras del historial enteras, normas que no ensanchan');
   check(css.includes('.solo-dedo{display:none}') && css.includes('@media (pointer:coarse){.solo-mouse{display:none}.solo-dedo{display:inline}}'),
