@@ -14,6 +14,8 @@ import * as reg from './registro.js';
 import * as cie from './cierre.js';
 import * as ban from './bandeja.js';
 import * as nov from './novedades.js';
+import * as ver from './versiones.js';
+import * as ron from './rondas.js';
 import * as inv from './invitados.js';
 import * as pre from './presupuesto.js';
 import * as rsp from './respaldo.js';
@@ -71,6 +73,14 @@ const S = {
                      //   oferente, estado: elige | enviando, error: {campo, texto}}, asignado: lo que pasó al asignar}; null fuera de esa escena
   porAsignar: 0,     // cuántos correos esperan que la persona los asigne: el aviso en la escena vacía de Uni
   novedades: null,   // lo que pasó desde la última visita: {lista, hasta, destino, quien}; null fuera de esa escena
+  version: null,     // qué cambió en la cotización de un oferente (Compi o Billi): {volver, oferente, corto, de, a, vigente, diff,
+                     //   quien, estado: listo | error | confirma | volviendo | vuelto, error, fallo}; null fuera de esa escena
+  versiones: null,   // GET …/versiones de cada oferente que mostró Dell ({oferente: respuesta}): pone «v2 · ver qué cambió»
+  rondas: null,      // GET …/rondas ({lista}: null en modo ejemplo o si falló) y el ranking que mostró Dell con su criterio
+  mejor: null,       // la ronda de mejor oferta (Dell): {volver, estado: elige | abriendo | abierta | cerrando | cerrada | error,
+                     //   preset, candidatos, quitados, fecha, hoy, error: {campo, texto}, ronda, recien, fallo}; null fuera de esa escena
+  norm: null,        // corregir la moneda o el IVA (hallazgo iva_o_moneda): {hid, estado: elige | enviando | listo, moneda, iva,
+                     //   error, cot, netoAntes, antes, cerrado, sigue}; se suelta al dejar la escena
   invitados: null,   // a quién se le pidió cotización (Uni): {volver, estado: cargando | listo | error, r: GET …/invitados,
                      //   error, ocupado: lo que se está guardando, aviso: {donde, texto}, hecho, borrador: el recordatorio
                      //   {iid, estado, datos, error}, quitar: id en segundo paso, invitar: {nombre, contacto, error},
@@ -89,6 +99,7 @@ const subiendo = () => S.subir?.estado === 'enviando' || S.crear?.estado === 'en
   || S.historico?.estado === 'enviando' || S.historico?.borrar === 'borrando'   // o un histórico
   || S.cierre?.estado === 'enviando'   // o un cierre
   || S.ppto?.estado === 'enviando' || S.ppto?.quitar === 'quitando' || S.respaldo?.estado === 'enviando'   // o el presupuesto o una copia
+  || S.version?.estado === 'volviendo' || ['abriendo', 'cerrando'].includes(S.mejor?.estado) || S.norm?.estado === 'enviando'   // o una versión, una ronda o la moneda/IVA
   || S.bandeja?.asignar?.estado === 'enviando';   // o un correo que se asignó
 const pendientes = cid => S.hallazgos.filter(h => h.estado === 'pendiente' && (!cid || integranteDe(h)?.id === cid));
 const porId = id => S.hallazgos.find(h => h.id === id);
@@ -218,8 +229,11 @@ function actual() {
   if (S.vista === 'historico') return hi.QUIEN[S.historico?.tipo] || null;
   if (S.vista === 'dell' || S.vista === 'cady') return S.vista;
   if (S.vista === 'novedades') return S.novedades?.quien || 'uni';
+  if (S.vista === 'version') return S.version?.quien || null;
+  if (S.vista === 'ronda') return 'dell';
   if (typeof S.vista === 'string' && S.vista.startsWith('vacio:')) return S.vista.slice(6);
-  const h = porId(S.vista) || (S.consulta?.hid === S.vista ? S.consulta.antes : null);   // o el que se cerró con la respuesta
+  const h = porId(S.vista) || (S.consulta?.hid === S.vista ? S.consulta.antes : null)   // o el que se cerró con la respuesta
+    || (S.norm?.hid === S.vista ? S.norm.antes : null);   // o con la moneda/IVA corregida
   return h ? integranteDe(h)?.id : null;
 }
 
@@ -255,6 +269,9 @@ function ir(v) {
   if (nueva && S.vista === 'novedades') vistas();
   if (nueva && S.vista === 'presupuesto') S.ppto = null;
   if (nueva && S.vista === 'respaldo') S.respaldo = null;
+  if (nueva && S.vista === 'version') S.version = null;
+  if (nueva && S.vista === 'ronda') S.mejor = null;
+  if (nueva) S.norm = null;
   if (nueva) S.borrar = null;
   S.vista = v;
   const pantalla = ++S.pantalla;
@@ -268,6 +285,8 @@ function ir(v) {
   if (v === 'cierre') return escenaCierre(nueva);
   if (v === 'bandeja') return escenaBandeja(pantalla, nueva);
   if (v === 'novedades') return escenaNovedades(nueva);
+  if (v === 'version') return escenaVersion(nueva);
+  if (v === 'ronda') return escenaRonda(nueva);
   if (v === 'invitados') return escenaInvitados(nueva);
   if (v === 'presupuesto') return escenaPresupuesto(nueva);
   if (v === 'respaldo') return escenaRespaldo(nueva);
@@ -328,7 +347,7 @@ function escenaHallazgo(h, nueva) {
   E.innerHTML = ladoHTML(c) + `<div class="dice">
     <div class="cod">${esc([f.codigo, f.oferente].filter(Boolean).join(' · '))}</div>
     <h1>${esc(f.titular)}</h1><p>${esc(f.detalle)}</p>${evidencia(h)}
-    <div class="fu">${deDonde(h)}</div>${origenHTML(h)}${pre.partida(h, S.presupuesto)}${q ? `<p class="te-pregunto">${esc(q.pregunta)}</p>` : ''}
+    <div class="fu">${deDonde(h)}</div>${origenHTML(h)}${pre.partida(h, S.presupuesto)}${h.tipo === 'iva_o_moneda' ? `<div id="normP">${normHTML(h)}</div>` : ''}${q ? `<p class="te-pregunto">${esc(q.pregunta)}</p>` : ''}
     ${cerrado ? '' : hecho
       ? `<div class="resp${aprendio ? ' aprendi' : ''}">${esc(h.estado === 'confirmada' ? f.rok : f.rno)}</div>${aprendio ? aprendido(h.sinonimo_aprendido) : ''}
          <div class="acc" id="acciones">${preguntar}<button class="saltar" data-accion="despues">Seguir →</button></div>`
@@ -369,26 +388,28 @@ async function escenaDell(pantalla, nueva) {
     return muelle();
   }
   const os = [...r.oferentes].sort((a, b) => a.posicion - b.posicion);
+  Object.assign(S.rondas ??= { lista: null }, { ranking: os, preset: S.preset });   // los que propone para una ronda de mejor oferta
   const rec = recomendacionDe(S.corrida, S.preset);
   E.innerHTML = ladoHTML(c) + `<div class="dice"><div class="cod">Recomendación para quien adjudica</div>
     <h1 style="max-width:22ch">${esc(recomendacion(r))}</h1><p>${esc(resumen(r, S.hallazgos))}</p>${rec ? `<p>${esc(rec)}</p>` : ''}${pre.dell(r, S.presupuesto || S.lic?.presupuesto)}${S.adj ? '' : inv.entrada(S.lic)}
     <div class="crit" role="group" aria-label="Criterio"><span>¿Qué pesa más en esta obra?</span>${PRESETS.map(p =>
       `<button data-accion="preset" data-p="${esc(p)}" aria-pressed="${p === S.preset}">${esc(presetTxt(p))}</button>`).join('')}</div>
     <div class="rk">${os.map(o => `<div class="f"><span class="p">${esc(o.posicion)}</span>
-      <span class="n">${esc(o.oferente)}<small>${esc(o.historial)}${o.posicion_por_precio !== o.posicion ? ` · era ${esc(o.posicion_por_precio)}.º por precio` : ''}</small></span>
+      <span class="n">${esc(o.oferente)}<small>${esc(o.historial)}${o.posicion_por_precio !== o.posicion ? ` · era ${esc(o.posicion_por_precio)}.º por precio` : ''}${ver.lugarFila(o.oferente, S.versiones?.[o.oferente])}</small></span>
       <span class="m">${o.ajustado !== o.ofertado ? `<s>${esc(clp(o.ofertado))}</s>` : ''}${esc(clp(o.ajustado))}</span>
       <span class="pt">${esc(o.puntaje)}</span></div>`).join('')}</div>
     <div class="pesos">Pesos: ${esc(pesosTxt(r.pesos))}. Monto mostrado: ajustado por cantidad; tachado, el ofertado.</div>${cuadroHTML(api.cuadro(ID, S.preset), S.preset)}${reg.enlace()}
     ${S.adj
       ? `<div class="resp">Adjudicado a ${esc(S.adj)}, a tu nombre. ${esc(integrante('billi').nombre)} guarda los precios en UF de hoy y ${esc(integrante('archi').nombre)} registrará aumentos y atrasos al cierre.</div>${informeHTML(api.informe(ID, S.preset))}
          <div class="acc"><button class="si" data-accion="cady">Ahora, ¿cabe en el lote? →</button><button class="saltar" data-accion="cierre">Cerrar el contrato</button></div>`
-      : `<div class="acc">${selector({ id: 'aQuien', etiqueta: 'Oferente a adjudicar', oculta: true, accion: 'oferente',
+      : `${ron.lugar(ron.enDell(S.rondas, nombres(), hoy()))}<div class="acc">${selector({ id: 'aQuien', etiqueta: 'Oferente a adjudicar', oculta: true, accion: 'oferente',
           opciones: os.map(o => ({ valor: o.oferente, texto: o.oferente })) })}<button class="si" data-accion="adjudicar">Adjudicar</button></div>
          <div class="pesos">Adjudicas tú. La cuadrilla no adjudica ni le escribe a ningún oferente.</div>`}${borrarSlot()}
   </div>`;
   if (nueva) arriba();
   vivir();
   muelle();
+  completarDell(pantalla, os, nueva);
 }
 
 /* El informe de adjudicación en PDF, una vez adjudicado: lo que firma quien adjudica. Sin URL (modo ejemplo), nada. */
@@ -707,7 +728,7 @@ function escenaSubir(nueva) {
   const c = integrante('uni');
   fondo(c);
   const dice = s.estado === 'enviando' ? sub.leyendo(s, haciendo(s.frase))
-    : s.estado === 'listo' ? sub.resultado(s) : sub.formulario(s);
+    : s.estado === 'listo' ? sub.resultado(s, ver.enSubida(s.r, cortoDe(s.r.oferente), enRonda(s.r.oferente))) : sub.formulario(s);
   E.innerHTML = ladoHTML(c, 'subir', s.estado === 'enviando' ? 'trabaja' : s.estado === 'listo' ? 'listo' : 'espera') + dice;
   if (nueva) arriba();
   vivir();
@@ -787,6 +808,7 @@ async function enviarCotizacion() {
     return;
   }
   if (lic) { S.lic = lic; S.adj = lic.adjudicacion?.oferente || null; }
+  S.versiones = null;   // con una versión nueva, Dell vuelve a preguntar
   const nuevos = new Set(r.hallazgos_nuevos.map(h => h.id));
   S.hallazgos = hs || [...S.hallazgos.filter(h => !nuevos.has(h.id)), ...r.hallazgos_nuevos];
   if (r.corrida_agente) S.corrida = r.corrida_agente;
@@ -1474,6 +1496,311 @@ function error(mensaje, e, reintentar, conMock = false) {
   if (e) console.error(e);
 }
 
+/* ---------- versiones de una cotización, ronda de mejor oferta y moneda/IVA (versiones.js y rondas.js) ---------- */
+
+/* Cómo nombra la cuadrilla a cada oferente (su nombre corto en la licitación) y su cotización en S.lic. */
+const cotDe = o => S.lic?.cotizaciones?.find(c => c.oferente === o) || null;
+const cortoDe = o => cotDe(o)?.oferente_corto || o;
+const nombres = () => Object.fromEntries((S.lic?.cotizaciones || []).map(c => [c.oferente, c.oferente_corto || c.oferente]));
+const hoy = () => ron.iso(new Date());
+/* Si el oferente está invitado a la ronda abierta (lo que ya se sabe de GET …/rondas): su subida cuenta para ella. */
+const clave = t => String(t ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+const enRonda = o => !!ron.abierta(S.rondas?.lista)?.oferentes.some(x => clave(x) === clave(o) || clave(cortoDe(x)) === clave(o));
+
+/* Lo que Dell suma sin repintar la escena: la ronda (antes de adjudicar) y «v2 · ver qué cambió» junto a cada oferente con
+   más de una versión. Las versiones se piden una vez (se olvidan al subir una cotización o volver a otra versión); las rondas,
+   cada vez que se entra a Dell (pudo llegar una versión por correo). En modo ejemplo las dos dan null: no se ofrecen. */
+function completarDell(pantalla, os, nueva) {
+  pedirRondas(nueva);
+  const vs = S.versiones ??= {}, faltan = os.map(o => o.oferente).filter(o => !(o in vs));
+  faltan.forEach(o => api.versiones(ID, o).then(v => {
+    if (S.versiones !== vs) return;
+    vs[o] = v;
+    if (pantalla !== S.pantalla || S.vista !== 'dell') return;
+    E.querySelectorAll('[data-versiones]').forEach(el => { if (el.dataset.versiones === o) el.innerHTML = ver.enFila(v); });
+  }, e => console.warn(`Sin las versiones de ${o}:`, e)));
+}
+
+async function pedirRondas(nueva) {
+  const k = S.rondas;
+  if (!k || (k.lista && !nueva)) return;   // al cambiar de criterio, la lista que ya llegó
+  let lista = null;
+  try { lista = await api.rondas(ID); } catch (e) { console.warn('Sin las rondas de mejor oferta:', e); }
+  if (S.rondas !== k) return;
+  k.lista = lista;
+  pintarRondaDell();
+}
+function pintarRondaDell() {
+  const slot = $('rondaP');
+  if (slot && S.vista === 'dell') slot.innerHTML = ron.enDell(S.rondas, nombres(), hoy());
+}
+
+/* «Ver qué cambió» (b: el botón, con el oferente y las dos versiones). El diff se pide antes de abrir la escena: así se sabe
+   si la cuenta Compi (cantidades) o Billi (precios). Mientras, el botón queda ocupado. Desde el resultado de una subida,
+   «Seguir →» lleva a lo nuevo que encontró la cuadrilla (o adonde se estaba). */
+async function abrirVersion(b) {
+  if (!S.listo || subiendo() || b.getAttribute('aria-busy') === 'true') return;
+  const oferente = b.dataset.oferente, de = Number(b.dataset.de), a = Number(b.dataset.a);
+  const desdeSubida = S.vista === 'subir' ? S.subir : null;
+  const volver = S.vista === 'version' ? S.version?.volver : desdeSubida ? (desdeSubida.primero ?? desdeSubida.volver) : S.vista;
+  b.setAttribute('aria-busy', 'true');
+  b.disabled = true;
+  const pantalla = S.pantalla;
+  let diff = null, lista = null, fallo = null;
+  try {
+    [diff, lista] = await Promise.all([api.diffVersiones(ID, oferente, de, a), api.versiones(ID, oferente)]);
+  } catch (e) { fallo = e; console.error(e); }
+  if (pantalla !== S.pantalla) return;
+  if (desdeSubida?.primero) S.nuevos = desdeSubida.nuevos;
+  S.version = { volver, oferente, corto: cortoDe(oferente), de, a, vigente: lista?.vigente ?? a, diff, fallo, cerrada: !!S.adj,
+    estado: fallo ? 'error' : 'listo', error: null, quien: diff ? ver.quienDiff(diff) : 'billi' };
+  ir('version');
+  enfocarTitulo();
+}
+
+function escenaVersion(nueva) {
+  const k = S.version;
+  if (!k) return ir(siguiente(null));
+  const c = integrante(k.quien);
+  fondo(c);
+  E.innerHTML = ladoHTML(c, 'subir', k.estado === 'volviendo' ? 'trabaja' : k.estado === 'vuelto' ? 'listo' : 'espera')
+    + (k.estado === 'error' ? ver.fallo(k, k.fallo) : ver.escena(k));
+  if (nueva) arriba();
+  vivir();
+  muelle();
+}
+
+/* Solo las acciones del final (la pregunta de volver y sus botones), sin repetir la entrada de la escena. */
+function pintarVersion(accion) {
+  const slot = $('volverV');
+  if (!slot || S.vista !== 'version') return;
+  slot.innerHTML = ver.acciones(S.version);
+  if (accion) slot.querySelector(`[data-accion="${accion}"]`)?.focus();
+  muelle();
+}
+
+/* Volver a la otra versión (en dos pasos): la API la deja vigente y recalcula; se releen la licitación y los hallazgos. */
+async function volverVersion() {
+  const k = S.version, n = k && ver.destino(k);
+  if (k?.estado !== 'confirma' || n == null || subiendo()) return;
+  Object.assign(k, { estado: 'volviendo', error: null });
+  pintarVersion();
+  let r, lic = null, hs = null;
+  try {
+    r = await api.volverVersion(ID, k.oferente, n);
+    [lic, hs] = await Promise.all([api.getLicitacion(ID), api.getHallazgos(ID)])
+      .catch(e => { console.warn('Volví a la versión, pero no pude releer la licitación:', e); return [null, null]; });
+  } catch (e) {
+    if (e?.status !== 409) console.error(e);
+    if (S.version !== k) return muelle();
+    if (e?.status === 409) {   // la adjudicaron en otra ventana: ya no se cambia la vigente
+      Object.assign(k, { estado: 'listo', cerrada: true, error: 'La adjudicaron mientras tanto (quizás en otra ventana): la versión que rige ya no cambia.' });
+      api.getLicitacion(ID).then(l => { S.lic = l; S.adj = l.adjudicacion?.oferente || null; muelle(); }, e2 => console.warn(e2));
+      return pintarVersion('salir-version');
+    }
+    Object.assign(k, { estado: 'confirma', error: `No pude volver. ${textoError(e)}` });
+    return pintarVersion('volver-version-si');
+  }
+  S.versiones = null;
+  if (lic) { S.lic = lic; S.adj = lic.adjudicacion?.oferente || null; }
+  if (hs) S.hallazgos = hs;
+  if (S.version !== k) return muelle();
+  Object.assign(k, { estado: 'vuelto', desde: k.vigente, vigente: r.vigente ?? n,
+    neto: r.versiones?.find(v => v.numero === (r.vigente ?? n))?.neto_ofertado ?? null });
+  ir('version');
+  enfocarTitulo();
+}
+
+/* Ronda de mejor oferta: Dell propone a los primeros con el criterio a la vista (se pueden quitar) y una fecha límite. */
+function abrirRonda() {
+  const rk = S.rondas?.ranking;
+  if (!S.listo || S.adj || subiendo() || !rk?.length) return;
+  S.mejor = { volver: 'dell', estado: 'elige', preset: S.rondas.preset, quitados: [], fecha: ron.fechaPropuesta(), hoy: new Date(), error: null,
+    candidatos: rk.slice(0, ron.INVITADOS).map(o => ({ oferente: o.oferente, corto: o.oferente_corto || cortoDe(o.oferente), posicion: o.posicion })) };
+  ir('ronda');
+  enfocarTitulo();
+}
+
+function escenaRonda(nueva) {
+  const k = S.mejor;
+  if (!k) return ir('dell');
+  const c = integrante('dell'), n = nombres();
+  fondo(c);
+  const dice = k.estado === 'elige' ? ron.formulario(k) : k.estado === 'abriendo' ? ron.trabajando(k, 'Redactando la solicitud…')
+    : k.estado === 'cerrando' ? ron.trabajando(k, 'Cerrando la ronda y comparando las ofertas…')
+    : k.estado === 'error' ? ron.fallo(k, k.fallo) : k.estado === 'cerrada' ? ron.resultado(k, n) : ron.solicitud(k, n);
+  E.innerHTML = ladoHTML(c, 'subir', ['abriendo', 'cerrando'].includes(k.estado) ? 'trabaja' : k.estado === 'elige' ? 'espera' : 'listo') + dice;
+  if (nueva) arriba();
+  vivir();
+  muelle();
+}
+
+/* Solo el formulario, sin repetir la entrada de la escena. foco: id del control que queda enfocado. */
+function pintarRondaForm(foco) {
+  const f = $('mForm');
+  if (!f || S.vista !== 'ronda') return;
+  f.innerHTML = ron.campos(S.mejor);
+  if (foco) $(foco)?.focus();
+}
+
+async function enviarRonda() {
+  const k = S.mejor;
+  if (k?.estado !== 'elige') return;   // sin doble envío
+  const oferentes = k.candidatos.map(c => c.oferente).filter(o => !k.quitados.includes(o));
+  if (!oferentes.length) { k.error = { campo: 'quienes', texto: 'Elige al menos a uno: si no, no hay a quién pedirle.' }; return pintarRondaForm('mQ0'); }
+  Object.assign(k, { estado: 'abriendo', error: null });
+  ir('ronda');
+  enfocarTitulo();
+  let r;
+  try {
+    r = await api.abrirRonda(ID, { fecha_limite: k.fecha, oferentes, preset: k.preset });
+  } catch (e) {
+    console.error(e);
+    if (e?.status === 409) pedirRondas(true);   // ya había una abierta: Dell la muestra al volver
+    if (S.mejor !== k) return muelle();
+    const texto = e?.status === 429 && !e.detalle ? 'Se abrieron demasiadas rondas seguidas. Espera un minuto y vuelve a intentarlo.' : textoError(e);
+    Object.assign(k, { estado: 'elige', error: { campo: e?.status === 400 && /fecha/i.test(e.detalle || '') ? 'fecha' : null, texto } });
+    ir('ronda');
+    (k.error.campo ? $('mFecha') : E.querySelector('#mForm [type=submit]'))?.focus();
+    return;
+  }
+  alDia();
+  if (S.rondas) S.rondas.lista = [...(S.rondas.lista || []).filter(x => x.numero !== r.numero), r];
+  if (S.mejor !== k) return muelle();
+  Object.assign(k, { estado: 'abierta', ronda: r, recien: true });
+  ir('ronda');
+  enfocarTitulo();
+}
+
+/* Cerrar la ronda abierta: el ranking antes y después y cuánto bajó el total. Si ya estaba cerrada (otra ventana), se
+   cuenta lo que quedó guardado. */
+async function cerrarRonda() {
+  const r = ron.abierta(S.rondas?.lista) || (S.mejor?.estado === 'error' ? S.mejor.ronda : null);
+  if (!r || !S.listo || subiendo()) return;
+  const k = S.mejor = { volver: S.vista === 'ronda' ? S.mejor?.volver ?? 'dell' : S.vista, estado: 'cerrando', ronda: r };
+  ir('ronda');
+  enfocarTitulo();
+  let c = null, fallo = null;
+  try {
+    c = await api.cerrarRonda(ID, r.numero);
+  } catch (e) {
+    fallo = e;
+    if (e?.status === 409) c = (await api.rondas(ID).catch(() => null))?.find(x => x.numero === r.numero && x.resultado) || null;
+  }
+  if (c && S.rondas?.lista) S.rondas.lista = S.rondas.lista.map(x => (x.numero === c.numero ? c : x));
+  if (c) alDia(); else console.error(fallo);
+  if (S.mejor !== k) return muelle();
+  Object.assign(k, c ? { estado: 'cerrada', ronda: c } : { estado: 'error', fallo });
+  ir('ronda');
+  enfocarTitulo();
+}
+
+async function copiarSolicitud() {
+  const r = S.mejor?.ronda, s = r?.solicitud;
+  if (!s) return;
+  const txt = `Para: ${r.oferentes.join(', ')}\nAsunto: ${s.asunto}\n\n${s.cuerpo}`;
+  let ok = false;
+  try { await navigator.clipboard.writeText(txt); ok = true; } catch { /* sin portapapeles */ }
+  const el = $('mCopiado');
+  if (el) el.textContent = ok ? 'Copiado.' : 'No pude copiar: selecciona el texto y cópialo a mano.';
+}
+
+/* Moneda e IVA a mano, dentro de la escena del hallazgo iva_o_moneda (junto a la evidencia): elegir y volver a leerla. */
+const normHTML = h => ver.normalizacion(h, S.norm?.hid === h.id ? S.norm : null, cotDe(h.oferente));
+function pintarNorm(h, foco) {
+  const slot = $('normP');
+  if (!slot || S.vista !== h.id) return;
+  slot.innerHTML = normHTML(h);
+  if (foco) slot.querySelector(foco)?.focus();
+}
+
+function abrirNorm(h, foco) {
+  if (subiendo()) return;
+  clearTimeout(S.temp);   // revisar la moneda no debe cortarse por el avance automático
+  const a = ver.leida(h, cotDe(h.oferente));
+  S.norm = { hid: h.id, estado: 'elige', moneda: a.moneda, iva: a.iva, error: null };
+  pintarNorm(h, `#${foco || 'nMoneda'}`);
+}
+
+/* La API la vuelve a llevar a neto en CLP y recalcula: se releen la licitación y los hallazgos. Si el hallazgo desaparece,
+   queda como estaba, sin botones de decisión, con lo que cambió y «Seguir →» (como la respuesta del oferente). */
+async function enviarNorm(h) {
+  const n = S.norm;
+  if (!h || n?.hid !== h.id || n.estado !== 'elige') return;   // sin doble envío
+  const antes = ver.leida(h, cotDe(h.oferente));
+  n.error = ver.validar(n, antes);
+  if (n.error) return pintarNorm(h, '#nMoneda');
+  const sigue = siguiente(h.id), netoAntes = cotDe(h.oferente)?.neto_ofertado ?? null;
+  n.estado = 'enviando';
+  pintarNorm(h);
+  muelle();
+  let cot, lic = null, hs = null;
+  try {
+    cot = await api.corregirMoneda(ID, h.oferente, ver.cuerpo(n, antes));
+    [lic, hs] = await Promise.all([api.getLicitacion(ID), api.getHallazgos(ID)])
+      .catch(e => { console.warn('Corregí la moneda o el IVA, pero no pude releer la licitación:', e); return [null, null]; });
+  } catch (e) {
+    console.error(e);
+    if (S.norm !== n) return muelle();
+    Object.assign(n, { estado: 'elige', error: { campo: null, texto: textoError(e) } });
+    pintarNorm(h, '[type=submit]');
+    return muelle();
+  }
+  if (lic) { S.lic = lic; S.adj = lic.adjudicacion?.oferente || null; }
+  if (hs) S.hallazgos = hs;
+  if (S.norm !== n) return muelle();
+  Object.assign(n, { estado: 'listo', cot, netoAntes, antes: { ...h }, cerrado: !porId(h.id), sigue });
+  if (S.vista !== h.id) return muelle();
+  if (n.cerrado) escenaHallazgo(n.antes, false); else ir(h.id);
+  $('normOk')?.focus({ preventScroll: true });
+}
+
+E.addEventListener('click', e => {
+  const b = e.target.closest('[data-accion]');
+  if (!b || b.disabled) return;
+  const k = S.version, m = S.mejor, h = porId(S.vista) || (S.norm?.hid === S.vista ? S.norm.antes : null);
+  switch (b.dataset.accion) {
+    case 'ver-version': abrirVersion(b); break;
+    case 'salir-version': if (!subiendo()) { ir(k?.volver ?? siguiente(null)); if (S.vista !== 'dell' && S.vista !== 'cady') enfocarTitulo(); } break;
+    case 'volver-version': if (k?.estado === 'listo') { k.estado = 'confirma'; pintarVersion('volver-version-no'); } break;
+    case 'volver-version-no': if (k?.estado === 'confirma') { Object.assign(k, { estado: 'listo', error: null }); pintarVersion('volver-version'); } break;
+    case 'volver-version-si': volverVersion(); break;
+    case 'ronda': abrirRonda(); break;
+    case 'ronda-ver': { const r = ron.abierta(S.rondas?.lista); if (r && !subiendo()) { S.mejor = { volver: 'dell', estado: 'abierta', ronda: r, recien: false }; ir('ronda'); enfocarTitulo(); } break; }
+    case 'ronda-cerrar': cerrarRonda(); break;
+    case 'ronda-copiar': copiarSolicitud(); break;
+    case 'ronda-quien': {
+      const c = m?.estado === 'elige' && m.candidatos[+b.dataset.i];
+      if (!c) break;
+      m.quitados = m.quitados.includes(c.oferente) ? m.quitados.filter(o => o !== c.oferente) : [...m.quitados, c.oferente];
+      if (m.error?.campo === 'quienes') m.error = null;
+      pintarRondaForm(b.id);
+      break;
+    }
+    case 'salir-ronda': if (!subiendo()) ir(m?.volver ?? 'dell'); break;
+    case 'norm': if (h) abrirNorm(h, b.dataset.foco); break;
+    case 'norm-no': if (h && S.norm?.estado === 'elige') { S.norm = null; pintarNorm(h, '[data-accion=norm]'); } break;
+    case 'seguir-norm': ir(S.norm?.sigue ?? siguiente(null)); enfocarTitulo(); break;
+  }
+});
+E.addEventListener('change', e => {
+  const t = e.target, m = S.mejor, n = S.norm;
+  if (t.dataset.accion === 'ronda-fecha' && m?.estado === 'elige') {
+    m.fecha = t.dataset.valor;
+    if (m.error?.campo === 'fecha') { m.error = null; $('m-fecha-aviso')?.remove(); }
+  }
+  if ((t.dataset.accion === 'norm-moneda' || t.dataset.accion === 'norm-iva') && n?.estado === 'elige') {
+    n[t.dataset.accion === 'norm-moneda' ? 'moneda' : 'iva'] = t.dataset.valor;
+    if (n.error) { n.error = null; $('n-aviso')?.remove(); }
+  }
+});
+E.addEventListener('submit', e => {
+  const a = e.target.dataset.accion;
+  if (a !== 'abrir-ronda' && a !== 'normalizar') return;
+  e.preventDefault();
+  if (a === 'abrir-ronda') enviarRonda(); else enviarNorm(porId(S.vista));
+});
+
 /* ---------- desde tu última visita ---------- */
 
 /* La marca de quien entró cuando aún no había pasado nada: lo que venga después es nuevo. */
@@ -1845,7 +2172,8 @@ async function llegada({ reiniciar = false } = {}) {
   clearTimeout(S.temp); limpiarTimers(); soltarSubida(); soltarCreacion(); S.historico = null;
   S.ppto = null; S.respaldo = null;
   soltarAcad();
-  Object.assign(S, { lic: null, hallazgos: [], listo: false, vista: 'carga', preset: 'equilibrado', adj: null, estados: {}, consulta: null, consultas: {}, nuevos: null, cady: cady0(), registro: null, sinonimos: null, borrar: null, cierre: null });
+  Object.assign(S, { lic: null, hallazgos: [], listo: false, vista: 'carga', preset: 'equilibrado', adj: null, estados: {}, consulta: null, consultas: {}, nuevos: null, cady: cady0(), registro: null, sinonimos: null, borrar: null, cierre: null,
+    version: null, versiones: null, rondas: null, mejor: null, norm: null });
   escenaCarga();
   muelle();
   if (reiniciar) {
@@ -2220,7 +2548,7 @@ async function cargarAgente() {
     if (e?.status !== 404) console.warn('Sin la corrida del agente:', e);
     return;
   }
-  if (S.listo && !['carga', 'cady', 'subir', 'crear', 'historico', 'cierre', 'invitados', 'bandeja', 'presupuesto', 'respaldo'].includes(S.vista)) ir(S.vista);
+  if (S.listo && !['carga', 'cady', 'subir', 'crear', 'historico', 'cierre', 'invitados', 'bandeja', 'version', 'ronda', 'presupuesto', 'respaldo'].includes(S.vista)) ir(S.vista);
 }
 
 /* Si la lista falla (o, en modo ejemplo, trae una sola), la cabecera queda con el texto de siempre. */
