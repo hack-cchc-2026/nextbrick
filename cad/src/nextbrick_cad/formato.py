@@ -107,6 +107,21 @@ _NOMBRES_REGION = [
 ]
 
 
+NOMBRE_REGION = {
+    "01": "Tarapacá", "02": "Antofagasta", "03": "Atacama", "04": "Coquimbo", "05": "Valparaíso",
+    "06": "O'Higgins", "07": "Maule", "08": "Biobío", "09": "La Araucanía", "10": "Los Lagos", "11": "Aysén",
+    "12": "Magallanes", "13": "Metropolitana", "14": "Los Ríos", "15": "Arica y Parinacota", "16": "Ñuble",
+}
+
+
+def region_txt(codigo: str | None) -> str:
+    """«07 (Maule)»; el código solo si no se conoce el nombre; «sin dato» si no hay código."""
+    if not codigo:
+        return "sin dato"
+    nombre = NOMBRE_REGION.get(codigo)
+    return f"{codigo} ({nombre})" if nombre else codigo
+
+
 def normalizar_region(r: Any) -> str | None:
     """Código de región de dos dígitos («05»). Acepta 5, «5», «05», «V», «RM» o el nombre."""
     if r is None or isinstance(r, bool):

@@ -15,6 +15,7 @@ from .comparar import buscar_zonas as _buscar_zonas
 from .comparar import comparar as _comparar
 from .datos import Datos
 from .emplazar import MODOS_DISTANCIAMIENTO, Posicion, emplazar
+from .licitacion import bloque_resultado, licitacion_de
 from .modelos import REGIMENES
 from .motor import Evaluacion, EvaluacionAmbos, evaluar
 
@@ -126,10 +127,21 @@ def _con_svgs(d: dict[str, Any], ev: Evaluacion, isometrico: bool, contexto: boo
             d["error_isometrico"] = f"{type(e).__name__}: {e}"
 
 
+def marcar_licitacion(d: dict[str, Any], datos: Any, lote_id: str | None = None) -> dict[str, Any]:
+    """Si `datos` es de una licitación (ver `licitacion.datos_para`), agrega el bloque `licitacion` (y si el lote
+    está fuera de su región). Sin licitación no toca nada: la respuesta es la de siempre."""
+    lic = licitacion_de(datos)
+    if lic is not None:
+        region = datos.lote(lote_id).region_codigo if lote_id else None
+        d["licitacion"] = bloque_resultado(lic, region)
+    return d
+
+
 def resultado(ev: Evaluacion | EvaluacionAmbos, *, con_svg: bool = False, isometrico: bool = True,
-              contexto: bool = True) -> dict[str, Any]:
+              contexto: bool = True, datos: Any = None) -> dict[str, Any]:
     """Resultado JSON; con `con_svg` cada régimen lleva su planta en `svg` y su vista 3D en `svg_isometrico`.
-    `contexto` (por omisión sí) dibuja el entorno de OpenStreetMap: cambia solo los SVG, nunca el resultado."""
+    `contexto` (por omisión sí) dibuja el entorno de OpenStreetMap: cambia solo los SVG, nunca el resultado.
+    `datos` de una licitación agrega el bloque `licitacion`."""
     d = ev.a_dict()
     if con_svg:
         if isinstance(ev, EvaluacionAmbos):
@@ -137,6 +149,9 @@ def resultado(ev: Evaluacion | EvaluacionAmbos, *, con_svg: bool = False, isomet
             _con_svgs(d["art_6_2_9"], ev.art_6_2_9, isometrico, contexto)
         else:
             _con_svgs(d, ev, isometrico, contexto)
+    if datos is not None:
+        v = ev.general.verificacion if isinstance(ev, EvaluacionAmbos) else ev.verificacion
+        marcar_licitacion(d, datos, v.lote.id)
     return d
 
 
@@ -155,14 +170,22 @@ def complementar_ids(datos: Datos, vit_id: str, lote_id: str, *, regimen: str = 
     validar_regimen(regimen, permitir_ambos=False)
     ev = evaluar(datos, vit_id, lote_id, regimen=regimen, incluir_verdes=incluir_verdes)
     assert isinstance(ev, Evaluacion)
-    return {"vit": vit_id, "lote": lote_id, "regimen": regimen, "veredicto": ev.veredicto, **ev.complementos}
+    return marcar_licitacion({"vit": vit_id, "lote": lote_id, "regimen": regimen, "veredicto": ev.veredicto,
+                              **ev.complementos}, datos, lote_id)
 
 
 def comparar_lotes(datos: Datos, vit_id: str, lote_ids: list[str] | None = None, *, regimen: str = "general",
                    pesos: dict[str, float] | None = None, modo_distanciamiento: str = "por_fachada") -> dict[str, Any]:
     validar_regimen(regimen)
     validar_modo(modo_distanciamiento)
-    return _comparar(datos, vit_id, lote_ids, regimen=regimen, pesos=pesos, modo_distanciamiento=modo_distanciamiento)
+    res = _comparar(datos, vit_id, lote_ids, regimen=regimen, pesos=pesos, modo_distanciamiento=modo_distanciamiento)
+    lic = licitacion_de(datos)
+    if lic is not None:  # con licitación, cada fila dice si el lote está en su región: nunca se mezclan callados
+        for f in res["filas"]:
+            f["region_codigo"] = datos.lote(f["lote"]).region_codigo
+            f["fuera_de_region"] = (f["region_codigo"] != lic.region) if lic.region else None
+        marcar_licitacion(res, datos)
+    return res
 
 
 def buscar_zonas(datos: Datos, vit_id: str, **kw: Any) -> dict[str, Any]:
@@ -226,8 +249,10 @@ def sugerir_emplazamientos(datos: Datos, vit_id: str, lote_id: str, *, regimen: 
     if regimen == "ambos":
         g, a = (_sugerir(datos, vit_id, lote_id, regimen=r, n=n, modo_distanciamiento=modo_distanciamiento)
                 for r in REGIMENES)
-        return {"vit": vit_id, "lote": lote_id, "regimen": "ambos", "general": g, "art_6_2_9": a}
-    return _sugerir(datos, vit_id, lote_id, regimen=regimen, n=n, modo_distanciamiento=modo_distanciamiento)
+        res = {"vit": vit_id, "lote": lote_id, "regimen": "ambos", "general": g, "art_6_2_9": a}
+    else:
+        res = _sugerir(datos, vit_id, lote_id, regimen=regimen, n=n, modo_distanciamiento=modo_distanciamiento)
+    return marcar_licitacion(res, datos, lote_id)
 
 
 def _sugerir(datos: Datos, vit_id: str, lote_id: str, *, regimen: str = "general", n: int = 5,

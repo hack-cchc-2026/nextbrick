@@ -1,0 +1,221 @@
+{
+  "licitacion": {
+    "id": "mirador-sanitarias",
+    "nombre": "Sanitarias",
+    "obra": "Mirador del Puerto",
+    "region": "05",
+    "region_nombre": "Valparaíso",
+    "comuna": "Valparaíso",
+    "especialidad": "Sanitarias",
+    "especialidad_fuente": "nombre de la licitación (el estudio no informa una especialidad)",
+    "ficticio": true,
+    "n_cotizaciones": 5,
+    "partidas": 15,
+    "criterio_mandante": "equilibrado",
+    "preset": "equilibrado",
+    "adjudicada": false,
+    "adjudicatario": null,
+    "adjudicatario_corto": null,
+    "adjudicada_en": null,
+    "adjudicacion_fuente": "contexto-cad del estudio",
+    "fuente": "estudio",
+    "ruta": "estudio: licitación mirador-sanitarias, preset equilibrado",
+    "encontrada": true,
+    "adjudicacion_frase": "Todavía sin adjudicar."
+  },
+  "que_usa_cady": "Cady usa de la licitación: región, UF, pesos del mandante y precios de partidas; la vivienda tipo y el lote se eligen aquí.",
+  "relacion": {
+    "es_proyecto_de_vivienda": false,
+    "ficha_parecida": {
+      "id": "sanitario",
+      "titulo": "Conexión sanitaria"
+    },
+    "frase": "«Sanitarias» (Mirador del Puerto) es un paquete de partidas, no un proyecto de vivienda: la licitación no adjudicó una casa. Se parece a la ficha «Conexión sanitaria» de Cady, pero sus partidas son las del paquete, no las del complemento de este lote. De los 52 precios de la región 05, 37 son de partidas de complementos (los agrega el estudio para Cady); los demás son del paquete. Cady usa de la licitación: región, UF, pesos del mandante y precios de partidas; la vivienda tipo y el lote se eligen aquí."
+  },
+  "proyecto_tipo": {
+    "de_la_licitacion": null,
+    "vit": {
+      "id": "baumax-pequeno-condominio-3p",
+      "nombre": "Pequeño Condominio 3 pisos",
+      "fabricante": "Baumax",
+      "pisos": 3,
+      "altura_total_m": 8.21,
+      "unidades": 3,
+      "huella_m": [
+        7.58,
+        9.17
+      ],
+      "sup_edificada_total_m2": 169.26,
+      "ficticio": false
+    },
+    "elegida_por": "omision",
+    "frase": "La licitación no nombra una vivienda tipo: se elige aquí. Propongo la VIT por omisión, «Pequeño Condominio 3 pisos» (Baumax); la puedes cambiar."
+  },
+  "lotes": {
+    "region": "05",
+    "region_nombre": "Valparaíso",
+    "hay_en_region": true,
+    "mensaje": "Hay 4 lotes cargados en la región 05 (Valparaíso), en El Quisco. Ninguno en Valparaíso, la comuna de la licitación. Hay 8 más en otras regiones: no se mezclan aquí (pídelos con /comparar).",
+    "regimen": "general",
+    "candidatos": [
+      {
+        "posicion": 1,
+        "lote": "el-quisco-01",
+        "nombre": "El Quisco · ZR1 · lote de 20 × 32 m (aquí cabe)",
+        "comuna": "El Quisco",
+        "region_codigo": "05",
+        "region_nombre": "Valparaíso",
+        "zona": "ZR1",
+        "ficticio": true,
+        "fuera_de_region": false,
+        "misma_comuna": false,
+        "semaforo": "verde",
+        "veredicto": "cabe",
+        "titular": "Cabe.",
+        "puntaje": 99.0,
+        "costo_complementos_uf": 0.0,
+        "fichas": []
+      },
+      {
+        "posicion": 2,
+        "lote": "el-quisco-03",
+        "nombre": "El Quisco · ZR1 · lote mínimo de 9 × 15 m (135 m²)",
+        "comuna": "El Quisco",
+        "region_codigo": "05",
+        "region_nombre": "Valparaíso",
+        "zona": "ZR1",
+        "ficticio": true,
+        "fuera_de_region": false,
+        "misma_comuna": false,
+        "semaforo": "rojo",
+        "veredicto": "no_cabe",
+        "titular": "No cabe por el tamaño mínimo del lote, la distancia a los vecinos, las rasantes y la densidad.",
+        "puntaje": 99.6,
+        "costo_complementos_uf": 0.0,
+        "fichas": []
+      },
+      {
+        "posicion": 3,
+        "lote": "el-quisco-02",
+        "nombre": "El Quisco · ZR1 · lote chico de 11 × 17 m (187 m²)",
+        "comuna": "El Quisco",
+        "region_codigo": "05",
+        "region_nombre": "Valparaíso",
+        "zona": "ZR1",
+        "ficticio": true,
+        "fuera_de_region": false,
+        "misma_comuna": false,
+        "semaforo": "rojo",
+        "veredicto": "no_cabe",
+        "titular": "No cabe por el tamaño mínimo del lote, la distancia a los vecinos, las rasantes y la densidad.",
+        "puntaje": 99.4,
+        "costo_complementos_uf": 0.0,
+        "fichas": []
+      },
+      {
+        "posicion": 4,
+        "lote": "el-quisco-04",
+        "nombre": "El Quisco · ZM5 · zona donde no se permite vivienda",
+        "comuna": "El Quisco",
+        "region_codigo": "05",
+        "region_nombre": "Valparaíso",
+        "zona": "ZM5",
+        "ficticio": true,
+        "fuera_de_region": false,
+        "misma_comuna": false,
+        "semaforo": "rojo",
+        "veredicto": "no_cabe",
+        "titular": "No cabe por el uso de suelo y la densidad.",
+        "puntaje": 99.2,
+        "costo_complementos_uf": 0.0,
+        "fichas": []
+      }
+    ],
+    "lote_inicial": "el-quisco-01",
+    "otras_regiones": 8,
+    "orden": "como /comparar: semáforo primero, puntaje con los pesos del mandante dentro de cada color"
+  },
+  "uf_del_dia": {
+    "fecha": "2026-12-19",
+    "valor_clp": 41582.1,
+    "fuente": "mindicador.cl (Banco Central de Chile)",
+    "ficticio": false,
+    "frase": "UF del 19-12-2026: $41.582,1 · fuente: mindicador.cl (Banco Central de Chile)."
+  },
+  "pesos": {
+    "valores": {
+      "productividad": 40.0,
+      "cadena_de_valor": 44.0,
+      "trabajadores": 6.0,
+      "seguridad": 5.0,
+      "medio_ambiente": 5.0
+    },
+    "fuente": "pesos del mandante de la licitación, criterio «equilibrado» (estudio)",
+    "notas": []
+  },
+  "fuente_precios": {
+    "origen": "estudio",
+    "ruta": "estudio: licitación mirador-sanitarias, preset equilibrado",
+    "precios": 163,
+    "reales": 9,
+    "reales_publicos": 9,
+    "ficticios": 154,
+    "historia_insuficiente": 0,
+    "sin_valor": 0,
+    "complementos": {
+      "codigos_con_precio": 37,
+      "por_region": {
+        "05": {
+          "region_nombre": "Valparaíso",
+          "precios": 37,
+          "reales": 3,
+          "ficticios": 34,
+          "historia_insuficiente": 0
+        },
+        "09": {
+          "region_nombre": "La Araucanía",
+          "precios": 37,
+          "reales": 3,
+          "ficticios": 34,
+          "historia_insuficiente": 0
+        },
+        "10": {
+          "region_nombre": "Los Lagos",
+          "precios": 37,
+          "reales": 3,
+          "ficticios": 34,
+          "historia_insuficiente": 0
+        },
+        "13": {
+          "region_nombre": "Metropolitana",
+          "precios": 37,
+          "reales": 0,
+          "ficticios": 37,
+          "historia_insuficiente": 0
+        }
+      }
+    },
+    "region_licitacion": {
+      "region": "05",
+      "precios": 52,
+      "de_complementos": 37
+    },
+    "codigos_de_respaldo": [],
+    "frase": "De 163 precios, 9 son reales (9 de tablas públicas SERVIU/MINVU) y 154 son de ejemplo (ficticios)."
+  },
+  "avisos": [],
+  "siguiente": {
+    "verificar": {
+      "vit": "baumax-pequeno-condominio-3p",
+      "lote": "el-quisco-01",
+      "regimen": "ambos",
+      "licitacion": "mirador-sanitarias",
+      "preset": "equilibrado"
+    },
+    "parametros": {
+      "licitacion": "mirador-sanitarias",
+      "preset": "equilibrado"
+    },
+    "nota": "Pase licitacion y preset en cada /verificar, /comparar, /emplazar/sugerir, /svg y /dxf."
+  }
+}
