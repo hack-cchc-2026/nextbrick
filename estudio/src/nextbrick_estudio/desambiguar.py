@@ -32,8 +32,10 @@ def grupos_repetidos(itemizado: Sequence[Linea]) -> dict[str, tuple[str, ...]]:
 
 
 def _reasignable(l: Linea, grupo: tuple[str, ...]) -> bool:
+    # Las emparejadas con el itemizado local (`emparejar_local`) ya se repartieron por orden
+    # o por número de ítem, y su evidencia cita la partida elegida: no se mueven.
     return (l.cruda.tipo == TipoLinea.PARTIDA and l.comparable and l.codigo in grupo
-            and l.cruda.codigo_declarado not in grupo)
+            and l.cruda.codigo_declarado not in grupo and l.emparejada is None)
 
 
 def desambiguar(cot: Cotizacion, grupos: dict[str, tuple[str, ...]]) -> Cotizacion:

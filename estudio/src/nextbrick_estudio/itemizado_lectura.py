@@ -17,7 +17,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from nextbrick_estudio.lectura import (Encabezado, Grilla, campo_de, clasificar, leer_grillas,
-                                       linea_de_fila, mapear_por_heuristica)
+                                       linea_de_fila, mapear_por_heuristica, numero_item)
 from nextbrick_estudio.modelos import LineaCruda, Origen, TipoLinea
 from nextbrick_estudio.numeros import a_numero, normalizar_texto, normalizar_unidad
 
@@ -54,7 +54,7 @@ def _firma(grilla: Grilla, encabezado: Encabezado) -> tuple[tuple[str, int, str]
     fila, mapeo = encabezado
     celdas = grilla[fila]
     return tuple(sorted((campo, i, normalizar_texto(str(celdas[i])) if i < len(celdas) else "")
-                        for campo, i in mapeo.items()))
+                        for campo, i in mapeo.items() if campo != "item"))
 
 
 def leer_itemizado(archivo: Path) -> tuple[LineaCruda, ...]:
@@ -105,7 +105,8 @@ def _linea_sin_cantidad(fila: Sequence[object], mapeo: dict[str, int],
     codigo = _celda(fila, mapeo.get("codigo"))
     return LineaCruda(descripcion=descripcion, unidad=unidad, cantidad=None, pu=pu, total=None,
                       tipo=tipo, origen=origen,
-                      codigo_declarado=str(codigo).strip() if codigo else None)
+                      codigo_declarado=str(codigo).strip() if codigo else None,
+                      item=numero_item(_celda(fila, mapeo.get("item"))))
 
 
 def _es_total(descripcion: str) -> bool:

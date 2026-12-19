@@ -51,6 +51,9 @@ class LineaCruda(Inmutable):
     tipo: TipoLinea
     origen: Origen
     codigo_declarado: str | None = None
+    # Número de ítem que trae la fila («Ítem», «N°»): no es un código Brickies; solo sirve para
+    # emparejar la oferta con el itemizado de una licitación sin catálogo (`emparejar_local`).
+    item: str | None = None
 
 
 class Metodo(StrEnum):
@@ -60,6 +63,21 @@ class Metodo(StrEnum):
     SUGERENCIA_LOCAL = "sugerencia_local"  # sin modelo (o sin propuesta): texto más parecido
     PERSONA = "persona"
     SIN_CODIGO = "sin_codigo"
+    # Licitación creada sin catálogo (`emparejar_local`): la partida del itemizado recibe un
+    # código local de la licitación y la línea de la oferta se empareja con ella.
+    CATALOGO_LOCAL = "catalogo_local"
+    EMPAREJADA = "emparejada"
+
+
+class Emparejamiento(Inmutable):
+    """Evidencia de por qué una línea de la oferta quedó con el código local de una partida del
+    itemizado: por número de ítem igual o por parecido de la descripción (0 a 1)."""
+
+    via: Literal["item", "descripcion"]
+    parecido: float
+    fila_itemizado: int | None
+    texto_itemizado: str
+    item: str | None = None
 
 
 class Linea(Inmutable):
@@ -71,6 +89,7 @@ class Linea(Inmutable):
     confianza: float
     metodo: Metodo
     dudosa: bool
+    emparejada: Emparejamiento | None = None  # solo líneas de oferta con código local
 
     @property
     def comparable(self) -> bool:

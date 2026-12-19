@@ -3,7 +3,9 @@
 `POST /licitaciones` recibe los datos de la licitación y el itemizado del estudio (xlsx o csv:
 código o descripción, unidad y cantidad). El itemizado se lee y se normaliza con el mismo motor
 que la demo (`lectura` + `normaliza`, sin modelo: un itemizado largo no gasta llamadas); las
-partidas que no llegan a un código confiable quedan marcadas como dudosas y no se comparan.
+partidas que no llegan a un código confiable quedan marcadas como dudosas y no se comparan,
+salvo en un itemizado sin catálogo: ahí reciben un código local de la licitación y las ofertas
+se emparejan con ellas (`emparejar_local`).
 
 Lo que se guarda (repositorio, tabla `estudio_licitaciones_creadas`) es la licitación ya
 normalizada, nunca el binario. El `Resultado` se arma a pedido con `pipeline.armar`, sin
@@ -29,6 +31,7 @@ from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from pydantic import BaseModel
 
 from nextbrick_estudio import precios_publicos
+from nextbrick_estudio.emparejar_local import es_local
 from nextbrick_estudio.historicos import precios_referencia_clp, registros_de
 from nextbrick_estudio.itemizado_lectura import avisos_itemizado, leer_itemizado
 from nextbrick_estudio.limite import LimitePorIP, ip_de
@@ -51,7 +54,7 @@ MAX_LARGO_TEXTO = 120
 REGIONES = tuple(f"{n:02d}" for n in range(1, 17))
 CRITERIOS = ("precio", "equilibrado", "cumplimiento", "integral")
 CRITERIO_POR_DEFECTO = "equilibrado"
-MAX_PARTIDAS = 500
+MAX_PARTIDAS = 2500  # partidas del itemizado (las cotizaciones tienen sus propios topes)
 MAX_LICITACIONES = 100  # tope de licitaciones creadas vivas: barrera barata contra abusos
 MAX_CREACIONES_POR_MINUTO = 5
 LARGO_SLUG = 48
@@ -275,7 +278,7 @@ def _partida(l: Linea, region: str, recursos: Recursos) -> Json:
     n = len(registros_de(recursos.historicos, l.codigo or "", region))
     return {"fila": l.cruda.origen.fila, "texto": l.cruda.descripcion, "codigo": l.codigo,
             "partida": recursos.catalogo[l.codigo].nombre if l.codigo in recursos.catalogo
-            else None, "unidad": l.unidad, "cantidad": l.cruda.cantidad,
+            else (l.cruda.descripcion if es_local(l.codigo) else None), "unidad": l.unidad, "cantidad": l.cruda.cantidad,
             "confianza": l.confianza, "metodo": l.metodo.value,
             "con_historico": n >= recursos.config.min_registros_historia,
             "con_referencia_publica": precios_publicos.referencia(l.codigo) is not None}
