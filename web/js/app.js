@@ -39,6 +39,8 @@ const S = {
   subir: null,       // la cotización que se está sumando: {volver, oferente, archivo, estado: elige | enviando | listo,
                      //   error: {campo, texto}, frase, reloj, y al terminar r, pend, primero}; null fuera de esa escena
   licitaciones: null, // GET /licitaciones: con más de una, la cabecera deja elegir
+  autocad: { hay: null, sondeando: false, pedido: null },  // el puente local de AutoCAD (hay: null si no se preguntó) y
+                     //   el pedido que se sigue: {vit, lote, regimen, estado: enviando | esperando | dibujado | tarde | error, …}
   crear: null,       // la licitación que se está creando: {volver, nombre, obra, region, itemizado, estado: elige | enviando,
                      //   error: {campo, texto}}; null fuera de esa escena. volver null: se dejó la llegada a medias
   borrar: null,      // borrar la licitación (solo las creadas): null | {estado: confirma | borrando, error}
@@ -196,6 +198,7 @@ function ir(v) {
   clearTimeout(S.temp);
   const nueva = v !== S.vista;
   if (nueva && S.vista === 'subir') soltarSubida();
+  if (nueva && S.vista === 'cady') soltarAcad();
   if (nueva && S.vista === 'crear') soltarCreacion();
   if (nueva) S.borrar = null;
   S.vista = v;
@@ -336,6 +339,9 @@ async function escenaCady(pantalla, nueva) {
   const k = S.cady;
   fondo(integrante('cady'));
   if (!S.adj) return pintarCady(cad.espera(), nueva);
+  if (nueva) sondearAutocad();
+  const p = S.autocad.pedido;   // otro lote u otro régimen: el pedido a AutoCAD ya no es el de la pantalla
+  if (p && (p.lote !== k.lote || p.regimen !== k.regimen)) soltarAcad();
   const listo = k.r?.lote === k.lote;   // mismo lote: cambiar de régimen o de vista no pide nada
   if (!listo) { S.estados.cady = 'trabaja'; pintarCady(cad.cargando(k), nueva); }
   let r, fallo = null;
@@ -358,7 +364,71 @@ async function escenaCady(pantalla, nueva) {
     return pintarCady(cad.fallo(k, fallo), false);
   }
   k.r = r;
-  pintarCady(cad.informe(k, r, api.plano(VIT, k.lote, k.regimen, k.vista), api.dxf(VIT, k.lote, k.regimen)), nueva && listo);
+  pintarCady(cad.informe(k, r, api.plano(VIT, k.lote, k.regimen, k.vista), api.dxf(VIT, k.lote, k.regimen), S.autocad), nueva && listo);
+}
+
+/* ---------- Cady: abrir en AutoCAD (el puente local, solo en el computador con AutoCAD abierto) ---------- */
+
+const ACAD_CADA_MS = 1000, ACAD_TOPE_MS = 120000;
+
+/* Una pregunta al entrar a Cady. Si no responde, no se ofrece nada y no se vuelve a preguntar hasta volver a entrar. */
+async function sondearAutocad() {
+  const a = S.autocad;
+  if (a.sondeando) return;
+  a.sondeando = true;
+  const hay = await api.autocadEstado().then(() => true, () => false);
+  a.sondeando = false;
+  if (a.hay === hay) return;
+  a.hay = hay;
+  const slot = $('acad');
+  if (slot && S.vista === 'cady') slot.innerHTML = cad.autocad(a);
+}
+
+/* Solo el botón y su estado: se cambian en su lugar para no quitarle el foco al botón. */
+function pintarAcad() {
+  const b = $('acadB');
+  if (!b || S.vista !== 'cady') return;
+  b.setAttribute('aria-disabled', String(S.autocad.pedido?.estado === 'enviando'));
+  $('acadE').textContent = cad.autocadTxt(S.autocad.pedido);
+}
+
+function soltarAcad() {
+  clearTimeout(S.autocad.pedido?.reloj);
+  S.autocad.pedido = null;
+  pintarAcad();
+}
+
+/* Manda lo que está en pantalla (VIT, lote y régimen) y sigue el pedido hasta que AutoCAD lo dibuja, falla o se acaba el tope. */
+async function abrirEnAutocad() {
+  const k = S.cady;
+  if (!S.autocad.hay || !k.r || S.autocad.pedido?.estado === 'enviando') return;
+  soltarAcad();
+  const p = { vit: VIT, lote: k.lote, regimen: k.regimen, estado: 'enviando' };
+  S.autocad.pedido = p;
+  pintarAcad();
+  try {
+    const r = await api.autocadDibujar(p.vit, p.lote, p.regimen);
+    Object.assign(p, { estado: 'esperando', id: r.pendiente_id, instruccion: r.instruccion, desde: Date.now() });
+  } catch (e) {
+    Object.assign(p, { estado: 'error', error: e.message });
+  }
+  if (S.autocad.pedido !== p) return;
+  pintarAcad();
+  if (p.estado === 'esperando') seguirAcad(p);
+}
+
+function seguirAcad(p) {
+  p.reloj = setTimeout(async () => {
+    let r = null, fallo = null;
+    try { r = await api.autocadPendiente(p.id); } catch (e) { fallo = e; }
+    if (S.autocad.pedido !== p) return;   // se cambió de lote, de régimen o de escena
+    if (fallo) Object.assign(p, { estado: 'error', error: fallo.message });
+    else if (r.estado === 'dibujado') p.estado = 'dibujado';
+    else if (r.estado !== 'pendiente') Object.assign(p, { estado: 'error', error: r.error || 'AutoCAD no lo dibujó.' });
+    else if (Date.now() - p.desde > ACAD_TOPE_MS) p.estado = 'tarde';
+    else return seguirAcad(p);
+    pintarAcad();
+  }, ACAD_CADA_MS);
 }
 
 /* ---------- quién decidió qué (Archi) y lo que aprendió Uni ---------- */
@@ -770,6 +840,7 @@ async function llegada({ reiniciar = false } = {}) {
   const ronda = ++S.ronda;
   S.pantalla++;
   clearTimeout(S.temp); limpiarTimers(); soltarSubida(); soltarCreacion();
+  soltarAcad();
   Object.assign(S, { lic: null, hallazgos: [], listo: false, vista: 'carga', preset: 'equilibrado', adj: null, estados: {}, consulta: null, nuevos: null, cady: cady0(), registro: null, sinonimos: null, borrar: null });
   escenaCarga();
   muelle();
@@ -876,6 +947,7 @@ E.addEventListener('click', e => {
     case 'cady': ir('cady'); break;
     case 'regimen': S.cady.regimen = b.dataset.r; ir('cady'); break;
     case 'vista': S.cady.vista = b.dataset.v; ir('cady'); break;
+    case 'autocad': abrirEnAutocad(); break;
     case 'reintentar': if (S.reintentar) S.reintentar(); break;
     case 'salir-subida': ir(S.subir?.volver ?? siguiente(null)); break;
     case 'ver-nuevo': S.nuevos = S.subir.nuevos; ir(S.subir.primero); enfocarTitulo(); break;

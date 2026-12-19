@@ -97,8 +97,30 @@ function complementos(g) {
     <div class="pesos">Total: ${esc(costo(g.costo_complementos_uf))}${ficticio}, sumando la alternativa más barata de cada uno.</div>`;
 }
 
-/* La escena con el resultado. r: el /verificar «ambos» del lote; plano y dxf: URLs de la vista actual (dxf puede ser null). */
-export function informe(k, r, plano, dxf) {
+/* Abrir en AutoCAD: lo que va pasando con el pedido, en palabras de Cady. p: S.autocad.pedido (null: nada que decir).
+   La instrucción del puente solo se muestra si hay que escribir un comando: con NBESCUCHA (o teclas) AutoCAD lo toma solo. */
+const SOLO = /NBESCUCHA|Enviado/;
+const punto = s => String(s || '').trim().replace(/([^.…!?])$/, '$1.');
+export function autocadTxt(p) {
+  if (!p) return '';
+  if (p.estado === 'dibujado') return 'Ya está dibujado en AutoCAD.';
+  if (p.estado === 'tarde') return 'Esperé dos minutos y AutoCAD no lo tomó.';
+  if (p.estado === 'error') return `No lo pude dibujar en AutoCAD. ${punto(p.error)}`;
+  if (p.estado === 'esperando' && p.instruccion && !SOLO.test(p.instruccion)) return punto(p.instruccion);
+  return 'Enviándolo a AutoCAD…';
+}
+
+/* El botón y su estado en la misma línea; sin puente, nada. a: S.autocad. Mientras se envía, aria-disabled (no disabled:
+   un botón desactivado pierde el foco) y app.js no manda otro. */
+export function autocad(a) {
+  if (!a?.hay) return '';
+  return `<div class="acc"><button id="acadB" data-accion="autocad" aria-disabled="${a.pedido?.estado === 'enviando'}">Abrir en AutoCAD</button>
+    <span class="acad-e" id="acadE" role="status">${esc(autocadTxt(a.pedido))}</span></div>`;
+}
+
+/* La escena con el resultado. r: el /verificar «ambos» del lote; plano y dxf: URLs de la vista actual (dxf puede ser null);
+   a: el puente de AutoCAD (S.autocad), que pone su botón al final. */
+export function informe(k, r, plano, dxf, a) {
   const g = r[k.regimen];
   const motor = String(g.titular || '');
   const diceMas = motor.replace(/\.$/, '').toLowerCase() !== String(g.veredicto).replace(/_/g, ' ');
@@ -115,5 +137,6 @@ export function informe(k, r, plano, dxf) {
       <img src="${esc(plano)}" alt="${esc(`${vista === 'planta' ? 'Planta' : 'Vista 3D'} de la vivienda en el lote, ${REGIMENES[k.regimen]}`)}" loading="lazy" decoding="async"></figure>
     ${chequeos(g)}${complementos(g)}
     ${fu.length ? `<div class="fu">${fu.join(' · ')}</div>` : ''}
+    <div class="acad" id="acad">${autocad(a)}</div>
   </div>`;
 }
