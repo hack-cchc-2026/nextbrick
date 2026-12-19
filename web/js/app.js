@@ -5,6 +5,7 @@ import { CUADRILLA, NEUTRO, integrante, integranteDe, svg } from './personajes.j
 import { esc, clp, ordinal, frasesDe, PRESETS, presetTxt, pesosTxt, recomendacion, resumen } from './frases.js';
 import { evidencia, referenciaPublica, deDonde, aprendido } from './evidencia.js';
 import * as monos from './monos3d.js';
+import { iniciar as bitacora } from './bitacora.js';
 
 const ID = new URLSearchParams(location.search).get('licitacion') || 'mirador-sanitarias';
 const AVANCE_MS = 1500, AVANCE_APRENDI_MS = 2600;
@@ -442,5 +443,6 @@ $('muelle').addEventListener('click', e => {
 
 $('rep').addEventListener('click', () => llegada({ reiniciar: true }));
 
+bitacora(ID, E, () => S.vista);
 llegada();
 monos.preparar().then(ok => { if (ok) { vivir(); muelle(); } });

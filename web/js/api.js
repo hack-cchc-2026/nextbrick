@@ -48,6 +48,7 @@
                    posicion_ajustado, historial, sin_historia, por_criterio, por_pilar}]}
    POST /licitaciones/{id}/adjudicacion {oferente}  →  {licitacion, oferente, registrada_en}
    POST /licitaciones/{id}/reiniciar  →  {ok: true}   borra decisiones, adjudicación y sinónimos aprendidos
+   GET  /licitaciones/{id}/agente  →  última corrida del agente (404 si no hay); POST …?nueva=1 corre otra (~40 s). Vista: bitacora.js
 
    Errores: {detail} con 404 (no existe) o 422 (preset, decisión o consulta inválida). */
 
@@ -163,7 +164,9 @@ const mock = {
     delete estado.decisiones[id];
     delete estado.adjudicacion[id];
     return { ok: true };
-  }
+  },
+  async agente(id) { await licitacionMock(id); return leer('agente'); },
+  async correrAgente(id) { await new Promise(ok => setTimeout(ok, 1500)); return { ...(await mock.agente(id)), desde_cache: false }; }
 };
 
 /* ---------- API real ---------- */
@@ -176,7 +179,9 @@ const real = {
   consulta: (id, hallazgoId) => http('POST', `/licitaciones/${enc(id)}/hallazgos/${enc(hallazgoId)}/consulta`),
   getRanking: (id, preset) => http('GET', `/licitaciones/${enc(id)}/ranking?preset=${enc(preset)}`),
   adjudicar: (id, oferente) => http('POST', `/licitaciones/${enc(id)}/adjudicacion`, { oferente }),
-  reiniciar: id => http('POST', `/licitaciones/${enc(id)}/reiniciar`)
+  reiniciar: id => http('POST', `/licitaciones/${enc(id)}/reiniciar`),
+  agente: id => http('GET', `/licitaciones/${enc(id)}/agente`),
+  correrAgente: id => http('POST', `/licitaciones/${enc(id)}/agente?nueva=1`)
 };
 
 const fuente = MOCK ? mock : real;
@@ -189,3 +194,5 @@ export const consulta = (id, hallazgoId) => fuente.consulta(id, hallazgoId);
 export const getRanking = (id, preset) => fuente.getRanking(id, preset);
 export const adjudicar = (id, oferente) => fuente.adjudicar(id, oferente);
 export const reiniciar = id => fuente.reiniciar(id);
+export const agente = id => fuente.agente(id);
+export const correrAgente = id => fuente.correrAgente(id);
