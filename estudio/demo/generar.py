@@ -13,6 +13,7 @@ import csv
 import json
 import random
 import sys
+import unicodedata
 from pathlib import Path
 from types import ModuleType
 
@@ -93,8 +94,26 @@ def _todas_las_partidas() -> list[tuple]:
     return list(vistas.values())
 
 
+def _slug(texto: str) -> str:
+    """«Eléctricas» → «electricas» (igual que `nextbrick_estudio.catalogo.slug_especialidad`)."""
+    sin_tildes = unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode()
+    return "-".join(sin_tildes.lower().split())
+
+
+def _especialidades() -> dict[str, str]:
+    """Especialidad de cada código: la de su licitación, o «general» si la usan varias."""
+    usos: dict[str, set[str]] = {}
+    for lic, tabla, _ in LICITACIONES:
+        especialidad = _slug(lic["nombre"])
+        for p in tabla.PARTIDAS:
+            usos = {**usos, p[0]: usos.get(p[0], set()) | {especialidad}}
+    return {c: next(iter(e)) if len(e) == 1 else "general" for c, e in usos.items()}
+
+
 def escribir_catalogo_y_sinonimos() -> None:
-    catalogo = [{"codigo": c, "nombre": n, "unidad": u, "pilar": p}
+    especialidades = _especialidades()
+    catalogo = [{"codigo": c, "nombre": n, "unidad": u, "pilar": p,
+                 "especialidad": especialidades[c]}
                 for c, n, u, _, _, p, _ in _todas_las_partidas()]
     _json(DATOS / "catalogo.json", {"formato": "NB-SISTEMA-MATERIAL-DIMENSION", "codigos": catalogo})
     sinonimos: dict[str, str] = {}

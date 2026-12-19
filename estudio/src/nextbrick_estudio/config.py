@@ -34,6 +34,16 @@ class ConfigUF(BaseModel):
     respaldo: UFRespaldo
 
 
+class ConfigCatalogo(BaseModel):
+    """Catálogo administrable (`catalogo`): unidades aceptadas y abreviatura de cada
+    especialidad para generar códigos (`NB-<ESP>-<MAT>-<NNN>`)."""
+
+    model_config = ConfigDict(frozen=True)
+
+    unidades_validas: tuple[str, ...] = ("m", "m2", "m3", "ml", "un", "gl", "kg")
+    abreviaturas_especialidad: dict[str, str] = {}
+
+
 class Config(BaseModel):
     """Umbrales y pesos. Inmutable: para probar otro umbral se crea una copia con `model_copy`."""
 
@@ -56,6 +66,7 @@ class Config(BaseModel):
     # Partida con TODOS los oferentes sobre el P.U. estimado por más de esto -> alerta de
     # presupuesto bajo (`presupuesto.alertas_presupuesto`).
     umbral_presupuesto_pct: float = 10.0
+    catalogo: ConfigCatalogo = ConfigCatalogo()
 
 
 def leer_json(ruta: Path) -> Any:

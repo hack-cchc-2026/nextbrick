@@ -2826,6 +2826,88 @@ curl -s "$API/api/salud"
 
 ## Otras rutas
 
+### Listar el catálogo de partidas
+
+`GET /api/estudio/catalogo`
+
+Filtros opcionales `especialidad` y `q` (texto en nombre o código). Cada partida: `codigo`, `nombre`, `unidad`, `especialidad`, `origen` (base o agregada), `n_sinonimos`, `tiene_historico`, `referencia_publica`. Trae también `especialidades`, `unidades_validas` y `persistencia`.
+
+- **Entrada:** `especialidad` (query, ); `q` (query, )
+- **Salida (200):** JSON
+- **Errores:** `422` Validation Error
+
+```bash
+curl -s "$API/api/estudio/catalogo"
+```
+
+### Agregar una partida al catálogo
+
+`POST /api/estudio/catalogo`
+
+Cuerpo `{codigo?, nombre, unidad, especialidad, sinonimos?, autor?}`. Sin código se genera `NB-<ESP>-<MAT>-<NNN>` (abreviatura de la especialidad, 3 letras del material y medida del nombre o 000, el siguiente libre si existe). Desde ese momento se usa al normalizar cotizaciones subidas, itemizados creados e histórico. Máx. 10 cambios por minuto por IP. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** cuerpo JSON: `codigo`?, `nombre`?, `unidad`?, `especialidad`?, `sinonimos`?, `autor`?
+- **Salida (201):** JSON
+- **Errores:** `409` El código ya existe. · `422` Nombre, unidad, especialidad o código inválidos. También: cuerpo o parámetros inválidos. · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After). · `503` La base de datos no respondió; reintenta en un momento.
+
+```bash
+curl -s -X POST "$API/api/estudio/catalogo"
+```
+
+### Importar partidas desde una planilla
+
+`POST /api/estudio/catalogo/importar`
+
+Multipart `archivo` (csv/xlsx, máx. 4 MB y 500 filas) con columnas código (opcional), nombre, unidad, especialidad y sinónimos separados por `;`. Un código o nombre existente se actualiza; el resto se agrega. Responde `{agregadas, actualizadas, dudosas: [{fila, motivo}], ...}`. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** cuerpo multipart: `archivo`?, `autor`?
+- **Salida (200):** JSON
+- **Errores:** `400` Falta el archivo, no es csv/xlsx o trae demasiadas filas. · `413` El archivo supera el tamaño máximo. · `422` No se encontró la tabla del catálogo. También: cuerpo o parámetros inválidos. · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After). · `503` La base de datos no respondió; reintenta en un momento.
+
+```bash
+curl -s -X POST "$API/api/estudio/catalogo/importar"
+```
+
+### Ver una partida del catálogo
+
+`GET /api/estudio/catalogo/{codigo}`
+
+- **Entrada:** `codigo` (path, string)
+- **Salida (200):** JSON
+- **Errores:** `404` La partida no existe. · `422` Validation Error
+
+```bash
+curl -s "$API/api/estudio/catalogo/<codigo_nb>"
+```
+
+### Ajustar una partida del catálogo
+
+`PATCH /api/estudio/catalogo/{codigo}`
+
+Cuerpo `{nombre?, unidad?, autor?}`. Las partidas base solo cambian su nombre visible. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** `codigo` (path, string); cuerpo JSON: `nombre`?, `unidad`?, `autor`?
+- **Salida (200):** JSON
+- **Errores:** `403` Se intentó cambiar la unidad de una partida base. · `404` La partida no existe. · `409` La partida agregada ya se usa: no cambia de unidad. · `422` Datos inválidos. También: cuerpo o parámetros inválidos. · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After). · `503` La base de datos no respondió; reintenta en un momento.
+
+```bash
+curl -s -X PATCH "$API/api/estudio/catalogo/<codigo_nb>"
+```
+
+### Borrar una partida agregada
+
+`DELETE /api/estudio/catalogo/{codigo}`
+
+Solo agregadas sin uso; borra también sus sinónimos aprendidos. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** `codigo` (path, string); cuerpo JSON: (libre)
+- **Salida (200):** JSON
+- **Errores:** `403` Es una partida del catálogo base. · `404` No existe la partida agregada. · `409` Se usa en líneas, itemizados o histórico (`detail.usos`). · `422` Validation Error · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After). · `503` La base de datos no respondió; reintenta en un momento.
+
+```bash
+curl -s -X DELETE "$API/api/estudio/catalogo/<codigo_nb>"
+```
+
 ### Novedades de una licitación
 
 `GET /api/estudio/licitaciones/{licitacion_id}/novedades`

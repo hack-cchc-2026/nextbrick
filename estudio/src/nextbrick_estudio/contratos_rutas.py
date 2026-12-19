@@ -34,6 +34,8 @@ AREAS: MappingProxyType[str, str] = MappingProxyType({
     "novedades": "Qué pasó en cada licitación (llegadas, corridas, consultas, adjudicación).",
     "auditoría": "Quién decidió qué y cuándo.",
     "sinónimos": "Sinónimos aprendidos que llevan una descripción a un código NextBrick.",
+    "catálogo": "Catálogo de partidas NextBrick administrable: agregar, ajustar, borrar e "
+                "importar partidas sin tocar código.",
     "referencias": "Precios públicos MINVU/SERVIU, solo como respaldo.",
     "salud": "Estado del servicio, del modelo y métricas del día.",
 })
@@ -290,6 +292,45 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
     "DELETE /sinonimos/{sinonimo_id}": _r(
         "sinónimos", "Borrar un sinónimo aprendido",
         AUTOR, e404="No existe o es de catálogo."),
+    # --- catálogo ---
+    "GET /catalogo": _r(
+        "catálogo", "Listar el catálogo de partidas",
+        "Filtros opcionales `especialidad` y `q` (texto en nombre o código). Cada partida: "
+        "`codigo`, `nombre`, `unidad`, `especialidad`, `origen` (base o agregada), "
+        "`n_sinonimos`, `tiene_historico`, `referencia_publica`. Trae también "
+        "`especialidades`, `unidades_validas` y `persistencia`."),
+    "GET /catalogo/{codigo}": _r(
+        "catálogo", "Ver una partida del catálogo", e404="La partida no existe."),
+    "POST /catalogo": _r(
+        "catálogo", "Agregar una partida al catálogo",
+        "Cuerpo `{codigo?, nombre, unidad, especialidad, sinonimos?, autor?}`. Sin código se "
+        "genera `NB-<ESP>-<MAT>-<NNN>` (abreviatura de la especialidad, 3 letras del material y "
+        "medida del nombre o 000, el siguiente libre si existe). Desde ese momento se usa al "
+        "normalizar cotizaciones subidas, itemizados creados e histórico. Máx. 10 cambios por "
+        "minuto por IP. " + AUTOR,
+        e409="El código ya existe.", e422="Nombre, unidad, especialidad o código inválidos.",
+        e429=E429, e503=E503_BASE),
+    "PATCH /catalogo/{codigo}": _r(
+        "catálogo", "Ajustar una partida del catálogo",
+        "Cuerpo `{nombre?, unidad?, autor?}`. Las partidas base solo cambian su nombre visible. "
+        + AUTOR,
+        e403="Se intentó cambiar la unidad de una partida base.", e404="La partida no existe.",
+        e409="La partida agregada ya se usa: no cambia de unidad.", e422="Datos inválidos.",
+        e429=E429, e503=E503_BASE),
+    "DELETE /catalogo/{codigo}": _r(
+        "catálogo", "Borrar una partida agregada",
+        "Solo agregadas sin uso; borra también sus sinónimos aprendidos. " + AUTOR,
+        e403="Es una partida del catálogo base.", e404="No existe la partida agregada.",
+        e409="Se usa en líneas, itemizados o histórico (`detail.usos`).", e429=E429,
+        e503=E503_BASE),
+    "POST /catalogo/importar": _r(
+        "catálogo", "Importar partidas desde una planilla",
+        "Multipart `archivo` (csv/xlsx, máx. 4 MB y 500 filas) con columnas código (opcional), "
+        "nombre, unidad, especialidad y sinónimos separados por `;`. Un código o nombre "
+        "existente se actualiza; el resto se agrega. Responde `{agregadas, actualizadas, "
+        "dudosas: [{fila, motivo}], ...}`. " + AUTOR,
+        e400="Falta el archivo, no es csv/xlsx o trae demasiadas filas.", e413=E413,
+        e422="No se encontró la tabla del catálogo.", e429=E429, e503=E503_BASE),
     # --- referencias ---
     "GET /uf": _r(
         "referencias", "Valor de la UF de una fecha",
