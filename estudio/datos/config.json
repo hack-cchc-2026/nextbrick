@@ -45,5 +45,9 @@
     "equilibrado": {"precio_ajustado": 40, "cumplimiento": 30, "plazo": 20, "seguridad_y_residuos": 10},
     "cumplimiento": {"precio_ajustado": 20, "cumplimiento": 50, "plazo": 20, "seguridad_y_residuos": 10}
   },
+  "condiciones": {
+    "validez_minima_dias": 15,
+    "anticipo_maximo_pct": 20
+  },
   "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos."
 }

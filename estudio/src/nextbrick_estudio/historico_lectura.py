@@ -16,6 +16,8 @@ from pathlib import Path
 
 from nextbrick_estudio.lectura import Grilla, leer_grillas
 from nextbrick_estudio.numeros import a_numero, normalizar_texto
+from nextbrick_estudio.seguridad_archivos import (MAX_COLUMNAS, ContenidoExcesivo,
+                                                  ContenidoInvalido, revisar, tope_filas)
 
 EXTENSIONES = (".csv", ".xlsx")
 MAX_BYTES = 4 * 1024 * 1024
@@ -52,6 +54,12 @@ def validar_archivo(nombre: str | None, contenido: bytes) -> str:
     if len(contenido) > MAX_BYTES:
         raise HistoricoMuyGrande(
             f"El archivo pesa más de {MAX_BYTES // (1024 * 1024)} MB. Divídelo en partes.")
+    try:
+        revisar(extension, contenido)
+    except ContenidoExcesivo as e:
+        raise HistoricoMuyGrande(str(e)) from e
+    except ContenidoInvalido as e:
+        raise HistoricoInvalido(str(e)) from e
     return extension
 
 
@@ -71,11 +79,20 @@ def _separador(lineas: list[str]) -> str:
 
 def grilla_csv(contenido: bytes) -> Grilla:
     lineas = _decodificar(contenido).splitlines()
-    return tuple(tuple(f) for f in csv.reader(lineas, delimiter=_separador(lineas)))
+    filas = csv.reader(lineas, delimiter=_separador(lineas))
+    return tuple(tuple(f[:MAX_COLUMNAS]) for f in tope_filas(filas))
 
 
 def grillas(extension: str, contenido: bytes) -> list[tuple[str | None, Grilla]]:
-    """Lee las hojas del archivo (una sola grilla si es CSV). Lanza `HistoricoIlegible`."""
+    """Lee las hojas del archivo (una sola grilla si es CSV). Lanza `HistoricoIlegible` o, si
+    trae demasiadas filas u hojas, `HistoricoMuyGrande`."""
+    try:
+        return _grillas(extension, contenido)
+    except ContenidoExcesivo as e:
+        raise HistoricoMuyGrande(str(e)) from e
+
+
+def _grillas(extension: str, contenido: bytes) -> list[tuple[str | None, Grilla]]:
     if extension == ".csv":
         try:
             return [(None, grilla_csv(contenido))]
@@ -86,6 +103,8 @@ def grillas(extension: str, contenido: bytes) -> list[tuple[str | None, Grilla]]
         ruta.write_bytes(contenido)
         try:
             return leer_grillas(ruta)
+        except ContenidoExcesivo:
+            raise
         except Exception as e:  # noqa: BLE001 - xlsx dañado, CSV sin separador, otra codificación
             raise HistoricoIlegible(
                 "No se pudo leer el archivo: revisa que sea un Excel o un CSV (UTF-8, separado "

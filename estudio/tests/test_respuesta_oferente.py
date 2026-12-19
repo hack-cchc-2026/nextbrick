@@ -211,3 +211,79 @@ def test_excel_y_agente_leen_el_estado_de_la_consulta(uf: ValorUF) -> None:
     (consulta,) = salida["consultas"]
     assert consulta["estado"] == "respondida"
     assert consulta["respuestas"][0]["correccion"]["precio"]["corregida"] == 130000
+
+
+def _ranking_corto(c: TestClient, preset: str) -> list[dict]:
+    rk = c.get(f"{BASE}/ranking", params={"preset": preset}).json()["oferentes"]
+    return [{k: o[k] for k in ("oferente", "posicion", "puntaje", "ofertado", "ajustado")}
+            for o in rk]
+
+
+def test_ranking_de_la_respuesta_usa_el_criterio_pedido(uf: ValorUF) -> None:
+    c, _ = _app(uf)
+    _enviar(c, PVC)
+    r = c.post(f"{BASE}/hallazgos/{PVC}/consulta/respuesta", params={"criterio": "precio"},
+               json={"texto": RESPUESTA, "cantidad_corregida": 3000}).json()
+    assert r["ranking"]["criterio"] == r["ranking"]["preset"] == "precio"
+    assert r["ranking"]["despues"] == _ranking_corto(c, "precio")
+    assert r["ranking"]["despues"] != _ranking_corto(c, "equilibrado")
+
+
+def test_criterio_en_el_cuerpo_y_por_defecto_equilibrado(uf: ValorUF) -> None:
+    c, _ = _app(uf)
+    _enviar(c, PVC)
+    r = _responder(c, PVC, texto=RESPUESTA, cantidad_corregida=3000, criterio="cumplimiento")
+    assert r.json()["ranking"]["despues"] == _ranking_corto(c, "cumplimiento")
+    c2, _ = _app(uf)
+    _enviar(c2, PVC)
+    r2 = _responder(c2, PVC, texto=RESPUESTA, cantidad_corregida=3000).json()
+    assert r2["ranking"]["preset"] == "equilibrado"
+    assert r2["ranking"]["despues"] == _ranking_corto(c2, "equilibrado")
+
+
+def test_criterio_desconocido_da_422_y_no_guarda_la_respuesta(uf: ValorUF) -> None:
+    c, _ = _app(uf)
+    _enviar(c, PVC)
+    r = _responder(c, PVC, texto=RESPUESTA, cantidad_corregida=3000, criterio="barato")
+    assert r.status_code == 422 and "barato" in r.json()["detail"]
+    assert _estado(c, PVC)["estado"] == "enviada"
+
+
+def test_cantidad_que_pasa_de_baja_a_alta_sigue_abierta_con_id_nuevo(uf: ValorUF) -> None:
+    c, _ = _app(uf)
+    _enviar(c, PVC)
+    r = _responder(c, PVC, texto="Son 30.000 ML", cantidad_corregida=30000).json()
+    nuevo = PVC.replace("cantidad_baja", "cantidad_alta")
+    assert r["hallazgo_despues"]["id"] == nuevo and r["hallazgo_despues"]["tipo"] == "cantidad_alta"
+    assert r["hallazgo_cambio_id"] is True and r["id_nuevo"] == nuevo
+    assert r["cerrado"] is False
+    assert "sigue abierto" in r["nota"]
+    assert nuevo in {h["id"] for h in c.get(f"{BASE}/hallazgos").json()}
+
+
+def test_correccion_que_cierra_lo_dice_y_el_hallazgo_ya_no_aparece(uf: ValorUF) -> None:
+    c, _ = _app(uf)
+    _enviar(c, PVC)
+    r = _responder(c, PVC, texto=RESPUESTA, cantidad_corregida=3000).json()
+    assert r["cerrado"] is True and r["hallazgo_cambio_id"] is False and r["id_nuevo"] is None
+    assert r["nota"] == "Con la corrección, el hallazgo ya no aparece en la lista de hallazgos"
+    assert "decide" not in r["nota"]
+    assert PVC not in {h["id"] for h in c.get(f"{BASE}/hallazgos").json()}
+
+
+def test_correccion_que_no_cierra_dice_que_sigue_abierto(uf: ValorUF) -> None:
+    c, _ = _app(uf)
+    _enviar(c, PRECIO)
+    r = _responder(c, PRECIO, texto="El P.U. correcto es 130.000", precio_corregido=130000).json()
+    assert r["hallazgo_despues"]["id"] == PRECIO
+    assert r["cerrado"] is False and r["hallazgo_cambio_id"] is False
+    assert r["nota"] == "Con la corrección, el hallazgo sigue abierto"
+
+
+def test_segunda_respuesta_tras_el_cambio_de_id_sigue_el_hallazgo_nuevo(uf: ValorUF) -> None:
+    c, _ = _app(uf)
+    _enviar(c, PVC)
+    _responder(c, PVC, texto="Son 30.000 ML", cantidad_corregida=30000)
+    r = _responder(c, PVC, texto="Perdón, son 40.000 ML", cantidad_corregida=40000).json()
+    assert r["cerrado"] is False and r["hallazgo_cambio_id"] is True
+    assert r["id_nuevo"] == PVC.replace("cantidad_baja", "cantidad_alta")

@@ -930,7 +930,7 @@ curl -s -X POST "$API/api/estudio/ingesta/bandeja/<correo_id>/asignar" \
 
 `GET /api/estudio/licitaciones/{licitacion_id}/hallazgos`
 
-Hallazgos de cantidades, precios y proveedor (pasos 03, 04 y 05), cada uno con su evidencia, fuente y la decisión de la persona si ya la hay.
+Hallazgos de cantidades, precios y proveedor (pasos 03, 04 y 05), cada uno con su evidencia, fuente y la decisión de la persona si ya la hay. Incluye los de condiciones comerciales: `exclusion`, `validez_corta`, `anticipo_alto` y `plazo_mayor`.
 
 - **Entrada:** `licitacion_id` (path, string)
 - **Salida (200):** lista de objetos con `codigo`, `confianza`, `delta_pct`, `estado`, `fuente`, `fuentes`, `id`, `oferente`, `oferente_corto`, `partida_nombre`, `paso`, `pilar`…
@@ -1078,6 +1078,20 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/hallazgos"
 ```
 
 </details>
+
+### Cuadro de condiciones comerciales por oferente
+
+`GET /api/estudio/licitaciones/{licitacion_id}/condiciones`
+
+Plazo de ejecución, validez (días y fecha en que vence), forma de pago, anticipo, retención, boleta de garantía, reajuste, IVA y exclusiones de cada cotización, cada dato con su texto y su celda o página. Los números los lee el código; la prosa que no entiende queda en `exclusiones_texto` (`interpretado_por`: codigo, modelo o texto). Solo lectura.
+
+- **Entrada:** `licitacion_id` (path, string)
+- **Salida (200):** JSON
+- **Errores:** `404` La licitación no existe. · `422` Validation Error
+
+```bash
+curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/condiciones"
+```
 
 ### Confirmar o descartar un hallazgo
 
@@ -1495,11 +1509,11 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/hallazgos/<hal
 
 `POST /api/estudio/licitaciones/{licitacion_id}/hallazgos/{hallazgo_id}/consulta/respuesta`
 
-Cuerpo `{texto, cantidad_corregida?, precio_corregido?, adjunta_partida?}`. Guarda la respuesta, aplica la corrección y devuelve el hallazgo y el ranking antes y después. Máx. 10 por minuto por IP.
+Cuerpo `{texto, cantidad_corregida?, precio_corregido?, adjunta_partida?, criterio?}`. Guarda la respuesta, aplica la corrección y devuelve el hallazgo y el ranking antes y después. `criterio` (o `preset`, como en GET /ranking; en el cuerpo o en la query) elige el ranking; por defecto `equilibrado`. Si la corrección deja la partida con un hallazgo de otro tipo (p. ej. de cantidad baja a alta), vuelve en `hallazgo_despues` con `hallazgo_cambio_id: true` e `id_nuevo`. `cerrado` dice si el hallazgo ya no aparece en GET /hallazgos. Máx. 10 por minuto por IP.
 
-- **Entrada:** `licitacion_id` (path, string); `hallazgo_id` (path, string); cuerpo JSON: `texto`, `cantidad_corregida`?, `precio_corregido`?, `adjunta_partida`?
+- **Entrada:** `licitacion_id` (path, string); `hallazgo_id` (path, string); `criterio` (query, ); `preset` (query, ); cuerpo JSON: `texto`, `cantidad_corregida`?, `precio_corregido`?, `adjunta_partida`?, `criterio`?, `preset`?
 - **Salida (200):** objeto con `consulta`, `hallazgo_antes`, `hallazgo_despues`, `nota`, `ranking`
-- **Errores:** `404` La licitación o el hallazgo no existe. · `409` La consulta aún no se marca como enviada. · `422` Corrección inválida o respuesta vacía. También: cuerpo o parámetros inválidos. · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After).
+- **Errores:** `404` La licitación o el hallazgo no existe. · `409` La consulta aún no se marca como enviada. · `422` Corrección inválida, respuesta vacía o criterio desconocido. También: cuerpo o parámetros inválidos. · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After).
 
 ```bash
 curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/hallazgos/<hallazgo_id>/consulta/respuesta" \

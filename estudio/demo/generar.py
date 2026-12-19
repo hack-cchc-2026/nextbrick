@@ -31,7 +31,8 @@ SEMILLA = 2026
 UF_RESPALDO = json.loads((DATOS / "config.json").read_text(encoding="utf-8"))["uf"]["respaldo"]["valor_clp"]
 NOTA_FICTICIO = "Datos sintéticos para la demo del Hack CChC 2026; no son de ninguna empresa real."
 MIRADOR = {"id": "mirador-sanitarias", "nombre": "Sanitarias", "obra": "Mirador del Puerto",
-           "region": "05", "comuna": "Valparaíso", "ficticio": True}
+           "region": "05", "comuna": "Valparaíso", "ficticio": True,
+           "plazo_dias": 120, "adjudicacion_probable": "2027-01-08"}
 # (datos de la licitación, tabla, semilla de las cotizaciones). El orden importa: la memoria de
 # la empresa se escribe en este orden y cada licitación usa su propia semilla.
 LICITACIONES: tuple[tuple[dict, ModuleType, int], ...] = (
