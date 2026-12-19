@@ -25,6 +25,7 @@ from nextbrick_estudio.modelos import ValorUF
 from nextbrick_estudio.pipeline import cargar_recursos, procesar
 from nextbrick_estudio.ponderar import PresetDesconocido
 from nextbrick_estudio.repositorio import Repositorio, RepositorioMemoria
+from nextbrick_estudio.repositorio_factory import crear_repositorio
 from nextbrick_estudio.servicio import Decision, NoEncontrado, Servicio
 from nextbrick_estudio.uf import obtener_uf
 
@@ -53,8 +54,9 @@ def crear_servicio_demo(uf: ValorUF | None = None, interprete: Interprete | None
 
 @lru_cache(maxsize=1)
 def servicio_por_defecto() -> Servicio:
+    """Singleton perezoso: elige el repositorio una sola vez (Postgres o, si no responde, memoria)."""
     config = cargar_recursos().config
-    return crear_servicio_demo(interprete=crear_interprete(config.modelo))
+    return crear_servicio_demo(interprete=crear_interprete(config.modelo), repo=crear_repositorio())
 
 
 def _no_encontrado(e: LookupError) -> HTTPException:

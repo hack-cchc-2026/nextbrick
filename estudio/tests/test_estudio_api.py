@@ -127,3 +127,20 @@ def test_contexto_cad_sigue_el_contrato_de_vicente(cliente: TestClient) -> None:
     assert acero["region"] == "05" and acero["n_registros"] == 5
     assert acero["historia_insuficiente"] is False and acero["fuentes"]
     assert sum(datos["pesos_mandante"].values()) == 100
+
+
+def test_servicio_por_defecto_con_base_caida_sirve_la_demo_desde_memoria(
+        monkeypatch, uf) -> None:
+    from nextbrick_estudio import api
+    from nextbrick_estudio.repositorio import RepositorioMemoria
+
+    monkeypatch.setenv("DATABASE_URL", "postgresql://u:secreto@127.0.0.1:1/nada")
+    monkeypatch.setattr(api, "obtener_uf", lambda _config: uf)
+    api.servicio_por_defecto.cache_clear()
+    try:
+        servicio = api.servicio_por_defecto()
+        assert isinstance(servicio._repo, RepositorioMemoria)
+        assert api.servicio_por_defecto() is servicio  # se elige una sola vez
+        assert servicio.hallazgos(LICITACION)
+    finally:
+        api.servicio_por_defecto.cache_clear()
