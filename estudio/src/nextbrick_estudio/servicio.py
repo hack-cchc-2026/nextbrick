@@ -41,6 +41,7 @@ logger = logging.getLogger("nextbrick.estudio.servicio")
 Decision = Literal["confirmar", "descartar"]
 ESTADO_DE: dict[str, EstadoHallazgo] = {"confirmar": "confirmada", "descartar": "descartada"}
 Procesador = Callable[[Path, Recursos], Resultado]
+PRESET_POR_DEFECTO = "equilibrado"  # el del ranking (`GET .../ranking` sin `preset`)
 
 
 class NoEncontrado(LookupError):
@@ -450,12 +451,19 @@ class Servicio:
             "partidas": dict(pus), "archivo": archivo, "autor": autor,
             "cargado_en": datetime.now(timezone.utc).isoformat(timespec="seconds")})
 
-    def adjudicar(self, licitacion_id: str, oferente: str) -> respuestas.Json:
+    def adjudicar(self, licitacion_id: str, oferente: str,
+                  criterio: str | None = None) -> respuestas.Json:
+        """Registra la decisión y el criterio (preset) con que se tomó; sin criterio, el del
+        ranking por defecto. Un criterio desconocido levanta `KeyError`."""
+        criterio = criterio or PRESET_POR_DEFECTO
+        if criterio not in self._recursos.config.presets:
+            raise KeyError(criterio)
         r = self._resultado(licitacion_id)
         if oferente not in {c.oferente for c in r.cotizaciones}:
             raise NoEncontrado(f"{oferente} no cotizó en {licitacion_id}")
         adj = Adjudicacion(licitacion=licitacion_id, oferente=oferente,
-                           registrada_en=datetime.now(timezone.utc).isoformat(timespec="seconds"))
+                           registrada_en=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                           criterio=criterio)
         self._repo.guardar_adjudicacion(adj)
         return {"licitacion": licitacion_id, "oferente": oferente,
                 "registrada_en": adj.registrada_en}
@@ -481,7 +489,8 @@ class Servicio:
         corto = next((c.recepcion.corto for c in r.cotizaciones
                       if adj and c.oferente == adj.oferente), None)
         adjudicacion = ({"oferente": adj.oferente, "oferente_corto": corto,
-                         "fecha": adj.registrada_en, "preset": preset} if adj else None)
+                         "fecha": adj.registrada_en, "preset": preset,
+                         "criterio": adj.criterio} if adj else None)
         return respuestas.contexto_cad(r, pilares, self._recursos.precios_complementos,
                                        adjudicacion)
 

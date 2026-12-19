@@ -25,6 +25,7 @@ class Adjudicacion(Inmutable):
     licitacion: str
     oferente: str
     registrada_en: str
+    criterio: str | None = None  # preset con que se adjudicó (None: adjudicación vieja)
 
 
 class Repositorio(Protocol):

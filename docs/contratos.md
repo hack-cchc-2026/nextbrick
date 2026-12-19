@@ -1887,11 +1887,11 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/ranking"
 
 `POST /api/estudio/licitaciones/{licitacion_id}/adjudicacion`
 
-Cuerpo `{oferente, autor?}`: registra la decisión de la persona. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+Cuerpo `{oferente, criterio?, autor?}`: registra la decisión de la persona y el criterio (preset) con que se tomó; `preset` vale como sinónimo y sin ninguno se guarda `equilibrado`. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
 
-- **Entrada:** `licitacion_id` (path, string); cuerpo JSON: `oferente`, `autor`?
+- **Entrada:** `licitacion_id` (path, string); cuerpo JSON: `oferente`, `autor`?, `criterio`?, `preset`?
 - **Salida (200):** objeto con `licitacion`, `oferente`, `registrada_en`
-- **Errores:** `404` La licitación o el oferente no existe. · `422` Validation Error
+- **Errores:** `404` La licitación o el oferente no existe. · `422` Criterio o preset desconocido (usa precio, equilibrado o cumplimiento). También: cuerpo o parámetros inválidos.
 
 ```bash
 curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/adjudicacion" \
@@ -1947,7 +1947,7 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/informe.pdf" \
 
 `GET /api/estudio/licitaciones/{licitacion_id}/contexto-cad`
 
-Contrato con `/api/cad` (pasos 07-10): adjudicación, precios de complementos y ranking según `preset`.
+Contrato con `/api/cad` (pasos 07-10): adjudicación, precios de complementos y ranking según `preset`. `licitacion.especialidad` es el texto libre de la licitación; cada precio trae `origen` (`licitacion` o `complemento`); `adjudicacion.criterio` es el preset con que se adjudicó (null si la adjudicación es anterior) y `adjudicacion.preset` repite el del query.
 
 - **Entrada:** `licitacion_id` (path, string); `preset` (query, string, por defecto `equilibrado`)
 - **Salida (200):** objeto con `adjudicacion`, `licitacion`, `pesos_mandante`, `precios_uf`, `proyecto_tipo`, `uf_del_dia`

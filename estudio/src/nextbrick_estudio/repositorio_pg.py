@@ -124,6 +124,7 @@ ESQUEMA = (
     "ALTER TABLE estudio_sinonimos ADD COLUMN IF NOT EXISTS autor text",
     "ALTER TABLE estudio_sinonimos ADD COLUMN IF NOT EXISTS texto_original text",
     "ALTER TABLE estudio_sinonimos ADD COLUMN IF NOT EXISTS licitacion_origen text",
+    "ALTER TABLE estudio_adjudicaciones ADD COLUMN IF NOT EXISTS criterio text",
     """
     CREATE TABLE IF NOT EXISTS estudio_auditoria (
         id            bigserial   PRIMARY KEY,
@@ -274,15 +275,15 @@ class RepositorioPostgres:
     def adjudicacion(self, licitacion_id: str) -> Adjudicacion | None:
         with self._conexion() as conexion:
             fila = conexion.execute(
-                "SELECT licitacion_id, oferente, registrada_en FROM estudio_adjudicaciones "
+                "SELECT licitacion_id, oferente, registrada_en, criterio FROM estudio_adjudicaciones "
                 "WHERE licitacion_id = %s",
                 (licitacion_id,),
             ).fetchone()
         if fila is None:
             return None
-        licitacion, oferente, registrada_en = fila
+        licitacion, oferente, registrada_en, criterio = fila
         return Adjudicacion(licitacion=licitacion, oferente=oferente,
-                            registrada_en=registrada_en)
+                            registrada_en=registrada_en, criterio=criterio)
 
     def guardar_adjudicacion(self, adjudicacion: Adjudicacion) -> None:
         _no_vacio("licitacion", adjudicacion.licitacion)
@@ -290,14 +291,17 @@ class RepositorioPostgres:
         with self._conexion() as conexion:
             conexion.execute(
                 """
-                INSERT INTO estudio_adjudicaciones (licitacion_id, oferente, registrada_en)
-                VALUES (%s, %s, %s)
+                INSERT INTO estudio_adjudicaciones
+                    (licitacion_id, oferente, registrada_en, criterio)
+                VALUES (%s, %s, %s, %s)
                 ON CONFLICT (licitacion_id)
                 DO UPDATE SET oferente = EXCLUDED.oferente,
                               registrada_en = EXCLUDED.registrada_en,
+                              criterio = EXCLUDED.criterio,
                               actualizado_en = now()
                 """,
-                (adjudicacion.licitacion, adjudicacion.oferente, adjudicacion.registrada_en),
+                (adjudicacion.licitacion, adjudicacion.oferente, adjudicacion.registrada_en,
+                 adjudicacion.criterio),
             )
 
     def reiniciar(self, licitacion_id: str) -> None:

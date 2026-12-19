@@ -134,19 +134,31 @@ def ranking(rk: Ranking, nota_pilares: str) -> Json:
     }
 
 
+ORIGEN_LICITACION, ORIGEN_COMPLEMENTO = "licitacion", "complemento"
+
+
 def contexto_cad(r: Resultado, pesos_pilares: Mapping[str, float],
                  complementos: Sequence[PrecioUF] = (),
                  adjudicacion: Json | None = None) -> Json:
     """Contrato con la extensión de Vicente (pasos 07–10).
 
     `precios_uf` trae los precios del itemizado (región de la licitación) y los de las partidas
-    de complementación de CAD (regiones de sus lotes). Cada precio dice si es `ficticio`.
+    de complementación de CAD (regiones de sus lotes). Cada precio dice si es `ficticio` y de
+    dónde sale en `origen`: "licitacion" (partida del itemizado) o "complemento" (tabla de
+    complementos; solo entra si la licitación no tiene ya ese código en esa región).
+    `licitacion.especialidad` es el texto libre de la licitación (None si no se informó).
+    `adjudicacion.criterio` es el preset con que se adjudicó (None si la adjudicación es
+    anterior a guardarlo); `adjudicacion.preset` repite el pedido en el query (compatibilidad).
     """
     l = r.licitacion
+    propios = tuple(r.precios_uf)
+    extra = con_complementos(propios, complementos)[len(propios):]
     return {
-        "licitacion": {"id": l.id, "nombre": l.nombre, "region": l.region, "comuna": l.comuna},
+        "licitacion": {"id": l.id, "nombre": l.nombre, "region": l.region, "comuna": l.comuna,
+                       "especialidad": l.especialidad},
         "proyecto_tipo": None, "uf_del_dia": uf_del_dia(r),
-        "precios_uf": [p.model_dump() for p in con_complementos(r.precios_uf, complementos)],
+        "precios_uf": ([{**p.model_dump(), "origen": ORIGEN_LICITACION} for p in propios]
+                       + [{**p.model_dump(), "origen": ORIGEN_COMPLEMENTO} for p in extra]),
         "pesos_mandante": {k: num(v) for k, v in pesos_pilares.items()},
         "adjudicacion": adjudicacion,
     }
