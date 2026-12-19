@@ -21,7 +21,7 @@ import logging
 import re
 import unicodedata
 from collections.abc import Mapping, Sequence
-from datetime import datetime, time, timedelta, timezone
+from datetime import datetime, time, timedelta, timezone, tzinfo
 from typing import Any, Literal
 
 from nextbrick_estudio.invitados_almacen import AlmacenCiclo, almacen_de
@@ -34,7 +34,18 @@ EstadoLicitacion = Literal["abierta", "vencida", "cerrada", "adjudicada"]
 EstadoManual = Literal["abierta", "cerrada"]
 EstadoInvitado = Literal["invitado", "cotizó", "declinó"]
 
-CHILE = timezone(timedelta(hours=-3))  # horario de verano; una fecha sin zona se lee así
+def _zona_chile() -> tzinfo:
+    """Hora de Chile continental con su cambio de horario (-03:00 en verano, -04:00 en
+    invierno). `tzdata` va en las dependencias (Vercel puede no traer la base del sistema); si
+    igual faltara, -03:00 como antes."""
+    try:
+        from zoneinfo import ZoneInfo
+        return ZoneInfo("America/Santiago")
+    except Exception:  # noqa: BLE001 - sin base de zonas horarias
+        return timezone(timedelta(hours=-3))
+
+
+CHILE = _zona_chile()  # una fecha sin zona se lee en hora de Chile
 DIAS_CIERRE_DEMO = 7
 HORA_CIERRE = time(18, 0)
 MAX_INVITADOS = 100

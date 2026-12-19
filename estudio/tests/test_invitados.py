@@ -325,3 +325,19 @@ def test_oferente_de_reconoce_invitados_sin_romper_lo_anterior() -> None:
     assert oferente_de("Faradio <v@faradio.cl>", ["Faradio Montajes"],
                        invitados_) == "Faradio Montajes"
     assert oferente_de("Otro <o@gmail.com>", ["Faradio Montajes"]) == "Otro"
+
+
+def test_fecha_sin_hora_en_invierno_cierra_a_las_18_de_chile_con_su_horario(
+        cliente: TestClient) -> None:
+    # America/Santiago: en julio rige -04:00 (antes el desfase fijo la dejaba a las 19:00)
+    assert cliente.patch(LIC, json={"fecha_cierre": "2030-07-15"}).json()["fecha_cierre"] \
+        == "2030-07-15T18:00:00-04:00"
+    assert cliente.patch(LIC, json={"fecha_cierre": "2030-12-15"}).json()["fecha_cierre"] \
+        == "2030-12-15T18:00:00-03:00"
+
+
+def test_hora_sin_zona_se_lee_en_hora_de_chile_del_dia() -> None:
+    from nextbrick_estudio.invitados import leer_fecha
+    assert leer_fecha("2030-07-15T09:30").isoformat() == "2030-07-15T09:30:00-04:00"
+    assert leer_fecha("2030-01-15T09:30").isoformat() == "2030-01-15T09:30:00-03:00"
+    assert leer_fecha("2030-07-15T09:30:00Z").utcoffset().total_seconds() == 0
