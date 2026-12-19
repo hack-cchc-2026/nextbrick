@@ -20,6 +20,7 @@ from typing import Any, Protocol
 
 from nextbrick_estudio import costo
 from nextbrick_estudio.llm import MAX_RETRIES, MODELO_ANTHROPIC, MODELO_OPENAI, proveedor_activo
+from nextbrick_estudio.llm_fallas import timeout_s
 
 logger = logging.getLogger("nextbrick.estudio.agente")
 
@@ -107,15 +108,16 @@ class MotorAnthropic:
         self._mensajes: list[dict[str, Any]] = [{"role": "user", "content": pedido}]
 
     def turno(self, resultados: list[tuple[Llamada, dict[str, Any]]], timeout: float) -> Turno:
-        if resultados:
+        mensajes = self._mensajes
+        if resultados:  # se guardan solo si el modelo responde: un reintento no los duplica
             bloques = [{"type": "tool_result", "tool_use_id": ll.id, "content": _json(res)}
                        for ll, res in resultados]
-            self._mensajes = [*self._mensajes, {"role": "user", "content": bloques}]
+            mensajes = [*mensajes, {"role": "user", "content": bloques}]
         r = self._cliente.with_options(timeout=timeout).messages.create(
             model=self.modelo, max_tokens=MAX_TOKENS_TURNO, system=self._system,
-            tools=self._tools, messages=self._mensajes)
+            tools=self._tools, messages=mensajes)
         costo.registrar(self.modelo, costo.tokens_anthropic(r))
-        self._mensajes = [*self._mensajes, {"role": "assistant", "content": r.content}]
+        self._mensajes = [*mensajes, {"role": "assistant", "content": r.content}]
         texto = " ".join(b.text for b in r.content if getattr(b, "type", None) == "text")
         llamadas = tuple(Llamada(b.id, b.name, _argumentos(b.input))
                          for b in r.content if getattr(b, "type", None) == "tool_use")
@@ -129,12 +131,12 @@ def crear_motor(system: str, pedido: str, herramientas: tuple[dict[str, Any], ..
     try:
         if proveedor == "openai":
             import openai
-            cliente = openai.OpenAI(max_retries=MAX_RETRIES)
+            cliente = openai.OpenAI(max_retries=MAX_RETRIES, timeout=timeout_s())
             modelo = os.environ.get("OPENAI_MODEL") or MODELO_OPENAI
             return MotorOpenAI(cliente, modelo, system, pedido, herramientas)
         if proveedor == "anthropic":
             import anthropic
-            cliente = anthropic.Anthropic(max_retries=MAX_RETRIES)
+            cliente = anthropic.Anthropic(max_retries=MAX_RETRIES, timeout=timeout_s())
             return MotorAnthropic(cliente, modelo_anthropic, system, pedido, herramientas)
     except ImportError:
         logger.warning("SDK de %s no instalado; el agente corre el guion", proveedor)

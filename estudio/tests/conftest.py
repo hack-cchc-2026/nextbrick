@@ -13,7 +13,7 @@ SRC = Path(__file__).resolve().parents[1] / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-from nextbrick_estudio import gasto  # noqa: E402
+from nextbrick_estudio import gasto, llm_fallas  # noqa: E402
 from nextbrick_estudio.api import crear_router, crear_servicio_demo  # noqa: E402
 from nextbrick_estudio.config import LICITACION_DEMO  # noqa: E402
 from nextbrick_estudio.modelos import Resultado, ValorUF  # noqa: E402
@@ -34,7 +34,7 @@ def sin_red(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("urllib.request.urlopen", prohibido)
     for nombre in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY", "LLM_PROVIDER", "OPENAI_MODEL",
                    "LLM_MAX_LLAMADAS_DIA", "LLM_PRECIO_ENTRADA_USD_MTOK",
-                   "LLM_PRECIO_SALIDA_USD_MTOK", "LLM_PRECIO_CACHE_USD_MTOK"):
+                   "LLM_PRECIO_SALIDA_USD_MTOK", "LLM_PRECIO_CACHE_USD_MTOK", "LLM_TIMEOUT_S"):
         monkeypatch.delenv(nombre, raising=False)
 
 
@@ -48,6 +48,12 @@ def uf_sin_cache() -> None:
 def gasto_limpio() -> None:
     """Cada test parte con el contador del modelo en cero y sin respuestas guardadas."""
     gasto.usar_almacen(RepositorioMemoria())
+
+
+@pytest.fixture(autouse=True)
+def cortacircuito_cerrado() -> None:
+    """Las fallas del modelo de un test no dejan en pausa al siguiente."""
+    llm_fallas.cortacircuito.reiniciar()
 
 
 @pytest.fixture(scope="session")

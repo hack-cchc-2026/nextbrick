@@ -26,6 +26,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
+from pydantic import BaseModel
 
 from nextbrick_estudio import precios_publicos
 from nextbrick_estudio.historicos import precios_referencia_clp, registros_de
@@ -312,9 +313,16 @@ def _leer_formulario(nombre: str | None, obra: str | None, region: str | None,
     return campos, archivo, validar_tamano(itemizado.file.read(MAX_BYTES + 1))
 
 
+class CuerpoAutorBorrar(BaseModel):
+    """Cuerpo opcional del DELETE (igual que `auditoria.CuerpoAutor`; también vale `X-Autor`)."""
+
+    autor: str | None = None
+
+
 def registrar(router: APIRouter, obtener: Callable[[], Any],
               limite: LimitePorIP | None = None) -> None:
-    """Agrega `POST /licitaciones` y `DELETE /licitaciones/{id}` al router del estudio.
+    """Agrega `POST /licitaciones` y `DELETE /licitaciones/{id}` al router del estudio; ambas
+    quedan en la auditoría (`autor` en el formulario o el cuerpo, o la cabecera `X-Autor`).
     `obtener` devuelve el `Servicio` (se tipa como Any para no importar `servicio` aquí)."""
     limite_creaciones = limite or LimitePorIP(maximo=MAX_CREACIONES_POR_MINUTO)
 
@@ -323,7 +331,10 @@ def registrar(router: APIRouter, obtener: Callable[[], Any],
                         obra: str | None = Form(None), region: str | None = Form(None),
                         especialidad: str | None = Form(None),
                         criterio_mandante: str | None = Form(None),
-                        itemizado: UploadFile | None = File(None)) -> Json:
+                        itemizado: UploadFile | None = File(None),
+                        autor: str | None = Form(None)) -> Json:
+        # import local: auditoria importa servicio, que importa este módulo
+        from nextbrick_estudio import auditoria
         try:
             campos, archivo, contenido = _leer_formulario(
                 nombre, obra, region, especialidad, criterio_mandante, itemizado)
@@ -336,7 +347,8 @@ def registrar(router: APIRouter, obtener: Callable[[], Any],
                 f"Demasiadas licitaciones creadas desde tu conexión (máximo "
                 f"{limite_creaciones.maximo} por minuto). Espera un minuto."))
         try:
-            return obtener().crear_licitacion(campos, archivo, contenido)
+            return auditoria.crear_licitacion(obtener(), campos, archivo, contenido,
+                                              auditoria.autor_de(request, autor))
         except ItemizadoIlegible as e:
             raise HTTPException(status_code=422, detail=str(e)) from e
         except DemasiadasLicitaciones as e:
@@ -347,9 +359,12 @@ def registrar(router: APIRouter, obtener: Callable[[], Any],
                 "No se pudo guardar la licitación. Intenta de nuevo en un momento.")) from e
 
     @router.delete("/licitaciones/{licitacion_id}")
-    def delete_licitacion(licitacion_id: str) -> Json:
+    def delete_licitacion(licitacion_id: str, request: Request,
+                          cuerpo: CuerpoAutorBorrar | None = None) -> Json:
+        from nextbrick_estudio import auditoria
+        autor = auditoria.autor_de(request, cuerpo.autor if cuerpo else None)
         try:
-            return obtener().borrar_licitacion(licitacion_id)
+            return auditoria.borrar_licitacion(obtener(), licitacion_id, autor)
         except LicitacionNoBorrable as e:
             raise HTTPException(status_code=403, detail=str(e)) from e
         except LookupError as e:

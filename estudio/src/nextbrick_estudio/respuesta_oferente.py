@@ -21,7 +21,7 @@ from pydantic import BaseModel, Field
 
 from nextbrick_estudio.consultas import SinConsulta, cifras
 from nextbrick_estudio.correccion_oferente import Correccion
-from nextbrick_estudio.llm import ClienteLLM, estructurado
+from nextbrick_estudio.llm import ClienteLLM, pedir_estructurado
 from nextbrick_estudio.modelos import Origen
 from nextbrick_estudio.repositorio import Repositorio
 
@@ -203,14 +203,21 @@ def _instruccion(r: Json, texto: str) -> str:
 
 
 def resumir(r: Json, texto: str, llm: ClienteLLM | None) -> Json:
-    salida = (estructurado(None, _instruccion(r, texto), ResumenLLM, cliente=llm,
-                           max_tokens=MAX_TOKENS) if llm is not None else None)
-    if salida is None:
+    """Resumen del modelo o, sin modelo o si falla, las primeras líneas (`resumen_por: "texto"`,
+    con `aviso_modelo` si el modelo falló)."""
+    respuesta = (pedir_estructurado(None, _instruccion(r, texto), ResumenLLM, cliente=llm,
+                                    max_tokens=MAX_TOKENS) if llm is not None else None)
+    salida = respuesta.salida if respuesta is not None else None
+    if not isinstance(salida, ResumenLLM):
+        aviso = respuesta.aviso_modelo if respuesta is not None else None
+        if aviso:
+            logger.warning("El modelo no resumió la respuesta del oferente (%s)", aviso)
         return {"resumen": _primeras_lineas(texto), "resumen_por": "texto",
-                "propone_resuelto": None, "motivo_propuesta": None}
+                "propone_resuelto": None, "motivo_propuesta": None, "aviso_modelo": aviso}
     return {"resumen": " ".join(salida.resumen.split())[:MAX_RESUMEN], "resumen_por": "modelo",
             "propone_resuelto": salida.propone_resuelto,
-            "motivo_propuesta": " ".join(salida.motivo.split())[:MAX_RESUMEN]}
+            "motivo_propuesta": " ".join(salida.motivo.split())[:MAX_RESUMEN],
+            "aviso_modelo": None}
 
 
 def _ranking_corto(servicio: Any, licitacion_id: str) -> list[Json]:
