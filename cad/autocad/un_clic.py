@@ -1,19 +1,27 @@
-"""«Un clic»: un pedido de la app (/autocad/abrir, /dibujar, /mover…) termina con la lámina dibujada y AutoCAD
-escuchando, sin que nadie escriba nada. Solo con `puente.py --un-clic` (o `--teclas`, que no deja AutoCAD
-escuchando): por omisión el puente nunca escribe en AutoCAD.
+"""El puente escribe en AutoCAD por usted: un pedido de la app (/autocad/abrir, /dibujar, /mover…) termina con la
+lámina dibujada sin que nadie escriba nada. Dos modos, los dos opcionales (por omisión el puente nunca escribe en
+AutoCAD):
+
+  `--dibuja-y-suelta` (= `--teclas`)  el recomendado para una demo: cada clic dibuja y AutoCAD queda libre.
+  `--un-clic`                          además deja AutoCAD en NBESCUCHA (el próximo clic se dibuja solo, pero mientras
+                                       escucha AutoCAD no se puede usar; se suelta con Esc, «Soltar AutoCAD» o solo
+                                       tras 60 s sin pedidos).
 
 El apretón de manos (cada paso espera su acuse en la carpeta de intercambio, con un tiempo máximo):
 
   abriendo    (si el puente abrió la lámina con `open -a`) espera que AutoCAD corra y que la ventana del dibujo esté
               lista y sin diálogos, o que nextbrick.lsp se anuncie solo en ese dibujo («Cargar al inicio»: entonces
               no hay que cargarlo, y S::STARTUP atiende el pedido).
+  (corto)     si NextBrick ya está cargado en esta sesión, en la versión del archivo, y la ventana de AutoCAD muestra
+              el dibujo en que dio su última señal: escribe solo `NBRUN` + Enter. Si NBRUN no toma el pedido en
+              unos segundos, carga NextBrick (abajo), una vez.
   cargando    deja un-clic.txt (hora, id, «cargando», escuchar) y escribe en la línea de comandos
               `(load "<ruta de nextbrick.lsp>")` + Enter. Acuse: nextbrick.lsp, al cargarse, escribe lisp.txt con
               «saludo=<id>» y atiende ahí mismo el pedido pendiente (como NBRUN), en el dibujo que esté al frente.
   dibujando   espera que AutoCAD termine el dibujo (hecho-<id>.txt, que el puente ya sigue).
   escuchando  con «escuchar» (por omisión en --un-clic) escribe `NBESCUCHA` + Enter. Acuse: el latido escucha.txt.
               Desde ahí, cada pedido se dibuja solo, sin escribir nada.
-  dibujado    listo: «Ya está dibujado · AutoCAD quedó escuchando».
+  dibujado    listo: «Ya está dibujado · AutoCAD quedó escuchando» (o «… quedó libre»).
   error       un paso no tuvo su acuse a tiempo, o AutoCAD no estaba al frente, o tenía un diálogo: el puente deja de
               escribir (nunca reintenta solo) y dice qué paso falló y qué hacer a mano.
 
@@ -26,8 +34,8 @@ Por qué teclas y no el portapapeles: Cmd+V en AutoCAD, si el foco no está en l
 archivos, gestores de portapapeles). Por eso se escribe con teclas, y solo con ASCII: si la ruta tiene tildes o eñes,
 esas letras van como (chr N) dentro de un (strcat …), que no depende de la distribución del teclado.
 
-Seguridad: se escriben solo dos textos fijos, que no dependen del pedido: la carga de nextbrick.lsp desde la ruta de
-este puente, y NBESCUCHA. Nada del pedido (ids, nombres, posiciones) se escribe nunca en AutoCAD; los ids ya vienen
+Seguridad: se escriben solo tres textos fijos, que no dependen del pedido: la carga de nextbrick.lsp desde la ruta
+de este puente, NBRUN y NBESCUCHA. Nada del pedido (ids, nombres, posiciones) se escribe nunca en AutoCAD; los ids ya vienen
 validados contra el catálogo. Antes de escribir, el guion de teclas.py revisa que AutoCAD esté al frente y sin
 diálogos, y no escribe si algo no calza. Un apretón de manos a la vez; tras uno fallido, otro no escribe antes de
 `entre_fallas_s`.
@@ -49,6 +57,7 @@ if TYPE_CHECKING:
 
 LSP = Path(__file__).resolve().with_name("nextbrick.lsp")
 ESCUCHAR = "NBESCUCHA"
+CORRER = "NBRUN"  # con NextBrick ya cargado (y al día) en el dibujo que se ve: lo más corto que dibuja
 FINALES = ("dibujado", "error")
 
 PASOS_TXT = {
@@ -57,13 +66,14 @@ PASOS_TXT = {
     "dibujando": "Dibujando…",
     "escuchando": "Ya está dibujado · dejando AutoCAD escuchando…",
     "dibujado": "Ya está dibujado · AutoCAD quedó escuchando",
+    "libre": "Ya está dibujado · AutoCAD quedó libre",
 }
 
 A_MANO = {
     "abriendo": "Abra la lámina en AutoCAD a mano (el archivo que muestra la página), cargue NextBrick (APPLOAD → "
-                "nextbrick.lsp) y escriba NBESCUCHA.",
-    "cargando": "Cargue NextBrick a mano: en AutoCAD, APPLOAD → nextbrick.lsp → Cargar; después escriba NBESCUCHA.",
-    "dibujando": "En AutoCAD, escriba NBRUN y Enter (o NBESCUCHA).",
+                "nextbrick.lsp) y escriba NBRUN.",
+    "cargando": "Cargue NextBrick a mano: en AutoCAD, APPLOAD → nextbrick.lsp → Cargar; después escriba NBRUN.",
+    "dibujando": "En AutoCAD, escriba NBRUN y Enter.",
     "escuchando": "En AutoCAD, escriba NBESCUCHA y Enter.",
 }
 
@@ -170,6 +180,16 @@ class UnClic:
         with self._cerrojo:
             return self.por_id.get(id_)
 
+    def no_escuchar(self) -> bool:
+        """«Soltar AutoCAD» durante un apretón de manos: si todavía no escribió NBESCUCHA, ya no lo escribe."""
+        with self._cerrojo:
+            s = self.actual
+            if s is None or s.fin is not None or not s.escuchar:
+                return False
+            s.escuchar = False
+        self.pu.anotar("un clic: soltar AutoCAD · no escribo NBESCUCHA")
+        return True
+
     def iniciar(self, id_: str, *, estado: str, escuchar: bool, archivo: Path | None = None) -> Saludo:
         """Empieza un apretón de manos para el pedido `id_`; si ya hay uno en curso, el pedido se suma a él (no se
         vuelve a escribir nada). Si el último falló hace menos de `entre_fallas_s`, no escribe: queda en error."""
@@ -218,7 +238,17 @@ class UnClic:
         if s.archivo is not None:
             self._poner(s, "abriendo")
             self._esperar_ventana(s)
-        if not self._anunciado_en(s):
+        corto = self._corto(s)
+        if corto:
+            # NextBrick 1.x al día ya está cargado en el dibujo que AutoCAD muestra: NBRUN basta (y no se recarga
+            # nada). Si NBRUN no toma el pedido (otro dibujo al frente, o se perdió el AutoLISP), se carga una vez.
+            self._poner(s, "dibujando")
+            self._teclear(s, CORRER, "dibujando", fatal=True)
+            if not self._esperar(lambda: self._tomado(s), t.toma_s):
+                self.pu.anotar(f"un clic: NBRUN no tomó el pedido en {t.toma_s:g} s en {corto}: cargo NextBrick")
+                self._poner(s, "cargando")
+                self._cargar(s)
+        elif not self._anunciado_en(s):
             self._poner(s, "cargando")
             self._cargar(s)
         else:
@@ -243,6 +273,25 @@ class UnClic:
             self._esperar_dibujo(s)
         self._terminar(s)
 
+    def _corto(self, s: Saludo) -> str | None:
+        """El dibujo en que basta escribir NBRUN, o None: NextBrick cargado en esta sesión de AutoCAD, en la versión del
+        archivo, y ese dibujo es el que muestra la ventana de AutoCAD (cada dibujo tiene su propio AutoLISP)."""
+        if s.archivo is not None or s.estado_inicial != "cargado":
+            return None
+        li = self.pu.lisp()
+        dibujo = str(li.get("dibujo") or "")
+        if not dibujo or li.get("desactualizado") or not li.get("version") or li.get("version") != li.get(
+                "version_archivo"):
+            return None
+        so = self.sondeo()
+        visto = f"{so.codigo or '-'} {so.subrol or '-'} «{so.titulo}»" + (f" + {len(so.ventanas)} ventana(s)"
+                                                                         if so.ventanas else "")
+        if so.corre and so.lista and so.muestra(dibujo):
+            self.pu.anotar(f"un clic: NextBrick {li['version']} ya está cargado en {dibujo} ({visto}): escribo NBRUN")
+            return dibujo
+        self.pu.anotar(f"un clic: no veo {dibujo} en la ventana de AutoCAD ({visto}): cargo NextBrick")
+        return None
+
     def _cargar(self, s: Saludo) -> None:
         from puente import escribir_atomico, hora_cdate
 
@@ -257,7 +306,8 @@ class UnClic:
             # nextbrick.lsp igual atiende el pedido (y la página lo verá dibujado)
             raise _Falla("cargando",
                          f"AutoCAD no confirmó que cargó NextBrick en {self.t.carga_s:g} s. Si apareció un aviso de "
-                         "seguridad, elija «Cargar» (la lámina se dibuja igual) y después escriba NBESCUCHA; para que "
+                         "seguridad, elija «Cargar» (la lámina se dibuja igual"
+                         + ("; después escriba NBESCUCHA" if s.escuchar else "") + "); para que "
                          "no vuelva a aparecer, agregue la carpeta de nextbrick.lsp a las ubicaciones de confianza "
                          "(LEEME, «Un clic»). Si no apareció nada: " + A_MANO["cargando"])
 
@@ -297,7 +347,7 @@ class UnClic:
                     visto = desc
                 if so.codigo == "PERMISO":
                     raise _Falla("abriendo", T.MENSAJES["PERMISO"])
-                con_titulo = bool(nombre) and nombre in so.titulo.lower()
+                con_titulo = so.muestra(nombre)  # en la ventana del foco o en otra (el foco puede ser una paleta)
                 sin_titulo = so.subrol == "AXStandardWindow" and self.reloj() - t0 >= t.sin_titulo_s
                 seguidas = seguidas + 1 if so.corre and so.lista and (con_titulo or sin_titulo) else 0
                 if seguidas >= 2:
@@ -371,7 +421,7 @@ class UnClic:
                     s.paso_txt = ("Ya está dibujado, pero AutoCAD no quedó escuchando: escriba NBESCUCHA en AutoCAD "
                                   "para que el próximo pedido se dibuje solo.")
                 else:
-                    s.paso_txt = "Ya está dibujado"
+                    s.paso_txt = PASOS_TXT["libre"]
             else:
                 s.paso, s.paso_fallido = "error", "dibujando"
                 s.error = p.get("error") or "AutoCAD no lo dibujó."

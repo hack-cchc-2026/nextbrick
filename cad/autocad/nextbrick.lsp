@@ -24,11 +24,12 @@
 ;;;  La versión sube cada vez que cambian los comandos: el puente compara la cargada con la del archivo.
 ;;; ===========================================================================
 
-(setq nb:*version* "1.3")
-(setq nb:*incluye* "NBMUEVE, NBESCUCHA y el modo un clic")
+(setq nb:*version* "1.4")
+(setq nb:*incluye* "NBMUEVE, NBESCUCHA con Soltar AutoCAD y los modos un clic y dibuja y suelta")
 (if (not nb:*espera-s*) (setq nb:*espera-s* 15))          ; espera máxima al puente (s)
 (if (not nb:*espera-sin-puente-s*) (setq nb:*espera-sin-puente-s* 4)) ; si el puente no da señales
-(if (not nb:*escucha-ms*) (setq nb:*escucha-ms* 250))      ; NBESCUCHA: cada cuánto mira si hay pedido
+(if (not nb:*escucha-ms*) (setq nb:*escucha-ms* 200))      ; NBESCUCHA: cada cuánto mira si hay pedido
+(if (not nb:*escucha-libre-s*) (setq nb:*escucha-libre-s* 60)) ; NBESCUCHA: sin pedidos por esto, suelta AutoCAD (0: nunca)
 (if (not nb:*paso-m*) (setq nb:*paso-m* 1.0))              ; NBMUEVE: cuántos metros mueve cada paso
 (setq nb:*un-paso* nil)  ; NBMUEVE: esperar sin DELAY y hacer un solo (command ...) por paso (ver nb:inicio)
 (setq nb:*capas* '("NB-LOTE" "NB-ANTEJARDIN" "NB-DISTANCIAMIENTO" "NB-RASANTE"
@@ -1075,8 +1076,15 @@
 ;;;  NBESCUCHA: AutoCAD atiende solo los pedidos de la app web (o de un agente) hasta Esc
 ;;; ---------------------------------------------------------------------------
 ;;;  Mientras escucha: el latido escucha.txt cada segundo (el puente le dice a la app «AutoCAD escucha»), una
-;;;  franja naranja arriba a la izquierda de la lámina (capa NB-ESCUCHA: «NEXTBRICK ESCUCHA A LA APP - Esc …») y,
-;;;  en la línea de comandos, cómo salir. Al salir (Esc, o el pedido «fin-escucha»), se borran el latido y la franja.
+;;;  franja grande arriba de la lámina (capa NB-ESCUCHA: «AutoCAD está escuchando a la app · Esc para volver a
+;;;  usarlo») y, en la línea de comandos, cómo salir. AutoCAD queda libre de nuevo con cualquiera de estas:
+;;;    Esc                 el error de cancelación, o DELAY que vuelve antes de tiempo (en la ventana, Esc puede
+;;;                        cortar DELAY sin que AutoLISP reciba un error: se mide cuánto duró)
+;;;    soltar.txt          «Soltar AutoCAD» en la app (POST /autocad/soltar), o el puente que se apaga con Ctrl+C
+;;;    fin-escucha         el pedido de siempre en pendiente.lsp
+;;;    el puente se apagó  sin latido en puente.txt (se mira cada 3 s)
+;;;    sin pedidos         nb:*escucha-libre-s* segundos (60 por omisión) sin pedidos de la app
+;;;  Al salir, se borran el latido y la franja, pase lo que pase.
 
 (defun nb:escucha-latido ()
   ;; escucha.txt al día = AutoCAD está escuchando (el puente se lo dice a la app).
@@ -1087,9 +1095,11 @@
     (progn (setq i 0)
            (repeat (sslength ss) (entdel (ssname ss i)) (setq i (1+ i))))))
 
-(defun nb:escucha-franja (/ z v x0 y0 x1 y1 h)
-  ;; La franja de NBESCUCHA: dentro del margen de arriba de la lámina (lo que encuadra NextBrick), o arriba a la
-  ;; izquierda de lo que se ve si el dibujo no tiene lámina. Se rehace después de cada pedido (que borra lo NB-*).
+(setq nb:*escucha-texto* "AutoCAD está escuchando a la app · Esc para volver a usarlo")
+
+(defun nb:escucha-franja (/ z v x0 y0 x1 y1 h ancho)
+  ;; La franja de NBESCUCHA: un texto grande, naranja sobre fondo oscuro, arriba a la izquierda de la lámina (lo
+  ;; que encuadra NextBrick) o de lo que se ve si el dibujo no tiene lámina. Se rehace después de cada pedido.
   (nb:escucha-franja-borrar)
   (cond ((setq z (nb:zona (nb:dato "zona" (nb:estado))))
          (setq x0 (car z) y0 (cadr z) x1 (caddr z) y1 (cadddr z)))
@@ -1098,55 +1108,86 @@
                x1 (apply 'max (mapcar 'car v)) y1 (apply 'max (mapcar 'cadr v)))))
   (if (and x0 (> (- x1 x0) 0) (> (- y1 y0) 0))
     (progn
-      (setq h (* 0.012 (max (- x1 x0) (- y1 y0))))
+      (setq ancho (- x1 x0)
+            h (min (* 0.03 (max ancho (- y1 y0))) (/ (* 0.9 ancho) (* 0.62 (strlen nb:*escucha-texto*)))))
       (nb:capa "NB-ESCUCHA" 30 25 "NBESCUCHA: AutoCAD escucha a la app (se borra al salir)")
-      (entmakex (list '(0 . "TEXT") '(8 . "NB-ESCUCHA") (list 10 (+ x0 h) (- y1 (* 2.0 h)) 0.0) (cons 40 h)
-                      '(1 . "NEXTBRICK ESCUCHA A LA APP - cada pedido se dibuja solo - Esc para dejar de escuchar"))))))
+      (or (entmakex (list '(0 . "MTEXT") '(100 . "AcDbEntity") '(8 . "NB-ESCUCHA") '(62 . 30) '(100 . "AcDbMText")
+                          (list 10 (+ x0 (* 0.5 h)) (- y1 (* 0.5 h)) 0.0) (cons 40 h) (cons 41 (* 0.95 ancho))
+                          '(71 . 1) (cons 1 nb:*escucha-texto*) '(90 . 1) '(63 . 250) '(45 . 1.5)))
+          (entmakex (list '(0 . "TEXT") '(8 . "NB-ESCUCHA") '(62 . 30) (list 10 (+ x0 h) (- y1 (* 1.5 h)) 0.0)
+                          (cons 40 h) (cons 1 nb:*escucha-texto*)))))))
 
-(defun nb:escuchar-bucle (/ p fin r t0 tl)
-  (setq fin nil t0 (getvar "MILLISECS") tl t0)
-  (while (not fin)
-    (if (setq p (nb:pendiente-leer))
-      (if (= (car p) "fin-escucha")
-        (progn (nb:borrar (nb:ruta "pendiente.lsp")) (setq fin T))
-        (progn
-          (princ (strcat "\nNextBrick: pedido de la app: " (car p) "."))
-          (nb:pendiente-ejecutar p)
-          (setq nb:*escucha-n* (1+ nb:*escucha-n*))
-          (nb:escucha-franja)
-          (redraw)
-          (princ "\nNextBrick: escuchando la app... (Esc para salir)"))))
-    (if (not fin)
+(defun nb:escuchar-bucle (/ p motivo r t0 tl tp tv t1 dt)
+  ;; Devuelve por qué terminó: "esc", "soltar", "puente", "libre", "maximo" o el mensaje de un error.
+  (setq t0 (getvar "MILLISECS") tl t0 tp t0 tv t0)
+  (while (not motivo)
+    (cond
+      ((findfile (nb:ruta "soltar.txt"))
+       (nb:borrar (nb:ruta "soltar.txt"))
+       (setq motivo "soltar"))
+      ((setq p (nb:pendiente-leer))
+       (if (= (car p) "fin-escucha")
+         (progn (nb:borrar (nb:ruta "pendiente.lsp")) (setq motivo "soltar"))
+         (progn
+           (princ (strcat "\nNextBrick: pedido de la app: " (car p) "."))
+           (nb:pendiente-ejecutar p)
+           (setq nb:*escucha-n* (1+ nb:*escucha-n*) tp (getvar "MILLISECS"))
+           (vl-catch-all-apply 'nb:escucha-franja nil)
+           (redraw)
+           (princ "\nNextBrick: escuchando la app... (Esc para volver a usar AutoCAD)")))))
+    (if (not motivo)
       (progn
-        (setq r (vl-catch-all-apply '(lambda () (command "_.DELAY" nb:*escucha-ms*))))
+        (setq t1 (getvar "MILLISECS")
+              r (vl-catch-all-apply '(lambda () (command "_.DELAY" nb:*escucha-ms*)))
+              dt (- (getvar "MILLISECS") t1))
         (cond
-          ((and (vl-catch-all-error-p r) (nb:cancelado-p (vl-catch-all-error-message r))) (setq fin T))
+          ((vl-catch-all-error-p r)
+           (setq motivo (if (nb:cancelado-p (vl-catch-all-error-message r)) "esc" (vl-catch-all-error-message r))))
+          ((and (>= dt 0) (< dt (/ nb:*escucha-ms* 4))) (setq motivo "esc"))  ; Esc cortó DELAY sin error
           ((and nb:*escucha-max-s* (> (- (getvar "MILLISECS") t0) (* 1000 nb:*escucha-max-s*)))
-           (princ "\nNextBrick: NBESCUCHA llegó a su tiempo máximo.")
-           (setq fin T)))
-        (if (> (abs (- (getvar "MILLISECS") tl)) 1000)
+           (setq motivo "maximo"))
+          ((and nb:*escucha-libre-s* (> nb:*escucha-libre-s* 0)
+                (> (- (getvar "MILLISECS") tp) (* 1000 nb:*escucha-libre-s*)))
+           (setq motivo "libre"))
+          ((> (- (getvar "MILLISECS") tv) 3000)
+           (setq tv (getvar "MILLISECS"))
+           (if (not (nb:puente-vivo-p)) (setq motivo "puente"))))
+        (if (and (not motivo) (> (abs (- (getvar "MILLISECS") tl)) 1000))
           (progn (nb:escucha-latido) (setq tl (getvar "MILLISECS")))))))
-  T)
+  motivo)
 
 (defun nb:escuchar (/ r)
   (if (vl-catch-all-error-p (vl-catch-all-apply '(lambda () (command "_.DELAY" 1))))
     (princ "\nNextBrick: NBESCUCHA necesita el comando DELAY de AutoCAD y aquí no responde: use NBRUN.")
     (progn
       (nb:asegurar-carpeta)
+      (nb:borrar (nb:ruta "soltar.txt"))  ; un «soltar» viejo no corta esta escucha
       (setq nb:*escucha-n* 0)
       (nb:escucha-latido)
       (vl-catch-all-apply 'nb:escucha-franja nil)
+      (redraw)
       (if nb:*escucha-dxf* (vl-catch-all-apply '(lambda () (command "_.DXFOUT" nb:*escucha-dxf* "_V" "2010" "16"))))
       (princ "\nNextBrick: AutoCAD escucha a la app: cada «Abrir en AutoCAD» se dibuja solo, sin escribir nada.")
       (princ "\n  Mientras escucha, la línea de comandos está ocupada: para usar otro comando, pulse Esc.")
-      (princ "\nNextBrick: escuchando la app... (Esc para salir)")
+      (princ "\n  También lo suelta «Soltar AutoCAD» en la app")
+      (if (and nb:*escucha-libre-s* (> nb:*escucha-libre-s* 0))
+        (princ (strcat ", y solo, tras " (itoa (fix nb:*escucha-libre-s*)) " s sin pedidos.")) (princ "."))
+      (princ "\nNextBrick: escuchando la app... (Esc para volver a usar AutoCAD)")
       ;; pase lo que pase adentro (Esc a mitad de un dibujo, un error), se borran el latido y la franja
       (setq r (vl-catch-all-apply 'nb:escuchar-bucle nil) nb:*pendiente-id* nil)
       (nb:borrar (nb:ruta "escucha.txt"))
       (vl-catch-all-apply 'nb:escucha-franja-borrar nil)
       (redraw)
-      (if (and (vl-catch-all-error-p r) (not (nb:cancelado-p (vl-catch-all-error-message r))))
-        (princ (strcat "\nNextBrick: NBESCUCHA se detuvo: " (vl-catch-all-error-message r))))
+      (cond
+        ((vl-catch-all-error-p r)
+         (if (not (nb:cancelado-p (vl-catch-all-error-message r)))
+           (princ (strcat "\nNextBrick: NBESCUCHA se detuvo: " (vl-catch-all-error-message r)))))
+        ((= r "soltar") (princ "\nNextBrick: la app soltó AutoCAD («Soltar AutoCAD», o el puente se apagó)."))
+        ((= r "puente") (princ "\nNextBrick: el puente no da señales: dejo de escuchar."))
+        ((= r "libre")
+         (princ (strcat "\nNextBrick: " (itoa (fix nb:*escucha-libre-s*)) " s sin pedidos de la app: dejo de escuchar.")))
+        ((= r "maximo") (princ "\nNextBrick: NBESCUCHA llegó a su tiempo máximo."))
+        ((and r (/= r "esc")) (princ (strcat "\nNextBrick: NBESCUCHA se detuvo: " r))))
       (princ (strcat "\nNextBrick: dejé de escuchar a la app (" (itoa nb:*escucha-n*) " pedido(s) atendidos). "
                      "AutoCAD vuelve a ser suyo; NBESCUCHA escucha de nuevo."))))
   T)

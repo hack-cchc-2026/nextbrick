@@ -31,7 +31,8 @@ def srv(tmp_path):
     reloj = {"desde": time.time() - 60}
     s = SL.iniciar(pu, 0, autocad_desde=lambda: reloj["desde"])
     s.reloj = reloj
-    pu.ruta("lisp.txt").write_text("nextbrick.lsp 1.3 cargado en Dibujo1.dwg 1\nversion=1.3\ndibujo=Dibujo1.dwg\n")
+    pu.ruta("lisp.txt").write_text(f"nextbrick.lsp {P.version_en_disco()} cargado en Dibujo1.dwg 1\n"
+                                    f"version={P.version_en_disco()}\ndibujo=Dibujo1.dwg\n")
     yield s
     s.shutdown()
     s.server_close()
@@ -310,20 +311,60 @@ def _esperar_paso(s, id_, finales=("dibujado", "error"), segundos=5.0):
     raise AssertionError(f"no llegó a {finales}: {e}")
 
 
-def test_modo_teclas_carga_nextbrick_y_nunca_escribe_nbrun(srv):
-    """Sin acuse de carga (no hay AutoCAD de verdad): una sola carga escrita, sin NBRUN, sin reintentar."""
+def test_dibuja_y_suelta_con_nextbrick_al_dia_escribe_nbrun(srv):
+    """--dibuja-y-suelta (= --teclas) con NextBrick al día en el dibujo que se ve: escribe NBRUN, lo más corto. Aquí
+    nadie toma el pedido (no hay AutoCAD de verdad): entonces carga NextBrick una vez, sin acuse → error, sin más."""
     esc = _Escritor()
     s = _teclas(srv, esc)
     try:
         st, _, r = pedir(s, "POST", "/autocad/dibujar", {"vit": VIT, "lote": "el-quisco-01"})
-        assert st == 200 and r["modo"] == "teclas" and r["instruccion"].startswith("Enviado a AutoCAD (un clic)")
+        assert st == 200 and r["modo"] == "teclas"
+        assert r["instruccion"].startswith("Enviado a AutoCAD (dibuja y suelta)") and "queda libre" in r["instruccion"]
+        assert "escuchando" not in r["instruccion"]
         e = _esperar_paso(s, r["pendiente_id"])
         assert e["paso"] == "error" and "APPLOAD" in e["paso_txt"] and e["estado"] == "pendiente"
-        assert esc.escritos == [s.saludos.texto_carga] and "NBRUN" not in " ".join(esc.escritos)
-        assert pedir(s, "GET", "/autocad/estado")[2]["modo"] == "teclas"
+        assert esc.escritos == ["NBRUN", s.saludos.texto_carga]  # NBRUN; sin acuse, una carga; nunca NBESCUCHA
+        est = pedir(s, "GET", "/autocad/estado")[2]
+        assert est["modo"] == "teclas" and "queda libre" in est["que_hacer"] and "escuchando" not in est["que_hacer"]
     finally:
         s.shutdown()
         s.server_close()
+
+
+def test_dibuja_y_suelta_con_version_vieja_carga(srv):
+    """NextBrick viejo en AutoCAD: no se escribe NBRUN (correría el código viejo): se carga el del disco."""
+    srv.puente.ruta("lisp.txt").write_text("nextbrick.lsp 1.1 cargado en Dibujo1.dwg 1\nversion=1.1\ndibujo=Dibujo1.dwg\n")
+    esc = _Escritor()
+    s = _teclas(srv, esc)
+    try:
+        _, _, r = pedir(s, "POST", "/autocad/dibujar", {"vit": VIT, "lote": "el-quisco-01"})
+        _esperar_paso(s, r["pendiente_id"])
+        assert esc.escritos == [s.saludos.texto_carga]
+    finally:
+        s.shutdown()
+        s.server_close()
+
+
+def test_soltar_autocad(srv):
+    """POST /autocad/soltar: deja soltar.txt (nextbrick.lsp deja NBESCUCHA) y dice si AutoCAD escuchaba."""
+    st, _, r = pedir(srv, "POST", "/autocad/soltar")
+    assert st == 200 and r["ok"] and r["escuchaba"] is False and "ya es suyo" in r["instruccion"]
+    assert srv.puente.ruta("soltar.txt").exists()
+    srv.puente.ruta("soltar.txt").unlink()
+    srv.puente.ruta("escucha.txt").write_text("escuchando")
+    st, _, r = pedir(srv, "POST", "/autocad/soltar")
+    assert r["escuchaba"] is True and "deja de escuchar" in r["instruccion"]
+    assert srv.puente.ruta("soltar.txt").exists() and not srv.puente.ruta("pendiente.lsp").exists()
+    assert pedir(srv, "GET", "/autocad/soltar")[0] == 405
+
+
+def test_soltar_con_nextbrick_viejo_deja_fin_escucha(srv):
+    """Un nextbrick.lsp viejo (1.3) no mira soltar.txt: si no hay un pedido esperando, va además «fin-escucha»."""
+    srv.puente.ruta("lisp.txt").write_text("nextbrick.lsp 1.3 cargado en Dibujo1.dwg 1\nversion=1.3\ndibujo=Dibujo1.dwg\n")
+    srv.puente.ruta("escucha.txt").write_text("escuchando")
+    r = pedir(srv, "POST", "/autocad/soltar")[2]
+    assert r["escuchaba"] is True
+    assert "fin-escucha" in srv.puente.ruta("pendiente.lsp").read_text()
 
 
 def test_modo_teclas_sin_permiso_lo_dice(srv):
@@ -332,8 +373,9 @@ def test_modo_teclas_sin_permiso_lo_dice(srv):
     try:
         _, _, r = pedir(s, "POST", "/autocad/dibujar", {"vit": VIT, "lote": "el-quisco-01"})
         e = _esperar_paso(s, r["pendiente_id"])
-        assert e["paso"] == "error" and "Accesibilidad" in e["paso_txt"] and "APPLOAD" in e["paso_txt"]
-        assert len(esc.escritos) == 1  # una vez: nunca reintenta solo
+        # NextBrick ya cargado: el intento era NBRUN, y lo que hay que hacer a mano es escribirlo
+        assert e["paso"] == "error" and "Accesibilidad" in e["paso_txt"] and "escriba NBRUN" in e["paso_txt"]
+        assert esc.escritos == ["NBRUN"]  # una vez: nunca reintenta solo
     finally:
         s.shutdown()
         s.server_close()

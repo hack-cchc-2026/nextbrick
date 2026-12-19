@@ -219,9 +219,11 @@ def test_abierto_dibujo_y_franja_de_nbescucha(abierto):
     e = estado(doc)
     assert (e["vit"], e["lote"], e["regimen"]) == (VIT, "el-quisco-01", "general")
     assert conteo(doc) == esperado(nativo("el-quisco-01", "general"))
-    franja = [t.dxf.text for t in ezdxf.readfile(c / "escuchando.dxf").modelspace().query("TEXT")
+    # la franja es un MTEXT con fondo (o un TEXT, si el MTEXT no se pudo crear): grande, con cómo salir
+    franja = [t.plain_text() if t.dxftype() == "MTEXT" else t.dxf.text
+              for t in ezdxf.readfile(c / "escuchando.dxf").modelspace().query("MTEXT TEXT")
               if t.dxf.layer == "NB-ESCUCHA"]
-    assert franja == ["NEXTBRICK ESCUCHA A LA APP - cada pedido se dibuja solo - Esc para dejar de escuchar"]
+    assert franja == ["AutoCAD está escuchando a la app · Esc para volver a usarlo"]
     despues = ezdxf.readfile(c / "despues.dxf")
     assert not [t for t in despues.modelspace() if t.dxf.layer == "NB-ESCUCHA"]  # al salir se borra
     assert "Mientras escucha, la línea de comandos está ocupada: para usar otro comando, pulse Esc." in abierto["salida"]

@@ -93,8 +93,14 @@ on run argv
         tell application "System Events"
             set p to first application process whose bundle identifier is appId
             set r to my revisar(p)
-            if frontmost of p then return r
-            return "FONDO:" & r
+            set nombres to ""
+            repeat with w in (windows of p)
+                try
+                    set nombres to nombres & linefeed & ((name of w) as text)
+                end try
+            end repeat
+            if frontmost of p then return r & nombres
+            return "FONDO:" & r & nombres
         end tell
     end if
     tell application id appId to activate
@@ -157,6 +163,13 @@ class Sondeo:
     titulo: str = ""
     codigo: str = ""
     detalle: str = ""
+    ventanas: tuple[str, ...] = ()  # los títulos de todas sus ventanas (el foco puede estar en una paleta sin título)
+
+    def muestra(self, nombre: str) -> bool:
+        """¿Alguna ventana de AutoCAD (la del foco u otra) tiene `nombre` en su título? AutoCAD pone ahí el dibujo
+        activo («Autodesk AutoCAD 2027 - … Dibujo1.dwg»)."""
+        n = nombre.lower()
+        return bool(n) and any(n in t.lower() for t in (self.titulo, *self.ventanas))
 
 
 def activado() -> bool:
@@ -214,13 +227,15 @@ def sondear() -> Sondeo:
     frente = True
     if out.startswith("FONDO:"):
         frente, out = False, out[len("FONDO:"):]
-    codigo, _, resto = out.partition(":")
+    primera, *ventanas = out.split("\n")
+    vs = tuple(v.strip() for v in ventanas if v.strip())
+    codigo, _, resto = primera.partition(":")
     if codigo == "NO_CORRE":
         return Sondeo(corre=False, codigo=codigo)
     if codigo == "OK":
         subrol, titulo = _ventana(resto)
-        return Sondeo(corre=True, frente=frente, lista=True, subrol=subrol, titulo=titulo, codigo="OK")
-    return Sondeo(corre=True, frente=frente, lista=False, codigo=codigo, detalle=resto)
+        return Sondeo(corre=True, frente=frente, lista=True, subrol=subrol, titulo=titulo, codigo="OK", ventanas=vs)
+    return Sondeo(corre=True, frente=frente, lista=False, codigo=codigo, detalle=resto, ventanas=vs)
 
 
 def teclear(comando: str = "NBRUN") -> str | None:

@@ -283,6 +283,19 @@ QUE_HACER_UN_CLIC = {
     "cerrado": "Modo un clic: al pedir, el puente abre AutoCAD con la lámina, carga NextBrick y deja AutoCAD "
                "escuchando (tarda unos segundos; no escriba en AutoCAD mientras tanto).",
 }
+QUE_HACER_SUELTA = {  # puente --dibuja-y-suelta (= --teclas): el modo recomendado para una demo
+    "escuchando": QUE_HACER["escuchando"],
+    "cargado": "Modo dibuja y suelta: al pedir, el puente escribe NBRUN en AutoCAD (o vuelve a cargar NextBrick si "
+               "hace falta) y lo dibuja; después AutoCAD queda libre. AutoCAD tiene que poder quedar al frente, sin "
+               "diálogos abiertos.",
+    "abierto_sin_nextbrick": "Modo dibuja y suelta: al pedir, el puente carga NextBrick en AutoCAD (escribe en la "
+                             "línea de comandos) y lo dibuja; después AutoCAD queda libre. No escriba en AutoCAD "
+                             "mientras tanto.",
+    "cerrado": "Modo dibuja y suelta: al pedir, el puente abre AutoCAD con la lámina y carga NextBrick; después "
+               "AutoCAD queda libre (tarda unos segundos; no escriba en AutoCAD mientras tanto).",
+}
+SOLTAR = ("Mientras AutoCAD escucha no se puede usar: Esc en AutoCAD, o «Soltar AutoCAD» en la app, lo devuelve "
+          "(y solo, tras 60 s sin pedidos).")
 DESACTUALIZADO = "NextBrick en AutoCAD está desactualizado: vuelva a cargar con APPLOAD"
 
 
@@ -292,10 +305,13 @@ def que_hacer(estado: str, modo: str = "manual", *, accion: str | None = None, d
     if accion == "abierto" and modo == "manual":
         texto = QUE_HACER_ABIERTO
     elif accion in ("abierto", "un_clic"):
-        texto = ("El puente lo hace solo: abre la lámina si hace falta, carga NextBrick, la dibuja y deja AutoCAD "
-                 "escuchando. Esta página muestra cada paso; si uno falla, dice qué hacer a mano.")
+        fin = "deja AutoCAD escuchando" if modo == "un_clic" else "después AutoCAD queda libre"
+        texto = (f"El puente lo hace solo: abre la lámina si hace falta, carga NextBrick, la dibuja y {fin}. Esta "
+                 "página muestra cada paso; si uno falla, dice qué hacer a mano.")
     else:
-        texto = (QUE_HACER_UN_CLIC if modo in ("un_clic", "teclas") else QUE_HACER)[estado]
+        texto = {"un_clic": QUE_HACER_UN_CLIC, "teclas": QUE_HACER_SUELTA}.get(modo, QUE_HACER)[estado]
+    if estado == "escuchando" or (modo == "un_clic" and accion in ("abierto", "un_clic")):
+        texto += " " + SOLTAR
     if desactualizado:
         cola = " (si está escuchando, primero Esc)" if estado == "escuchando" else ""
         texto = f"{DESACTUALIZADO}{cola} → nextbrick.lsp → Cargar. " + texto
@@ -321,19 +337,37 @@ h1{{font-size:1.25em;margin:0 0 .6em}}
 .estado{{padding:.7em 1em;border-radius:8px;background:#FFF;border-left:6px solid #E8A33D}}
 .estado.listo{{border-left-color:#2E7D32}}.estado.error{{border-left-color:#C62828}}
 .chica{{font-size:.9em;color:#555}}code{{word-break:break-all}}
+button{{font:inherit;padding:.4em 1em;border-radius:6px;border:1px solid #1E2227;background:#FFF;cursor:pointer}}
 </style></head><body>
 <h1>{e(titulo)}</h1>
 <p id=estado class=estado>{e(r['instruccion'])}</p>
 <p id=paso class=chica></p>
 <p>{e(que)}</p>
 {archivo}{nota}
+<p><button id=soltar type=button hidden>Soltar AutoCAD</button> <span id=soltado class=chica></span></p>
 <p class=chica>Este enlace se puede copiar y pegar en otra página o en una presentación:<br><code>{e(enlace)}</code></p>
 {vuelta}
 <script type="application/json" id=nb>{datos}</script>
 <script>
 (function(){{
   var d = JSON.parse(document.getElementById('nb').textContent), caja = document.getElementById('estado'),
-      paso = document.getElementById('paso'), t0 = Date.now();
+      paso = document.getElementById('paso'), t0 = Date.now(), soltar = document.getElementById('soltar'),
+      soltado = document.getElementById('soltado');
+  // «Soltar AutoCAD»: visible mientras AutoCAD escucha (o va a quedar escuchando); AutoCAD vuelve a ser suyo
+  function mirarEscucha(){{
+    fetch('/autocad/estado', {{cache: 'no-store'}}).then(function(r){{ return r.json(); }}).then(function(e){{
+      var u = e.un_clic, va = u && u.en_curso && e.modo === 'un_clic';
+      soltar.hidden = !(e.escuchando || va);
+      if(Date.now() - t0 < 600000){{ setTimeout(mirarEscucha, 2000); }}
+    }}, function(){{}});
+  }}
+  soltar.addEventListener('click', function(){{
+    soltar.disabled = true;
+    fetch('/autocad/soltar', {{method: 'POST'}}).then(function(r){{ return r.json(); }}).then(function(r){{
+      soltado.textContent = r.instruccion || ''; soltar.disabled = false;
+    }}, function(){{ soltado.textContent = 'No se pudo hablar con el puente.'; soltar.disabled = false; }});
+  }});
+  mirarEscucha();
   function vuelta(){{
     fetch('/autocad/pendiente/' + encodeURIComponent(d.id), {{cache: 'no-store'}}).then(function(r){{ return r.json(); }}).then(function(p){{
       var sigue = p.paso && p.paso !== 'dibujado' && p.paso !== 'error' && p.paso !== 'esperando';

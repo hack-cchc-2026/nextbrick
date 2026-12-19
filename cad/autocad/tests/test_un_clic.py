@@ -66,6 +66,7 @@ class AutoCADFalso:
         self.ventana_lista_en: float | None = None
         self.sondeos = 0
         self.cargado = False
+        self.toma = True  # NBRUN toma el pedido (False: NBRUN en un dibujo sin NextBrick, «comando desconocido»)
         reloj.al_dormir.append(self._paso)
 
     # ---- lo que se inyecta
@@ -80,6 +81,8 @@ class AutoCADFalso:
             return self.resultado
         if texto.startswith("(load ") and self.carga:
             self.cargar()
+        elif texto == "NBRUN" and self.cargado and self.toma:
+            self.nbrun()
         elif texto == "NBESCUCHA" and self.cargado and self.escucha:
             self.pu.ruta("escucha.txt").write_text(P.hora_cdate() + " " + self.dibujo)
         return self.resultado
@@ -88,7 +91,8 @@ class AutoCADFalso:
         self.sondeos += 1
         if self.desde is None:
             return T.Sondeo(corre=False, codigo="NO_CORRE")
-        lista = self.ventana_lista_en is not None and self.reloj.t >= self.ventana_lista_en
+        # ya abierto (no lo abrió el puente): su ventana está lista; si lo abrió el puente, cuando corresponda
+        lista = self.t_abrir is None or (self.ventana_lista_en is not None and self.reloj.t >= self.ventana_lista_en)
         if not lista:
             return T.Sondeo(True, True, False, codigo="SIN_VENTANA")
         return T.Sondeo(True, True, True, "AXStandardWindow", self.dibujo, "OK")
@@ -253,7 +257,7 @@ def test_escuchar_falso_no_escribe_nbescucha(armar):
     s = armar()
     r = s.pedir("dibujar", {"vit": VIT, "lote": "el-quisco-01", "escuchar": False})
     assert s.ac.escritos == [U.texto_carga(U.LSP)]
-    assert s.pendiente(r["pendiente_id"])["paso_txt"] == "Ya está dibujado"
+    assert s.pendiente(r["pendiente_id"])["paso_txt"] == "Ya está dibujado · AutoCAD quedó libre"
     with pytest.raises(SL.ErrorHttp):
         s.pedir("dibujar", {"vit": VIT, "lote": "el-quisco-01", "escuchar": "sí"})
 
@@ -516,3 +520,66 @@ def test_lisp_txt_viejo_se_avisa_en_la_terminal(tmp_path):
     pu.ruta("lisp.txt").write_text("nextbrick.lsp 1.1 cargado en Casa.dwg 46000.5\n")
     assert pu.lisp()["desactualizado"] is True and pu.lisp()["version"] == "1.1"
     assert len([ln for ln in registro if "desactualizado" in ln]) == 1
+
+
+# --------------------------------------------------------------------------- dibuja y suelta: NBRUN si basta
+
+
+def _cargado_al_dia(s, dibujo="Dibujo1.dwg") -> None:
+    s.ac.cargar(saludo=False)
+    s.ac.dibujo = dibujo
+    assert s.estado_autocad() == "cargado" and s.estado()["desactualizado"] is False
+
+
+def test_cargado_al_dia_escribe_solo_nbrun(armar):
+    """NextBrick al día, cargado en el dibujo que muestra la ventana: solo NBRUN (y AutoCAD queda libre)."""
+    s = armar()
+    _cargado_al_dia(s)
+    r = s.pedir("dibujar", {"vit": VIT, "lote": "el-quisco-01", "escuchar": False})
+    e = s.pendiente(r["pendiente_id"])
+    assert s.ac.escritos == ["NBRUN"]
+    assert (e["estado"], e["paso"], e["paso_txt"]) == ("dibujado", "dibujado", "Ya está dibujado · AutoCAD quedó libre")
+    assert any("ya está cargado en Dibujo1.dwg" in ln and "escribo NBRUN" in ln for ln in s.registro)
+
+
+def test_otro_dibujo_al_frente_carga(armar):
+    """La ventana muestra otro dibujo (ahí no hay AutoLISP de NextBrick): no se arriesga NBRUN, se carga."""
+    s = armar()
+    _cargado_al_dia(s, dibujo="Dibujo1.dwg")
+    s.ac.dibujo = "Dibujo2.dwg"  # lo que muestra la ventana (sondeo) ahora
+    s.pedir("dibujar", {"vit": VIT, "lote": "el-quisco-01", "escuchar": False})
+    assert s.ac.escritos == [U.texto_carga(U.LSP)]
+
+
+def test_nbrun_que_no_toma_el_pedido_carga_una_vez(armar):
+    """NBRUN no tomó el pedido (p. ej. el AutoLISP se perdió): se carga NextBrick una vez y se dibuja."""
+    s = armar()
+    _cargado_al_dia(s)
+    s.ac.toma = False
+    r = s.pedir("dibujar", {"vit": VIT, "lote": "el-quisco-01", "escuchar": False})
+    assert s.ac.escritos == ["NBRUN", U.texto_carga(U.LSP)]
+    assert s.pendiente(r["pendiente_id"])["estado"] == "dibujado"
+
+
+def test_la_ventana_del_dibujo_puede_no_ser_la_del_foco(armar):
+    """En vivo el foco puede estar en una paleta sin título («AXUnknown:»): el dibujo se busca en todas las ventanas."""
+    s = armar()
+    _cargado_al_dia(s)
+    s.saludos.sondeo = lambda: T.Sondeo(True, True, True, "AXUnknown", "", "OK",
+                                        ventanas=("", "Autodesk AutoCAD 2027 - PRUEBA (NO COMERCIAL)    Dibujo1.dwg"))
+    s.pedir("dibujar", {"vit": VIT, "lote": "el-quisco-01", "escuchar": False})
+    assert s.ac.escritos == ["NBRUN"]
+
+
+def test_soltar_durante_el_apreton_de_manos_no_escribe_nbescucha(armar):
+    s = armar()
+    s.saludos.en_hilo = True
+    s.ac.carga = False  # se queda esperando el acuse de la carga
+    s.saludos.reloj, s.saludos.dormir = time.monotonic, time.sleep
+    s.saludos.t = U.Tiempos(carga_s=0.5, toma_s=0.2, dibujo_s=1, escucha_s=0.5, intervalo=0.01)
+    r = s.pedir("dibujar", {"vit": VIT, "lote": "el-quisco-01"})
+    assert s.soltar()["ok"] and s.saludos.de(r["pendiente_id"]).escuchar is False
+    t0 = time.time()
+    while s.saludos.activo() and time.time() - t0 < 3:
+        time.sleep(0.02)
+    assert "NBESCUCHA" not in s.ac.escritos and s.puente.ruta("soltar.txt").exists()

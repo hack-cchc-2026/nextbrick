@@ -16,6 +16,8 @@ Contrato (estable; ver LEEME.md; lo nuevo es opcional y las claves de antes sigu
     POST /autocad/verificar       {escuchar?} (o sin cuerpo)       → lo mismo
     POST /autocad/mover           {dx_m, dy_m} | {direccion: "izquierda"|"derecha"|"fondo"|"calle", metros?} |
                                   {mejor: true}  (+ escuchar?)     → lo mismo
+    POST /autocad/soltar          (sin cuerpo) → {ok, escuchaba, estado_autocad, instruccion}: AutoCAD deja NBESCUCHA
+                                  en menos de un segundo (y, si un apretón de manos iba a escribirlo, ya no lo escribe)
     GET  /autocad/pendiente/{id}  {ok, id, estado: "pendiente"|"dibujado"|"error", resultado, error,
                                    paso: "esperando"|"abriendo"|"cargando"|"dibujando"|"escuchando"|"dibujado"|"error",
                                    paso_txt}
@@ -69,7 +71,7 @@ _ID = re.compile(r"^[0-9A-Za-z-]{1,64}$")
 CLAVES = {"dibujar": {"vit", "lote", "regimen", "posicion"}, "verificar": set(),
           "mover": {"dx_m", "dy_m", "direccion", "metros", "mejor"}, "abrir": {"vit", "lote", "regimen", "posicion"}}
 COMUNES = {"escuchar"}  # en cualquier pedido: después de dibujar, dejar AutoCAD escuchando (modo un clic)
-RUTAS_POST = ("/autocad/dibujar", "/autocad/verificar", "/autocad/mover", "/autocad/abrir")
+RUTAS_POST = ("/autocad/dibujar", "/autocad/verificar", "/autocad/mover", "/autocad/abrir", "/autocad/soltar")
 DESTINOS_ENLACE = ("document", "iframe", "frame", "empty")  # Sec-Fetch-Dest: un clic, un iframe o fetch; no <img>
 INSTRUCCION_MANUAL = "Escribe NBRUN en AutoCAD"
 INSTRUCCION_ESCUCHANDO = "AutoCAD está en NBESCUCHA: lo dibuja solo en un momento"
@@ -125,6 +127,23 @@ class Servidor(ThreadingHTTPServer):
 
     def modo_nombre(self) -> str:
         return "un_clic" if self.un_clic else "teclas" if self.teclas else "manual"
+
+    def modo_txt(self) -> str:
+        """El nombre del modo para las personas («teclas» es «dibuja y suelta»)."""
+        return {"un_clic": "un clic", "teclas": "dibuja y suelta", "manual": "manual"}[self.modo_nombre()]
+
+    def soltar(self) -> dict[str, Any]:
+        """POST /autocad/soltar: AutoCAD deja de escuchar (soltar.txt) y un apretón de manos en curso ya no escribe
+        NBESCUCHA."""
+        p = self.puente
+        cancelado = self.saludos.no_escuchar() if self.saludos is not None else False
+        r = p.soltar()
+        estaba = r["escuchaba"]
+        instruccion = ("AutoCAD deja de escuchar en menos de un segundo: vuelve a ser suyo." if estaba else
+                       "AutoCAD no estaba escuchando: ya es suyo." + (" (El puente ya no escribirá NBESCUCHA.)"
+                                                                       if cancelado else ""))
+        return {"ok": True, "escuchaba": estaba, "estado_autocad": "cargado" if estaba else self.estado_autocad(),
+                "instruccion": instruccion}
 
     def estado_autocad(self) -> str:
         return AB.estado_autocad(self.puente, self.autocad_desde())
@@ -208,9 +227,10 @@ class Servidor(ThreadingHTTPServer):
             s = self.saludos.iniciar(id_, estado=estado, escuchar=escuchar)
             if s.paso == "error":
                 return s.paso_txt, {"paso": s.paso, "paso_txt": s.paso_txt}
-            que = "carga NextBrick, lo dibuja" + (" y deja AutoCAD escuchando" if escuchar else "")
-            return (f"Enviado a AutoCAD (un clic): el puente {que}. AutoCAD tiene que quedar al frente: no escriba "
-                    "en él mientras tanto.", {"paso": s.paso, "paso_txt": s.paso_txt})
+            que = ("lo dibuja en AutoCAD (escribe NBRUN, o carga NextBrick si hace falta)"
+                   + (" y deja AutoCAD escuchando" if escuchar else "; después AutoCAD queda libre"))
+            return (f"Enviado a AutoCAD ({self.modo_txt()}): el puente {que}. AutoCAD tiene que quedar al frente: no "
+                    "escriba en él mientras tanto.", {"paso": s.paso, "paso_txt": s.paso_txt})
         if estado == "cargado":
             return INSTRUCCION_MANUAL, {}
         if estado == "abierto_sin_nextbrick":
@@ -323,9 +343,10 @@ class Servidor(ThreadingHTTPServer):
                     if sal.paso == "error":
                         r["instruccion"] = f"{instruccion}. {sal.paso_txt}"
                     else:
-                        r["instruccion"] = ("Enviado a AutoCAD (un clic): " + instruccion[0].lower() + instruccion[1:]
-                                            + "; el puente carga NextBrick" + (" y lo deja escuchando" if escuchar
-                                                                                 else "") + ".")
+                        r["instruccion"] = (f"Enviado a AutoCAD ({self.modo_txt()}): " + instruccion[0].lower()
+                                            + instruccion[1:] + "; el puente carga NextBrick"
+                                            + (" y lo deja escuchando" if escuchar else "; después AutoCAD queda libre")
+                                            + ".")
                 p.anotar(f"{'enlace':<15} abrir {vit} {lote} {regimen} → {ruta.name} · {r['instruccion']}")
             else:
                 AB.borrar_nota(p.carpeta)
@@ -472,13 +493,16 @@ class Manejador(BaseHTTPRequestHandler):
                 if not _ID.match(id_):
                     raise ErrorHttp(400, "Id de pedido inválido.")
                 self._json(200, self.server.pendiente(id_))
+            elif metodo == "POST" and ruta == "/autocad/soltar":
+                self._cuerpo()  # se lee (y se valida) aunque no se use
+                self._json(200, self.server.soltar())
             elif metodo == "POST" and ruta in RUTAS_POST:
                 self._json(200, self.server.pedir(ruta.rsplit("/", 1)[1], self._cuerpo()))
             elif ruta == "/autocad/estado" or ruta in RUTAS_POST or ruta.startswith("/autocad/pendiente/"):
                 raise ErrorHttp(405, "Método no permitido.")
             else:
                 raise ErrorHttp(404, "No existe: use /autocad/estado, /autocad/dibujar, /autocad/verificar, "
-                                     "/autocad/mover, /autocad/abrir o /autocad/pendiente/{id}.")
+                                     "/autocad/mover, /autocad/abrir, /autocad/soltar o /autocad/pendiente/{id}.")
         except ErrorHttp as e:
             self._json(e.codigo, {"ok": False, "error": str(e)})
         except Exception as e:  # noqa: BLE001 - el servidor no se cae por un pedido
