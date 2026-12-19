@@ -160,8 +160,6 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--tinta);outlin
 .sel-l [aria-selected=true]::before{content:'';position:absolute;left:12px;top:calc(8px + .65em - 4px);width:8px;height:8px;border-radius:999px;background:currentColor}
 .sel-l [data-activa]{background:var(--c);color:var(--blanco)}
 @keyframes aparece{from{opacity:0}}
-/* .dice entra con un transform: mientras dura, una lista fija se ubicaría respecto de .dice y no de la ventana */
-.dice:has(.sel-l:not([hidden])){animation:none}
 
 /* muelle: la cuadrilla esperando turno */
 .muelle{display:flex;justify-content:center;gap:clamp(6px,2vw,22px);padding:10px 16px 16px;border-top:1.5px solid var(--linea)}
