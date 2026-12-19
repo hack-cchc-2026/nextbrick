@@ -539,7 +539,7 @@ export default async function autocad(t) {
     await espera(300);
     await nbmueve({ mejor: true });
     await hasta(() => acadE()?.startsWith('Moviste la casa a la mejor posición en AutoCAD'), 5000, 'a la mejor posición');
-    check(/(mejor posición|ninguna posición)\.$/.test(acadE()), `tras «Mejor»: dónde quedó, de la línea de NBMUEVE («${acadE()}»)`);
+    check(/(mejor posición|ninguna posición|donde menos falla)\.$/.test(acadE()), `tras «Mejor»: dónde quedó, de la línea de NBMUEVE («${acadE()}»)`);
     await apagarPuente();
   }
 
