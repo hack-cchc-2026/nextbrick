@@ -71,7 +71,7 @@ curl -s "$API/api/estudio/licitaciones"
 
 `POST /api/estudio/licitaciones`
 
-Multipart: `nombre`, `obra`, `region` (01-16), `especialidad`, `criterio_mandante` (precio, equilibrado o cumplimiento) e `itemizado` (xlsx o csv: código o descripción, unidad y cantidad; máx. 4 MB y 500 partidas). El itemizado se normaliza sin modelo; las partidas sin código confiable quedan dudosas. Máx. 5 por minuto por IP. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+Multipart: `nombre`, `obra`, `region` (01-16), `especialidad`, `criterio_mandante` (precio, equilibrado, cumplimiento o integral) e `itemizado` (xlsx o csv: código o descripción, unidad y cantidad; máx. 4 MB y 500 partidas). El itemizado se normaliza sin modelo; las partidas sin código confiable quedan dudosas. Máx. 5 por minuto por IP. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
 
 - **Entrada:** cuerpo multipart: `nombre`?, `obra`?, `region`?, `especialidad`?, `criterio_mandante`?, `itemizado`?, `autor`?
 - **Salida (201):** objeto con `archivo_itemizado`, `comuna`, `creada_en`, `criterio_mandante`, `demo`, `dudosas`, `especialidad`, `ficticio`, `id`, `itemizado`, `n_cotizaciones`, `nombre`…
@@ -1855,11 +1855,11 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/consultas"
 
 `GET /api/estudio/licitaciones/{licitacion_id}/ranking`
 
-Ranking del paso 06 según `preset` (precio, equilibrado o cumplimiento), con pesos, puntajes por criterio y por qué cada oferente queda donde queda.
+Ranking del paso 06 según `preset` (precio, equilibrado, cumplimiento o integral), con pesos, puntajes por criterio y por qué cada oferente queda donde queda. `integral` pondera además el criterio `condiciones` (condiciones comerciales y desvío contra el presupuesto). Cada oferente trae `alertas_comerciales: [{tipo, texto, impacto, puntos}]` en todo preset (`puntos` restan solo si el preset pondera `condiciones`).
 
 - **Entrada:** `licitacion_id` (path, string); `preset` (query, string, por defecto `equilibrado`)
 - **Salida (200):** objeto con `nota_pilares`, `oferentes`, `pesos`, `pilares`, `preset`, `sin_datos`
-- **Errores:** `404` La licitación no existe. · `422` Criterio o preset desconocido (usa precio, equilibrado o cumplimiento). También: cuerpo o parámetros inválidos.
+- **Errores:** `404` La licitación no existe. · `422` Criterio o preset desconocido (usa precio, equilibrado, cumplimiento o integral). También: cuerpo o parámetros inválidos.
 
 ```bash
 curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/ranking"
@@ -1962,7 +1962,7 @@ Cuerpo `{oferente, criterio?, autor?}`: registra la decisión de la persona y el
 
 - **Entrada:** `licitacion_id` (path, string); cuerpo JSON: `oferente`, `autor`?, `criterio`?, `preset`?
 - **Salida (200):** objeto con `licitacion`, `oferente`, `registrada_en`
-- **Errores:** `404` La licitación o el oferente no existe. · `422` Criterio o preset desconocido (usa precio, equilibrado o cumplimiento). También: cuerpo o parámetros inválidos.
+- **Errores:** `404` La licitación o el oferente no existe. · `422` Criterio o preset desconocido (usa precio, equilibrado, cumplimiento o integral). También: cuerpo o parámetros inválidos.
 
 ```bash
 curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/adjudicacion" \
@@ -2036,7 +2036,7 @@ Hojas Resumen, Partidas y Hallazgos, según `criterio`. Responde el archivo como
 
 - **Entrada:** `licitacion_id` (path, string); `criterio` (query, string, por defecto `equilibrado`)
 - **Salida (200):** JSON
-- **Errores:** `404` La licitación no existe. · `422` Criterio o preset desconocido (usa precio, equilibrado o cumplimiento). También: cuerpo o parámetros inválidos.
+- **Errores:** `404` La licitación no existe. · `422` Criterio o preset desconocido (usa precio, equilibrado, cumplimiento o integral). También: cuerpo o parámetros inválidos.
 
 ```bash
 curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/cuadro.xlsx" \
@@ -2051,7 +2051,7 @@ Ranking, por qué la más barata no quedó primera, hallazgos con la decisión d
 
 - **Entrada:** `licitacion_id` (path, string); `criterio` (query, string, por defecto `equilibrado`)
 - **Salida (200):** JSON
-- **Errores:** `404` La licitación no existe. · `422` Criterio o preset desconocido (usa precio, equilibrado o cumplimiento). También: cuerpo o parámetros inválidos.
+- **Errores:** `404` La licitación no existe. · `422` Criterio o preset desconocido (usa precio, equilibrado, cumplimiento o integral). También: cuerpo o parámetros inválidos.
 
 ```bash
 curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/informe.pdf" \
@@ -2066,7 +2066,7 @@ Contrato con `/api/cad` (pasos 07-10): adjudicación, precios de complementos y 
 
 - **Entrada:** `licitacion_id` (path, string); `preset` (query, string, por defecto `equilibrado`)
 - **Salida (200):** objeto con `adjudicacion`, `licitacion`, `pesos_mandante`, `precios_uf`, `proyecto_tipo`, `uf_del_dia`
-- **Errores:** `404` La licitación no existe. · `422` Criterio o preset desconocido (usa precio, equilibrado o cumplimiento). También: cuerpo o parámetros inválidos.
+- **Errores:** `404` La licitación no existe. · `422` Criterio o preset desconocido (usa precio, equilibrado, cumplimiento o integral). También: cuerpo o parámetros inválidos.
 
 ```bash
 curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/contexto-cad"

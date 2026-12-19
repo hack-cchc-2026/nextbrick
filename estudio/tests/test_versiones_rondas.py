@@ -245,3 +245,11 @@ def test_solicitud_usa_el_modelo_y_cae_a_plantilla_si_inventa_cifras() -> None:
                                _ModeloFalso("Bajen 5% como hizo el otro oferente."))
     assert inventa["generado_por"] == "plantilla" and MANANA in inventa["cuerpo"]
     assert rondas.solicitud("Mirador", 2, MANANA, None, None)["generado_por"] == "plantilla"
+
+
+def test_ronda_con_preset_integral(cliente: TestClient) -> None:
+    rk = cliente.get(f"{LIC}/ranking?preset=integral").json()
+    top3 = [o["oferente"] for o in sorted(rk["oferentes"], key=lambda o: o["posicion"])[:3]]
+    r = cliente.post(f"{LIC}/rondas", json={"fecha_limite": MANANA, "preset": "integral"})
+    assert r.status_code == 200, r.text
+    assert r.json()["preset"] == "integral" and r.json()["oferentes"] == top3

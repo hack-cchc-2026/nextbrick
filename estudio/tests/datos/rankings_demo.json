@@ -1,0 +1,8 @@
+{
+  "mirador-sanitarias/precio": [["Cordillera", 1, 100], ["Redes", 2, 85], ["Aqua", 3, 84], ["Instala Sur", 4, 81], ["Hidro Norte", 5, 55]],
+  "mirador-sanitarias/equilibrado": [["Cordillera", 1, 100], ["Aqua", 2, 90], ["Instala Sur", 3, 81], ["Redes", 4, 72], ["Hidro Norte", 5, 58]],
+  "mirador-sanitarias/cumplimiento": [["Cordillera", 1, 100], ["Aqua", 2, 94], ["Instala Sur", 3, 83], ["Hidro Norte", 4, 63], ["Redes", 5, 62]],
+  "alto-maule-electricas/precio": [["Faradio", 1, 100], ["Voltamar", 2, 80], ["Ampere", 3, 80], ["Ohmnia", 4, 48]],
+  "alto-maule-electricas/equilibrado": [["Faradio", 1, 100], ["Ampere", 2, 81], ["Voltamar", 3, 70], ["Ohmnia", 4, 70]],
+  "alto-maule-electricas/cumplimiento": [["Faradio", 1, 100], ["Ohmnia", 2, 84], ["Ampere", 3, 83], ["Voltamar", 4, 59]]
+}

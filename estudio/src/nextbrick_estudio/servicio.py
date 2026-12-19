@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
 
-from nextbrick_estudio import condiciones_hallazgos, consultas, precios_publicos
+from nextbrick_estudio import condiciones_hallazgos, consultas, criterio_integral, precios_publicos
 from nextbrick_estudio import respuesta_oferente, respuestas
 from nextbrick_estudio import presupuesto as presupuestos
 from nextbrick_estudio import presupuesto_carga
@@ -521,12 +521,17 @@ class Servicio:
         descartadas = {i for i, e in self._repo.decisiones(licitacion_id).items()
                        if e == "descartada"}
         cfg = self._recursos.config
-        rk = ranking(r.cotizaciones, ajustados(r.cotizaciones, r.alertas, descartadas),
-                     r.fichas, preset, cfg)
+        ajust = ajustados(r.cotizaciones, r.alertas, descartadas)
+        ppto = self.presupuesto_partidas(licitacion_id)
+        comercial = criterio_integral.evaluar(r, ajust, ppto, cfg, descartadas)
+        rk = ranking(r.cotizaciones, ajust, r.fichas, preset, cfg,
+                     extras={o: e.indicadores for o, e in comercial.items()})
         respuesta = respuestas.ranking(rk, cfg.nota_pilares)
-        total = presupuestos.total(r, self.presupuesto_partidas(licitacion_id))
+        total = presupuestos.total(r, ppto)
         return {**respuesta, "oferentes": [
-            {**o, "vs_presupuesto": presupuestos.vs_ranking(o["ofertado"], o["ajustado"], total)}
+            {**o, "vs_presupuesto": presupuestos.vs_ranking(o["ofertado"], o["ajustado"], total),
+             "alertas_comerciales": list(comercial[o["oferente"]].alertas)
+             if o["oferente"] in comercial else []}
             for o in respuesta["oferentes"]]}
 
     # --- presupuesto del estudio (`presupuesto`) ---------------------------------------
