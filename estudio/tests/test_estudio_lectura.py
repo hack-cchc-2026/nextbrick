@@ -126,3 +126,16 @@ def test_csv_con_membrete_mas_angosto_que_la_tabla_detecta_el_separador(tmp_path
     lineas, _, _ = leer_cotizacion(archivo)
     assert [(l.cantidad, l.total) for l in lineas] == [(10.0, 10000.0), (2.0, 100000.0)]
 
+
+@pytest.mark.parametrize(("texto", "esperado"), [
+    ("$ 1.234.567.-", 1234567.0),
+    ("1.234.567.-", 1234567.0),
+    ("$ 88.413.-", 88413.0),
+    ("1.500-", 1500.0),
+    ("-1.500", -1500.0),
+    ("1,2 MM", 1200000.0),
+    ("$ 42,5 MM", 42500000.0),
+    ("3 MM", 3000000.0),
+])
+def test_montos_escritos_a_la_chilena(texto: str, esperado: float) -> None:
+    assert a_numero(texto) == esperado
