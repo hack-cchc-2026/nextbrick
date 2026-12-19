@@ -3,7 +3,12 @@
 export const LOTE0 = 'el-quisco-01';
 export const primeraOracion = s => String(s || '').split(/(?<=\.)\s+(?=[A-ZÁÉÍÓÚÑ¿«])/)[0];
 export const sinRutas = s => String(s || '').replace(/\s*\([^()]*\/[a-z][^()]*\)/g, '');
-export const textoLote = l => (l.nombre.startsWith(l.comuna) ? l.nombre : `${l.nombre} (${l.comuna})`) + (l.fuera_de_region ? ` · otra región (${l.region_nombre})` : '');
+const CABE = { verde: 'cabe', amarillo: 'cabe con complementos', gris: 'faltan datos', rojo: 'no cabe' };
+export const textoLote = l => {
+  const n = CABE[l.semaforo] ? l.nombre.replace(/\s*\(aquí cabe\)/, '') : l.nombre;
+  return (n.startsWith(l.comuna) ? n : `${n} (${l.comuna})`) + (l.fuera_de_region ? ` · otra región (${l.region_nombre})` : '')
+    + (CABE[l.semaforo] ? ` · ${CABE[l.semaforo]}` : '');
+};
 
 export function ayudantesCady(t) {
   const { MOCK, BASE, LIC, VIT } = t;
@@ -44,7 +49,9 @@ export function ayudantesCady(t) {
     return r.json();
   };
   k.lotesDe = async ini => { const ls = await t.cadLotes(); return ini.lotes.candidatos.map(c => ({ id: c.lote, nombre: c.nombre,
-    comuna: c.comuna, fuera_de_region: c.fuera_de_region, region_nombre: c.region_nombre, historia: ls.find(l => l.id === c.lote)?.historia })); };
+    comuna: c.comuna, fuera_de_region: c.fuera_de_region, region_nombre: c.region_nombre, semaforo: c.semaforo, historia: ls.find(l => l.id === c.lote)?.historia })); };
+  /* La vivienda de /vit con ese id (la que nombra el titular). */
+  k.vitDe = async id => (MOCK ? await t.mockJson('cad/vit') : await (await t.nativeFetch(`${BASE}api/cad/vit`)).json()).find(v => v.id === id);
   k.historiaDe = async id => (await t.cadLotes()).find(l => l.id === id)?.historia || '';
   k.nInicio = () => t.pedidos.filter(p => p === 'GET /api/cad/inicio').length;
   k.ultimoCuerpo = () => k.cadCuerpos.at(-1) || {};

@@ -8,15 +8,18 @@ import { selector } from './selector.js';
 export const REGIMENES = { general: 'Norma general', art_6_2_9: 'Art. 6.2.9' };
 
 const VEREDICTOS = {
-  cabe: 'Puse la vivienda en el lote y cabe.',
-  cabe_con_complementos: 'Puse la vivienda en el lote: cabe, con complementos.',
-  cabe_sujeto_a_confirmacion: 'Puse la vivienda en el lote: cabe, pero hay cosas por confirmar.',
-  faltan_datos: 'Me faltan datos para saber si la vivienda cabe en este lote.',
-  no_cabe: 'Puse la vivienda en el lote y no cabe.'
+  cabe: q => `Puse ${q} en el lote y cabe.`,
+  cabe_con_complementos: q => `Puse ${q} en el lote: cabe, con complementos.`,
+  cabe_sujeto_a_confirmacion: q => `Puse ${q} en el lote: cabe, pero hay cosas por confirmar.`,
+  faltan_datos: q => `Me faltan datos para saber si ${q} cabe en este lote.`,
+  no_cabe: q => `Puse ${q} en el lote y no cabe.`
 };
 
-/* El titular en primera persona; si el motor trae un veredicto nuevo, su propio titular. */
-export const titular = g => VEREDICTOS[g.veredicto] || String(g.titular || '');
+/* La vivienda por su nombre («el «Edificio 5 pisos (20 departamentos)»»), o «la vivienda» si no se sabe cuál es. */
+export const laVivienda = vit => vit?.nombre ? `«${vit.nombre}»` : 'la vivienda';
+
+/* El titular en primera persona, con la vivienda elegida; si el motor trae un veredicto nuevo, su propio titular. */
+export const titular = (g, vit = null) => VEREDICTOS[g.veredicto]?.(laVivienda(vit)) || String(g.titular || '');
 
 const ESTADOS = { cumple: 'Cumple', no_cumple: 'No cumple', requiere_complemento: 'Pide complemento',
   sin_dato: 'Sin dato', por_confirmar: 'Por confirmar' };
@@ -35,12 +38,30 @@ const primera = s => oraciones(s)[0];
 /* Bajo el selector, lo que es el lote: si la historia parte con el veredicto («Aquí la VIT … cabe con la norma general.»),
    lo dice el titular (y la comparación entre regímenes): va la oración siguiente. */
 export const loteEnUna = s => { const os = oraciones(s); return /\bcabe\b/i.test(os[0]) && os[1] ? os[1] : os[0]; };
-const nombreLote = l => (l.nombre.startsWith(l.comuna) ? l.nombre : `${l.nombre} (${l.comuna})`)
-  + (l.fuera_de_region ? ` · otra región (${l.region_nombre})` : '');
+/* Si la vivienda a la vista cabe en el lote, por su semáforo en /inicio (sin semáforo, nada). */
+export const CABE = { verde: 'cabe', amarillo: 'cabe con complementos', gris: 'faltan datos', rojo: 'no cabe' };
+/* «(aquí cabe)» en el nombre del lote vale para la vivienda de siempre: con el semáforo de la elegida, sobra. */
+export const nombreLote = l => {
+  const n = CABE[l.semaforo] ? l.nombre.replace(/\s*\(aquí cabe\)/, '') : l.nombre;
+  return (n.startsWith(l.comuna) ? n : `${n} (${l.comuna})`) + (l.fuera_de_region ? ` · otra región (${l.region_nombre})` : '')
+    + (CABE[l.semaforo] ? ` · ${CABE[l.semaforo]}` : '');
+};
 
-/* Los lotes de /inicio como los de /lotes, en su orden y marcados si son de otra región. lotes: GET /lotes, solo para la historia. */
+/* Los lotes de /inicio como los de /lotes, en su orden, marcados si son de otra región y con su semáforo para la vivienda
+   pedida. lotes: GET /lotes, solo para la historia. */
 export const lotesDeInicio = (ini, lotes = []) => (ini.lotes?.candidatos || []).map(c => ({ id: c.lote, nombre: c.nombre,
-  comuna: c.comuna, historia: lotes.find(l => l.id === c.lote)?.historia, fuera_de_region: c.fuera_de_region, region_nombre: c.region_nombre }));
+  comuna: c.comuna, historia: lotes.find(l => l.id === c.lote)?.historia, fuera_de_region: c.fuera_de_region, region_nombre: c.region_nombre,
+  semaforo: c.semaforo }));
+
+/* Si ningún lote de la región sirve para la vivienda pero hay lotes en otras regiones: /inicio no los mezcla, así que
+   Cady pide /comparar y busca el primero de otra región donde quepa. ini: /inicio; filas: las de /comparar. */
+const SIRVE = ['verde', 'amarillo'];
+export const buscarFuera = ini => !!ini?.lotes?.hay_en_region && ini.lotes.otras_regiones > 0
+  && !(ini.lotes.candidatos || []).some(c => SIRVE.includes(c.semaforo));
+export const fueraQueSirve = filas => (filas || []).find(f => f.fuera_de_region && SIRVE.includes(f.semaforo)) || null;
+
+/* La vivienda: nombre, fabricante y pisos. */
+const textoVit = v => `${v.nombre} · ${v.fabricante}${v.pisos ? ` · ${v.pisos === 1 ? '1 piso' : `${v.pisos} pisos`}` : ''}`;
 
 /* Bajo el título, en breve y en primera persona: si la licitación está adjudicada, qué tiene que ver con una vivienda y
    con qué vivienda trabajo (las frase_corta de /inicio; la frase entera de la relación va en el panel). Si /inicio no
@@ -74,26 +95,40 @@ export function espera() {
 function selectores(k, r = null) {
   const l = k.lotes?.find(x => x.id === k.lote), m = k.inicio?.lotes, otra = r?.licitacion?.aviso_region;
   const pesos = k.inicio?.pesos?.no_aplican?.length ? k.inicio.pesos.frase : '';
-  return `<div class="crit" role="group" aria-label="Lote y régimen">${selector({ id: 'cLote', etiqueta: 'Lote', accion: 'lote', valor: k.lote,
+  const vits = k.vits?.length > 1 ? selector({ id: 'cVit', etiqueta: 'Vivienda', accion: 'vivienda', valor: k.vitId,
+    opciones: k.vits.map(v => ({ valor: v.id, texto: textoVit(v) })) }) : '';
+  return `<div class="crit" role="group" aria-label="${vits ? 'Vivienda, lote y régimen' : 'Lote y régimen'}">${vits}${selector({ id: 'cLote', etiqueta: 'Lote', accion: 'lote', valor: k.lote,
       opciones: (k.lotes || []).map(x => ({ valor: x.id, texto: nombreLote(x) })) })}
       ${Object.entries(REGIMENES).map(([r, txt]) =>
         `<button id="cR-${esc(r)}" data-accion="regimen" data-r="${esc(r)}" aria-pressed="${r === k.regimen}">${esc(txt)}</button>`).join('')}</div>
     ${m?.mensaje ? `<p class="lotes ${m.hay_en_region === false ? 'aviso' : 'pesos'}">${esc(m.mensaje)}</p>` : ''}
+    ${enOtraRegion(k)}
     ${pesos ? `<p class="lotes pesos">${esc(pesos)}</p>` : ''}
     ${l?.historia ? `<div class="pesos una" title="${esc(l.historia)}">${esc(loteEnUna(l.historia))}</div>` : ''}
     ${otra && m?.hay_en_region !== false ? `<div class="pesos">${esc(otra)}</div>` : ''}`;
+}
+
+/* Con la vivienda elegida ningún lote de la región sirve, pero en otra región sí: Cady lo dice y ofrece verlo en la página
+   de cruce (aquí no se mezclan lotes de otra región). k.fuera: {fila de /comparar, url de /match} o null. */
+function enOtraRegion(k) {
+  const f = k.fuera?.fila;
+  if (!f || !k.inicio?.lotes) return '';
+  const region = k.inicio.lotes.region_nombre ? `la Región de ${k.inicio.lotes.region_nombre}` : 'la región de la licitación';
+  const dice = `Con ${laVivienda(k.vit)}, ningún lote de ${region} sirve. En ${f.comuna}, en otra región, sí ${CABE[f.semaforo]}`;
+  return `<p class="lotes aviso">${esc(dice)}${k.fuera.url
+    ? `: <a href="${esc(k.fuera.url)}" target="_blank" rel="noopener">te lo muestro en la página donde los cruzo todos</a> (en otra pestaña).` : '.'}</p>`;
 }
 
 const cabecera = k => `<div class="cod">La vivienda en el lote${k.vit ? ` · VIT ${esc(k.vit.nombre)} (${esc(k.vit.fabricante)})` : ''}</div>`;
 
 export function cargando(k) {
   return `<div class="dice" aria-busy="true">${cabecera(k)}
-    <h1>Estoy poniendo la vivienda en el lote…</h1>${contexto(k)}${k.lotes ? selectores(k) : ''}</div>`;
+    <h1>Estoy poniendo ${esc(laVivienda(k.vit))} en el lote…</h1>${contexto(k)}${k.lotes ? selectores(k) : ''}</div>`;
 }
 
 /* El /verificar del lote falló: los selectores quedan, para elegir otro lote o reintentar. */
 export function fallo(k, e) {
-  return `<div class="dice">${cabecera(k)}<h1>No pude poner la vivienda en este lote.</h1>${contexto(k)}${selectores(k)}
+  return `<div class="dice">${cabecera(k)}<h1>No pude poner ${esc(laVivienda(k.vit))} en este lote.</h1>${contexto(k)}${selectores(k)}
     <div class="acc" role="alert"><p>${esc(e?.message || 'Error desconocido')}</p><button class="si" data-accion="reintentar">Reintentar</button></div></div>`;
 }
 
@@ -253,7 +288,7 @@ export function informe(k, r, plano, dxf, a, match = null) {
   const vista = k.vista;
   const fu = [dxf ? `<a href="${esc(dxf)}" download>Descargar DXF</a> para abrir en AutoCAD` : '', esc(g.origen_lote?.etiqueta)].filter(Boolean);
   return `<div class="dice">${cabecera(k)}
-    <h1>${esc(titular(g))}</h1>${diceMas && motor !== titular(g) ? `<p>${esc(motor)}</p>` : ''}${contexto(k)}
+    <h1>${esc(titular(g, k.vit))}</h1>${diceMas && motor !== titular(g, k.vit) ? `<p>${esc(motor)}</p>` : ''}${contexto(k)}
     ${selectores(k, r)}
     ${difieren ? `<div class="pesos">${esc(r.comparacion)}</div>` : ''}
     <figure class="plano"><div class="crit" role="group" aria-label="Vista del plano">
