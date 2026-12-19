@@ -50,6 +50,8 @@
                    posicion_ajustado, historial, sin_historia, por_criterio, por_pilar}]}
    GET  /licitaciones/{id}/cuadro.xlsx?criterio=precio|equilibrado|cumplimiento  →  descarga del cuadro comparativo
      (hojas Resumen, Partidas y Hallazgos); va en un <a download>. El mock no lo trae (cuadro() da null)
+   GET  /licitaciones/{id}/informe.pdf?criterio=…  →  informe de adjudicación en PDF, para firmar (ranking, hallazgos con
+     su decisión y bitácora del agente); también en un <a download>, y tampoco está en el mock (informe() da null)
    POST /licitaciones/{id}/adjudicacion {oferente}  →  {licitacion, oferente, registrada_en}
    POST /licitaciones/{id}/reiniciar  →  {ok: true}   borra decisiones, adjudicación y sinónimos aprendidos
    POST /licitaciones/{id}/cotizaciones  multipart: archivo (xlsx, csv o pdf) y oferente (1 a 80 caracteres)
@@ -195,6 +197,7 @@ const mock = {
     return todos[preset];
   },
   cuadro: () => null,
+  informe: () => null,
   async adjudicar(id, oferente) {
     const l = await licitacionMock(id);
     if (!l.cotizaciones.some(c => c.oferente === oferente)) throw new ErrorApi(`${oferente} no cotizó en ${id}.`, 404);
@@ -237,6 +240,7 @@ const real = {
   consulta: (id, hallazgoId) => estudio('POST', `/licitaciones/${enc(id)}/hallazgos/${enc(hallazgoId)}/consulta`),
   getRanking: (id, preset) => estudio('GET', `/licitaciones/${enc(id)}/ranking?preset=${enc(preset)}`),
   cuadro: (id, criterio) => `/api/estudio/licitaciones/${enc(id)}/cuadro.xlsx?${query({ criterio })}`,
+  informe: (id, criterio) => `/api/estudio/licitaciones/${enc(id)}/informe.pdf?${query({ criterio })}`,
   adjudicar: (id, oferente) => estudio('POST', `/licitaciones/${enc(id)}/adjudicacion`, { oferente }),
   reiniciar: id => estudio('POST', `/licitaciones/${enc(id)}/reiniciar`),
   subirCotizacion(id, archivo, oferente) {
@@ -265,6 +269,8 @@ export const consulta = (id, hallazgoId) => fuente.consulta(id, hallazgoId);
 export const getRanking = (id, preset) => fuente.getRanking(id, preset);
 /* URL del cuadro comparativo en Excel con ese criterio (para un <a download>); null en modo ejemplo. */
 export const cuadro = (id, criterio) => fuente.cuadro(id, criterio);
+/* URL del informe de adjudicación en PDF con ese criterio; null en modo ejemplo. */
+export const informe = (id, criterio) => fuente.informe(id, criterio);
 export const adjudicar = (id, oferente) => fuente.adjudicar(id, oferente);
 export const reiniciar = id => fuente.reiniciar(id);
 /* archivo: un File (el front ya validó extensión y tamaño). Tarda lo que tarda la corrida del agente. */
