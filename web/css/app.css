@@ -48,8 +48,6 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--tinta);outlin
 .dice>p+p,.dice>.te-pregunto{margin-top:12px}
 .fu{font-size:13.5px;color:var(--suave);margin-top:12px}
 .acc{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;align-items:center}
-/* Las acciones de la escena quedan siempre a la vista, pegadas sobre el muelle, aunque el texto sea largo. */
-.dice>.acc{position:sticky;bottom:-20px;z-index:2;padding:14px 0 20px;margin-bottom:-20px;background:linear-gradient(transparent,var(--bg) 14px)}
 .acc button{border:2px solid var(--tinta);border-radius:999px;padding:13px 26px;font-weight:600;font-size:17px;background:none;transition:transform .15s ease}
 .acc button.si{background:var(--tinta);color:var(--bg)}
 .acc button:hover:not(:disabled){transform:scale(1.04)}

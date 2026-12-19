@@ -584,7 +584,8 @@ async function adjudicar(oferente) {
     return;
   }
   S.adj = r?.oferente || oferente;
-  ir('dell');
+  await ir('dell');
+  E.querySelector('.resp')?.scrollIntoView?.({ block: 'center' });   // el resultado y el paso siguiente quedan al final de una escena larga
 }
 
 function irAIntegrante(cid) {
