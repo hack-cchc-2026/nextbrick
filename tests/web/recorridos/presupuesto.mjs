@@ -7,7 +7,7 @@
 export default async function presupuesto(t) {
   const { check, hasta, espera, $, E, h1, boton, muelleBtn, fondo, MOCK, BASE, LIC, apiDirecta, pedidos } = t;
   const PUT = new RegExp(`^PUT /api/estudio/licitaciones/${LIC}/presupuesto$`);
-  t.esperables(/No se encontró un presupuesto|presupuesto respondió 429|Too Many Requests|La API no responde|falla simulada/);
+  t.esperables(/No se encontró un presupuesto|presupuesto respondió 429|Too Many Requests|No logro conectarme|falla simulada|Hubo demasiados pedidos seguidos|Algo falló de este lado|El archivo pesa demasiado|No pude hacerlo|No encontré lo que buscaba/);
   await t.arrancar({ url: `${BASE}?licitacion=${LIC}${MOCK ? '&mock=1' : ''}` });
   const { F, A, P, esperado } = t;
   const Pre = await t.modulo('presupuesto');
@@ -46,8 +46,8 @@ export default async function presupuesto(t) {
     let e1, e2;
     try { await A.cargarPresupuesto(LIC, new File(['x'], 'p.csv')); } catch (e) { e1 = e; }
     try { await A.quitarPresupuesto(LIC); } catch (e) { e2 = e; }
-    check(e1?.message === 'En modo ejemplo no se puede cargar el presupuesto: eso necesita la API.'
-      && e2?.message === 'En modo ejemplo no se puede quitar el presupuesto: eso necesita la API.', 'mock: cargar y quitar avisan');
+    check(e1?.message === 'En modo ejemplo no se puede cargar el presupuesto: para eso hace falta la versión conectada.'
+      && e2?.message === 'En modo ejemplo no se puede quitar el presupuesto: para eso hace falta la versión conectada.', 'mock: cargar y quitar avisan');
     await panelDe('billi');
     check(h1() === F.frasesDe(hp, hs).titular, 'Billi: su hallazgo de precio');
     check(!$('como').textContent.includes('Tu presupuesto') && !enPanel('Pásame tu presupuesto'), 'modo ejemplo: Billi no ofrece el presupuesto');
@@ -116,8 +116,8 @@ export default async function presupuesto(t) {
     check(ultimo()?.status === 422 && /^No se encontró un presupuesto en basura\.csv/.test(aviso('p-envio-aviso'))
       && doc().activeElement === E().querySelector('#pForm [type=submit]'), `422 real: «${aviso('p-envio-aviso')}», foco en Leer`);
     t.falla(PUT, { red: true }, { status: 429, texto: 'Too Many Requests' });
-    enviar(); await hasta(() => aviso('p-envio-aviso')?.startsWith('La API no responde'), 4000, 'red');
-    check(aviso('p-envio-aviso') === 'La API no responde (fetch failed).', 'sin red: lo dice');
+    enviar(); await hasta(() => aviso('p-envio-aviso')?.startsWith('No logro conectarme'), 4000, 'red');
+    check(aviso('p-envio-aviso') === 'No logro conectarme: revisa tu conexión a internet y vuelve a intentarlo.', 'sin red: lo dice');
     enviar(); await hasta(() => /Espera un minuto/.test(aviso('p-envio-aviso') || ''), 4000, '429');
     check(aviso('p-envio-aviso') === 'Se cargaron demasiados presupuestos seguidos. Espera un minuto y vuelve a intentarlo.', '429 sin detalle: texto propio del presupuesto');
 

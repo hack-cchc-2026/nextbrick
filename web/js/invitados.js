@@ -161,7 +161,7 @@ function borradorHTML(b) {
     <div class="consulta-t">Borrador del recordatorio. NextBrick no envía nada: lo revisas, lo copias y lo mandas tú.</div>
     <dl><dt>Para</dt><dd>${esc([d.oferente, d.para].filter(Boolean).join(' · '))}</dd><dt>Asunto</dt><dd>${esc(d.asunto)}</dd></dl>
     <div class="consulta-c">${esc(d.cuerpo)}</div>
-    <div class="consulta-n">${d.generado_por === 'modelo' ? 'Lo redactó el modelo; cada fecha y número salen de la licitación.' : 'Plantilla con la fecha de cierre de la licitación.'}</div>
+    <div class="consulta-n">${d.generado_por === 'modelo' ? 'Lo redactó la inteligencia artificial; cada fecha y número salen de la licitación.' : 'Plantilla con la fecha de cierre de la licitación.'}</div>
     <div class="acc"><button class="si" data-accion="inv-copiar">Copiar</button><button data-accion="inv-borrador-no" data-id="${esc(b.iid)}">Cerrar</button><span class="copiado" id="iCopiado" role="status"></span></div>
   </section>`;
 }

@@ -7,8 +7,8 @@
    En modo ejemplo, el mock que no se puede leer una vez; contra la API, la carga, el 500/404/red y el HTML de la API. */
 export default async function condiciones(t) {
   const { check, hasta, espera, $, E, h1, prog, boton, muelleBtn, pendTxt, antes, fondo, MOCK, LIC, apiDirecta, mockJson, pedidos } = t;
-  t.esperables(MOCK ? /No pude leer mock\/condiciones\.json \(500\)/
-    : /Algo falló al leer las condiciones|La API no responde \(fetch failed\)|No existe la licitación/);
+  t.esperables(MOCK ? /No pude abrir los datos de ejemplo/
+    : /Algo falló al leer las condiciones|No logro conectarme|No existe la licitación/);
   await t.arrancar();
   const { F, P, esperado } = t;
   const Cond = await t.modulo('condiciones');
@@ -135,7 +135,7 @@ export default async function condiciones(t) {
     t.falla(RE_COND, { status: 500, cuerpo: {} });
     panel.querySelector('[data-accion=condiciones]').click();
     await hasta(() => E().querySelector('.dice [role=alert]'), 5000, 'error del mock');
-    check(E().querySelector('[role=alert]').textContent === 'No pude leer mock/condiciones.json (500).' && !!boton('Reintentar'), `modo ejemplo: si no puede leer el mock, lo dice («${E().querySelector('[role=alert]').textContent}»)`);
+    check(E().querySelector('[role=alert]').textContent === 'No pude abrir los datos de ejemplo. Vuelve a intentarlo.' && !!boton('Reintentar'), `modo ejemplo: si no puede leer el mock, lo dice («${E().querySelector('[role=alert]').textContent}»)`);
     boton('Reintentar').click();
   } else {
     t.falla(RE_COND, { demora: 400 });
@@ -207,7 +207,7 @@ export default async function condiciones(t) {
   if (!MOCK) {
     // 4. errores: el detail tal cual, la red y un 404, con Reintentar y Volver
     for (const [f, msg] of [[{ status: 500, cuerpo: { detail: 'Algo falló al leer las condiciones' } }, 'Algo falló al leer las condiciones.'],
-      [{ red: true }, 'La API no responde (fetch failed).'], [{ status: 404, cuerpo: { detail: `No existe la licitación ${LIC}` } }, `No existe la licitación ${LIC}.`]]) {
+      [{ red: true }, 'No logro conectarme: revisa tu conexión a internet y vuelve a intentarlo.'], [{ status: 404, cuerpo: { detail: `No existe la licitación ${LIC}` } }, `No existe la licitación ${LIC}.`]]) {
       t.falla(RE_COND, f);
       boton('Ver lo que pide cada uno además del precio').click();
       await hasta(() => E().querySelector('.dice [role=alert]'), 5000, 'error de condiciones');

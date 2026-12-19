@@ -10,7 +10,7 @@ export default async function historico(t) {
   const LIC = MOCK ? 'mirador-sanitarias' : 'alto-maule-electricas';
   const CARGA = /^POST \/api\/estudio\/historico\//, BORRA = /^DELETE \/api\/estudio\/historico\/cargado$/;
   const PRECIOS = t.ejemplo('historico-precios-ejemplo.csv'), PROVEEDORES = t.ejemplo('historico-proveedores-ejemplo.csv');
-  t.esperables(MOCK ? /En modo ejemplo no se puede cargar el histórico/ : /Ninguna fila se pudo cargar|Demasiadas cargas|La API no responde \(fetch failed\)/);
+  t.esperables(MOCK ? /En modo ejemplo no se puede cargar el histórico/ : /Ninguna fila se pudo cargar|Demasiadas cargas|No logro conectarme/);
   // modo ejemplo: sin el hallazgo de precio, Billi no tiene nada (escena vacía con la invitación)
   if (MOCK) t.regla(url => url.pathname.endsWith('/mock/hallazgos.json') ? t.responder(200, mockJson('hallazgos').filter(h => h.tipo !== 'precio_fuera_de_rango')) : undefined);
   await t.arrancar({ url: `${BASE}?licitacion=${LIC}${MOCK ? '&mock=1' : ''}` });
@@ -54,7 +54,7 @@ export default async function historico(t) {
     elegir(new File([PRECIOS], 'historico-precios-ejemplo.csv', { type: 'text/csv' }));
     enviar();
     await hasta(() => aviso('envio'), 3000, 'aviso del modo ejemplo');
-    check(aviso('envio') === 'En modo ejemplo no se puede cargar el histórico: eso necesita la API.', `modo ejemplo: «${aviso('envio')}»`);
+    check(aviso('envio') === 'En modo ejemplo no se puede cargar el histórico: para eso hace falta la versión conectada.', `modo ejemplo: «${aviso('envio')}»`);
     check(nCargas() === 0, 'modo ejemplo: no se pide nada a la API');
     boton('Volver sin cargar').click(); await espera(30);
     check(h1() === 'Revisé todo y no encontré nada que necesite tu decisión.', 'Volver sin cargar: de vuelta en la escena de Billi');
@@ -123,7 +123,7 @@ export default async function historico(t) {
     check(true, '429: el texto del backend');
     t.falla(CARGA, { red: true });
     enviar();
-    await hasta(() => aviso('envio')?.startsWith('La API no responde'), 4000, 'aviso sin red');
+    await hasta(() => aviso('envio')?.startsWith('No logro conectarme'), 4000, 'aviso sin red');
     check(prog() === pendTxt(HS.filter(h => h.estado === 'pendiente').length - 1), 'los errores no cambian nada más');
 
     // carga real de precios (sumar)

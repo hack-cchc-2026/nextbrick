@@ -9,7 +9,7 @@ import { YO, latin1, ayudantesRegistro } from '../lib/registro.mjs';
 export default async function cierre(t) {
   const { check, hasta, espera, $, E, h1, boton, muelleBtn, fondo, MOCK, LIC, apiDirecta, pedidos, autores, aria, opcionesDe, elegirClic, valorDe } = t;
   const CIERRE = new RegExp(`^POST /api/estudio/licitaciones/${LIC}/cierre$`);
-  t.esperables(/En modo ejemplo no se puede cerrar|NB-NO-ESTA-000|no puede ser futura|ya no está adjudicada|no está adjudicada|cierre respondió/);
+  t.esperables(/En modo ejemplo no se puede cerrar|NB-NO-ESTA-000|no puede ser futura|ya no está adjudicada|no está adjudicada|cierre respondió|Hubo demasiados pedidos seguidos|Algo falló de este lado|El archivo pesa demasiado|No pude hacerlo|No encontré lo que buscaba/);
   await t.arrancar({ autor: YO });
   const { F, P, esperado } = t;
   const { R, regLineas, esperadoRegistro, enRegistro, sinTablas } = await ayudantesRegistro(t);
@@ -123,7 +123,7 @@ export default async function cierre(t) {
       check(!$('kA0Partida'), 'mock: sin partidas, no pregunta la partida');
       enviarK();
       await hasta(() => avisoK(), 3000, 'aviso del modo ejemplo');
-      check(avisoK() === 'En modo ejemplo no se puede cerrar el contrato: eso necesita la API.', `mock: «${avisoK()}»`);
+      check(avisoK() === 'En modo ejemplo no se puede cerrar el contrato: para eso hace falta la versión conectada.', `mock: «${avisoK()}»`);
       check($('kMonto').value === F.num(M, 0) && $('kA0Descripcion').value === 'Más cañería de 110' && t.w.document.activeElement === E().querySelector('#kForm [type=submit]'), 'mock: el formulario conserva lo escrito y el foco vuelve a «Guardar»');
       boton('Volver sin cerrar').click(); await espera(30);
       check(h1() === desde, `«Volver sin cerrar» regresa a donde estaba («${h1().slice(0, 40)}»)`);

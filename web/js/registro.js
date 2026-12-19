@@ -88,7 +88,7 @@ const textoDe = (s, hallazgos) =>
 export function aprendidos(s, hallazgos = [], yo = '') {
   const t = '<b>Lo que aprendí</b>';
   if (!s || s.estado === 'cargando') return `${t}Buscando en el diccionario…`;
-  if (s.estado === 'error') return `${t}No pude abrir el diccionario. ${esc(s.error?.message || '')}`;
+  if (s.estado === 'error') return `${t}No pude abrir el diccionario. ${esc(s.error?.message || '')}<button type="button" data-accion="aprendi-reintentar">Reintentar</button>`;
   const aviso = s.aviso ? `<small role="status">${esc(s.aviso)}</small>` : '';
   if (!s.lista.length) return `${t}Todavía nada. Cuando confirmas una partida que no reconocí, la anoto aquí y la próxima vez la reconozco sola.${aviso}`;
   return `${t}<ul class="apr">${s.lista.map(x => {

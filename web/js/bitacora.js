@@ -76,7 +76,7 @@ function anteriores(todas, id, k, d, ctx) {
   const otras = todas.filter(x => x.id !== id), vistas = otras.slice(0, MAX), fuera = otras.length - vistas.length;
   const titulo = `<h2>${todas[0]?.id === id || id == null ? 'Las revisiones anteriores' : 'Las otras revisiones'}</h2>`;
   if (k.estado === 'cargando') return `${titulo}<p class="hace">Buscando en mis notas…</p>`;
-  if (ctx.mock) return `${titulo}<div class="fu">En modo ejemplo solo está la última revisión: las anteriores necesitan la API.</div>`;
+  if (ctx.mock) return `${titulo}<div class="fu">En modo ejemplo solo está la última revisión: para ver las anteriores hace falta la versión conectada.</div>`;
   if (!d.eventos) return `${titulo}<p class="aviso" role="alert">No pude ver las revisiones anteriores. ${esc(k.error?.message || '')}</p>
     <div class="fu"><button type="button" data-accion="bitacora"${k.corrida ? ` data-corrida="${esc(k.corrida)}"` : ''}>Reintentar</button></div>`;
   if (!otras.length) return `${titulo}<div class="fu">Antes de esta no había revisado esta licitación por mi cuenta.</div>`;

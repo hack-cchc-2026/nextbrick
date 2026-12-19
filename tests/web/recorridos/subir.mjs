@@ -6,7 +6,7 @@
 export default async function subir(t) {
   const { check, hasta, espera, $, E, h1, prog, boton, muelleBtn, fondo, pendTxt, MOCK, LIC, OFERENTE, apiDirecta, pedidos } = t;
   const SUB = new RegExp(`^POST /api/estudio/licitaciones/${LIC}/cotizaciones$`);
-  t.esperables(/No se encontró una tabla de precios|No se pudo leer basura\.csv|La API no responde \(fetch failed\)|Demasiadas cotizaciones|respondió (429|413|504)|En modo ejemplo no se pueden subir/);
+  t.esperables(/No se encontró una tabla de precios|No se pudo leer basura\.csv|No logro conectarme|Demasiadas cotizaciones|respondió (429|413|504)|En modo ejemplo no se pueden subir|Hubo demasiados pedidos seguidos|Algo falló de este lado|El archivo pesa demasiado|No pude hacerlo|No encontré lo que buscaba/);
   await t.arrancar();
   const { F, P, B } = t;
   let HS = structuredClone(t.esperado.hallazgos);
@@ -92,7 +92,7 @@ export default async function subir(t) {
   if (MOCK) {
     enviar();
     await hasta(() => aviso('envio'), 3000, 'rechazo del modo ejemplo');
-    check(aviso('envio') === 'En modo ejemplo no se pueden subir cotizaciones: eso necesita la API.', `modo ejemplo: «${aviso('envio')}»`);
+    check(aviso('envio') === 'En modo ejemplo no se pueden subir cotizaciones: para eso hace falta la versión conectada.', `modo ejemplo: «${aviso('envio')}»`);
     check(!pedidos.some(p => p.includes('/api/')), 'modo ejemplo: no llama a la API');
     check($('sOferente').value === '  Montajes   Quebrada Verde ' && zona().textContent.includes('cotizacion-ejemplo.csv'), 'tras el error, nombre y archivo siguen elegidos');
     check(submitAct(), 'el foco queda en «Leer la cotización»');
@@ -114,7 +114,7 @@ export default async function subir(t) {
   t.falla(SUB, { red: true });
   enviar();
   await hasta(() => aviso('envio'), 5000, 'error de red');
-  check(aviso('envio') === 'La API no responde (fetch failed).' && submitAct(), `sin red: «${aviso('envio')}»`);
+  check(aviso('envio') === 'No logro conectarme: revisa tu conexión a internet y vuelve a intentarlo.' && submitAct(), `sin red: «${aviso('envio')}»`);
 
   // la subida de verdad, con la cuadrilla trabajando mientras tanto
   const int0 = t.intervalos.size, n0 = pedSub(), cot0 = t.esperado.lic.n_cotizaciones;
@@ -201,7 +201,7 @@ export default async function subir(t) {
       'Demasiadas cotizaciones subidas desde tu conexión (máximo 3 por minuto). Espera un minuto.'],
     [{ status: 429, texto: 'Too Many Requests' }, 'Se subieron demasiadas cotizaciones seguidas. Espera un minuto y vuelve a intentarlo.'],
     [{ status: 413, texto: 'Request Entity Too Large' }, 'El archivo pesa demasiado para subirlo: el máximo es 4 MB.'],
-    [{ status: 504, texto: 'An error occurred' }, 'La API no alcanzó a responder (504). Vuelve a intentarlo en un momento.']]) {
+    [{ status: 504, texto: 'An error occurred' }, 'Algo falló de este lado y no alcancé a terminar. Vuelve a intentarlo en un momento.']]) {
     t.falla(SUB, f);
     enviar();
     await hasta(() => aviso('envio'), 3000, `error ${f.status}`);

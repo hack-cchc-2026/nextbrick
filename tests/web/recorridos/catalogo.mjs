@@ -23,7 +23,7 @@ export default async function catalogo(t) {
   const catDe = (metodo, re) => catPedidos.filter(p => p.metodo === metodo && re.test(p.ruta));
   const RUTA = { get: /^GET \/api\/estudio\/catalogo$/, post: /^POST \/api\/estudio\/catalogo$/,
     patch: /^PATCH \/api\/estudio\/catalogo\//, del: /^DELETE \/api\/estudio\/catalogo\// };
-  t.esperables(/Demasiados cambios al catálogo|falla simulada del catálogo|ya se usa: no se puede|se usa en el estudio|Unidad no válida|La API no responde \(fetch failed\)|En modo ejemplo solo está El Quisco/);
+  t.esperables(/Demasiados cambios al catálogo|falla simulada del catálogo|ya se usa: no se puede|se usa en el estudio|Unidad no válida|No logro conectarme|En modo ejemplo solo está El Quisco/);
 
   await t.arrancar({ autor: AUTOR });
   const { F, A, C, P } = t;
@@ -142,8 +142,8 @@ export default async function catalogo(t) {
     check($('pt-nv-envio-aviso').textContent.startsWith('Demasiados cambios al catálogo') && enfocado() === E().querySelector('#ptNueva [type=submit]'), 'agregar con 429: el detail de la API y el foco en el botón');
     t.falla(RUTA.post, { red: true });
     enviarForm('#ptNueva');
-    await hasta(() => $('pt-nv-envio-aviso')?.textContent.includes('fetch failed'), 3000, 'aviso red');
-    check($('pt-nv-envio-aviso').textContent === 'La API no responde (fetch failed).', 'agregar sin red: lo dice');
+    await hasta(() => $('pt-nv-envio-aviso')?.textContent.includes('No logro conectarme'), 3000, 'aviso red');
+    check($('pt-nv-envio-aviso').textContent === 'No logro conectarme: revisa tu conexión a internet y vuelve a intentarlo.', 'agregar sin red: lo dice');
     t.falla(RUTA.post, { status: 422, cuerpo: { detail: 'Unidad no válida: x. Usa una de m, m2.' } });
     enviarForm('#ptNueva');
     await hasta(() => $('pt-nv-unidad-aviso'), 3000, 'aviso 422 unidad');
@@ -259,10 +259,10 @@ export default async function catalogo(t) {
     const panel = await abrirPanelUni();
     check(!panel.textContent.includes('Las partidas que conozco') && !botonEn(panel, 'Ver las partidas que conozco') && !!panel.querySelector('#aprendi'),
       'modo ejemplo: el panel de Uni no ofrece el catálogo');
-    for (const [f, args, msj] of [['catalogo', [], 'En modo ejemplo no está el catálogo de partidas: eso necesita la API.'],
-      ['agregarPartida', [{}], 'En modo ejemplo no se agregan partidas: eso necesita la API.'],
-      ['corregirPartida', ['X', {}], 'En modo ejemplo no se corrigen partidas: eso necesita la API.'],
-      ['quitarPartida', ['X'], 'En modo ejemplo no se quitan partidas: eso necesita la API.']]) {
+    for (const [f, args, msj] of [['catalogo', [], 'En modo ejemplo no está el catálogo de partidas: para eso hace falta la versión conectada.'],
+      ['agregarPartida', [{}], 'En modo ejemplo no se agregan partidas: para eso hace falta la versión conectada.'],
+      ['corregirPartida', ['X', {}], 'En modo ejemplo no se corrigen partidas: para eso hace falta la versión conectada.'],
+      ['quitarPartida', ['X'], 'En modo ejemplo no se quitan partidas: para eso hace falta la versión conectada.']]) {
       let e1;
       try { await A[f](...args); } catch (e) { e1 = e; }
       check(e1?.message === msj, `mock: ${f} avisa («${e1?.message}»)`);

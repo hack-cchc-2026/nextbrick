@@ -54,7 +54,7 @@ export function estado(k, h, mock) {
   if (k?.estado === 'enviada') {
     const f = consultaEnviada(k, h);
     return `<section class="consulta" aria-label="Consulta al oferente" tabindex="-1"><div class="consulta-t">${esc(f.titulo)}</div><p>${esc(f.texto)}</p>
-      ${mock ? '<div class="consulta-n">En modo ejemplo no puedo registrar la respuesta: para recalcular el hallazgo y el ranking necesito la API.</div>'
+      ${mock ? '<div class="consulta-n">En modo ejemplo no puedo registrar la respuesta: para eso hace falta la versión conectada.</div>'
         : '<div class="acc"><button class="si" data-accion="llego-respuesta">Llegó la respuesta</button></div>'}</section>`;
   }
   if (k?.estado === 'respondida') {

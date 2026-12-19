@@ -3,7 +3,7 @@
 
 import * as api from './api.js';
 import { CUADRILLA, NEUTRO, integrante, integranteDe, svg } from './personajes.js';
-import { esc, clp, ordinal, frasesDe, PRESETS, presetTxt, pesosTxt, recomendacion, resumen, memoriaTxt, origenDe } from './frases.js';
+import { esc, clp, ordinal, lista, frasesDe, PRESETS, presetTxt, pesosTxt, recomendacion, resumen, memoriaTxt, origenDe } from './frases.js';
 import { evidencia, referenciaPublica, deDonde, aprendido } from './evidencia.js';
 import * as cad from './cad.js';
 import * as sub from './subir.js';
@@ -369,13 +369,13 @@ function consultaHTML(h) {
   if (c.estado === 'respondida') return resp.resultado(c, !porId(h.id));
   if (c.estado === 'cargando') return `<div class="consulta" aria-busy="true"><p>Redactando el borrador…</p></div>`;
   if (c.estado === 'error') return `<div class="consulta" role="alert"><p>No pude redactar la consulta. ${esc(c.error?.message || '')}</p>
-    <div class="acc"><button data-accion="cerrar-consulta">Cerrar</button></div></div>`;
+    <div class="acc"><button class="si" data-accion="consulta">Reintentar</button><button data-accion="cerrar-consulta">Cerrar</button></div></div>`;
   const d = c.datos || {};
   return `<section class="consulta" aria-label="Borrador de consulta al oferente">
     <div class="consulta-t">Borrador de consulta. NextBrick no envía nada: lo revisas, lo copias y lo mandas tú.</div>
     <dl><dt>Para</dt><dd>${esc(d.oferente)}</dd><dt>Asunto</dt><dd>${esc(d.asunto)}</dd></dl>
     <div class="consulta-c">${esc(d.cuerpo)}</div>
-    <div class="consulta-n">${d.generado_por === 'modelo' ? 'Lo redactó el modelo; cada cifra se verificó contra el hallazgo.' : 'Plantilla con las cifras del hallazgo.'}</div>
+    <div class="consulta-n">${d.generado_por === 'modelo' ? 'Lo redactó la inteligencia artificial; cada cifra se verificó contra el hallazgo.' : 'Plantilla con las cifras del hallazgo.'}</div>
     <div class="consulta-n">La cuadrilla no le escribe a ningún oferente: la mandas tú desde tu correo. Cuando la mandes, avísame y quedo esperando su respuesta.</div>
     ${c.aviso ? `<p class="aviso" role="alert">${esc(c.aviso)}</p>` : ''}
     <div class="acc"><button class="si" data-accion="copiar-consulta">Copiar</button><button data-accion="consulta-enviada"${c.estado === 'marcando' ? ' disabled' : ''}>Ya la envié</button><button data-accion="cerrar-consulta"${c.estado === 'marcando' ? ' disabled' : ''}>Cerrar</button><span class="copiado" id="copiado" role="status"></span></div>
@@ -984,12 +984,12 @@ function elegirArchivo(f) {
   pintarForm('sArchivo');
 }
 
-/* El detail de la API tal cual. Si no vino (un 413, 429 o 5xx de la plataforma, no de la API), uno para personas. */
+/* El detail de la API tal cual. Si no vino (un 413, 429 o 5xx de la plataforma, no de la API), uno para personas, sin el código. */
 function textoError(e) {
   if (e?.detalle || !e?.status) return e?.message || 'Error desconocido.';
   if (e.status === 413) return `El archivo pesa demasiado para subirlo: el máximo es ${sub.MAX_MB} MB.`;
   if (e.status === 429) return 'Se subieron demasiadas cotizaciones seguidas. Espera un minuto y vuelve a intentarlo.';
-  if (e.status >= 500) return `La API no alcanzó a responder (${e.status}). Vuelve a intentarlo en un momento.`;
+  if (e.status >= 500) return api.FALLO_NUESTRO;
   return e.message;
 }
 
@@ -2777,7 +2777,8 @@ async function cargar(ronda) {
   if (Object.values(lic.pasos || {}).some(e => e === 'trabajando')) {   // una lectura en curso, no un paso por decidir
     const faltan = Object.entries(lic.pasos || {}).filter(([, e]) => e === 'trabajando').map(([p]) => p);
     $('cargaT').textContent = 'La cuadrilla sigue trabajando.';
-    $('hace').textContent = `Faltan los pasos ${faltan.join(', ')}.`;
+    const quienes = CUADRILLA.filter(c => c.pasos.some(p => faltan.includes(p))).map(c => c.nombre);
+    $('hace').textContent = quienes.length ? `Todavía ${quienes.length === 1 ? 'está' : 'están'} en eso: ${lista(quienes)}.` : 'Todavía hay pasos en curso.';
     E.querySelector('.carga').insertAdjacentHTML('beforeend', `<div class="acc"><button class="si" data-accion="reintentar">Volver a mirar</button></div>`);
     S.reintentar = () => { escenaCarga(); cargar(ronda); };
     return;
@@ -3064,6 +3065,7 @@ E.addEventListener('click', e => {
     case 'registro': abrirRegistro(); break;
     case 'registro-todo': S.registro.todo = true; pintarRegistro(); break;
     case 'salir-registro': ir(S.registro?.volver ?? siguiente(null)); if (S.vista !== 'dell' && S.vista !== 'cady') enfocarTitulo(); break;
+    case 'aprendi-reintentar': cargarSinonimos(); break;
     case 'olvidar': Object.assign(S.sinonimos, { olvidar: b.dataset.id, aviso: null }); pintarAprendi('olvidar-si'); break;
     case 'olvidar-no': S.sinonimos.olvidar = null; pintarAprendi('olvidar', b.dataset.id); break;
     case 'olvidar-si': olvidar(b.dataset.id); break;

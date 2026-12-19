@@ -100,11 +100,10 @@ export function recomendacionDe(corrida, preset) {
   return !suyo || suyo === preset ? corrida.recomendacion : null;
 }
 
-/* Quién revisó: «Revisado por el agente con openai · gpt-…» o en modo guion. */
+/* Quién revisó, sin nombres de proveedor ni de modelo: con inteligencia artificial o en el orden de siempre. */
 export function revisadoTxt(c) {
-  if (c?.modo !== 'modelo') return 'Revisado por el agente en el orden de siempre, sin modelo de lenguaje.';
-  const quien = [c.proveedor, c.modelo].filter(Boolean).join(' · ');
-  return `Revisado por el agente${quien ? ` con ${quien}` : ' con el modelo'}.`;
+  if (c?.modo !== 'modelo') return 'Revisado por el agente en el orden de siempre, sin inteligencia artificial.';
+  return 'Revisado por el agente con inteligencia artificial.';
 }
 
 /* ---------- «Lo que hice solo»: la corrida entera, contada por cada integrante (la escena de bitacora.js) ---------- */
@@ -236,12 +235,12 @@ export function herramientasTxt(corrida) {
 export function modoTxt(c) {
   if (!c) return '';
   if (c.modo === 'modelo') {
-    const corte = { error_modelo: ' El modelo dejó de responder a mitad de camino: esto es lo que alcancé.',
+    const corte = { error_modelo: ' La inteligencia artificial dejó de responder a mitad de camino: esto es lo que alcancé.',
       max_iteraciones: ' Se me acabaron los turnos antes de cerrar: esto es lo que alcancé.',
       sin_terminar: ' No alcancé a cerrar la revisión: esto es lo que hice.' }[c.terminado_por] || '';
-    return `Un modelo de lenguaje eligió qué revisar y en qué orden; cada cifra sale de los cálculos de la cuadrilla.${corte}`;
+    return `La inteligencia artificial eligió qué revisar y en qué orden; cada cifra sale de los cálculos de la cuadrilla.${corte}`;
   }
-  return c.aviso_modelo ? 'El modelo de lenguaje no respondió, así que seguí el orden de siempre, sin él.' : 'Seguí el orden de siempre, sin modelo de lenguaje.';
+  return c.aviso_modelo ? 'La inteligencia artificial no respondió, así que seguí el orden de siempre, sin ella.' : 'Seguí el orden de siempre, sin inteligencia artificial.';
 }
 
 /* «8 segundos», «menos de un segundo», «1 minuto y 5 segundos»; '' si no se sabe. */
