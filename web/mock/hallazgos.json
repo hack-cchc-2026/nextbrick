@@ -1,0 +1,129 @@
+[
+  {
+    "id": "h1",
+    "paso": "03",
+    "tipo": "codigo_dudoso",
+    "codigo": "NB-APF-PPR-032",
+    "oferente": "Instala Sur",
+    "valor": 3990,
+    "referencia": 4106,
+    "delta_pct": -2.8,
+    "unidad": "ML",
+    "fuente": { "archivo": "ppto IS.xlsx", "hoja": null, "fila": 17 },
+    "estado": "pendiente",
+    "texto_original": "Cañ. fusión 32 AF",
+    "confianza": 0.71
+  },
+  {
+    "id": "h2",
+    "paso": "04",
+    "tipo": "cantidad_baja",
+    "codigo": "NB-ALC-PVC-110",
+    "oferente": "Redes del Pacífico",
+    "valor": 912,
+    "referencia": 2409,
+    "delta_pct": -62.1,
+    "unidad": "ML",
+    "fuente": { "archivo": "COT-RDP-0412.xlsx", "hoja": null, "fila": 14 },
+    "estado": "pendiente",
+    "diferencia_clp": 14114906,
+    "comparacion": [
+      { "oferente": "Sanitaria Cordillera", "cantidad": 2409 },
+      { "oferente": "Hidro Norte", "cantidad": 2568 },
+      { "oferente": "Redes del Pacífico", "cantidad": 912 },
+      { "oferente": "Instala Sur", "cantidad": 2308 },
+      { "oferente": "Aqua Montaje", "cantidad": 2410 }
+    ]
+  },
+  {
+    "id": "h3",
+    "paso": "04",
+    "tipo": "cantidad_baja",
+    "codigo": "NB-APF-PPR-032",
+    "oferente": "Redes del Pacífico",
+    "valor": 3010,
+    "referencia": 4106,
+    "delta_pct": -26.7,
+    "unidad": "ML",
+    "fuente": { "archivo": "COT-RDP-0412.xlsx", "hoja": null, "fila": 22 },
+    "estado": "pendiente",
+    "diferencia_clp": 6080948,
+    "comparacion": [
+      { "oferente": "Sanitaria Cordillera", "cantidad": 4107 },
+      { "oferente": "Hidro Norte", "cantidad": 4338 },
+      { "oferente": "Redes del Pacífico", "cantidad": 3010 },
+      { "oferente": "Instala Sur", "cantidad": 3990 },
+      { "oferente": "Aqua Montaje", "cantidad": 4105 }
+    ]
+  },
+  {
+    "id": "h4",
+    "paso": "04",
+    "tipo": "cantidad_baja",
+    "codigo": "NB-MED-CU-032",
+    "oferente": "Aqua Montaje",
+    "valor": 228,
+    "referencia": 61,
+    "delta_pct": 273.8,
+    "unidad": "ML",
+    "fuente": { "archivo": "AM_presup_v2.xlsx", "hoja": null, "fila": 40 },
+    "estado": "pendiente",
+    "diferencia_clp": 4187848,
+    "comparacion": [
+      { "oferente": "Sanitaria Cordillera", "cantidad": 61 },
+      { "oferente": "Hidro Norte", "cantidad": 62 },
+      { "oferente": "Redes del Pacífico", "cantidad": 60 },
+      { "oferente": "Instala Sur", "cantidad": 61 },
+      { "oferente": "Aqua Montaje", "cantidad": 228 }
+    ]
+  },
+  {
+    "id": "h5",
+    "paso": "04",
+    "tipo": "global_sin_desglose",
+    "codigo": "NB-ART-INS-000",
+    "oferente": "Instala Sur",
+    "valor": 12892890,
+    "referencia": 412,
+    "delta_pct": null,
+    "unidad": "UN",
+    "fuente": { "archivo": "ppto IS.xlsx", "hoja": null, "fila": 9 },
+    "estado": "pendiente"
+  },
+  {
+    "id": "h6",
+    "paso": "04",
+    "tipo": "precio_fuera_de_rango",
+    "codigo": "NB-RSE-ACE-100",
+    "oferente": "Hidro Norte",
+    "valor": 135200,
+    "referencia": 52004,
+    "delta_pct": 160.0,
+    "unidad": "ML",
+    "fuente": { "archivo": "HN-2291.csv", "hoja": null, "fila": 31 },
+    "estado": "pendiente",
+    "pu_ofertado": 135200,
+    "pu_historico_mediana": 52004,
+    "contratos_referencia": ["Los Aromos", "Torre Bahía", "Centro Médico Norte"]
+  },
+  {
+    "id": "h7",
+    "paso": "05",
+    "tipo": "ficha_proveedor",
+    "codigo": null,
+    "oferente": "Redes del Pacífico",
+    "valor": 2,
+    "referencia": 3,
+    "delta_pct": null,
+    "unidad": "contratos",
+    "fuente": { "archivo": "cierres de contrato", "hoja": null, "fila": null },
+    "estado": "pendiente",
+    "contratos": [
+      { "obra": "Condominio Los Aromos", "aumento_pct": 14, "atraso_dias": 0 },
+      { "obra": "Torre Bahía", "aumento_pct": 9, "atraso_dias": 21 },
+      { "obra": "Centro Médico Norte", "aumento_pct": 0, "atraso_dias": 0 }
+    ],
+    "ppc": null,
+    "cnc": []
+  }
+]
