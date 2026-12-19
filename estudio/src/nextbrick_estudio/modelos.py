@@ -54,6 +54,8 @@ class LineaCruda(Inmutable):
 class Metodo(StrEnum):
     DICCIONARIO = "diccionario"
     MODELO = "modelo"
+    MODELO_ACOTADO = "modelo_acotado"  # el modelo da la familia; la sugerencia local, la medida
+    SUGERENCIA_LOCAL = "sugerencia_local"  # sin modelo (o sin propuesta): texto más parecido
     PERSONA = "persona"
     SIN_CODIGO = "sin_codigo"
 
@@ -136,8 +138,11 @@ class TipoAlerta(StrEnum):
 
 
 class CantidadOferente(Inmutable):
+    """Cantidad de un oferente en un código. `omitio`: no cotizó la partida (cantidad 0)."""
+
     oferente: str
     cantidad: float
+    omitio: bool = False
 
 
 class Alerta(Inmutable):

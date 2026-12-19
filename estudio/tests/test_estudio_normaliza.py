@@ -119,3 +119,17 @@ def test_sin_modelo_ni_diametro_sugiere_por_precio_de_referencia(recursos: Recur
 def test_sin_diametro_ni_precio_de_referencia_no_adivina(recursos: Recursos) -> None:
     linea = _normalizar(recursos, _linea("Tubería sanitaria tipo pesado"))
     assert linea.codigo is None and linea.dudosa
+
+
+def test_metodo_dice_de_donde_salio_el_candidato(recursos: Recursos) -> None:
+    """La fuente del hallazgo dudoso no puede atribuirle al modelo lo que no propuso."""
+    local = _normalizar(recursos, _linea("Tubería sanitaria 75 tipo pesado"))
+    modelo = _normalizar(recursos, _linea("Cañ. fusión 32 AF"), lambda c, k: ("NB-APF-PPR-032", 0.71))
+    acotado = normalizar_linea(_linea("Tubería sanitaria tipo pesado"), recursos.diccionario,
+                               recursos.catalogo, lambda c, k: ("NB-ALC-PVC-110", 0.97),
+                               recursos.config.confianza_minima_codigo, PRECIOS_REF)
+    nada = _normalizar(recursos, _linea("Arriendo de grúa torre"))
+    assert local.metodo == Metodo.SUGERENCIA_LOCAL
+    assert modelo.metodo == Metodo.MODELO
+    assert acotado.metodo == Metodo.MODELO_ACOTADO
+    assert nada.metodo == Metodo.SIN_CODIGO
