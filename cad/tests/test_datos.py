@@ -97,9 +97,13 @@ def test_handoff_valida_unidades_y_pesos():
     assert ok.uf_del_dia["valor_clp"] == 40000.0
     assert next(p for p in ok.precios if p.codigo_nb == "NB-TER-EPSI-080").historia_insuficiente
     malo = copy.deepcopy(h)
-    malo["precios_uf"][0]["unidad"] = "m²"
-    with pytest.raises(ErrorDatos, match="unidad"):
-        handoff_desde_dict(malo)
+    # una compra de materiales trae precios sin unidad o en unidades que Cady no usa: se saltan, no es un error
+    for rara in ("", "saco", "m²", None):
+        otro = copy.deepcopy(h)
+        otro["precios_uf"][0]["unidad"] = rara
+        leido = handoff_desde_dict(otro)
+        assert len(leido.precios) == len(ok.precios) - 1
+        assert otro["precios_uf"][0]["codigo_nb"] not in [p.codigo_nb for p in leido.precios[:1]]
     malo = copy.deepcopy(h)
     malo["pesos_mandante"]["productividad"] = 10
     with pytest.raises(ErrorDatos, match="100"):
