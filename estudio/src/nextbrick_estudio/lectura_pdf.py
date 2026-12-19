@@ -1,9 +1,12 @@
 """Paso 02 · Lee: separa una cotización en PDF en líneas.
 
 Primero, extracción determinista: `pdfplumber` saca las tablas de cada página y se reusan las
-heurísticas de encabezado de `lectura` (las mismas del Excel). Si no hay una tabla de precios
-legible (PDF escaneado o diagramación libre), se le entrega el PDF completo al modelo (Anthropic u
-OpenAI, ver `llm`), que
+heurísticas de encabezado de `lectura` (las mismas del Excel). Si el total de las filas no
+cuadra con la cantidad del encabezado (resoluciones con columnas de contrato, aumento y
+disminución), se toma el par cantidad/total que sí cuadra con el P.U. Si no hay tablas con bordes,
+se reconstruyen las filas desde el texto (`lectura_pdf_texto`: columnas alineadas sin líneas).
+Si tampoco hay una tabla de precios legible (PDF escaneado o diagramación libre), se le entrega el
+PDF completo al modelo (Anthropic u OpenAI, ver `llm`), que
 solo transcribe; el código recalcula y valida cada línea y marca lo leído por el modelo.
 Sin clave o si el modelo falla (timeout, 429, 5xx, clave inválida): cero líneas y un aviso
 «No pude leer el PDF …: sube la cotización en Excel o CSV», nunca una excepción (la subida
@@ -28,10 +31,11 @@ from nextbrick_estudio.lectura import (
     neto_ofertado,
     total_declarado,
 )
+from nextbrick_estudio.lectura_pdf_texto import cuadra, lineas_de_texto
 from nextbrick_estudio.llm import ClienteLLM, crear_cliente, pedir_con_tope
 from nextbrick_estudio.llm_fallas import timeout_pdf_s
 from nextbrick_estudio.modelos import LineaCruda, Origen, TipoLinea
-from nextbrick_estudio.numeros import normalizar_unidad
+from nextbrick_estudio.numeros import a_numero, normalizar_unidad
 from nextbrick_estudio.seguridad_archivos import MAX_PAGINAS_PDF, contar_paginas_pdf
 from nextbrick_estudio.textos import cifra, plural
 
@@ -100,6 +104,55 @@ def tablas_del_pdf(archivo: Path) -> list[tuple[str, Grilla]]:
     return tablas
 
 
+MIN_FILAS_REASIGNAR = 3
+
+
+def _cuadran(grilla: Grilla, desde: int, cantidad: int, pu: int, total: int) -> tuple[int, int]:
+    """(filas donde cantidad × P.U. da el total, filas con los tres números)."""
+    ok = completas = 0
+    for fila in grilla[desde:]:
+        valores = [a_numero(fila[i]) if i < len(fila) else None for i in (cantidad, pu, total)]
+        if None in valores:
+            continue
+        completas += 1
+        ok += cuadra(*valores)  # type: ignore[arg-type]
+    return ok, completas
+
+
+def reasignar_columnas(grilla: Grilla, encabezado: Encabezado) -> Encabezado:
+    """Resoluciones de aumento/disminución de obras traen grupos de columnas (cantidad
+    contratada, aumentos, disminuciones) y el encabezado apunta a la cantidad contratada, pero el
+    total sale de otra. Si con el mapeo actual la mayoría de las filas no cuadra, se busca el par
+    (cantidad, total) que sí cuadra con el P.U. en la mayoría; si no aparece, queda como estaba."""
+    fila_encabezado, mapeo = encabezado
+    if "pu" not in mapeo or "cantidad" not in mapeo:
+        return encabezado
+    desde, pu = fila_encabezado + 1, mapeo["pu"]
+    if "total" in mapeo:
+        ok, completas = _cuadran(grilla, desde, mapeo["cantidad"], pu, mapeo["total"])
+        if completas == 0 or ok * 2 >= completas:
+            return encabezado
+    else:
+        ok = 0
+    columnas = max((len(f) for f in grilla), default=0)
+    fijas = {mapeo.get(c) for c in ("descripcion", "unidad", "codigo")} | {pu}
+    candidatas = [c for c in range(columnas) if c not in fijas]
+    # A igual número de filas que cuadran, se prefiere conservar la columna de total del
+    # encabezado (y después la de cantidad).
+    puntajes = {
+        (c, t): (*_cuadran(grilla, desde, c, pu, t), t == mapeo.get("total"),
+                 c == mapeo["cantidad"])
+        for c in candidatas for t in candidatas if c != t
+    }
+    if not puntajes:
+        return encabezado
+    (c, t), (mejor_ok, completas, *_) = max(
+        puntajes.items(), key=lambda par: (par[1][0], par[1][2], par[1][3]))
+    if mejor_ok <= ok or mejor_ok < MIN_FILAS_REASIGNAR or mejor_ok * 2 < completas:
+        return encabezado
+    return fila_encabezado, {**mapeo, "cantidad": c, "total": t}
+
+
 def lineas_de_tablas(archivo: Path, tablas: Sequence[tuple[str, Grilla]]) -> tuple[LineaCruda, ...]:
     """Una tabla sin encabezado con las mismas columnas que la anterior es su continuación."""
     lineas: tuple[LineaCruda, ...] = ()
@@ -112,6 +165,7 @@ def lineas_de_tablas(archivo: Path, tablas: Sequence[tuple[str, Grilla]]) -> tup
             encabezado = (-1, previo[1])  # sigue la tabla de la página anterior, sin títulos
         if encabezado is None:
             continue
+        encabezado = reasignar_columnas(grilla, encabezado)
         lineas = lineas + extraer_lineas(archivo, etiqueta, grilla, encabezado)
         previo, columnas_previas = encabezado, columnas
     return lineas
@@ -223,18 +277,36 @@ def leer_con_modelo(archivo: Path, cliente: ClienteLLM | None, tolerancia_pct: f
 # --- Entrada pública ------------------------------------------------------------------------
 
 
+def _lineas_de_texto_seguro(archivo: Path) -> tuple[LineaCruda, ...]:
+    try:
+        return lineas_de_texto(archivo)
+    except Exception:  # mismo criterio que con las tablas: si falla, sigue el modelo
+        logger.warning("No se pudo reconstruir la tabla desde el texto de %s", archivo.name,
+                       exc_info=True)
+        return ()
+
+
 def leer_pdf_detallado(archivo: Path, cliente: ClienteLLM | None = None, tolerancia_pct: float = 1.0,
                        modelo: str = MODELO) -> LecturaPDF:
-    """Tablas primero; el modelo solo si no hubo ninguna tabla de precios legible."""
+    """Tablas con bordes primero; si no hay, filas reconstruidas desde el texto (columnas
+    alineadas sin líneas); el modelo solo si ninguna de las dos da una tabla de precios."""
     try:
         lineas = lineas_de_tablas(archivo, tablas_del_pdf(archivo))
     except Exception:  # PDF dañado o cifrado: pdfplumber lanza varios tipos distintos
         logger.warning("pdfplumber no pudo abrir %s; se intenta con el modelo", archivo.name,
                        exc_info=True)
         lineas = ()
+    texto = False
+    if not lineas:
+        lineas, texto = _lineas_de_texto_seguro(archivo), True
     if lineas:
         declarado = total_declarado(lineas)
-        return LecturaPDF(lineas, declarado, validar_pdf(lineas, declarado, tolerancia_pct), False)
+        avisos = validar_pdf(lineas, declarado, tolerancia_pct)
+        if texto:
+            aviso_texto = (f"{archivo.name}: líneas reconstruidas desde el texto del PDF (la "
+                           "tabla no trae bordes); revísalas contra el documento")
+            avisos = (aviso_texto, *avisos)
+        return LecturaPDF(lineas, declarado, avisos, False)
     return leer_con_modelo(archivo, cliente, tolerancia_pct, modelo)
 
 
