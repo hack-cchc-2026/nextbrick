@@ -1,0 +1,30 @@
+Histórico de precios pagados (FICTICIO - obra de demo Los Coigües);;;;;;;;
+fecha;region;rut_proveedor;obra;codigo;descripcion;unidad;precio_unitario;moneda
+2025-04-10;09;76.550.412-0;Villa Los Robles de Carahue;NB-CLI-CAL-008;Calefactor a pellet 8 kW con ducto de evacuación;un;36,86;UF
+2025-09-02;09;77.661.523-4;Condominio Pulmahue;NB-CLI-CAL-008;Calefactor a pellet 8 kW con ducto de evacuación;un;37,62;UF
+2026-02-16;09;76.772.634-1;Edificio Labranza Norte;NB-CLI-CAL-008;Calefactor a pellet 8 kW con ducto de evacuación;un;38,38;UF
+2026-07-21;09;77.883.745-5;Conjunto Padre Las Casas Oriente;NB-CLI-CAL-008;Calefactor a pellet 8 kW con ducto de evacuación;un;39,14;UF
+2025-04-10;09;76.550.412-0;Villa Los Robles de Carahue;NB-CLI-VEN-001;Extractor de baño y cocina con ducto a la cubierta;un;3,104;UF
+2025-09-02;09;77.661.523-4;Condominio Pulmahue;NB-CLI-VEN-001;Extractor de baño y cocina con ducto a la cubierta;un;3,168;UF
+2026-02-16;09;76.772.634-1;Edificio Labranza Norte;NB-CLI-VEN-001;Extractor de baño y cocina con ducto a la cubierta;un;3,232;UF
+2026-07-21;09;77.883.745-5;Conjunto Padre Las Casas Oriente;NB-CLI-VEN-001;Extractor de baño y cocina con ducto a la cubierta;un;3,296;UF
+2025-04-10;09;76.550.412-0;Villa Los Robles de Carahue;NB-CLI-AIS-160;Aislación térmica de cielo, lana mineral 160 mm;m2;0,4074;UF
+2025-09-02;09;77.661.523-4;Condominio Pulmahue;NB-CLI-AIS-160;Aislación térmica de cielo, lana mineral 160 mm;m2;0,4158;UF
+2026-02-16;09;76.772.634-1;Edificio Labranza Norte;NB-CLI-AIS-160;Aislación térmica de cielo, lana mineral 160 mm;m2;0,4242;UF
+2026-07-21;09;77.883.745-5;Conjunto Padre Las Casas Oriente;NB-CLI-AIS-160;Aislación térmica de cielo, lana mineral 160 mm;m2;0,4326;UF
+2025-04-10;09;76.550.412-0;Villa Los Robles de Carahue;NB-CLI-EIF-050;Sistema EIFS 50 mm en muros perimetrales;m2;1,1155;UF
+2025-09-02;09;77.661.523-4;Condominio Pulmahue;NB-CLI-EIF-050;Sistema EIFS 50 mm en muros perimetrales;m2;1,1385;UF
+2026-02-16;09;76.772.634-1;Edificio Labranza Norte;NB-CLI-EIF-050;Sistema EIFS 50 mm en muros perimetrales;m2;1,1615;UF
+2026-07-21;09;77.883.745-5;Conjunto Padre Las Casas Oriente;NB-CLI-EIF-050;Sistema EIFS 50 mm en muros perimetrales;m2;1,1845;UF
+2025-04-10;09;76.550.412-0;Villa Los Robles de Carahue;NB-CLI-VTP-001;Ventana termopanel de PVC (suministro e instalación);m2;5,432;UF
+2025-09-02;09;77.661.523-4;Condominio Pulmahue;NB-CLI-VTP-001;Ventana termopanel de PVC (suministro e instalación);m2;5,544;UF
+2026-02-16;09;76.772.634-1;Edificio Labranza Norte;NB-CLI-VTP-001;Ventana termopanel de PVC (suministro e instalación);m2;5,656;UF
+2026-07-21;09;77.883.745-5;Conjunto Padre Las Casas Oriente;NB-CLI-VTP-001;Ventana termopanel de PVC (suministro e instalación);m2;5,768;UF
+2025-04-10;09;76.550.412-0;Villa Los Robles de Carahue;NB-CLI-HER-001;Sellos de infiltración y prueba de hermeticidad por vivienda;un;2,328;UF
+2025-09-02;09;77.661.523-4;Condominio Pulmahue;NB-CLI-HER-001;Sellos de infiltración y prueba de hermeticidad por vivienda;un;2,376;UF
+2026-02-16;09;76.772.634-1;Edificio Labranza Norte;NB-CLI-HER-001;Sellos de infiltración y prueba de hermeticidad por vivienda;un;2,424;UF
+2026-07-21;09;77.883.745-5;Conjunto Padre Las Casas Oriente;NB-CLI-HER-001;Sellos de infiltración y prueba de hermeticidad por vivienda;un;2,472;UF
+2025-04-10;09;76.550.412-0;Villa Los Robles de Carahue;NB-CLI-TER-001;Termostato programable y puesta en marcha;un;1,746;UF
+2025-09-02;09;77.661.523-4;Condominio Pulmahue;NB-CLI-TER-001;Termostato programable y puesta en marcha;un;1,782;UF
+2026-02-16;09;76.772.634-1;Edificio Labranza Norte;NB-CLI-TER-001;Termostato programable y puesta en marcha;un;1,818;UF
+2026-07-21;09;77.883.745-5;Conjunto Padre Las Casas Oriente;NB-CLI-TER-001;Termostato programable y puesta en marcha;un;1,854;UF
