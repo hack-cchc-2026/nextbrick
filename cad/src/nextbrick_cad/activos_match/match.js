@@ -139,7 +139,7 @@
     const xs = h.map(p => p[0]), ys = h.map(p => p[1]);
     const w = Math.max(...xs) - Math.min(...xs), hh = Math.max(...ys) - Math.min(...ys), m = Math.max(w, hh) || 1;
     const pts = h.map(p => `${((p[0] - Math.min(...xs)) / m * 26 + 3).toFixed(1)},${(29 - (p[1] - Math.min(...ys)) / m * 26).toFixed(1)}`).join(' ');
-    return `<svg class="mini-h" viewBox="0 0 32 32" aria-hidden="true"><polygon points="${pts}" fill="#F4EFE8" stroke="#1E2227" stroke-width="1.2"/></svg>`;
+    return `<svg class="mini-h" viewBox="0 0 32 32" aria-hidden="true"><polygon points="${pts}" fill="#FFFFFF" stroke="#101014" stroke-width="1.4"/></svg>`;
   }
   function pintarVits() {
     $('#vit-lista').innerHTML = D.orden_vits.filter(id => !DEMO || DEMO[id]).map(id => {
@@ -166,12 +166,77 @@
   }
 
   // ------------------------------------------------------------------ los lotes (columna del medio)
+  // Selector de comuna propio (nada con aspecto del navegador): un botón que abre una lista role=listbox. Teclado:
+  // ↓/↑/Enter/Espacio abren; en la lista ↑/↓/Inicio/Fin mueven, una letra salta, Enter/Espacio eligen, Esc/Tab cierran.
+  const Sel = (() => {
+    const btn = $('#f-comuna'), lista = $('#f-comuna-lista');
+    let ops = [], valor = '', activa = 0;
+    const id = i => 'f-comuna-op-' + i;
+    function pintar() {
+      lista.innerHTML = ops.map(([v, t], i) => `<li role="option" id="${id(i)}" data-valor="${esc(v)}" aria-selected="${v === valor}"${i === activa ? ' class="activa"' : ''}>${esc(t)}</li>`).join('');
+      lista.setAttribute('aria-activedescendant', id(activa));
+      const el = document.getElementById(id(activa));
+      if (el && !lista.hidden) el.scrollIntoView({block: 'nearest'});
+    }
+    function abrir() {
+      activa = Math.max(0, ops.findIndex(o => o[0] === valor));
+      lista.hidden = false; btn.setAttribute('aria-expanded', 'true');
+      pintar(); lista.focus();
+    }
+    function cerrar(foco) {
+      if (lista.hidden) return;
+      lista.hidden = true; btn.setAttribute('aria-expanded', 'false');
+      if (foco) btn.focus();
+    }
+    function elegir(i) {
+      const o = ops[i];
+      if (!o) return;
+      valor = o[0];
+      btn.dataset.valor = valor;
+      btn.querySelector('span').textContent = o[1];
+      btn.setAttribute('aria-label', 'Comuna: ' + (valor || 'todas las comunas'));
+      cerrar(true);
+      pintarLotes();
+    }
+    btn.addEventListener('click', () => (lista.hidden ? abrir() : cerrar(true)));
+    btn.addEventListener('keydown', ev => {
+      if (['ArrowDown', 'ArrowUp'].includes(ev.key)) { ev.preventDefault(); abrir(); }
+    });
+    lista.addEventListener('keydown', ev => {
+      const n = ops.length;
+      if (ev.key === 'ArrowDown') activa = Math.min(n - 1, activa + 1);
+      else if (ev.key === 'ArrowUp') activa = Math.max(0, activa - 1);
+      else if (ev.key === 'Home') activa = 0;
+      else if (ev.key === 'End') activa = n - 1;
+      else if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); elegir(activa); return; }
+      else if (ev.key === 'Escape') { ev.preventDefault(); cerrar(true); return; }
+      else if (ev.key === 'Tab') { cerrar(false); return; }
+      else if (ev.key.length === 1 && /\S/.test(ev.key)) {
+        const k = norm(ev.key), j = ops.findIndex((o, i) => i > activa && norm(o[1]).startsWith(k));
+        const i0 = j >= 0 ? j : ops.findIndex(o => norm(o[1]).startsWith(k));
+        if (i0 >= 0) activa = i0;
+      } else return;
+      ev.preventDefault();
+      pintar();
+    });
+    lista.addEventListener('click', ev => {
+      const li = ev.target.closest('[role=option]');
+      if (li) elegir(ops.findIndex(o => o[0] === li.dataset.valor));
+    });
+    lista.addEventListener('mousemove', ev => {
+      const li = ev.target.closest('[role=option]');
+      const i = li ? ops.findIndex(o => o[0] === li.dataset.valor) : -1;
+      if (i >= 0 && i !== activa) { activa = i; pintar(); }
+    });
+    document.addEventListener('pointerdown', ev => { if (!ev.target.closest('#sel-comuna')) cerrar(false); });
+    return {opciones(o) { ops = o; pintar(); }, valor: () => valor};
+  })();
   function pintarFiltros() {
     const comunas = [...new Set(D.orden_lotes.map(id => D.lotes[id].comuna).filter(Boolean))].sort();
-    $('#f-comuna').innerHTML = '<option value="">Todas las comunas</option>' + comunas.map(c => `<option>${esc(c)}</option>`).join('');
+    Sel.opciones([['', 'Todas las comunas'], ...comunas.map(c => [c, c])]);
   }
   function pintarLotes() {
-    const q = norm($('#buscar').value), com = $('#f-comuna').value, reales = $('#f-reales').checked;
+    const q = norm($('#buscar').value), com = Sel.valor(), reales = $('#f-reales').getAttribute('aria-pressed') === 'true';
     const grupos = {real_minvu: 'Polígonos de proyectos Minvu (geoide) · sitios de conjuntos', real_osm: 'Sitios mapeados en OpenStreetMap', real: 'Lotes reales', ficticio: 'Lotes ficticios (casos de enseñanza)'};
     let ultimo = null, n = 0;
     const h = [];
@@ -259,7 +324,7 @@
       `<polygon class="p-norte" points="0,${(-12 * k).toFixed(2)} ${(5 * k).toFixed(2)},${(6 * k).toFixed(2)} 0,${(2 * k).toFixed(2)} ${(-5 * k).toFixed(2)},${(6 * k).toFixed(2)}"/></g>` +
       `<text class="p-txt" x="${nx.toFixed(2)}" y="${(ny + 20 * k).toFixed(2)}" font-size="${(10 * k).toFixed(2)}" text-anchor="middle">N</text>`);
     const esc10 = 10, bx = W.x0 + 12 * k, by = -W.y0 - 12 * k;
-    h.push(`<line x1="${bx.toFixed(2)}" y1="${by.toFixed(2)}" x2="${(bx + esc10).toFixed(2)}" y2="${by.toFixed(2)}" stroke="#1E2227" stroke-width="${(2 * k).toFixed(2)}"/>` +
+    h.push(`<line x1="${bx.toFixed(2)}" y1="${by.toFixed(2)}" x2="${(bx + esc10).toFixed(2)}" y2="${by.toFixed(2)}" stroke="#101014" stroke-width="${(2 * k).toFixed(2)}"/>` +
       `<text class="p-txt" x="${(bx + esc10 / 2).toFixed(2)}" y="${(by - 5 * k).toFixed(2)}" font-size="${(10 * k).toFixed(2)}" text-anchor="middle">10 m</text>`);
     h.push('</svg>');
     return {svg: h.join(''), M, W};
@@ -306,22 +371,22 @@
     }
     const suelo = [];
     const lf = L.poligono.map(M.f);
-    suelo.push(`<polygon fill="#FFFFFF" stroke="#1E2227" stroke-width="1.2" vector-effect="non-scaling-stroke" points="${lf.map(p => P(p[0], p[1], 0).map(v => v.toFixed(2)).join(',')).join(' ')}"/>`);
+    suelo.push(`<polygon fill="#FFFFFF" stroke="#101014" stroke-width="1.2" vector-effect="non-scaling-stroke" points="${lf.map(p => P(p[0], p[1], 0).map(v => v.toFixed(2)).join(',')).join(' ')}"/>`);
     const ctx = L.contexto;
     if (ctx) {
       ctx.calles.forEach(cl => anillos(cl.g).forEach(l => {
         const q = l.map(M.f);
         if (!q.some(cerca)) return;
-        suelo.unshift(`<polyline fill="none" stroke="#E4DFD7" stroke-linecap="round" stroke-width="${cl.a}" points="${q.map(p => P(p[0], p[1], 0).map(v => v.toFixed(2)).join(',')).join(' ')}"/>`);
+        suelo.unshift(`<polyline fill="none" stroke="#E6E6E1" stroke-linecap="round" stroke-width="${cl.a}" points="${q.map(p => P(p[0], p[1], 0).map(v => v.toFixed(2)).join(',')).join(' ')}"/>`);
       }));
       ctx.edificios.forEach(b => poligonos(b.g).forEach(pp => {
         const q = pp[0].slice(0, -1).map(M.f);
         if (q.length < 3 || !q.some(cerca)) return;
-        prisma(q, b.h || 3, 'v3d', ' fill="#E2DDD5" stroke="#B9B2A7" stroke-width="0.6" vector-effect="non-scaling-stroke"');
+        prisma(q, b.h || 3, 'v3d', ' fill="#E4E4DF" stroke="#BDBDB6" stroke-width="0.6" vector-effect="non-scaling-stroke"');
       }));
     }
-    poligonos(e.ae).forEach(pp => suelo.push(`<polygon fill="rgba(46,139,87,.08)" stroke="#2E8B57" stroke-dasharray="4 3" vector-effect="non-scaling-stroke" points="${pp[0].map(M.f).map(p => P(p[0], p[1], 0).map(v => v.toFixed(2)).join(',')).join(' ')}"/>`));
-    if (hf.length) prisma(hf, alto, 'c3d s-' + SEM(N.v), ' stroke="#1E2227" stroke-width="1" vector-effect="non-scaling-stroke" style="fill:var(--luz)"');
+    poligonos(e.ae).forEach(pp => suelo.push(`<polygon fill="rgba(30,142,90,.08)" stroke="#1E8E5A" stroke-dasharray="4 3" vector-effect="non-scaling-stroke" points="${pp[0].map(M.f).map(p => P(p[0], p[1], 0).map(v => v.toFixed(2)).join(',')).join(' ')}"/>`));
+    if (hf.length) prisma(hf, alto, 'c3d s-' + SEM(N.v), ' stroke="#101014" stroke-width="1" vector-effect="non-scaling-stroke" style="fill:var(--luz)"');
     caras.sort((x, y) => y.d - x.d);
     // ventana: la casa y su entorno cercano
     const marcoPts = [P(c[0] - 30, c[1] - 14, 0), P(c[0] + 30, c[1] - 14, 0), P(c[0] - 30, c[1] + 30, 0), P(c[0] + 30, c[1] + 30, alto + 6)];
@@ -330,7 +395,7 @@
     const ar = 1.7, w = x1 - x0, h = y1 - y0;
     if (w / h < ar) { const d = (h * ar - w) / 2; x0 -= d; x1 += d; } else { const d = (w / ar - h) / 2; y0 -= d; y1 += d; }
     return `<svg viewBox="${x0.toFixed(1)} ${y0.toFixed(1)} ${(x1 - x0).toFixed(1)} ${(y1 - y0).toFixed(1)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vista 3D esquemática desde la calle">` +
-      `<style>.c3d.lado-3d{fill-opacity:.78}.c3d.techo-3d{fill-opacity:.95}.v3d.techo-3d{fill:#EDE9E2}</style>` +
+      `<style>.c3d.lado-3d{fill-opacity:.78}.c3d.techo-3d{fill-opacity:.95}.v3d.techo-3d{fill:#EFEFEB}</style>` +
       suelo.join('') + caras.map(x => x.svg).join('') + '</svg>';
   }
 
@@ -398,7 +463,7 @@
   }
   function pintarDetalle() {
     const L = D.lotes[S.lote], vit = D.vits[S.vit];
-    if (!L || !S.res) { $('#det').innerHTML = '<p class="vacio">Elija un lote.</p>'; return; }
+    if (!L || !S.res) { $('#det').innerHTML = '<p class="vacio">Elige un lote.</p>'; return; }
     const N = S.res[CLAVE[S.reg]];
     const ver = (DEMO ? ['general'] : REG).map(reg => {
       const r = S.res[CLAVE[reg]];
@@ -408,7 +473,7 @@
     const ancho = L.ancho_calle ? `calle de ${num(L.ancho_calle, 1)} m${L.origen.tipo === 'real_minvu' ? ' (estimado)' : ''}` : 'ancho de calle sin dato';
     const movido = S.pos ? posicionEnPalabras(L, N.e) : 'la casa está donde la ubica el motor';
     $('#det').innerHTML =
-      `<header class="det-cab"><h2>${esc(nombreCorto(L))}</h2>` +
+      `<header class="det-cab"><h2 id="t-det">${esc(nombreCorto(L))}</h2>` +
       `<p class="sub">${esc(L.comuna)} · zona ${esc(L.zona)} · ${num(L.area, 1)} m² · ${esc(ancho)}</p>` +
       `<p class="marcas">${badge(L)}${L.conjunto ? '<span class="badge b-conjunto">sitio de un conjunto</span>' : ''}` +
       `${L.suelo_ficticio || L.sanitario_ficticio ? '<span class="badge b-ficticio">suelo y agua de ejemplo</span>' : ''}` +
@@ -424,19 +489,19 @@
       `<p class="pie-vista">${S.vista === 'planta' ? 'Calle abajo, fondo arriba. Verde punteado: donde se puede construir; rojo: lo que falla.' : 'Vista 3D esquemática desde la calle; vecinos en gris (altura de OSM o 1 piso supuesto).'}` +
       `${L.contexto ? ' Entorno © colaboradores de OpenStreetMap (ODbL)' + (L.contexto.ilustrativa ? ' · ubicación ilustrativa: lote ficticio' : '') + '.' : ' Sin entorno de OSM.'}${vit.altura ? '' : ' Altura de la casa no publicada: se dibuja con pisos × 2,6 m.'}</p></div>` +
       `<div class="lado"><div class="caja" id="caja-mover"><h3>Mover la casa</h3>` +
-      `<div class="flechas"><button type="button" class="f-fondo" data-dir="fondo" title="Hacia el fondo">▲</button>` +
-      `<button type="button" class="f-izq" data-dir="izquierda" title="A la izquierda">◀</button>` +
+      `<div class="flechas"><button type="button" class="f-fondo" data-dir="fondo" title="Hacia el fondo" aria-label="Hacia el fondo">▲</button>` +
+      `<button type="button" class="f-izq" data-dir="izquierda" title="A la izquierda" aria-label="A la izquierda">◀</button>` +
       `<button type="button" class="f-centro" id="auto" title="Volver a donde la ubica el motor">motor</button>` +
-      `<button type="button" class="f-der" data-dir="derecha" title="A la derecha">▶</button>` +
-      `<button type="button" class="f-calle" data-dir="calle" title="Hacia la calle">▼</button></div>` +
-      `<div class="mover-fila"><label>paso <select id="paso">${[0.5, 1, 2, 5].map(p => `<option value="${p}"${p === S.paso ? ' selected' : ''}>${num(p, 1)} m</option>`).join('')}</select></label>` +
+      `<button type="button" class="f-der" data-dir="derecha" title="A la derecha" aria-label="A la derecha">▶</button>` +
+      `<button type="button" class="f-calle" data-dir="calle" title="Hacia la calle" aria-label="Hacia la calle">▼</button></div>` +
+      `<div class="mover-fila"><span id="t-paso">paso</span><span class="grupo" id="paso" role="radiogroup" aria-labelledby="t-paso">${[0.5, 1, 2, 5].map(p => `<button type="button" role="radio" data-paso="${p}" aria-checked="${p === S.paso}" tabindex="${p === S.paso ? 0 : -1}">${num(p, 1)} m</button>`).join('')}</span></div><div class="mover-fila">` +
       `<button type="button" data-giro="15" title="Girar 15° (antihorario)">⟲ 15°</button><button type="button" data-giro="-15" title="Girar 15° (horario)">⟳ 15°</button></div>` +
       `<div class="mover-fila"><button type="button" id="mejor">★ mejor posición</button></div>` +
       `<p class="estado-mov" id="estado-mov">${esc(movido)}</p>` +
       (VIVO ? '' : `<p class="nota-offline">Sin conexión: se ve la casa donde la ubica el motor. Para moverla, abra esta página desde la API (<code>/api/cad/match</code>).</p>`) +
       `<p class="ac-mueve" id="ac-mueve" hidden>También se mueve en AutoCAD.</p></div>` +
       `<div class="caja" id="caja-ac"><h3>AutoCAD</h3>` +
-      `<button type="button" class="boton" id="ac-abrir" disabled>Abrir en AutoCAD</button> <a class="boton sec" id="dxf" href="#" download>⤓ DXF</a>` +
+      `<div class="ac-botones"><button type="button" class="boton" id="ac-abrir" disabled>Abrir en AutoCAD</button><a class="boton sec" id="dxf" href="#" download>Descargar DXF</a></div>` +
       `<div class="ac-enlace gris" id="ac-enlace"><input id="ac-url" readonly aria-label="Enlace para abrir en AutoCAD"><button type="button" id="ac-copiar">Copiar enlace</button></div>` +
       `<p class="ac-msg" id="ac-msg"></p><p class="ac-ultimo" id="ac-ultimo" hidden></p></div></div></div>` +
       seccionChequeos(N) + seccionComplementos(N) + seccionResto(N, L);
@@ -469,7 +534,7 @@
   // ------------------------------------------------------------------ mover (con la API)
   function controlesMover() {
     const puede = VIVO && !S.ocupado;
-    document.querySelectorAll('#caja-mover button').forEach(b => { b.disabled = !puede; });
+    document.querySelectorAll('#caja-mover button:not([data-paso])').forEach(b => { b.disabled = !puede; });
     if (VIVO && !S.pos) $('#auto').disabled = true;
   }
   function posActual() {
@@ -794,10 +859,12 @@
     const t = ev.target.closest('button, a');
     if (!t) return;
     if (t.dataset.vit) elegirVit(t.dataset.vit);
-    else if (t.dataset.lote) elegirLote(t.dataset.lote);
+    else if (t.dataset.lote) { elegirLote(t.dataset.lote); if (matchMedia('(max-width: 899px)').matches) $('#det').scrollIntoView({block: 'start'}); }
     else if (t.dataset.reg) { S.reg = t.dataset.reg; pintarDetalle(); pintarUrl(); }
     else if (t.dataset.vista) { S.vista = t.dataset.vista; pintarDetalle(); }
     else if (t.id === 'zoom') { const W = dibujoActual && dibujoActual.W; S.zoom = W && W.zoom === 'casa' ? 'sitio' : 'casa'; pintarVista(false); }
+    else if (t.dataset.paso) elegirPaso(Number(t.dataset.paso), false);
+    else if (t.id === 'f-reales') { t.setAttribute('aria-pressed', String(t.getAttribute('aria-pressed') !== 'true')); pintarLotes(); }
     else if (t.dataset.dir) mover(t.dataset.dir);
     else if (t.dataset.giro) girar(Number(t.dataset.giro));
     else if (t.id === 'mejor') mejor();
@@ -815,20 +882,41 @@
     clearTimeout(AC.reloj);
     if (AC.on) { try { await Puente.reiniciar(); } catch (e) { /* puente anterior o apagado: se limpia la página */ } }
     const u = new URL(location.href), q = new URLSearchParams();
-    for (const k of ['demo', 'reales', 'licitacion', 'preset', 'puente']) if (u.searchParams.get(k)) q.set(k, u.searchParams.get(k));
+    for (const k of ['demo', 'reales', 'licitacion', 'preset', 'puente', 'volver']) if (u.searchParams.get(k)) q.set(k, u.searchParams.get(k));
     location.assign(u.pathname + (String(q) ? '?' + q : ''));
   }
   $('#reiniciar').addEventListener('click', reiniciarDemo);
   const pedirPuente = () => { if ($('#puente').getAttribute('role') === 'button') revisarPuente(true); };
   $('#puente').addEventListener('click', pedirPuente);
   $('#puente').addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pedirPuente(); } });
-  document.addEventListener('change', ev => {
-    if (ev.target.id === 'paso') S.paso = Number(ev.target.value);
-    else if (ev.target.id === 'f-comuna' || ev.target.id === 'f-reales') pintarLotes();
+  function elegirPaso(p, foco) {
+    S.paso = p;
+    document.querySelectorAll('#paso [data-paso]').forEach(b => {
+      const si = Number(b.dataset.paso) === p;
+      b.setAttribute('aria-checked', String(si)); b.tabIndex = si ? 0 : -1;
+      if (si && foco) b.focus();
+    });
+  }
+  document.addEventListener('keydown', ev => {
+    const b = ev.target.closest && ev.target.closest('#paso [data-paso]');
+    if (!b || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(ev.key)) return;
+    ev.preventDefault();
+    const ps = [...document.querySelectorAll('#paso [data-paso]')].map(x => Number(x.dataset.paso)), i = ps.indexOf(S.paso);
+    const j = ev.key === 'Home' ? 0 : ev.key === 'End' ? ps.length - 1 : ['ArrowLeft', 'ArrowUp'].includes(ev.key) ? Math.max(0, i - 1) : Math.min(ps.length - 1, i + 1);
+    elegirPaso(ps[j], true);
   });
   $('#buscar').addEventListener('input', pintarLotes);
   $('#a-galeria').href = D.galeria;
   $('#a-recorrido').href = D.recorrido;
+  {
+    // ?volver= solo si es una ruta de este mismo sitio («/…», nunca «//otro» ni «/\otro»); si no, «Tus obras»
+    const v = Q.get('volver'), local = !!v && /^\/(?![\/\\])/.test(v) && !/[\u0000-\u001f]/.test(v);
+    const a = $('#a-volver');
+    a.href = local ? v : '/';
+    a.textContent = local ? '← Volver' : '← Tus obras';
+    a.hidden = !VIVO;
+    $('#a-marca').href = VIVO ? '/' : D.galeria;
+  }
 
   // ------------------------------------------------------------------ inicio
   // ?demo=1 (y &reales=1): los cruces con todos sus datos vienen en la página (D.demo), sin esperar a la API

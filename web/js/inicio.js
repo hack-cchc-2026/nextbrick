@@ -781,6 +781,7 @@ function pintarLote() {
     const g = K.r?.[K.regimen];
     const lic = { licitacion: id, preset: presetActual() };
     const dxf = g ? api.dxf(vit.id, K.lote, K.regimen, lic) : null;
+    const cruce = g ? api.cadMatch(vit.id, K.lote, K.regimen, { ...lic, volver: location.pathname + location.search }) : null;
     main = !g ? `<div class="rc-c"><h1 tabindex="-1">${esc(K.error ? 'No pude revisar ese lote.' : 'Revisando el lote…')}</h1><p class="rv-det">${esc(K.error)}</p></div>`
       : `<div class="rc-c">
         <div class="fm-cod">${esc([g.comuna, g.zona, cad.REGIMENES[K.regimen]].filter(Boolean).join(' · '))}</div>
@@ -790,7 +791,7 @@ function pintarLote() {
           <div class="rc-crit" role="group" aria-label="Vista del plano"><button type="button" data-vista="planta" aria-pressed="${K.vista === 'planta'}">Planta</button><button type="button" data-vista="isometrica" aria-pressed="${K.vista === 'isometrica'}">Vista 3D</button></div>
           <div class="lt-img"><img src="${esc(api.plano(vit.id, K.lote, K.regimen, K.vista, lic))}" alt="${esc(`${K.vista === 'planta' ? 'Planta' : 'Vista 3D'} de la vivienda en el lote, ${cad.REGIMENES[K.regimen]}`)}" decoding="async"></div>
         </figure>
-        <div class="fm-acc">${dxf ? `<a class="fm-si" href="${esc(dxf)}" download>Descargar DXF para AutoCAD</a>` : ''}<a class="fm-saltar" id="ltAcad" href="${esc(api.autocadEnlace(vit.id, K.lote, K.regimen, { ...lic, volver: location.href }))}"${K.puente ? '' : ' hidden'}>Abrir en AutoCAD</a></div>
+        <div class="fm-acc">${dxf ? `<a class="fm-si" href="${esc(dxf)}" download>Descargar DXF para AutoCAD</a>` : ''}${cruce ? `<a class="fm-no" id="ltCruce" href="${esc(cruce)}">Probar otra vivienda u otro lote →</a>` : ''}<a class="fm-saltar" id="ltAcad" href="${esc(api.autocadEnlace(vit.id, K.lote, K.regimen, { ...lic, volver: location.href }))}"${K.puente ? '' : ' hidden'}>Abrir en AutoCAD</a></div>
         <div class="lt-dos"><div>${chequeosHTML(g)}</div><div>${complementosHTML(g)}</div></div>
       </div>`;
   }

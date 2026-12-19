@@ -236,7 +236,8 @@ def generar_match(datos: Datos, salida: str | Path | None = None, *, modo: str =
     D["recorrido"] = f"{D['base_api']}/recorrido" if modo == "api" else "recorrido.html"
     css = (ACTIVOS / "match.css").read_text(encoding="utf-8")
     js = (ACTIVOS / "match.js").read_text(encoding="utf-8")
-    pagina = PLANTILLA.replace("@@CSS@@", css).replace("@@DATOS@@", _json_script(D)).replace("@@JS@@", js)
+    pagina = (PLANTILLA.replace("@@FUENTES@@", FUENTES if modo == "api" else "").replace("@@LOGO@@", LOGO)
+              .replace("@@CADY@@", CADY).replace("@@CSS@@", css).replace("@@DATOS@@", _json_script(D)).replace("@@JS@@", js))
     if salida is not None:
         carpeta = Path(salida)
         carpeta.mkdir(parents=True, exist_ok=True)
@@ -262,6 +263,32 @@ def escribir_dxf(datos: Datos, carpeta: Path) -> int:
     return n
 
 
+# Las fuentes de la app (las mismas de web/index.html). Solo en modo «api»: esa página vive junto a la app y comparte su
+# caché; la página estática se abre sin conexión y no carga nada de afuera (cae en las fuentes del sistema).
+FUENTES = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
+           '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
+           '<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800'
+           '&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">')
+
+# El logo de la app (el muro de la cuadrilla con los ojos) y Cady, dueña de esta página (su dibujo plano de
+# web/js/personajes.js, DIBUJO.cady, con su color #C8102E). Copiados aquí: cad no importa nada de web/.
+LOGO = ('<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="4" width="27" height="12" rx="3" fill="#FF5A36"/>'
+        '<rect x="31" y="4" width="15" height="12" rx="3" fill="#F2A900"/><rect x="2" y="18" width="15" height="12" rx="3" fill="#149E5C"/>'
+        '<rect x="19" y="18" width="27" height="12" rx="3" fill="#2F6BFF"/><rect x="2" y="32" width="27" height="12" rx="3" fill="#C8102E"/>'
+        '<rect x="31" y="32" width="15" height="12" rx="3" fill="#101014"/><circle cx="28" cy="24" r="4" fill="#fff"/>'
+        '<circle cx="28.9" cy="24.4" r="2.1" fill="#101014"/><circle cx="38" cy="24" r="4" fill="#fff"/>'
+        '<circle cx="38.9" cy="24.4" r="2.1" fill="#101014"/></svg>')
+CADY = ('<svg class="cady" viewBox="0 0 100 100" aria-hidden="true">'
+        '<path d="M27 76V90M71 76V90" stroke="#101014" stroke-width="4.5" stroke-linecap="round"/>'
+        '<ellipse cx="29" cy="93" rx="8" ry="4.5" fill="#101014"/><ellipse cx="73" cy="93" rx="8" ry="4.5" fill="#101014"/>'
+        '<path d="M14 78L37 4H63L86 78H65L57 64H43L35 78zM40.5 36H59.5L50 15z" fill="#C8102E" fill-rule="evenodd" '
+        'stroke="#C8102E" stroke-width="6" stroke-linejoin="round"/>'
+        '<circle cx="41" cy="42" r="7.5" fill="#fff"/><circle cx="59" cy="42" r="7.5" fill="#fff"/>'
+        '<circle cx="42.5" cy="43" r="3.6" fill="#101014"/><circle cx="60.5" cy="43" r="3.6" fill="#101014"/>'
+        '<path d="M42 54q8 7 16 0" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>'
+        '<path d="M64 20H90M77 7V33" stroke="#101014" stroke-width="3" stroke-linecap="round"/>'
+        '<rect x="72" y="15" width="10" height="10" rx="1.5" fill="#C9F26B" stroke="#101014" stroke-width="2.5"/></svg>')
+
 PLANTILLA = """<!DOCTYPE html>
 <html lang="es-CL">
 <head>
@@ -269,17 +296,27 @@ PLANTILLA = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>¿En qué lote cabe esta casa? · NextBrick</title>
 <link rel="icon" href="data:,">
+@@FUENTES@@
 <style>@@CSS@@</style>
 </head>
 <body>
 <div class="app">
 <header class="cabeza">
-  <div class="marca"><span class="logo-txt">Next<span>Brick</span></span></div>
-  <div class="cab-txt"><p class="kicker">Match casa ↔ lote</p><h1>¿En qué lote cabe esta casa?</h1></div>
-  <p class="licitacion" id="licitacion" hidden></p>
-  <nav class="enlaces"><a id="a-galeria" href="#">Galería</a><a id="a-recorrido" href="#">Recorrido</a><button type="button" id="reiniciar" title="Vuelve al principio: descarta lo que quedó pedido a AutoCAD, lo suelta y deja esta página como recién abierta. No borra el dibujo de AutoCAD.">Reiniciar demo</button></nav>
-  <span class="puente apagado" id="puente" title="Puente local de AutoCAD">AutoCAD: buscando el puente…</span>
+  <a class="marca" id="a-marca" href="#">@@LOGO@@<b>NextBrick</b></a>
+  <nav class="enlaces" aria-label="Enlaces">
+    <a class="pil fuerte" id="a-volver" href="/" hidden>← Tus obras</a>
+    <a class="pil" id="a-galeria" href="#">Galería</a><a class="pil" id="a-recorrido" href="#">Recorrido</a>
+    <button type="button" class="pil" id="reiniciar" title="Vuelve al principio: descarta lo que quedó pedido a AutoCAD, lo suelta y deja esta página como recién abierta. No borra el dibujo de AutoCAD.">Reiniciar demo</button>
+    <span class="puente apagado" id="puente" title="Puente local de AutoCAD">AutoCAD: buscando el puente…</span>
+  </nav>
 </header>
+<section class="cab-txt" aria-labelledby="t-pag">
+  @@CADY@@
+  <div><p class="kicker"><b>Cady</b> · Dibuja y verifica el lote</p>
+  <h1 id="t-pag">Pruebo la casa en cada lote.</h1>
+  <p class="bajada">Elige una vivienda y un lote: te digo si cabe con la norma general y con el art. 6.2.9, y qué le falta. Si quieres, la muevo.</p>
+  <p class="licitacion" id="licitacion" hidden></p></div>
+</section>
 <main class="cols">
   <section class="col col-vit" aria-labelledby="t-vit">
     <h2 id="t-vit" class="col-t">La casa</h2>
@@ -289,21 +326,23 @@ PLANTILLA = """<!DOCTYPE html>
   <section class="col col-lotes" aria-labelledby="t-lotes">
     <h2 id="t-lotes" class="col-t">Los lotes <span id="n-lotes" class="suave"></span></h2>
     <div class="filtros">
-      <input id="buscar" type="search" placeholder="Buscar comuna, zona o nombre" aria-label="Buscar lote">
+      <div class="buscar" role="search"><input id="buscar" type="search" placeholder="Buscar comuna, zona o nombre…" aria-label="Buscar lote" autocomplete="off" spellcheck="false"></div>
       <div class="filtros-fila">
-        <select id="f-comuna" aria-label="Comuna"><option value="">Todas las comunas</option></select>
-        <label class="chk"><input type="checkbox" id="f-reales"> solo reales</label>
+        <div class="sel" id="sel-comuna">
+          <button type="button" class="sel-btn" id="f-comuna" data-valor="" aria-haspopup="listbox" aria-expanded="false" aria-controls="f-comuna-lista" aria-label="Comuna: todas las comunas"><span>Todas las comunas</span></button>
+          <ul class="sel-lista" id="f-comuna-lista" role="listbox" aria-label="Comuna" tabindex="-1" hidden></ul>
+        </div>
+        <button type="button" class="pil interr" id="f-reales" aria-pressed="false" title="Solo lotes reales: sin los ficticios">Solo reales</button>
       </div>
-      <p class="leyenda-luces"><span class="luz s-verde"></span>cabe <span class="luz s-amarillo"></span>con complementos
-        <span class="luz s-azul"></span>por confirmar <span class="luz s-gris"></span>faltan datos <span class="luz s-rojo"></span>no cabe</p>
+      <p class="leyenda-luces"><span><i class="luz s-verde"></i>cabe</span><span><i class="luz s-amarillo"></i>con complementos</span><span><i class="luz s-azul"></i>por confirmar</span><span><i class="luz s-gris"></i>faltan datos</span><span><i class="luz s-rojo"></i>no cabe</span></p>
     </div>
     <ol id="lotes" class="lotes" aria-label="Lotes"></ol>
   </section>
   <section class="col col-det" aria-live="polite" aria-labelledby="t-det">
-    <div id="det" class="det"><p class="vacio">Elija un lote.</p></div>
+    <div id="det" class="det"><p class="vacio">Elige un lote.</p></div>
   </section>
 </main>
-<footer class="pie suave">El veredicto es una ayuda para decidir, no un permiso: la Dirección de Obras Municipales tiene la
+<footer class="pie">El veredicto es una ayuda para decidir, no un permiso: la Dirección de Obras Municipales tiene la
   última palabra. Normas: geoide.minvu.cl y OGUC (cada frase trae su fuente). Entorno © colaboradores de OpenStreetMap (ODbL).</footer>
 </div>
 <script type="application/json" id="nb-match-datos">@@DATOS@@</script>
