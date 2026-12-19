@@ -7,8 +7,9 @@
      1–4  Jorge solo, agobiado: encorvado, cejas y bigote caídos, pilas de papeles, nubecita con lluvia;
           teclea lento, se rasca la cabeza y suspira.
      5    Armando llega caminando hasta el escritorio y Jorge se gira a mirarlo.
-     6    Armando da un saltito y de él salen los seis Brickies (la entrada de las .bk ya existía:
-          aquí solo se cambia su punto de partida, --dx, para que salgan de Armando).
+     6    Armando da un saltito para llamarlos y se va a la derecha del escritorio; los seis Brickies llegan
+          caminando en fila desde fuera del cuadro por la izquierda (los mueve este módulo, no la transición
+          CSS de las .bk) y al volver de lámina se van caminando por donde llegaron.
      7–14 La semana: el Brickie del día trota y asiente; Jorge lo mira y se le va pasando la pena
           (el ánimo sube día a día y las pilas bajan). El viernes Jorge timbra la adjudicación.
      15+  Jorge feliz: erguido, sonriendo, papeles en orden; los Brickies alrededor del escritorio le pasan
@@ -28,8 +29,12 @@ const SUELO = 905;                                     // la línea de suelo (#s
 const ESCRITORIO_X = 1535;                             // centro del escritorio en el escenario
 const PX = 82;                                         // px por unidad en el frente del escritorio
 const CAM = { fov: 22, elev: 0.17 };
-const ARMANDO = { x: 1232, tam: 205, pie: 0.9 };       // centro de Armando; pie: fracción del alto donde pisa
+const ARMANDO = { x: 1240, der: 1785, fuera: -170, tam: 232, pie: 0.9, v: 540 };
+  // x: donde llega (lámina 5); der: a la derecha del escritorio desde que llegan los Brickies; fuera: fuera del
+  // cuadro. tam: lado del canvas (montado a ese tamaño, sin escalar por CSS): dibuja ~1,35× el alto de un Brickie.
+  // pie: fracción del alto donde pisa; v: px/s al caminar.
 const BK = { tam: 150, pie: 0.93, top: 765 };          // las .bk de index.html: 150 px, pisan al 93 %
+const FILA = { fuera: -110, v: 430, sep: 175 };        // la llegada en fila: centro de partida, px/s y distancia entre ellos
 
 /* Colores de Jorge y su oficina. */
 const C = {
@@ -59,11 +64,11 @@ function guion(k, L) {
    punto de la cubierta (coordenadas de la escena); si no, pisan la línea de suelo. */
 const FELIZ = {
   uni: { mesa: [-2.55, 0.55] },          // sobre el escritorio, junto a los papeles: le pasa las hojas
-  compi: { x: 1385 },
-  billi: { x: 1528 },
-  archi: { x: 1848 },
-  dell: { mesa: [2.72, 0.6] },           // sobre el escritorio, en la esquina de la cajonera
-  cady: { x: 1690 }
+  archi: { x: 1190 },                    // a la izquierda del escritorio: la derecha es de Armando
+  compi: { x: 1330 },
+  billi: { x: 1465 },
+  cady: { x: 1600 },
+  dell: { mesa: [2.45, 0.6] }            // sobre el escritorio, en la esquina de la cajonera
 };
 
 const suave = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -506,15 +511,67 @@ export async function iniciar({ monos, H = {} } = {}) {
     arm.style.transitionDuration = ms ? ms + 'ms, .3s' : '0s, .3s';
     arm.style.transform = `translate(${x - ARMANDO.tam / 2}px, ${armTop}px)`;
   };
-  ponArmando(-260);
+  ponArmando(ARMANDO.fuera);
+  /* Dónde está ahora (también a medio camino): el translate que el navegador está pintando. */
+  const armandoAhora = () => {
+    const tr = getComputedStyle(arm).transform;
+    return (tr && tr !== 'none' ? new DOMMatrixReadOnly(tr).m41 : ARMANDO.fuera - ARMANDO.tam / 2) + ARMANDO.tam / 2;
+  };
+  /* Camina hasta x (centro) a paso parejo; la cola del globo lo sigue. */
+  function caminaArmando(x, alLlegar) {
+    clearTimeout(st.armTimer);
+    const desde = armandoAhora(), d = x - desde, ms = quieto ? 0 : Math.round(Math.abs(d) / ARMANDO.v * 1000);
+    st.armX = x;
+    E.style.setProperty('--j3-cola', x + 'px'); E.style.setProperty('--j3-cola-ms', ms + 'ms');
+    if (ms < 40) { ponArmando(x); hArm?.rumbo(0); alLlegar?.(); return; }
+    ponArmando(desde); void arm.offsetWidth; ponArmando(x, ms);
+    hArm?.mirar(); hArm?.rumbo(Math.sign(d)); hArm?.estado('trabaja');
+    st.armTimer = setTimeout(() => { hArm?.rumbo(0); hArm?.estado('listo'); alLlegar?.(); }, ms);
+  }
 
-  /* Los Brickies salen de Armando: su punto de partida (--dx) pasa a ser él. */
+  /* Los Brickies: los mueve este módulo con un translateX en línea (off = px desde su lugar en la fila).
+     Lo que index.html pone con !important (el del día destacado, la escena feliz) sigue mandando. */
   const bks = [...E.querySelectorAll('.bk')].map(el => {
     const id = el.dataset.k || el.querySelector('.bkm')?.dataset.id;
-    const izq = parseFloat(el.style.left) || 0;
-    el.style.setProperty('--dx', (ARMANDO.x - (izq + BK.tam / 2)) + 'px');
-    return { el, id, izq, h: H[id] };
+    const izq = parseFloat(el.style.left) || 0, c = izq + BK.tam / 2;
+    return { el, id, izq, c, fuera: FILA.fuera - c, off: FILA.fuera - c, w: null, h: H[id] };
   });
+  function ponBk(b) {
+    b.el.style.transform = `translateX(${b.off.toFixed(1)}px)`;
+    b.el.style.opacity = b.w || b.off > b.fuera + 1 ? '1' : '0';
+    b.el.style.transition = b.w ? 'none' : '';
+    b.el.classList.toggle('j3-camina', !!b.w);
+  }
+  bks.forEach(ponBk);
+  /* Llegan (entra) o se van en fila: el de más adentro va primero, así nadie atraviesa a otro. */
+  function caminarBks(entra, t, salto) {
+    const v = entra ? FILA.v : FILA.v * 1.6;
+    [...bks].sort((p, q) => entra ? q.c - p.c : p.c - q.c).forEach((b, r) => {
+      const meta = entra ? 0 : b.fuera;
+      if (b.w?.iniciado) { b.h?.rumbo(0); b.h?.estado('listo'); }
+      b.w = null;
+      if (salto || quieto || Math.abs(meta - b.off) < 1) { b.off = meta; ponBk(b); return; }
+      b.w = { de: b.off, a: meta, t0: t + r * FILA.sep / v, dur: Math.abs(meta - b.off) / v, iniciado: false };
+      ponBk(b);
+    });
+  }
+  function moverBks(t) {
+    let alguno = false;
+    for (const b of bks) {
+      const w = b.w; if (!w) continue;
+      alguno = true;
+      if (t < w.t0) continue;
+      if (!w.iniciado) { w.iniciado = true; b.h?.mirar(); b.h?.rumbo(Math.sign(w.a - w.de)); b.h?.estado('trabaja'); }
+      const q = Math.min(1, (t - w.t0) / w.dur);
+      b.off = mezcla(w.de, w.a, q);
+      if (q >= 1) {
+        b.w = null; b.h?.rumbo(0); b.h?.estado('listo');
+        if (w.a === 0 && st.k >= 6) mirarJorge(b.h);
+      }
+      ponBk(b);
+    }
+    return alguno;
+  }
   /* Dónde va cada uno cuando Jorge está feliz. */
   function metasFelices() {
     for (const b of bks) {
@@ -542,7 +599,7 @@ export async function iniciar({ monos, H = {} } = {}) {
   const st = {
     k: -1, g: guion(0, L), animo: 0, miraY: 0.4, miraX: 0.1, t0: performance.now() / 1000, cambio: 0,
     armOn: false, armTimer: 0, felizOn: false, timers: [], parpadeo: -1, proxParpadeo: 2, ultimoT: null,
-    tramite: -1, proxTramite: 0, proxBk: 0
+    tramite: -1, proxTramite: 0, proxBk: 0, armX: ARMANDO.fuera, abre: false, caminan: false
   };
   const cabezaPx = () => { const v = V3(); cabeza.getWorldPosition(v); return aPantalla(v); };
 
@@ -557,31 +614,37 @@ export async function iniciar({ monos, H = {} } = {}) {
     lienzo.classList.toggle('on', g.ve);
     pantalla.material.map = g.animo >= 0.5 ? pantallas.feliz : pantallas.triste;
 
-    /* Armando: llega caminando desde la izquierda o se va por donde vino. */
-    if (g.armando !== st.armOn) {
-      clearTimeout(st.armTimer);
+    /* Armando: llega caminando desde la izquierda hasta el escritorio; cuando llegan los Brickies se corre
+       a la derecha del escritorio; al retroceder, deshace el camino o se va por donde vino. */
+    const armMeta = g.armando ? (k >= 6 ? ARMANDO.der : ARMANDO.x) : ARMANDO.fuera;
+    if (g.armando !== st.armOn || armMeta !== st.armX) {
+      const llega = g.armando && !st.armOn;
       st.armOn = g.armando;
       E.classList.toggle('j3-arm-on', g.armando);
-      if (g.armando) {
-        arm.classList.add('on');
-        if (primera || quieto) { ponArmando(ARMANDO.x); hArm?.rumbo(0); }
-        else {
-          ponArmando(-160); void arm.offsetWidth;
-          ponArmando(ARMANDO.x, 2300);
-          hArm?.rumbo(1); hArm?.estado('trabaja');
-          st.armTimer = setTimeout(() => { hArm?.rumbo(0); hArm?.estado('listo'); mirarJorge(hArm); }, 2300);
-        }
+      if (g.armando) arm.classList.add('on');
+      if (primera || quieto) {
+        clearTimeout(st.armTimer); st.armX = armMeta; ponArmando(armMeta); hArm?.rumbo(0);
+        E.style.setProperty('--j3-cola', armMeta + 'px'); E.style.setProperty('--j3-cola-ms', '0ms');
+        if (!g.armando) arm.classList.remove('on');
+      } else if (!g.armando) {
+        caminaArmando(ARMANDO.fuera, () => { arm.classList.remove('on'); hArm?.estado('espera'); });
       } else {
-        hArm?.mirar();
-        if (primera || quieto) { ponArmando(-260); arm.classList.remove('on'); }
-        else {
-          ponArmando(-160, 1900); hArm?.rumbo(-1); hArm?.estado('trabaja');
-          st.armTimer = setTimeout(() => { arm.classList.remove('on'); hArm?.rumbo(0); hArm?.estado('espera'); }, 1900);
-        }
+        if (llega) ponArmando(ARMANDO.fuera);
+        const va = () => caminaArmando(armMeta, () => mirarJorge(hArm));
+        if (k === 6 && antes === 5) {   // un saltito para llamar a los Brickies y se va a su lugar
+          clearTimeout(st.armTimer); st.armX = armMeta;
+          setTimeout(() => hArm?.reaccionar('salta'), 150);
+          st.armTimer = setTimeout(va, 750);
+        } else va();
       }
     }
-    /* Al soltar a los Brickies, Armando da un saltito. */
-    if (k === 6 && antes === 5) setTimeout(() => hArm?.reaccionar('salta'), 150);
+
+    /* Los Brickies llegan caminando en fila (o se van) cuando la escena abre (lámina 6 en adelante). */
+    const abre = k >= 6;
+    if (abre !== st.abre || primera) {
+      st.abre = abre;
+      caminarBks(abre, performance.now() / 1000, primera);
+    }
 
     /* El Brickie del día trota un momento y asiente. */
     if (g.paso >= 0 && !primera) {
@@ -624,7 +687,7 @@ export async function iniciar({ monos, H = {} } = {}) {
       const c = t % 10, fuera = vivo ? suave(2.5, 3.0, c) * (1 - suave(8.6, 9.1, c)) : 1;
       yaw = mezcla(0.32, 0.02, fuera); pitch = mezcla(0.12, -0.02, fuera);
     }
-    else if (g.mira === 'armando') { yaw = hacia(ARMANDO.x); pitch = 0.1; }
+    else if (g.mira === 'armando') { yaw = hacia(st.armX); pitch = 0.1; }
     else if (g.mira === 'fila') { yaw = hacia(700); pitch = 0.08; }
     else if (g.mira === 'paso') { const b = bks.find(x => x.id === L[st.k]?.dataset.bk); yaw = b ? hacia(b.izq + 75) : 0.45; pitch = 0.06; if (g.accion === 'timbra') { yaw = 0.05; pitch = 0.3; } }
     else if (g.mira === 'feliz') {
@@ -799,16 +862,18 @@ export async function iniciar({ monos, H = {} } = {}) {
     st.ultimoT = t;
     const k = L.findIndex(l => l.classList.contains('on'));
     if (k >= 0) aLamina(k);
+    st.caminan = moverBks(performance.now() / 1000);
     posar(t, dt);
     renderer.render(escena, camara);
     if (st.g.ve) mostrar = t;
-    if (!quieto && (st.g.ve || t - mostrar < 1)) raf = requestAnimationFrame(cuadro);
+    if (!quieto && (st.g.ve || st.caminan || t - mostrar < 1)) raf = requestAnimationFrame(cuadro);
   }
   function pedir() { if (!raf && !document.hidden) raf = requestAnimationFrame(cuadro); }
   document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; st.ultimoT = null; } else pedir(); });
   new MutationObserver(pedir).observe(E, { attributes: true, subtree: true, attributeFilter: ['class'] });
   medir();
-  window.__jorge = () => ({ k: st.k, animo: +st.animo.toFixed(2), accion: st.g.accion, armando: st.armOn, feliz: st.felizOn, raf: !!raf });
+  window.__jorge = () => ({ k: st.k, animo: +st.animo.toFixed(2), accion: st.g.accion, armando: st.armOn, armX: Math.round(armandoAhora()),
+    feliz: st.felizOn, raf: !!raf, bks: bks.map(b => [b.id, Math.round(b.c + b.off), !!b.w]) });
   return true;
 }
 
@@ -818,7 +883,9 @@ const CSS = `
 #j3.on{opacity:1}
 .j3-arm{position:absolute;left:0;top:0;width:${ARMANDO.tam}px;height:${ARMANDO.tam}px;pointer-events:none;opacity:0;transition-property:transform,opacity;transition-timing-function:linear,ease;transition-duration:0s,.3s}
 .j3-arm.on{opacity:1}.j3-arm canvas{display:block;width:100%;height:100%}
-.j3 #dice::after{left:${ARMANDO.x - 1130 - 18}px;transition:opacity .3s}
+.j3 #dice::after{left:calc(var(--j3-cola, ${ARMANDO.x}px) - 1148px);transition:left var(--j3-cola-ms, 0ms) linear,opacity .3s}
+.j3 .bk b,.j3 .bk span{transition-delay:.15s}
+.j3 .bk.j3-camina b,.j3 .bk.j3-camina span{opacity:0!important;transition:none!important}
 .j3:not(.j3-arm-on) #dice::after{opacity:0}
 .j3-feliz .bk{transform:translate(var(--fx,0),var(--fy,0))!important;opacity:1!important}
 .j3-feliz .bk b,.j3-feliz .bk span{opacity:0!important;transition:opacity .2s!important}
