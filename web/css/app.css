@@ -203,6 +203,19 @@ body.espera3d .mono>svg,body.espera3d .muelle svg{visibility:hidden}
 .asignado .aviso{margin-top:0}
 .lado .apr button{margin-right:8px}
 
+/* lo que pide cada uno además del precio (js/condiciones.js): una línea por condición, que se abre con lo que escribió cada
+   oferente y su celda; el chevron, como el de la referencia pública */
+.conds{margin-top:18px;max-width:640px;border-top:2px solid var(--tinta)}
+.cond{border-bottom:1.5px solid var(--linea)}
+.cond>summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;padding:12px 0;font-size:16.5px}
+.cond>summary::-webkit-details-marker{display:none}
+.cond>summary::before{content:'';grid-row:1/3;margin-top:.5em;width:.42em;height:.42em;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .15s ease}
+.cond[open]>summary::before{transform:translateY(-.15em) rotate(45deg)}
+.cond>summary b{font-weight:600;font-size:13.5px;color:var(--suave)}
+.cond .chq{margin:0 0 12px;padding-left:24px;border-top:0}
+.cond .chq li:last-child{border-bottom:0}
+.cond .chq button{border:0;background:none;padding:0;margin-top:4px;font:inherit;font-size:13.5px;color:var(--suave);text-decoration:underline;text-underline-offset:2px}
+.f .n small.cond-n{color:var(--tinta);font-weight:500}
 /* las partidas que conoce Uni (js/catalogo.js): una lista legible por familia; corregir y quitar en la misma fila */
 .pt-busca{max-width:560px;margin-top:18px}
 .pt-acc{margin-left:10px;white-space:nowrap}

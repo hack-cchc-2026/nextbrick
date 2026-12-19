@@ -108,6 +108,23 @@
      {preset, pesos: {criterio: %}, pilares, nota_pilares, sin_datos: [..],
       oferentes: [{oferente, oferente_corto, ofertado, ajustado, puntaje, posicion, posicion_por_precio,
                    posicion_ajustado, historial, sin_historia, por_criterio, por_pilar,
+                   alertas_comerciales: [{tipo, texto, impacto: bajo | medio | alto, puntos}]}]}
+     alertas_comerciales, en todo preset: exclusion | validez_corta | anticipo_alto | plazo_mayor (de sus hallazgos de
+     condiciones, sin los descartados) | retencion_baja | garantia_baja | sobre_presupuesto | baja_temeraria. Dell dice las
+     de condiciones en una nota de su fila (condiciones.js); el texto es del backend y no se muestra tal cual
+   GET  /licitaciones/{id}/condiciones  →  lo que pide cada oferente además del precio (Compi; la escena es condiciones.js)
+     {licitacion, plazo_estudio_dias, adjudicacion_probable: 'aaaa-mm-dd' | null,
+      umbrales: {validez_minima_dias, anticipo_maximo_pct}, nota,
+      oferentes: [{oferente, oferente_corto, leidas (false: no se encontraron condiciones en su cotización),
+                   plazo_dias, anticipo_pct, retencion_pct, garantia_pct: Dato (número; % o días),
+                   forma_pago: Dato (texto), reajuste: Dato ('UF' | 'IPC' | 'ninguno' | texto), iva_incluido: Dato (bool),
+                   validez: null | {dias: null | n, vence_el: 'aaaa-mm-dd' | null, texto, fuente},
+                   exclusiones: [{texto, codigos, pide_el_itemizado: [codigo], interpretado_por, fuente}],
+                   exclusiones_texto: [{texto, fuente}]   prosa que no se supo leer como exclusión
+                   interpretado_por: null | codigo | modelo | texto, hallazgos: [{id, tipo}]   sus hallazgos de condiciones}]}
+     Dato: null (la cotización no lo dice) | {valor, texto: lo que escribió el oferente, fuente: {archivo, hoja, fila}}.
+     Solo lectura; 404 si la licitación no existe. El mock la trae (mock/condiciones.json, capturada de la API)
+   GET  /licitaciones/{id}/cuadro.xlsx?criterio=precio|equilibrado|cumplimiento  →  descarga del cuadro comparativo
                    vs_presupuesto: null | {diferencia_clp, diferencia_pct, diferencia_ajustado_clp, diferencia_ajustado_pct},
                    alertas_comerciales: [{tipo, texto, impacto: alto|medio|bajo, puntos}]}]}
      integral pondera además el criterio condiciones (pesos.condiciones): las condiciones comerciales (anticipo, plazo,
@@ -561,6 +578,7 @@ const mock = {
     throw new ErrorApi('En modo ejemplo no se registran respuestas del oferente: recalcular el hallazgo y el ranking necesita la API.', 404);
   },
   /* El ranking del mock es el capturado sin decisiones: no recalcula al descartar cantidades. */
+  async condiciones(id) { await licitacionMock(id); return leer('condiciones'); },
   async getRanking(id, preset) {
     await licitacionMock(id);
     const todos = await leer('ranking');
@@ -764,6 +782,7 @@ const real = {
   responderConsulta: (id, hallazgoId, respuesta) =>
     estudio('POST', `/licitaciones/${enc(id)}/hallazgos/${enc(hallazgoId)}/consulta/respuesta`, respuesta),
   getRanking: (id, preset) => estudio('GET', `/licitaciones/${enc(id)}/ranking?preset=${enc(preset)}`),
+  condiciones: id => estudio('GET', `/licitaciones/${enc(id)}/condiciones`),
   cuadro: (id, criterio) => `/api/estudio/licitaciones/${enc(id)}/cuadro.xlsx?${query({ criterio })}`,
   informe: (id, criterio) => `/api/estudio/licitaciones/${enc(id)}/informe.pdf?${query({ criterio })}`,
   adjudicar: (id, oferente, criterio) =>
@@ -863,6 +882,9 @@ export const consultas = id => fuente.consultas(id);
 export const marcarConsultaEnviada = (id, hallazgoId, asunto, cuerpo) => fuente.marcarConsultaEnviada(id, hallazgoId, asunto, cuerpo);
 export const responderConsulta = (id, hallazgoId, respuesta) => fuente.responderConsulta(id, hallazgoId, respuesta);
 export const getRanking = (id, preset) => fuente.getRanking(id, preset);
+/* Las condiciones comerciales de cada oferente (plazo, validez, pago, anticipo, retención, garantía, reajuste, IVA y
+   exclusiones), cada dato con su celda. También en modo ejemplo. */
+export const condiciones = id => fuente.condiciones(id);
 /* URL del cuadro comparativo en Excel con ese criterio (para un <a download>); null en modo ejemplo. */
 export const cuadro = (id, criterio) => fuente.cuadro(id, criterio);
 /* URL del informe de adjudicación en PDF con ese criterio; null en modo ejemplo. */

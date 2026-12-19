@@ -39,7 +39,8 @@
      "productividad": 100.0,
      "seguridad": 97.5,
      "trabajadores": 100.0
-    }
+    },
+    "alertas_comerciales": []
    },
    {
     "oferente": "Redes del Pacífico",
@@ -64,7 +65,21 @@
      "productividad": 97.8,
      "seguridad": 55.0,
      "trabajadores": 100.0
-    }
+    },
+    "alertas_comerciales": [
+     {
+      "tipo": "exclusion",
+      "texto": "Excluye Retiro de residuos a botadero autorizado (NB-RES-RET-000), que el itemizado pide; no la cotizó y ya está sumada en su precio ajustado",
+      "impacto": "bajo",
+      "puntos": 0
+     },
+     {
+      "tipo": "validez_corta",
+      "texto": "Validez de la oferta: vence el 23-12-2026, antes de la adjudicación probable (08-01-2027) (días contados desde la recepción)",
+      "impacto": "alto",
+      "puntos": 30
+     }
+    ]
    },
    {
     "oferente": "Aqua Montaje",
@@ -89,7 +104,15 @@
      "productividad": 78.4,
      "seguridad": 90.0,
      "trabajadores": 100.0
-    }
+    },
+    "alertas_comerciales": [
+     {
+      "tipo": "anticipo_alto",
+      "texto": "Pide 30 % de anticipo (máximo 20 %)",
+      "impacto": "alto",
+      "puntos": 20
+     }
+    ]
    },
    {
     "oferente": "Instala Sur",
@@ -114,7 +137,15 @@
      "productividad": 81.5,
      "seguridad": 75.0,
      "trabajadores": 100.0
-    }
+    },
+    "alertas_comerciales": [
+     {
+      "tipo": "plazo_mayor",
+      "texto": "Pide 150 días, 25 % sobre los 120 del estudio",
+      "impacto": "alto",
+      "puntos": 25
+     }
+    ]
    },
    {
     "oferente": "Hidro Norte",
@@ -139,7 +170,15 @@
      "productividad": 53.2,
      "seguridad": null,
      "trabajadores": null
-    }
+    },
+    "alertas_comerciales": [
+     {
+      "tipo": "sobre_presupuesto",
+      "texto": "Precio ajustado 17,3 % sobre el presupuesto",
+      "impacto": "bajo",
+      "puntos": 0
+     }
+    ]
    }
   ],
   "sin_datos": []
@@ -184,7 +223,8 @@
      "productividad": 100.0,
      "seguridad": 97.5,
      "trabajadores": 100.0
-    }
+    },
+    "alertas_comerciales": []
    },
    {
     "oferente": "Aqua Montaje",
@@ -209,7 +249,15 @@
      "productividad": 78.4,
      "seguridad": 90.0,
      "trabajadores": 100.0
-    }
+    },
+    "alertas_comerciales": [
+     {
+      "tipo": "anticipo_alto",
+      "texto": "Pide 30 % de anticipo (máximo 20 %)",
+      "impacto": "alto",
+      "puntos": 20
+     }
+    ]
    },
    {
     "oferente": "Instala Sur",
@@ -234,7 +282,15 @@
      "productividad": 81.5,
      "seguridad": 75.0,
      "trabajadores": 100.0
-    }
+    },
+    "alertas_comerciales": [
+     {
+      "tipo": "plazo_mayor",
+      "texto": "Pide 150 días, 25 % sobre los 120 del estudio",
+      "impacto": "alto",
+      "puntos": 25
+     }
+    ]
    },
    {
     "oferente": "Redes del Pacífico",
@@ -259,7 +315,21 @@
      "productividad": 97.8,
      "seguridad": 55.0,
      "trabajadores": 100.0
-    }
+    },
+    "alertas_comerciales": [
+     {
+      "tipo": "exclusion",
+      "texto": "Excluye Retiro de residuos a botadero autorizado (NB-RES-RET-000), que el itemizado pide; no la cotizó y ya está sumada en su precio ajustado",
+      "impacto": "bajo",
+      "puntos": 0
+     },
+     {
+      "tipo": "validez_corta",
+      "texto": "Validez de la oferta: vence el 23-12-2026, antes de la adjudicación probable (08-01-2027) (días contados desde la recepción)",
+      "impacto": "alto",
+      "puntos": 30
+     }
+    ]
    },
    {
     "oferente": "Hidro Norte",
@@ -284,7 +354,15 @@
      "productividad": 53.2,
      "seguridad": null,
      "trabajadores": null
-    }
+    },
+    "alertas_comerciales": [
+     {
+      "tipo": "sobre_presupuesto",
+      "texto": "Precio ajustado 17,3 % sobre el presupuesto",
+      "impacto": "bajo",
+      "puntos": 0
+     }
+    ]
    }
   ],
   "sin_datos": []
@@ -329,7 +407,8 @@
      "productividad": 100.0,
      "seguridad": 97.5,
      "trabajadores": 100.0
-    }
+    },
+    "alertas_comerciales": []
    },
    {
     "oferente": "Aqua Montaje",
@@ -354,7 +433,15 @@
      "productividad": 78.4,
      "seguridad": 90.0,
      "trabajadores": 100.0
-    }
+    },
+    "alertas_comerciales": [
+     {
+      "tipo": "anticipo_alto",
+      "texto": "Pide 30 % de anticipo (máximo 20 %)",
+      "impacto": "alto",
+      "puntos": 20
+     }
+    ]
    },
    {
     "oferente": "Instala Sur",
@@ -379,7 +466,15 @@
      "productividad": 81.5,
      "seguridad": 75.0,
      "trabajadores": 100.0
-    }
+    },
+    "alertas_comerciales": [
+     {
+      "tipo": "plazo_mayor",
+      "texto": "Pide 150 días, 25 % sobre los 120 del estudio",
+      "impacto": "alto",
+      "puntos": 25
+     }
+    ]
    },
    {
     "oferente": "Hidro Norte",
@@ -404,7 +499,15 @@
      "productividad": 53.2,
      "seguridad": null,
      "trabajadores": null
-    }
+    },
+    "alertas_comerciales": [
+     {
+      "tipo": "sobre_presupuesto",
+      "texto": "Precio ajustado 17,3 % sobre el presupuesto",
+      "impacto": "bajo",
+      "puntos": 0
+     }
+    ]
    },
    {
     "oferente": "Redes del Pacífico",
@@ -429,7 +532,21 @@
      "productividad": 97.8,
      "seguridad": 55.0,
      "trabajadores": 100.0
-    }
+    },
+    "alertas_comerciales": [
+     {
+      "tipo": "exclusion",
+      "texto": "Excluye Retiro de residuos a botadero autorizado (NB-RES-RET-000), que el itemizado pide; no la cotizó y ya está sumada en su precio ajustado",
+      "impacto": "bajo",
+      "puntos": 0
+     },
+     {
+      "tipo": "validez_corta",
+      "texto": "Validez de la oferta: vence el 23-12-2026, antes de la adjudicación probable (08-01-2027) (días contados desde la recepción)",
+      "impacto": "alto",
+      "puntos": 30
+     }
+    ]
    }
   ],
   "sin_datos": []
