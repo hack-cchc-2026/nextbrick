@@ -1,7 +1,9 @@
 """Contadores de requests y llamadas al modelo, por día (UTC) y por ruta, en memoria de la instancia.
 
 Cada clave es `"<MÉTODO> <plantilla de ruta>"` (p. ej. `GET /api/estudio/licitaciones/{licitacion_id}`)
-o `"LLM <proveedor>"`; nunca la URL real. Se guarda n, errores, suma y máximo de la duración, que
+o `"LLM <proveedor>"`; nunca la URL real. Cada respuesta 5xx suma además a
+`"5XX <MÉTODO> <plantilla> <status> <tipo>"` (`tipo`: la clase de la excepción sin manejar, o
+`respuesta` si la ruta devolvió el 5xx a propósito), sin mensaje ni datos del pedido. Se guarda n, errores, suma y máximo de la duración, que
 basta para la media y el peor caso sin guardar cada muestra.
 
 Además de lo acumulado del día se lleva lo `pendiente` de volcar a la base (ver `metricas_pg`):
@@ -16,7 +18,10 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 
 PREFIJO_LLM = "LLM "
+PREFIJO_5XX = "5XX "
+TIPO_RESPUESTA = "respuesta"
 MAX_RUTAS_LENTAS = 5
+MAX_DETALLE_5XX = 10
 
 
 def hoy_utc() -> str:
@@ -95,13 +100,32 @@ class Metricas:
             }
 
 
+def clave_5xx(metodo: str, ruta: str, status: int, tipo: str | None) -> str:
+    return f"{PREFIJO_5XX}{metodo} {ruta} {status} {tipo or TIPO_RESPUESTA}"
+
+
 def _redondear(ms: float) -> float:
     return round(ms, 1)
 
 
+def _detalle_5xx(tabla: Tabla) -> list[dict]:
+    """Qué rutas dieron 5xx hoy, con su status y tipo de excepción (más frecuentes primero)."""
+    filas = []
+    for clave, agg in tabla.items():
+        if not clave.startswith(PREFIJO_5XX):
+            continue
+        partes = clave[len(PREFIJO_5XX):].rsplit(" ", 2)
+        if len(partes) != 3 or not partes[1].isdigit():
+            continue
+        filas.append({"ruta": partes[0], "status": int(partes[1]), "tipo": partes[2],
+                      "n": agg.n})
+    return sorted(filas, key=lambda f: (-f["n"], f["ruta"]))[:MAX_DETALLE_5XX]
+
+
 def resumen(dia: str, tabla: Tabla, fuente: str) -> dict:
     """El bloque `metricas_hoy` de `/api/salud`."""
-    rutas = {c: a for c, a in tabla.items() if not c.startswith(PREFIJO_LLM)}
+    rutas = {c: a for c, a in tabla.items()
+             if not c.startswith(PREFIJO_LLM) and not c.startswith(PREFIJO_5XX)}
     llm = Agregado()
     for clave, agg in tabla.items():
         if clave.startswith(PREFIJO_LLM):
@@ -117,6 +141,7 @@ def resumen(dia: str, tabla: Tabla, fuente: str) -> dict:
              "media_ms": _redondear(agg.media_ms), "max_ms": _redondear(agg.max_ms)}
             for clave, agg in lentas[:MAX_RUTAS_LENTAS]
         ],
+        "detalle_5xx": _detalle_5xx(tabla),
         "llm": {"llamadas": llm.n, "fallidas": llm.errores,
                 "media_ms": _redondear(llm.media_ms), "max_ms": _redondear(llm.max_ms)},
     }

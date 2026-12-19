@@ -305,3 +305,53 @@ def test_la_corrida_de_un_correo_lleva_canal_correo(cliente: TestClient) -> None
     ok = cliente.post(WEBHOOK, json=_correo(), headers=CABECERA).json()
     corrida = cliente.get(f"{BASE}/licitaciones/{LICITACION}/corridas/{ok['corrida_agente_id']}")
     assert corrida.status_code == 200 and corrida.json()["canal"] == "correo"
+
+
+class _MotorFalso:
+    """Motor falso (el modelo es un borde externo): pide una herramienta inocua, nunca cierra."""
+
+    proveedor, modelo = "openai", "falso"
+
+    def __init__(self, system: str, pedido: str, specs: tuple[dict, ...]) -> None:
+        self.system, self.pedido, self.turnos = system, pedido, 0
+
+    def turno(self, resultados: list, timeout: float):
+        from nextbrick_estudio.agente_modelo import Llamada, Turno
+        self.turnos += 1
+        return Turno("", (Llamada("k", "precio_historico",
+                                  {"motivo": "m", "codigo": "NB-RSE-ACE-100", "region": "05"}),))
+
+
+def test_el_correo_corre_el_agente_enfocado_en_su_oferente(
+        uf: ValorUF, monkeypatch: pytest.MonkeyPatch) -> None:
+    from nextbrick_estudio import agente_foco
+    monkeypatch.setenv("INGESTA_SECRETO", SECRETO)
+    motores: list[_MotorFalso] = []
+
+    def fabrica(system: str, pedido: str, specs: tuple[dict, ...]) -> _MotorFalso:
+        motores.append(_MotorFalso(system, pedido, specs))
+        return motores[-1]
+
+    servicio = crear_servicio_demo(uf=uf)
+    bandeja = BandejaMemoria()
+    app = FastAPI()
+    app.include_router(crear_router(lambda: servicio, redactor=lambda: None,
+                                    interprete=lambda: None, bandeja_correo=lambda: bandeja,
+                                    fabrica_motor=fabrica,
+                                    limite_ingesta=LimitePorIP(maximo=100)), prefix=BASE)
+    cliente = TestClient(app)
+    ok = cliente.post(WEBHOOK, json=_correo(), headers=CABECERA).json()
+    assert ok["estado"] == "procesado"
+    (motor,) = motores  # una sola corrida por correo, enfocada
+    assert motor.system == agente_foco.SYSTEM_FOCO and OFERENTE in motor.pedido
+    assert motor.turnos == agente_foco.MAX_ITERACIONES_FOCO  # tope corto, no el de la completa
+    corrida = cliente.get(
+        f"{BASE}/licitaciones/{LICITACION}/corridas/{ok['corrida_agente_id']}").json()
+    assert corrida["alcance"] == f"cotizacion:{OFERENTE}" and corrida["canal"] == "correo"
+
+
+def test_sin_modelo_el_correo_corre_el_guion_enfocado(cliente: TestClient) -> None:
+    ok = cliente.post(WEBHOOK, json=_correo(), headers=CABECERA).json()
+    corrida = cliente.get(
+        f"{BASE}/licitaciones/{LICITACION}/corridas/{ok['corrida_agente_id']}").json()
+    assert corrida["alcance"] == f"cotizacion:{OFERENTE}" and corrida["llamadas_modelo"] == 0

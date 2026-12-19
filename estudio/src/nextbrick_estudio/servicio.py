@@ -376,6 +376,17 @@ class Servicio:
         self._creadas = {**self._creadas, licitacion_id: (huella, r)}
         return r
 
+    def _itemizado_vigente(self, licitacion_id: str, datos: Mapping) -> tuple:
+        """El itemizado con las líneas dudosas confirmadas ya comparables (para contarlas)."""
+        confirmadas = self._itemizado_confirmado(licitacion_id, datos)
+        codigos = self._codigos_confirmados(licitacion_id, creadas.alertas_itemizado(datos))
+        return creadas.itemizado_vigente(datos, confirmadas, codigos)
+
+    def _resumen_creada(self, datos: Mapping, n_cotizaciones: int = 0) -> respuestas.Json:
+        """Fila de una creada: `partidas` cuenta también las dudosas confirmadas."""
+        return creadas.resumen(datos, self.recursos_demo, n_cotizaciones,
+                               self._itemizado_vigente(datos["licitacion"]["id"], datos))
+
     def _itemizado_confirmado(self, licitacion_id: str, datos: Mapping) -> frozenset[str]:
         """Ids de los hallazgos del itemizado que una persona confirmó (entran a comparar)."""
         ids = {a.id for a in creadas.alertas_itemizado(datos)}
@@ -462,8 +473,7 @@ class Servicio:
         except Exception:
             logger.warning("No se pudieron listar las licitaciones creadas", exc_info=True)
             guardadas = []
-        return demo + [{**creadas.resumen(d, self.recursos_demo,
-                                          len(self._subidas(d["licitacion"]["id"]))),
+        return demo + [{**self._resumen_creada(d, len(self._subidas(d["licitacion"]["id"]))),
                         "adjudicada": self._adjudicada(d["licitacion"]["id"])}
                        for d in guardadas]
 
@@ -525,7 +535,7 @@ class Servicio:
     def _demo_y_partidas(self, licitacion_id: str, r: Resultado) -> respuestas.Json:
         """`demo` y `partidas` con los mismos valores que la fila de `GET /licitaciones`."""
         datos = None if licitacion_id in self._resultados else self._datos_creada(licitacion_id)
-        fila = (creadas.resumen(datos, self._recursos) if datos is not None
+        fila = (self._resumen_creada(datos) if datos is not None
                 else creadas.resumen_demo(r))
         return {"demo": fila["demo"], "partidas": fila["partidas"]}
 
