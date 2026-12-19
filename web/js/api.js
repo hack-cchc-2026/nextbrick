@@ -52,24 +52,43 @@
                               + comparacion (incluye al que omitió: cantidad 0, omitio: true), diferencia_clp
        global_sin_desglose    monto del global (CLP) / cantidad que pide el itemizado / unidad del itemizado
        precio_fuera_de_rango  P.U. ofertado / mediana histórica (CLP por unidad) / unidad
-                              + pu_ofertado, pu_historico_mediana, contratos_referencia: [obra]
+                              + pu_ofertado, pu_historico_mediana, contratos_referencia: [obra],
+                                origen_dato: demo | cargado | mixto   (de dónde son esos precios pagados)
        ficha_proveedor        contratos con aumento / contratos anteriores / 'contratos'  (codigo: null)
                               + rut, ficticio, contratos: [{obra, aumento_pct, atraso_dias, partidas_con_aumento}],
                                 ppc, semanas_registradas, cnc: [texto], cnc_detalle, indicadores: [{clave, pilar,
-                                puntaje, explicacion, fuente}]
+                                puntaje, explicacion, fuente}], origen_dato: demo | cargado | mixto
+       Condiciones comerciales (paso 04, al final de la lista; no tocan el precio ajustado ni el ranking), con texto_original:
+       exclusion              null / cantidad que pide el itemizado / unidad   (codigo: la partida que excluye)
+       validez_corta          días que vale / días hasta la adjudicación probable (o el mínimo de la empresa) / 'DÍAS'
+                              (codigo: null; contra cuál se midió lo dice fuentes[0].texto)
+       anticipo_alto          % de anticipo / % máximo de la empresa / '%'   (codigo: null)
+       plazo_mayor            días ofertados / días del estudio / 'DÍAS'   (codigo: null)
+       iva_o_moneda (paso 02) motivo 'normalizada': neto como venía (en su moneda) / neto en CLP / 'CLP' | 'UF'
+                              + diferencia_clp (el IVA, si venía incluido), moneda_iva: {moneda_original, iva_original:
+                                incluido | neto | desconocido, factor_aplicado, uf_usada: null | {fecha, valor_clp, fuente}}
+                              motivo 'sospecha_iva': neto declarado / sin IVA / 'CLP', delta_pct sobre los demás (no se cambió)
+                              (las cotizaciones de GET /licitaciones/{id} traen moneda_original, iva_original,
+                               factor_aplicado y uf_usada)
+       En una licitación creada, cada línea dudosa del itemizado es un codigo_dudoso con oferente 'Itemizado del estudio'
+       (codigo y partida_nombre null si no hay candidato; referencia null). Llega aunque aún no haya cotizaciones.
 
    POST /hallazgos/{hid}/decision {decision: 'confirmar'|'descartar'}  →  el Hallazgo con su nuevo estado
      (en codigo_dudoso confirmado trae sinonimo_aprendido: lo que entró al diccionario)
    POST /licitaciones/{id}/hallazgos/{hid}/consulta  →  borrador, no envía ni cambia nada
      {hallazgo_id, oferente, asunto, cuerpo, generado_por: 'plantilla'|'modelo', cifras_citadas: [..]}
-     422 si el tipo no amerita consulta (ficha_proveedor)
+     422 si el tipo no amerita consulta (ficha_proveedor, o una línea del itemizado: no tiene oferente)
    POST /licitaciones/{id}/hallazgos/{hid}/consulta/enviada {asunto, cuerpo}  →  Consulta con estado 'enviada'
      la persona la mandó desde su correo (canal 'manual'): NextBrick no le escribe a nadie. 409 si ya tiene respuesta
-   POST /licitaciones/{id}/hallazgos/{hid}/consulta/respuesta {texto, cantidad_corregida?, precio_corregido?, adjunta_partida?}
-     {consulta, hallazgo_antes, hallazgo_despues: Hallazgo | null, nota, ranking: null | {preset, antes, despues}}
+   POST /licitaciones/{id}/hallazgos/{hid}/consulta/respuesta {texto, cantidad_corregida?, precio_corregido?, adjunta_partida?,
+                                                               criterio?}
+     {consulta, hallazgo_antes, hallazgo_despues: Hallazgo | null, cerrado, hallazgo_cambio_id, id_nuevo, nota,
+      ranking: null | {preset, criterio, antes, despues}}
      Con una cifra corregida cambia la línea del oferente y recalcula hallazgos y ranking (antes y despues:
-     [{oferente, posicion, puntaje, ofertado, ajustado}], siempre con el preset 'equilibrado'). hallazgo_despues null:
-     con esa cifra el hallazgo ya no aparece en GET …/hallazgos. Qué cifra acepta cada tipo: cantidad_baja|_alta la
+     [{oferente, posicion, puntaje, ofertado, ajustado}], con el criterio que se mande; sin él, 'equilibrado').
+     cerrado: con esa cifra el hallazgo ya no aparece en GET …/hallazgos (hallazgo_despues null). hallazgo_cambio_id: sigue,
+     pero como otro tipo y con otro id (id_nuevo; p. ej. de cantidad baja a alta): no está cerrado. nota: lo mismo en una
+     frase (nombra campos: el front no la muestra tal cual). Qué cifra acepta cada tipo: cantidad_baja|_alta la
      cantidad total de la partida; precio_fuera_de_rango el P.U.; global_sin_desglose la cantidad (el P.U. es opcional:
      si no viene, divide el monto); omision cantidad y P.U. juntos (adjunta_partida: el oferente mandó la partida que
      faltaba; solo se guarda); codigo_dudoso solo el texto. 409 si no se marcó como enviada, 422 si falta una cifra.
@@ -120,6 +139,28 @@
      el front solo la usa para saber las partidas con precio del adjudicado (partidasContrato), que son las del cierre.
    GET  /licitaciones/{id}/agente  →  última corrida del agente (404 si no hay); POST …?nueva=1 corre otra (~40 s). Se muestra en el panel de cada integrante, la pregunta del hallazgo y el párrafo de Dell (app.js + bitacora-frases.js)
 
+   A quién se invitó y el plazo (estudio/src/nextbrick_estudio/invitados.py y api_invitados.py; la escena es invitados.js):
+   GET /licitaciones y GET /licitaciones/{id} traen además {estado: abierta | vencida | cerrada | adjudicada,
+     fecha_cierre: ISO en -03:00 | null, dias_para_cierre: días de calendario (0 hoy, negativo pasó) | null,
+     invitados_pendientes}. vencida: pasó la fecha y nadie la cerró (todavía recibe). Las demo parten con cierre en 7 días.
+   PATCH /licitaciones/{id} {fecha_cierre?: 'aaaa-mm-dd' (cierra a las 18:00 de Chile) | null, estado?: abierta | cerrada}
+     →  el detalle de la licitación. 422 (fecha o estado inválidos)
+   Con la licitación cerrada o adjudicada, POST …/cotizaciones responde 409 (vencida todavía acepta).
+   GET  /licitaciones/{id}/invitados  →  {estado, fecha_cierre, dias_para_cierre,
+     invitados: [{id, nombre, rut, contacto, invitado_en, declino: null | {motivo, registrado_en}, recordatorios,
+                  ultimo_recordatorio, ficticio, estado: invitado | cotizó | declinó, oferente_cotizacion}],
+     resumen: {total, cotizaron, declinaron, faltan}, faltan: [nombre], cotizaron_sin_invitacion: [oferente]}
+     cotizó calza por nombre, nombre corto o RUT. Las demo traen a los que cotizaron más uno ficticio que falta.
+   POST /licitaciones/{id}/invitados [{nombre (2 a 120), rut?, contacto? (hasta 200)}]  →  201 lo mismo que GET más
+     {agregados: [id], repetidos: [nombre]} (mismo nombre o RUT: no se duplica). 422, 429 (10 por minuto por IP)
+   POST /licitaciones/{id}/invitados/{iid}/declino  →  el invitado con estado declinó (sin cuerpo: «Sin motivo informado»)
+   DELETE /licitaciones/{id}/invitados/{iid}  →  {ok, id}
+   POST /licitaciones/{id}/invitados/{iid}/recordatorio  →  borrador, no envía nada: {invitado_id, oferente, para, asunto,
+     cuerpo, generado_por: plantilla | modelo, fecha_cierre, dias_para_cierre, enviado: false, registrado_en, recordatorios}
+     queda como ultimo_recordatorio del invitado. 409 (cerrada, adjudicada, o ya cotizó o declinó), 429 (10 por minuto)
+   El mock guarda en memoria la fecha, el estado y los invitados (parte de mock/invitados.json, con cierre en 7 días desde
+   hoy); el recordatorio necesita la API (lo redacta el modelo o la plantilla del backend).
+
    Versiones de una cotización, ronda de mejor oferta y moneda/IVA a mano (estudio/src/nextbrick_estudio/api_versiones.py,
    versiones.py, rondas.py y api_normalizacion.py; el front: versiones.js y rondas.js). El oferente va en la ruta por su
    nombre (sin importar mayúsculas ni tildes) o su nombre corto. Las que escriben dejan un evento en la auditoría.
@@ -161,7 +202,8 @@
        corregir_codigo    texto_original de la partida dudosa / {codigo} → {codigo}   (va justo después de su decidir_hallazgo:
                           confirmar aprende el sinónimo, descartar lo olvida)
        adjudicar          oferente / {oferente: el adjudicado antes o null} → {oferente}
-       reiniciar          id / {decisiones, adjudicacion, cotizaciones_subidas} → lo mismo en cero. La auditoría no se borra
+       reiniciar          id / {decisiones, adjudicacion, cotizaciones_subidas} → lo mismo en cero, más borro_cierre y, si
+                          borró un cierre, cierre_oferente y aumento_obra_pct. La auditoría no se borra
        subir_cotizacion   oferente / {reemplazada} → {archivo, partidas_leidas, hallazgos_nuevos: n}
        correr_agente      corrida_id / null → {corrida_id, modo}   (solo corridas nuevas; tras una subida va justo después)
      agregar_sinonimo y borrar_sinonimo quedan con licitacion_id null: no salen aquí (sí en GET /auditoria, la global).
@@ -172,7 +214,8 @@
      El hallazgo sigue confirmado, pero su sinonimo_aprendido pasa a null.
    (POST /sinonimos {texto, codigo} existe, pero el front no da de alta sinónimos a mano.)
 
-   Errores: {detail} con 404 (no existe) o 422 (preset, decisión o consulta inválida).
+   Errores: {detail} con 404 (no existe) o 422 (preset, decisión o consulta inválida). El detail de un 422 viene en español,
+   listo para personas (y errores con el detalle de cada campo): el front lo muestra tal cual.
 
    Histórico de la empresa (la memoria de Billi y Archi: estudio/src/nextbrick_estudio/historico_api.py). Hoy es de
    demostración (ficticio); la empresa puede cargar el suyo. Es de toda la API, no de una licitación: «Repetir la llegada»
@@ -199,7 +242,8 @@
 
    GET  /api/cad/inicio?licitacion=&preset=  →  cómo abre Cady para esta licitación (cad/README.md, «Partir de lo adjudicado»):
      {licitacion: {id, nombre, region, region_nombre, adjudicada, adjudicatario, adjudicacion_frase, encontrada, …},
-      relacion: {frase, …}, proyecto_tipo: {vit: {id, nombre, fabricante, …}, frase},
+      relacion: {frase, frase_corta, …}, proyecto_tipo: {vit: {id, nombre, fabricante, …}, frase, frase_corta},
+      (frase_corta: en primera persona, para ir bajo el título; frase: la entera, para el panel)
       lotes: {hay_en_region, mensaje, lote_inicial, candidatos: [{lote, nombre, comuna, region_nombre, fuera_de_region, …}]},
       avisos: [texto], …}
      404 si el estudio no conoce la licitación. Con licitacion y preset, /verificar, /svg y /dxf usan su región, UF, pesos
@@ -344,14 +388,54 @@ async function licitacionMock(id) {
   return l;
 }
 
+/* Fecha de cierre, estado e invitados del mock: en memoria, como la API recién reiniciada (invitados.py). Las fechas van
+   en la hora de Chile (-03:00) y la demo cierra en 7 días desde hoy, a las 18:00. */
+const ciclos = {}, invitadosM = {};
+const CHILE_MS = 3 * 3600e3;
+const diaChile = (t = Date.now()) => new Date(t - CHILE_MS).toISOString().slice(0, 10);
+const cierreEl = dia => `${dia}T18:00:00-03:00`;
+const cicloDe = id => (ciclos[id] ??= { estado: 'abierta', fecha_cierre: cierreEl(diaChile(Date.now() + 7 * 864e5)) });
+/* Los invitados guardados (sin su estado, que se calcula con las cotizaciones). */
+const invitadosDe = async id => (invitadosM[id] ??= (await leer('invitados')).invitados
+  .map(({ estado: _e, oferente_cotizacion: _o, ...i }) => i));
+const rutPlano = r => String(r ?? '').toUpperCase().replace(/[^0-9K]/g, '');
+/* cotizó si calza con una cotización por nombre, nombre corto o RUT; si no, declinó o sigue invitado. */
+function vistaMock(i, cotizaciones) {
+  const c = cotizaciones.find(x => [x.oferente, x.oferente_corto].some(n => n && normalizar(n) === normalizar(i.nombre))
+    || (i.rut && rutPlano(x.rut) === rutPlano(i.rut)));
+  return { ...i, estado: c ? 'cotizó' : i.declino ? 'declinó' : 'invitado', oferente_cotizacion: c?.oferente ?? null };
+}
+async function listaMock(id) {
+  const l = await licitacionMock(id);
+  const vistos = (await invitadosDe(id)).map(i => vistaMock(i, l.cotizaciones));
+  const invitados = new Set(vistos.map(v => v.oferente_cotizacion).filter(Boolean));
+  const n = e => vistos.filter(v => v.estado === e).length;
+  return { licitacion_id: id, ...derivarMock(id), invitados: structuredClone(vistos),
+    resumen: { total: vistos.length, cotizaron: n('cotizó'), declinaron: n('declinó'), faltan: n('invitado') },
+    faltan: vistos.filter(v => v.estado === 'invitado').map(v => v.nombre),
+    cotizaron_sin_invitacion: l.cotizaciones.map(c => c.oferente).filter(o => !invitados.has(o)).sort() };
+}
+function derivarMock(id) {
+  const c = cicloDe(id), f = c.fecha_cierre ? Date.parse(c.fecha_cierre) : null;
+  return { estado: estado.adjudicacion[id] ? 'adjudicada' : c.estado === 'cerrada' ? 'cerrada' : f != null && f <= Date.now() ? 'vencida' : 'abierta',
+    fecha_cierre: c.fecha_cierre, dias_para_cierre: f == null ? null : Math.round((Date.parse(diaChile(f)) - Date.parse(diaChile())) / 864e5) };
+}
+/* Las claves que suman GET /licitaciones y su detalle. */
+const cicloMock = async id => ({ ...derivarMock(id), invitados_pendientes: (await listaMock(id)).resumen.faltan });
+async function invitadoMock(id, iid) {
+  const i = (await invitadosDe(id)).find(x => x.id === iid);
+  if (!i) throw new ErrorApi(`No existe el invitado ${iid} en ${id}.`, 404);
+  return i;
+}
+
 const mock = {
   async licitaciones() {
     const { id, nombre, obra, region, comuna, ficticio, n_cotizaciones } = await leer('licitacion');
-    return [{ id, nombre, obra, region, comuna, ficticio, n_cotizaciones, adjudicada: !!estado.adjudicacion[id], demo: true }];
+    return [{ id, nombre, obra, region, comuna, ficticio, n_cotizaciones, adjudicada: !!estado.adjudicacion[id], demo: true, ...await cicloMock(id) }];
   },
   async getLicitacion(id) {
     const l = await licitacionMock(id);
-    return { ...l, adjudicacion: estado.adjudicacion[id] || null };
+    return { ...l, adjudicacion: estado.adjudicacion[id] || null, ...await cicloMock(id) };
   },
   async getHallazgos(id) {
     await licitacionMock(id);
@@ -359,7 +443,7 @@ const mock = {
   },
   async decidir(hallazgoId, decision, id) {
     if (decision !== 'confirmar' && decision !== 'descartar')
-      throw new ErrorApi("Input should be 'confirmar' or 'descartar'.", 422);
+      throw new ErrorApi("decision: debe ser uno de: 'confirmar' or 'descartar'.", 422);
     const h = (await leer('hallazgos')).find(x => x.id === hallazgoId);
     if (!h) throw new ErrorApi(`No existe el hallazgo ${hallazgoId}.`, 404);
     const previo = conDecision(h, id);
@@ -472,8 +556,10 @@ const mock = {
     delete estado.decisiones[id];
     delete estado.adjudicacion[id];
     estado.olvidados.clear();
-    anotar(id, 'reiniciar', id, antes, { decisiones: 0, adjudicacion: null, cotizaciones_subidas: 0 });
+    anotar(id, 'reiniciar', id, antes, { decisiones: 0, adjudicacion: null, cotizaciones_subidas: 0, borro_cierre: false });
     delete estado.consultas[id];
+    delete ciclos[id];
+    delete invitadosM[id];
     return { ok: true };
   },
   async auditoria(id) { await licitacionMock(id); return structuredClone(estado.eventos[id] || []); },
@@ -513,7 +599,48 @@ const mock = {
     throw new ErrorApi('En modo ejemplo no se puede cargar el histórico: eso necesita la API.', 404);
   },
   historico: () => leer('historico'),
-  borrarHistorico: async () => ({ ok: true, precios_borrados: 0, proveedores_borrados: 0 })
+  borrarHistorico: async () => ({ ok: true, precios_borrados: 0, proveedores_borrados: 0 }),
+  invitados: id => listaMock(id),
+  async invitar(id, lista) {
+    const l = await licitacionMock(id), guardados = await invitadosDe(id), agregados = [], repetidos = [];
+    for (const x of lista) {
+      const nombre = String(x.nombre ?? '').split(/\s+/).filter(Boolean).join(' ').slice(0, 120);
+      if (nombre.length < 2) throw new ErrorApi('Cada invitado necesita «nombre» (la empresa, mínimo 2 letras).', 422);
+      if (guardados.some(i => normalizar(i.nombre) === normalizar(nombre))) { repetidos.push(nombre); continue; }
+      const base = normalizar(nombre).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'invitado';
+      let iid = base;
+      for (let k = 2; guardados.some(i => i.id === iid); k++) iid = `${base}-${k}`;
+      guardados.push({ id: iid, nombre, rut: null, contacto: String(x.contacto ?? '').trim().slice(0, 200) || null,
+        invitado_en: new Date().toISOString().slice(0, 19) + '+00:00', declino: null, recordatorios: 0, ultimo_recordatorio: null, ficticio: false });
+      agregados.push(iid);
+    }
+    return { ...await listaMock(l.id), agregados, repetidos };
+  },
+  async declinarInvitacion(id, iid) {
+    const i = await invitadoMock(id, iid);
+    i.declino = { motivo: 'Sin motivo informado', registrado_en: new Date().toISOString().slice(0, 19) + '+00:00' };
+    return vistaMock(structuredClone(i), (await licitacionMock(id)).cotizaciones);
+  },
+  async quitarInvitado(id, iid) {
+    await invitadoMock(id, iid);
+    invitadosM[id] = invitadosM[id].filter(i => i.id !== iid);
+    return { ok: true, id: iid };
+  },
+  async recordatorio(id, iid) {
+    await invitadoMock(id, iid);
+    throw new ErrorApi('En modo ejemplo no se redactan recordatorios: eso necesita la API.', 404);
+  },
+  async cambiarCiclo(id, cambios) {
+    await licitacionMock(id);
+    const c = cicloDe(id);
+    if ('estado' in cambios && !['abierta', 'cerrada'].includes(cambios.estado))
+      throw new ErrorApi('estado debe ser «abierta» o «cerrada».', 422);
+    if ('fecha_cierre' in cambios && cambios.fecha_cierre != null && !/^\d{4}-\d{2}-\d{2}$/.test(cambios.fecha_cierre))
+      throw new ErrorApi(`fecha_cierre no es una fecha ISO válida: ${cambios.fecha_cierre}.`, 422);
+    if ('fecha_cierre' in cambios) c.fecha_cierre = cambios.fecha_cierre ? cierreEl(cambios.fecha_cierre) : null;
+    if ('estado' in cambios) c.estado = cambios.estado;
+    return mock.getLicitacion(id);
+  }
 };
 
 /* ---------- API real ---------- */
@@ -583,7 +710,13 @@ const real = {
     return estudio('POST', `/historico/${enc(tipo)}?${query({ modo })}`, f);
   },
   historico: () => estudio('GET', '/historico'),
-  borrarHistorico: () => estudio('DELETE', '/historico/cargado')
+  borrarHistorico: () => estudio('DELETE', '/historico/cargado'),
+  invitados: id => estudio('GET', `/licitaciones/${enc(id)}/invitados`),
+  invitar: (id, lista) => estudio('POST', `/licitaciones/${enc(id)}/invitados`, lista),
+  declinarInvitacion: (id, iid) => estudio('POST', `/licitaciones/${enc(id)}/invitados/${enc(iid)}/declino`),
+  quitarInvitado: (id, iid) => estudio('DELETE', `/licitaciones/${enc(id)}/invitados/${enc(iid)}`),
+  recordatorio: (id, iid) => estudio('POST', `/licitaciones/${enc(id)}/invitados/${enc(iid)}/recordatorio`),
+  cambiarCiclo: (id, cambios) => estudio('PATCH', `/licitaciones/${enc(id)}`, cambios)
 };
 
 const fuente = MOCK ? mock : real;
@@ -676,6 +809,15 @@ export const olvidarSinonimo = sid => fuente.olvidarSinonimo(sid);
 export const cargarHistorico = (tipo, archivo, modo) => fuente.cargarHistorico(tipo, archivo, modo);
 export const historico = () => fuente.historico();
 export const borrarHistorico = () => fuente.borrarHistorico();
+/* A quién se invitó y el plazo (Uni). invitados(): la lista con su resumen y el estado de la licitación. invitar(): lista
+   [{nombre, contacto?}] ya limpia. recordatorio(): el borrador, que la persona copia y manda (en modo ejemplo avisa que
+   necesita la API). cambiarCiclo(): {fecha_cierre?: 'aaaa-mm-dd', estado?: 'abierta' | 'cerrada'}; devuelve el detalle. */
+export const invitados = id => fuente.invitados(id);
+export const invitar = (id, lista) => fuente.invitar(id, lista);
+export const declinarInvitacion = (id, iid) => fuente.declinarInvitacion(id, iid);
+export const quitarInvitado = (id, iid) => fuente.quitarInvitado(id, iid);
+export const recordatorio = (id, iid) => fuente.recordatorio(id, iid);
+export const cambiarCiclo = (id, cambios) => fuente.cambiarCiclo(id, cambios);
 
 /* ---------- AutoCAD: el puente local (otro origen; no depende del backend ni del mock) ---------- */
 

@@ -36,9 +36,11 @@ export function validar(c, h) {
   return null;
 }
 
-/* El cuerpo de POST …/consulta/respuesta. En una omisión con sus dos cifras, el oferente mandó la partida. */
-export function cuerpo(c, h) {
+/* El cuerpo de POST …/consulta/respuesta. En una omisión con sus dos cifras, el oferente mandó la partida.
+   criterio: el de Dell a la vista, para que el ranking de antes y después sea el que mira la persona. */
+export function cuerpo(c, h, criterio) {
   const r = { texto: String(c.texto).trim() };
+  if (criterio) r.criterio = criterio;
   const cant = cifras(h).includes('cantidad') ? numero(c.cantidad) : null;
   const pu = cifras(h).includes('precio') ? numero(c.precio) : null;
   if (cant !== null) r.cantidad_corregida = cant;
