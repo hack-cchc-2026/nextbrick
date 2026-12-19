@@ -42,24 +42,24 @@ class RedFalsa:
         return r
 
 
-def test_uf_desde_mindicador(recursos: Recursos) -> None:
+def test_uf_del_dia_exacto_desde_la_url_por_fecha(recursos: Recursos) -> None:
     red = RedFalsa(_cuerpo())
     uf = obtener_uf(recursos.config.uf, red, lambda: HOY)
     assert (uf.fecha, uf.valor_clp, uf.ficticio) == ("2026-12-19", 41582.1, False)
-    assert uf.fuente.url == URL and red.urls == [URL]
+    assert uf.fuente.url == URL_FECHA and red.urls == [URL_FECHA]
 
 
-def test_uf_reintenta_tras_un_timeout(recursos: Recursos) -> None:
-    red = RedFalsa(TimeoutError("lento"), _cuerpo())
+def test_uf_usa_la_url_general_si_falla_la_por_fecha(recursos: Recursos) -> None:
+    red = RedFalsa(TimeoutError("lento"), _cuerpo(41574.08))
     uf = obtener_uf(recursos.config.uf, red, lambda: HOY)
-    assert not uf.ficticio and red.urls == [URL, URL]
+    assert not uf.ficticio and uf.fuente.url == URL and red.urls == [URL_FECHA, URL]
 
 
-def test_uf_prueba_la_url_por_fecha(recursos: Recursos) -> None:
-    red = RedFalsa(TimeoutError("lento"), OSError("ssl"), _cuerpo(41582.1))
+def test_uf_reintenta_la_url_por_fecha(recursos: Recursos) -> None:
+    red = RedFalsa(TimeoutError("lento"), OSError("ssl"), _cuerpo())
     uf = obtener_uf(recursos.config.uf, red, lambda: HOY)
     assert not uf.ficticio and uf.fuente.url == URL_FECHA
-    assert red.urls == [URL, URL, URL_FECHA]
+    assert red.urls == [URL_FECHA, URL, URL_FECHA]
 
 
 def test_uf_cae_al_respaldo_marcado_ficticio(recursos: Recursos, caplog: pytest.LogCaptureFixture) -> None:
@@ -77,7 +77,7 @@ def test_uf_queda_en_cache_por_dia_y_el_respaldo_no(recursos: Recursos) -> None:
     assert obtener_uf(config, RedFalsa(*(TimeoutError(),) * 3), lambda: HOY).ficticio
     red = RedFalsa(_cuerpo())
     primera = obtener_uf(config, red, lambda: HOY)
-    assert obtener_uf(config, red, lambda: HOY) == primera and red.urls == [URL]
+    assert obtener_uf(config, red, lambda: HOY) == primera and red.urls == [URL_FECHA]
     otro_dia = RedFalsa(_cuerpo(41600.0))
     assert obtener_uf(config, otro_dia, lambda: date(2026, 12, 20)).valor_clp == 41600.0
 
