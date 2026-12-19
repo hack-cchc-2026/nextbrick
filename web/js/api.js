@@ -346,7 +346,12 @@
       avisos: [texto], …}
      404 si el estudio no conoce la licitación. Con licitacion y preset, /verificar, /svg y /dxf usan su región, UF, pesos
      y precios, y cada /verificar trae {licitacion: {…, lote_fuera_de_region, aviso_region?}}. El mock no lo trae (null).
+     Con vit (la vivienda que eligió la persona), los candidatos se ordenan y traen su semáforo para esa vivienda.
+   POST /api/cad/comparar {vit, regimen, licitacion?, preset?}  →  {filas: [{lote, nombre, comuna, semaforo, veredicto,
+     fuera_de_region, …}]}: todos los lotes, de todas las regiones. Cady lo pide solo si ningún lote de la región sirve
+     para la vivienda elegida, para decir dónde sí (el mock no lo trae: null).
    GET  /api/cad/vit    →  [{id, nombre, fabricante, pisos, altura_total_m, unidades, huella_m, ficticio}]
+     (Cady ofrece elegir la vivienda si hay más de una; el mock deja solo la que sabe verificar)
    GET  /api/cad/lotes  →  [{id, nombre, comuna, zona, ficticio, historia}]
    POST /api/cad/verificar {vit, lote, regimen: 'ambos', svg: false, isometrico: false}
      {vit, lote, veredictos: {general, art_6_2_9}, comparacion,
@@ -743,9 +748,11 @@ const mock = {
     estado.olvidados.add(sid);
     return { ok: true, id: sid, texto_normalizado: s.texto_normalizado, codigo: s.codigo };
   },
-  cadVit: () => leer('cad/vit'),
+  /* Solo la VIT que el mock sabe verificar: con una, Cady no ofrece elegir vivienda. */
+  cadVit: async () => { const { vit } = await leer('cad/verificar'); return (await leer('cad/vit')).filter(v => v.id === vit); },
   cadLotes: () => leer('cad/lotes'),
   cadInicio: async () => null,
+  cadComparar: async () => null,
   async verificar(vit, lote) {
     const r = await leer('cad/verificar');
     if (lote !== r.lote) throw new ErrorApi(`En modo ejemplo solo está El Quisco (${r.lote}): para ver los demás lotes hace falta la versión conectada.`, 404);
@@ -894,7 +901,8 @@ const real = {
     .map(p => ({ codigo: p.codigo, partida: p.nombre, unidad: p.unidad })),
   cadVit: () => cad('GET', '/vit'),
   cadLotes: () => cad('GET', '/lotes'),
-  cadInicio: (licitacion, preset) => cad('GET', `/inicio?${query({ licitacion, preset })}`),
+  cadInicio: (licitacion, preset, vit) => cad('GET', `/inicio?${query({ licitacion, preset, ...(vit ? { vit } : {}) })}`),
+  cadComparar: (vit, lic) => cad('POST', '/comparar', { vit, regimen: 'general', ...lic }),
   verificar: (vit, lote, lic) => cad('POST', '/verificar', { vit, lote, regimen: 'ambos', svg: false, isometrico: false, ...lic }),
   plano: (vit, lote, regimen, vista, lic) => `/api/cad/svg?${query({ vit, lote, regimen, vista, ...lic })}`,
   dxf: (vit, lote, regimen, lic) => `/api/cad/dxf?${query({ vit, lote, regimen, ...lic })}`,
@@ -1030,7 +1038,9 @@ export const cadVit = () => recordar('vit', fuente.cadVit);
 export const cadLotes = () => recordar('lotes', fuente.cadLotes);
 /* Cómo abre Cady para la licitación con ese criterio; null en modo ejemplo. No se recuerda: la adjudicación puede cambiar
    (app.js lo guarda mientras dure la escena). */
-export const cadInicio = (licitacion, preset) => fuente.cadInicio(licitacion, preset);
+export const cadInicio = (licitacion, preset, vit = null) => fuente.cadInicio(licitacion, preset, vit);
+/* Todos los lotes ordenados para esa vivienda, de todas las regiones (cada fila con fuera_de_region); null en modo ejemplo. */
+export const cadComparar = (vit, lic = null) => fuente.cadComparar(vit, lic);
 /* lic: {licitacion, preset} (lo que dio /inicio) o null (lo de siempre, sin licitación). */
 export const verificar = (vit, lote, lic = null) =>
   recordar(`verificar|${vit}|${lote}|${lic?.licitacion ?? ''}|${lic?.preset ?? ''}`, () => fuente.verificar(vit, lote, lic));
