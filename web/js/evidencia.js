@@ -1,6 +1,6 @@
 /* Dibuja la evidencia de cada hallazgo como HTML. Todo dato pasa por esc(); los enlaces solo si son http(s). */
 
-import { esc, num, clp, corto, adjudicacionesDe } from './frases.js';
+import { esc, num, clp, corto, adjudicacionesDe, suave } from './frases.js';
 
 const fila = (nombre, pct, valor, destacada) =>
   `<div class="ev-f${destacada ? ' out' : ''}"><span class="ev-n">${esc(nombre)}</span>` +
@@ -30,24 +30,27 @@ function barras(h) {
   const falta = h.tipo === 'omision' && !filas.some(f => f.oferente === h.oferente);
   return `<div class="ev ev-barras">` +
     filas.map(f => f.omitio
-      ? fila(f.oferente_corto || f.oferente, 0, 'no cotizó', true)
-      : fila(f.oferente_corto || f.oferente, f.cantidad / mx * 100, `${num(f.cantidad)} ${h.unidad}`, f.oferente === h.oferente)).join('') +
+      ? fila(corto(f), 0, 'no cotizó', true)
+      : fila(corto(f), f.cantidad / mx * 100, `${num(f.cantidad)} ${h.unidad}`, f.oferente === h.oferente)).join('') +
     (falta ? fila(corto(h), 0, 'no cotizó', true) : '') +
     `</div>`;
 }
 
+/* Contra lo pagado (mediana histórica) o, sin precios pagados, contra la mediana de los otros oferentes. */
 function precio(h) {
-  const of = h.pu_ofertado ?? h.valor, med = h.pu_historico_mediana ?? h.referencia;
+  const of = h.pu_ofertado ?? h.valor, med = h.pu_historico_mediana ?? h.pu_mediana_oferentes ?? h.referencia;
+  const entreOtros = h.pu_historico_mediana == null && h.pu_mediana_oferentes != null;
+  const k = +((h.fuentes || []).map(f => String(f.texto || '').match(/otros (\d+) oferentes/i)).find(Boolean)?.[1] || 0);
   const mx = Math.max(of, med, 1);
   return `<div class="ev ev-barras">` +
-    fila('Ofertado', of / mx * 100, clp(of), true) +
-    fila('Pagado (mediana)', med / mx * 100, clp(med), false) +
+    fila(entreOtros ? corto(h) : 'Ofertado', of / mx * 100, clp(of), true) +
+    fila(entreOtros ? (k ? `Mediana de los otros ${k}` : 'Mediana de los demás') : 'Pagado (mediana)', med / mx * 100, clp(med), false) +
     `</div>`;
 }
 
 /* El nombre de una licitación del historial público: «Lota 3017-18-LE26 · COMPRA DE MATERIALES PROYECTO 811 PMU-E -
    Readjudicada en Id» → sin la cola cortada de la fuente. */
-const licitacionTxt = o => String(o || '').replace(/\s+-\s+Readjud\w*(\s.*)?$/i, '').trim();
+const licitacionTxt = o => String(o || '').replace(/\s+-\s+Readjud\w*(\s.*)?$/i, '').split(' · ').map(suave).join(' · ');
 
 /* Adjudicaciones públicas (Archi): primero las readjudicadas, una por fila; las demás se cuentan en una línea. */
 function adjudicaciones(h) {

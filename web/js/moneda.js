@@ -3,7 +3,7 @@
    controles son el selector propio (selector.js). Todo dato pasa por esc().
    La llamada: POST …/cotizaciones/{oferente}/normalizacion con solo lo que cambió (api.corregirMoneda). */
 
-import { esc, MONEDAS, IVAS, leidaTxt, normalizadaTxt, normalizadaCierre } from './frases.js';
+import { esc, corto as cortoDe, MONEDAS, IVAS, leidaTxt, normalizadaTxt, normalizadaCierre } from './frases.js';
 import { selector } from './selector.js';
 
 /* La moneda y el IVA con que se leyó: del hallazgo (moneda_iva) o, si no lo trae, de la cotización en GET /licitaciones/{id}. */
@@ -20,12 +20,12 @@ export const validar = (n, antes) => n.moneda === antes.moneda && n.iva === ante
 export const cuerpo = (n, antes) => Object.fromEntries([['moneda', n.moneda], ['iva', n.iva]].filter(([c, v]) => v !== antes[c]));
 
 /* La corrección hizo desaparecer el hallazgo: titular, detalle y cierre de lo que quedó. */
-export const cerrada = (h, n) => normalizadaCierre(h.oferente_corto || h.oferente, n.cot, n.netoAntes);
+export const cerrada = (h, n) => normalizadaCierre(cortoDe(h), n.cot, n.netoAntes);
 
 /* Lo que va bajo la evidencia del pendiente. n: R.norm de este hallazgo (o null): {estado: elige | enviando | listo,
    moneda, iva, error, cot, netoAntes, cerrado}. cot: la cotización del oferente (para decir cómo se leyó). */
 export function panel(h, n, cot) {
-  const antes = leida(h, cot), corto = h.oferente_corto || h.oferente;
+  const antes = leida(h, cot), corto = cortoDe(h);
   const entrada = `<p class="mn-leida">La leí ${esc(leidaTxt(antes.moneda, antes.iva))}. ¿La leí mal?</p>`;
   if (n?.estado === 'listo') return n.cerrado ? '' : `<div class="fm-resp fm-ok" id="mnOk" tabindex="-1">${esc(normalizadaTxt(n.cot, n.netoAntes))}</div>${entrada}`;
   if (!abierta(n)) return entrada;

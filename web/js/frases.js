@@ -10,12 +10,57 @@ export const esc = v => String(v ?? '').replace(/[&<>"']/g, c =>
 export const num = (v, decimales = 3) => Number(v).toLocaleString('es-CL', { maximumFractionDigits: decimales });
 export const clp = v => '$' + num(Math.round(v));
 
-/* Cómo la cuadrilla nombra a un oferente: el nombre corto que da la API. */
-export const corto = h => h?.oferente_corto || h?.oferente || '';
+/* Un texto escrito todo en mayúsculas (como llegan los datos públicos de Mercado Público). */
+const gritado = s => !!s && s === s.toUpperCase() && /[A-ZÁÉÍÓÚÑ]{3}/.test(s);
+
+/* La razón social en mayúsculas, como la diría una persona: «COMERCIALIZADORA NUEVO DÍA SPA» → «Comercializadora Nuevo
+   Día». Sin el tipo de sociedad y con mayúscula inicial; las letras, tal cual (no agrega tildes). Un nombre que ya viene
+   escrito con mayúsculas y minúsculas no se toca. */
+const SOCIEDAD = /[\s,]+(LIMITADA|LTDA\.?|SPA|S\.\s?P\.\s?A\.?|S\.\s?A\.?|EIRL|E\.I\.R\.L\.?)$/;
+const MENORES = new Set(['de', 'del', 'la', 'las', 'los', 'el', 'y', 'e', 'en']);
+export function nombreCorto(nombre) {
+  const s = String(nombre ?? '').trim();
+  if (!gritado(s)) return s;
+  let x = s;
+  while (SOCIEDAD.test(x) && x.replace(SOCIEDAD, '').trim()) x = x.replace(SOCIEDAD, '').trim();
+  return x.toLowerCase().split(/\s+/).map((w, i) => i && MENORES.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+}
+
+/* Cómo la cuadrilla nombra a un oferente: el nombre corto que da la API; si la API no lo acorta (trae la razón social
+   entera, en mayúsculas), la razón social como la diría una persona. */
+export const corto = h => {
+  const c = h?.oferente_corto, o = h?.oferente;
+  return c && c !== o ? c : nombreCorto(o || c || '');
+};
+
+/* Una partida escrita toda en mayúsculas, en minúsculas para leerla dentro de una frase. Quedan en mayúsculas las siglas
+   pegadas a un número («KN 95», «CA 24») y las palabras con guion («PMU-E»): «ARRIENDO ESMERIL ANGULAR DE 7"» →
+   «arriendo esmeril angular de 7"». */
+const CONECTORES = new Set(['de', 'del', 'la', 'las', 'los', 'el', 'y', 'o', 'en', 'con', 'para', 'por', 'a', 'al', 'x']);
+const MEDIDAS = new Set(['mm', 'cm', 'kg', 'mt', 'lt', 'gr', 'ml', 'un', 'kw']);
+export function suave(s) {
+  s = String(s ?? '').replace(/\s+/g, ' ').trim();
+  if (!gritado(s)) return s;
+  const ws = s.split(/(\s+)/);
+  return ws.map((w, i) => {
+    if (!w.trim()) return w;
+    const sig = ws.slice(i + 1).find(x => x.trim()) || '';
+    const letras = w.replace(/[^\p{L}]/gu, '');
+    const sigla = letras.length === 2 && !CONECTORES.has(letras.toLowerCase()) && !MEDIDAS.has(letras.toLowerCase()) && /^\d/.test(sig);
+    return sigla || /\p{L}-\p{L}/u.test(w) ? w : w.toLowerCase();
+  }).join('');
+}
+/* Un nombre de partida muy largo se corta en su primera pausa («ARRIENDO DE GENERADOR …: VOLTAJE …» → hasta los dos
+   puntos), si lo que queda todavía la nombra. */
+function breve(s) {
+  if (!s || s.length <= 48) return s;
+  const m = s.match(/^(.{14,}?)\s*[:;,]\s/);
+  return m ? m[1] : s;
+}
 
 /* Nombre de la partida dentro de una frase: «Cañería PVC 110 mm» → «cañería PVC 110 mm» (respeta siglas). */
 const minus = s => (s && !/^.[A-ZÁÉÍÓÚÑ]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s || '');
-const nombreDe = h => minus(h.partida_nombre) || (h.codigo ? `la partida ${h.codigo}` : 'esa partida');
+const nombreDe = h => minus(breve(suave(h.partida_nombre))) || (h.codigo ? `la partida ${h.codigo}` : 'esa partida');
 
 /* Artículo por la terminación de la primera palabra: regla del castellano, no una lista de partidas. */
 function articulo(nombre) {
@@ -43,6 +88,9 @@ const unidades = (u, n) => (UNIDADES[u] ? UNIDADES[u][n === 1 ? 0 : 1] : u);
 const unaUnidad = u => (UNIDADES[u] ? UNIDADES[u][0] : u);
 export const porUnidad = u => (UNIDADES[u] ? UNIDADES[u][2] : `por ${u}`);
 const unos = u => (UNIDADES[u]?.[2].startsWith('la ') ? 'unas' : 'unos');   // «unas 2 unidades», «unos 120 metros»
+/* «38 unidades» / «$3.800 la unidad», o la cifra sola si el hallazgo no trae unidad. */
+const cifra = (n, u, f = num) => (u ? `${f(n)} ${unidades(u, n)}` : f(n));
+const conPor = (txt, u) => (u ? `${txt} ${porUnidad(u)}` : txt);
 
 const PALABRAS = ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'];
 export const palabra = n => PALABRAS[n] ?? String(n);
@@ -58,12 +106,21 @@ const sube = h => h.tipo === 'cantidad_alta' || (h.tipo !== 'cantidad_baja' && (
 /* «en 2 de sus 3 contratos contigo» / «en sus 2 contratos contigo» / «en su único contrato contigo» */
 const deSus = (k, n) => n === 1 ? 'en su único contrato contigo' : k === n ? `en sus ${n} contratos contigo` : `en ${k} de sus ${n} contratos contigo`;
 
-/* Precio ofertado contra la mediana de lo pagado: «a más del doble de», «un 12 % más barato que». */
+/* Precio ofertado contra una mediana: «a más del doble de», «a menos de un tercio de», «un 12 % más barato que». */
 function cuanto(of, med) {
   const r = of / med, pct = Math.round(Math.abs(r - 1) * 100);
   return r >= 3 ? 'a más del triple de' : r >= 2 ? 'a más del doble de'
+    : r <= 1 / 3 ? 'a menos de un tercio de' : r <= 0.5 ? 'a menos de la mitad de'
     : r > 1 ? `un ${pct} % más caro que` : `un ${pct} % más barato que`;
 }
+/* Billi compara contra lo pagado en contratos anteriores o, si no hay precios pagados (una licitación nueva, como la de
+   datos públicos), contra la mediana de los otros oferentes de la misma licitación. */
+const entreOferentes = h => h.pu_historico_mediana == null && (h.pu_mediana_oferentes != null
+  || (h.fuentes || []).some(f => /otros \d+ oferentes/i.test(f.texto || '')));
+const otrosOferentes = h => +((h.fuentes || []).map(f => String(f.texto || '').match(/otros (\d+) oferentes/i)).find(Boolean)?.[1] || 0);
+const medianaDe = h => h.pu_historico_mediana ?? h.pu_mediana_oferentes ?? h.referencia;
+/* Contra qué compara, al final de la frase: «… lo que has pagado» / «… lo que cobran los demás». */
+const contraQue = h => entreOferentes(h) ? 'lo que cobran los demás' : 'lo que has pagado';
 
 /* Una línea dudosa del itemizado del estudio (licitación creada desde la web): no es de un oferente, no se le consulta a nadie. */
 export const ITEMIZADO = 'Itemizado del estudio';   // licitaciones_creadas.OFERENTE_ITEMIZADO
@@ -171,22 +228,37 @@ const TIPOS = {
   },
 
   omision(h) {
-    const dif = h.diferencia_clp ? ` A los precios de los demás son ${clp(h.diferencia_clp)}; si queda fuera, se pagan después como aumento de obra.`
-      : ' Si queda fuera, se paga después como aumento de obra.';
+    const dif = h.diferencia_clp ? ` A los precios de los demás son ${clp(h.diferencia_clp)}, que se pagan aparte si queda fuera.`
+      : ' Si queda fuera, se paga aparte.';
+    /* Cuántos sí la cotizan y si todos piden lo mismo (entonces la cifra va sin «unos»). */
+    const otros = (h.comparacion || []).filter(f => !f.omitio && f.oferente !== h.oferente);
+    const iguales = otros.length > 0 && otros.every(f => f.cantidad === otros[0].cantidad);
+    const quienes = otros.length ? `Los otros ${palabra(otros.length)}` : 'Los demás';
+    const cuantos = iguales ? cifra(otros[0].cantidad, h.unidad)
+      : h.unidad ? `${unos(h.unidad)} ${cifra(h.referencia, h.unidad, aprox)}` : `unos ${aprox(h.referencia)}`;
     return {
       titular: `${corto(h)} no cotizó ${conArticulo(h)}`,
-      detalle: `Los demás cotizan ${unos(h.unidad)} ${aprox(h.referencia)} ${unidades(h.unidad, h.referencia)}.${dif}`
+      detalle: `${quienes} sí ${PRONOMBRE[articulo(h.partida_nombre)] || 'la'} ${otros.length === 1 ? 'cotiza' : 'cotizan'}: ${cuantos}.${dif}`
     };
   },
 
   precio_fuera_de_rango(h) {
-    const of = h.pu_ofertado ?? h.valor, med = h.pu_historico_mediana ?? h.referencia;
+    const of = h.pu_ofertado ?? h.valor, med = medianaDe(h);
+    const titular = `${corto(h)} cobra ${conArticulo(h)} ${cuanto(of, med)} ${contraQue(h)}`;
+    if (entreOferentes(h)) {
+      const k = otrosOferentes(h);
+      return {
+        titular,
+        detalle: `En esta licitación, la mediana de ${k ? `los otros ${palabra(k)} oferentes` : 'los demás oferentes'} es ${conPor(clp(med), h.unidad)}; ${corto(h)} ofertó ${conPor(clp(of), h.unidad)}. No hay precios pagados con que comparar, así que lo comparo con las demás ofertas. Si es otra unidad o un error al digitar, confírmalo con ${corto(h)}.`
+      };
+    }
     const n = h.contratos_referencia?.length || 0;
     return {
-      titular: `${corto(h)} cobra ${conArticulo(h)} ${cuanto(of, med)} lo que has pagado`,
+      titular,
       detalle: n === 1
-        ? `En 1 contrato anterior pagaste ${clp(med)} ${porUnidad(h.unidad)}, en UF de hoy. Ofertó ${clp(of)}.`
-        : `En ${n} contratos anteriores la mediana fue ${clp(med)} ${porUnidad(h.unidad)}, en UF de hoy. Ofertó ${clp(of)}.`
+        ? `En 1 contrato anterior pagaste ${conPor(clp(med), h.unidad)}, en UF de hoy. Ofertó ${clp(of)}.`
+        : n ? `En ${n} contratos anteriores la mediana fue ${conPor(clp(med), h.unidad)}, en UF de hoy. Ofertó ${clp(of)}.`
+        : `La mediana de lo que has pagado es ${conPor(clp(med), h.unidad)}, en UF de hoy. Ofertó ${clp(of)}.`
     };
   },
 
@@ -345,8 +417,8 @@ export const pesosTxt = pesos => Object.entries(pesos || {}).map(([k, v]) => `${
 
 export function recomendacion(ranking) {
   const primero = ranking.oferentes.find(o => o.posicion === 1) || ranking.oferentes[0];
-  if (ranking.oferentes.length === 1) return `Por ahora solo cotizó ${primero.oferente}.`;
-  return primero ? `Con tu criterio, te recomendaría ${primero.oferente}.` : 'No tengo oferentes para recomendar.';
+  if (ranking.oferentes.length === 1) return `Por ahora solo cotizó ${corto(primero)}.`;
+  return primero ? `Con tu criterio, te recomendaría ${corto(primero)}.` : 'No tengo oferentes para recomendar.';
 }
 
 export function resumen(ranking, hallazgos) {
@@ -354,9 +426,14 @@ export function resumen(ranking, hallazgos) {
   const b = ranking.oferentes.find(o => o.posicion_por_precio === 1);
   if (!b) return '';
   const compi = integrante('compi').nombre, archi = integrante('archi').nombre;
-  let s = `La oferta más baja es ${b.oferente} (${clp(b.ofertado)})`;
+  let s = `La oferta más baja es ${corto(b)} (${clp(b.ofertado)})`;
   const ajuste = b.ajustado !== b.ofertado;
-  if (ajuste) s += `, pero ${compi} vio que cubicó ${b.ajustado > b.ofertado ? 'menos' : 'más'}. Con la cantidad completa queda en ${clp(b.ajustado)}`;
+  /* Si lo que la ajusta son partidas que no cotizó (y no cantidades), se dice eso: no «cubicó menos». */
+  const vigentes = hallazgos.filter(h => h.oferente === b.oferente && h.estado !== 'descartada');
+  const omite = vigentes.filter(h => h.tipo === 'omision').length, mide = vigentes.some(esCantidad);
+  if (ajuste && omite && !mide && b.ajustado > b.ofertado)
+    s += `, pero ${compi} vio que no cotizó ${omite === 1 ? 'una partida' : `${palabra(omite)} partidas`}. Con ${omite === 1 ? 'ella' : 'ellas'}, a los precios de los demás, queda en ${clp(b.ajustado)}`;
+  else if (ajuste) s += `, pero ${compi} vio que cubicó ${b.ajustado > b.ofertado ? 'menos' : 'más'}. Con la cantidad completa queda en ${clp(b.ajustado)}`;
   const ficha = hallazgos.find(h => h.tipo === 'ficha_proveedor' && h.oferente === b.oferente && h.estado !== 'descartada');
   const aum = ficha ? (ficha.contratos || []).filter(c => c.aumento_pct > 0).length : 0;
   if (aum) {
@@ -406,7 +483,7 @@ export function pideRespuesta(h) {
   const C = corto(h), u = h.unidad;
   const ayuda = {
     cantidad_baja: 'Si corrigió la cantidad, anótala y vuelvo a medir contra los demás.',
-    precio_fuera_de_rango: 'Si corrigió el precio unitario, anótalo y lo vuelvo a comparar con lo que has pagado.',
+    precio_fuera_de_rango: `Si corrigió el precio unitario, anótalo y lo vuelvo a comparar con ${entreOferentes(h) ? 'los demás oferentes' : 'lo que has pagado'}.`,
     global_sin_desglose: 'Si desglosó el global, anota la cantidad. El precio unitario es opcional: si no viene, reparto el monto del global.',
     omision: `Si te mandó ${conArticulo(h)}, anota la cantidad y el precio unitario: necesito los dos para sumarla.`,
     codigo_dudoso: 'Anoto lo que te dijo. La partida la decides tú.'
@@ -419,6 +496,21 @@ export function pideRespuesta(h) {
     cantidad: esCantidad(h) ? `Cantidad total de ${nombreDe(h)}, en ${unidades(u, 2)}` : `Cantidad, en ${unidades(u, 2)}`,
     precio: `Precio unitario, en pesos por ${unaUnidad(u)}`
   };
+}
+
+/* El borrador de la consulta (POST …/consulta) con la plantilla del backend, retocado donde los datos reales la dejan
+   mal: sin unidad («$5.857 por , que…», «mediana de 38 .»), un precio bajo el rango dicho «sobre el rango», «fila» en un
+   CSV y una línea sin partida candidata («¿corresponde a la partida?»). Solo cambia esos trozos exactos; lo demás va
+   tal cual. d: {asunto, cuerpo, …}; h: el hallazgo. */
+export function borradorPulido(d, h) {
+  if (!d || typeof d.cuerpo !== 'string') return d;
+  let t = d.cuerpo.replace(/ por , /g, ', ').replace(/(\d) \./g, '$1.').replace(/(\.(?:csv|pdf), )fila (\d)/gi, '$1línea $2');
+  const of = h?.pu_ofertado ?? h?.valor, med = h ? medianaDe(h) : null;
+  if (h?.tipo === 'precio_fuera_de_rango' && of != null && med != null && of < med) t = t.replace('queda sobre el rango', 'queda bajo el rango');
+  if (h?.tipo === 'codigo_dudoso' && !h.codigo)
+    t = t.replace('¿Nos confirman que corresponde a la partida? Si es otro material o diámetro, les pedimos indicarlo.',
+      '¿Nos indican a qué ítem del itemizado corresponde?');
+  return { ...d, cuerpo: t };
 }
 
 /* El estado que queda en el hallazgo. k: la consulta (GET …/consultas o la respuesta de «Ya la envié»). */
@@ -453,7 +545,7 @@ export function respuestaOferente(r, h) {
   else if (r.cerrado ?? !d) {
     const ya = {
       cantidad_baja: 'ya no cubica menos', cantidad_alta: 'ya no cubica más que los demás',
-      precio_fuera_de_rango: 'ya no se sale de lo que has pagado', omision: `ya cotiza ${conArticulo(h)}`,
+      precio_fuera_de_rango: `ya no se sale de ${contraQue(h)}`, omision: `ya cotiza ${conArticulo(h)}`,
       global_sin_desglose: `ya cotiza ${conArticulo(h)} por ${unaUnidad(h.unidad)}`
     }[h.tipo] || 'ya no aparece en la revisión';
     dice = `Con ${cifraTxt(h.unidad, cant, pu)}, ${C} ${ya}. Este hallazgo se cierra.`;
@@ -461,7 +553,7 @@ export function respuestaOferente(r, h) {
     dice = `Con ${num(d.valor)} ${unidades(d.unidad, d.valor)}, ${C} sigue ${sube(d) ? 'cobrando más' : 'midiendo menos'} que los demás: ellos ven unos ${aprox(d.referencia)}.`;
   } else if (d.tipo === 'precio_fuera_de_rango') {
     const of = d.pu_ofertado ?? d.valor;
-    dice = `Sigue fuera de rango: con ${clp(of)} ${porUnidad(d.unidad)}, ${C} cobra ${cuanto(of, d.pu_historico_mediana ?? d.referencia)} lo que has pagado.`;
+    dice = `Sigue fuera de rango: con ${conPor(clp(of), d.unidad)}, ${C} cobra ${cuanto(of, medianaDe(d))} ${contraQue(d)}.`;
   } else dice = `Con la cifra corregida el hallazgo sigue abierto: ${frasesDe(d).titular}`;
 
   let ranking = '';
@@ -490,16 +582,29 @@ const direccion = c => {
   return m ? `alguien de ${m[1]}` : s;
 };
 /* Cómo nombra Uni a quien mandó el correo: el oferente que reconoció, el nombre del remitente o su dirección. */
-const deQuien = c => c.oferente || nombreRemitente(c) || direccion(c) || 'alguien sin nombre';
+const deQuien = c => (c.oferente ? lista(String(c.oferente).split(/\s*;\s*/).filter(Boolean).map(nombreCorto)) : '')
+  || nombreRemitente(c) || direccion(c) || 'alguien sin nombre';
 const cosas = n => `${num(n)} ${n === 1 ? 'cosa' : 'cosas'}`;
 
 /* Una línea de la bandeja: {texto, nota}. lic: el nombre de su licitación (o ''). El motivo lo escribe la API para
    personas: va tal cual. */
-export function correoTxt(c, lic) {
+export function correoTxt(c, lic, { yaNoEsta = false } = {}) {
   const X = deQuien(c), para = lic ? ` para ${lic}` : '';
-  // un correo con [NB:nueva] crea la licitación con su itemizado (correo.md): se dice eso, no «llegó la cotización»
-  if (c.estado === 'procesado' && c.licitacion_creada)
-    return { texto: `Este correo de ${X} creó la licitación ${lic || c.licitacion_id || 'nueva'}.`, nota: c.asunto ? `«${c.asunto}»` : '' };
+  // un correo con [NB:nueva] crea la licitación con su itemizado (correo.md): se dice eso, no «llegó la cotización». Puede
+  // traer además las cotizaciones (adjuntos «Cotización de X»): entonces c.oferente las junta con «; » y se cuentan aparte.
+  if (c.estado === 'procesado' && c.licitacion_creada) {
+    const cots = (c.adjuntos || []).filter(a => a.estado === 'cargado' && /^Cotización de /.test(a.resultado || ''));
+    const ofs = [...new Set(cots.map(a => a.resultado.replace(/^Cotización de /, '').trim()))].map(nombreCorto);
+    if (yaNoEsta) return { texto: 'Este correo creó una licitación que ya no está en tus obras.', nota: c.asunto ? `«${c.asunto}»` : '' };
+    const nombre = lic ? `«${lic}»` : 'nueva';
+    const remite = nombreRemitente(c) || direccion(c);
+    return {
+      texto: cots.length
+        ? `Este correo creó la licitación ${nombre} con su itemizado y ${cots.length === 1 ? 'una cotización' : `${palabra(cots.length)} cotizaciones`}.`
+        : `Este correo creó la licitación ${nombre} con su itemizado.`,
+      nota: [ofs.length ? `Cotizan ${lista(ofs)}` : '', remite ? `Lo mandó ${remite}` : '', c.asunto ? `«${c.asunto}»` : ''].filter(Boolean).join(' · ')
+    };
+  }
   if (c.estado === 'procesado') {
     const cs = (c.adjuntos || []).filter(a => a.estado === 'cargado');
     const p = cs.reduce((s, a) => s + (a.partidas_leidas || 0), 0), n = cs.reduce((s, a) => s + (a.hallazgos_nuevos || 0), 0);

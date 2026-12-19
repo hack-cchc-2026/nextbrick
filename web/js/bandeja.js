@@ -70,11 +70,16 @@ const asignadoHTML = v => `<div class="fi-listo${v.error ? ' bj-mal' : ''}" id="
   ? ` <a href="${esc(v.enlace.href)}">${esc(v.enlace.texto)} →</a>` : ''}</div>`;
 
 function lineaHTML(c, b, ctx) {
-  const lic = ctx.licitaciones.find(l => l.id === c.licitacion_id), f = correoTxt(c, lic ? (lic.obra || lic.nombre) : c.licitacion_id || '');
+  // si la licitación ya no está (p. ej. se reinició la demo), un correo que la creó no la nombra por su id
+  const lic = ctx.licitaciones.find(l => l.id === c.licitacion_id),
+    f = correoTxt(c, lic ? (lic.obra || lic.nombre) : c.licitacion_creada ? '' : c.licitacion_id || '', { yaNoEsta: !lic && !!c.licitacion_id });
   const pide = esperando(c), abierta = b.asignar?.id === c.id;
   const accion = abierta ? asignarHTML(b.asignar, ctx.licitaciones)
     : pide && !ctx.mock ? `<div class="fm-acc"><button type="button" class="fm-no" data-b="asignar" data-id="${esc(c.id)}"${b.asignar?.estado === 'enviando' ? ' disabled' : ''}>Asignar</button></div>` : '';
-  return `<li class="bj-c${pide ? ' pide' : ''}"><p class="bj-t">${esc(f.texto)}</p>${f.nota ? `<p class="bj-n">${esc(f.nota)}</p>` : ''}<p class="bj-n">${esc(cuando(c.recibido_en))}</p>${accion}${b.asignado?.id === c.id ? asignadoHTML(b.asignado) : ''}</li>`;
+  /* Un correo que ya quedó en una obra (la creó o le sumó cotizaciones) lleva a su ficha. */
+  const ir = !pide && !abierta && lic && c.estado === 'procesado' && ctx.urlFicha
+    ? ` · <a href="${esc(ctx.urlFicha(lic.id))}">Ver la obra →</a>` : '';
+  return `<li class="bj-c${pide ? ' pide' : ''}"><p class="bj-t">${esc(f.texto)}</p>${f.nota ? `<p class="bj-n">${esc(f.nota)}</p>` : ''}<p class="bj-n">${esc(cuando(c.recibido_en))}${ir}</p>${accion}${b.asignado?.id === c.id ? asignadoHTML(b.asignado) : ''}</li>`;
 }
 
 /* b: {correos: GET /ingesta/bandeja | null, error, asignar, asignado}; ctx: {licitaciones, mock}. */
