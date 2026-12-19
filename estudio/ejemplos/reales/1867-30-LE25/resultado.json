@@ -1,0 +1,1156 @@
+{
+  "id_licitacion": "1867-30-LE25",
+  "fecha_prueba": "2026-12-19T12:37:47",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.02,
+    "agregadas": 10,
+    "actualizadas": 0,
+    "dudosas": 2
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.03,
+    "id_local": "mant-y-rep-de-cantones-de-reclutamiento-y-vvff-r-dd1702",
+    "partidas": 10,
+    "partidas_dudosas": 2,
+    "lineas_itemizado": 12
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-empresa-individual-1.xlsx",
+      "oferente": "Empresa individual 1",
+      "http": 200,
+      "segundos": 0.06,
+      "lineas_en_archivo": 1,
+      "total_en_archivo": 1785000.0,
+      "partidas_leidas": 1,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 9
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L121-001",
+          "oferente": "Empresa individual 1",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L121-002",
+          "oferente": "Empresa individual 1",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L121-003",
+          "oferente": "Empresa individual 1",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L121-004",
+          "oferente": "Empresa individual 1",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L121-006",
+          "oferente": "Empresa individual 1",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L121-007",
+          "oferente": "Empresa individual 1",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L121-008",
+          "oferente": "Empresa individual 1",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L121-011",
+          "oferente": "Empresa individual 1",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L121-012",
+          "oferente": "Empresa individual 1",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-2-oferente-persona-natural-1.csv",
+      "oferente": "Oferente persona natural 1",
+      "http": 200,
+      "segundos": 0.08,
+      "lineas_en_archivo": 12,
+      "total_en_archivo": 6174310.0,
+      "partidas_leidas": 12,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 2
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 1",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Línea 5: Mant y Rep. Cantón de Reclutamiento de Pudahuel, ubicado en Av. Tte. Cruz 758, Pudahuel, RM. Mant y Rep., de la vivienda fiscal de Pudahuel, ubicada en Av. Teniente Cruz N° 758 - B, Pudahuel, RM.",
+          "fila": 7
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 1",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Línea 9: Mant y Rep. Cantón de Reclutamiento de Talagante, ubicado en Av. Bdo. OHiggins N°1176, 2° piso, Ed. Gob. Prov., Talagante.",
+          "fila": 11
+        }
+      ]
+    },
+    {
+      "archivo": "cot-3-oferente-persona-natural-2.xlsx",
+      "oferente": "Oferente persona natural 2",
+      "http": 200,
+      "segundos": 0.08,
+      "lineas_en_archivo": 1,
+      "total_en_archivo": 1300000.0,
+      "partidas_leidas": 1,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 9
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L121-002",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L121-003",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L121-004",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L121-006",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L121-007",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L121-008",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L121-010",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L121-011",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L121-012",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-4-oferente-persona-natural-3.csv",
+      "oferente": "Oferente persona natural 3",
+      "http": 200,
+      "segundos": 0.07,
+      "lineas_en_archivo": 1,
+      "total_en_archivo": 3397500.0,
+      "partidas_leidas": 1,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 9
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L121-001",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L121-002",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L121-003",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L121-004",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L121-006",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L121-007",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L121-008",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L121-010",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L121-011",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-5-ready-spa.xlsx",
+      "oferente": "READY SPA",
+      "http": 200,
+      "segundos": 0.12,
+      "lineas_en_archivo": 5,
+      "total_en_archivo": 7112377.0,
+      "partidas_leidas": 5,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 2,
+        "omision": 7
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "READY SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Línea 5: Mant y Rep. Cantón de Reclutamiento de Pudahuel, ubicado en Av. Tte. Cruz 758, Pudahuel, RM. Mant y Rep., de la vivienda fiscal de Pudahuel, ubicada en Av. Teniente Cruz N° 758 - B, Pudahuel, RM.",
+          "fila": 8
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "READY SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Línea 9: Mant y Rep. Cantón de Reclutamiento de Talagante, ubicado en Av. Bdo. OHiggins N°1176, 2° piso, Ed. Gob. Prov., Talagante.",
+          "fila": 12
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L121-001",
+          "oferente": "READY SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L121-002",
+          "oferente": "READY SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L121-003",
+          "oferente": "READY SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L121-004",
+          "oferente": "READY SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L121-010",
+          "oferente": "READY SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L121-011",
+          "oferente": "READY SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L121-012",
+          "oferente": "READY SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-6-the-rock-spa.csv",
+      "oferente": "THE ROCK SPA",
+      "http": 200,
+      "segundos": 0.11,
+      "lineas_en_archivo": 5,
+      "total_en_archivo": 7812000.0,
+      "partidas_leidas": 5,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 2,
+        "omision": 7
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "THE ROCK SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Línea 5: Mant y Rep. Cantón de Reclutamiento de Pudahuel, ubicado en Av. Tte. Cruz 758, Pudahuel, RM. Mant y Rep., de la vivienda fiscal de Pudahuel, ubicada en Av. Teniente Cruz N° 758 - B, Pudahuel, RM.",
+          "fila": 3
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "THE ROCK SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Línea 9: Mant y Rep. Cantón de Reclutamiento de Talagante, ubicado en Av. Bdo. OHiggins N°1176, 2° piso, Ed. Gob. Prov., Talagante.",
+          "fila": 7
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L121-001",
+          "oferente": "THE ROCK SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L121-002",
+          "oferente": "THE ROCK SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L121-003",
+          "oferente": "THE ROCK SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L121-004",
+          "oferente": "THE ROCK SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L121-010",
+          "oferente": "THE ROCK SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L121-011",
+          "oferente": "THE ROCK SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L121-012",
+          "oferente": "THE ROCK SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    }
+  ],
+  "hallazgos": {
+    "total": 49,
+    "por_tipo": {
+      "codigo_dudoso": 8,
+      "omision": 41
+    },
+    "por_oferente": {
+      "Oferente persona natural 1": {
+        "codigo_dudoso": 2
+      },
+      "READY SPA": {
+        "codigo_dudoso": 2,
+        "omision": 7
+      },
+      "THE ROCK SPA": {
+        "codigo_dudoso": 2,
+        "omision": 7
+      },
+      "Empresa individual 1": {
+        "omision": 9
+      },
+      "Oferente persona natural 2": {
+        "omision": 9
+      },
+      "Oferente persona natural 3": {
+        "omision": 9
+      },
+      "Itemizado del estudio": {
+        "codigo_dudoso": 2
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 1",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Línea 5: Mant y Rep. Cantón de Reclutamiento de Pudahuel, ubicado en Av. Tte. Cruz 758, Pudahuel, RM. Mant y Rep., de la vivienda fiscal de Pudahuel, ubicada en Av. Teniente Cruz N° 758 - B, Pudahuel, RM.",
+        "fila": 7
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 1",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Línea 9: Mant y Rep. Cantón de Reclutamiento de Talagante, ubicado en Av. Bdo. OHiggins N°1176, 2° piso, Ed. Gob. Prov., Talagante.",
+        "fila": 11
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "READY SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Línea 5: Mant y Rep. Cantón de Reclutamiento de Pudahuel, ubicado en Av. Tte. Cruz 758, Pudahuel, RM. Mant y Rep., de la vivienda fiscal de Pudahuel, ubicada en Av. Teniente Cruz N° 758 - B, Pudahuel, RM.",
+        "fila": 8
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "READY SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Línea 9: Mant y Rep. Cantón de Reclutamiento de Talagante, ubicado en Av. Bdo. OHiggins N°1176, 2° piso, Ed. Gob. Prov., Talagante.",
+        "fila": 12
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "THE ROCK SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Línea 5: Mant y Rep. Cantón de Reclutamiento de Pudahuel, ubicado en Av. Tte. Cruz 758, Pudahuel, RM. Mant y Rep., de la vivienda fiscal de Pudahuel, ubicada en Av. Teniente Cruz N° 758 - B, Pudahuel, RM.",
+        "fila": 3
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "THE ROCK SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Línea 9: Mant y Rep. Cantón de Reclutamiento de Talagante, ubicado en Av. Bdo. OHiggins N°1176, 2° piso, Ed. Gob. Prov., Talagante.",
+        "fila": 7
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L121-001",
+        "oferente": "Empresa individual 1",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L121-002",
+        "oferente": "Empresa individual 1",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L121-003",
+        "oferente": "Empresa individual 1",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L121-004",
+        "oferente": "Empresa individual 1",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L121-006",
+        "oferente": "Empresa individual 1",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L121-007",
+        "oferente": "Empresa individual 1",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L121-008",
+        "oferente": "Empresa individual 1",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L121-011",
+        "oferente": "Empresa individual 1",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L121-012",
+        "oferente": "Empresa individual 1",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L121-002",
+        "oferente": "Oferente persona natural 2",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L121-003",
+        "oferente": "Oferente persona natural 2",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L121-004",
+        "oferente": "Oferente persona natural 2",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L121-006",
+        "oferente": "Oferente persona natural 2",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L121-007",
+        "oferente": "Oferente persona natural 2",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L121-008",
+        "oferente": "Oferente persona natural 2",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L121-010",
+        "oferente": "Oferente persona natural 2",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L121-011",
+        "oferente": "Oferente persona natural 2",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L121-012",
+        "oferente": "Oferente persona natural 2",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L121-001",
+        "oferente": "Oferente persona natural 3",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L121-002",
+        "oferente": "Oferente persona natural 3",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L121-003",
+        "oferente": "Oferente persona natural 3",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L121-004",
+        "oferente": "Oferente persona natural 3",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L121-006",
+        "oferente": "Oferente persona natural 3",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L121-007",
+        "oferente": "Oferente persona natural 3",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L121-008",
+        "oferente": "Oferente persona natural 3",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L121-010",
+        "oferente": "Oferente persona natural 3",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L121-011",
+        "oferente": "Oferente persona natural 3",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L121-001",
+        "oferente": "READY SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L121-002",
+        "oferente": "READY SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L121-003",
+        "oferente": "READY SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L121-004",
+        "oferente": "READY SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L121-010",
+        "oferente": "READY SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L121-011",
+        "oferente": "READY SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L121-012",
+        "oferente": "READY SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L121-001",
+        "oferente": "THE ROCK SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L121-002",
+        "oferente": "THE ROCK SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L121-003",
+        "oferente": "THE ROCK SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L121-004",
+        "oferente": "THE ROCK SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L121-010",
+        "oferente": "THE ROCK SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L121-011",
+        "oferente": "THE ROCK SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L121-012",
+        "oferente": "THE ROCK SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Línea 5: Mant y Rep. Cantón de Reclutamiento de Pudahuel, ubicado en Av. Tte. Cruz 758, Pudahuel, RM. Mant y Rep., de la vivienda fiscal de Pudahuel, ubicada en Av. Teniente Cruz N° 758 - B, Pudahuel, RM.",
+        "fila": 7
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Línea 9: Mant y Rep. Cantón de Reclutamiento de Talagante, ubicado en Av. Bdo. OHiggins N°1176, 2° piso, Ed. Gob. Prov., Talagante.",
+        "fila": 11
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "Oferente persona natural 1",
+        "oferente_corto": "Oferente persona natural 1",
+        "ofertado": 6174310,
+        "ajustado": 6174310,
+        "puntaje": 100,
+        "posicion_por_precio": 4,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "Oferente persona natural 2",
+        "oferente_corto": "Oferente persona natural 2",
+        "ofertado": 1300000,
+        "ajustado": 9925656,
+        "puntaje": 0,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "ofertado": 1785000,
+        "ajustado": 10168156,
+        "puntaje": 0,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "READY SPA",
+        "oferente_corto": "READY SPA",
+        "ofertado": 7112377,
+        "ajustado": 10353631,
+        "puntaje": 0,
+        "posicion_por_precio": 5,
+        "posicion_ajustado": 4,
+        "posicion": 4,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "Oferente persona natural 3",
+        "oferente_corto": "Oferente persona natural 3",
+        "ofertado": 3397500,
+        "ajustado": 10974406,
+        "puntaje": 0,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 5,
+        "posicion": 5,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "THE ROCK SPA",
+        "oferente_corto": "THE ROCK SPA",
+        "ofertado": 7812000,
+        "ajustado": 11053254,
+        "puntaje": 0,
+        "posicion_por_precio": 6,
+        "posicion_ajustado": 6,
+        "posicion": 6,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Oferente persona natural 1",
+        "oferente_corto": "Oferente persona natural 1",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Oferente persona natural 2",
+        "oferente_corto": "Oferente persona natural 2",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Oferente persona natural 3",
+        "oferente_corto": "Oferente persona natural 3",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "READY SPA",
+        "oferente_corto": "READY SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "THE ROCK SPA",
+        "oferente_corto": "THE ROCK SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

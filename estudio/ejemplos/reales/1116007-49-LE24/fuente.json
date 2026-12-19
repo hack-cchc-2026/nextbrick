@@ -1,0 +1,113 @@
+{
+  "id_licitacion": "1116007-49-LE24",
+  "nombre": "Servicio mantenimiento y reparación casas fiscales",
+  "organismo": "DIRECCION GENERAL DE AERONAUTICA CIVIL",
+  "unidad_compra": "RED SECUNDARIA Y PEQUEÑOS AD Z AUSTRAL",
+  "comuna": "Punta Arenas",
+  "region": "Región de Magallanes y de la Antártica",
+  "region_codigo": "12",
+  "tipo": "LE",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2024-10-09",
+  "fecha_cierre": "2024-10-21",
+  "fecha_adjudicacion": "2024-10-30",
+  "monto_estimado_total": 49000000.0,
+  "monto_estimado_visible": true,
+  "numero_oferentes_declarado": "5",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=1116007-49-LE24",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2024-10.zip",
+  "archivo_mensual": "lic_2024-10.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "terminaciones",
+  "numero_en_kit": 107,
+  "lineas": 9,
+  "ofertas": [
+    {
+      "archivo": "cot-1-empresa-individual-1.xlsx",
+      "oferente": "Empresa individual 1",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural": true,
+      "fecha_envio": "2024-10-20",
+      "nombre_oferta": "[texto libre omitido: oferente persona natural]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 9,
+      "lineas_licitacion": 9,
+      "total_ofertado": 47500000.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-2-oferente-persona-natural-1.csv",
+      "oferente": "Oferente persona natural 1",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural": true,
+      "fecha_envio": "2024-10-20",
+      "nombre_oferta": "[texto libre omitido: oferente persona natural]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 9,
+      "lineas_licitacion": 9,
+      "total_ofertado": 46810000.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-3-servicios-de-construccion-y-.xlsx",
+      "oferente": "SERVICIOS DE CONSTRUCCIÓN Y MANTENIMIENTO BAEZ E HIJOS LIMITADA",
+      "rut": "76.386.104-k",
+      "persona_natural": false,
+      "fecha_envio": "2024-10-21",
+      "nombre_oferta": "Servicio mantenimiento y reparación casas fiscales",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 9,
+      "lineas_licitacion": 9,
+      "total_ofertado": 33100000.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-4-tiempo-de-soluciones-spa.csv",
+      "oferente": "TIEMPO DE SOLUCIONES SPA",
+      "rut": "76.932.933-1",
+      "persona_natural": false,
+      "fecha_envio": "2024-10-21",
+      "nombre_oferta": "Servicio mantenimiento y reparación casas fiscales",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 9,
+      "lineas_licitacion": 9,
+      "total_ofertado": 38019600.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-5-venegas-construcciones-spa.xlsx",
+      "oferente": "VENEGAS CONSTRUCCIONES SPA",
+      "rut": "77.889.939-6",
+      "persona_natural": false,
+      "fecha_envio": "2024-10-20",
+      "nombre_oferta": "REPARACION VIVIENDAS FISCALES",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 9,
+      "lineas_licitacion": 9,
+      "total_ofertado": 46000000.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9"
+      ]
+    }
+  ],
+  "adjudicados": [
+    "VENEGAS CONSTRUCCIONES SPA"
+  ],
+  "personas_naturales_anonimizadas": 2,
+  "adjudicado_por_oferente": {
+    "VENEGAS CONSTRUCCIONES SPA": 46000000.0
+  },
+  "archivos": {
+    "fuente": "https://transparenciachc.blob.core.windows.net/lic-da/2024-10.zip",
+    "ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=1116007-49-LE24"
+  }
+}

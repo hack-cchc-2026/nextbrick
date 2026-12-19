@@ -1,0 +1,407 @@
+{
+  "id_licitacion": "1013609-3-LE25",
+  "fecha_prueba": "2026-12-19T12:34:15",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.01,
+    "agregadas": 0,
+    "actualizadas": 0,
+    "dudosas": 6
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.13,
+    "id_local": "servicio-instalacion-y-cambio-de-ventanas-cas-of-d6cb85",
+    "partidas": 0,
+    "partidas_dudosas": 6,
+    "lineas_itemizado": 6
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-jsl-ingenieria-spa.xlsx",
+      "oferente": "JSL INGENIERIA SPA",
+      "http": 200,
+      "segundos": 0.2,
+      "lineas_en_archivo": 6,
+      "total_en_archivo": 27720916.0,
+      "partidas_leidas": 6,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 6
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "JSL INGENIERIA SPA",
+          "valor": 23,
+          "unidad": "UN",
+          "texto_original": "PROVISIÓN E INSTALACION DE VENTANA DE DOS HOJAS CORREDERAS EN PVC COLOR NOGAL 40 CON REFUERZO GALVANIZADO Y VIDRIO TERMOPANEL CRISTAL DE 4+5 MM TRANSPARENTE Y SELLO DE SILICONA EN TODOS SUS BORDES MEDIDAS APROXIMADAS AN…",
+          "fila": 8
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "JSL INGENIERIA SPA",
+          "valor": 12,
+          "unidad": "UN",
+          "texto_original": "PROVISIÓN E INSTALACION DE VENTANA DE DOS HOJAS CORREDERAS EN PVC COLOR NOGAL 40 CON REFUERZO GALVANIZADO Y VIDRIO TERMOPANEL CRISTAL DE 4+5 MM TRANSPARENTE Y SELLO DE SILICONA EN TODOS SUS BORDES MEDIDAS APROXIMADAS AN…",
+          "fila": 9
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "JSL INGENIERIA SPA",
+          "valor": 2,
+          "unidad": "UN",
+          "texto_original": "PROVISIÓN E INSTALACION DE VENTANA DE ABATIBLE EN PVC COLOR NOGAL 40 CON REFUERZO GALVANIZADO Y VIDRIO TERMOPANEL CRISTAL DE 4+5 MM TRANSPARENTE Y SELLO DE SILICONA EN TODOS SUS BORDES MEDIDAS APROXIMADAS ANCHO 0,64 M X…",
+          "fila": 10
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "JSL INGENIERIA SPA",
+          "valor": 12,
+          "unidad": "UN",
+          "texto_original": "PROVISIÓN E INSTALACION DE VENTANA DE DOS HOJAS CORREDERAS EN PVC COLOR NOGAL 40 CON REFUERZO GALVANIZADO Y VIDRIO TERMOPANEL CRISTAL DE 4+5 MM TRANSPARENTE Y SELLO DE SILICONA EN TODOS SUS BORDES MEDIDAS APROXIMADAS AN…",
+          "fila": 11
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "JSL INGENIERIA SPA",
+          "valor": 5,
+          "unidad": "UN",
+          "texto_original": "PROVISIÓN E INSTALACION DE VENTANA DE DOS HOJAS CORREDERAS EN PVC COLOR NOGAL 40 CON REFUERZO GALVANIZADO Y VIDRIO TERMOPANEL CRISTAL DE 4+5 MM TRANSPARENTE Y SELLO DE SILICONA EN TODOS SUS BORDES MEDIDAS APROXIMADAS AN…",
+          "fila": 12
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "JSL INGENIERIA SPA",
+          "valor": 54,
+          "unidad": "UN",
+          "texto_original": "REPARACION, CONSTRUCCION, RETIRO DE VENTANAS ANTIGUAS, CUADRATURA Y SELLADO MAS PINTURA Y POSTERIOR RETIRO Y ELIMINACION DE ESCOMBROS Y BASURA.",
+          "fila": 13
+        }
+      ]
+    },
+    {
+      "archivo": "cot-2-servicios-ventas-y-tecnologi.csv",
+      "oferente": "SERVICIOS, VENTAS Y TECNOLOGÍA CMP LIMITADA",
+      "http": 200,
+      "segundos": 0.18,
+      "lineas_en_archivo": 6,
+      "total_en_archivo": 30315875.0,
+      "partidas_leidas": 6,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 6
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SERVICIOS, VENTAS Y TECNOLOGÍA CMP LIMITADA",
+          "valor": 23,
+          "unidad": "UN",
+          "texto_original": "PROVISIÓN E INSTALACION DE VENTANA DE DOS HOJAS CORREDERAS EN PVC COLOR NOGAL 40 CON REFUERZO GALVANIZADO Y VIDRIO TERMOPANEL CRISTAL DE 4+5 MM TRANSPARENTE Y SELLO DE SILICONA EN TODOS SUS BORDES MEDIDAS APROXIMADAS AN…",
+          "fila": 3
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SERVICIOS, VENTAS Y TECNOLOGÍA CMP LIMITADA",
+          "valor": 12,
+          "unidad": "UN",
+          "texto_original": "PROVISIÓN E INSTALACION DE VENTANA DE DOS HOJAS CORREDERAS EN PVC COLOR NOGAL 40 CON REFUERZO GALVANIZADO Y VIDRIO TERMOPANEL CRISTAL DE 4+5 MM TRANSPARENTE Y SELLO DE SILICONA EN TODOS SUS BORDES MEDIDAS APROXIMADAS AN…",
+          "fila": 4
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SERVICIOS, VENTAS Y TECNOLOGÍA CMP LIMITADA",
+          "valor": 2,
+          "unidad": "UN",
+          "texto_original": "PROVISIÓN E INSTALACION DE VENTANA DE ABATIBLE EN PVC COLOR NOGAL 40 CON REFUERZO GALVANIZADO Y VIDRIO TERMOPANEL CRISTAL DE 4+5 MM TRANSPARENTE Y SELLO DE SILICONA EN TODOS SUS BORDES MEDIDAS APROXIMADAS ANCHO 0,64 M X…",
+          "fila": 5
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SERVICIOS, VENTAS Y TECNOLOGÍA CMP LIMITADA",
+          "valor": 12,
+          "unidad": "UN",
+          "texto_original": "PROVISIÓN E INSTALACION DE VENTANA DE DOS HOJAS CORREDERAS EN PVC COLOR NOGAL 40 CON REFUERZO GALVANIZADO Y VIDRIO TERMOPANEL CRISTAL DE 4+5 MM TRANSPARENTE Y SELLO DE SILICONA EN TODOS SUS BORDES MEDIDAS APROXIMADAS AN…",
+          "fila": 6
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SERVICIOS, VENTAS Y TECNOLOGÍA CMP LIMITADA",
+          "valor": 5,
+          "unidad": "UN",
+          "texto_original": "PROVISIÓN E INSTALACION DE VENTANA DE DOS HOJAS CORREDERAS EN PVC COLOR NOGAL 40 CON REFUERZO GALVANIZADO Y VIDRIO TERMOPANEL CRISTAL DE 4+5 MM TRANSPARENTE Y SELLO DE SILICONA EN TODOS SUS BORDES MEDIDAS APROXIMADAS AN…",
+          "fila": 7
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SERVICIOS, VENTAS Y TECNOLOGÍA CMP LIMITADA",
+          "valor": 54,
+          "unidad": "UN",
+          "texto_original": "REPARACION, CONSTRUCCION, RETIRO DE VENTANAS ANTIGUAS, CUADRATURA Y SELLADO MAS PINTURA Y POSTERIOR RETIRO Y ELIMINACION DE ESCOMBROS Y BASURA.",
+          "fila": 8
+        }
+      ]
+    }
+  ],
+  "hallazgos": {
+    "total": 18,
+    "por_tipo": {
+      "codigo_dudoso": 18
+    },
+    "por_oferente": {
+      "JSL INGENIERIA SPA": {
+        "codigo_dudoso": 6
+      },
+      "SERVICIOS, VENTAS Y TECNOLOGÍA CMP LIMITADA": {
+        "codigo_dudoso": 6
+      },
+      "Itemizado del estudio": {
+        "codigo_dudoso": 6
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "JSL INGENIERIA SPA",
+        "valor": 23,
+        "unidad": "UN",
+        "texto_original": "PROVISIÓN E INSTALACION DE VENTANA DE DOS HOJAS CORREDERAS EN PVC COLOR NOGAL 40 CON REFUERZO GALVANIZADO Y VIDRIO TERMOPANEL CRISTAL DE 4+5 MM TRANSPARENTE Y SELLO DE SILICONA EN TODOS SUS BORDES MEDIDAS APROXIMADAS AN…",
+        "fila": 8
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "JSL INGENIERIA SPA",
+        "valor": 12,
+        "unidad": "UN",
+        "texto_original": "PROVISIÓN E INSTALACION DE VENTANA DE DOS HOJAS CORREDERAS EN PVC COLOR NOGAL 40 CON REFUERZO GALVANIZADO Y VIDRIO TERMOPANEL CRISTAL DE 4+5 MM TRANSPARENTE Y SELLO DE SILICONA EN TODOS SUS BORDES MEDIDAS APROXIMADAS AN…",
+        "fila": 9
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "JSL INGENIERIA SPA",
+        "valor": 2,
+        "unidad": "UN",
+        "texto_original": "PROVISIÓN E INSTALACION DE VENTANA DE ABATIBLE EN PVC COLOR NOGAL 40 CON REFUERZO GALVANIZADO Y VIDRIO TERMOPANEL CRISTAL DE 4+5 MM TRANSPARENTE Y SELLO DE SILICONA EN TODOS SUS BORDES MEDIDAS APROXIMADAS ANCHO 0,64 M X…",
+        "fila": 10
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "JSL INGENIERIA SPA",
+        "valor": 12,
+        "unidad": "UN",
+        "texto_original": "PROVISIÓN E INSTALACION DE VENTANA DE DOS HOJAS CORREDERAS EN PVC COLOR NOGAL 40 CON REFUERZO GALVANIZADO Y VIDRIO TERMOPANEL CRISTAL DE 4+5 MM TRANSPARENTE Y SELLO DE SILICONA EN TODOS SUS BORDES MEDIDAS APROXIMADAS AN…",
+        "fila": 11
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "JSL INGENIERIA SPA",
+        "valor": 5,
+        "unidad": "UN",
+        "texto_original": "PROVISIÓN E INSTALACION DE VENTANA DE DOS HOJAS CORREDERAS EN PVC COLOR NOGAL 40 CON REFUERZO GALVANIZADO Y VIDRIO TERMOPANEL CRISTAL DE 4+5 MM TRANSPARENTE Y SELLO DE SILICONA EN TODOS SUS BORDES MEDIDAS APROXIMADAS AN…",
+        "fila": 12
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "JSL INGENIERIA SPA",
+        "valor": 54,
+        "unidad": "UN",
+        "texto_original": "REPARACION, CONSTRUCCION, RETIRO DE VENTANAS ANTIGUAS, CUADRATURA Y SELLADO MAS PINTURA Y POSTERIOR RETIRO Y ELIMINACION DE ESCOMBROS Y BASURA.",
+        "fila": 13
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SERVICIOS, VENTAS Y TECNOLOGÍA CMP LIMITADA",
+        "valor": 23,
+        "unidad": "UN",
+        "texto_original": "PROVISIÓN E INSTALACION DE VENTANA DE DOS HOJAS CORREDERAS EN PVC COLOR NOGAL 40 CON REFUERZO GALVANIZADO Y VIDRIO TERMOPANEL CRISTAL DE 4+5 MM TRANSPARENTE Y SELLO DE SILICONA EN TODOS SUS BORDES MEDIDAS APROXIMADAS AN…",
+        "fila": 3
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SERVICIOS, VENTAS Y TECNOLOGÍA CMP LIMITADA",
+        "valor": 12,
+        "unidad": "UN",
+        "texto_original": "PROVISIÓN E INSTALACION DE VENTANA DE DOS HOJAS CORREDERAS EN PVC COLOR NOGAL 40 CON REFUERZO GALVANIZADO Y VIDRIO TERMOPANEL CRISTAL DE 4+5 MM TRANSPARENTE Y SELLO DE SILICONA EN TODOS SUS BORDES MEDIDAS APROXIMADAS AN…",
+        "fila": 4
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SERVICIOS, VENTAS Y TECNOLOGÍA CMP LIMITADA",
+        "valor": 2,
+        "unidad": "UN",
+        "texto_original": "PROVISIÓN E INSTALACION DE VENTANA DE ABATIBLE EN PVC COLOR NOGAL 40 CON REFUERZO GALVANIZADO Y VIDRIO TERMOPANEL CRISTAL DE 4+5 MM TRANSPARENTE Y SELLO DE SILICONA EN TODOS SUS BORDES MEDIDAS APROXIMADAS ANCHO 0,64 M X…",
+        "fila": 5
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SERVICIOS, VENTAS Y TECNOLOGÍA CMP LIMITADA",
+        "valor": 12,
+        "unidad": "UN",
+        "texto_original": "PROVISIÓN E INSTALACION DE VENTANA DE DOS HOJAS CORREDERAS EN PVC COLOR NOGAL 40 CON REFUERZO GALVANIZADO Y VIDRIO TERMOPANEL CRISTAL DE 4+5 MM TRANSPARENTE Y SELLO DE SILICONA EN TODOS SUS BORDES MEDIDAS APROXIMADAS AN…",
+        "fila": 6
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SERVICIOS, VENTAS Y TECNOLOGÍA CMP LIMITADA",
+        "valor": 5,
+        "unidad": "UN",
+        "texto_original": "PROVISIÓN E INSTALACION DE VENTANA DE DOS HOJAS CORREDERAS EN PVC COLOR NOGAL 40 CON REFUERZO GALVANIZADO Y VIDRIO TERMOPANEL CRISTAL DE 4+5 MM TRANSPARENTE Y SELLO DE SILICONA EN TODOS SUS BORDES MEDIDAS APROXIMADAS AN…",
+        "fila": 7
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SERVICIOS, VENTAS Y TECNOLOGÍA CMP LIMITADA",
+        "valor": 54,
+        "unidad": "UN",
+        "texto_original": "REPARACION, CONSTRUCCION, RETIRO DE VENTANAS ANTIGUAS, CUADRATURA Y SELLADO MAS PINTURA Y POSTERIOR RETIRO Y ELIMINACION DE ESCOMBROS Y BASURA.",
+        "fila": 8
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 23,
+        "unidad": "UN",
+        "texto_original": "PROVISIÓN E INSTALACION DE VENTANA DE DOS HOJAS CORREDERAS EN PVC COLOR NOGAL 40 CON REFUERZO GALVANIZADO Y VIDRIO TERMOPANEL CRISTAL DE 4+5 MM TRANSPARENTE Y SELLO DE SILICONA EN TODOS SUS BORDES MEDIDAS APROXIMADAS AN…",
+        "fila": 3
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 12,
+        "unidad": "UN",
+        "texto_original": "PROVISIÓN E INSTALACION DE VENTANA DE DOS HOJAS CORREDERAS EN PVC COLOR NOGAL 40 CON REFUERZO GALVANIZADO Y VIDRIO TERMOPANEL CRISTAL DE 4+5 MM TRANSPARENTE Y SELLO DE SILICONA EN TODOS SUS BORDES MEDIDAS APROXIMADAS AN…",
+        "fila": 4
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 2,
+        "unidad": "UN",
+        "texto_original": "PROVISIÓN E INSTALACION DE VENTANA DE ABATIBLE EN PVC COLOR NOGAL 40 CON REFUERZO GALVANIZADO Y VIDRIO TERMOPANEL CRISTAL DE 4+5 MM TRANSPARENTE Y SELLO DE SILICONA EN TODOS SUS BORDES MEDIDAS APROXIMADAS ANCHO 0,64 M X…",
+        "fila": 5
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 12,
+        "unidad": "UN",
+        "texto_original": "PROVISIÓN E INSTALACION DE VENTANA DE DOS HOJAS CORREDERAS EN PVC COLOR NOGAL 40 CON REFUERZO GALVANIZADO Y VIDRIO TERMOPANEL CRISTAL DE 4+5 MM TRANSPARENTE Y SELLO DE SILICONA EN TODOS SUS BORDES MEDIDAS APROXIMADAS AN…",
+        "fila": 6
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 5,
+        "unidad": "UN",
+        "texto_original": "PROVISIÓN E INSTALACION DE VENTANA DE DOS HOJAS CORREDERAS EN PVC COLOR NOGAL 40 CON REFUERZO GALVANIZADO Y VIDRIO TERMOPANEL CRISTAL DE 4+5 MM TRANSPARENTE Y SELLO DE SILICONA EN TODOS SUS BORDES MEDIDAS APROXIMADAS AN…",
+        "fila": 7
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 54,
+        "unidad": "UN",
+        "texto_original": "REPARACION, CONSTRUCCION, RETIRO DE VENTANAS ANTIGUAS, CUADRATURA Y SELLADO MAS PINTURA Y POSTERIOR RETIRO Y ELIMINACION DE ESCOMBROS Y BASURA.",
+        "fila": 8
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "JSL INGENIERIA SPA",
+        "oferente_corto": "JSL INGENIERIA SPA",
+        "ofertado": 27720916,
+        "ajustado": 27720916,
+        "puntaje": 100,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "SERVICIOS, VENTAS Y TECNOLOGÍA CMP LIMITADA",
+        "oferente_corto": "SERVICIOS, VENTAS Y TECNOLOGÍA CMP LIMITADA",
+        "ofertado": 30315875,
+        "ajustado": 30315875,
+        "puntaje": 72,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 71.9,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 71.9,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "JSL INGENIERIA SPA",
+        "oferente_corto": "JSL INGENIERIA SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "SERVICIOS, VENTAS Y TECNOLOGÍA CMP LIMITADA",
+        "oferente_corto": "SERVICIOS, VENTAS Y TECNOLOGÍA CMP LIMITADA",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "id_licitacion": "1392-47-LE24",
+  "nombre": "Servicio de Habilitación de Baños y Remodelaciones",
+  "organismo": "DIRECCION GENERAL DE AERONAUTICA CIVIL",
+  "unidad_compra": "UNIDAD DE COMPRA DMC",
+  "comuna": "Quinta Normal",
+  "region": "Región Metropolitana de Santiago",
+  "region_codigo": "13",
+  "tipo": "LE",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2024-10-11",
+  "fecha_cierre": "2024-10-25",
+  "fecha_adjudicacion": "2024-11-15",
+  "monto_estimado_total": 27000000.0,
+  "monto_estimado_visible": true,
+  "numero_oferentes_declarado": "2",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=1392-47-LE24",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2024-10.zip",
+  "archivo_mensual": "lic_2024-10.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "terminaciones",
+  "numero_en_kit": 101,
+  "lineas": 22,
+  "ofertas": [
+    {
+      "archivo": "cot-1-constructora-alfa-y-omega-sp.xlsx",
+      "oferente": "CONSTRUCTORA ALFA Y OMEGA SPA",
+      "rut": "77.209.755-7",
+      "persona_natural": false,
+      "fecha_envio": "2024-10-25",
+      "nombre_oferta": "Servicio de Habilitación de Baños y Remodelaciones",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 22,
+      "lineas_licitacion": 22,
+      "total_ofertado": 22113049.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22"
+      ]
+    },
+    {
+      "archivo": "cot-2-soneka-spa.csv",
+      "oferente": "SONEKA SPA",
+      "rut": "77.492.381-0",
+      "persona_natural": false,
+      "fecha_envio": "2024-10-24",
+      "nombre_oferta": "Servicio de Habilitación de Baños y Remodelaciones",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 22,
+      "lineas_licitacion": 22,
+      "total_ofertado": 19314057.0,
+      "lineas_adjudicadas": []
+    }
+  ],
+  "adjudicados": [
+    "CONSTRUCTORA ALFA Y OMEGA SPA"
+  ],
+  "personas_naturales_anonimizadas": 0,
+  "adjudicado_por_oferente": {
+    "CONSTRUCTORA ALFA Y OMEGA SPA": 22113049.0
+  },
+  "archivos": {
+    "fuente": "https://transparenciachc.blob.core.windows.net/lic-da/2024-10.zip",
+    "ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=1392-47-LE24"
+  }
+}

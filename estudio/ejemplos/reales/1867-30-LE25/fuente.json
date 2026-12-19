@@ -1,0 +1,126 @@
+{
+  "id_licitacion": "1867-30-LE25",
+  "nombre": "Mant y rep de Cantones de Reclutamiento y VVFF",
+  "organismo": "DIRECCION GENERAL DE MOVILIZACIONN NACIONAL",
+  "unidad_compra": "DIRECCION GENERAL DE MOVILIZACIONN NACIONAL",
+  "comuna": "Santiago Centro",
+  "region": "Región Metropolitana de Santiago",
+  "region_codigo": "13",
+  "tipo": "LE",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2025-06-18",
+  "fecha_cierre": "2025-07-07",
+  "fecha_adjudicacion": "2025-07-21",
+  "monto_estimado_total": 28336900.0,
+  "monto_estimado_visible": true,
+  "numero_oferentes_declarado": "6",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=1867-30-LE25",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2025-6.zip",
+  "archivo_mensual": "lic_2025-6.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "terminaciones",
+  "numero_en_kit": 121,
+  "lineas": 12,
+  "ofertas": [
+    {
+      "archivo": "cot-1-empresa-individual-1.xlsx",
+      "oferente": "Empresa individual 1",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural": true,
+      "fecha_envio": "2025-07-05",
+      "nombre_oferta": "[texto libre omitido: oferente persona natural]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 1,
+      "lineas_licitacion": 12,
+      "total_ofertado": 1785000.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-2-oferente-persona-natural-1.csv",
+      "oferente": "Oferente persona natural 1",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural": true,
+      "fecha_envio": "2025-07-07",
+      "nombre_oferta": "[texto libre omitido: oferente persona natural]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 12,
+      "lineas_licitacion": 12,
+      "total_ofertado": 6174310.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-3-oferente-persona-natural-2.xlsx",
+      "oferente": "Oferente persona natural 2",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural": true,
+      "fecha_envio": "2025-06-25",
+      "nombre_oferta": "[texto libre omitido: oferente persona natural]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 1,
+      "lineas_licitacion": 12,
+      "total_ofertado": 1300000.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-4-oferente-persona-natural-3.csv",
+      "oferente": "Oferente persona natural 3",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural": true,
+      "fecha_envio": "2025-07-02",
+      "nombre_oferta": "[texto libre omitido: oferente persona natural]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 1,
+      "lineas_licitacion": 12,
+      "total_ofertado": 3397500.0,
+      "lineas_adjudicadas": [
+        "12"
+      ]
+    },
+    {
+      "archivo": "cot-5-ready-spa.xlsx",
+      "oferente": "READY SPA",
+      "rut": "78.081.319-9",
+      "persona_natural": false,
+      "fecha_envio": "2025-07-07",
+      "nombre_oferta": "IRECCION GENERAL DE MOVILIZACIONN NACIONAL",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 5,
+      "lineas_licitacion": 12,
+      "total_ofertado": 7112377.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-6-the-rock-spa.csv",
+      "oferente": "THE ROCK SPA",
+      "rut": "76.990.134-5",
+      "persona_natural": false,
+      "fecha_envio": "2025-07-07",
+      "nombre_oferta": "THE ROCK SPA",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 5,
+      "lineas_licitacion": 12,
+      "total_ofertado": 7812000.0,
+      "lineas_adjudicadas": [
+        "5",
+        "6",
+        "7",
+        "8",
+        "9"
+      ]
+    }
+  ],
+  "adjudicados": [
+    "Oferente persona natural 3",
+    "THE ROCK SPA"
+  ],
+  "personas_naturales_anonimizadas": 4,
+  "adjudicado_por_oferente": {
+    "THE ROCK SPA": 7812000.0,
+    "Oferente persona natural 3": 3397500.0
+  },
+  "archivos": {
+    "fuente": "https://transparenciachc.blob.core.windows.net/lic-da/2025-6.zip",
+    "ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=1867-30-LE25"
+  }
+}

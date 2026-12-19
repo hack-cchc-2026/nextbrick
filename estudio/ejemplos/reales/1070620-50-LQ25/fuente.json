@@ -1,0 +1,100 @@
+{
+  "id_licitacion": "1070620-50-LQ25",
+  "nombre": "rfm Servicio de Mantenimiento de Infraestructura",
+  "organismo": "HOSPITAL DOCTOR ERNESTO TORRES GALDAMES",
+  "unidad_compra": "Hospital Dr. Ernesto Torres Galdames",
+  "comuna": "Iquique",
+  "region": "Región de Tarapacá",
+  "region_codigo": "01",
+  "tipo": "LQ",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2025-03-26",
+  "fecha_cierre": "2025-04-07",
+  "fecha_adjudicacion": "2025-05-20",
+  "monto_estimado_total": 340170000.0,
+  "monto_estimado_visible": false,
+  "numero_oferentes_declarado": "4",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=1070620-50-LQ25",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2025-3.zip",
+  "archivo_mensual": "lic_2025-3.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "terminaciones",
+  "numero_en_kit": 130,
+  "lineas": 9,
+  "ofertas": [
+    {
+      "archivo": "cot-1-constructora-aspez-spa.xlsx",
+      "oferente": "CONSTRUCTORA ASPEZ SPA",
+      "rut": "77.996.725-5",
+      "persona_natural": false,
+      "fecha_envio": "2025-04-07",
+      "nombre_oferta": "rfm Servicio de Mantenimiento de Infraestructura",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 9,
+      "lineas_licitacion": 9,
+      "total_ofertado": 4382800.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-2-k-group-ingenieria-y-solucio.csv",
+      "oferente": "K GROUP INGENIERIA Y SOLUCIONES SPA",
+      "rut": "77.676.163-K",
+      "persona_natural": false,
+      "fecha_envio": "2025-04-06",
+      "nombre_oferta": "SERV DE MANTENCION INFRAESTRUCTURA",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 9,
+      "lineas_licitacion": 9,
+      "total_ofertado": 13395466.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-3-servicios-industriales-mosco.xlsx",
+      "oferente": "SERVICIOS INDUSTRIALES MOSCOSO LIMITADA",
+      "rut": "76.608.750-7",
+      "persona_natural": false,
+      "fecha_envio": "2025-04-07",
+      "nombre_oferta": "rfm Servicio de Mantenimiento de Infraestructura",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 9,
+      "lineas_licitacion": 9,
+      "total_ofertado": 9268018.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9"
+      ]
+    },
+    {
+      "archivo": "cot-4-servicio-de-ingenieria-y-com.csv",
+      "oferente": "Servicio de ingenieria y comercialización polipipi",
+      "rut": "76.253.731-1",
+      "persona_natural": false,
+      "fecha_envio": "2025-04-07",
+      "nombre_oferta": "rfm Servicio de Mantenimiento de Infraestructura",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 9,
+      "lineas_licitacion": 9,
+      "total_ofertado": 10657860.0,
+      "lineas_adjudicadas": []
+    }
+  ],
+  "adjudicados": [
+    "SERVICIOS INDUSTRIALES MOSCOSO LIMITADA"
+  ],
+  "personas_naturales_anonimizadas": 0,
+  "adjudicado_por_oferente": {
+    "SERVICIOS INDUSTRIALES MOSCOSO LIMITADA": 9268018.0
+  },
+  "archivos": {
+    "fuente": "https://transparenciachc.blob.core.windows.net/lic-da/2025-3.zip",
+    "ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=1070620-50-LQ25"
+  }
+}

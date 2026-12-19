@@ -1,0 +1,161 @@
+{
+  "id_licitacion": "542429-5-LE25",
+  "nombre": "Servicios mantenimiento equipos de climatización",
+  "organismo": "UNIDAD ADMINISTRADORA DE LOS TRIBUNALES TRIBUTARIOS Y ADUANEROS",
+  "unidad_compra": "UNIDAD ADMINISTRADORA DE LOS TRIBUNALES TRIBUTARIOS Y ADUANEROS",
+  "comuna": "Arica",
+  "region": "Región Metropolitana de Santiago",
+  "region_codigo": "13",
+  "tipo": "LE",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2025-04-25",
+  "fecha_cierre": "2025-05-09",
+  "fecha_adjudicacion": "2025-06-04",
+  "monto_estimado_total": 31340000.0,
+  "monto_estimado_visible": true,
+  "numero_oferentes_declarado": "7",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=542429-5-LE25",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2025-4.zip",
+  "archivo_mensual": "lic_2025-4.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "climatizacion",
+  "numero_en_kit": 127,
+  "lineas": 16,
+  "ofertas": [
+    {
+      "archivo": "cot-1-enauta-spa.xlsx",
+      "oferente": "ENAUTA SPA",
+      "rut": "77.555.194-1",
+      "persona_natural": false,
+      "fecha_envio": "2025-05-09",
+      "nombre_oferta": "Mantención AA",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 7,
+      "lineas_licitacion": 16,
+      "total_ofertado": 11140000.0,
+      "lineas_adjudicadas": [
+        "5",
+        "6",
+        "10",
+        "13"
+      ]
+    },
+    {
+      "archivo": "cot-2-empresa-individual-1.csv",
+      "oferente": "Empresa individual 1",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural": true,
+      "fecha_envio": "2025-04-25",
+      "nombre_oferta": "[texto libre omitido: oferente persona natural]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 16,
+      "lineas_licitacion": 16,
+      "total_ofertado": 16.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-3-empresa-individual-2.xlsx",
+      "oferente": "Empresa individual 2",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural": true,
+      "fecha_envio": "2025-05-09",
+      "nombre_oferta": "[texto libre omitido: oferente persona natural]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 16,
+      "lineas_licitacion": 16,
+      "total_ofertado": 4069214.0,
+      "lineas_adjudicadas": [
+        "12"
+      ]
+    },
+    {
+      "archivo": "cot-4-mcn-refrigeracion-limitada.csv",
+      "oferente": "MCN REFRIGERACION LIMITADA",
+      "rut": "76.294.727-7",
+      "persona_natural": false,
+      "fecha_envio": "2025-05-08",
+      "nombre_oferta": "Mantención Preventiva de equipos de climatización",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 2,
+      "lineas_licitacion": 16,
+      "total_ofertado": 3680000.0,
+      "lineas_adjudicadas": [
+        "14",
+        "15"
+      ]
+    },
+    {
+      "archivo": "cot-5-mundo-servi-ingenieria-y-man.xlsx",
+      "oferente": "MUNDO SERVI INGENIERÍA Y MANTENCIÓN LIMITADA",
+      "rut": "77.120.379-5",
+      "persona_natural": false,
+      "fecha_envio": "2025-05-06",
+      "nombre_oferta": "Servicio de Mantenciòn Preventiva a equipos de climatizacion",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 16,
+      "lineas_licitacion": 16,
+      "total_ofertado": 27157864.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "7",
+        "8",
+        "9"
+      ]
+    },
+    {
+      "archivo": "cot-6-oferente-persona-natural-1.csv",
+      "oferente": "Oferente persona natural 1",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural": true,
+      "fecha_envio": "2025-05-09",
+      "nombre_oferta": "[texto libre omitido: oferente persona natural]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 1,
+      "lineas_licitacion": 16,
+      "total_ofertado": 960000.0,
+      "lineas_adjudicadas": [
+        "11"
+      ]
+    },
+    {
+      "archivo": "cot-7-oferente-persona-natural-2.xlsx",
+      "oferente": "Oferente persona natural 2",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural": true,
+      "fecha_envio": "2025-05-07",
+      "nombre_oferta": "[texto libre omitido: oferente persona natural]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 1,
+      "lineas_licitacion": 16,
+      "total_ofertado": 2991596.0,
+      "lineas_adjudicadas": [
+        "16"
+      ]
+    }
+  ],
+  "adjudicados": [
+    "ENAUTA SPA",
+    "Empresa individual 2",
+    "MCN REFRIGERACION LIMITADA",
+    "MUNDO SERVI INGENIERÍA Y MANTENCIÓN LIMITADA",
+    "Oferente persona natural 1",
+    "Oferente persona natural 2"
+  ],
+  "personas_naturales_anonimizadas": 4,
+  "adjudicado_por_oferente": {
+    "MUNDO SERVI INGENIERÍA Y MANTENCIÓN LIMITADA": 9769444.0,
+    "ENAUTA SPA": 5340000.0,
+    "Oferente persona natural 1": 960000.0,
+    "Empresa individual 2": 2884800.0,
+    "MCN REFRIGERACION LIMITADA": 3680000.0,
+    "Oferente persona natural 2": 2991596.0
+  },
+  "archivos": {
+    "fuente": "https://transparenciachc.blob.core.windows.net/lic-da/2025-4.zip",
+    "ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=542429-5-LE25"
+  }
+}

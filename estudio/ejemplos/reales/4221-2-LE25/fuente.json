@@ -1,0 +1,89 @@
+{
+  "id_licitacion": "4221-2-LE25",
+  "nombre": "MANTENIMIENTO DE VIVIENDAS FISCALES",
+  "organismo": "DIRECCION GENERAL DE AERONAUTICA CIVIL",
+  "unidad_compra": "UNIDAD DE COMPRA BIENESTAR SOCIAL ANTOFAGASTA",
+  "comuna": "Antofagasta",
+  "region": "Región de Antofagasta",
+  "region_codigo": "02",
+  "tipo": "LE",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2025-08-26",
+  "fecha_cierre": "2025-09-11",
+  "fecha_adjudicacion": "2025-10-01",
+  "monto_estimado_total": 17340666.0,
+  "monto_estimado_visible": true,
+  "numero_oferentes_declarado": "3",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=4221-2-LE25",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2025-8.zip",
+  "archivo_mensual": "lic_2025-8.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "terminaciones",
+  "numero_en_kit": 104,
+  "lineas": 11,
+  "ofertas": [
+    {
+      "archivo": "cot-1-empresa-individual-1.xlsx",
+      "oferente": "Empresa individual 1",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural": true,
+      "fecha_envio": "2025-09-11",
+      "nombre_oferta": "[texto libre omitido: oferente persona natural]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 11,
+      "lineas_licitacion": 11,
+      "total_ofertado": 12640000.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11"
+      ]
+    },
+    {
+      "archivo": "cot-2-oferente-persona-natural-1.csv",
+      "oferente": "Oferente persona natural 1",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural": true,
+      "fecha_envio": "2025-09-10",
+      "nombre_oferta": "[texto libre omitido: oferente persona natural]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 11,
+      "lineas_licitacion": 11,
+      "total_ofertado": 13780000.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-3-servicios-ingenieria-obras-c.xlsx",
+      "oferente": "SERVICIOS, INGENIERIA, OBRAS CIVILES Y MENORES EN CONSTRUCCION RECARVAL LIMITADA",
+      "rut": "77.779.735-2",
+      "persona_natural": false,
+      "fecha_envio": "2025-09-10",
+      "nombre_oferta": "REPARACIONES",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 11,
+      "lineas_licitacion": 11,
+      "total_ofertado": 13084800.0,
+      "lineas_adjudicadas": []
+    }
+  ],
+  "adjudicados": [
+    "Empresa individual 1"
+  ],
+  "personas_naturales_anonimizadas": 2,
+  "adjudicado_por_oferente": {
+    "Empresa individual 1": 12640000.0
+  },
+  "archivos": {
+    "fuente": "https://transparenciachc.blob.core.windows.net/lic-da/2025-8.zip",
+    "ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=4221-2-LE25"
+  }
+}

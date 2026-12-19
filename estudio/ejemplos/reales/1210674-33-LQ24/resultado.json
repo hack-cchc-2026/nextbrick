@@ -1,0 +1,318 @@
+{
+  "id_licitacion": "1210674-33-LQ24",
+  "fecha_prueba": "2026-12-19T12:39:53",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.03,
+    "agregadas": 8,
+    "actualizadas": 0,
+    "dudosas": 0
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.01,
+    "id_local": "mejoramiento-de-espacios-centros-aadd-real-12106-e7496e",
+    "partidas": 8,
+    "partidas_dudosas": 0,
+    "lineas_itemizado": 8
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-constanzo-spa.xlsx",
+      "oferente": "CONSTANZO SPA",
+      "http": 200,
+      "segundos": 0.05,
+      "lineas_en_archivo": 8,
+      "total_en_archivo": 152042678.0,
+      "partidas_leidas": 8,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-2-inmobiliaria-y-constructora-.csv",
+      "oferente": "INMOBILIARIA Y CONSTRUCTORA SANTA ANA LIMITADA",
+      "http": 200,
+      "segundos": 0.04,
+      "lineas_en_archivo": 3,
+      "total_en_archivo": 83725068.0,
+      "partidas_leidas": 3,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "iva_o_moneda": 1,
+        "omision": 5
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "iva_o_moneda",
+          "oferente": "INMOBILIARIA Y CONSTRUCTORA SANTA ANA LIMITADA",
+          "valor": 83725068,
+          "referencia": 70357200,
+          "delta_pct": 21.9,
+          "unidad": "CLP",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L122-001",
+          "oferente": "INMOBILIARIA Y CONSTRUCTORA SANTA ANA LIMITADA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L122-003",
+          "oferente": "INMOBILIARIA Y CONSTRUCTORA SANTA ANA LIMITADA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L122-004",
+          "oferente": "INMOBILIARIA Y CONSTRUCTORA SANTA ANA LIMITADA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L122-005",
+          "oferente": "INMOBILIARIA Y CONSTRUCTORA SANTA ANA LIMITADA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L122-006",
+          "oferente": "INMOBILIARIA Y CONSTRUCTORA SANTA ANA LIMITADA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-3-terranovac-arquitectos-e-ing.xlsx",
+      "oferente": "TERRANOVAC ARQUITECTOS E INGENIEROS CONSTRUCTORES LIMITADA",
+      "http": 200,
+      "segundos": 0.06,
+      "lineas_en_archivo": 7,
+      "total_en_archivo": 142781712.0,
+      "partidas_leidas": 7,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 1
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L122-006",
+          "oferente": "TERRANOVAC ARQUITECTOS E INGENIEROS CONSTRUCTORES LIMITADA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    }
+  ],
+  "hallazgos": {
+    "total": 6,
+    "por_tipo": {
+      "omision": 6
+    },
+    "por_oferente": {
+      "INMOBILIARIA Y CONSTRUCTORA SANTA ANA LIMITADA": {
+        "omision": 5
+      },
+      "TERRANOVAC ARQUITECTOS E INGENIEROS CONSTRUCTORES LIMITADA": {
+        "omision": 1
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L122-001",
+        "oferente": "INMOBILIARIA Y CONSTRUCTORA SANTA ANA LIMITADA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L122-003",
+        "oferente": "INMOBILIARIA Y CONSTRUCTORA SANTA ANA LIMITADA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L122-004",
+        "oferente": "INMOBILIARIA Y CONSTRUCTORA SANTA ANA LIMITADA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L122-005",
+        "oferente": "INMOBILIARIA Y CONSTRUCTORA SANTA ANA LIMITADA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L122-006",
+        "oferente": "INMOBILIARIA Y CONSTRUCTORA SANTA ANA LIMITADA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L122-006",
+        "oferente": "TERRANOVAC ARQUITECTOS E INGENIEROS CONSTRUCTORES LIMITADA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "TERRANOVAC ARQUITECTOS E INGENIEROS CONSTRUCTORES LIMITADA",
+        "oferente_corto": "TERRANOVAC ARQUITECTOS E INGENIEROS CONSTRUCTORES LIMITADA",
+        "ofertado": 142781712,
+        "ajustado": 146466712,
+        "puntaje": 100,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "CONSTANZO SPA",
+        "oferente_corto": "CONSTANZO SPA",
+        "ofertado": 152042678,
+        "ajustado": 152042678,
+        "puntaje": 89,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 88.6,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 88.6,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "INMOBILIARIA Y CONSTRUCTORA SANTA ANA LIMITADA",
+        "oferente_corto": "INMOBILIARIA Y CONSTRUCTORA SANTA ANA LIMITADA",
+        "ofertado": 83725068,
+        "ajustado": 164465388,
+        "puntaje": 63,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 63.1,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 63.1,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "CONSTANZO SPA",
+        "oferente_corto": "CONSTANZO SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "INMOBILIARIA Y CONSTRUCTORA SANTA ANA LIMITADA",
+        "oferente_corto": "INMOBILIARIA Y CONSTRUCTORA SANTA ANA LIMITADA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "TERRANOVAC ARQUITECTOS E INGENIEROS CONSTRUCTORES LIMITADA",
+        "oferente_corto": "TERRANOVAC ARQUITECTOS E INGENIEROS CONSTRUCTORES LIMITADA",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

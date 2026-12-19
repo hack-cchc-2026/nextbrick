@@ -1,0 +1,247 @@
+{
+  "id_licitacion": "1116003-5-LE25",
+  "fecha_prueba": "2026-12-19T12:17:17",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.01,
+    "agregadas": 13,
+    "actualizadas": 0,
+    "dudosas": 2
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.02,
+    "id_local": "mantenimiento-de-infraestructura-y-normalizacion-0395b0",
+    "partidas": 13,
+    "partidas_dudosas": 2,
+    "lineas_itemizado": 15
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-iscimax-limitada.xlsx",
+      "oferente": "ISCIMAX LIMITADA",
+      "http": 200,
+      "segundos": 0.07,
+      "lineas_en_archivo": 15,
+      "total_en_archivo": 13750000.0,
+      "partidas_leidas": 15,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 2
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "ISCIMAX LIMITADA",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "SUMINISTRO E INSTALACIÓN DE TRES TABLEROS ELÉCTRICOS Y MODIFICACIÓN DE TABLERO EXISTENTE, EN SALA DE EQUIPOS Y RESPALDO, según punto 4.4 de las Bases Técnicas.",
+          "fila": 11
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "ISCIMAX LIMITADA",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "INSTALACIÓN DE NUEVO ALUMBRADO DE REEMPLAZO EN SALA DE EQUIPOS Y RETIRO DE ILUMINACIÓN EXISTENTE, según punto 4.6 de las Bases Técnicas.",
+          "fila": 13
+        }
+      ]
+    },
+    {
+      "archivo": "cot-2-semitec-industrial-spa.csv",
+      "oferente": "SEMITEC INDUSTRIAL SPA",
+      "http": 200,
+      "segundos": 0.05,
+      "lineas_en_archivo": 15,
+      "total_en_archivo": 18684717.0,
+      "partidas_leidas": 15,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 2
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SEMITEC INDUSTRIAL SPA",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "SUMINISTRO E INSTALACIÓN DE TRES TABLEROS ELÉCTRICOS Y MODIFICACIÓN DE TABLERO EXISTENTE, EN SALA DE EQUIPOS Y RESPALDO, según punto 4.4 de las Bases Técnicas.",
+          "fila": 6
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SEMITEC INDUSTRIAL SPA",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "INSTALACIÓN DE NUEVO ALUMBRADO DE REEMPLAZO EN SALA DE EQUIPOS Y RETIRO DE ILUMINACIÓN EXISTENTE, según punto 4.6 de las Bases Técnicas.",
+          "fila": 8
+        }
+      ]
+    }
+  ],
+  "hallazgos": {
+    "total": 6,
+    "por_tipo": {
+      "codigo_dudoso": 6
+    },
+    "por_oferente": {
+      "ISCIMAX LIMITADA": {
+        "codigo_dudoso": 2
+      },
+      "SEMITEC INDUSTRIAL SPA": {
+        "codigo_dudoso": 2
+      },
+      "Itemizado del estudio": {
+        "codigo_dudoso": 2
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "ISCIMAX LIMITADA",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "SUMINISTRO E INSTALACIÓN DE TRES TABLEROS ELÉCTRICOS Y MODIFICACIÓN DE TABLERO EXISTENTE, EN SALA DE EQUIPOS Y RESPALDO, según punto 4.4 de las Bases Técnicas.",
+        "fila": 11
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "ISCIMAX LIMITADA",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "INSTALACIÓN DE NUEVO ALUMBRADO DE REEMPLAZO EN SALA DE EQUIPOS Y RETIRO DE ILUMINACIÓN EXISTENTE, según punto 4.6 de las Bases Técnicas.",
+        "fila": 13
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SEMITEC INDUSTRIAL SPA",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "SUMINISTRO E INSTALACIÓN DE TRES TABLEROS ELÉCTRICOS Y MODIFICACIÓN DE TABLERO EXISTENTE, EN SALA DE EQUIPOS Y RESPALDO, según punto 4.4 de las Bases Técnicas.",
+        "fila": 6
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SEMITEC INDUSTRIAL SPA",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "INSTALACIÓN DE NUEVO ALUMBRADO DE REEMPLAZO EN SALA DE EQUIPOS Y RETIRO DE ILUMINACIÓN EXISTENTE, según punto 4.6 de las Bases Técnicas.",
+        "fila": 8
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "SUMINISTRO E INSTALACIÓN DE TRES TABLEROS ELÉCTRICOS Y MODIFICACIÓN DE TABLERO EXISTENTE, EN SALA DE EQUIPOS Y RESPALDO, según punto 4.4 de las Bases Técnicas.",
+        "fila": 6
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "INSTALACIÓN DE NUEVO ALUMBRADO DE REEMPLAZO EN SALA DE EQUIPOS Y RETIRO DE ILUMINACIÓN EXISTENTE, según punto 4.6 de las Bases Técnicas.",
+        "fila": 8
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "ISCIMAX LIMITADA",
+        "oferente_corto": "ISCIMAX LIMITADA",
+        "ofertado": 13750000,
+        "ajustado": 13750000,
+        "puntaje": 100,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "SEMITEC INDUSTRIAL SPA",
+        "oferente_corto": "SEMITEC INDUSTRIAL SPA",
+        "ofertado": 18684717,
+        "ajustado": 18684717,
+        "puntaje": 0,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "ISCIMAX LIMITADA",
+        "oferente_corto": "ISCIMAX LIMITADA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "SEMITEC INDUSTRIAL SPA",
+        "oferente_corto": "SEMITEC INDUSTRIAL SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

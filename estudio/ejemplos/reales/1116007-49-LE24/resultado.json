@@ -1,0 +1,316 @@
+{
+  "id_licitacion": "1116007-49-LE24",
+  "fecha_prueba": "2026-12-19T12:19:24",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.02,
+    "agregadas": 9,
+    "actualizadas": 0,
+    "dudosas": 0
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.01,
+    "id_local": "servicio-mantenimiento-y-reparacion-casas-fiscal-fb784c",
+    "partidas": 9,
+    "partidas_dudosas": 0,
+    "lineas_itemizado": 9
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-empresa-individual-1.xlsx",
+      "oferente": "Empresa individual 1",
+      "http": 200,
+      "segundos": 0.05,
+      "lineas_en_archivo": 9,
+      "total_en_archivo": 47500000.0,
+      "partidas_leidas": 9,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-2-oferente-persona-natural-1.csv",
+      "oferente": "Oferente persona natural 1",
+      "http": 200,
+      "segundos": 0.04,
+      "lineas_en_archivo": 9,
+      "total_en_archivo": 46810000.0,
+      "partidas_leidas": 9,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "iva_o_moneda": 1
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "iva_o_moneda",
+          "oferente": "Oferente persona natural 1",
+          "valor": 46810000,
+          "referencia": 39336134,
+          "delta_pct": 22.0,
+          "unidad": "CLP",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-3-servicios-de-construccion-y-.xlsx",
+      "oferente": "SERVICIOS DE CONSTRUCCIÓN Y MANTENIMIENTO BAEZ E HIJOS LIMITADA",
+      "http": 200,
+      "segundos": 0.05,
+      "lineas_en_archivo": 9,
+      "total_en_archivo": 33100000.0,
+      "partidas_leidas": 9,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-4-tiempo-de-soluciones-spa.csv",
+      "oferente": "TIEMPO DE SOLUCIONES SPA",
+      "http": 200,
+      "segundos": 0.04,
+      "lineas_en_archivo": 9,
+      "total_en_archivo": 38019600.0,
+      "partidas_leidas": 9,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "iva_o_moneda": 1
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "iva_o_moneda",
+          "oferente": "TIEMPO DE SOLUCIONES SPA",
+          "valor": 38019600,
+          "referencia": 31949244,
+          "delta_pct": 16.7,
+          "unidad": "CLP",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-5-venegas-construcciones-spa.xlsx",
+      "oferente": "VENEGAS CONSTRUCCIONES SPA",
+      "http": 200,
+      "segundos": 0.07,
+      "lineas_en_archivo": 9,
+      "total_en_archivo": 46000000.0,
+      "partidas_leidas": 9,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    }
+  ],
+  "hallazgos": {
+    "total": 0,
+    "por_tipo": {},
+    "por_oferente": {},
+    "detalle": []
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "SERVICIOS DE CONSTRUCCIÓN Y MANTENIMIENTO BAEZ E HIJOS LIMITADA",
+        "oferente_corto": "SERVICIOS DE CONSTRUCCIÓN Y MANTENIMIENTO BAEZ E HIJOS LIMITADA",
+        "ofertado": 33100000,
+        "ajustado": 33100000,
+        "puntaje": 100,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "TIEMPO DE SOLUCIONES SPA",
+        "oferente_corto": "TIEMPO DE SOLUCIONES SPA",
+        "ofertado": 38019600,
+        "ajustado": 38019600,
+        "puntaje": 55,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 55.4,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 55.4,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "VENEGAS CONSTRUCCIONES SPA",
+        "oferente_corto": "VENEGAS CONSTRUCCIONES SPA",
+        "ofertado": 46000000,
+        "ajustado": 46000000,
+        "puntaje": 0,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "Oferente persona natural 1",
+        "oferente_corto": "Oferente persona natural 1",
+        "ofertado": 46810000,
+        "ajustado": 46810000,
+        "puntaje": 0,
+        "posicion_por_precio": 4,
+        "posicion_ajustado": 4,
+        "posicion": 4,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "ofertado": 47500000,
+        "ajustado": 47500000,
+        "puntaje": 0,
+        "posicion_por_precio": 5,
+        "posicion_ajustado": 5,
+        "posicion": 5,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Oferente persona natural 1",
+        "oferente_corto": "Oferente persona natural 1",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "SERVICIOS DE CONSTRUCCIÓN Y MANTENIMIENTO BAEZ E HIJOS LIMITADA",
+        "oferente_corto": "SERVICIOS DE CONSTRUCCIÓN Y MANTENIMIENTO BAEZ E HIJOS LIMITADA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "TIEMPO DE SOLUCIONES SPA",
+        "oferente_corto": "TIEMPO DE SOLUCIONES SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "VENEGAS CONSTRUCCIONES SPA",
+        "oferente_corto": "VENEGAS CONSTRUCCIONES SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

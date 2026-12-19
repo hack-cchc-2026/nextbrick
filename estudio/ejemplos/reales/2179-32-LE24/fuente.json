@@ -1,0 +1,139 @@
+{
+  "id_licitacion": "2179-32-LE24",
+  "nombre": "SUMINISTRO E INSTALACION EQUIPOS AIRE ACONDICIONAD",
+  "organismo": "CORP ADMINISTRATIVA DEL PODER JUDICIAL",
+  "unidad_compra": "Corp. Adm. del Poder Judicial - Temuco",
+  "comuna": "Temuco",
+  "region": "Región de la Araucanía",
+  "region_codigo": "09",
+  "tipo": "LE",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2024-10-08",
+  "fecha_cierre": "2024-10-18",
+  "fecha_adjudicacion": "2024-10-30",
+  "monto_estimado_total": 17200000.0,
+  "monto_estimado_visible": false,
+  "numero_oferentes_declarado": "7",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=2179-32-LE24",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2024-10.zip",
+  "archivo_mensual": "lic_2024-10.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "climatizacion",
+  "numero_en_kit": 125,
+  "lineas": 9,
+  "ofertas": [
+    {
+      "archivo": "cot-1-bike-red-machine-spa.xlsx",
+      "oferente": "BIKE RED MACHINE SPA",
+      "rut": "76.856.309-8",
+      "persona_natural": false,
+      "fecha_envio": "2024-10-18",
+      "nombre_oferta": "SUMINISTRO E INSTALACION EQUIPOS AIRE ACONDICIONAD",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 9,
+      "lineas_licitacion": 9,
+      "total_ofertado": 10873000.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9"
+      ]
+    },
+    {
+      "archivo": "cot-2-cafas-spa.csv",
+      "oferente": "CAFAS SPA",
+      "rut": "76.591.835-9",
+      "persona_natural": false,
+      "fecha_envio": "2024-10-18",
+      "nombre_oferta": "SUMINSTRO E INSTALACION DE EQUIPOS DE AIRE ACONDICIONADO",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 9,
+      "lineas_licitacion": 9,
+      "total_ofertado": 17119620.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-3-empresa-individual-1.xlsx",
+      "oferente": "Empresa individual 1",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural": true,
+      "fecha_envio": "2024-10-18",
+      "nombre_oferta": "[texto libre omitido: oferente persona natural]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 9,
+      "lineas_licitacion": 9,
+      "total_ofertado": 22716000.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-4-empresa-individual-2.csv",
+      "oferente": "Empresa individual 2",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural": true,
+      "fecha_envio": "2024-10-18",
+      "nombre_oferta": "[texto libre omitido: oferente persona natural]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 9,
+      "lineas_licitacion": 9,
+      "total_ofertado": 19442775.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-5-ingenieria-en-gas-y-electric.xlsx",
+      "oferente": "INGENIERIA EN GAS Y ELECTRICIDAD LIMITADA",
+      "rut": "76.041.149-3",
+      "persona_natural": false,
+      "fecha_envio": "2024-10-18",
+      "nombre_oferta": "SUMINISTRO E INSTALACION EQUIPOS AIRE ACONDICIONAD",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 9,
+      "lineas_licitacion": 9,
+      "total_ofertado": 25200000.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-6-sociedad-procesadora-de-part.csv",
+      "oferente": "SOCIEDAD PROCESADORA DE PARTES Y PIEZAS LIMITADA",
+      "rut": "76.178.855-8",
+      "persona_natural": false,
+      "fecha_envio": "2024-10-18",
+      "nombre_oferta": "Oferta PARTES Y PIEZAS LIMITADA",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 9,
+      "lineas_licitacion": 9,
+      "total_ofertado": 20613020.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-7-climatizacion-atmosfera-zero.xlsx",
+      "oferente": "climatizacion atmosfera zero",
+      "rut": "76.406.777-0",
+      "persona_natural": false,
+      "fecha_envio": "2024-10-16",
+      "nombre_oferta": "SUMINISTRO E INSTALACION EQUIPOS AIRE ACONDICIONADO",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 9,
+      "lineas_licitacion": 9,
+      "total_ofertado": 16942030.0,
+      "lineas_adjudicadas": []
+    }
+  ],
+  "adjudicados": [
+    "BIKE RED MACHINE SPA"
+  ],
+  "personas_naturales_anonimizadas": 2,
+  "adjudicado_por_oferente": {
+    "BIKE RED MACHINE SPA": 10873000.0
+  },
+  "archivos": {
+    "fuente": "https://transparenciachc.blob.core.windows.net/lic-da/2024-10.zip",
+    "ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=2179-32-LE24"
+  }
+}

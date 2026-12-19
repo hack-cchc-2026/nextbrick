@@ -1,0 +1,85 @@
+{
+  "id_licitacion": "1057389-55-LE24",
+  "nombre": "Arriendo e instalación de conteiner",
+  "organismo": "SERVICIO SALUD ARAUCANIA NORTE HOSPITAL VICTORIA",
+  "unidad_compra": "Bienes y Servicios",
+  "comuna": "Victoria",
+  "region": "Región de la Araucanía",
+  "region_codigo": "09",
+  "tipo": "LE",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2024-10-08",
+  "fecha_cierre": "2024-10-18",
+  "fecha_adjudicacion": "2025-10-22",
+  "monto_estimado_total": 55932000.0,
+  "monto_estimado_visible": false,
+  "numero_oferentes_declarado": "3",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=1057389-55-LE24",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2024-10.zip",
+  "archivo_mensual": "lic_2024-10.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "terminaciones",
+  "numero_en_kit": 133,
+  "lineas": 7,
+  "ofertas": [
+    {
+      "archivo": "cot-1-co-ol-rental-spa.xlsx",
+      "oferente": "CO-OL RENTAL SPA",
+      "rut": "77.120.376-0",
+      "persona_natural": false,
+      "fecha_envio": "2024-10-18",
+      "nombre_oferta": "co-ol rental spa.",
+      "estado_oferta": "Rechazada",
+      "lineas_ofertadas": 7,
+      "lineas_licitacion": 7,
+      "total_ofertado": 33938976.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-2-industrial-y-comercial-romer.csv",
+      "oferente": "INDUSTRIAL Y COMERCIAL ROMER HERMA NOS LIMITADA",
+      "rut": "78.455.690-5",
+      "persona_natural": false,
+      "fecha_envio": "2024-10-18",
+      "nombre_oferta": "Arriendo Contenedores Hospital Victoria",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 4,
+      "lineas_licitacion": 7,
+      "total_ofertado": 585000.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    {
+      "archivo": "cot-3-soluciones-modulares-y-estru.xlsx",
+      "oferente": "SOLUCIONES MODULARES Y ESTRUCTURALES LTDA",
+      "rut": "77.003.950-9",
+      "persona_natural": false,
+      "fecha_envio": "2024-10-18",
+      "nombre_oferta": "ARRIENDO DE CONTENEDORES PARA HOSPITAL DE VICTORIA",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 7,
+      "lineas_licitacion": 7,
+      "total_ofertado": 7632762.0,
+      "lineas_adjudicadas": [
+        "4"
+      ]
+    }
+  ],
+  "adjudicados": [
+    "INDUSTRIAL Y COMERCIAL ROMER HERMA NOS LIMITADA",
+    "SOLUCIONES MODULARES Y ESTRUCTURALES LTDA"
+  ],
+  "personas_naturales_anonimizadas": 0,
+  "adjudicado_por_oferente": {
+    "INDUSTRIAL Y COMERCIAL ROMER HERMA NOS LIMITADA": 405000.0,
+    "SOLUCIONES MODULARES Y ESTRUCTURALES LTDA": 844860.0
+  },
+  "archivos": {
+    "fuente": "https://transparenciachc.blob.core.windows.net/lic-da/2024-10.zip",
+    "ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=1057389-55-LE24"
+  }
+}

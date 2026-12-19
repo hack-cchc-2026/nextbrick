@@ -1,0 +1,82 @@
+{
+  "id_licitacion": "1392-56-LE24",
+  "nombre": "Servicio reparaciones y remodelaciones en baño de varones de pabellón 3 de la DMC.",
+  "organismo": "DIRECCION GENERAL DE AERONAUTICA CIVIL",
+  "unidad_compra": "UNIDAD DE COMPRA DMC",
+  "comuna": "Quinta Normal",
+  "region": "Región Metropolitana de Santiago",
+  "region_codigo": "13",
+  "tipo": "LE",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2024-11-15",
+  "fecha_cierre": "2024-11-28",
+  "fecha_adjudicacion": "2024-12-18",
+  "monto_estimado_total": 18000000.0,
+  "monto_estimado_visible": true,
+  "numero_oferentes_declarado": "2",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=1392-56-LE24",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2024-11.zip",
+  "archivo_mensual": "lic_2024-11.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "sanitarias",
+  "numero_en_kit": 102,
+  "lineas": 20,
+  "ofertas": [
+    {
+      "archivo": "cot-1-beplan-spa.xlsx",
+      "oferente": "BEPLAN SPA",
+      "rut": "77.704.593-8",
+      "persona_natural": false,
+      "fecha_envio": "2024-11-27",
+      "nombre_oferta": "Servicio reparaciones y remodelaciones en baño de varones de pabellón 3 de la DMC.",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 20,
+      "lineas_licitacion": 20,
+      "total_ofertado": 21219500.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "9",
+        "10",
+        "12",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20"
+      ]
+    },
+    {
+      "archivo": "cot-2-renovak-spa.csv",
+      "oferente": "RENOVAK SPA",
+      "rut": "77.967.353-7",
+      "persona_natural": false,
+      "fecha_envio": "2024-11-22",
+      "nombre_oferta": "Servicio reparaciones y remodelaciones en baño de varones de pabellón 3 de la DMC.",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 20,
+      "lineas_licitacion": 20,
+      "total_ofertado": 17187640.0,
+      "lineas_adjudicadas": []
+    }
+  ],
+  "adjudicados": [
+    "BEPLAN SPA"
+  ],
+  "personas_naturales_anonimizadas": 0,
+  "adjudicado_por_oferente": {
+    "BEPLAN SPA": 17119500.0
+  },
+  "archivos": {
+    "fuente": "https://transparenciachc.blob.core.windows.net/lic-da/2024-11.zip",
+    "ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=1392-56-LE24"
+  }
+}

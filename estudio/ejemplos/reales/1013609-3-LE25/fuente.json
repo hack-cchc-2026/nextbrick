@@ -1,0 +1,71 @@
+{
+  "id_licitacion": "1013609-3-LE25",
+  "nombre": "Servicio instalación y cambio de ventanas cas OF",
+  "organismo": "DIVISION LOGISTICA DEL EJERCITO",
+  "unidad_compra": "Jef Adm. y Logistica - Campo Militar \"Antofagasta\"",
+  "comuna": "Antofagasta",
+  "region": "Región de Antofagasta",
+  "region_codigo": "02",
+  "tipo": "LE",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2025-07-09",
+  "fecha_cierre": "2025-07-21",
+  "fecha_adjudicacion": "2025-08-11",
+  "monto_estimado_total": 31092436.0,
+  "monto_estimado_visible": false,
+  "numero_oferentes_declarado": "2",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=1013609-3-LE25",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2025-7.zip",
+  "archivo_mensual": "lic_2025-7.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "terminaciones",
+  "numero_en_kit": 118,
+  "lineas": 6,
+  "ofertas": [
+    {
+      "archivo": "cot-1-jsl-ingenieria-spa.xlsx",
+      "oferente": "JSL INGENIERIA SPA",
+      "rut": "77.117.311-K",
+      "persona_natural": false,
+      "fecha_envio": "2025-07-21",
+      "nombre_oferta": "PROVISION E INSTALACION VENTANAS EN PABELLON DE OFICIALES",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 6,
+      "lineas_licitacion": 6,
+      "total_ofertado": 27720916.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ]
+    },
+    {
+      "archivo": "cot-2-servicios-ventas-y-tecnologi.csv",
+      "oferente": "SERVICIOS, VENTAS Y TECNOLOGÍA CMP LIMITADA",
+      "rut": "76.372.879-k",
+      "persona_natural": false,
+      "fecha_envio": "2025-07-21",
+      "nombre_oferta": "ADQUISICIÓN DE ELEMENTOS PARA EL SERVICIO DE INSTALACIÓN Y CAMBIO DE VENTANAS PARA LOS PABELLONES DE OFICIALES QUE HABITAN EN EL C???? ?ILITAR ANTOFAGAST??",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 6,
+      "lineas_licitacion": 6,
+      "total_ofertado": 30315875.0,
+      "lineas_adjudicadas": []
+    }
+  ],
+  "adjudicados": [
+    "JSL INGENIERIA SPA"
+  ],
+  "personas_naturales_anonimizadas": 0,
+  "adjudicado_por_oferente": {
+    "JSL INGENIERIA SPA": 27720916.0
+  },
+  "archivos": {
+    "fuente": "https://transparenciachc.blob.core.windows.net/lic-da/2025-7.zip",
+    "ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=1013609-3-LE25"
+  }
+}

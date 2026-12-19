@@ -1,0 +1,123 @@
+{
+  "id_licitacion": "837-42-LP25",
+  "nombre": "SC212 SERV. MANTENCIÓN ClIMATIZACIÓN SEDES Z. SUR",
+  "organismo": "SERVICIO MEDICO LEGAL",
+  "unidad_compra": "SERVICIO MEDICO LEGAL",
+  "comuna": "",
+  "region": "Región Metropolitana de Santiago",
+  "region_codigo": "13",
+  "tipo": "LP",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2025-06-04",
+  "fecha_cierre": "2025-06-25",
+  "fecha_adjudicacion": "2025-08-11",
+  "monto_estimado_total": 190711824.0,
+  "monto_estimado_visible": true,
+  "numero_oferentes_declarado": "5",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=837-42-LP25",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2025-6.zip",
+  "archivo_mensual": "lic_2025-6.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "climatizacion",
+  "numero_en_kit": 128,
+  "lineas": 19,
+  "ofertas": [
+    {
+      "archivo": "cot-1-empresa-individual-1.xlsx",
+      "oferente": "Empresa individual 1",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural": true,
+      "fecha_envio": "2025-06-16",
+      "nombre_oferta": "[texto libre omitido: oferente persona natural]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 19,
+      "lineas_licitacion": 19,
+      "total_ofertado": 19.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-2-mundo-servi-ingenieria-y-man.csv",
+      "oferente": "MUNDO SERVI INGENIERÍA Y MANTENCIÓN LIMITADA",
+      "rut": "77.120.379-5",
+      "persona_natural": false,
+      "fecha_envio": "2025-06-24",
+      "nombre_oferta": "SERVICIOS DE MANTENIMIENTO PREVENTIVO Y CORRECTIVO PARA SISTEMAS DE AIRE ACONDICIONADO DE LAS SEDES DEL SERVICIO MEDICO LEGAL ZONA SUR.",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 19,
+      "lineas_licitacion": 19,
+      "total_ofertado": 237995294.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-3-neanderthal-refrigeracion-y-.xlsx",
+      "oferente": "NEANDERTHAL REFRIGERACION Y SERVICIOS INTEGRADOS LIMITADA",
+      "rut": "76.185.128-4",
+      "persona_natural": false,
+      "fecha_envio": "2025-06-25",
+      "nombre_oferta": "MANTENCION PREVENTIVA",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 19,
+      "lineas_licitacion": 19,
+      "total_ofertado": 158976000.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "archivo": "cot-4-nunez-spa.csv",
+      "oferente": "NUÑEZ SPA",
+      "rut": "77.581.133-1",
+      "persona_natural": false,
+      "fecha_envio": "2025-06-25",
+      "nombre_oferta": "Servicio mantenimineto preventivo y correctivo sml zona sur",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 19,
+      "lineas_licitacion": 19,
+      "total_ofertado": 49100000.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-5-sociedad-comercial-mora-spa.xlsx",
+      "oferente": "SOCIEDAD COMERCIAL MORA SPA",
+      "rut": "76.751.352-6",
+      "persona_natural": false,
+      "fecha_envio": "2025-06-25",
+      "nombre_oferta": "SC212 SERV. MANTENCIÓN ClIMATIZACIÓN SEDES Z. SUR",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 5,
+      "lineas_licitacion": 19,
+      "total_ofertado": 138282000.0,
+      "lineas_adjudicadas": []
+    }
+  ],
+  "adjudicados": [
+    "NEANDERTHAL REFRIGERACION Y SERVICIOS INTEGRADOS LIMITADA"
+  ],
+  "personas_naturales_anonimizadas": 1,
+  "adjudicado_por_oferente": {
+    "NEANDERTHAL REFRIGERACION Y SERVICIOS INTEGRADOS LIMITADA": 158976000.0
+  },
+  "archivos": {
+    "fuente": "https://transparenciachc.blob.core.windows.net/lic-da/2025-6.zip",
+    "ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=837-42-LP25"
+  }
+}
