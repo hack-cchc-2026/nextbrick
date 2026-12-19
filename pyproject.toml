@@ -6,6 +6,7 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
     "anthropic>=2.23.0",
     "ezdxf>=1.3",
+    "fpdf2>=2.9.0",
     "fastapi>=0.168.3",
     "openai>=3.74.1",
     "openpyxl>=3.1.5",
@@ -24,7 +25,6 @@ entrypoint = "api.index:app"
 
 [dependency-groups]
 dev = [
-    "fpdf2>=2.9.0",
     "httpx>=0.29.0",
     "pytest>=9.2.0",
     "uvicorn>=0.58.0",
