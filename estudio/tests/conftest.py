@@ -30,7 +30,8 @@ def sin_red(monkeypatch: pytest.MonkeyPatch) -> None:
         raise AssertionError("Los tests no deben salir a la red")
 
     monkeypatch.setattr("urllib.request.urlopen", prohibido)
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    for nombre in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY", "LLM_PROVIDER", "OPENAI_MODEL"):
+        monkeypatch.delenv(nombre, raising=False)
 
 
 @pytest.fixture(scope="session")

@@ -43,7 +43,7 @@ uv run pytest
 - `/api/estudio/...` monta `router` de `estudio/src/nextbrick_estudio/api.py` (pasos 01–06) y `/api/cad/...` monta `router` de `cad/src/nextbrick_cad/api.py` (pasos 07–10). Ambos son un `APIRouter()` sin prefijo. Mientras un módulo no exista, su ruta responde `{"estado": "pendiente", "modulo": ...}` (503) y `/api/salud` lo marca en `false`.
 - `GET /api/salud` muestra qué módulos cargaron, la versión y si hay base de datos configurada.
 - El frontend tiene que ser estático (HTML+JS o el build de Vite) dentro de `web/`, consumiendo `/api`.
-- Variables de entorno (en Vercel, nunca en el repo): `DATABASE_URL` (Neon) y `ANTHROPIC_API_KEY`. Para tenerlas en local: `vercel env pull` (crea `.env.local`, ignorado por git).
+- Variables de entorno (en Vercel, nunca en el repo): `DATABASE_URL` (Neon) y la clave del modelo: `ANTHROPIC_API_KEY` u `OPENAI_API_KEY` (opcionales `LLM_PROVIDER` y `OPENAI_MODEL`). Para tenerlas en local: `vercel env pull` (crea `.env.local`, ignorado por git).
 
 Deploy en Vercel (equipo `nextbrick-hack`, proyecto `nextbrick`):
 

@@ -2,21 +2,18 @@
 
 Primero, extracción determinista: `pdfplumber` saca las tablas de cada página y se reusan las
 heurísticas de encabezado de `lectura` (las mismas del Excel). Si no hay una tabla de precios
-legible (PDF escaneado o diagramación libre), se le entrega el PDF completo al modelo, que
+legible (PDF escaneado o diagramación libre), se le entrega el PDF completo al modelo (Anthropic u
+OpenAI, ver `llm`), que
 solo transcribe; el código recalcula y valida cada línea y marca lo leído por el modelo.
 Sin clave o si el modelo falla: cero líneas y un aviso, nunca una excepción.
 """
 
 from __future__ import annotations
 
-import base64
 import logging
-import os
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
-
 from pydantic import BaseModel, Field
 
 from nextbrick_estudio.lectura import (
@@ -28,6 +25,7 @@ from nextbrick_estudio.lectura import (
     neto_ofertado,
     total_declarado,
 )
+from nextbrick_estudio.llm import ClienteLLM, crear_cliente
 from nextbrick_estudio.modelos import LineaCruda, Origen, TipoLinea
 from nextbrick_estudio.numeros import normalizar_unidad
 
@@ -35,7 +33,8 @@ logger = logging.getLogger("nextbrick.estudio.lectura_pdf")
 
 MODELO = "claude-opus-5-5"
 MAX_TOKENS = 16000
-MAX_BYTES_PDF = 32 * 1024 * 1024  # límite de la API para un request con PDF
+MAX_BYTES_PDF = 32 * 1024 * 1024  # límite de Anthropic con PDF (OpenAI admite 50 MB)
+TIMEOUT_S = 120.0
 AVISO_SIN_MODELO = "No se pudo leer el PDF sin el modelo"
 INSTRUCCION = (
     "Este PDF es una cotización de subcontrato de construcción (Chile). Transcribe, en el orden "
@@ -140,41 +139,14 @@ def validar_pdf(lineas: Sequence[LineaCruda], declarado: float | None,
 # --- Camino con el modelo -------------------------------------------------------------------
 
 
-def _cliente_por_defecto() -> Any | None:
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        return None
-    try:
-        import anthropic
-    except ImportError:
-        logger.warning("SDK de Anthropic no instalado; el PDF queda sin leer")
-        return None
-    return anthropic.Anthropic(timeout=120.0, max_retries=1)
-
-
-def _pedir_al_modelo(archivo: Path, cliente: Any, modelo: str) -> tuple[LecturaPDFLLM | None, str]:
+def _pedir_al_modelo(archivo: Path, llm: ClienteLLM) -> tuple[LecturaPDFLLM | None, str]:
     """Devuelve la transcripción o (None, motivo). Nunca lanza."""
-    import anthropic
-
-    datos = base64.standard_b64encode(archivo.read_bytes()).decode("ascii")
-    documento = {"type": "document",
-                 "source": {"type": "base64", "media_type": "application/pdf", "data": datos}}
-    try:
-        respuesta = cliente.messages.parse(
-            model=modelo,
-            max_tokens=MAX_TOKENS,
-            output_config={"effort": "medium"},
-            messages=[{"role": "user", "content": [documento, {"type": "text", "text": INSTRUCCION}]}],
-            output_format=LecturaPDFLLM,
-        )
-    except (anthropic.APIError, ValueError):
-        logger.warning("El modelo no pudo leer %s", archivo.name, exc_info=True)
-        return None, "el modelo no respondió"
-    if respuesta.stop_reason != "end_turn":
-        logger.warning("El modelo terminó con %s leyendo %s", respuesta.stop_reason, archivo.name)
-        return None, f"el modelo terminó con «{respuesta.stop_reason}»"
-    if not isinstance(respuesta.parsed_output, LecturaPDFLLM):
-        return None, "la respuesta del modelo no tiene el formato esperado"
-    return respuesta.parsed_output, ""
+    respuesta = llm.pedir(None, INSTRUCCION, LecturaPDFLLM, archivo, esfuerzo="medium",
+                          max_tokens=MAX_TOKENS)
+    if respuesta.salida is None:
+        logger.warning("El modelo no pudo leer %s: %s", archivo.name, respuesta.motivo)
+        return None, respuesta.motivo
+    return respuesta.salida, ""  # type: ignore[return-value] - `pedir` ya validó el esquema
 
 
 def _a_lineas_crudas(archivo: Path, leidas: Sequence[LineaPDFLLM]) -> tuple[tuple[LineaCruda, ...], int]:
@@ -201,16 +173,18 @@ def _a_lineas_crudas(archivo: Path, leidas: Sequence[LineaPDFLLM]) -> tuple[tupl
     return tuple(lineas), calculados
 
 
-def leer_con_modelo(archivo: Path, cliente: Any | None, tolerancia_pct: float,
+def leer_con_modelo(archivo: Path, cliente: ClienteLLM | None, tolerancia_pct: float,
                     modelo: str = MODELO) -> LecturaPDF:
-    cliente = cliente if cliente is not None else _cliente_por_defecto()
+    """`cliente` permite inyectar un proveedor; si no viene, el activo según `llm`."""
+    cliente = cliente if cliente is not None else crear_cliente(modelo, timeout=TIMEOUT_S)
     if cliente is None:
         aviso = (f"{AVISO_SIN_MODELO}: {archivo.name} no trae una tabla legible y no hay "
-                 "ANTHROPIC_API_KEY. Pide la cotización en Excel o revísala a mano.")
+                 "clave del modelo (ANTHROPIC_API_KEY u OPENAI_API_KEY). Pide la cotización en "
+                 "Excel o revísala a mano.")
         return LecturaPDF((), None, (aviso,), False)
     if archivo.stat().st_size > MAX_BYTES_PDF:
         return LecturaPDF((), None, (f"{AVISO_SIN_MODELO}: {archivo.name} pesa más de 32 MB.",), False)
-    leida, motivo = _pedir_al_modelo(archivo, cliente, modelo)
+    leida, motivo = _pedir_al_modelo(archivo, cliente)
     if leida is None:
         return LecturaPDF((), None, (f"{AVISO_SIN_MODELO}: {archivo.name} ({motivo}).",), False)
     lineas, calculados = _a_lineas_crudas(archivo, leida.lineas)
@@ -230,7 +204,7 @@ def leer_con_modelo(archivo: Path, cliente: Any | None, tolerancia_pct: float,
 # --- Entrada pública ------------------------------------------------------------------------
 
 
-def leer_pdf_detallado(archivo: Path, cliente: Any | None = None, tolerancia_pct: float = 1.0,
+def leer_pdf_detallado(archivo: Path, cliente: ClienteLLM | None = None, tolerancia_pct: float = 1.0,
                        modelo: str = MODELO) -> LecturaPDF:
     """Tablas primero; el modelo solo si no hubo ninguna tabla de precios legible."""
     try:
@@ -245,7 +219,7 @@ def leer_pdf_detallado(archivo: Path, cliente: Any | None = None, tolerancia_pct
     return leer_con_modelo(archivo, cliente, tolerancia_pct, modelo)
 
 
-def leer_pdf(archivo: Path, cliente: Any | None = None, tolerancia_pct: float = 1.0
+def leer_pdf(archivo: Path, cliente: ClienteLLM | None = None, tolerancia_pct: float = 1.0
              ) -> tuple[tuple[LineaCruda, ...], float | None, tuple[str, ...]]:
     """Misma forma que `lectura.leer_cotizacion`: líneas, neto declarado y avisos."""
     lectura = leer_pdf_detallado(archivo, cliente, tolerancia_pct)

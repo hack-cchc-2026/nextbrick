@@ -26,6 +26,7 @@ from nextbrick_estudio.lectura_pdf import (  # noqa: E402
     leer_pdf,
     leer_pdf_detallado,
 )
+from nextbrick_estudio.llm import ClaudeLLM  # noqa: E402
 from nextbrick_estudio.modelos import TipoLinea  # noqa: E402
 from nextbrick_estudio.numeros import normalizar_unidad  # noqa: E402
 
@@ -87,7 +88,7 @@ def pdf_sin_tabla(tmp_path: Path) -> Path:
 
 
 def test_lee_la_tabla_del_pdf_igual_que_la_demo(pdf_demo: Path) -> None:
-    lectura = leer_pdf_detallado(pdf_demo, cliente=ClienteProhibido())
+    lectura = leer_pdf_detallado(pdf_demo, cliente=ClaudeLLM(ClienteProhibido()))
     esperadas = lineas_instala_sur()
     partidas = [l for l in lectura.lineas if l.tipo in (TipoLinea.PARTIDA, TipoLinea.GLOBAL)]
 
@@ -131,7 +132,7 @@ def test_sin_tabla_usa_el_modelo_y_valida_lo_que_transcribe(pdf_sin_tabla: Path)
         LineaPDFLLM(descripcion="Total neto", total=183441648, pagina=1),
     ]))
 
-    lectura = leer_pdf_detallado(pdf_sin_tabla, cliente=cliente)
+    lectura = leer_pdf_detallado(pdf_sin_tabla, cliente=ClaudeLLM(cliente))
 
     assert lectura.leido_por_modelo
     assert [l.tipo for l in lectura.lineas] == [TipoLinea.PARTIDA, TipoLinea.PARTIDA,
@@ -148,7 +149,7 @@ def test_sin_tabla_usa_el_modelo_y_valida_lo_que_transcribe(pdf_sin_tabla: Path)
 
 def test_envia_el_pdf_como_documento_con_salida_estructurada(pdf_sin_tabla: Path) -> None:
     cliente = ClienteFalso(_respuesta([LineaPDFLLM(descripcion="Total neto", total=1.0)]))
-    leer_pdf(pdf_sin_tabla, cliente=cliente)
+    leer_pdf(pdf_sin_tabla, cliente=ClaudeLLM(cliente))
 
     (llamada,) = cliente.llamadas
     documento = llamada["messages"][0]["content"][0]
@@ -162,14 +163,14 @@ def test_envia_el_pdf_como_documento_con_salida_estructurada(pdf_sin_tabla: Path
 @pytest.mark.parametrize("stop_reason", ["refusal", "max_tokens"])
 def test_respuesta_cortada_o_rechazada_no_se_usa(pdf_sin_tabla: Path, stop_reason: str) -> None:
     cliente = ClienteFalso(_respuesta([LineaPDFLLM(descripcion="X", total=1.0)], stop_reason))
-    lineas, declarado, avisos = leer_pdf(pdf_sin_tabla, cliente=cliente)
+    lineas, declarado, avisos = leer_pdf(pdf_sin_tabla, cliente=ClaudeLLM(cliente))
     assert lineas == () and declarado is None
     assert AVISO_SIN_MODELO in avisos[0] and stop_reason in avisos[0]
 
 
 def test_falla_de_la_api_devuelve_aviso_sin_romper(pdf_sin_tabla: Path) -> None:
     error = anthropic.APIConnectionError(request=httpx2.Request("POST", "https://api.invalid"))
-    lineas, declarado, avisos = leer_pdf(pdf_sin_tabla, cliente=ClienteFalso(error=error))
+    lineas, declarado, avisos = leer_pdf(pdf_sin_tabla, cliente=ClaudeLLM(ClienteFalso(error=error)))
     assert lineas == () and declarado is None
     assert AVISO_SIN_MODELO in avisos[0]
 

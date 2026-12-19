@@ -9,7 +9,8 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from nextbrick_estudio.api import crear_router, crear_servicio_demo
-from nextbrick_estudio.consultas import BorradorLLM, RedactorClaude, crear_redactor
+from nextbrick_estudio.consultas import BorradorLLM, RedactorLLM, crear_redactor
+from nextbrick_estudio.llm import ClaudeLLM
 from nextbrick_estudio.modelos import ValorUF
 
 BASE = f"/api/estudio/licitaciones/{LICITACION}"
@@ -34,7 +35,7 @@ class ClienteFalso:
         return self._respuesta
 
 
-def _cliente(uf: ValorUF, redactor: RedactorClaude | None = None) -> TestClient:
+def _cliente(uf: ValorUF, redactor: RedactorLLM | None = None) -> TestClient:
     servicio = crear_servicio_demo(uf=uf)
     app = FastAPI()
     app.include_router(crear_router(lambda: servicio, lambda: redactor), prefix="/api/estudio")
@@ -87,7 +88,7 @@ def test_con_modelo_usa_su_texto_si_solo_cita_cifras_del_hallazgo(uf: ValorUF) -
                          cuerpo="Estimados Redes del Pacífico:\n\nCotizaron 912 ML y la mediana del "
                                 "resto es 2.409,5 ML (62,1% menos). ¿Lo pueden revisar?\n\nSaludos")
     falso = ClienteFalso(salida=salida)
-    c = _cliente(uf, RedactorClaude(falso, "claude-opus-5-5"))
+    c = _cliente(uf, RedactorLLM(ClaudeLLM(falso, "claude-opus-5-5")))
     datos = _consulta(c, _hallazgo(c, "cantidad_baja", "NB-ALC-PVC-110")["id"]).json()
     assert datos["generado_por"] == "modelo" and datos["cuerpo"] == salida.cuerpo
     assert len(datos["cifras_citadas"]) == 3
@@ -96,14 +97,14 @@ def test_con_modelo_usa_su_texto_si_solo_cita_cifras_del_hallazgo(uf: ValorUF) -
 
 def test_si_el_modelo_inventa_un_numero_se_usa_la_plantilla(uf: ValorUF) -> None:
     salida = BorradorLLM(asunto="Consulta", cuerpo="Cotizaron 912 ML; respondan en 5 días hábiles.")
-    c = _cliente(uf, RedactorClaude(ClienteFalso(salida=salida), "m"))
+    c = _cliente(uf, RedactorLLM(ClaudeLLM(ClienteFalso(salida=salida), "m")))
     datos = _consulta(c, _hallazgo(c, "cantidad_baja", "NB-ALC-PVC-110")["id"]).json()
     assert datos["generado_por"] == "plantilla" and "5 días" not in datos["cuerpo"]
 
 
 def test_si_el_modelo_falla_o_se_niega_se_usa_la_plantilla(uf: ValorUF) -> None:
     for falso in (ClienteFalso(error=TimeoutError("sin red")), ClienteFalso("refusal", None)):
-        c = _cliente(uf, RedactorClaude(falso, "m"))
+        c = _cliente(uf, RedactorLLM(ClaudeLLM(falso, "m")))
         datos = _consulta(c, _hallazgo(c, "omision")["id"]).json()
         assert datos["generado_por"] == "plantilla"
 

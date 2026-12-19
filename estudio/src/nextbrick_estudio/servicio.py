@@ -96,7 +96,7 @@ class Servicio:
         return {**h, "estado": estado, **({"sinonimo_aprendido": None} if es_dudoso else {})}
 
     def consulta(self, licitacion_id: str, hallazgo_id: str,
-                 redactor: consultas.RedactorClaude | None) -> respuestas.Json:
+                 redactor: consultas.RedactorLLM | None) -> respuestas.Json:
         """Borrador de consulta al oferente; no guarda ni envía nada (lo aprueba una persona)."""
         h = next((x for x in self.hallazgos(licitacion_id) if x["id"] == hallazgo_id), None)
         if h is None:
