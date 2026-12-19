@@ -176,7 +176,23 @@
                         catalogo: [{texto_normalizado, codigo, partida_nombre, usos, origen}]}
    DELETE /sinonimos/{id}  →  {ok, id, texto_normalizado, codigo}   olvida un aprendido (404 si no existe o es de catálogo).
      El hallazgo sigue confirmado, pero su sinonimo_aprendido pasa a null.
-   (POST /sinonimos {texto, codigo} existe, pero el front no da de alta sinónimos a mano.)
+   POST /sinonimos {texto (hasta 200), codigo}  →  201 {id, texto_normalizado, texto_original, codigo, partida_nombre, autor,
+     creado_en, usos, origen: 'aprendido', licitacion_origen: null}   «Enseñarle uno» (catalogo.js): desde ahora ese texto se
+     lleva a ese código al leer las cotizaciones que se suben. Si el texto ya llevaba a otro código, lo reemplaza. 422 (texto
+     vacío o largo, código que no está en el catálogo)
+
+   El catálogo de partidas (las que conoce Uni; estudio/src/nextbrick_estudio/catalogo.py y api_catalogo.py):
+   GET  /catalogo  →  {partidas: [{codigo, nombre, unidad, especialidad, origen: 'base'|'agregada', n_sinonimos, tiene_historico,
+                                   referencia_publica, autor, actualizado_en}], total, especialidades, unidades_validas, persistencia}
+     acepta ?especialidad=&q=; el front lo pide entero (son unas decenas) y filtra al escribir. persistencia 'memoria': los
+     cambios duran lo que dure la API. Las licitaciones demo se leen con el catálogo base: los cambios no las tocan
+   POST   /catalogo {nombre (hasta 120), unidad (de unidades_validas), especialidad}  →  201 la partida, con su código generado
+     (NB-<ESP>-<MAT>-<NNN>). 409 (código repetido), 422 (dato inválido)
+   PATCH  /catalogo/{codigo} {nombre?, unidad?}  →  la partida. Las base solo cambian el nombre visible (403 si se les cambia la
+     unidad); una agregada que ya se usa no cambia de unidad (409, detail {mensaje, usos}). 404, 422
+   DELETE /catalogo/{codigo}  →  {ok, codigo, sinonimos_borrados}   solo las agregadas sin uso (borra sus sinónimos aprendidos).
+     403 (es base), 404, 409 (se usa: detail {mensaje, usos: {lineas: [{licitacion_id, lineas}], itemizados: [id], historico: n}})
+   Las escrituras: hasta 10 por minuto por IP (429) y 503 si no se pudo guardar. En modo ejemplo no hay catálogo: no se ofrece.
 
    Errores: {detail} con 404 (no existe) o 422 (preset, decisión o consulta inválida). El detail de un 422 viene en español,
    listo para personas (y errores con el detalle de cada campo): el front lo muestra tal cual.
@@ -227,6 +243,9 @@
      Sin svg la respuesta baja de ~210 KB a ~38 KB: el plano se pide aparte, como imagen.
    GET  /api/cad/svg?vit=&lote=&regimen=&vista=planta|isometrica  →  image/svg+xml (va en un <img>)
    GET  /api/cad/dxf?vit=&lote=&regimen=  →  descarga del DXF
+   GET  /api/cad/match?vit=&lote=&regimen=&licitacion=&preset=  →  página HTML «¿en qué lote cabe esta casa?» (cad/README.md,
+     «Match casa ↔ lote»): todas las VIT y los lotes, mover la casa y AutoCAD. Cady la abre en otra pestaña con lo que tiene a
+     la vista («Probar otra vivienda u otro predio»). El mock no la trae (cadMatch() da null)
 
    Errores: {detail} con 404 (VIT o lote desconocido), 422 (régimen inválido) o 500 (datos mal formados).
    Si el módulo no cargó, toda ruta /api/cad responde 503 {estado: 'pendiente', modulo: 'cad'}.
@@ -581,7 +600,14 @@ const mock = {
     if ('fecha_cierre' in cambios) c.fecha_cierre = cambios.fecha_cierre ? cierreEl(cambios.fecha_cierre) : null;
     if ('estado' in cambios) c.estado = cambios.estado;
     return mock.getLicitacion(id);
-  }
+  },
+  /* El catálogo de partidas y enseñarle un sinónimo a Uni necesitan la API: catalogo.js no los ofrece en modo ejemplo. */
+  async catalogo() { throw new ErrorApi('En modo ejemplo no está el catálogo de partidas: eso necesita la API.', 404); },
+  async agregarPartida() { throw new ErrorApi('En modo ejemplo no se agregan partidas: eso necesita la API.', 404); },
+  async corregirPartida() { throw new ErrorApi('En modo ejemplo no se corrigen partidas: eso necesita la API.', 404); },
+  async quitarPartida() { throw new ErrorApi('En modo ejemplo no se quitan partidas: eso necesita la API.', 404); },
+  async ensenarSinonimo() { throw new ErrorApi('En modo ejemplo no se le enseñan sinónimos a Uni: eso necesita la API.', 404); },
+  cadMatch: () => null
 };
 
 /* ---------- API real ---------- */
@@ -648,7 +674,13 @@ const real = {
   declinarInvitacion: (id, iid) => estudio('POST', `/licitaciones/${enc(id)}/invitados/${enc(iid)}/declino`),
   quitarInvitado: (id, iid) => estudio('DELETE', `/licitaciones/${enc(id)}/invitados/${enc(iid)}`),
   recordatorio: (id, iid) => estudio('POST', `/licitaciones/${enc(id)}/invitados/${enc(iid)}/recordatorio`),
-  cambiarCiclo: (id, cambios) => estudio('PATCH', `/licitaciones/${enc(id)}`, cambios)
+  cambiarCiclo: (id, cambios) => estudio('PATCH', `/licitaciones/${enc(id)}`, cambios),
+  catalogo: () => estudio('GET', '/catalogo'),
+  agregarPartida: partida => estudio('POST', '/catalogo', partida),
+  corregirPartida: (codigo, cambios) => estudio('PATCH', `/catalogo/${enc(codigo)}`, cambios),
+  quitarPartida: codigo => estudio('DELETE', `/catalogo/${enc(codigo)}`),
+  ensenarSinonimo: (texto, codigo) => estudio('POST', '/sinonimos', { texto, codigo }),
+  cadMatch: (vit, lote, regimen, lic) => `/api/cad/match?${query({ vit, lote, regimen, ...lic })}`
 };
 
 const fuente = MOCK ? mock : real;
@@ -739,6 +771,15 @@ export const declinarInvitacion = (id, iid) => fuente.declinarInvitacion(id, iid
 export const quitarInvitado = (id, iid) => fuente.quitarInvitado(id, iid);
 export const recordatorio = (id, iid) => fuente.recordatorio(id, iid);
 export const cambiarCiclo = (id, cambios) => fuente.cambiarCiclo(id, cambios);
+/* Las partidas que conoce Uni (GET /catalogo entero), agregar una ({nombre, unidad, especialidad}), corregirla (solo lo que
+   cambió: {nombre?, unidad?}) y quitarla; y enseñarle un sinónimo a mano. En modo ejemplo lanzan ErrorApi (no se ofrecen). */
+export const catalogo = () => fuente.catalogo();
+export const agregarPartida = partida => fuente.agregarPartida(partida);
+export const corregirPartida = (codigo, cambios) => fuente.corregirPartida(codigo, cambios);
+export const quitarPartida = codigo => fuente.quitarPartida(codigo);
+export const ensenarSinonimo = (texto, codigo) => fuente.ensenarSinonimo(texto, codigo);
+/* URL de la página de cruce de cad con lo que Cady tiene a la vista (para un <a target=_blank>); null en modo ejemplo. */
+export const cadMatch = (vit, lote, regimen, lic = null) => fuente.cadMatch(vit, lote, regimen, lic);
 
 /* ---------- AutoCAD: el puente local (otro origen; no depende del backend ni del mock) ---------- */
 
