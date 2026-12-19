@@ -12,8 +12,11 @@ const DE_TIPO = { licitacion_creada: 'uni', cotizacion_recibida: 'uni', adjudica
 
 /* El id del integrante que las cuenta: si todas son de uno mismo, ese; si no, Uni. */
 export function quien(lista, hallazgos = []) {
-  const ids = new Set(lista.map(n => DE_TIPO[n.tipo]
-    ?? integranteDe(hallazgos.find(h => h.id === n.enlace?.hallazgo_id))?.id ?? null));
+  const ids = new Set(lista.map(n => {
+    if (DE_TIPO[n.tipo]) return DE_TIPO[n.tipo];
+    const h = hallazgos.find(x => x.id === n.enlace?.hallazgo_id);   // corrida_agente no trae hallazgo, y el de una consulta puede haberse cerrado
+    return h ? integranteDe(h)?.id ?? null : null;
+  }));
   return ids.size === 1 && !ids.has(null) ? [...ids][0] : 'uni';
 }
 
