@@ -1,0 +1,103 @@
+"""Une el motor (pasos 01–06) con el repositorio y arma las respuestas de la API.
+
+La licitación demo se procesa una vez, al primer uso, desde `estudio/demo/`.
+El agente nunca adjudica: `adjudicar` solo registra la decisión de la persona.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Mapping
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Literal
+
+from nextbrick_estudio import respuestas
+from nextbrick_estudio.ajuste import ajustados
+from nextbrick_estudio.modelos import Resultado, TipoAlerta
+from nextbrick_estudio.pipeline import Recursos
+from nextbrick_estudio.ponderar import pesos_indicadores, pesos_pilares, ranking
+from nextbrick_estudio.repositorio import Adjudicacion, EstadoHallazgo, Repositorio
+
+Decision = Literal["confirmar", "descartar"]
+ESTADO_DE: dict[str, EstadoHallazgo] = {"confirmar": "confirmada", "descartar": "descartada"}
+Procesador = Callable[[Path, Recursos], Resultado]
+
+
+class NoEncontrado(LookupError):
+    pass
+
+
+class Servicio:
+    def __init__(self, recursos: Recursos, repo: Repositorio,
+                 resultados: Mapping[str, Resultado]) -> None:
+        self._recursos = recursos
+        self._repo = repo
+        self._resultados = dict(resultados)
+
+    def _resultado(self, licitacion_id: str) -> Resultado:
+        if licitacion_id not in self._resultados:
+            raise NoEncontrado(f"No existe la licitación {licitacion_id}")
+        return self._resultados[licitacion_id]
+
+    def licitacion(self, licitacion_id: str) -> respuestas.Json:
+        r = self._resultado(licitacion_id)
+        return respuestas.licitacion(r, self._repo.adjudicacion(licitacion_id))
+
+    def hallazgos(self, licitacion_id: str) -> list[respuestas.Json]:
+        r = self._resultado(licitacion_id)
+        decisiones = self._repo.decisiones(licitacion_id)
+        de_alertas = [respuestas.hallazgo_alerta(a, r, decisiones.get(a.id, "pendiente"))
+                      for a in r.alertas]
+        cfg = self._recursos.config
+        fichas = [f for f in r.fichas if respuestas.ficha_destaca(f, cfg.ppc_referencia)]
+        de_fichas = [
+            respuestas.hallazgo_ficha(f, id_, decisiones.get(id_, "pendiente"))
+            for n, f in enumerate(fichas, start=len(r.alertas) + 1)
+            for id_ in (f"{licitacion_id}-h{n}",)
+        ]
+        return de_alertas + de_fichas
+
+    def _ubicar(self, hallazgo_id: str) -> tuple[str, respuestas.Json]:
+        for licitacion_id in self._resultados:
+            for h in self.hallazgos(licitacion_id):
+                if h["id"] == hallazgo_id:
+                    return licitacion_id, h
+        raise NoEncontrado(f"No existe el hallazgo {hallazgo_id}")
+
+    def decidir(self, hallazgo_id: str, decision: Decision) -> respuestas.Json:
+        licitacion_id, h = self._ubicar(hallazgo_id)
+        estado = ESTADO_DE[decision]
+        self._repo.guardar_decision(licitacion_id, hallazgo_id, estado)
+        if h["tipo"] == TipoAlerta.CODIGO_DUDOSO.value and estado == "confirmada" and h["codigo"]:
+            self._repo.guardar_sinonimo(h["texto_original"], h["codigo"])  # paso 09
+        return {**h, "estado": estado}
+
+    def ranking(self, licitacion_id: str, preset: str) -> respuestas.Json:
+        r = self._resultado(licitacion_id)
+        descartadas = {i for i, e in self._repo.decisiones(licitacion_id).items()
+                       if e == "descartada"}
+        cfg = self._recursos.config
+        rk = ranking(r.cotizaciones, ajustados(r.cotizaciones, r.alertas, descartadas),
+                     r.fichas, preset, cfg)
+        return respuestas.ranking(rk, cfg.nota_pilares)
+
+    def adjudicar(self, licitacion_id: str, oferente: str) -> respuestas.Json:
+        r = self._resultado(licitacion_id)
+        if oferente not in {c.oferente for c in r.cotizaciones}:
+            raise NoEncontrado(f"{oferente} no cotizó en {licitacion_id}")
+        adj = Adjudicacion(licitacion=licitacion_id, oferente=oferente,
+                           registrada_en=datetime.now(timezone.utc).isoformat(timespec="seconds"))
+        self._repo.guardar_adjudicacion(adj)
+        return {"licitacion": licitacion_id, "oferente": oferente,
+                "registrada_en": adj.registrada_en}
+
+    def contexto_cad(self, licitacion_id: str, preset: str) -> respuestas.Json:
+        r = self._resultado(licitacion_id)
+        cfg = self._recursos.config
+        if preset not in cfg.presets:
+            raise KeyError(preset)
+        pilares = pesos_pilares(pesos_indicadores(cfg.presets[preset], cfg), cfg)
+        return respuestas.contexto_cad(r, pilares)
+
+    def presets(self) -> list[str]:
+        return list(self._recursos.config.presets)
