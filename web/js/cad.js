@@ -142,9 +142,14 @@ export function autocad(a) {
     <span class="acad-e" id="acadE" role="status">${esc(autocadTxt(a.pedido))}</span></div>`;
 }
 
+/* La página de cruce de cad (/api/cad/match) en otra pestaña, con la vivienda, el lote y el régimen a la vista: ahí se
+   prueban otras VIT y otros lotes. Sin URL (modo ejemplo), nada. */
+export const probarOtra = url => url
+  ? `<div class="fu">¿Quieres probar otra vivienda u otro predio? <a href="${esc(url)}" target="_blank" rel="noopener">Te abro la página donde los cruzo todos</a> (en otra pestaña), partiendo de este lote y este régimen.</div>` : '';
+
 /* La escena con el resultado. r: el /verificar «ambos» del lote; plano y dxf: URLs de la vista actual (dxf puede ser null);
-   a: el puente de AutoCAD (S.autocad), que pone su botón al final. */
-export function informe(k, r, plano, dxf, a) {
+   a: el puente de AutoCAD (S.autocad), que pone su botón al final; match: URL de la página de cruce (null: no se ofrece). */
+export function informe(k, r, plano, dxf, a, match = null) {
   const g = r[k.regimen];
   const motor = String(g.titular || '');
   const diceMas = motor.replace(/\.$/, '').toLowerCase() !== String(g.veredicto).replace(/_/g, ' ');
@@ -160,7 +165,7 @@ export function informe(k, r, plano, dxf, a) {
       <button id="cV-isometrica" data-accion="vista" data-v="isometrica" aria-pressed="${vista === 'isometrica'}">Vista 3D</button></div>
       <img src="${esc(plano)}" alt="${esc(`${vista === 'planta' ? 'Planta' : 'Vista 3D'} de la vivienda en el lote, ${REGIMENES[k.regimen]}`)}" loading="lazy" decoding="async"></figure>
     ${chequeos(g)}${complementos(g)}
-    ${fu.length ? `<div class="fu">${fu.join(' · ')}</div>` : ''}
+    ${fu.length ? `<div class="fu">${fu.join(' · ')}</div>` : ''}${probarOtra(match)}
     <div class="acad" id="acad">${autocad(a)}</div>
   </div>`;
 }

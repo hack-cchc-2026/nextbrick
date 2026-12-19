@@ -203,6 +203,16 @@ body.espera3d .mono>svg,body.espera3d .muelle svg{visibility:hidden}
 .asignado .aviso{margin-top:0}
 .lado .apr button{margin-right:8px}
 
+/* las partidas que conoce Uni (js/catalogo.js): una lista legible por familia; corregir y quitar en la misma fila */
+.pt-busca{max-width:560px;margin-top:18px}
+.pt-acc{margin-left:10px;white-space:nowrap}
+.pt-acc button{border:0;background:none;padding:0;margin-right:10px;font-size:13.5px;color:var(--suave);text-decoration:underline;text-underline-offset:2px}
+.pt-acc button:disabled{opacity:.5}
+.pt .pt-form,.pt .confirma{margin-top:12px}
+.chq small.pt-dijo{font-weight:600;color:var(--tinta)}
+.pt-dijo:focus,.pt-ida p:focus{outline:none}
+.pt-ida p{color:var(--suave)}
+
 /* versiones de una cotización y ronda de mejor oferta (js/versiones.js y js/rondas.js): «v2 · ver qué cambió» junto al
    oferente de Dell, la ronda antes de adjudicar (marcada al borde, como .confirma) y la moneda/IVA a mano en su hallazgo */
 .f .n small button{border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px}

@@ -17,6 +17,7 @@ import * as nov from './novedades.js';
 import * as ver from './versiones.js';
 import * as ron from './rondas.js';
 import * as inv from './invitados.js';
+import * as cat from './catalogo.js';
 import * as pre from './presupuesto.js';
 import * as rsp from './respaldo.js';
 import { selector, conectar as conectarSelectores } from './selector.js';
@@ -85,6 +86,12 @@ const S = {
                      //   error, ocupado: lo que se está guardando, aviso: {donde, texto}, hecho, borrador: el recordatorio
                      //   {iid, estado, datos, error}, quitar: id en segundo paso, invitar: {nombre, contacto, error},
                      //   plazo: {fecha, error}}
+  catalogo: null,    // las partidas que conoce Uni: {volver, estado: cargando | listo | error, partidas, especialidades, unidades,
+                     //   persistencia, q: la búsqueda, editar: {codigo, nombre, unidad, estado: elige | guardando, error},
+                     //   quitar: {codigo, estado: confirma | quitando, error}, nueva: {nombre, unidad, familia, otra, estado,
+                     //   error}, aviso: {codigo, texto}, fallo}; null fuera de esa escena
+  ensenar: null,     // enseñarle un sinónimo a Uni: {volver, estado: cargando | elige | enviando | listo | error, partidas,
+                     //   dicc: texto normalizado → código (lo que ya reconocía), texto, codigo, error, r, antes}
   presupuesto: null, // GET …/presupuesto: el presupuesto del estudio contra las ofertas (Billi y Dell); null si no llegó
   ppto: null,        // el presupuesto que se está cargando (Billi): {volver, archivo, estado: elige | confirma | enviando |
                      //   listo | quitado, error, reemplazo, quitar: null | confirma | quitando, quitarError, r}; null fuera de esa escena
@@ -172,7 +179,7 @@ function ladoHTML(c, lugar = 'lado', e = '') {
    decidió qué y guarda o recupera una copia de la licitación. */
 function comoExtra(c) {
   if (c.id === 'uni') return `<div id="aprendi">${reg.aprendidos(S.sinonimos, S.hallazgos, api.autor())}</div>`
-    + (S.listo ? inv.panel(S.lic, S.vista === 'invitados') : '')
+    + (S.listo ? inv.panel(S.lic, S.vista === 'invitados') + cat.panel(S.vista, api.MOCK) : '')
     + (S.listo && S.vista !== 'bandeja' ? ban.entrada() : '');
   if (c.id === 'cady') return cad.deLaLicitacion(S.cady);
   if (c.id === 'billi') return pre.panel(S.presupuesto, entraPpto());
@@ -224,6 +231,7 @@ const creada = () => S.licitaciones?.find(l => l.id === ID)?.demo === false;
 function actual() {
   if (S.vista === 'subir' || S.vista === 'crear' || S.vista === 'primera' || S.vista === 'invitados' || S.vista === 'bandeja') return 'uni';
   if (S.vista === 'registro' || S.vista === 'cierre') return 'archi';
+  if (S.vista === 'catalogo' || S.vista === 'ensenar') return 'uni';
   if (S.vista === 'presupuesto') return 'billi';
   if (S.vista === 'respaldo') return 'archi';
   if (S.vista === 'historico') return hi.QUIEN[S.historico?.tipo] || null;
@@ -267,6 +275,8 @@ function ir(v) {
   if (nueva && S.vista === 'historico') S.historico = null;
   if (nueva && S.vista === 'bandeja') S.bandeja = null;
   if (nueva && S.vista === 'novedades') vistas();
+  if (nueva && S.vista === 'catalogo') S.catalogo = null;
+  if (nueva && S.vista === 'ensenar') S.ensenar = null;
   if (nueva && S.vista === 'presupuesto') S.ppto = null;
   if (nueva && S.vista === 'respaldo') S.respaldo = null;
   if (nueva && S.vista === 'version') S.version = null;
@@ -288,6 +298,8 @@ function ir(v) {
   if (v === 'version') return escenaVersion(nueva);
   if (v === 'ronda') return escenaRonda(nueva);
   if (v === 'invitados') return escenaInvitados(nueva);
+  if (v === 'catalogo') return escenaCatalogo(nueva);
+  if (v === 'ensenar') return escenaEnsenar(nueva);
   if (v === 'presupuesto') return escenaPresupuesto(nueva);
   if (v === 'respaldo') return escenaRespaldo(nueva);
   if (typeof v === 'string' && v.startsWith('vacio:')) return escenaVacia(integrante(v.slice(6)), nueva);
@@ -478,7 +490,8 @@ async function escenaCady(pantalla, nueva) {
     return pintarCady(cad.fallo(k, fallo), false);
   }
   k.r = r;
-  pintarCady(cad.informe(k, r, api.plano(k.vitId, k.lote, k.regimen, k.vista, k.lic), api.dxf(k.vitId, k.lote, k.regimen, k.lic), S.autocad), nueva && listo);
+  pintarCady(cad.informe(k, r, api.plano(k.vitId, k.lote, k.regimen, k.vista, k.lic), api.dxf(k.vitId, k.lote, k.regimen, k.lic), S.autocad,
+    api.cadMatch(k.vitId, k.lote, k.regimen, k.lic)), nueva && listo);
 }
 
 /* ---------- Cady: abrir en AutoCAD (el puente local, solo en el computador con AutoCAD abierto) ---------- */
@@ -1337,6 +1350,281 @@ async function cargarMemoria() {
   if (S.listo && (c === 'billi' || c === 'archi') && (porId(S.vista) || String(S.vista).startsWith('vacio:'))) ir(S.vista);
 }
 
+/* ---------- las partidas que conoce Uni y enseñarle un sinónimo (js/catalogo.js) ---------- */
+
+/* Desde el panel de Uni, después de la llegada. En modo ejemplo no hay catálogo (el panel no lo ofrece). Volver: a donde
+   estaba antes de la otra escena de Uni, si se pasó de una a otra. */
+const volverDeUni = () => (S.vista === 'catalogo' ? S.catalogo?.volver : S.vista === 'ensenar' ? S.ensenar?.volver : S.vista);
+
+function abrirCatalogo() {
+  if (!S.listo || subiendo() || api.MOCK) return;
+  if (S.vista !== 'catalogo') S.catalogo = { volver: volverDeUni(), estado: 'cargando', partidas: [], q: '', editar: null, quitar: null, nueva: null, aviso: null };
+  ir('catalogo');
+  enfocarTitulo();
+  if (S.catalogo.estado === 'cargando') cargarCatalogo();
+}
+
+/* Se vuelve a pintar entera solo al entrar, al llegar el catálogo o si llega la corrida del agente: el foco vuelve al control que lo tenía. */
+function escenaCatalogo(nueva) {
+  const k = S.catalogo;
+  if (!k) return ir(siguiente(null));
+  const foco = document.activeElement?.id;
+  fondo(integrante('uni'));
+  E.innerHTML = ladoHTML(integrante('uni'), 'subir', k.estado === 'cargando' ? 'trabaja' : 'espera') + cat.escena(k, api.autor());
+  if (!nueva && foco) $(foco)?.focus({ preventScroll: true });
+  if (nueva) arriba();
+  vivir();
+  muelle();
+}
+
+async function cargarCatalogo() {
+  const k = S.catalogo;
+  let r = null, fallo = null;
+  try { r = await api.catalogo(); } catch (e) { fallo = e; console.error(e); }
+  if (S.catalogo !== k) return;
+  Object.assign(k, fallo ? { estado: 'error', fallo }
+    : { estado: 'listo', partidas: r.partidas, especialidades: r.especialidades, unidades: r.unidades_validas, persistencia: r.persistencia });
+  if (S.vista !== 'catalogo') return;
+  ir('catalogo');
+  enfocarTitulo();
+}
+
+/* Un control de la fila de una partida (la búsqueda por data-codigo no pasa el código por un selector CSS). */
+const enFila = (codigo, sel) => [...E.querySelectorAll('#ptLista li')].find(li => li.dataset.codigo === codigo)?.querySelector(sel) || null;
+
+/* Solo el título, la lista y el bloque de agregar: la búsqueda no se toca. foco: el elemento (o una función que lo da). */
+function pintarCatalogo(foco) {
+  const k = S.catalogo;
+  if (S.vista !== 'catalogo' || !k || !$('ptLista')) return;
+  $('ptT').textContent = cat.titulo(k);
+  $('ptLista').innerHTML = cat.lista(k, api.autor());
+  $('ptNuevaP').innerHTML = cat.nueva(k);
+  const el = typeof foco === 'function' ? foco() : typeof foco === 'string' ? $(foco) : null;
+  el?.focus();
+  return el;
+}
+
+/* El detail de la API; si dice dónde se usa la partida (409), también eso en palabras. */
+const textoPartida = e => [textoError(e), e?.status === 409 ? cat.usosTxt(e.datos?.usos) : ''].filter(Boolean).join(' ');
+
+async function guardarPartida() {
+  const k = S.catalogo, f = k?.editar;
+  if (f?.estado !== 'elige') return;   // sin doble envío
+  const p = k.partidas.find(x => x.codigo === f.codigo);
+  f.error = cat.validarEdicion(f, p);
+  if (f.error) return pintarCatalogo(cat.CONTROL.editar[f.error.campo]);
+  const c = cat.cambios(f, p);
+  if (!Object.keys(c).length) { k.editar = null; return pintarCatalogo(() => enFila(p.codigo, '[data-accion=pt-corregir]')); }
+  f.estado = 'guardando';
+  pintarCatalogo();
+  let r;
+  try {
+    r = await api.corregirPartida(p.codigo, c);
+  } catch (e) {
+    console.error(e);
+    if (S.catalogo !== k) return;
+    const campo = c.unidad && (e?.status === 403 || e?.status === 409) ? 'unidad' : e?.status === 422 && /nombre/i.test(e.detalle || '') ? 'nombre' : null;
+    Object.assign(f, { estado: 'elige', error: { campo, texto: textoPartida(e) } });
+    return pintarCatalogo(campo ? cat.CONTROL.editar[campo] : () => E.querySelector('.pt-form [type=submit]'));
+  }
+  if (S.catalogo !== k) return;
+  Object.assign(p, r);
+  Object.assign(k, { editar: null, aviso: { codigo: p.codigo, texto: cat.corregidaTxt(c, p) } });
+  pintarCatalogo(() => enFila(p.codigo, '.pt-dijo'));
+}
+
+/* Quitar, en dos pasos. La fila queda diciendo que se quitó (sin botones). Un 404: ya no estaba; se da por quitada. */
+async function quitarPartida() {
+  const k = S.catalogo, q = k?.quitar;
+  if (q?.estado !== 'confirma') return;
+  const p = k.partidas.find(x => x.codigo === q.codigo);
+  Object.assign(q, { estado: 'quitando', error: null });
+  pintarCatalogo();
+  try {
+    await api.quitarPartida(p.codigo);
+  } catch (e) {
+    if (e?.status !== 404) {
+      console.error(e);
+      if (S.catalogo !== k) return;
+      Object.assign(q, { estado: 'confirma', error: `No pude quitarla. ${textoPartida(e)}` });
+      return pintarCatalogo(() => enFila(p.codigo, '[data-accion=pt-quitar-no]'));
+    }
+  }
+  S.sinonimos = null;   // con la partida se olvidaron sus sinónimos: el panel los vuelve a pedir
+  if (S.catalogo !== k) return;
+  p.quitada = true;
+  k.quitar = null;
+  pintarCatalogo(() => enFila(p.codigo, '[role=status]'));
+}
+
+async function agregarPartida() {
+  const k = S.catalogo, f = k?.nueva;
+  if (f?.estado !== 'elige') return;   // sin doble envío
+  f.error = cat.validarNueva(f);
+  if (f.error) return pintarCatalogo(cat.CONTROL.nueva[f.error.campo]);
+  f.estado = 'guardando';
+  pintarCatalogo();
+  let r;
+  try {
+    r = await api.agregarPartida(cat.cuerpoNueva(f));
+  } catch (e) {
+    console.error(e);
+    if (S.catalogo !== k) return;
+    const d = e?.status === 422 ? e.detalle || '' : '';
+    const campo = /unidad/i.test(d) ? 'unidad' : /especialidad/i.test(d) ? (f.familia === '+otra' ? 'otra' : 'familia') : /nombre/i.test(d) ? 'nombre' : null;
+    Object.assign(f, { estado: 'elige', error: { campo, texto: textoPartida(e) } });
+    return pintarCatalogo(campo ? cat.CONTROL.nueva[campo] : () => E.querySelector('#ptNueva [type=submit]'));
+  }
+  if (S.catalogo !== k) return;
+  k.partidas.push(r);
+  if (!k.especialidades?.includes(r.especialidad)) k.especialidades = [...(k.especialidades || []), r.especialidad];
+  Object.assign(k, { nueva: null, q: '', aviso: { codigo: r.codigo, texto: cat.agregadaTxt(r) } });
+  if ($('ptBuscar')) $('ptBuscar').value = '';   // sin la búsqueda, para que se vea la nueva
+  pintarCatalogo(() => enFila(r.codigo, '.pt-dijo'))?.scrollIntoView?.({ block: 'center' });
+}
+
+function abrirEnsenar() {
+  if (!S.listo || subiendo() || api.MOCK) return;
+  if (S.vista !== 'ensenar') S.ensenar = { volver: volverDeUni(), estado: 'cargando', partidas: [], dicc: {}, texto: '', codigo: '', error: null };
+  ir('ensenar');
+  enfocarTitulo();
+  if (S.ensenar.estado === 'cargando') cargarEnsenar();
+}
+
+function escenaEnsenar(nueva) {
+  const s = S.ensenar;
+  if (!s) return ir(siguiente(null));
+  const foco = document.activeElement?.id;
+  fondo(integrante('uni'));
+  E.innerHTML = ladoHTML(integrante('uni'), 'subir', s.estado === 'cargando' || s.estado === 'enviando' ? 'trabaja' : s.estado === 'listo' ? 'listo' : 'espera')
+    + cat.escenaSinonimo(s);
+  if (!nueva && foco) $(foco)?.focus({ preventScroll: true });
+  if (nueva) arriba();
+  vivir();
+  muelle();
+}
+
+/* Las partidas para el selector y lo que ya reconoce (para decir si el texto llevaba a otra partida). Sin /sinonimos, igual. */
+async function cargarEnsenar() {
+  const s = S.ensenar;
+  let r = null, sin = null, fallo = null;
+  try {
+    [r, sin] = await Promise.all([api.catalogo(), api.sinonimos().catch(e => { console.warn('Sin los sinónimos de Uni:', e); return null; })]);
+  } catch (e) { fallo = e; console.error(e); }
+  if (S.ensenar !== s) return;
+  const dicc = Object.fromEntries([...(sin?.catalogo || []), ...(sin?.aprendidos || [])].map(x => [x.texto_normalizado, x.codigo]));
+  Object.assign(s, fallo ? { estado: 'error', fallo } : { estado: 'elige', partidas: r.partidas, dicc });
+  if (S.vista !== 'ensenar') return;
+  ir('ensenar');
+  if (s.estado === 'elige') $('snTexto')?.focus(); else enfocarTitulo();
+}
+
+/* Solo el formulario, sin repetir la entrada de la escena. foco: id del control que queda enfocado. */
+function pintarSinonimo(foco) {
+  const f = $('snForm');
+  if (!f || S.vista !== 'ensenar') return;
+  f.innerHTML = cat.camposSinonimo(S.ensenar);
+  if (foco) $(foco)?.focus();
+}
+
+async function enviarSinonimo() {
+  const s = S.ensenar;
+  if (s?.estado !== 'elige') return;   // sin doble envío
+  s.error = cat.validarSinonimo(s);
+  if (s.error) return pintarSinonimo(cat.CONTROL_SIN[s.error.campo]);
+  s.estado = 'enviando';
+  pintarSinonimo();
+  let r;
+  try {
+    r = await api.ensenarSinonimo(sub.limpio(s.texto), s.codigo);
+  } catch (e) {
+    console.error(e);
+    if (S.ensenar !== s) return;
+    const d = e?.status === 422 ? e.detalle || '' : '';
+    const campo = /texto/i.test(d) ? 'texto' : /c[oó]digo/i.test(d) ? 'partida' : null;
+    Object.assign(s, { estado: 'elige', error: { campo, texto: textoError(e) } });
+    pintarSinonimo(campo ? cat.CONTROL_SIN[campo] : null);
+    if (!campo) E.querySelector('#snForm [type=submit]')?.focus();
+    return;
+  }
+  S.sinonimos = null;   // lo aprendido cambió: el panel de Uni lo vuelve a pedir
+  if (S.ensenar !== s) return;
+  Object.assign(s, { estado: 'listo', r, antes: s.dicc[r.texto_normalizado] || null });
+  s.dicc[r.texto_normalizado] = r.codigo;
+  ir('ensenar');
+  enfocarTitulo();
+}
+
+/* Lo escrito se guarda al escribir (y se le quita el aviso de ese campo); la búsqueda vuelve a pintar solo la lista. */
+const quitarAviso = (t, id) => { $(id)?.remove(); t.removeAttribute('aria-invalid'); t.removeAttribute('aria-describedby'); };
+E.addEventListener('input', e => {
+  const t = e.target, k = S.catalogo, s = S.ensenar;
+  if (t.dataset.accion === 'pt-campo' && k) {
+    const [de, campo] = t.dataset.f.split('.');
+    if (!campo) { k.q = t.value; k.aviso = null; pintarCatalogo(); return; }
+    const f = k[de];
+    if (!f) return;
+    f[campo] = t.value;
+    if (f.error?.campo === campo) { f.error = null; quitarAviso(t, `pt-${de === 'editar' ? 'ed' : 'nv'}-${campo}-aviso`); }
+  }
+  if (t.dataset.accion === 'sn-campo' && s?.estado === 'elige') {
+    s.texto = t.value;
+    if (s.error?.campo === 'texto') { s.error = null; quitarAviso(t, 'sn-texto-aviso'); }
+  }
+});
+/* Los selectores (unidad, familia, partida): al elegir. La familia «Otra…» abre su campo. */
+E.addEventListener('change', e => {
+  const t = e.target, k = S.catalogo, s = S.ensenar, v = t.dataset.valor;
+  const campo = { 'pt-unidad-ed': ['editar', 'unidad'], 'pt-unidad-nv': ['nueva', 'unidad'], 'pt-familia-nv': ['nueva', 'familia'] }[t.dataset.accion];
+  if (campo && k?.[campo[0]]) {
+    const f = k[campo[0]], otra = campo[1] === 'familia' && (v === '+otra') !== (f.familia === '+otra');
+    f[campo[1]] = v;
+    const limpia = f.error?.campo === campo[1] || (otra && f.error?.campo === 'otra');
+    if (limpia) f.error = null;
+    if (limpia || otra) pintarCatalogo(t.id);
+  }
+  if (t.dataset.accion === 'sn-partida' && s?.estado === 'elige') {
+    s.codigo = v;
+    if (s.error?.campo === 'partida') { s.error = null; pintarSinonimo('snPartida'); }
+  }
+});
+E.addEventListener('submit', e => {
+  const a = e.target.dataset.accion;
+  if (a !== 'pt-editar' && a !== 'pt-nueva' && a !== 'sn-ensenar') return;
+  e.preventDefault();
+  if (a === 'pt-editar') guardarPartida();
+  else if (a === 'pt-nueva') agregarPartida();
+  else enviarSinonimo();
+});
+E.addEventListener('click', e => {
+  const b = e.target.closest('[data-accion]');
+  if (!b || b.disabled) return;
+  const k = S.catalogo, s = S.ensenar, c = b.dataset.codigo, p = k?.partidas.find(x => x.codigo === c);
+  switch (b.dataset.accion) {
+    case 'catalogo': abrirCatalogo(); break;
+    case 'ensenar': abrirEnsenar(); break;
+    case 'pt-reintentar': if (k) { Object.assign(k, { estado: 'cargando', fallo: null }); ir('catalogo'); cargarCatalogo(); } break;
+    case 'pt-corregir':
+      if (p) { Object.assign(k, { editar: { codigo: c, nombre: p.nombre, unidad: p.unidad, estado: 'elige', error: null }, aviso: null }); pintarCatalogo('ptEdNombre'); }
+      break;
+    case 'pt-cancelar': if (k?.editar) { const cc = k.editar.codigo; k.editar = null; pintarCatalogo(() => enFila(cc, '[data-accion=pt-corregir]')); } break;
+    case 'pt-quitar': if (p) { Object.assign(k, { quitar: { codigo: c, estado: 'confirma', error: null }, aviso: null }); pintarCatalogo(() => enFila(c, '[data-accion=pt-quitar-no]')); } break;
+    case 'pt-quitar-no': if (k?.quitar) { k.quitar = null; pintarCatalogo(() => enFila(c, '[data-accion=pt-quitar]')); } break;
+    case 'pt-quitar-si': quitarPartida(); break;
+    case 'pt-agregar':
+      if (k) {
+        Object.assign(k, { nueva: { nombre: cat.grupos(k).length ? '' : sub.limpio(k.q), unidad: '', familia: '', otra: '', estado: 'elige', error: null }, aviso: null });
+        pintarCatalogo('ptNvNombre')?.scrollIntoView?.({ block: 'center' });
+      }
+      break;
+    case 'pt-agregar-no': if (k) { k.nueva = null; pintarCatalogo(() => E.querySelector('[data-accion=pt-agregar]')); } break;
+    case 'salir-catalogo': ir(k?.volver ?? siguiente(null)); if (S.vista !== 'dell' && S.vista !== 'cady') enfocarTitulo(); break;
+    case 'sn-reintentar': if (s) { Object.assign(s, { estado: 'cargando', fallo: null }); ir('ensenar'); cargarEnsenar(); } break;
+    case 'sn-otro': if (s) { Object.assign(s, { estado: 'elige', texto: '', codigo: '', error: null, r: null, antes: null }); ir('ensenar'); $('snTexto')?.focus(); } break;
+    case 'salir-ensenar': if (s?.estado !== 'enviando') { ir(s?.volver ?? siguiente(null)); if (S.vista !== 'dell' && S.vista !== 'cady') enfocarTitulo(); } break;
+  }
+});
+
 /* ---------- lo que llega por correo (Uni) ---------- */
 
 /* Las licitaciones a las que se puede asignar un correo: las de la cabecera o, si no llegaron, la abierta. */
@@ -2174,6 +2462,7 @@ async function llegada({ reiniciar = false } = {}) {
   soltarAcad();
   Object.assign(S, { lic: null, hallazgos: [], listo: false, vista: 'carga', preset: 'equilibrado', adj: null, estados: {}, consulta: null, consultas: {}, nuevos: null, cady: cady0(), registro: null, sinonimos: null, borrar: null, cierre: null,
     version: null, versiones: null, rondas: null, mejor: null, norm: null });
+  S.catalogo = S.ensenar = null;
   escenaCarga();
   muelle();
   if (reiniciar) {
