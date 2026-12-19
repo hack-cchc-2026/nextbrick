@@ -298,7 +298,7 @@ def test_inicio_mirador_sanitarias(estudio, base):
     assert lo["hay_en_region"] is True and lo["otras_regiones"] == 22
     assert {x["region_codigo"] for x in lo["candidatos"]} == {"05"}  # nunca se mezclan regiones
     assert all(x["fuera_de_region"] is False and x["misma_comuna"] is False for x in lo["candidatos"])
-    assert lo["mensaje"].startswith("Hay 9 lotes cargados en la Región de Valparaíso, en El Quisco, Quilpué. Ninguno en "
+    assert lo["mensaje"].startswith("Hay 9 lotes cargados en la Región de Valparaíso, en El Quisco y Quilpué. Ninguno en "
                                     "Valparaíso, la comuna de la licitación.")
     assert lo["lote_inicial"] == "el-quisco-01"
     assert r["pesos"]["valores"]["cadena_de_valor"] == 44

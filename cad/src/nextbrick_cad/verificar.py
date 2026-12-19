@@ -19,7 +19,7 @@ from shapely.ops import unary_union
 
 from .emplazar import (ADOSADO_TOL, DENTRO_TOL, Emplazamiento, Posicion, RequisitoArista, emplazar, rasante_oguc,
                        validar_regimen)
-from .formato import falta_es, lista_es, m, m2, normalizar, num_es, par_es, pct
+from .formato import falta_es, lista_es, m, m2, normalizar, num_es, par_es, pct, region_oficial
 from .geometria import TOL, a_geojson, poligono, semiplano_marco
 from .modelos import POR_CONFIRMAR_DOM, Chequeo, Fuente, Lote, Normativa, Vit, Zona, falta_dato, veredicto
 
@@ -533,9 +533,9 @@ def chequeo_rasante(vit: Vit, lote: Lote, zona: Zona | None, e: Emplazamiento, n
         for _, r, dd, p in filas
     }
     detalle["origen"] = peor.rasante_origen
-    origen = {"oguc_supletorio": f" ({GEOIDE_OGUC}: {ang}° en la región {lote.region_codigo})",
-              "oguc": f" (OGUC, {ang}° en la región {lote.region_codigo})",
-              "oguc_sobre_plan": (f" (OGUC, {ang}° en la región {lote.region_codigo}: el plan fija "
+    origen = {"oguc_supletorio": f" ({GEOIDE_OGUC}: {ang}° en la {region_oficial(lote.region_codigo)})",
+              "oguc": f" (OGUC, {ang}° en la {region_oficial(lote.region_codigo)})",
+              "oguc_sobre_plan": (f" (OGUC, {ang}° en la {region_oficial(lote.region_codigo)}: el plan fija "
                                   f"{num_es(peor.rasante_plan_grados, 1)}°, menos exigente, y el art. 2.6.3 solo le "
                                   "permite ser más exigente)"),
               "plan_regulador": f" (la fija el plan regulador en {ang}°)"}.get(peor.rasante_origen, "")

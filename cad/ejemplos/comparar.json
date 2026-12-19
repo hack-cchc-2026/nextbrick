@@ -22,7 +22,7 @@
   "filas": [
     {
       "lote": "el-quisco-01",
-      "nombre": "El Quisco · ZR1 · lote de 20 × 32 m (aquí cabe)",
+      "nombre": "El Quisco · ZR1 · lote de 20 × 32 m",
       "comuna": "El Quisco",
       "zona": "ZR1",
       "ficticio": true,
@@ -107,7 +107,7 @@
       "regimenes": {
         "general": {
           "lote": "el-quisco-01",
-          "nombre": "El Quisco · ZR1 · lote de 20 × 32 m (aquí cabe)",
+          "nombre": "El Quisco · ZR1 · lote de 20 × 32 m",
           "comuna": "El Quisco",
           "zona": "ZR1",
           "ficticio": true,
@@ -186,7 +186,7 @@
         },
         "art_6_2_9": {
           "lote": "el-quisco-01",
-          "nombre": "El Quisco · ZR1 · lote de 20 × 32 m (aquí cabe)",
+          "nombre": "El Quisco · ZR1 · lote de 20 × 32 m",
           "comuna": "El Quisco",
           "zona": "ZR1",
           "ficticio": true,
@@ -269,6 +269,766 @@
         }
       },
       "posicion": 1
+    },
+    {
+      "lote": "quilpue-r01",
+      "nombre": "Quilpué · ZR2 · Altos De Marga Marga I (proyecto Minvu)",
+      "comuna": "Quilpué",
+      "zona": "ZR2",
+      "ficticio": false,
+      "regimen": "ambos",
+      "veredicto": "cabe",
+      "semaforo": "verde",
+      "no_cumple": [],
+      "requiere_complemento": [],
+      "por_confirmar": [],
+      "sin_dato": [],
+      "fallas": [],
+      "titular": "Cabe.",
+      "tambien": {
+        "complementos": [],
+        "faltan_datos": [],
+        "no_revisado": [
+          "estacionamientos",
+          "cierros_ochavos",
+          "envolvente_adosamiento",
+          "agrupamiento",
+          "distanciamiento_calle",
+          "tramos_con_y_sin_vano",
+          "superficie_5_1_11",
+          "area_verde_y_calles_anchas",
+          "accesibilidad",
+          "proyectos_especialidad",
+          "terreno"
+        ]
+      },
+      "fichas": [],
+      "costo_complementos_uf": 0.0,
+      "retiros_m": {
+        "frente": 5.0,
+        "fondo": 21.137,
+        "izquierda": 31.217,
+        "derecha": 257.245,
+        "lateral": 5.521
+      },
+      "puntaje": 95.0,
+      "detalle_puntaje": {
+        "productividad": {
+          "peso": 30.0,
+          "peso_recibido": 30.0,
+          "indicador": 1.0,
+          "aporte": 30.0,
+          "explicacion": "0 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+        },
+        "cadena_de_valor": {
+          "peso": 30.0,
+          "peso_recibido": 30.0,
+          "indicador": 1.0,
+          "aporte": 30.0,
+          "explicacion": "la VIT se construye tal como fue aprobada: sin complementos"
+        },
+        "seguridad": {
+          "peso": 15.0,
+          "peso_recibido": 15.0,
+          "indicador": 1.0,
+          "aporte": 15.0,
+          "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+        },
+        "trabajadores": {
+          "peso": 10.0,
+          "peso_recibido": 10.0,
+          "indicador": 0.5,
+          "aporte": 5.0,
+          "explicacion": "pendiente del terreno sin dato: valor neutro 0,5"
+        },
+        "medio_ambiente": {
+          "peso": 15.0,
+          "peso_recibido": 15.0,
+          "indicador": 1.0,
+          "aporte": 15.0,
+          "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+        }
+      },
+      "mejor_regimen": "general",
+      "veredictos": {
+        "general": "cabe",
+        "art_6_2_9": "no_cabe"
+      },
+      "comparacion": "Con la norma general cabe; como densificación predial (art. 6.2.9) no cabe por las rasantes.",
+      "regimenes": {
+        "general": {
+          "lote": "quilpue-r01",
+          "nombre": "Quilpué · ZR2 · Altos De Marga Marga I (proyecto Minvu)",
+          "comuna": "Quilpué",
+          "zona": "ZR2",
+          "ficticio": false,
+          "regimen": "general",
+          "veredicto": "cabe",
+          "semaforo": "verde",
+          "no_cumple": [],
+          "requiere_complemento": [],
+          "por_confirmar": [],
+          "sin_dato": [],
+          "fallas": [],
+          "titular": "Cabe.",
+          "tambien": {
+            "complementos": [],
+            "faltan_datos": [],
+            "no_revisado": [
+              "estacionamientos",
+              "cierros_ochavos",
+              "envolvente_adosamiento",
+              "agrupamiento",
+              "distanciamiento_calle",
+              "tramos_con_y_sin_vano",
+              "superficie_5_1_11",
+              "area_verde_y_calles_anchas",
+              "accesibilidad",
+              "proyectos_especialidad",
+              "terreno"
+            ]
+          },
+          "fichas": [],
+          "costo_complementos_uf": 0.0,
+          "retiros_m": {
+            "frente": 5.0,
+            "fondo": 21.137,
+            "izquierda": 31.217,
+            "derecha": 257.245,
+            "lateral": 5.521
+          },
+          "puntaje": 95.0,
+          "detalle_puntaje": {
+            "productividad": {
+              "peso": 30.0,
+              "peso_recibido": 30.0,
+              "indicador": 1.0,
+              "aporte": 30.0,
+              "explicacion": "0 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+            },
+            "cadena_de_valor": {
+              "peso": 30.0,
+              "peso_recibido": 30.0,
+              "indicador": 1.0,
+              "aporte": 30.0,
+              "explicacion": "la VIT se construye tal como fue aprobada: sin complementos"
+            },
+            "seguridad": {
+              "peso": 15.0,
+              "peso_recibido": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+            },
+            "trabajadores": {
+              "peso": 10.0,
+              "peso_recibido": 10.0,
+              "indicador": 0.5,
+              "aporte": 5.0,
+              "explicacion": "pendiente del terreno sin dato: valor neutro 0,5"
+            },
+            "medio_ambiente": {
+              "peso": 15.0,
+              "peso_recibido": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+            }
+          }
+        },
+        "art_6_2_9": {
+          "lote": "quilpue-r01",
+          "nombre": "Quilpué · ZR2 · Altos De Marga Marga I (proyecto Minvu)",
+          "comuna": "Quilpué",
+          "zona": "ZR2",
+          "ficticio": false,
+          "regimen": "art_6_2_9",
+          "veredicto": "no_cabe",
+          "semaforo": "rojo",
+          "no_cumple": [
+            "rasante"
+          ],
+          "requiere_complemento": [],
+          "por_confirmar": [
+            "beneficiarios",
+            "financiamiento",
+            "predio_elegible"
+          ],
+          "sin_dato": [],
+          "fallas": [
+            "Con 8,21 m de alto, la rasante de 70° (OGUC, 70° en la Región de Valparaíso) pide quedar a 2,99 m de cada deslinde (hacia la calle, medido desde el eje). Desde el deslinde lateral la vivienda queda a 2,98 m, donde la rasante permite solo 8,2 m de alto y la vivienda mide 8,21 m: el techo pasa la rasante y faltan menos de 1 cm de distancia. El art. 6.2.9 solo deja fuera normas del plan regulador, y la rasante es de la OGUC: no exime de rasantes (criterio a confirmar con la DOM)."
+          ],
+          "titular": "No cabe por las rasantes.",
+          "tambien": {
+            "complementos": [],
+            "faltan_datos": [],
+            "no_revisado": [
+              "estacionamientos",
+              "cierros_ochavos",
+              "envolvente_adosamiento",
+              "agrupamiento",
+              "distanciamiento_calle",
+              "tramos_con_y_sin_vano",
+              "superficie_5_1_11",
+              "area_verde_y_calles_anchas",
+              "accesibilidad",
+              "proyectos_especialidad",
+              "terreno"
+            ]
+          },
+          "fichas": [],
+          "costo_complementos_uf": 0.0,
+          "retiros_m": {
+            "frente": 2.0,
+            "fondo": 23.301,
+            "izquierda": 31.091,
+            "derecha": 259.243,
+            "lateral": 2.985
+          },
+          "puntaje": 95.0,
+          "detalle_puntaje": {
+            "productividad": {
+              "peso": 30.0,
+              "peso_recibido": 30.0,
+              "indicador": 1.0,
+              "aporte": 30.0,
+              "explicacion": "0 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+            },
+            "cadena_de_valor": {
+              "peso": 30.0,
+              "peso_recibido": 30.0,
+              "indicador": 1.0,
+              "aporte": 30.0,
+              "explicacion": "la VIT se construye tal como fue aprobada: sin complementos"
+            },
+            "seguridad": {
+              "peso": 15.0,
+              "peso_recibido": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+            },
+            "trabajadores": {
+              "peso": 10.0,
+              "peso_recibido": 10.0,
+              "indicador": 0.5,
+              "aporte": 5.0,
+              "explicacion": "pendiente del terreno sin dato: valor neutro 0,5"
+            },
+            "medio_ambiente": {
+              "peso": 15.0,
+              "peso_recibido": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+            }
+          }
+        }
+      },
+      "posicion": 2
+    },
+    {
+      "lote": "quilpue-r02",
+      "nombre": "Quilpué · ZR2 · Altos De Marga Marga Ii (proyecto Minvu)",
+      "comuna": "Quilpué",
+      "zona": "ZR2",
+      "ficticio": false,
+      "regimen": "ambos",
+      "veredicto": "cabe",
+      "semaforo": "verde",
+      "no_cumple": [],
+      "requiere_complemento": [],
+      "por_confirmar": [],
+      "sin_dato": [],
+      "fallas": [],
+      "titular": "Cabe.",
+      "tambien": {
+        "complementos": [],
+        "faltan_datos": [],
+        "no_revisado": [
+          "estacionamientos",
+          "cierros_ochavos",
+          "envolvente_adosamiento",
+          "agrupamiento",
+          "distanciamiento_calle",
+          "tramos_con_y_sin_vano",
+          "superficie_5_1_11",
+          "area_verde_y_calles_anchas",
+          "accesibilidad",
+          "proyectos_especialidad",
+          "terreno"
+        ]
+      },
+      "fichas": [],
+      "costo_complementos_uf": 0.0,
+      "retiros_m": {
+        "frente": 5.0,
+        "fondo": 20.728,
+        "izquierda": 24.068,
+        "derecha": 91.085,
+        "lateral": 25.612
+      },
+      "puntaje": 95.0,
+      "detalle_puntaje": {
+        "productividad": {
+          "peso": 30.0,
+          "peso_recibido": 30.0,
+          "indicador": 1.0,
+          "aporte": 30.0,
+          "explicacion": "0 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+        },
+        "cadena_de_valor": {
+          "peso": 30.0,
+          "peso_recibido": 30.0,
+          "indicador": 1.0,
+          "aporte": 30.0,
+          "explicacion": "la VIT se construye tal como fue aprobada: sin complementos"
+        },
+        "seguridad": {
+          "peso": 15.0,
+          "peso_recibido": 15.0,
+          "indicador": 1.0,
+          "aporte": 15.0,
+          "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+        },
+        "trabajadores": {
+          "peso": 10.0,
+          "peso_recibido": 10.0,
+          "indicador": 0.5,
+          "aporte": 5.0,
+          "explicacion": "pendiente del terreno sin dato: valor neutro 0,5"
+        },
+        "medio_ambiente": {
+          "peso": 15.0,
+          "peso_recibido": 15.0,
+          "indicador": 1.0,
+          "aporte": 15.0,
+          "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+        }
+      },
+      "mejor_regimen": "general",
+      "veredictos": {
+        "general": "cabe",
+        "art_6_2_9": "cabe_sujeto_a_confirmacion"
+      },
+      "comparacion": "Con la norma general cabe; como densificación predial (art. 6.2.9) cabe, sujeto a confirmar que las viviendas sean para beneficiarios de programas del Estado, el financiamiento del Estado y que el predio sea elegible.",
+      "regimenes": {
+        "general": {
+          "lote": "quilpue-r02",
+          "nombre": "Quilpué · ZR2 · Altos De Marga Marga Ii (proyecto Minvu)",
+          "comuna": "Quilpué",
+          "zona": "ZR2",
+          "ficticio": false,
+          "regimen": "general",
+          "veredicto": "cabe",
+          "semaforo": "verde",
+          "no_cumple": [],
+          "requiere_complemento": [],
+          "por_confirmar": [],
+          "sin_dato": [],
+          "fallas": [],
+          "titular": "Cabe.",
+          "tambien": {
+            "complementos": [],
+            "faltan_datos": [],
+            "no_revisado": [
+              "estacionamientos",
+              "cierros_ochavos",
+              "envolvente_adosamiento",
+              "agrupamiento",
+              "distanciamiento_calle",
+              "tramos_con_y_sin_vano",
+              "superficie_5_1_11",
+              "area_verde_y_calles_anchas",
+              "accesibilidad",
+              "proyectos_especialidad",
+              "terreno"
+            ]
+          },
+          "fichas": [],
+          "costo_complementos_uf": 0.0,
+          "retiros_m": {
+            "frente": 5.0,
+            "fondo": 20.728,
+            "izquierda": 24.068,
+            "derecha": 91.085,
+            "lateral": 25.612
+          },
+          "puntaje": 95.0,
+          "detalle_puntaje": {
+            "productividad": {
+              "peso": 30.0,
+              "peso_recibido": 30.0,
+              "indicador": 1.0,
+              "aporte": 30.0,
+              "explicacion": "0 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+            },
+            "cadena_de_valor": {
+              "peso": 30.0,
+              "peso_recibido": 30.0,
+              "indicador": 1.0,
+              "aporte": 30.0,
+              "explicacion": "la VIT se construye tal como fue aprobada: sin complementos"
+            },
+            "seguridad": {
+              "peso": 15.0,
+              "peso_recibido": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+            },
+            "trabajadores": {
+              "peso": 10.0,
+              "peso_recibido": 10.0,
+              "indicador": 0.5,
+              "aporte": 5.0,
+              "explicacion": "pendiente del terreno sin dato: valor neutro 0,5"
+            },
+            "medio_ambiente": {
+              "peso": 15.0,
+              "peso_recibido": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+            }
+          }
+        },
+        "art_6_2_9": {
+          "lote": "quilpue-r02",
+          "nombre": "Quilpué · ZR2 · Altos De Marga Marga Ii (proyecto Minvu)",
+          "comuna": "Quilpué",
+          "zona": "ZR2",
+          "ficticio": false,
+          "regimen": "art_6_2_9",
+          "veredicto": "cabe_sujeto_a_confirmacion",
+          "semaforo": "azul",
+          "no_cumple": [],
+          "requiere_complemento": [],
+          "por_confirmar": [
+            "beneficiarios",
+            "financiamiento",
+            "predio_elegible"
+          ],
+          "sin_dato": [],
+          "fallas": [],
+          "titular": "Cabe, sujeto a confirmar que las viviendas sean para beneficiarios de programas del Estado, el financiamiento del Estado y que el predio sea elegible.",
+          "tambien": {
+            "complementos": [],
+            "faltan_datos": [],
+            "no_revisado": [
+              "estacionamientos",
+              "cierros_ochavos",
+              "envolvente_adosamiento",
+              "agrupamiento",
+              "distanciamiento_calle",
+              "tramos_con_y_sin_vano",
+              "superficie_5_1_11",
+              "area_verde_y_calles_anchas",
+              "accesibilidad",
+              "proyectos_especialidad",
+              "terreno"
+            ]
+          },
+          "fichas": [],
+          "costo_complementos_uf": 0.0,
+          "retiros_m": {
+            "frente": 2.0,
+            "fondo": 23.777,
+            "izquierda": 23.537,
+            "derecha": 87.78,
+            "lateral": 26.442
+          },
+          "puntaje": 95.0,
+          "detalle_puntaje": {
+            "productividad": {
+              "peso": 30.0,
+              "peso_recibido": 30.0,
+              "indicador": 1.0,
+              "aporte": 30.0,
+              "explicacion": "0 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+            },
+            "cadena_de_valor": {
+              "peso": 30.0,
+              "peso_recibido": 30.0,
+              "indicador": 1.0,
+              "aporte": 30.0,
+              "explicacion": "la VIT se construye tal como fue aprobada: sin complementos"
+            },
+            "seguridad": {
+              "peso": 15.0,
+              "peso_recibido": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+            },
+            "trabajadores": {
+              "peso": 10.0,
+              "peso_recibido": 10.0,
+              "indicador": 0.5,
+              "aporte": 5.0,
+              "explicacion": "pendiente del terreno sin dato: valor neutro 0,5"
+            },
+            "medio_ambiente": {
+              "peso": 15.0,
+              "peso_recibido": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+            }
+          }
+        }
+      },
+      "posicion": 3
+    },
+    {
+      "lote": "quilpue-r03",
+      "nombre": "Quilpué · ZR2 · Condominio Doña Sofia (proyecto Minvu)",
+      "comuna": "Quilpué",
+      "zona": "ZR2",
+      "ficticio": false,
+      "regimen": "ambos",
+      "veredicto": "cabe",
+      "semaforo": "verde",
+      "no_cumple": [],
+      "requiere_complemento": [],
+      "por_confirmar": [],
+      "sin_dato": [],
+      "fallas": [],
+      "titular": "Cabe.",
+      "tambien": {
+        "complementos": [],
+        "faltan_datos": [],
+        "no_revisado": [
+          "estacionamientos",
+          "cierros_ochavos",
+          "envolvente_adosamiento",
+          "agrupamiento",
+          "distanciamiento_calle",
+          "tramos_con_y_sin_vano",
+          "superficie_5_1_11",
+          "area_verde_y_calles_anchas",
+          "accesibilidad",
+          "proyectos_especialidad",
+          "terreno"
+        ]
+      },
+      "fichas": [],
+      "costo_complementos_uf": 0.0,
+      "retiros_m": {
+        "frente": 5.0,
+        "fondo": 77.018,
+        "izquierda": 50.74,
+        "derecha": 50.739
+      },
+      "puntaje": 95.0,
+      "detalle_puntaje": {
+        "productividad": {
+          "peso": 30.0,
+          "peso_recibido": 30.0,
+          "indicador": 1.0,
+          "aporte": 30.0,
+          "explicacion": "0 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+        },
+        "cadena_de_valor": {
+          "peso": 30.0,
+          "peso_recibido": 30.0,
+          "indicador": 1.0,
+          "aporte": 30.0,
+          "explicacion": "la VIT se construye tal como fue aprobada: sin complementos"
+        },
+        "seguridad": {
+          "peso": 15.0,
+          "peso_recibido": 15.0,
+          "indicador": 1.0,
+          "aporte": 15.0,
+          "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+        },
+        "trabajadores": {
+          "peso": 10.0,
+          "peso_recibido": 10.0,
+          "indicador": 0.5,
+          "aporte": 5.0,
+          "explicacion": "pendiente del terreno sin dato: valor neutro 0,5"
+        },
+        "medio_ambiente": {
+          "peso": 15.0,
+          "peso_recibido": 15.0,
+          "indicador": 1.0,
+          "aporte": 15.0,
+          "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+        }
+      },
+      "mejor_regimen": "general",
+      "veredictos": {
+        "general": "cabe",
+        "art_6_2_9": "cabe_sujeto_a_confirmacion"
+      },
+      "comparacion": "Con la norma general cabe; como densificación predial (art. 6.2.9) cabe, sujeto a confirmar que las viviendas sean para beneficiarios de programas del Estado, el financiamiento del Estado y que el predio sea elegible.",
+      "regimenes": {
+        "general": {
+          "lote": "quilpue-r03",
+          "nombre": "Quilpué · ZR2 · Condominio Doña Sofia (proyecto Minvu)",
+          "comuna": "Quilpué",
+          "zona": "ZR2",
+          "ficticio": false,
+          "regimen": "general",
+          "veredicto": "cabe",
+          "semaforo": "verde",
+          "no_cumple": [],
+          "requiere_complemento": [],
+          "por_confirmar": [],
+          "sin_dato": [],
+          "fallas": [],
+          "titular": "Cabe.",
+          "tambien": {
+            "complementos": [],
+            "faltan_datos": [],
+            "no_revisado": [
+              "estacionamientos",
+              "cierros_ochavos",
+              "envolvente_adosamiento",
+              "agrupamiento",
+              "distanciamiento_calle",
+              "tramos_con_y_sin_vano",
+              "superficie_5_1_11",
+              "area_verde_y_calles_anchas",
+              "accesibilidad",
+              "proyectos_especialidad",
+              "terreno"
+            ]
+          },
+          "fichas": [],
+          "costo_complementos_uf": 0.0,
+          "retiros_m": {
+            "frente": 5.0,
+            "fondo": 77.018,
+            "izquierda": 50.74,
+            "derecha": 50.739
+          },
+          "puntaje": 95.0,
+          "detalle_puntaje": {
+            "productividad": {
+              "peso": 30.0,
+              "peso_recibido": 30.0,
+              "indicador": 1.0,
+              "aporte": 30.0,
+              "explicacion": "0 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+            },
+            "cadena_de_valor": {
+              "peso": 30.0,
+              "peso_recibido": 30.0,
+              "indicador": 1.0,
+              "aporte": 30.0,
+              "explicacion": "la VIT se construye tal como fue aprobada: sin complementos"
+            },
+            "seguridad": {
+              "peso": 15.0,
+              "peso_recibido": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+            },
+            "trabajadores": {
+              "peso": 10.0,
+              "peso_recibido": 10.0,
+              "indicador": 0.5,
+              "aporte": 5.0,
+              "explicacion": "pendiente del terreno sin dato: valor neutro 0,5"
+            },
+            "medio_ambiente": {
+              "peso": 15.0,
+              "peso_recibido": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+            }
+          }
+        },
+        "art_6_2_9": {
+          "lote": "quilpue-r03",
+          "nombre": "Quilpué · ZR2 · Condominio Doña Sofia (proyecto Minvu)",
+          "comuna": "Quilpué",
+          "zona": "ZR2",
+          "ficticio": false,
+          "regimen": "art_6_2_9",
+          "veredicto": "cabe_sujeto_a_confirmacion",
+          "semaforo": "azul",
+          "no_cumple": [],
+          "requiere_complemento": [],
+          "por_confirmar": [
+            "beneficiarios",
+            "financiamiento",
+            "predio_elegible"
+          ],
+          "sin_dato": [],
+          "fallas": [],
+          "titular": "Cabe, sujeto a confirmar que las viviendas sean para beneficiarios de programas del Estado, el financiamiento del Estado y que el predio sea elegible.",
+          "tambien": {
+            "complementos": [],
+            "faltan_datos": [],
+            "no_revisado": [
+              "estacionamientos",
+              "cierros_ochavos",
+              "envolvente_adosamiento",
+              "agrupamiento",
+              "distanciamiento_calle",
+              "tramos_con_y_sin_vano",
+              "superficie_5_1_11",
+              "area_verde_y_calles_anchas",
+              "accesibilidad",
+              "proyectos_especialidad",
+              "terreno"
+            ]
+          },
+          "fichas": [],
+          "costo_complementos_uf": 0.0,
+          "retiros_m": {
+            "frente": 2.0,
+            "fondo": 80.021,
+            "izquierda": 50.739,
+            "derecha": 50.76
+          },
+          "puntaje": 95.0,
+          "detalle_puntaje": {
+            "productividad": {
+              "peso": 30.0,
+              "peso_recibido": 30.0,
+              "indicador": 1.0,
+              "aporte": 30.0,
+              "explicacion": "0 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+            },
+            "cadena_de_valor": {
+              "peso": 30.0,
+              "peso_recibido": 30.0,
+              "indicador": 1.0,
+              "aporte": 30.0,
+              "explicacion": "la VIT se construye tal como fue aprobada: sin complementos"
+            },
+            "seguridad": {
+              "peso": 15.0,
+              "peso_recibido": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+            },
+            "trabajadores": {
+              "peso": 10.0,
+              "peso_recibido": 10.0,
+              "indicador": 0.5,
+              "aporte": 5.0,
+              "explicacion": "pendiente del terreno sin dato: valor neutro 0,5"
+            },
+            "medio_ambiente": {
+              "peso": 15.0,
+              "peso_recibido": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+            }
+          }
+        }
+      },
+      "posicion": 4
     },
     {
       "lote": "nueva-imperial-02",
@@ -536,7 +1296,275 @@
           }
         }
       },
-      "posicion": 2
+      "posicion": 5
+    },
+    {
+      "lote": "nueva-imperial-03",
+      "nombre": "Nueva Imperial · ZM2 · sitio eriazo mapeado en OSM (ex Liceo Industrial)",
+      "comuna": "Nueva Imperial",
+      "zona": "ZM2",
+      "ficticio": false,
+      "regimen": "ambos",
+      "veredicto": "cabe_con_complementos",
+      "semaforo": "amarillo",
+      "no_cumple": [],
+      "requiere_complemento": [
+        "zona_termica"
+      ],
+      "por_confirmar": [],
+      "sin_dato": [],
+      "fallas": [],
+      "titular": "Cabe con complementos: paquete térmico.",
+      "tambien": {
+        "complementos": [
+          "termico"
+        ],
+        "faltan_datos": [],
+        "no_revisado": [
+          "estacionamientos",
+          "cierros_ochavos",
+          "envolvente_adosamiento",
+          "agrupamiento",
+          "distanciamiento_calle",
+          "tramos_con_y_sin_vano",
+          "superficie_5_1_11",
+          "area_verde_y_calles_anchas",
+          "accesibilidad",
+          "proyectos_especialidad",
+          "terreno"
+        ]
+      },
+      "fichas": [
+        "termico"
+      ],
+      "costo_complementos_uf": 386.66,
+      "retiros_m": {
+        "frente": 3.0,
+        "fondo": 42.889,
+        "izquierda": 46.346,
+        "derecha": 46.346
+      },
+      "puntaje": 59.9,
+      "detalle_puntaje": {
+        "productividad": {
+          "peso": 30.0,
+          "peso_recibido": 30.0,
+          "indicador": 0.667,
+          "aporte": 20.0,
+          "explicacion": "1 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+        },
+        "cadena_de_valor": {
+          "peso": 30.0,
+          "peso_recibido": 30.0,
+          "indicador": 0.287,
+          "aporte": 8.61,
+          "explicacion": "costo 386,7 UF frente al mayor de la comparación (542,2 UF): 1 − costo/máximo"
+        },
+        "seguridad": {
+          "peso": 15.0,
+          "peso_recibido": 15.0,
+          "indicador": 1.0,
+          "aporte": 15.0,
+          "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+        },
+        "trabajadores": {
+          "peso": 10.0,
+          "peso_recibido": 10.0,
+          "indicador": 0.5,
+          "aporte": 5.0,
+          "explicacion": "pendiente del terreno sin dato: valor neutro 0,5"
+        },
+        "medio_ambiente": {
+          "peso": 15.0,
+          "peso_recibido": 15.0,
+          "indicador": 0.75,
+          "aporte": 11.25,
+          "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+        }
+      },
+      "mejor_regimen": "general",
+      "veredictos": {
+        "general": "cabe_con_complementos",
+        "art_6_2_9": "cabe_sujeto_a_confirmacion"
+      },
+      "comparacion": "Con la norma general cabe con complementos: paquete térmico; como densificación predial (art. 6.2.9) cabe, sujeto a confirmar que las viviendas sean para beneficiarios de programas del Estado, el financiamiento del Estado y que el predio sea elegible; además necesita paquete térmico.",
+      "regimenes": {
+        "general": {
+          "lote": "nueva-imperial-03",
+          "nombre": "Nueva Imperial · ZM2 · sitio eriazo mapeado en OSM (ex Liceo Industrial)",
+          "comuna": "Nueva Imperial",
+          "zona": "ZM2",
+          "ficticio": false,
+          "regimen": "general",
+          "veredicto": "cabe_con_complementos",
+          "semaforo": "amarillo",
+          "no_cumple": [],
+          "requiere_complemento": [
+            "zona_termica"
+          ],
+          "por_confirmar": [],
+          "sin_dato": [],
+          "fallas": [],
+          "titular": "Cabe con complementos: paquete térmico.",
+          "tambien": {
+            "complementos": [
+              "termico"
+            ],
+            "faltan_datos": [],
+            "no_revisado": [
+              "estacionamientos",
+              "cierros_ochavos",
+              "envolvente_adosamiento",
+              "agrupamiento",
+              "distanciamiento_calle",
+              "tramos_con_y_sin_vano",
+              "superficie_5_1_11",
+              "area_verde_y_calles_anchas",
+              "accesibilidad",
+              "proyectos_especialidad",
+              "terreno"
+            ]
+          },
+          "fichas": [
+            "termico"
+          ],
+          "costo_complementos_uf": 386.66,
+          "retiros_m": {
+            "frente": 3.0,
+            "fondo": 42.889,
+            "izquierda": 46.346,
+            "derecha": 46.346
+          },
+          "puntaje": 59.9,
+          "detalle_puntaje": {
+            "productividad": {
+              "peso": 30.0,
+              "peso_recibido": 30.0,
+              "indicador": 0.667,
+              "aporte": 20.0,
+              "explicacion": "1 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+            },
+            "cadena_de_valor": {
+              "peso": 30.0,
+              "peso_recibido": 30.0,
+              "indicador": 0.287,
+              "aporte": 8.61,
+              "explicacion": "costo 386,7 UF frente al mayor de la comparación (542,2 UF): 1 − costo/máximo"
+            },
+            "seguridad": {
+              "peso": 15.0,
+              "peso_recibido": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+            },
+            "trabajadores": {
+              "peso": 10.0,
+              "peso_recibido": 10.0,
+              "indicador": 0.5,
+              "aporte": 5.0,
+              "explicacion": "pendiente del terreno sin dato: valor neutro 0,5"
+            },
+            "medio_ambiente": {
+              "peso": 15.0,
+              "peso_recibido": 15.0,
+              "indicador": 0.75,
+              "aporte": 11.25,
+              "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+            }
+          }
+        },
+        "art_6_2_9": {
+          "lote": "nueva-imperial-03",
+          "nombre": "Nueva Imperial · ZM2 · sitio eriazo mapeado en OSM (ex Liceo Industrial)",
+          "comuna": "Nueva Imperial",
+          "zona": "ZM2",
+          "ficticio": false,
+          "regimen": "art_6_2_9",
+          "veredicto": "cabe_sujeto_a_confirmacion",
+          "semaforo": "azul",
+          "no_cumple": [],
+          "requiere_complemento": [
+            "zona_termica"
+          ],
+          "por_confirmar": [
+            "beneficiarios",
+            "financiamiento",
+            "predio_elegible"
+          ],
+          "sin_dato": [],
+          "fallas": [],
+          "titular": "Cabe, sujeto a confirmar que las viviendas sean para beneficiarios de programas del Estado, el financiamiento del Estado y que el predio sea elegible; además necesita paquete térmico.",
+          "tambien": {
+            "complementos": [
+              "termico"
+            ],
+            "faltan_datos": [],
+            "no_revisado": [
+              "estacionamientos",
+              "cierros_ochavos",
+              "envolvente_adosamiento",
+              "agrupamiento",
+              "distanciamiento_calle",
+              "tramos_con_y_sin_vano",
+              "superficie_5_1_11",
+              "area_verde_y_calles_anchas",
+              "accesibilidad",
+              "proyectos_especialidad",
+              "terreno"
+            ]
+          },
+          "fichas": [
+            "termico"
+          ],
+          "costo_complementos_uf": 386.66,
+          "retiros_m": {
+            "frente": 2.0,
+            "fondo": 43.889,
+            "izquierda": 46.346,
+            "derecha": 46.346
+          },
+          "puntaje": 59.9,
+          "detalle_puntaje": {
+            "productividad": {
+              "peso": 30.0,
+              "peso_recibido": 30.0,
+              "indicador": 0.667,
+              "aporte": 20.0,
+              "explicacion": "1 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+            },
+            "cadena_de_valor": {
+              "peso": 30.0,
+              "peso_recibido": 30.0,
+              "indicador": 0.287,
+              "aporte": 8.61,
+              "explicacion": "costo 386,7 UF frente al mayor de la comparación (542,2 UF): 1 − costo/máximo"
+            },
+            "seguridad": {
+              "peso": 15.0,
+              "peso_recibido": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+            },
+            "trabajadores": {
+              "peso": 10.0,
+              "peso_recibido": 10.0,
+              "indicador": 0.5,
+              "aporte": 5.0,
+              "explicacion": "pendiente del terreno sin dato: valor neutro 0,5"
+            },
+            "medio_ambiente": {
+              "peso": 15.0,
+              "peso_recibido": 15.0,
+              "indicador": 0.75,
+              "aporte": 11.25,
+              "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+            }
+          }
+        }
+      },
+      "posicion": 6
     },
     {
       "lote": "nueva-imperial-r02",
@@ -807,7 +1835,7 @@
           }
         }
       },
-      "posicion": 3
+      "posicion": 7
     },
     {
       "lote": "nueva-imperial-r03",
@@ -1078,7 +2106,7 @@
           }
         }
       },
-      "posicion": 4
+      "posicion": 8
     },
     {
       "lote": "nueva-imperial-r04",
@@ -1349,7 +2377,7 @@
           }
         }
       },
-      "posicion": 5
+      "posicion": 9
     },
     {
       "lote": "nueva-imperial-r05",
@@ -1617,7 +2645,275 @@
           }
         }
       },
-      "posicion": 6
+      "posicion": 10
+    },
+    {
+      "lote": "nueva-imperial-r06",
+      "nombre": "Nueva Imperial · ZM2 · Población Cholchol (proyecto Minvu)",
+      "comuna": "Nueva Imperial",
+      "zona": "ZM2",
+      "ficticio": false,
+      "regimen": "ambos",
+      "veredicto": "cabe_con_complementos",
+      "semaforo": "amarillo",
+      "no_cumple": [],
+      "requiere_complemento": [
+        "zona_termica"
+      ],
+      "por_confirmar": [],
+      "sin_dato": [],
+      "fallas": [],
+      "titular": "Cabe con complementos: paquete térmico.",
+      "tambien": {
+        "complementos": [
+          "termico"
+        ],
+        "faltan_datos": [],
+        "no_revisado": [
+          "estacionamientos",
+          "cierros_ochavos",
+          "envolvente_adosamiento",
+          "agrupamiento",
+          "distanciamiento_calle",
+          "tramos_con_y_sin_vano",
+          "superficie_5_1_11",
+          "area_verde_y_calles_anchas",
+          "accesibilidad",
+          "proyectos_especialidad",
+          "terreno"
+        ]
+      },
+      "fichas": [
+        "termico"
+      ],
+      "costo_complementos_uf": 386.66,
+      "retiros_m": {
+        "frente": 3.0,
+        "fondo": 47.614,
+        "izquierda": 52.043,
+        "derecha": 51.917
+      },
+      "puntaje": 59.9,
+      "detalle_puntaje": {
+        "productividad": {
+          "peso": 30.0,
+          "peso_recibido": 30.0,
+          "indicador": 0.667,
+          "aporte": 20.0,
+          "explicacion": "1 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+        },
+        "cadena_de_valor": {
+          "peso": 30.0,
+          "peso_recibido": 30.0,
+          "indicador": 0.287,
+          "aporte": 8.61,
+          "explicacion": "costo 386,7 UF frente al mayor de la comparación (542,2 UF): 1 − costo/máximo"
+        },
+        "seguridad": {
+          "peso": 15.0,
+          "peso_recibido": 15.0,
+          "indicador": 1.0,
+          "aporte": 15.0,
+          "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+        },
+        "trabajadores": {
+          "peso": 10.0,
+          "peso_recibido": 10.0,
+          "indicador": 0.5,
+          "aporte": 5.0,
+          "explicacion": "pendiente del terreno sin dato: valor neutro 0,5"
+        },
+        "medio_ambiente": {
+          "peso": 15.0,
+          "peso_recibido": 15.0,
+          "indicador": 0.75,
+          "aporte": 11.25,
+          "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+        }
+      },
+      "mejor_regimen": "general",
+      "veredictos": {
+        "general": "cabe_con_complementos",
+        "art_6_2_9": "cabe_sujeto_a_confirmacion"
+      },
+      "comparacion": "Con la norma general cabe con complementos: paquete térmico; como densificación predial (art. 6.2.9) cabe, sujeto a confirmar que las viviendas sean para beneficiarios de programas del Estado, el financiamiento del Estado y que el predio sea elegible; además necesita paquete térmico.",
+      "regimenes": {
+        "general": {
+          "lote": "nueva-imperial-r06",
+          "nombre": "Nueva Imperial · ZM2 · Población Cholchol (proyecto Minvu)",
+          "comuna": "Nueva Imperial",
+          "zona": "ZM2",
+          "ficticio": false,
+          "regimen": "general",
+          "veredicto": "cabe_con_complementos",
+          "semaforo": "amarillo",
+          "no_cumple": [],
+          "requiere_complemento": [
+            "zona_termica"
+          ],
+          "por_confirmar": [],
+          "sin_dato": [],
+          "fallas": [],
+          "titular": "Cabe con complementos: paquete térmico.",
+          "tambien": {
+            "complementos": [
+              "termico"
+            ],
+            "faltan_datos": [],
+            "no_revisado": [
+              "estacionamientos",
+              "cierros_ochavos",
+              "envolvente_adosamiento",
+              "agrupamiento",
+              "distanciamiento_calle",
+              "tramos_con_y_sin_vano",
+              "superficie_5_1_11",
+              "area_verde_y_calles_anchas",
+              "accesibilidad",
+              "proyectos_especialidad",
+              "terreno"
+            ]
+          },
+          "fichas": [
+            "termico"
+          ],
+          "costo_complementos_uf": 386.66,
+          "retiros_m": {
+            "frente": 3.0,
+            "fondo": 47.614,
+            "izquierda": 52.043,
+            "derecha": 51.917
+          },
+          "puntaje": 59.9,
+          "detalle_puntaje": {
+            "productividad": {
+              "peso": 30.0,
+              "peso_recibido": 30.0,
+              "indicador": 0.667,
+              "aporte": 20.0,
+              "explicacion": "1 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+            },
+            "cadena_de_valor": {
+              "peso": 30.0,
+              "peso_recibido": 30.0,
+              "indicador": 0.287,
+              "aporte": 8.61,
+              "explicacion": "costo 386,7 UF frente al mayor de la comparación (542,2 UF): 1 − costo/máximo"
+            },
+            "seguridad": {
+              "peso": 15.0,
+              "peso_recibido": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+            },
+            "trabajadores": {
+              "peso": 10.0,
+              "peso_recibido": 10.0,
+              "indicador": 0.5,
+              "aporte": 5.0,
+              "explicacion": "pendiente del terreno sin dato: valor neutro 0,5"
+            },
+            "medio_ambiente": {
+              "peso": 15.0,
+              "peso_recibido": 15.0,
+              "indicador": 0.75,
+              "aporte": 11.25,
+              "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+            }
+          }
+        },
+        "art_6_2_9": {
+          "lote": "nueva-imperial-r06",
+          "nombre": "Nueva Imperial · ZM2 · Población Cholchol (proyecto Minvu)",
+          "comuna": "Nueva Imperial",
+          "zona": "ZM2",
+          "ficticio": false,
+          "regimen": "art_6_2_9",
+          "veredicto": "cabe_sujeto_a_confirmacion",
+          "semaforo": "azul",
+          "no_cumple": [],
+          "requiere_complemento": [
+            "zona_termica"
+          ],
+          "por_confirmar": [
+            "beneficiarios",
+            "financiamiento",
+            "predio_elegible"
+          ],
+          "sin_dato": [],
+          "fallas": [],
+          "titular": "Cabe, sujeto a confirmar que las viviendas sean para beneficiarios de programas del Estado, el financiamiento del Estado y que el predio sea elegible; además necesita paquete térmico.",
+          "tambien": {
+            "complementos": [
+              "termico"
+            ],
+            "faltan_datos": [],
+            "no_revisado": [
+              "estacionamientos",
+              "cierros_ochavos",
+              "envolvente_adosamiento",
+              "agrupamiento",
+              "distanciamiento_calle",
+              "tramos_con_y_sin_vano",
+              "superficie_5_1_11",
+              "area_verde_y_calles_anchas",
+              "accesibilidad",
+              "proyectos_especialidad",
+              "terreno"
+            ]
+          },
+          "fichas": [
+            "termico"
+          ],
+          "costo_complementos_uf": 386.66,
+          "retiros_m": {
+            "frente": 2.0,
+            "fondo": 48.614,
+            "izquierda": 52.05,
+            "derecha": 51.924
+          },
+          "puntaje": 59.9,
+          "detalle_puntaje": {
+            "productividad": {
+              "peso": 30.0,
+              "peso_recibido": 30.0,
+              "indicador": 0.667,
+              "aporte": 20.0,
+              "explicacion": "1 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+            },
+            "cadena_de_valor": {
+              "peso": 30.0,
+              "peso_recibido": 30.0,
+              "indicador": 0.287,
+              "aporte": 8.61,
+              "explicacion": "costo 386,7 UF frente al mayor de la comparación (542,2 UF): 1 − costo/máximo"
+            },
+            "seguridad": {
+              "peso": 15.0,
+              "peso_recibido": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+            },
+            "trabajadores": {
+              "peso": 10.0,
+              "peso_recibido": 10.0,
+              "indicador": 0.5,
+              "aporte": 5.0,
+              "explicacion": "pendiente del terreno sin dato: valor neutro 0,5"
+            },
+            "medio_ambiente": {
+              "peso": 15.0,
+              "peso_recibido": 15.0,
+              "indicador": 0.75,
+              "aporte": 11.25,
+              "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+            }
+          }
+        }
+      },
+      "posicion": 11
     },
     {
       "lote": "puerto-varas-r01",
@@ -1885,7 +3181,7 @@
           }
         }
       },
-      "posicion": 7
+      "posicion": 12
     },
     {
       "lote": "puerto-varas-r02",
@@ -2156,7 +3452,7 @@
           }
         }
       },
-      "posicion": 8
+      "posicion": 13
     },
     {
       "lote": "puerto-varas-02",
@@ -2441,7 +3737,7 @@
           }
         }
       },
-      "posicion": 9
+      "posicion": 14
     },
     {
       "lote": "el-quisco-02",
@@ -2707,7 +4003,7 @@
           }
         }
       },
-      "posicion": 10
+      "posicion": 15
     },
     {
       "lote": "lo-barnechea-02",
@@ -2971,7 +4267,7 @@
           }
         }
       },
-      "posicion": 11
+      "posicion": 16
     },
     {
       "lote": "lo-barnechea-03",
@@ -3235,7 +4531,7 @@
           }
         }
       },
-      "posicion": 12
+      "posicion": 17
     },
     {
       "lote": "el-quisco-r01",
@@ -3493,7 +4789,7 @@
           }
         }
       },
-      "posicion": 13
+      "posicion": 18
     },
     {
       "lote": "el-quisco-r02",
@@ -3751,7 +5047,7 @@
           }
         }
       },
-      "posicion": 14
+      "posicion": 19
     },
     {
       "lote": "lo-barnechea-04",
@@ -4011,7 +5307,7 @@
           }
         }
       },
-      "posicion": 15
+      "posicion": 20
     },
     {
       "lote": "lo-barnechea-r01",
@@ -4271,7 +5567,7 @@
           }
         }
       },
-      "posicion": 16
+      "posicion": 21
     },
     {
       "lote": "lo-barnechea-r02",
@@ -4531,7 +5827,7 @@
           }
         }
       },
-      "posicion": 17
+      "posicion": 22
     },
     {
       "lote": "lo-barnechea-r03",
@@ -4794,7 +6090,7 @@
           }
         }
       },
-      "posicion": 18
+      "posicion": 23
     },
     {
       "lote": "nueva-imperial-r01",
@@ -5073,7 +6369,7 @@
           }
         }
       },
-      "posicion": 19
+      "posicion": 24
     },
     {
       "lote": "puerto-varas-01",
@@ -5352,7 +6648,7 @@
           }
         }
       },
-      "posicion": 20
+      "posicion": 25
     },
     {
       "lote": "puerto-varas-r03",
@@ -5628,7 +6924,7 @@
           }
         }
       },
-      "posicion": 21
+      "posicion": 26
     },
     {
       "lote": "lo-barnechea-01",
@@ -5904,7 +7200,7 @@
           }
         }
       },
-      "posicion": 22
+      "posicion": 27
     },
     {
       "lote": "nueva-imperial-01",
@@ -6189,7 +7485,7 @@
           }
         }
       },
-      "posicion": 23
+      "posicion": 28
     },
     {
       "lote": "el-quisco-03",
@@ -6468,7 +7764,7 @@
           }
         }
       },
-      "posicion": 24
+      "posicion": 29
     },
     {
       "lote": "el-quisco-04",
@@ -6736,7 +8032,7 @@
           }
         }
       },
-      "posicion": 25
+      "posicion": 30
     },
     {
       "lote": "puerto-varas-r04",
@@ -7019,7 +8315,7 @@
           }
         }
       },
-      "posicion": 26
+      "posicion": 31
     }
   ]
 }

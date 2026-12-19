@@ -1,7 +1,7 @@
 [
   {
     "id": "el-quisco-01",
-    "nombre": "El Quisco · ZR1 · lote de 20 × 32 m (aquí cabe)",
+    "nombre": "El Quisco · ZR1 · lote de 20 × 32 m",
     "comuna": "El Quisco",
     "region_codigo": "05",
     "zona": "ZR1",
@@ -210,6 +210,20 @@
     "historia": "Un sitio real grande (5.747 m²) con el frente mirando al norte, en una zona de baja densidad (ZH3: 40 hab/ha, 9 m de altura). El edificio Baumax de 5 pisos no cabe: mide 13,62 m (máx. 9) y trae 20 departamentos × 2,8 = 56 habitantes en 5.747,11 + 109,27 × 7,1 = 6.522,9 m² brutos = 85,9 hab/ha (caben 9 departamentos). La VIT de 3 pisos sí cabe (8,4 / 0,65229 = 12,9 hab/ha; 8,21 de 9 m), con un paquete térmico porque Nueva Imperial es zona térmica F."
   },
   {
+    "id": "nueva-imperial-03",
+    "nombre": "Nueva Imperial · ZM2 · sitio eriazo mapeado en OSM (ex Liceo Industrial)",
+    "comuna": "Nueva Imperial",
+    "region_codigo": "09",
+    "zona": "ZM2",
+    "centro": {
+      "lon": -72.9505464,
+      "lat": -38.7481295
+    },
+    "ancho_calle_m": 14.1,
+    "ficticio": false,
+    "historia": "Un sitio eriazo en el borde del centro de Nueva Imperial (zona ZM2, 14 m de altura): una manzana de unos 5.500 m² que OSM marca como brownfield. Es el primer sitio real del repo donde la norma de la zona admite un edificio de 5 pisos y 20 departamentos: altura 13,62 m ≤ 14 m, densidad 56 habitantes sobre la superficie bruta (tope 250 hab/ha). Suelo y sanitario son inventados."
+  },
+  {
     "id": "nueva-imperial-r01",
     "nombre": "Nueva Imperial · ZH1 · Vista Hermosa 7 (proyecto Minvu)",
     "comuna": "Nueva Imperial",
@@ -276,6 +290,20 @@
       "lat": -38.739801
     },
     "ancho_calle_m": 5.9,
+    "ficticio": false,
+    "historia": null
+  },
+  {
+    "id": "nueva-imperial-r06",
+    "nombre": "Nueva Imperial · ZM2 · Población Cholchol (proyecto Minvu)",
+    "comuna": "Nueva Imperial",
+    "region_codigo": "09",
+    "zona": "ZM2",
+    "centro": {
+      "lon": -72.9568823,
+      "lat": -38.7454433
+    },
+    "ancho_calle_m": 4.1,
     "ficticio": false,
     "historia": null
   },
@@ -360,6 +388,48 @@
       "lat": -41.3368219
     },
     "ancho_calle_m": 8.0,
+    "ficticio": false,
+    "historia": null
+  },
+  {
+    "id": "quilpue-r01",
+    "nombre": "Quilpué · ZR2 · Altos De Marga Marga I (proyecto Minvu)",
+    "comuna": "Quilpué",
+    "region_codigo": "05",
+    "zona": "ZR2",
+    "centro": {
+      "lon": -71.4188434,
+      "lat": -33.0664151
+    },
+    "ancho_calle_m": 4.2,
+    "ficticio": false,
+    "historia": null
+  },
+  {
+    "id": "quilpue-r02",
+    "nombre": "Quilpué · ZR2 · Altos De Marga Marga Ii (proyecto Minvu)",
+    "comuna": "Quilpué",
+    "region_codigo": "05",
+    "zona": "ZR2",
+    "centro": {
+      "lon": -71.4186785,
+      "lat": -33.0656752
+    },
+    "ancho_calle_m": 7.0,
+    "ficticio": false,
+    "historia": null
+  },
+  {
+    "id": "quilpue-r03",
+    "nombre": "Quilpué · ZR2 · Condominio Doña Sofia (proyecto Minvu)",
+    "comuna": "Quilpué",
+    "region_codigo": "05",
+    "zona": "ZR2",
+    "centro": {
+      "lon": -71.407756,
+      "lat": -33.0709739
+    },
+    "ancho_calle_m": 7.3,
     "ficticio": false,
     "historia": null
   }

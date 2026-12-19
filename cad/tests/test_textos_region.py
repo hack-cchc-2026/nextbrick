@@ -91,7 +91,7 @@ def test_ningun_texto_de_inicio_verificar_ni_comparar_trae_un_codigo_suelto(clie
 
     ini = cliente.get("/api/cad/inicio", params={"licitacion": MIRADOR}).json()
     assert ini["licitacion"]["region"] == "05" and ini["lotes"]["region"] == "05"  # el código, en los campos de máquina
-    assert ini["lotes"]["mensaje"].startswith("Hay 9 lotes cargados en la Región de Valparaíso, en El Quisco, Quilpué.")
+    assert ini["lotes"]["mensaje"].startswith("Hay 9 lotes cargados en la Región de Valparaíso, en El Quisco y Quilpué.")
     v = cliente.post("/api/cad/verificar", json={"vit": VIT_REAL, "lote": "puerto-varas-01", "svg": False,
                                                  "licitacion": MAULE}).json()
     assert v["licitacion"]["aviso_region"] == (
