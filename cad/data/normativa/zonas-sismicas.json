@@ -99,6 +99,16 @@
           "url": "https://ingenieria-civil.github.io/chile/normas/00-NCh-433-Of-1996-Mod-2009-DS-61-2011-refundido.pdf"
         },
         "observaciones": "La II Región no está en la tabla por comunas, así que manda la figura. El marcador 'ANTOFAGASTA' en la costa queda claramente al oeste del límite 3/2 (unos 0,8° al este en el mapa): la ciudad está en Zona 3. Las franjas son longitudinales y no siguen límites comunales, así que el interior de la comuna podría cruzar a Zona 2 (no verifiqué la extensión comunal). Se recomienda clasificar por coordenadas del lote."
+      },
+      "Quilpué": {
+        "region_codigo": "05",
+        "zona_sismica": 3,
+        "origen": "tabla",
+        "fuente": {
+          "texto": "NCh433 (ed. INN 2012) Tabla 4.1, p. 14 (PDF p. 24), fila '5a.', columna 'Zona 3'",
+          "url": "https://ingenieria-civil.github.io/chile/normas/00-NCh-433-Of-1996-Mod-2009-DS-61-2011-refundido.pdf"
+        },
+        "observaciones": "Fila: Región '5a.', Zona 3: '... Quillota / Quilpué / Quintero ...'. En la V Región solo Calle Larga, Los Andes y San Esteban son Zona 2 (ver El Quisco). Leído el 19-12-2026."
       }
     },
     "tipos_suelo": {

@@ -87,6 +87,7 @@
     "LEÍDO DIRECTO (ORD 2450): 5 pisos; 4 soluciones habitacionales por piso, o sea 20 departamentos; departamentos de 57,80 a 58,07 m² más 1,29 m² (mitad del balcón) más áreas comunes; suelo D, zona sísmica 3; zonas térmicas A a F.",
     "SIN DATO: superficie edificada total del edificio (la aprobación da la de cada departamento «+ áreas comunes», sin sumar). Queda null; el motor la estima como huella × pisos = 274,41 × 5 = 1.372,0 m² y lo dice.",
     "SIN DATO: regiones donde se puede construir (la aprobación no lo limita en el texto leído) y tipo de fundación.",
+    "SIN DATO, con una pista (leído el 19-12-2026): la ficha Minvu N° 15, p. 1, dice «Vivienda Tipo Industrializada (N)» y «(N) = nacional». No trae una lista de regiones ni provincias (la Res. 59, numeral 5.4, pide «Cobertura (regiones y provincias)» en el oficio, y el ORD 2450 no la trae). «Nacional» no se convierte en las 16 regiones: cobertura_regiones sigue null y el motor dice «sin dato» (es un aviso, no cambia el veredicto). Las zonas térmicas A a F sí limitan dónde se puede construir, y eso lo revisa el chequeo de zona térmica.",
     "NORMATIVO, no es dato de la ficha: habitantes_por_unidad = 2,8 (OGUC art. 2.1.22, D.S. 68 de 2026).",
     "Cuidado: esta VIT (N° 15, ORD 2450) es distinta de la «VIT Valle Verde» (N° 13, ORD 810, Nova Unión con sistema Baumax), que también es un block de 5 pisos; la ficha de la N° 13 muestra solo un departamento y no publica la planta del edificio, por eso no se cargó."
   ],

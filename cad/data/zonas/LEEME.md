@@ -98,3 +98,14 @@ Descargado el 18/12/2026 con `cad/scripts/descargar_zonas.py`. Para volver a baj
 13. **Astillas de digitalización:**
     - Nueva Imperial: 35 polígonos de menos de 1 m².
     - Lo Barnechea: 16 polígonos de menos de 1 m².
+
+## Quilpué (agregado el 19-12-2026)
+
+`quilpue.geojson` es distinto de los otros cuatro: la capa de geoide (`IPT/PRC_Valparaíso/MapServer/28`, D.A. 2.732 de 2019) **no trae parámetros**, solo nombre de zona, usos en texto y decreto. Por eso:
+
+- se cargaron solo **ZR1** y **ZR2** (las zonas donde se buscaron sitios para el edificio de 5 pisos). Un punto de Quilpué fuera de ellas sale «sin zona cargada»;
+- las cifras vienen de la Ordenanza Local (D.O. 26-07-2019, CVE 1626640, art. 5.1, pp. 28-29, columna «Residencial»). En el Diario Oficial esas tablas son imágenes: se leyeron a ojo y cada zona lo dice en `observaciones` («LEÍDO DE IMAGEN»);
+- ZR2: 5 pisos o 17,5 m; 340 hab/ha; COS 0,3; CC 1,2; lote mínimo 1.000 m²; antejardín 5 m; distanciamiento OGUC art. 2.6.3. ZR1: 8 pisos o 28 m; 450 hab/ha; COS 0,25; CC 1,3;
+- rasante null (la tabla no fija una; rige la OGUC).
+
+Detalle y fuentes probadas en `datawarehouse/notes/2026-12-19-lotes-en-altura.md`.
