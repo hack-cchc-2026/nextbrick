@@ -168,6 +168,10 @@ def plantilla(h: Json) -> tuple[str, str]:
 
 def _plantilla_iva_o_moneda(h: Json, donde: str) -> tuple[str, str]:
     m = h.get("moneda_iva") or {}
+    if m.get("moneda_original") == "USD":
+        return ("Consulta: cotización en dólares",
+                f"Su cotización{donde} viene en dólares (USD). Para compararla con las demás, "
+                "¿nos pueden enviar los mismos valores en pesos chilenos o en UF?")
     if h.get("motivo") == "sospecha_iva" or m.get("iva_original") == "desconocido":
         return ("Consulta: ¿su cotización incluye IVA?",
                 f"En su cotización{donde} no encontramos si los valores incluyen IVA. ¿Nos "

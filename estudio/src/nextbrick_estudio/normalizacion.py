@@ -27,12 +27,14 @@ from nextbrick_estudio.modelos import (
     Fuente,
     LineaCruda,
     Moneda,
+    MonedaLeida,
     NormalizacionMoneda,
     Origen,
     TipoAlerta,
     ValorUF,
 )
 from nextbrick_estudio.moneda_iva import (
+    AVISO_USD,
     FACTOR_IVA,
     IVA_CHILE,
     detectar,
@@ -55,6 +57,7 @@ MIN_PARTIDAS_SOSPECHA = 3
 AVISO_SUMA = "La suma de las líneas"
 MOTIVO_NORMALIZADA = "normalizada"
 MOTIVO_SOSPECHA = "sospecha_iva"
+MOTIVO_EXTRANJERA = "moneda_extranjera"  # vino en USD: se avisa y no se compara
 
 
 def _uf_cl(valor: float) -> str:
@@ -125,12 +128,12 @@ def _avisos_con_suma(avisos: Sequence[str], lineas: Sequence[LineaCruda],
     return otros
 
 
-def _aplicar(lineas: Sequence[LineaCruda], moneda: Moneda, iva: EstadoIVA,
+def _aplicar(lineas: Sequence[LineaCruda], moneda: MonedaLeida, iva: EstadoIVA,
              uf_clp: float | None) -> tuple[LineaCruda, ...]:
     return tuple(escalar(l, factor_linea(l, moneda, iva, uf_clp)) for l in lineas)
 
 
-def _uf_si_hace_falta(moneda: Moneda, recibido_en: str, uf_para: ProveedorUF
+def _uf_si_hace_falta(moneda: MonedaLeida, recibido_en: str, uf_para: ProveedorUF
                       ) -> tuple[ValorUF | None, str | None]:
     return uf_para(recibido_en) if moneda == "UF" else (None, None)
 
@@ -192,7 +195,7 @@ def renormalizar(cot: Cotizacion, moneda: Moneda | None, iva: EstadoIVA | None,
 
 # --- Hallazgo iva_o_moneda ----------------------------------------------------------------------
 
-_MONEDA_TXT = {"UF": "en UF", "CLP": "en pesos"}
+_MONEDA_TXT = {"UF": "en UF", "CLP": "en pesos", "USD": "en dólares (USD)"}
 _IVA_TXT = {"incluido": "con IVA incluido", "neto": "neto (sin IVA)", "exento": "exento de IVA",
             "desconocido": "sin saber si trae IVA"}
 ANTES_SE_LEIA = " (antes se leía así; lo corrigió una persona)"
@@ -259,13 +262,26 @@ def _sospecha(cot: Cotizacion, cotizaciones: Sequence[Cotizacion]) -> Alerta | N
     )
 
 
+def _extranjera(cot: Cotizacion, n: NormalizacionMoneda) -> Alerta:
+    return Alerta(
+        paso="02", tipo=TipoAlerta.IVA_O_MONEDA, codigo=None, oferente=cot.oferente,
+        valor=n.neto_original, referencia=None, delta_pct=None, unidad=n.moneda_original,
+        origen=Origen(archivo=cot.recepcion.archivo),
+        fuentes=(*evidencias_vigentes(n), Fuente(texto=AVISO_USD)),
+        normalizacion=n, motivo=MOTIVO_EXTRANJERA,
+    )
+
+
 def alertas_iva_moneda(cotizaciones: Sequence[Cotizacion]) -> tuple[Alerta, ...]:
-    """Una alerta por cotización normalizada y otra por sospecha de IVA mal declarado.
-    No ajustan el precio (ya se normalizó): las ve y confirma una persona."""
-    normalizadas = tuple(_normalizada(c, c.normalizacion) for c in cotizaciones
+    """Una alerta por cotización normalizada, otra por sospecha de IVA mal declarado y otra
+    por cotización en dólares (no se convierte). No ajustan el precio: las ve una persona."""
+    extranjeras = tuple(_extranjera(c, c.normalizacion) for c in cotizaciones
+                        if c.en_moneda_extranjera and c.normalizacion is not None)
+    comparables = tuple(c for c in cotizaciones if not c.en_moneda_extranjera)
+    normalizadas = tuple(_normalizada(c, c.normalizacion) for c in comparables
                          if c.normalizacion is not None and c.normalizacion.factor_aplicado != 1.0)
-    sospechas = tuple(a for a in (_sospecha(c, cotizaciones) for c in cotizaciones) if a)
-    return (*normalizadas, *sospechas)
+    sospechas = tuple(a for a in (_sospecha(c, comparables) for c in comparables) if a)
+    return (*extranjeras, *normalizadas, *sospechas)
 
 
 def json_normalizacion(n: NormalizacionMoneda | None) -> dict:

@@ -145,7 +145,10 @@ class ValorUF(Inmutable):
     ficticio: bool
 
 
-Moneda = Literal["CLP", "UF"]
+Moneda = Literal["CLP", "UF"]  # las que una persona puede fijar al corregir la lectura
+# Las que se pueden leer: «USD» se detecta pero no se convierte (no hay tipo de cambio en el repo):
+# la cotización queda fuera de la comparación y del ranking, con un hallazgo `iva_o_moneda`.
+MonedaLeida = Literal["CLP", "UF", "USD"]
 EstadoIVA = Literal["incluido", "neto", "exento", "desconocido"]
 
 
@@ -156,7 +159,7 @@ class NormalizacionMoneda(Inmutable):
     `neto_original` es el neto tal como venía (en su moneda y con su IVA).
     `factor_aplicado` multiplica las partidas: UF usada × (1 / 1,19 si traía IVA)."""
 
-    moneda_original: Moneda = "CLP"
+    moneda_original: MonedaLeida = "CLP"
     iva_original: EstadoIVA = "desconocido"
     factor_aplicado: float = 1.0
     uf_usada: ValorUF | None = None
@@ -181,6 +184,11 @@ class Cotizacion(Inmutable):
     @property
     def oferente(self) -> str:
         return self.recepcion.oferente
+
+    @property
+    def en_moneda_extranjera(self) -> bool:
+        """Vino en dólares: no se compara ni entra al ranking (no se convierte)."""
+        return self.normalizacion is not None and self.normalizacion.moneda_original == "USD"
 
 
 class Licitacion(Inmutable):

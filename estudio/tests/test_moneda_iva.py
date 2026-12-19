@@ -360,3 +360,40 @@ def test_bruto_en_la_descripcion_de_una_partida_no_es_iva(tmp_path: Path,
 def test_bruto_en_un_encabezado_de_precio_si_es_iva_incluido(tmp_path: Path,
                                                              encabezado: str) -> None:
     assert _detectar_iva(tmp_path, encabezado, "Pino dimensionado 2x4") == "incluido"
+
+
+# --- Dólares: se avisan y no se comparan (no hay tipo de cambio en el repo) ---------------------
+
+USD = Path(__file__).resolve().parents[1] / "ejemplos" / "bordes" / "contenido" / "oferta-usd.xlsx"
+
+
+def _subir_archivo(cliente: TestClient, ruta: Path, oferente: str) -> dict:
+    r = cliente.post(f"{BASE}/licitaciones/{LICITACION}/cotizaciones", data={"oferente": oferente},
+                     files={"archivo": (ruta.name, ruta.read_bytes(), "application/octet-stream")})
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def test_oferta_en_usd_se_avisa_y_no_se_compara(cliente: TestClient) -> None:
+    oferente = "Acabados Borde SpA"
+    antes = {f["oferente"]: f["ajustado"]
+             for f in cliente.get(f"{BASE}/licitaciones/{LICITACION}/ranking").json()["oferentes"]}
+    _subir_archivo(cliente, USD, oferente)
+    assert _cotizacion(cliente, oferente)["moneda_original"] == "USD"
+    [h] = _hallazgos(cliente, oferente)
+    assert h["motivo"] == "moneda_extranjera" and h["unidad"] == "USD"
+    assert any("dólares" in f["texto"] for f in h["fuentes"])
+    propios = [x for x in cliente.get(f"{BASE}/licitaciones/{LICITACION}/hallazgos").json()
+               if x["oferente"] == oferente]
+    assert not [x for x in propios if x["tipo"] in ("omision", "cantidad_baja", "cantidad_alta",
+                                                     "precio_fuera_de_rango")]
+    rk = cliente.get(f"{BASE}/licitaciones/{LICITACION}/ranking").json()
+    assert oferente not in {f["oferente"] for f in rk["oferentes"]}
+    assert any(s["oferente"] == oferente and "USD" in s["razon"] for s in rk["sin_datos"])
+    assert {f["oferente"]: f["ajustado"] for f in rk["oferentes"]} == antes
+
+
+def test_dolar_en_una_nota_de_reajuste_no_vuelve_usd_una_oferta_en_pesos(
+        cliente: TestClient) -> None:
+    _subir(cliente, _csv(1.0, titulo="Valores netos. Reajuste según tipo de cambio del dólar."))
+    assert _cotizacion(cliente, OFERENTE)["moneda_original"] == "CLP"

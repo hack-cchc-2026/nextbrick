@@ -1,4 +1,4 @@
-"""Paso 02 · Detecta la moneda (CLP o UF) y el IVA de una cotización. Solo código: es dato crudo.
+"""Paso 02 · Detecta la moneda (CLP, UF o USD) y el IVA de una cotización. Solo código: es dato crudo.
 
 En Chile unas cotizaciones llegan con IVA incluido y otras netas, unas en pesos y otras en UF:
 compararlas sin normalizar mete errores de 19 % o más. La detección mira dos cosas:
@@ -24,7 +24,7 @@ from nextbrick_estudio.modelos import (
     EstadoIVA,
     Fuente,
     LineaCruda,
-    Moneda,
+    MonedaLeida,
     Origen,
     TipoLinea,
 )
@@ -53,6 +53,14 @@ _UF_REFERENCIA = re.compile(r"valor\s+(de\s+la\s+)?uf\b|\buf\s+(del?\s+dia|al\s|
                             r"|\buf\s*[:=]\s*\$?\s*\d|reajust\w*|indexad\w*|variaci\w+\s+de"
                             r"|\bsegun\s+(la\s+)?uf\b")
 _CLP = re.compile(r"\$|\bclp\b|\bpesos\b")
+# Dólares: solo en una celda que habla de precios/totales/moneda, o en una celda corta («USD»,
+# «US$»). «Reajuste según tipo de cambio del dólar» en una nota no dice la moneda de los precios.
+_USD = re.compile(r"\busd\b|\bus\s?\$|\bu\.s\.\s?\$|\bdolar(es)?\b|\bdollars?\b")
+_USD_CONTEXTO = re.compile(r"precio|p\.?\s?u\b|unitario|total|valor|monto|moneda|importe")
+_USD_REFERENCIA = re.compile(r"cambio|reajust\w*|indexad\w*|referencia")
+MAX_CELDA_CORTA = 12
+AVISO_USD = ("La cotización viene en dólares (USD) y NextBrick no convierte dólares: no se "
+             "compara con las demás ni entra al ranking. Pide la oferta en pesos o UF.")
 
 
 class Celda(NamedTuple):
@@ -72,7 +80,7 @@ Evidencia = Fuente | Cita
 
 
 class Deteccion(NamedTuple):
-    moneda: Moneda
+    moneda: MonedaLeida
     iva: EstadoIVA
     evidencias: tuple[Fuente, ...]
     avisos: tuple[str, ...]
@@ -231,9 +239,17 @@ def _decidir_iva(lineas: Sequence[LineaCruda], celdas: Sequence[Celda], tol: flo
 
 # --- Moneda -------------------------------------------------------------------------------------
 
+def _es_usd(texto: str) -> bool:
+    return bool(_USD.search(texto)) and not _USD_REFERENCIA.search(texto) and (
+        len(texto) <= MAX_CELDA_CORTA or bool(_USD_CONTEXTO.search(texto)))
+
+
 def _decidir_moneda(lineas: Sequence[LineaCruda], celdas: Sequence[Celda]
-                    ) -> tuple[Moneda, tuple[Evidencia, ...], tuple[str, ...]]:
+                    ) -> tuple[MonedaLeida, tuple[Evidencia, ...], tuple[str, ...]]:
     textos = [(c, _texto(c.texto)) for c in celdas]
+    usd = [c for c, t in textos if _es_usd(t)]
+    if usd:
+        return "USD", (Cita(usd[0], "valores en dólares (USD)"),), (AVISO_USD,)
     uf = [c for c, t in textos if _UF.search(t) and not _UF_REFERENCIA.search(t)]
     clp = [c for c, t in textos if _CLP.search(t)]
     if not uf:
@@ -263,8 +279,8 @@ def _neta_por_rotulo(linea: LineaCruda) -> bool:
     return linea.tipo == TipoLinea.SUBTOTAL and "neto" in normalizar_texto(linea.descripcion)
 
 
-def factor_linea(linea: LineaCruda, moneda: Moneda, iva: EstadoIVA, uf_clp: float | None) -> float:
-    """Por cuánto se multiplica la línea para quedar en CLP neto."""
+def factor_linea(linea: LineaCruda, moneda: MonedaLeida, iva: EstadoIVA, uf_clp: float | None) -> float:
+    """Por cuánto se multiplica la línea para quedar en CLP neto (USD no se convierte: 1)."""
     factor = uf_clp if moneda == "UF" and uf_clp else 1.0
     if iva == "incluido" and not _neta_por_rotulo(linea):
         factor /= FACTOR_IVA
@@ -283,7 +299,7 @@ def escalar(linea: LineaCruda, factor: float) -> LineaCruda:
                                     "total": _por(linea.total, factor)})
 
 
-def factor_partidas(moneda: Moneda, iva: EstadoIVA, uf_clp: float | None) -> float:
+def factor_partidas(moneda: MonedaLeida, iva: EstadoIVA, uf_clp: float | None) -> float:
     """El factor de una partida común (lo que se expone como `factor_aplicado`)."""
     factor = uf_clp if moneda == "UF" and uf_clp else 1.0
     return factor / FACTOR_IVA if iva == "incluido" else factor

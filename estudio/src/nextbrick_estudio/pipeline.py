@@ -209,8 +209,9 @@ def armar(lic: Licitacion, cots: tuple[Cotizacion, ...], itemizado: tuple[Linea,
           recursos: Recursos, uf: ValorUF, comparador: Comparador | None = None) -> Resultado:
     """Pasos 03–05 sobre cotizaciones ya leídas (las alertas dependen de todas juntas)."""
     comparar = comparador or comparador_por_region(lic.region, _pilares(recursos.catalogo))
+    en_clp = tuple(c for c in cots if not c.en_moneda_extranjera)  # USD: no se compara
     alertas = (*alertas_iva_moneda(cots), *alertas_dudosas(cots),
-               *comparar(cots, itemizado, recursos.historicos, uf, recursos.config))
+               *comparar(en_clp, itemizado, recursos.historicos, uf, recursos.config))
     fichas = tuple(
         ficha(c.recepcion,
               recursos.proveedores.get(clave_proveedor(c.recepcion.rut, c.oferente)),

@@ -40,6 +40,10 @@ class FilaRanking(Inmutable):
     por_pilar: dict[str, float | None]
 
 
+RAZON_USD = ("Cotización en dólares (USD): NextBrick no convierte dólares; pide la oferta en "
+             "pesos o UF")
+
+
 class SinDatos(Inmutable):
     """Oferente que no entra al ranking (p. ej. su archivo no se pudo leer) y por qué."""
 
@@ -130,8 +134,10 @@ def ranking(cotizaciones: Sequence[Cotizacion], ajustados: Mapping[str, float],
         raise PresetDesconocido(preset)
     sin_datos = tuple(
         SinDatos(oferente=c.oferente, corto=c.recepcion.corto,
-                 razon="Sin neto ofertado: no se pudo leer una tabla de precios")
-        for c in cotizaciones if c.neto_ofertado <= 0 or ajustados.get(c.oferente, 0) <= 0
+                 razon=RAZON_USD if c.en_moneda_extranjera else
+                 "Sin neto ofertado: no se pudo leer una tabla de precios")
+        for c in cotizaciones if c.en_moneda_extranjera or c.neto_ofertado <= 0
+        or ajustados.get(c.oferente, 0) <= 0
     )
     excluidos = {s.oferente for s in sin_datos}
     cotizaciones = tuple(c for c in cotizaciones if c.oferente not in excluidos)
