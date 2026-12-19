@@ -66,7 +66,7 @@ export function fallo(k, e) {
 
 function chequeo(c) {
   const v = medida(c.valor, c.unidad), lim = medida(c.limite, c.unidad);
-  const cifras = v && lim ? `${v} · límite ${lim}` : v;
+  const cifras = v && lim ? `${v} · límite ${lim}` : c.unidad ? v : '';   // un valor suelto sin unidad (un código) no dice nada
   const fuente = c.fuente?.texto ? `Fuente: ${enlace(c.fuente.texto, c.fuente.url)}` : '';
   return `<li><span class="est ${esc(c.estado)}">${esc(ESTADOS[c.estado] || c.estado)}</span><b>${esc(c.titulo || c.texto)}</b>
     <p>${esc(c.frase)}</p>${cifras || fuente ? `<small>${[esc(cifras), fuente].filter(Boolean).join(' · ')}</small>` : ''}</li>`;
