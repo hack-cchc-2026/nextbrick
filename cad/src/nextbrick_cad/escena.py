@@ -101,6 +101,13 @@ class Escena:
     dudas: list[tuple[str, BaseGeometry]] = field(default_factory=list)  # zonas de chequeos «por confirmar»
     titular: str = ""  # el veredicto en una línea, con complementos y datos faltantes
     calles_extra: list[Polygon] = field(default_factory=list)  # lote esquina: las otras calles
+    # para el cuadro de rótulos del DXF (nombres y resúmenes cortos) y los rótulos de los deslindes
+    vit_nombre: str = ""
+    vit_resumen: str = ""  # «69,5 m² de huella · 3 pisos · 8,21 m»
+    lote_nombre: str = ""
+    lote_resumen: str = ""  # «lote ficticio de 640 m² · El Quisco · zona ZR1»
+    avisos_vit: list[str] = field(default_factory=list)
+    deslindes: list[tuple[int, str, bool]] = field(default_factory=list)  # (arista, lado, da a una calle)
 
 
 def _cota_retiro(e, r: RequisitoArista) -> Cota | None:
@@ -255,11 +262,13 @@ def construir(ev: Evaluacion) -> Escena:
     from .verificar import avisos_vit, origen_lote
 
     alto_txt = fm(vit.altura_total_m) if vit.altura_total_m is not None else "altura no publicada"
+    avisos = [a["texto"] for a in avisos_vit(vit) if a["id"] != "altura_no_publicada"]
+    zona_txt = f"zona {zona.zona}" if zona else "zona sin dato"
+    lote_txt = f"{origen_lote(lote)['etiqueta']} de {num_es(e.lote.area, 1)} m²"
     sub = " · ".join(x for x in [
-        lote.comuna, f"zona {zona.zona}" if zona else "zona sin dato",
-        f"{origen_lote(lote)['etiqueta']} de {num_es(e.lote.area, 1)} m²",
+        lote.comuna, zona_txt, lote_txt,
         f"VIT {num_es(Polygon(vit.huella).area, 1)} m² de huella, {vit.pisos} pisos, {alto_txt}",
-        *[a["texto"] for a in avisos_vit(vit) if a["id"] != "altura_no_publicada"],
+        *avisos,
     ] if x)
     notas = list(dict.fromkeys(v.observaciones + e.observaciones))
     calles_extra = []
@@ -283,4 +292,11 @@ def construir(ev: Evaluacion) -> Escena:
         resultado=ev.a_dict(), regimen=v.regimen, regimen_txt=REGIMEN_TXT.get(v.regimen, v.regimen),
         adosamientos=[g for _, g in e.adosamientos()], condiciones=condiciones, dudas=dudas,
         titular=v.titular, calles_extra=[c for c in calles_extra if not c.is_empty],
+        vit_nombre=vit.nombre or vit.id,
+        vit_resumen=f"{num_es(Polygon(vit.huella).area, 1)} m² de huella · {vit.pisos} "
+                    f"{'piso' if vit.pisos == 1 else 'pisos'} · {alto_txt}",
+        lote_nombre=lote.nombre or lote.id,
+        lote_resumen=" · ".join(x for x in [lote_txt, lote.comuna, zona_txt] if x),
+        avisos_vit=avisos,
+        deslindes=[(r.arista, r.lado, r.es_frente) for r in e.requisitos],
     )

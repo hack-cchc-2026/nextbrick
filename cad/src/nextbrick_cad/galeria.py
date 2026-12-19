@@ -261,7 +261,8 @@ def _celdas(datos: Datos, completo: bool) -> tuple[dict[str, Any], dict[str, dic
                             c.setdefault("iso_error", {})[reg] = f"{type(e).__name__}: {e}"
                     nombre = _nombre_dxf(vid, lid, reg)
                     try:
-                        dxfs[nombre] = dxf_bytes(e_reg)
+                        otro_reg = next((getattr(ev, r) for r in REGIMENES if r != reg), None)
+                        dxfs[nombre] = dxf_bytes(e_reg, otro=otro_reg)
                         c["dxf"][reg] = f"dxf/{nombre}"
                     except Exception as e:
                         c.setdefault("dxf_error", {})[reg] = f"{type(e).__name__}: {e}"

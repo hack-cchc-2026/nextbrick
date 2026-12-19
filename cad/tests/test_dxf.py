@@ -54,11 +54,16 @@ def test_capas_entidades_y_unidades(evals):
     assert doc.header["$MEASUREMENT"] == 1
     nombres = {capa.dxf.name for capa in doc.layers}
     assert set(CAPAS) <= nombres
-    assert len({doc.layers.get(n).color for n in CAPAS}) == len(CAPAS)  # colores distintos
+    # cada capa con significado tiene su color (NB-NOTA y NB-DETALLE son textos: blanco y gris)
+    significado = [n for n in CAPAS if n not in ("NB-NOTA", "NB-DETALLE")]
+    assert len({doc.layers.get(n).color for n in significado}) == len(significado)
+    assert doc.layers.get("NB-DETALLE").is_off() and doc.layers.get("NB-LOTE").is_on()
+    assert doc.layers.get("NB-LOTE").dxf.lineweight > doc.layers.get("NB-COTA").dxf.lineweight
     msp = doc.modelspace()
     cotas = msp.query('DIMENSION[layer=="NB-COTA"]')
     assert len(cotas) >= 8  # 4 lados + 4 retiros (+ alturas en los cortes)
-    assert len(msp.query('MTEXT[layer=="NB-NOTA"]')) >= 1
+    assert len(msp.query('MTEXT[layer=="NB-DETALLE"]')) == 1
+    assert len(msp.query('TEXT[layer=="NB-NOTA"]')) >= 1  # cuadro de rótulos y rótulos de la planta
     assert len(msp.query('HATCH[layer=="NB-FALLA"]')) >= 1
     assert len(msp.query('HATCH[layer=="NB-ANTEJARDIN"]')) >= 1
     # en NB-LOTE y NB-HUELLA hay UNA polilínea cerrada cada una (los cortes no ensucian esas capas)
@@ -72,15 +77,40 @@ def test_capas_entidades_y_unidades(evals):
     assert not doc.audit().has_errors
 
 
-def test_notas_traen_veredicto_y_chequeos(evals):
+def test_detalle_trae_veredicto_y_chequeos(evals):
+    """El detalle (capa NB-DETALLE, apagada) trae todo: veredicto, régimen y cada chequeo con su estado."""
     ev = evals["prueba-02"]
-    mt = exportar_dxf(ev).modelspace().query('MTEXT[layer=="NB-NOTA"]').first
+    mt = exportar_dxf(ev).modelspace().query('MTEXT[layer=="NB-DETALLE"]').first
     texto = mt.plain_text()
     assert "No cabe" in texto
     assert "Régimen" in texto
     for c in ev.verificacion.chequeos:
         assert c.titulo in texto
     assert "[no cumple]" in texto
+
+
+def _textos(doc, capa: str) -> list[str]:
+    msp = doc.modelspace()
+    return [e.dxf.text for e in msp.query(f'TEXT[layer=="{capa}"]')] + \
+        [e.plain_text() for e in msp.query(f'MTEXT[layer=="{capa}"]')]
+
+
+def test_cuadro_de_rotulos_dice_veredicto_y_solo_lo_que_falla(evals):
+    """El cuadro de rótulos: veredicto grande, una línea por lo que no cumple y cuántos cumplen."""
+    ev = evals["prueba-02"]
+    textos = _textos(exportar_dxf(ev), "NB-NOTA")
+    assert "NO CABE" in textos
+    malos = [c for c in ev.verificacion.chequeos if c.estado == "no_cumple"]
+    buenos = [c for c in ev.verificacion.chequeos if c.estado == "cumple"]
+    assert malos and buenos
+    unidos = "\n".join(textos)
+    assert f"{len(buenos)} chequeos cumplen" in unidos
+    # un renglón por lo que no cumple (marca, qué es, lo medido y lo exigido); lo que cumple va al detalle
+    renglones = [t[2:] for t in textos if t[:2] in ("× ", "! ", "+ ", "? ")]
+    assert len(renglones) == len(malos)
+    for c, r in zip(malos, renglones):
+        assert r.startswith(c.titulo.split(" (")[0]) and ("mín." in r or "máx." in r)
+    assert "PLANTA DE EMPLAZAMIENTO" in textos and "CORTE A-A" in textos
 
 
 # --------------------------------------------------------------------------- (b) ida y vuelta
