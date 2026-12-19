@@ -302,7 +302,7 @@ def test_herramientas_mcp(tmp_path):
     assert sv.cubicar_materiales(BOLDOS)["resumen"]["frase"]
     assert Path(sv.dibujar_3d(BOLDOS, carpeta=str(tmp_path))["ruta"]).read_text(encoding="utf-8").startswith("<!DOCTYPE html>")
     r = sv.exportar_dxf_3d(BOLDOS, carpeta=str(tmp_path))
-    assert r["comandos_autocad"] == ["NB2DMODE", "NB3DMODE", "NBRAYOSX"] and ezdxf.readfile(r["ruta"]).layers.has_entry("NB3D-TABIQUE")
+    assert {"NB2DMODE", "NB3DMODE", "NBAESTHETIC", "NBOPTIMAL"} <= set(r["comandos_autocad"]) and ezdxf.readfile(r["ruta"]).layers.has_entry("NB3D-TABIQUE")
 
 
 # --------------------------------------------------------------------------- terreno y entorno (OpenStreetMap)

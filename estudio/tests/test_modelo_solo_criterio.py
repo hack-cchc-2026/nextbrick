@@ -112,8 +112,10 @@ def test_arrancar_la_demo_no_llama_al_modelo(monkeypatch: pytest.MonkeyPatch,
 
     servicio = api.ServicioDemo()()
 
-    assert {r["id"] for r in servicio.licitaciones()} == {"mirador-sanitarias",
-                                                         "alto-maule-electricas"}
+    assert {r["id"] for r in servicio.licitaciones()} == {
+        "mirador-sanitarias", "alto-maule-electricas",  # y las obras base, que se siembran solas
+        "base-aeropuerto-el-tepual", "base-materiales-cet-copiapo", "base-cubiertas-rancagua",
+        "lota-807-respaldo"}
     assert modelo.llamadas == [] and creados == []
     assert gasto.uso()["llm_llamadas_hoy"] == 0
 

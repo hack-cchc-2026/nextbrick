@@ -1,0 +1,14 @@
+{
+ "base": true,
+ "licitacion_id": "base-cubiertas-rancagua",
+ "nombre": "Mantención de cubiertas de colegios · Rancagua",
+ "nota": "OBRA BASE: «Limpiar demo» la deja en «inicial» y nunca la borra. Obra REAL de Mercado Público (557639-44-LE25), de estudio/ejemplos/reales/557639-44-LE25/. Lo genera scripts/generar_obras_base.py.",
+ "olvidar_sinonimos": [],
+ "puntos": [
+  {
+   "archivo": "inicial.json",
+   "descripcion": "Con sus 5 cotizaciones, sin decisiones ni adjudicación.",
+   "punto": "inicial"
+  }
+ ]
+}

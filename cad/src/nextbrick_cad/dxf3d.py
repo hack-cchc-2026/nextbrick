@@ -21,6 +21,7 @@ from . import modelo3d
 from .proyectos import Proyecto
 
 CAPAS_2D = ("A-*", "E-*", "S-*", "EL-*")   # las del juego de planos; nextbrick.lsp usa la misma lista
+CAPAS_2D_INICIO = "A-"                      # las que se ven al abrir en 2D: arquitectura (las redes, con NBREDES)
 PREFIJO_3D = "NB3D-"
 PREFIJO_ENTORNO = "NBCTX-"                  # terreno y barrio: se ven en las dos vistas
 CAPA_COTAS = "A-COTAS"                      # lo que el plano trae en la capa 0 (sus cotas): así se apaga con la planta
@@ -275,9 +276,24 @@ def documento(proyecto: Proyecto, *, vista: str = "3d", modelo: dict[str, Any] |
     if modelo.get("entorno"):
         _dibujar_entorno(doc, msp, modelo["entorno"], any(n["tipo"] == "subterraneo" for n in modelo["niveles"]))
 
-    # el dibujo abre en la vista pedida: las capas de la otra, apagadas
+    # la hoja de detalles de Cady y sus mejoras óptimas (capas NBDET-*, NBOPT-*, NB2D-RELLENO)
+    from . import detalles, dxf_detalles
+
+    cajas = dxf_detalles.dibujar(doc, proyecto, modelo, detalles.detalles_de(proyecto))
+
+    # el dibujo abre en la vista pedida: las capas de la otra, apagadas. En 2D se ve la planta de arquitectura y la
+    # hoja de detalles: las redes (E-, S-, EL-) y el barrio quedan apagados (NBREDES y NB3DMODE los prenden).
+    for c in doc.layers:
+        n = c.dxf.name
+        if n.startswith(dxf_detalles.PREFIJO_OPT) or n == dxf_detalles.CAPA_RELLENO:
+            c.off()
+        elif n.startswith(dxf_detalles.PREFIJO_DET):
+            if vista == "3d":
+                c.off()
+        elif vista == "2d" and n.startswith(PREFIJO_ENTORNO):
+            c.off()
     for c in capas_2d:
-        if vista == "3d":
+        if vista == "3d" or not c.dxf.name.startswith(CAPAS_2D_INICIO):
             c.off()
     if vista == "2d":
         for m in modelo["materiales"]:
@@ -296,8 +312,9 @@ def documento(proyecto: Proyecto, *, vista: str = "3d", modelo: dict[str, Any] |
     else:
         vp.dxf.direction = (0, 0, 1)
         vp.dxf.target = (0, 0, 0)
-        vp.dxf.center = (cx, cy)
-        vp.dxf.height = max(fondo * 1.6, ancho * 0.75)
+        x0, y0, x1, y1 = cajas["NB-2D"]
+        vp.dxf.center = ((x0 + x1) / 2, (y0 + y1) / 2)
+        vp.dxf.height = max(y1 - y0, (x1 - x0) / 1.9) * 1.06
         vp.dxf.render_mode = 0
     # el encuadre del edificio para NB2DMODE / NB3DMODE: con el barrio en el dibujo, «zoom extensión» mostraría
     # el barrio entero y el edificio quedaría chico. nextbrick.lsp lo lee de estas variables del dibujo.

@@ -395,7 +395,7 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/copiar"
 
 `GET /api/estudio/licitaciones/{licitacion_id}/reiniciar-demo`
 
-`{id, disponible, tipo, punto_por_omision, puntos: [{punto, descripcion}]}`. `tipo`: `respaldo` (obra de demo con respaldos, hoy Conjunto Los Coigües: puntos `antes_correo`, `cero` y `sin_licitacion`; responde aunque la licitación no exista), `demo_incorporada` (Mirador, Alto Maule: punto `inicial`) o null con `disponible: false` (obra real: no mostrar el botón).
+`{id, disponible, tipo, punto_por_omision, puntos: [{punto, descripcion}]}`. `tipo`: `respaldo` (obra de demo con respaldos: Conjunto Los Coigües, puntos `antes_correo`, `cero` y `sin_licitacion`; Lota `licitacion-materiales-proyecto-807-pmu-e-lota-66b9ac`, puntos `sin_licitacion` (por omisión), `cero` y `completa`; responde aunque la licitación no exista), `demo_incorporada` (Mirador, Alto Maule: punto `inicial`) o null con `disponible: false` (obra real: no mostrar el botón).
 
 - **Entrada:** `licitacion_id` (path, string)
 - **Salida (200):** JSON
@@ -419,6 +419,33 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/reiniciar-demo"
 curl -s -X POST "$API/api/estudio/licitaciones/climatizacion-y-envolvente-termica-conjunto-los-2518f1/reiniciar-demo" \
   -H 'Content-Type: application/json' \
   -d '{"punto": "antes_correo"}'
+```
+
+### Vista previa del botón «Reiniciar toda la demo»
+
+`GET /api/estudio/demo/reiniciar`
+
+No cambia nada. Devuelve `{ok, reiniciadas, borradas, correos_archivados}`, lo que haría `POST /demo/reiniciar` ahora: `reiniciadas` `[{id, nombre, punto, existe?}]` (Coigües y Lota a `sin_licitacion`; Mirador, Alto Maule y las de `origen: ejemplo`, como el kit, a `inicial`), `borradas` `[{id, nombre, origen}]` (las licitaciones creadas con `origen` `correo`, `web` o `api`) y `correos_archivados` `[{id, licitacion_id}]` (correos de la bandeja que apuntan a una licitación que se borra).
+
+- **Entrada:** nada
+- **Salida (200):** JSON
+
+```bash
+curl -s "$API/api/estudio/demo/reiniciar"
+```
+
+### Reiniciar toda la demo («sin nada»)
+
+`POST /api/estudio/demo/reiniciar`
+
+Un solo botón. Coigües y Lota vuelven a `sin_licitacion` (se borran, para crearlas en vivo por correo `[NB:nueva]` con el mismo id); Mirador y Alto Maule a su estado inicial; las licitaciones con `origen: ejemplo` (el kit) se reinician como con `/reiniciar` y NUNCA se borran; las demás creadas (`correo`, `web`, `api`) se BORRAN. Los correos de la bandeja que apuntaban a una licitación borrada quedan con `archivado: true`, `licitacion_id: null` y `licitacion_borrada: <id>`, y `GET /ingesta/bandeja` ya no los muestra (la bandeja no se borra). Devuelve la misma forma que el GET, con lo que hizo. Idempotente: repetirlo es seguro (la segunda vez `borradas` y `correos_archivados` vienen vacíos). Sin modelo. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** cuerpo JSON: (libre)
+- **Salida (200):** JSON
+- **Errores:** `422` Validation Error · `500` No se pudo terminar; es seguro repetirlo.
+
+```bash
+curl -s -X POST "$API/api/estudio/demo/reiniciar"
 ```
 
 ### Reiniciar una licitación
@@ -1048,7 +1075,7 @@ curl -s -X POST "$API/api/estudio/ingesta/correo" \
 
 `GET /api/estudio/ingesta/bandeja`
 
-Correos recibidos con su estado (procesado, sin_licitacion, por_clasificar, sin_adjunto, error o descartado), motivo, `clasificacion` {etiqueta, metodo, razon} y `licitacion_creada` (true si el correo creó la licitación de `licitacion_id`). Es pública, así que el `remitente` va enmascarado (`v***@dominio.cl`), el `asunto` recortado a 80 caracteres y cada adjunto trae solo `{nombre, tipo, estado, resultado}` (`resultado`: «Licitación creada», «Cotización de X» o «No reconocido…»); nunca el cuerpo ni el contenido. Los procesados traen `resumen` `{adjuntos_cargados, partidas, hallazgos_nuevos}` (solo conteos; null en los demás). Para asignar se usa el `id` del correo.
+Correos recibidos con su estado (procesado, sin_licitacion, por_clasificar, sin_adjunto, error o descartado), motivo, `clasificacion` {etiqueta, metodo, razon} y `licitacion_creada` (true si el correo creó la licitación de `licitacion_id`). Es pública, así que el `remitente` va enmascarado (`v***@dominio.cl`), el `asunto` recortado a 80 caracteres y cada adjunto trae solo `{nombre, tipo, estado, resultado}` (`resultado`: «Licitación creada», «Cotización de X» o «No reconocido…»); nunca el cuerpo ni el contenido. Los procesados traen `resumen` `{adjuntos_cargados, partidas, hallazgos_nuevos}` (solo conteos; null en los demás). Para asignar se usa el `id` del correo. No muestra los correos archivados por `POST /demo/reiniciar`.
 
 - **Entrada:** nada
 - **Salida (200):** lista de objetos con `adjuntos`, `asunto`, `corrida_agente_id`, `estado`, `fecha`, `id`, `id_mensaje`, `licitacion_id`, `motivo`, `oferente`, `procesado_en`, `recibido_en`…

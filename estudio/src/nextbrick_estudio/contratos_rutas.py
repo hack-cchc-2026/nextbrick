@@ -120,11 +120,50 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
     "GET /licitaciones/{licitacion_id}/reiniciar-demo": _r(
         "licitaciones", "¿Tiene botón «Reiniciar demo»?",
         "`{id, disponible, tipo, punto_por_omision, puntos: [{punto, descripcion}]}`. "
-        "`tipo`: `respaldo` (obra de demo con respaldos, hoy Conjunto Los Coigües: puntos "
-        "`antes_correo`, `cero` y `sin_licitacion`; responde aunque la licitación no exista), "
+        "`tipo`: `respaldo` (obra de demo con respaldos: Conjunto Los Coigües, puntos "
+        "`antes_correo`, `cero` y `sin_licitacion`; Lota "
+        "`licitacion-materiales-proyecto-807-pmu-e-lota-66b9ac`, puntos `sin_licitacion` (por "
+        "omisión), `cero` y `completa`; responde aunque la licitación no exista), "
         "`demo_incorporada` (Mirador, Alto Maule: punto `inicial`) o null con `disponible: "
         "false` (obra real: no mostrar el botón).",
         e404=E404_LICITACION),
+    "GET /demo/reiniciar": _r(
+        "licitaciones", "Vista previa del botón «Reiniciar toda la demo»",
+        "No cambia nada. Devuelve `{ok, reiniciadas, borradas, correos_archivados}`, lo que "
+        "haría `POST /demo/reiniciar` ahora: `reiniciadas` `[{id, nombre, punto, base?, "
+        "existe?}]` (Coigües y Lota a `sin_licitacion`; las 4 obras base, `base: true`, a "
+        "`inicial`; Mirador, Alto Maule y las de `origen: ejemplo`, "
+        "como el kit, a `inicial`), `borradas` `[{id, nombre, origen}]` (las licitaciones "
+        "creadas con `origen` `correo`, `web` o `api`) y `correos_archivados` "
+        "`[{id, licitacion_id}]` (correos de la bandeja que apuntan a una licitación que se "
+        "borra)."),
+    "POST /demo/reiniciar": _r(
+        "licitaciones", "Reiniciar toda la demo («sin nada»)",
+        "Un solo botón. Coigües y Lota vuelven a `sin_licitacion` (se borran, para crearlas en "
+        "vivo por correo `[NB:nueva]` con el mismo id); las 4 obras base (3 reales y el "
+        "respaldo de Lota) a `inicial`, con todas sus cotizaciones (se crean si faltan, NUNCA "
+        "se borran); Mirador y Alto Maule a su estado "
+        "inicial; las licitaciones con `origen: ejemplo` (el kit) se reinician como con "
+        "`/reiniciar` y NUNCA se borran; las demás creadas (`correo`, `web`, `api`) se BORRAN. "
+        "Los correos de la bandeja que apuntaban a una licitación borrada quedan con "
+        "`archivado: true`, `licitacion_id: null` y `licitacion_borrada: <id>`, y "
+        "`GET /ingesta/bandeja` ya no los muestra (la bandeja no se borra). Devuelve la misma "
+        "forma que el GET, con lo que hizo. Idempotente: repetirlo es seguro (la segunda vez "
+        "`borradas` y `correos_archivados` vienen vacíos). Sin modelo. " + AUTOR,
+        e500="No se pudo terminar; es seguro repetirlo."),
+    "GET /demo/obras-base": _r(
+        "licitaciones", "Obras base de la demo",
+        "No cambia nada. Devuelve `{ok, obras: [{id, nombre, existe}]}`: las obras protegidas "
+        "de `ejemplos/obras-base/` (3 obras reales de Mercado Público y el respaldo de Lota) "
+        "y si ya están creadas."),
+    "POST /demo/obras-base": _r(
+        "licitaciones", "Crear las obras base que falten",
+        "Crea las obras base que no existen restaurando su respaldo `inicial` (mismo id, todas "
+        "sus cotizaciones; la de Lota suma su historial de proveedores sin duplicar). Con "
+        "`?reiniciar=1` también deja en `inicial` las que ya están. Devuelve `{ok, obras: "
+        "[{id, accion}]}` con `accion` `creada`, `reiniciada` o `ya_estaba`. Idempotente. Sin "
+        "modelo. Se corre solo al arrancar el servicio.",
+        e409="No se pudo restaurar un respaldo; es seguro repetirlo."),
     "POST /licitaciones/{licitacion_id}/reiniciar-demo": _r(
         "licitaciones", "Reiniciar una obra de demo a un punto conocido",
         "`?punto=` (o cuerpo `{punto, autor}`): `antes_correo` (por omisión) deja la obra "
@@ -311,7 +350,8 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "(`resultado`: «Licitación creada», «Cotización de X» o «No reconocido…»); nunca "
         "el cuerpo ni el contenido. Los procesados traen `resumen` "
         "`{adjuntos_cargados, partidas, hallazgos_nuevos}` (solo conteos; null en los demás). "
-        "Para asignar se usa el `id` del correo."),
+        "Para asignar se usa el `id` del correo. No muestra los correos archivados por "
+        "`POST /demo/reiniciar`."),
     "POST /ingesta/bandeja/{correo_id}/asignar": _r(
         "ingesta", "Asignar un correo a una licitación y oferente",
         "Cuerpo `{licitacion_id, oferente, autor?}`: la persona rutea un correo "

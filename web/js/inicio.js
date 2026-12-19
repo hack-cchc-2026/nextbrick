@@ -10,7 +10,7 @@
    colores de personajes.js. */
 import * as api from './api.js';
 import { CUADRILLA, integranteDe, svg } from './personajes.js';
-import { frasesDe, PRESETS, presetTxt, pesosTxt, recomendacion, resumen } from './frases.js';
+import { frasesDe, PRESETS, presetTxt, pesosTxt, recomendacion, resumen, corto, borradorPulido, lista as enLista } from './frases.js';
 import * as cad from './cad.js';
 import * as sub from './subir.js';
 import * as resp from './respuesta.js';
@@ -35,7 +35,11 @@ const SESION = 'nb.sesion.v1';   // {nombre, empresa}: la sesión de la demo (si
 const REGIONES = { '01': 'Tarapacá', '02': 'Antofagasta', '03': 'Atacama', '04': 'Coquimbo', '05': 'Valparaíso', '06': "O'Higgins",
   '07': 'Maule', '08': 'Biobío', '09': 'La Araucanía', '10': 'Los Lagos', '11': 'Aysén', '12': 'Magallanes', '13': 'Metropolitana',
   '14': 'Los Ríos', '15': 'Arica y Parinacota', '16': 'Ñuble' };
-const region = r => REGIONES[r] ? `Región ${REGIONES[r] === 'Metropolitana' ? 'Metropolitana' : 'de ' + REGIONES[r]}` : '';
+/* «Región del Biobío», «Región del Maule», «Región de Valparaíso», «Región Metropolitana». */
+const DEL = new Set(['07', '08']);
+const region = r => REGIONES[r] ? `Región ${REGIONES[r] === 'Metropolitana' ? 'Metropolitana' : (DEL.has(r) ? 'del ' : 'de ') + REGIONES[r]}` : '';
+
+const mayusIni = t => t ? String(t).charAt(0).toUpperCase() + String(t).slice(1) : '';
 
 const ETAPAS = [
   { id: 'recepcion', txt: 'Cotizaciones' },
@@ -116,7 +120,7 @@ function avisos(l) {
     a.push(`<li>${l.invitados_pendientes === 1 ? 'Falta 1 cotización' : `Faltan ${l.invitados_pendientes} cotizaciones`} por llegar.</li>`);
   if (!l.n_cotizaciones) a.push('<li>Sin cotizaciones todavía: suma la primera.</li>');
   if (l.etapa === 'recomendacion') a.push('<li>Todo revisado: Dell ya tiene su recomendación.</li>');
-  if (l.adjudicada) a.push('<li>Adjudicada. Cady puede revisar qué le pide el lote a la vivienda del proyecto.</li>');
+  if (l.adjudicada) a.push(l.obra ? '<li>Adjudicada. Cady puede revisar qué le pide el lote a la vivienda del proyecto.</li>' : '<li>Adjudicada.</li>');
   return a.length ? `<ul class="in-avisos">${a.join('')}</ul>` : '';
 }
 
@@ -149,12 +153,14 @@ function origenFila(l) {
    textos cambien de largo. Una acción principal (la píldora negra) y debajo, siempre en el mismo lugar, las secundarias. */
 function fila(l, i) {
   const titulo = l.obra || l.nombre;
-  const sub = [l.obra ? (l.especialidad || l.nombre) : '', l.comuna, REGIONES[l.region] === l.comuna ? '' : region(l.region)].filter(Boolean).join(' · ');
-  const principal = l.adjudicada ? 'Ver el lote con Cady' : l.pendientes ? `Revisar ${l.pendientes} ${l.pendientes === 1 ? 'pendiente' : 'pendientes'}` : !l.n_cotizaciones ? 'Sumar la primera cotización' : 'Ver la recomendación';
+  const sub = [l.obra ? mayusIni(l.especialidad || l.nombre) : '', l.comuna, REGIONES[l.region] === l.comuna ? '' : region(l.region)].filter(Boolean).join(' · ');
+  /* Una licitación sin obra (una compra de materiales) no tiene vivienda ni lote: adjudicada, lleva a su adjudicación. */
+  const alLote = l.adjudicada && !!l.obra;
+  const principal = l.adjudicada ? (alLote ? 'Ver el lote con Cady' : 'Ver la adjudicación') : l.pendientes ? `Revisar ${l.pendientes} ${l.pendientes === 1 ? 'pendiente' : 'pendientes'}` : !l.n_cotizaciones ? 'Sumar la primera cotización' : 'Ver la recomendación';
   return `<li class="in-obra" style="--i:${i}" aria-labelledby="in-${esc(l.id)}" data-obra="${esc(l.id)}">
     ${origenFila(l)}
-    <div class="in-que">
-      <h2 id="in-${esc(l.id)}"><a class="in-tit" href="${esc(urlFicha(l.id))}">${esc(titulo)}</a></h2>
+    <div class="in-que${titulo.length > 30 ? ' largo' : ''}">
+      <h2 id="in-${esc(l.id)}"><a class="in-tit" href="${esc(urlFicha(l.id))}" title="${esc(titulo)}">${esc(titulo)}</a></h2>
       <p class="in-lugar" title="${esc(sub)}"><span>${esc(sub)}</span>${l.ficticio ? '<span class="in-fict">ficticia</span>' : ''}</p>
       <div class="in-estado">
         <p class="in-cifras">${l.n_cotizaciones || 0} ${l.n_cotizaciones === 1 ? 'cotización' : 'cotizaciones'}</p>
@@ -164,7 +170,7 @@ function fila(l, i) {
     </div>
     ${quienes(l)}
     <div class="in-acc">
-      <a class="in-si" href="${esc(l.adjudicada ? urlEtapa(l.id, 'lote') : l.pendientes ? urlPend(l.id, cola(l)[0]) : !l.n_cotizaciones ? urlFicha(l.id) + '#sumar' : urlEtapa(l.id, 'recomendacion'))}">${esc(principal)} →</a>
+      <a class="in-si" href="${esc(l.adjudicada ? urlEtapa(l.id, alLote ? 'lote' : 'recomendacion') : l.pendientes ? urlPend(l.id, cola(l)[0]) : !l.n_cotizaciones ? urlFicha(l.id) + '#sumar' : urlEtapa(l.id, 'recomendacion'))}">${esc(principal)} →</a>
       <p class="in-otras"><a href="${esc(urlFicha(l.id))}">Ver la obra</a>${l.n_cotizaciones && !l.adjudicada ? `<a href="${esc(urlFicha(l.id) + '#sumar')}">＋ Sumar cotización</a>` : ''}${botonReinicio(l.id)}</p>
     </div>
   </li>`;
@@ -232,6 +238,7 @@ async function pintar() {
         <div class="in-buscar" role="search"><label class="sr" for="inBuscar">Buscar obras</label>
           <input type="search" id="inBuscar" placeholder="Buscar obra, comuna u oferente…" autocomplete="off" spellcheck="false" disabled></div>
         <span class="in-crear"></span>
+        <button type="button" class="in-reini in-limpiar" aria-haspopup="dialog" hidden>Limpiar demo</button>
       </div></div>
     <p class="in-hallados" id="inHallados" role="status" aria-live="polite"></p>
     <ol class="in-lista" aria-busy="true"></ol>`;
@@ -279,6 +286,15 @@ async function pintar() {
     if (!b) return;
     const l = todas.find(x => x.id === b.dataset.obra);
     if (l) abrirReinicio(l, b, async r => { await pintar(); avisarReinicio($('#inicio .in-cab'), l, r); });
+  });
+  /* «Limpiar demo»: toda la demo a su inicio. El enlace aparece solo si el GET responde (no en el modo ejemplo, ni con
+     una API sin /demo/reiniciar); al tocarlo se vuelve a preguntar, para que la lista del diálogo sea la de ahora. */
+  const limpiar = v.querySelector('.in-limpiar');
+  if (!api.MOCK) api.demoTotal().then(g => { if (g?.ok && limpiar.isConnected) limpiar.hidden = false; }, () => {});
+  limpiar.addEventListener('click', async () => {
+    const g = await api.demoTotal().catch(() => null);
+    if (!g?.ok) { limpiar.hidden = true; return; }
+    abrirLimpieza(g, todas, limpiar, async r => { await pintar(); avisarLimpieza($('#inicio .in-cab'), r); });
   });
 }
 
@@ -401,7 +417,7 @@ async function pintarCorreos() {
     <div id="bLista" class="bj" aria-live="polite"></div>`;
   v.querySelector('h1').focus({ preventScroll: true });
   const caja = v.querySelector('#bLista');
-  const ctx = () => ({ licitaciones: B.licitaciones, mock: api.MOCK });
+  const ctx = () => ({ licitaciones: B.licitaciones, mock: api.MOCK, urlFicha });
   const pintarB = foco => {
     v.querySelector('#bT').textContent = ban.titulo(B);
     caja.innerHTML = ban.lista(B, ctx());
@@ -506,9 +522,17 @@ function reinicioTxt(r) {
 }
 function avisarReinicio(donde, l, r) {
   if (!donde) return;
-  donde.insertAdjacentHTML('afterend', `<div class="fi-listo" role="status" tabindex="-1"><b>${esc(l.obra || l.nombre)} quedó como al inicio de la demo.</b> ${esc(reinicioTxt(r))}</div>`);
+  const txt = r?.punto === 'sin_licitacion'
+    ? `<b>${esc(l.obra || l.nombre)} ya no está en tus obras.</b> ${esc(reinicioTxt(r).replace(/^Quité /, 'Se fueron con ella ').replace(/^No había nada que quitar\.$/, ''))} Vuelve a aparecer cuando llegue el correo del guion.`
+    : `<b>${esc(l.obra || l.nombre)} quedó como al inicio de la demo.</b> ${esc(reinicioTxt(r))}`;
+  donde.insertAdjacentHTML('afterend', `<div class="fi-listo" role="status" tabindex="-1">${txt}</div>`);
   donde.parentElement.querySelector('.fi-listo')?.focus();
 }
+
+/* Lo que borra el reinicio según el punto: sin la licitación se va entera (vuelve con el correo del guion). */
+const queBorra = punto => punto === 'sin_licitacion'
+  ? 'Esto borra la licitación con todo lo que tiene: cotizaciones, decisiones y adjudicación. Vuelve a aparecer cuando llegue el correo del guion.'
+  : 'Esto borra las decisiones, la adjudicación y las cotizaciones que llegaron después. Queda como al inicio de la demo.';
 
 /* La confirmación, en un diálogo propio: el texto, el punto al que vuelve (si hay más de uno, a elegir) y los dos
    botones. Escape o un clic fuera lo cierran (salvo mientras reinicia); el foco queda adentro y vuelve al botón que lo
@@ -523,7 +547,7 @@ function abrirReinicio(l, desde, listo) {
   fondo.innerHTML = `<div class="md" role="dialog" aria-modal="true" aria-labelledby="mdT" aria-describedby="mdX">
       <h2 id="mdT">¿Reiniciar la demo?</h2>
       <p class="md-obra">${esc(l.obra || l.nombre)}</p>
-      <p id="mdX">Esto borra las decisiones, la adjudicación y las cotizaciones que llegaron después. Queda como al inicio de la demo.</p>
+      <p id="mdX">${esc(queBorra(punto))}</p>
       ${puntos.length > 1 ? `<div class="md-puntos" role="radiogroup" aria-labelledby="mdP"><p id="mdP" class="md-e">¿A qué momento vuelve?</p>
         ${puntos.map(p => `<button type="button" role="radio" class="md-op" data-punto="${esc(p.punto)}" aria-checked="${p.punto === punto}" tabindex="${p.punto === punto ? 0 : -1}"><i aria-hidden="true"></i><span>${esc(p.descripcion || p.punto)}</span></button>`).join('')}</div>`
         : puntos[0]?.descripcion ? `<p class="md-nota">${esc(puntos[0].descripcion)}</p>` : ''}
@@ -535,6 +559,7 @@ function abrirReinicio(l, desde, listo) {
   const ops = [...md.querySelectorAll('.md-op')];
   const elegir = b => {
     punto = b.dataset.punto;
+    md.querySelector('#mdX').textContent = queBorra(punto);
     ops.forEach(o => { const ok = o === b; o.setAttribute('aria-checked', String(ok)); o.tabIndex = ok ? 0 : -1; });
     b.focus();
   };
@@ -580,6 +605,89 @@ function abrirReinicio(l, desde, listo) {
   (ops.find(o => o.dataset.punto === punto) || no).focus();
 }
 
+/* «Limpiar demo»: lo que pasará, en frases, según el GET /demo/reiniciar. Las obras se nombran como en la lista (Mirador
+   del Puerto, no «Sanitarias»); las que vuelven sin licitación y ya no estaban no se nombran (no cambian). */
+function queLimpia(g, todas) {
+  const nombre = x => { const l = todas.find(t => t.id === x.id); return l ? (l.obra || l.nombre) : x.nombre || x.id; };
+  const rs = g.reiniciadas || [];
+  const vuelven = rs.filter(r => r.punto !== 'sin_licitacion').map(nombre);
+  const seVan = rs.filter(r => r.punto === 'sin_licitacion' && r.existe !== false).map(nombre);
+  const borra = (g.borradas || []).map(b => `«${nombre(b)}»`);
+  const nc = (g.correos_archivados || []).length, esas = new Set((g.correos_archivados || []).map(c => c.licitacion_id)).size > 1 ? 'esas licitaciones' : 'esa licitación';
+  return [
+    vuelven.length && `<b>${esc(enLista(vuelven))}</b> ${vuelven.length === 1 ? 'vuelve' : 'vuelven'} a su punto inicial: sin decisiones ni adjudicación.`,
+    seVan.length && `<b>${esc(enLista(seVan))}</b> ${seVan.length === 1 ? 'desaparece' : 'desaparecen'} de tus obras hasta que llegue su correo del guion.`,
+    borra.length && `Se ${borra.length === 1 ? 'borra la licitación creada' : 'borran las licitaciones creadas'} durante la demo: <b>${esc(enLista(borra))}</b>.`,
+    nc && `${nc === 1 ? `El correo que trajo ${esas} sale` : `Los ${nc} correos que trajeron ${esas} salen`} de la bandeja.`
+  ].filter(Boolean);
+}
+
+/* El diálogo de «Limpiar demo»: mismo patrón y estilos que el de «Reiniciar demo» por obra (Escape o un clic fuera
+   cierran salvo mientras limpia, el foco queda adentro y vuelve al enlace). Si falla, el error queda en el diálogo y se
+   puede reintentar (el POST es idempotente). listo(r): después de limpiar, con la respuesta del POST. */
+function abrirLimpieza(g, todas, desde, listo) {
+  let ocupado = false;
+  const fondo = document.createElement('div');
+  fondo.className = 'md-fondo';
+  fondo.innerHTML = `<div class="md" role="dialog" aria-modal="true" aria-labelledby="mdT" aria-describedby="mdX">
+      <h2 id="mdT">¿Limpiar toda la demo?</h2>
+      <p id="mdX">Todas las obras quedan como al empezar la demo.</p>
+      <ul class="md-lista">${queLimpia(g, todas).map(t => `<li>${t}</li>`).join('')}</ul>
+      <p class="md-nota">El histórico de proveedores y las obras de ejemplo no se borran.</p>
+      <p class="md-err" role="alert"></p>
+      <div class="md-acc"><button type="button" class="md-si">Limpiar demo</button><button type="button" class="md-no">Cancelar</button></div>
+    </div>`;
+  document.body.append(fondo);
+  const md = fondo.querySelector('.md'), si = md.querySelector('.md-si'), no = md.querySelector('.md-no'), err = md.querySelector('.md-err');
+  const cerrar = () => { if (ocupado) return; fondo.remove(); document.removeEventListener('keydown', teclas, true); desde?.isConnected && desde.focus(); };
+  const teclas = e => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cerrar(); return; }
+    if (e.key !== 'Tab') return;
+    const f = [...md.querySelectorAll('button:not([disabled])')];
+    if (!f.length) { e.preventDefault(); return; }
+    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f.at(-1).focus(); }
+    else if (!e.shiftKey && document.activeElement === f.at(-1)) { e.preventDefault(); f[0].focus(); }
+    else if (!md.contains(document.activeElement)) { e.preventDefault(); f[0].focus(); }
+  };
+  document.addEventListener('keydown', teclas, true);
+  fondo.addEventListener('mousedown', e => { if (e.target === fondo) cerrar(); });
+  no.addEventListener('click', cerrar);
+  si.addEventListener('click', async () => {
+    ocupado = true; err.textContent = '';
+    si.disabled = no.disabled = true; si.textContent = 'Limpiando…'; md.setAttribute('aria-busy', 'true');
+    let r;
+    try { r = await api.limpiarDemo(); } catch (e) {
+      ocupado = false; si.disabled = no.disabled = false; si.textContent = 'Limpiar demo'; md.removeAttribute('aria-busy');
+      err.textContent = e?.status >= 500 ? 'No se pudo terminar de limpiar. Es seguro volver a intentarlo.' : e?.message || api.FALLO_NUESTRO;
+      si.focus();
+      return;
+    }
+    ocupado = false;
+    fondo.remove(); document.removeEventListener('keydown', teclas, true);
+    Object.keys(REINICIO).forEach(k => delete REINICIO[k]);
+    await listo(r);
+  });
+  no.focus();
+}
+
+/* Lo que hizo «Limpiar demo», en una línea sobre la lista ya recargada. */
+function avisarLimpieza(donde, r) {
+  if (!donde) return;
+  const rs = r?.reiniciadas || [];
+  const vuelven = rs.filter(x => x.punto !== 'sin_licitacion').length;
+  const seVan = rs.filter(x => x.punto === 'sin_licitacion' && x.existe !== false).length;
+  const nb = (r?.borradas || []).length, nc = (r?.correos_archivados || []).length;
+  const hechos = [
+    vuelven && `${plural(vuelven, 'obra volvió', 'obras volvieron')} a su inicio`,
+    seVan && `${plural(seVan, 'espera', 'esperan')} su correo`,
+    nb && `${nb === 1 ? 'se borró 1 licitación creada' : `se borraron ${nb} licitaciones creadas`}`,
+    nc && `${plural(nc, 'correo salió', 'correos salieron')} de la bandeja`
+  ].filter(Boolean);
+  const txt = hechos.length ? `${enLista(hechos)}.` : '';
+  donde.insertAdjacentHTML('afterend', `<div class="fi-listo" role="status" tabindex="-1"><b>La demo quedó limpia.</b> ${esc(txt.charAt(0).toUpperCase() + txt.slice(1))}</div>`);
+  donde.parentElement.querySelector('.fi-listo')?.focus();
+}
+
 /* ---------- ficha de una obra: un apartado por integrante ---------- */
 
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
@@ -594,14 +702,14 @@ function apartado(l, c) {
       : '<p class="fi-nada">Todo revisado: su recomendación está lista para que adjudiques.</p>';
     txt = l.adjudicada ? 'Ver la adjudicación' : 'Ver la recomendación y adjudicar';
   } else if (c.id === 'cady') {
-    cuerpo = l.adjudicada ? '<p class="fi-nada">Revisa la vivienda del proyecto en su lote: la norma y los materiales o complementos que faltan.</p>'
-      : '<p class="fi-nada">Espera la adjudicación para revisar la vivienda del proyecto en su lote.</p>';
+    cuerpo = l.adjudicada ? '<p class="fi-nada">Si el proyecto trae una vivienda, revisa cómo queda en su lote: la norma y los materiales o complementos que faltan.</p>'
+      : '<p class="fi-nada">Después de la adjudicación, si el proyecto trae una vivienda, revisa cómo queda en su lote.</p>';
     txt = l.adjudicada ? 'Ver el lote' : 'Ver qué hará';
   } else {
     /* Sin pendientes: lo que ya decidiste de lo suyo (cada uno abre su página, como revisado). Si no hay nada, sin enlace. */
     const hechos = todos.filter(h => h.estado && h.estado !== 'pendiente' && integranteDe(h)?.id === c.id);
     const items = xs => `<ul class="fi-items">${xs.slice(0, 4).map(h => { const f = frasesDe(h, todos);
-        return `<li><a class="fi-item" href="${esc(urlPend(l.id, h))}"><span class="fi-cod">${esc([f.codigo, h.oferente_corto || h.oferente].filter(Boolean).join(' · '))}</span>${esc(f.titular)}</a></li>`; }).join('')}</ul>`
+        return `<li><a class="fi-item" href="${esc(urlPend(l.id, h))}"><span class="fi-cod">${esc([f.codigo, corto(h)].filter(Boolean).join(' · '))}</span>${esc(f.titular)}</a></li>`; }).join('')}</ul>`
       + (xs.length > 4 ? `<p class="fi-mas">y ${plural(xs.length - 4, 'más', 'más')}</p>` : '');
     cuerpo = pend.length ? items(pend)
       : hechos.length ? `<p class="fi-nada">Nada pendiente. ${hechos.length === 1 ? 'Ya decidiste esto' : `Ya decidiste ${plural(hechos.length, 'cosa', 'cosas')}`}:</p>${items(hechos)}`
@@ -626,7 +734,7 @@ async function pintarFicha(id) {
   const base = ls.find(x => x.id === id);
   if (!base) { v.querySelector('h1').textContent = 'No encontré esa obra.'; return; }
   const l = await leer(base);
-  const sub = [l.obra ? (l.especialidad || l.nombre) : '', l.comuna, REGIONES[l.region] === l.comuna ? '' : region(l.region)].filter(Boolean).join(' · ');
+  const sub = [l.obra ? mayusIni(l.especialidad || l.nombre) : '', l.comuna, REGIONES[l.region] === l.comuna ? '' : region(l.region)].filter(Boolean).join(' · ');
   const datos = [
     cotizacionesTxt(l),
     l.pendientes ? plural(l.pendientes, 'decisión te espera', 'decisiones te esperan') : 'nada pendiente',
@@ -639,7 +747,7 @@ async function pintarFicha(id) {
       <p class="fi-datos">${datos.map(esc).join(' · ')}</p></div>
       <div class="in-acc">${!l.adjudicada ? `<button type="button" class="in-sumar" aria-expanded="false" aria-controls="fiSumar">＋ Sumar cotización</button>` : ''}
       ${l.pendientes ? `<a class="in-si" href="${esc(urlPend(l.id, cola(l)[0]))}">Empezar a revisar →</a>`
-        : `<a class="in-si" href="${esc(urlEtapa(l.id, l.adjudicada ? 'lote' : 'recomendacion'))}">${l.adjudicada ? 'Ver el lote' : 'Ir a la recomendación'} →</a>`}</div></div>
+        : `<a class="in-si" href="${esc(urlEtapa(l.id, l.adjudicada && l.obra ? 'lote' : 'recomendacion'))}">${l.adjudicada ? (l.obra ? 'Ver el lote' : 'Ver la adjudicación') : 'Ir a la recomendación'} →</a>`}</div></div>
     <section id="fiSumar" class="fi-sumar" hidden aria-labelledby="fiSumarT"></section>
     ${linea(l)}
     <div class="fi-grid">${CUADRILLA.map(c => apartado(l, c)).join('')}</div>`;
@@ -758,7 +866,7 @@ async function pintarRevision(id, hid, { releer = true } = {}) {
   const enCurso = ['enviada', 'respondida'].includes(k?.estado);
   const lista = (suyos.length ? suyos : [h]).map(x => {
     const fx = frasesDe(x, todos);
-    return `<li><a class="rv-li${x.id === h.id ? ' ahora' : ''}" href="${esc(urlPend(l.id, x))}" data-p="${esc(x.id)}"${x.id === h.id ? ' aria-current="page"' : ''}><span class="fi-cod">${esc([fx.codigo, x.oferente_corto || x.oferente].filter(Boolean).join(' · '))}</span>${esc(fx.titular)}</a></li>`;
+    return `<li><a class="rv-li${x.id === h.id ? ' ahora' : ''}" href="${esc(urlPend(l.id, x))}" data-p="${esc(x.id)}"${x.id === h.id ? ' aria-current="page"' : ''}><span class="fi-cod">${esc([fx.codigo, corto(x)].filter(Boolean).join(' · '))}</span>${esc(fx.titular)}</a></li>`;
   }).join('');
   v.innerHTML = `<p class="fi-volver"><a href="${esc(urlFicha(l.id))}">← ${esc(l.obra || l.nombre)}</a></p>
     ${linea(l, 'revision')}
@@ -771,7 +879,7 @@ async function pintarRevision(id, hid, { releer = true } = {}) {
       <article class="rv-main">
         <div class="rv-top"><span>${hecho ? 'Revisado' : `Pendiente ${iq + 1} de ${q.length} de la obra`}</span>
           <span class="rv-nav">${ant ? `<a href="${esc(urlPend(l.id, ant))}" data-p="${esc(ant.id)}">← Anterior</a>` : ''}${sig ? `<a href="${esc(urlPend(l.id, sig))}" data-p="${esc(sig.id)}">Siguiente →</a>` : ''}</span></div>
-        <div class="fm-cod">${esc([f.codigo, h.oferente_corto || h.oferente].filter(Boolean).join(' · '))}</div>
+        <div class="fm-cod">${esc([f.codigo, corto(h)].filter(Boolean).join(' · '))}</div>
         <h1 tabindex="-1">${esc(f.titular)}</h1>
         ${f.detalle ? `<p class="rv-det">${esc(f.detalle)}</p>` : ''}
         ${cerradaMn ? '' : `<div class="rv-ev">${evidencia(h)}</div>
@@ -870,7 +978,8 @@ async function pedirConsultaRv() {
   R.consulta = { hid, estado: 'cargando' };
   pintarConsultaRv();
   let nuevo;
-  try { nuevo = { hid, estado: 'listo', datos: await api.consulta(R.l.id, hid) }; }
+  const h = (R.l?.hallazgos || []).find(x => x.id === hid);
+  try { nuevo = { hid, estado: 'listo', datos: borradorPulido(await api.consulta(R.l.id, hid), h) }; }
   catch (e) { nuevo = { hid, estado: 'error', error: e }; }
   if (R.consulta?.hid !== hid) return;
   R.consulta = nuevo;
@@ -1050,6 +1159,25 @@ async function leerObra(id, v, cargando) {
   return leer(base);
 }
 
+/* Los criterios que pesan pero que ningún oferente trae (p. ej. una licitación de datos públicos: sin cumplimiento, plazo
+   ni seguridad registrados): se dice que ese peso no cambia el orden, para que cambiar de criterio no parezca roto. */
+function sinDatosTxt(r, os) {
+  const ks = Object.keys(r.pesos || {}).filter(k => k !== 'precio_ajustado' && r.pesos[k] > 0
+    && os.length && os.every(o => o.por_criterio && k in o.por_criterio && o.por_criterio[k] == null));
+  if (!ks.length) return '';
+  const xs = ks.map(k => k.replace(/_/g, ' '));
+  const txt = xs.length < 2 ? xs[0] : `${xs.slice(0, -1).join(', ')} ni ${xs.at(-1)}`;
+  return ` Ningún oferente trae datos de ${txt}: ese peso no cambia el orden.`;
+}
+
+/* El historial de un oferente en el ranking (lo escribe la API). Si el historial cargado es de adjudicaciones públicas
+   (no contratos contigo), «Sin historia contigo» se dice como lo que es: no aparece en ese historial. */
+function historialTxt(o, os) {
+  const publico = os.some(x => /adjudicaci/i.test(x.historial || ''));
+  if (o.sin_historia && (!o.historial || /contigo/i.test(o.historial))) return publico ? 'Sin adjudicaciones en el historial' : 'Sin historia contigo';
+  return o.historial || '';
+}
+
 const banda = (c, extra = '') => `<header class="rc-banda"><span class="fi-mono" aria-hidden="true">${svg(c.id)}</span><div><h2>${esc(c.nombre)}</h2><p>${esc(c.rol)}</p></div>${extra}</header>`;
 const PRESET = 'nb.preset';
 const presetActual = () => { try { return sessionStorage.getItem(PRESET) || 'equilibrado'; } catch { return 'equilibrado'; } };
@@ -1071,16 +1199,16 @@ async function pintarDell(id, { l = null, conf = null, aviso = '' } = {}) {
   const clp = x => '$' + Math.round(x).toLocaleString('es-CL');
   const adjudicacion = l.adjudicada
     ? `<div class="fm-resp fm-ok">Adjudicado${adj ? ` a ${esc(adj)}` : ''}${quien ? `, a nombre de ${esc(quien)}` : ''}. ${esc(billi.nombre)} guarda los precios en UF de hoy y ${esc(archi.nombre)} registrará aumentos y atrasos al cierre.</div>
-       <div class="fm-acc"><a class="fm-si" href="${esc(urlEtapa(id, 'lote'))}">Siguiente: ¿qué le pide el lote? →</a><a class="fm-saltar" href="${esc(api.informe(id, preset))}">Descargar el informe de adjudicación (PDF)</a></div>`
+       <div class="fm-acc">${l.obra ? `<a class="fm-si" href="${esc(urlEtapa(id, 'lote'))}">Siguiente: ¿qué le pide el lote? →</a>` : ''}<a class="fm-saltar" href="${esc(api.informe(id, preset))}">Descargar el informe de adjudicación (PDF)</a></div>`
     : !os.length ? '<p class="rv-det">Todavía no hay ofertas que adjudicar.</p>'
     : `${n ? `<p class="aviso-pend" role="note"><b>${n === 1 ? 'Queda 1 decisión' : `Quedan ${n} decisiones`} sin revisar.</b> La recomendación puede cambiar cuando las resuelvas. <a href="${esc(urlPend(id, cola(l)[0]))}">Revisarlas primero →</a></p>` : ''}
        <form class="rc-adj" novalidate>
          <div class="campo">${selector({ id: 'rcQuien', etiqueta: 'Oferente a adjudicar', accion: 'rc-quien',
-           opciones: os.map(o => ({ valor: o.oferente, texto: `${o.posicion}.º · ${o.oferente}` })),
+           opciones: os.map(o => ({ valor: o.oferente, texto: `${o.posicion}.º · ${corto(o)}` })),
            valor: conf || os.find(o => o.posicion === 1)?.oferente })}</div>
          <button type="submit" class="fm-si"${conf ? ' disabled' : ''}>Adjudicar</button>
        </form>
-       ${conf ? `<div class="conf-adj" role="alertdialog" aria-labelledby="rcConfT"><p id="rcConfT"><b>¿Adjudicar a ${esc(conf)}?</b> Queda registrada${quien ? ` a nombre de ${esc(quien)}` : ''}${n ? ` con ${n === 1 ? '1 decisión pendiente' : `${n} decisiones pendientes`}` : ''}.</p>
+       ${conf ? `<div class="conf-adj" role="alertdialog" aria-labelledby="rcConfT"><p id="rcConfT"><b>¿Adjudicar a ${esc(corto({ oferente: conf }))}?</b> Queda registrada${quien ? ` a nombre de ${esc(quien)}` : ''}${n ? ` con ${n === 1 ? '1 decisión pendiente' : `${n} decisiones pendientes`}` : ''}.</p>
          <div class="fm-acc"><button type="button" class="fm-si" data-adj="si">Sí, adjudicar</button><button type="button" class="fm-no" data-adj="no">Cancelar</button></div></div>` : ''}
        ${aviso ? `<p class="fm-resp fm-error" role="alert">${esc(aviso)}</p>` : ''}
        <p class="rc-nota">Adjudicas tú. Los Brickies no adjudican ni le escriben a ningún oferente.</p>`;
@@ -1095,10 +1223,10 @@ async function pintarDell(id, { l = null, conf = null, aviso = '' } = {}) {
           <div class="rc-crit" role="group" aria-label="Criterio"><span>¿Qué pesa más en esta obra?</span>${PRESETS.map(p =>
             `<button type="button" data-preset="${esc(p)}" aria-pressed="${p === preset}">${esc(presetTxt(p))}</button>`).join('')}</div>
           <ol class="rc-rk">${os.map(o => `<li${o.posicion === 1 ? ' class="uno"' : ''}><span class="rc-p">${esc(o.posicion)}</span>
-              <span class="rc-n"><b>${esc(o.oferente)}</b><small>${esc(o.historial || (o.sin_historia ? 'Sin historia contigo' : ''))}${o.posicion_por_precio !== o.posicion ? ` · era ${esc(o.posicion_por_precio)}.º por precio` : ''}</small></span>
+              <span class="rc-n"><b title="${esc(o.oferente)}">${esc(corto(o))}</b><small>${esc(historialTxt(o, os))}${o.posicion_por_precio !== o.posicion ? ` · era ${esc(o.posicion_por_precio)}.º por precio` : ''}</small></span>
               <span class="rc-m">${o.ajustado !== o.ofertado ? `<s>${esc(clp(o.ofertado))}</s>` : ''}${esc(clp(o.ajustado))}</span>
               <span class="rc-pt" aria-label="${esc(o.puntaje)} puntos">${esc(o.puntaje)}</span></li>`).join('')}</ol>
-          <p class="rc-nota">Pesos: ${esc(pesosTxt(r.pesos))}. Monto mostrado: ajustado por cantidad; tachado, el ofertado.</p>
+          <p class="rc-nota">Pesos: ${esc(pesosTxt(r.pesos))}. Monto mostrado: ajustado por cantidad; tachado, el ofertado.${esc(sinDatosTxt(r, os))}</p>
           ${os.length ? `<p class="rc-desc"><a href="${esc(api.cuadro(id, preset))}">Descargar el cuadro comparativo (Excel)</a></p>` : ''}
         </div>
       </section>
@@ -1138,8 +1266,8 @@ async function pintarCady(id) {
   const l = await leerObra(id, v, 'Cady está buscando el lote…');
   if (!l) return;
   Object.assign(K, { id, l, ini: null, r: null, error: '' });
-  if (l.adjudicada) {
-    try { K.ini = await api.cadInicio(id, presetActual()); } catch (e) { K.error = e?.message || ''; }
+  try { K.ini = await api.cadInicio(id, presetActual()); } catch (e) { K.error = e?.message || ''; }
+  if (l.adjudicada && !sinVivienda()) {
     K.vit = K.ini?.proyecto_tipo?.vit || null;
     K.lote = K.ini?.lotes?.lote_inicial || K.ini?.lotes?.candidatos?.[0]?.lote || null;
     if (K.vit && K.lote) await verificarLote();
@@ -1170,11 +1298,25 @@ function complementosHTML(g) {
     <p class="rc-nota">Total: ${esc(uf(g.costo_complementos_uf))}${fict}, con la alternativa más barata de cada uno. La vivienda no se mueve ni cambia sus piezas: esto se agrega en el lote.</p>`;
 }
 
+/* Sin vivienda que revisar: Cady no pudo leer la licitación (usaría una de ejemplo), o la licitación no es de una obra
+   (sin nombre de obra, como la compra de materiales de Lota) y la vivienda sería una elegida por omisión. En vez de una
+   vivienda y un lote que parecerían de esta obra, se dice que no hay nada que revisar. Las obras con proyecto (Mirador,
+   Alto Maule, Los Coigües) siguen con su vivienda y su lote. */
+const sinVivienda = () => {
+  const pt = K.ini?.proyecto_tipo;
+  if (!K.ini || pt?.de_la_licitacion) return false;
+  return K.ini.licitacion?.encontrada === false || (!K.l?.obra && K.ini.relacion?.es_proyecto_de_vivienda !== true);
+};
+
 function pintarLote() {
   const v = $('#inicio'), l = K.l, id = K.id;
   const cady = CUADRILLA.find(c => c.id === 'cady');
   let lado = '', main;
-  if (!l.adjudicada) {
+  if (sinVivienda()) {
+    main = `<div class="rc-c"><div class="fm-cod">${esc(l.adjudicada ? 'Adjudicada' : 'Después de adjudicar')}</div><h1 tabindex="-1">En esta licitación no hay una vivienda que revisar en su lote.</h1>
+      <p class="rv-det">Reviso la vivienda de un proyecto en su lote: la norma, los complementos que faltan, el plano y el DXF. Esta licitación no trae una vivienda ni un lote, así que no invento uno ni te muestro uno de ejemplo.</p>
+      <div class="fm-acc"><a class="fm-si" href="${esc(urlFicha(id))}">Volver a la obra</a>${l.adjudicada ? '' : `<a class="fm-saltar" href="${esc(urlEtapa(id, 'recomendacion'))}#adjudicar">Ir a adjudicar con Dell →</a>`}</div></div>`;
+  } else if (!l.adjudicada) {
     main = `<div class="rc-c"><div class="fm-cod">Después de adjudicar</div><h1 tabindex="-1">Espero la adjudicación para revisar la vivienda del proyecto en su lote.</h1>
       <p class="rv-det">La licitación adjudica partidas, no la vivienda. La vivienda del proyecto ya está definida y su sistema está aprobado por el Minvu, así que no la muevo ni le cambio piezas. Cuando adjudiques con Dell, reviso qué le pide el lote según el plan regulador, la OGUC y la aprobación Minvu, y qué materiales o complementos hacen falta: fundación, aislación o conexión sanitaria. Te muestro el plano y te dejo descargar el DXF.</p>
       <div class="fm-acc"><a class="fm-si" href="${esc(urlEtapa(id, 'recomendacion'))}#adjudicar">Ir a adjudicar con Dell →</a></div></div>`;
