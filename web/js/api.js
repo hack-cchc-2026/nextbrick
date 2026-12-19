@@ -729,6 +729,19 @@ const mock = {
     delete invitadosM[id];
     return { ok: true };
   },
+  /* «Reiniciar demo»: la obra del mock es una demo de la carpeta, con un solo punto (como Mirador en la API). */
+  async reinicioDemo(id) {
+    await licitacionMock(id);
+    return { id, disponible: true, tipo: 'demo_incorporada', punto_por_omision: 'inicial',
+      puntos: [{ punto: 'inicial', descripcion: 'Como viene la demo: sus cotizaciones, sin decisiones ni adjudicación.' }] };
+  },
+  async reiniciarDemo(id, punto) {
+    await licitacionMock(id);
+    if (punto && punto !== 'inicial') throw new ErrorApi(`Punto desconocido para esta obra: ${punto}.`, 422, `Punto desconocido para esta obra: ${punto}`);
+    const antes = { decisiones: Object.keys(estado.decisiones[id] || {}).length, adjudicacion: estado.adjudicacion[id]?.oferente ?? null, cotizaciones_subidas: 0 };
+    await mock.reiniciar(id);
+    return { ok: true, id, punto: 'inicial', tipo: 'demo_incorporada', antes, despues: { decisiones: 0, adjudicacion: null, cotizaciones_subidas: 0 } };
+  },
   async auditoria(id) { await licitacionMock(id); return structuredClone(estado.eventos[id] || []); },
   /* Lo aprendido son las partidas dudosas confirmadas (y no olvidadas). El mock no trae el catálogo. */
   async sinonimos() {
@@ -853,6 +866,8 @@ const real = {
   adjudicar: (id, oferente, criterio) =>
     estudio('POST', `/licitaciones/${enc(id)}/adjudicacion`, { oferente, ...(criterio ? { criterio } : {}) }),
   reiniciar: id => estudio('POST', `/licitaciones/${enc(id)}/reiniciar`),
+  reinicioDemo: id => estudio('GET', `/licitaciones/${enc(id)}/reiniciar-demo`),
+  reiniciarDemo: (id, punto) => estudio('POST', `/licitaciones/${enc(id)}/reiniciar-demo`, punto ? { punto } : {}),
   subirCotizacion(id, archivo, oferente, rut) {
     const f = new FormData();
     f.append('oferente', oferente);
@@ -969,6 +984,12 @@ export const informe = (id, criterio) => fuente.informe(id, criterio);
 /* criterio: el preset a la vista en Dell (queda en la adjudicación y en su informe). */
 export const adjudicar = (id, oferente, criterio = null) => fuente.adjudicar(id, oferente, criterio);
 export const reiniciar = id => fuente.reiniciar(id);
+/* «Reiniciar demo» (reinicio_demo.py): GET {disponible, tipo, punto_por_omision, puntos: [{punto, descripcion}]} dice si la
+   obra lo tiene (una obra real: disponible false); POST {punto} la deja en ese punto con el mismo id y devuelve
+   {ok, punto, antes, despues} (antes/despues: {decisiones, adjudicacion, cotizaciones_subidas}). 409 si no es de demo,
+   422 si el punto no es de esa obra. */
+export const reinicioDemo = id => fuente.reinicioDemo(id);
+export const reiniciarDemo = (id, punto) => fuente.reiniciarDemo(id, punto);
 /* archivo: un File (el front ya validó extensión y tamaño); rut: '' o ya validado (con dígito verificador) y con
    puntos. Tarda lo que tarda la corrida del agente. */
 export const subirCotizacion = (id, archivo, oferente, rut = '') => fuente.subirCotizacion(id, archivo, oferente, rut);

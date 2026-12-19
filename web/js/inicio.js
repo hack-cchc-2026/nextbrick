@@ -129,7 +129,7 @@ function fila(l, i) {
   const titulo = l.obra || l.nombre;
   const sub = [l.obra ? (l.especialidad || l.nombre) : '', l.comuna, REGIONES[l.region] === l.comuna ? '' : region(l.region)].filter(Boolean).join(' · ');
   const principal = l.adjudicada ? 'Ver el lote con Cady' : l.pendientes ? `Revisar ${l.pendientes} ${l.pendientes === 1 ? 'pendiente' : 'pendientes'}` : !l.n_cotizaciones ? 'Sumar la primera cotización' : 'Ver la recomendación';
-  return `<li class="in-obra" style="--i:${i}" aria-labelledby="in-${esc(l.id)}">
+  return `<li class="in-obra" style="--i:${i}" aria-labelledby="in-${esc(l.id)}" data-obra="${esc(l.id)}">
     <p class="in-num${l.pendientes ? '' : ' cero'}" aria-label="${l.pendientes} ${l.pendientes === 1 ? 'pendiente' : 'pendientes'}">${l.pendientes}</p>
     <div class="in-que">
       <h2 id="in-${esc(l.id)}"><a class="in-tit" href="${esc(urlFicha(l.id))}">${esc(titulo)}</a></h2>
@@ -143,7 +143,7 @@ function fila(l, i) {
     ${quienes(l)}
     <div class="in-acc">
       <a class="in-si" href="${esc(l.adjudicada ? urlEtapa(l.id, 'lote') : l.pendientes ? urlPend(l.id, cola(l)[0]) : !l.n_cotizaciones ? urlFicha(l.id) + '#sumar' : urlEtapa(l.id, 'recomendacion'))}">${esc(principal)} →</a>
-      <p class="in-otras"><a href="${esc(urlFicha(l.id))}">Ver la obra</a>${l.n_cotizaciones && !l.adjudicada ? `<a href="${esc(urlFicha(l.id) + '#sumar')}">＋ Sumar cotización</a>` : ''}</p>
+      <p class="in-otras"><a href="${esc(urlFicha(l.id))}">Ver la obra</a>${l.n_cotizaciones && !l.adjudicada ? `<a href="${esc(urlFicha(l.id) + '#sumar')}">＋ Sumar cotización</a>` : ''}${botonReinicio(l.id)}</p>
     </div>
   </li>`;
 }
@@ -243,6 +243,121 @@ async function pintar() {
   filtrar();
   g.removeAttribute('aria-busy');
   v.querySelector('h1').focus({ preventScroll: true });
+  /* «Reiniciar demo»: se pregunta por cada obra a la vez, después de pintar; cada fila suma su botón cuando responde. */
+  todas.forEach(l => conocerReinicio(l.id).then(r => {
+    const otras = r?.disponible && g.querySelector(`.in-obra[data-obra="${CSS.escape(l.id)}"] .in-otras`);
+    if (otras && !otras.querySelector('.in-reini')) otras.insertAdjacentHTML('beforeend', botonReinicio(l.id));
+  }));
+  g.addEventListener('click', e => {
+    const b = e.target.closest('.in-reini');
+    if (!b) return;
+    const l = todas.find(x => x.id === b.dataset.obra);
+    if (l) abrirReinicio(l, b, async r => { await pintar(); avisarReinicio($('#inicio .in-cab'), l, r); });
+  });
+}
+
+/* ---------- «Reiniciar demo»: solo en las obras de demo (GET …/reiniciar-demo dice disponible) ---------- */
+
+const REINICIO = {};   // id -> {p: la promesa del GET, valor: su respuesta (null si falló: sin botón)}
+function conocerReinicio(id) {
+  if (!REINICIO[id]) {
+    const e = { valor: undefined };
+    e.p = api.reinicioDemo(id).then(r => (e.valor = r), () => (e.valor = null));
+    REINICIO[id] = e;
+  }
+  return REINICIO[id].p;
+}
+/* El botón, si ya se sabe que la obra lo tiene (al volver a pintar la lista o al filtrarla). */
+const botonReinicio = id => {
+  const r = REINICIO[id]?.valor;
+  return r?.disponible ? `<button type="button" class="in-reini" data-obra="${esc(id)}" aria-haspopup="dialog">Reiniciar demo</button>` : '';
+};
+
+/* Lo que pasó al reiniciar, en una frase: lo que había y ya no está. */
+function reinicioTxt(r) {
+  const a = r?.antes || {}, d = r?.despues || {}, quito = [];
+  if (a.decisiones > (d.decisiones || 0)) quito.push(plural(a.decisiones - (d.decisiones || 0), 'decisión', 'decisiones'));
+  if (a.adjudicacion && !d.adjudicacion) quito.push('la adjudicación');
+  if (a.cotizaciones_subidas > (d.cotizaciones_subidas || 0)) quito.push(plural(a.cotizaciones_subidas - (d.cotizaciones_subidas || 0), 'cotización', 'cotizaciones'));
+  const lista = quito.length > 1 ? `${quito.slice(0, -1).join(', ')} y ${quito.at(-1)}` : quito[0];
+  const vuelven = (d.cotizaciones_subidas || 0) > (a.cotizaciones_subidas || 0)
+    ? `Quedan ${plural(d.cotizaciones_subidas, 'cotización subida', 'cotizaciones subidas')}.` : '';
+  return [lista ? `Quité ${lista}.` : '', vuelven].filter(Boolean).join(' ') || 'No había nada que quitar.';
+}
+function avisarReinicio(donde, l, r) {
+  if (!donde) return;
+  donde.insertAdjacentHTML('afterend', `<div class="fi-listo" role="status" tabindex="-1"><b>${esc(l.obra || l.nombre)} quedó como al inicio de la demo.</b> ${esc(reinicioTxt(r))}</div>`);
+  donde.parentElement.querySelector('.fi-listo')?.focus();
+}
+
+/* La confirmación, en un diálogo propio: el texto, el punto al que vuelve (si hay más de uno, a elegir) y los dos
+   botones. Escape o un clic fuera lo cierran (salvo mientras reinicia); el foco queda adentro y vuelve al botón que lo
+   abrió. listo(r): después de reiniciar, con la respuesta del POST. */
+function abrirReinicio(l, desde, listo) {
+  const info = REINICIO[l.id]?.valor;
+  if (!info?.disponible) return;
+  const puntos = info.puntos || [];
+  let punto = info.punto_por_omision || puntos[0]?.punto || null, ocupado = false;
+  const fondo = document.createElement('div');
+  fondo.className = 'md-fondo';
+  fondo.innerHTML = `<div class="md" role="dialog" aria-modal="true" aria-labelledby="mdT" aria-describedby="mdX">
+      <h2 id="mdT">¿Reiniciar la demo?</h2>
+      <p class="md-obra">${esc(l.obra || l.nombre)}</p>
+      <p id="mdX">Esto borra las decisiones, la adjudicación y las cotizaciones que llegaron después. Queda como al inicio de la demo.</p>
+      ${puntos.length > 1 ? `<div class="md-puntos" role="radiogroup" aria-labelledby="mdP"><p id="mdP" class="md-e">¿A qué momento vuelve?</p>
+        ${puntos.map(p => `<button type="button" role="radio" class="md-op" data-punto="${esc(p.punto)}" aria-checked="${p.punto === punto}" tabindex="${p.punto === punto ? 0 : -1}"><i aria-hidden="true"></i><span>${esc(p.descripcion || p.punto)}</span></button>`).join('')}</div>`
+        : puntos[0]?.descripcion ? `<p class="md-nota">${esc(puntos[0].descripcion)}</p>` : ''}
+      <p class="md-err" role="alert"></p>
+      <div class="md-acc"><button type="button" class="md-si">Reiniciar demo</button><button type="button" class="md-no">Cancelar</button></div>
+    </div>`;
+  document.body.append(fondo);
+  const md = fondo.querySelector('.md'), si = md.querySelector('.md-si'), no = md.querySelector('.md-no'), err = md.querySelector('.md-err');
+  const ops = [...md.querySelectorAll('.md-op')];
+  const elegir = b => {
+    punto = b.dataset.punto;
+    ops.forEach(o => { const ok = o === b; o.setAttribute('aria-checked', String(ok)); o.tabIndex = ok ? 0 : -1; });
+    b.focus();
+  };
+  ops.forEach((o, k) => {
+    o.addEventListener('click', () => { if (!ocupado) elegir(o); });
+    o.addEventListener('keydown', e => {
+      const paso = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+      if (paso && !ocupado) { e.preventDefault(); elegir(ops[(k + paso + ops.length) % ops.length]); }
+    });
+  });
+  const cerrar = () => { if (ocupado) return; fondo.remove(); document.removeEventListener('keydown', teclas, true); desde?.isConnected && desde.focus(); };
+  const teclas = e => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cerrar(); return; }
+    if (e.key !== 'Tab') return;
+    const f = [...md.querySelectorAll('button:not([disabled])')].filter(b => b.tabIndex >= 0);
+    if (!f.length) { e.preventDefault(); return; }
+    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f.at(-1).focus(); }
+    else if (!e.shiftKey && document.activeElement === f.at(-1)) { e.preventDefault(); f[0].focus(); }
+    else if (!md.contains(document.activeElement)) { e.preventDefault(); f[0].focus(); }
+  };
+  document.addEventListener('keydown', teclas, true);
+  fondo.addEventListener('mousedown', e => { if (e.target === fondo) cerrar(); });
+  no.addEventListener('click', cerrar);
+  si.addEventListener('click', async () => {
+    ocupado = true; err.textContent = '';
+    si.disabled = no.disabled = true; si.textContent = 'Reiniciando…'; md.setAttribute('aria-busy', 'true');
+    ops.forEach(o => o.setAttribute('aria-disabled', 'true'));
+    let r;
+    try { r = await api.reiniciarDemo(l.id, punto); } catch (e) {
+      ocupado = false; si.disabled = no.disabled = false; si.textContent = 'Reiniciar demo'; md.removeAttribute('aria-busy');
+      ops.forEach(o => o.removeAttribute('aria-disabled'));
+      err.textContent = e?.status === 409 ? `No se pudo reiniciar: ${e.detalle || e.message}`.replace(/([^.])$/, '$1.')
+        : e?.status === 422 ? `Ese punto no es de esta obra. ${e.detalle ? `(${e.detalle})` : ''}`.trim()
+        : e?.message || api.FALLO_NUESTRO;
+      si.focus();
+      return;
+    }
+    ocupado = false;
+    fondo.remove(); document.removeEventListener('keydown', teclas, true);
+    delete REINICIO[l.id];
+    await listo(r);
+  });
+  (ops.find(o => o.dataset.punto === punto) || no).focus();
 }
 
 /* ---------- ficha de una obra: un apartado por integrante ---------- */
@@ -295,7 +410,7 @@ async function pintarFicha(id) {
     l.invitados_pendientes > 0 && !l.adjudicada ? `${plural(l.invitados_pendientes, 'cotización', 'cotizaciones')} por llegar` : '',
     l.adjudicada ? 'adjudicada' : ''
   ].filter(Boolean);
-  v.innerHTML = `<p class="fi-volver"><a href="${esc(urlInicio())}">← Tus obras</a></p>
+  v.innerHTML = `<p class="fi-volver"><a href="${esc(urlInicio())}">← Tus obras</a><span class="fi-reini"></span></p>
     <div class="fi-cab"><div><h1 tabindex="-1">${esc(l.obra || l.nombre)}</h1><p class="in-lugar">${esc(sub)}${l.ficticio ? ' · <span class="in-fict">ficticia</span>' : ''}</p>
       <p class="fi-datos">${datos.map(esc).join(' · ')}</p></div>
       <div class="in-acc">${!l.adjudicada ? `<button type="button" class="in-sumar" aria-expanded="false" aria-controls="fiSumar">＋ Sumar cotización</button>` : ''}
@@ -309,6 +424,15 @@ async function pintarFicha(id) {
   v.querySelector('h1').focus({ preventScroll: true });
   const ancla = location.hash && location.hash !== '#sumar' && v.querySelector(location.hash);
   if (ancla) { ancla.scrollIntoView({ block: 'start' }); ancla.classList.add('fi-foco'); }
+  conocerReinicio(id).then(r => {
+    const caja = r?.disponible && v.querySelector('.fi-reini');
+    if (!caja || !caja.isConnected) return;
+    caja.innerHTML = botonReinicio(id);
+    caja.querySelector('button')?.addEventListener('click', e => abrirReinicio(l, e.currentTarget, async res => {
+      await pintarFicha(id);
+      avisarReinicio($('#inicio .fi-cab'), l, res);
+    }));
+  });
 }
 
 /* ---------- sumar una cotización: un formulario en la ficha ---------- */
