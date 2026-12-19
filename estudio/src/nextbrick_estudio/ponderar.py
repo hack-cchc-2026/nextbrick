@@ -36,11 +36,20 @@ class FilaRanking(Inmutable):
     por_pilar: dict[str, float | None]
 
 
+class SinDatos(Inmutable):
+    """Oferente que no entra al ranking (p. ej. su archivo no se pudo leer) y por qué."""
+
+    oferente: str
+    corto: str
+    razon: str
+
+
 class Ranking(Inmutable):
     preset: str
     pesos: dict[str, float]
     pilares: dict[str, float]
     filas: tuple[FilaRanking, ...]
+    sin_datos: tuple[SinDatos, ...] = ()
 
 
 def pesos_indicadores(pesos: Mapping[str, float], config: Config) -> dict[str, float]:
@@ -82,7 +91,9 @@ def historial(ficha: FichaProveedor | None) -> str:
     return f"{contratos} · sin aumentos" if n else f"PPC {ficha.ppc:.0f} %"
 
 
-def puntaje_precio(ajustado: float, minimo: float, penalizacion: float) -> float:
+def puntaje_precio(ajustado: float, minimo: float, penalizacion: float) -> float | None:
+    if minimo <= 0:
+        return None
     exceso = ajustado / minimo - 1
     return round(min(1.0, max(0.0, 1 - penalizacion * exceso)), 4)
 
@@ -104,6 +115,18 @@ def ranking(cotizaciones: Sequence[Cotizacion], ajustados: Mapping[str, float],
             fichas: Sequence[FichaProveedor], preset: str, config: Config) -> Ranking:
     if preset not in config.presets:
         raise PresetDesconocido(preset)
+    sin_datos = tuple(
+        SinDatos(oferente=c.oferente, corto=c.recepcion.corto,
+                 razon="Sin neto ofertado: no se pudo leer una tabla de precios")
+        for c in cotizaciones if c.neto_ofertado <= 0 or ajustados.get(c.oferente, 0) <= 0
+    )
+    excluidos = {s.oferente for s in sin_datos}
+    cotizaciones = tuple(c for c in cotizaciones if c.oferente not in excluidos)
+    ajustados = {o: v for o, v in ajustados.items() if o not in excluidos}
+    if not cotizaciones:
+        return Ranking(preset=preset, pesos=dict(config.presets[preset]), filas=(),
+                       pilares=pesos_pilares(pesos_indicadores(config.presets[preset], config),
+                                             config), sin_datos=sin_datos)
     pesos = config.presets[preset]
     pesos_ind = pesos_indicadores(pesos, config)
     por_oferente = {f.oferente: f for f in fichas}
@@ -130,4 +153,4 @@ def ranking(cotizaciones: Sequence[Cotizacion], ajustados: Mapping[str, float],
         for c in cotizaciones
     )
     return Ranking(preset=preset, pesos=dict(pesos), filas=tuple(sorted(filas, key=lambda f: f.posicion)),
-                   pilares=pesos_pilares(pesos_ind, config))
+                   pilares=pesos_pilares(pesos_ind, config), sin_datos=sin_datos)

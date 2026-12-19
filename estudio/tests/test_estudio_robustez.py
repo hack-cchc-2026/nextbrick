@@ -48,3 +48,18 @@ def test_falla_del_mapeador_del_modelo_no_rompe_la_lectura(tmp_path: Path) -> No
     lineas, declarado, avisos = leer_cotizacion(archivo, mapeador=mapeador_roto)
     assert lineas == () and declarado is None
     assert "No se encontró una tabla" in avisos[0]
+
+
+def test_oferta_sin_neto_queda_fuera_del_ranking_sin_romperlo(resultado: Resultado,
+                                                              recursos: Recursos) -> None:
+    from nextbrick_estudio.ajuste import ajustados
+    from nextbrick_estudio.ponderar import ranking
+
+    vacia = Cotizacion(recepcion=_recepcion("Ilegible Ltda"), lineas=(), total_declarado=None,
+                       neto_ofertado=0, avisos_lectura=("No se encontró una tabla de precios",))
+    cots = (*resultado.cotizaciones, vacia)
+    rk = ranking(cots, ajustados(cots, resultado.alertas), resultado.fichas, "precio",
+                 recursos.config)
+    assert [s.oferente for s in rk.sin_datos] == ["Ilegible Ltda"] and rk.sin_datos[0].razon
+    assert "Ilegible Ltda" not in {f.oferente for f in rk.filas}
+    assert sorted(f.posicion for f in rk.filas) == [1, 2, 3, 4, 5]
