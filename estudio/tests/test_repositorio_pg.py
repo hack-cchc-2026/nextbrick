@@ -38,7 +38,7 @@ PUERTO_DOCKER = 55432
 DSN_DOCKER = f"postgresql://postgres:test@localhost:{PUERTO_DOCKER}/postgres"
 TABLAS = ("estudio_decisiones", "estudio_adjudicaciones", "estudio_sinonimos",
           "estudio_consultas", "estudio_llm_respuestas", "estudio_llm_uso", "estudio_corridas",
-          "estudio_cotizaciones_subidas", "estudio_licitaciones_creadas")
+          "estudio_cotizaciones_subidas", "estudio_licitaciones_creadas", "estudio_auditoria")
 
 
 def _esperar_postgres(dsn: str, segundos: float = 30) -> bool:
@@ -322,3 +322,39 @@ def test_licitacion_creada_persiste_y_se_borra_con_su_estado(
     assert otra.decisiones("nueva-1") == {} and otra.cotizaciones_subidas("nueva-1") == ()
     assert otra.ultima_corrida("nueva-1") is None
     assert [d["licitacion"]["id"] for d in otra.licitaciones_creadas()] == ["nueva-2"]
+
+
+# --- auditoría y sinónimos con autor ---------------------------------------
+
+def _evento(licitacion: str | None, accion: str, autor: str = "NdV") -> dict:
+    return {"fecha": "2026-12-19T10:00:00+00:00", "licitacion_id": licitacion,
+            "accion": accion, "objetivo": "h-1", "antes": {"estado": "pendiente"},
+            "despues": {"estado": "confirmada"}, "autor": autor}
+
+
+def test_eventos_en_orden_y_por_licitacion(repo: Repositorio) -> None:
+    repo.registrar_evento(_evento("lic-a", "decidir_hallazgo"))
+    repo.registrar_evento(_evento("lic-b", "adjudicar"))
+    repo.registrar_evento(_evento(None, "agregar_sinonimo"))
+    repo.registrar_evento(_evento("lic-a", "reiniciar", autor="FM"))
+    propios = repo.eventos("lic-a")
+    assert [e["accion"] for e in propios] == ["decidir_hallazgo", "reiniciar"]
+    assert propios[0]["antes"] == {"estado": "pendiente"} and propios[1]["autor"] == "FM"
+    assert propios[0]["fecha"].startswith("2026-12-19T10:00:00")
+    assert len(repo.eventos()) == 4
+
+
+def test_reiniciar_no_borra_la_auditoria(repo: Repositorio) -> None:
+    repo.registrar_evento(_evento("lic-a", "decidir_hallazgo"))
+    repo.reiniciar("lic-a")
+    assert len(repo.eventos("lic-a")) == 1
+
+
+def test_sinonimos_detalle_guarda_autor(repo: Repositorio) -> None:
+    repo.guardar_sinonimo("Codo 90", "IS-03", "NdV")
+    repo.guardar_sinonimo("Tee 110", "IS-04")
+    detalle = {d["texto_normalizado"]: d for d in repo.sinonimos_detalle()}
+    assert (detalle["codo 90"]["codigo"], detalle["codo 90"]["autor"]) == ("IS-03", "NdV")
+    assert detalle["tee 110"]["autor"] is None and detalle["codo 90"]["creado_en"]
+    repo.olvidar_sinonimos(["codo 90"])
+    assert [d["texto_normalizado"] for d in repo.sinonimos_detalle()] == ["tee 110"]

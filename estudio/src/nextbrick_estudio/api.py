@@ -26,6 +26,8 @@ Rutas (contrato en `web/js/api.js`):
   GET  /licitaciones/{id}/contexto-cad         contrato con la extensión CAD (pasos 07–10)
   GET  /precios-publicos                       códigos NB con precios públicos MINVU/SERVIU
   GET  /precios-publicos/{codigo}              rango y fuentes públicas de un código (respaldo)
+  Auditoría y sinónimos: ver `api_auditoria`. Las acciones que escriben aceptan `autor`
+  opcional (en el cuerpo o en la cabecera `X-Autor`) y dejan un evento en la auditoría.
 """
 
 from __future__ import annotations
@@ -40,10 +42,11 @@ from typing import Any
 from fastapi import APIRouter, File, Form, HTTPException, Request, Response, UploadFile
 from pydantic import BaseModel
 
-from nextbrick_estudio import agente, exportar, gasto, informe, licitaciones_creadas
-from nextbrick_estudio import precios_publicos, subida
+from nextbrick_estudio import (agente, auditoria, exportar, gasto, informe,
+                               licitaciones_creadas, precios_publicos, sinonimos, subida)
 from nextbrick_estudio.agente import FabricaMotor
 from nextbrick_estudio.agente_modelo import crear_motor
+from nextbrick_estudio.api_auditoria import crear_router_auditoria
 from nextbrick_estudio.consultas import RedactorLLM, SinConsulta, crear_redactor
 from nextbrick_estudio.config import LICITACIONES_DEMO
 from nextbrick_estudio.interprete import Interprete, crear_interprete
@@ -64,10 +67,12 @@ MAX_CORRIDAS_POR_MINUTO = 3
 
 class CuerpoDecision(BaseModel):
     decision: Decision
+    autor: str | None = None
 
 
 class CuerpoAdjudicacion(BaseModel):
     oferente: str
+    autor: str | None = None
 
 
 def crear_servicio_demo(uf: ValorUF | None = None, interprete: Interprete | None = None,
@@ -215,9 +220,11 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
             raise HTTPException(status_code=422, detail=str(e)) from e
 
     @router.post("/hallazgos/{hallazgo_id}/decision")
-    def post_decision(hallazgo_id: str, cuerpo: CuerpoDecision) -> dict[str, Any]:
+    def post_decision(hallazgo_id: str, cuerpo: CuerpoDecision,
+                      request: Request) -> dict[str, Any]:
         try:
-            return obtener().decidir(hallazgo_id, cuerpo.decision)
+            return auditoria.decidir(obtener(), hallazgo_id, cuerpo.decision,
+                                     auditoria.autor_de(request, cuerpo.autor))
         except NoEncontrado as e:
             raise _no_encontrado(e) from e
 
@@ -233,23 +240,28 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
                 f"Preset desconocido: {preset}. Usa uno de {', '.join(servicio.presets())}")) from e
 
     @router.post("/licitaciones/{licitacion_id}/adjudicacion")
-    def post_adjudicacion(licitacion_id: str, cuerpo: CuerpoAdjudicacion) -> dict[str, Any]:
+    def post_adjudicacion(licitacion_id: str, cuerpo: CuerpoAdjudicacion,
+                          request: Request) -> dict[str, Any]:
         try:
-            return obtener().adjudicar(licitacion_id, cuerpo.oferente)
+            return auditoria.adjudicar(obtener(), licitacion_id, cuerpo.oferente,
+                                       auditoria.autor_de(request, cuerpo.autor))
         except NoEncontrado as e:
             raise _no_encontrado(e) from e
 
     @router.post("/licitaciones/{licitacion_id}/reiniciar")
-    def post_reiniciar(licitacion_id: str) -> dict[str, Any]:
+    def post_reiniciar(licitacion_id: str, request: Request,
+                       cuerpo: auditoria.CuerpoAutor | None = None) -> dict[str, Any]:
+        autor = auditoria.autor_de(request, cuerpo.autor if cuerpo else None)
         try:
-            return obtener().reiniciar(licitacion_id)
+            return auditoria.reiniciar(obtener(), licitacion_id, autor)
         except NoEncontrado as e:
             raise _no_encontrado(e) from e
 
     @router.post("/licitaciones/{licitacion_id}/cotizaciones")
     def post_cotizacion(licitacion_id: str, request: Request,
                         archivo: UploadFile | None = File(None),
-                        oferente: str | None = Form(None)) -> dict[str, Any]:
+                        oferente: str | None = Form(None),
+                        autor: str | None = Form(None)) -> dict[str, Any]:
         servicio = obtener()
         try:
             base = servicio.resultado(licitacion_id)
@@ -270,8 +282,8 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
                 f"Demasiadas cotizaciones subidas desde tu conexión (máximo "
                 f"{limite_cotizaciones.maximo} por minuto). Espera un minuto."))
         try:
-            cot = subida.leer(base, nombre_oferente, nombre, contenido, servicio.recursos,
-                              interprete())
+            cot = subida.leer(base, nombre_oferente, nombre, contenido,
+                              sinonimos.recursos_con_aprendidos(servicio), interprete())
         except ArchivoIlegible as e:
             raise HTTPException(status_code=422, detail=str(e)) from e
         try:
@@ -283,21 +295,30 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
         hallazgos = [h for h in servicio.hallazgos(licitacion_id)
                      if h["oferente"] == cot.oferente]
         corrida = agente.correr_o_cache(servicio, licitacion_id, True, redactor, fabrica_motor)
-        return {"oferente": cot.oferente, "partidas_leidas": subida.partidas_leidas(cot),
-                "reemplazada": reemplazada, "avisos_lectura": list(cot.avisos_lectura),
-                "hallazgos_nuevos": hallazgos, "corrida_agente": corrida}
+        respuesta = {"oferente": cot.oferente, "partidas_leidas": subida.partidas_leidas(cot),
+                     "reemplazada": reemplazada, "avisos_lectura": list(cot.avisos_lectura),
+                     "hallazgos_nuevos": hallazgos, "corrida_agente": corrida}
+        quien = auditoria.autor_de(request, autor)
+        auditoria.subir_cotizacion(servicio, licitacion_id, respuesta, nombre, quien)
+        auditoria.correr_agente(servicio, licitacion_id, corrida, quien)
+        return respuesta
 
     @router.post("/licitaciones/{licitacion_id}/agente")
-    def post_agente(licitacion_id: str, request: Request, nueva: bool = False) -> dict[str, Any]:
+    def post_agente(licitacion_id: str, request: Request, nueva: bool = False,
+                    cuerpo: auditoria.CuerpoAutor | None = None) -> dict[str, Any]:
         if nueva and not limite_corridas.permitir(ip_de(request)):
             raise HTTPException(status_code=429, headers={"Retry-After": "60"}, detail=(
                 f"Demasiadas corridas del agente desde tu conexión (máximo "
                 f"{limite_corridas.maximo} por minuto). Espera un minuto."))
+        servicio = obtener()
         try:
-            return agente.correr_o_cache(obtener(), licitacion_id, nueva, redactor,
-                                         fabrica_motor)
+            corrida = agente.correr_o_cache(servicio, licitacion_id, nueva, redactor,
+                                            fabrica_motor)
         except NoEncontrado as e:
             raise _no_encontrado(e) from e
+        auditoria.correr_agente(servicio, licitacion_id, corrida,
+                                auditoria.autor_de(request, cuerpo.autor if cuerpo else None))
+        return corrida
 
     @router.get("/licitaciones/{licitacion_id}/agente")
     def get_agente(licitacion_id: str) -> dict[str, Any]:
@@ -360,6 +381,7 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
             raise HTTPException(status_code=404, detail=f"Sin precios públicos para {codigo}")
         return ref
 
+    router.include_router(crear_router_auditoria(obtener))
     return router
 
 

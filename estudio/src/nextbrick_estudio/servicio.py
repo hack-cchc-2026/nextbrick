@@ -231,13 +231,16 @@ class Servicio:
                     return licitacion_id, h
         raise NoEncontrado(f"No existe el hallazgo {hallazgo_id}")
 
-    def decidir(self, hallazgo_id: str, decision: Decision) -> respuestas.Json:
+    ubicar = _ubicar  # (licitacion_id, hallazgo) para la auditoría
+
+    def decidir(self, hallazgo_id: str, decision: Decision,
+                autor: str | None = None) -> respuestas.Json:
         licitacion_id, h = self._ubicar(hallazgo_id)
         estado = ESTADO_DE[decision]
         self._repo.guardar_decision(licitacion_id, hallazgo_id, estado)
         es_dudoso = h["tipo"] == TipoAlerta.CODIGO_DUDOSO.value
         if es_dudoso and estado == "confirmada" and h["codigo"]:
-            self._repo.guardar_sinonimo(h["texto_original"], h["codigo"])  # paso 09
+            self._repo.guardar_sinonimo(h["texto_original"], h["codigo"], autor)  # paso 09
             return {**h, "estado": estado, "sinonimo_aprendido": _sinonimo(h)}
         if es_dudoso:
             self._repo.olvidar_sinonimos([h["texto_original"]])
