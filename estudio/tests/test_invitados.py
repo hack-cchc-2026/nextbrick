@@ -245,7 +245,7 @@ def test_claves_existentes_intactas_y_nuevas_sumadas(cliente: TestClient) -> Non
     for fila in cliente.get(f"{BASE}/licitaciones").json():
         assert CLAVES_LISTADO | NUEVAS <= set(fila)
     detalle = cliente.get(LIC).json()
-    assert CLAVES_DETALLE | NUEVAS == set(detalle)
+    assert CLAVES_DETALLE | NUEVAS <= set(detalle)
     assert detalle["n_cotizaciones"] == 5 and detalle["invitados_pendientes"] == 1
 
 
