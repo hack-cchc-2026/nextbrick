@@ -62,7 +62,7 @@ MAX_CORREOS_POR_MINUTO = 20
 MAX_ASIGNACIONES_POR_MINUTO = 3
 MAX_DESCARTES_POR_MINUTO = 20
 MAX_ASUNTO_PUBLICO = 80
-CAMPOS_ADJUNTO_PUBLICO = ("nombre", "tipo", "estado")
+CAMPOS_ADJUNTO_PUBLICO = ("nombre", "tipo", "estado", "resultado")
 _CORREO = re.compile(r"([^\s<>@\"']+)@([^\s<>@\"']+)")
 
 
