@@ -277,7 +277,10 @@ def _leyenda(datos: Datos, celdas: dict[str, Any], glos: list[dict[str, Any]]) -
     vits, lotes = datos.vits(), datos.lotes()
     vr = [v.nombre or v.id for _, v in sorted(vits.items()) if not v.ficticio]
     vf = [v.nombre or v.id for _, v in sorted(vits.items()) if v.ficticio]
-    lr = [lo.nombre or lo.id for _, lo in sorted(lotes.items()) if not lo.ficticio]
+    from .verificar import es_conjunto
+    lr = [lo.nombre or lo.id for _, lo in sorted(lotes.items()) if not lo.ficticio and not es_conjunto(lo)]
+    lm = [lo for _, lo in sorted(lotes.items()) if es_conjunto(lo)]
+    comunas_m = sorted({lo.comuna for lo in lm})
     lf = [lo.nombre or lo.id for _, lo in sorted(lotes.items()) if lo.ficticio]
     sf = [lo.nombre or lo.id for _, lo in sorted(lotes.items()) if lo.suelo_ficticio or lo.sanitario.ficticio]
     flags = [c[reg].get("precios_ficticios") for c in celdas.values() if "error" not in c and "general" in c
@@ -305,6 +308,7 @@ def _leyenda(datos: Datos, celdas: dict[str, Any], glos: list[dict[str, Any]]) -
 <li><strong>Normas</strong>: reales. El plan regulador viene de geoide.minvu.cl y la OGUC de la Biblioteca del Congreso; cada frase trae su fuente.</li>
 <li><strong>Viviendas (VIT) reales</strong>: {lista(vr)}. <strong>De ejemplo</strong>: {lista(vf)}.</li>
 <li><strong>Lotes reales</strong>: {lista(lr)}. <strong>De ejemplo</strong> <span class="ficticio">ficticio</span>: {lista(lf)}.</li>
+<li><strong>Polígonos de proyectos Minvu (geoide)</strong>: {len(lm)} sitios de conjuntos completos, no lotes individuales ({lista(comunas_m)}). El motor prueba una sola vivienda en todo el sitio.</li>
 <li><strong>Suelo y factibilidad sanitaria de ejemplo</strong> (inventados para la demostración) en: {lista(sf)}.</li>
 <li><strong>Precios</strong>: {precios}</li>
 </ul></div>
@@ -359,6 +363,8 @@ def _matriz(datos: Datos, celdas: dict[str, Any]) -> str:
         enlace = (f' <a class="fuente-lote" href="{_e(ol["url"])}" target="_blank" rel="noopener">fuente</a>'
                   if ol.get("url") else "")
         badges = (f' <span class="{"ficticio" if ol["tipo"] == "ficticio" else "real"}" title="{tip}">{_e(ol["etiqueta"])}</span>'
+                  + (f' <span class="aviso-dato" title="{_e(ol["nota_escala"])}">sitio de un conjunto</span>'
+                     if ol.get("escala") == "conjunto" else "")
                   + (" <span class=aviso-dato>esquina</span>" if len(lo.frentes_aristas) > 1 else "") + enlace)
         sup = ""
         try:
@@ -726,7 +732,7 @@ function pintar(){
   let h = r.titular ? '<p class="titular"><strong>'+glosar(r.titular)+'</strong></p>' : '';
   const marcas = (r.avisos_vit||[]).map(a=>'<span class="aviso-dato" title="'+esc(a.detalle)+'">'+esc(a.texto)+'</span>');
   const ol = r.origen_lote;
-  if(ol) marcas.push('<span class="'+(ol.tipo==='ficticio'?'ficticio':'real')+'" title="'+esc(ol.fuente||ol.nota||'')+'">'+esc(ol.etiqueta)+'</span>'+(ol.url ? ' <a class="fuente-lote" href="'+esc(ol.url)+'" target="_blank" rel="noopener">fuente</a>' : ''));
+  if(ol) marcas.push('<span class="'+(ol.tipo==='ficticio'?'ficticio':'real')+'" title="'+esc(ol.fuente||ol.nota||'')+'">'+esc(ol.etiqueta)+'</span>'+(ol.escala==='conjunto' ? ' <span class="aviso-dato">'+esc(ol.nota_escala)+'</span>' : '')+(ol.url ? ' <a class="fuente-lote" href="'+esc(ol.url)+'" target="_blank" rel="noopener">fuente</a>' : ''));
   if(marcas.length) h += '<p class="marcas">'+marcas.join(' ')+'</p>';
   (r.avisos_vit||[]).forEach(a=>{ h += '<p class="suave">'+glosar(a.detalle)+'</p>'; });
   const ret = (r.emplazamiento||{}).retiros_m;
@@ -821,6 +827,7 @@ def generar_demo(datos: Datos, salida: str | Path | None = None, *, modo: str = 
         f'<template id="svg__{_e(clave)}__{vista}">{svg}</template>\n'
         for clave, por_vista in sorted(svgs.items()) for vista, svg in sorted(por_vista.items())
     )
+    enlace_match = _e(f"{base_api.rstrip('/')}/match" if modo == "api" else "match.html")
     pagina = f"""<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -833,7 +840,8 @@ def generar_demo(datos: Datos, salida: str | Path | None = None, *, modo: str = 
 <body>
 <main>
 <header><h1>VIT en el lote</h1>
-<p class="suave">¿Cabe esta vivienda industrializada en este terreno? Galería del motor de NextBrick (Hack CChC 2026).</p></header>
+<p class="suave">¿Cabe esta vivienda industrializada en este terreno? Galería del motor de NextBrick (Hack CChC 2026).</p>
+<p class="suave"><a href="{enlace_match}">¿En qué lote cabe esta casa? (match casa ↔ lote, mover la casa y abrir en AutoCAD)</a></p></header>
 {_intro(glos, modo)}
 {_leyenda(datos, celdas, glos)}
 {_matriz(datos, celdas)}

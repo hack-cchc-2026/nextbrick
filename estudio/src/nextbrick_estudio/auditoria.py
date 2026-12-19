@@ -86,11 +86,12 @@ def _codigo_aprendido(h: Mapping[str, Any]) -> str | None:
     return aprendido.get("codigo") if aprendido else None
 
 
-def decidir(servicio: Servicio, hallazgo_id: str, decision: Decision, autor: str) -> Json:
+def decidir(servicio: Servicio, hallazgo_id: str, decision: Decision, autor: str,
+            codigo: str | None = None) -> Json:
     """Confirmar/descartar un hallazgo. En una partida dudosa eso corrige el código (aprende
     u olvida el sinónimo): queda un segundo evento `corregir_codigo`."""
     licitacion_id, antes = servicio.ubicar(hallazgo_id)
-    despues = servicio.decidir(hallazgo_id, decision, autor)
+    despues = servicio.decidir(hallazgo_id, decision, autor, codigo)
     registrar(servicio.repo, licitacion_id=licitacion_id, accion="decidir_hallazgo",
               objetivo=hallazgo_id, antes={"estado": antes["estado"]},
               despues={"estado": despues["estado"]}, autor=autor)
@@ -109,8 +110,10 @@ def adjudicar(servicio: Servicio, licitacion_id: str, oferente: str, autor: str,
     previa = servicio.repo.adjudicacion(licitacion_id)
     respuesta = servicio.adjudicar(licitacion_id, oferente, criterio)
     registrar(servicio.repo, licitacion_id=licitacion_id, accion="adjudicar",
-              objetivo=oferente, antes={"oferente": previa.oferente if previa else None},
-              despues={"oferente": oferente}, autor=autor)
+              objetivo=respuesta["oferente"],
+              antes={"oferente": previa.oferente if previa else None},
+              despues={"oferente": respuesta["oferente"],
+                       "borro_cierre": respuesta["borro_cierre"]}, autor=autor)
     return respuesta
 
 
@@ -191,7 +194,7 @@ def borrar_licitacion(servicio: Servicio, licitacion_id: str, autor: str) -> Jso
               objetivo=licitacion_id,
               antes={"nombre": previa.get("nombre") if previa else None,
                      "n_cotizaciones": previa.get("n_cotizaciones") if previa else None},
-              despues=None, autor=autor)
+              despues={"borro_cierre": respuesta["borro_cierre"]}, autor=autor)
     return respuesta
 
 

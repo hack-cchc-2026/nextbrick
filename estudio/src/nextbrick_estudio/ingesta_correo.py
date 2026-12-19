@@ -222,7 +222,8 @@ def _cargar_adjunto(ctx: Contexto, licitacion_id: str, oferente: str,
                                             adjunto["nombre"], contenido, ctx.interprete,
                                             ctx.redactor, ctx.fabrica_motor, correr_agente=False,
                                             origen="correo")
-    except (subida.SubidaInvalida, subida.ArchivoIlegible, carga_cotizacion.ErrorGuardado) as e:
+    except (subida.SubidaInvalida, subida.ArchivoIlegible, carga_cotizacion.ErrorGuardado,
+            invitados.LicitacionCerrada) as e:
         return {**resumen, "estado": "error", "motivo": str(e)}
     return {**resumen, "bytes": len(contenido), "estado": "cargado", "motivo": None,
             "partidas_leidas": respuesta["partidas_leidas"],

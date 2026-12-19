@@ -258,25 +258,37 @@ def _clave_origen(l: Linea | Alerta) -> tuple[str, str | None, int | None]:
     return o.archivo, o.hoja, o.fila
 
 
+def _confirmada(l: Linea, id_: str | None, confirmadas: frozenset[str],
+                codigos: Mapping[str, str]) -> Linea:
+    """La línea dudosa cuyo hallazgo se confirmó, con el código elegido por la persona (o el
+    sugerido), ya comparable. Sin código ni confirmación, la línea tal cual."""
+    codigo = codigos.get(id_ or "") or l.codigo
+    if not (l.dudosa and codigo and id_ in confirmadas):
+        return l
+    return l.model_copy(update={"dudosa": False, "codigo": codigo})
+
+
 def itemizado_vigente(datos: Mapping[str, Any],
-                      confirmadas: frozenset[str] = frozenset()) -> tuple[Linea, ...]:
-    """El itemizado guardado, con las líneas dudosas cuyo hallazgo se confirmó (y que traen
-    código sugerido) ya como comparables. Nunca cambia lo guardado."""
+                      confirmadas: frozenset[str] = frozenset(),
+                      codigos: Mapping[str, str] | None = None) -> tuple[Linea, ...]:
+    """El itemizado guardado, con las líneas dudosas cuyo hallazgo se confirmó (con código
+    sugerido o elegido por la persona: `codigos`, id de hallazgo -> código) ya como
+    comparables. Nunca cambia lo guardado."""
     ids = {_clave_origen(a): a.id for a in alertas_itemizado(datos)}
-    return tuple(
-        l.model_copy(update={"dudosa": False})
-        if l.dudosa and l.codigo and ids.get(_clave_origen(l)) in confirmadas else l
-        for l in lineas_de(datos))
+    return tuple(_confirmada(l, ids.get(_clave_origen(l)), confirmadas, codigos or {})
+                 for l in lineas_de(datos))
 
 
 def resultado_de(datos: Mapping[str, Any], recursos: Recursos, uf: ValorUF | None,
-                 confirmadas: frozenset[str] = frozenset()) -> Resultado:
+                 confirmadas: frozenset[str] = frozenset(),
+                 codigos: Mapping[str, str] | None = None) -> Resultado:
     """La licitación creada como la ve el motor: sin cotizaciones y con las partidas
     comparables del itemizado (las dudosas no se comparan, igual que en la demo, salvo que
     una persona haya confirmado su hallazgo: `confirmadas` son ids de hallazgos)."""
     lic = Licitacion.model_validate({**datos["licitacion"],
                                      "especialidad": datos.get("especialidad")})
-    itemizado = tuple(l for l in itemizado_vigente(datos, confirmadas) if l.comparable)
+    itemizado = tuple(l for l in itemizado_vigente(datos, confirmadas, codigos)
+                      if l.comparable)
     return armar(lic, (), itemizado, recursos, uf or ValorUF.model_validate(datos["uf"]))
 
 
