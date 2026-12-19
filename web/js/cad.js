@@ -3,6 +3,7 @@
 
 import { esc, num } from './frases.js';
 import { enlace } from './evidencia.js';
+import { selector } from './selector.js';
 
 export const REGIMENES = { general: 'Norma general', art_6_2_9: 'Art. 6.2.9' };
 
@@ -40,12 +41,11 @@ export function espera() {
     <div class="acc"><button class="saltar" data-accion="despues">Seguir →</button></div></div>`;
 }
 
-/* Lote y régimen: el lote en un <select> (son muchos), el régimen con los botones de los presets de Dell. */
+/* Lote y régimen: el lote en un selector (son muchos), el régimen con los botones de los presets de Dell. */
 function selectores(k) {
   const l = k.lotes?.find(x => x.id === k.lote);
-  return `<div class="crit" role="group" aria-label="Lote y régimen"><label for="cLote">Lote</label>
-      <select id="cLote" data-accion="lote">${(k.lotes || []).map(x =>
-        `<option value="${esc(x.id)}"${x.id === k.lote ? ' selected' : ''}>${esc(nombreLote(x))}</option>`).join('')}</select>
+  return `<div class="crit" role="group" aria-label="Lote y régimen">${selector({ id: 'cLote', etiqueta: 'Lote', accion: 'lote', valor: k.lote,
+      opciones: (k.lotes || []).map(x => ({ valor: x.id, texto: nombreLote(x) })) })}
       ${Object.entries(REGIMENES).map(([r, txt]) =>
         `<button id="cR-${esc(r)}" data-accion="regimen" data-r="${esc(r)}" aria-pressed="${r === k.regimen}">${esc(txt)}</button>`).join('')}</div>
     ${l ? `<div class="pesos una" title="${esc(l.historia)}">${esc(primera(l.historia))}</div>` : ''}`;

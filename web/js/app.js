@@ -6,6 +6,7 @@ import { CUADRILLA, NEUTRO, integrante, integranteDe, svg } from './personajes.j
 import { esc, clp, ordinal, frasesDe, PRESETS, presetTxt, pesosTxt, recomendacion, resumen } from './frases.js';
 import { evidencia, referenciaPublica, deDonde, aprendido } from './evidencia.js';
 import * as cad from './cad.js';
+import { selector, conectar as conectarSelectores } from './selector.js';
 import * as monos from './monos3d.js';
 import { iniciar as bitacora } from './bitacora.js';
 
@@ -234,7 +235,8 @@ async function escenaDell(pantalla, nueva) {
     ${S.adj
       ? `<div class="resp">Adjudicado a ${esc(S.adj)}, a tu nombre. ${esc(integrante('billi').nombre)} guarda los precios en UF de hoy y ${esc(integrante('archi').nombre)} registrará aumentos y atrasos al cierre.</div>
          <div class="acc"><button class="si" data-accion="cady">Ahora, ¿cabe en el lote? →</button></div>`
-      : `<div class="acc"><select id="aQuien" aria-label="Oferente a adjudicar">${os.map(o => `<option>${esc(o.oferente)}</option>`).join('')}</select><button class="si" data-accion="adjudicar">Adjudicar</button></div>
+      : `<div class="acc">${selector({ id: 'aQuien', etiqueta: 'Oferente a adjudicar', oculta: true, accion: 'oferente',
+          opciones: os.map(o => ({ valor: o.oferente, texto: o.oferente })) })}<button class="si" data-accion="adjudicar">Adjudicar</button></div>
          <div class="pesos">Adjudicas tú. La cuadrilla no adjudica ni le escribe a ningún oferente.</div>`}
   </div>`;
   if (nueva) arriba();
@@ -443,7 +445,7 @@ async function copiarConsulta() {
 }
 
 async function adjudicar(oferente) {
-  E.querySelectorAll('.acc button, .acc select').forEach(b => { b.disabled = true; });
+  E.querySelectorAll('.acc button').forEach(b => { b.disabled = true; });
   let r;
   try {
     r = await api.adjudicar(ID, oferente);
@@ -479,7 +481,7 @@ E.addEventListener('click', e => {
     case 'copiar-consulta': copiarConsulta(); break;
     case 'cerrar-consulta': S.consulta = null; if (h) { pintarConsulta(h); E.querySelector('[data-accion=consulta]')?.focus(); } break;
     case 'preset': S.preset = b.dataset.p; ir('dell'); break;
-    case 'adjudicar': adjudicar($('aQuien').value); break;
+    case 'adjudicar': adjudicar($('aQuien').dataset.valor); break;
     case 'cady': ir('cady'); break;
     case 'regimen': S.cady.regimen = b.dataset.r; ir('cady'); break;
     case 'vista': S.cady.vista = b.dataset.v; ir('cady'); break;
@@ -488,7 +490,7 @@ E.addEventListener('click', e => {
 });
 
 E.addEventListener('change', e => {
-  if (e.target.dataset.accion === 'lote') { S.cady.lote = e.target.value; ir('cady'); }
+  if (e.target.dataset.accion === 'lote') { S.cady.lote = e.target.dataset.valor; ir('cady'); }
 });
 
 $('muelle').addEventListener('click', e => {
@@ -498,6 +500,7 @@ $('muelle').addEventListener('click', e => {
 
 $('rep').addEventListener('click', () => llegada({ reiniciar: true }));
 
+conectarSelectores(E);
 bitacora(ID, E, () => S.vista);
 llegada();
 monos.preparar().then(ok => { if (ok) { vivir(); muelle(); } });
