@@ -45,7 +45,8 @@ class Repositorio(Protocol):
         ...
 
     def reiniciar(self, licitacion_id: str) -> None:
-        """Borra decisiones y adjudicación de la licitación (los sinónimos se olvidan aparte).
+        """Borra decisiones, adjudicación y cotizaciones subidas desde la web (los sinónimos
+        se olvidan aparte).
         No borra las consultas guardadas ni el gasto del modelo: repetir la demo no paga."""
         ...
 
@@ -75,6 +76,15 @@ class Repositorio(Protocol):
 
     def ultima_corrida(self, licitacion_id: str) -> Mapping[str, Any] | None: ...
 
+    def cotizaciones_subidas(self, licitacion_id: str) -> tuple[Mapping[str, Any], ...]:
+        """Cotizaciones subidas desde la web (ya leídas y normalizadas), en orden de llegada."""
+        ...
+
+    def guardar_cotizacion_subida(self, licitacion_id: str, clave_oferente: str,
+                                  cotizacion: Mapping[str, Any]) -> bool:
+        """Guarda la cotización; reemplaza la del mismo oferente. True si reemplazó una."""
+        ...
+
 
 class RepositorioMemoria:
     """Implementación en memoria. Cada escritura reemplaza el diccionario (no lo muta)."""
@@ -88,6 +98,7 @@ class RepositorioMemoria:
         self._respuestas_llm: dict[str, Mapping[str, Any]] = {}
         self._llamadas_llm: dict[str, int] = {}
         self._corridas: dict[str, tuple[Mapping[str, Any], ...]] = {}
+        self._subidas: dict[str, dict[str, Mapping[str, Any]]] = {}
 
     def decisiones(self, licitacion_id: str) -> Mapping[str, EstadoHallazgo]:
         return dict(self._decisiones.get(licitacion_id, {}))
@@ -114,6 +125,7 @@ class RepositorioMemoria:
             self._decisiones = {k: v for k, v in self._decisiones.items() if k != licitacion_id}
             self._adjudicaciones = {k: v for k, v in self._adjudicaciones.items()
                                     if k != licitacion_id}
+            self._subidas = {k: v for k, v in self._subidas.items() if k != licitacion_id}
 
     def guardar_sinonimo(self, texto: str, codigo: str) -> None:
         with self._candado:
@@ -162,3 +174,15 @@ class RepositorioMemoria:
     def ultima_corrida(self, licitacion_id: str) -> Mapping[str, Any] | None:
         corridas = self._corridas.get(licitacion_id, ())
         return corridas[-1] if corridas else None
+
+    def cotizaciones_subidas(self, licitacion_id: str) -> tuple[Mapping[str, Any], ...]:
+        return tuple(self._subidas.get(licitacion_id, {}).values())
+
+    def guardar_cotizacion_subida(self, licitacion_id: str, clave_oferente: str,
+                                  cotizacion: Mapping[str, Any]) -> bool:
+        with self._candado:  # el reemplazo conserva el lugar de llegada, igual que en Postgres
+            previas = self._subidas.get(licitacion_id, {})
+            nueva = MappingProxyType(dict(cotizacion))
+            self._subidas = {**self._subidas,
+                             licitacion_id: {**previas, clave_oferente: nueva}}
+            return clave_oferente in previas

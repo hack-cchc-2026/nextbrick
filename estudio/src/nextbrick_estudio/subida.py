@@ -1,0 +1,109 @@
+"""Subir una cotización desde la web a una licitación existente (pasos 01–03 para un archivo).
+
+Valida lo que manda el navegador (extensión, tamaño, oferente) y reusa la misma lectura que la
+demo (`pipeline.leer_y_normalizar`: Excel/CSV por heurística, PDF por tablas y, si hace falta,
+el modelo). No guarda el binario: lo que se persiste es la cotización ya leída y normalizada.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import logging
+import re
+import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+from nextbrick_estudio.historicos import precios_referencia_clp
+from nextbrick_estudio.interprete import Interprete
+from nextbrick_estudio.modelos import Cotizacion, Recepcion, Resultado, TipoLinea
+from nextbrick_estudio.pipeline import Recursos, leer_y_normalizar
+
+logger = logging.getLogger("nextbrick.estudio.subida")
+
+EXTENSIONES = (".xlsx", ".csv", ".pdf")
+MAX_BYTES = 5 * 1024 * 1024
+MAX_LARGO_OFERENTE = 80
+MAX_LARGO_NOMBRE_ARCHIVO = 80
+RUT_DESCONOCIDO = "sin RUT"  # la web no pide RUT: la ficha del proveedor sale «sin historia»
+PARTIDAS = (TipoLinea.PARTIDA, TipoLinea.GLOBAL)
+
+
+class SubidaInvalida(ValueError):
+    """Lo que mandó el navegador no sirve (400)."""
+
+
+class ArchivoMuyGrande(SubidaInvalida):
+    """El archivo supera `MAX_BYTES` (413)."""
+
+
+class ArchivoIlegible(ValueError):
+    """El archivo llegó bien pero no se pudo leer una tabla de precios (422)."""
+
+
+def validar_oferente(oferente: str | None) -> str:
+    """Recorta y colapsa espacios; exige texto y un largo razonable."""
+    limpio = " ".join((oferente or "").split())
+    if not limpio:
+        raise SubidaInvalida("Falta el nombre del oferente (campo «oferente»).")
+    if len(limpio) > MAX_LARGO_OFERENTE:
+        raise SubidaInvalida(
+            f"El nombre del oferente es muy largo (máximo {MAX_LARGO_OFERENTE} caracteres).")
+    return limpio
+
+
+def nombre_seguro(nombre: str | None) -> str:
+    """Solo el nombre base, sin rutas ni caracteres raros, con la extensión validada."""
+    base = Path((nombre or "").replace("\\", "/")).name.strip()
+    extension = Path(base).suffix.lower()
+    if extension not in EXTENSIONES:
+        raise SubidaInvalida(
+            f"Formato no admitido ({extension or 'sin extensión'}). Sube un archivo "
+            f"{', '.join(e.lstrip('.') for e in EXTENSIONES)}.")
+    tronco = re.sub(r"[^\w.\- ]+", "_", Path(base).stem).strip(" ._") or "cotizacion"
+    return f"{tronco[:MAX_LARGO_NOMBRE_ARCHIVO]}{extension}"
+
+
+def validar_tamano(contenido: bytes) -> bytes:
+    if not contenido:
+        raise SubidaInvalida("El archivo viene vacío.")
+    if len(contenido) > MAX_BYTES:
+        raise ArchivoMuyGrande(
+            f"El archivo pesa más de {MAX_BYTES // (1024 * 1024)} MB. Sube uno más liviano.")
+    return contenido
+
+
+def _recepcion(licitacion_id: str, oferente: str, archivo: str, contenido: bytes) -> Recepcion:
+    return Recepcion(
+        licitacion_id=licitacion_id, oferente=oferente, rut=RUT_DESCONOCIDO, corto=oferente,
+        archivo=archivo, hash=hashlib.sha256(contenido).hexdigest(),
+        recibido_en=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    )
+
+
+def leer(base: Resultado, oferente: str, nombre_archivo: str, contenido: bytes,
+         recursos: Recursos, interprete: Interprete | None) -> Cotizacion:
+    """Lee y normaliza el archivo con el mismo camino que la demo. Lanza `ArchivoIlegible`."""
+    recepcion = _recepcion(base.licitacion.id, oferente, nombre_archivo, contenido)
+    precios_ref = precios_referencia_clp(recursos.historicos, base.licitacion.region,
+                                         base.uf.valor_clp)
+    with tempfile.TemporaryDirectory(prefix="nb-subida-") as tmp:
+        carpeta = Path(tmp)
+        (carpeta / "cotizaciones").mkdir()
+        (carpeta / "cotizaciones" / nombre_archivo).write_bytes(contenido)
+        try:
+            cot = leer_y_normalizar(carpeta, recepcion, recursos, interprete, precios_ref)
+        except Exception as e:  # noqa: BLE001 - xlsx dañado, CSV sin separador, otra codificación
+            logger.warning("No se pudo leer la cotización subida %s", nombre_archivo,
+                           exc_info=True)
+            raise ArchivoIlegible(
+                f"No se pudo leer {nombre_archivo}: revisa que sea un Excel, CSV (UTF-8, "
+                "separado por ; o ,) o PDF válido.") from e
+    if partidas_leidas(cot) == 0:
+        detalle = " ".join(cot.avisos_lectura) or "no trae filas con descripción y precio."
+        raise ArchivoIlegible(f"No se encontró una tabla de precios en {nombre_archivo}. {detalle}")
+    return cot
+
+
+def partidas_leidas(cot: Cotizacion) -> int:
+    return sum(1 for l in cot.lineas if l.cruda.tipo in PARTIDAS)

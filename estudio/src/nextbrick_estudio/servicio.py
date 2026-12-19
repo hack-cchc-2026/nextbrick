@@ -6,6 +6,8 @@ El agente nunca adjudica: `adjudicar` solo registra la decisión de la persona.
 
 from __future__ import annotations
 
+import hashlib
+import json
 import logging
 from collections.abc import Callable, Mapping
 from datetime import datetime, timezone
@@ -14,9 +16,9 @@ from typing import Literal
 
 from nextbrick_estudio import consultas, precios_publicos, respuestas
 from nextbrick_estudio.ajuste import ajustados
-from nextbrick_estudio.modelos import Resultado, TipoAlerta
+from nextbrick_estudio.modelos import Cotizacion, Resultado, TipoAlerta
 from nextbrick_estudio.numeros import normalizar_texto
-from nextbrick_estudio.pipeline import Recursos, id_ficha
+from nextbrick_estudio.pipeline import Recursos, clave_oferente, con_subidas, id_ficha
 from nextbrick_estudio.ponderar import pesos_indicadores, pesos_pilares, ranking
 from nextbrick_estudio.repositorio import Adjudicacion, EstadoHallazgo, Repositorio
 
@@ -52,6 +54,7 @@ class Servicio:
         self._recursos = recursos
         self._repo = repo
         self._resultados = dict(resultados)
+        self._combinados: dict[str, tuple[str, Resultado]] = {}
 
     @property
     def recursos(self) -> Recursos:
@@ -62,10 +65,44 @@ class Servicio:
         return self._repo
 
     def resultado(self, licitacion_id: str) -> Resultado:
-        """Salida de los pasos 01–05 (solo lectura: los modelos son inmutables)."""
+        """Salida de los pasos 01–05 (solo lectura: los modelos son inmutables), con las
+        cotizaciones subidas desde la web sumadas. Se recalcula solo si cambian las subidas."""
+        base = self.resultado_base(licitacion_id)
+        subidas = self._subidas(licitacion_id)
+        if not subidas:
+            return base
+        huella = hashlib.sha256(json.dumps(subidas, sort_keys=True, default=str)
+                                .encode()).hexdigest()
+        guardado = self._combinados.get(licitacion_id)
+        if guardado is not None and guardado[0] == huella:
+            return guardado[1]
+        cots = tuple(Cotizacion.model_validate(d) for d in subidas)
+        combinado = con_subidas(base, cots, self._recursos)
+        self._combinados = {**self._combinados, licitacion_id: (huella, combinado)}
+        return combinado
+
+    def resultado_base(self, licitacion_id: str) -> Resultado:
+        """La licitación tal como viene de su carpeta, sin subidas."""
         if licitacion_id not in self._resultados:
             raise NoEncontrado(f"No existe la licitación {licitacion_id}")
         return self._resultados[licitacion_id]
+
+    def _subidas(self, licitacion_id: str) -> list[dict]:
+        try:
+            return [dict(d) for d in self._repo.cotizaciones_subidas(licitacion_id)]
+        except Exception:
+            logger.warning("No se pudieron leer las cotizaciones subidas", exc_info=True)
+            return []
+
+    def subir(self, licitacion_id: str, cotizacion: Cotizacion) -> bool:
+        """Guarda una cotización subida desde la web. True si reemplazó la de ese oferente
+        (sea una subida anterior o una de la carpeta de la licitación)."""
+        base = self.resultado(licitacion_id)
+        clave = clave_oferente(cotizacion.oferente)
+        ya_estaba = any(clave_oferente(c.oferente) == clave for c in base.cotizaciones)
+        self._repo.guardar_cotizacion_subida(licitacion_id, clave,
+                                             cotizacion.model_dump(mode="json"))
+        return ya_estaba
 
     _resultado = resultado
 

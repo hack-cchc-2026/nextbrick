@@ -8,7 +8,11 @@ Rutas (contrato en `web/js/api.js`):
   POST /hallazgos/{id}/decision                {decision: confirmar|descartar}
   GET  /licitaciones/{id}/ranking?preset=      ranking del paso 06
   POST /licitaciones/{id}/adjudicacion         {oferente}: registra la decisión de la persona
-  POST /licitaciones/{id}/reiniciar           borra decisiones, adjudicación y sinónimos aprendidos (demo)
+  POST /licitaciones/{id}/reiniciar           borra decisiones, adjudicación, sinónimos aprendidos
+                                               y cotizaciones subidas (demo)
+  POST /licitaciones/{id}/cotizaciones         multipart `archivo` (xlsx/csv/pdf, máx. 5 MB) y
+                                               `oferente`: la lee, la suma (o reemplaza la del
+                                               mismo oferente) y corre el agente (máx. 3/min/IP)
   POST /licitaciones/{id}/agente?nueva=1       corre el agente con herramientas (sin `nueva`
                                                devuelve la corrida guardada; nueva: máx. 3/min/IP)
   GET  /licitaciones/{id}/agente               última corrida del agente (404 si no hay)
@@ -24,10 +28,10 @@ from collections.abc import Callable
 from functools import lru_cache
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from pydantic import BaseModel
 
-from nextbrick_estudio import agente, gasto, precios_publicos
+from nextbrick_estudio import agente, gasto, precios_publicos, subida
 from nextbrick_estudio.agente import FabricaMotor
 from nextbrick_estudio.agente_modelo import crear_motor
 from nextbrick_estudio.consultas import RedactorLLM, SinConsulta, crear_redactor
@@ -40,6 +44,7 @@ from nextbrick_estudio.ponderar import PresetDesconocido
 from nextbrick_estudio.repositorio import Repositorio, RepositorioMemoria
 from nextbrick_estudio.repositorio_factory import crear_repositorio
 from nextbrick_estudio.servicio import Decision, NoEncontrado, Servicio
+from nextbrick_estudio.subida import ArchivoIlegible, ArchivoMuyGrande, SubidaInvalida
 from nextbrick_estudio.uf import obtener_uf
 
 logger = logging.getLogger("nextbrick.estudio.api")
@@ -93,6 +98,13 @@ def redactor_por_defecto() -> RedactorLLM | None:
     return crear_redactor(cargar_recursos().config.modelo)
 
 
+@lru_cache(maxsize=1)
+def interprete_por_defecto() -> Interprete | None:
+    """El mismo intérprete de la demo (encabezados raros y códigos dudosos), o None sin clave.
+    Se pide después de `obtener()`, que ya conectó el gasto del modelo al repositorio."""
+    return crear_interprete(cargar_recursos().config.modelo)
+
+
 def uso_llm() -> dict[str, int | None]:
     """Llamadas al modelo de hoy y tope diario, para `/api/salud`."""
     repositorio_por_defecto()
@@ -107,10 +119,13 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
                  redactor: Callable[[], RedactorLLM | None] = redactor_por_defecto,
                  limite: LimitePorIP | None = None,
                  fabrica_motor: FabricaMotor = crear_motor,
-                 limite_agente: LimitePorIP | None = None) -> APIRouter:
+                 limite_agente: LimitePorIP | None = None,
+                 interprete: Callable[[], Interprete | None] = interprete_por_defecto,
+                 limite_subidas: LimitePorIP | None = None) -> APIRouter:
     router = APIRouter(tags=["estudio"])
     limite_consultas = limite or LimitePorIP()
     limite_corridas = limite_agente or LimitePorIP(maximo=MAX_CORRIDAS_POR_MINUTO)
+    limite_cotizaciones = limite_subidas or LimitePorIP(maximo=MAX_CORRIDAS_POR_MINUTO)
 
     @router.get("/licitaciones/{licitacion_id}")
     def get_licitacion(licitacion_id: str) -> dict[str, Any]:
@@ -170,6 +185,47 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
             return obtener().reiniciar(licitacion_id)
         except NoEncontrado as e:
             raise _no_encontrado(e) from e
+
+    @router.post("/licitaciones/{licitacion_id}/cotizaciones")
+    def post_cotizacion(licitacion_id: str, request: Request,
+                        archivo: UploadFile | None = File(None),
+                        oferente: str | None = Form(None)) -> dict[str, Any]:
+        servicio = obtener()
+        try:
+            base = servicio.resultado(licitacion_id)
+        except NoEncontrado as e:
+            raise _no_encontrado(e) from e
+        try:
+            nombre_oferente = subida.validar_oferente(oferente)
+            if archivo is None:
+                raise SubidaInvalida("Falta el archivo de la cotización (campo «archivo»).")
+            nombre = subida.nombre_seguro(archivo.filename)
+            contenido = subida.validar_tamano(archivo.file.read(subida.MAX_BYTES + 1))
+        except ArchivoMuyGrande as e:
+            raise HTTPException(status_code=413, detail=str(e)) from e
+        except SubidaInvalida as e:
+            raise HTTPException(status_code=400, detail=str(e)) from e
+        if not limite_cotizaciones.permitir(ip_de(request)):
+            raise HTTPException(status_code=429, headers={"Retry-After": "60"}, detail=(
+                f"Demasiadas cotizaciones subidas desde tu conexión (máximo "
+                f"{limite_cotizaciones.maximo} por minuto). Espera un minuto."))
+        try:
+            cot = subida.leer(base, nombre_oferente, nombre, contenido, servicio.recursos,
+                              interprete())
+        except ArchivoIlegible as e:
+            raise HTTPException(status_code=422, detail=str(e)) from e
+        try:
+            reemplazada = servicio.subir(licitacion_id, cot)
+        except Exception as e:
+            logger.error("No se pudo guardar la cotización subida", exc_info=True)
+            raise HTTPException(status_code=503, detail=(
+                "No se pudo guardar la cotización. Intenta de nuevo en un momento.")) from e
+        hallazgos = [h for h in servicio.hallazgos(licitacion_id)
+                     if h["oferente"] == cot.oferente]
+        corrida = agente.correr_o_cache(servicio, licitacion_id, True, redactor, fabrica_motor)
+        return {"oferente": cot.oferente, "partidas_leidas": subida.partidas_leidas(cot),
+                "reemplazada": reemplazada, "avisos_lectura": list(cot.avisos_lectura),
+                "hallazgos_nuevos": hallazgos, "corrida_agente": corrida}
 
     @router.post("/licitaciones/{licitacion_id}/agente")
     def post_agente(licitacion_id: str, request: Request, nueva: bool = False) -> dict[str, Any]:

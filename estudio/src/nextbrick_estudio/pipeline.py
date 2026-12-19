@@ -29,7 +29,7 @@ from nextbrick_estudio.modelos import (
 from nextbrick_estudio.normaliza import (
     Catalogo, PartidaCatalogo, PreciosReferencia, cargar_catalogo, cargar_diccionario, normalizar,
 )
-from nextbrick_estudio.numeros import delta_pct, sin_tildes
+from nextbrick_estudio.numeros import delta_pct, normalizar_texto, sin_tildes
 from nextbrick_estudio.proveedores import cargar_proveedores, ficha
 
 ORDEN_TIPOS = (TipoAlerta.CODIGO_DUDOSO, TipoAlerta.CANTIDAD_BAJA, TipoAlerta.CANTIDAD_ALTA,
@@ -181,6 +181,12 @@ def procesar(carpeta: Path, recursos: Recursos, uf: ValorUF,
     itemizado = tuple(l for l in normalizar(leer_itemizado(carpeta / datos["itemizado"]),
                                             recursos.diccionario, recursos.catalogo)
                       if l.comparable)
+    return armar(lic, cots, itemizado, recursos, uf, comparador)
+
+
+def armar(lic: Licitacion, cots: tuple[Cotizacion, ...], itemizado: tuple[Linea, ...],
+          recursos: Recursos, uf: ValorUF, comparador: Comparador | None = None) -> Resultado:
+    """Pasos 03–05 sobre cotizaciones ya leídas (las alertas dependen de todas juntas)."""
     comparar = comparador or comparador_por_region(lic.region, _pilares(recursos.catalogo))
     alertas = (*alertas_dudosas(cots),
                *comparar(cots, itemizado, recursos.historicos, uf, recursos.config))
@@ -196,3 +202,19 @@ def procesar(carpeta: Path, recursos: Recursos, uf: ValorUF,
                               recursos.historicos, recursos.config.min_registros_historia),
         uf=uf, nombres_partidas={c: p.nombre for c, p in recursos.catalogo.items()},
     )
+
+
+def clave_oferente(oferente: str) -> str:
+    """Dos nombres que solo difieren en mayúsculas, tildes o espacios son el mismo oferente."""
+    return normalizar_texto(oferente)
+
+
+def con_subidas(base: Resultado, subidas: Sequence[Cotizacion], recursos: Recursos) -> Resultado:
+    """La licitación con las cotizaciones subidas desde la web: una subida reemplaza a la
+    cotización del mismo oferente (de la demo o de otra subida) y las alertas se recalculan."""
+    if not subidas:
+        return base
+    nuevas = {clave_oferente(c.oferente): c for c in subidas}
+    previas = tuple(c for c in base.cotizaciones if clave_oferente(c.oferente) not in nuevas)
+    return armar(base.licitacion, (*previas, *nuevas.values()), base.itemizado, recursos,
+                 base.uf)
