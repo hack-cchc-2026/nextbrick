@@ -7,6 +7,7 @@ import { esc, clp, ordinal, frasesDe, PRESETS, presetTxt, pesosTxt, recomendacio
 import { evidencia, referenciaPublica, deDonde, aprendido } from './evidencia.js';
 import * as cad from './cad.js';
 import * as sub from './subir.js';
+import * as resp from './respuesta.js';
 import * as hi from './historico.js';
 import * as cre from './crear.js';
 import * as reg from './registro.js';
@@ -34,7 +35,10 @@ const S = {
   lic: null, hallazgos: [], listo: false, vista: 'carga',
   preset: 'equilibrado', adj: null,
   estados: {},       // integrante → espera | trabaja | listo
-  consulta: null,    // {hid, estado: cargando | listo | error, datos, error}
+  consulta: null,    // {hid, estado: cargando | listo | marcando | error, datos, error, aviso}: el borrador abierto;
+                     //   o {hid, estado: responde | registrando, texto, cantidad, precio, error}: «Llegó la respuesta»;
+                     //   o {hid, estado: respondida, r, antes, sigue}: lo que cambió (antes: el hallazgo como estaba)
+  consultas: {},     // GET …/consultas por hallazgo: en qué va la consulta (borrador | enviada | respondida)
   cady: cady0(),     // lote y régimen elegidos, vista del plano, y r: el /verificar del lote a la vista
   corrida: null,     // última corrida del agente (GET /agente); null si no hay: todo queda con lo fijo
   subir: null,       // la cotización que se está sumando: {volver, oferente, archivo, estado: elige | enviando | listo,
@@ -177,7 +181,7 @@ function actual() {
   if (S.vista === 'historico') return hi.QUIEN[S.historico?.tipo] || null;
   if (S.vista === 'dell' || S.vista === 'cady') return S.vista;
   if (typeof S.vista === 'string' && S.vista.startsWith('vacio:')) return S.vista.slice(6);
-  const h = porId(S.vista);
+  const h = porId(S.vista) || (S.consulta?.hid === S.vista ? S.consulta.antes : null);   // o el que se cerró con la respuesta
   return h ? integranteDe(h)?.id : null;
 }
 
@@ -227,7 +231,9 @@ function ir(v) {
 /* Borrador de consulta al oferente: vive dentro de la escena del hallazgo. NextBrick no envía nada. */
 function consultaHTML(h) {
   const c = S.consulta;
-  if (!c || c.hid !== h.id) return '';
+  if (!c || c.hid !== h.id) return resp.estado(S.consultas[h.id], h, api.MOCK);
+  if (c.estado === 'responde' || c.estado === 'registrando') return resp.formulario(c, h);
+  if (c.estado === 'respondida') return resp.resultado(c, !porId(h.id));
   if (c.estado === 'cargando') return `<div class="consulta" aria-busy="true"><p>Redactando el borrador…</p></div>`;
   if (c.estado === 'error') return `<div class="consulta" role="alert"><p>No pude redactar la consulta. ${esc(c.error?.message || '')}</p>
     <div class="acc"><button data-accion="cerrar-consulta">Cerrar</button></div></div>`;
@@ -237,7 +243,9 @@ function consultaHTML(h) {
     <dl><dt>Para</dt><dd>${esc(d.oferente)}</dd><dt>Asunto</dt><dd>${esc(d.asunto)}</dd></dl>
     <div class="consulta-c">${esc(d.cuerpo)}</div>
     <div class="consulta-n">${d.generado_por === 'modelo' ? 'Lo redactó el modelo; cada cifra se verificó contra el hallazgo.' : 'Plantilla con las cifras del hallazgo.'}</div>
-    <div class="acc"><button class="si" data-accion="copiar-consulta">Copiar</button><button data-accion="cerrar-consulta">Cerrar</button><span class="copiado" id="copiado" role="status"></span></div>
+    <div class="consulta-n">La cuadrilla no le escribe a ningún oferente: la mandas tú desde tu correo. Cuando la mandes, avísame y quedo esperando su respuesta.</div>
+    ${c.aviso ? `<p class="aviso" role="alert">${esc(c.aviso)}</p>` : ''}
+    <div class="acc"><button class="si" data-accion="copiar-consulta">Copiar</button><button data-accion="consulta-enviada"${c.estado === 'marcando' ? ' disabled' : ''}>Ya la envié</button><button data-accion="cerrar-consulta"${c.estado === 'marcando' ? ' disabled' : ''}>Cerrar</button><span class="copiado" id="copiado" role="status"></span></div>
   </section>`;
 }
 
@@ -246,26 +254,33 @@ function pintarConsulta(h) {
   if (!slot || S.vista !== h.id) return;
   slot.innerHTML = consultaHTML(h);
   const b = E.querySelector('[data-accion=consulta]');
-  if (b) {
+  if (b && enCurso(h)) b.remove();   // enviada o respondida: no se vuelve a pedir el borrador
+  else if (b) {
     b.disabled = S.consulta?.hid === h.id && S.consulta.estado === 'cargando';
     b.setAttribute('aria-expanded', String(S.consulta?.hid === h.id));
   }
 }
 
+/* La consulta ya salió (enviada o respondida): su estado reemplaza a «Preguntarle al oferente». */
+const enCurso = h => ['enviada', 'respondida'].includes(S.consultas[h.id]?.estado);
+
+/* cerrado: la respuesta del oferente hizo desaparecer el hallazgo; se muestra como estaba, sin botones de decisión,
+   y lo que cambió (con «Seguir →») queda al final. */
 function escenaHallazgo(h, nueva) {
   const c = integranteDe(h) || integrante('dell');
   const f = frasesDe(h, S.hallazgos);
   fondo(c);
+  const cerrado = !porId(h.id);
   const hecho = h.estado !== 'pendiente';
   const aprendio = h.tipo === 'codigo_dudoso' && h.estado === 'confirmada' && h.sinonimo_aprendido;
-  const q = hecho ? null : preguntaDe(S.corrida, h.id);   // la pregunta del agente; contesta la persona con sus botones
-  const preguntar = f.consulta
+  const q = hecho || cerrado ? null : preguntaDe(S.corrida, h.id);   // la pregunta del agente; contesta la persona con sus botones
+  const preguntar = f.consulta && !enCurso(h)
     ? `<button data-accion="consulta" aria-controls="consultaP" aria-expanded="${S.consulta?.hid === h.id}">Preguntarle al oferente</button>` : '';
   E.innerHTML = ladoHTML(c) + `<div class="dice">
     <div class="cod">${esc([f.codigo, f.oferente].filter(Boolean).join(' · '))}</div>
     <h1>${esc(f.titular)}</h1><p>${esc(f.detalle)}</p>${evidencia(h)}
     <div class="fu">${deDonde(h)}</div>${origenHTML(h)}${q ? `<p class="te-pregunto">${esc(q.pregunta)}</p>` : ''}
-    ${hecho
+    ${cerrado ? '' : hecho
       ? `<div class="resp${aprendio ? ' aprendi' : ''}">${esc(h.estado === 'confirmada' ? f.rok : f.rno)}</div>${aprendio ? aprendido(h.sinonimo_aprendido) : ''}
          <div class="acc" id="acciones">${preguntar}<button class="saltar" data-accion="despues">Seguir →</button></div>`
       : `<div class="acc" id="acciones"><button class="si" data-accion="decidir" data-d="confirmar">${esc(f.ok)}</button><button data-accion="decidir" data-d="descartar">${esc(f.no)}</button>${preguntar}<button class="saltar" data-accion="despues">Verlo después →</button></div>`}
@@ -1002,6 +1017,7 @@ async function cargar(ronda) {
   }
 
   const hallazgos = api.getHallazgos(ID).then(hs => ({ hs }), e => ({ e }));
+  const consultas = api.consultas(ID).catch(e => { console.warn('Sin el estado de las consultas al oferente:', e); return []; });
   await llegan(lic);
   if (ronda !== S.ronda) return;
 
@@ -1015,9 +1031,11 @@ async function cargar(ronda) {
   }
 
   const { hs, e } = await hallazgos;
+  const cs = await consultas;
   if (ronda !== S.ronda) return;
   if (e) { error('No pude traer lo que encontró la cuadrilla.', e, () => { escenaCarga(); cargar(ronda); }, true); return; }
   S.hallazgos = hs;
+  S.consultas = porHallazgo(cs);
   S.listo = true;
   const p = pendientes();
   ir(p.length ? p[0].id : 'dell');
@@ -1029,7 +1047,7 @@ async function llegada({ reiniciar = false } = {}) {
   S.pantalla++;
   clearTimeout(S.temp); limpiarTimers(); soltarSubida(); soltarCreacion(); S.historico = null;
   soltarAcad();
-  Object.assign(S, { lic: null, hallazgos: [], listo: false, vista: 'carga', preset: 'equilibrado', adj: null, estados: {}, consulta: null, nuevos: null, cady: cady0(), registro: null, sinonimos: null, borrar: null });
+  Object.assign(S, { lic: null, hallazgos: [], listo: false, vista: 'carga', preset: 'equilibrado', adj: null, estados: {}, consulta: null, consultas: {}, nuevos: null, cady: cady0(), registro: null, sinonimos: null, borrar: null });
   escenaCarga();
   muelle();
   if (reiniciar) {
@@ -1091,6 +1109,90 @@ async function copiarConsulta() {
   if (s) s.textContent = ok ? 'Copiado.' : 'No pude copiar: selecciona el texto y cópialo a mano.';
 }
 
+/* ---------- la consulta después del borrador: enviada, la respuesta y lo que cambió ---------- */
+
+const porHallazgo = cs => Object.fromEntries((cs || []).map(k => [k.hallazgo_id, k]));
+
+async function releerConsultas() {
+  const ronda = S.ronda;
+  try {
+    const cs = await api.consultas(ID);
+    if (ronda === S.ronda) S.consultas = porHallazgo(cs);
+  } catch (e) { console.warn('Sin el estado de las consultas al oferente:', e); }
+}
+
+/* «Ya la envié»: la persona la mandó desde su correo; se registra con el asunto y el cuerpo del borrador. */
+async function marcarEnviada(h) {
+  const c = S.consulta, ronda = S.ronda;
+  if (c?.hid !== h.id || c.estado !== 'listo') return;
+  Object.assign(c, { estado: 'marcando', aviso: null });
+  pintarConsulta(h);
+  try {
+    const k = await api.marcarConsultaEnviada(ID, h.id, c.datos.asunto, c.datos.cuerpo);
+    if (ronda !== S.ronda) return;
+    S.consultas[h.id] = k;
+    if (S.consulta === c) S.consulta = null;
+  } catch (e) {
+    console.error(e);
+    if (e?.status === 409) await releerConsultas();   // ya respondida en otra parte: al cerrar se ve como quedó
+    if (S.consulta !== c) return;
+    Object.assign(c, { estado: 'listo', aviso: textoError(e) });
+    if (S.vista === h.id) { pintarConsulta(h); E.querySelector('[data-accion=consulta-enviada]')?.focus(); }
+    return;
+  }
+  if (S.vista !== h.id) return;
+  pintarConsulta(h);
+  E.querySelector('#consultaP .consulta')?.focus({ preventScroll: true });
+}
+
+function abrirRespuesta(h) {
+  clearTimeout(S.temp);
+  S.consulta = { hid: h.id, estado: 'responde', texto: '', cantidad: '', precio: '', error: null };
+  pintarConsulta(h);
+  $('rTexto')?.focus();
+  E.querySelector('.consulta')?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+}
+
+/* Registra lo que respondió el oferente y vuelve a leer hallazgos y consultas (la corrección los recalcula).
+   Si el hallazgo sigue, la escena se vuelve a pintar con sus cifras nuevas; si desapareció, queda como estaba,
+   sin botones de decisión, con lo que cambió y «Seguir →» al siguiente. */
+async function registrarRespuesta(h) {
+  const c = S.consulta, ronda = S.ronda;
+  if (c?.hid !== h.id || c.estado !== 'responde') return;   // sin doble envío
+  c.error = resp.validar(c, h);
+  if (c.error) { pintarConsulta(h); $(resp.campoId(c.error.campo))?.focus(); return; }
+  const sigue = siguiente(h.id);
+  c.estado = 'registrando';
+  pintarConsulta(h);
+  let r, hs = null, cs = null;
+  try {
+    r = await api.responderConsulta(ID, h.id, resp.cuerpo(c, h));
+    [hs, cs] = await Promise.all([api.getHallazgos(ID), api.consultas(ID)])
+      .catch(e => { console.warn('Registré la respuesta, pero no pude releer los hallazgos:', e); return [null, null]; });
+  } catch (e) {
+    console.error(e);
+    if (S.consulta !== c) return;
+    Object.assign(c, { estado: 'responde', error: { campo: null, texto: textoError(e) } });
+    if (S.vista === h.id) { pintarConsulta(h); E.querySelector('#rForm [type=submit]')?.focus(); }
+    return;
+  }
+  if (ronda !== S.ronda) return;
+  const d = r.hallazgo_despues;
+  S.hallazgos = hs || (d ? S.hallazgos.map(x => (x.id === h.id ? { ...x, ...d } : x)) : S.hallazgos.filter(x => x.id !== h.id));
+  if (cs) S.consultas = porHallazgo(cs); else S.consultas[h.id] = r.consulta;
+  if (S.consulta !== c) return muelle();
+  Object.assign(c, { estado: 'respondida', r, antes: { ...h, ...(r.hallazgo_antes || {}) }, sigue });
+  if (S.vista !== h.id) return muelle();
+  const ahora = porId(h.id);
+  if (ahora) ir(h.id);
+  else {
+    escenaHallazgo(c.antes, false);
+    vivos.get('lado:' + integranteDe(c.antes)?.id)?.reaccionar('si');
+  }
+  $('rResultado')?.focus({ preventScroll: true });
+  E.querySelector('#consultaP .consulta')?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+}
+
 async function adjudicar(oferente) {
   E.querySelectorAll('.acc button').forEach(b => { b.disabled = true; });
   let r;
@@ -1129,7 +1231,10 @@ E.addEventListener('click', e => {
     case 'despues': ir(siguiente(h ? h.id : null)); break;
     case 'consulta': if (h) pedirConsulta(h); break;
     case 'copiar-consulta': copiarConsulta(); break;
-    case 'cerrar-consulta': S.consulta = null; if (h) { pintarConsulta(h); E.querySelector('[data-accion=consulta]')?.focus(); } break;
+    case 'cerrar-consulta': S.consulta = null; if (h) { pintarConsulta(h); E.querySelector('[data-accion=consulta], [data-accion=llego-respuesta]')?.focus(); } break;
+    case 'consulta-enviada': if (h) marcarEnviada(h); break;
+    case 'llego-respuesta': if (h) abrirRespuesta(h); break;
+    case 'seguir-consulta': ir(S.consulta?.sigue ?? siguiente(null)); enfocarTitulo(); break;
     case 'preset': S.preset = b.dataset.p; ir('dell'); break;
     case 'adjudicar': adjudicar($('aQuien').dataset.valor); break;
     case 'cady': ir('cady'); break;
@@ -1175,6 +1280,19 @@ E.addEventListener('submit', e => {
   e.preventDefault();
   enviarCotizacion();
 });
+/* La respuesta del oferente: lo escrito se guarda al escribir (y se le quita el aviso de ese campo); se registra con
+   Enter en una cifra o con el botón. */
+E.addEventListener('input', e => {
+  const campo = e.target.dataset.campo, c = S.consulta;
+  if (e.target.dataset.accion !== 'respuesta' || c?.estado !== 'responde') return;
+  c[campo] = e.target.value;
+  if (c.error?.campo === campo) {
+    c.error = null;
+    $(`r-${campo}-aviso`)?.remove();
+    e.target.removeAttribute('aria-invalid');
+    e.target.removeAttribute('aria-describedby');
+  }
+});
 /* Crear una licitación: lo escrito se guarda al escribir (y se le quita el aviso); la región y el itemizado, al elegirlos. */
 E.addEventListener('input', e => {
   const campo = { 'nombre-licitacion': 'nombre', 'obra-licitacion': 'obra' }[e.target.dataset.accion];
@@ -1186,6 +1304,12 @@ E.addEventListener('input', e => {
     e.target.removeAttribute('aria-invalid');
     e.target.removeAttribute('aria-describedby');
   }
+});
+E.addEventListener('submit', e => {
+  if (e.target.dataset.accion !== 'responder') return;
+  e.preventDefault();
+  const h = porId(S.vista);
+  if (h) registrarRespuesta(h);
 });
 E.addEventListener('change', e => {
   if (!S.crear) return;
