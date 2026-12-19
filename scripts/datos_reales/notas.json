@@ -1,0 +1,207 @@
+{
+  "3740-6-LE25": {
+    "corto": "Edificación menor (posta rural), 3 ofertas completas y parejas",
+    "resumen": "Mejoramiento de una posta rural en Carrizal Bajo (Huasco): ventanas y mamparas de aluminio, puertas, luces de emergencia, sensores. Tres ofertas completas que difieren menos de 7 % en total: buen caso «limpio» con datos reales.",
+    "ofertas": {
+      "cot-1-cam-obras-de-ingenieria-y-tr.xlsx": "La más barata en total, pero no fue la adjudicada (el portal no dice por qué: hay otros criterios). Describe cada línea con sus palabras.",
+      "cot-2-construccion-y-disenos-maeil.csv": "Adjudicada en las 19 líneas. Copió la descripción del mandante.",
+      "cot-3-oferente-persona-natural-1.xlsx": "En la línea 7 cobra ~4 veces la mediana de los otros dos."
+    }
+  },
+  "1409-12-LE25": {
+    "corto": "Caso extremo: una oferta 10 veces más cara (línea 21 a 186x)",
+    "resumen": "Mejoramientos varios en el Aeropuerto El Tepual (DGAC): instalación de faenas, ventanas termopanel, puertas, bombas de condensado, impulsión de agua. 30 partidas, la mayoría globales, y 5 constructoras que ofertan todas las líneas.",
+    "ofertas": {
+      "cot-1-construcciones-benmarti-spa.xlsx": "**Error grueso:** total $416 millones contra ~$40 millones de los demás (10,2x). La línea 21 está 186 veces sobre la mediana y la 23, 25 veces: parece un error de digitación (ceros de más). Caso ideal para «precio fuera de rango» entre oferentes.",
+      "cot-4-empresa-individual-1.csv": "Adjudicada en las 30 líneas. Varias líneas a 0,2x la mediana y la 6 a 3x: reparte distinto los costos.",
+      "cot-2-constructora-c-vigal-spa.csv": "Total parejo con el resto, pero línea 13 a 0,1x y líneas 1, 5 y 22 a ~4x: compensa entre partidas.",
+      "cot-3-constructora-e-inmobiliaria-.xlsx": "Total en la mediana; líneas 22 y 24 muy bajas (0,1-0,2x).",
+      "cot-5-soluciones-origen-austral-sp.xlsx": "Total parejo; línea 13 a 4x, líneas 22 y 24 a 0,1x."
+    }
+  },
+  "1696-19-LE25": {
+    "corto": "Obras menores con una oferta que omite 2 partidas",
+    "resumen": "Mejoramientos y reparaciones menores en unidades judiciales de Arica (Corporación Administrativa del Poder Judicial): rejillas de acero, rejas de calabozos, cierre perimetral, cubierta de techo, cielo falso e iluminación. 12 partidas globales.",
+    "ofertas": {
+      "cot-1-constructora-braca-spa.xlsx": "Oferta solo 10 de 12 partidas (omite 2) y aun así le adjudicaron 2 líneas. Caso real de omisión.",
+      "cot-2-empresa-individual-1.csv": "Adjudicada en 10 líneas. Completa.",
+      "cot-3-ingenieria-y-construccion-co.xlsx": "Completa, la más cara (5 % sobre la mediana)."
+    }
+  },
+  "892-2-LE25": {
+    "corto": "MOP (DGA): obras civiles chicas, 2 ofertas incompletas y P.U. de $1",
+    "resumen": "Conservación de estaciones hidrométricas de la Dirección General de Aguas en el Maule: reparar puertas, tuberías, escaleras, reglas limnimétricas, letreros, roce y pintura. 21 partidas globales; dos aparecen duplicadas con la misma descripción («1.6 Roce y despeje…»).",
+    "ofertas": {
+      "cot-1-empresa-individual-1.xlsx": "Completa. Tiene una línea con P.U. de $1 o menos (marcador en vez de precio). Línea 8 a 3,5x la mediana.",
+      "cot-2-oferente-persona-natural-1.csv": "Oferta 20 de 21 líneas.",
+      "cot-3-oferente-persona-natural-2.xlsx": "20 de 21 líneas; líneas 6 y 14 a más de 3x la mediana. La más cara.",
+      "cot-4-servimant-cya-spa.csv": "Adjudicada en todo; 20 % bajo la mediana, con la línea 1 a 0,1x.",
+      "cot-5-simetria-construccion-y-dise.xlsx": "Completa. Una línea con P.U. de $1 o menos."
+    }
+  },
+  "4013-7-LE25": {
+    "corto": "Eléctricas: precios unitarios con dispersión enorme (0,1x a 10x)",
+    "resumen": "Servicio de mantención y reparaciones eléctricas para la Municipalidad de Puchuncaví: luminarias, tubos LED, protecciones termomagnéticas y diferenciales, mantención de tableros, atenciones de emergencia. 24 precios unitarios (cantidad 1 cada uno): contrato de suministro.",
+    "ofertas": {
+      "cot-1-a-d-electricidad-spa.xlsx": "27 % sobre la mediana; líneas 23 y 24 a 5x.",
+      "cot-2-accion-electrica-spa.csv": "Adjudicada: menos de la mitad de la mediana (0,46x). Varias líneas a 0,1-0,2x: ¿precio temerario o error?",
+      "cot-3-c-m-ingenieria-electrica-spa.xlsx": "Seis o más líneas entre 3x y 5,4x la mediana.",
+      "cot-4-empresa-individual-1.csv": "Líneas 7 y 8 a 7x la mediana.",
+      "cot-5-empresa-individual-2.xlsx": "Sin extremos claros; 25 % bajo la mediana.",
+      "cot-6-ingenieria-electrica-y-redes.csv": "La línea 13 está a 10,8x la mediana y otras a 0,1-0,2x. Copió la descripción del mandante."
+    }
+  },
+  "552975-35-LE25": {
+    "corto": "17 ofertas, adjudicación por línea a 4 empresas, ofertas parciales",
+    "resumen": "Obras de invierno 2025 de la Corporación de Desarrollo Social de Providencia: reparación y pintura de cielos de salas, instalación eléctrica de aires acondicionados, habilitación de oficinas y división de una sala. 5 líneas globales y 17 oferentes: el caso con más ofertas por partida.",
+    "ofertas": {
+      "cot-3-constructora-san-alfonso-spa.xlsx": "Casi el doble de la mediana (1,88x) con las 5 líneas.",
+      "cot-4-ecuaclima-climatizaciones-sp.csv": "Especialista: oferta solo la línea de climatización y se la adjudican.",
+      "cot-10-ingenieria-nfl-spa.csv": "Oferta una sola línea.",
+      "cot-5-empresa-individual-1.xlsx": "La más barata con las 5 líneas; adjudicada en 2."
+    }
+  },
+  "2413-30-LP25": {
+    "corto": "Pavimentos a precio unitario; la adjudicada cobra el doble de la mediana",
+    "resumen": "Reposición y reparación de veredas en Lo Prado: precio por m2 de vereda según espesor, cámaras, soleras por metro lineal. 12 precios unitarios con cantidad 1: el total no es el valor del contrato. Readjudicada después en 2413-30-R125.",
+    "ofertas": {
+      "cot-1-afaco-spa.xlsx": "Adjudicada pese a ser la más cara (1,99x la mediana); líneas 11 y 12 a 7x y 12x. El portal no dice el motivo (otros criterios de evaluación).",
+      "cot-2-constructora-hergonor-spa.csv": "Línea 5 casi en cero respecto de los demás.",
+      "cot-3-empresa-constructora-maturan.xlsx": "La más barata (0,54x)."
+    }
+  },
+  "1398-168-LE24": {
+    "corto": "Materiales de terminaciones (38 líneas), adjudicación repartida",
+    "resumen": "Materiales para el mejoramiento de la base SAMU de O'Higgins: cerraduras, piso flotante, pintura, yeso, rodillos. 38 líneas con unidades variadas (caja, tineta, unidad). Se parece a una cotización de proveedor de materiales a constructora.",
+    "ofertas": {
+      "cot-2-consultora-servicios-e-inver.csv": "Oferta una sola línea de 38.",
+      "cot-3-dipromerc-spa.xlsx": "Línea 9 a 0,2x la mediana."
+    }
+  },
+  "4451-10-LE25": {
+    "corto": "Gasfitería y eléctricos: 42 líneas y 17 oferentes",
+    "resumen": "Materiales de construcción, gasfitería y eléctricos para la Municipalidad de San Clemente: llaves de paso, codos, tees, alambre, cinta. 42 líneas y 17 oferentes: el caso más grande en ofertas.",
+    "ofertas": {
+      "cot-1-comercial-acoplas-limitada.xlsx": "Oferta solo 10 de 42 líneas.",
+      "cot-3-constructora-construmad-limi.xlsx": "Línea 8 a 23x la mediana y varias entre 3x y 10x.",
+      "cot-14-oferente-persona-natural-2.csv": "Adjudicada en las 42 líneas.",
+      "cot-16-oferente-persona-natural-4.csv": "Oferta la mitad de las líneas.",
+      "cot-4-delmar-chile-spa.csv": "40 de 42 líneas.",
+      "cot-6-empresa-individual-1.csv": "49 % sobre la mediana; cinco líneas entre 3x y 5x."
+    }
+  },
+  "3385-14-L125": {
+    "corto": "Sanitarias (baños y gas), 5 ofertas completas",
+    "resumen": "Materiales para mantención del sistema de gas y baños de un casino del Ejército en el Maule: cerámica, adhesivo, fragüe, set de ducha, mampara, monomandos. 31 líneas, cinco ofertas completas.",
+    "ofertas": {
+      "cot-2-empresa-individual-1.csv": "Adjudicada en todo, 14 % bajo la mediana.",
+      "cot-3-empresa-individual-2.xlsx": "43 % sobre la mediana.",
+      "cot-1-comercial-musan-spa.xlsx": "Líneas 9 y 17 a 0,2x y la 28 a 3,7x."
+    }
+  },
+  "2355-1-LP25": {
+    "corto": "47 líneas y ninguna oferta completa (todas omiten partidas)",
+    "resumen": "Conservación de pintura de muros del Cementerio Municipal de Punta Arenas: pinturas, membrana, diluyente, herramientas y letrero de obra. 47 líneas; ningún oferente las cotiza todas (de 11 a 40), así que todas tienen omisiones. Adjudicación repartida entre 4 empresas.",
+    "ofertas": {
+      "cot-6-rakahue-construcciones-spa.csv": "La más completa (40 de 47), con una línea a $1 o menos.",
+      "cot-3-consultora-servicios-e-inver.xlsx": "14 líneas; la 33 a 13,5x la mediana.",
+      "cot-2-comercializadora-de-art-de-p.csv": "Solo 11 líneas (elementos de protección)."
+    }
+  },
+  "2766-201-L124": {
+    "corto": "Trabajos varios en dos CESFAM (La Cisterna)"
+  },
+  "2287-26-LR25": {
+    "corto": "Obras FRIL-GORE (Macul), 6 oferentes"
+  },
+  "2275-45-LR25": {
+    "corto": "Repavimentación ~$1.400 millones (La Pintana), 6 oferentes"
+  },
+  "2490-109-LR24": {
+    "corto": "Reparación de veredas (Providencia), 8 oferentes"
+  },
+  "2413-6-LP25": {
+    "corto": "Resaltos reductores de velocidad (Lo Prado)"
+  },
+  "2413-29-LP25": {
+    "corto": "Bacheo y sumideros a precio unitario (Lo Prado), 7 oferentes"
+  },
+  "552975-83-LP25": {
+    "corto": "Obras de verano 2026 en colegios (Providencia), 10 líneas"
+  },
+  "2582-115-LR24": {
+    "corto": "Zonas de juegos infantiles (Santiago)"
+  },
+  "2452-168-L124": {
+    "corto": "Red húmeda: gabinetes contra incendio (Santiago)"
+  },
+  "2413-7-LR25": {
+    "corto": "Señalización vial y demarcación, 23 líneas y 10 oferentes"
+  },
+  "2920-32-LE25": {
+    "corto": "Estación médica rural insular (Juan Fernández): 47 líneas y 24 oferentes"
+  },
+  "4282-1-LE25": {
+    "corto": "Mejoramiento de escuelas (Catemu), 10 oferentes"
+  },
+  "48-50-LE25": {
+    "corto": "SERVIU Metropolitano: materiales de mantención"
+  },
+  "48-91-LE24": {
+    "corto": "SERVIU Metropolitano: materiales de mantención, 18 oferentes"
+  },
+  "2427-49-LE25": {
+    "corto": "Materiales de construcción, 48 líneas (Valparaíso)"
+  },
+  "2793-262-LE24": {
+    "corto": "Materiales para OMIL y planetario (Huechuraba), 11 oferentes"
+  },
+  "3827-77-L124": {
+    "corto": "Artículos eléctricos, 42 líneas (Padre Hurtado)"
+  },
+  "2428-51-LQ25": {
+    "corto": "Kit de reparación de viviendas de emergencia (Quilpué)"
+  },
+  "2721-64-L124": {
+    "corto": "Cierre perimetral de sede social (Buin), 9 oferentes"
+  },
+  "2483-64-LR25": {
+    "corto": "Equipamiento urbano (Quilicura), 14 oferentes"
+  },
+  "2423-13-LQ25": {
+    "corto": "Juegos infantiles y mobiliario (Puente Alto)"
+  },
+  "4412-16-LR25": {
+    "corto": "Demarcación vial (Quilpué), 10 oferentes"
+  },
+  "2684-1-LQ25": {
+    "corto": "Demarcación vial 2025 (Villa Alemana)"
+  },
+  "2684-64-LP24": {
+    "corto": "Demarcación vial (Villa Alemana)"
+  },
+  "218-26-LE25": {
+    "corto": "Materiales de construcción (San Joaquín), 12 oferentes"
+  },
+  "324-248-LE24": {
+    "corto": "Materiales de mantención, 20 líneas (Cerrillos)"
+  },
+  "2674-87-LE25": {
+    "corto": "Materiales de construcción y reparación (Melipilla)"
+  },
+  "2803-2-LE25": {
+    "corto": "Mantención de aires acondicionados y refrigeración clínica (Los Andes)"
+  },
+  "619568-6-LE25": {
+    "corto": "Mantención de aires acondicionados (San Felipe)"
+  },
+  "3776-17-L124": {
+    "corto": "Materiales para juegos infantiles de madera (Hijuelas)"
+  },
+  "1237849-9-LR25": {
+    "corto": "Construcción y habilitación de centros comunitarios (La Florida)"
+  },
+  "1237849-43-LE24": {
+    "corto": "Ventanas termopanel (La Florida), 8 oferentes"
+  }
+}

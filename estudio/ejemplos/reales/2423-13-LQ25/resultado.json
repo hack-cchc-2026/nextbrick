@@ -1,0 +1,395 @@
+{
+  "id_licitacion": "2423-13-LQ25",
+  "fecha_prueba": "2026-12-19T12:41:36",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.02,
+    "agregadas": 4,
+    "actualizadas": 0,
+    "dudosas": 0
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.01,
+    "id_local": "suministro-prov-e-inst-de-juegos-infantiles-mob-ee8464",
+    "partidas": 4,
+    "partidas_dudosas": 0,
+    "lineas_itemizado": 4
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-citta-urbana-spa.xlsx",
+      "oferente": "CITTA URBANA SPA",
+      "http": 200,
+      "segundos": 0.04,
+      "lineas_en_archivo": 4,
+      "total_en_archivo": 65197489.0,
+      "partidas_leidas": 4,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-2-comercial-felp-spa.csv",
+      "oferente": "COMERCIAL FELP SPA",
+      "http": 200,
+      "segundos": 0.03,
+      "lineas_en_archivo": 3,
+      "total_en_archivo": 267368278.0,
+      "partidas_leidas": 3,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 1
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L32-004",
+          "oferente": "COMERCIAL FELP SPA",
+          "referencia": 1,
+          "unidad": "GL",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-3-constructora-sys-ltda.xlsx",
+      "oferente": "CONSTRUCTORA SYS LTDA.",
+      "http": 200,
+      "segundos": 0.09,
+      "lineas_en_archivo": 3,
+      "total_en_archivo": 235030084.0,
+      "partidas_leidas": 3,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 1
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L32-004",
+          "oferente": "CONSTRUCTORA SYS LTDA.",
+          "referencia": 1,
+          "unidad": "GL",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-4-diseno-y-construccion-lugar-.csv",
+      "oferente": "DISENO Y CONSTRUCCION LUGAR COMUN SPA",
+      "http": 200,
+      "segundos": 0.03,
+      "lineas_en_archivo": 1,
+      "total_en_archivo": 83891655.0,
+      "partidas_leidas": 1,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 3
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L32-001",
+          "oferente": "DISENO Y CONSTRUCCION LUGAR COMUN SPA",
+          "referencia": 1,
+          "unidad": "GL",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L32-002",
+          "oferente": "DISENO Y CONSTRUCCION LUGAR COMUN SPA",
+          "referencia": 1,
+          "unidad": "GL",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L32-004",
+          "oferente": "DISENO Y CONSTRUCCION LUGAR COMUN SPA",
+          "referencia": 1,
+          "unidad": "GL",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-5-importadora-y-distribuidora-.xlsx",
+      "oferente": "IMPORTADORA Y DISTRIBUIDORA LOBO SPA",
+      "http": 200,
+      "segundos": 0.04,
+      "lineas_en_archivo": 4,
+      "total_en_archivo": 145562915.0,
+      "partidas_leidas": 4,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    }
+  ],
+  "ofertas_subidas": "5 de 7",
+  "hallazgos": {
+    "total": 5,
+    "por_tipo": {
+      "omision": 5
+    },
+    "por_oferente": {
+      "COMERCIAL FELP SPA": {
+        "omision": 1
+      },
+      "CONSTRUCTORA SYS LTDA.": {
+        "omision": 1
+      },
+      "DISENO Y CONSTRUCCION LUGAR COMUN SPA": {
+        "omision": 3
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L32-004",
+        "oferente": "COMERCIAL FELP SPA",
+        "referencia": 1,
+        "unidad": "GL",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L32-004",
+        "oferente": "CONSTRUCTORA SYS LTDA.",
+        "referencia": 1,
+        "unidad": "GL",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L32-001",
+        "oferente": "DISENO Y CONSTRUCCION LUGAR COMUN SPA",
+        "referencia": 1,
+        "unidad": "GL",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L32-002",
+        "oferente": "DISENO Y CONSTRUCCION LUGAR COMUN SPA",
+        "referencia": 1,
+        "unidad": "GL",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L32-004",
+        "oferente": "DISENO Y CONSTRUCCION LUGAR COMUN SPA",
+        "referencia": 1,
+        "unidad": "GL",
+        "fila": null
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "CITTA URBANA SPA",
+        "oferente_corto": "CITTA URBANA SPA",
+        "ofertado": 65197489,
+        "ajustado": 65197489,
+        "puntaje": 100,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "DISENO Y CONSTRUCCION LUGAR COMUN SPA",
+        "oferente_corto": "DISENO Y CONSTRUCCION LUGAR COMUN SPA",
+        "ofertado": 83891655,
+        "ajustado": 83891655,
+        "puntaje": 14,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 14.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 14.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "IMPORTADORA Y DISTRIBUIDORA LOBO SPA",
+        "oferente_corto": "IMPORTADORA Y DISTRIBUIDORA LOBO SPA",
+        "ofertado": 145562915,
+        "ajustado": 145562915,
+        "puntaje": 0,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "CONSTRUCTORA SYS LTDA.",
+        "oferente_corto": "CONSTRUCTORA SYS LTDA.",
+        "ofertado": 235030084,
+        "ajustado": 235030084,
+        "puntaje": 0,
+        "posicion_por_precio": 4,
+        "posicion_ajustado": 4,
+        "posicion": 4,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "COMERCIAL FELP SPA",
+        "oferente_corto": "COMERCIAL FELP SPA",
+        "ofertado": 267368278,
+        "ajustado": 267368278,
+        "puntaje": 0,
+        "posicion_por_precio": 5,
+        "posicion_ajustado": 5,
+        "posicion": 5,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "CITTA URBANA SPA",
+        "oferente_corto": "CITTA URBANA SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "COMERCIAL FELP SPA",
+        "oferente_corto": "COMERCIAL FELP SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "CONSTRUCTORA SYS LTDA.",
+        "oferente_corto": "CONSTRUCTORA SYS LTDA.",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "DISENO Y CONSTRUCCION LUGAR COMUN SPA",
+        "oferente_corto": "DISENO Y CONSTRUCCION LUGAR COMUN SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "IMPORTADORA Y DISTRIBUIDORA LOBO SPA",
+        "oferente_corto": "IMPORTADORA Y DISTRIBUIDORA LOBO SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "id_licitacion": "2766-201-L124",
+  "nombre": "TRABAJOS VARIOS CESFAM COMUNA DE LA CISTERNA",
+  "organismo": "I MUNICIPALIDAD DE LA CISTERNA",
+  "unidad_compra": "SALUD",
+  "comuna": "La Cisterna",
+  "region": "Región Metropolitana de Santiago",
+  "region_codigo": "13",
+  "tipo": "L1",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2024-12-04",
+  "fecha_cierre": "2024-12-13",
+  "fecha_adjudicacion": "2024-12-19",
+  "monto_estimado_total": 6729400.0,
+  "monto_estimado_visible": true,
+  "numero_oferentes_declarado": "3",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=2766-201-L124",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2024-12.zip",
+  "archivo_mensual": "lic_2024-12.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "obra-civil",
+  "numero_en_kit": 12,
+  "lineas": 4,
+  "ofertas": [
+    {
+      "archivo": "cot-1-cristaltec-spa.xlsx",
+      "oferente": "CRISTALTEC SPA",
+      "rut": "77.013.712-8",
+      "anonimizado": false,
+      "fecha_envio": "2024-12-13",
+      "nombre_oferta": "Trabajos varios CESFAM comuna de La Cisterna",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 4,
+      "lineas_licitacion": 4,
+      "total_ofertado": 5641000.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "archivo": "cot-2-eme-al-cubo-spa.csv",
+      "oferente": "EME AL CUBO SPA",
+      "rut": "77.761.542-4",
+      "anonimizado": false,
+      "fecha_envio": "2024-12-13",
+      "nombre_oferta": "TRABAJOS VARIOS CESFAM COMUNA DE LA CISTERNA",
+      "estado_oferta": "Rechazada",
+      "lineas_ofertadas": 4,
+      "lineas_licitacion": 4,
+      "total_ofertado": 4650000.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-3-oferente-persona-natural-1.xlsx",
+      "oferente": "Oferente persona natural 1",
+      "rut": "XX.XXX.XXX-X",
+      "anonimizado": true,
+      "fecha_envio": "2024-12-12",
+      "nombre_oferta": "[texto del oferente omitido: oferente anonimizado]",
+      "estado_oferta": "Rechazada",
+      "lineas_ofertadas": 4,
+      "lineas_licitacion": 4,
+      "total_ofertado": 6340000.0,
+      "lineas_adjudicadas": []
+    }
+  ],
+  "adjudicados": [
+    "CRISTALTEC SPA"
+  ],
+  "oferentes_anonimizados": 1
+}

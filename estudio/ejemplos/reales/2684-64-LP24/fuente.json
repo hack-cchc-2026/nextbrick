@@ -1,0 +1,75 @@
+{
+  "id_licitacion": "2684-64-LP24",
+  "nombre": "P. PUB. N°78-2024 DEMARCACIÓN VIAL 2025",
+  "organismo": "I MUNICIPALIDAD DE VILLA ALEMANA",
+  "unidad_compra": "SECPLA",
+  "comuna": "Villa Alemana",
+  "region": "Región de Valparaíso",
+  "region_codigo": "05",
+  "tipo": "LP",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2024-11-14",
+  "fecha_cierre": "2024-11-29",
+  "fecha_adjudicacion": "2025-02-03",
+  "monto_estimado_total": 100000000.0,
+  "monto_estimado_visible": true,
+  "numero_oferentes_declarado": "3",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=2684-64-LP24",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2024-11.zip",
+  "archivo_mensual": "lic_2024-11.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "pavimentos",
+  "numero_en_kit": 35,
+  "lineas": 4,
+  "ofertas": [
+    {
+      "archivo": "cot-1-empresa-individual-1.xlsx",
+      "oferente": "Empresa individual 1",
+      "rut": "XX.XXX.XXX-X",
+      "anonimizado": true,
+      "fecha_envio": "2024-11-28",
+      "nombre_oferta": "[texto del oferente omitido: oferente anonimizado]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 4,
+      "lineas_licitacion": 4,
+      "total_ofertado": 24777.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-2-ingenieria-construcciones-y-.csv",
+      "oferente": "INGENIERIA CONSTRUCCIONES Y URBANIZACIONES CONCON SPA",
+      "rut": "76.483.754-1",
+      "anonimizado": false,
+      "fecha_envio": "2024-11-28",
+      "nombre_oferta": "PP782024 CONTRATO DE SUMINSITRO DE MANTENCION DEMARCACION VIAL PARA PASOS PEATONALES CRITICOS COMUNA DE VILLA ALEMANA 2025",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 4,
+      "lineas_licitacion": 4,
+      "total_ofertado": 33800.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-3-sociedad-de-inversiones-y-se.xlsx",
+      "oferente": "SOCIEDAD DE INVERSIONES Y SERVICIOS ELECTROTEK SPA",
+      "rut": "76.490.816-3",
+      "anonimizado": false,
+      "fecha_envio": "2024-11-28",
+      "nombre_oferta": "P. PUB. N°78-2024 DEMARCACIÓN VIAL 2025. ELECTROTEK",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 4,
+      "lineas_licitacion": 4,
+      "total_ofertado": 28970.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    }
+  ],
+  "adjudicados": [
+    "SOCIEDAD DE INVERSIONES Y SERVICIOS ELECTROTEK SPA"
+  ],
+  "oferentes_anonimizados": 1
+}

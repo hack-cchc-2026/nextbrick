@@ -1,0 +1,1220 @@
+{
+  "id_licitacion": "892-2-LE25",
+  "fecha_prueba": "2026-12-19T13:26:33",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.02,
+    "agregadas": 0,
+    "actualizadas": 0,
+    "dudosas": 21
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.34,
+    "id_local": "conservacion-de-estaciones-hidrometricas-real-89-9303c3",
+    "partidas": 0,
+    "partidas_dudosas": 21,
+    "lineas_itemizado": 21
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-empresa-individual-1.xlsx",
+      "oferente": "Empresa individual 1",
+      "http": 200,
+      "segundos": 0.52,
+      "lineas_en_archivo": 21,
+      "total_en_archivo": 32531500.0,
+      "partidas_leidas": 21,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 21
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "1 Río Mataquito en La Huerta 1.1 Reparar y reforzar puerta desoldada de reja de cierre perimetral de caseta y reforzar laterales de cerco y puerta con diagonales. Además, se debe colocar malla en un marco metálico, por…",
+          "fila": 8
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "1.2 Instalación de nueva tubería desde caseta hacia interior de agua en río con extremo inferior sumergido en zona más profunda de orilla, a lado de enrocados ubicados aprox. 60 m aguas abajo de caseta, la tubería debe…",
+          "fila": 9
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "1.3 Construcción de 2 escaleras, una desde camino superior (vereda) en bajada hacia zona plana adyacente a caseta, en parte de más pendiente (aprox. 10 a 12 m de largo), y otra escala por enrocados hacia parte baja de t…",
+          "fila": 10
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "1.4 Adquisición e instalación de 8 reglas limnimétricas, 4 reglas a instalarse cercanas a extremo inferior de tubería nueva localizada al interior de río, en lo posible independientes cada una en su apoyo, para evitar e…",
+          "fila": 11
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "1.5 Confección e instalación de un Letrero de Identificación adyacente a caseta, en postes tipo Omega. Se incluyen imágenes referenciales y Especificaciones Técnicas de letreros. Fig. 1.8.",
+          "fila": 12
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "1.6 Roce y despeje de zonas adyacentes a estructuras, casetas, reglas, zonas de tránsito y bajo sección de aforo desde puente (a todo lo largo del puente). Roce y limpieza de vegetación, ramas de árboles y desechos, ady…",
+          "fila": 13
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "1.6 Roce y despeje de zonas adyacentes a estructuras, casetas, reglas, zonas de tránsito y bajo sección de aforo desde puente (a todo lo largo del puente). Roce y limpieza de vegetación, ramas de árboles y desechos, ady…",
+          "fila": 14
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "1.7 Pinturas de todas las estructuras. Se debe aplicar antióxido en estructuras (2 manos en distintos colores) a infraestructura nueva, y donde la pintura esté florecida (previo raspado de pintura suelta), posteriorment…",
+          "fila": 15
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "2 Río Mataquito en Licantén 2.1 Construcción e instalación de Torre de 4 patas lado norte de río, para cable de andarivel y carro de aforo, de aprox. 6,0 metros de altura, se debe incluir construcción de machón de hormi…",
+          "fila": 16
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "2.2 Adquisición e Instalación de cable de andarivel de acero de 7/8 (nuevo), tipo BOA con alma de acero, incluyendo tensor (tipo HG-227 jaw & eye para carga mínima de 8 ton.), mordazas tipo Crosby (mín. 10 por lado, 6…",
+          "fila": 17
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "2.3 Adquisición e instalación de 3 reglas limnimétricas, a instalarse 1 regla (medida de 0 a 1m) más abajo de reglas existentes en pilar pequeño ubicado al interior de agua (para mediciones con poco caudal de verano o p…",
+          "fila": 18
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "2.4 Confeccionar y cambiar adhesivos a letreros (antiguos) identificatorio con nombre de estación y de peligro o advertencia, a ambos letreros ubicados a lado poniente de torre nueva a reconstruir, se pueden utilizar lo…",
+          "fila": 19
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "2.5 Roce y despeje de vegetación en zonas adyacentes a anclajes (ambos lados de río), casetas y bajo cable de andarivel. Roce y limpieza de vegetación, ramas de árboles y desechos, adyacente a estructuras nuevas y antig…",
+          "fila": 20
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "2.6 Pinturas de todas las estructuras. Se debe aplicar antióxido en estructuras nuevas (2 manos en distintos colores) y donde la pintura esté florecida (previo raspado de pintura suelta), posteriormente al antióxido se…",
+          "fila": 21
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "3 Río Purapel en Sauzal 3.1 Construcción e instalación de caseta con mástil (para antenas), con plataforma para pararse frente a ella y escala para bajar a parte baja (nivel del borde de río). La caseta debe quedar a mi…",
+          "fila": 22
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "3.2 Instalar nueva Tubería para sensor de nivel de aguas (de acero galvanizado de 2 de diámetro) desde caseta hasta interior de río (aprox. 30 metros), con extremo inferior localizado en zona más profunda, el trazado d…",
+          "fila": 23
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "3.3 Construcción de escala desde plataforma de carro hacia zona de reglas limnimétricas inferiores, hacia roca grande donde se ubicaría parte baja de tubería de sensor. La escala debe llevar pasamano. Se adjuntan fotos…",
+          "fila": 24
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "3.4 Adquisición e instalación de 1 regla limnimétrica y fichas con números, regla a instalarse en pilar de puente, firmemente anclada, a continuación hacia arriba de existentes, manteniendo la relación de nivel con las…",
+          "fila": 25
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "3.5 Confección e instalación de un Letrero de Identificación a ubicar cercano a caseta y un Letrero de Peligro o advertencia a ubicarse en cierre perimetral de caseta. Se incluyen imágenes referenciales y Especificacion…",
+          "fila": 26
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "3.6 Roce y despeje de vegetación en zonas adyacentes, reglas, casetas y bajo puente, desde borde de puente hasta 10 metros hacia aguas abajo, y en ambas orillas de río. Roce y limpieza de vegetación, ramas de árboles y…",
+          "fila": 27
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "3.7 Pinturas de todas las estructuras. Se debe aplicar antióxido en estructuras nuevas (2 manos en distintos colores) y donde la pintura esté florecida (previo raspado de pintura suelta), posteriormente al antióxido se…",
+          "fila": 28
+        }
+      ]
+    },
+    {
+      "archivo": "cot-2-oferente-persona-natural-1.csv",
+      "oferente": "Oferente persona natural 1",
+      "http": 422,
+      "segundos": 0.05,
+      "lineas_en_archivo": 20,
+      "total_en_archivo": 28156000.0,
+      "error": {
+        "detail": "No se pudo leer cot-2-oferente-persona-natural-1.csv: revisa que sea un Excel, CSV (UTF-8, separado por ; o ,) o PDF válido."
+      }
+    },
+    {
+      "archivo": "cot-3-oferente-persona-natural-2.xlsx",
+      "oferente": "Oferente persona natural 2",
+      "http": 200,
+      "segundos": 0.49,
+      "lineas_en_archivo": 20,
+      "total_en_archivo": 37685733.0,
+      "partidas_leidas": 20,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 20
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 2",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "1 Río Mataquito en La Huerta 1.1 Reparar y reforzar puerta desoldada de reja de cierre perimetral de caseta y reforzar laterales de cerco y puerta con diagonales. Además, se debe colocar malla en un marco metálico, por…",
+          "fila": 8
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 2",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "1.2 Instalación de nueva tubería desde caseta hacia interior de agua en río con extremo inferior sumergido en zona más profunda de orilla, a lado de enrocados ubicados aprox. 60 m aguas abajo de caseta, la tubería debe…",
+          "fila": 9
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 2",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "1.3 Construcción de 2 escaleras, una desde camino superior (vereda) en bajada hacia zona plana adyacente a caseta, en parte de más pendiente (aprox. 10 a 12 m de largo), y otra escala por enrocados hacia parte baja de t…",
+          "fila": 10
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 2",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "1.4 Adquisición e instalación de 8 reglas limnimétricas, 4 reglas a instalarse cercanas a extremo inferior de tubería nueva localizada al interior de río, en lo posible independientes cada una en su apoyo, para evitar e…",
+          "fila": 11
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 2",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "1.5 Confección e instalación de un Letrero de Identificación adyacente a caseta, en postes tipo Omega. Se incluyen imágenes referenciales y Especificaciones Técnicas de letreros. Fig. 1.8.",
+          "fila": 12
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 2",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "1.6 Roce y despeje de zonas adyacentes a estructuras, casetas, reglas, zonas de tránsito y bajo sección de aforo desde puente (a todo lo largo del puente). Roce y limpieza de vegetación, ramas de árboles y desechos, ady…",
+          "fila": 13
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 2",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "1.7 Pinturas de todas las estructuras. Se debe aplicar antióxido en estructuras (2 manos en distintos colores) a infraestructura nueva, y donde la pintura esté florecida (previo raspado de pintura suelta), posteriorment…",
+          "fila": 14
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 2",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "2 Río Mataquito en Licantén 2.1 Construcción e instalación de Torre de 4 patas lado norte de río, para cable de andarivel y carro de aforo, de aprox. 6,0 metros de altura, se debe incluir construcción de machón de hormi…",
+          "fila": 15
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 2",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "2.2 Adquisición e Instalación de cable de andarivel de acero de 7/8 (nuevo), tipo BOA con alma de acero, incluyendo tensor (tipo HG-227 jaw & eye para carga mínima de 8 ton.), mordazas tipo Crosby (mín. 10 por lado, 6…",
+          "fila": 16
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 2",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "2.3 Adquisición e instalación de 3 reglas limnimétricas, a instalarse 1 regla (medida de 0 a 1m) más abajo de reglas existentes en pilar pequeño ubicado al interior de agua (para mediciones con poco caudal de verano o p…",
+          "fila": 17
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 2",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "2.4 Confeccionar y cambiar adhesivos a letreros (antiguos) identificatorio con nombre de estación y de peligro o advertencia, a ambos letreros ubicados a lado poniente de torre nueva a reconstruir, se pueden utilizar lo…",
+          "fila": 18
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 2",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "2.5 Roce y despeje de vegetación en zonas adyacentes a anclajes (ambos lados de río), casetas y bajo cable de andarivel. Roce y limpieza de vegetación, ramas de árboles y desechos, adyacente a estructuras nuevas y antig…",
+          "fila": 19
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 2",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "2.6 Pinturas de todas las estructuras. Se debe aplicar antióxido en estructuras nuevas (2 manos en distintos colores) y donde la pintura esté florecida (previo raspado de pintura suelta), posteriormente al antióxido se…",
+          "fila": 20
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 2",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "3 Río Purapel en Sauzal 3.1 Construcción e instalación de caseta con mástil (para antenas), con plataforma para pararse frente a ella y escala para bajar a parte baja (nivel del borde de río). La caseta debe quedar a mi…",
+          "fila": 21
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 2",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "3.2 Instalar nueva Tubería para sensor de nivel de aguas (de acero galvanizado de 2 de diámetro) desde caseta hasta interior de río (aprox. 30 metros), con extremo inferior localizado en zona más profunda, el trazado d…",
+          "fila": 22
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 2",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "3.3 Construcción de escala desde plataforma de carro hacia zona de reglas limnimétricas inferiores, hacia roca grande donde se ubicaría parte baja de tubería de sensor. La escala debe llevar pasamano. Se adjuntan fotos…",
+          "fila": 23
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 2",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "3.4 Adquisición e instalación de 1 regla limnimétrica y fichas con números, regla a instalarse en pilar de puente, firmemente anclada, a continuación hacia arriba de existentes, manteniendo la relación de nivel con las…",
+          "fila": 24
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 2",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "3.5 Confección e instalación de un Letrero de Identificación a ubicar cercano a caseta y un Letrero de Peligro o advertencia a ubicarse en cierre perimetral de caseta. Se incluyen imágenes referenciales y Especificacion…",
+          "fila": 25
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 2",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "3.6 Roce y despeje de vegetación en zonas adyacentes, reglas, casetas y bajo puente, desde borde de puente hasta 10 metros hacia aguas abajo, y en ambas orillas de río. Roce y limpieza de vegetación, ramas de árboles y…",
+          "fila": 26
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 2",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "3.7 Pinturas de todas las estructuras. Se debe aplicar antióxido en estructuras nuevas (2 manos en distintos colores) y donde la pintura esté florecida (previo raspado de pintura suelta), posteriormente al antióxido se…",
+          "fila": 27
+        }
+      ]
+    },
+    {
+      "archivo": "cot-4-servimant-cya-spa.csv",
+      "oferente": "SERVIMANT CYA SPA",
+      "http": 422,
+      "segundos": 0.04,
+      "lineas_en_archivo": 21,
+      "total_en_archivo": 25900000.0,
+      "error": {
+        "detail": "No se pudo leer cot-4-servimant-cya-spa.csv: revisa que sea un Excel, CSV (UTF-8, separado por ; o ,) o PDF válido."
+      }
+    },
+    {
+      "archivo": "cot-5-simetria-construccion-y-dise.xlsx",
+      "oferente": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+      "http": 200,
+      "segundos": 0.53,
+      "lineas_en_archivo": 21,
+      "total_en_archivo": 33570245.0,
+      "partidas_leidas": 21,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 21
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "1 Río Mataquito en La Huerta 1.1 Reparar y reforzar puerta desoldada de reja de cierre perimetral de caseta y reforzar laterales de cerco y puerta con diagonales. Además, se debe colocar malla en un marco metálico, por…",
+          "fila": 8
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "1.2 Instalación de nueva tubería desde caseta hacia interior de agua en río con extremo inferior sumergido en zona más profunda de orilla, a lado de enrocados ubicados aprox. 60 m aguas abajo de caseta, la tubería debe…",
+          "fila": 9
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "1.3 Construcción de 2 escaleras, una desde camino superior (vereda) en bajada hacia zona plana adyacente a caseta, en parte de más pendiente (aprox. 10 a 12 m de largo), y otra escala por enrocados hacia parte baja de t…",
+          "fila": 10
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "1.4 Adquisición e instalación de 8 reglas limnimétricas, 4 reglas a instalarse cercanas a extremo inferior de tubería nueva localizada al interior de río, en lo posible independientes cada una en su apoyo, para evitar e…",
+          "fila": 11
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "1.5 Confección e instalación de un Letrero de Identificación adyacente a caseta, en postes tipo Omega. Se incluyen imágenes referenciales y Especificaciones Técnicas de letreros. Fig. 1.8.",
+          "fila": 12
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "1.6 Roce y despeje de zonas adyacentes a estructuras, casetas, reglas, zonas de tránsito y bajo sección de aforo desde puente (a todo lo largo del puente). Roce y limpieza de vegetación, ramas de árboles y desechos, ady…",
+          "fila": 13
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "1.6 Roce y despeje de zonas adyacentes a estructuras, casetas, reglas, zonas de tránsito y bajo sección de aforo desde puente (a todo lo largo del puente). Roce y limpieza de vegetación, ramas de árboles y desechos, ady…",
+          "fila": 14
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "1.7 Pinturas de todas las estructuras. Se debe aplicar antióxido en estructuras (2 manos en distintos colores) a infraestructura nueva, y donde la pintura esté florecida (previo raspado de pintura suelta), posteriorment…",
+          "fila": 15
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "2 Río Mataquito en Licantén 2.1 Construcción e instalación de Torre de 4 patas lado norte de río, para cable de andarivel y carro de aforo, de aprox. 6,0 metros de altura, se debe incluir construcción de machón de hormi…",
+          "fila": 16
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "2.2 Adquisición e Instalación de cable de andarivel de acero de 7/8 (nuevo), tipo BOA con alma de acero, incluyendo tensor (tipo HG-227 jaw & eye para carga mínima de 8 ton.), mordazas tipo Crosby (mín. 10 por lado, 6…",
+          "fila": 17
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "2.3 Adquisición e instalación de 3 reglas limnimétricas, a instalarse 1 regla (medida de 0 a 1m) más abajo de reglas existentes en pilar pequeño ubicado al interior de agua (para mediciones con poco caudal de verano o p…",
+          "fila": 18
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "2.4 Confeccionar y cambiar adhesivos a letreros (antiguos) identificatorio con nombre de estación y de peligro o advertencia, a ambos letreros ubicados a lado poniente de torre nueva a reconstruir, se pueden utilizar lo…",
+          "fila": 19
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "2.5 Roce y despeje de vegetación en zonas adyacentes a anclajes (ambos lados de río), casetas y bajo cable de andarivel. Roce y limpieza de vegetación, ramas de árboles y desechos, adyacente a estructuras nuevas y antig…",
+          "fila": 20
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "2.6 Pinturas de todas las estructuras. Se debe aplicar antióxido en estructuras nuevas (2 manos en distintos colores) y donde la pintura esté florecida (previo raspado de pintura suelta), posteriormente al antióxido se…",
+          "fila": 21
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "3 Río Purapel en Sauzal 3.1 Construcción e instalación de caseta con mástil (para antenas), con plataforma para pararse frente a ella y escala para bajar a parte baja (nivel del borde de río). La caseta debe quedar a mi…",
+          "fila": 22
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "3.2 Instalar nueva Tubería para sensor de nivel de aguas (de acero galvanizado de 2 de diámetro) desde caseta hasta interior de río (aprox. 30 metros), con extremo inferior localizado en zona más profunda, el trazado d…",
+          "fila": 23
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "3.3 Construcción de escala desde plataforma de carro hacia zona de reglas limnimétricas inferiores, hacia roca grande donde se ubicaría parte baja de tubería de sensor. La escala debe llevar pasamano. Se adjuntan fotos…",
+          "fila": 24
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "3.4 Adquisición e instalación de 1 regla limnimétrica y fichas con números, regla a instalarse en pilar de puente, firmemente anclada, a continuación hacia arriba de existentes, manteniendo la relación de nivel con las…",
+          "fila": 25
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "3.5 Confección e instalación de un Letrero de Identificación a ubicar cercano a caseta y un Letrero de Peligro o advertencia a ubicarse en cierre perimetral de caseta. Se incluyen imágenes referenciales y Especificacion…",
+          "fila": 26
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "3.6 Roce y despeje de vegetación en zonas adyacentes, reglas, casetas y bajo puente, desde borde de puente hasta 10 metros hacia aguas abajo, y en ambas orillas de río. Roce y limpieza de vegetación, ramas de árboles y…",
+          "fila": 27
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "3.7 Pinturas de todas las estructuras. Se debe aplicar antióxido en estructuras nuevas (2 manos en distintos colores) y donde la pintura esté florecida (previo raspado de pintura suelta), posteriormente al antióxido se…",
+          "fila": 28
+        }
+      ]
+    }
+  ],
+  "ofertas_subidas": "5 de 5",
+  "hallazgos": {
+    "total": 83,
+    "por_tipo": {
+      "codigo_dudoso": 83
+    },
+    "por_oferente": {
+      "Empresa individual 1": {
+        "codigo_dudoso": 21
+      },
+      "Oferente persona natural 2": {
+        "codigo_dudoso": 20
+      },
+      "SIMETRIA CONSTRUCCION Y DISEÑO SPA": {
+        "codigo_dudoso": 21
+      },
+      "Itemizado del estudio": {
+        "codigo_dudoso": 21
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "1 Río Mataquito en La Huerta 1.1 Reparar y reforzar puerta desoldada de reja de cierre perimetral de caseta y reforzar laterales de cerco y puerta con diagonales. Además, se debe colocar malla en un marco metálico, por…",
+        "fila": 8
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "1.2 Instalación de nueva tubería desde caseta hacia interior de agua en río con extremo inferior sumergido en zona más profunda de orilla, a lado de enrocados ubicados aprox. 60 m aguas abajo de caseta, la tubería debe…",
+        "fila": 9
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "1.3 Construcción de 2 escaleras, una desde camino superior (vereda) en bajada hacia zona plana adyacente a caseta, en parte de más pendiente (aprox. 10 a 12 m de largo), y otra escala por enrocados hacia parte baja de t…",
+        "fila": 10
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "1.4 Adquisición e instalación de 8 reglas limnimétricas, 4 reglas a instalarse cercanas a extremo inferior de tubería nueva localizada al interior de río, en lo posible independientes cada una en su apoyo, para evitar e…",
+        "fila": 11
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "1.5 Confección e instalación de un Letrero de Identificación adyacente a caseta, en postes tipo Omega. Se incluyen imágenes referenciales y Especificaciones Técnicas de letreros. Fig. 1.8.",
+        "fila": 12
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "1.6 Roce y despeje de zonas adyacentes a estructuras, casetas, reglas, zonas de tránsito y bajo sección de aforo desde puente (a todo lo largo del puente). Roce y limpieza de vegetación, ramas de árboles y desechos, ady…",
+        "fila": 13
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "1.6 Roce y despeje de zonas adyacentes a estructuras, casetas, reglas, zonas de tránsito y bajo sección de aforo desde puente (a todo lo largo del puente). Roce y limpieza de vegetación, ramas de árboles y desechos, ady…",
+        "fila": 14
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "1.7 Pinturas de todas las estructuras. Se debe aplicar antióxido en estructuras (2 manos en distintos colores) a infraestructura nueva, y donde la pintura esté florecida (previo raspado de pintura suelta), posteriorment…",
+        "fila": 15
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "2 Río Mataquito en Licantén 2.1 Construcción e instalación de Torre de 4 patas lado norte de río, para cable de andarivel y carro de aforo, de aprox. 6,0 metros de altura, se debe incluir construcción de machón de hormi…",
+        "fila": 16
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "2.2 Adquisición e Instalación de cable de andarivel de acero de 7/8 (nuevo), tipo BOA con alma de acero, incluyendo tensor (tipo HG-227 jaw & eye para carga mínima de 8 ton.), mordazas tipo Crosby (mín. 10 por lado, 6…",
+        "fila": 17
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "2.3 Adquisición e instalación de 3 reglas limnimétricas, a instalarse 1 regla (medida de 0 a 1m) más abajo de reglas existentes en pilar pequeño ubicado al interior de agua (para mediciones con poco caudal de verano o p…",
+        "fila": 18
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "2.4 Confeccionar y cambiar adhesivos a letreros (antiguos) identificatorio con nombre de estación y de peligro o advertencia, a ambos letreros ubicados a lado poniente de torre nueva a reconstruir, se pueden utilizar lo…",
+        "fila": 19
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "2.5 Roce y despeje de vegetación en zonas adyacentes a anclajes (ambos lados de río), casetas y bajo cable de andarivel. Roce y limpieza de vegetación, ramas de árboles y desechos, adyacente a estructuras nuevas y antig…",
+        "fila": 20
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "2.6 Pinturas de todas las estructuras. Se debe aplicar antióxido en estructuras nuevas (2 manos en distintos colores) y donde la pintura esté florecida (previo raspado de pintura suelta), posteriormente al antióxido se…",
+        "fila": 21
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "3 Río Purapel en Sauzal 3.1 Construcción e instalación de caseta con mástil (para antenas), con plataforma para pararse frente a ella y escala para bajar a parte baja (nivel del borde de río). La caseta debe quedar a mi…",
+        "fila": 22
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "3.2 Instalar nueva Tubería para sensor de nivel de aguas (de acero galvanizado de 2 de diámetro) desde caseta hasta interior de río (aprox. 30 metros), con extremo inferior localizado en zona más profunda, el trazado d…",
+        "fila": 23
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "3.3 Construcción de escala desde plataforma de carro hacia zona de reglas limnimétricas inferiores, hacia roca grande donde se ubicaría parte baja de tubería de sensor. La escala debe llevar pasamano. Se adjuntan fotos…",
+        "fila": 24
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "3.4 Adquisición e instalación de 1 regla limnimétrica y fichas con números, regla a instalarse en pilar de puente, firmemente anclada, a continuación hacia arriba de existentes, manteniendo la relación de nivel con las…",
+        "fila": 25
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "3.5 Confección e instalación de un Letrero de Identificación a ubicar cercano a caseta y un Letrero de Peligro o advertencia a ubicarse en cierre perimetral de caseta. Se incluyen imágenes referenciales y Especificacion…",
+        "fila": 26
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "3.6 Roce y despeje de vegetación en zonas adyacentes, reglas, casetas y bajo puente, desde borde de puente hasta 10 metros hacia aguas abajo, y en ambas orillas de río. Roce y limpieza de vegetación, ramas de árboles y…",
+        "fila": 27
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "3.7 Pinturas de todas las estructuras. Se debe aplicar antióxido en estructuras nuevas (2 manos en distintos colores) y donde la pintura esté florecida (previo raspado de pintura suelta), posteriormente al antióxido se…",
+        "fila": 28
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 2",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "1 Río Mataquito en La Huerta 1.1 Reparar y reforzar puerta desoldada de reja de cierre perimetral de caseta y reforzar laterales de cerco y puerta con diagonales. Además, se debe colocar malla en un marco metálico, por…",
+        "fila": 8
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 2",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "1.2 Instalación de nueva tubería desde caseta hacia interior de agua en río con extremo inferior sumergido en zona más profunda de orilla, a lado de enrocados ubicados aprox. 60 m aguas abajo de caseta, la tubería debe…",
+        "fila": 9
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 2",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "1.3 Construcción de 2 escaleras, una desde camino superior (vereda) en bajada hacia zona plana adyacente a caseta, en parte de más pendiente (aprox. 10 a 12 m de largo), y otra escala por enrocados hacia parte baja de t…",
+        "fila": 10
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 2",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "1.4 Adquisición e instalación de 8 reglas limnimétricas, 4 reglas a instalarse cercanas a extremo inferior de tubería nueva localizada al interior de río, en lo posible independientes cada una en su apoyo, para evitar e…",
+        "fila": 11
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 2",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "1.5 Confección e instalación de un Letrero de Identificación adyacente a caseta, en postes tipo Omega. Se incluyen imágenes referenciales y Especificaciones Técnicas de letreros. Fig. 1.8.",
+        "fila": 12
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 2",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "1.6 Roce y despeje de zonas adyacentes a estructuras, casetas, reglas, zonas de tránsito y bajo sección de aforo desde puente (a todo lo largo del puente). Roce y limpieza de vegetación, ramas de árboles y desechos, ady…",
+        "fila": 13
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 2",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "1.7 Pinturas de todas las estructuras. Se debe aplicar antióxido en estructuras (2 manos en distintos colores) a infraestructura nueva, y donde la pintura esté florecida (previo raspado de pintura suelta), posteriorment…",
+        "fila": 14
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 2",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "2 Río Mataquito en Licantén 2.1 Construcción e instalación de Torre de 4 patas lado norte de río, para cable de andarivel y carro de aforo, de aprox. 6,0 metros de altura, se debe incluir construcción de machón de hormi…",
+        "fila": 15
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 2",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "2.2 Adquisición e Instalación de cable de andarivel de acero de 7/8 (nuevo), tipo BOA con alma de acero, incluyendo tensor (tipo HG-227 jaw & eye para carga mínima de 8 ton.), mordazas tipo Crosby (mín. 10 por lado, 6…",
+        "fila": 16
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 2",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "2.3 Adquisición e instalación de 3 reglas limnimétricas, a instalarse 1 regla (medida de 0 a 1m) más abajo de reglas existentes en pilar pequeño ubicado al interior de agua (para mediciones con poco caudal de verano o p…",
+        "fila": 17
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 2",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "2.4 Confeccionar y cambiar adhesivos a letreros (antiguos) identificatorio con nombre de estación y de peligro o advertencia, a ambos letreros ubicados a lado poniente de torre nueva a reconstruir, se pueden utilizar lo…",
+        "fila": 18
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 2",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "2.5 Roce y despeje de vegetación en zonas adyacentes a anclajes (ambos lados de río), casetas y bajo cable de andarivel. Roce y limpieza de vegetación, ramas de árboles y desechos, adyacente a estructuras nuevas y antig…",
+        "fila": 19
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 2",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "2.6 Pinturas de todas las estructuras. Se debe aplicar antióxido en estructuras nuevas (2 manos en distintos colores) y donde la pintura esté florecida (previo raspado de pintura suelta), posteriormente al antióxido se…",
+        "fila": 20
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 2",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "3 Río Purapel en Sauzal 3.1 Construcción e instalación de caseta con mástil (para antenas), con plataforma para pararse frente a ella y escala para bajar a parte baja (nivel del borde de río). La caseta debe quedar a mi…",
+        "fila": 21
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 2",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "3.2 Instalar nueva Tubería para sensor de nivel de aguas (de acero galvanizado de 2 de diámetro) desde caseta hasta interior de río (aprox. 30 metros), con extremo inferior localizado en zona más profunda, el trazado d…",
+        "fila": 22
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 2",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "3.3 Construcción de escala desde plataforma de carro hacia zona de reglas limnimétricas inferiores, hacia roca grande donde se ubicaría parte baja de tubería de sensor. La escala debe llevar pasamano. Se adjuntan fotos…",
+        "fila": 23
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 2",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "3.4 Adquisición e instalación de 1 regla limnimétrica y fichas con números, regla a instalarse en pilar de puente, firmemente anclada, a continuación hacia arriba de existentes, manteniendo la relación de nivel con las…",
+        "fila": 24
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 2",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "3.5 Confección e instalación de un Letrero de Identificación a ubicar cercano a caseta y un Letrero de Peligro o advertencia a ubicarse en cierre perimetral de caseta. Se incluyen imágenes referenciales y Especificacion…",
+        "fila": 25
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 2",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "3.6 Roce y despeje de vegetación en zonas adyacentes, reglas, casetas y bajo puente, desde borde de puente hasta 10 metros hacia aguas abajo, y en ambas orillas de río. Roce y limpieza de vegetación, ramas de árboles y…",
+        "fila": 26
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 2",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "3.7 Pinturas de todas las estructuras. Se debe aplicar antióxido en estructuras nuevas (2 manos en distintos colores) y donde la pintura esté florecida (previo raspado de pintura suelta), posteriormente al antióxido se…",
+        "fila": 27
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "1 Río Mataquito en La Huerta 1.1 Reparar y reforzar puerta desoldada de reja de cierre perimetral de caseta y reforzar laterales de cerco y puerta con diagonales. Además, se debe colocar malla en un marco metálico, por…",
+        "fila": 8
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "1.2 Instalación de nueva tubería desde caseta hacia interior de agua en río con extremo inferior sumergido en zona más profunda de orilla, a lado de enrocados ubicados aprox. 60 m aguas abajo de caseta, la tubería debe…",
+        "fila": 9
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "1.3 Construcción de 2 escaleras, una desde camino superior (vereda) en bajada hacia zona plana adyacente a caseta, en parte de más pendiente (aprox. 10 a 12 m de largo), y otra escala por enrocados hacia parte baja de t…",
+        "fila": 10
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "1.4 Adquisición e instalación de 8 reglas limnimétricas, 4 reglas a instalarse cercanas a extremo inferior de tubería nueva localizada al interior de río, en lo posible independientes cada una en su apoyo, para evitar e…",
+        "fila": 11
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "1.5 Confección e instalación de un Letrero de Identificación adyacente a caseta, en postes tipo Omega. Se incluyen imágenes referenciales y Especificaciones Técnicas de letreros. Fig. 1.8.",
+        "fila": 12
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "1.6 Roce y despeje de zonas adyacentes a estructuras, casetas, reglas, zonas de tránsito y bajo sección de aforo desde puente (a todo lo largo del puente). Roce y limpieza de vegetación, ramas de árboles y desechos, ady…",
+        "fila": 13
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "1.6 Roce y despeje de zonas adyacentes a estructuras, casetas, reglas, zonas de tránsito y bajo sección de aforo desde puente (a todo lo largo del puente). Roce y limpieza de vegetación, ramas de árboles y desechos, ady…",
+        "fila": 14
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "1.7 Pinturas de todas las estructuras. Se debe aplicar antióxido en estructuras (2 manos en distintos colores) a infraestructura nueva, y donde la pintura esté florecida (previo raspado de pintura suelta), posteriorment…",
+        "fila": 15
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "2 Río Mataquito en Licantén 2.1 Construcción e instalación de Torre de 4 patas lado norte de río, para cable de andarivel y carro de aforo, de aprox. 6,0 metros de altura, se debe incluir construcción de machón de hormi…",
+        "fila": 16
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "2.2 Adquisición e Instalación de cable de andarivel de acero de 7/8 (nuevo), tipo BOA con alma de acero, incluyendo tensor (tipo HG-227 jaw & eye para carga mínima de 8 ton.), mordazas tipo Crosby (mín. 10 por lado, 6…",
+        "fila": 17
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "2.3 Adquisición e instalación de 3 reglas limnimétricas, a instalarse 1 regla (medida de 0 a 1m) más abajo de reglas existentes en pilar pequeño ubicado al interior de agua (para mediciones con poco caudal de verano o p…",
+        "fila": 18
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "2.4 Confeccionar y cambiar adhesivos a letreros (antiguos) identificatorio con nombre de estación y de peligro o advertencia, a ambos letreros ubicados a lado poniente de torre nueva a reconstruir, se pueden utilizar lo…",
+        "fila": 19
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "2.5 Roce y despeje de vegetación en zonas adyacentes a anclajes (ambos lados de río), casetas y bajo cable de andarivel. Roce y limpieza de vegetación, ramas de árboles y desechos, adyacente a estructuras nuevas y antig…",
+        "fila": 20
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "2.6 Pinturas de todas las estructuras. Se debe aplicar antióxido en estructuras nuevas (2 manos en distintos colores) y donde la pintura esté florecida (previo raspado de pintura suelta), posteriormente al antióxido se…",
+        "fila": 21
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "3 Río Purapel en Sauzal 3.1 Construcción e instalación de caseta con mástil (para antenas), con plataforma para pararse frente a ella y escala para bajar a parte baja (nivel del borde de río). La caseta debe quedar a mi…",
+        "fila": 22
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "3.2 Instalar nueva Tubería para sensor de nivel de aguas (de acero galvanizado de 2 de diámetro) desde caseta hasta interior de río (aprox. 30 metros), con extremo inferior localizado en zona más profunda, el trazado d…",
+        "fila": 23
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "3.3 Construcción de escala desde plataforma de carro hacia zona de reglas limnimétricas inferiores, hacia roca grande donde se ubicaría parte baja de tubería de sensor. La escala debe llevar pasamano. Se adjuntan fotos…",
+        "fila": 24
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "3.4 Adquisición e instalación de 1 regla limnimétrica y fichas con números, regla a instalarse en pilar de puente, firmemente anclada, a continuación hacia arriba de existentes, manteniendo la relación de nivel con las…",
+        "fila": 25
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "3.5 Confección e instalación de un Letrero de Identificación a ubicar cercano a caseta y un Letrero de Peligro o advertencia a ubicarse en cierre perimetral de caseta. Se incluyen imágenes referenciales y Especificacion…",
+        "fila": 26
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "ofertado": 32531500,
+        "ajustado": 32531500,
+        "puntaje": 100,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+        "oferente_corto": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+        "ofertado": 33570245,
+        "ajustado": 33570245,
+        "puntaje": 90,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 90.4,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 90.4,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "Oferente persona natural 2",
+        "oferente_corto": "Oferente persona natural 2",
+        "ofertado": 37685733,
+        "ajustado": 37685733,
+        "puntaje": 52,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 52.5,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 52.5,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Oferente persona natural 2",
+        "oferente_corto": "Oferente persona natural 2",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+        "oferente_corto": "SIMETRIA CONSTRUCCION Y DISEÑO SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

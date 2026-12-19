@@ -1,0 +1,1841 @@
+{
+  "id_licitacion": "2355-1-LP25",
+  "fecha_prueba": "2026-12-19T12:33:09",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.04,
+    "agregadas": 34,
+    "actualizadas": 0,
+    "dudosas": 13
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.29,
+    "id_local": "conservacion-pintura-muros-y-otros-cementerio-mu-13246e",
+    "partidas": 34,
+    "partidas_dudosas": 13,
+    "lineas_itemizado": 47
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-comercial-e-inversiones-cros.xlsx",
+      "oferente": "COMERCIAL E INVERSIONES CROSUR LTDA",
+      "http": 200,
+      "segundos": 0.35,
+      "lineas_en_archivo": 35,
+      "total_en_archivo": 36524118.0,
+      "partidas_leidas": 35,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 9,
+        "omision": 8
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "COMERCIAL E INVERSIONES CROSUR LTDA",
+          "valor": 150,
+          "unidad": "UN",
+          "texto_original": "Espátula acero flexible 80 mm con mango de madera y doble remache de cobre. Marca Hela o Equivalente (adjuntar ficha técnica).",
+          "fila": 18
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "COMERCIAL E INVERSIONES CROSUR LTDA",
+          "valor": 150,
+          "unidad": "UN",
+          "texto_original": "Raspador de Pintura de Acero con mango de madera y doble remache de cobre, medidas 215x19x64 mm (64mm). Marca Hela o Equivalente. (adjuntar ficha técnica).",
+          "fila": 19
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "COMERCIAL E INVERSIONES CROSUR LTDA",
+          "valor": 5,
+          "unidad": "UN",
+          "texto_original": "Escobilla de acero con mango de madera 298 x 27 x 25mm de tres hileras con 48 mechones de acero. Marca Hela o Equivalente. (adjuntar ficha técnica).",
+          "fila": 20
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "COMERCIAL E INVERSIONES CROSUR LTDA",
+          "valor": 50,
+          "unidad": "UN",
+          "texto_original": "Guante de nylon recubiertos de nitrilo antideslizante con puño tejido, marca Truper o similar. Talla L (adjuntar ficha técnica). [Par]",
+          "fila": 35
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "COMERCIAL E INVERSIONES CROSUR LTDA",
+          "valor": 50,
+          "unidad": "UN",
+          "texto_original": "Botín de seguridad con puntera de seguridad de composite (NCh 772/2), plantilla textil antiperforación, entreplanta de EVA, planta de caucho resistente a la abrasión. Modelo Kayes Pro 2410 o similar. Diferentes tallas (… [Par]",
+          "fila": 36
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "COMERCIAL E INVERSIONES CROSUR LTDA",
+          "valor": 10,
+          "unidad": "UN",
+          "texto_original": "Arnés de 3 argollas (1 en espalda y 2 en cintura) cuerpo completo con ajuste por hebillas por fricción, Marca MSA o similar. (Adjuntar Ficha Técnica).",
+          "fila": 38
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "COMERCIAL E INVERSIONES CROSUR LTDA",
+          "valor": 12,
+          "unidad": "UN",
+          "texto_original": "Cono de señalización fabricado en PVC de alta densidad. Doble cinta reflectante. 18 (45,7 cm) de alto, con base pesada. (Adjuntar Ficha Técnica)",
+          "fila": 41
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "codigo": "NB-RL-L11-003",
+          "oferente": "COMERCIAL E INVERSIONES CROSUR LTDA",
+          "valor": 36,
+          "unidad": "UN",
+          "texto_original": "Pintura en base a solvente (esmalte sintético), color azul semibrillo. Marca SIPA o similar. (Adjuntar ficha técnica). [Galón]",
+          "fila": 10
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "codigo": "NB-RL-L11-003",
+          "oferente": "COMERCIAL E INVERSIONES CROSUR LTDA",
+          "valor": 7,
+          "unidad": "UN",
+          "texto_original": "Pintura en base a solvente (esmalte sintético), color negro semibrillo, Marca SIPA o similar. (Adjuntar ficha técnica). [Galón]",
+          "fila": 11
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-012",
+          "oferente": "COMERCIAL E INVERSIONES CROSUR LTDA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-013",
+          "oferente": "COMERCIAL E INVERSIONES CROSUR LTDA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-040",
+          "oferente": "COMERCIAL E INVERSIONES CROSUR LTDA",
+          "referencia": 75,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-041",
+          "oferente": "COMERCIAL E INVERSIONES CROSUR LTDA",
+          "referencia": 300,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-042",
+          "oferente": "COMERCIAL E INVERSIONES CROSUR LTDA",
+          "referencia": 150,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-044",
+          "oferente": "COMERCIAL E INVERSIONES CROSUR LTDA",
+          "referencia": 150,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-045",
+          "oferente": "COMERCIAL E INVERSIONES CROSUR LTDA",
+          "referencia": 150,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-046",
+          "oferente": "COMERCIAL E INVERSIONES CROSUR LTDA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-2-comercializadora-de-art-de-p.csv",
+      "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+      "http": 200,
+      "segundos": 0.22,
+      "lineas_en_archivo": 11,
+      "total_en_archivo": 6208686.0,
+      "partidas_leidas": 11,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 6,
+        "omision": 29
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+          "valor": 50,
+          "unidad": "UN",
+          "texto_original": "Guante de nylon recubiertos de nitrilo antideslizante con puño tejido, marca Truper o similar. Talla L (adjuntar ficha técnica). [Par]",
+          "fila": 6
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+          "valor": 50,
+          "unidad": "UN",
+          "texto_original": "Botín de seguridad con puntera de seguridad de composite (NCh 772/2), plantilla textil antiperforación, entreplanta de EVA, planta de caucho resistente a la abrasión. Modelo Kayes Pro 2410 o similar. Diferentes tallas (… [Par]",
+          "fila": 7
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+          "valor": 10,
+          "unidad": "UN",
+          "texto_original": "Arnés de 3 argollas (1 en espalda y 2 en cintura) cuerpo completo con ajuste por hebillas por fricción, Marca MSA o similar. (Adjuntar Ficha Técnica).",
+          "fila": 9
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+          "valor": 50,
+          "unidad": "UN",
+          "texto_original": "Protector solar factor 50 o superior sin aroma, resistente al agua o sudor, formato de 1 litro con válvula dispensadora, producto debe contar con autorización sanitaria por el ISP, Marca Sunwork o similar (adjuntar fich…",
+          "fila": 11
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+          "valor": 12,
+          "unidad": "UN",
+          "texto_original": "Cono de señalización fabricado en PVC de alta densidad. Doble cinta reflectante. 18 (45,7 cm) de alto, con base pesada. (Adjuntar Ficha Técnica)",
+          "fila": 12
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+          "valor": 2,
+          "unidad": "UN",
+          "texto_original": "Botiquín de primeros auxilios que contenga a lo menos vendaje elástico 8x400 cm, tijera 9 cm, bolsas de almohadilla de gasa 25x5 cm, 1 torniquete 2.5x36 cm, 1 cinta de tejido 1.25x500 cm, 10 Alcohol Prep Pad 5x5 cm, 10…",
+          "fila": 13
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-002",
+          "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+          "referencia": 80,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-003",
+          "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-006",
+          "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+          "referencia": 43,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-007",
+          "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+          "referencia": 67,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-008",
+          "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+          "referencia": 140,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-009",
+          "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+          "referencia": 150,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-010",
+          "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-011",
+          "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-012",
+          "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-013",
+          "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-017",
+          "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+          "referencia": 850,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-018",
+          "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+          "referencia": 375,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-019",
+          "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+          "referencia": 600,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-020",
+          "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+          "referencia": 600,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-021",
+          "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+          "referencia": 600,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-022",
+          "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+          "referencia": 600,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-023",
+          "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+          "referencia": 600,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-024",
+          "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+          "referencia": 250,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-025",
+          "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+          "referencia": 50,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-026",
+          "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+          "referencia": 150,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-027",
+          "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+          "referencia": 150,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-037",
+          "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+          "referencia": 4,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-040",
+          "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+          "referencia": 75,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-041",
+          "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+          "referencia": 300,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-042",
+          "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+          "referencia": 150,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-043",
+          "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-044",
+          "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+          "referencia": 150,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-045",
+          "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+          "referencia": 150,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-046",
+          "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-3-consultora-servicios-e-inver.xlsx",
+      "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+      "http": 200,
+      "segundos": 0.19,
+      "lineas_en_archivo": 14,
+      "total_en_archivo": 15572560.0,
+      "partidas_leidas": 14,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 3,
+        "omision": 23
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "valor": 50,
+          "unidad": "UN",
+          "texto_original": "Protector solar factor 50 o superior sin aroma, resistente al agua o sudor, formato de 1 litro con válvula dispensadora, producto debe contar con autorización sanitaria por el ISP, Marca Sunwork o similar (adjuntar fich…",
+          "fila": 12
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "valor": 12,
+          "unidad": "UN",
+          "texto_original": "Cono de señalización fabricado en PVC de alta densidad. Doble cinta reflectante. 18 (45,7 cm) de alto, con base pesada. (Adjuntar Ficha Técnica)",
+          "fila": 13
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "valor": 2,
+          "unidad": "UN",
+          "texto_original": "Botiquín de primeros auxilios que contenga a lo menos vendaje elástico 8x400 cm, tijera 9 cm, bolsas de almohadilla de gasa 25x5 cm, 1 torniquete 2.5x36 cm, 1 cinta de tejido 1.25x500 cm, 10 Alcohol Prep Pad 5x5 cm, 10…",
+          "fila": 14
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-002",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 80,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-003",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-006",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 43,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-007",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 67,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-008",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 140,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-009",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 150,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-010",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-011",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-012",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-013",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-018",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 375,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-019",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 600,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-020",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 600,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-021",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 600,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-022",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 600,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-023",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 600,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-024",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 250,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-025",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 50,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-026",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 150,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-027",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 150,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-030",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 1800,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-035",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-037",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 4,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-4-empresa-individual-1.csv",
+      "oferente": "Empresa individual 1",
+      "http": 200,
+      "segundos": 0.32,
+      "lineas_en_archivo": 15,
+      "total_en_archivo": 10574119.0,
+      "partidas_leidas": 15,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 5,
+        "omision": 24
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 5,
+          "unidad": "UN",
+          "texto_original": "Escobilla de acero con mango de madera 298 x 27 x 25mm de tres hileras con 48 mechones de acero. Marca Hela o Equivalente. (adjuntar ficha técnica).",
+          "fila": 7
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 50,
+          "unidad": "UN",
+          "texto_original": "Guante de nylon recubiertos de nitrilo antideslizante con puño tejido, marca Truper o similar. Talla L (adjuntar ficha técnica). [Par]",
+          "fila": 12
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 10,
+          "unidad": "UN",
+          "texto_original": "Arnés de 3 argollas (1 en espalda y 2 en cintura) cuerpo completo con ajuste por hebillas por fricción, Marca MSA o similar. (Adjuntar Ficha Técnica).",
+          "fila": 13
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 12,
+          "unidad": "UN",
+          "texto_original": "Cono de señalización fabricado en PVC de alta densidad. Doble cinta reflectante. 18 (45,7 cm) de alto, con base pesada. (Adjuntar Ficha Técnica)",
+          "fila": 14
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 8,
+          "unidad": "UN",
+          "texto_original": "Arriendo de Andamio Estándar: 1.25 X 2.3 X 2 Mt.  con 2 marcos  2 crucetas (4 diagonales) y 2 bandejas metálicas. El arriendo es por un periodo de 3 mes. (adjuntar ficha técnica).",
+          "fila": 17
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-002",
+          "oferente": "Empresa individual 1",
+          "referencia": 80,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-003",
+          "oferente": "Empresa individual 1",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-006",
+          "oferente": "Empresa individual 1",
+          "referencia": 43,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-007",
+          "oferente": "Empresa individual 1",
+          "referencia": 67,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-008",
+          "oferente": "Empresa individual 1",
+          "referencia": 140,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-012",
+          "oferente": "Empresa individual 1",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-018",
+          "oferente": "Empresa individual 1",
+          "referencia": 375,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-019",
+          "oferente": "Empresa individual 1",
+          "referencia": 600,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-020",
+          "oferente": "Empresa individual 1",
+          "referencia": 600,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-021",
+          "oferente": "Empresa individual 1",
+          "referencia": 600,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-022",
+          "oferente": "Empresa individual 1",
+          "referencia": 600,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-023",
+          "oferente": "Empresa individual 1",
+          "referencia": 600,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-024",
+          "oferente": "Empresa individual 1",
+          "referencia": 250,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-025",
+          "oferente": "Empresa individual 1",
+          "referencia": 50,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-026",
+          "oferente": "Empresa individual 1",
+          "referencia": 150,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-027",
+          "oferente": "Empresa individual 1",
+          "referencia": 150,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-033",
+          "oferente": "Empresa individual 1",
+          "referencia": 50,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-035",
+          "oferente": "Empresa individual 1",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-037",
+          "oferente": "Empresa individual 1",
+          "referencia": 4,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-040",
+          "oferente": "Empresa individual 1",
+          "referencia": 75,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-041",
+          "oferente": "Empresa individual 1",
+          "referencia": 300,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-043",
+          "oferente": "Empresa individual 1",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-044",
+          "oferente": "Empresa individual 1",
+          "referencia": 150,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-045",
+          "oferente": "Empresa individual 1",
+          "referencia": 150,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-5-ferreteria-el-aguila-spa.xlsx",
+      "oferente": "FERRETERIA EL AGUILA SPA",
+      "http": 200,
+      "segundos": 0.57,
+      "lineas_en_archivo": 34,
+      "total_en_archivo": 32234077.0,
+      "partidas_leidas": 34,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 9,
+        "omision": 9
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "FERRETERIA EL AGUILA SPA",
+          "valor": 150,
+          "unidad": "UN",
+          "texto_original": "Espátula acero flexible 80 mm con mango de madera y doble remache de cobre. Marca Hela o Equivalente (adjuntar ficha técnica).",
+          "fila": 16
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "FERRETERIA EL AGUILA SPA",
+          "valor": 150,
+          "unidad": "UN",
+          "texto_original": "Raspador de Pintura de Acero con mango de madera y doble remache de cobre, medidas 215x19x64 mm (64mm). Marca Hela o Equivalente. (adjuntar ficha técnica).",
+          "fila": 17
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "FERRETERIA EL AGUILA SPA",
+          "valor": 5,
+          "unidad": "UN",
+          "texto_original": "Escobilla de acero con mango de madera 298 x 27 x 25mm de tres hileras con 48 mechones de acero. Marca Hela o Equivalente. (adjuntar ficha técnica).",
+          "fila": 18
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "FERRETERIA EL AGUILA SPA",
+          "valor": 50,
+          "unidad": "UN",
+          "texto_original": "Guante de nylon recubiertos de nitrilo antideslizante con puño tejido, marca Truper o similar. Talla L (adjuntar ficha técnica). [Par]",
+          "fila": 30
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "FERRETERIA EL AGUILA SPA",
+          "valor": 50,
+          "unidad": "UN",
+          "texto_original": "Botín de seguridad con puntera de seguridad de composite (NCh 772/2), plantilla textil antiperforación, entreplanta de EVA, planta de caucho resistente a la abrasión. Modelo Kayes Pro 2410 o similar. Diferentes tallas (… [Par]",
+          "fila": 31
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "FERRETERIA EL AGUILA SPA",
+          "valor": 10,
+          "unidad": "UN",
+          "texto_original": "Arnés de 3 argollas (1 en espalda y 2 en cintura) cuerpo completo con ajuste por hebillas por fricción, Marca MSA o similar. (Adjuntar Ficha Técnica).",
+          "fila": 33
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "FERRETERIA EL AGUILA SPA",
+          "valor": 50,
+          "unidad": "UN",
+          "texto_original": "Protector solar factor 50 o superior sin aroma, resistente al agua o sudor, formato de 1 litro con válvula dispensadora, producto debe contar con autorización sanitaria por el ISP, Marca Sunwork o similar (adjuntar fich…",
+          "fila": 34
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "codigo": "NB-RL-L11-003",
+          "oferente": "FERRETERIA EL AGUILA SPA",
+          "valor": 36,
+          "referencia": 1,
+          "delta_pct": 3500.0,
+          "unidad": "UN",
+          "texto_original": "Pintura en base a solvente (esmalte sintético), color azul semibrillo. Marca SIPA o similar. (Adjuntar ficha técnica). [Galón]",
+          "fila": 10
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "codigo": "NB-RL-L11-003",
+          "oferente": "FERRETERIA EL AGUILA SPA",
+          "valor": 7,
+          "referencia": 1,
+          "delta_pct": 600.0,
+          "unidad": "UN",
+          "texto_original": "Pintura en base a solvente (esmalte sintético), color negro semibrillo, Marca SIPA o similar. (Adjuntar ficha técnica). [Galón]",
+          "fila": 11
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-007",
+          "oferente": "FERRETERIA EL AGUILA SPA",
+          "referencia": 67,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-010",
+          "oferente": "FERRETERIA EL AGUILA SPA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-012",
+          "oferente": "FERRETERIA EL AGUILA SPA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-013",
+          "oferente": "FERRETERIA EL AGUILA SPA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-025",
+          "oferente": "FERRETERIA EL AGUILA SPA",
+          "referencia": 50,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-026",
+          "oferente": "FERRETERIA EL AGUILA SPA",
+          "referencia": 150,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-027",
+          "oferente": "FERRETERIA EL AGUILA SPA",
+          "referencia": 150,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-035",
+          "oferente": "FERRETERIA EL AGUILA SPA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L11-041",
+          "oferente": "FERRETERIA EL AGUILA SPA",
+          "referencia": 300,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    }
+  ],
+  "ofertas_subidas": "5 de 6",
+  "hallazgos": {
+    "total": 138,
+    "por_tipo": {
+      "codigo_dudoso": 45,
+      "omision": 93
+    },
+    "por_oferente": {
+      "COMERCIAL E INVERSIONES CROSUR LTDA": {
+        "codigo_dudoso": 9,
+        "omision": 8
+      },
+      "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE": {
+        "codigo_dudoso": 6,
+        "omision": 29
+      },
+      "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA": {
+        "codigo_dudoso": 3,
+        "omision": 23
+      },
+      "Empresa individual 1": {
+        "codigo_dudoso": 5,
+        "omision": 24
+      },
+      "FERRETERIA EL AGUILA SPA": {
+        "codigo_dudoso": 9,
+        "omision": 9
+      },
+      "Itemizado del estudio": {
+        "codigo_dudoso": 13
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "COMERCIAL E INVERSIONES CROSUR LTDA",
+        "valor": 150,
+        "unidad": "UN",
+        "texto_original": "Espátula acero flexible 80 mm con mango de madera y doble remache de cobre. Marca Hela o Equivalente (adjuntar ficha técnica).",
+        "fila": 18
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "COMERCIAL E INVERSIONES CROSUR LTDA",
+        "valor": 150,
+        "unidad": "UN",
+        "texto_original": "Raspador de Pintura de Acero con mango de madera y doble remache de cobre, medidas 215x19x64 mm (64mm). Marca Hela o Equivalente. (adjuntar ficha técnica).",
+        "fila": 19
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "COMERCIAL E INVERSIONES CROSUR LTDA",
+        "valor": 5,
+        "unidad": "UN",
+        "texto_original": "Escobilla de acero con mango de madera 298 x 27 x 25mm de tres hileras con 48 mechones de acero. Marca Hela o Equivalente. (adjuntar ficha técnica).",
+        "fila": 20
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "COMERCIAL E INVERSIONES CROSUR LTDA",
+        "valor": 50,
+        "unidad": "UN",
+        "texto_original": "Guante de nylon recubiertos de nitrilo antideslizante con puño tejido, marca Truper o similar. Talla L (adjuntar ficha técnica). [Par]",
+        "fila": 35
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "COMERCIAL E INVERSIONES CROSUR LTDA",
+        "valor": 50,
+        "unidad": "UN",
+        "texto_original": "Botín de seguridad con puntera de seguridad de composite (NCh 772/2), plantilla textil antiperforación, entreplanta de EVA, planta de caucho resistente a la abrasión. Modelo Kayes Pro 2410 o similar. Diferentes tallas (… [Par]",
+        "fila": 36
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "COMERCIAL E INVERSIONES CROSUR LTDA",
+        "valor": 10,
+        "unidad": "UN",
+        "texto_original": "Arnés de 3 argollas (1 en espalda y 2 en cintura) cuerpo completo con ajuste por hebillas por fricción, Marca MSA o similar. (Adjuntar Ficha Técnica).",
+        "fila": 38
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "COMERCIAL E INVERSIONES CROSUR LTDA",
+        "valor": 12,
+        "unidad": "UN",
+        "texto_original": "Cono de señalización fabricado en PVC de alta densidad. Doble cinta reflectante. 18 (45,7 cm) de alto, con base pesada. (Adjuntar Ficha Técnica)",
+        "fila": 41
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "codigo": "NB-RL-L11-003",
+        "oferente": "COMERCIAL E INVERSIONES CROSUR LTDA",
+        "valor": 36,
+        "referencia": 1,
+        "delta_pct": 3500.0,
+        "unidad": "UN",
+        "texto_original": "Pintura en base a solvente (esmalte sintético), color azul semibrillo. Marca SIPA o similar. (Adjuntar ficha técnica). [Galón]",
+        "fila": 10
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "codigo": "NB-RL-L11-003",
+        "oferente": "COMERCIAL E INVERSIONES CROSUR LTDA",
+        "valor": 7,
+        "referencia": 1,
+        "delta_pct": 600.0,
+        "unidad": "UN",
+        "texto_original": "Pintura en base a solvente (esmalte sintético), color negro semibrillo, Marca SIPA o similar. (Adjuntar ficha técnica). [Galón]",
+        "fila": 11
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+        "valor": 50,
+        "unidad": "UN",
+        "texto_original": "Guante de nylon recubiertos de nitrilo antideslizante con puño tejido, marca Truper o similar. Talla L (adjuntar ficha técnica). [Par]",
+        "fila": 6
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+        "valor": 50,
+        "unidad": "UN",
+        "texto_original": "Botín de seguridad con puntera de seguridad de composite (NCh 772/2), plantilla textil antiperforación, entreplanta de EVA, planta de caucho resistente a la abrasión. Modelo Kayes Pro 2410 o similar. Diferentes tallas (… [Par]",
+        "fila": 7
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+        "valor": 10,
+        "unidad": "UN",
+        "texto_original": "Arnés de 3 argollas (1 en espalda y 2 en cintura) cuerpo completo con ajuste por hebillas por fricción, Marca MSA o similar. (Adjuntar Ficha Técnica).",
+        "fila": 9
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+        "valor": 50,
+        "unidad": "UN",
+        "texto_original": "Protector solar factor 50 o superior sin aroma, resistente al agua o sudor, formato de 1 litro con válvula dispensadora, producto debe contar con autorización sanitaria por el ISP, Marca Sunwork o similar (adjuntar fich…",
+        "fila": 11
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+        "valor": 12,
+        "unidad": "UN",
+        "texto_original": "Cono de señalización fabricado en PVC de alta densidad. Doble cinta reflectante. 18 (45,7 cm) de alto, con base pesada. (Adjuntar Ficha Técnica)",
+        "fila": 12
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+        "valor": 2,
+        "unidad": "UN",
+        "texto_original": "Botiquín de primeros auxilios que contenga a lo menos vendaje elástico 8x400 cm, tijera 9 cm, bolsas de almohadilla de gasa 25x5 cm, 1 torniquete 2.5x36 cm, 1 cinta de tejido 1.25x500 cm, 10 Alcohol Prep Pad 5x5 cm, 10…",
+        "fila": 13
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "valor": 50,
+        "unidad": "UN",
+        "texto_original": "Protector solar factor 50 o superior sin aroma, resistente al agua o sudor, formato de 1 litro con válvula dispensadora, producto debe contar con autorización sanitaria por el ISP, Marca Sunwork o similar (adjuntar fich…",
+        "fila": 12
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "valor": 12,
+        "unidad": "UN",
+        "texto_original": "Cono de señalización fabricado en PVC de alta densidad. Doble cinta reflectante. 18 (45,7 cm) de alto, con base pesada. (Adjuntar Ficha Técnica)",
+        "fila": 13
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "valor": 2,
+        "unidad": "UN",
+        "texto_original": "Botiquín de primeros auxilios que contenga a lo menos vendaje elástico 8x400 cm, tijera 9 cm, bolsas de almohadilla de gasa 25x5 cm, 1 torniquete 2.5x36 cm, 1 cinta de tejido 1.25x500 cm, 10 Alcohol Prep Pad 5x5 cm, 10…",
+        "fila": 14
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 5,
+        "unidad": "UN",
+        "texto_original": "Escobilla de acero con mango de madera 298 x 27 x 25mm de tres hileras con 48 mechones de acero. Marca Hela o Equivalente. (adjuntar ficha técnica).",
+        "fila": 7
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 50,
+        "unidad": "UN",
+        "texto_original": "Guante de nylon recubiertos de nitrilo antideslizante con puño tejido, marca Truper o similar. Talla L (adjuntar ficha técnica). [Par]",
+        "fila": 12
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 10,
+        "unidad": "UN",
+        "texto_original": "Arnés de 3 argollas (1 en espalda y 2 en cintura) cuerpo completo con ajuste por hebillas por fricción, Marca MSA o similar. (Adjuntar Ficha Técnica).",
+        "fila": 13
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 12,
+        "unidad": "UN",
+        "texto_original": "Cono de señalización fabricado en PVC de alta densidad. Doble cinta reflectante. 18 (45,7 cm) de alto, con base pesada. (Adjuntar Ficha Técnica)",
+        "fila": 14
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 8,
+        "unidad": "UN",
+        "texto_original": "Arriendo de Andamio Estándar: 1.25 X 2.3 X 2 Mt.  con 2 marcos  2 crucetas (4 diagonales) y 2 bandejas metálicas. El arriendo es por un periodo de 3 mes. (adjuntar ficha técnica).",
+        "fila": 17
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "FERRETERIA EL AGUILA SPA",
+        "valor": 150,
+        "unidad": "UN",
+        "texto_original": "Espátula acero flexible 80 mm con mango de madera y doble remache de cobre. Marca Hela o Equivalente (adjuntar ficha técnica).",
+        "fila": 16
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "FERRETERIA EL AGUILA SPA",
+        "valor": 150,
+        "unidad": "UN",
+        "texto_original": "Raspador de Pintura de Acero con mango de madera y doble remache de cobre, medidas 215x19x64 mm (64mm). Marca Hela o Equivalente. (adjuntar ficha técnica).",
+        "fila": 17
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "FERRETERIA EL AGUILA SPA",
+        "valor": 5,
+        "unidad": "UN",
+        "texto_original": "Escobilla de acero con mango de madera 298 x 27 x 25mm de tres hileras con 48 mechones de acero. Marca Hela o Equivalente. (adjuntar ficha técnica).",
+        "fila": 18
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "FERRETERIA EL AGUILA SPA",
+        "valor": 50,
+        "unidad": "UN",
+        "texto_original": "Guante de nylon recubiertos de nitrilo antideslizante con puño tejido, marca Truper o similar. Talla L (adjuntar ficha técnica). [Par]",
+        "fila": 30
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "FERRETERIA EL AGUILA SPA",
+        "valor": 50,
+        "unidad": "UN",
+        "texto_original": "Botín de seguridad con puntera de seguridad de composite (NCh 772/2), plantilla textil antiperforación, entreplanta de EVA, planta de caucho resistente a la abrasión. Modelo Kayes Pro 2410 o similar. Diferentes tallas (… [Par]",
+        "fila": 31
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "FERRETERIA EL AGUILA SPA",
+        "valor": 10,
+        "unidad": "UN",
+        "texto_original": "Arnés de 3 argollas (1 en espalda y 2 en cintura) cuerpo completo con ajuste por hebillas por fricción, Marca MSA o similar. (Adjuntar Ficha Técnica).",
+        "fila": 33
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "FERRETERIA EL AGUILA SPA",
+        "valor": 50,
+        "unidad": "UN",
+        "texto_original": "Protector solar factor 50 o superior sin aroma, resistente al agua o sudor, formato de 1 litro con válvula dispensadora, producto debe contar con autorización sanitaria por el ISP, Marca Sunwork o similar (adjuntar fich…",
+        "fila": 34
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "codigo": "NB-RL-L11-003",
+        "oferente": "FERRETERIA EL AGUILA SPA",
+        "valor": 36,
+        "referencia": 1,
+        "delta_pct": 3500.0,
+        "unidad": "UN",
+        "texto_original": "Pintura en base a solvente (esmalte sintético), color azul semibrillo. Marca SIPA o similar. (Adjuntar ficha técnica). [Galón]",
+        "fila": 10
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "codigo": "NB-RL-L11-003",
+        "oferente": "FERRETERIA EL AGUILA SPA",
+        "valor": 7,
+        "referencia": 1,
+        "delta_pct": 600.0,
+        "unidad": "UN",
+        "texto_original": "Pintura en base a solvente (esmalte sintético), color negro semibrillo, Marca SIPA o similar. (Adjuntar ficha técnica). [Galón]",
+        "fila": 11
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L11-012",
+        "oferente": "COMERCIAL E INVERSIONES CROSUR LTDA",
+        "referencia": 2,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L11-013",
+        "oferente": "COMERCIAL E INVERSIONES CROSUR LTDA",
+        "referencia": 2,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L11-040",
+        "oferente": "COMERCIAL E INVERSIONES CROSUR LTDA",
+        "referencia": 75,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L11-041",
+        "oferente": "COMERCIAL E INVERSIONES CROSUR LTDA",
+        "referencia": 300,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L11-042",
+        "oferente": "COMERCIAL E INVERSIONES CROSUR LTDA",
+        "referencia": 150,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L11-044",
+        "oferente": "COMERCIAL E INVERSIONES CROSUR LTDA",
+        "referencia": 150,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L11-045",
+        "oferente": "COMERCIAL E INVERSIONES CROSUR LTDA",
+        "referencia": 150,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L11-046",
+        "oferente": "COMERCIAL E INVERSIONES CROSUR LTDA",
+        "referencia": 10,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L11-002",
+        "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+        "referencia": 80,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L11-003",
+        "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L11-006",
+        "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+        "referencia": 43,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L11-007",
+        "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+        "referencia": 67,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L11-008",
+        "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+        "referencia": 140,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L11-009",
+        "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+        "referencia": 150,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L11-010",
+        "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+        "referencia": 2,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L11-011",
+        "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+        "referencia": 2,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L11-012",
+        "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+        "referencia": 2,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L11-013",
+        "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+        "referencia": 2,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L11-017",
+        "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+        "referencia": 850,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L11-018",
+        "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+        "referencia": 375,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L11-019",
+        "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+        "referencia": 600,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L11-020",
+        "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+        "referencia": 600,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L11-021",
+        "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+        "referencia": 600,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L11-022",
+        "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+        "referencia": 600,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L11-023",
+        "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+        "referencia": 600,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L11-024",
+        "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+        "referencia": 250,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L11-025",
+        "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+        "referencia": 50,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L11-026",
+        "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+        "referencia": 150,
+        "unidad": "UN",
+        "fila": null
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+        "oferente_corto": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+        "ofertado": 6208686,
+        "ajustado": 36418180,
+        "puntaje": 100,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "ofertado": 10574119,
+        "ajustado": 37942509,
+        "puntaje": 87,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 87.4,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 87.4,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "COMERCIAL E INVERSIONES CROSUR LTDA",
+        "oferente_corto": "COMERCIAL E INVERSIONES CROSUR LTDA",
+        "ofertado": 36524118,
+        "ajustado": 38736390,
+        "puntaje": 81,
+        "posicion_por_precio": 5,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 80.9,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 80.9,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "FERRETERIA EL AGUILA SPA",
+        "oferente_corto": "FERRETERIA EL AGUILA SPA",
+        "ofertado": 32234077,
+        "ajustado": 41659908,
+        "puntaje": 57,
+        "posicion_por_precio": 4,
+        "posicion_ajustado": 4,
+        "posicion": 4,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 56.8,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 56.8,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "oferente_corto": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "ofertado": 15572560,
+        "ajustado": 42699714,
+        "puntaje": 48,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 5,
+        "posicion": 5,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 48.2,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 48.2,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "COMERCIAL E INVERSIONES CROSUR LTDA",
+        "oferente_corto": "COMERCIAL E INVERSIONES CROSUR LTDA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+        "oferente_corto": "COMERCIALIZADORA DE ART DE PROTECCION Y SEGURIDAD INDUSTRIAL MANQUEHUE",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "oferente_corto": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "FERRETERIA EL AGUILA SPA",
+        "oferente_corto": "FERRETERIA EL AGUILA SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

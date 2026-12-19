@@ -1,0 +1,647 @@
+{
+  "id_licitacion": "2721-64-L124",
+  "fecha_prueba": "2026-12-19T12:56:23",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.03,
+    "agregadas": 20,
+    "actualizadas": 0,
+    "dudosas": 0
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.01,
+    "id_local": "materiales-cierre-perimetral-sede-social-14-febr-e1d173",
+    "partidas": 20,
+    "partidas_dudosas": 0,
+    "lineas_itemizado": 20
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-autoservicio-ferretero-san-m.xlsx",
+      "oferente": "AUTOSERVICIO FERRETERO SAN MIGUEL LTDA",
+      "http": 200,
+      "segundos": 0.07,
+      "lineas_en_archivo": 20,
+      "total_en_archivo": 3455992.0,
+      "partidas_leidas": 20,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 4
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L30-001",
+          "oferente": "AUTOSERVICIO FERRETERO SAN MIGUEL LTDA",
+          "referencia": 6,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L30-002",
+          "oferente": "AUTOSERVICIO FERRETERO SAN MIGUEL LTDA",
+          "referencia": 20,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L30-003",
+          "oferente": "AUTOSERVICIO FERRETERO SAN MIGUEL LTDA",
+          "referencia": 14,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L30-010",
+          "oferente": "AUTOSERVICIO FERRETERO SAN MIGUEL LTDA",
+          "referencia": 23,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-2-centro-comercial-vicuna-mack.csv",
+      "oferente": "CENTRO COMERCIAL VICUNA MACKENNA LTDA",
+      "http": 200,
+      "segundos": 0.06,
+      "lineas_en_archivo": 20,
+      "total_en_archivo": 3449440.0,
+      "partidas_leidas": 20,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 4
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L30-001",
+          "oferente": "CENTRO COMERCIAL VICUNA MACKENNA LTDA",
+          "referencia": 6,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L30-002",
+          "oferente": "CENTRO COMERCIAL VICUNA MACKENNA LTDA",
+          "referencia": 20,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L30-003",
+          "oferente": "CENTRO COMERCIAL VICUNA MACKENNA LTDA",
+          "referencia": 14,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L30-010",
+          "oferente": "CENTRO COMERCIAL VICUNA MACKENNA LTDA",
+          "referencia": 23,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-3-dipromerc-spa.xlsx",
+      "oferente": "DIPROMERC SPA",
+      "http": 200,
+      "segundos": 0.09,
+      "lineas_en_archivo": 20,
+      "total_en_archivo": 3744106.0,
+      "partidas_leidas": 20,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 4
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L30-001",
+          "oferente": "DIPROMERC SPA",
+          "referencia": 6,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L30-002",
+          "oferente": "DIPROMERC SPA",
+          "referencia": 20,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L30-003",
+          "oferente": "DIPROMERC SPA",
+          "referencia": 14,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L30-010",
+          "oferente": "DIPROMERC SPA",
+          "referencia": 23,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-4-empresa-individual-1.csv",
+      "oferente": "Empresa individual 1",
+      "http": 200,
+      "segundos": 0.25,
+      "lineas_en_archivo": 20,
+      "total_en_archivo": 3338331.2,
+      "partidas_leidas": 20,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 4
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L30-001",
+          "oferente": "Empresa individual 1",
+          "referencia": 6,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L30-002",
+          "oferente": "Empresa individual 1",
+          "referencia": 20,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L30-003",
+          "oferente": "Empresa individual 1",
+          "referencia": 14,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L30-010",
+          "oferente": "Empresa individual 1",
+          "referencia": 23,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-5-empresa-individual-2.xlsx",
+      "oferente": "Empresa individual 2",
+      "http": 200,
+      "segundos": 0.15,
+      "lineas_en_archivo": 20,
+      "total_en_archivo": 5720316.0,
+      "partidas_leidas": 20,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 4
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L30-001",
+          "oferente": "Empresa individual 2",
+          "referencia": 6,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L30-002",
+          "oferente": "Empresa individual 2",
+          "referencia": 20,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L30-003",
+          "oferente": "Empresa individual 2",
+          "referencia": 14,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L30-010",
+          "oferente": "Empresa individual 2",
+          "referencia": 23,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    }
+  ],
+  "ofertas_subidas": "5 de 9",
+  "hallazgos": {
+    "total": 20,
+    "por_tipo": {
+      "omision": 20
+    },
+    "por_oferente": {
+      "AUTOSERVICIO FERRETERO SAN MIGUEL LTDA": {
+        "omision": 4
+      },
+      "CENTRO COMERCIAL VICUNA MACKENNA LTDA": {
+        "omision": 4
+      },
+      "DIPROMERC SPA": {
+        "omision": 4
+      },
+      "Empresa individual 1": {
+        "omision": 4
+      },
+      "Empresa individual 2": {
+        "omision": 4
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L30-001",
+        "oferente": "AUTOSERVICIO FERRETERO SAN MIGUEL LTDA",
+        "referencia": 6,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L30-002",
+        "oferente": "AUTOSERVICIO FERRETERO SAN MIGUEL LTDA",
+        "referencia": 20,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L30-003",
+        "oferente": "AUTOSERVICIO FERRETERO SAN MIGUEL LTDA",
+        "referencia": 14,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L30-010",
+        "oferente": "AUTOSERVICIO FERRETERO SAN MIGUEL LTDA",
+        "referencia": 23,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L30-001",
+        "oferente": "CENTRO COMERCIAL VICUNA MACKENNA LTDA",
+        "referencia": 6,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L30-002",
+        "oferente": "CENTRO COMERCIAL VICUNA MACKENNA LTDA",
+        "referencia": 20,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L30-003",
+        "oferente": "CENTRO COMERCIAL VICUNA MACKENNA LTDA",
+        "referencia": 14,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L30-010",
+        "oferente": "CENTRO COMERCIAL VICUNA MACKENNA LTDA",
+        "referencia": 23,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L30-001",
+        "oferente": "DIPROMERC SPA",
+        "referencia": 6,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L30-002",
+        "oferente": "DIPROMERC SPA",
+        "referencia": 20,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L30-003",
+        "oferente": "DIPROMERC SPA",
+        "referencia": 14,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L30-010",
+        "oferente": "DIPROMERC SPA",
+        "referencia": 23,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L30-001",
+        "oferente": "Empresa individual 1",
+        "referencia": 6,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L30-002",
+        "oferente": "Empresa individual 1",
+        "referencia": 20,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L30-003",
+        "oferente": "Empresa individual 1",
+        "referencia": 14,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L30-010",
+        "oferente": "Empresa individual 1",
+        "referencia": 23,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L30-001",
+        "oferente": "Empresa individual 2",
+        "referencia": 6,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L30-002",
+        "oferente": "Empresa individual 2",
+        "referencia": 20,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L30-003",
+        "oferente": "Empresa individual 2",
+        "referencia": 14,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L30-010",
+        "oferente": "Empresa individual 2",
+        "referencia": 23,
+        "unidad": "UN",
+        "fila": null
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "ofertado": 3338331,
+        "ajustado": 3338331,
+        "puntaje": 100,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "CENTRO COMERCIAL VICUNA MACKENNA LTDA",
+        "oferente_corto": "CENTRO COMERCIAL VICUNA MACKENNA LTDA",
+        "ofertado": 3449440,
+        "ajustado": 3449440,
+        "puntaje": 90,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 90.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 90.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "AUTOSERVICIO FERRETERO SAN MIGUEL LTDA",
+        "oferente_corto": "AUTOSERVICIO FERRETERO SAN MIGUEL LTDA",
+        "ofertado": 3455992,
+        "ajustado": 3455992,
+        "puntaje": 89,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 89.4,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 89.4,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "DIPROMERC SPA",
+        "oferente_corto": "DIPROMERC SPA",
+        "ofertado": 3744106,
+        "ajustado": 3744106,
+        "puntaje": 64,
+        "posicion_por_precio": 4,
+        "posicion_ajustado": 4,
+        "posicion": 4,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 63.5,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 63.5,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "Empresa individual 2",
+        "oferente_corto": "Empresa individual 2",
+        "ofertado": 5720316,
+        "ajustado": 5720316,
+        "puntaje": 0,
+        "posicion_por_precio": 5,
+        "posicion_ajustado": 5,
+        "posicion": 5,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "AUTOSERVICIO FERRETERO SAN MIGUEL LTDA",
+        "oferente_corto": "AUTOSERVICIO FERRETERO SAN MIGUEL LTDA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "CENTRO COMERCIAL VICUNA MACKENNA LTDA",
+        "oferente_corto": "CENTRO COMERCIAL VICUNA MACKENNA LTDA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "DIPROMERC SPA",
+        "oferente_corto": "DIPROMERC SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Empresa individual 2",
+        "oferente_corto": "Empresa individual 2",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

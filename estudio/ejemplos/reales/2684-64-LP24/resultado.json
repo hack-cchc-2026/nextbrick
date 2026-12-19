@@ -1,0 +1,446 @@
+{
+  "id_licitacion": "2684-64-LP24",
+  "fecha_prueba": "2026-12-19T12:55:20",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.02,
+    "agregadas": 0,
+    "actualizadas": 0,
+    "dudosas": 4
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.05,
+    "id_local": "p-pub-n-78-2024-demarcacion-vial-2025-real-2684-cef3b7",
+    "partidas": 0,
+    "partidas_dudosas": 4,
+    "lineas_itemizado": 4
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-empresa-individual-1.xlsx",
+      "oferente": "Empresa individual 1",
+      "http": 200,
+      "segundos": 0.11,
+      "lineas_en_archivo": 4,
+      "total_en_archivo": 24777.0,
+      "partidas_leidas": 4,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 4
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 1,
+          "unidad": "ML",
+          "texto_original": "(LÍNEA 1) PINTURA ACRÍLICA DE ALTO TRAFICO, BASES SOLVENTES COLOR AMARILLO O BLANCA PARA DEMARCACIÓN DE SOLERA DE CALZADA, CONFORME A CONDICIONES Y ESPECIFICACIONES ESTABLECIDAS EN BASES ADMINISTRATIVAS Y TÉCNICAS QUE S…",
+          "fila": 8
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "(LÍNEA 2) PINTURA ACRILICA ALTO TRAFICO BASE SOLVENTE, COLOR AMARILLO, BLANCO O AZUL, PARA DEMARCACIÓN PASOS PEATONALES, SENDAS DE SEGUIRIDAD, DEMARCACIÓN COMPLEMENTARIA, ISLAS U OTRAS CONFORME A CONDICIONES Y ESPECIFIC…",
+          "fila": 9
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "(LÍNEA 3) PINTURA TERMOPLÁSTICA COLOR BLANCO, AMARILLO O AZUL, PARA DEMARCACIÓN DE SENDAS DE SEGURIDAD PEATONAL, PASOS DE CEBRA, DEMARCACIÓN COMPLEMENTARIA, ENTRE OTRAS, CONFORME A CONDICIONES Y ESPECIFICACIONES ESTABLE…",
+          "fila": 10
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "(LÍNEA 4) ELIMINACIÓN DE DEMARCACIÓN EXISTENTE EN LA VÍA, SU BORRADO SE DEBE REALIZAR DE ACUERDO LAS EXIGENCIAS ESTABLECIDAS EN EL CAPITULO 5 \"SEÑALIZACIÓN TRANSITORIA Y MEDIDAS DE SEGURIDAD PARA TRABAJOS EN LA VÍA\", 5.…",
+          "fila": 11
+        }
+      ]
+    },
+    {
+      "archivo": "cot-2-ingenieria-construcciones-y-.csv",
+      "oferente": "INGENIERIA CONSTRUCCIONES Y URBANIZACIONES CONCON SPA",
+      "http": 200,
+      "segundos": 0.11,
+      "lineas_en_archivo": 4,
+      "total_en_archivo": 33800.0,
+      "partidas_leidas": 4,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 4
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "INGENIERIA CONSTRUCCIONES Y URBANIZACIONES CONCON SPA",
+          "valor": 1,
+          "unidad": "ML",
+          "texto_original": "(LÍNEA 1) PINTURA ACRÍLICA DE ALTO TRAFICO, BASES SOLVENTES COLOR AMARILLO O BLANCA PARA DEMARCACIÓN DE SOLERA DE CALZADA, CONFORME A CONDICIONES Y ESPECIFICACIONES ESTABLECIDAS EN BASES ADMINISTRATIVAS Y TÉCNICAS QUE S…",
+          "fila": 3
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "INGENIERIA CONSTRUCCIONES Y URBANIZACIONES CONCON SPA",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "(LÍNEA 2) PINTURA ACRILICA ALTO TRAFICO BASE SOLVENTE, COLOR AMARILLO, BLANCO O AZUL, PARA DEMARCACIÓN PASOS PEATONALES, SENDAS DE SEGUIRIDAD, DEMARCACIÓN COMPLEMENTARIA, ISLAS U OTRAS CONFORME A CONDICIONES Y ESPECIFIC…",
+          "fila": 4
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "INGENIERIA CONSTRUCCIONES Y URBANIZACIONES CONCON SPA",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "(LÍNEA 3) PINTURA TERMOPLÁSTICA COLOR BLANCO, AMARILLO O AZUL, PARA DEMARCACIÓN DE SENDAS DE SEGURIDAD PEATONAL, PASOS DE CEBRA, DEMARCACIÓN COMPLEMENTARIA, ENTRE OTRAS, CONFORME A CONDICIONES Y ESPECIFICACIONES ESTABLE…",
+          "fila": 5
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "INGENIERIA CONSTRUCCIONES Y URBANIZACIONES CONCON SPA",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "(LÍNEA 4) ELIMINACIÓN DE DEMARCACIÓN EXISTENTE EN LA VÍA, SU BORRADO SE DEBE REALIZAR DE ACUERDO LAS EXIGENCIAS ESTABLECIDAS EN EL CAPITULO 5 \"SEÑALIZACIÓN TRANSITORIA Y MEDIDAS DE SEGURIDAD PARA TRABAJOS EN LA VÍA\", 5.…",
+          "fila": 6
+        }
+      ]
+    },
+    {
+      "archivo": "cot-3-sociedad-de-inversiones-y-se.xlsx",
+      "oferente": "SOCIEDAD DE INVERSIONES Y SERVICIOS ELECTROTEK SPA",
+      "http": 200,
+      "segundos": 0.11,
+      "lineas_en_archivo": 4,
+      "total_en_archivo": 28970.0,
+      "partidas_leidas": 4,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 4
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SOCIEDAD DE INVERSIONES Y SERVICIOS ELECTROTEK SPA",
+          "valor": 1,
+          "unidad": "ML",
+          "texto_original": "(LÍNEA 1) PINTURA ACRÍLICA DE ALTO TRAFICO, BASES SOLVENTES COLOR AMARILLO O BLANCA PARA DEMARCACIÓN DE SOLERA DE CALZADA, CONFORME A CONDICIONES Y ESPECIFICACIONES ESTABLECIDAS EN BASES ADMINISTRATIVAS Y TÉCNICAS QUE S…",
+          "fila": 8
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SOCIEDAD DE INVERSIONES Y SERVICIOS ELECTROTEK SPA",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "(LÍNEA 2) PINTURA ACRILICA ALTO TRAFICO BASE SOLVENTE, COLOR AMARILLO, BLANCO O AZUL, PARA DEMARCACIÓN PASOS PEATONALES, SENDAS DE SEGUIRIDAD, DEMARCACIÓN COMPLEMENTARIA, ISLAS U OTRAS CONFORME A CONDICIONES Y ESPECIFIC…",
+          "fila": 9
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SOCIEDAD DE INVERSIONES Y SERVICIOS ELECTROTEK SPA",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "(LÍNEA 3) PINTURA TERMOPLÁSTICA COLOR BLANCO, AMARILLO O AZUL, PARA DEMARCACIÓN DE SENDAS DE SEGURIDAD PEATONAL, PASOS DE CEBRA, DEMARCACIÓN COMPLEMENTARIA, ENTRE OTRAS, CONFORME A CONDICIONES Y ESPECIFICACIONES ESTABLE…",
+          "fila": 10
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SOCIEDAD DE INVERSIONES Y SERVICIOS ELECTROTEK SPA",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "(LÍNEA 4) ELIMINACIÓN DE DEMARCACIÓN EXISTENTE EN LA VÍA, SU BORRADO SE DEBE REALIZAR DE ACUERDO LAS EXIGENCIAS ESTABLECIDAS EN EL CAPITULO 5 \"SEÑALIZACIÓN TRANSITORIA Y MEDIDAS DE SEGURIDAD PARA TRABAJOS EN LA VÍA\", 5.…",
+          "fila": 11
+        }
+      ]
+    }
+  ],
+  "ofertas_subidas": "3 de 3",
+  "hallazgos": {
+    "total": 16,
+    "por_tipo": {
+      "codigo_dudoso": 16
+    },
+    "por_oferente": {
+      "Empresa individual 1": {
+        "codigo_dudoso": 4
+      },
+      "INGENIERIA CONSTRUCCIONES Y URBANIZACIONES CONCON SPA": {
+        "codigo_dudoso": 4
+      },
+      "SOCIEDAD DE INVERSIONES Y SERVICIOS ELECTROTEK SPA": {
+        "codigo_dudoso": 4
+      },
+      "Itemizado del estudio": {
+        "codigo_dudoso": 4
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 1,
+        "unidad": "ML",
+        "texto_original": "(LÍNEA 1) PINTURA ACRÍLICA DE ALTO TRAFICO, BASES SOLVENTES COLOR AMARILLO O BLANCA PARA DEMARCACIÓN DE SOLERA DE CALZADA, CONFORME A CONDICIONES Y ESPECIFICACIONES ESTABLECIDAS EN BASES ADMINISTRATIVAS Y TÉCNICAS QUE S…",
+        "fila": 8
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "(LÍNEA 2) PINTURA ACRILICA ALTO TRAFICO BASE SOLVENTE, COLOR AMARILLO, BLANCO O AZUL, PARA DEMARCACIÓN PASOS PEATONALES, SENDAS DE SEGUIRIDAD, DEMARCACIÓN COMPLEMENTARIA, ISLAS U OTRAS CONFORME A CONDICIONES Y ESPECIFIC…",
+        "fila": 9
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "(LÍNEA 3) PINTURA TERMOPLÁSTICA COLOR BLANCO, AMARILLO O AZUL, PARA DEMARCACIÓN DE SENDAS DE SEGURIDAD PEATONAL, PASOS DE CEBRA, DEMARCACIÓN COMPLEMENTARIA, ENTRE OTRAS, CONFORME A CONDICIONES Y ESPECIFICACIONES ESTABLE…",
+        "fila": 10
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "(LÍNEA 4) ELIMINACIÓN DE DEMARCACIÓN EXISTENTE EN LA VÍA, SU BORRADO SE DEBE REALIZAR DE ACUERDO LAS EXIGENCIAS ESTABLECIDAS EN EL CAPITULO 5 \"SEÑALIZACIÓN TRANSITORIA Y MEDIDAS DE SEGURIDAD PARA TRABAJOS EN LA VÍA\", 5.…",
+        "fila": 11
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "INGENIERIA CONSTRUCCIONES Y URBANIZACIONES CONCON SPA",
+        "valor": 1,
+        "unidad": "ML",
+        "texto_original": "(LÍNEA 1) PINTURA ACRÍLICA DE ALTO TRAFICO, BASES SOLVENTES COLOR AMARILLO O BLANCA PARA DEMARCACIÓN DE SOLERA DE CALZADA, CONFORME A CONDICIONES Y ESPECIFICACIONES ESTABLECIDAS EN BASES ADMINISTRATIVAS Y TÉCNICAS QUE S…",
+        "fila": 3
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "INGENIERIA CONSTRUCCIONES Y URBANIZACIONES CONCON SPA",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "(LÍNEA 2) PINTURA ACRILICA ALTO TRAFICO BASE SOLVENTE, COLOR AMARILLO, BLANCO O AZUL, PARA DEMARCACIÓN PASOS PEATONALES, SENDAS DE SEGUIRIDAD, DEMARCACIÓN COMPLEMENTARIA, ISLAS U OTRAS CONFORME A CONDICIONES Y ESPECIFIC…",
+        "fila": 4
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "INGENIERIA CONSTRUCCIONES Y URBANIZACIONES CONCON SPA",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "(LÍNEA 3) PINTURA TERMOPLÁSTICA COLOR BLANCO, AMARILLO O AZUL, PARA DEMARCACIÓN DE SENDAS DE SEGURIDAD PEATONAL, PASOS DE CEBRA, DEMARCACIÓN COMPLEMENTARIA, ENTRE OTRAS, CONFORME A CONDICIONES Y ESPECIFICACIONES ESTABLE…",
+        "fila": 5
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "INGENIERIA CONSTRUCCIONES Y URBANIZACIONES CONCON SPA",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "(LÍNEA 4) ELIMINACIÓN DE DEMARCACIÓN EXISTENTE EN LA VÍA, SU BORRADO SE DEBE REALIZAR DE ACUERDO LAS EXIGENCIAS ESTABLECIDAS EN EL CAPITULO 5 \"SEÑALIZACIÓN TRANSITORIA Y MEDIDAS DE SEGURIDAD PARA TRABAJOS EN LA VÍA\", 5.…",
+        "fila": 6
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SOCIEDAD DE INVERSIONES Y SERVICIOS ELECTROTEK SPA",
+        "valor": 1,
+        "unidad": "ML",
+        "texto_original": "(LÍNEA 1) PINTURA ACRÍLICA DE ALTO TRAFICO, BASES SOLVENTES COLOR AMARILLO O BLANCA PARA DEMARCACIÓN DE SOLERA DE CALZADA, CONFORME A CONDICIONES Y ESPECIFICACIONES ESTABLECIDAS EN BASES ADMINISTRATIVAS Y TÉCNICAS QUE S…",
+        "fila": 8
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SOCIEDAD DE INVERSIONES Y SERVICIOS ELECTROTEK SPA",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "(LÍNEA 2) PINTURA ACRILICA ALTO TRAFICO BASE SOLVENTE, COLOR AMARILLO, BLANCO O AZUL, PARA DEMARCACIÓN PASOS PEATONALES, SENDAS DE SEGUIRIDAD, DEMARCACIÓN COMPLEMENTARIA, ISLAS U OTRAS CONFORME A CONDICIONES Y ESPECIFIC…",
+        "fila": 9
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SOCIEDAD DE INVERSIONES Y SERVICIOS ELECTROTEK SPA",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "(LÍNEA 3) PINTURA TERMOPLÁSTICA COLOR BLANCO, AMARILLO O AZUL, PARA DEMARCACIÓN DE SENDAS DE SEGURIDAD PEATONAL, PASOS DE CEBRA, DEMARCACIÓN COMPLEMENTARIA, ENTRE OTRAS, CONFORME A CONDICIONES Y ESPECIFICACIONES ESTABLE…",
+        "fila": 10
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SOCIEDAD DE INVERSIONES Y SERVICIOS ELECTROTEK SPA",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "(LÍNEA 4) ELIMINACIÓN DE DEMARCACIÓN EXISTENTE EN LA VÍA, SU BORRADO SE DEBE REALIZAR DE ACUERDO LAS EXIGENCIAS ESTABLECIDAS EN EL CAPITULO 5 \"SEÑALIZACIÓN TRANSITORIA Y MEDIDAS DE SEGURIDAD PARA TRABAJOS EN LA VÍA\", 5.…",
+        "fila": 11
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "ML",
+        "texto_original": "(LÍNEA 1) PINTURA ACRÍLICA DE ALTO TRAFICO, BASES SOLVENTES COLOR AMARILLO O BLANCA PARA DEMARCACIÓN DE SOLERA DE CALZADA, CONFORME A CONDICIONES Y ESPECIFICACIONES ESTABLECIDAS EN BASES ADMINISTRATIVAS Y TÉCNICAS QUE S…",
+        "fila": 3
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "(LÍNEA 2) PINTURA ACRILICA ALTO TRAFICO BASE SOLVENTE, COLOR AMARILLO, BLANCO O AZUL, PARA DEMARCACIÓN PASOS PEATONALES, SENDAS DE SEGUIRIDAD, DEMARCACIÓN COMPLEMENTARIA, ISLAS U OTRAS CONFORME A CONDICIONES Y ESPECIFIC…",
+        "fila": 4
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "(LÍNEA 3) PINTURA TERMOPLÁSTICA COLOR BLANCO, AMARILLO O AZUL, PARA DEMARCACIÓN DE SENDAS DE SEGURIDAD PEATONAL, PASOS DE CEBRA, DEMARCACIÓN COMPLEMENTARIA, ENTRE OTRAS, CONFORME A CONDICIONES Y ESPECIFICACIONES ESTABLE…",
+        "fila": 5
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "(LÍNEA 4) ELIMINACIÓN DE DEMARCACIÓN EXISTENTE EN LA VÍA, SU BORRADO SE DEBE REALIZAR DE ACUERDO LAS EXIGENCIAS ESTABLECIDAS EN EL CAPITULO 5 \"SEÑALIZACIÓN TRANSITORIA Y MEDIDAS DE SEGURIDAD PARA TRABAJOS EN LA VÍA\", 5.…",
+        "fila": 6
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "ofertado": 24777,
+        "ajustado": 24777,
+        "puntaje": 100,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "SOCIEDAD DE INVERSIONES Y SERVICIOS ELECTROTEK SPA",
+        "oferente_corto": "SOCIEDAD DE INVERSIONES Y SERVICIOS ELECTROTEK SPA",
+        "ofertado": 28970,
+        "ajustado": 28970,
+        "puntaje": 49,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 49.2,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 49.2,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "INGENIERIA CONSTRUCCIONES Y URBANIZACIONES CONCON SPA",
+        "oferente_corto": "INGENIERIA CONSTRUCCIONES Y URBANIZACIONES CONCON SPA",
+        "ofertado": 33800,
+        "ajustado": 33800,
+        "puntaje": 0,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "INGENIERIA CONSTRUCCIONES Y URBANIZACIONES CONCON SPA",
+        "oferente_corto": "INGENIERIA CONSTRUCCIONES Y URBANIZACIONES CONCON SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "SOCIEDAD DE INVERSIONES Y SERVICIOS ELECTROTEK SPA",
+        "oferente_corto": "SOCIEDAD DE INVERSIONES Y SERVICIOS ELECTROTEK SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

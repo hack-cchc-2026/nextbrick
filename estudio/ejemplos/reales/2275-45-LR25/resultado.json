@@ -1,0 +1,483 @@
+{
+  "id_licitacion": "2275-45-LR25",
+  "fecha_prueba": "2026-12-19T12:29:39",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.01,
+    "agregadas": 3,
+    "actualizadas": 0,
+    "dudosas": 1
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.01,
+    "id_local": "repavimentacion-en-distintas-calles-de-la-comuna-0c8f67",
+    "partidas": 3,
+    "partidas_dudosas": 1,
+    "lineas_itemizado": 4
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-constructora-hergonor-spa.xlsx",
+      "oferente": "CONSTRUCTORA HERGONOR SPA",
+      "http": 200,
+      "segundos": 0.04,
+      "lineas_en_archivo": 4,
+      "total_en_archivo": 1070591371.0,
+      "partidas_leidas": 4,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 1
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "CONSTRUCTORA HERGONOR SPA",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "LÍNEA N°3: \"Calle El Lingue\", \"Calle Del Sembrador\" y \"Calle La Traviata\" según lo establecido en las bases de licitación.",
+          "fila": 10
+        }
+      ]
+    },
+    {
+      "archivo": "cot-2-empresa-constructora-alto-vi.csv",
+      "oferente": "EMPRESA CONSTRUCTORA ALTO VIAL LIMITADA",
+      "http": 200,
+      "segundos": 0.03,
+      "lineas_en_archivo": 1,
+      "total_en_archivo": 518463260.0,
+      "partidas_leidas": 1,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 2
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L14-002",
+          "oferente": "EMPRESA CONSTRUCTORA ALTO VIAL LIMITADA",
+          "referencia": 1,
+          "unidad": "GL",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L14-004",
+          "oferente": "EMPRESA CONSTRUCTORA ALTO VIAL LIMITADA",
+          "referencia": 1,
+          "unidad": "GL",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-3-inversiones-g-v-g-limitada.xlsx",
+      "oferente": "INVERSIONES G V G LIMITADA",
+      "http": 200,
+      "segundos": 0.04,
+      "lineas_en_archivo": 1,
+      "total_en_archivo": 515091700.0,
+      "partidas_leidas": 1,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 2
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L14-002",
+          "oferente": "INVERSIONES G V G LIMITADA",
+          "referencia": 1,
+          "unidad": "GL",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L14-004",
+          "oferente": "INVERSIONES G V G LIMITADA",
+          "referencia": 1,
+          "unidad": "GL",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-4-inmobiliaria-y-constructora-.csv",
+      "oferente": "Inmobiliaria y Constructora Brinker S.A.",
+      "http": 200,
+      "segundos": 0.03,
+      "lineas_en_archivo": 1,
+      "total_en_archivo": 495457920.0,
+      "partidas_leidas": 1,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 2
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L14-002",
+          "oferente": "Inmobiliaria y Constructora Brinker S.A.",
+          "referencia": 1,
+          "unidad": "GL",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L14-004",
+          "oferente": "Inmobiliaria y Constructora Brinker S.A.",
+          "referencia": 1,
+          "unidad": "GL",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-5-obras-viales-codivial-spa.xlsx",
+      "oferente": "OBRAS VIALES CODIVIAL SPA",
+      "http": 200,
+      "segundos": 0.05,
+      "lineas_en_archivo": 1,
+      "total_en_archivo": 499378880.0,
+      "partidas_leidas": 1,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 2
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L14-002",
+          "oferente": "OBRAS VIALES CODIVIAL SPA",
+          "referencia": 1,
+          "unidad": "GL",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L14-004",
+          "oferente": "OBRAS VIALES CODIVIAL SPA",
+          "referencia": 1,
+          "unidad": "GL",
+          "fila": null
+        }
+      ]
+    }
+  ],
+  "ofertas_subidas": "5 de 6",
+  "hallazgos": {
+    "total": 10,
+    "por_tipo": {
+      "codigo_dudoso": 2,
+      "omision": 8
+    },
+    "por_oferente": {
+      "CONSTRUCTORA HERGONOR SPA": {
+        "codigo_dudoso": 1
+      },
+      "EMPRESA CONSTRUCTORA ALTO VIAL LIMITADA": {
+        "omision": 2
+      },
+      "INVERSIONES G V G LIMITADA": {
+        "omision": 2
+      },
+      "Inmobiliaria y Constructora Brinker S.A.": {
+        "omision": 2
+      },
+      "OBRAS VIALES CODIVIAL SPA": {
+        "omision": 2
+      },
+      "Itemizado del estudio": {
+        "codigo_dudoso": 1
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "CONSTRUCTORA HERGONOR SPA",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "LÍNEA N°3: \"Calle El Lingue\", \"Calle Del Sembrador\" y \"Calle La Traviata\" según lo establecido en las bases de licitación.",
+        "fila": 10
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L14-002",
+        "oferente": "EMPRESA CONSTRUCTORA ALTO VIAL LIMITADA",
+        "referencia": 1,
+        "unidad": "GL",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L14-004",
+        "oferente": "EMPRESA CONSTRUCTORA ALTO VIAL LIMITADA",
+        "referencia": 1,
+        "unidad": "GL",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L14-002",
+        "oferente": "INVERSIONES G V G LIMITADA",
+        "referencia": 1,
+        "unidad": "GL",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L14-004",
+        "oferente": "INVERSIONES G V G LIMITADA",
+        "referencia": 1,
+        "unidad": "GL",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L14-002",
+        "oferente": "Inmobiliaria y Constructora Brinker S.A.",
+        "referencia": 1,
+        "unidad": "GL",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L14-004",
+        "oferente": "Inmobiliaria y Constructora Brinker S.A.",
+        "referencia": 1,
+        "unidad": "GL",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L14-002",
+        "oferente": "OBRAS VIALES CODIVIAL SPA",
+        "referencia": 1,
+        "unidad": "GL",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L14-004",
+        "oferente": "OBRAS VIALES CODIVIAL SPA",
+        "referencia": 1,
+        "unidad": "GL",
+        "fila": null
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "LÍNEA N°3: \"Calle El Lingue\", \"Calle Del Sembrador\" y \"Calle La Traviata\" según lo establecido en las bases de licitación.",
+        "fila": 5
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "Inmobiliaria y Constructora Brinker S.A.",
+        "oferente_corto": "Inmobiliaria y Constructora Brinker S.A.",
+        "ofertado": 495457920,
+        "ajustado": 495457920,
+        "puntaje": 100,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "OBRAS VIALES CODIVIAL SPA",
+        "oferente_corto": "OBRAS VIALES CODIVIAL SPA",
+        "ofertado": 499378880,
+        "ajustado": 499378880,
+        "puntaje": 98,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 97.6,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 97.6,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "INVERSIONES G V G LIMITADA",
+        "oferente_corto": "INVERSIONES G V G LIMITADA",
+        "ofertado": 515091700,
+        "ajustado": 515091700,
+        "puntaje": 88,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 88.1,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 88.1,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "EMPRESA CONSTRUCTORA ALTO VIAL LIMITADA",
+        "oferente_corto": "EMPRESA CONSTRUCTORA ALTO VIAL LIMITADA",
+        "ofertado": 518463260,
+        "ajustado": 518463260,
+        "puntaje": 86,
+        "posicion_por_precio": 4,
+        "posicion_ajustado": 4,
+        "posicion": 4,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 86.1,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 86.1,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "CONSTRUCTORA HERGONOR SPA",
+        "oferente_corto": "CONSTRUCTORA HERGONOR SPA",
+        "ofertado": 1070591371,
+        "ajustado": 1070591371,
+        "puntaje": 0,
+        "posicion_por_precio": 5,
+        "posicion_ajustado": 5,
+        "posicion": 5,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "CONSTRUCTORA HERGONOR SPA",
+        "oferente_corto": "CONSTRUCTORA HERGONOR SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "EMPRESA CONSTRUCTORA ALTO VIAL LIMITADA",
+        "oferente_corto": "EMPRESA CONSTRUCTORA ALTO VIAL LIMITADA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "INVERSIONES G V G LIMITADA",
+        "oferente_corto": "INVERSIONES G V G LIMITADA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Inmobiliaria y Constructora Brinker S.A.",
+        "oferente_corto": "Inmobiliaria y Constructora Brinker S.A.",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "OBRAS VIALES CODIVIAL SPA",
+        "oferente_corto": "OBRAS VIALES CODIVIAL SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

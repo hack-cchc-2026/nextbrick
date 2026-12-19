@@ -1,0 +1,121 @@
+{
+  "id_licitacion": "2428-51-LQ25",
+  "nombre": "ADQUISICIÓN DE MATERIALES KIT REPARACIONES Y FALLAS EN VIVIENDAS DE EMERGENCIA",
+  "organismo": "I. MUNICIPALIDAD DE QUILPUE",
+  "unidad_compra": "I. MUNICIPALIDAD DE QUILPUE",
+  "comuna": "Quilpué",
+  "region": "Región de Valparaíso",
+  "region_codigo": "05",
+  "tipo": "LQ",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2025-05-16",
+  "fecha_cierre": "2025-05-26",
+  "fecha_adjudicacion": "2025-06-11",
+  "monto_estimado_total": 341000000.0,
+  "monto_estimado_visible": true,
+  "numero_oferentes_declarado": "6",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=2428-51-LQ25",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2025-5.zip",
+  "archivo_mensual": "lic_2025-5.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "obra-civil",
+  "numero_en_kit": 29,
+  "lineas": 12,
+  "ofertas": [
+    {
+      "archivo": "cot-1-constructora-sibesa-spa.xlsx",
+      "oferente": "CONSTRUCTORA SIBESA SPA",
+      "rut": "76.126.547-4",
+      "anonimizado": false,
+      "fecha_envio": "2025-05-26",
+      "nombre_oferta": "kit reparacion para familias quilpue",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 12,
+      "lineas_licitacion": 12,
+      "total_ofertado": 281810666.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-2-empresa-individual-1.csv",
+      "oferente": "Empresa individual 1",
+      "rut": "XX.XXX.XXX-X",
+      "anonimizado": true,
+      "fecha_envio": "2025-05-26",
+      "nombre_oferta": "[texto del oferente omitido: oferente anonimizado]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 12,
+      "lineas_licitacion": 12,
+      "total_ofertado": 227254582.0,
+      "lineas_adjudicadas": [
+        "1",
+        "3",
+        "6",
+        "8",
+        "9",
+        "12"
+      ]
+    },
+    {
+      "archivo": "cot-3-herramientas-integrales-limi.xlsx",
+      "oferente": "HERRAMIENTAS INTEGRALES LIMITADA",
+      "rut": "76.325.067-9",
+      "anonimizado": false,
+      "fecha_envio": "2025-05-26",
+      "nombre_oferta": "ADQUISICIÓN DE MATERIALES KIT REPARACIONES Y FALLAS EN VIVIENDAS DE EMERGENCIA",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 1,
+      "lineas_licitacion": 12,
+      "total_ofertado": 34207908.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-4-importadora-hevia-spa.csv",
+      "oferente": "IMPORTADORA HEVIA SPA",
+      "rut": "76.872.717-1",
+      "anonimizado": false,
+      "fecha_envio": "2025-05-26",
+      "nombre_oferta": "Propuesta por materiales para kits de reparaciones",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 5,
+      "lineas_licitacion": 12,
+      "total_ofertado": 158175853.79,
+      "lineas_adjudicadas": [
+        "4",
+        "7",
+        "11"
+      ]
+    },
+    {
+      "archivo": "cot-5-oferente-persona-natural-1.xlsx",
+      "oferente": "Oferente persona natural 1",
+      "rut": "XX.XXX.XXX-X",
+      "anonimizado": true,
+      "fecha_envio": "2025-05-26",
+      "nombre_oferta": "[texto del oferente omitido: oferente anonimizado]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 2,
+      "lineas_licitacion": 12,
+      "total_ofertado": 131320807.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-6-polietilenos-bioplastic-chil.csv",
+      "oferente": "POLIETILENOS BIOPLASTIC CHILE SPA",
+      "rut": "77.704.270-k",
+      "anonimizado": false,
+      "fecha_envio": "2025-05-26",
+      "nombre_oferta": "ADQUISICIÓN DE MATERIALES KIT REPARACIONES Y FALLAS EN VIVIENDAS DE EMERGENCIA",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 1,
+      "lineas_licitacion": 12,
+      "total_ofertado": 22552335.0,
+      "lineas_adjudicadas": []
+    }
+  ],
+  "adjudicados": [
+    "Empresa individual 1",
+    "IMPORTADORA HEVIA SPA"
+  ],
+  "oferentes_anonimizados": 2
+}

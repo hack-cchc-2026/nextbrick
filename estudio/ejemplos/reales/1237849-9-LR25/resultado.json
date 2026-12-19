@@ -1,0 +1,708 @@
+{
+  "id_licitacion": "1237849-9-LR25",
+  "fecha_prueba": "2026-12-19T12:22:16",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 422,
+    "segundos": 0.0,
+    "agregadas": null,
+    "actualizadas": null,
+    "dudosas": 0
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.02,
+    "id_local": "construccion-y-habilitacion-de-centros-comunitar-bb5d70",
+    "partidas": 0,
+    "partidas_dudosas": 6,
+    "lineas_itemizado": 6
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-cvc-aplicaciones-tecnologica.xlsx",
+      "oferente": "CVC APLICACIONES TECNOLÓGICAS S.A.",
+      "http": 200,
+      "segundos": 0.05,
+      "lineas_en_archivo": 6,
+      "total_en_archivo": 700800000.0,
+      "partidas_leidas": 6,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 6
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "CVC APLICACIONES TECNOLÓGICAS S.A.",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+          "fila": 8
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "CVC APLICACIONES TECNOLÓGICAS S.A.",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+          "fila": 9
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "CVC APLICACIONES TECNOLÓGICAS S.A.",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+          "fila": 10
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "CVC APLICACIONES TECNOLÓGICAS S.A.",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+          "fila": 11
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "CVC APLICACIONES TECNOLÓGICAS S.A.",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+          "fila": 12
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "CVC APLICACIONES TECNOLÓGICAS S.A.",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+          "fila": 13
+        }
+      ]
+    },
+    {
+      "archivo": "cot-2-landspace-spa.csv",
+      "oferente": "LANDSPACE SPA",
+      "http": 200,
+      "segundos": 0.06,
+      "lineas_en_archivo": 6,
+      "total_en_archivo": 676576008.0,
+      "partidas_leidas": 6,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 6
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "LANDSPACE SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+          "fila": 3
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "LANDSPACE SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+          "fila": 4
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "LANDSPACE SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+          "fila": 5
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "LANDSPACE SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+          "fila": 6
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "LANDSPACE SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+          "fila": 7
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "LANDSPACE SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+          "fila": 8
+        }
+      ]
+    },
+    {
+      "archivo": "cot-3-lexa-maestranza-spa.xlsx",
+      "oferente": "LEXA MAESTRANZA SPA",
+      "http": 200,
+      "segundos": 0.11,
+      "lineas_en_archivo": 6,
+      "total_en_archivo": 701694265.2,
+      "partidas_leidas": 6,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 6
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "LEXA MAESTRANZA SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+          "fila": 8
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "LEXA MAESTRANZA SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+          "fila": 9
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "LEXA MAESTRANZA SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+          "fila": 10
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "LEXA MAESTRANZA SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+          "fila": 11
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "LEXA MAESTRANZA SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+          "fila": 12
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "LEXA MAESTRANZA SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+          "fila": 13
+        }
+      ]
+    },
+    {
+      "archivo": "cot-4-simati-ingenieria-y-construc.csv",
+      "oferente": "SIMATI INGENIERÍA Y CONSTRUCCIÓN SPA",
+      "http": 200,
+      "segundos": 0.07,
+      "lineas_en_archivo": 6,
+      "total_en_archivo": 690000000.0,
+      "partidas_leidas": 6,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 6
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SIMATI INGENIERÍA Y CONSTRUCCIÓN SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+          "fila": 3
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SIMATI INGENIERÍA Y CONSTRUCCIÓN SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+          "fila": 4
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SIMATI INGENIERÍA Y CONSTRUCCIÓN SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+          "fila": 5
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SIMATI INGENIERÍA Y CONSTRUCCIÓN SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+          "fila": 6
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SIMATI INGENIERÍA Y CONSTRUCCIÓN SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+          "fila": 7
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SIMATI INGENIERÍA Y CONSTRUCCIÓN SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+          "fila": 8
+        }
+      ]
+    }
+  ],
+  "ofertas_subidas": "4 de 4",
+  "hallazgos": {
+    "total": 30,
+    "por_tipo": {
+      "codigo_dudoso": 30
+    },
+    "por_oferente": {
+      "CVC APLICACIONES TECNOLÓGICAS S.A.": {
+        "codigo_dudoso": 6
+      },
+      "LANDSPACE SPA": {
+        "codigo_dudoso": 6
+      },
+      "LEXA MAESTRANZA SPA": {
+        "codigo_dudoso": 6
+      },
+      "SIMATI INGENIERÍA Y CONSTRUCCIÓN SPA": {
+        "codigo_dudoso": 6
+      },
+      "Itemizado del estudio": {
+        "codigo_dudoso": 6
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "CVC APLICACIONES TECNOLÓGICAS S.A.",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+        "fila": 8
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "CVC APLICACIONES TECNOLÓGICAS S.A.",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+        "fila": 9
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "CVC APLICACIONES TECNOLÓGICAS S.A.",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+        "fila": 10
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "CVC APLICACIONES TECNOLÓGICAS S.A.",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+        "fila": 11
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "CVC APLICACIONES TECNOLÓGICAS S.A.",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+        "fila": 12
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "CVC APLICACIONES TECNOLÓGICAS S.A.",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+        "fila": 13
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "LANDSPACE SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+        "fila": 3
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "LANDSPACE SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+        "fila": 4
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "LANDSPACE SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+        "fila": 5
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "LANDSPACE SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+        "fila": 6
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "LANDSPACE SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+        "fila": 7
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "LANDSPACE SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+        "fila": 8
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "LEXA MAESTRANZA SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+        "fila": 8
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "LEXA MAESTRANZA SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+        "fila": 9
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "LEXA MAESTRANZA SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+        "fila": 10
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "LEXA MAESTRANZA SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+        "fila": 11
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "LEXA MAESTRANZA SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+        "fila": 12
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "LEXA MAESTRANZA SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+        "fila": 13
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SIMATI INGENIERÍA Y CONSTRUCCIÓN SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+        "fila": 3
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SIMATI INGENIERÍA Y CONSTRUCCIÓN SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+        "fila": 4
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SIMATI INGENIERÍA Y CONSTRUCCIÓN SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+        "fila": 5
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SIMATI INGENIERÍA Y CONSTRUCCIÓN SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+        "fila": 6
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SIMATI INGENIERÍA Y CONSTRUCCIÓN SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+        "fila": 7
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SIMATI INGENIERÍA Y CONSTRUCCIÓN SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+        "fila": 8
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+        "fila": 3
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+        "fila": 4
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+        "fila": 5
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+        "fila": 6
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+        "fila": 7
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Centros comunitarios modulares de 50 m² con terraza de 40 m², accesibilidad universal, climatización, baños químicos, mobiliario, red eléctrica e internet, seguridad, luminaria, decoración y branding. Detalles específic…",
+        "fila": 8
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "LANDSPACE SPA",
+        "oferente_corto": "LANDSPACE SPA",
+        "ofertado": 676576008,
+        "ajustado": 676576008,
+        "puntaje": 100,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "SIMATI INGENIERÍA Y CONSTRUCCIÓN SPA",
+        "oferente_corto": "SIMATI INGENIERÍA Y CONSTRUCCIÓN SPA",
+        "ofertado": 690000000,
+        "ajustado": 690000000,
+        "puntaje": 94,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 94.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 94.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "CVC APLICACIONES TECNOLÓGICAS S.A.",
+        "oferente_corto": "CVC APLICACIONES TECNOLÓGICAS S.A.",
+        "ofertado": 700800000,
+        "ajustado": 700800000,
+        "puntaje": 89,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 89.3,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 89.3,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "LEXA MAESTRANZA SPA",
+        "oferente_corto": "LEXA MAESTRANZA SPA",
+        "ofertado": 701694265,
+        "ajustado": 701694265,
+        "puntaje": 89,
+        "posicion_por_precio": 4,
+        "posicion_ajustado": 4,
+        "posicion": 4,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 88.9,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 88.9,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "CVC APLICACIONES TECNOLÓGICAS S.A.",
+        "oferente_corto": "CVC APLICACIONES TECNOLÓGICAS S.A.",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "LANDSPACE SPA",
+        "oferente_corto": "LANDSPACE SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "LEXA MAESTRANZA SPA",
+        "oferente_corto": "LEXA MAESTRANZA SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "SIMATI INGENIERÍA Y CONSTRUCCIÓN SPA",
+        "oferente_corto": "SIMATI INGENIERÍA Y CONSTRUCCIÓN SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

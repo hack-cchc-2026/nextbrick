@@ -1,0 +1,293 @@
+{
+  "id_licitacion": "3385-14-L125",
+  "fecha_prueba": "2026-12-19T13:06:21",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.04,
+    "agregadas": 31,
+    "actualizadas": 0,
+    "dudosas": 0
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.01,
+    "id_local": "adquisicion-de-materiales-para-mant-y-reparacion-355f74",
+    "partidas": 31,
+    "partidas_dudosas": 0,
+    "lineas_itemizado": 31
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-comercial-musan-spa.xlsx",
+      "oferente": "COMERCIAL MUSAN SPA",
+      "http": 200,
+      "segundos": 0.08,
+      "lineas_en_archivo": 31,
+      "total_en_archivo": 2993271.0,
+      "partidas_leidas": 31,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-2-empresa-individual-1.csv",
+      "oferente": "Empresa individual 1",
+      "http": 200,
+      "segundos": 0.08,
+      "lineas_en_archivo": 31,
+      "total_en_archivo": 2558872.0,
+      "partidas_leidas": 31,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-3-empresa-individual-2.xlsx",
+      "oferente": "Empresa individual 2",
+      "http": 200,
+      "segundos": 0.14,
+      "lineas_en_archivo": 31,
+      "total_en_archivo": 4266845.0,
+      "partidas_leidas": 31,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-4-proac-spa.csv",
+      "oferente": "PROAC SPA",
+      "http": 200,
+      "segundos": 0.19,
+      "lineas_en_archivo": 31,
+      "total_en_archivo": 2977600.0,
+      "partidas_leidas": 31,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-5-tactics-inversiones-spa.xlsx",
+      "oferente": "Táctics inversiones spa.",
+      "http": 200,
+      "segundos": 0.47,
+      "lineas_en_archivo": 31,
+      "total_en_archivo": 2960400.0,
+      "partidas_leidas": 31,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    }
+  ],
+  "ofertas_subidas": "5 de 5",
+  "hallazgos": {
+    "total": 0,
+    "por_tipo": {},
+    "por_oferente": {},
+    "detalle": []
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "ofertado": 2558872,
+        "ajustado": 2558872,
+        "puntaje": 100,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "Táctics inversiones spa.",
+        "oferente_corto": "Táctics inversiones spa.",
+        "ofertado": 2960400,
+        "ajustado": 2960400,
+        "puntaje": 53,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 52.9,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 52.9,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "PROAC SPA",
+        "oferente_corto": "PROAC SPA",
+        "ofertado": 2977600,
+        "ajustado": 2977600,
+        "puntaje": 51,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 50.9,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 50.9,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "COMERCIAL MUSAN SPA",
+        "oferente_corto": "COMERCIAL MUSAN SPA",
+        "ofertado": 2993271,
+        "ajustado": 2993271,
+        "puntaje": 49,
+        "posicion_por_precio": 4,
+        "posicion_ajustado": 4,
+        "posicion": 4,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 49.1,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 49.1,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "Empresa individual 2",
+        "oferente_corto": "Empresa individual 2",
+        "ofertado": 4266845,
+        "ajustado": 4266845,
+        "puntaje": 0,
+        "posicion_por_precio": 5,
+        "posicion_ajustado": 5,
+        "posicion": 5,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "COMERCIAL MUSAN SPA",
+        "oferente_corto": "COMERCIAL MUSAN SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Empresa individual 2",
+        "oferente_corto": "Empresa individual 2",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "PROAC SPA",
+        "oferente_corto": "PROAC SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Táctics inversiones spa.",
+        "oferente_corto": "Táctics inversiones spa.",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

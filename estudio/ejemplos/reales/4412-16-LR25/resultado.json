@@ -1,0 +1,525 @@
+{
+  "id_licitacion": "4412-16-LR25",
+  "fecha_prueba": "2026-12-19T13:14:54",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.04,
+    "agregadas": 2,
+    "actualizadas": 0,
+    "dudosas": 2
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.08,
+    "id_local": "suministro-del-servicio-de-demarcacion-vial-2025-304b12",
+    "partidas": 2,
+    "partidas_dudosas": 2,
+    "lineas_itemizado": 4
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-apia-spa.xlsx",
+      "oferente": "APIA SPA",
+      "http": 200,
+      "segundos": 0.16,
+      "lineas_en_archivo": 4,
+      "total_en_archivo": 18480.0,
+      "partidas_leidas": 4,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 2
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "APIA SPA",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "Demarcación sendas de seguridad peatonal, pasos de cebra, demarcación complementaria, líneas de ejes, entre otras, con pintura termoplástica color blanco u otra.",
+          "fila": 9
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "APIA SPA",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "Demarcación sendas de seguridad peatonal, pasos de cebra, demarcación complementaria, líneas de ejes, entre otras, con pintura acrílica de alto tráfico, color blanco u otra.",
+          "fila": 10
+        }
+      ]
+    },
+    {
+      "archivo": "cot-2-constructora-ingeatop-spa.csv",
+      "oferente": "CONSTRUCTORA INGEATOP SPA",
+      "http": 200,
+      "segundos": 0.14,
+      "lineas_en_archivo": 4,
+      "total_en_archivo": 30510.0,
+      "partidas_leidas": 4,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 2
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "CONSTRUCTORA INGEATOP SPA",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "Demarcación sendas de seguridad peatonal, pasos de cebra, demarcación complementaria, líneas de ejes, entre otras, con pintura termoplástica color blanco u otra.",
+          "fila": 4
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "CONSTRUCTORA INGEATOP SPA",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "Demarcación sendas de seguridad peatonal, pasos de cebra, demarcación complementaria, líneas de ejes, entre otras, con pintura acrílica de alto tráfico, color blanco u otra.",
+          "fila": 5
+        }
+      ]
+    },
+    {
+      "archivo": "cot-3-electric-vial-spa.xlsx",
+      "oferente": "ELECTRIC VIAL SPA",
+      "http": 200,
+      "segundos": 0.16,
+      "lineas_en_archivo": 4,
+      "total_en_archivo": 16871.0,
+      "partidas_leidas": 4,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 2
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "ELECTRIC VIAL SPA",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "Demarcación sendas de seguridad peatonal, pasos de cebra, demarcación complementaria, líneas de ejes, entre otras, con pintura termoplástica color blanco u otra.",
+          "fila": 9
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "ELECTRIC VIAL SPA",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "Demarcación sendas de seguridad peatonal, pasos de cebra, demarcación complementaria, líneas de ejes, entre otras, con pintura acrílica de alto tráfico, color blanco u otra.",
+          "fila": 10
+        }
+      ]
+    },
+    {
+      "archivo": "cot-4-gestion-vial-limitada.csv",
+      "oferente": "GESTION VIAL LIMITADA",
+      "http": 200,
+      "segundos": 0.17,
+      "lineas_en_archivo": 4,
+      "total_en_archivo": 21300.0,
+      "partidas_leidas": 4,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 2
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "GESTION VIAL LIMITADA",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "Demarcación sendas de seguridad peatonal, pasos de cebra, demarcación complementaria, líneas de ejes, entre otras, con pintura termoplástica color blanco u otra.",
+          "fila": 4
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "GESTION VIAL LIMITADA",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "Demarcación sendas de seguridad peatonal, pasos de cebra, demarcación complementaria, líneas de ejes, entre otras, con pintura acrílica de alto tráfico, color blanco u otra.",
+          "fila": 5
+        }
+      ]
+    },
+    {
+      "archivo": "cot-5-ingenieria-construcciones-y-.xlsx",
+      "oferente": "INGENIERIA CONSTRUCCIONES Y URBANIZACIONES CONCON SPA",
+      "http": 200,
+      "segundos": 0.2,
+      "lineas_en_archivo": 4,
+      "total_en_archivo": 32010.0,
+      "partidas_leidas": 4,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "iva_o_moneda": 1,
+        "codigo_dudoso": 2
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "iva_o_moneda",
+          "oferente": "INGENIERIA CONSTRUCCIONES Y URBANIZACIONES CONCON SPA",
+          "valor": 32010,
+          "referencia": 26899,
+          "unidad": "CLP",
+          "fila": null
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "INGENIERIA CONSTRUCCIONES Y URBANIZACIONES CONCON SPA",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "Demarcación sendas de seguridad peatonal, pasos de cebra, demarcación complementaria, líneas de ejes, entre otras, con pintura termoplástica color blanco u otra.",
+          "fila": 9
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "INGENIERIA CONSTRUCCIONES Y URBANIZACIONES CONCON SPA",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "Demarcación sendas de seguridad peatonal, pasos de cebra, demarcación complementaria, líneas de ejes, entre otras, con pintura acrílica de alto tráfico, color blanco u otra.",
+          "fila": 10
+        }
+      ]
+    }
+  ],
+  "ofertas_subidas": "5 de 10",
+  "hallazgos": {
+    "total": 13,
+    "por_tipo": {
+      "iva_o_moneda": 1,
+      "codigo_dudoso": 12
+    },
+    "por_oferente": {
+      "INGENIERIA CONSTRUCCIONES Y URBANIZACIONES CONCON SPA": {
+        "iva_o_moneda": 1,
+        "codigo_dudoso": 2
+      },
+      "APIA SPA": {
+        "codigo_dudoso": 2
+      },
+      "CONSTRUCTORA INGEATOP SPA": {
+        "codigo_dudoso": 2
+      },
+      "ELECTRIC VIAL SPA": {
+        "codigo_dudoso": 2
+      },
+      "GESTION VIAL LIMITADA": {
+        "codigo_dudoso": 2
+      },
+      "Itemizado del estudio": {
+        "codigo_dudoso": 2
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "iva_o_moneda",
+        "oferente": "INGENIERIA CONSTRUCCIONES Y URBANIZACIONES CONCON SPA",
+        "valor": 32010,
+        "referencia": 26899,
+        "unidad": "CLP",
+        "fila": null
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "APIA SPA",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "Demarcación sendas de seguridad peatonal, pasos de cebra, demarcación complementaria, líneas de ejes, entre otras, con pintura termoplástica color blanco u otra.",
+        "fila": 9
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "APIA SPA",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "Demarcación sendas de seguridad peatonal, pasos de cebra, demarcación complementaria, líneas de ejes, entre otras, con pintura acrílica de alto tráfico, color blanco u otra.",
+        "fila": 10
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "CONSTRUCTORA INGEATOP SPA",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "Demarcación sendas de seguridad peatonal, pasos de cebra, demarcación complementaria, líneas de ejes, entre otras, con pintura termoplástica color blanco u otra.",
+        "fila": 4
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "CONSTRUCTORA INGEATOP SPA",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "Demarcación sendas de seguridad peatonal, pasos de cebra, demarcación complementaria, líneas de ejes, entre otras, con pintura acrílica de alto tráfico, color blanco u otra.",
+        "fila": 5
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "ELECTRIC VIAL SPA",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "Demarcación sendas de seguridad peatonal, pasos de cebra, demarcación complementaria, líneas de ejes, entre otras, con pintura termoplástica color blanco u otra.",
+        "fila": 9
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "ELECTRIC VIAL SPA",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "Demarcación sendas de seguridad peatonal, pasos de cebra, demarcación complementaria, líneas de ejes, entre otras, con pintura acrílica de alto tráfico, color blanco u otra.",
+        "fila": 10
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "GESTION VIAL LIMITADA",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "Demarcación sendas de seguridad peatonal, pasos de cebra, demarcación complementaria, líneas de ejes, entre otras, con pintura termoplástica color blanco u otra.",
+        "fila": 4
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "GESTION VIAL LIMITADA",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "Demarcación sendas de seguridad peatonal, pasos de cebra, demarcación complementaria, líneas de ejes, entre otras, con pintura acrílica de alto tráfico, color blanco u otra.",
+        "fila": 5
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "INGENIERIA CONSTRUCCIONES Y URBANIZACIONES CONCON SPA",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "Demarcación sendas de seguridad peatonal, pasos de cebra, demarcación complementaria, líneas de ejes, entre otras, con pintura termoplástica color blanco u otra.",
+        "fila": 9
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "INGENIERIA CONSTRUCCIONES Y URBANIZACIONES CONCON SPA",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "Demarcación sendas de seguridad peatonal, pasos de cebra, demarcación complementaria, líneas de ejes, entre otras, con pintura acrílica de alto tráfico, color blanco u otra.",
+        "fila": 10
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "Demarcación sendas de seguridad peatonal, pasos de cebra, demarcación complementaria, líneas de ejes, entre otras, con pintura termoplástica color blanco u otra.",
+        "fila": 4
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "Demarcación sendas de seguridad peatonal, pasos de cebra, demarcación complementaria, líneas de ejes, entre otras, con pintura acrílica de alto tráfico, color blanco u otra.",
+        "fila": 5
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "ELECTRIC VIAL SPA",
+        "oferente_corto": "ELECTRIC VIAL SPA",
+        "ofertado": 16871,
+        "ajustado": 16871,
+        "puntaje": 100,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "APIA SPA",
+        "oferente_corto": "APIA SPA",
+        "ofertado": 18480,
+        "ajustado": 18480,
+        "puntaje": 71,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 71.4,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 71.4,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "GESTION VIAL LIMITADA",
+        "oferente_corto": "GESTION VIAL LIMITADA",
+        "ofertado": 21300,
+        "ajustado": 21300,
+        "puntaje": 21,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 21.2,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 21.2,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "INGENIERIA CONSTRUCCIONES Y URBANIZACIONES CONCON SPA",
+        "oferente_corto": "INGENIERIA CONSTRUCCIONES Y URBANIZACIONES CONCON SPA",
+        "ofertado": 26899,
+        "ajustado": 26899,
+        "puntaje": 0,
+        "posicion_por_precio": 4,
+        "posicion_ajustado": 4,
+        "posicion": 4,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "CONSTRUCTORA INGEATOP SPA",
+        "oferente_corto": "CONSTRUCTORA INGEATOP SPA",
+        "ofertado": 30510,
+        "ajustado": 30510,
+        "puntaje": 0,
+        "posicion_por_precio": 5,
+        "posicion_ajustado": 5,
+        "posicion": 5,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "APIA SPA",
+        "oferente_corto": "APIA SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "CONSTRUCTORA INGEATOP SPA",
+        "oferente_corto": "CONSTRUCTORA INGEATOP SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "ELECTRIC VIAL SPA",
+        "oferente_corto": "ELECTRIC VIAL SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "GESTION VIAL LIMITADA",
+        "oferente_corto": "GESTION VIAL LIMITADA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "INGENIERIA CONSTRUCCIONES Y URBANIZACIONES CONCON SPA",
+        "oferente_corto": "INGENIERIA CONSTRUCCIONES Y URBANIZACIONES CONCON SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

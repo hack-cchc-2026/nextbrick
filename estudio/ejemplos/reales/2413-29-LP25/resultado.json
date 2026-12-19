@@ -1,0 +1,293 @@
+{
+  "id_licitacion": "2413-29-LP25",
+  "fecha_prueba": "2026-12-19T12:34:56",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.02,
+    "agregadas": 4,
+    "actualizadas": 0,
+    "dudosas": 0
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.01,
+    "id_local": "pavimentacion-calles-y-pasajes-comuna-de-lo-prad-31b0e0",
+    "partidas": 4,
+    "partidas_dudosas": 0,
+    "lineas_itemizado": 4
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-afaco-spa.xlsx",
+      "oferente": "AFACO SPA",
+      "http": 200,
+      "segundos": 0.03,
+      "lineas_en_archivo": 4,
+      "total_en_archivo": 1537390.0,
+      "partidas_leidas": 4,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-2-constructora-del-pozo-spa.csv",
+      "oferente": "CONSTRUCTORA DEL POZO SPA",
+      "http": 200,
+      "segundos": 0.03,
+      "lineas_en_archivo": 4,
+      "total_en_archivo": 1057280.0,
+      "partidas_leidas": 4,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-3-constructora-hergonor-spa.xlsx",
+      "oferente": "CONSTRUCTORA HERGONOR SPA",
+      "http": 200,
+      "segundos": 0.04,
+      "lineas_en_archivo": 4,
+      "total_en_archivo": 883600.0,
+      "partidas_leidas": 4,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-4-constructora-siroz-limitada.csv",
+      "oferente": "CONSTRUCTORA SIROZ LIMITADA",
+      "http": 200,
+      "segundos": 0.03,
+      "lineas_en_archivo": 4,
+      "total_en_archivo": 1605000.0,
+      "partidas_leidas": 4,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-5-empresa-constructora-mavimix.xlsx",
+      "oferente": "EMPRESA CONSTRUCTORA MAVIMIX LTDA",
+      "http": 200,
+      "segundos": 0.04,
+      "lineas_en_archivo": 4,
+      "total_en_archivo": 1735081.0,
+      "partidas_leidas": 4,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    }
+  ],
+  "ofertas_subidas": "5 de 7",
+  "hallazgos": {
+    "total": 0,
+    "por_tipo": {},
+    "por_oferente": {},
+    "detalle": []
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "CONSTRUCTORA HERGONOR SPA",
+        "oferente_corto": "CONSTRUCTORA HERGONOR SPA",
+        "ofertado": 883600,
+        "ajustado": 883600,
+        "puntaje": 100,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "CONSTRUCTORA DEL POZO SPA",
+        "oferente_corto": "CONSTRUCTORA DEL POZO SPA",
+        "ofertado": 1057280,
+        "ajustado": 1057280,
+        "puntaje": 41,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 41.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 41.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "AFACO SPA",
+        "oferente_corto": "AFACO SPA",
+        "ofertado": 1537390,
+        "ajustado": 1537390,
+        "puntaje": 0,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "CONSTRUCTORA SIROZ LIMITADA",
+        "oferente_corto": "CONSTRUCTORA SIROZ LIMITADA",
+        "ofertado": 1605000,
+        "ajustado": 1605000,
+        "puntaje": 0,
+        "posicion_por_precio": 4,
+        "posicion_ajustado": 4,
+        "posicion": 4,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "EMPRESA CONSTRUCTORA MAVIMIX LTDA",
+        "oferente_corto": "EMPRESA CONSTRUCTORA MAVIMIX LTDA",
+        "ofertado": 1735081,
+        "ajustado": 1735081,
+        "puntaje": 0,
+        "posicion_por_precio": 5,
+        "posicion_ajustado": 5,
+        "posicion": 5,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "AFACO SPA",
+        "oferente_corto": "AFACO SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "CONSTRUCTORA DEL POZO SPA",
+        "oferente_corto": "CONSTRUCTORA DEL POZO SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "CONSTRUCTORA HERGONOR SPA",
+        "oferente_corto": "CONSTRUCTORA HERGONOR SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "CONSTRUCTORA SIROZ LIMITADA",
+        "oferente_corto": "CONSTRUCTORA SIROZ LIMITADA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "EMPRESA CONSTRUCTORA MAVIMIX LTDA",
+        "oferente_corto": "EMPRESA CONSTRUCTORA MAVIMIX LTDA",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

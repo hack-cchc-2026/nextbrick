@@ -1,0 +1,750 @@
+{
+  "id_licitacion": "3827-77-L124",
+  "fecha_prueba": "2026-12-19T13:10:14",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.06,
+    "agregadas": 42,
+    "actualizadas": 0,
+    "dudosas": 0
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.02,
+    "id_local": "articulos-electricos-y-de-mantencion-real-3827-7-8f9eb0",
+    "partidas": 42,
+    "partidas_dudosas": 0,
+    "lineas_itemizado": 42
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-comercial-asirutek-limitada.xlsx",
+      "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+      "http": 200,
+      "segundos": 0.11,
+      "lineas_en_archivo": 12,
+      "total_en_archivo": 429910.0,
+      "partidas_leidas": 12,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 30
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L28-001",
+          "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+          "referencia": 150,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L28-002",
+          "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+          "referencia": 30,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L28-003",
+          "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+          "referencia": 20,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L28-004",
+          "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L28-005",
+          "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L28-007",
+          "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L28-008",
+          "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L28-012",
+          "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+          "referencia": 3,
+          "unidad": "KG",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L28-013",
+          "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+          "referencia": 12,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L28-014",
+          "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+          "referencia": 12,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L28-015",
+          "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L28-016",
+          "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L28-017",
+          "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+          "referencia": 6,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L28-018",
+          "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+          "referencia": 24,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L28-019",
+          "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L28-020",
+          "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+          "referencia": 4,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L28-021",
+          "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+          "referencia": 30,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L28-024",
+          "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+          "referencia": 3,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L28-027",
+          "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L28-028",
+          "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L28-029",
+          "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L28-030",
+          "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L28-031",
+          "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+          "referencia": 5,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L28-032",
+          "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+          "referencia": 25,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L28-033",
+          "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+          "referencia": 25,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L28-036",
+          "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L28-037",
+          "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+          "referencia": 30,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L28-039",
+          "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L28-041",
+          "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+          "referencia": 3,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L28-042",
+          "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+          "referencia": 3,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-2-ferreteria-manquehue-spa.csv",
+      "oferente": "FERRETERIA MANQUEHUE SPA",
+      "http": 200,
+      "segundos": 0.13,
+      "lineas_en_archivo": 42,
+      "total_en_archivo": 4767450.0,
+      "partidas_leidas": 42,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "iva_o_moneda": 1
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "iva_o_moneda",
+          "oferente": "FERRETERIA MANQUEHUE SPA",
+          "valor": 4767450,
+          "referencia": 4006260,
+          "unidad": "CLP",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-3-sociedad-comercial-m-t-spa.xlsx",
+      "oferente": "SOCIEDAD COMERCIAL M&T SPA",
+      "http": 200,
+      "segundos": 0.27,
+      "lineas_en_archivo": 41,
+      "total_en_archivo": 2914273.0,
+      "partidas_leidas": 41,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "iva_o_moneda": 1,
+        "omision": 1
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "iva_o_moneda",
+          "oferente": "SOCIEDAD COMERCIAL M&T SPA",
+          "valor": 2914273,
+          "referencia": 2448969,
+          "unidad": "CLP",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L28-020",
+          "oferente": "SOCIEDAD COMERCIAL M&T SPA",
+          "referencia": 4,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    }
+  ],
+  "ofertas_subidas": "3 de 3",
+  "hallazgos": {
+    "total": 33,
+    "por_tipo": {
+      "iva_o_moneda": 2,
+      "omision": 31
+    },
+    "por_oferente": {
+      "FERRETERIA MANQUEHUE SPA": {
+        "iva_o_moneda": 1
+      },
+      "SOCIEDAD COMERCIAL M&T SPA": {
+        "iva_o_moneda": 1,
+        "omision": 1
+      },
+      "COMERCIAL ASIRUTEK LIMITADA": {
+        "omision": 30
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "iva_o_moneda",
+        "oferente": "FERRETERIA MANQUEHUE SPA",
+        "valor": 4767450,
+        "referencia": 4006260,
+        "unidad": "CLP",
+        "fila": null
+      },
+      {
+        "tipo": "iva_o_moneda",
+        "oferente": "SOCIEDAD COMERCIAL M&T SPA",
+        "valor": 2914273,
+        "referencia": 2448969,
+        "unidad": "CLP",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L28-001",
+        "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+        "referencia": 150,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L28-002",
+        "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+        "referencia": 30,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L28-003",
+        "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+        "referencia": 20,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L28-004",
+        "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+        "referencia": 10,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L28-005",
+        "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+        "referencia": 10,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L28-007",
+        "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+        "referencia": 10,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L28-008",
+        "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+        "referencia": 10,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L28-012",
+        "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+        "referencia": 3,
+        "unidad": "KG",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L28-013",
+        "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+        "referencia": 12,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L28-014",
+        "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+        "referencia": 12,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L28-015",
+        "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+        "referencia": 2,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L28-016",
+        "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+        "referencia": 2,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L28-017",
+        "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+        "referencia": 6,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L28-018",
+        "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+        "referencia": 24,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L28-019",
+        "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+        "referencia": 10,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L28-020",
+        "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+        "referencia": 4,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L28-021",
+        "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+        "referencia": 30,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L28-024",
+        "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+        "referencia": 3,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L28-027",
+        "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L28-028",
+        "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L28-029",
+        "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L28-030",
+        "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L28-031",
+        "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+        "referencia": 5,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L28-032",
+        "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+        "referencia": 25,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L28-033",
+        "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+        "referencia": 25,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L28-036",
+        "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+        "referencia": 10,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L28-037",
+        "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+        "referencia": 30,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L28-039",
+        "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+        "referencia": 2,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L28-041",
+        "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+        "referencia": 3,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L28-042",
+        "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+        "referencia": 3,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L28-020",
+        "oferente": "SOCIEDAD COMERCIAL M&T SPA",
+        "referencia": 4,
+        "unidad": "UN",
+        "fila": null
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "SOCIEDAD COMERCIAL M&T SPA",
+        "oferente_corto": "SOCIEDAD COMERCIAL M&T SPA",
+        "ofertado": 2448969,
+        "ajustado": 3332330,
+        "puntaje": 100,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+        "oferente_corto": "COMERCIAL ASIRUTEK LIMITADA",
+        "ofertado": 429910,
+        "ajustado": 3585619,
+        "puntaje": 77,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 77.2,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 77.2,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "FERRETERIA MANQUEHUE SPA",
+        "oferente_corto": "FERRETERIA MANQUEHUE SPA",
+        "ofertado": 4006260,
+        "ajustado": 4006260,
+        "puntaje": 39,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 39.3,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 39.3,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "COMERCIAL ASIRUTEK LIMITADA",
+        "oferente_corto": "COMERCIAL ASIRUTEK LIMITADA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "FERRETERIA MANQUEHUE SPA",
+        "oferente_corto": "FERRETERIA MANQUEHUE SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "SOCIEDAD COMERCIAL M&T SPA",
+        "oferente_corto": "SOCIEDAD COMERCIAL M&T SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

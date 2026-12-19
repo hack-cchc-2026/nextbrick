@@ -1,0 +1,872 @@
+{
+  "id_licitacion": "1398-168-LE24",
+  "fecha_prueba": "2026-12-19T12:23:40",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.01,
+    "agregadas": 38,
+    "actualizadas": 0,
+    "dudosas": 0
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.01,
+    "id_local": "mejoramiento-base-samu-o-higgins-real-1398-168-l-de49eb",
+    "partidas": 38,
+    "partidas_dudosas": 0,
+    "lineas_itemizado": 38
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-comercializadora-y-distribui.xlsx",
+      "oferente": "COMERCIALIZADORA Y DISTRIBUIDORA CIPRESES LIMITADA",
+      "http": 200,
+      "segundos": 0.06,
+      "lineas_en_archivo": 38,
+      "total_en_archivo": 31631360.0,
+      "partidas_leidas": 38,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-2-consultora-servicios-e-inver.csv",
+      "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+      "http": 200,
+      "segundos": 0.09,
+      "lineas_en_archivo": 1,
+      "total_en_archivo": 981814.0,
+      "partidas_leidas": 1,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 37
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L08-001",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 15,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L08-002",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 6,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L08-003",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 5,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L08-004",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 190,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L08-005",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 45,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L08-006",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 28,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L08-007",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 26,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L08-008",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 28,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L08-009",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 28,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L08-010",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 20,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L08-011",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 50,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L08-012",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 3,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L08-013",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 290,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L08-014",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 20,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L08-015",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 20,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L08-016",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 50,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L08-017",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 12,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L08-018",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 14,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L08-019",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 175,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L08-020",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 134,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L08-021",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 116,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L08-022",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 140,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L08-023",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 63,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L08-024",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 96,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L08-025",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 8,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L08-026",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 31,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L08-027",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 4,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L08-029",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 70,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L08-030",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 7,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L08-031",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L08-032",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L08-033",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L08-034",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 50,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L08-035",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 14,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L08-036",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 30,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L08-037",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 18,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L08-038",
+          "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+          "referencia": 4,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-3-dipromerc-spa.xlsx",
+      "oferente": "DIPROMERC SPA",
+      "http": 200,
+      "segundos": 0.18,
+      "lineas_en_archivo": 38,
+      "total_en_archivo": 38048619.0,
+      "partidas_leidas": 38,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-4-inversiones-vialpa-limitada.csv",
+      "oferente": "INVERSIONES VIALPA LIMITADA",
+      "http": 200,
+      "segundos": 0.22,
+      "lineas_en_archivo": 38,
+      "total_en_archivo": 39769380.0,
+      "partidas_leidas": 38,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "iva_o_moneda": 1
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "iva_o_moneda",
+          "oferente": "INVERSIONES VIALPA LIMITADA",
+          "valor": 39769380,
+          "referencia": 33419647,
+          "delta_pct": 17.6,
+          "unidad": "CLP",
+          "fila": null
+        }
+      ]
+    }
+  ],
+  "ofertas_subidas": "4 de 4",
+  "hallazgos": {
+    "total": 38,
+    "por_tipo": {
+      "iva_o_moneda": 1,
+      "omision": 37
+    },
+    "por_oferente": {
+      "INVERSIONES VIALPA LIMITADA": {
+        "iva_o_moneda": 1
+      },
+      "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA": {
+        "omision": 37
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "iva_o_moneda",
+        "oferente": "INVERSIONES VIALPA LIMITADA",
+        "valor": 39769380,
+        "referencia": 33419647,
+        "delta_pct": 17.6,
+        "unidad": "CLP",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L08-001",
+        "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "referencia": 15,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L08-002",
+        "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "referencia": 6,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L08-003",
+        "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "referencia": 5,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L08-004",
+        "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "referencia": 190,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L08-005",
+        "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "referencia": 45,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L08-006",
+        "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "referencia": 28,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L08-007",
+        "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "referencia": 26,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L08-008",
+        "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "referencia": 28,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L08-009",
+        "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "referencia": 28,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L08-010",
+        "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "referencia": 20,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L08-011",
+        "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "referencia": 50,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L08-012",
+        "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "referencia": 3,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L08-013",
+        "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "referencia": 290,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L08-014",
+        "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "referencia": 20,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L08-015",
+        "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "referencia": 20,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L08-016",
+        "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "referencia": 50,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L08-017",
+        "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "referencia": 12,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L08-018",
+        "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "referencia": 14,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L08-019",
+        "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "referencia": 175,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L08-020",
+        "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "referencia": 134,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L08-021",
+        "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "referencia": 116,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L08-022",
+        "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "referencia": 140,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L08-023",
+        "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "referencia": 63,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L08-024",
+        "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "referencia": 96,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L08-025",
+        "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "referencia": 8,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L08-026",
+        "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "referencia": 31,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L08-027",
+        "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "referencia": 4,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L08-029",
+        "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "referencia": 70,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L08-030",
+        "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "referencia": 7,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L08-031",
+        "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "referencia": 2,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L08-032",
+        "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "referencia": 2,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L08-033",
+        "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "referencia": 2,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L08-034",
+        "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "referencia": 50,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L08-035",
+        "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "referencia": 14,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L08-036",
+        "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "referencia": 30,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L08-037",
+        "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "referencia": 18,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L08-038",
+        "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "referencia": 4,
+        "unidad": "UN",
+        "fila": null
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "COMERCIALIZADORA Y DISTRIBUIDORA CIPRESES LIMITADA",
+        "oferente_corto": "COMERCIALIZADORA Y DISTRIBUIDORA CIPRESES LIMITADA",
+        "ofertado": 31631360,
+        "ajustado": 31631360,
+        "puntaje": 100,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "oferente_corto": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "ofertado": 981814,
+        "ajustado": 37380120,
+        "puntaje": 46,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 45.5,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 45.5,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "DIPROMERC SPA",
+        "oferente_corto": "DIPROMERC SPA",
+        "ofertado": 38048619,
+        "ajustado": 38048619,
+        "puntaje": 39,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 39.1,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 39.1,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "INVERSIONES VIALPA LIMITADA",
+        "oferente_corto": "INVERSIONES VIALPA LIMITADA",
+        "ofertado": 39769380,
+        "ajustado": 39769380,
+        "puntaje": 23,
+        "posicion_por_precio": 4,
+        "posicion_ajustado": 4,
+        "posicion": 4,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 22.8,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 22.8,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "COMERCIALIZADORA Y DISTRIBUIDORA CIPRESES LIMITADA",
+        "oferente_corto": "COMERCIALIZADORA Y DISTRIBUIDORA CIPRESES LIMITADA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "oferente_corto": "CONSULTORA SERVICIOS E INVERSIONES QUANTICA SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "DIPROMERC SPA",
+        "oferente_corto": "DIPROMERC SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "INVERSIONES VIALPA LIMITADA",
+        "oferente_corto": "INVERSIONES VIALPA LIMITADA",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

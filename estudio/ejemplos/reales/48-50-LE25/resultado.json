@@ -1,0 +1,427 @@
+{
+  "id_licitacion": "48-50-LE25",
+  "fecha_prueba": "2026-12-19T13:18:27",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.04,
+    "agregadas": 5,
+    "actualizadas": 0,
+    "dudosas": 0
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.01,
+    "id_local": "adquisicion-de-materiales-para-la-seccion-de-man-aba638",
+    "partidas": 5,
+    "partidas_dudosas": 0,
+    "lineas_itemizado": 5
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-comercializadora-de-producto.xlsx",
+      "oferente": "COMERCIALIZADORA DE PRODUCTOS DE ILUMINACION ILUMINA LIMITADA",
+      "http": 200,
+      "segundos": 0.08,
+      "lineas_en_archivo": 1,
+      "total_en_archivo": 3161631.0,
+      "partidas_leidas": 1,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 4
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L24-002",
+          "oferente": "COMERCIALIZADORA DE PRODUCTOS DE ILUMINACION ILUMINA LIMITADA",
+          "referencia": 1,
+          "unidad": "GL",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L24-003",
+          "oferente": "COMERCIALIZADORA DE PRODUCTOS DE ILUMINACION ILUMINA LIMITADA",
+          "referencia": 1,
+          "unidad": "GL",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L24-004",
+          "oferente": "COMERCIALIZADORA DE PRODUCTOS DE ILUMINACION ILUMINA LIMITADA",
+          "referencia": 1,
+          "unidad": "GL",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L24-005",
+          "oferente": "COMERCIALIZADORA DE PRODUCTOS DE ILUMINACION ILUMINA LIMITADA",
+          "referencia": 1,
+          "unidad": "GL",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-2-em-co-spa.csv",
+      "oferente": "EM-CO SPA",
+      "http": 200,
+      "segundos": 0.07,
+      "lineas_en_archivo": 5,
+      "total_en_archivo": 4696170.0,
+      "partidas_leidas": 5,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-3-empresa-individual-1.xlsx",
+      "oferente": "Empresa individual 1",
+      "http": 200,
+      "segundos": 0.08,
+      "lineas_en_archivo": 5,
+      "total_en_archivo": 6368444.0,
+      "partidas_leidas": 5,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-4-herramientas-integrales-limi.csv",
+      "oferente": "HERRAMIENTAS INTEGRALES LIMITADA",
+      "http": 200,
+      "segundos": 0.07,
+      "lineas_en_archivo": 3,
+      "total_en_archivo": 2804969.0,
+      "partidas_leidas": 3,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 2
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L24-001",
+          "oferente": "HERRAMIENTAS INTEGRALES LIMITADA",
+          "referencia": 1,
+          "unidad": "GL",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L24-004",
+          "oferente": "HERRAMIENTAS INTEGRALES LIMITADA",
+          "referencia": 1,
+          "unidad": "GL",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-5-oferente-persona-natural-1.xlsx",
+      "oferente": "Oferente persona natural 1",
+      "http": 200,
+      "segundos": 0.08,
+      "lineas_en_archivo": 4,
+      "total_en_archivo": 6213500.0,
+      "partidas_leidas": 4,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 1
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L24-004",
+          "oferente": "Oferente persona natural 1",
+          "referencia": 1,
+          "unidad": "GL",
+          "fila": null
+        }
+      ]
+    }
+  ],
+  "ofertas_subidas": "5 de 8",
+  "hallazgos": {
+    "total": 7,
+    "por_tipo": {
+      "omision": 7
+    },
+    "por_oferente": {
+      "COMERCIALIZADORA DE PRODUCTOS DE ILUMINACION ILUMINA LIMITADA": {
+        "omision": 4
+      },
+      "HERRAMIENTAS INTEGRALES LIMITADA": {
+        "omision": 2
+      },
+      "Oferente persona natural 1": {
+        "omision": 1
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L24-002",
+        "oferente": "COMERCIALIZADORA DE PRODUCTOS DE ILUMINACION ILUMINA LIMITADA",
+        "referencia": 1,
+        "unidad": "GL",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L24-003",
+        "oferente": "COMERCIALIZADORA DE PRODUCTOS DE ILUMINACION ILUMINA LIMITADA",
+        "referencia": 1,
+        "unidad": "GL",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L24-004",
+        "oferente": "COMERCIALIZADORA DE PRODUCTOS DE ILUMINACION ILUMINA LIMITADA",
+        "referencia": 1,
+        "unidad": "GL",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L24-005",
+        "oferente": "COMERCIALIZADORA DE PRODUCTOS DE ILUMINACION ILUMINA LIMITADA",
+        "referencia": 1,
+        "unidad": "GL",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L24-001",
+        "oferente": "HERRAMIENTAS INTEGRALES LIMITADA",
+        "referencia": 1,
+        "unidad": "GL",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L24-004",
+        "oferente": "HERRAMIENTAS INTEGRALES LIMITADA",
+        "referencia": 1,
+        "unidad": "GL",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L24-004",
+        "oferente": "Oferente persona natural 1",
+        "referencia": 1,
+        "unidad": "GL",
+        "fila": null
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "HERRAMIENTAS INTEGRALES LIMITADA",
+        "oferente_corto": "HERRAMIENTAS INTEGRALES LIMITADA",
+        "ofertado": 2804969,
+        "ajustado": 2804969,
+        "puntaje": 100,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "COMERCIALIZADORA DE PRODUCTOS DE ILUMINACION ILUMINA LIMITADA",
+        "oferente_corto": "COMERCIALIZADORA DE PRODUCTOS DE ILUMINACION ILUMINA LIMITADA",
+        "ofertado": 3161631,
+        "ajustado": 3161631,
+        "puntaje": 62,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 61.9,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 61.9,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "EM-CO SPA",
+        "oferente_corto": "EM-CO SPA",
+        "ofertado": 4696170,
+        "ajustado": 4696170,
+        "puntaje": 0,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "Oferente persona natural 1",
+        "oferente_corto": "Oferente persona natural 1",
+        "ofertado": 6213500,
+        "ajustado": 6213500,
+        "puntaje": 0,
+        "posicion_por_precio": 4,
+        "posicion_ajustado": 4,
+        "posicion": 4,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "ofertado": 6368444,
+        "ajustado": 6368444,
+        "puntaje": 0,
+        "posicion_por_precio": 5,
+        "posicion_ajustado": 5,
+        "posicion": 5,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "COMERCIALIZADORA DE PRODUCTOS DE ILUMINACION ILUMINA LIMITADA",
+        "oferente_corto": "COMERCIALIZADORA DE PRODUCTOS DE ILUMINACION ILUMINA LIMITADA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "EM-CO SPA",
+        "oferente_corto": "EM-CO SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "HERRAMIENTAS INTEGRALES LIMITADA",
+        "oferente_corto": "HERRAMIENTAS INTEGRALES LIMITADA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Oferente persona natural 1",
+        "oferente_corto": "Oferente persona natural 1",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id_licitacion": "2490-109-LR24",
+  "fecha_prueba": "2026-12-19T12:50:24",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.03,
+    "agregadas": 4,
+    "actualizadas": 0,
+    "dudosas": 0
+  },
+  "creacion": {
+    "http": 422,
+    "error": {
+      "detail": "itemizado.csv no trae partidas reconocibles."
+    },
+    "segundos": 0.01
+  }
+}

@@ -1,0 +1,409 @@
+{
+  "id_licitacion": "2920-32-LE25",
+  "nombre": "INSTALACIÓN DE ESTACIÓN MÉDICA RURAL INSULAR",
+  "organismo": "I MUNICIPALIDAD DE JUAN FERNANDEZ",
+  "unidad_compra": "I MUNICIPALIDAD DE JUAN FERNANDEZ",
+  "comuna": "Juan Fernández",
+  "region": "Región de Valparaíso",
+  "region_codigo": "05",
+  "tipo": "LE",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2025-06-13",
+  "fecha_cierre": "2025-07-14",
+  "fecha_adjudicacion": "2025-08-05",
+  "monto_estimado_total": 18319918.0,
+  "monto_estimado_visible": true,
+  "numero_oferentes_declarado": "24",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=2920-32-LE25",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2025-6.zip",
+  "archivo_mensual": "lic_2025-6.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "obra-civil",
+  "numero_en_kit": 22,
+  "lineas": 47,
+  "ofertas": [
+    {
+      "archivo": "cot-1-allmedica-sociedad-anonima.xlsx",
+      "oferente": "ALLMEDICA SOCIEDAD ANONIMA",
+      "rut": "96.636.310-k",
+      "anonimizado": false,
+      "fecha_envio": "2025-06-25",
+      "nombre_oferta": "ALLMEDICA S.A",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 12,
+      "lineas_licitacion": 47,
+      "total_ofertado": 4980146.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-2-comercial-austin-spa.csv",
+      "oferente": "COMERCIAL AUSTIN SPA",
+      "rut": "77.624.823-1",
+      "anonimizado": false,
+      "fecha_envio": "2025-07-08",
+      "nombre_oferta": "Austin SPA",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 2,
+      "lineas_licitacion": 47,
+      "total_ofertado": 941158.0,
+      "lineas_adjudicadas": [
+        "17",
+        "42"
+      ]
+    },
+    {
+      "archivo": "cot-3-comercial-maletek-limitada.xlsx",
+      "oferente": "COMERCIAL MALETEK LIMITADA",
+      "rut": "96.651.900-2",
+      "anonimizado": false,
+      "fecha_envio": "2025-07-14",
+      "nombre_oferta": "PROPUESTA PARA ADQUISICION DE MOBILIARIO",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 5,
+      "lineas_licitacion": 47,
+      "total_ofertado": 1117469.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-4-comercial-msm-limitada.csv",
+      "oferente": "COMERCIAL MSM LIMITADA",
+      "rut": "76.403.662-k",
+      "anonimizado": false,
+      "fecha_envio": "2025-06-30",
+      "nombre_oferta": "INSTALACIÓN DE ESTACIÓN MÉDICA RURAL INSULAR",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 4,
+      "lineas_licitacion": 47,
+      "total_ofertado": 710951.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-5-comercializadora-de-equipami.xlsx",
+      "oferente": "COMERCIALIZADORA DE EQUIPAMIENTO MÉDICO TREMIQ LIMITADA",
+      "rut": "76.810.275-9",
+      "anonimizado": false,
+      "fecha_envio": "2025-07-14",
+      "nombre_oferta": "PROPUESTA 2920-32-LE25 EQUIPAMIENTO MEDICO",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 23,
+      "lineas_licitacion": 47,
+      "total_ofertado": 3726500.0,
+      "lineas_adjudicadas": [
+        "5",
+        "11",
+        "13",
+        "39"
+      ]
+    },
+    {
+      "archivo": "cot-6-comercializadora-de-producto.csv",
+      "oferente": "COMERCIALIZADORA DE PRODUCTOS MEDICOS Y DEPORTIVOS PTM CHILE SPA",
+      "rut": "77.749.210-1",
+      "anonimizado": false,
+      "fecha_envio": "2025-07-14",
+      "nombre_oferta": "Oferta 2920-32-LE25 PTM",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 11,
+      "lineas_licitacion": 47,
+      "total_ofertado": 3493794.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-7-comercializadora-health-equi.xlsx",
+      "oferente": "COMERCIALIZADORA HEALTH EQUIPMENT SUPPLY SPA",
+      "rut": "76.800.750-0",
+      "anonimizado": false,
+      "fecha_envio": "2025-07-14",
+      "nombre_oferta": "Oferta HES para Adquisición 2920-32-LE25",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 1,
+      "lineas_licitacion": 47,
+      "total_ofertado": 1479720.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-8-dipromed-s-a.csv",
+      "oferente": "DIPROMED S A",
+      "rut": "86.397.000-8",
+      "anonimizado": false,
+      "fecha_envio": "2025-07-11",
+      "nombre_oferta": "GCT VARIOS",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 12,
+      "lineas_licitacion": 47,
+      "total_ofertado": 1317871.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-9-distribuidora-de-productos-d.xlsx",
+      "oferente": "DISTRIBUIDORA DE PRODUCTOS DE LABORATORIO DIPROLAB LIMITADA",
+      "rut": "78.027.120-5",
+      "anonimizado": false,
+      "fecha_envio": "2025-07-14",
+      "nombre_oferta": "DIPROLAB A-Y",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 32,
+      "lineas_licitacion": 47,
+      "total_ofertado": 10557120.0,
+      "lineas_adjudicadas": [
+        "24"
+      ]
+    },
+    {
+      "archivo": "cot-10-distribuidora-de-productos-m.csv",
+      "oferente": "DISTRIBUIDORA DE PRODUCTOS MEDICOS MEGAMED CHILE LIMITADA",
+      "rut": "76.032.980-0",
+      "anonimizado": false,
+      "fecha_envio": "2025-07-08",
+      "nombre_oferta": "CRP 2706 INSTALACIÓN DE ESTACIÓN MÉDICA RURAL INSULAR",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 20,
+      "lineas_licitacion": 47,
+      "total_ofertado": 2682141.0,
+      "lineas_adjudicadas": [
+        "21",
+        "23",
+        "35"
+      ]
+    },
+    {
+      "archivo": "cot-11-ekipomed-spa.xlsx",
+      "oferente": "EKIPOMED SPA",
+      "rut": "77.214.214-5",
+      "anonimizado": false,
+      "fecha_envio": "2025-07-11",
+      "nombre_oferta": "EKIPOMED",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 4,
+      "lineas_licitacion": 47,
+      "total_ofertado": 1796626.0,
+      "lineas_adjudicadas": [
+        "1"
+      ]
+    },
+    {
+      "archivo": "cot-12-equipamed-equipamiento-medic.csv",
+      "oferente": "EQUIPAMED EQUIPAMIENTO MÉDICO SPA",
+      "rut": "78.195.329-6",
+      "anonimizado": false,
+      "fecha_envio": "2025-07-14",
+      "nombre_oferta": "Propuesta Medicaltec",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 11,
+      "lineas_licitacion": 47,
+      "total_ofertado": 2473910.0,
+      "lineas_adjudicadas": [
+        "47"
+      ]
+    },
+    {
+      "archivo": "cot-13-empresa-individual-1.xlsx",
+      "oferente": "Empresa individual 1",
+      "rut": "XX.XXX.XXX-X",
+      "anonimizado": true,
+      "fecha_envio": "2025-07-14",
+      "nombre_oferta": "[texto del oferente omitido: oferente anonimizado]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 23,
+      "lineas_licitacion": 47,
+      "total_ofertado": 3725630.0,
+      "lineas_adjudicadas": [
+        "12",
+        "15",
+        "19",
+        "26",
+        "27",
+        "32",
+        "33",
+        "45"
+      ]
+    },
+    {
+      "archivo": "cot-14-importacion-de-implementos-m.csv",
+      "oferente": "IMPORTACION DE IMPLEMENTOS MEDICOS LIMITADA",
+      "rut": "76.038.974-9",
+      "anonimizado": false,
+      "fecha_envio": "2025-07-14",
+      "nombre_oferta": "COTIZACION 43.547 IVMEDICAL",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 10,
+      "lineas_licitacion": 47,
+      "total_ofertado": 1010150.0,
+      "lineas_adjudicadas": [
+        "4",
+        "8"
+      ]
+    },
+    {
+      "archivo": "cot-15-importadora-bioscom-chile-sp.xlsx",
+      "oferente": "IMPORTADORA BIOSCOM CHILE SPA",
+      "rut": "76.919.840-7",
+      "anonimizado": false,
+      "fecha_envio": "2025-07-14",
+      "nombre_oferta": "OFERTA BIOSCOM",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 2,
+      "lineas_licitacion": 47,
+      "total_ofertado": 1488000.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-16-importadora-y-distribuidora-.csv",
+      "oferente": "IMPORTADORA Y DISTRIBUIDORA ARQUIMED LTDA",
+      "rut": "92.999.000-5",
+      "anonimizado": false,
+      "fecha_envio": "2025-07-11",
+      "nombre_oferta": "Oferta Cotización N° 2920-32-LE25",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 1,
+      "lineas_licitacion": 47,
+      "total_ofertado": 1819900.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-17-lortech-spa.xlsx",
+      "oferente": "LORTECH SPA",
+      "rut": "76.630.573-3",
+      "anonimizado": false,
+      "fecha_envio": "2025-07-12",
+      "nombre_oferta": "PROPUESTA REFRIGERADOR CLÍNICO",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 1,
+      "lineas_licitacion": 47,
+      "total_ofertado": 1515000.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-18-mci-spa.csv",
+      "oferente": "MCI SPA",
+      "rut": "77.696.498-0",
+      "anonimizado": false,
+      "fecha_envio": "2025-07-14",
+      "nombre_oferta": "Balanzas marca Seca",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 2,
+      "lineas_licitacion": 47,
+      "total_ofertado": 954500.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-19-servicios-tecnicos-urbanos-l.xlsx",
+      "oferente": "SERVICIOS TECNICOS URBANOS LIMITADA",
+      "rut": "77.462.400-7",
+      "anonimizado": false,
+      "fecha_envio": "2025-06-30",
+      "nombre_oferta": "Insumos",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 1,
+      "lineas_licitacion": 47,
+      "total_ofertado": 2374970.0,
+      "lineas_adjudicadas": [
+        "10"
+      ]
+    },
+    {
+      "archivo": "cot-20-simmedical-spa.csv",
+      "oferente": "SIMMEDICAL SPA",
+      "rut": "76.590.071-9",
+      "anonimizado": false,
+      "fecha_envio": "2025-07-14",
+      "nombre_oferta": "Oferta Licitación 2920-32-LE25 SIMMEDICAL SPA",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 15,
+      "lineas_licitacion": 47,
+      "total_ofertado": 4350162.0,
+      "lineas_adjudicadas": [
+        "6"
+      ]
+    },
+    {
+      "archivo": "cot-21-sinergia-trade-chile-spa.xlsx",
+      "oferente": "SINERGIA TRADE CHILE SPA",
+      "rut": "76.576.352-5",
+      "anonimizado": false,
+      "fecha_envio": "2025-07-08",
+      "nombre_oferta": "INSUMS PARA EL PROGRAMA DE REHABILITACION",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 31,
+      "lineas_licitacion": 47,
+      "total_ofertado": 3204600.0,
+      "lineas_adjudicadas": [
+        "3",
+        "7",
+        "14",
+        "18",
+        "22",
+        "25",
+        "30",
+        "34",
+        "40",
+        "44",
+        "48"
+      ]
+    },
+    {
+      "archivo": "cot-22-sociedad-de-inversiones-dass.csv",
+      "oferente": "SOCIEDAD DE INVERSIONES DASSEN SPA",
+      "rut": "77.537.871-9",
+      "anonimizado": false,
+      "fecha_envio": "2025-07-14",
+      "nombre_oferta": "Licitación 2920-32-LE25",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 31,
+      "lineas_licitacion": 47,
+      "total_ofertado": 4512772.0,
+      "lineas_adjudicadas": [
+        "2",
+        "9",
+        "28",
+        "31",
+        "38"
+      ]
+    },
+    {
+      "archivo": "cot-23-zebra-genetics-spa.xlsx",
+      "oferente": "ZEBRA GENETICS SPA",
+      "rut": "77.563.516-9",
+      "anonimizado": false,
+      "fecha_envio": "2025-07-08",
+      "nombre_oferta": "PROPUESTA DE REFRIGERADOR PARA LA MUNICIPALIDAD DE JUAN FERNANDEZ",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 1,
+      "lineas_licitacion": 47,
+      "total_ofertado": 1200000.0,
+      "lineas_adjudicadas": [
+        "46"
+      ]
+    },
+    {
+      "archivo": "cot-24-cardiomedics.csv",
+      "oferente": "cardiomedics",
+      "rut": "76.631.549-6",
+      "anonimizado": false,
+      "fecha_envio": "2025-07-11",
+      "nombre_oferta": "COTIZACION 192.864",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 1,
+      "lineas_licitacion": 47,
+      "total_ofertado": 1350000.0,
+      "lineas_adjudicadas": []
+    }
+  ],
+  "adjudicados": [
+    "COMERCIAL AUSTIN SPA",
+    "COMERCIALIZADORA DE EQUIPAMIENTO MÉDICO TREMIQ LIMITADA",
+    "DISTRIBUIDORA DE PRODUCTOS DE LABORATORIO DIPROLAB LIMITADA",
+    "DISTRIBUIDORA DE PRODUCTOS MEDICOS MEGAMED CHILE LIMITADA",
+    "EKIPOMED SPA",
+    "EQUIPAMED EQUIPAMIENTO MÉDICO SPA",
+    "Empresa individual 1",
+    "IMPORTACION DE IMPLEMENTOS MEDICOS LIMITADA",
+    "SERVICIOS TECNICOS URBANOS LIMITADA",
+    "SIMMEDICAL SPA",
+    "SINERGIA TRADE CHILE SPA",
+    "SOCIEDAD DE INVERSIONES DASSEN SPA",
+    "ZEBRA GENETICS SPA"
+  ],
+  "oferentes_anonimizados": 1
+}

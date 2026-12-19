@@ -1,0 +1,682 @@
+{
+  "id_licitacion": "2684-1-LQ25",
+  "fecha_prueba": "2026-12-19T12:53:34",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.03,
+    "agregadas": 2,
+    "actualizadas": 0,
+    "dudosas": 4
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.05,
+    "id_local": "p-pub-01-2025-suministro-demarcacion-vial-real-2-c0c22a",
+    "partidas": 2,
+    "partidas_dudosas": 4,
+    "lineas_itemizado": 6
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-empresa-constructora-ecmovia.xlsx",
+      "oferente": "EMPRESA CONSTRUCTORA ECMOVIAL LIMITADA",
+      "http": 200,
+      "segundos": 0.11,
+      "lineas_en_archivo": 6,
+      "total_en_archivo": 384420.0,
+      "partidas_leidas": 6,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 4
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "EMPRESA CONSTRUCTORA ECMOVIAL LIMITADA",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "(LÍNEA 1) Eliminación de demarcación existente en la vía. Su borrado se debe realizar de acuerdo a las exigencias establecidas en el capítulo 5 \"Señalización transitoria y medidas de seguridad para trabajos en la vía\",…",
+          "fila": 8
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "EMPRESA CONSTRUCTORA ECMOVIAL LIMITADA",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "(LÍNEA 2) Pintura termoplástica color blanco o amarilla para demarcación de sendas de seguridad peatonal, pasos de cebra, demarcación complementaria, entre otras, conforme a condiciones y especificaciones establecidas e…",
+          "fila": 9
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "EMPRESA CONSTRUCTORA ECMOVIAL LIMITADA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "(LÍNEA 3) Tachón LED bidireccional Amarillo, con fierro, conforme a condiciones y especificaciones establecidas en especificaciones técnicas que se adjuntan",
+          "fila": 10
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "EMPRESA CONSTRUCTORA ECMOVIAL LIMITADA",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "(LÍNEA 4) Sello Alta Fricción rojo, con espesor entre 3 a 5 mm, conforme a condiciones y especificaciones técnicas que se adjuntan.",
+          "fila": 11
+        }
+      ]
+    },
+    {
+      "archivo": "cot-2-empresa-individual-1.csv",
+      "oferente": "Empresa individual 1",
+      "http": 200,
+      "segundos": 0.11,
+      "lineas_en_archivo": 6,
+      "total_en_archivo": 201800.0,
+      "partidas_leidas": 6,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 4
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "(LÍNEA 1) Eliminación de demarcación existente en la vía. Su borrado se debe realizar de acuerdo a las exigencias establecidas en el capítulo 5 \"Señalización transitoria y medidas de seguridad para trabajos en la vía\",…",
+          "fila": 3
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "(LÍNEA 2) Pintura termoplástica color blanco o amarilla para demarcación de sendas de seguridad peatonal, pasos de cebra, demarcación complementaria, entre otras, conforme a condiciones y especificaciones establecidas e…",
+          "fila": 4
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "(LÍNEA 3) Tachón LED bidireccional Amarillo, con fierro, conforme a condiciones y especificaciones establecidas en especificaciones técnicas que se adjuntan",
+          "fila": 5
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "(LÍNEA 4) Sello Alta Fricción rojo, con espesor entre 3 a 5 mm, conforme a condiciones y especificaciones técnicas que se adjuntan.",
+          "fila": 6
+        }
+      ]
+    },
+    {
+      "archivo": "cot-3-gestion-vial-limitada.xlsx",
+      "oferente": "GESTION VIAL LIMITADA",
+      "http": 200,
+      "segundos": 0.13,
+      "lineas_en_archivo": 6,
+      "total_en_archivo": 284000.0,
+      "partidas_leidas": 6,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 4
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "GESTION VIAL LIMITADA",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "(LÍNEA 1) Eliminación de demarcación existente en la vía. Su borrado se debe realizar de acuerdo a las exigencias establecidas en el capítulo 5 \"Señalización transitoria y medidas de seguridad para trabajos en la vía\",…",
+          "fila": 8
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "GESTION VIAL LIMITADA",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "(LÍNEA 2) Pintura termoplástica color blanco o amarilla para demarcación de sendas de seguridad peatonal, pasos de cebra, demarcación complementaria, entre otras, conforme a condiciones y especificaciones establecidas e…",
+          "fila": 9
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "GESTION VIAL LIMITADA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "(LÍNEA 3) Tachón LED bidireccional Amarillo, con fierro, conforme a condiciones y especificaciones establecidas en especificaciones técnicas que se adjuntan",
+          "fila": 10
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "GESTION VIAL LIMITADA",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "(LÍNEA 4) Sello Alta Fricción rojo, con espesor entre 3 a 5 mm, conforme a condiciones y especificaciones técnicas que se adjuntan.",
+          "fila": 11
+        }
+      ]
+    },
+    {
+      "archivo": "cot-4-ingenieria-construcciones-y-.csv",
+      "oferente": "INGENIERIA CONSTRUCCIONES Y URBANIZACIONES CONCON SPA",
+      "http": 200,
+      "segundos": 0.21,
+      "lineas_en_archivo": 6,
+      "total_en_archivo": 209722.0,
+      "partidas_leidas": 6,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 4
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "INGENIERIA CONSTRUCCIONES Y URBANIZACIONES CONCON SPA",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "(LÍNEA 1) Eliminación de demarcación existente en la vía. Su borrado se debe realizar de acuerdo a las exigencias establecidas en el capítulo 5 \"Señalización transitoria y medidas de seguridad para trabajos en la vía\",…",
+          "fila": 3
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "INGENIERIA CONSTRUCCIONES Y URBANIZACIONES CONCON SPA",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "(LÍNEA 2) Pintura termoplástica color blanco o amarilla para demarcación de sendas de seguridad peatonal, pasos de cebra, demarcación complementaria, entre otras, conforme a condiciones y especificaciones establecidas e…",
+          "fila": 4
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "INGENIERIA CONSTRUCCIONES Y URBANIZACIONES CONCON SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "(LÍNEA 3) Tachón LED bidireccional Amarillo, con fierro, conforme a condiciones y especificaciones establecidas en especificaciones técnicas que se adjuntan",
+          "fila": 5
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "INGENIERIA CONSTRUCCIONES Y URBANIZACIONES CONCON SPA",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "(LÍNEA 4) Sello Alta Fricción rojo, con espesor entre 3 a 5 mm, conforme a condiciones y especificaciones técnicas que se adjuntan.",
+          "fila": 6
+        }
+      ]
+    },
+    {
+      "archivo": "cot-5-obras-viales-codivial-spa.xlsx",
+      "oferente": "OBRAS VIALES CODIVIAL SPA",
+      "http": 200,
+      "segundos": 0.14,
+      "lineas_en_archivo": 6,
+      "total_en_archivo": 176555.0,
+      "partidas_leidas": 6,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 4
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "OBRAS VIALES CODIVIAL SPA",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "(LÍNEA 1) Eliminación de demarcación existente en la vía. Su borrado se debe realizar de acuerdo a las exigencias establecidas en el capítulo 5 \"Señalización transitoria y medidas de seguridad para trabajos en la vía\",…",
+          "fila": 8
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "OBRAS VIALES CODIVIAL SPA",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "(LÍNEA 2) Pintura termoplástica color blanco o amarilla para demarcación de sendas de seguridad peatonal, pasos de cebra, demarcación complementaria, entre otras, conforme a condiciones y especificaciones establecidas e…",
+          "fila": 9
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "OBRAS VIALES CODIVIAL SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "(LÍNEA 3) Tachón LED bidireccional Amarillo, con fierro, conforme a condiciones y especificaciones establecidas en especificaciones técnicas que se adjuntan",
+          "fila": 10
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "OBRAS VIALES CODIVIAL SPA",
+          "valor": 1,
+          "unidad": "M2",
+          "texto_original": "(LÍNEA 4) Sello Alta Fricción rojo, con espesor entre 3 a 5 mm, conforme a condiciones y especificaciones técnicas que se adjuntan.",
+          "fila": 11
+        }
+      ]
+    }
+  ],
+  "ofertas_subidas": "5 de 8",
+  "hallazgos": {
+    "total": 24,
+    "por_tipo": {
+      "codigo_dudoso": 24
+    },
+    "por_oferente": {
+      "EMPRESA CONSTRUCTORA ECMOVIAL LIMITADA": {
+        "codigo_dudoso": 4
+      },
+      "Empresa individual 1": {
+        "codigo_dudoso": 4
+      },
+      "GESTION VIAL LIMITADA": {
+        "codigo_dudoso": 4
+      },
+      "INGENIERIA CONSTRUCCIONES Y URBANIZACIONES CONCON SPA": {
+        "codigo_dudoso": 4
+      },
+      "OBRAS VIALES CODIVIAL SPA": {
+        "codigo_dudoso": 4
+      },
+      "Itemizado del estudio": {
+        "codigo_dudoso": 4
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "EMPRESA CONSTRUCTORA ECMOVIAL LIMITADA",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "(LÍNEA 1) Eliminación de demarcación existente en la vía. Su borrado se debe realizar de acuerdo a las exigencias establecidas en el capítulo 5 \"Señalización transitoria y medidas de seguridad para trabajos en la vía\",…",
+        "fila": 8
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "EMPRESA CONSTRUCTORA ECMOVIAL LIMITADA",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "(LÍNEA 2) Pintura termoplástica color blanco o amarilla para demarcación de sendas de seguridad peatonal, pasos de cebra, demarcación complementaria, entre otras, conforme a condiciones y especificaciones establecidas e…",
+        "fila": 9
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "EMPRESA CONSTRUCTORA ECMOVIAL LIMITADA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "(LÍNEA 3) Tachón LED bidireccional Amarillo, con fierro, conforme a condiciones y especificaciones establecidas en especificaciones técnicas que se adjuntan",
+        "fila": 10
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "EMPRESA CONSTRUCTORA ECMOVIAL LIMITADA",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "(LÍNEA 4) Sello Alta Fricción rojo, con espesor entre 3 a 5 mm, conforme a condiciones y especificaciones técnicas que se adjuntan.",
+        "fila": 11
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "(LÍNEA 1) Eliminación de demarcación existente en la vía. Su borrado se debe realizar de acuerdo a las exigencias establecidas en el capítulo 5 \"Señalización transitoria y medidas de seguridad para trabajos en la vía\",…",
+        "fila": 3
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "(LÍNEA 2) Pintura termoplástica color blanco o amarilla para demarcación de sendas de seguridad peatonal, pasos de cebra, demarcación complementaria, entre otras, conforme a condiciones y especificaciones establecidas e…",
+        "fila": 4
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "(LÍNEA 3) Tachón LED bidireccional Amarillo, con fierro, conforme a condiciones y especificaciones establecidas en especificaciones técnicas que se adjuntan",
+        "fila": 5
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "(LÍNEA 4) Sello Alta Fricción rojo, con espesor entre 3 a 5 mm, conforme a condiciones y especificaciones técnicas que se adjuntan.",
+        "fila": 6
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "GESTION VIAL LIMITADA",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "(LÍNEA 1) Eliminación de demarcación existente en la vía. Su borrado se debe realizar de acuerdo a las exigencias establecidas en el capítulo 5 \"Señalización transitoria y medidas de seguridad para trabajos en la vía\",…",
+        "fila": 8
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "GESTION VIAL LIMITADA",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "(LÍNEA 2) Pintura termoplástica color blanco o amarilla para demarcación de sendas de seguridad peatonal, pasos de cebra, demarcación complementaria, entre otras, conforme a condiciones y especificaciones establecidas e…",
+        "fila": 9
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "GESTION VIAL LIMITADA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "(LÍNEA 3) Tachón LED bidireccional Amarillo, con fierro, conforme a condiciones y especificaciones establecidas en especificaciones técnicas que se adjuntan",
+        "fila": 10
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "GESTION VIAL LIMITADA",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "(LÍNEA 4) Sello Alta Fricción rojo, con espesor entre 3 a 5 mm, conforme a condiciones y especificaciones técnicas que se adjuntan.",
+        "fila": 11
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "INGENIERIA CONSTRUCCIONES Y URBANIZACIONES CONCON SPA",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "(LÍNEA 1) Eliminación de demarcación existente en la vía. Su borrado se debe realizar de acuerdo a las exigencias establecidas en el capítulo 5 \"Señalización transitoria y medidas de seguridad para trabajos en la vía\",…",
+        "fila": 3
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "INGENIERIA CONSTRUCCIONES Y URBANIZACIONES CONCON SPA",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "(LÍNEA 2) Pintura termoplástica color blanco o amarilla para demarcación de sendas de seguridad peatonal, pasos de cebra, demarcación complementaria, entre otras, conforme a condiciones y especificaciones establecidas e…",
+        "fila": 4
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "INGENIERIA CONSTRUCCIONES Y URBANIZACIONES CONCON SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "(LÍNEA 3) Tachón LED bidireccional Amarillo, con fierro, conforme a condiciones y especificaciones establecidas en especificaciones técnicas que se adjuntan",
+        "fila": 5
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "INGENIERIA CONSTRUCCIONES Y URBANIZACIONES CONCON SPA",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "(LÍNEA 4) Sello Alta Fricción rojo, con espesor entre 3 a 5 mm, conforme a condiciones y especificaciones técnicas que se adjuntan.",
+        "fila": 6
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "OBRAS VIALES CODIVIAL SPA",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "(LÍNEA 1) Eliminación de demarcación existente en la vía. Su borrado se debe realizar de acuerdo a las exigencias establecidas en el capítulo 5 \"Señalización transitoria y medidas de seguridad para trabajos en la vía\",…",
+        "fila": 8
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "OBRAS VIALES CODIVIAL SPA",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "(LÍNEA 2) Pintura termoplástica color blanco o amarilla para demarcación de sendas de seguridad peatonal, pasos de cebra, demarcación complementaria, entre otras, conforme a condiciones y especificaciones establecidas e…",
+        "fila": 9
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "OBRAS VIALES CODIVIAL SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "(LÍNEA 3) Tachón LED bidireccional Amarillo, con fierro, conforme a condiciones y especificaciones establecidas en especificaciones técnicas que se adjuntan",
+        "fila": 10
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "OBRAS VIALES CODIVIAL SPA",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "(LÍNEA 4) Sello Alta Fricción rojo, con espesor entre 3 a 5 mm, conforme a condiciones y especificaciones técnicas que se adjuntan.",
+        "fila": 11
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "(LÍNEA 1) Eliminación de demarcación existente en la vía. Su borrado se debe realizar de acuerdo a las exigencias establecidas en el capítulo 5 \"Señalización transitoria y medidas de seguridad para trabajos en la vía\",…",
+        "fila": 3
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "(LÍNEA 2) Pintura termoplástica color blanco o amarilla para demarcación de sendas de seguridad peatonal, pasos de cebra, demarcación complementaria, entre otras, conforme a condiciones y especificaciones establecidas e…",
+        "fila": 4
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "(LÍNEA 3) Tachón LED bidireccional Amarillo, con fierro, conforme a condiciones y especificaciones establecidas en especificaciones técnicas que se adjuntan",
+        "fila": 5
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "M2",
+        "texto_original": "(LÍNEA 4) Sello Alta Fricción rojo, con espesor entre 3 a 5 mm, conforme a condiciones y especificaciones técnicas que se adjuntan.",
+        "fila": 6
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "OBRAS VIALES CODIVIAL SPA",
+        "oferente_corto": "OBRAS VIALES CODIVIAL SPA",
+        "ofertado": 176555,
+        "ajustado": 176555,
+        "puntaje": 100,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "ofertado": 201800,
+        "ajustado": 201800,
+        "puntaje": 57,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 57.1,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 57.1,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "INGENIERIA CONSTRUCCIONES Y URBANIZACIONES CONCON SPA",
+        "oferente_corto": "INGENIERIA CONSTRUCCIONES Y URBANIZACIONES CONCON SPA",
+        "ofertado": 209722,
+        "ajustado": 209722,
+        "puntaje": 44,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 43.6,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 43.6,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "GESTION VIAL LIMITADA",
+        "oferente_corto": "GESTION VIAL LIMITADA",
+        "ofertado": 284000,
+        "ajustado": 284000,
+        "puntaje": 0,
+        "posicion_por_precio": 4,
+        "posicion_ajustado": 4,
+        "posicion": 4,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "EMPRESA CONSTRUCTORA ECMOVIAL LIMITADA",
+        "oferente_corto": "EMPRESA CONSTRUCTORA ECMOVIAL LIMITADA",
+        "ofertado": 384420,
+        "ajustado": 384420,
+        "puntaje": 0,
+        "posicion_por_precio": 5,
+        "posicion_ajustado": 5,
+        "posicion": 5,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "EMPRESA CONSTRUCTORA ECMOVIAL LIMITADA",
+        "oferente_corto": "EMPRESA CONSTRUCTORA ECMOVIAL LIMITADA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "GESTION VIAL LIMITADA",
+        "oferente_corto": "GESTION VIAL LIMITADA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "INGENIERIA CONSTRUCCIONES Y URBANIZACIONES CONCON SPA",
+        "oferente_corto": "INGENIERIA CONSTRUCCIONES Y URBANIZACIONES CONCON SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "OBRAS VIALES CODIVIAL SPA",
+        "oferente_corto": "OBRAS VIALES CODIVIAL SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

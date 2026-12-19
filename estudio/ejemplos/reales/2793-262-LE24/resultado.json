@@ -1,0 +1,407 @@
+{
+  "id_licitacion": "2793-262-LE24",
+  "fecha_prueba": "2026-12-19T12:59:12",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.03,
+    "agregadas": 29,
+    "actualizadas": 0,
+    "dudosas": 0
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.01,
+    "id_local": "materiales-de-construccion-para-omil-y-planetari-7e1199",
+    "partidas": 29,
+    "partidas_dudosas": 0,
+    "lineas_itemizado": 29
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-alma-inversiones-spa.xlsx",
+      "oferente": "ALMA INVERSIONES SPA",
+      "http": 200,
+      "segundos": 0.07,
+      "lineas_en_archivo": 29,
+      "total_en_archivo": 7766707.0,
+      "partidas_leidas": 29,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 1
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L27-009",
+          "oferente": "ALMA INVERSIONES SPA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-2-autoservicio-ferretero-san-m.csv",
+      "oferente": "AUTOSERVICIO FERRETERO SAN MIGUEL LTDA",
+      "http": 200,
+      "segundos": 0.09,
+      "lineas_en_archivo": 29,
+      "total_en_archivo": 4421436.0,
+      "partidas_leidas": 29,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 1
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L27-009",
+          "oferente": "AUTOSERVICIO FERRETERO SAN MIGUEL LTDA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-3-centro-comercial-vicuna-mack.xlsx",
+      "oferente": "CENTRO COMERCIAL VICUNA MACKENNA LTDA",
+      "http": 200,
+      "segundos": 0.12,
+      "lineas_en_archivo": 29,
+      "total_en_archivo": 4081612.0,
+      "partidas_leidas": 29,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 1
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L27-009",
+          "oferente": "CENTRO COMERCIAL VICUNA MACKENNA LTDA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-4-comercial-e-inversiones-el-p.csv",
+      "oferente": "COMERCIAL E INVERSIONES EL PINTOR SPA",
+      "http": 200,
+      "segundos": 0.19,
+      "lineas_en_archivo": 29,
+      "total_en_archivo": 3553227.0,
+      "partidas_leidas": 29,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 1
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L27-009",
+          "oferente": "COMERCIAL E INVERSIONES EL PINTOR SPA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-5-empresa-individual-1.xlsx",
+      "oferente": "Empresa individual 1",
+      "http": 200,
+      "segundos": 0.22,
+      "lineas_en_archivo": 29,
+      "total_en_archivo": 4012469.0,
+      "partidas_leidas": 29,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 1
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L27-009",
+          "oferente": "Empresa individual 1",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    }
+  ],
+  "ofertas_subidas": "5 de 11",
+  "hallazgos": {
+    "total": 5,
+    "por_tipo": {
+      "omision": 5
+    },
+    "por_oferente": {
+      "ALMA INVERSIONES SPA": {
+        "omision": 1
+      },
+      "AUTOSERVICIO FERRETERO SAN MIGUEL LTDA": {
+        "omision": 1
+      },
+      "CENTRO COMERCIAL VICUNA MACKENNA LTDA": {
+        "omision": 1
+      },
+      "COMERCIAL E INVERSIONES EL PINTOR SPA": {
+        "omision": 1
+      },
+      "Empresa individual 1": {
+        "omision": 1
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L27-009",
+        "oferente": "ALMA INVERSIONES SPA",
+        "referencia": 2,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L27-009",
+        "oferente": "AUTOSERVICIO FERRETERO SAN MIGUEL LTDA",
+        "referencia": 2,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L27-009",
+        "oferente": "CENTRO COMERCIAL VICUNA MACKENNA LTDA",
+        "referencia": 2,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L27-009",
+        "oferente": "COMERCIAL E INVERSIONES EL PINTOR SPA",
+        "referencia": 2,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L27-009",
+        "oferente": "Empresa individual 1",
+        "referencia": 2,
+        "unidad": "UN",
+        "fila": null
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "COMERCIAL E INVERSIONES EL PINTOR SPA",
+        "oferente_corto": "COMERCIAL E INVERSIONES EL PINTOR SPA",
+        "ofertado": 3553227,
+        "ajustado": 3553227,
+        "puntaje": 100,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "ofertado": 4012469,
+        "ajustado": 4012469,
+        "puntaje": 61,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 61.2,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 61.2,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "CENTRO COMERCIAL VICUNA MACKENNA LTDA",
+        "oferente_corto": "CENTRO COMERCIAL VICUNA MACKENNA LTDA",
+        "ofertado": 4081612,
+        "ajustado": 4081612,
+        "puntaje": 55,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 55.4,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 55.4,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "AUTOSERVICIO FERRETERO SAN MIGUEL LTDA",
+        "oferente_corto": "AUTOSERVICIO FERRETERO SAN MIGUEL LTDA",
+        "ofertado": 4421436,
+        "ajustado": 4421436,
+        "puntaje": 27,
+        "posicion_por_precio": 4,
+        "posicion_ajustado": 4,
+        "posicion": 4,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 26.7,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 26.7,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "ALMA INVERSIONES SPA",
+        "oferente_corto": "ALMA INVERSIONES SPA",
+        "ofertado": 7766707,
+        "ajustado": 7766707,
+        "puntaje": 0,
+        "posicion_por_precio": 5,
+        "posicion_ajustado": 5,
+        "posicion": 5,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "ALMA INVERSIONES SPA",
+        "oferente_corto": "ALMA INVERSIONES SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "AUTOSERVICIO FERRETERO SAN MIGUEL LTDA",
+        "oferente_corto": "AUTOSERVICIO FERRETERO SAN MIGUEL LTDA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "CENTRO COMERCIAL VICUNA MACKENNA LTDA",
+        "oferente_corto": "CENTRO COMERCIAL VICUNA MACKENNA LTDA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "COMERCIAL E INVERSIONES EL PINTOR SPA",
+        "oferente_corto": "COMERCIAL E INVERSIONES EL PINTOR SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}
