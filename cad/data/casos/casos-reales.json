@@ -1,0 +1,1841 @@
+{
+ "nota": "Casos con VIT reales y lotes de data/lotes, calculados a mano desde la OGUC, el plan regulador (geoide) y las fichas Minvu, no desde la salida del motor. Cada «calculo» muestra la aritmética. Donde la lectura propia de la norma difiere de una decisión del motor, el caso lo dice («LECTURA PROPIA») y se mantiene la expectativa. Valores con la tolerancia indicada. 18-12-2026.",
+ "casos": [
+  {
+   "id": "eq01-baumax3p-general",
+   "vit": "baumax-pequeno-condominio-3p",
+   "lote": "el-quisco-01",
+   "regimen": "general",
+   "veredicto_esperado": "cabe",
+   "chequeos_esperados": {
+    "uso_suelo": {
+     "estado": "cumple"
+    },
+    "subdivision_predial_minima": {
+     "estado": "cumple",
+     "valor": 640.0,
+     "limite": 300.0,
+     "tolerancia": 0.01
+    },
+    "antejardin": {
+     "estado": "cumple",
+     "valor": 2.0,
+     "limite": 2.0,
+     "tolerancia": 0.01
+    },
+    "distanciamientos": {
+     "estado": "cumple",
+     "valor": 6.21,
+     "limite": 4.0,
+     "tolerancia": 0.01
+    },
+    "rasante": {
+     "estado": "cumple",
+     "valor": 8.21,
+     "limite": 17.06,
+     "tolerancia": 0.05
+    },
+    "ocupacion_suelo": {
+     "estado": "cumple",
+     "valor": 0.1086,
+     "limite": 0.6,
+     "tolerancia": 0.001
+    },
+    "constructibilidad": {
+     "estado": "cumple",
+     "valor": 0.2645,
+     "limite": 2.0,
+     "tolerancia": 0.001
+    },
+    "altura_maxima": {
+     "estado": "cumple",
+     "valor": 8.21,
+     "limite": 10.5,
+     "tolerancia": 0.001
+    },
+    "densidad": {
+     "estado": "cumple",
+     "valor": 113.51,
+     "limite": 200.0,
+     "tolerancia": 0.1
+    },
+    "zona_termica": {
+     "estado": "cumple",
+     "valor": "C",
+     "limite": "A, B, C, D"
+    },
+    "zona_sismica": {
+     "estado": "cumple",
+     "valor": 3,
+     "limite": 3
+    },
+    "suelo": {
+     "estado": "cumple",
+     "valor": "D",
+     "limite": "D"
+    },
+    "sanitario": {
+     "estado": "cumple"
+    },
+    "pisos": {
+     "estado": "cumple",
+     "valor": 3,
+     "limite": 3
+    },
+    "dentro_del_lote": {
+     "estado": "cumple"
+    }
+   },
+   "calculo": "Lote 20 × 32 = 640 m² ≥ 300 (SDPM ZR1). Casa en x = (20 − 7,58)/2 = 6,21, y = 2 (en la línea de antejardín de 2 m). H = 8,21 > 7 → OGUC 2.6.3 pide 4,0 m con y sin vano; queda a 6,21 m de cada costado y a 32 − 2 − 9,17 = 20,83 m del fondo. Rasante 70° (región 05): costado 6,21 × tan 70° = 17,06 m; frente (2 + 10/2) × tan 70° = 19,23 m; fondo 57,2 m → la más baja 17,06 ≥ 8,21. COS 69,5086 / 640 = 0,1086 ≤ 0,6. CC 169,26 / 640 = 0,2645 ≤ 2,0. Altura 8,21 ≤ 10,5. Densidad 3 × 2,8 = 8,4 hab / ((640 + 20 × 5) / 10.000 ha) = 8,4 / 0,074 = 113,51 ≤ 200. Zona térmica C (El Quisco) ∈ A–D; sísmica 3 ≤ 3; suelo D (lote, ficticio) ≤ D; sanitario con red; 3 pisos ≤ 3. La huella queda dentro del lote.",
+   "por_que_importa": "Es el caso «sí cabe» de referencia: todas las normas del plan y la aprobación de la VIT se cumplen con margen.",
+   "emplazamiento": {
+    "x": 6.21,
+    "y": 2,
+    "rotacion_grados": 0
+   }
+  },
+  {
+   "id": "eq01-baumax3p-629",
+   "vit": "baumax-pequeno-condominio-3p",
+   "lote": "el-quisco-01",
+   "regimen": "art_6_2_9",
+   "veredicto_esperado": "cabe_sujeto_a_confirmacion",
+   "chequeos_esperados": {
+    "antejardin": {
+     "estado": "cumple",
+     "valor": 2.0,
+     "limite": 2.0,
+     "tolerancia": 0.01
+    },
+    "distanciamientos": {
+     "estado": "cumple"
+    },
+    "rasante": {
+     "estado": "cumple",
+     "valor": 8.21,
+     "limite": 17.06,
+     "tolerancia": 0.05
+    },
+    "altura_maxima": {
+     "estado": "cumple",
+     "valor": 3,
+     "limite": 3
+    },
+    "uso_residencial": {
+     "estado": "cumple"
+    },
+    "superficie_min": {
+     "estado": "cumple",
+     "valor": 640.0,
+     "limite": 100,
+     "tolerancia": 0.01
+    },
+    "unidades_por_superficie": {
+     "estado": "cumple",
+     "valor": 3,
+     "limite": 4
+    },
+    "patio_min": {
+     "estado": "cumple",
+     "valor": 570.49,
+     "limite": 36,
+     "tolerancia": 0.05
+    },
+    "zona_termica": {
+     "estado": "cumple",
+     "valor": "C",
+     "limite": "A, B, C, D"
+    }
+   },
+   "calculo": "Misma posición (x 6,21, y 2). Art. 6.2.9: antejardín min(2 del plan, 2) = 2 → cumple. Distanciamientos 2,5 con vano / 1,4 sin vano: queda a 6,21 m de ambos costados → cumple. Rasante OGUC 70° (rige también con el 6.2.9): 6,21 × tan 70° = 17,06 ≥ 8,21. Altura: 3 pisos ≤ 3 (hasta 4 viviendas). Predio 640 ≥ 100 m². Unidades: 3 ≤ 4. LECTURA PROPIA, distinta del motor: sobre 200 m² la tabla del art. 6.2.9 no da cifra, pero el artículo permite «hasta cuatro nuevas viviendas»; con 3 (o 1) viviendas se cumple. El motor lo deja «por confirmar». Patio (art. 6.2.9 letra B: suma el antejardín y las áreas comunes) = 640 − huella 69,51 = 570,49 m² ≥ 36 (todas las franjas libres miden más de 1,4 m). Quedan por confirmar beneficiarios, financiamiento estatal y predio elegible → cabe_sujeto_a_confirmacion.",
+   "por_que_importa": "Muestra que el régimen 6.2.9 nunca da «cabe» a secas: siempre depende de condiciones del proyecto que los datos no dicen.",
+   "emplazamiento": {
+    "x": 6.21,
+    "y": 2,
+    "rotacion_grados": 0
+   }
+  },
+  {
+   "id": "eq01-baumax5p-general",
+   "vit": "baumax-edificio-5p",
+   "lote": "el-quisco-01",
+   "regimen": "general",
+   "veredicto_esperado": "no_cabe",
+   "chequeos_esperados": {
+    "ocupacion_suelo": {
+     "estado": "cumple",
+     "valor": 0.4288,
+     "limite": 0.6,
+     "tolerancia": 0.001
+    },
+    "constructibilidad": {
+     "estado": "no_cumple",
+     "valor": 2.1438,
+     "limite": 2.0,
+     "tolerancia": 0.001
+    },
+    "altura_maxima": {
+     "estado": "no_cumple",
+     "valor": 13.62,
+     "limite": 10.5,
+     "tolerancia": 0.001
+    },
+    "densidad": {
+     "estado": "no_cumple",
+     "valor": 756.76,
+     "limite": 200.0,
+     "tolerancia": 0.1
+    },
+    "distanciamientos": {
+     "estado": "no_cumple"
+    },
+    "zona_termica": {
+     "estado": "cumple",
+     "valor": "C",
+     "limite": "A, B, C, D, E, F"
+    },
+    "pisos": {
+     "estado": "cumple",
+     "valor": 5,
+     "limite": 5
+    }
+   },
+   "calculo": "Edificio de 23,31 × 12,70 m (huella 274,41 m²). COS 274,405 / 640 = 0,4288 ≤ 0,6. Superficie edificada no publicada → huella × 5 pisos = 1.372,03 m²; CC 1.372,03 / 640 = 2,1438 > 2,0. Altura 13,62 > 10,5. Densidad 20 × 2,8 = 56 hab / 0,074 ha = 756,76 > 200 (caben 200 × 0,074 / 2,8 = 5,3 → 5 deptos). Con H > 7 m la OGUC pide 4 m a cada vecino: el lado corto del edificio (12,70) + 8 = 20,70 m > 20 m de ancho, así que en ninguna posición cumple los distanciamientos.",
+   "por_que_importa": "Un edificio aprobado no cabe en un lote común: falla por cuatro normas a la vez, y el motor debe decirlas todas."
+  },
+  {
+   "id": "eq01-promet1p-general",
+   "vit": "promet-1-piso",
+   "lote": "el-quisco-01",
+   "regimen": "general",
+   "veredicto_esperado": "faltan_datos",
+   "chequeos_esperados": {
+    "altura_maxima": {
+     "estado": "sin_dato"
+    },
+    "rasante": {
+     "estado": "sin_dato"
+    },
+    "distanciamientos": {
+     "estado": "sin_dato"
+    },
+    "ocupacion_suelo": {
+     "estado": "cumple",
+     "valor": 0.0801,
+     "limite": 0.6,
+     "tolerancia": 0.001
+    },
+    "constructibilidad": {
+     "estado": "cumple",
+     "valor": 0.0801,
+     "limite": 2.0,
+     "tolerancia": 0.001
+    },
+    "densidad": {
+     "estado": "cumple",
+     "valor": 37.84,
+     "limite": 200.0,
+     "tolerancia": 0.1
+    },
+    "zona_termica": {
+     "estado": "cumple",
+     "valor": "C",
+     "limite": "C, D"
+    },
+    "suelo": {
+     "estado": "cumple",
+     "valor": "D",
+     "limite": "E"
+    },
+    "pisos": {
+     "estado": "cumple",
+     "valor": 1,
+     "limite": 1
+    }
+   },
+   "calculo": "Casa Promet de 1 piso, huella 51,25 m² (inferida), 51,28 m² edificados, sin altura publicada. COS 51,25 / 640 = 0,0801; CC 51,28 / 640 = 0,0801; densidad 2,8 / 0,074 = 37,84 ≤ 200. Sin altura no se puede revisar la altura máxima, la rasante ni la distancia de la OGUC (depende de H) → sin dato. Térmica C ∈ {C, D}; suelo D ≤ E aprobado.",
+   "por_que_importa": "Una VIT sin altura publicada no puede recibir «cabe»: el veredicto honesto es «faltan datos»."
+  },
+  {
+   "id": "eq02-baumax3p-general",
+   "vit": "baumax-pequeno-condominio-3p",
+   "lote": "el-quisco-02",
+   "regimen": "general",
+   "veredicto_esperado": "no_cabe",
+   "chequeos_esperados": {
+    "subdivision_predial_minima": {
+     "estado": "no_cumple",
+     "valor": 187.0,
+     "limite": 300.0,
+     "tolerancia": 0.01
+    },
+    "antejardin": {
+     "estado": "cumple",
+     "valor": 2.0,
+     "limite": 2.0,
+     "tolerancia": 0.01
+    },
+    "distanciamientos": {
+     "estado": "no_cumple",
+     "valor": 0.0,
+     "limite": 4.0,
+     "tolerancia": 0.01
+    },
+    "rasante": {
+     "estado": "no_cumple",
+     "valor": 8.21,
+     "limite": 0.0,
+     "tolerancia": 0.05
+    },
+    "ocupacion_suelo": {
+     "estado": "cumple",
+     "valor": 0.3717,
+     "limite": 0.6,
+     "tolerancia": 0.001
+    },
+    "constructibilidad": {
+     "estado": "cumple",
+     "valor": 0.9051,
+     "limite": 2.0,
+     "tolerancia": 0.001
+    },
+    "altura_maxima": {
+     "estado": "cumple",
+     "valor": 8.21,
+     "limite": 10.5,
+     "tolerancia": 0.001
+    },
+    "densidad": {
+     "estado": "no_cumple",
+     "valor": 363.64,
+     "limite": 200.0,
+     "tolerancia": 0.1
+    },
+    "dentro_del_lote": {
+     "estado": "cumple"
+    }
+   },
+   "calculo": "Casa pegada al deslinde izquierdo (x 0, y 2). Norma general: el adosamiento del art. 2.6.2 admite hasta 3,5 m de alto en el deslinde y la casa mide 8,21 → no se puede adosar; entonces rige el 2.6.3: 4,0 m (H > 7). Izquierda 0 m contra 4,0 → no cumple (también la derecha: 11 − 7,58 = 3,42 < 4,0). Como el muro no califica como adosamiento, la rasante sí rige en ese deslinde: a 0 m la rasante permite 0 m de altura < 8,21 → no cumple. SDPM 187 < 300. COS 69,5086 / 187 = 0,3717; CC 169,26 / 187 = 0,9051. Densidad 8,4 / ((187 + 11 × 4) / 10.000) = 8,4 / 0,0231 = 363,64 > 200.",
+   "por_que_importa": "Es la mitad «no» del lote donde los regímenes difieren. Además prueba que un muro que no cumple el art. 2.6.2 no se libra de la rasante.",
+   "emplazamiento": {
+    "x": 0,
+    "y": 2,
+    "rotacion_grados": 0
+   }
+  },
+  {
+   "id": "eq02-baumax3p-629",
+   "vit": "baumax-pequeno-condominio-3p",
+   "lote": "el-quisco-02",
+   "regimen": "art_6_2_9",
+   "veredicto_esperado": "cabe_sujeto_a_confirmacion",
+   "chequeos_esperados": {
+    "antejardin": {
+     "estado": "cumple",
+     "valor": 2.0,
+     "limite": 2.0,
+     "tolerancia": 0.01
+    },
+    "distanciamientos": {
+     "estado": "cumple",
+     "valor": 3.42,
+     "limite": 2.5,
+     "tolerancia": 0.01
+    },
+    "rasante": {
+     "estado": "cumple",
+     "valor": 8.21,
+     "limite": 9.4,
+     "tolerancia": 0.05
+    },
+    "altura_maxima": {
+     "estado": "cumple",
+     "valor": 3,
+     "limite": 3
+    },
+    "uso_residencial": {
+     "estado": "cumple"
+    },
+    "superficie_min": {
+     "estado": "cumple",
+     "valor": 187.0,
+     "limite": 100,
+     "tolerancia": 0.01
+    },
+    "unidades_por_superficie": {
+     "estado": "cumple",
+     "valor": 3,
+     "limite": 4
+    },
+    "patio_min": {
+     "estado": "cumple",
+     "valor": 117.49,
+     "limite": 36,
+     "tolerancia": 0.05
+    },
+    "dentro_del_lote": {
+     "estado": "cumple"
+    }
+   },
+   "calculo": "Misma posición (x 0, y 2). Art. 6.2.9: muro izquierdo ciego (arista 3) adosado: 9,17 / 17 = 53,9 % ≤ 60 %, alto 8,21 ≤ 9,0 m (3 pisos) → adosamiento válido, y ese deslinde queda fuera del distanciamiento y de la rasante. Derecha: la fachada tiene la puerta del hall (con vano) → 2,5 m; queda a 11 − 7,58 = 3,42 → cumple. Fondo: 17 − 2 − 9,17 = 5,83 ≥ 2,5. Rasante OGUC 70°: derecha 3,42 × tan 70° = 9,40 ≥ 8,21 (fondo 16,02; frente (2 + 4) × tan 70° = 16,48) → cumple. Predio 187 m²: banda «sobre 150 y hasta 200» → hasta 4 viviendas; tiene 3. Patio (cuenta el antejardín, letra B) = 187 − 69,51 = 117,49 ≥ 36 (franjas de 3,42 y 5,83 m). La SDPM del plan (300 m²) no la nombra el art. 6.2.9: no se pide aquí (el motor la deja por confirmar; no se compara).",
+   "por_que_importa": "Es la mitad «sí» del mismo lote: la densificación predial convierte un lote imposible en uno viable.",
+   "emplazamiento": {
+    "x": 0,
+    "y": 2,
+    "rotacion_grados": 0
+   }
+  },
+  {
+   "id": "eq02-pareada-general",
+   "vit": "tecnotruss-vit-urbana-pareada-2p",
+   "lote": "el-quisco-02",
+   "regimen": "general",
+   "veredicto_esperado": "no_cabe",
+   "chequeos_esperados": {
+    "subdivision_predial_minima": {
+     "estado": "no_cumple",
+     "valor": 187.0,
+     "limite": 300.0,
+     "tolerancia": 0.01
+    },
+    "densidad": {
+     "estado": "cumple",
+     "valor": 121.21,
+     "limite": 200.0,
+     "tolerancia": 0.1
+    },
+    "ocupacion_suelo": {
+     "estado": "cumple",
+     "valor": 0.1523,
+     "limite": 0.6,
+     "tolerancia": 0.001
+    },
+    "constructibilidad": {
+     "estado": "cumple",
+     "valor": 0.2811,
+     "limite": 2.0,
+     "tolerancia": 0.001
+    },
+    "altura_maxima": {
+     "estado": "sin_dato"
+    },
+    "zona_termica": {
+     "estado": "cumple",
+     "valor": "C",
+     "limite": "A, B, C, D, E"
+    },
+    "suelo": {
+     "estado": "cumple",
+     "valor": "B",
+     "limite": "D"
+    },
+    "pisos": {
+     "estado": "cumple",
+     "valor": 2,
+     "limite": 2
+    }
+   },
+   "calculo": "Casa pareada de 3,484 × 8,176 m (28,49 m²), 52,57 m², 1 vivienda. SDPM 187 < 300 → no cumple. Densidad 2,8 / 0,0231 = 121,21 ≤ 200 (la Baumax daba 363,64). COS 28,4852 / 187 = 0,1523; CC 52,57 / 187 = 0,2811. Altura sin dato (no publicada). Suelo B ≤ D aprobado.",
+   "por_que_importa": "La misma superficie admite una casa y no un pequeño condominio por densidad: la densidad depende de cuántas viviendas trae la VIT."
+  },
+  {
+   "id": "eq02-pareada-629",
+   "vit": "tecnotruss-vit-urbana-pareada-2p",
+   "lote": "el-quisco-02",
+   "regimen": "art_6_2_9",
+   "veredicto_esperado": "cabe_sujeto_a_confirmacion",
+   "chequeos_esperados": {
+    "antejardin": {
+     "estado": "cumple",
+     "valor": 2.0,
+     "limite": 2.0,
+     "tolerancia": 0.01
+    },
+    "distanciamientos": {
+     "estado": "cumple",
+     "valor": 2.6,
+     "limite": 2.5,
+     "tolerancia": 0.01
+    },
+    "rasante": {
+     "estado": "sin_dato"
+    },
+    "altura_maxima": {
+     "estado": "cumple",
+     "valor": 2,
+     "limite": 3
+    },
+    "unidades_por_superficie": {
+     "estado": "cumple",
+     "valor": 1,
+     "limite": 4
+    },
+    "patio_min": {
+     "estado": "cumple",
+     "valor": 158.51,
+     "limite": 36,
+     "tolerancia": 0.05
+    }
+   },
+   "calculo": "Casa en x 2,6, y 2. Izquierda: fachada de acceso (con vano) → 2,5 m; queda a 2,6. Derecha: muro medianero ciego → 1,4 m; queda a 11 − 2,6 − 3,484 = 4,916. Fondo 17 − 2 − 8,176 = 6,824 ≥ 2,5. Sin altura publicada no se revisa la rasante. 2 pisos ≤ 3. 1 vivienda ≤ 4. Patio (con antejardín) 187 − 28,49 = 158,51 ≥ 36.",
+   "por_que_importa": "Con el art. 6.2.9 la distancia no depende de la altura, así que una VIT sin altura publicada igual se puede revisar a los vecinos.",
+   "emplazamiento": {
+    "x": 2.6,
+    "y": 2,
+    "rotacion_grados": 0
+   }
+  },
+  {
+   "id": "eq03-baumax3p-629",
+   "vit": "baumax-pequeno-condominio-3p",
+   "lote": "el-quisco-03",
+   "regimen": "art_6_2_9",
+   "veredicto_esperado": "no_cabe",
+   "chequeos_esperados": {
+    "distanciamientos": {
+     "estado": "no_cumple",
+     "valor": 0.0,
+     "limite": 1.4,
+     "tolerancia": 0.01
+    },
+    "rasante": {
+     "estado": "no_cumple",
+     "valor": 8.21,
+     "limite": 0.0,
+     "tolerancia": 0.05
+    },
+    "unidades_por_superficie": {
+     "estado": "no_cumple",
+     "valor": 3,
+     "limite": 2
+    },
+    "superficie_min": {
+     "estado": "cumple",
+     "valor": 135.0,
+     "limite": 100,
+     "tolerancia": 0.01
+    },
+    "altura_maxima": {
+     "estado": "cumple",
+     "valor": 3,
+     "limite": 3
+    },
+    "patio_min": {
+     "estado": "cumple",
+     "valor": 65.49,
+     "limite": 36,
+     "tolerancia": 0.1
+    }
+   },
+   "calculo": "Pegada a la izquierda (x 0, y 2). El muro ciego mide 9,17 m y el deslinde 15 m: 61,1 % > 60 % del art. 6.2.9 → el adosamiento no vale, y ese deslinde pide 1,4 m (fachada sin vano) contra 0 m → no cumple; es el peor lado (corregido: la primera versión del caso no vio el 61 %). Derecha: 9 − 7,58 = 1,42 m contra 2,5 (fachada con la puerta del hall) → tampoco cumple. Rasante OGUC 70°: como el adosamiento no vale, rige también a la izquierda, donde a 0 m permite 0 m < 8,21 (a la derecha 1,42 × tan 70° = 3,90) → no cumple. Predio de 135 m²: banda 100–150 → máximo 2 viviendas; la VIT trae 3 → no cumple. Patio (con antejardín) 135 − 69,51 = 65,49 ≥ 36 (la franja derecha de 1,42 m no baja de 1,4).",
+   "por_que_importa": "Bajo 150 m² el art. 6.2.9 solo deja 2 viviendas: un pequeño condominio de 3 no sirve aunque quepa físicamente.",
+   "emplazamiento": {
+    "x": 0,
+    "y": 2,
+    "rotacion_grados": 0
+   }
+  },
+  {
+   "id": "eq03-urbana-629",
+   "vit": "tecnopanel-vit-urbana-2p",
+   "lote": "el-quisco-03",
+   "regimen": "art_6_2_9",
+   "veredicto_esperado": "cabe_sujeto_a_confirmacion",
+   "chequeos_esperados": {
+    "antejardin": {
+     "estado": "cumple",
+     "valor": 2.0,
+     "limite": 2.0,
+     "tolerancia": 0.01
+    },
+    "distanciamientos": {
+     "estado": "cumple",
+     "valor": 1.5,
+     "limite": 1.4,
+     "tolerancia": 0.01
+    },
+    "rasante": {
+     "estado": "sin_dato"
+    },
+    "altura_maxima": {
+     "estado": "cumple",
+     "valor": 2,
+     "limite": 3
+    },
+    "unidades_por_superficie": {
+     "estado": "cumple",
+     "valor": 1,
+     "limite": 2
+    },
+    "superficie_min": {
+     "estado": "cumple",
+     "valor": 135.0,
+     "limite": 100,
+     "tolerancia": 0.01
+    },
+    "patio_min": {
+     "estado": "cumple",
+     "valor": 106.51,
+     "limite": 36,
+     "tolerancia": 0.05
+    },
+    "zona_termica": {
+     "estado": "cumple",
+     "valor": "C",
+     "limite": "A, B, C, D, E"
+    },
+    "suelo": {
+     "estado": "cumple",
+     "valor": "C",
+     "limite": "E"
+    }
+   },
+   "calculo": "Casa en x 1,5, y 2. Izquierda: costado ciego → 1,4 m; queda a 1,5. Derecha: acceso (con vano) → 2,5; queda a 9 − 1,5 − 3,484 = 4,016. Fondo 15 − 2 − 8,176 = 4,824 ≥ 2,5 (testero con ventana). 1 vivienda ≤ 2 (banda 100–150). Patio (con antejardín) 135 − 28,49 = 106,51 ≥ 36. Rasante sin dato (sin altura).",
+   "por_que_importa": "En el lote donde el condominio no cabe, una casa de 1 vivienda sí: el motor tiene que distinguirlas.",
+   "emplazamiento": {
+    "x": 1.5,
+    "y": 2,
+    "rotacion_grados": 0
+   }
+  },
+  {
+   "id": "eq03-urbana-general",
+   "vit": "tecnopanel-vit-urbana-2p",
+   "lote": "el-quisco-03",
+   "regimen": "general",
+   "veredicto_esperado": "no_cabe",
+   "chequeos_esperados": {
+    "subdivision_predial_minima": {
+     "estado": "no_cumple",
+     "valor": 135.0,
+     "limite": 300.0,
+     "tolerancia": 0.01
+    },
+    "densidad": {
+     "estado": "cumple",
+     "valor": 163.74,
+     "limite": 200.0,
+     "tolerancia": 0.1
+    },
+    "ocupacion_suelo": {
+     "estado": "cumple",
+     "valor": 0.211,
+     "limite": 0.6,
+     "tolerancia": 0.001
+    },
+    "constructibilidad": {
+     "estado": "cumple",
+     "valor": 0.3894,
+     "limite": 2.0,
+     "tolerancia": 0.001
+    },
+    "altura_maxima": {
+     "estado": "sin_dato"
+    }
+   },
+   "calculo": "SDPM 135 < 300 → no cumple. Densidad 2,8 / ((135 + 9 × 4) / 10.000) = 2,8 / 0,0171 = 163,74 ≤ 200. COS 28,4852 / 135 = 0,2110; CC 52,57 / 135 = 0,3894. Altura sin dato.",
+   "por_que_importa": "La misma casa, con la norma general, choca con el tamaño mínimo de lote."
+  },
+  {
+   "id": "eq04-baumax3p-ambos",
+   "vit": "baumax-pequeno-condominio-3p",
+   "lote": "el-quisco-04",
+   "regimen": "ambos",
+   "veredicto_esperado": {
+    "general": "no_cabe",
+    "art_6_2_9": "no_cabe"
+   },
+   "chequeos_esperados": {
+    "general": {
+     "uso_suelo": {
+      "estado": "no_cumple"
+     },
+     "densidad": {
+      "estado": "no_cumple",
+      "valor": 120.0,
+      "limite": 50.0,
+      "tolerancia": 0.1
+     },
+     "ocupacion_suelo": {
+      "estado": "cumple",
+      "valor": 0.1158,
+      "limite": 0.4,
+      "tolerancia": 0.001
+     },
+     "constructibilidad": {
+      "estado": "cumple",
+      "valor": 0.2821,
+      "limite": 0.8,
+      "tolerancia": 0.001
+     },
+     "altura_maxima": {
+      "estado": "cumple",
+      "valor": 8.21,
+      "limite": 10.5,
+      "tolerancia": 0.001
+     }
+    },
+    "art_6_2_9": {
+     "uso_residencial": {
+      "estado": "no_cumple"
+     }
+    }
+   },
+   "calculo": "Zona ZM5 de El Quisco: vivienda no permitida en geoide → uso de suelo no cumple; el 6.2.9 exige que el plan admita el uso residencial → tampoco. Además, con la norma general: densidad 8,4 / ((600 + 20 × 5) / 10.000) = 8,4 / 0,07 = 120 > 50. COS 69,5086 / 600 = 0,1158 ≤ 0,4; CC 169,26 / 600 = 0,2821 ≤ 0,8.",
+   "por_que_importa": "El uso de suelo manda sobre todo lo demás, en los dos regímenes."
+  },
+  {
+   "id": "eq04-promet1p-general",
+   "vit": "promet-1-piso",
+   "lote": "el-quisco-04",
+   "regimen": "general",
+   "veredicto_esperado": "no_cabe",
+   "chequeos_esperados": {
+    "uso_suelo": {
+     "estado": "no_cumple"
+    },
+    "densidad": {
+     "estado": "cumple",
+     "valor": 40.0,
+     "limite": 50.0,
+     "tolerancia": 0.1
+    }
+   },
+   "calculo": "ZM5 no admite vivienda → no cabe. La densidad sí cumpliría: 2,8 / 0,07 = 40 ≤ 50.",
+   "por_que_importa": "Aunque una casa chica cumpla la densidad, no puede ir donde la vivienda está prohibida."
+  },
+  {
+   "id": "lb01-baumax3p-general",
+   "vit": "baumax-pequeno-condominio-3p",
+   "lote": "lo-barnechea-01",
+   "regimen": "general",
+   "veredicto_esperado": "no_cabe",
+   "chequeos_esperados": {
+    "altura_maxima": {
+     "estado": "no_cumple",
+     "valor": 8.21,
+     "limite": 8.0,
+     "tolerancia": 0.001
+    },
+    "zona_termica": {
+     "estado": "requiere_complemento",
+     "valor": "H",
+     "limite": "A, B, C, D"
+    },
+    "zona_sismica": {
+     "estado": "cumple",
+     "valor": 2,
+     "limite": 3
+    },
+    "antejardin": {
+     "estado": "cumple",
+     "valor": 5.0,
+     "limite": 5.0,
+     "tolerancia": 0.01
+    },
+    "distanciamientos": {
+     "estado": "cumple",
+     "valor": 12.21,
+     "limite": 4.0,
+     "tolerancia": 0.01
+    },
+    "rasante": {
+     "estado": "cumple",
+     "valor": 8.21,
+     "limite": 24.73,
+     "tolerancia": 0.05
+    },
+    "subdivision_predial_minima": {
+     "estado": "cumple",
+     "valor": 960.0,
+     "limite": 600.0,
+     "tolerancia": 0.01
+    },
+    "ocupacion_suelo": {
+     "estado": "cumple",
+     "valor": 0.0724,
+     "limite": 0.45,
+     "tolerancia": 0.001
+    },
+    "constructibilidad": {
+     "estado": "cumple",
+     "valor": 0.1763,
+     "limite": 1.0,
+     "tolerancia": 0.001
+    },
+    "densidad": {
+     "estado": "cumple",
+     "valor": 77.21,
+     "limite": 145.0,
+     "tolerancia": 0.1
+    },
+    "suelo": {
+     "estado": "cumple",
+     "valor": "B",
+     "limite": "D"
+    }
+   },
+   "calculo": "Casa en x (32 − 7,58)/2 = 12,21, y 5. Altura 8,21 > 8,0 (PA1) → no cumple por 0,21 m. Altitud 2.468 msnm ≥ 2.000 → zona térmica H (Lo Barnechea), fuera de A–D → paquete térmico. Sísmica 2 ≤ 3. Distancias: 12,21 m a cada costado (pide 4,0); fondo 30 − 14,17 = 15,83. Rasante 70°: frente (5 + 8/2) × tan 70° = 24,73 (la más baja); costados 33,55. SDPM 960 ≥ 600. COS 69,5086 / 960 = 0,0724; CC 169,26 / 960 = 0,1763. Densidad 8,4 / ((960 + 32 × 4) / 10.000) = 8,4 / 0,1088 = 77,21 ≤ 145.",
+   "por_que_importa": "El lote de montaña: falla por 21 cm de altura y la altitud real cambia la zona térmica a H.",
+   "emplazamiento": {
+    "x": 12.21,
+    "y": 5,
+    "rotacion_grados": 0
+   }
+  },
+  {
+   "id": "lb01-baumax3p-629",
+   "vit": "baumax-pequeno-condominio-3p",
+   "lote": "lo-barnechea-01",
+   "regimen": "art_6_2_9",
+   "veredicto_esperado": "cabe_sujeto_a_confirmacion",
+   "chequeos_esperados": {
+    "antejardin": {
+     "estado": "cumple",
+     "valor": 5.0,
+     "limite": 2.0,
+     "tolerancia": 0.01
+    },
+    "altura_maxima": {
+     "estado": "cumple",
+     "valor": 3,
+     "limite": 3
+    },
+    "zona_termica": {
+     "estado": "requiere_complemento",
+     "valor": "H",
+     "limite": "A, B, C, D"
+    },
+    "distanciamientos": {
+     "estado": "cumple"
+    },
+    "rasante": {
+     "estado": "cumple",
+     "valor": 8.21,
+     "limite": 24.73,
+     "tolerancia": 0.05
+    },
+    "unidades_por_superficie": {
+     "estado": "cumple",
+     "valor": 3,
+     "limite": 4
+    },
+    "patio_min": {
+     "estado": "cumple",
+     "valor": 890.49,
+     "limite": 36,
+     "tolerancia": 0.05
+    }
+   },
+   "calculo": "Misma posición. Art. 6.2.9: antejardín min(5, 2) = 2; la casa está a 5 → cumple. Altura en pisos: 3 ≤ 3 (el tope de 8 m del plan no rige). Zona térmica H → complemento. Rasante 70°: frente (5 + 4) × tan 70° = 24,73 ≥ 8,21. LECTURA PROPIA, distinta del motor: sobre 200 m² la tabla del art. 6.2.9 no da cifra, pero el artículo permite «hasta cuatro nuevas viviendas»; con 3 (o 1) viviendas se cumple. El motor lo deja «por confirmar». Patio (letra B: cuenta el antejardín) 960 − 69,51 = 890,49 ≥ 36.",
+   "por_que_importa": "El mismo lote, como densificación predial, pasa la altura porque se mide en pisos.",
+   "emplazamiento": {
+    "x": 12.21,
+    "y": 5,
+    "rotacion_grados": 0
+   }
+  },
+  {
+   "id": "lb01-promet1p-general",
+   "vit": "promet-1-piso",
+   "lote": "lo-barnechea-01",
+   "regimen": "general",
+   "veredicto_esperado": "cabe_con_complementos",
+   "chequeos_esperados": {
+    "zona_termica": {
+     "estado": "requiere_complemento",
+     "valor": "H",
+     "limite": "C, D"
+    },
+    "altura_maxima": {
+     "estado": "sin_dato"
+    },
+    "densidad": {
+     "estado": "cumple",
+     "valor": 25.74,
+     "limite": 145.0,
+     "tolerancia": 0.1
+    },
+    "ocupacion_suelo": {
+     "estado": "cumple",
+     "valor": 0.0534,
+     "limite": 0.45,
+     "tolerancia": 0.001
+    },
+    "suelo": {
+     "estado": "cumple",
+     "valor": "B",
+     "limite": "E"
+    },
+    "pisos": {
+     "estado": "cumple",
+     "valor": 1,
+     "limite": 1
+    }
+   },
+   "calculo": "Zona térmica H (2.468 msnm) fuera de C–D → complemento. Densidad 2,8 / 0,1088 = 25,74 ≤ 145. COS 51,25 / 960 = 0,0534. Altura sin dato. Por la regla de veredicto de ESQUEMAS (requiere_complemento antes que sin_dato), el veredicto es cabe_con_complementos aunque la altura no se pueda revisar.",
+   "por_que_importa": "Muestra un límite del veredicto: un dato faltante del plan queda tapado por un complemento. Conviene leer la lista de chequeos, no solo el veredicto."
+  },
+  {
+   "id": "lb02-baumax3p-general",
+   "vit": "baumax-pequeno-condominio-3p",
+   "lote": "lo-barnechea-02",
+   "regimen": "general",
+   "veredicto_esperado": "no_cabe",
+   "chequeos_esperados": {
+    "distanciamientos": {
+     "estado": "no_cumple",
+     "valor": 3.21,
+     "limite": 4.0,
+     "tolerancia": 0.01
+    },
+    "rasante": {
+     "estado": "cumple",
+     "valor": 8.21,
+     "limite": 8.82,
+     "tolerancia": 0.05
+    },
+    "antejardin": {
+     "estado": "cumple",
+     "valor": 5.0,
+     "limite": 5.0,
+     "tolerancia": 0.01
+    },
+    "ocupacion_suelo": {
+     "estado": "sin_dato",
+     "valor": 0.0993,
+     "tolerancia": 0.001
+    },
+    "constructibilidad": {
+     "estado": "cumple",
+     "valor": 0.2418,
+     "limite": 0.6,
+     "tolerancia": 0.001
+    },
+    "densidad": {
+     "estado": "sin_dato",
+     "valor": 109.09,
+     "tolerancia": 0.1
+    },
+    "subdivision_predial_minima": {
+     "estado": "cumple",
+     "valor": 700.0,
+     "limite": 700.0,
+     "tolerancia": 0.01
+    },
+    "altura_maxima": {
+     "estado": "cumple",
+     "valor": 8.21,
+     "limite": 10.5,
+     "tolerancia": 0.001
+    },
+    "zona_termica": {
+     "estado": "cumple",
+     "valor": "D",
+     "limite": "A, B, C, D"
+    },
+    "zona_sismica": {
+     "estado": "cumple",
+     "valor": 2,
+     "limite": 3
+    }
+   },
+   "calculo": "Casa centrada: x (14 − 7,58)/2 = 3,21, y 5. ZHP-3.1 fija 3 m de distanciamiento; la OGUC pide 4,0 m (H > 7) y el plan solo puede exigir más → 4,0. 3,21 < 4,0 → no cumple (no hay posición que cumpla: 7,58 + 8 = 15,58 > 14 y girada 17,17 > 14). Rasante 70°: 3,21 × tan 70° = 8,82 ≥ 8,21 → cumple. COS y densidad sin dato en geoide (valores 69,5086 / 700 = 0,0993 y 8,4 / ((700 + 14 × 5) / 10.000) = 109,09). CC 169,26 / 700 = 0,2418 ≤ 0,6. 871 msnm < 2.000 → zona térmica D.",
+   "por_que_importa": "El lote angosto: falla por distanciamiento, y el valor del plan (3 m) no debe ganarle a la OGUC (4 m).",
+   "emplazamiento": {
+    "x": 3.21,
+    "y": 5,
+    "rotacion_grados": 0
+   }
+  },
+  {
+   "id": "lb02-baumax3p-629",
+   "vit": "baumax-pequeno-condominio-3p",
+   "lote": "lo-barnechea-02",
+   "regimen": "art_6_2_9",
+   "veredicto_esperado": "cabe_sujeto_a_confirmacion",
+   "chequeos_esperados": {
+    "antejardin": {
+     "estado": "cumple",
+     "valor": 2.0,
+     "limite": 2.0,
+     "tolerancia": 0.01
+    },
+    "distanciamientos": {
+     "estado": "cumple",
+     "valor": 6.42,
+     "limite": 2.5,
+     "tolerancia": 0.01
+    },
+    "rasante": {
+     "estado": "cumple",
+     "valor": 8.21,
+     "limite": 17.64,
+     "tolerancia": 0.05
+    },
+    "altura_maxima": {
+     "estado": "cumple",
+     "valor": 3,
+     "limite": 3
+    },
+    "unidades_por_superficie": {
+     "estado": "cumple",
+     "valor": 3,
+     "limite": 4
+    },
+    "patio_min": {
+     "estado": "cumple",
+     "valor": 630.49,
+     "limite": 36,
+     "tolerancia": 0.05
+    }
+   },
+   "calculo": "Adosada a la izquierda (x 0, y 2): muro ciego, 9,17 / 50 = 18,3 % ≤ 60 %, 8,21 ≤ 9,0 m. Derecha 14 − 7,58 = 6,42 ≥ 2,5 (con vano). Rasante 70° derecha 6,42 × tan 70° = 17,64 (la más baja; frente (2 + 5) × tan 70° = 19,23). Antejardín min(5, 2) = 2. LECTURA PROPIA, distinta del motor: sobre 200 m² la tabla del art. 6.2.9 no da cifra, pero el artículo permite «hasta cuatro nuevas viviendas»; con 3 (o 1) viviendas se cumple. El motor lo deja «por confirmar». Patio (con antejardín) 700 − 69,51 = 630,49.",
+   "por_que_importa": "El 6.2.9 permite adosar un muro ciego de 3 pisos que la norma general no deja.",
+   "emplazamiento": {
+    "x": 0,
+    "y": 2,
+    "rotacion_grados": 0
+   }
+  },
+  {
+   "id": "lb02-pareada-general",
+   "vit": "tecnotruss-vit-urbana-pareada-2p",
+   "lote": "lo-barnechea-02",
+   "regimen": "general",
+   "veredicto_esperado": "faltan_datos",
+   "chequeos_esperados": {
+    "distanciamientos": {
+     "estado": "sin_dato"
+    },
+    "altura_maxima": {
+     "estado": "sin_dato"
+    },
+    "rasante": {
+     "estado": "sin_dato"
+    },
+    "ocupacion_suelo": {
+     "estado": "sin_dato",
+     "valor": 0.0407,
+     "tolerancia": 0.001
+    },
+    "constructibilidad": {
+     "estado": "cumple",
+     "valor": 0.0751,
+     "limite": 0.6,
+     "tolerancia": 0.001
+    },
+    "densidad": {
+     "estado": "sin_dato",
+     "valor": 36.36,
+     "tolerancia": 0.1
+    }
+   },
+   "calculo": "Casa en x 3,0, y 5 (a 3,0 m del vecino izquierdo, fachada con vano). El plan fija 3 m, pero la OGUC pide 3,0 / 2,5 m si H ≤ 7 m y 4,0 m si H > 7 m, y manda el mayor; la VIT no publica su altura, así que no se puede saber si bastan 3 m → sin dato. LECTURA PROPIA: si el motor da «cumple» con los 3 m del plan, ignora que la OGUC podría pedir más. CC 52,57 / 700 = 0,0751. COS (28,4852 / 700 = 0,0407) y densidad (2,8 / 0,077 = 36,36) sin máximo en geoide.",
+   "por_que_importa": "Prueba que un distanciamiento del plan no se da por bueno cuando falta la altura que fija el de la OGUC.",
+   "emplazamiento": {
+    "x": 3.0,
+    "y": 5,
+    "rotacion_grados": 0
+   }
+  },
+  {
+   "id": "lb03-baumax3p-general",
+   "vit": "baumax-pequeno-condominio-3p",
+   "lote": "lo-barnechea-03",
+   "regimen": "general",
+   "veredicto_esperado": "no_cabe",
+   "chequeos_esperados": {
+    "constructibilidad": {
+     "estado": "no_cumple",
+     "valor": 0.4702,
+     "limite": 0.42,
+     "tolerancia": 0.001
+    },
+    "subdivision_predial_minima": {
+     "estado": "cumple",
+     "valor": 360.0,
+     "limite": 350.0,
+     "tolerancia": 0.01
+    },
+    "antejardin": {
+     "estado": "cumple",
+     "valor": 3.0,
+     "limite": 3.0,
+     "tolerancia": 0.01
+    },
+    "distanciamientos": {
+     "estado": "cumple",
+     "valor": 4.21,
+     "limite": 4.0,
+     "tolerancia": 0.01
+    },
+    "rasante": {
+     "estado": "cumple",
+     "valor": 8.21,
+     "limite": 11.57,
+     "tolerancia": 0.05
+    },
+    "ocupacion_suelo": {
+     "estado": "sin_dato",
+     "valor": 0.1931,
+     "tolerancia": 0.001
+    },
+    "densidad": {
+     "estado": "sin_dato",
+     "valor": 190.91,
+     "tolerancia": 0.1
+    },
+    "altura_maxima": {
+     "estado": "cumple",
+     "valor": 8.21,
+     "limite": 10.5,
+     "tolerancia": 0.001
+    },
+    "zona_termica": {
+     "estado": "cumple",
+     "valor": "D",
+     "limite": "A, B, C, D"
+    }
+   },
+   "calculo": "Casa en x (16 − 7,58)/2 = 4,21, y 3. CC 169,26 / 360 = 0,4702 > 0,42 → no cumple (permitidos 0,42 × 360 = 151,2 m²). SDPM 360 ≥ 350. Distanciamiento: plan sin dato → OGUC 4,0 (H > 7); queda a 4,21. Rasante del plan 70° (= OGUC): 4,21 × tan 70° = 11,57 ≥ 8,21. COS (0,1931) y densidad (8,4 / ((360 + 16 × 5) / 10.000) = 190,91) sin máximo en geoide. 862 msnm → zona térmica D.",
+   "por_que_importa": "El caso de constructibilidad: la casa cabe en el suelo, pero tiene más metros cuadrados de los que la zona deja construir.",
+   "emplazamiento": {
+    "x": 4.21,
+    "y": 3,
+    "rotacion_grados": 0
+   }
+  },
+  {
+   "id": "lb03-baumax3p-629",
+   "vit": "baumax-pequeno-condominio-3p",
+   "lote": "lo-barnechea-03",
+   "regimen": "art_6_2_9",
+   "veredicto_esperado": "cabe_sujeto_a_confirmacion",
+   "chequeos_esperados": {
+    "antejardin": {
+     "estado": "cumple",
+     "valor": 2.0,
+     "limite": 2.0,
+     "tolerancia": 0.01
+    },
+    "distanciamientos": {
+     "estado": "cumple"
+    },
+    "rasante": {
+     "estado": "cumple",
+     "valor": 8.21,
+     "limite": 11.57,
+     "tolerancia": 0.05
+    },
+    "altura_maxima": {
+     "estado": "cumple",
+     "valor": 3,
+     "limite": 3
+    },
+    "unidades_por_superficie": {
+     "estado": "cumple",
+     "valor": 3,
+     "limite": 4
+    },
+    "patio_min": {
+     "estado": "cumple",
+     "valor": 290.49,
+     "limite": 36,
+     "tolerancia": 0.05
+    }
+   },
+   "calculo": "Casa en x 4,21, y 2. Art. 6.2.9: la constructibilidad del plan no rige. Distancias 4,21 a cada costado (pide 1,4 / 2,5). Rasante 70°: 4,21 × tan 70° = 11,57. LECTURA PROPIA, distinta del motor: sobre 200 m² la tabla del art. 6.2.9 no da cifra, pero el artículo permite «hasta cuatro nuevas viviendas»; con 3 (o 1) viviendas se cumple. El motor lo deja «por confirmar». Patio (con antejardín) 360 − 69,51 = 290,49 ≥ 36.",
+   "por_que_importa": "La misma casa, como densificación predial, ya no choca con la constructibilidad.",
+   "emplazamiento": {
+    "x": 4.21,
+    "y": 2,
+    "rotacion_grados": 0
+   }
+  },
+  {
+   "id": "lb03-urbana-general",
+   "vit": "tecnopanel-vit-urbana-2p",
+   "lote": "lo-barnechea-03",
+   "regimen": "general",
+   "veredicto_esperado": "faltan_datos",
+   "chequeos_esperados": {
+    "constructibilidad": {
+     "estado": "cumple",
+     "valor": 0.146,
+     "limite": 0.42,
+     "tolerancia": 0.001
+    },
+    "ocupacion_suelo": {
+     "estado": "sin_dato",
+     "valor": 0.0791,
+     "tolerancia": 0.001
+    },
+    "densidad": {
+     "estado": "sin_dato",
+     "valor": 63.64,
+     "tolerancia": 0.1
+    },
+    "distanciamientos": {
+     "estado": "sin_dato"
+    },
+    "altura_maxima": {
+     "estado": "sin_dato"
+    }
+   },
+   "calculo": "CC 52,57 / 360 = 0,1460 ≤ 0,42. COS 28,4852 / 360 = 0,0791 y densidad 2,8 / 0,044 = 63,64 sin máximo en geoide. Distanciamiento: el plan no lo trae y el de la OGUC depende de la altura, que la VIT no publica → sin dato.",
+   "por_que_importa": "Una casa chica pasa la constructibilidad, pero sin altura ni datos del plan no hay veredicto."
+  },
+  {
+   "id": "lb04-baumax3p-general",
+   "vit": "baumax-pequeno-condominio-3p",
+   "lote": "lo-barnechea-04",
+   "regimen": "general",
+   "veredicto_esperado": "faltan_datos",
+   "chequeos_esperados": {
+    "antejardin": {
+     "estado": "cumple"
+    },
+    "distanciamientos": {
+     "estado": "cumple"
+    },
+    "rasante": {
+     "estado": "cumple"
+    },
+    "ocupacion_suelo": {
+     "estado": "sin_dato",
+     "valor": 0.042,
+     "tolerancia": 0.001
+    },
+    "constructibilidad": {
+     "estado": "cumple",
+     "valor": 0.1024,
+     "limite": 2.0,
+     "tolerancia": 0.001
+    },
+    "densidad": {
+     "estado": "sin_dato",
+     "valor": 42.67,
+     "tolerancia": 0.1
+    },
+    "subdivision_predial_minima": {
+     "estado": "cumple",
+     "valor": 1653.71,
+     "limite": 400.0,
+     "tolerancia": 0.05
+    },
+    "altura_maxima": {
+     "estado": "cumple",
+     "valor": 8.21,
+     "limite": 14.0,
+     "tolerancia": 0.001
+    },
+    "zona_termica": {
+     "estado": "cumple",
+     "valor": "D",
+     "limite": "A, B, C, D"
+    },
+    "zona_sismica": {
+     "estado": "cumple",
+     "valor": 2,
+     "limite": 3
+    }
+   },
+   "calculo": "Sitio real de 5 lados, 1.653,71 m². ZM-6a: antejardín 5 m, distanciamiento 8 m y rasante 60° del plan (más exigentes que la OGUC: 4 m y 70°) → rigen 8 m y 8,21 / tan 60° = 4,74 m (menos que 8). Quitando 5 m de frente y 8 m a los otros deslindes queda un área libre de ~516 m² donde la huella de 7,58 × 9,17 entra en las 4 orientaciones (verificado con un barrido propio cada 0,25 m) → antejardín, distanciamientos y rasante cumplen. CC 169,26 / 1.653,71 = 0,1024 ≤ 2,0. COS (0,0420) y densidad (8,4 / ((1.653,71 + 28,883 × 10,9) / 10.000) = 8,4 / 0,19685 = 42,67) sin máximo en geoide → faltan datos. 860 msnm → D.",
+   "por_que_importa": "Un sitio real irregular donde el plan es más exigente que la OGUC; el veredicto no puede ser «cabe» porque faltan el COS y la densidad de la zona."
+  },
+  {
+   "id": "pv01-baumax3p-ambos",
+   "vit": "baumax-pequeno-condominio-3p",
+   "lote": "puerto-varas-01",
+   "regimen": "ambos",
+   "veredicto_esperado": {
+    "general": "no_cabe",
+    "art_6_2_9": "cabe_sujeto_a_confirmacion"
+   },
+   "chequeos_esperados": {
+    "general": {
+     "altura_maxima": {
+      "estado": "no_cumple",
+      "valor": 8.21,
+      "limite": 7.2,
+      "tolerancia": 0.001
+     },
+     "zona_termica": {
+      "estado": "requiere_complemento",
+      "valor": "G",
+      "limite": "A, B, C, D"
+     },
+     "zona_sismica": {
+      "estado": "cumple",
+      "valor": 2,
+      "limite": 3
+     },
+     "ocupacion_suelo": {
+      "estado": "cumple",
+      "valor": 0.055,
+      "limite": 0.7,
+      "tolerancia": 0.001
+     },
+     "constructibilidad": {
+      "estado": "cumple",
+      "valor": 0.134,
+      "limite": 2.0,
+      "tolerancia": 0.001
+     },
+     "densidad": {
+      "estado": "cumple",
+      "valor": 45.52,
+      "limite": 200.0,
+      "tolerancia": 0.1
+     },
+     "subdivision_predial_minima": {
+      "estado": "cumple",
+      "valor": 1262.94,
+      "limite": 400.0,
+      "tolerancia": 0.05
+     },
+     "distanciamientos": {
+      "estado": "cumple"
+     },
+     "rasante": {
+      "estado": "cumple"
+     },
+     "antejardin": {
+      "estado": "cumple"
+     }
+    },
+    "art_6_2_9": {
+     "altura_maxima": {
+      "estado": "cumple",
+      "valor": 3,
+      "limite": 3
+     },
+     "zona_termica": {
+      "estado": "requiere_complemento",
+      "valor": "G",
+      "limite": "A, B, C, D"
+     },
+     "unidades_por_superficie": {
+      "estado": "cumple",
+      "valor": 3,
+      "limite": 4
+     }
+    }
+   },
+   "calculo": "Sitio real de esquina, 7 lados, 1.262,94 m². ZH4: altura 7,2 m < 8,21 → no cumple. Puerto Varas: zona térmica G (fuera de A–D) → paquete; sísmica 2 ≤ 3. COS 69,5086 / 1.262,94 = 0,0550; CC 169,26 / 1.262,94 = 0,1340. Densidad sobre la superficie bruta, que en esquina suma la franja hasta el eje de cada calle (OGUC 1.1.2): 1.262,94 + 27,865 × 5,5 + 31,758 × 5,6 + 23,935 × 10,5 = 1.845,35 m²; 8,4 / 0,184535 = 45,52 ≤ 200 (corregido: la primera versión del caso contó solo el frente principal y daba 59,31). Rasante región 10 = 60°: 8,21 / tan 60° = 4,74 m; con 3 m de antejardín y 4,74 m a los vecinos queda un área libre de ~630 m² (barrido propio) → la geometría cumple. Art. 6.2.9: altura en pisos 3 ≤ 3. LECTURA PROPIA, distinta del motor: sobre 200 m² la tabla del art. 6.2.9 no da cifra, pero el artículo permite «hasta cuatro nuevas viviendas»; con 3 (o 1) viviendas se cumple. El motor lo deja «por confirmar».",
+   "por_que_importa": "El sitio real de Puerto Varas: falla por altura con la norma general, pasa como densificación; en los dos necesita el paquete térmico de zona G."
+  },
+  {
+   "id": "pv01-urbana-general",
+   "vit": "tecnopanel-vit-urbana-2p",
+   "lote": "puerto-varas-01",
+   "regimen": "general",
+   "veredicto_esperado": "cabe_con_complementos",
+   "chequeos_esperados": {
+    "zona_termica": {
+     "estado": "requiere_complemento",
+     "valor": "G",
+     "limite": "A, B, C, D, E"
+    },
+    "altura_maxima": {
+     "estado": "sin_dato"
+    },
+    "densidad": {
+     "estado": "cumple",
+     "valor": 15.17,
+     "limite": 200.0,
+     "tolerancia": 0.1
+    },
+    "ocupacion_suelo": {
+     "estado": "cumple",
+     "valor": 0.0226,
+     "limite": 0.7,
+     "tolerancia": 0.001
+    },
+    "constructibilidad": {
+     "estado": "cumple",
+     "valor": 0.0416,
+     "limite": 2.0,
+     "tolerancia": 0.001
+    },
+    "suelo": {
+     "estado": "cumple",
+     "valor": "C",
+     "limite": "E"
+    }
+   },
+   "calculo": "Zona térmica G fuera de A–E → paquete. Densidad 2,8 / 0,184535 = 15,17 (bruta con los tres frentes de la esquina). COS 28,4852 / 1.262,94 = 0,0226; CC 52,57 / 1.262,94 = 0,0416. Altura sin dato (tope 7,2 m). Veredicto por la regla de ESQUEMAS: requiere_complemento va antes que sin_dato.",
+   "por_que_importa": "La casa de Tecnopanel tampoco está aprobada para zona G; y su altura desconocida queda tapada por el complemento."
+  },
+  {
+   "id": "pv02-baumax3p-general",
+   "vit": "baumax-pequeno-condominio-3p",
+   "lote": "puerto-varas-02",
+   "regimen": "general",
+   "veredicto_esperado": "cabe_con_complementos",
+   "chequeos_esperados": {
+    "antejardin": {
+     "estado": "sin_dato"
+    },
+    "suelo": {
+     "estado": "requiere_complemento",
+     "valor": "E",
+     "limite": "D"
+    },
+    "zona_termica": {
+     "estado": "requiere_complemento",
+     "valor": "G",
+     "limite": "A, B, C, D"
+    },
+    "distanciamientos": {
+     "estado": "cumple"
+    },
+    "rasante": {
+     "estado": "cumple"
+    },
+    "ocupacion_suelo": {
+     "estado": "cumple",
+     "valor": 0.0907,
+     "limite": 0.8,
+     "tolerancia": 0.001
+    },
+    "constructibilidad": {
+     "estado": "cumple",
+     "valor": 0.2209,
+     "limite": 3.2,
+     "tolerancia": 0.001
+    },
+    "densidad": {
+     "estado": "cumple",
+     "valor": 87.01,
+     "limite": 400.0,
+     "tolerancia": 0.1
+    },
+    "altura_maxima": {
+     "estado": "cumple",
+     "valor": 8.21,
+     "limite": 10.5,
+     "tolerancia": 0.001
+    },
+    "subdivision_predial_minima": {
+     "estado": "cumple",
+     "valor": 766.29,
+     "limite": 400.0,
+     "tolerancia": 0.05
+    }
+   },
+   "calculo": "Sitio real, 766,29 m², ZC. El plan no informa antejardín en ZC → sin dato. Suelo E (ficticio) más blando que el D aprobado → ficha de fundación. Zona térmica G → paquete. Distanciamiento OGUC 4,0 (H > 7) y rasante región 10 de 60° → 4,74 m; con eso queda un área libre de ~384 m² donde entra la huella (barrido propio) → cumplen. COS 69,5086 / 766,29 = 0,0907; CC 169,26 / 766,29 = 0,2209; densidad 8,4 / ((766,29 + 24,52 × 4,2 + 25,979 × 3,7) / 10.000) = 8,4 / 0,096539 = 87,01 ≤ 400 (esquina: cuentan las dos calles). Veredicto por la regla de ESQUEMAS: los complementos van antes que el antejardín sin dato.",
+   "por_que_importa": "Junta tres fichas (fundación, térmica) y un dato faltante del plan en un sitio real de esquina."
+  },
+  {
+   "id": "pv02-promet1p-general",
+   "vit": "promet-1-piso",
+   "lote": "puerto-varas-02",
+   "regimen": "general",
+   "veredicto_esperado": "cabe_con_complementos",
+   "chequeos_esperados": {
+    "zona_termica": {
+     "estado": "requiere_complemento",
+     "valor": "G",
+     "limite": "C, D"
+    },
+    "suelo": {
+     "estado": "cumple",
+     "valor": "E",
+     "limite": "E"
+    },
+    "antejardin": {
+     "estado": "sin_dato"
+    },
+    "altura_maxima": {
+     "estado": "sin_dato"
+    },
+    "ocupacion_suelo": {
+     "estado": "cumple",
+     "valor": 0.0669,
+     "limite": 0.8,
+     "tolerancia": 0.001
+    },
+    "constructibilidad": {
+     "estado": "cumple",
+     "valor": 0.0669,
+     "limite": 3.2,
+     "tolerancia": 0.001
+    },
+    "densidad": {
+     "estado": "cumple",
+     "valor": 29.0,
+     "limite": 400.0,
+     "tolerancia": 0.1
+    }
+   },
+   "calculo": "Promet aprobada para suelo E: el suelo E del lote cumple (la Baumax, aprobada hasta D, no). Zona térmica G fuera de C–D → paquete. COS 51,25 / 766,29 = 0,0669; CC 51,28 / 766,29 = 0,0669; densidad 2,8 / 0,096539 = 29,00 (bruta con las dos calles).",
+   "por_que_importa": "El mismo suelo blando gatilla la ficha de fundación para una VIT y no para otra: depende de la aprobación de cada una."
+  },
+  {
+   "id": "pv02-urbana-629",
+   "vit": "tecnopanel-vit-urbana-2p",
+   "lote": "puerto-varas-02",
+   "regimen": "art_6_2_9",
+   "veredicto_esperado": "cabe_sujeto_a_confirmacion",
+   "chequeos_esperados": {
+    "antejardin": {
+     "estado": "cumple"
+    },
+    "zona_termica": {
+     "estado": "requiere_complemento",
+     "valor": "G",
+     "limite": "A, B, C, D, E"
+    },
+    "suelo": {
+     "estado": "cumple",
+     "valor": "E",
+     "limite": "E"
+    },
+    "altura_maxima": {
+     "estado": "cumple",
+     "valor": 2,
+     "limite": 3
+    },
+    "unidades_por_superficie": {
+     "estado": "cumple",
+     "valor": 1,
+     "limite": 4
+    },
+    "rasante": {
+     "estado": "sin_dato"
+    }
+   },
+   "calculo": "Art. 6.2.9 N° 6: si el plan no exige antejardín, no se necesita → cumple. Zona térmica G → paquete. Suelo E = E aprobado. 2 pisos ≤ 3. LECTURA PROPIA, distinta del motor: sobre 200 m² la tabla del art. 6.2.9 no da cifra, pero el artículo permite «hasta cuatro nuevas viviendas»; con 3 (o 1) viviendas se cumple. El motor lo deja «por confirmar». Rasante sin dato (sin altura publicada).",
+   "por_que_importa": "Con el 6.2.9 el antejardín que el plan no informa deja de ser un problema."
+  },
+  {
+   "id": "ni01-baumax3p-ambos",
+   "vit": "baumax-pequeno-condominio-3p",
+   "lote": "nueva-imperial-01",
+   "regimen": "ambos",
+   "veredicto_esperado": {
+    "general": "no_cabe",
+    "art_6_2_9": "cabe_sujeto_a_confirmacion"
+   },
+   "chequeos_esperados": {
+    "general": {
+     "densidad": {
+      "estado": "no_cumple",
+      "valor": 70.74,
+      "limite": 40.0,
+      "tolerancia": 0.1
+     },
+     "sanitario": {
+      "estado": "requiere_complemento"
+     },
+     "zona_termica": {
+      "estado": "requiere_complemento",
+      "valor": "F",
+      "limite": "A, B, C, D"
+     },
+     "zona_sismica": {
+      "estado": "cumple",
+      "valor": 3,
+      "limite": 3
+     },
+     "ocupacion_suelo": {
+      "estado": "cumple",
+      "valor": 0.0695,
+      "limite": 0.5,
+      "tolerancia": 0.001
+     },
+     "constructibilidad": {
+      "estado": "cumple",
+      "valor": 0.1693,
+      "limite": 0.5,
+      "tolerancia": 0.001
+     },
+     "altura_maxima": {
+      "estado": "cumple",
+      "valor": 8.21,
+      "limite": 9.0,
+      "tolerancia": 0.001
+     },
+     "subdivision_predial_minima": {
+      "estado": "cumple",
+      "valor": 1000.0,
+      "limite": 1000.0,
+      "tolerancia": 0.01
+     },
+     "antejardin": {
+      "estado": "cumple",
+      "valor": 3.0,
+      "limite": 3.0,
+      "tolerancia": 0.01
+     },
+     "distanciamientos": {
+      "estado": "cumple",
+      "valor": 8.71,
+      "limite": 4.0,
+      "tolerancia": 0.01
+     },
+     "rasante": {
+      "estado": "cumple",
+      "valor": 8.21,
+      "limite": 23.93,
+      "tolerancia": 0.05
+     }
+    },
+    "art_6_2_9": {
+     "antejardin": {
+      "estado": "cumple",
+      "valor": 3.0,
+      "limite": 2.0,
+      "tolerancia": 0.01
+     },
+     "sanitario": {
+      "estado": "requiere_complemento"
+     },
+     "zona_termica": {
+      "estado": "requiere_complemento",
+      "valor": "F",
+      "limite": "A, B, C, D"
+     },
+     "altura_maxima": {
+      "estado": "cumple",
+      "valor": 3,
+      "limite": 3
+     },
+     "unidades_por_superficie": {
+      "estado": "cumple",
+      "valor": 3,
+      "limite": 4
+     },
+     "patio_min": {
+      "estado": "cumple"
+     }
+    }
+   },
+   "calculo": "Casa en x (25 − 7,58)/2 = 8,71, y 3. Densidad 8,4 / ((1.000 + 25 × 7,5) / 10.000) = 8,4 / 0,11875 = 70,74 > 40 → no cumple (cabe 1 vivienda: 40 × 0,11875 / 2,8 = 1,7). Sin alcantarillado (ficticio) → ficha sanitaria. Nueva Imperial: zona térmica F → paquete; sísmica 3 ≤ 3. COS 0,0695 ≤ 0,5; CC 0,1693 ≤ 0,5; altura 8,21 ≤ 9; SDPM 1.000 = 1.000. Distancia OGUC 4,0; queda a 8,71. Rasante 70° (región 09): 8,71 × tan 70° = 23,93 (frente (3 + 7,5) × tan 70° = 28,85). Art. 6.2.9: la densidad del plan no rige con hasta 4 viviendas; antejardín min(3, 2) = 2 y la casa está a 3. LECTURA PROPIA, distinta del motor: sobre 200 m² la tabla del art. 6.2.9 no da cifra, pero el artículo permite «hasta cuatro nuevas viviendas»; con 3 (o 1) viviendas se cumple. El motor lo deja «por confirmar».",
+   "por_que_importa": "La densidad de una zona de baja densidad bloquea un condominio de 3 viviendas en 1.000 m²; el 6.2.9 la levanta.",
+   "emplazamiento": {
+    "x": 8.71,
+    "y": 3,
+    "rotacion_grados": 0
+   }
+  },
+  {
+   "id": "ni01-promet1p-general",
+   "vit": "promet-1-piso",
+   "lote": "nueva-imperial-01",
+   "regimen": "general",
+   "veredicto_esperado": "cabe_con_complementos",
+   "chequeos_esperados": {
+    "densidad": {
+     "estado": "cumple",
+     "valor": 23.58,
+     "limite": 40.0,
+     "tolerancia": 0.1
+    },
+    "sanitario": {
+     "estado": "requiere_complemento"
+    },
+    "zona_termica": {
+     "estado": "requiere_complemento",
+     "valor": "F",
+     "limite": "C, D"
+    },
+    "suelo": {
+     "estado": "cumple",
+     "valor": "C",
+     "limite": "E"
+    },
+    "altura_maxima": {
+     "estado": "sin_dato"
+    },
+    "ocupacion_suelo": {
+     "estado": "cumple",
+     "valor": 0.0513,
+     "limite": 0.5,
+     "tolerancia": 0.001
+    },
+    "constructibilidad": {
+     "estado": "cumple",
+     "valor": 0.0513,
+     "limite": 0.5,
+     "tolerancia": 0.001
+    }
+   },
+   "calculo": "1 vivienda: 2,8 / 0,11875 = 23,58 ≤ 40. Sin alcantarillado → ficha sanitaria. Térmica F fuera de C–D → paquete. COS 51,25 / 1.000 = 0,0513; CC 0,0513. Altura sin dato.",
+   "por_que_importa": "En el lote donde el condominio falla por densidad, la casa de 1 piso pasa, con dos complementos."
+  },
+  {
+   "id": "ni01-pareada-general",
+   "vit": "tecnotruss-vit-urbana-pareada-2p",
+   "lote": "nueva-imperial-01",
+   "regimen": "general",
+   "veredicto_esperado": "cabe_con_complementos",
+   "chequeos_esperados": {
+    "densidad": {
+     "estado": "cumple",
+     "valor": 23.58,
+     "limite": 40.0,
+     "tolerancia": 0.1
+    },
+    "zona_termica": {
+     "estado": "requiere_complemento",
+     "valor": "F",
+     "limite": "A, B, C, D, E"
+    },
+    "sanitario": {
+     "estado": "requiere_complemento"
+    },
+    "ocupacion_suelo": {
+     "estado": "cumple",
+     "valor": 0.0285,
+     "limite": 0.5,
+     "tolerancia": 0.001
+    },
+    "constructibilidad": {
+     "estado": "cumple",
+     "valor": 0.0526,
+     "limite": 0.5,
+     "tolerancia": 0.001
+    }
+   },
+   "calculo": "Densidad 2,8 / 0,11875 = 23,58 ≤ 40. Térmica F fuera de A–E → paquete. Sanitario → ficha. COS 28,4852 / 1.000 = 0,0285; CC 52,57 / 1.000 = 0,0526.",
+   "por_que_importa": "Otra casa de 1 vivienda en el mismo lote: mismo resultado por otras razones de aprobación."
+  },
+  {
+   "id": "ni02-baumax5p-general",
+   "vit": "baumax-edificio-5p",
+   "lote": "nueva-imperial-02",
+   "regimen": "general",
+   "veredicto_esperado": "no_cabe",
+   "chequeos_esperados": {
+    "altura_maxima": {
+     "estado": "no_cumple",
+     "valor": 13.62,
+     "limite": 9.0,
+     "tolerancia": 0.001
+    },
+    "densidad": {
+     "estado": "no_cumple",
+     "valor": 69.55,
+     "limite": 40.0,
+     "tolerancia": 0.1
+    },
+    "ocupacion_suelo": {
+     "estado": "cumple",
+     "valor": 0.0477,
+     "limite": 0.5,
+     "tolerancia": 0.001
+    },
+    "constructibilidad": {
+     "estado": "cumple",
+     "valor": 0.2387,
+     "limite": 0.5,
+     "tolerancia": 0.001
+    },
+    "subdivision_predial_minima": {
+     "estado": "cumple",
+     "valor": 5747.11,
+     "limite": 1000.0,
+     "tolerancia": 0.05
+    },
+    "zona_termica": {
+     "estado": "cumple",
+     "valor": "F",
+     "limite": "A, B, C, D, E, F"
+    },
+    "zona_sismica": {
+     "estado": "cumple",
+     "valor": 3,
+     "limite": 3
+    },
+    "suelo": {
+     "estado": "cumple",
+     "valor": "C",
+     "limite": "D"
+    },
+    "pisos": {
+     "estado": "cumple",
+     "valor": 5,
+     "limite": 5
+    }
+   },
+   "calculo": "Sitio real de 5.747,11 m², frente norte (109,27 m) a calle Costanera. Altura 13,62 > 9,0 → no cumple. Densidad: superficie bruta con las tres calles = 5.747,11 + 109,269 × 7,1 + 51,373 × 7,3 + 120,214 × 9,6 = 8.052,00 m²; 56 hab / 0,8052 ha = 69,55 > 40 (caben 40 × 0,8052 / 2,8 = 11,5 → 11 departamentos). COS 274,405 / 5.747,11 = 0,0477; CC (huella × 5 = 1.372,03) / 5.747,11 = 0,2387 ≤ 0,5. Zona térmica F ∈ A–F (esta VIT sí incluye F). Sísmica 3; suelo C ≤ D.",
+   "por_que_importa": "El edificio de 5 pisos en un sitio grande real: sobra suelo, pero la zona es de baja altura y baja densidad."
+  },
+  {
+   "id": "ni02-baumax5p-629",
+   "vit": "baumax-edificio-5p",
+   "lote": "nueva-imperial-02",
+   "regimen": "art_6_2_9",
+   "veredicto_esperado": "no_cabe",
+   "chequeos_esperados": {
+    "unidades_por_superficie": {
+     "estado": "no_cumple",
+     "valor": 20,
+     "limite": 12
+    },
+    "zona_termica": {
+     "estado": "cumple",
+     "valor": "F",
+     "limite": "A, B, C, D, E, F"
+    }
+   },
+   "calculo": "Art. 6.2.9: hasta 4 viviendas (o hasta 12 en programas de densificación del Minvu con densidad neta ≤ 220 viv/ha). El edificio trae 20 → no puede acogerse. LECTURA PROPIA: es «no cumple» y no «por confirmar», porque 20 > 12 en cualquier caso.",
+   "por_que_importa": "Un edificio de 20 departamentos no es densificación predial: el motor no debe dejarlo «por confirmar»."
+  },
+  {
+   "id": "ni02-baumax3p-general",
+   "vit": "baumax-pequeno-condominio-3p",
+   "lote": "nueva-imperial-02",
+   "regimen": "general",
+   "veredicto_esperado": "cabe_con_complementos",
+   "chequeos_esperados": {
+    "densidad": {
+     "estado": "cumple",
+     "valor": 10.43,
+     "limite": 40.0,
+     "tolerancia": 0.1
+    },
+    "zona_termica": {
+     "estado": "requiere_complemento",
+     "valor": "F",
+     "limite": "A, B, C, D"
+    },
+    "altura_maxima": {
+     "estado": "cumple",
+     "valor": 8.21,
+     "limite": 9.0,
+     "tolerancia": 0.001
+    },
+    "ocupacion_suelo": {
+     "estado": "cumple",
+     "valor": 0.0121,
+     "limite": 0.5,
+     "tolerancia": 0.001
+    },
+    "constructibilidad": {
+     "estado": "cumple",
+     "valor": 0.0295,
+     "limite": 0.5,
+     "tolerancia": 0.001
+    },
+    "antejardin": {
+     "estado": "cumple"
+    },
+    "distanciamientos": {
+     "estado": "cumple"
+    },
+    "rasante": {
+     "estado": "cumple"
+    },
+    "sanitario": {
+     "estado": "cumple"
+    }
+   },
+   "calculo": "Densidad 8,4 / 0,8052 = 10,43 ≤ 40 (bruta con las tres calles). Altura 8,21 ≤ 9. COS 69,5086 / 5.747,11 = 0,0121; CC 169,26 / 5.747,11 = 0,0295. Con 3 m de antejardín, 4 m de la OGUC y rasante 70° (2,99 m) queda un área libre de ~4.374 m² (barrido propio). Zona térmica F fuera de A–D → paquete.",
+   "por_que_importa": "En el mismo sitio, la VIT de 3 pisos sí cabe: solo necesita el paquete térmico."
+  }
+ ]
+}

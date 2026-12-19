@@ -3,12 +3,21 @@
 
 - Que todos los .json/.geojson de zonas/ y lotes/ se puedan leer.
 - Que cada lote tenga polígono antihorario sin repetir el primer punto.
-- Que el `centro` de cada lote (y las cuatro esquinas del lote, puesto con el
-  frente al sur y centrado en `centro`) caiga en la zona que nombra, en el
-  GeoJSON cacheado, y que esa zona permita vivienda.
+- Que el `centro` de cada lote (y los vértices del lote, con su centroide puesto
+  en `centro`; los polígonos están en metros locales con x al este e y al norte)
+  caiga en la zona que nombra, en el GeoJSON cacheado, y que esa zona permita
+  vivienda. Un lote puesto a propósito en una zona sin vivienda lo declara con
+  `"zona_sin_vivienda_a_proposito": true`.
+- Lotes ficticios: `ficticio: true` y `nota_ficticio`. Lotes reales:
+  `ficticio: false` con `fuente` {texto, url} de la geometría. En un lote real
+  un vértice fuera de la zona es aviso (un predio real puede cruzar el límite de
+  zona), no error.
+- `frentes_aristas` (lotes esquina): aristas válidas, incluye `frente_arista`.
 - Con --geoide, además consulta el punto en geoide.minvu.cl.
 - Imprime los parámetros de la zona y las cuentas de COS, CC y densidad de la
-  VIT de referencia (huella 66,42 m², 169,26 m², 12 habitantes).
+  VIT de referencia (Baumax 3 pisos: huella 7,58 × 9,17 = 69,51 m², 169,26 m²
+  edificados, 3 viviendas × 2,8 habitantes = 8,4 habitantes, densidad sobre la
+  superficie bruta: lote + frente × mín(ancho de calle / 2, 30 m)).
 
 Solo biblioteca estándar, Python 3.9+.
     python3 cad/scripts/validar_lotes.py [--geoide]
@@ -25,7 +34,8 @@ import urllib.request
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.normpath(os.path.join(AQUI, "..", "data"))
-HUELLA_M2, EDIFICADO_M2, HABITANTES = 8.2 * 8.1, 169.26, 12
+HUELLA_M2, EDIFICADO_M2, HABITANTES = 7.58 * 9.17, 169.26, 3 * 2.8
+FRANJA_BRUTA_MAX_M = 30.0
 R = 6371008.8
 
 
@@ -57,9 +67,16 @@ def area_firmada(pol):
     return sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(pol, pol[1:] + pol[:1])) / 2
 
 
+def centroide(pol):
+    a = area_firmada(pol)
+    cx = sum((x1 + x2) * (x1 * y2 - x2 * y1) for (x1, y1), (x2, y2) in zip(pol, pol[1:] + pol[:1])) / (6 * a)
+    cy = sum((y1 + y2) * (x1 * y2 - x2 * y1) for (x1, y1), (x2, y2) in zip(pol, pol[1:] + pol[:1])) / (6 * a)
+    return cx, cy
+
+
 def esquinas(centro, pol):
-    xs, ys = [p[0] for p in pol], [p[1] for p in pol]
-    cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+    """Vértices del lote en lon/lat, con el centroide del polígono puesto en `centro`."""
+    cx, cy = centroide(pol)
     kx = R * math.cos(math.radians(centro["lat"])) * math.pi / 180
     ky = R * math.pi / 180
     return [(centro["lon"] + (x - cx) / kx, centro["lat"] + (y - cy) / ky) for x, y in pol]
@@ -86,7 +103,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="Valida zonas y lotes de ejemplo")
     ap.add_argument("--geoide", action="store_true", help="consulta además cada punto en geoide")
     a = ap.parse_args(argv)
-    errores = []
+    errores, avisos = [], []
 
     print("Archivos:")
     for sub in ("zonas", "lotes"):
@@ -123,12 +140,33 @@ def main(argv=None):
         if pol[0] == pol[-1] or area_firmada(pol) <= 0:
             errores.append("%s: polígono repetido o no antihorario" % lote["id"])
         fuera = [e for e in esquinas(c, pol) if lote["zona"] not in zonas_en(e[0], e[1], capas[s])]
+        real = lote.get("ficticio") is False
         if fuera:
-            errores.append("%s: %d esquina(s) del lote fuera de %s" % (lote["id"], len(fuera), lote["zona"]))
-        if z is not None and z["vivienda_permitida"] is not True:
+            msg = "%s: %d vértice(s) del lote fuera de %s" % (lote["id"], len(fuera), lote["zona"])
+            (avisos if real else errores).append(msg)
+        a_proposito = lote.get("zona_sin_vivienda_a_proposito") is True
+        if z is not None and z["vivienda_permitida"] is not True and not a_proposito:
             errores.append("%s: la zona %s no tiene vivienda_permitida = true" % (lote["id"], lote["zona"]))
-        if not lote.get("ficticio"):
-            errores.append("%s: falta ficticio = true" % lote["id"])
+        if a_proposito and z is not None and z["vivienda_permitida"] is True:
+            errores.append("%s: dice zona sin vivienda a propósito, pero %s permite vivienda" % (lote["id"], lote["zona"]))
+        if lote.get("ficticio") is True:
+            if not lote.get("nota_ficticio"):
+                errores.append("%s: lote ficticio sin nota_ficticio" % lote["id"])
+        elif real:
+            f = lote.get("fuente") or {}
+            if not (f.get("texto") and f.get("url")):
+                errores.append("%s: lote real (ficticio = false) sin fuente {texto, url}" % lote["id"])
+        else:
+            errores.append("%s: falta ficticio (true o false)" % lote["id"])
+        n = len(pol)
+        fa = lote.get("frente_arista", 0)
+        extra = [f.get("arista") for f in (lote.get("frentes_aristas") or [])]
+        if any(not isinstance(i, int) or not 0 <= i < n for i in extra):
+            errores.append("%s: frentes_aristas con aristas fuera de 0..%d" % (lote["id"], n - 1))
+        if extra and fa not in extra:
+            errores.append("%s: frentes_aristas no incluye la frente_arista %s" % (lote["id"], fa))
+        if lote.get("esquina") and len(set(extra)) < 2:
+            errores.append("%s: esquina = true pero frentes_aristas tiene menos de 2 aristas" % lote["id"])
         remoto = ""
         if a.geoide:
             zs = zona_geoide(s, c["lon"], c["lat"])
@@ -136,17 +174,27 @@ def main(argv=None):
             if zs != [lote["zona"]]:
                 errores.append("%s: geoide responde %s" % (lote["id"], zs))
         area = abs(area_firmada(pol))
-        print("  %-18s %-8s centro en zona: %s · esquinas dentro: %s%s" % (
-            lote["id"], lote["zona"], "sí" if ok else "NO", "sí" if not fuera else "NO", remoto))
+        print("  %-18s %-8s %s · centro en zona: %s · vértices dentro: %s%s%s" % (
+            lote["id"], lote["zona"], "real" if real else "ficticio", "sí" if ok else "NO",
+            "sí" if not fuera else "NO (%d)" % len(fuera), remoto,
+            " · altitud %s msnm" % lote["altitud_m"] if lote.get("altitud_m") is not None else ""))
         if z:
-            den = HABITANTES / (area / 1e4)
-            print("      lote %.0f m² · COS %.3f (máx %s) · CC %.3f (máx %s) · densidad %.0f hab/ha (máx %s) · "
-                  "altura máx %s m · SDPM %s · antejardín %s · dist %s · rasante %s · agrup %s" % (
-                      area, HUELLA_M2 / area, z["cos"], EDIFICADO_M2 / area, z["cc"], den,
+            p0, p1 = pol[fa % n], pol[(fa + 1) % n]
+            frente = math.dist(p0, p1)
+            calle = lote.get("ancho_calle_m")
+            bruta = area + frente * min(calle / 2, FRANJA_BRUTA_MAX_M) if calle else area
+            den = HABITANTES / (bruta / 1e4)
+            print("      lote %.2f m² · bruta %.2f m² · COS %.4f (máx %s) · CC %.4f (máx %s) · densidad %.2f hab/ha (máx %s) · "
+                  "altura máx %s m · SDPM %s · antejardín %s · dist %s · rasante %s · agrup %s · vivienda %s" % (
+                      area, bruta, HUELLA_M2 / area, z["cos"], EDIFICADO_M2 / area, z["cc"], den,
                       z["densidad_hab_ha"], z["altura_max_m"], z["sdpm_m2"], z["antejardin_m"],
                       json.dumps(z["distanciamiento"]), json.dumps(z["rasante"]),
-                      json.dumps(z["agrupamiento"], ensure_ascii=False)))
+                      json.dumps(z["agrupamiento"], ensure_ascii=False), z["vivienda_permitida"]))
 
+    if avisos:
+        print("\nAvisos:")
+        for e in avisos:
+            print("  - " + e)
     if errores:
         print("\nERRORES:")
         for e in errores:

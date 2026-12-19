@@ -1,0 +1,65 @@
+{
+  "id": "tecnopanel-vit-urbana-2p",
+  "nombre": "VIT Urbana (casa de 2 pisos)",
+  "fabricante": "Tecnotruss S.A. / Tecnopanel",
+  "programa": "DS49",
+  "codigo_aprobacion": "00 – DITEC – TECNOTRUSS SA – 03 – 52,57",
+  "huella": [
+    [0, 0],
+    [3.484, 0],
+    [3.484, 8.176],
+    [0, 8.176]
+  ],
+  "fachadas": [
+    {"arista": 0, "con_vano": true},
+    {"arista": 1, "con_vano": true},
+    {"arista": 2, "con_vano": true},
+    {"arista": 3, "con_vano": false}
+  ],
+  "frente_arista": 0,
+  "pisos": 2,
+  "altura_piso_m": null,
+  "altura_total_m": null,
+  "unidades": 1,
+  "sup_unidad_m2": 52.57,
+  "sup_edificada_total_m2": 52.57,
+  "habitantes_por_unidad": 2.8,
+  "sistema_constructivo": "Panel SIP (Smart Panel + OSB con alma de poliestireno), techumbre de cerchas de madera",
+  "aprobacion": {
+    "zonas_termicas": ["A", "B", "C", "D", "E"],
+    "zona_sismica": 3,
+    "suelo_tipo": "E",
+    "cobertura_regiones": null,
+    "fundacion_tipo": null,
+    "pisos_max": 2
+  },
+  "aprobacion_detalle": {
+    "documento": "ORD. N° 546, Ditec Minvu, Santiago, 28 febrero 2024 (oficio electrónico)",
+    "nombre_en_aprobacion": "VIT URBANA",
+    "propietario_proyecto": "Ministerio de Vivienda y Urbanismo",
+    "empresa_industrializadora": "Tecnotruss S.A. (autorizada por Res. Ex. N° 1.093 de 14.06.2023)",
+    "programa": "DS49",
+    "tipologia": "Vivienda Unifamiliar",
+    "zonas_termicas": "A - B - C - D - E",
+    "itemizado_tecnico": "Res. Ex. N° 7713 del 16.06.2017",
+    "cuadro_normativo": "Res. Ex. N° 7712 del 16.06.2017",
+    "superficie": "52,57 m2 base + 9,2 m2 ampliación proyectada",
+    "sistema_constructivo": "No tradicional - Panel SIP, techumbre de cerchas de madera y cubierta de planchas de aleación aluminio y zinc prepintado",
+    "suelo_y_zona_sismica": "Suelo Tipo E - Zona Sísmica 3",
+    "pisos": "2 Pisos",
+    "codigo": "00 – DITEC – TECNOTRUSS SA – 03 – 52,57"
+  },
+  "fuentes": [
+    {"texto": "Minvu, ficha VIT N° 10 «VIT Urbana» (Tecnopanel), con el ORD. N° 546 de 28-02-2024 (aprobación, zonas, suelo, pisos, código)", "url": "https://www.minvu.gob.cl/wp-content/uploads/2025/10/10-Ficha-Vivienda-TECNOPANEL-URBANA-2025.pdf"},
+    {"texto": "Tecnopanel, ficha comercial «Vivienda urbana 52,57 m2» (plantas de 1er y 2do piso con cotas exteriores, isométricos), enlazada desde tecnopanel.cl/viviendas-industrializadas/", "url": "https://tecnopanel.cl/wp-content/uploads/2024/03/VIVIENDA-URBANA-FICHAT.pdf"}
+  ],
+  "observaciones": [
+    "LEÍDO DIRECTO (ficha Tecnopanel): planta rectangular de 817,6 cm (1er piso; 817,5 en el 2do) por 348,4 cm, cotas exteriores. Huella = 8,176 × 3,484 m = 28,49 m² (el afiche Minvu da 26 m² de planta, medida interior aproximada).",
+    "INFERIDO (orientación): x = ancho (3,484 m), y = largo (8,176 m). Arista 0 = testero del estar-comedor (ventanal y puerta), que se toma como frente a la calle, como en los renders de la ficha. Mirando desde la calle, el costado derecho (arista 1) tiene la puerta de acceso bajo un alero y ventanas: con vano. El costado izquierdo (arista 3) no muestra ventanas ni puertas en ninguno de los dos pisos (isométricos de la ficha): sin vano. El testero de la cocina (arista 2) tiene ventana: con vano.",
+    "SIN DATO: altura total y altura de piso. La ficha solo trae renders, sin cotas verticales; quedan null. Por eso el motor no puede revisar rasantes ni la altura en metros, ni dar los distanciamientos de la OGUC (que dependen de la altura), y tampoco acepta adosarla.",
+    "LEÍDO DIRECTO (ORD 546): vivienda unifamiliar de 2 pisos; 52,57 m² base + 9,2 m² de ampliación; suelo tipo E, zona sísmica 3; zonas térmicas A a E.",
+    "INFERIDO: sup_edificada_total_m2 = 52,57 (la superficie base aprobada; la ampliación no se cuenta porque no viene construida).",
+    "NORMATIVO, no es dato de la ficha: habitantes_por_unidad = 2,8 (OGUC art. 2.1.22, D.S. 68 de 2026)."
+  ],
+  "ficticio": false
+}
