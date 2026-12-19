@@ -91,6 +91,9 @@ PRECIOS = {
     ("NB-ART-INS-000", "IS"): 12892890,
 }
 GLOBALES = {("NB-ART-INS-000", "IS")}
+# Lo que el oferente escribió de verdad cuando no calza con el diccionario semilla (paso 03):
+# la línea queda dudosa para una persona.
+TEXTOS_COTIZACION = {("NB-ALC-PVC-075", "AM"): "Tubería sanitaria tipo pesado"}
 
 UNIDADES = {  # cómo escribe cada oferente las unidades
     "SC": {"m": "m", "m3": "m3", "un": "un", "kg": "kg", "gl": "gl"},

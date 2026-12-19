@@ -225,6 +225,163 @@
           "url": "https://www.dt.gob.cl"
         }
       }
+    },
+    "76.606.606-6": {
+      "nombre": "Faradio Montajes",
+      "ficticio": true,
+      "ppc": {
+        "valor": 85,
+        "semanas": 28,
+        "fuente": {
+          "texto": "Reuniones semanales de obra (Last Planner System) · dato sintético",
+          "url": null
+        }
+      },
+      "cnc": [
+        {
+          "causa": "clima",
+          "semanas": 1
+        },
+        {
+          "causa": "falta de información",
+          "semanas": 2
+        }
+      ],
+      "contratos": [
+        {
+          "obra": "Edificio Plaza Talca",
+          "aumento_pct": 0,
+          "atraso_dias": 0
+        },
+        {
+          "obra": "Villa Río Claro",
+          "aumento_pct": 0,
+          "atraso_dias": 0
+        }
+      ],
+      "fuente_contratos": {
+        "texto": "Cierres de contrato de obras anteriores · dato sintético",
+        "url": null
+      },
+      "accidentabilidad": {
+        "tasa": 1.9,
+        "fuente": {
+          "texto": "Certificado de tasa de accidentabilidad de su mutualidad · dato sintético",
+          "url": null
+        }
+      },
+      "f30_1": {
+        "vigente": true,
+        "fecha": "2026-12-01",
+        "fuente": {
+          "texto": "Certificado F30-1, Dirección del Trabajo · dato sintético",
+          "url": "https://www.dt.gob.cl"
+        }
+      }
+    },
+    "77.707.707-7": {
+      "nombre": "Ohmnia Eléctrica",
+      "ficticio": true,
+      "ppc": {
+        "valor": 82,
+        "semanas": 18,
+        "fuente": {
+          "texto": "Reuniones semanales de obra (Last Planner System) · dato sintético",
+          "url": null
+        }
+      },
+      "cnc": [
+        {
+          "causa": "falta de material",
+          "semanas": 2
+        }
+      ],
+      "contratos": [
+        {
+          "obra": "Parque Linares",
+          "aumento_pct": 0,
+          "atraso_dias": 0
+        }
+      ],
+      "fuente_contratos": {
+        "texto": "Cierres de contrato de obras anteriores · dato sintético",
+        "url": null
+      },
+      "accidentabilidad": {
+        "tasa": 2.6,
+        "fuente": {
+          "texto": "Certificado de tasa de accidentabilidad de su mutualidad · dato sintético",
+          "url": null
+        }
+      },
+      "f30_1": {
+        "vigente": true,
+        "fecha": "2026-12-01",
+        "fuente": {
+          "texto": "Certificado F30-1, Dirección del Trabajo · dato sintético",
+          "url": "https://www.dt.gob.cl"
+        }
+      }
+    },
+    "76.808.808-8": {
+      "nombre": "Voltamar Instalaciones",
+      "ficticio": true,
+      "ppc": {
+        "valor": 63,
+        "semanas": 22,
+        "fuente": {
+          "texto": "Reuniones semanales de obra (Last Planner System) · dato sintético",
+          "url": null
+        }
+      },
+      "cnc": [
+        {
+          "causa": "falta de mano de obra",
+          "semanas": 4
+        },
+        {
+          "causa": "falta de material",
+          "semanas": 3
+        }
+      ],
+      "contratos": [
+        {
+          "obra": "Condominio Las Rastras",
+          "aumento_pct": 12,
+          "atraso_dias": 0,
+          "partidas_con_aumento": [
+            "NB-CON-CU-025",
+            "NB-ENC-CEN-000"
+          ]
+        },
+        {
+          "obra": "Torre Alameda Curicó",
+          "aumento_pct": 8,
+          "atraso_dias": 15,
+          "partidas_con_aumento": [
+            "NB-CON-CU-025"
+          ]
+        }
+      ],
+      "fuente_contratos": {
+        "texto": "Cierres de contrato de obras anteriores · dato sintético",
+        "url": null
+      },
+      "accidentabilidad": {
+        "tasa": 4.1,
+        "fuente": {
+          "texto": "Certificado de tasa de accidentabilidad de su mutualidad · dato sintético",
+          "url": null
+        }
+      },
+      "f30_1": {
+        "vigente": true,
+        "fecha": "2026-12-01",
+        "fuente": {
+          "texto": "Certificado F30-1, Dirección del Trabajo · dato sintético",
+          "url": "https://www.dt.gob.cl"
+        }
+      }
     }
   }
 }

@@ -1,6 +1,7 @@
 """Fichas sintéticas de proveedores (PPC y CNC del Last Planner, cierres de contrato).
 
-Hidro Norte no aparece: es el oferente sin historia con la empresa.
+Hidro Norte (sanitarias) y Ampere Lontué (eléctricas) no aparecen: son los oferentes sin
+historia con la empresa.
 """
 
 from __future__ import annotations
@@ -50,4 +51,22 @@ PROVEEDORES = {
         [{"obra": "Centro Médico Norte", "aumento_pct": 0, "atraso_dias": 0},
          {"obra": "Edificio Costanera", "aumento_pct": 0, "atraso_dias": 0}],
         2.4, True),
+    # Licitación «Alto Maule · Eléctricas» (región 07)
+    "76.606.606-6": _ficha(
+        "Faradio Montajes", 85, 28, [("clima", 1), ("falta de información", 2)],
+        [{"obra": "Edificio Plaza Talca", "aumento_pct": 0, "atraso_dias": 0},
+         {"obra": "Villa Río Claro", "aumento_pct": 0, "atraso_dias": 0}],
+        1.9, True),
+    "77.707.707-7": _ficha(
+        "Ohmnia Eléctrica", 82, 18, [("falta de material", 2)],
+        [{"obra": "Parque Linares", "aumento_pct": 0, "atraso_dias": 0}],
+        2.6, True),
+    "76.808.808-8": _ficha(
+        "Voltamar Instalaciones", 63, 22,
+        [("falta de mano de obra", 4), ("falta de material", 3)],
+        [{"obra": "Condominio Las Rastras", "aumento_pct": 12, "atraso_dias": 0,
+          "partidas_con_aumento": ["NB-CON-CU-025", "NB-ENC-CEN-000"]},
+         {"obra": "Torre Alameda Curicó", "aumento_pct": 8, "atraso_dias": 15,
+          "partidas_con_aumento": ["NB-CON-CU-025"]}],
+        4.1, True),
 }

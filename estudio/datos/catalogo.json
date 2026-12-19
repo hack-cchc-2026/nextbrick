@@ -90,6 +90,90 @@
       "nombre": "Retiro de residuos a botadero autorizado",
       "unidad": "m3",
       "pilar": "medio_ambiente"
+    },
+    {
+      "codigo": "NB-CAN-PVC-020",
+      "nombre": "Canalización conduit PVC 20 mm",
+      "unidad": "m",
+      "pilar": null
+    },
+    {
+      "codigo": "NB-CAN-PVC-025",
+      "nombre": "Canalización conduit PVC 25 mm",
+      "unidad": "m",
+      "pilar": null
+    },
+    {
+      "codigo": "NB-CAN-EMT-032",
+      "nombre": "Canalización EMT 32 mm a la vista",
+      "unidad": "m",
+      "pilar": null
+    },
+    {
+      "codigo": "NB-CON-CU-025",
+      "nombre": "Conductor cobre 2,5 mm² (enchufes)",
+      "unidad": "m",
+      "pilar": null
+    },
+    {
+      "codigo": "NB-CON-CU-040",
+      "nombre": "Conductor cobre 4 mm² (cocina y calefón)",
+      "unidad": "m",
+      "pilar": null
+    },
+    {
+      "codigo": "NB-ALI-CU-016",
+      "nombre": "Alimentador cobre 16 mm²",
+      "unidad": "m",
+      "pilar": null
+    },
+    {
+      "codigo": "NB-ENC-CEN-000",
+      "nombre": "Centro de enchufe",
+      "unidad": "un",
+      "pilar": null
+    },
+    {
+      "codigo": "NB-ILU-CEN-000",
+      "nombre": "Centro de iluminación",
+      "unidad": "un",
+      "pilar": null
+    },
+    {
+      "codigo": "NB-TAB-DIS-000",
+      "nombre": "Tablero de distribución de departamento",
+      "unidad": "un",
+      "pilar": null
+    },
+    {
+      "codigo": "NB-TAB-GEN-000",
+      "nombre": "Tablero general de servicios comunes",
+      "unidad": "un",
+      "pilar": null
+    },
+    {
+      "codigo": "NB-TIE-MAL-000",
+      "nombre": "Malla de puesta a tierra",
+      "unidad": "un",
+      "pilar": null
+    },
+    {
+      "codigo": "NB-LUM-LED-018",
+      "nombre": "Luminaria LED 18 W espacios comunes",
+      "unidad": "un",
+      "pilar": null
+    },
+    {
+      "codigo": "NB-ESC-ACE-000",
+      "nombre": "Escalerilla portaconductores",
+      "unidad": "m",
+      "pilar": null
+    },
+    {
+      "codigo": "NB-PRU-ELE-000",
+      "nombre": "Pruebas, mediciones y declaración TE1",
+      "unidad": "un",
+      "pilar": null
     }
   ]
 }

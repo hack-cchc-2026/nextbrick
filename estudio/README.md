@@ -19,10 +19,10 @@ Umbrales y pesos: `datos/config.json` (los mismos umbrales que el motor de Gaba,
 
 ## API (`api.py`, montado en `/api/estudio`)
 
-`GET /licitaciones/{id}`, `GET /licitaciones/{id}/hallazgos`, `POST /hallazgos/{id}/decision`,
+`GET /licitaciones` (listado), `GET /licitaciones/{id}`, `GET /licitaciones/{id}/hallazgos`, `POST /hallazgos/{id}/decision`,
 `GET /licitaciones/{id}/ranking?preset=`, `POST /licitaciones/{id}/adjudicacion` (contrato de
 `web/js/api.js`), más `GET /licitaciones/{id}/contexto-cad` (contrato con la extensión CAD).
-La licitación demo `mirador-sanitarias` se procesa al primer request.
+Las licitaciones demo (`mirador-sanitarias` y `alto-maule-electricas`, ver `config.LICITACIONES_DEMO`) se procesan al primer request.
 
 Diferencias con el mock, a propósito: `fuente` es el origen `{archivo, hoja, fila}` como en el
 mock, y las citas `{texto, url}` van en `fuentes`. Se agregan `oferente_corto`, `partida_nombre`,
@@ -78,8 +78,13 @@ memoria (se pierde al reiniciar); falta la implementación Postgres (Neon, `DATA
 
 ## Demo (datos sintéticos)
 
-`uv run python estudio/demo/generar.py` regenera la licitación en `demo/mirador-sanitarias/` y la
-memoria de la empresa en `datos/` (catálogo, sinónimos, `precios_historicos.csv`,
+`uv run python estudio/demo/generar.py` regenera las dos licitaciones y la memoria de la empresa
+en `datos/` (catálogo, sinónimos, `precios_historicos.csv`,
 `proveedores.json`). Todo va marcado `ficticio`.
+
+| Licitación | Especialidad · región | Oferentes | Historia |
+|---|---|---|---|
+| `mirador-sanitarias` | Sanitarias · 05 Valparaíso | 5 (`demo/partidas.py`) | Redes del Pacífico mide menos; Hidro Norte cobra caro la red seca |
+| `alto-maule-electricas` | Eléctricas · 07 Maule | 4 (`demo/partidas_electricas.py`) | Voltamar es la más barata en papel pero mide menos conductor y enchufes y omite la malla de tierra: con el precio ajustado gana Faradio. Ohmnia cobra el tablero +159 %; Ampere duplica luminarias y trae una línea dudosa |
 
 Tests: `uv run pytest` desde la raíz.

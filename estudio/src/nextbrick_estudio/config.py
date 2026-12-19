@@ -12,7 +12,9 @@ from pydantic import BaseModel, ConfigDict
 RAIZ_ESTUDIO = Path(__file__).resolve().parents[2]
 DATOS = Path(os.environ.get("NEXTBRICK_ESTUDIO_DATOS", RAIZ_ESTUDIO / "datos"))
 DEMO = RAIZ_ESTUDIO / "demo"
-LICITACION_DEMO = DEMO / "mirador-sanitarias"
+LICITACION_DEMO = DEMO / "mirador-sanitarias"  # la principal (la usa también la extensión CAD)
+# Todas las licitaciones demo que procesa la API, en el orden del listado.
+LICITACIONES_DEMO = (LICITACION_DEMO, DEMO / "alto-maule-electricas")
 
 
 class UFRespaldo(BaseModel):
