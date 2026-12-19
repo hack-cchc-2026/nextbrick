@@ -70,7 +70,7 @@ def _pu_referencia(r: Resultado, cot: Cotizacion, codigo: str,
 def _exclusion(a: Alerta, r: Resultado, cot: Cotizacion, ajustado: float,
                ppto: presupuestos.Presupuesto, cfg: ConfigIntegral) -> Json:
     nombre = r.nombres_partidas.get(a.codigo) or f"la partida {a.codigo}"
-    base = f"Excluye {nombre}, que el itemizado pide"
+    base = f"Excluye {textos.a_media_frase(nombre)}, que el itemizado pide"
     if not cotizo(cot, a.codigo):
         return _alerta("exclusion", f"{base}; no la cotizó y ya está sumada en su precio "
                                     "ajustado", 0.0, cfg)

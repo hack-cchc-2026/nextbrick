@@ -12,13 +12,13 @@ import json
 import logging
 import re
 from collections.abc import Mapping
-from datetime import datetime
 from typing import Any
 
 from pydantic import BaseModel, Field
 
 from nextbrick_estudio.consultas import FIRMA
 from nextbrick_estudio.llm import ClienteLLM, estructurado
+from nextbrick_estudio.textos import fecha
 
 logger = logging.getLogger("nextbrick.estudio.recordatorio")
 
@@ -33,10 +33,8 @@ class BorradorRecordatorio(BaseModel):
 
 
 def _fecha_texto(fecha_iso: str | None) -> str | None:
-    if not fecha_iso:
-        return None
-    f = datetime.fromisoformat(fecha_iso)
-    return f"{f.day:02d}-{f.month:02d}-{f.year} a las {f.hour:02d}:{f.minute:02d} h"
+    """«26 de diciembre a las 18:00», como el resto de la app."""
+    return fecha(fecha_iso) if fecha_iso else None
 
 
 def datos(invitado: Mapping[str, Any], licitacion: Mapping[str, Any],

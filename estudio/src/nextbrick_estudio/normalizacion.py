@@ -42,7 +42,7 @@ from nextbrick_estudio.moneda_iva import (
 )
 from nextbrick_estudio.numeros import mediana
 from nextbrick_estudio.textos import cifra, fecha
-from nextbrick_estudio.uf import obtener_uf
+from nextbrick_estudio.uf import fuente_legible, obtener_uf
 from nextbrick_estudio.uf_historica import UFEnFecha, uf_por_fecha_por_defecto
 
 logger = logging.getLogger("nextbrick.estudio.normalizacion")
@@ -192,11 +192,6 @@ def renormalizar(cot: Cotizacion, moneda: Moneda | None, iva: EstadoIVA | None,
 
 # --- Hallazgo iva_o_moneda ----------------------------------------------------------------------
 
-def _fuente_uf(uf: ValorUF) -> Fuente:
-    return Fuente(texto=f"UF del {uf.fecha}: {_uf_cl(uf.valor_clp)} ({uf.fuente.texto})"
-                        f"{' · valor de respaldo' if uf.ficticio else ''}", url=uf.fuente.url)
-
-
 _MONEDA_TXT = {"UF": "en UF", "CLP": "en pesos"}
 _IVA_TXT = {"incluido": "con IVA incluido", "neto": "neto (sin IVA)", "exento": "exento de IVA",
             "desconocido": "sin saber si trae IVA"}
@@ -217,7 +212,7 @@ def evidencias_vigentes(n: NormalizacionMoneda) -> tuple[Fuente, ...]:
 
 
 def _fuentes_normalizada(n: NormalizacionMoneda) -> tuple[Fuente, ...]:
-    uf = (_fuente_uf(n.uf_usada),) if n.uf_usada else ()
+    uf = (fuente_legible(n.uf_usada),) if n.uf_usada else ()
     vigentes = evidencias_vigentes(n)
     if not n.manual:
         return (*vigentes, *uf)

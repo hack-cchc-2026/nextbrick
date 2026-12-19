@@ -40,7 +40,8 @@ def con_canal(corrida: Mapping[str, Any]) -> Json:
     """La corrida con `canal` siempre presente (None en las guardadas antes del campo) y el
     resumen con el texto de hoy (las guardadas antes traen plurales y frases viejas)."""
     return {"canal": None, **dict(corrida),
-            "resumen": textos.resumen_vigente(corrida.get("resumen"))}
+            "resumen": textos.resumen_vigente(corrida.get("resumen")),
+            **({"pasos": textos.pasos_vigentes(corrida["pasos"])} if "pasos" in corrida else {})}
 
 
 def resumen(corrida: Mapping[str, Any]) -> Json:

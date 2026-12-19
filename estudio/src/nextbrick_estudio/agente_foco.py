@@ -16,7 +16,7 @@ from typing import Any
 
 from nextbrick_estudio import datos_terceros, versiones
 from nextbrick_estudio.agente_herramientas import Herramientas, etiqueta_condicion, paso
-from nextbrick_estudio.textos import FRASE_CIFRAS, plural, variacion
+from nextbrick_estudio.textos import FRASE_CIFRAS, plural, porcentaje_dato, variacion
 
 Json = dict[str, Any]
 
@@ -159,7 +159,7 @@ def _extras(pasos: list[Json]) -> str:
     reales = por.get("ficha_proveedor", {}).get("cierres_reales") or []
     if reales:
         frases = [*frases, f"Su último contrato cerrado ({reales[0]['obra']}) terminó con "
-                           f"{reales[0]['aumento_obra_pct']}% de aumento de obra."]
+                           f"{porcentaje_dato(reales[0]['aumento_obra_pct'])} de aumento de obra."]
     return "".join(f" {f}" for f in frases)
 
 

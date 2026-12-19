@@ -19,7 +19,7 @@
     "respaldo": {
       "valor_clp": 41574.08,
       "fecha": "2026-12-18",
-      "fuente": "Valor fijo de respaldo (UF del 18-12-2026 copiada a mano), usado solo si mindicador.cl no responde",
+      "fuente": "Valor de respaldo copiado a mano, por si el servicio de la UF no responde",
       "ficticio": true
     }
   },
