@@ -35,7 +35,10 @@ INSTRUCCIONES = (
     "complementos ni datos faltantes), «tambien» y «no_revisado» (lo que el motor no revisa): «cabe» no es «cumple todo». "
     "Para partir de una licitación del estudio (pasos 01–06), llama inicio_licitacion y pasa «licitacion» (y «preset») "
     "a verificar, complementar, comparar_lotes, sugerir_emplazamientos, dibujar_svg y exportar_dxf: así usan la región, "
-    "la UF, los pesos y los precios de esa licitación. La licitación no elige la vivienda tipo ni el lote."
+    "la UF, los pesos y los precios de esa licitación. La licitación no elige la vivienda tipo ni el lote. "
+    "Aparte, para un proyecto con juego de planos y presupuesto: listar_proyectos → modelo_3d (el edificio levantado, con "
+    "sus materiales) → cubicar_materiales (planos contra presupuesto) → dibujar_3d (página 3D) o exportar_dxf_3d (AutoCAD, "
+    "con NB2DMODE y NB3DMODE para cambiar de vista). Esos proyectos son ficticios: dilo al mostrarlos."
 )
 
 mcp = _Servidor("nextbrick-cad", instructions=INSTRUCCIONES)
@@ -180,6 +183,43 @@ def verificar_dxf(ruta: str, vit_id: str | None = None, lote_id: str | None = No
         S.validar_regimen(regimen, permitir_ambos=False)
     ev = _verificar_dxf(_datos(), Path(ruta).expanduser(), vit_id=vit_id, lote_id=lote_id, regimen=regimen)
     return S.resultado(ev)
+
+
+# --------------------------------------------------------------------------- proyectos: 3D y materiales
+
+@mcp.tool(description="Lista los proyectos que traen juego de planos DXF y presupuesto: id, nombre, comuna, tipología, total del presupuesto y sus planos. Hoy son los dos proyectos FICTICIOS del paquete de datos de la Hack 2026 CChC.")
+def listar_proyectos() -> dict[str, Any]:
+    return S.proyectos()
+
+
+@mcp.tool(description="Levanta el edificio de un proyecto a 3D desde sus planos (planta tipo, corte, estructura, sanitario, eléctrico y subterráneo) y devuelve el resumen: niveles con su NPT, cada material con su cantidad (m³ de hormigón, m² de tabique y de ventana, metros de tubería, artefactos…) nivel por nivel, y los supuestos (lo que el plano no trae y hubo que suponer para dibujar: dilos siempre). geometria=true escribe además el modelo completo, pieza por pieza, en un JSON en `carpeta` y devuelve la ruta.")
+def modelo_3d(proyecto_id: str, geometria: bool = False, carpeta: str | None = None) -> dict[str, Any]:
+    r = S.modelo_3d(proyecto_id, geometria=False)
+    if geometria:
+        import json
+
+        texto = json.dumps(S.modelo_3d(proyecto_id), ensure_ascii=False)
+        r["ruta_geometria"] = str(S.guardar(texto, _carpeta(carpeta), f"{proyecto_id}-modelo3d.json"))
+    return r
+
+
+@mcp.tool(description="Cubica el proyecto desde sus planos y lo contrasta con su presupuesto. Devuelve: «parametros» (cada parámetro de cubicación que el plano permite medir, con el valor del presupuesto, el del plano, cómo se midió y su estado: coincide, revisar o difiere); «partidas» (las que cambian si se recalcula el criterio del propio presupuesto con las medidas del plano, con su diferencia en UF); «materiales» (cantidad según el modelo 3D y, donde hay una partida con la misma unidad, su valor en UF); y «resumen» con una frase lista para citar. El agente propone; quien decide es la persona.")
+def cubicar_materiales(proyecto_id: str) -> dict[str, Any]:
+    return S.cubicacion(proyecto_id)
+
+
+@mcp.tool(description="Escribe la página 3D del proyecto (un HTML que abre directo en el navegador, sin red): el edificio con un color por material, capas que se prenden y apagan, corte piso a piso, pisos separados, Vista 2D / Vista 3D y, al lado, la comparación con el presupuesto. Devuelve la ruta.")
+def dibujar_3d(proyecto_id: str, carpeta: str | None = None) -> dict[str, Any]:
+    html = S.visor_3d(proyecto_id)
+    ruta = S.guardar(html, _carpeta(carpeta), f"{proyecto_id}-3d.html")
+    return {"ruta": str(ruta), "bytes": len(html.encode("utf-8"))}
+
+
+@mcp.tool(description="Exporta el proyecto a un DXF para AutoCAD (R2010, metros) con las dos vistas en el mismo dibujo: la planta en sus capas de origen (A-*, E-*, S-*, EL-*) y el edificio en 3D, una capa por material (NB3D-HORMIGON-MUROS, NB3D-TABIQUE, NB3D-VENTANA, NB3D-AGUA-FRIA…), cada una con su color y, en la descripción, la cantidad cubicada. vista: «3d» (por omisión) o «2d», la vista con que abre. Dentro de AutoCAD se cambia con los comandos NB2DMODE y NB3DMODE (nextbrick.lsp). Devuelve la ruta.")
+def exportar_dxf_3d(proyecto_id: str, vista: str = "3d", carpeta: str | None = None) -> dict[str, Any]:
+    dxf = S.dxf_3d(proyecto_id, vista=vista)
+    ruta = S.guardar(dxf, _carpeta(carpeta), f"{proyecto_id}-3d.dxf")
+    return {"ruta": str(ruta), "bytes": len(dxf), "vista": vista, "comandos_autocad": ["NB2DMODE", "NB3DMODE"]}
 
 
 def main() -> None:

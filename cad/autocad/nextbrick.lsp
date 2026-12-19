@@ -24,8 +24,8 @@
 ;;;  La versión sube cada vez que cambian los comandos: el puente compara la cargada con la del archivo.
 ;;; ===========================================================================
 
-(setq nb:*version* "1.4")
-(setq nb:*incluye* "NBMUEVE, NBESCUCHA con Soltar AutoCAD y los modos un clic y dibuja y suelta")
+(setq nb:*version* "1.5")
+(setq nb:*incluye* "NBMUEVE, NBESCUCHA con Soltar AutoCAD, los modos un clic y dibuja y suelta, y NB2DMODE / NB3DMODE")
 (if (not nb:*espera-s*) (setq nb:*espera-s* 15))          ; espera máxima al puente (s)
 (if (not nb:*espera-sin-puente-s*) (setq nb:*espera-sin-puente-s* 4)) ; si el puente no da señales
 (if (not nb:*escucha-ms*) (setq nb:*escucha-ms* 200))      ; NBESCUCHA: cada cuánto mira si hay pedido
@@ -1286,6 +1286,55 @@
 
 (defun c:NBESCUCHA () (nb:comando 'nb:escuchar))
 
+;;; ---------------------------------------------------------------------------
+;;;  NB2DMODE / NB3DMODE: la planta o el edificio en 3D, en el mismo dibujo
+;;; ---------------------------------------------------------------------------
+;;; El DXF de un proyecto (herramienta exportar_dxf_3d del MCP) trae las dos cosas: la planta en sus capas de
+;;; siempre (A-*, E-*, S-*, EL-*) y el edificio levantado, una capa por material (NB3D-*). Estos dos comandos
+;;; prenden unas y apagan las otras, giran la vista y cambian el estilo visual. No dibujan ni borran nada y no
+;;; necesitan el puente. En un dibujo sin capas NB3D (la lámina de una VIT en su lote) solo giran la vista.
+
+(setq nb:*capas-planta* "A-*,E-*,S-*,EL-*")   ; la misma lista que CAPAS_2D en nextbrick_cad/dxf3d.py
+
+(defun nb:hay-capas-p (patron / c hay)
+  (setq c (tblnext "LAYER" T))
+  (while (and c (not hay))
+    (if (wcmatch (strcase (cdr (assoc 2 c))) patron) (setq hay T))
+    (setq c (tblnext "LAYER")))
+  hay)
+
+(defun nb:intenta (args)   ; un (command ...) que, si esa versión de AutoCAD no lo conoce, no corta lo demás
+  (vl-catch-all-apply '(lambda () (apply 'command args))))
+
+(defun nb:modo-vista (tres / eco hay3 hay2)
+  (vl-catch-all-apply 'nb:latido nil)
+  (setq eco (getvar "CMDECHO") hay3 (nb:hay-capas-p "NB3D-*") hay2 (nb:hay-capas-p nb:*capas-planta*))
+  (setvar "CMDECHO" 0)
+  (if (= (getvar "TILEMODE") 0) (setvar "TILEMODE" 1))
+  (if hay3
+    (progn
+      (setvar "CLAYER" "0")   ; apagar la capa actual haría una pregunta en medio del comando
+      (nb:intenta (list "_.-LAYER" (if tres "_ON" "_OFF") "NB3D-*" ""))
+      (if hay2 (nb:intenta (list "_.-LAYER" (if tres "_OFF" "_ON") nb:*capas-planta* "")))))
+  (nb:intenta (list "_.-VIEW" (if tres "_SWISO" "_TOP")))
+  (nb:intenta (list "_.ZOOM" "_E"))
+  ;; El estilo visual va al final: si falla, las capas y la vista ya quedaron. AcCoreConsole (AutoCAD sin
+  ;; ventana, el de las pruebas) no tiene gráficos y se cae con VSCURRENT: allí se pone nb:*sin-sombra* en T.
+  (if (not nb:*sin-sombra*)
+    (nb:intenta (list "_.VSCURRENT" (if tres "_E" "_2"))))   ; sombreado con aristas / estructura alámbrica 2D
+  (setvar "CMDECHO" eco)
+  (princ (strcat "\nNextBrick: "
+                 (cond ((and tres hay3) "vista 3D: una capa por material (NB3D-...). Orbite con Mayus + rueda del mouse. NB2DMODE vuelve a la planta.")
+                       (tres "vista 3D. Este dibujo no trae el edificio levantado (capas NB3D-...): abra el DXF 3D de un proyecto.")
+                       (hay3 "vista 2D: la planta con sus capas. NB3DMODE vuelve al edificio en 3D.")
+                       (T "vista 2D, en planta."))))
+  (princ))
+
+(defun c:NB3DMODE () (nb:modo-vista T))
+(defun c:NB2DMODE () (nb:modo-vista nil))
+(defun c:NB3D () (c:NB3DMODE))          ; los mismos comandos, más cortos
+(defun c:NB2D () (c:NB2DMODE))
+
 (defun c:NBAYUDA ()
   (vl-catch-all-apply 'nb:latido nil)
   (foreach l
@@ -1306,6 +1355,8 @@
       "  NBESCUCHA   AutoCAD dibuja solo lo que se pide en la app web, hasta Esc (con el puente en modo"
       "              un clic, el puente lo escribe por usted)"
       "  NBDEMO      demo guiada: Enter avanza escena por escena; NBDEMO 4 parte en la 4"
+      "  NB3DMODE    el edificio en 3D, una capa por material (en el DXF 3D de un proyecto)"
+      "  NB2DMODE    de vuelta a la planta en 2D"
       "  NBAYUDA     esta ayuda"
       "Rojo (capa NB-FALLA) = lo que no cumple; el cuadro de rótulos dice el veredicto y qué mirar."
       "Cmd+Z deshace un comando NextBrick entero."

@@ -225,6 +225,60 @@ Preguntas que se le pueden hacer a Claude con el servidor conectado:
 6. «Corre los casos calculados a mano y explícame cualquier diferencia con el motor.»
 7. «Parte de la licitación alto-maule-electricas: ¿qué lote me propones y con qué precios?»
 
+## 3D y materiales: del juego de planos al edificio
+
+Además de la VIT en su lote, el motor levanta un **edificio completo a 3D desde sus planos DXF**, le pone
+**material a cada pieza**, lo cubica y lo contrasta con su presupuesto.
+
+Los datos son los dos proyectos del paquete «Documentación tipo» que entregó la organización de la Hack 2026 CChC,
+en `data/proyectos/`: **Edificio Mirador Los Aromos** (14 pisos y 2 subterráneos, Ñuñoa) y **Condominio Parque
+Los Boldos** (3 pisos, San Pedro de la Paz). Son **ficticios** (lo dice su LEEME): nombres, direcciones,
+empresas y cifras. Cada uno trae sus planos DXF por capas y su presupuesto con cubicaciones.
+
+```bash
+uv run python -c "from nextbrick_cad import servidor as s; print(s.dibujar_3d('parque-los-boldos')['ruta'])"
+# abre ese HTML en el navegador; con la API corriendo: /api/cad/proyectos/parque-los-boldos/3d
+```
+
+**Qué hace**
+
+1. **Lee los planos por capa** (`planos.py`): muros de hormigón (`A-MURO-HA`, `E-MURO`), recintos (`A-TABIQUE`),
+   ventanas, puertas, shafts y escalera, agua fría y caliente, alcantarillado, artefactos, centros de luz,
+   enchufes, tableros y el subterráneo. Las alturas salen del corte («PISO 2   NPT +2,50») y los espesores,
+   de los rótulos del plano de estructura («L-1 e=14 cm», «M-1 e=15»).
+2. **Lo levanta a 3D** (`modelo3d.py`): cada muro se parte en sus vanos (paño, antepecho, dintel, vidrio), los
+   tabiques son los bordes de los recintos que no caen sobre hormigón, cada recinto lleva su piso (porcelanato
+   en baños y cocinas, fotolaminado en el resto), y las redes van con su trazado. La planta tipo se guarda una
+   vez y se repite en el NPT de cada nivel; la torre de Los Aromos va sobre su subterráneo.
+3. **Cubica por material**: m³ de hormigón en muros y losas, m² de radier, tabique, ventana y pisos, metros de
+   cada red, artefactos, centros de luz y enchufes, en total y nivel por nivel.
+4. **Contrasta con el presupuesto**, de dos maneras:
+   - *Parámetro por parámetro.* La hoja «Parámetros» del presupuesto dice de qué plano sale cada medida. El motor
+     las vuelve a medir: en Los Boldos confirma 17 de 19 y en Los Aromos, 19 de 21 (largo, ancho, superficie,
+     pisos, alturas, espesores, fachada, zonas húmedas y secas, perímetro de baños, baños, dormitorios…).
+     No confirma dos: los **muros interiores de hormigón** (el presupuesto usa 62 m por piso y el plano dibuja
+     36 m en Los Boldos; 140 contra 124 en Los Aromos) y los **tabiques** (122 contra 119,05; 208 contra 201,47).
+   - *Partida por partida.* Recalcula el criterio de cubicación del propio presupuesto
+     (`m_int*e_int*h_piso*pisos*f_vanos`) con las medidas del plano: en Los Boldos el costo directo baja
+     502,1 UF (2,83 %) y en Los Aromos, 1.938,6 UF (0,99 %). El motor lo señala; decide la persona.
+5. **Lo muestra**: una página 3D (`visor3d.py`) con un color por material, capas que se prenden y apagan,
+   corte piso a piso, pisos separados, **Vista 2D / Vista 3D** y la comparación al lado; y un **DXF para
+   AutoCAD** (`dxf3d.py`) con la planta en sus capas de origen y el edificio en capas `NB3D-*`, una por
+   material, que se alterna con los comandos `NB2DMODE` y `NB3DMODE`.
+
+**Lo que el plano no trae y se supone para dibujar** (el modelo lo declara en `supuestos` y la página lo
+muestra): el alto de las ventanas (antepecho a 0,50 m y dintel a 2,10 m; no hay elevaciones), el alto de las
+puertas (2,10 m), el espesor de los tabiques (0,09 m, del análisis de precio «TB»), la altura a la que corren
+las instalaciones, y las verticales de los shafts y la escalera, que se dibujan pero no se cubican.
+
+**Límites.** Lee este juego de planos, con estas capas y muros rectos en ángulo recto; otro estándar de capas
+pide ajustar `planos.py`. La planta bruta se toma como el rectángulo que envuelve los ejes. Las cantidades de
+materiales del modelo (muros entre losas, vanos descontados uno a uno) no tienen por qué coincidir con las del
+presupuesto, que cubica con altura de piso y un factor de vanos: la comparación limpia es la de partidas.
+No hay exportación a IFC ni a Revit.
+
+Para cargar otro paquete: `uv run --with openpyxl python scripts/importar_proyecto.py <carpeta descomprimida>`.
+
 ## AutoCAD (Mac)
 
 El motor también dibuja en el AutoCAD abierto: `uv run python autocad/puente.py` y, en AutoCAD,

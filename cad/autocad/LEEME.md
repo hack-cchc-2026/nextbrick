@@ -54,8 +54,8 @@ app web (navegador) ──HTTP 127.0.0.1:8765──▶ puente.py ──pendiente
      APPLOAD (opcional; ver «Cargar NextBrick al abrir AutoCAD»).
 
    Si todo va bien, la línea de comandos dice:
-   `NextBrick 1.4 cargado (incluye NBMUEVE, NBESCUCHA con Soltar AutoCAD y los modos un clic y dibuja y suelta). Escriba NBAYUDA para ver los comandos (puente corriendo).`
-   Si dice otra versión (por ejemplo `1.3`), ese AutoCAD tiene un `nextbrick.lsp` viejo: vuelva a cargarlo
+   `NextBrick 1.5 cargado (incluye NBMUEVE, NBESCUCHA con Soltar AutoCAD, los modos un clic y dibuja y suelta, y NB2DMODE / NB3DMODE). Escriba NBAYUDA para ver los comandos (puente corriendo).`
+   Si dice otra versión (por ejemplo `1.4`), ese AutoCAD tiene un `nextbrick.lsp` viejo: vuelva a cargarlo
    con APPLOAD. El puente también lo nota y lo dice («NextBrick en AutoCAD está desactualizado: vuelva a
    cargar con APPLOAD», en su ventana y en `/autocad/estado`).
 
@@ -132,6 +132,37 @@ crean si no existen.
 
 Cada comando NextBrick borra primero todo lo que esté en capas `NB-*` del espacio modelo y vuelve a
 dibujar. Lo suyo, en otras capas, no se toca. Si usted cambió el color de una capa NB-*, se respeta.
+
+## El edificio en 3D con sus materiales (NB2DMODE y NB3DMODE)
+
+Para un proyecto con juego de planos (hoy, los dos ficticios del paquete de la Hack: `parque-los-boldos` y
+`mirador-los-aromos`), el motor exporta un DXF que trae **las dos vistas en el mismo dibujo**:
+
+- la **planta** tal como viene, en sus capas de origen (`A-…`, `E-…`, `S-…`, `EL-…`);
+- el **edificio levantado**, una capa por material: `NB3D-HORMIGON-MUROS`, `NB3D-HORMIGON-LOSAS`,
+  `NB3D-TABIQUE`, `NB3D-VENTANA`, `NB3D-PISO-HUMEDO`, `NB3D-AGUA-FRIA`, `NB3D-ALCANTARILLADO`… Cada capa lleva
+  el color de su material y, en su descripción (panel Capas), el nombre y la cantidad cubicada.
+
+**Paso a paso**
+
+1. Genere el DXF (desde la carpeta `cad`):
+
+   ```
+   uv run python -c "from nextbrick_cad import servidor as s; print(s.exportar_dxf_3d('parque-los-boldos')['ruta'])"
+   ```
+
+   Imprime la ruta del archivo. También se descarga de la API: `/api/cad/proyectos/parque-los-boldos/dxf3d`.
+2. Ábralo en AutoCAD (Archivo → Abrir, o arrástrelo a la ventana). Abre mirando el edificio en 3D.
+3. Cargue NextBrick en ese dibujo: `APPLOAD` → `nextbrick.lsp`.
+4. Escriba **`NB2DMODE`** y Enter: se apaga el 3D, se prende la planta y la vista queda desde arriba.
+5. Escriba **`NB3DMODE`** y Enter: vuelve el edificio, en isométrica y sombreado. Para girarlo, Mayús + rueda
+   del mouse apretada (o el comando `3DORBIT`).
+
+`NB2D` y `NB3D` son los mismos comandos, más cortos. No dibujan ni borran nada (solo capas, vista y estilo
+visual) y no necesitan el puente. Para ver un solo material, apague las demás capas `NB3D-…` en el panel Capas.
+
+Si el sombreado diera problemas en su AutoCAD, escriba `(setq nb:*sin-sombra* T)` y Enter: los dos comandos
+siguen cambiando capas y vista, sin tocar el estilo visual (el sombreado se pone a mano con `VSCURRENT`).
 
 ## Demo guiada (NBDEMO)
 
@@ -250,7 +281,7 @@ Al partir dice exactamente lo que escribirá: `NBRUN` si NextBrick ya está carg
 si no, `(load "…/cad/autocad/nextbrick.lsp")` (una línea). En cada clic:
 - AutoCAD cerrado: abre la lámina (`open -a`), espera la ventana y escribe la carga; nextbrick.lsp la dibuja.
 - Abierto sin NextBrick, o con uno desactualizado, u otro dibujo al frente: escribe la carga, una vez.
-- Con NextBrick 1.4 cargado en el dibujo que muestra la ventana: escribe solo `NBRUN`. Si NBRUN no toma el pedido
+- Con NextBrick 1.5 cargado en el dibujo que muestra la ventana: escribe solo `NBRUN`. Si NBRUN no toma el pedido
   en 4 s, carga NextBrick una vez.
 - **Nunca escribe `NBESCUCHA`**, ni aunque la app mande `escuchar: true` (se acepta y se ignora). La lista de
   pasos que ve la app (`pasos` en `/autocad/pendiente/{id}`) nunca trae «escuchando».
@@ -476,7 +507,7 @@ Es un ajuste de su AutoCAD (NextBrick no lo cambia por usted). Se hace una vez:
 4. Si la carpeta no es de confianza, AutoCAD preguntará al abrir cada dibujo (o dirá «Carga de archivos
    cancelada»): agregue `cad/autocad` a las ubicaciones de confianza (paso 2 de «Puesta en marcha»).
 5. Pruebe: cierre AutoCAD, ábralo con un dibujo nuevo; la línea de comandos debe decir
-   `NextBrick 1.4 cargado…`.
+   `NextBrick 1.5 cargado…`.
 
 Otra forma, para quien ya usa archivos de inicio: un `acaddoc.lsp` en una carpeta de la ruta de soporte
 con la línea `(load "<carpeta del repo>/cad/autocad/nextbrick.lsp")`.

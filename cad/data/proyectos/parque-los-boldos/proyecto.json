@@ -1,0 +1,1088 @@
+{
+ "id": "parque-los-boldos",
+ "nombre": "Condominio Parque Los Boldos",
+ "comuna": "San Pedro de la Paz",
+ "region": "Biobío",
+ "tipologia": "3 pisos, sin subterráneo",
+ "estructura": "Muros y losas de hormigón armado",
+ "ficticio": true,
+ "fuente": {
+  "titulo": "Hack 2026 CChC · Documentación tipo de proyectos (paquete ficticio de la organización)",
+  "carpeta": "B_Condominio_Parque_Los_Boldos_3p",
+  "presupuesto": "01_Presupuesto_B_Condominio_Parque_Los_Boldos.xlsx",
+  "nota": "Todos los nombres, direcciones, empresas y cifras son ficticios (LEEME del paquete)."
+ },
+ "planos": [
+  "ARQ-01_Planta_Tipo.dxf",
+  "ARQ-03_Corte.dxf",
+  "ELE-01_Planta_Electrica.dxf",
+  "ELE-02_Unilineal.dxf",
+  "EST-01_Planta_Estructura.dxf",
+  "SAN-01_Planta_Sanitaria.dxf"
+ ],
+ "parametros": {
+  "L": {
+   "descripcion": "Largo planta tipo",
+   "valor": 30.0,
+   "unidad": "m",
+   "fuente": "Plano ARQ-01"
+  },
+  "W": {
+   "descripcion": "Ancho planta tipo (incl. pasillo)",
+   "valor": 10.5,
+   "unidad": "m",
+   "fuente": "Plano ARQ-01"
+  },
+  "pisos": {
+   "descripcion": "N° pisos sobre terreno",
+   "valor": 3.0,
+   "unidad": "un",
+   "fuente": "Ficha proyecto"
+  },
+  "subt": {
+   "descripcion": "N° subterráneos",
+   "valor": 0.0,
+   "unidad": "un",
+   "fuente": "Ficha proyecto"
+  },
+  "h_piso": {
+   "descripcion": "Altura piso a piso",
+   "valor": 2.5,
+   "unidad": "m",
+   "fuente": "Corte ARQ"
+  },
+  "h_subt": {
+   "descripcion": "Altura piso a piso subterráneo",
+   "valor": 0.0,
+   "unidad": "m",
+   "fuente": "Corte ARQ"
+  },
+  "e_losa": {
+   "descripcion": "Espesor losa tipo",
+   "valor": 0.14,
+   "unidad": "m",
+   "fuente": "EST-01"
+  },
+  "e_ext": {
+   "descripcion": "Espesor muros perimetrales HA",
+   "valor": 0.15,
+   "unidad": "m",
+   "fuente": "EST-01"
+  },
+  "e_int": {
+   "descripcion": "Espesor muros interiores HA",
+   "valor": 0.15,
+   "unidad": "m",
+   "fuente": "EST-01"
+  },
+  "a_planta": {
+   "descripcion": "Superficie bruta planta tipo",
+   "valor": 315.0,
+   "unidad": "m2",
+   "fuente": "ARQ-01"
+  },
+  "a_subt": {
+   "descripcion": "Superficie por nivel subterráneo",
+   "valor": 0.0,
+   "unidad": "m2",
+   "fuente": "ARQ-02"
+  },
+  "p_subt": {
+   "descripcion": "Perímetro subterráneo",
+   "valor": 0.0,
+   "unidad": "ml",
+   "fuente": "ARQ-02"
+  },
+  "fach": {
+   "descripcion": "Desarrollo fachada por piso",
+   "valor": 78.0,
+   "unidad": "ml",
+   "fuente": "Medido en ARQ-01"
+  },
+  "m_int": {
+   "descripcion": "Muros HA interiores por piso (divisorios+pasillo+núcleo)",
+   "valor": 62.0,
+   "unidad": "ml",
+   "fuente": "Medido en EST-01"
+  },
+  "tab": {
+   "descripcion": "Tabiques por piso (interior deptos)",
+   "valor": 122.0,
+   "unidad": "ml",
+   "fuente": "Medido en ARQ-01"
+  },
+  "a_hum": {
+   "descripcion": "Superficie zonas húmedas por piso tipo",
+   "valor": 68.96,
+   "unidad": "m2",
+   "fuente": "Medido en ARQ-01"
+  },
+  "a_seca": {
+   "descripcion": "Superficie recintos secos por piso tipo",
+   "valor": 165.04,
+   "unidad": "m2",
+   "fuente": "Medido en ARQ-01"
+  },
+  "per_bano": {
+   "descripcion": "Perímetro de baños por piso tipo",
+   "valor": 74.38,
+   "unidad": "ml",
+   "fuente": "Medido en ARQ-01"
+  },
+  "a_pasillo": {
+   "descripcion": "Superficie pasillo común por piso",
+   "valor": 45.0,
+   "unidad": "m2",
+   "fuente": "ARQ-01"
+  },
+  "u_piso": {
+   "descripcion": "Deptos por piso tipo",
+   "valor": 4.0,
+   "unidad": "un",
+   "fuente": "ARQ-01"
+  },
+  "pis_eq": {
+   "descripcion": "Pisos equivalentes de deptos (piso 1 parcial)",
+   "valor": 3.0,
+   "unidad": "un",
+   "fuente": "Piso 1: hall + sala multiuso"
+  },
+  "n_deptos": {
+   "descripcion": "N° total departamentos",
+   "valor": 12.0,
+   "unidad": "un",
+   "fuente": "Cuadro de superficies"
+  },
+  "banos_piso": {
+   "descripcion": "Baños por piso tipo",
+   "valor": 8.0,
+   "unidad": "un",
+   "fuente": "ARQ-01"
+  },
+  "dorm_piso": {
+   "descripcion": "Dormitorios por piso tipo",
+   "valor": 10.0,
+   "unidad": "un",
+   "fuente": "ARQ-01"
+  },
+  "estac": {
+   "descripcion": "Estacionamientos (vendibles + visitas)",
+   "valor": 14.0,
+   "unidad": "un",
+   "fuente": "ARQ-02 / emplazamiento"
+  },
+  "ascensores": {
+   "descripcion": "Ascensores",
+   "valor": 0.0,
+   "unidad": "un",
+   "fuente": "ARQ-01"
+  },
+  "a_terreno": {
+   "descripcion": "Superficie terreno",
+   "valor": 936.0,
+   "unidad": "m2",
+   "fuente": "Certificado de informaciones previas"
+  },
+  "p_terreno": {
+   "descripcion": "Perímetro terreno",
+   "valor": 124.0,
+   "unidad": "ml",
+   "fuente": "Plano topográfico"
+  },
+  "meses_obra": {
+   "descripcion": "Plazo de obra (meses)",
+   "valor": 9.0,
+   "unidad": "mes",
+   "fuente": "Carta Gantt"
+  },
+  "f_vanos": {
+   "descripcion": "Factor descuento vanos en muros",
+   "valor": 0.85,
+   "unidad": "-",
+   "fuente": "Supuesto de cubicación"
+  },
+  "f_vent": {
+   "descripcion": "Razón ventana / fachada",
+   "valor": 0.3,
+   "unidad": "-",
+   "fuente": "Supuesto de cubicación"
+  },
+  "uf": {
+   "descripcion": "Valor UF referencial",
+   "valor": 41000.0,
+   "unidad": "$",
+   "fuente": "UF aprox. dic-2026 (referencial, actualizar)"
+  },
+  "gg": {
+   "descripcion": "Gastos generales constructora",
+   "valor": 0.15,
+   "unidad": "%",
+   "fuente": "Supuesto según tamaño de obra"
+  },
+  "util": {
+   "descripcion": "Utilidades constructora",
+   "valor": 0.08,
+   "unidad": "%",
+   "fuente": "Supuesto"
+  },
+  "iva": {
+   "descripcion": "IVA",
+   "valor": 0.19,
+   "unidad": "%",
+   "fuente": "DL 825"
+  }
+ },
+ "partidas": [
+  {
+   "item": "1.1",
+   "capitulo": "1",
+   "capitulo_nombre": "OBRAS PROVISORIAS E INSTALACIÓN DE FAENAS",
+   "descripcion": "Instalación de faenas (oficinas, bodegas, comedores, SSHH, vestidores)",
+   "unidad": "gl",
+   "criterio": "1",
+   "cantidad": 1.0,
+   "pu_uf": 650.0,
+   "total_uf": 650.0,
+   "nota": null
+  },
+  {
+   "item": "1.2",
+   "capitulo": "1",
+   "capitulo_nombre": "OBRAS PROVISORIAS E INSTALACIÓN DE FAENAS",
+   "descripcion": "Cierro provisorio de placa OSB h=2,4 m pintado",
+   "unidad": "ml",
+   "criterio": "p_terreno",
+   "cantidad": 124.0,
+   "pu_uf": 1.6,
+   "total_uf": 198.4,
+   "nota": null
+  },
+  {
+   "item": "1.3",
+   "capitulo": "1",
+   "capitulo_nombre": "OBRAS PROVISORIAS E INSTALACIÓN DE FAENAS",
+   "descripcion": "Empalmes provisorios agua, alcantarillado y electricidad",
+   "unidad": "gl",
+   "criterio": "1",
+   "cantidad": 1.0,
+   "pu_uf": 130.0,
+   "total_uf": 130.0,
+   "nota": null
+  },
+  {
+   "item": "1.4",
+   "capitulo": "1",
+   "capitulo_nombre": "OBRAS PROVISORIAS E INSTALACIÓN DE FAENAS",
+   "descripcion": "Camión pluma y montacargas (arriendo por eventos)",
+   "unidad": "mes",
+   "criterio": "meses_obra-2",
+   "cantidad": 7.0,
+   "pu_uf": 55.0,
+   "total_uf": 385.0,
+   "nota": null
+  },
+  {
+   "item": "1.5",
+   "capitulo": "1",
+   "capitulo_nombre": "OBRAS PROVISORIAS E INSTALACIÓN DE FAENAS",
+   "descripcion": "Aseo permanente y retiro de escombros",
+   "unidad": "mes",
+   "criterio": "meses_obra",
+   "cantidad": 9.0,
+   "pu_uf": 22.0,
+   "total_uf": 198.0,
+   "nota": null
+  },
+  {
+   "item": "1.6",
+   "capitulo": "1",
+   "capitulo_nombre": "OBRAS PROVISORIAS E INSTALACIÓN DE FAENAS",
+   "descripcion": "Elementos de seguridad colectiva (barandas, mallas, señalética)",
+   "unidad": "gl",
+   "criterio": "1",
+   "cantidad": 1.0,
+   "pu_uf": 200.0,
+   "total_uf": 200.0,
+   "nota": null
+  },
+  {
+   "item": "2.1",
+   "capitulo": "2",
+   "capitulo_nombre": "MOVIMIENTO DE TIERRAS Y MEJORAMIENTO DE SUELO",
+   "descripcion": "Escarpe y despeje de terreno e=0,30 m",
+   "unidad": "m2",
+   "criterio": "a_terreno",
+   "cantidad": 936.0,
+   "pu_uf": 0.14,
+   "total_uf": 131.04,
+   "nota": null
+  },
+  {
+   "item": "2.2",
+   "capitulo": "2",
+   "capitulo_nombre": "MOVIMIENTO DE TIERRAS Y MEJORAMIENTO DE SUELO",
+   "descripcion": "Excavación de fundaciones y retiro",
+   "unidad": "m3",
+   "criterio": "(fach+m_int)*1.0*1.0",
+   "cantidad": 140.0,
+   "pu_uf": 0.5,
+   "total_uf": 70.0,
+   "nota": null
+  },
+  {
+   "item": "2.3",
+   "capitulo": "2",
+   "capitulo_nombre": "MOVIMIENTO DE TIERRAS Y MEJORAMIENTO DE SUELO",
+   "descripcion": "Mejoramiento de suelo con estabilizado compactado 95% PM",
+   "unidad": "m3",
+   "criterio": "a_planta*1.0*1.2",
+   "cantidad": 378.0,
+   "pu_uf": 1.15,
+   "total_uf": 434.7,
+   "nota": null
+  },
+  {
+   "item": "2.4",
+   "capitulo": "2",
+   "capitulo_nombre": "MOVIMIENTO DE TIERRAS Y MEJORAMIENTO DE SUELO",
+   "descripcion": "Relleno compactado bajo radier",
+   "unidad": "m3",
+   "criterio": "a_planta*0.2",
+   "cantidad": 63.0,
+   "pu_uf": 0.043059,
+   "total_uf": 2.712688,
+   "nota": "PU desde hoja APU (AC)"
+  },
+  {
+   "item": "3.1",
+   "capitulo": "3",
+   "capitulo_nombre": "OBRA GRUESA",
+   "descripcion": "Emplantillado hormigón H5 e=0,05 m",
+   "unidad": "m3",
+   "criterio": "(fach+m_int)*0.8*0.05",
+   "cantidad": 5.6,
+   "pu_uf": 3.1,
+   "total_uf": 17.36,
+   "nota": null
+  },
+  {
+   "item": "3.2",
+   "capitulo": "3",
+   "capitulo_nombre": "OBRA GRUESA",
+   "descripcion": "Hormigón H25 fundaciones corridas",
+   "unidad": "m3",
+   "criterio": "(fach+m_int)*0.8*0.5",
+   "cantidad": 56.0,
+   "pu_uf": 4.3,
+   "total_uf": 240.8,
+   "nota": null
+  },
+  {
+   "item": "3.6",
+   "capitulo": "3",
+   "capitulo_nombre": "OBRA GRUESA",
+   "descripcion": "Radier hormigón H25 e=0,10 m sobre polietileno y cama de ripio",
+   "unidad": "m2",
+   "criterio": "a_planta",
+   "cantidad": 315.0,
+   "pu_uf": 0.95,
+   "total_uf": 299.25,
+   "nota": null
+  },
+  {
+   "item": "3.7",
+   "capitulo": "3",
+   "capitulo_nombre": "OBRA GRUESA",
+   "descripcion": "Hormigón H30 muros perimetrales elevación",
+   "unidad": "m3",
+   "criterio": "fach*e_ext*h_piso*pisos*f_vanos",
+   "cantidad": 74.5875,
+   "pu_uf": 4.239024,
+   "total_uf": 316.178232,
+   "nota": "PU desde hoja APU (HA)"
+  },
+  {
+   "item": "3.8",
+   "capitulo": "3",
+   "capitulo_nombre": "OBRA GRUESA",
+   "descripcion": "Hormigón H30 muros interiores elevación",
+   "unidad": "m3",
+   "criterio": "m_int*e_int*h_piso*pisos*f_vanos",
+   "cantidad": 59.2875,
+   "pu_uf": 4.239024,
+   "total_uf": 251.321159,
+   "nota": "PU desde hoja APU (HA)"
+  },
+  {
+   "item": "3.9",
+   "capitulo": "3",
+   "capitulo_nombre": "OBRA GRUESA",
+   "descripcion": "Hormigón H30 losas elevación (incl. cubierta)",
+   "unidad": "m3",
+   "criterio": "a_planta*e_losa*pisos",
+   "cantidad": 132.3,
+   "pu_uf": 4.4,
+   "total_uf": 582.12,
+   "nota": null
+  },
+  {
+   "item": "3.10",
+   "capitulo": "3",
+   "capitulo_nombre": "OBRA GRUESA",
+   "descripcion": "Escaleras de hormigón armado",
+   "unidad": "m3",
+   "criterio": "(pisos+subt)*2.1",
+   "cantidad": 6.3,
+   "pu_uf": 4.9,
+   "total_uf": 30.87,
+   "nota": null
+  },
+  {
+   "item": "3.11",
+   "capitulo": "3",
+   "capitulo_nombre": "OBRA GRUESA",
+   "descripcion": "Acero A630S fundaciones (cuantía 55 kg/m3)",
+   "unidad": "kg",
+   "criterio": "(fach+m_int)*0.8*0.5*55",
+   "cantidad": 3080.0,
+   "pu_uf": 0.043059,
+   "total_uf": 132.620293,
+   "nota": "PU desde hoja APU (AC)"
+  },
+  {
+   "item": "3.12",
+   "capitulo": "3",
+   "capitulo_nombre": "OBRA GRUESA",
+   "descripcion": "Acero A630S muros (cuantía 85 kg/m3)",
+   "unidad": "kg",
+   "criterio": "(fach*e_ext+m_int*e_int)*h_piso*pisos*f_vanos*85",
+   "cantidad": 11379.375,
+   "pu_uf": 0.043059,
+   "total_uf": 489.979235,
+   "nota": "PU desde hoja APU (AC)"
+  },
+  {
+   "item": "3.13",
+   "capitulo": "3",
+   "capitulo_nombre": "OBRA GRUESA",
+   "descripcion": "Acero A630S losas y escaleras (cuantía 75 kg/m3)",
+   "unidad": "kg",
+   "criterio": "(a_planta*e_losa*pisos+(pisos+subt)*2.1)*75",
+   "cantidad": 10395.0,
+   "pu_uf": 0.043059,
+   "total_uf": 447.593488,
+   "nota": "PU desde hoja APU (AC)"
+  },
+  {
+   "item": "3.14",
+   "capitulo": "3",
+   "capitulo_nombre": "OBRA GRUESA",
+   "descripcion": "Moldaje muros (sistema industrializado, 2 caras)",
+   "unidad": "m2",
+   "criterio": "2*(fach+m_int)*h_piso*pisos*f_vanos",
+   "cantidad": 1785.0,
+   "pu_uf": 0.477073,
+   "total_uf": 851.57561,
+   "nota": "PU desde hoja APU (MO)"
+  },
+  {
+   "item": "3.15",
+   "capitulo": "3",
+   "capitulo_nombre": "OBRA GRUESA",
+   "descripcion": "Moldaje losas (alzaprimas + vigas + tablero)",
+   "unidad": "m2",
+   "criterio": "a_planta*pisos",
+   "cantidad": 945.0,
+   "pu_uf": 0.68,
+   "total_uf": 642.6,
+   "nota": null
+  },
+  {
+   "item": "4.1",
+   "capitulo": "4",
+   "capitulo_nombre": "TERMINACIONES",
+   "descripcion": "Tabiquería metalcon/volcometal con yeso-cartón (RH en zonas húmedas)",
+   "unidad": "m2",
+   "criterio": "tab*2.35*pis_eq",
+   "cantidad": 860.1,
+   "pu_uf": 0.697683,
+   "total_uf": 600.077085,
+   "nota": "PU desde hoja APU (TB)"
+  },
+  {
+   "item": "4.2",
+   "capitulo": "4",
+   "capitulo_nombre": "TERMINACIONES",
+   "descripcion": "Enlucido de losas y pintura látex cielos",
+   "unidad": "m2",
+   "criterio": "(a_seca+a_pasillo)*pis_eq",
+   "cantidad": 630.12,
+   "pu_uf": 0.374,
+   "total_uf": 235.66488,
+   "nota": null
+  },
+  {
+   "item": "4.3",
+   "capitulo": "4",
+   "capitulo_nombre": "TERMINACIONES",
+   "descripcion": "Cielo falso yeso-cartón RH en baños y cocinas",
+   "unidad": "m2",
+   "criterio": "a_hum*pis_eq",
+   "cantidad": 206.88,
+   "pu_uf": 0.897,
+   "total_uf": 185.57136,
+   "nota": null
+  },
+  {
+   "item": "4.4",
+   "capitulo": "4",
+   "capitulo_nombre": "TERMINACIONES",
+   "descripcion": "Porcelanato 60x60 en zonas húmedas",
+   "unidad": "m2",
+   "criterio": "a_hum*pis_eq",
+   "cantidad": 206.88,
+   "pu_uf": 1.365,
+   "total_uf": 282.3912,
+   "nota": null
+  },
+  {
+   "item": "4.5",
+   "capitulo": "4",
+   "capitulo_nombre": "TERMINACIONES",
+   "descripcion": "Piso fotolaminado sobre manto acústico en recintos secos",
+   "unidad": "m2",
+   "criterio": "a_seca*pis_eq",
+   "cantidad": 495.12,
+   "pu_uf": 0.897,
+   "total_uf": 444.12264,
+   "nota": null
+  },
+  {
+   "item": "4.6",
+   "capitulo": "4",
+   "capitulo_nombre": "TERMINACIONES",
+   "descripcion": "Porcelanato en pasillos y hall de acceso",
+   "unidad": "m2",
+   "criterio": "a_pasillo*pisos",
+   "cantidad": 135.0,
+   "pu_uf": 1.365,
+   "total_uf": 184.275,
+   "nota": null
+  },
+  {
+   "item": "4.7",
+   "capitulo": "4",
+   "capitulo_nombre": "TERMINACIONES",
+   "descripcion": "Revestimiento cerámico muros de baños h=2,0 m",
+   "unidad": "m2",
+   "criterio": "per_bano*2.0*pis_eq",
+   "cantidad": 446.28,
+   "pu_uf": 1.131,
+   "total_uf": 504.74268,
+   "nota": null
+  },
+  {
+   "item": "4.8",
+   "capitulo": "4",
+   "capitulo_nombre": "TERMINACIONES",
+   "descripcion": "Pintura interior muros (esmalte al agua)",
+   "unidad": "m2",
+   "criterio": "(2*tab+m_int+fach)*2.35*pis_eq",
+   "cantidad": 2707.2,
+   "pu_uf": 0.211,
+   "total_uf": 571.2192,
+   "nota": null
+  },
+  {
+   "item": "4.9",
+   "capitulo": "4",
+   "capitulo_nombre": "TERMINACIONES",
+   "descripcion": "Fachada: pasta, imprimante y pintura elastomérica",
+   "unidad": "m2",
+   "criterio": "fach*h_piso*pisos*(1-f_vent)",
+   "cantidad": 409.5,
+   "pu_uf": 0.741,
+   "total_uf": 303.4395,
+   "nota": null
+  },
+  {
+   "item": "4.10",
+   "capitulo": "4",
+   "capitulo_nombre": "TERMINACIONES",
+   "descripcion": "Ventanas PVC termopanel con quincallería",
+   "unidad": "m2",
+   "criterio": "fach*h_piso*pisos*f_vent*0.75",
+   "cantidad": 131.625,
+   "pu_uf": 5.304,
+   "total_uf": 698.139,
+   "nota": null
+  },
+  {
+   "item": "4.11",
+   "capitulo": "4",
+   "capitulo_nombre": "TERMINACIONES",
+   "descripcion": "Puerta de acceso departamento (madera sólida, cerradura de seguridad)",
+   "unidad": "un",
+   "criterio": "n_deptos",
+   "cantidad": 12.0,
+   "pu_uf": 8.19,
+   "total_uf": 98.28,
+   "nota": null
+  },
+  {
+   "item": "4.12",
+   "capitulo": "4",
+   "capitulo_nombre": "TERMINACIONES",
+   "descripcion": "Puertas interiores (MDF, marco y quincallería)",
+   "unidad": "un",
+   "criterio": "(dorm_piso+banos_piso)*pis_eq",
+   "cantidad": 54.0,
+   "pu_uf": 3.744,
+   "total_uf": 202.176,
+   "nota": null
+  },
+  {
+   "item": "4.13",
+   "capitulo": "4",
+   "capitulo_nombre": "TERMINACIONES",
+   "descripcion": "Muebles de cocina (base + mural, cubierta cuarzo)",
+   "unidad": "ml",
+   "criterio": "n_deptos*3.0",
+   "cantidad": 36.0,
+   "pu_uf": 7.8,
+   "total_uf": 280.8,
+   "nota": null
+  },
+  {
+   "item": "4.14",
+   "capitulo": "4",
+   "capitulo_nombre": "TERMINACIONES",
+   "descripcion": "Closets en dormitorios",
+   "unidad": "un",
+   "criterio": "dorm_piso*pis_eq",
+   "cantidad": 30.0,
+   "pu_uf": 10.92,
+   "total_uf": 327.6,
+   "nota": null
+  },
+  {
+   "item": "4.15",
+   "capitulo": "4",
+   "capitulo_nombre": "TERMINACIONES",
+   "descripcion": "Artefactos sanitarios y grifería (set por baño)",
+   "unidad": "un",
+   "criterio": "banos_piso*pis_eq",
+   "cantidad": 24.0,
+   "pu_uf": 11.7,
+   "total_uf": 280.8,
+   "nota": null
+  },
+  {
+   "item": "4.16",
+   "capitulo": "4",
+   "capitulo_nombre": "TERMINACIONES",
+   "descripcion": "Impermeabilización de cubierta y terrazas (membrana asfáltica)",
+   "unidad": "m2",
+   "criterio": "a_planta*1.15",
+   "cantidad": 362.25,
+   "pu_uf": 1.053,
+   "total_uf": 381.44925,
+   "nota": null
+  },
+  {
+   "item": "4.17",
+   "capitulo": "4",
+   "capitulo_nombre": "TERMINACIONES",
+   "descripcion": "Barandas metálicas de escaleras y terrazas",
+   "unidad": "ml",
+   "criterio": "(pisos+subt)*12+fach*0.3*pisos",
+   "cantidad": 106.2,
+   "pu_uf": 2.028,
+   "total_uf": 215.3736,
+   "nota": null
+  },
+  {
+   "item": "4.20",
+   "capitulo": "4",
+   "capitulo_nombre": "TERMINACIONES",
+   "descripcion": "Aislación térmica interior muros perimetrales (EPS 40 mm + yeso-cartón)",
+   "unidad": "m2",
+   "criterio": "fach*h_piso*pisos*(1-f_vent)",
+   "cantidad": 409.5,
+   "pu_uf": 1.05,
+   "total_uf": 429.975,
+   "nota": "Reglamentación térmica OGUC art. 4.1.10"
+  },
+  {
+   "item": "4.21",
+   "capitulo": "4",
+   "capitulo_nombre": "TERMINACIONES",
+   "descripcion": "Terrazas: losa en voladizo, impermeabilización y cerámica antideslizante",
+   "unidad": "m2",
+   "criterio": "u_piso*6*pis_eq",
+   "cantidad": 72.0,
+   "pu_uf": 5.2,
+   "total_uf": 374.4,
+   "nota": "Terraza tipo 6 m2 por depto"
+  },
+  {
+   "item": "5.1",
+   "capitulo": "5",
+   "capitulo_nombre": "INSTALACIONES SANITARIAS Y GAS",
+   "descripcion": "Agua potable fría y caliente (PPR) por departamento",
+   "unidad": "un",
+   "criterio": "n_deptos",
+   "cantidad": 12.0,
+   "pu_uf": 55.8,
+   "total_uf": 669.6,
+   "nota": null
+  },
+  {
+   "item": "5.2",
+   "capitulo": "5",
+   "capitulo_nombre": "INSTALACIONES SANITARIAS Y GAS",
+   "descripcion": "Alcantarillado y ventilaciones (PVC sanitario) por departamento",
+   "unidad": "un",
+   "criterio": "n_deptos",
+   "cantidad": 12.0,
+   "pu_uf": 34.2,
+   "total_uf": 410.4,
+   "nota": null
+  },
+  {
+   "item": "5.3",
+   "capitulo": "5",
+   "capitulo_nombre": "INSTALACIONES SANITARIAS Y GAS",
+   "descripcion": "Aguas lluvias (bajadas, canaletas, drenes)",
+   "unidad": "gl",
+   "criterio": "1",
+   "cantidad": 1.0,
+   "pu_uf": 153.0,
+   "total_uf": 153.0,
+   "nota": null
+  },
+  {
+   "item": "5.4",
+   "capitulo": "5",
+   "capitulo_nombre": "INSTALACIONES SANITARIAS Y GAS",
+   "descripcion": "Red de gas natural interior y medidores",
+   "unidad": "un",
+   "criterio": "n_deptos",
+   "cantidad": 12.0,
+   "pu_uf": 21.6,
+   "total_uf": 259.2,
+   "nota": null
+  },
+  {
+   "item": "5.5",
+   "capitulo": "5",
+   "capitulo_nombre": "INSTALACIONES SANITARIAS Y GAS",
+   "descripcion": "Calefont ionizado 11 L tiro forzado",
+   "unidad": "un",
+   "criterio": "n_deptos",
+   "cantidad": 12.0,
+   "pu_uf": 8.55,
+   "total_uf": 102.6,
+   "nota": null
+  },
+  {
+   "item": "6.1",
+   "capitulo": "6",
+   "capitulo_nombre": "INSTALACIONES ELÉCTRICAS Y CORRIENTES DÉBILES",
+   "descripcion": "Instalación eléctrica interior por departamento (tablero, circuitos, artefactos)",
+   "unidad": "un",
+   "criterio": "n_deptos",
+   "cantidad": 12.0,
+   "pu_uf": 52.2,
+   "total_uf": 626.4,
+   "nota": null
+  },
+  {
+   "item": "6.2",
+   "capitulo": "6",
+   "capitulo_nombre": "INSTALACIONES ELÉCTRICAS Y CORRIENTES DÉBILES",
+   "descripcion": "Servicios comunes: alumbrado, TDA, tablero general y fuerza",
+   "unidad": "gl",
+   "criterio": "1",
+   "cantidad": 1.0,
+   "pu_uf": 432.0,
+   "total_uf": 432.0,
+   "nota": null
+  },
+  {
+   "item": "6.3",
+   "capitulo": "6",
+   "capitulo_nombre": "INSTALACIONES ELÉCTRICAS Y CORRIENTES DÉBILES",
+   "descripcion": "Corrientes débiles: citofonía IP, CCTV, datos y TV",
+   "unidad": "un",
+   "criterio": "n_deptos",
+   "cantidad": 12.0,
+   "pu_uf": 13.5,
+   "total_uf": 162.0,
+   "nota": null
+  },
+  {
+   "item": "6.4",
+   "capitulo": "6",
+   "capitulo_nombre": "INSTALACIONES ELÉCTRICAS Y CORRIENTES DÉBILES",
+   "descripcion": "Empalme definitivo y medidores (incluye aporte a distribuidora)",
+   "unidad": "gl",
+   "criterio": "1",
+   "cantidad": 1.0,
+   "pu_uf": 342.0,
+   "total_uf": 342.0,
+   "nota": null
+  },
+  {
+   "item": "8.1",
+   "capitulo": "8",
+   "capitulo_nombre": "OBRAS EXTERIORES",
+   "descripcion": "Pavimentos exteriores (accesos peatonales y vehiculares)",
+   "unidad": "m2",
+   "criterio": "(a_terreno-a_planta)*0.5",
+   "cantidad": 310.5,
+   "pu_uf": 1.4,
+   "total_uf": 434.7,
+   "nota": null
+  },
+  {
+   "item": "8.2",
+   "capitulo": "8",
+   "capitulo_nombre": "OBRAS EXTERIORES",
+   "descripcion": "Paisajismo y riego automático",
+   "unidad": "m2",
+   "criterio": "(a_terreno-a_planta)*0.5",
+   "cantidad": 310.5,
+   "pu_uf": 0.85,
+   "total_uf": 263.925,
+   "nota": null
+  },
+  {
+   "item": "8.3",
+   "capitulo": "8",
+   "capitulo_nombre": "OBRAS EXTERIORES",
+   "descripcion": "Cierros definitivos y portón vehicular automático",
+   "unidad": "ml",
+   "criterio": "p_terreno",
+   "cantidad": 124.0,
+   "pu_uf": 3.3,
+   "total_uf": 409.2,
+   "nota": null
+  },
+  {
+   "item": "8.4",
+   "capitulo": "8",
+   "capitulo_nombre": "OBRAS EXTERIORES",
+   "descripcion": "Estacionamientos en superficie (base + carpeta asfáltica + demarcación)",
+   "unidad": "un",
+   "criterio": "estac",
+   "cantidad": 14.0,
+   "pu_uf": 14.0,
+   "total_uf": 196.0,
+   "nota": null
+  }
+ ],
+ "apu": [
+  {
+   "codigo": "HA",
+   "nombre": "Hormigón H30 en muros, colocado y vibrado",
+   "unidad": "m3",
+   "recursos": [
+    {
+     "recurso": "Hormigón premezclado H30 (90) cono 10 cm",
+     "unidad": "m3",
+     "cantidad": 1.05,
+     "precio_clp": 118000.0,
+     "subtotal_clp": 123900.0
+    },
+    {
+     "recurso": "Bomba de hormigón (prorrata)",
+     "unidad": "m3",
+     "cantidad": 1.0,
+     "precio_clp": 14000.0,
+     "subtotal_clp": 14000.0
+    },
+    {
+     "recurso": "Vibradores y equipos menores",
+     "unidad": "m3",
+     "cantidad": 1.0,
+     "precio_clp": 3500.0,
+     "subtotal_clp": 3500.0
+    },
+    {
+     "recurso": "Mano de obra cuadrilla hormigonado",
+     "unidad": "HH",
+     "cantidad": 2.2,
+     "precio_clp": 9500.0,
+     "subtotal_clp": 20900.0
+    },
+    {
+     "recurso": "Curado (membrana)",
+     "unidad": "m3",
+     "cantidad": 1.0,
+     "precio_clp": 2500.0,
+     "subtotal_clp": 2500.0
+    },
+    {
+     "recurso": "GG y utilidad subcontrato hormigonado",
+     "unidad": "gl",
+     "cantidad": 1.0,
+     "precio_clp": 9000.0,
+     "subtotal_clp": 9000.0
+    }
+   ],
+   "total_clp": 173800.0,
+   "total_uf": 4.239024
+  },
+  {
+   "codigo": "AC",
+   "nombre": "Acero A630S, cortado, doblado y colocado",
+   "unidad": "kg",
+   "recursos": [
+    {
+     "recurso": "Barra A630S (incl. 3% pérdidas)",
+     "unidad": "kg",
+     "cantidad": 1.03,
+     "precio_clp": 980.0,
+     "subtotal_clp": 1009.4
+    },
+    {
+     "recurso": "Alambre negro N°18",
+     "unidad": "kg",
+     "cantidad": 0.015,
+     "precio_clp": 1900.0,
+     "subtotal_clp": 28.5
+    },
+    {
+     "recurso": "Corte y doblado en planta",
+     "unidad": "kg",
+     "cantidad": 1.0,
+     "precio_clp": 95.0,
+     "subtotal_clp": 95.0
+    },
+    {
+     "recurso": "Mano de obra enfierradura",
+     "unidad": "HH",
+     "cantidad": 0.045,
+     "precio_clp": 10500.0,
+     "subtotal_clp": 472.5
+    },
+    {
+     "recurso": "GG y utilidad subcontrato enfierradura",
+     "unidad": "gl",
+     "cantidad": 1.0,
+     "precio_clp": 160.0,
+     "subtotal_clp": 160.0
+    }
+   ],
+   "total_clp": 1765.4,
+   "total_uf": 0.043059
+  },
+  {
+   "codigo": "MO",
+   "nombre": "Moldaje industrializado de muros (2 caras)",
+   "unidad": "m2",
+   "recursos": [
+    {
+     "recurso": "Arriendo moldaje metálico (por uso)",
+     "unidad": "m2",
+     "cantidad": 1.0,
+     "precio_clp": 7800.0,
+     "subtotal_clp": 7800.0
+    },
+    {
+     "recurso": "Desmoldante",
+     "unidad": "lt",
+     "cantidad": 0.05,
+     "precio_clp": 3200.0,
+     "subtotal_clp": 160.0
+    },
+    {
+     "recurso": "Mano de obra carpintería de moldaje",
+     "unidad": "HH",
+     "cantidad": 0.75,
+     "precio_clp": 10000.0,
+     "subtotal_clp": 7500.0
+    },
+    {
+     "recurso": "Grúa torre (prorrata horaria)",
+     "unidad": "m2",
+     "cantidad": 1.0,
+     "precio_clp": 1500.0,
+     "subtotal_clp": 1500.0
+    },
+    {
+     "recurso": "GG y utilidad subcontrato moldaje",
+     "unidad": "gl",
+     "cantidad": 1.0,
+     "precio_clp": 2600.0,
+     "subtotal_clp": 2600.0
+    }
+   ],
+   "total_clp": 19560.0,
+   "total_uf": 0.477073
+  },
+  {
+   "codigo": "TB",
+   "nombre": "Tabique volcometal 60 mm, yeso-cartón 15 mm ambas caras, lana mineral",
+   "unidad": "m2",
+   "recursos": [
+    {
+     "recurso": "Montantes y canales galvanizados 60 mm",
+     "unidad": "m2",
+     "cantidad": 1.0,
+     "precio_clp": 4200.0,
+     "subtotal_clp": 4200.0
+    },
+    {
+     "recurso": "Placa yeso-cartón 15 mm (ST/RH)",
+     "unidad": "m2",
+     "cantidad": 2.1,
+     "precio_clp": 3600.0,
+     "subtotal_clp": 7560.0
+    },
+    {
+     "recurso": "Lana mineral 50 mm",
+     "unidad": "m2",
+     "cantidad": 1.05,
+     "precio_clp": 2300.0,
+     "subtotal_clp": 2415.0
+    },
+    {
+     "recurso": "Tornillería, cinta y pasta",
+     "unidad": "m2",
+     "cantidad": 1.0,
+     "precio_clp": 1600.0,
+     "subtotal_clp": 1600.0
+    },
+    {
+     "recurso": "Mano de obra tabiquero",
+     "unidad": "HH",
+     "cantidad": 0.85,
+     "precio_clp": 9800.0,
+     "subtotal_clp": 8330.0
+    },
+    {
+     "recurso": "GG y utilidad subcontrato tabiques",
+     "unidad": "gl",
+     "cantidad": 1.0,
+     "precio_clp": 4500.0,
+     "subtotal_clp": 4500.0
+    }
+   ],
+   "total_clp": 28605.0,
+   "total_uf": 0.697683
+  }
+ ],
+ "totales": {
+  "COSTO DIRECTO": 17763.642098,
+  "Gastos generales": 2664.546315,
+  "Utilidades": 1421.091368,
+  "TOTAL NETO": 21849.279781,
+  "IVA": 4151.363158,
+  "TOTAL PRESUPUESTO (IVA incluido)": 26000.642939,
+  "Superficie construida total (m2)": 945.0,
+  "Costo directo por m2 (UF/m2)": 18.797505,
+  "Total con IVA por m2 (UF/m2)": 27.513908
+ }
+}
