@@ -174,3 +174,18 @@ def borrar_licitacion(servicio: Servicio, licitacion_id: str, autor: str) -> Jso
                      "n_cotizaciones": previa.get("n_cotizaciones") if previa else None},
               despues=None, autor=autor)
     return respuesta
+
+
+def cargar_presupuesto(servicio: Servicio, licitacion_id: str, pus: Mapping[str, float],
+                       archivo: str | None, autor: str) -> Json:
+    """Carga (o reemplaza) el presupuesto del estudio y deja el evento `cargar_presupuesto`."""
+    antes = servicio.presupuesto(licitacion_id)
+    servicio.guardar_presupuesto(licitacion_id, pus, archivo, autor)
+    despues = servicio.presupuesto(licitacion_id)
+    registrar(servicio.repo, licitacion_id=licitacion_id, accion="cargar_presupuesto",
+              objetivo=licitacion_id,
+              antes={"total": antes["total"], "origen": antes["origen"]},
+              despues={"total": despues["total"], "origen": despues["origen"],
+                       "partidas_cargadas": len(pus), "archivo": archivo},
+              autor=autor)
+    return despues

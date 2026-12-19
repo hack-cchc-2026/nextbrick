@@ -15,6 +15,8 @@ from pathlib import Path
 from typing import Literal
 
 from nextbrick_estudio import consultas, precios_publicos, respuesta_oferente, respuestas
+from nextbrick_estudio import presupuesto as presupuestos
+from nextbrick_estudio import presupuesto_carga
 from nextbrick_estudio import licitaciones_creadas as creadas
 from nextbrick_estudio.ajuste import ajustados
 from nextbrick_estudio.correccion_oferente import con_correcciones
@@ -200,6 +202,8 @@ class Servicio:
         datos = creadas.datos_licitacion(id_, campos["nombre"], campos["obra"], campos["region"],
                                          campos["especialidad"], campos["criterio"], lineas,
                                          archivo, uf)
+        factor = presupuesto_carga.factor_itemizado(archivo, contenido, uf.valor_clp)
+        datos = {**datos, "presupuesto_estimado": presupuestos.pus_de_itemizado(lineas, factor)}
         self._repo.guardar_licitacion_creada(id_, datos)
         return creadas.detalle(datos, self._recursos)
 
@@ -256,7 +260,8 @@ class Servicio:
 
     def licitacion(self, licitacion_id: str) -> respuestas.Json:
         r = self._resultado(licitacion_id)
-        return respuestas.licitacion(r, self._repo.adjudicacion(licitacion_id))
+        return {**respuestas.licitacion(r, self._repo.adjudicacion(licitacion_id)),
+                "presupuesto": presupuestos.resumen(r, self.presupuesto_partidas(licitacion_id))}
 
     def hallazgos(self, licitacion_id: str) -> list[respuestas.Json]:
         r = self._resultado(licitacion_id)
@@ -338,7 +343,55 @@ class Servicio:
         cfg = self._recursos.config
         rk = ranking(r.cotizaciones, ajustados(r.cotizaciones, r.alertas, descartadas),
                      r.fichas, preset, cfg)
-        return respuestas.ranking(rk, cfg.nota_pilares)
+        respuesta = respuestas.ranking(rk, cfg.nota_pilares)
+        total = presupuestos.total(r, self.presupuesto_partidas(licitacion_id))
+        return {**respuesta, "oferentes": [
+            {**o, "vs_presupuesto": presupuestos.vs_ranking(o["ofertado"], o["ajustado"], total)}
+            for o in respuesta["oferentes"]]}
+
+    # --- presupuesto del estudio (`presupuesto`) ---------------------------------------
+
+    def _presupuesto_cargado(self, licitacion_id: str) -> Mapping | None:
+        try:
+            return self._repo.presupuesto_cargado(licitacion_id)
+        except Exception:
+            logger.warning("No se pudo leer el presupuesto cargado", exc_info=True)
+            return None
+
+    def presupuesto_partidas(self, licitacion_id: str) -> dict[str, presupuestos.PartidaPresupuesto]:
+        """P.U. estimado por código: lo cargado manda sobre la base (ficticio en la demo,
+        la columna del itemizado en las creadas)."""
+        if licitacion_id in self._resultados:
+            base = presupuestos.ficticio_demo(self._resultados[licitacion_id],
+                                              self._recursos.historicos)
+        else:
+            datos = self._datos_creada(licitacion_id) or {}
+            base = presupuestos.de_mapa(datos.get("presupuesto_estimado") or {},
+                                        presupuestos.ORIGEN_ITEMIZADO)
+        cargado = self._presupuesto_cargado(licitacion_id) or {}
+        return presupuestos.combinar(base, presupuestos.de_mapa(
+            cargado.get("partidas") or {}, presupuestos.ORIGEN_CARGADO))
+
+    def presupuesto(self, licitacion_id: str) -> respuestas.Json:
+        r = self._resultado(licitacion_id)
+        descartadas = {i for i, e in self._repo.decisiones(licitacion_id).items()
+                       if e == "descartada"}
+        cargado = self._presupuesto_cargado(licitacion_id)
+        meta = {k: v for k, v in (cargado or {}).items() if k != "partidas"} or None
+        return presupuestos.detalle(
+            r, self.presupuesto_partidas(licitacion_id),
+            ajustados(r.cotizaciones, r.alertas, descartadas),
+            self._recursos.config.umbral_presupuesto_pct, meta)
+
+    def codigos_itemizado(self, licitacion_id: str) -> set[str]:
+        return {l.codigo for l in self._resultado(licitacion_id).itemizado if l.codigo}
+
+    def guardar_presupuesto(self, licitacion_id: str, pus: Mapping[str, float],
+                            archivo: str | None, autor: str) -> None:
+        """Reemplaza lo cargado (una lista vacía lo borra: vuelve a la base)."""
+        self._repo.guardar_presupuesto_cargado(licitacion_id, {
+            "partidas": dict(pus), "archivo": archivo, "autor": autor,
+            "cargado_en": datetime.now(timezone.utc).isoformat(timespec="seconds")})
 
     def adjudicar(self, licitacion_id: str, oferente: str) -> respuestas.Json:
         r = self._resultado(licitacion_id)
