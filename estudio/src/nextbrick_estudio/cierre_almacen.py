@@ -24,6 +24,7 @@ from typing import Any, Protocol
 from nextbrick_estudio.historico_almacen import PrecioCargado, ProveedorCargado
 from nextbrick_estudio.historico_vigente import fusionar_proveedor
 from nextbrick_estudio.modelos import Contrato, Inmutable
+from nextbrick_estudio.proveedores import clave_proveedor
 
 log = logging.getLogger(__name__)
 
@@ -79,7 +80,8 @@ class Cierre(Inmutable):
 
     def proveedor(self) -> ProveedorCargado:
         """El aporte a la ficha: un contrato cerrado (y el PPC de la obra, si vino)."""
-        return ProveedorCargado(rut=self.rut, nombre=self.oferente, ppc=self.ppc,
+        return ProveedorCargado(rut=clave_proveedor(self.rut, self.oferente),
+                                nombre=self.oferente, ppc=self.ppc,
                                 contratos=(self.contrato,), archivo=self.origen)
 
 
@@ -108,7 +110,8 @@ def aportes(cierres: Sequence[Cierre], manuales: Sequence[ProveedorCargado]
     precios = tuple(p for c in cierres for p in c.precios)
     fichas = {p.rut: p for p in manuales}
     for c in sorted(cierres, key=lambda c: c.registrado_en):
-        fichas = {**fichas, c.rut: fusionar_proveedor(fichas.get(c.rut), c.proveedor())}
+        clave = clave_proveedor(c.rut, c.oferente)
+        fichas = {**fichas, clave: fusionar_proveedor(fichas.get(clave), c.proveedor())}
     return precios, tuple(fichas.values())
 
 

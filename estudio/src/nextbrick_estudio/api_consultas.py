@@ -17,6 +17,7 @@ from typing import Any
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field, field_validator
 
+from nextbrick_estudio import auditoria
 from nextbrick_estudio import respuesta_oferente as ro
 from nextbrick_estudio.limite import LimitePorIP, ip_de
 from nextbrick_estudio.llm import ClienteLLM
@@ -35,6 +36,7 @@ def _limpio(valor: str | None) -> str | None:
 class CuerpoEnviada(BaseModel):
     asunto: str | None = Field(None, max_length=MAX_ASUNTO)
     cuerpo: str | None = Field(None, max_length=MAX_TEXTO)
+    autor: str | None = None
 
     _limpiar = field_validator("asunto", "cuerpo")(_limpio)
 
@@ -46,6 +48,7 @@ class CuerpoRespuesta(BaseModel):
     adjunta_partida: bool = False
     criterio: str | None = Field(None, max_length=MAX_CRITERIO)
     preset: str | None = Field(None, max_length=MAX_CRITERIO)
+    autor: str | None = None
 
     @field_validator("texto")
     @classmethod
@@ -81,8 +84,12 @@ def agregar_rutas(router: APIRouter, obtener: Callable[[], Servicio],
                      cuerpo: CuerpoEnviada | None = None) -> dict[str, Any]:
         _limitar(request)
         c = cuerpo or CuerpoEnviada()
-        return _correr(lambda: ro.marcar_enviada(obtener(), licitacion_id, hallazgo_id,
-                                                 c.asunto, c.cuerpo))
+        r = _correr(lambda: ro.marcar_enviada(obtener(), licitacion_id, hallazgo_id,
+                                              c.asunto, c.cuerpo))
+        auditoria.registrar(obtener().repo, licitacion_id=licitacion_id, accion="enviar_consulta",
+                            objetivo=hallazgo_id, antes=None, despues={"asunto": r.get("asunto")},
+                            autor=auditoria.autor_de(request, c.autor))
+        return r
 
     @router.post("/licitaciones/{licitacion_id}/hallazgos/{hallazgo_id}/consulta/respuesta")
     def post_respuesta(licitacion_id: str, hallazgo_id: str, request: Request,
@@ -91,9 +98,17 @@ def agregar_rutas(router: APIRouter, obtener: Callable[[], Servicio],
         _limitar(request)
         elegido = (cuerpo.criterio or cuerpo.preset or criterio or preset
                    or ro.PRESET_RANKING).strip()
-        return _correr(lambda: ro.registrar_respuesta(
+        r = _correr(lambda: ro.registrar_respuesta(
             obtener(), licitacion_id, hallazgo_id, cuerpo.texto, cuerpo.cantidad_corregida,
             cuerpo.precio_corregido, cuerpo.adjunta_partida, llm, elegido))
+        auditoria.registrar(  # la corrección cambia el ranking: queda quién la registró
+            obtener().repo, licitacion_id=licitacion_id, accion="registrar_respuesta",
+            objetivo=hallazgo_id, antes=None,
+            despues={"cantidad_corregida": cuerpo.cantidad_corregida,
+                     "precio_corregido": cuerpo.precio_corregido,
+                     "adjunta_partida": cuerpo.adjunta_partida},
+            autor=auditoria.autor_de(request, cuerpo.autor))
+        return r
 
     @router.get("/licitaciones/{licitacion_id}/consultas")
     def get_consultas(licitacion_id: str) -> list[dict[str, Any]]:

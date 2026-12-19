@@ -158,12 +158,13 @@ def correr_guion(caja: Herramientas, licitacion_id: str) -> Json:
     for of in (o for o in oferentes if o in con_ficha):
         usar("ficha_proveedor", f"El historial de {of} puede cambiar la lectura", **lic,
              oferente=of)
-    for d in dudosas:
+    for d in (d for d in dudosas if d.get("estado", "pendiente") == "pendiente"):
         usar("redactar_consulta", "La línea es dudosa: preparo la consulta al oferente", **lic,
              hallazgo_id=d["hallazgo_id"])
         usar("preguntar_a_la_persona", "No adivino el código: lo confirma la persona", **lic,
              hallazgo_id=d["hallazgo_id"],
              pregunta=f"¿«{d['texto_original']}» corresponde a {d['codigo_sugerido']}?")
+    usar("presupuesto", "Comparo las ofertas con el presupuesto del estudio", **lic)
     rk = usar("ranking", "Veo cómo queda el ranking con el preset equilibrado", **lic,
               preset="equilibrado")
     resumen, recomendacion = _cierre_guion(oferentes, alertas, dudosas, rk)
