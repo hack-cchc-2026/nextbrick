@@ -101,7 +101,7 @@ curl -s -X POST "$API/api/estudio/licitaciones" \
 {
   "archivo_itemizado": "itemizado-ejemplo.csv",
   "comuna": "",
-  "creada_en": "2026-12-19T10:53:47+00:00",
+  "creada_en": "2026-12-19T11:17:53+00:00",
   "criterio_mandante": "equilibrado",
   "demo": false,
   "dudosas": [
@@ -118,7 +118,7 @@ curl -s -X POST "$API/api/estudio/licitaciones" \
   ],
   "especialidad": "sanitarias",
   "ficticio": false,
-  "id": "edificio-de-prueba-f5dc26",
+  "id": "edificio-de-prueba-bc9fb5",
   "itemizado": [
     {
       "cantidad": 820.0,
@@ -181,7 +181,7 @@ curl -s -X DELETE "$API/api/estudio/licitaciones/<id_de_una_creada>"
 ```json
 {
   "borro_cierre": false,
-  "id": "edificio-de-prueba-f5dc26",
+  "id": "edificio-de-prueba-bc9fb5",
   "ok": true
 }
 ```
@@ -699,8 +699,8 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/cotizaciones" 
     "aviso": null,
     "aviso_modelo": null,
     "canal": "subida",
-    "corrida_id": "fc498af50281",
-    "creada_en": "2026-12-19T10:53:47+00:00",
+    "corrida_id": "50681c6b2c5e",
+    "creada_en": "2026-12-19T11:17:53+00:00",
     "desde_cache": false,
     "duracion_s": 0.0,
     "licitacion_id": "mirador-sanitarias",
@@ -779,13 +779,13 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/cotizaciones" 
           "n_alertas": 2,
           "oferente": "Montajes Quebrada Verde"
         },
-        "resultado_resumido": "Montajes Quebrada Verde: 2 alertas (cantidad_baja, precio_fuera_de_rango)"
+        "resultado_resumido": "Montajes Quebrada Verde: 2 alertas: cantidad baja, precio fuera de rango"
       }
     ],
     "preguntas": [],
     "proveedor": null,
     "recomendacion": "Revisa los hallazgos de esta cotización y el borrador de consulta antes de enviarlo. La adjudicación es tuya.",
-    "resumen": "Revisé la cotización nueva de Montajes Quebrada Verde: 16 líneas, 2 alertas contra los demás oferentes y 0 líneas dudosas pendientes. Todas las cifras salen de las herramientas.",
+    "resumen": "Revisé la cotización nueva de Montajes Quebrada Verde: 16 líneas, 2 alertas contra los demás oferentes y ninguna línea dudosa pendiente. Todas las cifras vienen de las cotizaciones y los datos cargado…",
     "terminado_por": "terminar"
   },
   "hallazgos_nuevos": [
@@ -998,13 +998,13 @@ curl -s -X POST "$API/api/estudio/ingesta/correo" \
   "corrida_agente_id": null,
   "estado": "sin_licitacion",
   "fecha": "",
-  "id": "3bff4b48ce944375",
+  "id": "f84c8b12652b4a18",
   "id_mensaje": null,
   "licitacion_id": null,
-  "motivo": "El correo no trae el código de la licitación ([NB:<id>] en el asunto o cotizaciones+<id>@ en la dirección).",
+  "motivo": "El correo no dice a qué licitación va: no trae el código de la licitación en el asunto ni en la dirección.",
   "oferente": null,
   "procesado_en": null,
-  "recibido_en": "2026-12-19T10:53:47+00:00",
+  "recibido_en": "2026-12-19T11:17:54+00:00",
   "remitente": "ventas@desconocido.cl"
 }
 ```
@@ -1040,13 +1040,13 @@ curl -s "$API/api/estudio/ingesta/bandeja"
     "corrida_agente_id": null,
     "estado": "sin_licitacion",
     "fecha": "",
-    "id": "3bff4b48ce944375",
+    "id": "f84c8b12652b4a18",
     "id_mensaje": null,
     "licitacion_id": null,
-    "motivo": "El correo no trae el código de la licitación ([NB:<id>] en el asunto o cotizaciones+<id>@ en la dirección).",
+    "motivo": "El correo no dice a qué licitación va: no trae el código de la licitación en el asunto ni en la dirección.",
     "oferente": null,
     "procesado_en": null,
-    "recibido_en": "2026-12-19T10:53:47+00:00",
+    "recibido_en": "2026-12-19T11:17:54+00:00",
     "remitente": "v***@desconocido.cl"
   }
 ]
@@ -1082,16 +1082,16 @@ curl -s -X POST "$API/api/estudio/ingesta/bandeja/<correo_id>/asignar" \
     }
   ],
   "asunto": "Cotización",
-  "corrida_agente_id": "c265af1a668a",
+  "corrida_agente_id": "dfda27bc2cee",
   "estado": "procesado",
   "fecha": "",
-  "id": "3bff4b48ce944375",
+  "id": "f84c8b12652b4a18",
   "id_mensaje": null,
-  "licitacion_id": "edificio-de-prueba-f5dc26",
+  "licitacion_id": "edificio-de-prueba-bc9fb5",
   "motivo": null,
   "oferente": "Montajes Quebrada Verde",
-  "procesado_en": "2026-12-19T10:53:47+00:00",
-  "recibido_en": "2026-12-19T10:53:47+00:00",
+  "procesado_en": "2026-12-19T11:17:54+00:00",
+  "recibido_en": "2026-12-19T11:17:54+00:00",
   "remitente": "v***@desconocido.cl"
 }
 ```
@@ -1390,8 +1390,8 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/agente"
   "aviso": null,
   "aviso_modelo": null,
   "canal": "subida",
-  "corrida_id": "fc498af50281",
-  "creada_en": "2026-12-19T10:53:47+00:00",
+  "corrida_id": "50681c6b2c5e",
+  "creada_en": "2026-12-19T11:17:53+00:00",
   "desde_cache": true,
   "duracion_s": 0.0,
   "licitacion_id": "mirador-sanitarias",
@@ -1470,13 +1470,13 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/agente"
         "n_alertas": 2,
         "oferente": "Montajes Quebrada Verde"
       },
-      "resultado_resumido": "Montajes Quebrada Verde: 2 alertas (cantidad_baja, precio_fuera_de_rango)"
+      "resultado_resumido": "Montajes Quebrada Verde: 2 alertas: cantidad baja, precio fuera de rango"
     }
   ],
   "preguntas": [],
   "proveedor": null,
   "recomendacion": "Revisa los hallazgos de esta cotización y el borrador de consulta antes de enviarlo. La adjudicación es tuya.",
-  "resumen": "Revisé la cotización nueva de Montajes Quebrada Verde: 16 líneas, 2 alertas contra los demás oferentes y 0 líneas dudosas pendientes. Todas las cifras salen de las herramientas.",
+  "resumen": "Revisé la cotización nueva de Montajes Quebrada Verde: 16 líneas, 2 alertas contra los demás oferentes y ninguna línea dudosa pendiente. Todas las cifras vienen de las cotizaciones y los datos cargado…",
   "terminado_por": "terminar"
 }
 ```
@@ -1505,8 +1505,8 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/agente"
   "aviso": null,
   "aviso_modelo": null,
   "canal": "subida",
-  "corrida_id": "fc498af50281",
-  "creada_en": "2026-12-19T10:53:47+00:00",
+  "corrida_id": "50681c6b2c5e",
+  "creada_en": "2026-12-19T11:17:53+00:00",
   "desde_cache": true,
   "duracion_s": 0.0,
   "licitacion_id": "mirador-sanitarias",
@@ -1585,13 +1585,13 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/agente"
         "n_alertas": 2,
         "oferente": "Montajes Quebrada Verde"
       },
-      "resultado_resumido": "Montajes Quebrada Verde: 2 alertas (cantidad_baja, precio_fuera_de_rango)"
+      "resultado_resumido": "Montajes Quebrada Verde: 2 alertas: cantidad baja, precio fuera de rango"
     }
   ],
   "preguntas": [],
   "proveedor": null,
   "recomendacion": "Revisa los hallazgos de esta cotización y el borrador de consulta antes de enviarlo. La adjudicación es tuya.",
-  "resumen": "Revisé la cotización nueva de Montajes Quebrada Verde: 16 líneas, 2 alertas contra los demás oferentes y 0 líneas dudosas pendientes. Todas las cifras salen de las herramientas.",
+  "resumen": "Revisé la cotización nueva de Montajes Quebrada Verde: 16 líneas, 2 alertas contra los demás oferentes y ninguna línea dudosa pendiente. Todas las cifras vienen de las cotizaciones y los datos cargado…",
   "terminado_por": "terminar"
 }
 ```
@@ -1683,24 +1683,24 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/hallazgos/<hal
 
 ```json
 {
-  "actualizado_en": "2026-12-19T10:53:47+00:00",
+  "actualizado_en": "2026-12-19T11:17:53+00:00",
   "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
   "borrador": {
     "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
-    "creado_en": "2026-12-19T10:53:47+00:00",
+    "creado_en": "2026-12-19T11:17:53+00:00",
     "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
     "generado_por": "plantilla"
   },
   "canal": "manual",
   "codigo": "NB-ALC-PVC-075",
-  "creado_en": "2026-12-19T10:53:47+00:00",
+  "creado_en": "2026-12-19T11:17:53+00:00",
   "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
-  "enviada_en": "2026-12-19T10:53:47+00:00",
+  "enviada_en": "2026-12-19T11:17:53+00:00",
   "envio": {
     "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
     "canal": "manual",
     "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
-    "enviada_en": "2026-12-19T10:53:47+00:00"
+    "enviada_en": "2026-12-19T11:17:53+00:00"
   },
   "estado": "enviada",
   "hallazgo_id": "mirador-sanitarias-codigo_dudoso-aqua-montaje-nb-alc-pvc-075-2523e96b",
@@ -1745,24 +1745,24 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/hallazgos/<hal
 {
   "cerrado": false,
   "consulta": {
-    "actualizado_en": "2026-12-19T10:53:47+00:00",
+    "actualizado_en": "2026-12-19T11:17:53+00:00",
     "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
     "borrador": {
       "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
-      "creado_en": "2026-12-19T10:53:47+00:00",
+      "creado_en": "2026-12-19T11:17:53+00:00",
       "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
       "generado_por": "plantilla"
     },
     "canal": "manual",
     "codigo": "NB-ALC-PVC-075",
-    "creado_en": "2026-12-19T10:53:47+00:00",
+    "creado_en": "2026-12-19T11:17:53+00:00",
     "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
-    "enviada_en": "2026-12-19T10:53:47+00:00",
+    "enviada_en": "2026-12-19T11:17:53+00:00",
     "envio": {
       "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
       "canal": "manual",
       "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
-      "enviada_en": "2026-12-19T10:53:47+00:00"
+      "enviada_en": "2026-12-19T11:17:53+00:00"
     },
     "estado": "respondida",
     "hallazgo_id": "mirador-sanitarias-codigo_dudoso-aqua-montaje-nb-alc-pvc-075-2523e96b",
@@ -1782,7 +1782,7 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/hallazgos/<hal
         "correccion": null,
         "motivo_propuesta": null,
         "propone_resuelto": null,
-        "recibida_en": "2026-12-19T10:53:47+00:00",
+        "recibida_en": "2026-12-19T11:17:53+00:00",
         "resumen": "Revisamos la cantidad: corresponde a lo del plano.",
         "resumen_por": "texto",
         "texto": "Revisamos la cantidad: corresponde a lo del plano."
@@ -1795,7 +1795,7 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/hallazgos/<hal
       "correccion": null,
       "motivo_propuesta": null,
       "propone_resuelto": null,
-      "recibida_en": "2026-12-19T10:53:47+00:00",
+      "recibida_en": "2026-12-19T11:17:53+00:00",
       "resumen": "Revisamos la cantidad: corresponde a lo del plano.",
       "resumen_por": "texto",
       "texto": "Revisamos la cantidad: corresponde a lo del plano."
@@ -1949,24 +1949,24 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/consultas"
 ```json
 [
   {
-    "actualizado_en": "2026-12-19T10:53:47+00:00",
+    "actualizado_en": "2026-12-19T11:17:53+00:00",
     "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
     "borrador": {
       "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
-      "creado_en": "2026-12-19T10:53:47+00:00",
+      "creado_en": "2026-12-19T11:17:53+00:00",
       "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
       "generado_por": "plantilla"
     },
     "canal": "manual",
     "codigo": "NB-ALC-PVC-075",
-    "creado_en": "2026-12-19T10:53:47+00:00",
+    "creado_en": "2026-12-19T11:17:53+00:00",
     "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
-    "enviada_en": "2026-12-19T10:53:47+00:00",
+    "enviada_en": "2026-12-19T11:17:53+00:00",
     "envio": {
       "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
       "canal": "manual",
       "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
-      "enviada_en": "2026-12-19T10:53:47+00:00"
+      "enviada_en": "2026-12-19T11:17:53+00:00"
     },
     "estado": "respondida",
     "hallazgo_id": "mirador-sanitarias-codigo_dudoso-aqua-montaje-nb-alc-pvc-075-2523e96b",
@@ -1987,7 +1987,7 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/consultas"
         "correccion": null,
         "motivo_propuesta": null,
         "propone_resuelto": null,
-        "recibida_en": "2026-12-19T10:53:47+00:00",
+        "recibida_en": "2026-12-19T11:17:53+00:00",
         "resumen": "Revisamos la cantidad: corresponde a lo del plano.",
         "resumen_por": "texto",
         "texto": "Revisamos la cantidad: corresponde a lo del plano."
@@ -2000,7 +2000,7 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/consultas"
       "correccion": null,
       "motivo_propuesta": null,
       "propone_resuelto": null,
-      "recibida_en": "2026-12-19T10:53:47+00:00",
+      "recibida_en": "2026-12-19T11:17:53+00:00",
       "resumen": "Revisamos la cantidad: corresponde a lo del plano.",
       "resumen_por": "texto",
       "texto": "Revisamos la cantidad: corresponde a lo del plano."
@@ -2073,7 +2073,7 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/ranking"
         {
           "impacto": "alto",
           "puntos": 20,
-          "texto": "Pide 30 % de anticipo (máximo 20 %)",
+          "texto": "Pide 30 % de anticipo, sobre el máximo de 20 %",
           "tipo": "anticipo_alto"
         }
       ],
@@ -2164,7 +2164,7 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/adjudicacion" 
   "borro_cierre": false,
   "licitacion": "mirador-sanitarias",
   "oferente": "Sanitaria Cordillera",
-  "registrada_en": "2026-12-19T10:53:47+00:00"
+  "registrada_en": "2026-12-19T11:17:54+00:00"
 }
 ```
 
@@ -2266,7 +2266,7 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/contexto-cad"
 {
   "adjudicacion": {
     "criterio": "equilibrado",
-    "fecha": "2026-12-19T10:53:47+00:00",
+    "fecha": "2026-12-19T11:17:54+00:00",
     "oferente": "Sanitaria Cordillera",
     "oferente_corto": "Cordillera",
     "preset": "equilibrado"
@@ -2395,7 +2395,7 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/cierre" \
     "ppc": null,
     "reemplaza_cierre_previo": false,
     "region": "05",
-    "registrado_en": "2026-12-19T10:53:47+00:00",
+    "registrado_en": "2026-12-19T11:17:54+00:00",
     "rut": "76.111.111-1",
     "uf": {
       "aproximada": true,
@@ -2548,7 +2548,7 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/cierre"
     "origen": "cierre:mirador-sanitarias",
     "ppc": null,
     "region": "05",
-    "registrado_en": "2026-12-19T10:53:47+00:00",
+    "registrado_en": "2026-12-19T11:17:54+00:00",
     "rut": "76.111.111-1",
     "uf": {
       "aproximada": true,
@@ -2920,7 +2920,7 @@ curl -s "$API/api/estudio/sinonimos"
     {
       "autor": "Ana",
       "codigo": "NB-ALC-PVC-075",
-      "creado_en": "2026-12-19T10:53:47+00:00",
+      "creado_en": "2026-12-19T11:17:53+00:00",
       "id": "356be1547ab9",
       "licitacion_origen": "mirador-sanitarias",
       "origen": "aprendido",
@@ -2973,7 +2973,7 @@ curl -s -X POST "$API/api/estudio/sinonimos" \
 {
   "autor": "sin nombre",
   "codigo": "NB-RSE-ACE-100",
-  "creado_en": "2026-12-19T10:53:47+00:00",
+  "creado_en": "2026-12-19T11:17:54+00:00",
   "id": "1ed316c6ef0e",
   "licitacion_origen": null,
   "origen": "aprendido",
@@ -3138,7 +3138,7 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/auditoria"
       "partidas_leidas": 15,
       "version": 1
     },
-    "fecha": "2026-12-19T10:53:47+00:00",
+    "fecha": "2026-12-19T11:17:53+00:00",
     "licitacion_id": "mirador-sanitarias",
     "objetivo": "Montajes Quebrada Verde"
   },
@@ -3148,12 +3148,12 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/auditoria"
     "autor": "sin nombre",
     "despues": {
       "alcance": "cotizacion:Montajes Quebrada Verde",
-      "corrida_id": "fc498af50281",
+      "corrida_id": "50681c6b2c5e",
       "modo": "guion"
     },
-    "fecha": "2026-12-19T10:53:47+00:00",
+    "fecha": "2026-12-19T11:17:53+00:00",
     "licitacion_id": "mirador-sanitarias",
-    "objetivo": "fc498af50281"
+    "objetivo": "50681c6b2c5e"
   }
 ]
 ```
@@ -3187,9 +3187,9 @@ curl -s "$API/api/estudio/auditoria"
       "partidas": 13,
       "region": "07"
     },
-    "fecha": "2026-12-19T10:53:47+00:00",
-    "licitacion_id": "edificio-de-prueba-f5dc26",
-    "objetivo": "edificio-de-prueba-f5dc26"
+    "fecha": "2026-12-19T11:17:53+00:00",
+    "licitacion_id": "edificio-de-prueba-bc9fb5",
+    "objetivo": "edificio-de-prueba-bc9fb5"
   },
   {
     "accion": "subir_cotizacion",
@@ -3204,7 +3204,7 @@ curl -s "$API/api/estudio/auditoria"
       "partidas_leidas": 15,
       "version": 1
     },
-    "fecha": "2026-12-19T10:53:47+00:00",
+    "fecha": "2026-12-19T11:17:53+00:00",
     "licitacion_id": "mirador-sanitarias",
     "objetivo": "Montajes Quebrada Verde"
   }
