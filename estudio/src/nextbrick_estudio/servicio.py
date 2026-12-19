@@ -14,7 +14,7 @@ from typing import Literal
 from nextbrick_estudio import respuestas
 from nextbrick_estudio.ajuste import ajustados
 from nextbrick_estudio.modelos import Resultado, TipoAlerta
-from nextbrick_estudio.pipeline import Recursos
+from nextbrick_estudio.pipeline import Recursos, id_ficha
 from nextbrick_estudio.ponderar import pesos_indicadores, pesos_pilares, ranking
 from nextbrick_estudio.repositorio import Adjudicacion, EstadoHallazgo, Repositorio
 
@@ -52,8 +52,7 @@ class Servicio:
         fichas = [f for f in r.fichas if respuestas.ficha_destaca(f, cfg.ppc_referencia)]
         de_fichas = [
             respuestas.hallazgo_ficha(f, id_, decisiones.get(id_, "pendiente"))
-            for n, f in enumerate(fichas, start=len(r.alertas) + 1)
-            for id_ in (f"{licitacion_id}-h{n}",)
+            for f in fichas for id_ in (id_ficha(licitacion_id, f.oferente),)
         ]
         return de_alertas + de_fichas
 

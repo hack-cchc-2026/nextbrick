@@ -8,6 +8,7 @@ el itemizado del estudio y la carpeta `cotizaciones/`. El paso 06 se calcula a p
 from __future__ import annotations
 
 import hashlib
+import re
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
@@ -25,7 +26,7 @@ from nextbrick_estudio.modelos import (
 from nextbrick_estudio.normaliza import (
     Catalogo, PartidaCatalogo, cargar_catalogo, cargar_diccionario, normalizar,
 )
-from nextbrick_estudio.numeros import delta_pct
+from nextbrick_estudio.numeros import delta_pct, sin_tildes
 from nextbrick_estudio.proveedores import cargar_proveedores, ficha
 
 ORDEN_TIPOS = (TipoAlerta.CODIGO_DUDOSO, TipoAlerta.CANTIDAD_BAJA, TipoAlerta.CANTIDAD_ALTA,
@@ -94,12 +95,42 @@ def alertas_dudosas(cotizaciones: Sequence[Cotizacion]) -> tuple[Alerta, ...]:
     return tuple(alertas)
 
 
+def slug(texto: str) -> str:
+    """Texto a minúsculas ASCII con guiones: seguro para URL."""
+    return re.sub(r"[^a-z0-9]+", "-", sin_tildes(str(texto)).lower()).strip("-") or "x"
+
+
+def _huella(a: Alerta) -> str:
+    o = a.origen
+    return hashlib.sha256(f"{o.archivo}|{o.hoja}|{o.fila}".encode()).hexdigest()[:8]
+
+
+def id_alerta(a: Alerta, licitacion_id: str) -> str:
+    """Id por contenido (no por posición): sobrevive a cambios de datos, sinónimos o umbrales.
+    Las líneas dudosas pueden repetir oferente y código, así que llevan la huella de su fila."""
+    base = "-".join((slug(licitacion_id), a.tipo.value, slug(a.oferente),
+                     slug(a.codigo) if a.codigo else "sin-codigo"))
+    return f"{base}-{_huella(a)}" if a.tipo == TipoAlerta.CODIGO_DUDOSO else base
+
+
+def id_ficha(licitacion_id: str, oferente: str) -> str:
+    return f"{slug(licitacion_id)}-ficha_proveedor-{slug(oferente)}"
+
+
 def ordenar_y_numerar(alertas: Sequence[Alerta], oferentes: Sequence[str],
                       licitacion_id: str) -> tuple[Alerta, ...]:
+    """Orden de presentación estable (paso, tipo, oferente, código) e id por contenido."""
     orden = sorted(alertas, key=lambda a: (a.paso, ORDEN_TIPOS.index(a.tipo),
-                                           oferentes.index(a.oferente), a.codigo or ""))
-    return tuple(a.model_copy(update={"id": f"{licitacion_id}-h{i}"})
-                 for i, a in enumerate(orden, start=1))
+                                           oferentes.index(a.oferente), a.codigo or "",
+                                           a.origen.fila or 0))
+    vistos: dict[str, int] = {}
+    resultado: list[Alerta] = []
+    for a in orden:
+        base = id_alerta(a, licitacion_id)
+        n = vistos.get(base, 0) + 1
+        vistos = {**vistos, base: n}
+        resultado.append(a.model_copy(update={"id": base if n == 1 else f"{base}-{n}"}))
+    return tuple(resultado)
 
 
 def _pilares(catalogo: Catalogo) -> dict[str, str | None]:

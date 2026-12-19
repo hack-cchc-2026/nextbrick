@@ -8,6 +8,7 @@ alerta pueda citarlo.
 from __future__ import annotations
 
 import csv
+import logging
 import re
 from collections.abc import Callable, Sequence
 from pathlib import Path
@@ -21,6 +22,8 @@ Grilla = tuple[tuple[object, ...], ...]
 Mapeo = dict[str, int]
 Encabezado = tuple[int, Mapeo]
 MapeadorEncabezado = Callable[[Grilla], Encabezado | None]
+
+logger = logging.getLogger("nextbrick.estudio.lectura")
 
 MAX_FILAS_ENCABEZADO = 30
 _CLAVES_UNIDAD = {"u", "un", "ud", "und", "unid", "unidad", "unidades", "uni"}
@@ -81,14 +84,19 @@ def mapear_por_heuristica(grilla: Grilla, exige_precio: bool = True) -> Encabeza
 
 
 def clasificar(descripcion: str, unidad: str | None, cantidad: float | None,
-               pu: float | None) -> TipoLinea:
+               pu: float | None, total: float | None = None) -> TipoLinea:
+    """Un global que trae solo el total sigue siendo global (cuenta en el neto); subtotal es
+    la fila que se llama así, o la que trae solo un total sin marca de global."""
     d = normalizar_texto(descripcion)
     if _RECARGO.search(d):
         return TipoLinea.RECARGO
-    if _SUBTOTAL.match(d) or (cantidad is None and pu is None):
+    if _SUBTOTAL.match(d):
         return TipoLinea.SUBTOTAL
     if unidad == "gl" or d.startswith("global"):
         return TipoLinea.GLOBAL
+    if cantidad is None and pu is None:
+        con_marca = total is not None and "global" in d.split()
+        return TipoLinea.GLOBAL if con_marca else TipoLinea.SUBTOTAL
     return TipoLinea.PARTIDA
 
 
@@ -109,7 +117,7 @@ def _linea(fila: Sequence[object], mapeo: Mapeo, origen: Origen) -> LineaCruda |
     codigo = _celda(fila, mapeo.get("codigo"))
     return LineaCruda(
         descripcion=descripcion, unidad=unidad, cantidad=cantidad, pu=pu, total=total,
-        tipo=clasificar(descripcion, unidad, cantidad, pu), origen=origen,
+        tipo=clasificar(descripcion, unidad, cantidad, pu, total), origen=origen,
         codigo_declarado=str(codigo).strip() if codigo else None,
     )
 
@@ -158,6 +166,18 @@ def validar(lineas: Sequence[LineaCruda], declarado: float | None,
     return tuple(avisos)
 
 
+def _mapear_seguro(mapeador: MapeadorEncabezado, grilla: Grilla) -> Encabezado | None:
+    """El modelo es opcional: si falla o devuelve algo inválido, la hoja queda sin mapeo."""
+    try:
+        encabezado = mapeador(grilla[:MAX_FILAS_ENCABEZADO])
+    except Exception:  # noqa: BLE001 - cualquier falla del modelo deja el archivo como aviso
+        logger.warning("El mapeador de encabezado falló; la hoja queda sin mapeo", exc_info=True)
+        return None
+    if encabezado is None or "descripcion" not in encabezado[1]:
+        return None
+    return encabezado
+
+
 def leer_cotizacion(
     archivo: Path, tolerancia_pct: float = 1.0, mapeador: MapeadorEncabezado | None = None
 ) -> tuple[tuple[LineaCruda, ...], float | None, tuple[str, ...]]:
@@ -166,7 +186,7 @@ def leer_cotizacion(
     for hoja, grilla in leer_grillas(archivo):
         encabezado = mapear_por_heuristica(grilla)
         if encabezado is None and mapeador is not None:
-            encabezado = mapeador(grilla[:MAX_FILAS_ENCABEZADO])
+            encabezado = _mapear_seguro(mapeador, grilla)
         if encabezado is not None:
             lineas = lineas + extraer_lineas(archivo, hoja, grilla, encabezado)
     if not lineas:
