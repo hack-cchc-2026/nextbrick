@@ -20,13 +20,13 @@ Rutas (contrato en `web/js/api.js`):
                                                se guarda; máx. 10 por minuto por IP -> 429)
   POST /licitaciones/{id}/hallazgos/{hid}/consulta/enviada|respuesta  ciclo de la consulta
   GET  /licitaciones/{id}/consultas            (ver `api_consultas`)
-  POST /hallazgos/{id}/decision                {decision: confirmar|descartar}
+  POST /hallazgos/{id}/decision                {decision: confirmar|descartar, codigo?}
   GET  /licitaciones/{id}/ranking?preset=      ranking del paso 06
   POST /licitaciones/{id}/adjudicacion         {oferente, criterio?}: registra la decisión de la persona
   POST /licitaciones/{id}/reiniciar           borra decisiones, adjudicación, sinónimos aprendidos
                                                y cotizaciones subidas (demo)
-  POST /licitaciones/{id}/cotizaciones         multipart `archivo` (xlsx/csv/pdf, máx. 5 MB) y
-                                               `oferente`: la lee, la suma (o reemplaza la del
+  POST /licitaciones/{id}/cotizaciones         multipart `archivo` (xlsx/csv/pdf, máx. 5 MB),
+                                               `oferente` y `rut?`: la lee, la suma (o reemplaza la del
                                                mismo oferente) y corre el agente enfocado en esa
                                                cotización (máx. 3/min/IP).
                                                Cada subida es una versión nueva (`version`,
@@ -104,7 +104,7 @@ from nextbrick_estudio.pipeline import cargar_recursos, procesar
 from nextbrick_estudio.ponderar import PresetDesconocido
 from nextbrick_estudio.repositorio import Repositorio, RepositorioMemoria
 from nextbrick_estudio.repositorio_factory import crear_repositorio
-from nextbrick_estudio.servicio import Decision, NoEncontrado, Servicio
+from nextbrick_estudio.servicio import CodigoInvalido, Decision, NoEncontrado, Servicio
 from nextbrick_estudio.subida import ArchivoIlegible, ArchivoMuyGrande, SubidaInvalida
 from nextbrick_estudio.uf import obtener_uf
 from nextbrick_estudio.uf_api import crear_router_uf
@@ -123,6 +123,7 @@ MAX_LARGO_CAMPO = 2000  # barrera contra cuerpos enormes; el autor se recorta en
 class CuerpoDecision(BaseModel):
     decision: Decision
     autor: str | None = Field(None, max_length=MAX_LARGO_CAMPO)
+    codigo: str | None = Field(None, max_length=60)  # código elegido para una línea dudosa
 
 
 class CuerpoAdjudicacion(BaseModel):
@@ -368,9 +369,11 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
                       request: Request) -> dict[str, Any]:
         try:
             return auditoria.decidir(obtener(), hallazgo_id, cuerpo.decision,
-                                     auditoria.autor_de(request, cuerpo.autor))
+                                     auditoria.autor_de(request, cuerpo.autor), cuerpo.codigo)
         except NoEncontrado as e:
             raise _no_encontrado(e) from e
+        except CodigoInvalido as e:
+            raise HTTPException(status_code=422, detail=str(e)) from e
 
     @router.get("/licitaciones/{licitacion_id}/ranking")
     def get_ranking(licitacion_id: str, preset: str = "equilibrado") -> dict[str, Any]:
@@ -412,7 +415,8 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
     def post_cotizacion(licitacion_id: str, request: Request,
                         archivo: UploadFile | None = File(None),
                         oferente: str | None = Form(None),
-                        autor: str | None = Form(None)) -> dict[str, Any]:
+                        autor: str | None = Form(None),
+                        rut: str | None = Form(None)) -> dict[str, Any]:
         servicio = obtener()
         try:
             servicio.resultado(licitacion_id)  # 404 antes de leer el archivo
@@ -423,6 +427,7 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
             raise HTTPException(status_code=409, detail=str(e)) from e
         try:
             nombre_oferente = subida.validar_oferente(oferente)
+            rut_oferente = invitados.validar_rut(rut)
             if archivo is None:
                 raise SubidaInvalida("Falta el archivo de la cotización (campo «archivo»).")
             nombre = subida.nombre_seguro(archivo.filename)
@@ -430,7 +435,7 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
                 nombre, subida.validar_tamano(archivo.file.read(subida.MAX_BYTES + 1)))
         except ArchivoMuyGrande as e:
             raise HTTPException(status_code=413, detail=str(e)) from e
-        except SubidaInvalida as e:
+        except (SubidaInvalida, invitados.DatoInvalido) as e:
             raise HTTPException(status_code=400, detail=str(e)) from e
         if not limite_cotizaciones.permitir(ip_de(request)):
             raise HTTPException(status_code=429, headers={"Retry-After": "60"}, detail=(
@@ -439,7 +444,9 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
         try:
             respuesta = carga_cotizacion.cargar(servicio, licitacion_id, nombre_oferente, nombre,
                                                 contenido, interprete(), redactor,
-                                                fabrica_motor)
+                                                fabrica_motor, rut=rut_oferente)
+        except invitados.LicitacionCerrada as e:
+            raise HTTPException(status_code=409, detail=str(e)) from e
         except ArchivoIlegible as e:
             raise HTTPException(status_code=422, detail=str(e)) from e
         except carga_cotizacion.ErrorGuardado as e:
