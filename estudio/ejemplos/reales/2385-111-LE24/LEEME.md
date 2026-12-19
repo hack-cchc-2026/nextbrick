@@ -19,8 +19,12 @@ Materiales de construcción para la Dirección de Medio Ambiente, Aseo y Ornato 
 
 | Archivo | Oferente | Líneas | Total ofertado (neto declarado) | Adjudicado | Qué tiene | Qué pasó al subirla |
 |---|---|---|---|---|---|---|
-| `cot-1-abastecedora-debernardi-spa.xlsx` | ABASTECEDORA DEBERNARDI SPA (77.222.225-4) | 45/45 | $9.168.783 | no | Completa, la segunda más barata. | no probada |
-| `cot-2-alto-loa-ferreteria-spa.csv` | ALTO LOA FERRETERIA SPA (77.817.386-7) | 45/45 | $8.732.057 | sí | Adjudicada en las 45 líneas (la más barata). Línea 26 a 3,2x la mediana. | no probada |
-| `cot-3-fast-efficiency-spa.xlsx` | FAST EFFICIENCY SPA (77.219.092-1) | 45/45 | $10.960.341 | no | La más cara; línea 24 a 2,9x. | no probada |
-| `cot-4-gatica-hermanos-spa.csv` | GATICA HERMANOS SPA (76.797.702-6) | 45/45 | $10.084.478 | no | Completa; línea 45 a 2,5x. | no probada |
-| `cot-5-sociedad-industrial-y-comerc.xlsx` | SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA (77.925.829-7) | 14/45 | $2.260.100 | no | Parcial: solo 14 de 45 líneas (omisiones). | no probada |
+| `cot-1-abastecedora-debernardi-spa.xlsx` | ABASTECEDORA DEBERNARDI SPA (77.222.225-4) | 45/45 | $9.168.783 | no | Completa, la segunda más barata. | leyó 45 de 45; hallazgos al subir: ninguno |
+| `cot-2-alto-loa-ferreteria-spa.csv` | ALTO LOA FERRETERIA SPA (77.817.386-7) | 45/45 | $8.732.057 | sí | Adjudicada en las 45 líneas (la más barata). Línea 26 a 3,2x la mediana. | leyó 45 de 45; hallazgos al subir: ninguno |
+| `cot-3-fast-efficiency-spa.xlsx` | FAST EFFICIENCY SPA (77.219.092-1) | 45/45 | $10.960.341 | no | La más cara; línea 24 a 2,9x. | leyó 45 de 45; hallazgos al subir: iva_o_moneda 1 |
+| `cot-4-gatica-hermanos-spa.csv` | GATICA HERMANOS SPA (76.797.702-6) | 45/45 | $10.084.478 | no | Completa; línea 45 a 2,5x. | leyó 45 de 45; hallazgos al subir: ninguno |
+| `cot-5-sociedad-industrial-y-comerc.xlsx` | SOCIEDAD INDUSTRIAL Y COMERCIAL UCAM SPA (77.925.829-7) | 14/45 | $2.260.100 | no | Parcial: solo 14 de 45 líneas (omisiones). | leyó 14 de 14; hallazgos al subir: omision 31 |
+
+## Prueba contra el backend local
+
+Backend en memoria, sin presupuesto ni histórico cargados, el 2026-12-19. Catálogo: 45 partidas agregadas. Itemizado: 45 partidas, 0 dudosas. Hallazgos vigentes al final: 31 (omision: 31). Detalle en `resultado.json`.

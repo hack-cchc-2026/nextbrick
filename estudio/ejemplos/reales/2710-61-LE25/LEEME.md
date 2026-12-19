@@ -19,6 +19,10 @@ Mantención de techumbres de centros APS de Ovalle: una línea por recinto. Tres
 
 | Archivo | Oferente | Líneas | Total ofertado (neto declarado) | Adjudicado | Qué tiene | Qué pasó al subirla |
 |---|---|---|---|---|---|---|
-| `cot-1-constructora-garcia-asociado.xlsx` | CONSTRUCTORA GARCÍA ASOCIADOS SPA (77.785.587-5) | 2/6 | $16.168.196 | sí | Solo 2 de 6 líneas, y le adjudicaron esas 2. | no probada |
-| `cot-2-constructora-guayacan-spa.csv` | CONSTRUCTORA GUAYACÁN SPA (76.552.684-1) | 6/6 | $28.997.301 | no | Completa, la más barata (0,86x). | no probada |
-| `cot-3-sociedad-comercial-e-ingenie.xlsx` | SOCIEDAD COMERCIAL E INGENIERÍA ENTRE CORDILLERA SPA (77.791.605-K) | 6/6 | $33.822.451 | no | Completa, la más cara. | no probada |
+| `cot-1-constructora-garcia-asociado.xlsx` | CONSTRUCTORA GARCÍA ASOCIADOS SPA (77.785.587-5) | 2/6 | $16.168.196 | sí | Solo 2 de 6 líneas, y le adjudicaron esas 2. | leyó 2 de 2; hallazgos al subir: omision 4 |
+| `cot-2-constructora-guayacan-spa.csv` | CONSTRUCTORA GUAYACÁN SPA (76.552.684-1) | 6/6 | $28.997.301 | no | Completa, la más barata (0,86x). | leyó 6 de 6; hallazgos al subir: ninguno |
+| `cot-3-sociedad-comercial-e-ingenie.xlsx` | SOCIEDAD COMERCIAL E INGENIERÍA ENTRE CORDILLERA SPA (77.791.605-K) | 6/6 | $33.822.451 | no | Completa, la más cara. | leyó 6 de 6; hallazgos al subir: iva_o_moneda 1 |
+
+## Prueba contra el backend local
+
+Backend en memoria, sin presupuesto ni histórico cargados, el 2026-12-19. Catálogo: 6 partidas agregadas. Itemizado: 6 partidas, 0 dudosas. Hallazgos vigentes al final: 5 (iva_o_moneda: 1, omision: 4). Detalle en `resultado.json`.

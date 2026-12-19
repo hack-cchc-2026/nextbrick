@@ -19,11 +19,15 @@ Materiales para mantención y reparación de Parral en 5 lotes (eléctricos, gas
 
 | Archivo | Oferente | Líneas | Total ofertado (neto declarado) | Adjudicado | Qué tiene | Qué pasó al subirla |
 |---|---|---|---|---|---|---|
-| `cot-1-comercial-castro-y-castro-li.xlsx` | COMERCIAL CASTRO Y CASTRO LIMITADA (78.456.070-8) | 5/5 | $9.422.817 | no | Completa. | no probada |
-| `cot-2-dimaco-constitucion-ltda.csv` | DIMACO CONSTITUCION LTDA (85.067.500-7) | 4/5 | $6.963.763 | sí | 4 de 5 lotes; adjudicada en los 4. | no probada |
-| `cot-3-em-co-spa.xlsx` | EM-CO SPA (76.579.017-4) | 5/5 | $7.365.035 | no | Lote 1 a $1 con el texto «se adjunta PDF»: el precio real está en un anexo que no es público. | no probada |
-| `cot-4-oferente-persona-natural-1.csv` | Oferente persona natural 1 (XX.XXX.XXX-X) | 5/5 | $11.739.450 | no | Persona natural (anonimizada). La más cara. | no probada |
-| `cot-5-oferente-persona-natural-2.xlsx` | Oferente persona natural 2 (XX.XXX.XXX-X) | 4/5 | $8.952.563 | no | Persona natural (anonimizada). 4 de 5 lotes. | no probada |
-| `cot-6-oferente-persona-natural-3.csv` | Oferente persona natural 3 (XX.XXX.XXX-X) | 1/5 | $1.355.963 | sí | Persona natural (anonimizada). 1 lote, adjudicada. | no probada |
-| `cot-7-oferente-persona-natural-4.xlsx` | Oferente persona natural 4 (XX.XXX.XXX-X) | 1/5 | $3.359.089 | no | Persona natural (anonimizada). 1 lote. | no probada |
-| `cot-8-siee-spa.csv` | SIEE SPA (77.059.383-2) | 1/5 | $2.243.500 | no | 1 lote. | no probada |
+| `cot-1-comercial-castro-y-castro-li.xlsx` | COMERCIAL CASTRO Y CASTRO LIMITADA (78.456.070-8) | 5/5 | $9.422.817 | no | Completa. | leyó 5 de 5; hallazgos al subir: ninguno |
+| `cot-2-dimaco-constitucion-ltda.csv` | DIMACO CONSTITUCION LTDA (85.067.500-7) | 4/5 | $6.963.763 | sí | 4 de 5 lotes; adjudicada en los 4. | leyó 4 de 4; hallazgos al subir: omision 1 |
+| `cot-3-em-co-spa.xlsx` | EM-CO SPA (76.579.017-4) | 5/5 | $7.365.035 | no | Lote 1 a $1 con el texto «se adjunta PDF»: el precio real está en un anexo que no es público. | leyó 5 de 5; hallazgos al subir: ninguno |
+| `cot-4-oferente-persona-natural-1.csv` | Oferente persona natural 1 (XX.XXX.XXX-X) | 5/5 | $11.739.450 | no | Persona natural (anonimizada). La más cara. | leyó 5 de 5; hallazgos al subir: ninguno |
+| `cot-5-oferente-persona-natural-2.xlsx` | Oferente persona natural 2 (XX.XXX.XXX-X) | 4/5 | $8.952.563 | no | Persona natural (anonimizada). 4 de 5 lotes. | leyó 4 de 4; hallazgos al subir: omision 1 |
+| `cot-6-oferente-persona-natural-3.csv` | Oferente persona natural 3 (XX.XXX.XXX-X) | 1/5 | $1.355.963 | sí | Persona natural (anonimizada). 1 lote, adjudicada. | leyó 1 de 1; hallazgos al subir: omision 4 |
+| `cot-7-oferente-persona-natural-4.xlsx` | Oferente persona natural 4 (XX.XXX.XXX-X) | 1/5 | $3.359.089 | no | Persona natural (anonimizada). 1 lote. | leyó 1 de 1; hallazgos al subir: omision 4 |
+| `cot-8-siee-spa.csv` | SIEE SPA (77.059.383-2) | 1/5 | $2.243.500 | no | 1 lote. | leyó 1 de 1; hallazgos al subir: omision 4 |
+
+## Prueba contra el backend local
+
+Backend en memoria, sin presupuesto ni histórico cargados, el 2026-12-19. Catálogo: 5 partidas agregadas. Itemizado: 5 partidas, 0 dudosas. Hallazgos vigentes al final: 14 (omision: 14). Detalle en `resultado.json`.

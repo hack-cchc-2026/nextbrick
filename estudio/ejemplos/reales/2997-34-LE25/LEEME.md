@@ -19,7 +19,11 @@ Materiales para mantención del alumbrado público de Monte Patria: conductores,
 
 | Archivo | Oferente | Líneas | Total ofertado (neto declarado) | Adjudicado | Qué tiene | Qué pasó al subirla |
 |---|---|---|---|---|---|---|
-| `cot-1-comercial-electrica-spa.xlsx` | COMERCIAL ELECTRICA SPA (77.039.868-1) | 6/6 | $9.459.100 | no | La más cara; línea 3 a 1,9x. | no probada |
-| `cot-2-comercializadora-de-producto.csv` | COMERCIALIZADORA DE PRODUCTOS DE ILUMINACION ILUMINA LIMITADA (77.883.900-8) | 6/6 | $7.296.480 | sí | Adjudicada en las 6 líneas. | no probada |
-| `cot-3-oferente-persona-natural-1.xlsx` | Oferente persona natural 1 (XX.XXX.XXX-X) | 6/6 | $6.277.180 | no | Persona natural (anonimizada). La más barata en todas las líneas, no adjudicada. | no probada |
-| `cot-4-sociedad-comercial-rielec-li.csv` | SOCIEDAD COMERCIAL RIELEC LIMITADA (76.490.529-6) | 6/6 | $7.531.820 | no | Completa, en la mediana. | no probada |
+| `cot-1-comercial-electrica-spa.xlsx` | COMERCIAL ELECTRICA SPA (77.039.868-1) | 6/6 | $9.459.100 | no | La más cara; línea 3 a 1,9x. | leyó 6 de 6; hallazgos al subir: ninguno |
+| `cot-2-comercializadora-de-producto.csv` | COMERCIALIZADORA DE PRODUCTOS DE ILUMINACION ILUMINA LIMITADA (77.883.900-8) | 6/6 | $7.296.480 | sí | Adjudicada en las 6 líneas. | leyó 6 de 6; hallazgos al subir: ninguno |
+| `cot-3-oferente-persona-natural-1.xlsx` | Oferente persona natural 1 (XX.XXX.XXX-X) | 6/6 | $6.277.180 | no | Persona natural (anonimizada). La más barata en todas las líneas, no adjudicada. | leyó 6 de 6; hallazgos al subir: ninguno |
+| `cot-4-sociedad-comercial-rielec-li.csv` | SOCIEDAD COMERCIAL RIELEC LIMITADA (76.490.529-6) | 6/6 | $7.531.820 | no | Completa, en la mediana. | leyó 6 de 6; hallazgos al subir: ninguno |
+
+## Prueba contra el backend local
+
+Backend en memoria, sin presupuesto ni histórico cargados, el 2026-12-19. Catálogo: 6 partidas agregadas. Itemizado: 6 partidas, 0 dudosas. Hallazgos vigentes al final: 0 (ninguno). Detalle en `resultado.json`.

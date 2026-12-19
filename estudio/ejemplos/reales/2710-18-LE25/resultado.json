@@ -1,0 +1,372 @@
+{
+  "id_licitacion": "2710-18-LE25",
+  "fecha_prueba": "2026-12-19T12:40:22",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.03,
+    "agregadas": 4,
+    "actualizadas": 0,
+    "dudosas": 0
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.01,
+    "id_local": "mejoramiento-de-cierre-perimetral-para-centros-a-75841f",
+    "partidas": 4,
+    "partidas_dudosas": 0,
+    "lineas_itemizado": 4
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-eleva-360-spa.xlsx",
+      "oferente": "ELEVA 360 SPA",
+      "http": 200,
+      "segundos": 0.05,
+      "lineas_en_archivo": 4,
+      "total_en_archivo": 45518780.0,
+      "partidas_leidas": 4,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-2-empresa-individual-1.csv",
+      "oferente": "Empresa individual 1",
+      "http": 200,
+      "segundos": 0.05,
+      "lineas_en_archivo": 4,
+      "total_en_archivo": 46821150.0,
+      "partidas_leidas": 4,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-3-ingenieria-en-gas-y-electric.xlsx",
+      "oferente": "INGENIERIA EN GAS Y ELECTRICIDAD LIMITADA",
+      "http": 200,
+      "segundos": 0.06,
+      "lineas_en_archivo": 4,
+      "total_en_archivo": 58000000.0,
+      "partidas_leidas": 4,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-4-oferente-persona-natural-1.csv",
+      "oferente": "Oferente persona natural 1",
+      "http": 200,
+      "segundos": 0.05,
+      "lineas_en_archivo": 2,
+      "total_en_archivo": 25286460.0,
+      "partidas_leidas": 2,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 2
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L57-003",
+          "oferente": "Oferente persona natural 1",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L57-004",
+          "oferente": "Oferente persona natural 1",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-5-oferente-persona-natural-2.xlsx",
+      "oferente": "Oferente persona natural 2",
+      "http": 200,
+      "segundos": 0.07,
+      "lineas_en_archivo": 2,
+      "total_en_archivo": 21915000.0,
+      "partidas_leidas": 2,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 2
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L57-001",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L57-002",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    }
+  ],
+  "hallazgos": {
+    "total": 4,
+    "por_tipo": {
+      "omision": 4
+    },
+    "por_oferente": {
+      "Oferente persona natural 1": {
+        "omision": 2
+      },
+      "Oferente persona natural 2": {
+        "omision": 2
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L57-003",
+        "oferente": "Oferente persona natural 1",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L57-004",
+        "oferente": "Oferente persona natural 1",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L57-001",
+        "oferente": "Oferente persona natural 2",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L57-002",
+        "oferente": "Oferente persona natural 2",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "ELEVA 360 SPA",
+        "oferente_corto": "ELEVA 360 SPA",
+        "ofertado": 45518780,
+        "ajustado": 45518780,
+        "puntaje": 100,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "ofertado": 46821150,
+        "ajustado": 46821150,
+        "puntaje": 91,
+        "posicion_por_precio": 4,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 91.4,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 91.4,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "Oferente persona natural 2",
+        "oferente_corto": "Oferente persona natural 2",
+        "ofertado": 21915000,
+        "ajustado": 46930305,
+        "puntaje": 91,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 90.7,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 90.7,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "Oferente persona natural 1",
+        "oferente_corto": "Oferente persona natural 1",
+        "ofertado": 25286460,
+        "ajustado": 47832460,
+        "puntaje": 85,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 4,
+        "posicion": 4,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 84.8,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 84.8,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "INGENIERIA EN GAS Y ELECTRICIDAD LIMITADA",
+        "oferente_corto": "INGENIERIA EN GAS Y ELECTRICIDAD LIMITADA",
+        "ofertado": 58000000,
+        "ajustado": 58000000,
+        "puntaje": 18,
+        "posicion_por_precio": 5,
+        "posicion_ajustado": 5,
+        "posicion": 5,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 17.7,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 17.7,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "ELEVA 360 SPA",
+        "oferente_corto": "ELEVA 360 SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "INGENIERIA EN GAS Y ELECTRICIDAD LIMITADA",
+        "oferente_corto": "INGENIERIA EN GAS Y ELECTRICIDAD LIMITADA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Oferente persona natural 1",
+        "oferente_corto": "Oferente persona natural 1",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Oferente persona natural 2",
+        "oferente_corto": "Oferente persona natural 2",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

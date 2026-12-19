@@ -19,7 +19,11 @@ Remodelación de baños y recintos en centros de salud de San Fernando (corporac
 
 | Archivo | Oferente | Líneas | Total ofertado (neto declarado) | Adjudicado | Qué tiene | Qué pasó al subirla |
 |---|---|---|---|---|---|---|
-| `cot-1-construcciones-magracata-spa.xlsx` | CONSTRUCCIONES MAGRACATA SPA (78.079.953-6) | 4/4 | $60.491.608 | sí | Adjudicada en las 4 líneas. | no probada |
-| `cot-2-gonzalez-y-h-construcciones-.csv` | GONZÁLEZ Y H. CONSTRUCCIONES SPA (77.937.536-6) | 4/4 | $66.008.348 | no | Completa, 9 % sobre la adjudicada. | no probada |
-| `cot-3-ingenieria-y-construccion-vi.xlsx` | INGENIERIA Y CONSTRUCCION VILLALEN LIMITADA (76.710.194-5) | 2/4 | $48.927.026 | no | Solo 2 de 4 líneas. | no probada |
-| `cot-4-tbr-construciones-spa.csv` | TBR CONSTRUCIONES SPA (78.040.474-4) | 4/4 | $79.813.396 | no | La más cara: 1,2x a 1,35x en todas las líneas. | no probada |
+| `cot-1-construcciones-magracata-spa.xlsx` | CONSTRUCCIONES MAGRACATA SPA (78.079.953-6) | 4/4 | $60.491.608 | sí | Adjudicada en las 4 líneas. | leyó 4 de 4; hallazgos al subir: ninguno |
+| `cot-2-gonzalez-y-h-construcciones-.csv` | GONZÁLEZ Y H. CONSTRUCCIONES SPA (77.937.536-6) | 4/4 | $66.008.348 | no | Completa, 9 % sobre la adjudicada. | leyó 4 de 4; hallazgos al subir: ninguno |
+| `cot-3-ingenieria-y-construccion-vi.xlsx` | INGENIERIA Y CONSTRUCCION VILLALEN LIMITADA (76.710.194-5) | 2/4 | $48.927.026 | no | Solo 2 de 4 líneas. | leyó 2 de 2; hallazgos al subir: omision 2 |
+| `cot-4-tbr-construciones-spa.csv` | TBR CONSTRUCIONES SPA (78.040.474-4) | 4/4 | $79.813.396 | no | La más cara: 1,2x a 1,35x en todas las líneas. | leyó 4 de 4; hallazgos al subir: ninguno |
+
+## Prueba contra el backend local
+
+Backend en memoria, sin presupuesto ni histórico cargados, el 2026-12-19. Catálogo: 4 partidas agregadas. Itemizado: 4 partidas, 0 dudosas. Hallazgos vigentes al final: 2 (omision: 2). Detalle en `resultado.json`.

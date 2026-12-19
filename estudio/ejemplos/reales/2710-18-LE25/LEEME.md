@@ -19,8 +19,12 @@ Construcción de cierres perimetrales en 4 centros APS de Ovalle (una línea por
 
 | Archivo | Oferente | Líneas | Total ofertado (neto declarado) | Adjudicado | Qué tiene | Qué pasó al subirla |
 |---|---|---|---|---|---|---|
-| `cot-1-eleva-360-spa.xlsx` | ELEVA 360 SPA (77.803.533-2) | 4/4 | $45.518.780 | no | Completa y la más barata en total, no adjudicada. | no probada |
-| `cot-2-empresa-individual-1.csv` | Empresa individual 1 (XX.XXX.XXX-X) | 4/4 | $46.821.150 | sí | Empresa individual (anonimizada). Adjudicada en las 4 líneas. | no probada |
-| `cot-3-ingenieria-en-gas-y-electric.xlsx` | INGENIERIA EN GAS Y ELECTRICIDAD LIMITADA (76.041.149-3) | 4/4 | $58.000.000 | no | La más cara: 1,2x a 1,3x. | no probada |
-| `cot-4-oferente-persona-natural-1.csv` | Oferente persona natural 1 (XX.XXX.XXX-X) | 2/4 | $25.286.460 | no | Persona natural (anonimizada). Solo 2 líneas. | no probada |
-| `cot-5-oferente-persona-natural-2.xlsx` | Oferente persona natural 2 (XX.XXX.XXX-X) | 2/4 | $21.915.000 | no | Persona natural (anonimizada). Solo 2 líneas. | no probada |
+| `cot-1-eleva-360-spa.xlsx` | ELEVA 360 SPA (77.803.533-2) | 4/4 | $45.518.780 | no | Completa y la más barata en total, no adjudicada. | leyó 4 de 4; hallazgos al subir: ninguno |
+| `cot-2-empresa-individual-1.csv` | Empresa individual 1 (XX.XXX.XXX-X) | 4/4 | $46.821.150 | sí | Empresa individual (anonimizada). Adjudicada en las 4 líneas. | leyó 4 de 4; hallazgos al subir: ninguno |
+| `cot-3-ingenieria-en-gas-y-electric.xlsx` | INGENIERIA EN GAS Y ELECTRICIDAD LIMITADA (76.041.149-3) | 4/4 | $58.000.000 | no | La más cara: 1,2x a 1,3x. | leyó 4 de 4; hallazgos al subir: ninguno |
+| `cot-4-oferente-persona-natural-1.csv` | Oferente persona natural 1 (XX.XXX.XXX-X) | 2/4 | $25.286.460 | no | Persona natural (anonimizada). Solo 2 líneas. | leyó 2 de 2; hallazgos al subir: omision 2 |
+| `cot-5-oferente-persona-natural-2.xlsx` | Oferente persona natural 2 (XX.XXX.XXX-X) | 2/4 | $21.915.000 | no | Persona natural (anonimizada). Solo 2 líneas. | leyó 2 de 2; hallazgos al subir: omision 2 |
+
+## Prueba contra el backend local
+
+Backend en memoria, sin presupuesto ni histórico cargados, el 2026-12-19. Catálogo: 4 partidas agregadas. Itemizado: 4 partidas, 0 dudosas. Hallazgos vigentes al final: 4 (omision: 4). Detalle en `resultado.json`.

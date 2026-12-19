@@ -19,7 +19,11 @@ Materiales de construcción para Tongoy (Municipalidad de Coquimbo), 37 líneas,
 
 | Archivo | Oferente | Líneas | Total ofertado (neto declarado) | Adjudicado | Qué tiene | Qué pasó al subirla |
 |---|---|---|---|---|---|---|
-| `cot-1-dipromerc-spa.xlsx` | DIPROMERC SPA (78.005.746-7) | 37/37 | $8.294.717 | sí | Adjudicada en las 37 líneas. | no probada |
-| `cot-2-empresa-individual-1.csv` | Empresa individual 1 (XX.XXX.XXX-X) | 37/37 | $11.331.839 | no | Empresa individual (anonimizada). Línea 23 a 6,9x la mediana. | no probada |
-| `cot-3-oferente-persona-natural-1.xlsx` | Oferente persona natural 1 (XX.XXX.XXX-X) | 37/37 | $8.337.914 | no | Persona natural (anonimizada). Línea 17 a 0,06x: probable error de digitación. | no probada |
-| `cot-4-sociedad-comercial-calu-spa.csv` | SOCIEDAD COMERCIAL CALU SPA (77.880.117-5) | 37/37 | $15.431.000 | no | La más cara ($15,4 millones): en la línea 12 cobra $300 por clavo (10.000 clavos = $3 millones) cuando los demás cobran $2 a $5. Caso claro de precio fuera de rango. | no probada |
+| `cot-1-dipromerc-spa.xlsx` | DIPROMERC SPA (78.005.746-7) | 37/37 | $8.294.717 | sí | Adjudicada en las 37 líneas. | leyó 37 de 37; hallazgos al subir: codigo_dudoso 2 |
+| `cot-2-empresa-individual-1.csv` | Empresa individual 1 (XX.XXX.XXX-X) | 37/37 | $11.331.839 | no | Empresa individual (anonimizada). Línea 23 a 6,9x la mediana. | leyó 37 de 37; hallazgos al subir: codigo_dudoso 2 |
+| `cot-3-oferente-persona-natural-1.xlsx` | Oferente persona natural 1 (XX.XXX.XXX-X) | 37/37 | $8.337.914 | no | Persona natural (anonimizada). Línea 17 a 0,06x: probable error de digitación. | leyó 37 de 37; hallazgos al subir: codigo_dudoso 2 |
+| `cot-4-sociedad-comercial-calu-spa.csv` | SOCIEDAD COMERCIAL CALU SPA (77.880.117-5) | 37/37 | $15.431.000 | no | La más cara ($15,4 millones): en la línea 12 cobra $300 por clavo (10.000 clavos = $3 millones) cuando los demás cobran $2 a $5. Caso claro de precio fuera de rango. | leyó 37 de 37; hallazgos al subir: codigo_dudoso 2 |
+
+## Prueba contra el backend local
+
+Backend en memoria, sin presupuesto ni histórico cargados, el 2026-12-19. Catálogo: 35 partidas agregadas. Itemizado: 35 partidas, 2 dudosas. Hallazgos vigentes al final: 10 (codigo_dudoso: 10). Detalle en `resultado.json`.

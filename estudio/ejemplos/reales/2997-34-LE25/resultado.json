@@ -1,0 +1,244 @@
+{
+  "id_licitacion": "2997-34-LE25",
+  "fecha_prueba": "2026-12-19T12:33:21",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.02,
+    "agregadas": 6,
+    "actualizadas": 0,
+    "dudosas": 0
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.01,
+    "id_local": "mantencion-alumbrado-publico-comuna-monte-patria-f5f88b",
+    "partidas": 6,
+    "partidas_dudosas": 0,
+    "lineas_itemizado": 6
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-comercial-electrica-spa.xlsx",
+      "oferente": "COMERCIAL ELECTRICA SPA",
+      "http": 200,
+      "segundos": 0.06,
+      "lineas_en_archivo": 6,
+      "total_en_archivo": 9459100.0,
+      "partidas_leidas": 6,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-2-comercializadora-de-producto.csv",
+      "oferente": "COMERCIALIZADORA DE PRODUCTOS DE ILUMINACION ILUMINA LIMITADA",
+      "http": 200,
+      "segundos": 0.05,
+      "lineas_en_archivo": 6,
+      "total_en_archivo": 7296480.0,
+      "partidas_leidas": 6,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-3-oferente-persona-natural-1.xlsx",
+      "oferente": "Oferente persona natural 1",
+      "http": 200,
+      "segundos": 0.06,
+      "lineas_en_archivo": 6,
+      "total_en_archivo": 6277180.0,
+      "partidas_leidas": 6,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-4-sociedad-comercial-rielec-li.csv",
+      "oferente": "SOCIEDAD COMERCIAL RIELEC LIMITADA",
+      "http": 200,
+      "segundos": 0.05,
+      "lineas_en_archivo": 6,
+      "total_en_archivo": 7531820.0,
+      "partidas_leidas": 6,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    }
+  ],
+  "hallazgos": {
+    "total": 0,
+    "por_tipo": {},
+    "por_oferente": {},
+    "detalle": []
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "Oferente persona natural 1",
+        "oferente_corto": "Oferente persona natural 1",
+        "ofertado": 6277180,
+        "ajustado": 6277180,
+        "puntaje": 100,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "COMERCIALIZADORA DE PRODUCTOS DE ILUMINACION ILUMINA LIMITADA",
+        "oferente_corto": "COMERCIALIZADORA DE PRODUCTOS DE ILUMINACION ILUMINA LIMITADA",
+        "ofertado": 7296480,
+        "ajustado": 7296480,
+        "puntaje": 51,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 51.3,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 51.3,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "SOCIEDAD COMERCIAL RIELEC LIMITADA",
+        "oferente_corto": "SOCIEDAD COMERCIAL RIELEC LIMITADA",
+        "ofertado": 7531820,
+        "ajustado": 7531820,
+        "puntaje": 40,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 40.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 40.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "COMERCIAL ELECTRICA SPA",
+        "oferente_corto": "COMERCIAL ELECTRICA SPA",
+        "ofertado": 9459100,
+        "ajustado": 9459100,
+        "puntaje": 0,
+        "posicion_por_precio": 4,
+        "posicion_ajustado": 4,
+        "posicion": 4,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "COMERCIAL ELECTRICA SPA",
+        "oferente_corto": "COMERCIAL ELECTRICA SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "COMERCIALIZADORA DE PRODUCTOS DE ILUMINACION ILUMINA LIMITADA",
+        "oferente_corto": "COMERCIALIZADORA DE PRODUCTOS DE ILUMINACION ILUMINA LIMITADA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Oferente persona natural 1",
+        "oferente_corto": "Oferente persona natural 1",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "SOCIEDAD COMERCIAL RIELEC LIMITADA",
+        "oferente_corto": "SOCIEDAD COMERCIAL RIELEC LIMITADA",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

@@ -19,7 +19,11 @@ Materiales para reparación de inmuebles municipales de Cauquenes: pisos, pintur
 
 | Archivo | Oferente | Líneas | Total ofertado (neto declarado) | Adjudicado | Qué tiene | Qué pasó al subirla |
 |---|---|---|---|---|---|---|
-| `cot-1-constructora-pilares-del-fut.xlsx` | CONSTRUCTORA PILARES DEL FUTURO SPA (78.174.969-9) | 106/106 | $5.846.534 | no | Completa. Línea 5 a 0,01x y línea 55 a 11x. | no probada |
-| `cot-2-ferreteria-san-fernando-spa.csv` | FERRETERÍA SAN FERNANDO SPA (77.519.429-4) | 106/106 | $5.582.596 | sí | Adjudicada en las 106 líneas. En la línea 90 (200 tarugos) cobra $2.941 por unidad contra $23-29 de los demás: su texto dice «caja de 100». Precio por caja contra cantidad en unidades. | no probada |
-| `cot-3-sociedad-comercial-m-t-spa.xlsx` | SOCIEDAD COMERCIAL M&T SPA (77.540.301-2) | 106/106 | $4.595.472 | no | La más barata en total. Línea 87 a 0,01x y 105 a 16x. | no probada |
-| `cot-4-sociedad-importadora-y-comer.csv` | SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA (77.986.908-3) | 1/106 | $682.220 | no | Oferta de una sola línea: 105 omisiones. | no probada |
+| `cot-1-constructora-pilares-del-fut.xlsx` | CONSTRUCTORA PILARES DEL FUTURO SPA (78.174.969-9) | 106/106 | $5.846.534 | no | Completa. Línea 5 a 0,01x y línea 55 a 11x. | leyó 106 de 106; hallazgos al subir: omision 2 |
+| `cot-2-ferreteria-san-fernando-spa.csv` | FERRETERÍA SAN FERNANDO SPA (77.519.429-4) | 106/106 | $5.582.596 | sí | Adjudicada en las 106 líneas. En la línea 90 (200 tarugos) cobra $2.941 por unidad contra $23-29 de los demás: su texto dice «caja de 100». Precio por caja contra cantidad en unidades. | leyó 106 de 106; hallazgos al subir: omision 2 |
+| `cot-3-sociedad-comercial-m-t-spa.xlsx` | SOCIEDAD COMERCIAL M&T SPA (77.540.301-2) | 106/106 | $4.595.472 | no | La más barata en total. Línea 87 a 0,01x y 105 a 16x. | leyó 106 de 106; hallazgos al subir: omision 2 |
+| `cot-4-sociedad-importadora-y-comer.csv` | SOCIEDAD IMPORTADORA Y COMERCIALIZADORA R&A SPA (77.986.908-3) | 1/106 | $682.220 | no | Oferta de una sola línea: 105 omisiones. | leyó 1 de 1; hallazgos al subir: omision 105 |
+
+## Prueba contra el backend local
+
+Backend en memoria, sin presupuesto ni histórico cargados, el 2026-12-19. Catálogo: 106 partidas agregadas. Itemizado: 106 partidas, 0 dudosas. Hallazgos vigentes al final: 111 (omision: 111). Detalle en `resultado.json`.

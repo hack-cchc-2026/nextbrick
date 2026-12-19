@@ -1,0 +1,419 @@
+{
+  "id_licitacion": "2446-835-LE24",
+  "fecha_prueba": "2026-12-19T12:29:04",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.02,
+    "agregadas": 35,
+    "actualizadas": 0,
+    "dudosas": 2
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.02,
+    "id_local": "adq-de-materiales-de-construccion-tongoy-real-24-e7e9ff",
+    "partidas": 35,
+    "partidas_dudosas": 2,
+    "lineas_itemizado": 37
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-dipromerc-spa.xlsx",
+      "oferente": "DIPROMERC SPA",
+      "http": 200,
+      "segundos": 0.09,
+      "lineas_en_archivo": 37,
+      "total_en_archivo": 8294717.0,
+      "partidas_leidas": 37,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 2
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "DIPROMERC SPA",
+          "valor": 2,
+          "unidad": "UN",
+          "texto_original": "Andamio galvanizado 1.70 metros, 095 ancho, 1.80 profundidad, peso máximo soporte 180 kilos, 2 crucetas 1 tablón galvanizado de 1,80 mts largo x 0.40 mts de ancho.",
+          "fila": 33
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "DIPROMERC SPA",
+          "valor": 2,
+          "unidad": "UN",
+          "texto_original": "Cordón eléctrico negro 3x2,5mm 100 mts conductor flexible formado por hebras de cobre blando, con aislación y cubierta de PVC.",
+          "fila": 34
+        }
+      ]
+    },
+    {
+      "archivo": "cot-2-empresa-individual-1.csv",
+      "oferente": "Empresa individual 1",
+      "http": 200,
+      "segundos": 0.11,
+      "lineas_en_archivo": 37,
+      "total_en_archivo": 11331839.0,
+      "partidas_leidas": 37,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 2
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 2,
+          "unidad": "UN",
+          "texto_original": "Andamio galvanizado 1.70 metros, 095 ancho, 1.80 profundidad, peso máximo soporte 180 kilos, 2 crucetas 1 tablón galvanizado de 1,80 mts largo x 0.40 mts de ancho.",
+          "fila": 28
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 2,
+          "unidad": "UN",
+          "texto_original": "Cordón eléctrico negro 3x2,5mm 100 mts conductor flexible formado por hebras de cobre blando, con aislación y cubierta de PVC.",
+          "fila": 29
+        }
+      ]
+    },
+    {
+      "archivo": "cot-3-oferente-persona-natural-1.xlsx",
+      "oferente": "Oferente persona natural 1",
+      "http": 200,
+      "segundos": 0.2,
+      "lineas_en_archivo": 37,
+      "total_en_archivo": 8337914.0,
+      "partidas_leidas": 37,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 2
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 1",
+          "valor": 2,
+          "unidad": "UN",
+          "texto_original": "Andamio galvanizado 1.70 metros, 095 ancho, 1.80 profundidad, peso máximo soporte 180 kilos, 2 crucetas 1 tablón galvanizado de 1,80 mts largo x 0.40 mts de ancho.",
+          "fila": 33
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 1",
+          "valor": 2,
+          "unidad": "UN",
+          "texto_original": "Cordón eléctrico negro 3x2,5mm 100 mts conductor flexible formado por hebras de cobre blando, con aislación y cubierta de PVC.",
+          "fila": 34
+        }
+      ]
+    },
+    {
+      "archivo": "cot-4-sociedad-comercial-calu-spa.csv",
+      "oferente": "SOCIEDAD COMERCIAL CALU SPA",
+      "http": 200,
+      "segundos": 0.21,
+      "lineas_en_archivo": 37,
+      "total_en_archivo": 15431000.0,
+      "partidas_leidas": 37,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 2
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SOCIEDAD COMERCIAL CALU SPA",
+          "valor": 2,
+          "unidad": "UN",
+          "texto_original": "Andamio galvanizado 1.70 metros, 095 ancho, 1.80 profundidad, peso máximo soporte 180 kilos, 2 crucetas 1 tablón galvanizado de 1,80 mts largo x 0.40 mts de ancho.",
+          "fila": 28
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SOCIEDAD COMERCIAL CALU SPA",
+          "valor": 2,
+          "unidad": "UN",
+          "texto_original": "Cordón eléctrico negro 3x2,5mm 100 mts conductor flexible formado por hebras de cobre blando, con aislación y cubierta de PVC.",
+          "fila": 29
+        }
+      ]
+    }
+  ],
+  "hallazgos": {
+    "total": 10,
+    "por_tipo": {
+      "codigo_dudoso": 10
+    },
+    "por_oferente": {
+      "DIPROMERC SPA": {
+        "codigo_dudoso": 2
+      },
+      "Empresa individual 1": {
+        "codigo_dudoso": 2
+      },
+      "Oferente persona natural 1": {
+        "codigo_dudoso": 2
+      },
+      "SOCIEDAD COMERCIAL CALU SPA": {
+        "codigo_dudoso": 2
+      },
+      "Itemizado del estudio": {
+        "codigo_dudoso": 2
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "DIPROMERC SPA",
+        "valor": 2,
+        "unidad": "UN",
+        "texto_original": "Andamio galvanizado 1.70 metros, 095 ancho, 1.80 profundidad, peso máximo soporte 180 kilos, 2 crucetas 1 tablón galvanizado de 1,80 mts largo x 0.40 mts de ancho.",
+        "fila": 33
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "DIPROMERC SPA",
+        "valor": 2,
+        "unidad": "UN",
+        "texto_original": "Cordón eléctrico negro 3x2,5mm 100 mts conductor flexible formado por hebras de cobre blando, con aislación y cubierta de PVC.",
+        "fila": 34
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 2,
+        "unidad": "UN",
+        "texto_original": "Andamio galvanizado 1.70 metros, 095 ancho, 1.80 profundidad, peso máximo soporte 180 kilos, 2 crucetas 1 tablón galvanizado de 1,80 mts largo x 0.40 mts de ancho.",
+        "fila": 28
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 2,
+        "unidad": "UN",
+        "texto_original": "Cordón eléctrico negro 3x2,5mm 100 mts conductor flexible formado por hebras de cobre blando, con aislación y cubierta de PVC.",
+        "fila": 29
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 1",
+        "valor": 2,
+        "unidad": "UN",
+        "texto_original": "Andamio galvanizado 1.70 metros, 095 ancho, 1.80 profundidad, peso máximo soporte 180 kilos, 2 crucetas 1 tablón galvanizado de 1,80 mts largo x 0.40 mts de ancho.",
+        "fila": 33
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 1",
+        "valor": 2,
+        "unidad": "UN",
+        "texto_original": "Cordón eléctrico negro 3x2,5mm 100 mts conductor flexible formado por hebras de cobre blando, con aislación y cubierta de PVC.",
+        "fila": 34
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SOCIEDAD COMERCIAL CALU SPA",
+        "valor": 2,
+        "unidad": "UN",
+        "texto_original": "Andamio galvanizado 1.70 metros, 095 ancho, 1.80 profundidad, peso máximo soporte 180 kilos, 2 crucetas 1 tablón galvanizado de 1,80 mts largo x 0.40 mts de ancho.",
+        "fila": 28
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SOCIEDAD COMERCIAL CALU SPA",
+        "valor": 2,
+        "unidad": "UN",
+        "texto_original": "Cordón eléctrico negro 3x2,5mm 100 mts conductor flexible formado por hebras de cobre blando, con aislación y cubierta de PVC.",
+        "fila": 29
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 2,
+        "unidad": "UN",
+        "texto_original": "Andamio galvanizado 1.70 metros, 095 ancho, 1.80 profundidad, peso máximo soporte 180 kilos, 2 crucetas 1 tablón galvanizado de 1,80 mts largo x 0.40 mts de ancho.",
+        "fila": 28
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 2,
+        "unidad": "UN",
+        "texto_original": "Cordón eléctrico negro 3x2,5mm 100 mts conductor flexible formado por hebras de cobre blando, con aislación y cubierta de PVC.",
+        "fila": 29
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "DIPROMERC SPA",
+        "oferente_corto": "DIPROMERC SPA",
+        "ofertado": 8294717,
+        "ajustado": 8294717,
+        "puntaje": 100,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "Oferente persona natural 1",
+        "oferente_corto": "Oferente persona natural 1",
+        "ofertado": 8337914,
+        "ajustado": 8337914,
+        "puntaje": 98,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 98.4,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 98.4,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "ofertado": 11331839,
+        "ajustado": 11331839,
+        "puntaje": 0,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "SOCIEDAD COMERCIAL CALU SPA",
+        "oferente_corto": "SOCIEDAD COMERCIAL CALU SPA",
+        "ofertado": 15431000,
+        "ajustado": 15431000,
+        "puntaje": 0,
+        "posicion_por_precio": 4,
+        "posicion_ajustado": 4,
+        "posicion": 4,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "DIPROMERC SPA",
+        "oferente_corto": "DIPROMERC SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Oferente persona natural 1",
+        "oferente_corto": "Oferente persona natural 1",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "SOCIEDAD COMERCIAL CALU SPA",
+        "oferente_corto": "SOCIEDAD COMERCIAL CALU SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

@@ -61,3 +61,28 @@ Hay dos tipos de licitación y conviene no mezclarlos al leer los resultados:
   el RUT queda `XX.XXX.XXX-X`, el nombre del archivo no los identifica y su texto libre en el portal se
   borró. La columna `NombreProveedor` se reemplazó por la razón social.
 - La especialidad asignada a cada licitación es nuestra, para cargarla en la app.
+
+## Lo que el backend hizo mal o no vio (prueba local del 2026-12-19)
+
+Backend local en memoria, sin presupuesto ni histórico. Las 66 ofertas subieron con HTTP 200 y se
+leyeron todas las líneas de cada archivo (0,02 a 1,8 s por oferta). Lo que falló:
+
+1. **«Bruto» en una descripción se toma como «IVA incluido»** (`moneda_iva.py`, regex `\bbrutos?\b`).
+   En 1638-32-LE25 la línea «PINO 2 X 10 X 3,2 MT BRUTO» (madera en bruto) hace que el backend
+   descuente 19 % a las **tres** ofertas completas y levante `iva_o_moneda` en cada una. Debería
+   buscar «bruto» solo en textos de condiciones o totales, no en la descripción de una partida.
+2. **El catálogo rechaza nombres de más de 120 caracteres** («El nombre no puede pasar de 120
+   caracteres»). Las descripciones municipales largas (1260687-19-LE24, 1213005-1-LE25, 2381-89-LE24,
+   3740-22-LE24, 1638-32-LE25, 2446-835-LE24, 2446-900-L124, 557639-44-LE25) quedan como partida
+   dudosa en el itemizado y `codigo_dudoso` en cada oferta, aunque el código venga explícito.
+   Debería aceptar el código y recortar o guardar el nombre largo aparte.
+3. **Errores de 100x pasan sin hallazgo**: clavos a $300 c/u contra $2-5 (2446-835-LE24, línea 12),
+   tarugos cobrados por caja contra cantidad en unidades (434-52-LE25, línea 90, 113x), tornillos por
+   caja (1638-32-LE25, línea 10, 60x). Sin histórico no hay «precio fuera de rango», y no hay
+   comparación entre oferentes de la misma licitación. Debería existir esa comparación.
+4. **P.U. de $1 como marcador** («No postulo en esta línea» en 557639-44-LE25, «se adjunta PDF» en
+   2595-72-LE25) se lee como precio real. Debería leerse como omisión o al menos avisarse.
+5. **Sospecha de IVA por diferencia de ~17 %** en 557639-44-LE25 y 2710-61-LE25: ofertas simplemente
+   más caras quedan marcadas `iva_o_moneda`. Es una sospecha razonable, pero con datos reales da
+   falsos positivos. En cambio, en 2711-42-LP25 sí acierta: el oferente escribió «propuesta se
+   presenta con valores con IVA».

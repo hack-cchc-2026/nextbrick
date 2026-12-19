@@ -19,7 +19,11 @@ Materiales para la reparación de la Cruz del III Milenio (Coquimbo): proyectore
 
 | Archivo | Oferente | Líneas | Total ofertado (neto declarado) | Adjudicado | Qué tiene | Qué pasó al subirla |
 |---|---|---|---|---|---|---|
-| `cot-1-alma-inversiones-spa.xlsx` | ALMA INVERSIONES SPA (77.804.752-7) | 31/31 | $3.980.723 | no | Línea 11 a 8,3x la mediana. | no probada |
-| `cot-2-comercializadora-herrera-spa.csv` | COMERCIALIZADORA HERRERA SPA (77.929.447-1) | 31/31 | $3.978.043 | no | Línea 5 a 0,05x: probable error de digitación o unidad distinta. | no probada |
-| `cot-3-empresa-individual-1.xlsx` | Empresa individual 1 (XX.XXX.XXX-X) | 31/31 | $3.621.734 | sí | Empresa individual (anonimizada). Adjudicada en las 31 líneas. | no probada |
-| `cot-4-oferente-persona-natural-1.csv` | Oferente persona natural 1 (XX.XXX.XXX-X) | 31/31 | $4.002.912 | no | Persona natural (anonimizada). | no probada |
+| `cot-1-alma-inversiones-spa.xlsx` | ALMA INVERSIONES SPA (77.804.752-7) | 31/31 | $3.980.723 | no | Línea 11 a 8,3x la mediana. | leyó 31 de 31; hallazgos al subir: codigo_dudoso 3 |
+| `cot-2-comercializadora-herrera-spa.csv` | COMERCIALIZADORA HERRERA SPA (77.929.447-1) | 31/31 | $3.978.043 | no | Línea 5 a 0,05x: probable error de digitación o unidad distinta. | leyó 31 de 31; hallazgos al subir: codigo_dudoso 3 |
+| `cot-3-empresa-individual-1.xlsx` | Empresa individual 1 (XX.XXX.XXX-X) | 31/31 | $3.621.734 | sí | Empresa individual (anonimizada). Adjudicada en las 31 líneas. | leyó 31 de 31; hallazgos al subir: codigo_dudoso 3 |
+| `cot-4-oferente-persona-natural-1.csv` | Oferente persona natural 1 (XX.XXX.XXX-X) | 31/31 | $4.002.912 | no | Persona natural (anonimizada). | leyó 31 de 31; hallazgos al subir: codigo_dudoso 3 |
+
+## Prueba contra el backend local
+
+Backend en memoria, sin presupuesto ni histórico cargados, el 2026-12-19. Catálogo: 28 partidas agregadas. Itemizado: 28 partidas, 3 dudosas. Hallazgos vigentes al final: 15 (codigo_dudoso: 15). Detalle en `resultado.json`.

@@ -19,7 +19,11 @@ Normalización de redes de gas de escuelas del DEM de Ovalle, en 4 sectores (una
 
 | Archivo | Oferente | Líneas | Total ofertado (neto declarado) | Adjudicado | Qué tiene | Qué pasó al subirla |
 |---|---|---|---|---|---|---|
-| `cot-1-four-service-spa.xlsx` | FOUR SERVICE SPA (77.508.217-8) | 4/4 | $99.571.364 | no | La más cara: 1,3x a 1,4x en las 4 líneas. | no probada |
-| `cot-2-ingenieria-en-gas-y-electric.csv` | INGENIERIA EN GAS Y ELECTRICIDAD LIMITADA (76.041.149-3) | 4/4 | $74.354.541 | no | Completa, en la mediana. | no probada |
-| `cot-3-ingenieria-y-servicios-propa.xlsx` | INGENIERIA Y SERVICIOS PROPANO LIMITADA (76.355.751-0) | 4/4 | $70.097.625 | sí | Adjudicada en las 4 líneas (la más barata). | no probada |
-| `cot-4-r-y-m-instalaciones-spa.csv` | R Y M INSTALACIONES SPA (76.905.299-2) | 4/4 | $76.335.750 | no | Completa, en la mediana. | no probada |
+| `cot-1-four-service-spa.xlsx` | FOUR SERVICE SPA (77.508.217-8) | 4/4 | $99.571.364 | no | La más cara: 1,3x a 1,4x en las 4 líneas. | leyó 4 de 4; hallazgos al subir: iva_o_moneda 1 |
+| `cot-2-ingenieria-en-gas-y-electric.csv` | INGENIERIA EN GAS Y ELECTRICIDAD LIMITADA (76.041.149-3) | 4/4 | $74.354.541 | no | Completa, en la mediana. | leyó 4 de 4; hallazgos al subir: ninguno |
+| `cot-3-ingenieria-y-servicios-propa.xlsx` | INGENIERIA Y SERVICIOS PROPANO LIMITADA (76.355.751-0) | 4/4 | $70.097.625 | sí | Adjudicada en las 4 líneas (la más barata). | leyó 4 de 4; hallazgos al subir: ninguno |
+| `cot-4-r-y-m-instalaciones-spa.csv` | R Y M INSTALACIONES SPA (76.905.299-2) | 4/4 | $76.335.750 | no | Completa, en la mediana. | leyó 4 de 4; hallazgos al subir: ninguno |
+
+## Prueba contra el backend local
+
+Backend en memoria, sin presupuesto ni histórico cargados, el 2026-12-19. Catálogo: 4 partidas agregadas. Itemizado: 4 partidas, 0 dudosas. Hallazgos vigentes al final: 1 (iva_o_moneda: 1). Detalle en `resultado.json`.

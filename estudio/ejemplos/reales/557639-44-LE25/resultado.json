@@ -1,0 +1,511 @@
+{
+  "id_licitacion": "557639-44-LE25",
+  "fecha_prueba": "2026-12-19T12:34:45",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.03,
+    "agregadas": 5,
+    "actualizadas": 0,
+    "dudosas": 1
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.02,
+    "id_local": "mantencion-de-cubiertas-para-est-educacionales-r-942386",
+    "partidas": 5,
+    "partidas_dudosas": 1,
+    "lineas_itemizado": 6
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-comercial-e-inversiones-jana.xlsx",
+      "oferente": "COMERCIAL E INVERSIONES JAÑA SPA",
+      "http": 200,
+      "segundos": 0.09,
+      "lineas_en_archivo": 6,
+      "total_en_archivo": 66402268.0,
+      "partidas_leidas": 6,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 1
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "COMERCIAL E INVERSIONES JAÑA SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "L6: PROYECTO MANTENCIÓN DE CUBIERTAS:SANTA FILOMENA,HERMANOS CARRERA,JEAN PIAGUET,VICUÑA,SANTA CRUZ DE TRIANA,JORGE ALESSANDRI,MINERAL EL TENIENTE",
+          "fila": 13
+        }
+      ]
+    },
+    {
+      "archivo": "cot-2-empresa-individual-1.csv",
+      "oferente": "Empresa individual 1",
+      "http": 200,
+      "segundos": 0.07,
+      "lineas_en_archivo": 1,
+      "total_en_archivo": 14194337.0,
+      "partidas_leidas": 1,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 1,
+        "omision": 5
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "L6: PROYECTO MANTENCIÓN DE CUBIERTAS:SANTA FILOMENA,HERMANOS CARRERA,JEAN PIAGUET,VICUÑA,SANTA CRUZ DE TRIANA,JORGE ALESSANDRI,MINERAL EL TENIENTE",
+          "fila": 3
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L53-001",
+          "oferente": "Empresa individual 1",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L53-002",
+          "oferente": "Empresa individual 1",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L53-003",
+          "oferente": "Empresa individual 1",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L53-004",
+          "oferente": "Empresa individual 1",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L53-005",
+          "oferente": "Empresa individual 1",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-3-mt-servicios-spa.xlsx",
+      "oferente": "MT SERVICIOS SPA",
+      "http": 200,
+      "segundos": 0.09,
+      "lineas_en_archivo": 6,
+      "total_en_archivo": 57337963.0,
+      "partidas_leidas": 6,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 1
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "MT SERVICIOS SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "L6: PROYECTO MANTENCIÓN DE CUBIERTAS:SANTA FILOMENA,HERMANOS CARRERA,JEAN PIAGUET,VICUÑA,SANTA CRUZ DE TRIANA,JORGE ALESSANDRI,MINERAL EL TENIENTE",
+          "fila": 13
+        }
+      ]
+    },
+    {
+      "archivo": "cot-4-n-n-servicios-industrial-spa.csv",
+      "oferente": "N&N SERVICIOS INDUSTRIAL SPA",
+      "http": 200,
+      "segundos": 0.09,
+      "lineas_en_archivo": 6,
+      "total_en_archivo": 48445954.0,
+      "partidas_leidas": 6,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 1
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "N&N SERVICIOS INDUSTRIAL SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "L6: PROYECTO MANTENCIÓN DE CUBIERTAS:SANTA FILOMENA,HERMANOS CARRERA,JEAN PIAGUET,VICUÑA,SANTA CRUZ DE TRIANA,JORGE ALESSANDRI,MINERAL EL TENIENTE",
+          "fila": 8
+        }
+      ]
+    },
+    {
+      "archivo": "cot-5-oferente-persona-natural-1.xlsx",
+      "oferente": "Oferente persona natural 1",
+      "http": 200,
+      "segundos": 0.09,
+      "lineas_en_archivo": 6,
+      "total_en_archivo": 54764072.0,
+      "partidas_leidas": 6,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 1
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 1",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "L6: PROYECTO MANTENCIÓN DE CUBIERTAS:SANTA FILOMENA,HERMANOS CARRERA,JEAN PIAGUET,VICUÑA,SANTA CRUZ DE TRIANA,JORGE ALESSANDRI,MINERAL EL TENIENTE",
+          "fila": 13
+        }
+      ]
+    }
+  ],
+  "hallazgos": {
+    "total": 12,
+    "por_tipo": {
+      "iva_o_moneda": 1,
+      "codigo_dudoso": 6,
+      "omision": 5
+    },
+    "por_oferente": {
+      "COMERCIAL E INVERSIONES JAÑA SPA": {
+        "iva_o_moneda": 1,
+        "codigo_dudoso": 1
+      },
+      "Empresa individual 1": {
+        "codigo_dudoso": 1,
+        "omision": 5
+      },
+      "MT SERVICIOS SPA": {
+        "codigo_dudoso": 1
+      },
+      "N&N SERVICIOS INDUSTRIAL SPA": {
+        "codigo_dudoso": 1
+      },
+      "Oferente persona natural 1": {
+        "codigo_dudoso": 1
+      },
+      "Itemizado del estudio": {
+        "codigo_dudoso": 1
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "iva_o_moneda",
+        "oferente": "COMERCIAL E INVERSIONES JAÑA SPA",
+        "valor": 66402268,
+        "referencia": 55800225,
+        "delta_pct": 16.6,
+        "unidad": "CLP",
+        "fila": null
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "COMERCIAL E INVERSIONES JAÑA SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "L6: PROYECTO MANTENCIÓN DE CUBIERTAS:SANTA FILOMENA,HERMANOS CARRERA,JEAN PIAGUET,VICUÑA,SANTA CRUZ DE TRIANA,JORGE ALESSANDRI,MINERAL EL TENIENTE",
+        "fila": 13
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "L6: PROYECTO MANTENCIÓN DE CUBIERTAS:SANTA FILOMENA,HERMANOS CARRERA,JEAN PIAGUET,VICUÑA,SANTA CRUZ DE TRIANA,JORGE ALESSANDRI,MINERAL EL TENIENTE",
+        "fila": 3
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "MT SERVICIOS SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "L6: PROYECTO MANTENCIÓN DE CUBIERTAS:SANTA FILOMENA,HERMANOS CARRERA,JEAN PIAGUET,VICUÑA,SANTA CRUZ DE TRIANA,JORGE ALESSANDRI,MINERAL EL TENIENTE",
+        "fila": 13
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "N&N SERVICIOS INDUSTRIAL SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "L6: PROYECTO MANTENCIÓN DE CUBIERTAS:SANTA FILOMENA,HERMANOS CARRERA,JEAN PIAGUET,VICUÑA,SANTA CRUZ DE TRIANA,JORGE ALESSANDRI,MINERAL EL TENIENTE",
+        "fila": 8
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 1",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "L6: PROYECTO MANTENCIÓN DE CUBIERTAS:SANTA FILOMENA,HERMANOS CARRERA,JEAN PIAGUET,VICUÑA,SANTA CRUZ DE TRIANA,JORGE ALESSANDRI,MINERAL EL TENIENTE",
+        "fila": 13
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L53-001",
+        "oferente": "Empresa individual 1",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L53-002",
+        "oferente": "Empresa individual 1",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L53-003",
+        "oferente": "Empresa individual 1",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L53-004",
+        "oferente": "Empresa individual 1",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L53-005",
+        "oferente": "Empresa individual 1",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "L6: PROYECTO MANTENCIÓN DE CUBIERTAS:SANTA FILOMENA,HERMANOS CARRERA,JEAN PIAGUET,VICUÑA,SANTA CRUZ DE TRIANA,JORGE ALESSANDRI,MINERAL EL TENIENTE",
+        "fila": 8
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "N&N SERVICIOS INDUSTRIAL SPA",
+        "oferente_corto": "N&N SERVICIOS INDUSTRIAL SPA",
+        "ofertado": 48445954,
+        "ajustado": 48445954,
+        "puntaje": 100,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "Oferente persona natural 1",
+        "oferente_corto": "Oferente persona natural 1",
+        "ofertado": 54764072,
+        "ajustado": 54764072,
+        "puntaje": 61,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 60.9,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 60.9,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "ofertado": 14194337,
+        "ajustado": 56707560,
+        "puntaje": 49,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 48.8,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 48.8,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "MT SERVICIOS SPA",
+        "oferente_corto": "MT SERVICIOS SPA",
+        "ofertado": 57337963,
+        "ajustado": 57337963,
+        "puntaje": 45,
+        "posicion_por_precio": 4,
+        "posicion_ajustado": 4,
+        "posicion": 4,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 44.9,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 44.9,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "COMERCIAL E INVERSIONES JAÑA SPA",
+        "oferente_corto": "COMERCIAL E INVERSIONES JAÑA SPA",
+        "ofertado": 66402268,
+        "ajustado": 66402268,
+        "puntaje": 0,
+        "posicion_por_precio": 5,
+        "posicion_ajustado": 5,
+        "posicion": 5,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "COMERCIAL E INVERSIONES JAÑA SPA",
+        "oferente_corto": "COMERCIAL E INVERSIONES JAÑA SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "MT SERVICIOS SPA",
+        "oferente_corto": "MT SERVICIOS SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "N&N SERVICIOS INDUSTRIAL SPA",
+        "oferente_corto": "N&N SERVICIOS INDUSTRIAL SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Oferente persona natural 1",
+        "oferente_corto": "Oferente persona natural 1",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

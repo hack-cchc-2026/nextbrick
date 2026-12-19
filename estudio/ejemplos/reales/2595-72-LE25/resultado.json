@@ -1,0 +1,694 @@
+{
+  "id_licitacion": "2595-72-LE25",
+  "fecha_prueba": "2026-12-19T12:42:08",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.02,
+    "agregadas": 5,
+    "actualizadas": 0,
+    "dudosas": 0
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.01,
+    "id_local": "materiales-para-mantencion-y-reparacion-real-259-14b060",
+    "partidas": 5,
+    "partidas_dudosas": 0,
+    "lineas_itemizado": 5
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-comercial-castro-y-castro-li.xlsx",
+      "oferente": "COMERCIAL CASTRO Y CASTRO LIMITADA",
+      "http": 200,
+      "segundos": 0.05,
+      "lineas_en_archivo": 5,
+      "total_en_archivo": 9422817.0,
+      "partidas_leidas": 5,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-2-dimaco-constitucion-ltda.csv",
+      "oferente": "DIMACO CONSTITUCION LTDA",
+      "http": 200,
+      "segundos": 0.05,
+      "lineas_en_archivo": 4,
+      "total_en_archivo": 6963763.0,
+      "partidas_leidas": 4,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 1
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L58-001",
+          "oferente": "DIMACO CONSTITUCION LTDA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-3-em-co-spa.xlsx",
+      "oferente": "EM-CO SPA",
+      "http": 200,
+      "segundos": 0.07,
+      "lineas_en_archivo": 5,
+      "total_en_archivo": 7365035.0,
+      "partidas_leidas": 5,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-4-oferente-persona-natural-1.csv",
+      "oferente": "Oferente persona natural 1",
+      "http": 200,
+      "segundos": 0.22,
+      "lineas_en_archivo": 5,
+      "total_en_archivo": 11739450.0,
+      "partidas_leidas": 5,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-5-oferente-persona-natural-2.xlsx",
+      "oferente": "Oferente persona natural 2",
+      "http": 200,
+      "segundos": 0.07,
+      "lineas_en_archivo": 4,
+      "total_en_archivo": 8952563.0,
+      "partidas_leidas": 4,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 1
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L58-004",
+          "oferente": "Oferente persona natural 2",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-6-oferente-persona-natural-3.csv",
+      "oferente": "Oferente persona natural 3",
+      "http": 200,
+      "segundos": 0.06,
+      "lineas_en_archivo": 1,
+      "total_en_archivo": 1355963.0,
+      "partidas_leidas": 1,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 4
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L58-002",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L58-003",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L58-004",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L58-005",
+          "oferente": "Oferente persona natural 3",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-7-oferente-persona-natural-4.xlsx",
+      "oferente": "Oferente persona natural 4",
+      "http": 200,
+      "segundos": 0.09,
+      "lineas_en_archivo": 1,
+      "total_en_archivo": 3359089.0,
+      "partidas_leidas": 1,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 4
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L58-001",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L58-002",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L58-004",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L58-005",
+          "oferente": "Oferente persona natural 4",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-8-siee-spa.csv",
+      "oferente": "SIEE SPA",
+      "http": 200,
+      "segundos": 0.07,
+      "lineas_en_archivo": 1,
+      "total_en_archivo": 2243500.0,
+      "partidas_leidas": 1,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 4
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L58-002",
+          "oferente": "SIEE SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L58-003",
+          "oferente": "SIEE SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L58-004",
+          "oferente": "SIEE SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L58-005",
+          "oferente": "SIEE SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    }
+  ],
+  "hallazgos": {
+    "total": 14,
+    "por_tipo": {
+      "omision": 14
+    },
+    "por_oferente": {
+      "DIMACO CONSTITUCION LTDA": {
+        "omision": 1
+      },
+      "Oferente persona natural 2": {
+        "omision": 1
+      },
+      "Oferente persona natural 3": {
+        "omision": 4
+      },
+      "Oferente persona natural 4": {
+        "omision": 4
+      },
+      "SIEE SPA": {
+        "omision": 4
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L58-001",
+        "oferente": "DIMACO CONSTITUCION LTDA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L58-004",
+        "oferente": "Oferente persona natural 2",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L58-002",
+        "oferente": "Oferente persona natural 3",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L58-003",
+        "oferente": "Oferente persona natural 3",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L58-004",
+        "oferente": "Oferente persona natural 3",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L58-005",
+        "oferente": "Oferente persona natural 3",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L58-001",
+        "oferente": "Oferente persona natural 4",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L58-002",
+        "oferente": "Oferente persona natural 4",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L58-004",
+        "oferente": "Oferente persona natural 4",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L58-005",
+        "oferente": "Oferente persona natural 4",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L58-002",
+        "oferente": "SIEE SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L58-003",
+        "oferente": "SIEE SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L58-004",
+        "oferente": "SIEE SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L58-005",
+        "oferente": "SIEE SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "EM-CO SPA",
+        "oferente_corto": "EM-CO SPA",
+        "ofertado": 7365035,
+        "ajustado": 7365035,
+        "puntaje": 100,
+        "posicion_por_precio": 5,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "Oferente persona natural 3",
+        "oferente_corto": "Oferente persona natural 3",
+        "ofertado": 1355963,
+        "ajustado": 8913501,
+        "puntaje": 37,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 36.9,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 36.9,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "DIMACO CONSTITUCION LTDA",
+        "oferente_corto": "DIMACO CONSTITUCION LTDA",
+        "ofertado": 6963763,
+        "ajustado": 9148495,
+        "puntaje": 27,
+        "posicion_por_precio": 4,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 27.4,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 27.4,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "COMERCIAL CASTRO Y CASTRO LIMITADA",
+        "oferente_corto": "COMERCIAL CASTRO Y CASTRO LIMITADA",
+        "ofertado": 9422817,
+        "ajustado": 9422817,
+        "puntaje": 16,
+        "posicion_por_precio": 7,
+        "posicion_ajustado": 4,
+        "posicion": 4,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 16.2,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 16.2,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "SIEE SPA",
+        "oferente_corto": "SIEE SPA",
+        "ofertado": 2243500,
+        "ajustado": 9801038,
+        "puntaje": 1,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 5,
+        "posicion": 5,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.8,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.8,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "Oferente persona natural 2",
+        "oferente_corto": "Oferente persona natural 2",
+        "ofertado": 8952563,
+        "ajustado": 10140797,
+        "puntaje": 0,
+        "posicion_por_precio": 6,
+        "posicion_ajustado": 6,
+        "posicion": 6,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "Oferente persona natural 4",
+        "oferente_corto": "Oferente persona natural 4",
+        "ofertado": 3359089,
+        "ajustado": 10225866,
+        "puntaje": 0,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 7,
+        "posicion": 7,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "Oferente persona natural 1",
+        "oferente_corto": "Oferente persona natural 1",
+        "ofertado": 11739450,
+        "ajustado": 11739450,
+        "puntaje": 0,
+        "posicion_por_precio": 8,
+        "posicion_ajustado": 8,
+        "posicion": 8,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "COMERCIAL CASTRO Y CASTRO LIMITADA",
+        "oferente_corto": "COMERCIAL CASTRO Y CASTRO LIMITADA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "DIMACO CONSTITUCION LTDA",
+        "oferente_corto": "DIMACO CONSTITUCION LTDA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "EM-CO SPA",
+        "oferente_corto": "EM-CO SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Oferente persona natural 1",
+        "oferente_corto": "Oferente persona natural 1",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Oferente persona natural 2",
+        "oferente_corto": "Oferente persona natural 2",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Oferente persona natural 3",
+        "oferente_corto": "Oferente persona natural 3",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Oferente persona natural 4",
+        "oferente_corto": "Oferente persona natural 4",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "SIEE SPA",
+        "oferente_corto": "SIEE SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}
