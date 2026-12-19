@@ -584,19 +584,13 @@ body.en-inicio .escena,body.en-inicio .muelle,body.en-inicio #prog,body.en-inici
 .in-otras a{color:var(--suave);white-space:nowrap;text-decoration:underline;text-decoration-color:var(--linea);text-underline-offset:3px}
 .in-otras a:hover{color:var(--tinta);text-decoration-color:currentColor}
 /* Una licitación nueva: la última fila, sobria, con su botón. */
-.in-nueva{border-bottom:0}
-.in-nueva .in-num{color:#B8B8BE}
-.in-nueva>.in-que{grid-column:2/4}
-.in-nueva h2{font-size:clamp(18px,1.7vw,22px)}
-.in-nueva .in-lugar{white-space:normal}
 .in-acc a.in-no{border:2px solid var(--tinta);border-radius:999px;padding:10px 20px;text-decoration:none;white-space:nowrap;font-size:15px;transition:transform .15s ease}
 /* Más angosto: la cuadrilla baja bajo la obra y las acciones quedan a la derecha. */
 @media (max-width:1100px){
   .in-lista{grid-template-columns:minmax(44px,auto) minmax(0,1fr) auto}
   .in-obra>.in-quienes{grid-column:2;grid-row:2;margin-top:16px}
   .in-obra>.in-acc{grid-column:3;grid-row:1}
-  .in-nueva>.in-que{grid-column:2}
-  .in-obra .in-lugar{display:block}
+    .in-obra .in-lugar{display:block}
   .in-obra .in-lugar>span:first-child{white-space:normal}
   .in-obra .in-fict{margin-left:8px;white-space:nowrap}
 }
@@ -613,8 +607,7 @@ body.en-inicio .escena,body.en-inicio .muelle,body.en-inicio #prog,body.en-inici
   .in-mono img,.in-mono svg{width:46px;height:46px}
   .in-obra .in-acc{justify-items:stretch}
   .in-obra .in-acc a.in-si,.in-acc a.in-no{text-align:center;min-height:44px}
-  .in-nueva>.in-acc{grid-row:2;margin-top:14px}
-  .in-otras{gap:8px 18px}
+    .in-otras{gap:8px 18px}
 }
 /* Portada densa: pensada para una empresa con muchas obras. Cada obra es una franja baja: el nombre y el lugar en una
    línea, su estado en otra, los monos chicos con su número encima y las acciones en una sola línea. */
@@ -641,8 +634,7 @@ body.en-inicio .escena,body.en-inicio .muelle,body.en-inicio #prog,body.en-inici
 .inicio .in-obra .in-acc a.in-si{padding:7px 14px;font-size:13.5px}
 .inicio .in-obra .in-acc a.in-no{padding:6px 14px;font-size:13.5px;border-width:1.5px}
 .inicio .in-otras{flex-wrap:nowrap;gap:4px 12px;font-size:13px;margin:0}
-.inicio .in-nueva h2{font-size:clamp(16px,1.4vw,18px)}
-@media (max-width:1100px){
+.inicio @media (max-width:1100px){
   .inicio .in-lista{grid-template-columns:minmax(30px,auto) minmax(0,1fr) auto}
   .inicio .in-obra>.in-quienes{grid-column:3;grid-row:1;margin-top:0}
   .inicio .in-obra>.in-acc{grid-column:2/-1;grid-row:2;margin-top:8px;flex-wrap:wrap}
@@ -858,3 +850,16 @@ nav.in-linea{display:block;max-width:760px;margin:16px 0 14px;font-size:13px}
 .lt-chq small{font-size:12px;color:var(--suave)}.lt-chq small a{color:inherit}
 .lt-det summary{cursor:pointer;font-size:13.5px;font-weight:600;margin:8px 0}
 @media (max-width:960px){.rc-dos,.lt,.lt-dos{grid-template-columns:1fr}}
+
+/* Portada: «Crear una licitación» y el buscador en la línea del título; la lista ordenada por cierre. */
+.in-cab-fila{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 24px;flex-wrap:wrap}
+.in-cab-acc{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.in-buscar input{width:min(340px,80vw);height:44px;padding:0 16px 0 40px;border:1.5px solid #D6D6D2;border-radius:999px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%236B6B73' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='5.5'/%3E%3Cpath d='M11 11l4 4'/%3E%3C/svg%3E") no-repeat 15px center;font:inherit;font-size:15px;color:var(--tinta)}
+.in-buscar input:focus-visible{outline:3px solid var(--tinta);outline-offset:2px;border-color:var(--tinta)}
+.in-buscar .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.in-crear a.in-no{display:inline-flex;align-items:center;height:44px;padding:0 18px;border:2px solid var(--tinta);border-radius:999px;color:var(--tinta);font-weight:700;font-size:15px;text-decoration:none;white-space:nowrap;transition:transform .15s ease}
+.in-crear a.in-no:hover{transform:scale(1.04)}
+.in-crear a.in-no:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}
+.in-hallados{margin:12px 0 0;color:var(--suave);font-size:14px}
+.in-hallados:empty{display:none}
+@media (max-width:760px){.in-cab-acc{width:100%}.in-buscar{flex:1 1 100%}.in-buscar input{width:100%}}
