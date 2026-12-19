@@ -18,6 +18,8 @@ import * as ver from './versiones.js';
 import * as ron from './rondas.js';
 import * as inv from './invitados.js';
 import * as cat from './catalogo.js';
+import * as pre from './presupuesto.js';
+import * as rsp from './respaldo.js';
 import { selector, conectar as conectarSelectores } from './selector.js';
 import * as monos from './monos3d.js';
 import { loQueHice, preguntaDe, recomendacionDe, revisadoTxt } from './bitacora-frases.js';
@@ -90,6 +92,11 @@ const S = {
                      //   error}, aviso: {codigo, texto}, fallo}; null fuera de esa escena
   ensenar: null,     // enseñarle un sinónimo a Uni: {volver, estado: cargando | elige | enviando | listo | error, partidas,
                      //   dicc: texto normalizado → código (lo que ya reconocía), texto, codigo, error, r, antes}
+  presupuesto: null, // GET …/presupuesto: el presupuesto del estudio contra las ofertas (Billi y Dell); null si no llegó
+  ppto: null,        // el presupuesto que se está cargando (Billi): {volver, archivo, estado: elige | confirma | enviando |
+                     //   listo | quitado, error, reemplazo, quitar: null | confirma | quitando, quitarError, r}; null fuera de esa escena
+  respaldo: null,    // la copia que se está recuperando (Archi): {volver, archivo, datos, info, estado: elige | confirma |
+                     //   enviando | listo, error, r}; null fuera de esa escena
   temp: null, timers: []
 };
 
@@ -98,6 +105,7 @@ const S = {
 const subiendo = () => S.subir?.estado === 'enviando' || S.crear?.estado === 'enviando'   // una cotización o un itemizado
   || S.historico?.estado === 'enviando' || S.historico?.borrar === 'borrando'   // o un histórico
   || S.cierre?.estado === 'enviando'   // o un cierre
+  || S.ppto?.estado === 'enviando' || S.ppto?.quitar === 'quitando' || S.respaldo?.estado === 'enviando'   // o el presupuesto o una copia
   || S.version?.estado === 'volviendo' || ['abriendo', 'cerrando'].includes(S.mejor?.estado) || S.norm?.estado === 'enviando'   // o una versión, una ronda o la moneda/IVA
   || S.bandeja?.asignar?.estado === 'enviando';   // o un correo que se asignó
 const pendientes = cid => S.hallazgos.filter(h => h.estado === 'pendiente' && (!cid || integranteDe(h)?.id === cid));
@@ -167,14 +175,17 @@ function ladoHTML(c, lugar = 'lado', e = '') {
     <div class="como" id="como" hidden><div><b>Qué mira</b>${esc(c.mira)}</div><div><b>De dónde saca la información</b>${esc(c.fuente)}</div>${memoriaHTML(c)}<div><b>Cuándo te avisa</b>${esc(c.avisa)}</div>${hiceHTML(c)}${comoExtra(c)}</div></div>`;
 }
 
-/* En el panel, Uni muestra lo que aprendió (se pide al abrirlo) y Archi lleva al registro de quién decidió qué. */
+/* En el panel, Uni muestra lo que aprendió (se pide al abrirlo), Billi su presupuesto y Archi lleva al registro de quién
+   decidió qué y guarda o recupera una copia de la licitación. */
 function comoExtra(c) {
   if (c.id === 'uni') return `<div id="aprendi">${reg.aprendidos(S.sinonimos, S.hallazgos, api.autor())}</div>`
     + (S.listo ? inv.panel(S.lic, S.vista === 'invitados') + cat.panel(S.vista, api.MOCK) : '')
     + (S.listo && S.vista !== 'bandeja' ? ban.entrada() : '');
   if (c.id === 'cady') return cad.deLaLicitacion(S.cady);
+  if (c.id === 'billi') return pre.panel(S.presupuesto, entraPpto());
   if (c.id === 'archi') return `<div><b>Lo que quedó registrado</b>Anoto quién decidió qué y cuándo. <button data-accion="registro">Ver quién decidió qué</button></div>`
-    + (S.adj ? `<div><b>Cuando termine la obra</b>Anoto cómo terminó con ${esc(quienCierra().corto)}: lo que se pagó, los aumentos y los atrasos. <button data-accion="cierre">Cerrar el contrato</button></div>` : '');
+    + (S.adj ? `<div><b>Cuando termine la obra</b>Anoto cómo terminó con ${esc(quienCierra().corto)}: lo que se pagó, los aumentos y los atrasos. <button data-accion="cierre">Cerrar el contrato</button></div>` : '')
+    + rsp.panel(api.respaldo(ID), ID, entraPpto());
   return '';
 }
 
@@ -221,6 +232,8 @@ function actual() {
   if (S.vista === 'subir' || S.vista === 'crear' || S.vista === 'primera' || S.vista === 'invitados' || S.vista === 'bandeja') return 'uni';
   if (S.vista === 'registro' || S.vista === 'cierre') return 'archi';
   if (S.vista === 'catalogo' || S.vista === 'ensenar') return 'uni';
+  if (S.vista === 'presupuesto') return 'billi';
+  if (S.vista === 'respaldo') return 'archi';
   if (S.vista === 'historico') return hi.QUIEN[S.historico?.tipo] || null;
   if (S.vista === 'dell' || S.vista === 'cady') return S.vista;
   if (S.vista === 'novedades') return S.novedades?.quien || 'uni';
@@ -264,6 +277,8 @@ function ir(v) {
   if (nueva && S.vista === 'novedades') vistas();
   if (nueva && S.vista === 'catalogo') S.catalogo = null;
   if (nueva && S.vista === 'ensenar') S.ensenar = null;
+  if (nueva && S.vista === 'presupuesto') S.ppto = null;
+  if (nueva && S.vista === 'respaldo') S.respaldo = null;
   if (nueva && S.vista === 'version') S.version = null;
   if (nueva && S.vista === 'ronda') S.mejor = null;
   if (nueva) S.norm = null;
@@ -285,6 +300,8 @@ function ir(v) {
   if (v === 'invitados') return escenaInvitados(nueva);
   if (v === 'catalogo') return escenaCatalogo(nueva);
   if (v === 'ensenar') return escenaEnsenar(nueva);
+  if (v === 'presupuesto') return escenaPresupuesto(nueva);
+  if (v === 'respaldo') return escenaRespaldo(nueva);
   if (typeof v === 'string' && v.startsWith('vacio:')) return escenaVacia(integrante(v.slice(6)), nueva);
   const h = porId(v);
   if (!h) return ir(siguiente(null));
@@ -342,7 +359,7 @@ function escenaHallazgo(h, nueva) {
   E.innerHTML = ladoHTML(c) + `<div class="dice">
     <div class="cod">${esc([f.codigo, f.oferente].filter(Boolean).join(' · '))}</div>
     <h1>${esc(f.titular)}</h1><p>${esc(f.detalle)}</p>${evidencia(h)}
-    <div class="fu">${deDonde(h)}</div>${origenHTML(h)}${h.tipo === 'iva_o_moneda' ? `<div id="normP">${normHTML(h)}</div>` : ''}${q ? `<p class="te-pregunto">${esc(q.pregunta)}</p>` : ''}
+    <div class="fu">${deDonde(h)}</div>${origenHTML(h)}${pre.partida(h, S.presupuesto)}${h.tipo === 'iva_o_moneda' ? `<div id="normP">${normHTML(h)}</div>` : ''}${q ? `<p class="te-pregunto">${esc(q.pregunta)}</p>` : ''}
     ${cerrado ? '' : hecho
       ? `<div class="resp${aprendio ? ' aprendi' : ''}">${esc(h.estado === 'confirmada' ? f.rok : f.rno)}</div>${aprendio ? aprendido(h.sinonimo_aprendido) : ''}
          <div class="acc" id="acciones">${preguntar}<button class="saltar" data-accion="despues">Seguir →</button></div>`
@@ -386,7 +403,7 @@ async function escenaDell(pantalla, nueva) {
   Object.assign(S.rondas ??= { lista: null }, { ranking: os, preset: S.preset });   // los que propone para una ronda de mejor oferta
   const rec = recomendacionDe(S.corrida, S.preset);
   E.innerHTML = ladoHTML(c) + `<div class="dice"><div class="cod">Recomendación para quien adjudica</div>
-    <h1 style="max-width:22ch">${esc(recomendacion(r))}</h1><p>${esc(resumen(r, S.hallazgos))}</p>${rec ? `<p>${esc(rec)}</p>` : ''}${S.adj ? '' : inv.entrada(S.lic)}
+    <h1 style="max-width:22ch">${esc(recomendacion(r))}</h1><p>${esc(resumen(r, S.hallazgos))}</p>${rec ? `<p>${esc(rec)}</p>` : ''}${pre.dell(r, S.presupuesto || S.lic?.presupuesto)}${S.adj ? '' : inv.entrada(S.lic)}
     <div class="crit" role="group" aria-label="Criterio"><span>¿Qué pesa más en esta obra?</span>${PRESETS.map(p =>
       `<button data-accion="preset" data-p="${esc(p)}" aria-pressed="${p === S.preset}">${esc(presetTxt(p))}</button>`).join('')}</div>
     <div class="rk">${os.map(o => `<div class="f"><span class="p">${esc(o.posicion)}</span>
@@ -1107,6 +1124,217 @@ E.addEventListener('submit', e => {
   if (e.target.dataset.accion !== 'cargar-hist') return;
   e.preventDefault();
   enviarHistorico();
+});
+
+/* ---------- el presupuesto del estudio (Billi) y la copia de la licitación (Archi) ---------- */
+
+/* Las entradas de los paneles: después de la llegada, fuera de sus escenas y sin nada subiéndose. */
+const entraPpto = () => S.listo && !subiendo() && S.vista !== 'presupuesto' && S.vista !== 'respaldo';
+
+/* GET …/presupuesto en cada llegada (reiniciar borra lo cargado). Si llega con una escena que lo usa ya pintada (un hallazgo
+   de Billi, su escena vacía o Dell), se vuelve a pintar. Si falla, o en modo ejemplo (null), Billi y Dell no lo nombran. */
+async function cargarPresupuesto(ronda) {
+  let p;
+  try { p = await api.presupuesto(ID); } catch (e) { console.warn('Sin el presupuesto del estudio:', e); return; }
+  if (ronda !== S.ronda) return;
+  S.presupuesto = p;
+  if (S.listo && (actual() === 'billi' && (porId(S.vista) || String(S.vista).startsWith('vacio:')) || S.vista === 'dell')) ir(S.vista);
+}
+
+function escenaPresupuesto(nueva) {
+  const k = S.ppto;
+  if (!k) return ir(siguiente(null));
+  const c = integrante('billi');
+  fondo(c);
+  const dice = k.estado === 'enviando' ? pre.leyendo(k) : k.estado === 'listo' ? pre.resultado(k)
+    : k.estado === 'quitado' ? pre.quitado(S.presupuesto) : pre.formulario(k, S.presupuesto);
+  E.innerHTML = ladoHTML(c, 'subir', k.estado === 'enviando' || k.quitar === 'quitando' ? 'trabaja' : ['listo', 'quitado'].includes(k.estado) ? 'listo' : 'espera') + dice;
+  if (nueva) arriba();
+  vivir();
+  muelle();
+}
+
+/* Solo el formulario o solo el bloque de quitar, sin repetir la escena. foco: selector del control que queda enfocado. */
+function pintarPpto(foco) {
+  const f = $('pForm');
+  if (!f || S.vista !== 'presupuesto') return;
+  f.innerHTML = pre.campos(S.ppto, S.presupuesto);
+  if (foco) f.querySelector(foco)?.focus();
+}
+function pintarQuitar(foco) {
+  const q = $('pQuitar');
+  if (!q || S.vista !== 'presupuesto') return;
+  q.innerHTML = pre.quitar(S.ppto, S.presupuesto);
+  if (foco) q.querySelector(foco)?.focus();
+  muelle();   // mientras quita, nada se repite ni se suma
+}
+
+function abrirPresupuesto() {
+  if (!S.listo || subiendo() || !S.presupuesto) return;
+  S.ppto = { volver: S.vista === 'presupuesto' ? S.ppto?.volver : S.vista, archivo: null, estado: 'elige', error: null, quitar: null };
+  ir('presupuesto');
+  enfocarTitulo();
+}
+
+function elegirPpto(f) {
+  const k = S.ppto;
+  if (!f || !['elige', 'confirma'].includes(k?.estado)) return;
+  const mal = pre.errorArchivo(f);
+  Object.assign(k, { archivo: mal ? null : f, estado: 'elige', error: mal ? { campo: 'archivo', texto: mal } : null });
+  pintarPpto('#pArchivo');
+}
+
+/* Leer la planilla. Con un presupuesto ya cargado, el primer envío pregunta (reemplazarlo) y el segundo lo hace. */
+async function enviarPpto() {
+  const k = S.ppto;
+  if (!['elige', 'confirma'].includes(k?.estado) || subiendo()) return;
+  const mal = pre.errorArchivo(k.archivo);
+  if (mal) { Object.assign(k, { estado: 'elige', error: { campo: 'archivo', texto: mal } }); return pintarPpto('#pArchivo'); }
+  const reemplazo = pre.cargado(S.presupuesto);
+  if (reemplazo && k.estado === 'elige') {
+    Object.assign(k, { estado: 'confirma', error: null, quitar: null });
+    pintarQuitar();
+    return pintarPpto('[data-accion=presupuesto-no]');
+  }
+  Object.assign(k, { estado: 'enviando', error: null, quitar: null, reemplazo });
+  S.estados.billi = 'trabaja';
+  ir('presupuesto');
+  enfocarTitulo();
+  let r = null, fallo = null;
+  try { r = await api.cargarPresupuesto(ID, k.archivo); } catch (e) { fallo = e; }
+  S.estados.billi = 'listo';
+  if (!fallo) { S.presupuesto = r; alDia(); }
+  if (S.ppto !== k) return muelle();
+  if (fallo) {
+    console.error(fallo);
+    const texto = fallo?.status === 429 && !fallo.detalle ? 'Se cargaron demasiados presupuestos seguidos. Espera un minuto y vuelve a intentarlo.' : textoError(fallo);
+    Object.assign(k, { estado: 'elige', error: { campo: null, texto } });
+    ir('presupuesto');
+    E.querySelector('#pForm [type=submit]')?.focus();
+    return;
+  }
+  Object.assign(k, { estado: 'listo', r });
+  ir('presupuesto');
+  enfocarTitulo();
+}
+
+async function quitarPpto() {
+  const k = S.ppto;
+  if (k?.quitar !== 'confirma' || subiendo()) return;
+  Object.assign(k, { quitar: 'quitando', quitarError: null });
+  pintarQuitar();
+  let r = null, fallo = null;
+  try { r = await api.quitarPresupuesto(ID); } catch (e) { fallo = e; }
+  if (!fallo) { S.presupuesto = r; alDia(); }
+  if (S.ppto !== k) return muelle();
+  if (fallo) {
+    console.error(fallo);
+    Object.assign(k, { quitar: 'confirma', quitarError: `No pude quitarlo. ${textoError(fallo)}` });
+    return pintarQuitar('[data-accion=quitar-presupuesto-si]');
+  }
+  Object.assign(k, { estado: 'quitado', quitar: null, archivo: null });
+  ir('presupuesto');
+  enfocarTitulo();
+}
+
+/* ---- recuperar una copia (Archi) ---- */
+
+const ctxRespaldo = () => ({ id: ID, existe: !!S.respaldo?.info && !!S.licitaciones?.some(l => l.id === S.respaldo.info.id) });
+
+function escenaRespaldo(nueva) {
+  const k = S.respaldo;
+  if (!k) return ir(siguiente(null));
+  const c = integrante('archi');
+  fondo(c);
+  const dice = k.estado === 'enviando' ? rsp.recuperando(k) : k.estado === 'listo' ? rsp.resultado(k) : rsp.formulario(k, ctxRespaldo());
+  E.innerHTML = ladoHTML(c, 'subir', k.estado === 'enviando' ? 'trabaja' : k.estado === 'listo' ? 'listo' : 'espera') + dice;
+  if (nueva) arriba();
+  vivir();
+  muelle();
+}
+
+function pintarRespaldo(foco) {
+  const f = $('rpForm');
+  if (!f || S.vista !== 'respaldo') return;
+  f.innerHTML = rsp.campos(S.respaldo, ctxRespaldo());
+  if (foco) f.querySelector(foco)?.focus();
+}
+
+function abrirRespaldo() {
+  if (!S.listo || subiendo() || !api.respaldo(ID)) return;
+  S.respaldo = { volver: S.vista === 'respaldo' ? S.respaldo?.volver : S.vista, archivo: null, datos: null, info: null, estado: 'elige', error: null };
+  ir('respaldo');
+  enfocarTitulo();
+}
+
+/* El archivo se lee aquí: si no es una copia de NextBrick, se dice sin enviar nada. */
+async function elegirCopia(f) {
+  const k = S.respaldo;
+  if (!f || !['elige', 'confirma'].includes(k?.estado)) return;
+  let mal = rsp.errorArchivo(f), leida = null;
+  if (!mal) {
+    try { leida = rsp.leer(await f.text()); } catch { leida = { error: 'No pude leer este archivo.' }; }
+    mal = leida.error || null;
+  }
+  if (S.respaldo !== k) return;
+  Object.assign(k, { archivo: mal ? null : f, datos: leida?.datos || null, info: leida?.info || null, estado: 'elige',
+    error: mal ? { campo: 'archivo', texto: mal } : null });
+  pintarRespaldo('#rpArchivo');
+}
+
+/* Dos pasos: «Recuperar la copia» dice qué va a pasar; «Sí, recuperarla» lo hace. */
+async function enviarCopia() {
+  const k = S.respaldo;
+  if (!['elige', 'confirma'].includes(k?.estado) || subiendo()) return;
+  if (!k.datos) { Object.assign(k, { estado: 'elige', error: { campo: 'archivo', texto: rsp.errorArchivo(null) } }); return pintarRespaldo('#rpArchivo'); }
+  if (k.estado === 'elige') { Object.assign(k, { estado: 'confirma', error: null }); return pintarRespaldo('[data-accion=respaldo-no]'); }
+  k.estado = 'enviando';
+  S.estados.archi = 'trabaja';
+  ir('respaldo');
+  enfocarTitulo();
+  let r = null, fallo = null;
+  try { r = await api.restaurarRespaldo(k.datos, k.info.demo); } catch (e) { fallo = e; }
+  S.estados.archi = 'listo';
+  if (S.respaldo !== k) return muelle();
+  if (fallo) {
+    console.error(fallo);
+    const texto = fallo?.status === 429 && !fallo.detalle ? 'Se recuperaron demasiadas copias seguidas. Espera un minuto y vuelve a intentarlo.' : textoError(fallo);
+    Object.assign(k, { estado: 'elige', error: { campo: null, texto } });
+    ir('respaldo');
+    E.querySelector('#rpForm [type=submit]')?.focus();
+    return;
+  }
+  Object.assign(k, { estado: 'listo', r });
+  ir('respaldo');
+  enfocarTitulo();
+}
+
+E.addEventListener('click', e => {
+  const b = e.target.closest('[data-accion]');
+  if (!b || b.disabled) return;
+  const k = S.ppto, c = S.respaldo;
+  switch (b.dataset.accion) {
+    case 'presupuesto': abrirPresupuesto(); break;
+    case 'presupuesto-no': if (k?.estado === 'confirma') { k.estado = 'elige'; pintarPpto('[type=submit]'); pintarQuitar(); } break;
+    case 'salir-presupuesto': if (!subiendo()) { ir(k?.volver ?? siguiente(null)); if (!['dell', 'cady'].includes(S.vista)) enfocarTitulo(); } break;
+    case 'quitar-presupuesto': if (k && !subiendo()) { Object.assign(k, { quitar: 'confirma', quitarError: null }); if (k.estado === 'confirma') { k.estado = 'elige'; pintarPpto(); } pintarQuitar('[data-accion=quitar-presupuesto-no]'); } break;
+    case 'quitar-presupuesto-no': if (k?.quitar === 'confirma') { Object.assign(k, { quitar: null, quitarError: null }); pintarQuitar('[data-accion=quitar-presupuesto]'); } break;
+    case 'quitar-presupuesto-si': quitarPpto(); break;
+    case 'respaldo': abrirRespaldo(); break;
+    case 'respaldo-no': if (c?.estado === 'confirma') { c.estado = 'elige'; pintarRespaldo('[type=submit]'); } break;
+    case 'salir-respaldo': if (!subiendo()) { ir(c?.volver ?? siguiente(null)); if (!['dell', 'cady'].includes(S.vista)) enfocarTitulo(); } break;
+    case 'abrir-respaldo': if (c?.r) abrirLicitacion(c.r.id); break;   // la licitación cambió entera: se abre de cero
+  }
+});
+E.addEventListener('change', e => {
+  if (e.target.dataset.accion === 'archivo-presupuesto') elegirPpto(e.target.files?.[0]);
+  if (e.target.dataset.accion === 'archivo-respaldo') elegirCopia(e.target.files?.[0]);
+});
+E.addEventListener('submit', e => {
+  const a = e.target.dataset.accion;
+  if (a !== 'cargar-presupuesto' && a !== 'recuperar-respaldo') return;
+  e.preventDefault();
+  (a === 'cargar-presupuesto' ? enviarPpto : enviarCopia)();
 });
 
 /* El resumen del histórico: dice con qué memoria trabajan Billi y Archi y de dónde viene su evidencia.
@@ -2180,6 +2408,7 @@ function llegan(lic) {
 
 async function cargar(ronda) {
   const novedades = pedirNovedades();   // en paralelo con la entrada: no la demora
+  cargarPresupuesto(ronda);
   let lic;
   try {
     lic = await api.getLicitacion(ID);
@@ -2229,6 +2458,7 @@ async function llegada({ reiniciar = false } = {}) {
   const ronda = ++S.ronda;
   S.pantalla++;
   clearTimeout(S.temp); limpiarTimers(); soltarSubida(); soltarCreacion(); S.historico = null;
+  S.ppto = null; S.respaldo = null;
   soltarAcad();
   Object.assign(S, { lic: null, hallazgos: [], listo: false, vista: 'carga', preset: 'equilibrado', adj: null, estados: {}, consulta: null, consultas: {}, nuevos: null, cady: cady0(), registro: null, sinonimos: null, borrar: null, cierre: null,
     version: null, versiones: null, rondas: null, mejor: null, norm: null });
@@ -2559,6 +2789,8 @@ E.addEventListener('submit', e => {
 /* Soltar el archivo: en toda la escena (si no, el navegador lo abriría en lugar de la app); se marca la zona. */
 const zonaSoltar = () => ((S.vista === 'subir' && S.subir?.estado === 'elige') || (S.vista === 'crear' && S.crear?.estado === 'elige')
   || (S.vista === 'historico' && S.historico?.estado === 'elige')
+  || (S.vista === 'presupuesto' && ['elige', 'confirma'].includes(S.ppto?.estado))
+  || (S.vista === 'respaldo' && ['elige', 'confirma'].includes(S.respaldo?.estado))
   ? E.querySelector('.soltar') : null);
 E.addEventListener('dragover', e => { const z = zonaSoltar(); if (z) { e.preventDefault(); z.classList.add('encima'); } });
 E.addEventListener('dragleave', e => { if (!E.contains(e.relatedTarget)) zonaSoltar()?.classList.remove('encima'); });
@@ -2567,7 +2799,8 @@ E.addEventListener('drop', e => {
   if (!z) return;
   e.preventDefault();
   z.classList.remove('encima');
-  (S.vista === 'crear' ? elegirItemizado : S.vista === 'historico' ? elegirArchivoHist : elegirArchivo)(e.dataTransfer?.files?.[0]);
+  (S.vista === 'crear' ? elegirItemizado : S.vista === 'historico' ? elegirArchivoHist : S.vista === 'presupuesto' ? elegirPpto
+    : S.vista === 'respaldo' ? elegirCopia : elegirArchivo)(e.dataTransfer?.files?.[0]);
 });
 
 $('muelle').addEventListener('click', e => {
@@ -2604,7 +2837,7 @@ async function cargarAgente() {
     if (e?.status !== 404) console.warn('Sin la corrida del agente:', e);
     return;
   }
-  if (S.listo && !['carga', 'cady', 'subir', 'crear', 'historico', 'cierre', 'invitados', 'bandeja', 'version', 'ronda'].includes(S.vista)) ir(S.vista);
+  if (S.listo && !['carga', 'cady', 'subir', 'crear', 'historico', 'cierre', 'invitados', 'bandeja', 'version', 'ronda', 'presupuesto', 'respaldo'].includes(S.vista)) ir(S.vista);
 }
 
 /* Si la lista falla (o, en modo ejemplo, trae una sola), la cabecera queda con el texto de siempre. */
