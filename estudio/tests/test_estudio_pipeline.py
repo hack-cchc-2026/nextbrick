@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
+import pytest
 from conftest import LICITACION_DEMO
 
 from nextbrick_estudio.ajuste import ajustados
@@ -53,7 +54,7 @@ def test_la_demo_tiene_una_partida_dudosa_sin_modelo(resultado: Resultado) -> No
     assert len(dudosas) == 1
     d = dudosas[0]
     assert (d.paso, d.oferente, d.codigo) == ("03", "Aqua Montaje", "NB-ALC-PVC-075")
-    assert d.texto_original == "Tubería sanitaria 75 tipo pesado"
+    assert d.texto_original == "Tubería sanitaria tipo pesado"
     assert d.confianza is not None and 0 < d.confianza < 0.75
 
 
@@ -152,3 +153,36 @@ def test_umbral_mas_estricto_encuentra_mas(recursos: Recursos, uf: ValorUF) -> N
     r = procesar(LICITACION_DEMO, estricto, uf)
     cantidades = [a for a in r.alertas if a.tipo.value.startswith("cantidad")]
     assert len(cantidades) > 3
+
+
+class _ModeloMuySeguro:
+    """Modelo falso que siempre se cree seguro (0,95) con el código que se le indique."""
+
+    def __init__(self, codigo: str) -> None:
+        self.codigo = codigo
+        self.llamadas: list[str] = []
+
+    def mapear_encabezado(self, grilla: object) -> None:
+        return None
+
+    def proponer_codigo(self, linea: object, catalogo: object) -> tuple[str, float]:
+        self.llamadas.append(linea.descripcion)  # type: ignore[attr-defined]
+        return self.codigo, 0.95
+
+
+@pytest.mark.parametrize("codigo_modelo", ["NB-ALC-PVC-075", "NB-ALC-PVC-110"])
+def test_con_modelo_seguro_la_partida_sin_diametro_sigue_dudosa(
+        resultado: Resultado, recursos: Recursos, uf: ValorUF, codigo_modelo: str) -> None:
+    """Sin diámetro en el texto nadie puede elegir entre PVC 75 y 110: la historia no cambia."""
+    modelo = _ModeloMuySeguro(codigo_modelo)
+    con_modelo = procesar(LICITACION_DEMO, recursos, uf, modelo)
+    assert modelo.llamadas == ["Tubería sanitaria tipo pesado"]
+    assert [(a.id, a.tipo, a.codigo) for a in con_modelo.alertas] == [
+        (a.id, a.tipo, a.codigo) for a in resultado.alertas]
+    assert len(con_modelo.alertas) == 7  # 1 dudosa (paso 03) + 6 del paso 04
+    dudosa = next(a for a in con_modelo.alertas if a.tipo == TipoAlerta.CODIGO_DUDOSO)
+    assert dudosa.codigo == "NB-ALC-PVC-075"
+    assert dudosa.confianza is not None and dudosa.confianza < recursos.config.confianza_minima_codigo
+    for preset in ("precio", "equilibrado", "cumplimiento"):
+        assert [f.oferente for f in _ranking(con_modelo, recursos.config, preset).filas] == [
+            f.oferente for f in _ranking(resultado, recursos.config, preset).filas]
