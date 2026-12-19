@@ -33,6 +33,12 @@ def test_numeros_chilenos(texto: object, esperado: float | None) -> None:
 @pytest.mark.parametrize(("unidad", "esperada"), [
     ("ML", "m"), ("mts", "m"), ("m³", "m3"), ("c/u", "un"), ("Ud", "un"), ("GLB", "gl"),
     ("cajas", None),
+    # alias de itemizados públicos: «uni», «N°» como unidad, «m.l.» es metro lineal
+    ("uni", "un"), ("UNI", "un"), ("unid.", "un"), ("un.", "un"), ("Nº", "un"), ("n°", "un"),
+    ("CU", "un"), ("gl.", "gl"), ("mt2", "m2"), ("mts2", "m2"), ("m²", "m2"), ("mL", "m"),
+    ("m.l.", "m"), ("Kg", "kg"),
+    # sin equivalente canónico: no se inventa una conversión
+    ("ton", None), ("día", None),
 ])
 def test_unidades_al_vocabulario_unico(unidad: str, esperada: str | None) -> None:
     assert normalizar_unidad(unidad) == esperada
