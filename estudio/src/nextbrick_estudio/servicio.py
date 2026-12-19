@@ -24,6 +24,7 @@ from nextbrick_estudio.ajuste import ajustados
 from nextbrick_estudio.catalogo_almacen import AlmacenCatalogo, AlmacenCatalogoMemoria
 from nextbrick_estudio.catalogo_vigente import huella as huella_catalogo
 from nextbrick_estudio.catalogo_vigente import recursos_con_catalogo
+from nextbrick_estudio.emparejar_local import con_codigos_locales
 from nextbrick_estudio.correccion_oferente import con_correcciones
 from nextbrick_estudio.cierre_almacen import (
     AlmacenCierres, AlmacenCierresMemoria, Cierre, aportes, ficha_sin_cierre,
@@ -448,6 +449,7 @@ class Servicio:
                                               recursos, aprendidos)
         id_ = creadas.nuevo_id(campos["nombre"], lambda i: i in self._resultados
                                or self._datos_creada(i) is not None)
+        lineas = con_codigos_locales(lineas, id_)  # sin candidato del catálogo: código local
         datos = creadas.datos_licitacion(id_, campos["nombre"], campos["obra"], campos["region"],
                                          campos["especialidad"], campos["criterio"], lineas,
                                          archivo, uf)

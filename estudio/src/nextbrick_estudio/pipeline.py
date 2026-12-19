@@ -19,6 +19,7 @@ from nextbrick_estudio.complementos import cargar_complementos
 from nextbrick_estudio.condiciones import leer_condiciones
 from nextbrick_estudio.config import DATOS, Config, cargar_config, leer_json
 from nextbrick_estudio.desambiguar import desambiguar, grupos_repetidos
+from nextbrick_estudio.emparejar_local import con_evidencia, nombres_locales
 from nextbrick_estudio.historicos import cargar_historicos, precios_referencia_clp, precios_uf
 from nextbrick_estudio.indice import mediana_cantidad_otros
 from nextbrick_estudio.lectura import leer_cotizacion, leer_itemizado, neto_ofertado
@@ -184,7 +185,8 @@ def _pilares(catalogo: Catalogo) -> dict[str, str | None]:
 
 
 def _cotizo_residuos(cot: Cotizacion, itemizado: Sequence[Linea], catalogo: Catalogo) -> bool | None:
-    residuos = {i.codigo for i in itemizado if i.codigo and catalogo[i.codigo].pilar == "medio_ambiente"}
+    residuos = {i.codigo for i in itemizado if i.codigo and i.codigo in catalogo
+                and catalogo[i.codigo].pilar == "medio_ambiente"}
     return None if not residuos else bool(residuos & {l.codigo for l in cot.lineas})
 
 
@@ -213,8 +215,9 @@ def armar(lic: Licitacion, cots: tuple[Cotizacion, ...], itemizado: tuple[Linea,
     repetidas = grupos_repetidos(itemizado)
     cots = tuple(desambiguar(c, repetidas) for c in cots)
     en_clp = tuple(c for c in cots if not c.en_moneda_extranjera)  # USD: no se compara
-    alertas = (*alertas_iva_moneda(cots), *alertas_dudosas(cots),
-               *comparar(en_clp, itemizado, recursos.historicos, uf, recursos.config))
+    alertas = con_evidencia(
+        (*alertas_iva_moneda(cots), *alertas_dudosas(cots),
+         *comparar(en_clp, itemizado, recursos.historicos, uf, recursos.config)), cots)
     fichas = tuple(
         ficha(c.recepcion,
               recursos.proveedores.get(clave_proveedor(c.recepcion.rut, c.oferente)),
@@ -226,7 +229,8 @@ def armar(lic: Licitacion, cots: tuple[Cotizacion, ...], itemizado: tuple[Linea,
         alertas=ordenar_y_numerar(alertas, [c.oferente for c in cots], lic.id), fichas=fichas,
         precios_uf=precios_uf([(i.codigo, i.unidad) for i in itemizado], lic.region,
                               recursos.historicos, recursos.config.min_registros_historia),
-        uf=uf, nombres_partidas={c: p.nombre for c, p in recursos.catalogo.items()},
+        uf=uf, nombres_partidas={**{c: p.nombre for c, p in recursos.catalogo.items()},
+                                 **nombres_locales(itemizado)},
     )
 
 

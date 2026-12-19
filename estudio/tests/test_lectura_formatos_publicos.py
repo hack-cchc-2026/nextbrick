@@ -155,7 +155,7 @@ def test_item_como_descripcion_cuando_trae_texto() -> None:
     grilla = (("N°", "ITEM", "UNIDAD", "CANTIDAD"), ("1.", "OBRAS PREVIAS", None, None),
               ("1.1", "Letrero de obras", "UNIDAD", 1), ("1.2", "Instalación de faenas", "gl", 1))
     assert mapear_por_heuristica(grilla, exige_precio=False) == (
-        0, {"unidad": 2, "cantidad": 3, "descripcion": 1})
+        0, {"unidad": 2, "cantidad": 3, "descripcion": 1, "item": 0})
 
 
 @pytest.mark.parametrize("encabezado", ["ITEM", "Ítem", "Itém"])

@@ -19,6 +19,7 @@ from pathlib import Path
 
 from nextbrick_estudio import proveedores
 from nextbrick_estudio.condiciones_modelo import interpretar
+from nextbrick_estudio.emparejar_local import emparejar
 from nextbrick_estudio.historicos import precios_referencia_clp
 from nextbrick_estudio.interprete import Interprete
 from nextbrick_estudio.lectura_pdf import AVISO_SIN_MODELO
@@ -130,6 +131,7 @@ def leer(base: Resultado, oferente: str, nombre_archivo: str, contenido: bytes,
             raise ArchivoIlegible(
                 f"No se pudo leer {nombre_archivo}: revisa que sea un Excel, CSV (UTF-8, "
                 "separado por ; o ,) o PDF válido.") from e
+    cot = emparejar(cot, base.itemizado)  # licitación sin catálogo: partidas locales
     if partidas_leidas(cot) == 0:
         pdf_sin_modelo = next((a for a in cot.avisos_lectura if a.startswith(AVISO_SIN_MODELO)),
                               None)

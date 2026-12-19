@@ -36,6 +36,10 @@ COLUMNAS_ESPERADAS = ("Se esperan columnas de descripción, unidad, cantidad y p
                       "total (p. ej. «Descripción», «Unidad», «Cant.», «P.U.», «Total»).")
 REQUERIDOS = frozenset({"descripcion", "cantidad"})
 _ALIAS_ITEM = {"item", "items"}
+# Encabezados de la columna con el número de ítem («Ítem», «N°»): se guarda aparte (`item`), no
+# como código, y solo sirve para emparejar con el itemizado de una licitación sin catálogo.
+_ALIAS_NUMERO_ITEM = {"item", "items", "n", "no", "nro", "num", "numero", "item n", "n item",
+                      "item no", "item nro"}
 MUESTRA_DESCRIPCION = 20  # filas bajo el encabezado con que se juzga si una columna es texto
 MIN_PROPORCION_TEXTO = 0.6
 MIN_VALORES_TEXTO = 2
@@ -177,8 +181,27 @@ def mapear_por_heuristica(grilla: Grilla, exige_precio: bool = True,
             mapeo = _con_descripcion_deducida(grilla, n, mapeo)
         con_precio = bool({"pu", "total"} & mapeo.keys()) or not exige_precio
         if requeridos <= mapeo.keys() and con_precio:
-            return n, mapeo
+            return n, _con_item(fila, mapeo)
     return None
+
+
+def _con_item(fila: Sequence[object], mapeo: Mapeo) -> Mapeo:
+    """Suma la columna del número de ítem (`item`) si hay una libre con ese encabezado."""
+    libres = (i for i, valor in enumerate(fila)
+              if i not in mapeo.values() and valor is not None
+              and normalizar_texto(str(valor)) in _ALIAS_NUMERO_ITEM)
+    columna = next(libres, None)
+    return mapeo if columna is None else {**mapeo, "item": columna}
+
+
+def numero_item(valor: object) -> str | None:
+    """El número de ítem de la celda («1.2», 3, «A-1»), o None si es texto largo o vacío."""
+    if valor is None or isinstance(valor, bool):
+        return None
+    if isinstance(valor, float) and valor.is_integer():
+        valor = int(valor)
+    texto = str(valor).strip()
+    return texto if texto and len(texto) <= 20 and not _PALABRA.search(texto) else None
 
 
 def _mejor_descripcion(campo: str, fila: Sequence[object], mapeo: Mapeo, i: int) -> bool:
@@ -267,6 +290,7 @@ def linea_de_fila(fila: Sequence[object], mapeo: Mapeo, origen: Origen) -> Linea
         descripcion=descripcion, unidad=unidad, cantidad=cantidad, pu=pu, total=total,
         tipo=clasificar(descripcion, unidad, cantidad, pu, total), origen=origen,
         codigo_declarado=str(codigo).strip() if codigo else None,
+        item=numero_item(_celda(fila, mapeo.get("item"))),
     )
 
 
