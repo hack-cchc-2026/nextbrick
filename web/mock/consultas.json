@@ -1,0 +1,120 @@
+{
+ "mirador-sanitarias-codigo_dudoso-aqua-montaje-nb-alc-pvc-075-2523e96b": {
+  "hallazgo_id": "mirador-sanitarias-codigo_dudoso-aqua-montaje-nb-alc-pvc-075-2523e96b",
+  "oferente": "Aqua Montaje",
+  "asunto": "Consulta por la línea «Tubería sanitaria 75 tipo pesado»",
+  "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria 75 tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? Si es otro material o diámetro, les pedimos indicarlo.\n\nSaludos cordiales,\nEquipo de Estudio de Propuestas",
+  "generado_por": "plantilla",
+  "cifras_citadas": [
+   {
+    "etiqueta": "cantidad_cotizada",
+    "valor": 1394,
+    "texto": "1.394 ML"
+   }
+  ]
+ },
+ "mirador-sanitarias-cantidad_baja-redes-del-pacifico-nb-alc-pvc-110": {
+  "hallazgo_id": "mirador-sanitarias-cantidad_baja-redes-del-pacifico-nb-alc-pvc-110",
+  "oferente": "Redes del Pacífico",
+  "asunto": "Consulta por cantidad en Cañería PVC 110 mm alcantarillado",
+  "cuerpo": "Estimados Redes del Pacífico:\n\nEn la partida Cañería PVC 110 mm alcantarillado (COT-RDP-0412.xlsx, fila 9) cotizaron 912 ML y la mediana de los demás oferentes es 2.409,5 ML. ¿Pueden confirmar la cantidad o indicar si la diferencia está considerada en otra partida?\n\nSaludos cordiales,\nEquipo de Estudio de Propuestas",
+  "generado_por": "plantilla",
+  "cifras_citadas": [
+   {
+    "etiqueta": "cantidad_cotizada",
+    "valor": 912,
+    "texto": "912 ML"
+   },
+   {
+    "etiqueta": "mediana_otros_oferentes",
+    "valor": 2409.5,
+    "texto": "2.409,5 ML"
+   }
+  ]
+ },
+ "mirador-sanitarias-cantidad_baja-redes-del-pacifico-nb-apf-ppr-032": {
+  "hallazgo_id": "mirador-sanitarias-cantidad_baja-redes-del-pacifico-nb-apf-ppr-032",
+  "oferente": "Redes del Pacífico",
+  "asunto": "Consulta por cantidad en Cañería PPR 32 mm agua fría",
+  "cuerpo": "Estimados Redes del Pacífico:\n\nEn la partida Cañería PPR 32 mm agua fría (COT-RDP-0412.xlsx, fila 11) cotizaron 3.010 ML y la mediana de los demás oferentes es 4.106 ML. ¿Pueden confirmar la cantidad o indicar si la diferencia está considerada en otra partida?\n\nSaludos cordiales,\nEquipo de Estudio de Propuestas",
+  "generado_por": "plantilla",
+  "cifras_citadas": [
+   {
+    "etiqueta": "cantidad_cotizada",
+    "valor": 3010,
+    "texto": "3.010 ML"
+   },
+   {
+    "etiqueta": "mediana_otros_oferentes",
+    "valor": 4106,
+    "texto": "4.106 ML"
+   }
+  ]
+ },
+ "mirador-sanitarias-cantidad_alta-aqua-montaje-nb-med-cu-032": {
+  "hallazgo_id": "mirador-sanitarias-cantidad_alta-aqua-montaje-nb-med-cu-032",
+  "oferente": "Aqua Montaje",
+  "asunto": "Consulta por cantidad en Cañería cobre 32 mm batería de medidores",
+  "cuerpo": "Estimados Aqua Montaje:\n\nEn la partida Cañería cobre 32 mm batería de medidores (AM_presup_v2.xlsx, fila 13) cotizaron 228 ML y la mediana de los demás oferentes es 61 ML. ¿Pueden confirmar la cantidad o indicar si la diferencia está considerada en otra partida?\n\nSaludos cordiales,\nEquipo de Estudio de Propuestas",
+  "generado_por": "plantilla",
+  "cifras_citadas": [
+   {
+    "etiqueta": "cantidad_cotizada",
+    "valor": 228,
+    "texto": "228 ML"
+   },
+   {
+    "etiqueta": "mediana_otros_oferentes",
+    "valor": 61,
+    "texto": "61 ML"
+   }
+  ]
+ },
+ "mirador-sanitarias-omision-redes-del-pacifico-nb-res-ret-000": {
+  "hallazgo_id": "mirador-sanitarias-omision-redes-del-pacifico-nb-res-ret-000",
+  "oferente": "Redes del Pacífico",
+  "asunto": "Consulta por partida no cotizada: Retiro de residuos a botadero autorizado",
+  "cuerpo": "Estimados Redes del Pacífico:\n\nEn su cotización no encontramos la partida Retiro de residuos a botadero autorizado, que los demás oferentes cotizaron con una mediana de 142,5 M3. ¿Pueden indicar si está incluida en otra partida o si quedó fuera de su oferta?\n\nSaludos cordiales,\nEquipo de Estudio de Propuestas",
+  "generado_por": "plantilla",
+  "cifras_citadas": [
+   {
+    "etiqueta": "mediana_otros_oferentes",
+    "valor": 142.5,
+    "texto": "142,5 M3"
+   }
+  ]
+ },
+ "mirador-sanitarias-global_sin_desglose-instala-sur-nb-art-ins-000": {
+  "hallazgo_id": "mirador-sanitarias-global_sin_desglose-instala-sur-nb-art-ins-000",
+  "oferente": "Instala Sur",
+  "asunto": "Solicitud de desglose: Artefactos sanitarios instalados",
+  "cuerpo": "Estimados Instala Sur:\n\nLa partida Artefactos sanitarios instalados (ppto IS.xlsx, fila 17) viene cotizada como global por $12.892.890, sin desglose, y el itemizado pide 412 UN. ¿Nos pueden enviar el desglose con cantidades y precios unitarios?\n\nSaludos cordiales,\nEquipo de Estudio de Propuestas",
+  "generado_por": "plantilla",
+  "cifras_citadas": [
+   {
+    "etiqueta": "monto_global",
+    "valor": 12892890,
+    "texto": "$12.892.890"
+   },
+   {
+    "etiqueta": "cantidad_itemizado",
+    "valor": 412,
+    "texto": "412 UN"
+   }
+  ]
+ },
+ "mirador-sanitarias-precio_fuera_de_rango-hidro-norte-nb-rse-ace-100": {
+  "hallazgo_id": "mirador-sanitarias-precio_fuera_de_rango-hidro-norte-nb-rse-ace-100",
+  "oferente": "Hidro Norte",
+  "asunto": "Consulta por precio unitario en Red seca acero 100 mm",
+  "cuerpo": "Estimados Hidro Norte:\n\nEn la partida Red seca acero 100 mm (HN-2291.csv, fila 12) cotizaron un precio unitario de $135.200 por ML, que queda sobre el rango que manejamos para esta partida. ¿Pueden confirmarlo e indicar qué incluye?\n\nSaludos cordiales,\nEquipo de Estudio de Propuestas",
+  "generado_por": "plantilla",
+  "cifras_citadas": [
+   {
+    "etiqueta": "precio_unitario_cotizado",
+    "valor": 135200,
+    "texto": "$135.200 por ML"
+   }
+  ]
+ }
+}

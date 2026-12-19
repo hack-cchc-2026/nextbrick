@@ -3,12 +3,13 @@
 import * as api from './api.js';
 import { CUADRILLA, NEUTRO, integrante, integranteDe, svg } from './personajes.js';
 import { esc, clp, ordinal, frasesDe, PRESETS, presetTxt, pesosTxt, recomendacion, resumen } from './frases.js';
-import { evidencia } from './evidencia.js';
+import { evidencia, referenciaPublica, deDonde, aprendido } from './evidencia.js';
 import * as monos from './monos3d.js';
 
 const ID = new URLSearchParams(location.search).get('licitacion') || 'mirador-sanitarias';
-const POLL_MS = api.MOCK ? 300 : 1000;
-const AVANCE_MS = 1500;
+const AVANCE_MS = 1500, AVANCE_APRENDI_MS = 2600;
+/* Entrada: el backend procesa síncrono, así que los personajes llegan uno tras otro (~2,5 s en total). */
+const LLEGA_MS = 420, TRABAJA_MS = 700, CIERRE_MS = 250;
 
 const $ = id => document.getElementById(id);
 const E = $('escena');
@@ -19,7 +20,8 @@ const S = {
   lic: null, hallazgos: [], listo: false, vista: 'carga',
   preset: 'equilibrado', adj: null,
   estados: {},       // integrante → espera | trabaja | listo
-  temp: null, poll: null
+  consulta: null,    // {hid, estado: cargando | listo | error, datos, error}
+  temp: null, timers: []
 };
 
 /* ---------- utilidades ---------- */
@@ -42,6 +44,12 @@ function fondo(c) {
 function enfocarTitulo() {
   const h = E.querySelector('h1');
   if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+}
+
+function urlMock() {
+  const u = new URL(location.href);
+  u.searchParams.set('mock', '1');
+  return u.href;
 }
 
 /* Lugar de un personaje: lleva el SVG; si hay 3D, vivir() lo cambia por el personaje en vivo. */
@@ -83,7 +91,9 @@ function ladoHTML(c) {
 /* ---------- barra superior y muelle ---------- */
 
 function barra() {
-  if (S.lic) $('obra').textContent = [S.lic.nombre, S.lic.obra].filter(Boolean).join(' · ');
+  const obra = S.lic ? [S.lic.nombre, S.lic.obra].filter(Boolean) : [];
+  if (api.MOCK) obra.push('datos de ejemplo');
+  $('obra').textContent = obra.join(' · ');
   const t = pendientes().length;
   $('prog').textContent = !S.listo ? 'La cuadrilla está trabajando'
     : S.adj ? `Adjudicada a ${S.adj}`
@@ -111,44 +121,87 @@ function muelle() {
 
 /* ---------- escenas ---------- */
 
-function ir(v) {
-  clearTimeout(S.temp);
-  S.vista = v;
-  const pantalla = ++S.pantalla;
-  if (v === 'dell') return escenaDell(pantalla);
-  if (typeof v === 'string' && v.startsWith('vacio:')) return escenaVacia(integrante(v.slice(6)));
-  const h = porId(v);
-  if (!h) return ir(siguiente(null));
-  escenaHallazgo(h);
+/* Escena nueva: el scroll vuelve arriba. Lo hace .escena (overflow-y:auto); la ventana, por si acaso.
+   No se llama al mostrar la respuesta (misma vista) ni al abrir el borrador de consulta. */
+function arriba() {
+  E.scrollTop = 0;
+  if (document.scrollingElement) document.scrollingElement.scrollTop = 0;
 }
 
-function escenaHallazgo(h) {
+function ir(v) {
+  clearTimeout(S.temp);
+  const nueva = v !== S.vista;
+  S.vista = v;
+  const pantalla = ++S.pantalla;
+  if (v === 'dell') return escenaDell(pantalla, nueva);
+  if (typeof v === 'string' && v.startsWith('vacio:')) return escenaVacia(integrante(v.slice(6)), nueva);
+  const h = porId(v);
+  if (!h) return ir(siguiente(null));
+  escenaHallazgo(h, nueva);
+}
+
+/* Borrador de consulta al oferente: vive dentro de la escena del hallazgo. NextBrick no envía nada. */
+function consultaHTML(h) {
+  const c = S.consulta;
+  if (!c || c.hid !== h.id) return '';
+  if (c.estado === 'cargando') return `<div class="consulta" aria-busy="true"><p>Redactando el borrador…</p></div>`;
+  if (c.estado === 'error') return `<div class="consulta" role="alert"><p>No pude redactar la consulta. ${esc(c.error?.message || '')}</p>
+    <div class="acc"><button data-accion="cerrar-consulta">Cerrar</button></div></div>`;
+  const d = c.datos || {};
+  return `<section class="consulta" aria-label="Borrador de consulta al oferente">
+    <div class="consulta-t">Borrador de consulta. NextBrick no envía nada: lo revisas, lo copias y lo mandas tú.</div>
+    <dl><dt>Para</dt><dd>${esc(d.oferente)}</dd><dt>Asunto</dt><dd>${esc(d.asunto)}</dd></dl>
+    <div class="consulta-c">${esc(d.cuerpo)}</div>
+    <div class="consulta-n">${d.generado_por === 'modelo' ? 'Lo redactó el modelo; cada cifra se verificó contra el hallazgo.' : 'Plantilla con las cifras del hallazgo.'}</div>
+    <div class="acc"><button class="si" data-accion="copiar-consulta">Copiar</button><button data-accion="cerrar-consulta">Cerrar</button><span class="copiado" id="copiado" role="status"></span></div>
+  </section>`;
+}
+
+function pintarConsulta(h) {
+  const slot = $('consultaP');
+  if (!slot || S.vista !== h.id) return;
+  slot.innerHTML = consultaHTML(h);
+  const b = E.querySelector('[data-accion=consulta]');
+  if (b) {
+    b.disabled = S.consulta?.hid === h.id && S.consulta.estado === 'cargando';
+    b.setAttribute('aria-expanded', String(S.consulta?.hid === h.id));
+  }
+}
+
+function escenaHallazgo(h, nueva) {
   const c = integranteDe(h) || integrante('dell');
   const f = frasesDe(h, S.hallazgos);
   fondo(c);
   const hecho = h.estado !== 'pendiente';
+  const aprendio = h.tipo === 'codigo_dudoso' && h.estado === 'confirmada' && h.sinonimo_aprendido;
+  const preguntar = f.consulta
+    ? `<button data-accion="consulta" aria-controls="consultaP" aria-expanded="${S.consulta?.hid === h.id}">Preguntarle al oferente</button>` : '';
   E.innerHTML = ladoHTML(c) + `<div class="dice">
     <div class="cod">${esc([f.codigo, f.oferente].filter(Boolean).join(' · '))}</div>
     <h1>${esc(f.titular)}</h1><p>${esc(f.detalle)}</p>${evidencia(h)}
-    <div class="fu">De dónde lo saqué: ${esc(f.fuente)}</div>
+    <div class="fu">${deDonde(h)}</div>
     ${hecho
-      ? `<div class="resp">${esc(h.estado === 'confirmada' ? f.rok : f.rno)}</div><div class="acc"><button class="saltar" data-accion="despues">Seguir →</button></div>`
-      : `<div class="acc"><button class="si" data-accion="decidir" data-d="confirmar">${esc(f.ok)}</button><button data-accion="decidir" data-d="descartar">${esc(f.no)}</button><button class="saltar" data-accion="despues">Verlo después →</button></div>`}
+      ? `<div class="resp${aprendio ? ' aprendi' : ''}">${esc(h.estado === 'confirmada' ? f.rok : f.rno)}</div>${aprendio ? aprendido(h.sinonimo_aprendido) : ''}
+         <div class="acc" id="acciones">${preguntar}<button class="saltar" data-accion="despues">Seguir →</button></div>`
+      : `<div class="acc" id="acciones"><button class="si" data-accion="decidir" data-d="confirmar">${esc(f.ok)}</button><button data-accion="decidir" data-d="descartar">${esc(f.no)}</button>${preguntar}<button class="saltar" data-accion="despues">Verlo después →</button></div>`}
+    <div id="consultaP">${consultaHTML(h)}</div>${referenciaPublica(h)}
   </div>`;
+  if (nueva) arriba();
   vivir();
   muelle();
 }
 
-function escenaVacia(c) {
+function escenaVacia(c, nueva) {
   fondo(c);
   E.innerHTML = ladoHTML(c) + `<div class="dice"><div class="cod">Sin hallazgos</div>
     <h1>Revisé todo y no encontré nada que necesite tu decisión.</h1>
     <div class="acc"><button class="saltar" data-accion="despues">Seguir →</button></div></div>`;
+  if (nueva) arriba();
   vivir();
   muelle();
 }
 
-async function escenaDell(pantalla) {
+async function escenaDell(pantalla, nueva) {
   const c = integrante('dell');
   let r;
   try {
@@ -174,16 +227,21 @@ async function escenaDell(pantalla) {
       : `<div class="acc"><select id="aQuien" aria-label="Oferente a adjudicar">${os.map(o => `<option>${esc(o.oferente)}</option>`).join('')}</select><button class="si" data-accion="adjudicar">Adjudicar</button></div>
          <div class="pesos">Adjudicas tú. La cuadrilla no adjudica ni le escribe a ningún oferente.</div>`}
   </div>`;
+  if (nueva) arriba();
   vivir();
   muelle();
 }
 
-function error(mensaje, e, reintentar) {
+/* conMock: al cargar, si la API no responde, ofrece ver la demo con los datos de ejemplo (nunca en silencio). */
+function error(mensaje, e, reintentar, conMock = false) {
   clearTimeout(S.temp);
+  limpiarTimers();
   S.reintentar = reintentar;
+  const ejemplo = conMock && !api.MOCK ? `<a class="ej" href="${esc(urlMock())}">Ver con datos de ejemplo</a>` : '';
   E.innerHTML = `<div class="carga" role="alert"><h1>${esc(mensaje)}</h1>
     <p>${esc(e?.message || 'Error desconocido')}</p>
-    <div class="acc"><button class="si" data-accion="reintentar">Reintentar</button></div></div>`;
+    <div class="acc"><button class="si" data-accion="reintentar">Reintentar</button>${ejemplo}</div></div>`;
+  arriba();
   vivir();
   muelle();
   if (e) console.error(e);
@@ -194,7 +252,9 @@ function error(mensaje, e, reintentar) {
 function escenaCarga() {
   fondo(null);
   E.innerHTML = `<div class="carga"><div class="fila-m">${CUADRILLA.map(c => monoHTML(c.id, 'carga', `id="g-${c.id}"`)).join('')}</div>
-    <h1 id="cargaT">Llegó una cotización nueva. La cuadrilla partió sola.</h1><p id="hace">Nadie tuvo que pedírselo.</p></div>`;
+    <h1 id="cargaT">${S.lic?.n_cotizaciones ? `Llegó la ${esc(ordinal(S.lic.n_cotizaciones))} cotización. La cuadrilla partió sola.` : 'Llegó una cotización nueva. La cuadrilla partió sola.'}</h1>
+    <p id="hace">Nadie tuvo que pedírselo.</p></div>`;
+  arriba();
   vivir();
 }
 
@@ -205,88 +265,144 @@ function estadoDe(c, pasos) {
   return 'espera';
 }
 
-async function sondear(ronda) {
+function limpiarTimers() { S.timers.forEach(clearTimeout); S.timers = []; }
+const despues = (ms, fn) => new Promise(ok => { S.timers.push(setTimeout(() => { fn?.(); ok(); }, ms)); });
+
+function marcar(c, e) {
+  S.estados[c.id] = e;
+  if (S.vista !== 'carga' || !$('cargaT')) return;
+  const g = $('g-' + c.id);
+  g?.classList.toggle('t', e === 'trabaja');
+  g?.classList.toggle('l', e === 'listo');
+  vivos.get('carga:' + c.id)?.estado(e);
+  const trabajan = CUADRILLA.filter(x => S.estados[x.id] === 'trabaja');
+  if (trabajan.length) $('hace').textContent = trabajan.map(x => `${x.nombre}: ${x.haciendo.toLowerCase()}…`).join(' · ');
+  muelle();
+}
+
+/* Los personajes llegan uno tras otro hasta el estado que informa la API; no hay sondeo. */
+function llegan(lic) {
+  const pasos = lic.pasos || {};
+  return Promise.all(CUADRILLA.map((c, i) => {
+    const final = estadoDe(c, pasos);
+    if (final === 'espera') return null;
+    return despues(i * LLEGA_MS, () => marcar(c, 'trabaja'))
+      .then(() => despues(TRABAJA_MS, () => marcar(c, final)));
+  })).then(() => despues(CIERRE_MS));
+}
+
+async function cargar(ronda) {
   let lic;
   try {
     lic = await api.getLicitacion(ID);
   } catch (e) {
-    if (ronda === S.ronda) error('No pude saber cómo va la cuadrilla.', e, () => { escenaCarga(); sondear(ronda); });
+    if (ronda === S.ronda) error('No pude saber cómo va la cuadrilla.', e, () => { escenaCarga(); cargar(ronda); }, true);
     return;
   }
   if (ronda !== S.ronda) return;
   S.lic = lic;
-  CUADRILLA.forEach(c => { S.estados[c.id] = estadoDe(c, lic.pasos || {}); });
-
-  if (S.vista === 'carga') {
-    if (!$('cargaT')) escenaCarga();
-    if (lic.n_cotizaciones) $('cargaT').textContent = `Llegó la ${ordinal(lic.n_cotizaciones)} cotización. La cuadrilla partió sola.`;
-    CUADRILLA.forEach(c => {
-      const g = $('g-' + c.id);
-      g.classList.toggle('t', S.estados[c.id] === 'trabaja');
-      g.classList.toggle('l', S.estados[c.id] === 'listo');
-      vivos.get('carga:' + c.id)?.estado(S.estados[c.id]);
-    });
-    const trabajan = CUADRILLA.filter(c => S.estados[c.id] === 'trabaja');
-    if (trabajan.length) $('hace').textContent = trabajan.map(c => `${c.nombre}: ${c.haciendo.toLowerCase()}…`).join(' · ');
-  }
+  S.adj = lic.adjudicacion?.oferente || null;
+  if ($('cargaT') && lic.n_cotizaciones) $('cargaT').textContent = `Llegó la ${ordinal(lic.n_cotizaciones)} cotización. La cuadrilla partió sola.`;
   muelle();
 
-  const todoListo = Object.values(lic.pasos || {}).every(e => e === 'listo');
-  if (todoListo) traerHallazgos(ronda);
-  else S.poll = setTimeout(() => sondear(ronda), POLL_MS);
-}
+  const hallazgos = api.getHallazgos(ID).then(hs => ({ hs }), e => ({ e }));
+  await llegan(lic);
+  if (ronda !== S.ronda) return;
 
-async function traerHallazgos(ronda) {
-  try {
-    S.hallazgos = await api.getHallazgos(ID);
-  } catch (e) {
-    if (ronda === S.ronda) error('No pude traer lo que encontró la cuadrilla.', e, () => traerHallazgos(ronda));
+  if (!Object.values(lic.pasos || {}).every(e => e === 'listo')) {
+    const faltan = Object.entries(lic.pasos || {}).filter(([, e]) => e !== 'listo').map(([p]) => p);
+    $('cargaT').textContent = 'La cuadrilla sigue trabajando.';
+    $('hace').textContent = `Faltan los pasos ${faltan.join(', ')}.`;
+    E.querySelector('.carga').insertAdjacentHTML('beforeend', `<div class="acc"><button class="si" data-accion="reintentar">Volver a mirar</button></div>`);
+    S.reintentar = () => { escenaCarga(); cargar(ronda); };
     return;
   }
+
+  const { hs, e } = await hallazgos;
   if (ronda !== S.ronda) return;
+  if (e) { error('No pude traer lo que encontró la cuadrilla.', e, () => { escenaCarga(); cargar(ronda); }, true); return; }
+  S.hallazgos = hs;
   S.listo = true;
   const p = pendientes();
   ir(p.length ? p[0].id : 'dell');
 }
 
-async function llegada() {
+/* reiniciar: «Repetir la llegada» vuelve la demo a su estado inicial en la API antes de cargar. */
+async function llegada({ reiniciar = false } = {}) {
   const ronda = ++S.ronda;
   S.pantalla++;
-  clearTimeout(S.temp); clearTimeout(S.poll);
-  Object.assign(S, { lic: null, hallazgos: [], listo: false, vista: 'carga', preset: 'equilibrado', adj: null, estados: {} });
+  clearTimeout(S.temp); limpiarTimers();
+  Object.assign(S, { lic: null, hallazgos: [], listo: false, vista: 'carga', preset: 'equilibrado', adj: null, estados: {}, consulta: null });
   escenaCarga();
   muelle();
-  try { await api.reiniciar(ID); } catch (e) { console.error(e); }
-  if (ronda === S.ronda) sondear(ronda);
+  if (reiniciar) {
+    try {
+      await api.reiniciar(ID);
+    } catch (e) {
+      if (ronda === S.ronda) error('No pude reiniciar la demo.', e, () => llegada({ reiniciar: true }), true);
+      return;
+    }
+    if (ronda !== S.ronda) return;
+  }
+  cargar(ronda);
 }
 
 /* ---------- acciones ---------- */
 
 async function decidir(h, d) {
-  E.querySelectorAll('.acc button').forEach(b => { b.disabled = true; });
+  E.querySelectorAll('#acciones button').forEach(b => { b.disabled = true; });
   const pantalla = S.pantalla;
   try {
     const r = await api.decidir(h.id, d, ID);
-    h.estado = r?.estado || (d === 'confirmar' ? 'confirmada' : 'descartada');
+    Object.assign(h, r || {}, { estado: r?.estado || (d === 'confirmar' ? 'confirmada' : 'descartada') });
   } catch (e) {
-    if (pantalla === S.pantalla) error('No pude guardar tu decisión.', e, () => { ir(h.id); decidir(h, d); });
+    if (pantalla === S.pantalla) error('No pude guardar tu decisión.', e, () => ir(h.id));
     return;
   }
   if (pantalla !== S.pantalla) { muelle(); return; }
   ir(h.id);
   vivos.get('lado:' + integranteDe(h)?.id)?.reaccionar(d === 'confirmar' ? 'si' : 'no');
-  S.temp = setTimeout(() => ir(siguiente(h.id)), AVANCE_MS);
+  const aprendio = h.tipo === 'codigo_dudoso' && h.estado === 'confirmada' && h.sinonimo_aprendido;
+  S.temp = setTimeout(() => ir(siguiente(h.id)), aprendio ? AVANCE_APRENDI_MS : AVANCE_MS);
+}
+
+async function pedirConsulta(h) {
+  clearTimeout(S.temp);   // leer el borrador no debe cortarse por el avance automático
+  S.consulta = { hid: h.id, estado: 'cargando' };
+  pintarConsulta(h);
+  let nuevo;
+  try {
+    nuevo = { hid: h.id, estado: 'listo', datos: await api.consulta(ID, h.id) };
+  } catch (e) {
+    nuevo = { hid: h.id, estado: 'error', error: e };
+    console.error(e);
+  }
+  if (S.consulta?.hid !== h.id) return;
+  S.consulta = nuevo;
+  pintarConsulta(h);
+  E.querySelector('.consulta')?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+}
+
+async function copiarConsulta() {
+  const d = S.consulta?.datos;
+  if (!d) return;
+  const txt = `Para: ${d.oferente}\nAsunto: ${d.asunto}\n\n${d.cuerpo}`;
+  let ok = false;
+  try { await navigator.clipboard.writeText(txt); ok = true; } catch { /* sin portapapeles */ }
+  const s = $('copiado');
+  if (s) s.textContent = ok ? 'Copiado.' : 'No pude copiar: selecciona el texto y cópialo a mano.';
 }
 
 async function adjudicar(oferente) {
   E.querySelectorAll('.acc button, .acc select').forEach(b => { b.disabled = true; });
+  let r;
   try {
-    await api.adjudicar(ID, oferente);
+    r = await api.adjudicar(ID, oferente);
   } catch (e) {
     error('No pude registrar la adjudicación.', e, () => ir('dell'));
     return;
   }
-  S.adj = oferente;
+  S.adj = r?.oferente || oferente;
   ir('dell');
 }
 
@@ -310,6 +426,9 @@ E.addEventListener('click', e => {
     }
     case 'decidir': if (h) decidir(h, b.dataset.d); break;
     case 'despues': ir(siguiente(h ? h.id : null)); break;
+    case 'consulta': if (h) pedirConsulta(h); break;
+    case 'copiar-consulta': copiarConsulta(); break;
+    case 'cerrar-consulta': S.consulta = null; if (h) { pintarConsulta(h); E.querySelector('[data-accion=consulta]')?.focus(); } break;
     case 'preset': S.preset = b.dataset.p; ir('dell'); break;
     case 'adjudicar': adjudicar($('aQuien').value); break;
     case 'reintentar': if (S.reintentar) S.reintentar(); break;
@@ -321,7 +440,7 @@ $('muelle').addEventListener('click', e => {
   if (b && !b.disabled) { irAIntegrante(b.dataset.id); if (S.vista !== 'dell') enfocarTitulo(); }
 });
 
-$('rep').addEventListener('click', llegada);
+$('rep').addEventListener('click', () => llegada({ reiniciar: true }));
 
 llegada();
 monos.preparar().then(ok => { if (ok) { vivir(); muelle(); } });
