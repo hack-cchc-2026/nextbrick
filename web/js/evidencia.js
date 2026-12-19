@@ -45,7 +45,7 @@ function historial(h) {
   const cs = h.contratos || [];
   let s = cs.length ? `<table class="ev ev-hist">` + cs.map(c =>
     `<tr><th>${esc(c.obra)}</th><td class="${c.aumento_pct > 0 ? 'out' : ''}">${c.aumento_pct > 0 ? '+' + esc(num(c.aumento_pct)) : '0'} %</td>` +
-    `<td>${esc(num(c.atraso_dias))} ${c.atraso_dias === 1 ? 'día' : 'días'} de atraso</td></tr>`).join('') + `</table>` : '';
+    `<td>${c.atraso_dias > 0 ? `${esc(num(c.atraso_dias))} ${c.atraso_dias === 1 ? 'día' : 'días'} de atraso` : 'sin atraso'}</td></tr>`).join('') + `</table>` : '';
   const extra = [];
   if (h.ppc != null) extra.push(`Plan cumplido (PPC): ${num(h.ppc)} %${h.semanas_registradas ? ` en ${num(h.semanas_registradas)} semanas` : ''}`);
   if (h.cnc?.length) extra.push(`Causas de no cumplimiento: ${h.cnc.join(', ')}`);

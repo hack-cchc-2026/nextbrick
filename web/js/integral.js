@@ -11,8 +11,10 @@ const corto = o => o?.oferente_corto || o?.oferente || '';
 const restan = o => (o?.alertas_comerciales || []).filter(a => a.puntos > 0);
 const puntos = o => restan(o).reduce((s, a) => s + a.puntos, 0);
 const minus = t => t.charAt(0).toLowerCase() + t.slice(1);
-/* El texto de la API, sin los paréntesis que solo aclaran (sin cifras) y con punto final. */
-const limpio = t => String(t ?? '').replace(/\s*\([^()\d]*\)/g, '').trim().replace(/[.;:]?$/, '.');
+/* '23-12-2026' (como fecha la API en sus textos) → «23 de diciembre», como el resto de la app. */
+const diaMes = (d, m, a) => new Date(Date.UTC(+a, +m - 1, +d, 12)).toLocaleDateString('es-CL', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+/* El texto de la API, con las fechas como las dice la app y punto final. */
+const limpio = t => String(t ?? '').trim().replace(/\b(\d{2})-(\d{2})-(\d{4})\b/g, (_, d, m, a) => diaMes(d, m, a)).replace(/[.;:]?$/, '.');
 
 /* «queda 1,5 % sobre el presupuesto»; '' si no hay presupuesto. Se mide con el precio ajustado, como pondera. */
 function presupuesto(o) {

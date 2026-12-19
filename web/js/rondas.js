@@ -62,7 +62,7 @@ export function campos(k) {
 export function formulario(k) {
   return `<div class="dice">${cod(k)}
     <h1>Les pido una mejor oferta a los que van adelante.</h1>
-    <p>Con el criterio ${esc(presetTxt(k.preset))}, estos son los primeros. Quita a quien no quieras invitar y dime hasta cuándo tienen plazo. Yo redacto la solicitud; la mandas tú.</p>
+    <p>Con el criterio ${esc(presetTxt(k.preset).toLowerCase())}, estos son los primeros. Quita a quien no quieras invitar y dime hasta cuándo tienen plazo. Yo redacto la solicitud; la mandas tú.</p>
     <form id="mForm" class="subir" data-accion="abrir-ronda" novalidate>${campos(k)}</form></div>`;
 }
 
@@ -99,6 +99,6 @@ export function resultado(k, nombres) {
     <h1>${esc(f.titular)}</h1><p>${esc(f.detalle)}</p>
     <h2>Cómo quedó cada uno</h2>
     <ul class="chq">${f.filas.map(x => `<li><b>${esc(nombres[x.nombre] || x.nombre)}</b><p>${esc(x.texto)}</p></li>`).join('')}</ul>
-    <div class="pesos">Con el criterio ${esc(presetTxt(r.preset))}, el mismo con que se abrió la ronda.</div>
+    <div class="pesos">Con el criterio ${esc(presetTxt(r.preset).toLowerCase())}, el mismo con que se abrió la ronda.</div>
     <div class="acc"><button class="si" data-accion="salir-ronda">Volver a la recomendación →</button></div></div>`;
 }
