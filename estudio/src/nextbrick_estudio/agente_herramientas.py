@@ -225,7 +225,8 @@ class Herramientas:
         cuadra = None if not dec else abs(cot.neto_ofertado - dec) / dec * 100 <= tol
         dudosas = [{"hallazgo_id": h["id"], "texto_original": h.get("texto_original"),
                     "codigo_sugerido": h.get("codigo"), "confianza": h.get("confianza"),
-                    "cantidad": h.get("valor"), "unidad": h.get("unidad"), "fuente": _fuente(h)}
+                    "cantidad": h.get("valor"), "unidad": h.get("unidad"), "fuente": _fuente(h),
+                    "estado": h["estado"]}
                    for h in self._hallazgos(licitacion_id)
                    if h["tipo"] == "codigo_dudoso" and h["oferente"] == cot.oferente]
         return {"oferente": cot.oferente, "archivo": cot.recepcion.archivo,

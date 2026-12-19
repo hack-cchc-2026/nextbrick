@@ -31,7 +31,7 @@ from nextbrick_estudio.normaliza import (
     normalizar,
 )
 from nextbrick_estudio.numeros import delta_pct, normalizar_texto, sin_tildes
-from nextbrick_estudio.proveedores import cargar_proveedores, ficha
+from nextbrick_estudio.proveedores import cargar_proveedores, clave_proveedor, ficha
 
 ORDEN_TIPOS = (TipoAlerta.CODIGO_DUDOSO, TipoAlerta.CANTIDAD_BAJA, TipoAlerta.CANTIDAD_ALTA,
                TipoAlerta.OMISION, TipoAlerta.GLOBAL, TipoAlerta.PRECIO, TipoAlerta.EXCLUSION,
@@ -192,7 +192,8 @@ def armar(lic: Licitacion, cots: tuple[Cotizacion, ...], itemizado: tuple[Linea,
     alertas = (*alertas_dudosas(cots),
                *comparar(cots, itemizado, recursos.historicos, uf, recursos.config))
     fichas = tuple(
-        ficha(c.recepcion, recursos.proveedores.get(c.recepcion.rut),
+        ficha(c.recepcion,
+              recursos.proveedores.get(clave_proveedor(c.recepcion.rut, c.oferente)),
               _cotizo_residuos(c, itemizado, recursos.catalogo), recursos.config)
         for c in cots
     )

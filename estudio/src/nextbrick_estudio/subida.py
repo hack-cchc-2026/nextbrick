@@ -17,6 +17,7 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
+from nextbrick_estudio import proveedores
 from nextbrick_estudio.condiciones_modelo import interpretar
 from nextbrick_estudio.historicos import precios_referencia_clp
 from nextbrick_estudio.interprete import Interprete
@@ -32,7 +33,7 @@ EXTENSIONES = (".xlsx", ".csv", ".pdf")
 MAX_BYTES = 5 * 1024 * 1024
 MAX_LARGO_OFERENTE = 80
 MAX_LARGO_NOMBRE_ARCHIVO = 80
-RUT_DESCONOCIDO = "sin RUT"  # la web no pide RUT: la ficha del proveedor sale «sin historia»
+RUT_DESCONOCIDO = proveedores.RUT_DESCONOCIDO  # la ficha se busca por nombre (`clave_proveedor`)
 PARTIDAS = (TipoLinea.PARTIDA, TipoLinea.GLOBAL)
 _SIN_TABLA = "No se encontró una tabla de precios"
 MAX_SUGERENCIAS_MODELO = 20  # líneas dudosas por archivo a las que el modelo sugiere código
