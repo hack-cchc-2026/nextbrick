@@ -191,7 +191,7 @@ curl -s -X DELETE "$API/api/estudio/licitaciones/<id_de_una_creada>"
 
 `GET /api/estudio/licitaciones/{licitacion_id}`
 
-Datos de la licitación, oferentes y el estado de cada paso del agente, más `estado` (abierta, vencida, cerrada o adjudicada), `fecha_cierre`, `dias_para_cierre` e `invitados_pendientes`. Trae `demo` (bool) y `partidas` (int) con los mismos valores que `GET /licitaciones`.
+Datos de la licitación, oferentes y el estado real de cada paso: `pasos` {02..06: pendiente | en_curso | listo} y `pasos_detalle` {02..06 y 11 (cierre de contrato): {estado, motivo, nombre}}, calculados de cotizaciones, invitados que faltan, hallazgos sin decidir, consultas sin responder, adjudicación y cierre. Más `estado` (abierta, vencida, cerrada o adjudicada), `fecha_cierre`, `dias_para_cierre` e `invitados_pendientes`. Trae `demo` (bool) y `partidas` (int) con los mismos valores que `GET /licitaciones`.
 
 - **Entrada:** `licitacion_id` (path, string)
 - **Salida (200):** objeto con `adjudicacion`, `comuna`, `cotizaciones`, `demo`, `dias_para_cierre`, `estado`, `fecha_cierre`, `ficticio`, `id`, `invitados_pendientes`, `n_cotizaciones`, `nombre`…
