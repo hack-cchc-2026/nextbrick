@@ -200,6 +200,17 @@ body.espera3d .mono>svg,body.espera3d .muelle svg{visibility:hidden}
 .asignado .aviso{margin-top:0}
 .lado .apr button{margin-right:8px}
 
+/* versiones de una cotización y ronda de mejor oferta (js/versiones.js y js/rondas.js): «v2 · ver qué cambió» junto al
+   oferente de Dell, la ronda antes de adjudicar (marcada al borde, como .confirma) y la moneda/IVA a mano en su hallazgo */
+.f .n small button{border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px}
+.f .n small button:disabled{opacity:.5}
+.ronda{margin-top:22px;max-width:560px;padding-left:14px;border-left:4px solid var(--c)}
+.ronda>p{font-weight:600;font-size:17px}
+.ronda .acc{margin-top:12px}
+.norm{margin-top:14px}
+.norm>p{font-size:15px;max-width:52ch}
+#normP .resp:focus{outline:none}
+
 /* Dell: la recomendación */
 .rk{margin-top:18px;border-top:2px solid var(--tinta);max-width:760px}
 .f{display:grid;grid-template-columns:34px minmax(0,1fr) auto 54px;gap:14px;align-items:baseline;padding:10px 0;border-bottom:1.5px solid var(--linea)}
