@@ -649,9 +649,9 @@ def inicio(base: Datos, licitacion: str, preset: str | None = None, *, vit: str 
     lotes = _lotes(datos, lic, vit_id, regimen)
     comp_codes = codigos_complementos(datos.fichas())
     precios = resumen_precios(h, comp_codes, lic.region)
-    from .comparar import pesos_efectivos
+    from .comparar import repartir_pesos
 
-    pesos, notas = pesos_efectivos(datos, None)
+    rep = repartir_pesos(datos, None)
     if h and h.pesos_mandante:
         pesos_fuente = (f"pesos del mandante de la licitación, criterio «{lic.preset}» ({lic.fuente})"
                         if lic.encontrada and lic.fuente != "archivo" else "pesos del archivo de ejemplo (ficticios)")
@@ -682,7 +682,9 @@ def inicio(base: Datos, licitacion: str, preset: str | None = None, *, vit: str 
         "proyecto_tipo": pt,
         "lotes": lotes,
         "uf_del_dia": _uf(h),
-        "pesos": {"valores": {k: round(v, 2) for k, v in pesos.items()}, "fuente": pesos_fuente, "notas": notas},
+        "pesos": {"valores": {k: round(v, 2) for k, v in rep["recibidos"].items()}, "fuente": pesos_fuente,
+                  "notas": rep["notas"], "usados": {k: round(v, 2) for k, v in rep["usados"].items()},
+                  "no_aplican": rep["no_aplican"], "frase": rep["frase"]},
         "fuente_precios": precios,
         "avisos": list(dict.fromkeys(datos.avisos)),
         "siguiente": {
