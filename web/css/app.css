@@ -17,8 +17,9 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--tinta);outlin
 
 .top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 28px;font-weight:500;font-size:14.5px}
 /* El logo: el muro de la cuadrilla (un ladrillo por integrante) con los ojos de los monos. */
-.top .logo{width:26px;height:26px;flex:none;vertical-align:-6px;margin-right:8px}
-.top b{font-family:var(--titulo);font-weight:800;font-size:19px;letter-spacing:-.02em;margin-right:12px}
+.top .logo{width:40px;height:40px;flex:none;vertical-align:-10px;margin-right:10px}
+.top b{font-family:var(--titulo);font-weight:800;font-size:28px;letter-spacing:-.03em;margin-right:16px}
+@media (max-width:760px){.top .logo{width:30px;height:30px;vertical-align:-7px;margin-right:8px}.top b{font-size:22px}}
 .top button{border:0;background:none;text-decoration:underline;font-size:14px;padding:0;margin-left:14px}
 .top button:disabled{opacity:.5}
 
