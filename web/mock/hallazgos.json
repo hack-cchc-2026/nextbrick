@@ -780,7 +780,8 @@
    "Edificio Costanera",
    "Parque Quilpué"
   ],
-  "referencia_publica": null
+  "referencia_publica": null,
+  "origen_dato": "demo"
  },
  {
   "id": "mirador-sanitarias-ficha_proveedor-redes-del-pacifico",
@@ -941,7 +942,8 @@
    }
   ],
   "pilar": "cadena_de_valor",
-  "referencia_publica": null
+  "referencia_publica": null,
+  "origen_dato": "demo"
  },
  {
   "id": "mirador-sanitarias-ficha_proveedor-instala-sur",
@@ -1080,6 +1082,211 @@
    }
   ],
   "pilar": "cadena_de_valor",
+  "referencia_publica": null,
+  "origen_dato": "demo"
+ },
+ {
+  "id": "mirador-sanitarias-exclusion-redes-del-pacifico-nb-res-ret-000",
+  "paso": "04",
+  "tipo": "exclusion",
+  "codigo": "NB-RES-RET-000",
+  "oferente": "Redes del Pacífico",
+  "oferente_corto": "Redes",
+  "partida_nombre": "Retiro de residuos a botadero autorizado",
+  "valor": null,
+  "referencia": 140,
+  "delta_pct": null,
+  "unidad": "M3",
+  "fuente": {
+   "archivo": "COT-RDP-0412.xlsx",
+   "hoja": "COT 0412",
+   "fila": 27
+  },
+  "estado": "pendiente",
+  "fuentes": [
+   {
+    "texto": "Condiciones de la cotización: excluye «retiro de escombros» (leído por código); el itemizado del estudio pide la partida",
+    "url": null
+   }
+  ],
+  "pilar": null,
+  "texto_original": "retiro de escombros",
+  "referencia_publica": {
+   "codigo": "NB-RES-RET-000",
+   "unidad": "m3",
+   "min_uf": 0.3681,
+   "mediana_uf": 0.4352,
+   "max_uf": 1.0524,
+   "n": 9,
+   "incluye_proxy": false,
+   "nota": "Precio referencial MINVU/SERVIU DS27 de vivienda social, costo directo sin GG ni utilidades",
+   "fuentes": [
+    {
+     "region": "03 Atacama",
+     "anio": 2026,
+     "uf_unidad": 0.6873,
+     "documento": "SERVIU Región de Atacama, Res. Ex. N°2953 del 04-09-2026, Tabla de Precios Referenciales DS27 2026",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/09/Resolucion-03R-2026.pdf",
+     "pagina": "página 4 del PDF",
+     "proxy": false
+    },
+    {
+     "region": "04 Coquimbo",
+     "anio": 2026,
+     "uf_unidad": 0.4337,
+     "documento": "SERVIU Región de Coquimbo, Tabla de Precios Referenciales DS27 2026 (publicada en minvu.gob.cl en 07-2026)",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/TABLA-DE-PRECIOS-REFERENCIALES-DS27-REGION-DE-COQUIMBO-2026.pdf",
+     "pagina": "página 1 del PDF",
+     "proxy": false
+    },
+    {
+     "region": "05 Valparaíso",
+     "anio": 2026,
+     "uf_unidad": 0.4842,
+     "documento": "SERVIU Región de Valparaíso, Tabla de Precios Referenciales DS27 2026 (anexo de Res. Ex. N°6620 del 02-07-2026)",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/TABLA-DE-PRECIOS-REFERENCIALES-DS27-REGION-DE-VALPARAISO-2026.pdf",
+     "pagina": "página 1 del PDF",
+     "proxy": false
+    },
+    {
+     "region": "06 O'Higgins",
+     "anio": 2026,
+     "uf_unidad": 0.4062,
+     "documento": "SERVIU Región de O'Higgins, Res. Ex. N°3583 del 13-08-2026, Tabla de Precios Referenciales DS27 2026",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/08/Resolucion-06R-2026.pdf",
+     "pagina": "página 2 del PDF",
+     "proxy": false
+    },
+    {
+     "region": "07 Maule",
+     "anio": 2024,
+     "uf_unidad": 0.4352,
+     "documento": "SERVIU Región del Maule, Res. Ex. N°3990 del 15-07-2024, Tabla de Valores Referenciales DS27 2024",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2024/07/Sanciona-Tabla-de-Precios-Referenciales-DS27-Maule-2024.pdf",
+     "pagina": "página 4 del PDF",
+     "proxy": false
+    },
+    {
+     "region": "07 Maule",
+     "anio": 2026,
+     "uf_unidad": 0.4452,
+     "documento": "SERVIU Región del Maule, Res. Ex. N°3155 del 03-06-2026, Tabla de Precios Referenciales DS27 2026",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/06/Resolucion-07R-2026.pdf",
+     "pagina": "página 4 del PDF",
+     "proxy": false
+    },
+    {
+     "region": "08 Biobío",
+     "anio": 2026,
+     "uf_unidad": 0.3681,
+     "documento": "SERVIU Región del Biobío, Res. Ex. N°1054 del 27-03-2026, Tabla de Precios Referenciales DS27 2026",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/06/Resolucion-08R-2026.pdf",
+     "pagina": "página 4 del PDF",
+     "proxy": false
+    },
+    {
+     "region": "09 La Araucanía",
+     "anio": 2026,
+     "uf_unidad": 0.3878,
+     "documento": "SERVIU Región de La Araucanía, Res. Ex. N°6007 del 06-08-2026, Anexo N°1 Tabla de Precios Referenciales DS27 2026",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/08/Resolucion-09R-2026.pdf",
+     "pagina": "página 4 del PDF",
+     "proxy": false
+    },
+    {
+     "region": "10 Los Lagos",
+     "anio": 2026,
+     "uf_unidad": 1.0524,
+     "documento": "SERVIU Región de Los Lagos, Res. Ex. N°3701 de 2026 (fecha de firma no legible en el texto; PDF creado 10-07-2026), Tabla de Valores Referenciales DS27 2026",
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/Resolucion-10R-2026.pdf",
+     "pagina": "página 3 del PDF",
+     "proxy": false
+    }
+   ]
+  }
+ },
+ {
+  "id": "mirador-sanitarias-validez_corta-redes-del-pacifico-sin-codigo",
+  "paso": "04",
+  "tipo": "validez_corta",
+  "codigo": null,
+  "oferente": "Redes del Pacífico",
+  "oferente_corto": "Redes",
+  "partida_nombre": null,
+  "valor": 7,
+  "referencia": 23,
+  "delta_pct": null,
+  "unidad": "DÍAS",
+  "fuente": {
+   "archivo": "COT-RDP-0412.xlsx",
+   "hoja": "COT 0412",
+   "fila": 3
+  },
+  "estado": "pendiente",
+  "fuentes": [
+   {
+    "texto": "Validez de la oferta: vence el 23-12-2026, antes de la adjudicación probable (08-01-2027) (días contados desde la recepción)",
+    "url": null
+   }
+  ],
+  "pilar": null,
+  "texto_original": "Validez: 7 días",
+  "referencia_publica": null
+ },
+ {
+  "id": "mirador-sanitarias-plazo_mayor-instala-sur-sin-codigo",
+  "paso": "04",
+  "tipo": "plazo_mayor",
+  "codigo": null,
+  "oferente": "Instala Sur",
+  "oferente_corto": "Instala Sur",
+  "partida_nombre": null,
+  "valor": 150,
+  "referencia": 120,
+  "delta_pct": 25.0,
+  "unidad": "DÍAS",
+  "fuente": {
+   "archivo": "ppto IS.xlsx",
+   "hoja": "Presupuesto",
+   "fila": 28
+  },
+  "estado": "pendiente",
+  "fuentes": [
+   {
+    "texto": "Plazo de ejecución mayor que los 120 días del estudio",
+    "url": null
+   }
+  ],
+  "pilar": null,
+  "texto_original": "Plazo de ejecución: 150 días corridos.",
+  "referencia_publica": null
+ },
+ {
+  "id": "mirador-sanitarias-anticipo_alto-aqua-montaje-sin-codigo",
+  "paso": "04",
+  "tipo": "anticipo_alto",
+  "codigo": null,
+  "oferente": "Aqua Montaje",
+  "oferente_corto": "Aqua",
+  "partida_nombre": null,
+  "valor": 30,
+  "referencia": 20,
+  "delta_pct": null,
+  "unidad": "%",
+  "fuente": {
+   "archivo": "AM_presup_v2.xlsx",
+   "hoja": "Resumen",
+   "fila": 7
+  },
+  "estado": "pendiente",
+  "fuentes": [
+   {
+    "texto": "Anticipo pedido sobre el máximo de 20% (config)",
+    "url": null
+   }
+  ],
+  "pilar": null,
+  "texto_original": "Forma de pago: 30% de anticipo a la firma y saldo en estados de pago mensuales.",
   "referencia_publica": null
  }
 ]
