@@ -20,4 +20,4 @@
 | Archivo | Oferente | Líneas | Total ofertado (neto declarado) | Qué tiene | Qué pasó al subirla |
 |---|---|---|---|---|---|
 | `cot-1-eneval-comercial-spa.xlsx` | ENEVAL COMERCIAL SPA (76.008.854-4) | 7/7 | $77.140.284 | total 2.00x la mediana de las ofertas completas; 7 líneas con P.U. a ≥3x o ≤1/3 de la mediana de los demás (L4 29509262.0x, L7 14919771.0x, L6 9330584.0x); adjudicada en 7 líneas | no probada |
-| `cot-2-oferente-persona-natural-1.csv` | Oferente persona natural 1 (XX.XXX.XXX-X) | 7/7 | $7 | total 0.00x la mediana de las ofertas completas; 7 líneas con P.U. a ≥3x o ≤1/3 de la mediana de los demás (L4 0.0x, L7 0.0x, L6 0.0x) | no probada |
+| `cot-2-oferente-persona-natural-1.csv` | Oferente persona natural 1 (XX.XXX.XXX-X) | 7/7 | $7 | total 0.00x la mediana de las ofertas completas; 7 líneas con P.U. a ≥3x o ≤1/3 de la mediana de los demás (L4 0.0x, L7 0.0x, L6 0.0x); P.U. de $1 (precio simbólico = no oferta esa línea) en 7 líneas | no probada |

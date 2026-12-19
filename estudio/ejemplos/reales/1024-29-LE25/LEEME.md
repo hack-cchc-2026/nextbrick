@@ -19,5 +19,9 @@
 
 | Archivo | Oferente | Líneas | Total ofertado (neto declarado) | Qué tiene | Qué pasó al subirla |
 |---|---|---|---|---|---|
-| `cot-1-general-service-brain.xlsx` | GENERAL SERVICE BRAIN (76.946.577-4) | 7/7 | $38.000.000 | sin nada llamativo frente a los demás | no probada |
-| `cot-2-s-s-ingenieria-spa.csv` | S&S INGENIERÍA SPA (77.921.484-2) | 7/7 | $43.200.000 | adjudicada en 7 líneas | no probada |
+| `cot-1-general-service-brain.xlsx` | GENERAL SERVICE BRAIN (76.946.577-4) | 7/7 | $38.000.000 | sin nada llamativo frente a los demás | leyó 7 de 7; hallazgos al subir: ninguno |
+| `cot-2-s-s-ingenieria-spa.csv` | S&S INGENIERÍA SPA (77.921.484-2) | 7/7 | $43.200.000 | adjudicada en 7 líneas | leyó 7 de 7; hallazgos al subir: ninguno |
+
+## Prueba contra el backend local
+
+Backend en memoria, sin presupuesto ni histórico, el 2026-12-19. Catálogo: 7 partidas agregadas. Itemizado: 7 partidas, 0 dudosas. Hallazgos vigentes al final: 0 (ninguno). Detalle en `resultado.json`.

@@ -22,7 +22,7 @@
 | `cot-1-comercializadora-rb-spa.xlsx` | COMERCIALIZADORA RB SPA (77.267.947-5) | 1/20 | $1.454.212 | oferta 1 de 20 líneas (omite el resto) | no probada |
 | `cot-2-empresa-individual-1.csv` | Empresa individual 1 (XX.XXX.XXX-X) | 18/20 | $18.104.219 | oferta 18 de 20 líneas (omite el resto); adjudicada en 14 líneas | no probada |
 | `cot-3-inversiones-sur-limitada.xlsx` | INVERSIONES SUR LIMITADA (78.043.535-6) | 12/20 | $27.546.200 | oferta 12 de 20 líneas (omite el resto) | no probada |
-| `cot-4-oferente-persona-natural-1.csv` | Oferente persona natural 1 (XX.XXX.XXX-X) | 20/20 | $20 | total 0.00x la mediana de las ofertas completas; 20 líneas con P.U. a ≥3x o ≤1/3 de la mediana de los demás (L20 0.0x, L19 0.0x, L15 0.0x) | no probada |
+| `cot-4-oferente-persona-natural-1.csv` | Oferente persona natural 1 (XX.XXX.XXX-X) | 20/20 | $20 | total 0.00x la mediana de las ofertas completas; 20 líneas con P.U. a ≥3x o ≤1/3 de la mediana de los demás (L20 0.0x, L19 0.0x, L15 0.0x); P.U. de $1 (precio simbólico = no oferta esa línea) en 20 líneas | no probada |
 | `cot-5-oferente-persona-natural-2.xlsx` | Oferente persona natural 2 (XX.XXX.XXX-X) | 20/20 | $31.760.880 | total 2.00x la mediana de las ofertas completas; 1 líneas con P.U. a ≥3x o ≤1/3 de la mediana de los demás (L20 8133000.0x) | no probada |
 | `cot-6-sociedad-comercial-m-t-spa.csv` | SOCIEDAD COMERCIAL M&T SPA (77.540.301-2) | 3/20 | $7.803.562 | oferta 3 de 20 líneas (omite el resto) | no probada |
 | `cot-7-sodimac-s-a.xlsx` | SODIMAC S.A. (96.792.430-k) | 9/20 | $8.526.203 | oferta 9 de 20 líneas (omite el resto) | no probada |

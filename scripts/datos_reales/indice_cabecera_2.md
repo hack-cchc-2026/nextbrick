@@ -54,3 +54,25 @@ con la tanda 1.
   van como «Empresa individual N». A ambas se les pone RUT `XX.XXX.XXX-X` y se borra su texto libre. Se
   borraron correos y teléfonos de todos los campos.
 - La especialidad asignada a cada licitación es nuestra, para cargarla en la app.
+
+## Lo que salió al probarlas (backend local en memoria, 2026-12-19)
+
+Se probaron 23 de las 43 (las que no tienen `resultado.json` quedaron sin probar por tiempo; el límite de
+3 cotizaciones por minuto da ~21 s por oferta). Problemas del backend encontrados, por prioridad:
+
+1. **Precios simbólicos de $1 ocultan omisiones y ganan el ranking.** En Mercado Público quien no quiere
+   ofertar una línea pone $1. En `926853-3-LP25`, «Oferente persona natural 1» pone $1 en 11 de 13 líneas
+   y queda **1.º del ranking con 100 puntos**; no sale ningún hallazgo. Debería tratarse como omisión
+   (o al menos marcarse como precio anómalo). Igual en `5053-169-LP24` y `837-42-LP25` (sin probar).
+2. **Itemizado CSV con descripciones largas y comas no se puede leer** (HTTP 422, «No se pudo leer
+   itemizado.csv»): `892-6-LE25`, `892-8-LE25`, `892-10-CO25`. Causa: `csv.Sniffer` en
+   `estudio/src/nextbrick_estudio/lectura.py` (`leer_grillas`) no determina el separador en los primeros
+   2048 caracteres. El archivo es un CSV `;` válido y uniforme (4 columnas en todas las filas).
+3. **El catálogo rechaza nombres de más de 120 caracteres** («El nombre no puede pasar de 120
+   caracteres»): en 18 licitaciones parte o todo el catálogo queda dudoso, esas partidas faltan en la
+   licitación creada y todas las ofertas las marcan como «código dudoso» (335 de los 433 hallazgos de la
+   prueba). Las descripciones reales de un itemizado público suelen ser más largas.
+4. **Sin comparación de precios entre oferentes**: sin histórico no sale «precio fuera de rango» aunque una
+   oferta cobre 3 a 10 veces la mediana de las demás en varias líneas (ver «Qué tiene» en cada LEEME). Solo
+   salen `omision`, `codigo_dudoso` e `iva_o_moneda`.
+5. Todas las ofertas se leyeron completas (partidas leídas = líneas del archivo) y respondieron en ≤1 s.

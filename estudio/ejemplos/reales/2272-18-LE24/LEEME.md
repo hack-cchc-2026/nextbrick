@@ -26,3 +26,5 @@
 ## Prueba contra el backend local
 
 Backend en memoria, sin presupuesto ni histórico, el 2026-12-19. Catálogo: 3 partidas agregadas. Itemizado: 3 partidas, 9 dudosas. Hallazgos vigentes al final: 37 (iva_o_moneda: 1, codigo_dudoso: 36). Detalle en `resultado.json`.
+
+**Catálogo:** 9 filas quedaron dudosas al importar (el importador no acepta nombres de más de 120 caracteres y estas descripciones reales son más largas); sus partidas no quedan en el catálogo y las ofertas las marcan como «código dudoso».

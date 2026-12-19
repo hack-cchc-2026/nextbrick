@@ -19,7 +19,7 @@
 
 | Archivo | Oferente | Líneas | Total ofertado (neto declarado) | Qué tiene | Qué pasó al subirla |
 |---|---|---|---|---|---|
-| `cot-1-empresa-individual-1.xlsx` | Empresa individual 1 (XX.XXX.XXX-X) | 19/19 | $19 | total 0.00x la mediana de las ofertas completas; 19 líneas con P.U. a ≥3x o ≤1/3 de la mediana de los demás (L19 0.0x, L18 0.0x, L1 0.0x) | no probada |
+| `cot-1-empresa-individual-1.xlsx` | Empresa individual 1 (XX.XXX.XXX-X) | 19/19 | $19 | total 0.00x la mediana de las ofertas completas; 19 líneas con P.U. a ≥3x o ≤1/3 de la mediana de los demás (L19 0.0x, L18 0.0x, L1 0.0x); P.U. de $1 (precio simbólico = no oferta esa línea) en 19 líneas | no probada |
 | `cot-2-mundo-servi-ingenieria-y-man.csv` | MUNDO SERVI INGENIERÍA Y MANTENCIÓN LIMITADA (77.120.379-5) | 19/19 | $237.995.294 | total 2.29x la mediana de las ofertas completas; 13 líneas con P.U. a ≥3x o ≤1/3 de la mediana de los demás (L4 19.4x, L17 18.7x, L16 14.0x) | no probada |
 | `cot-3-neanderthal-refrigeracion-y-.xlsx` | NEANDERTHAL REFRIGERACION Y SERVICIOS INTEGRADOS LIMITADA (76.185.128-4) | 19/19 | $158.976.000 | total 1.53x la mediana de las ofertas completas; 6 líneas con P.U. a ≥3x o ≤1/3 de la mediana de los demás (L17 11.8x, L4 10.3x, L16 9.4x); adjudicada en 19 líneas | no probada |
 | `cot-4-nunez-spa.csv` | NUÑEZ SPA (77.581.133-1) | 19/19 | $49.100.000 | total 0.47x la mediana de las ofertas completas; 9 líneas con P.U. a ≥3x o ≤1/3 de la mediana de los demás (L17 0.1x, L4 0.1x, L16 0.1x) | no probada |

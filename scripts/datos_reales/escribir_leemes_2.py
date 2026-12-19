@@ -86,6 +86,9 @@ def nota_oferta(o: dict, mediana_total: float | None, tabla: dict) -> str:
     if raras:
         top = ", ".join(f"L{l} {r:.1f}x" for l, r in raras[:3])
         partes.append(f"{len(raras)} líneas con P.U. a ≥3x o ≤1/3 de la mediana de los demás ({top})")
+    simbolicas = [l for l, p in tabla.items() if p.get(o["oferente"]) == 1]
+    if simbolicas:
+        partes.append(f"P.U. de $1 (precio simbólico = no oferta esa línea) en {len(simbolicas)} líneas")
     if o["lineas_adjudicadas"]:
         partes.append(f"adjudicada en {len(o['lineas_adjudicadas'])} líneas")
     return "; ".join(partes) or "sin nada llamativo frente a los demás"
@@ -157,6 +160,13 @@ def bloque_prueba(res: dict, nota: dict) -> list[str]:
               f"Catálogo: {res.get('catalogo', {}).get('agregadas')} partidas agregadas. Itemizado: "
               f"{cre.get('partidas')} partidas, {cre.get('partidas_dudosas')} dudosas. Hallazgos vigentes al "
               f"final: {h.get('total', 0)} ({tipos}). Detalle en `resultado.json`."]
+    if cre.get("http") not in (None, 201):
+        lineas += ["", f"**No se pudo crear la licitación** (HTTP {cre.get('http')}): {cre.get('error')}"]
+    dudosas = res.get("catalogo", {}).get("dudosas") or 0
+    if dudosas:
+        lineas += ["", f"**Catálogo:** {dudosas} filas quedaron dudosas al importar (el importador no acepta "
+                   "nombres de más de 120 caracteres y estas descripciones reales son más largas); sus "
+                   "partidas no quedan en el catálogo y las ofertas las marcan como «código dudoso»."]
     return lineas + (["", nota["prueba"]] if nota.get("prueba") else [])
 
 

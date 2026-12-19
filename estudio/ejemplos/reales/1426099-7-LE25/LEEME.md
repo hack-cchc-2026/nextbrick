@@ -19,6 +19,12 @@
 
 | Archivo | Oferente | Líneas | Total ofertado (neto declarado) | Qué tiene | Qué pasó al subirla |
 |---|---|---|---|---|---|
-| `cot-1-empresa-individual-1.xlsx` | Empresa individual 1 (XX.XXX.XXX-X) | 2/10 | $2.804.000 | oferta 2 de 10 líneas (omite el resto) | no probada |
-| `cot-2-oferente-persona-natural-1.csv` | Oferente persona natural 1 (XX.XXX.XXX-X) | 8/10 | $7.098.000 | oferta 8 de 10 líneas (omite el resto); adjudicada en 3 líneas | no probada |
-| `cot-3-pehoe-construcciones-y-otros.xlsx` | Pehoe construcciones y otros spa (76.383.082-9) | 10/10 | $12.348.739 | adjudicada en 7 líneas | no probada |
+| `cot-1-empresa-individual-1.xlsx` | Empresa individual 1 (XX.XXX.XXX-X) | 2/10 | $2.804.000 | oferta 2 de 10 líneas (omite el resto) | leyó 2 de 2; hallazgos al subir: omision 2 |
+| `cot-2-oferente-persona-natural-1.csv` | Oferente persona natural 1 (XX.XXX.XXX-X) | 8/10 | $7.098.000 | oferta 8 de 10 líneas (omite el resto); adjudicada en 3 líneas | leyó 8 de 8; hallazgos al subir: codigo_dudoso 6, omision 1 |
+| `cot-3-pehoe-construcciones-y-otros.xlsx` | Pehoe construcciones y otros spa (76.383.082-9) | 10/10 | $12.348.739 | adjudicada en 7 líneas | leyó 10 de 10; hallazgos al subir: codigo_dudoso 6 |
+
+## Prueba contra el backend local
+
+Backend en memoria, sin presupuesto ni histórico, el 2026-12-19. Catálogo: 4 partidas agregadas. Itemizado: 4 partidas, 6 dudosas. Hallazgos vigentes al final: 21 (codigo_dudoso: 18, omision: 3). Detalle en `resultado.json`.
+
+**Catálogo:** 6 filas quedaron dudosas al importar (el importador no acepta nombres de más de 120 caracteres y estas descripciones reales son más largas); sus partidas no quedan en el catálogo y las ofertas las marcan como «código dudoso».

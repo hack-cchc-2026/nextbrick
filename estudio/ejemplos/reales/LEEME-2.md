@@ -30,15 +30,15 @@ cantidad, total, la descripción que escribió el proveedor y si se adjudicó.
 | [892-6-LE25](892-6-LE25/LEEME.md) | CONSERVACIÓN DE ESTACIONES HIDROMÉTRICAS. | MINISTERIO DE OBRAS PUBLICAS DIREC CION  | 07 | obras_civiles | 26 | 3 | — | brecha de totales 1.3x |
 | [892-10-CO25](892-10-CO25/LEEME.md) | CONSERVACION ESTACIONES FLUVIOMETRICAS | MINISTERIO DE OBRAS PUBLICAS DIREC CION  | 07 | obras_civiles | 62 | 3 | — | brecha de totales 1.1x |
 | [822-15-L124](822-15-L124/LEEME.md) | OBRAS DE HABILITACIÓN DIRECCIÓN ARQUITECTURA VALPARAISO | MINISTERIO DE OBRAS PUBLICAS DIREC CION  | 13 | terminaciones | 8 | 4 | 2 | brecha de totales 1.4x |
-| [1024-29-LE25](1024-29-LE25/LEEME.md) | SERV. SISTEMA LUMINARIAS PESAJE HUARA DRV-TARAPACA | MINISTERIO DE OBRAS PUBLICAS DIREC CION  | 01 | electricas | 7 | 2 | — | brecha de totales 1.1x |
-| [926853-3-LP25](926853-3-LP25/LEEME.md) | Obras menores temporales y casas comandos ZB Vald | DIVISION LOGISTICA DEL EJERCITO | 14 | terminaciones | 13 | 5 | — | 4 ofertas parciales |
-| [3351-3-LE25](3351-3-LE25/LEEME.md) | SERVICIO DE MANTENIMIENTO Y REPARACIÓN LABORATORIO | DIVISION LOGISTICA DEL EJERCITO | 13 | terminaciones | 40 | 2 | — | brecha de totales 1.3x |
-| [1013609-3-LE25](1013609-3-LE25/LEEME.md) | Servicio instalación y cambio de ventanas cas OF | DIVISION LOGISTICA DEL EJERCITO | 02 | terminaciones | 6 | 2 | — | brecha de totales 1.1x |
-| [697055-2-LE25](697055-2-LE25/LEEME.md) | Obras de Habilitación y Mantención de Fiscalías | MINISTERIO PUBLICO | 04 | terminaciones | 7 | 5 | — | brecha de totales 1.3x, 2 ofertas parciales |
-| [1426099-7-LE25](1426099-7-LE25/LEEME.md) | MANTENIMIENTO Y REPARACION DE INFRAESTRUCTURA | SERVICIO NACIONAL DE REINSERCION SOCIAL  | 09 | terminaciones | 10 | 3 | — | 2 ofertas parciales |
-| [1867-30-LE25](1867-30-LE25/LEEME.md) | Mant y rep de Cantones de Reclutamiento y VVFF | DIRECCION GENERAL DE MOVILIZACIONN NACIO | 13 | terminaciones | 12 | 6 | — | 5 ofertas parciales |
-| [1210674-33-LQ24](1210674-33-LQ24/LEEME.md) | MEJORAMIENTO DE ESPACIOS CENTROS AADD | SERVICIO NACIONAL DE PROTECCIÓN ESPECIAL | 13 | terminaciones | 8 | 3 | — | 2 ofertas parciales |
-| [3256-10-LE25](3256-10-LE25/LEEME.md) | MANTENCION MATRIZ AGUA POTABLE POBLACION NAVAL | DIRECCION DE ABASTECIMIENTO DE LA ARMADA | 08 | sanitarias | 26 | 2 | — | 1 ofertas parciales |
+| [1024-29-LE25](1024-29-LE25/LEEME.md) | SERV. SISTEMA LUMINARIAS PESAJE HUARA DRV-TARAPACA | MINISTERIO DE OBRAS PUBLICAS DIREC CION  | 01 | electricas | 7 | 2 | 0 | brecha de totales 1.1x |
+| [926853-3-LP25](926853-3-LP25/LEEME.md) | Obras menores temporales y casas comandos ZB Vald | DIVISION LOGISTICA DEL EJERCITO | 14 | terminaciones | 13 | 5 | 39 | 4 ofertas parciales |
+| [3351-3-LE25](3351-3-LE25/LEEME.md) | SERVICIO DE MANTENIMIENTO Y REPARACIÓN LABORATORIO | DIVISION LOGISTICA DEL EJERCITO | 13 | terminaciones | 40 | 2 | 12 | brecha de totales 1.3x |
+| [1013609-3-LE25](1013609-3-LE25/LEEME.md) | Servicio instalación y cambio de ventanas cas OF | DIVISION LOGISTICA DEL EJERCITO | 02 | terminaciones | 6 | 2 | 18 | brecha de totales 1.1x |
+| [697055-2-LE25](697055-2-LE25/LEEME.md) | Obras de Habilitación y Mantención de Fiscalías | MINISTERIO PUBLICO | 04 | terminaciones | 7 | 5 | 9 | brecha de totales 1.3x, 2 ofertas parciales |
+| [1426099-7-LE25](1426099-7-LE25/LEEME.md) | MANTENIMIENTO Y REPARACION DE INFRAESTRUCTURA | SERVICIO NACIONAL DE REINSERCION SOCIAL  | 09 | terminaciones | 10 | 3 | 21 | 2 ofertas parciales |
+| [1867-30-LE25](1867-30-LE25/LEEME.md) | Mant y rep de Cantones de Reclutamiento y VVFF | DIRECCION GENERAL DE MOVILIZACIONN NACIO | 13 | terminaciones | 12 | 6 | 49 | 5 ofertas parciales |
+| [1210674-33-LQ24](1210674-33-LQ24/LEEME.md) | MEJORAMIENTO DE ESPACIOS CENTROS AADD | SERVICIO NACIONAL DE PROTECCIÓN ESPECIAL | 13 | terminaciones | 8 | 3 | 6 | 2 ofertas parciales |
+| [3256-10-LE25](3256-10-LE25/LEEME.md) | MANTENCION MATRIZ AGUA POTABLE POBLACION NAVAL | DIRECCION DE ABASTECIMIENTO DE LA ARMADA | 08 | sanitarias | 26 | 2 | 15 | 1 ofertas parciales |
 | [1057547-159-LE25](1057547-159-LE25/LEEME.md) | CONVENIO DE CONFECCIÓN E INSTALACION DE VENTANAS | SERVICIO DE SALUD VALDIVIA HOSPITAL BASE | 14 | terminaciones | 11 | 4 | — | brecha de totales 2.2x |
 | [2179-32-LE24](2179-32-LE24/LEEME.md) | SUMINISTRO E INSTALACION EQUIPOS AIRE ACONDICIONAD | CORP ADMINISTRATIVA DEL PODER JUDICIAL | 09 | climatizacion | 9 | 7 | — | brecha de totales 2.3x |
 | [2179-8-LE25](2179-8-LE25/LEEME.md) | SUMINISTRO E INSTALACION EQUIPOS AIRE ACONDICIONAD | CORP ADMINISTRATIVA DEL PODER JUDICIAL | 09 | climatizacion | 7 | 6 | — | brecha de totales 1.6x |
@@ -96,3 +96,25 @@ con la tanda 1.
   van como «Empresa individual N». A ambas se les pone RUT `XX.XXX.XXX-X` y se borra su texto libre. Se
   borraron correos y teléfonos de todos los campos.
 - La especialidad asignada a cada licitación es nuestra, para cargarla en la app.
+
+## Lo que salió al probarlas (backend local en memoria, 2026-12-19)
+
+Se probaron 23 de las 43 (las que no tienen `resultado.json` quedaron sin probar por tiempo; el límite de
+3 cotizaciones por minuto da ~21 s por oferta). Problemas del backend encontrados, por prioridad:
+
+1. **Precios simbólicos de $1 ocultan omisiones y ganan el ranking.** En Mercado Público quien no quiere
+   ofertar una línea pone $1. En `926853-3-LP25`, «Oferente persona natural 1» pone $1 en 11 de 13 líneas
+   y queda **1.º del ranking con 100 puntos**; no sale ningún hallazgo. Debería tratarse como omisión
+   (o al menos marcarse como precio anómalo). Igual en `5053-169-LP24` y `837-42-LP25` (sin probar).
+2. **Itemizado CSV con descripciones largas y comas no se puede leer** (HTTP 422, «No se pudo leer
+   itemizado.csv»): `892-6-LE25`, `892-8-LE25`, `892-10-CO25`. Causa: `csv.Sniffer` en
+   `estudio/src/nextbrick_estudio/lectura.py` (`leer_grillas`) no determina el separador en los primeros
+   2048 caracteres. El archivo es un CSV `;` válido y uniforme (4 columnas en todas las filas).
+3. **El catálogo rechaza nombres de más de 120 caracteres** («El nombre no puede pasar de 120
+   caracteres»): en 18 licitaciones parte o todo el catálogo queda dudoso, esas partidas faltan en la
+   licitación creada y todas las ofertas las marcan como «código dudoso» (335 de los 433 hallazgos de la
+   prueba). Las descripciones reales de un itemizado público suelen ser más largas.
+4. **Sin comparación de precios entre oferentes**: sin histórico no sale «precio fuera de rango» aunque una
+   oferta cobre 3 a 10 veces la mediana de las demás en varias líneas (ver «Qué tiene» en cada LEEME). Solo
+   salen `omision`, `codigo_dudoso` e `iva_o_moneda`.
+5. Todas las ofertas se leyeron completas (partidas leídas = líneas del archivo) y respondieron en ≤1 s.

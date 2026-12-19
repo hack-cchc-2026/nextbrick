@@ -1,0 +1,403 @@
+{
+  "id_licitacion": "3256-10-LE25",
+  "fecha_prueba": "2026-12-19T12:40:57",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.03,
+    "agregadas": 26,
+    "actualizadas": 0,
+    "dudosas": 0
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.01,
+    "id_local": "mantencion-matriz-agua-potable-poblacion-naval-r-2663c0",
+    "partidas": 26,
+    "partidas_dudosas": 0,
+    "lineas_itemizado": 26
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-comercial-integral-jerut-lim.xlsx",
+      "oferente": "COMERCIAL INTEGRAL JERUT LIMITADA",
+      "http": 200,
+      "segundos": 0.06,
+      "lineas_en_archivo": 26,
+      "total_en_archivo": 23001526.0,
+      "partidas_leidas": 26,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-2-krah-america-latina-s-a.csv",
+      "oferente": "KRAH AMERICA LATINA S.A.",
+      "http": 200,
+      "segundos": 0.07,
+      "lineas_en_archivo": 12,
+      "total_en_archivo": 15533892.0,
+      "partidas_leidas": 12,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "iva_o_moneda": 1,
+        "omision": 14
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "iva_o_moneda",
+          "oferente": "KRAH AMERICA LATINA S.A.",
+          "valor": 15533892,
+          "referencia": 13053691,
+          "delta_pct": 19.3,
+          "unidad": "CLP",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L123-012",
+          "oferente": "KRAH AMERICA LATINA S.A.",
+          "referencia": 13,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L123-013",
+          "oferente": "KRAH AMERICA LATINA S.A.",
+          "referencia": 8,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L123-014",
+          "oferente": "KRAH AMERICA LATINA S.A.",
+          "referencia": 8,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L123-015",
+          "oferente": "KRAH AMERICA LATINA S.A.",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L123-016",
+          "oferente": "KRAH AMERICA LATINA S.A.",
+          "referencia": 4,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L123-017",
+          "oferente": "KRAH AMERICA LATINA S.A.",
+          "referencia": 3,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L123-018",
+          "oferente": "KRAH AMERICA LATINA S.A.",
+          "referencia": 416,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L123-019",
+          "oferente": "KRAH AMERICA LATINA S.A.",
+          "referencia": 832,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L123-020",
+          "oferente": "KRAH AMERICA LATINA S.A.",
+          "referencia": 416,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L123-021",
+          "oferente": "KRAH AMERICA LATINA S.A.",
+          "referencia": 30,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L123-022",
+          "oferente": "KRAH AMERICA LATINA S.A.",
+          "referencia": 3,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L123-023",
+          "oferente": "KRAH AMERICA LATINA S.A.",
+          "referencia": 9,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L123-024",
+          "oferente": "KRAH AMERICA LATINA S.A.",
+          "referencia": 3,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L123-025",
+          "oferente": "KRAH AMERICA LATINA S.A.",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    }
+  ],
+  "hallazgos": {
+    "total": 15,
+    "por_tipo": {
+      "iva_o_moneda": 1,
+      "omision": 14
+    },
+    "por_oferente": {
+      "KRAH AMERICA LATINA S.A.": {
+        "iva_o_moneda": 1,
+        "omision": 14
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "iva_o_moneda",
+        "oferente": "KRAH AMERICA LATINA S.A.",
+        "valor": 15533892,
+        "referencia": 13053691,
+        "delta_pct": 19.3,
+        "unidad": "CLP",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L123-012",
+        "oferente": "KRAH AMERICA LATINA S.A.",
+        "referencia": 13,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L123-013",
+        "oferente": "KRAH AMERICA LATINA S.A.",
+        "referencia": 8,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L123-014",
+        "oferente": "KRAH AMERICA LATINA S.A.",
+        "referencia": 8,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L123-015",
+        "oferente": "KRAH AMERICA LATINA S.A.",
+        "referencia": 2,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L123-016",
+        "oferente": "KRAH AMERICA LATINA S.A.",
+        "referencia": 4,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L123-017",
+        "oferente": "KRAH AMERICA LATINA S.A.",
+        "referencia": 3,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L123-018",
+        "oferente": "KRAH AMERICA LATINA S.A.",
+        "referencia": 416,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L123-019",
+        "oferente": "KRAH AMERICA LATINA S.A.",
+        "referencia": 832,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L123-020",
+        "oferente": "KRAH AMERICA LATINA S.A.",
+        "referencia": 416,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L123-021",
+        "oferente": "KRAH AMERICA LATINA S.A.",
+        "referencia": 30,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L123-022",
+        "oferente": "KRAH AMERICA LATINA S.A.",
+        "referencia": 3,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L123-023",
+        "oferente": "KRAH AMERICA LATINA S.A.",
+        "referencia": 9,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L123-024",
+        "oferente": "KRAH AMERICA LATINA S.A.",
+        "referencia": 3,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L123-025",
+        "oferente": "KRAH AMERICA LATINA S.A.",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "COMERCIAL INTEGRAL JERUT LIMITADA",
+        "oferente_corto": "COMERCIAL INTEGRAL JERUT LIMITADA",
+        "ofertado": 23001526,
+        "ajustado": 23001526,
+        "puntaje": 100,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "KRAH AMERICA LATINA S.A.",
+        "oferente_corto": "KRAH AMERICA LATINA S.A.",
+        "ofertado": 15533892,
+        "ajustado": 23619038,
+        "puntaje": 92,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 92.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 92.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "COMERCIAL INTEGRAL JERUT LIMITADA",
+        "oferente_corto": "COMERCIAL INTEGRAL JERUT LIMITADA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "KRAH AMERICA LATINA S.A.",
+        "oferente_corto": "KRAH AMERICA LATINA S.A.",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

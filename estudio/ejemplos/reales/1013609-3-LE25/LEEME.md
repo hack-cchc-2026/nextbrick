@@ -19,5 +19,11 @@
 
 | Archivo | Oferente | Líneas | Total ofertado (neto declarado) | Qué tiene | Qué pasó al subirla |
 |---|---|---|---|---|---|
-| `cot-1-jsl-ingenieria-spa.xlsx` | JSL INGENIERIA SPA (77.117.311-K) | 6/6 | $27.720.916 | adjudicada en 6 líneas | no probada |
-| `cot-2-servicios-ventas-y-tecnologi.csv` | SERVICIOS, VENTAS Y TECNOLOGÍA CMP LIMITADA (76.372.879-k) | 6/6 | $30.315.875 | sin nada llamativo frente a los demás | no probada |
+| `cot-1-jsl-ingenieria-spa.xlsx` | JSL INGENIERIA SPA (77.117.311-K) | 6/6 | $27.720.916 | adjudicada en 6 líneas | leyó 6 de 6; hallazgos al subir: codigo_dudoso 6 |
+| `cot-2-servicios-ventas-y-tecnologi.csv` | SERVICIOS, VENTAS Y TECNOLOGÍA CMP LIMITADA (76.372.879-k) | 6/6 | $30.315.875 | sin nada llamativo frente a los demás | leyó 6 de 6; hallazgos al subir: codigo_dudoso 6 |
+
+## Prueba contra el backend local
+
+Backend en memoria, sin presupuesto ni histórico, el 2026-12-19. Catálogo: 0 partidas agregadas. Itemizado: 0 partidas, 6 dudosas. Hallazgos vigentes al final: 18 (codigo_dudoso: 18). Detalle en `resultado.json`.
+
+**Catálogo:** 6 filas quedaron dudosas al importar (el importador no acepta nombres de más de 120 caracteres y estas descripciones reales son más largas); sus partidas no quedan en el catálogo y las ofertas las marcan como «código dudoso».

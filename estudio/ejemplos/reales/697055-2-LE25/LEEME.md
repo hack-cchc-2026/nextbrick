@@ -19,8 +19,12 @@
 
 | Archivo | Oferente | Líneas | Total ofertado (neto declarado) | Qué tiene | Qué pasó al subirla |
 |---|---|---|---|---|---|
-| `cot-1-e-k-proteccion-y-construccio.xlsx` | E.K. PROTECCION Y CONSTRUCCION LIMITADA (76.754.792-7) | 7/7 | $36.826.174 | adjudicada en 5 líneas | no probada |
-| `cot-2-eco-construccion-limitada.csv` | ECO CONSTRUCCION LIMITADA (78.044.502-5) | 7/7 | $46.379.000 | sin nada llamativo frente a los demás | no probada |
-| `cot-3-grupo-integral-v-p-limitada.xlsx` | GRUPO INTEGRAL V&P LIMITADA (76.774.092-1) | 7/7 | $46.602.320 | adjudicada en 2 líneas | no probada |
-| `cot-4-servicios-electromecanicos-y.csv` | SERVICIOS ELECTROMECÁNICOS Y CONSTRUCCIÓN SPA (77.283.314-8) | 2/7 | $13.209.000 | oferta 2 de 7 líneas (omite el resto) | no probada |
-| `cot-5-sociedad-comercial-e-ingenie.xlsx` | SOCIEDAD COMERCIAL E INGENIERÍA ENTRE CORDILLERA SPA (77.791.605-K) | 3/7 | $11.760.000 | oferta 3 de 7 líneas (omite el resto) | no probada |
+| `cot-1-e-k-proteccion-y-construccio.xlsx` | E.K. PROTECCION Y CONSTRUCCION LIMITADA (76.754.792-7) | 7/7 | $36.826.174 | adjudicada en 5 líneas | leyó 7 de 7; hallazgos al subir: ninguno |
+| `cot-2-eco-construccion-limitada.csv` | ECO CONSTRUCCION LIMITADA (78.044.502-5) | 7/7 | $46.379.000 | sin nada llamativo frente a los demás | leyó 7 de 7; hallazgos al subir: ninguno |
+| `cot-3-grupo-integral-v-p-limitada.xlsx` | GRUPO INTEGRAL V&P LIMITADA (76.774.092-1) | 7/7 | $46.602.320 | adjudicada en 2 líneas | leyó 7 de 7; hallazgos al subir: ninguno |
+| `cot-4-servicios-electromecanicos-y.csv` | SERVICIOS ELECTROMECÁNICOS Y CONSTRUCCIÓN SPA (77.283.314-8) | 2/7 | $13.209.000 | oferta 2 de 7 líneas (omite el resto) | leyó 2 de 2; hallazgos al subir: omision 5 |
+| `cot-5-sociedad-comercial-e-ingenie.xlsx` | SOCIEDAD COMERCIAL E INGENIERÍA ENTRE CORDILLERA SPA (77.791.605-K) | 3/7 | $11.760.000 | oferta 3 de 7 líneas (omite el resto) | leyó 3 de 3; hallazgos al subir: omision 4 |
+
+## Prueba contra el backend local
+
+Backend en memoria, sin presupuesto ni histórico, el 2026-12-19. Catálogo: 7 partidas agregadas. Itemizado: 7 partidas, 0 dudosas. Hallazgos vigentes al final: 9 (omision: 9). Detalle en `resultado.json`.

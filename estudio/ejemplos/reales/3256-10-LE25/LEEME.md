@@ -19,5 +19,9 @@
 
 | Archivo | Oferente | Líneas | Total ofertado (neto declarado) | Qué tiene | Qué pasó al subirla |
 |---|---|---|---|---|---|
-| `cot-1-comercial-integral-jerut-lim.xlsx` | COMERCIAL INTEGRAL JERUT LIMITADA (77.748.757-4) | 26/26 | $23.001.526 | adjudicada en 25 líneas | no probada |
-| `cot-2-krah-america-latina-s-a.csv` | KRAH AMERICA LATINA S.A. (76.014.035-K) | 12/26 | $15.533.892 | oferta 12 de 26 líneas (omite el resto) | no probada |
+| `cot-1-comercial-integral-jerut-lim.xlsx` | COMERCIAL INTEGRAL JERUT LIMITADA (77.748.757-4) | 26/26 | $23.001.526 | adjudicada en 25 líneas | leyó 26 de 26; hallazgos al subir: ninguno |
+| `cot-2-krah-america-latina-s-a.csv` | KRAH AMERICA LATINA S.A. (76.014.035-K) | 12/26 | $15.533.892 | oferta 12 de 26 líneas (omite el resto) | leyó 12 de 12; hallazgos al subir: iva_o_moneda 1, omision 14 |
+
+## Prueba contra el backend local
+
+Backend en memoria, sin presupuesto ni histórico, el 2026-12-19. Catálogo: 26 partidas agregadas. Itemizado: 26 partidas, 0 dudosas. Hallazgos vigentes al final: 15 (iva_o_moneda: 1, omision: 14). Detalle en `resultado.json`.

@@ -19,5 +19,11 @@
 
 | Archivo | Oferente | Líneas | Total ofertado (neto declarado) | Qué tiene | Qué pasó al subirla |
 |---|---|---|---|---|---|
-| `cot-1-mmora-ingenieria-y-construcc.xlsx` | MMORA INGENIERIA Y CONSTRUCCION SPA (78.154.108-7) | 40/40 | $17.695.001 | 19 líneas con P.U. a ≥3x o ≤1/3 de la mediana de los demás (L33 0.0x, L10 10.5x, L40 0.1x) | no probada |
-| `cot-2-moval-pluss-servicios-de-ing.csv` | MOVAL PLUSS SERVICIOS DE INGENIERIA SPA (76.954.503-4) | 40/40 | $22.800.440 | 19 líneas con P.U. a ≥3x o ≤1/3 de la mediana de los demás (L33 1300000.0x, L10 0.1x, L40 10.0x); adjudicada en 40 líneas | no probada |
+| `cot-1-mmora-ingenieria-y-construcc.xlsx` | MMORA INGENIERIA Y CONSTRUCCION SPA (78.154.108-7) | 40/40 | $17.695.001 | 19 líneas con P.U. a ≥3x o ≤1/3 de la mediana de los demás (L33 0.0x, L10 10.5x, L40 0.1x); P.U. de $1 (precio simbólico = no oferta esa línea) en 1 líneas | leyó 40 de 40; hallazgos al subir: codigo_dudoso 4 |
+| `cot-2-moval-pluss-servicios-de-ing.csv` | MOVAL PLUSS SERVICIOS DE INGENIERIA SPA (76.954.503-4) | 40/40 | $22.800.440 | 19 líneas con P.U. a ≥3x o ≤1/3 de la mediana de los demás (L33 1300000.0x, L10 0.1x, L40 10.0x); adjudicada en 40 líneas | leyó 40 de 40; hallazgos al subir: codigo_dudoso 4 |
+
+## Prueba contra el backend local
+
+Backend en memoria, sin presupuesto ni histórico, el 2026-12-19. Catálogo: 36 partidas agregadas. Itemizado: 36 partidas, 4 dudosas. Hallazgos vigentes al final: 12 (codigo_dudoso: 12). Detalle en `resultado.json`.
+
+**Catálogo:** 4 filas quedaron dudosas al importar (el importador no acepta nombres de más de 120 caracteres y estas descripciones reales son más largas); sus partidas no quedan en el catálogo y las ofertas las marcan como «código dudoso».

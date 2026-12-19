@@ -19,6 +19,10 @@
 
 | Archivo | Oferente | Líneas | Total ofertado (neto declarado) | Qué tiene | Qué pasó al subirla |
 |---|---|---|---|---|---|
-| `cot-1-constanzo-spa.xlsx` | CONSTANZO SPA (77.805.011-0) | 8/8 | $152.042.678 | sin nada llamativo frente a los demás | no probada |
-| `cot-2-inmobiliaria-y-constructora-.csv` | INMOBILIARIA Y CONSTRUCTORA SANTA ANA LIMITADA (76.062.452-7) | 3/8 | $83.725.068 | oferta 3 de 8 líneas (omite el resto); adjudicada en 3 líneas | no probada |
-| `cot-3-terranovac-arquitectos-e-ing.xlsx` | TERRANOVAC ARQUITECTOS E INGENIEROS CONSTRUCTORES LIMITADA (77.165.921-7) | 7/8 | $142.781.712 | oferta 7 de 8 líneas (omite el resto); adjudicada en 4 líneas | no probada |
+| `cot-1-constanzo-spa.xlsx` | CONSTANZO SPA (77.805.011-0) | 8/8 | $152.042.678 | sin nada llamativo frente a los demás | leyó 8 de 8; hallazgos al subir: ninguno |
+| `cot-2-inmobiliaria-y-constructora-.csv` | INMOBILIARIA Y CONSTRUCTORA SANTA ANA LIMITADA (76.062.452-7) | 3/8 | $83.725.068 | oferta 3 de 8 líneas (omite el resto); adjudicada en 3 líneas | leyó 3 de 3; hallazgos al subir: iva_o_moneda 1, omision 5 |
+| `cot-3-terranovac-arquitectos-e-ing.xlsx` | TERRANOVAC ARQUITECTOS E INGENIEROS CONSTRUCTORES LIMITADA (77.165.921-7) | 7/8 | $142.781.712 | oferta 7 de 8 líneas (omite el resto); adjudicada en 4 líneas | leyó 7 de 7; hallazgos al subir: omision 1 |
+
+## Prueba contra el backend local
+
+Backend en memoria, sin presupuesto ni histórico, el 2026-12-19. Catálogo: 8 partidas agregadas. Itemizado: 8 partidas, 0 dudosas. Hallazgos vigentes al final: 6 (omision: 6). Detalle en `resultado.json`.
