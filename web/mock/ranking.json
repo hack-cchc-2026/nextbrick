@@ -433,5 +433,231 @@
    }
   ],
   "sin_datos": []
+ },
+ "integral": {
+  "preset": "integral",
+  "pesos": {
+   "precio_ajustado": 35,
+   "cumplimiento": 25,
+   "plazo": 15,
+   "seguridad_y_residuos": 10,
+   "condiciones": 15
+  },
+  "pilares": {
+   "productividad": 35,
+   "cadena_de_valor": 35,
+   "trabajadores": 5,
+   "seguridad": 5,
+   "medio_ambiente": 5,
+   "condiciones": 15
+  },
+  "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+  "oferentes": [
+   {
+    "oferente": "Sanitaria Cordillera",
+    "oferente_corto": "Cordillera",
+    "ofertado": 172815290,
+    "ajustado": 172815290,
+    "puntaje": 100,
+    "posicion_por_precio": 2,
+    "posicion_ajustado": 1,
+    "posicion": 1,
+    "historial": "3 contratos · sin aumentos",
+    "sin_historia": false,
+    "por_criterio": {
+     "precio_ajustado": 100.0,
+     "cumplimiento": 100.0,
+     "plazo": 100.0,
+     "seguridad_y_residuos": 98.8,
+     "condiciones": 100.0
+    },
+    "por_pilar": {
+     "cadena_de_valor": 100.0,
+     "condiciones": 100.0,
+     "medio_ambiente": 100.0,
+     "productividad": 100.0,
+     "seguridad": 97.5,
+     "trabajadores": 100.0
+    },
+    "vs_presupuesto": {
+     "diferencia_clp": 2475199,
+     "diferencia_pct": 1.5,
+     "diferencia_ajustado_clp": 2475199,
+     "diferencia_ajustado_pct": 1.5
+    },
+    "alertas_comerciales": []
+   },
+   {
+    "oferente": "Aqua Montaje",
+    "oferente_corto": "Aqua",
+    "ofertado": 189460722,
+    "ajustado": 185272863,
+    "puntaje": 89,
+    "posicion_por_precio": 4,
+    "posicion_ajustado": 4,
+    "posicion": 2,
+    "historial": "2 contratos · sin aumentos",
+    "sin_historia": false,
+    "por_criterio": {
+     "precio_ajustado": 78.4,
+     "cumplimiento": 97.3,
+     "plazo": 100.0,
+     "seguridad_y_residuos": 95.0,
+     "condiciones": 84.0
+    },
+    "por_pilar": {
+     "cadena_de_valor": 98.1,
+     "condiciones": 84.0,
+     "medio_ambiente": 100.0,
+     "productividad": 78.4,
+     "seguridad": 90.0,
+     "trabajadores": 100.0
+    },
+    "vs_presupuesto": {
+     "diferencia_clp": 19120631,
+     "diferencia_pct": 11.2,
+     "diferencia_ajustado_clp": 14932772,
+     "diferencia_ajustado_pct": 8.8
+    },
+    "alertas_comerciales": [
+     {
+      "tipo": "anticipo_alto",
+      "texto": "Pide 30 % de anticipo (máximo 20 %)",
+      "impacto": "alto",
+      "puntos": 20
+     }
+    ]
+   },
+   {
+    "oferente": "Instala Sur",
+    "oferente_corto": "Instala Sur",
+    "ofertado": 183441648,
+    "ajustado": 183441648,
+    "puntaje": 81,
+    "posicion_por_precio": 3,
+    "posicion_ajustado": 3,
+    "posicion": 3,
+    "historial": "1 contrato · 12 días de atraso",
+    "sin_historia": false,
+    "por_criterio": {
+     "precio_ajustado": 81.5,
+     "cumplimiento": 92.0,
+     "plazo": 60.0,
+     "seguridad_y_residuos": 87.5,
+     "condiciones": 80.0
+    },
+    "por_pilar": {
+     "cadena_de_valor": 77.1,
+     "condiciones": 80.0,
+     "medio_ambiente": 100.0,
+     "productividad": 81.5,
+     "seguridad": 75.0,
+     "trabajadores": 100.0
+    },
+    "vs_presupuesto": {
+     "diferencia_clp": 13101557,
+     "diferencia_pct": 7.7,
+     "diferencia_ajustado_clp": 13101557,
+     "diferencia_ajustado_pct": 7.7
+    },
+    "alertas_comerciales": [
+     {
+      "tipo": "plazo_mayor",
+      "texto": "Pide 150 días, 25 % sobre los 120 del estudio",
+      "impacto": "alto",
+      "puntos": 25
+     }
+    ]
+   },
+   {
+    "oferente": "Redes del Pacífico",
+    "oferente_corto": "Redes",
+    "ofertado": 151148918,
+    "ajustado": 174073983,
+    "puntaje": 72,
+    "posicion_por_precio": 1,
+    "posicion_ajustado": 2,
+    "posicion": 4,
+    "historial": "2 de 3 con aumento de obra",
+    "sin_historia": false,
+    "por_criterio": {
+     "precio_ajustado": 97.8,
+     "cumplimiento": 48.0,
+     "plazo": 76.7,
+     "seguridad_y_residuos": 27.5,
+     "condiciones": 76.0
+    },
+    "por_pilar": {
+     "cadena_de_valor": 52.9,
+     "condiciones": 76.0,
+     "medio_ambiente": 0.0,
+     "productividad": 97.8,
+     "seguridad": 55.0,
+     "trabajadores": 100.0
+    },
+    "vs_presupuesto": {
+     "diferencia_clp": -19191173,
+     "diferencia_pct": -11.3,
+     "diferencia_ajustado_clp": 3733892,
+     "diferencia_ajustado_pct": 2.2
+    },
+    "alertas_comerciales": [
+     {
+      "tipo": "exclusion",
+      "texto": "Excluye Retiro de residuos a botadero autorizado (NB-RES-RET-000), que el itemizado pide; no la cotizó y ya está sumada en su precio ajustado",
+      "impacto": "bajo",
+      "puntos": 0
+     },
+     {
+      "tipo": "validez_corta",
+      "texto": "Validez de la oferta: vence el 23-12-2026, antes de la adjudicación probable (08-01-2027) (días contados desde la recepción)",
+      "impacto": "alto",
+      "puntos": 30
+     }
+    ]
+   },
+   {
+    "oferente": "Hidro Norte",
+    "oferente_corto": "Hidro Norte",
+    "ofertado": 199762430,
+    "ajustado": 199762430,
+    "puntaje": 70,
+    "posicion_por_precio": 5,
+    "posicion_ajustado": 5,
+    "posicion": 5,
+    "historial": "Sin historia contigo",
+    "sin_historia": true,
+    "por_criterio": {
+     "precio_ajustado": 53.2,
+     "cumplimiento": null,
+     "plazo": null,
+     "seguridad_y_residuos": 100.0,
+     "condiciones": 100.0
+    },
+    "por_pilar": {
+     "cadena_de_valor": null,
+     "condiciones": 100.0,
+     "medio_ambiente": 100.0,
+     "productividad": 53.2,
+     "seguridad": null,
+     "trabajadores": null
+    },
+    "vs_presupuesto": {
+     "diferencia_clp": 29422339,
+     "diferencia_pct": 17.3,
+     "diferencia_ajustado_clp": 29422339,
+     "diferencia_ajustado_pct": 17.3
+    },
+    "alertas_comerciales": [
+     {
+      "tipo": "sobre_presupuesto",
+      "texto": "Precio ajustado 17,3 % sobre el presupuesto",
+      "impacto": "bajo",
+      "puntos": 0
+     }
+    ]
+   }
+  ],
+  "sin_datos": []
  }
 }
