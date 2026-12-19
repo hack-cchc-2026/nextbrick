@@ -2805,8 +2805,13 @@ function marcar(c, e) {
 }
 
 /* Los personajes llegan uno tras otro hasta el estado que informa la API; no hay sondeo. */
+/* Desde la portada o la ficha de la obra (?accion=…, js/inicio.js) se entra a revisar: sin la animación de llegada,
+   la cuadrilla queda lista al tiro. La llegada animada se ve al entrar a la plataforma. */
+const DIRECTO = new URLSearchParams(location.search).has('accion');
+
 function llegan(lic) {
   const pasos = lic.pasos || {};
+  if (DIRECTO) { CUADRILLA.forEach(c => { const f = estadoDe(c, pasos); if (f !== 'espera') marcar(c, f); }); return Promise.resolve(); }
   return Promise.all(CUADRILLA.map((c, i) => {
     const final = estadoDe(c, pasos);
     if (final === 'espera') return null;
