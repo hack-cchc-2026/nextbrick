@@ -10,7 +10,7 @@
    colores de personajes.js. */
 import * as api from './api.js';
 import { CUADRILLA, integranteDe, svg } from './personajes.js';
-import { frasesDe, PRESETS, presetTxt, pesosTxt, recomendacion, resumen, corto, borradorPulido } from './frases.js';
+import { frasesDe, PRESETS, presetTxt, pesosTxt, recomendacion, resumen, corto, borradorPulido, lista as enLista } from './frases.js';
 import * as cad from './cad.js';
 import * as sub from './subir.js';
 import * as resp from './respuesta.js';
@@ -238,6 +238,7 @@ async function pintar() {
         <div class="in-buscar" role="search"><label class="sr" for="inBuscar">Buscar obras</label>
           <input type="search" id="inBuscar" placeholder="Buscar obra, comuna u oferente…" autocomplete="off" spellcheck="false" disabled></div>
         <span class="in-crear"></span>
+        <button type="button" class="in-reini in-limpiar" aria-haspopup="dialog" hidden>Limpiar demo</button>
       </div></div>
     <p class="in-hallados" id="inHallados" role="status" aria-live="polite"></p>
     <ol class="in-lista" aria-busy="true"></ol>`;
@@ -285,6 +286,15 @@ async function pintar() {
     if (!b) return;
     const l = todas.find(x => x.id === b.dataset.obra);
     if (l) abrirReinicio(l, b, async r => { await pintar(); avisarReinicio($('#inicio .in-cab'), l, r); });
+  });
+  /* «Limpiar demo»: toda la demo a su inicio. El enlace aparece solo si el GET responde (no en el modo ejemplo, ni con
+     una API sin /demo/reiniciar); al tocarlo se vuelve a preguntar, para que la lista del diálogo sea la de ahora. */
+  const limpiar = v.querySelector('.in-limpiar');
+  if (!api.MOCK) api.demoTotal().then(g => { if (g?.ok && limpiar.isConnected) limpiar.hidden = false; }, () => {});
+  limpiar.addEventListener('click', async () => {
+    const g = await api.demoTotal().catch(() => null);
+    if (!g?.ok) { limpiar.hidden = true; return; }
+    abrirLimpieza(g, todas, limpiar, async r => { await pintar(); avisarLimpieza($('#inicio .in-cab'), r); });
   });
 }
 
@@ -593,6 +603,89 @@ function abrirReinicio(l, desde, listo) {
     await listo(r);
   });
   (ops.find(o => o.dataset.punto === punto) || no).focus();
+}
+
+/* «Limpiar demo»: lo que pasará, en frases, según el GET /demo/reiniciar. Las obras se nombran como en la lista (Mirador
+   del Puerto, no «Sanitarias»); las que vuelven sin licitación y ya no estaban no se nombran (no cambian). */
+function queLimpia(g, todas) {
+  const nombre = x => { const l = todas.find(t => t.id === x.id); return l ? (l.obra || l.nombre) : x.nombre || x.id; };
+  const rs = g.reiniciadas || [];
+  const vuelven = rs.filter(r => r.punto !== 'sin_licitacion').map(nombre);
+  const seVan = rs.filter(r => r.punto === 'sin_licitacion' && r.existe !== false).map(nombre);
+  const borra = (g.borradas || []).map(b => `«${nombre(b)}»`);
+  const nc = (g.correos_archivados || []).length, esas = new Set((g.correos_archivados || []).map(c => c.licitacion_id)).size > 1 ? 'esas licitaciones' : 'esa licitación';
+  return [
+    vuelven.length && `<b>${esc(enLista(vuelven))}</b> ${vuelven.length === 1 ? 'vuelve' : 'vuelven'} a su punto inicial: sin decisiones ni adjudicación.`,
+    seVan.length && `<b>${esc(enLista(seVan))}</b> ${seVan.length === 1 ? 'desaparece' : 'desaparecen'} de tus obras hasta que llegue su correo del guion.`,
+    borra.length && `Se ${borra.length === 1 ? 'borra la licitación creada' : 'borran las licitaciones creadas'} durante la demo: <b>${esc(enLista(borra))}</b>.`,
+    nc && `${nc === 1 ? `El correo que trajo ${esas} sale` : `Los ${nc} correos que trajeron ${esas} salen`} de la bandeja.`
+  ].filter(Boolean);
+}
+
+/* El diálogo de «Limpiar demo»: mismo patrón y estilos que el de «Reiniciar demo» por obra (Escape o un clic fuera
+   cierran salvo mientras limpia, el foco queda adentro y vuelve al enlace). Si falla, el error queda en el diálogo y se
+   puede reintentar (el POST es idempotente). listo(r): después de limpiar, con la respuesta del POST. */
+function abrirLimpieza(g, todas, desde, listo) {
+  let ocupado = false;
+  const fondo = document.createElement('div');
+  fondo.className = 'md-fondo';
+  fondo.innerHTML = `<div class="md" role="dialog" aria-modal="true" aria-labelledby="mdT" aria-describedby="mdX">
+      <h2 id="mdT">¿Limpiar toda la demo?</h2>
+      <p id="mdX">Todas las obras quedan como al empezar la demo.</p>
+      <ul class="md-lista">${queLimpia(g, todas).map(t => `<li>${t}</li>`).join('')}</ul>
+      <p class="md-nota">El histórico de proveedores y las obras de ejemplo no se borran.</p>
+      <p class="md-err" role="alert"></p>
+      <div class="md-acc"><button type="button" class="md-si">Limpiar demo</button><button type="button" class="md-no">Cancelar</button></div>
+    </div>`;
+  document.body.append(fondo);
+  const md = fondo.querySelector('.md'), si = md.querySelector('.md-si'), no = md.querySelector('.md-no'), err = md.querySelector('.md-err');
+  const cerrar = () => { if (ocupado) return; fondo.remove(); document.removeEventListener('keydown', teclas, true); desde?.isConnected && desde.focus(); };
+  const teclas = e => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cerrar(); return; }
+    if (e.key !== 'Tab') return;
+    const f = [...md.querySelectorAll('button:not([disabled])')];
+    if (!f.length) { e.preventDefault(); return; }
+    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f.at(-1).focus(); }
+    else if (!e.shiftKey && document.activeElement === f.at(-1)) { e.preventDefault(); f[0].focus(); }
+    else if (!md.contains(document.activeElement)) { e.preventDefault(); f[0].focus(); }
+  };
+  document.addEventListener('keydown', teclas, true);
+  fondo.addEventListener('mousedown', e => { if (e.target === fondo) cerrar(); });
+  no.addEventListener('click', cerrar);
+  si.addEventListener('click', async () => {
+    ocupado = true; err.textContent = '';
+    si.disabled = no.disabled = true; si.textContent = 'Limpiando…'; md.setAttribute('aria-busy', 'true');
+    let r;
+    try { r = await api.limpiarDemo(); } catch (e) {
+      ocupado = false; si.disabled = no.disabled = false; si.textContent = 'Limpiar demo'; md.removeAttribute('aria-busy');
+      err.textContent = e?.status >= 500 ? 'No se pudo terminar de limpiar. Es seguro volver a intentarlo.' : e?.message || api.FALLO_NUESTRO;
+      si.focus();
+      return;
+    }
+    ocupado = false;
+    fondo.remove(); document.removeEventListener('keydown', teclas, true);
+    Object.keys(REINICIO).forEach(k => delete REINICIO[k]);
+    await listo(r);
+  });
+  no.focus();
+}
+
+/* Lo que hizo «Limpiar demo», en una línea sobre la lista ya recargada. */
+function avisarLimpieza(donde, r) {
+  if (!donde) return;
+  const rs = r?.reiniciadas || [];
+  const vuelven = rs.filter(x => x.punto !== 'sin_licitacion').length;
+  const seVan = rs.filter(x => x.punto === 'sin_licitacion' && x.existe !== false).length;
+  const nb = (r?.borradas || []).length, nc = (r?.correos_archivados || []).length;
+  const hechos = [
+    vuelven && `${plural(vuelven, 'obra volvió', 'obras volvieron')} a su inicio`,
+    seVan && `${plural(seVan, 'espera', 'esperan')} su correo`,
+    nb && `${nb === 1 ? 'se borró 1 licitación creada' : `se borraron ${nb} licitaciones creadas`}`,
+    nc && `${plural(nc, 'correo salió', 'correos salieron')} de la bandeja`
+  ].filter(Boolean);
+  const txt = hechos.length ? `${enLista(hechos)}.` : '';
+  donde.insertAdjacentHTML('afterend', `<div class="fi-listo" role="status" tabindex="-1"><b>La demo quedó limpia.</b> ${esc(txt.charAt(0).toUpperCase() + txt.slice(1))}</div>`);
+  donde.parentElement.querySelector('.fi-listo')?.focus();
 }
 
 /* ---------- ficha de una obra: un apartado por integrante ---------- */

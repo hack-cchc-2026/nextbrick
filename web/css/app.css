@@ -738,6 +738,11 @@ nav.in-linea{display:block;max-width:760px;margin:16px 0 14px;font-size:13px}
 .md-op[aria-checked=true] i::after{content:'';width:8px;height:8px;border-radius:50%;background:var(--tinta)}
 .md-op:hover:not([aria-disabled]){border-color:var(--tinta)}
 .md-op[aria-disabled]{opacity:.6;cursor:default}
+.md-lista{display:grid;gap:8px;margin:2px 0 0;padding:0;list-style:none;font-size:15px;max-width:58ch}
+.md-lista li{position:relative;padding-left:16px}
+.md-lista li::before{content:'';position:absolute;left:2px;top:.6em;width:6px;height:6px;border-radius:50%;background:var(--tinta)}
+.in-limpiar{font-size:14px}
+.in-limpiar[hidden]{display:none}
 .md-err:empty{display:none}
 .md-err{font-size:14.5px;font-weight:600;color:#B3261E;padding:10px 14px;border-radius:12px;background:#FDECEA}
 .md-acc{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
