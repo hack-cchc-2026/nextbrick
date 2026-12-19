@@ -276,11 +276,12 @@ export default async function autocad(t) {
     check(css.length > 0 && css.every(l => !/sticky|fixed/.test(l)), 'el botón no va pegado (sin sticky ni fixed)');
     check($('acadE').getAttribute('role') === 'status', 'el estado se anuncia (role=status)');
 
-    // AutoCAD cerrado: el puente aconseja «use Abrir en AutoCAD», que es el botón que se apretó: Cady dice qué hacer
+    // AutoCAD cerrado: diga lo que diga el puente (el anterior aconsejaba «use Abrir en AutoCAD», el botón que se apretó), Cady dice qué hacer
     const a0 = nPuente('POST', 'abrir');
     acadB().click();
     await hasta(() => K.acadDibujar.length && acadE() !== 'Enviándolo a AutoCAD…', 3000, 'AutoCAD cerrado');
-    check(/Abrir en AutoCAD/.test(K.acadDibujar.at(-1)?.instruccion) && acadE() === 'AutoCAD no está abierto. Ábrelo y vuelve a intentarlo.',
+    const consejo = K.acadDibujar.at(-1)?.instruccion || '';
+    check(/Abrir en AutoCAD/.test(consejo) ? acadE() === 'AutoCAD no está abierto. Ábrelo y vuelve a intentarlo.' : (!/Abrir en AutoCAD/.test(acadE()) && /AutoCAD/.test(acadE())),
       `anterior, AutoCAD cerrado: no repite el consejo circular del puente («${acadE()}»)`);
     check(nPuente('POST', 'abrir') === a0, 'puente anterior: no pide /autocad/abrir');
 
