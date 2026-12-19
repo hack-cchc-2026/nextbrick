@@ -89,7 +89,7 @@ export function leyendo(s) {
   return `<div class="dice" aria-busy="true"><div class="cod">${esc(TEXTO[s.tipo].cod)} · ${esc(s.archivo?.name)}</div>
     <h1>Estoy leyendo tu planilla…</h1>
     <p class="hace">${s.modo === 'reemplazar' ? 'Reemplazo lo que tenía por lo de este archivo.' : 'Lo sumo a lo que ya tenía.'}</p>
-    <div class="pesos">Después la cuadrilla vuelve a revisar esta licitación con la memoria nueva.</div></div>`;
+    <div class="pesos">Después los Brickies vuelven a revisar esta licitación con la memoria nueva.</div></div>`;
 }
 
 /* Al terminar: ver lo nuevo (si hay algo pendiente) o volver a donde estaba. */

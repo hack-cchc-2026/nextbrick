@@ -97,7 +97,7 @@ export default async function bandeja(t) {
     check(F.correoTxt(de('c-sinlic'), '').texto === 'No supe a qué licitación va este correo de alguien de hidronorte.cl.' && F.correoTxt(de('c-sinlic'), '').nota === '«Cotización red de agua» · cotizacion.csv', 'remitente enmascarado: «alguien de hidronorte.cl», con el asunto y el archivo');
     check(F.correoTxt({ ...de('c-sinlic'), remitente: 'Hidro Norte <ventas@hidronorte.cl>' }, '').texto === 'No supe a qué licitación va este correo de Hidro Norte.', 'remitente con nombre (backend anterior a #100): el nombre');
     check(F.correoTxt({ remitente: '***', estado: 'sin_adjunto' }, '').texto === 'Llegó un correo de alguien sin nombre sin la cotización adjunta.', 'remitente «***»: «alguien sin nombre»');
-    check(F.correoTxt(de('c-proc'), 'Sanitarias').texto === 'Llegó la cotización de Montajes Quebrada Verde para Sanitarias: la sumé y la cuadrilla ya la revisó.', 'procesado sin números (vista pública): no los inventa');
+    check(F.correoTxt(de('c-proc'), 'Sanitarias').texto === 'Llegó la cotización de Montajes Quebrada Verde para Sanitarias: la sumé y los Brickies ya la revisaron.', 'procesado sin números (vista pública): no los inventa');
     const conNumeros = { ...de('c-proc'), adjuntos: [{ ...de('c-proc').adjuntos[0], partidas_leidas: 1, hallazgos_nuevos: 1 }] };
     check(F.correoTxt(conNumeros, 'Sanitarias').texto.endsWith('leí 1 partida y encontré 1 cosa.'), 'con números (backend anterior): «leí 1 partida y encontré 1 cosa»');
     check(F.correoTxt(de('c-error'), 'Sanitarias').nota === 'basura.csv: No se encontró una tabla de precios en el archivo.', 'error: el motivo tal cual, con punto');
@@ -200,7 +200,7 @@ export default async function bandeja(t) {
   const sTxt = F.correoTxt(sinAdj, '');
   check(sTxt.texto === 'Llegó un correo de alguien de redessur.cl sin la cotización adjunta.' && sTxt.nota === 'El correo no trae adjuntos xlsx, csv ni pdf.' && !!lineaDe(sTxt.texto), `sin_adjunto con su motivo: «${sTxt.texto}»`);
   const pTxt = F.correoTxt(proc, NOMBRE).texto;
-  check(pTxt === `Llegó la cotización de Montajes Quebrada Verde para ${NOMBRE}: la sumé y la cuadrilla ya la revisó.` && !!lineaDe(pTxt), `procesado: «${pTxt}»`);
+  check(pTxt === `Llegó la cotización de Montajes Quebrada Verde para ${NOMBRE}: la sumé y los Brickies ya la revisaron.` && !!lineaDe(pTxt), `procesado: «${pTxt}»`);
   check(f.ruta.includes(`[NB:${LIC}]`) && [...E().querySelectorAll('.pesos')].some(p => p.textContent === f.ruta), 'con correos: recuerda cómo se enruta');
   sinNativosB('bandeja con correos'); accionesAlFinal('bandeja con correos'); sinTablas('bandeja con correos');
   boton('Volver →').click(); await espera(30);
@@ -313,7 +313,7 @@ export default async function bandeja(t) {
     const { lineas } = await esperadoRegistro(), vistas = regLineas();
     check(JSON.stringify(vistas) === JSON.stringify(lineas), `registro: las líneas son las de la API en palabras (${vistas.length})`);
     check(vistas.some(v => v[0].startsWith('Asignaste a esta licitación el correo de Hidro Norte: Uni leyó')) && vistas.some(v => v[0].startsWith('Llegó por correo la cotización de Montajes Quebrada Verde: Uni leyó')), 'registro: la llegada por correo y la asignación, en palabras');
-    check(!vistas.some(v => v[0].startsWith('Quedó registrado')) && !vistas.some(v => v[0].includes('le pidió a la cuadrilla')), 'registro: sin acciones en crudo ni revisiones repetidas');
+    check(!vistas.some(v => v[0].startsWith('Quedó registrado')) && !vistas.some(v => v[0].includes('les pidió a los Brickies')), 'registro: sin acciones en crudo ni revisiones repetidas');
     boton('Volver →').click(); await espera(30);
   }
 
