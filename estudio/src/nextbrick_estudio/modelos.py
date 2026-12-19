@@ -7,7 +7,9 @@ Todos los modelos son inmutables: cada paso devuelve objetos nuevos.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from enum import StrEnum
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
@@ -116,6 +118,17 @@ class ValorUF(Inmutable):
     ficticio: bool
 
 
+OrigenDato = Literal["demo", "cargado", "mixto"]
+
+
+def origen_dato(ficticios: Iterable[bool]) -> OrigenDato:
+    """«demo» si todo es sintético, «cargado» si nada lo es (empresa o cierres), si no «mixto»."""
+    marcas = set(ficticios)
+    if marcas == {True}:
+        return "demo"
+    return "cargado" if marcas <= {False} else "mixto"
+
+
 class RegistroPrecio(Inmutable):
     """Un precio ya pagado (verdad 2), en UF de la fecha del contrato."""
 
@@ -173,6 +186,7 @@ class Alerta(Inmutable):
     contratos_referencia: tuple[str, ...] | None = None
     texto_original: str | None = None
     confianza: float | None = None
+    origen_dato: OrigenDato | None = None  # precio fuera de rango: de dónde viene la historia
 
 
 class PrecioUF(Inmutable):
@@ -226,6 +240,7 @@ class FichaProveedor(Inmutable):
     contratos: tuple[Contrato, ...]
     indicadores: tuple[Indicador, ...]
     fuente_contratos: Fuente | None
+    origen_dato: OrigenDato = "demo"
 
 
 class Resultado(Inmutable):

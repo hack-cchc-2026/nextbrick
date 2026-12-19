@@ -19,7 +19,7 @@ from nextbrick_estudio.indice import (
 )
 from nextbrick_estudio.modelos import (
     Alerta, CantidadOferente, Cotizacion, Fuente, Linea, Origen, RegistroPrecio, TipoAlerta,
-    ValorUF,
+    ValorUF, origen_dato,
 )
 from nextbrick_estudio.numeros import delta_pct, mediana
 
@@ -128,6 +128,7 @@ def alertas_precio(cotizaciones: Sequence[Cotizacion], historicos: Sequence[Regi
                 fuentes=(*(fuente_de(r) for r in registros), uf.fuente), pilar="productividad",
                 pu_ofertado=p.pu, pu_historico_mediana=ref_clp,
                 contratos_referencia=tuple(dict.fromkeys(r.obra for r in registros)),
+                origen_dato=origen_dato(r.ficticio for r in registros),
             ))
     return tuple(alertas)
 

@@ -58,8 +58,10 @@ def registro_proveedor(demo: Mapping[str, Any] | None, p: ProveedorCargado) -> d
     base = dict(demo or {})
     contratos = fusionar_contratos(
         tuple(Contrato.model_validate(c) for c in base.get("contratos", [])), p.contratos)
+    aporta = bool(p.contratos) or p.ppc is not None
     reg = {**base, "nombre": p.nombre or base.get("nombre"),
-           "ficticio": bool(base.get("ficticio", False)) if base else False,
+           "ficticio": bool(base.get("ficticio", False)) and not aporta,
+           "origen_dato": _origen_ficha(bool(base), aporta),
            "contratos": [c.model_dump() for c in contratos]}
     if p.contratos:
         reg = {**reg, "fuente_contratos": _fuente(p)}
@@ -67,6 +69,13 @@ def registro_proveedor(demo: Mapping[str, Any] | None, p: ProveedorCargado) -> d
         reg = {**reg, "ppc": {"valor": p.ppc, "semanas": p.semanas, "fuente": _fuente(p)},
                "cnc": base.get("cnc", [])}
     return reg
+
+
+def _origen_ficha(hay_demo: bool, aporta: bool) -> str:
+    """La ficha cuenta como cargada apenas lo cargado (o un cierre) le aporta contratos o PPC."""
+    if not aporta:
+        return "demo" if hay_demo else "cargado"
+    return "mixto" if hay_demo else "cargado"
 
 
 def recursos_con_cargado(recursos: Recursos, precios: Sequence[PrecioCargado],

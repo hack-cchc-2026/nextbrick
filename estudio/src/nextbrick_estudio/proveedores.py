@@ -119,4 +119,5 @@ def ficha(recepcion: Recepcion, reg: Mapping[str, Any] | None, cotizo_residuos: 
             indicador_residuos(cotizo_residuos, recepcion.archivo, config),
         ),
         fuente_contratos=fuente_contratos,
+        origen_dato=(reg or {}).get("origen_dato", "demo"),
     )
