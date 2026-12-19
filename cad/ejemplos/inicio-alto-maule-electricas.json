@@ -27,7 +27,7 @@
   "relacion": {
     "es_proyecto_de_vivienda": false,
     "ficha_parecida": null,
-    "frase": "«Eléctricas» (Alto Maule) es un paquete de partidas (Instalaciones eléctricas), no un proyecto de vivienda: la licitación no adjudicó una casa. Sus 15 precios de la región 07 son del paquete: ninguno es de un complemento de vivienda. Cady usa de la licitación: región, UF, pesos del mandante y precios de partidas; la vivienda tipo y el lote se eligen aquí.",
+    "frase": "«Eléctricas» (Alto Maule) es un paquete de partidas (Instalaciones eléctricas), no un proyecto de vivienda: la licitación no adjudicó una casa. Sus 15 precios de la Región del Maule son del paquete: ninguno es de un complemento de vivienda. Cady usa de la licitación: región, UF, pesos del mandante y precios de partidas; la vivienda tipo y el lote se eligen aquí.",
     "frase_corta": "Esta licitación es un paquete de partidas (Instalaciones eléctricas), no un proyecto de vivienda. De ella tomo la región, la UF, los pesos y los precios."
   },
   "proyecto_tipo": {
@@ -54,7 +54,7 @@
     "region": "07",
     "region_nombre": "Maule",
     "hay_en_region": false,
-    "mensaje": "No hay lotes cargados para la región 07 (Maule): se muestran lotes de otras regiones como referencia, y los precios de los complementos no corresponden a la región.",
+    "mensaje": "No hay lotes cargados para la Región del Maule: se muestran lotes de otras regiones como referencia, y los precios de los complementos no corresponden a la región.",
     "regimen": "general",
     "candidatos": [
       {
@@ -97,6 +97,126 @@
       },
       {
         "posicion": 3,
+        "lote": "nueva-imperial-r02",
+        "nombre": "Nueva Imperial · ZH1 · Vista Hermosa 6 (proyecto Minvu)",
+        "comuna": "Nueva Imperial",
+        "region_codigo": "09",
+        "region_nombre": "La Araucanía",
+        "zona": "ZH1",
+        "ficticio": false,
+        "fuera_de_region": true,
+        "misma_comuna": false,
+        "semaforo": "amarillo",
+        "veredicto": "cabe_con_complementos",
+        "titular": "Cabe con complementos: paquete térmico.",
+        "puntaje": 50.1,
+        "costo_complementos_uf": 386.66,
+        "fichas": [
+          "termico"
+        ]
+      },
+      {
+        "posicion": 4,
+        "lote": "nueva-imperial-r03",
+        "nombre": "Nueva Imperial · ZH1 · Los Altos de Imperial 3 (proyecto Minvu)",
+        "comuna": "Nueva Imperial",
+        "region_codigo": "09",
+        "region_nombre": "La Araucanía",
+        "zona": "ZH1",
+        "ficticio": false,
+        "fuera_de_region": true,
+        "misma_comuna": false,
+        "semaforo": "amarillo",
+        "veredicto": "cabe_con_complementos",
+        "titular": "Cabe con complementos: paquete térmico.",
+        "puntaje": 50.1,
+        "costo_complementos_uf": 386.66,
+        "fichas": [
+          "termico"
+        ]
+      },
+      {
+        "posicion": 5,
+        "lote": "nueva-imperial-r04",
+        "nombre": "Nueva Imperial · ZH1 · Huincul 2 (proyecto Minvu)",
+        "comuna": "Nueva Imperial",
+        "region_codigo": "09",
+        "region_nombre": "La Araucanía",
+        "zona": "ZH1",
+        "ficticio": false,
+        "fuera_de_region": true,
+        "misma_comuna": false,
+        "semaforo": "amarillo",
+        "veredicto": "cabe_con_complementos",
+        "titular": "Cabe con complementos: paquete térmico.",
+        "puntaje": 50.1,
+        "costo_complementos_uf": 386.66,
+        "fichas": [
+          "termico"
+        ]
+      },
+      {
+        "posicion": 6,
+        "lote": "nueva-imperial-r05",
+        "nombre": "Nueva Imperial · ZH1 · Los Caciques (proyecto Minvu)",
+        "comuna": "Nueva Imperial",
+        "region_codigo": "09",
+        "region_nombre": "La Araucanía",
+        "zona": "ZH1",
+        "ficticio": false,
+        "fuera_de_region": true,
+        "misma_comuna": false,
+        "semaforo": "amarillo",
+        "veredicto": "cabe_con_complementos",
+        "titular": "Cabe con complementos: paquete térmico.",
+        "puntaje": 50.1,
+        "costo_complementos_uf": 386.66,
+        "fichas": [
+          "termico"
+        ]
+      },
+      {
+        "posicion": 7,
+        "lote": "puerto-varas-r01",
+        "nombre": "Puerto Varas · ZM · Comité Habitacional de Allegados (proyecto Minvu)",
+        "comuna": "Puerto Varas",
+        "region_codigo": "10",
+        "region_nombre": "Los Lagos",
+        "zona": "ZM",
+        "ficticio": false,
+        "fuera_de_region": true,
+        "misma_comuna": false,
+        "semaforo": "amarillo",
+        "veredicto": "cabe_con_complementos",
+        "titular": "Cabe con complementos: paquete térmico.",
+        "puntaje": 48.2,
+        "costo_complementos_uf": 409.51,
+        "fichas": [
+          "termico"
+        ]
+      },
+      {
+        "posicion": 8,
+        "lote": "puerto-varas-r02",
+        "nombre": "Puerto Varas · ZMT · Comité Habitacional Pablo Neruda (proyecto Minvu)",
+        "comuna": "Puerto Varas",
+        "region_codigo": "10",
+        "region_nombre": "Los Lagos",
+        "zona": "ZMT",
+        "ficticio": false,
+        "fuera_de_region": true,
+        "misma_comuna": false,
+        "semaforo": "amarillo",
+        "veredicto": "cabe_con_complementos",
+        "titular": "Cabe con complementos: paquete térmico.",
+        "puntaje": 48.2,
+        "costo_complementos_uf": 409.51,
+        "fichas": [
+          "termico"
+        ]
+      },
+      {
+        "posicion": 9,
         "lote": "puerto-varas-02",
         "nombre": "Puerto Varas · ZC · sitio real en construcción, esquina Turismo / Santa Rosa (OSM)",
         "comuna": "Puerto Varas",
@@ -117,7 +237,7 @@
         ]
       },
       {
-        "posicion": 4,
+        "posicion": 10,
         "lote": "lo-barnechea-04",
         "nombre": "Lo Barnechea · ZM-6a · sitio real junto a Av. Las Condes (OSM)",
         "comuna": "Lo Barnechea",
@@ -135,7 +255,61 @@
         "fichas": []
       },
       {
-        "posicion": 5,
+        "posicion": 11,
+        "lote": "lo-barnechea-r01",
+        "nombre": "Lo Barnechea · ZEP-8 · Bicentenario Etapa I (proyecto Minvu)",
+        "comuna": "Lo Barnechea",
+        "region_codigo": "13",
+        "region_nombre": "Metropolitana",
+        "zona": "ZEP-8",
+        "ficticio": false,
+        "fuera_de_region": true,
+        "misma_comuna": false,
+        "semaforo": "gris",
+        "veredicto": "faltan_datos",
+        "titular": "Faltan datos de la ocupación de suelo y la densidad.",
+        "puntaje": 97.0,
+        "costo_complementos_uf": 0.0,
+        "fichas": []
+      },
+      {
+        "posicion": 12,
+        "lote": "lo-barnechea-r02",
+        "nombre": "Lo Barnechea · ZHP-4.3 · Las Lomas II (proyecto Minvu)",
+        "comuna": "Lo Barnechea",
+        "region_codigo": "13",
+        "region_nombre": "Metropolitana",
+        "zona": "ZHP-4.3",
+        "ficticio": false,
+        "fuera_de_region": true,
+        "misma_comuna": false,
+        "semaforo": "gris",
+        "veredicto": "faltan_datos",
+        "titular": "Faltan datos de la ocupación de suelo y la densidad.",
+        "puntaje": 97.0,
+        "costo_complementos_uf": 0.0,
+        "fichas": []
+      },
+      {
+        "posicion": 13,
+        "lote": "lo-barnechea-r03",
+        "nombre": "Lo Barnechea · ZHP-4.3 · Esperanza de las Lomas (proyecto Minvu)",
+        "comuna": "Lo Barnechea",
+        "region_codigo": "13",
+        "region_nombre": "Metropolitana",
+        "zona": "ZHP-4.3",
+        "ficticio": false,
+        "fuera_de_region": true,
+        "misma_comuna": false,
+        "semaforo": "gris",
+        "veredicto": "faltan_datos",
+        "titular": "Faltan datos de la ocupación de suelo y la densidad.",
+        "puntaje": 97.0,
+        "costo_complementos_uf": 0.0,
+        "fichas": []
+      },
+      {
+        "posicion": 14,
         "lote": "el-quisco-03",
         "nombre": "El Quisco · ZR1 · lote mínimo de 9 × 15 m (135 m²)",
         "comuna": "El Quisco",
@@ -153,7 +327,7 @@
         "fichas": []
       },
       {
-        "posicion": 6,
+        "posicion": 15,
         "lote": "el-quisco-02",
         "nombre": "El Quisco · ZR1 · lote chico de 11 × 17 m (187 m²)",
         "comuna": "El Quisco",
@@ -171,7 +345,7 @@
         "fichas": []
       },
       {
-        "posicion": 7,
+        "posicion": 16,
         "lote": "el-quisco-04",
         "nombre": "El Quisco · ZM5 · zona donde no se permite vivienda",
         "comuna": "El Quisco",
@@ -189,7 +363,7 @@
         "fichas": []
       },
       {
-        "posicion": 8,
+        "posicion": 17,
         "lote": "lo-barnechea-02",
         "nombre": "La Dehesa · ZHP-3.1 · lote angosto de 14 × 50 m",
         "comuna": "Lo Barnechea",
@@ -207,7 +381,7 @@
         "fichas": []
       },
       {
-        "posicion": 9,
+        "posicion": 18,
         "lote": "lo-barnechea-03",
         "nombre": "Lo Barnechea · ZHP-4.1 · lote de 16 × 22,5 m (360 m²)",
         "comuna": "Lo Barnechea",
@@ -225,7 +399,63 @@
         "fichas": []
       },
       {
-        "posicion": 10,
+        "posicion": 19,
+        "lote": "el-quisco-r01",
+        "nombre": "El Quisco · ZA4 · Portal de Isla Negra (proyecto Minvu)",
+        "comuna": "El Quisco",
+        "region_codigo": "05",
+        "region_nombre": "Valparaíso",
+        "zona": "ZA4",
+        "ficticio": false,
+        "fuera_de_region": true,
+        "misma_comuna": false,
+        "semaforo": "rojo",
+        "veredicto": "no_cabe",
+        "titular": "No cabe por la altura.",
+        "puntaje": 97.0,
+        "costo_complementos_uf": 0.0,
+        "fichas": []
+      },
+      {
+        "posicion": 20,
+        "lote": "el-quisco-r02",
+        "nombre": "El Quisco · ZR4 · P. Tralcamahuida (proyecto Minvu)",
+        "comuna": "El Quisco",
+        "region_codigo": "05",
+        "region_nombre": "Valparaíso",
+        "zona": "ZR4",
+        "ficticio": false,
+        "fuera_de_region": true,
+        "misma_comuna": false,
+        "semaforo": "rojo",
+        "veredicto": "no_cabe",
+        "titular": "No cabe por la altura.",
+        "puntaje": 97.0,
+        "costo_complementos_uf": 0.0,
+        "fichas": []
+      },
+      {
+        "posicion": 21,
+        "lote": "nueva-imperial-r01",
+        "nombre": "Nueva Imperial · ZH1 · Vista Hermosa 7 (proyecto Minvu)",
+        "comuna": "Nueva Imperial",
+        "region_codigo": "09",
+        "region_nombre": "La Araucanía",
+        "zona": "ZH1",
+        "ficticio": false,
+        "fuera_de_region": true,
+        "misma_comuna": false,
+        "semaforo": "rojo",
+        "veredicto": "no_cabe",
+        "titular": "No cabe por la distancia a los vecinos.",
+        "puntaje": 50.1,
+        "costo_complementos_uf": 386.66,
+        "fichas": [
+          "termico"
+        ]
+      },
+      {
+        "posicion": 22,
         "lote": "puerto-varas-01",
         "nombre": "Puerto Varas · ZH4 · Altos de Decher (sitio real de esquina, OSM)",
         "comuna": "Puerto Varas",
@@ -245,7 +475,47 @@
         ]
       },
       {
-        "posicion": 11,
+        "posicion": 23,
+        "lote": "puerto-varas-r03",
+        "nombre": "Puerto Varas · ZH4 · Condominio Las Golondrinas (proyecto Minvu)",
+        "comuna": "Puerto Varas",
+        "region_codigo": "10",
+        "region_nombre": "Los Lagos",
+        "zona": "ZH4",
+        "ficticio": false,
+        "fuera_de_region": true,
+        "misma_comuna": false,
+        "semaforo": "rojo",
+        "veredicto": "no_cabe",
+        "titular": "No cabe por la altura.",
+        "puntaje": 48.2,
+        "costo_complementos_uf": 409.51,
+        "fichas": [
+          "termico"
+        ]
+      },
+      {
+        "posicion": 24,
+        "lote": "puerto-varas-r04",
+        "nombre": "Puerto Varas · ZH5 · Brisas de Puerto Varas II (proyecto Minvu)",
+        "comuna": "Puerto Varas",
+        "region_codigo": "10",
+        "region_nombre": "Los Lagos",
+        "zona": "ZH5",
+        "ficticio": false,
+        "fuera_de_region": true,
+        "misma_comuna": false,
+        "semaforo": "rojo",
+        "veredicto": "no_cabe",
+        "titular": "No cabe por las rasantes.",
+        "puntaje": 48.2,
+        "costo_complementos_uf": 409.51,
+        "fichas": [
+          "termico"
+        ]
+      },
+      {
+        "posicion": 25,
         "lote": "lo-barnechea-01",
         "nombre": "Farellones · PA1 · lote de 32 × 30 m a 2.468 msnm",
         "comuna": "Lo Barnechea",
@@ -265,7 +535,7 @@
         ]
       },
       {
-        "posicion": 12,
+        "posicion": 26,
         "lote": "nueva-imperial-01",
         "nombre": "Nueva Imperial · ZH3 · lote de 25 × 40 m sin alcantarillado",
         "comuna": "Nueva Imperial",
@@ -306,7 +576,16 @@
       "medio_ambiente": 5.0
     },
     "fuente": "pesos del mandante de la licitación, criterio «equilibrado» (estudio)",
-    "notas": []
+    "notas": [],
+    "usados": {
+      "productividad": 40.0,
+      "cadena_de_valor": 44.0,
+      "trabajadores": 6.0,
+      "seguridad": 5.0,
+      "medio_ambiente": 5.0
+    },
+    "no_aplican": [],
+    "frase": "Ordeno los lotes con estos pesos: productividad 40 %, cadena de valor 44 %, trabajadores 6 %, seguridad 5 %, medio ambiente 5 %."
   },
   "fuente_precios": {
     "origen": "estudio",
