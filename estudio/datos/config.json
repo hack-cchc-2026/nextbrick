@@ -5,6 +5,13 @@
   "min_registros_historia": 3,
   "confianza_minima_codigo": 0.75,
   "tolerancia_total_pct": 1,
+  "catalogo": {
+    "unidades_validas": ["m", "m2", "m3", "ml", "un", "gl", "kg"],
+    "abreviaturas_especialidad": {
+      "sanitarias": "SAN", "electricas": "ELE", "general": "GEN", "terminaciones": "TER",
+      "estructura": "EST", "climatizacion": "CLI", "obra-gruesa": "OGR", "gas": "GAS"
+    }
+  },
   "modelo": "claude-opus-5-5",
   "uf": {
     "url": "https://mindicador.cl/api/uf",

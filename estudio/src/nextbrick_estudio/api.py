@@ -46,6 +46,8 @@ Rutas (contrato en `web/js/api.js`):
   POST|GET /licitaciones/{id}/cierre           paso 11: cierre de contrato (ver cierre_api)
   GET /licitaciones/{id}/respaldo, POST /licitaciones/respaldo
                                                respaldo y restauración (ver api_respaldo)
+  GET|POST /catalogo, PATCH|DELETE /catalogo/{codigo}, POST /catalogo/importar
+                                               catálogo de partidas administrable (ver api_catalogo)
 """
 
 from __future__ import annotations
@@ -72,6 +74,8 @@ from nextbrick_estudio.api_novedades import crear_router_novedades
 from nextbrick_estudio.cierre_almacen import AlmacenCierres, crear_almacen_cierres
 from nextbrick_estudio.cierre_api import crear_router_cierre
 from nextbrick_estudio.api_respaldo import crear_router_respaldo
+from nextbrick_estudio.api_catalogo import crear_router_catalogo
+from nextbrick_estudio.catalogo_almacen import AlmacenCatalogo, crear_almacen_catalogo
 from nextbrick_estudio.consultas import RedactorLLM, SinConsulta, crear_redactor
 from nextbrick_estudio.config import LICITACIONES_DEMO
 from nextbrick_estudio.historico_almacen import AlmacenHistorico, crear_almacen_historico
@@ -110,7 +114,8 @@ class CuerpoAdjudicacion(BaseModel):
 
 def crear_servicio_demo(uf: ValorUF | None = None, repo: Repositorio | None = None,
                         historico: AlmacenHistorico | None = None,
-                        cierres: AlmacenCierres | None = None) -> Servicio:
+                        cierres: AlmacenCierres | None = None,
+                        catalogo: AlmacenCatalogo | None = None) -> Servicio:
     """Carga la memoria de la empresa y procesa las licitaciones demo (`LICITACIONES_DEMO`).
 
     Sin modelo: los datos de la demo son nuestros y se procesan solo con código (diccionario,
@@ -123,7 +128,8 @@ def crear_servicio_demo(uf: ValorUF | None = None, repo: Repositorio | None = No
     recursos = cargar_recursos()
     uf = uf or obtener_uf(recursos.config.uf)
     resultados = (procesar(carpeta, recursos, uf) for carpeta in LICITACIONES_DEMO)
-    return Servicio(recursos, repo, {r.licitacion.id: r for r in resultados}, historico, cierres)
+    return Servicio(recursos, repo, {r.licitacion.id: r for r in resultados}, historico, cierres,
+                    catalogo)
 
 
 @lru_cache(maxsize=1)
@@ -139,6 +145,12 @@ def repositorio_por_defecto() -> Repositorio:
 def historico_por_defecto() -> AlmacenHistorico:
     """El histórico cargado por la empresa: Postgres si hay `DATABASE_URL`, si no memoria."""
     return crear_almacen_historico()
+
+
+@lru_cache(maxsize=1)
+def catalogo_por_defecto() -> AlmacenCatalogo:
+    """Las partidas que agregó o ajustó la empresa: Postgres si hay `DATABASE_URL`, si no memoria."""
+    return crear_almacen_catalogo()
 
 
 @lru_cache(maxsize=1)
@@ -202,7 +214,8 @@ class ServicioDemo:
         self._ultimo_intento = self._reloj()
         repo = repositorio_por_defecto()  # conecta el gasto del modelo antes de cualquier ruta
         self._servicio = crear_servicio_demo(uf=uf, repo=repo, historico=historico_por_defecto(),
-                                             cierres=cierres_por_defecto())
+                                             cierres=cierres_por_defecto(),
+                                             catalogo=catalogo_por_defecto())
         self._uf = uf
 
     def cache_clear(self) -> None:
@@ -213,6 +226,7 @@ class ServicioDemo:
 def _abrir_almacenes() -> None:
     repositorio_por_defecto()
     historico_por_defecto()
+    catalogo_por_defecto()
 
 
 servicio_por_defecto = ServicioDemo()
@@ -261,8 +275,10 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
                  limite_respuestas: LimitePorIP | None = None,
                  limite_historico: LimitePorIP | None = None,
                  bandeja_correo: Callable[[], Bandeja] = bandeja_por_defecto,
-                 limite_ingesta: LimitePorIP | None = None) -> APIRouter:
+                 limite_ingesta: LimitePorIP | None = None,
+                 limite_catalogo: LimitePorIP | None = None) -> APIRouter:
     router = APIRouter(tags=["estudio"])
+    router.include_router(crear_router_catalogo(obtener, limite_catalogo))
     router.include_router(crear_router_historico(obtener, limite_historico))
     router.include_router(crear_router_uf())
     router.include_router(ingesta_api.crear_router_ingesta(

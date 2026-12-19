@@ -23,6 +23,7 @@ class PartidaCatalogo(Inmutable):
     nombre: str
     unidad: str
     pilar: str | None = None
+    especialidad: str | None = None
 
 
 Catalogo = Mapping[str, PartidaCatalogo]
