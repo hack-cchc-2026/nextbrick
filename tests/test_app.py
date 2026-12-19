@@ -18,7 +18,8 @@ def test_salud_sin_modulos(monkeypatch):
 
 
 def test_modulo_faltante_responde_pendiente(monkeypatch):
-    monkeypatch.setitem(sys.modules, "cad", None)  # fuerza ImportError
+    monkeypatch.setitem(sys.modules, "nextbrick_cad", None)  # fuerza ImportError
+    monkeypatch.setitem(sys.modules, "nextbrick_cad.api", None)
     respuesta = TestClient(crear_app()).get("/api/cad/cualquier/cosa")
     assert respuesta.status_code == 503
     assert respuesta.json() == {"estado": "pendiente", "modulo": "cad"}
@@ -44,3 +45,35 @@ def test_base_datos_no_expone_valor(monkeypatch):
     cuerpo = TestClient(crear_app()).get("/api/salud").text
     assert "secreto" not in cuerpo
     assert '"base_datos":true' in cuerpo
+
+
+def test_router_cad_se_monta_desde_nextbrick_cad_api(monkeypatch):
+    router = APIRouter()
+
+    @router.get("/ping")
+    def ping() -> dict:
+        return {"cad": "ok"}
+
+    falso = types.ModuleType("nextbrick_cad.api")
+    falso.router = router
+    monkeypatch.setitem(sys.modules, "nextbrick_cad", types.ModuleType("nextbrick_cad"))
+    monkeypatch.setitem(sys.modules, "nextbrick_cad.api", falso)
+    cliente = TestClient(crear_app())
+    assert cliente.get("/api/cad/ping").json() == {"cad": "ok"}
+    assert cliente.get("/api/salud").json()["modulos"]["cad"] is True
+
+
+def test_raiz_sirve_el_front_y_sus_archivos():
+    cliente = TestClient(crear_app())
+    raiz = cliente.get("/")
+    assert raiz.status_code == 200
+    assert "text/html" in raiz.headers["content-type"]
+    assert 'src="js/app.js"' in raiz.text
+    for ruta in ("/js/app.js", "/js/api.js", "/css/app.css", "/mock/licitacion.json"):
+        assert cliente.get(ruta).status_code == 200, ruta
+
+
+def test_rutas_api_tienen_prioridad_sobre_el_front():
+    cliente = TestClient(crear_app())
+    assert cliente.get("/api/salud").json()["ok"] is True
+    assert cliente.get("/api/estudio/licitaciones/x").status_code == 503

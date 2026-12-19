@@ -1,25 +1,31 @@
 """Punto de entrada de NextBrick en Vercel (FastAPI).
 
 Monta dos módulos de forma defensiva:
-- /api/estudio -> paquete `nextbrick` (pasos 01-06)
-- /api/cad     -> paquete `cad` (pasos 07-10)
+- /api/estudio -> módulo `nextbrick` (pasos 01-06). Cuando exista, el paquete
+  de estudio debe exponer `router` (un `fastapi.APIRouter` sin prefijo).
+- /api/cad     -> módulo `nextbrick_cad.api` (pasos 07-10), en
+  `cad/src/nextbrick_cad/api.py`, que expone `router` (sin prefijo).
 
-Cada paquete debe exponer `router` (un `fastapi.APIRouter`) en su `__init__.py`.
-Si el paquete aún no existe o falla al importarse, la app igual arranca y la
+Si un módulo aún no existe o falla al importarse, la app igual arranca y la
 ruta responde un JSON de "pendiente".
 """
 
 import importlib
 import logging
 import os
+import sys
 from dataclasses import dataclass
+from pathlib import Path
 
 from fastapi import APIRouter, FastAPI
 from fastapi.responses import JSONResponse
 
 logger = logging.getLogger("nextbrick")
 
+RAIZ = Path(__file__).resolve().parent.parent
 FRONTEND_DIR = "web"
+# Carpetas con layout `src/` que no se instalan como paquete en el entorno.
+RUTAS_SRC = (RAIZ / "cad" / "src",)
 DB_ENV_VARS = ("DATABASE_URL", "POSTGRES_URL")
 VERSION_ENV_VARS = ("VERCEL_GIT_COMMIT_SHA", "NEXTBRICK_VERSION")
 
@@ -33,12 +39,19 @@ class Modulo:
 
 MODULOS = (
     Modulo(nombre="estudio", paquete="nextbrick", prefijo="/api/estudio"),
-    Modulo(nombre="cad", paquete="cad", prefijo="/api/cad"),
+    Modulo(nombre="cad", paquete="nextbrick_cad.api", prefijo="/api/cad"),
 )
 
 
+def _agregar_rutas_src() -> None:
+    """Hace importables los paquetes con layout `src/` sin instalarlos."""
+    for ruta in RUTAS_SRC:
+        if ruta.is_dir() and str(ruta) not in sys.path:
+            sys.path.append(str(ruta))
+
+
 def _cargar_router(modulo: Modulo) -> APIRouter | None:
-    """Importa `<paquete>.router`; devuelve None si no está disponible."""
+    """Importa `<modulo>.router`; devuelve None si no está disponible."""
     try:
         paquete = importlib.import_module(modulo.paquete)
     except Exception:
@@ -75,6 +88,7 @@ def _version() -> str:
 def crear_app() -> FastAPI:
     app = FastAPI(title="NextBrick", docs_url="/api/docs", openapi_url="/api/openapi.json")
 
+    _agregar_rutas_src()
     cargados = {}
     for modulo in MODULOS:
         router = _cargar_router(modulo)
