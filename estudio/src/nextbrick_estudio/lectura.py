@@ -9,12 +9,14 @@ alerta pueda citarlo.
 from __future__ import annotations
 
 import csv
+import io
 import re
 from collections.abc import Sequence
 from pathlib import Path
 
 from openpyxl import load_workbook
 
+from nextbrick_estudio.lectura_formatos import HTML, XLS, formato_de, grillas_html, grillas_xls
 from nextbrick_estudio.modelos import LineaCruda, Origen, TipoLinea
 from nextbrick_estudio.numeros import a_numero, normalizar_texto, normalizar_unidad
 from nextbrick_estudio.seguridad_archivos import (MAX_COLUMNAS, MAX_HOJAS, ContenidoExcesivo,
@@ -32,12 +34,19 @@ _CLAVES_PU = {"pu", "p u", "p/u", "precio", "prec"}
 _CLAVES_CANTIDAD = ("cubic", "metrado", "qty")
 COLUMNAS_ESPERADAS = ("Se esperan columnas de descripción, unidad, cantidad y precio unitario o "
                       "total (p. ej. «Descripción», «Unidad», «Cant.», «P.U.», «Total»).")
+REQUERIDOS = frozenset({"descripcion", "cantidad"})
+_ALIAS_ITEM = {"item", "items"}
+MUESTRA_DESCRIPCION = 20  # filas bajo el encabezado con que se juzga si una columna es texto
+MIN_PROPORCION_TEXTO = 0.6
+MIN_VALORES_TEXTO = 2
+_PALABRA = re.compile(r"[^\W\d_]{3,}")
 _RECARGO = re.compile(r"gastos generales|\bgg\b|utilidad|imprevist|\biva\b")
 _SUBTOTAL = re.compile(r"^(sub ?total|total|neto|suma|costo directo|valor neto)")
 
 
 def leer_grillas(archivo: Path) -> list[tuple[str | None, Grilla]]:
     """Devuelve (hoja, filas) por cada hoja del Excel, o una sola grilla (hoja None) para CSV.
+    El formato del Excel lo dice el contenido: xlsx, xls antiguo o tabla HTML (`lectura_formatos`).
 
     Lee como mucho `MAX_COLUMNAS` columnas y `MAX_FILAS` filas por hoja (más filas:
     `ContenidoExcesivo`); el Excel se abre en modo solo lectura, sin cargarlo entero."""
@@ -45,7 +54,13 @@ def leer_grillas(archivo: Path) -> list[tuple[str | None, Grilla]]:
         texto = texto_csv(archivo.read_bytes())
         filas = csv.reader(texto.splitlines(), dialecto_csv(texto))
         return [(None, tuple(tuple(f[:MAX_COLUMNAS]) for f in tope_filas(filas)))]
-    libro = load_workbook(archivo, data_only=True, read_only=True)
+    contenido = archivo.read_bytes()
+    formato = formato_de(contenido)
+    if formato == XLS:
+        return grillas_xls(contenido)
+    if formato == HTML:
+        return grillas_html(contenido)
+    libro = load_workbook(io.BytesIO(contenido), data_only=True, read_only=True)
     try:
         if len(libro.worksheets) > MAX_HOJAS:
             raise ContenidoExcesivo(f"El Excel trae {len(libro.worksheets)} hojas (máximo "
@@ -147,18 +162,52 @@ def campo_de(encabezado: str) -> str | None:
     return None
 
 
-def mapear_por_heuristica(grilla: Grilla, exige_precio: bool = True) -> Encabezado | None:
-    """La fila de encabezado es la primera con descripción, cantidad y (si se exige) un precio."""
+def mapear_por_heuristica(grilla: Grilla, exige_precio: bool = True,
+                          requeridos: frozenset[str] = REQUERIDOS) -> Encabezado | None:
+    """La fila de encabezado es la primera con `requeridos` (descripción y cantidad) y, si se
+    exige, un precio. Sin columna que diga «descripción», la descripción puede ser la columna de
+    texto que se llama «Ítem» o, si hay unidad, la de texto junto a ella («OBRAS CIVILES»)."""
     for n, fila in enumerate(grilla[:MAX_FILAS_ENCABEZADO]):
         mapeo: Mapeo = {}
         for i, valor in enumerate(fila):
             campo = campo_de(str(valor)) if valor is not None else None
             if campo and campo not in mapeo:
                 mapeo = {**mapeo, campo: i}
+        if "descripcion" not in mapeo and "cantidad" in mapeo:
+            mapeo = _con_descripcion_deducida(grilla, n, mapeo)
         con_precio = bool({"pu", "total"} & mapeo.keys()) or not exige_precio
-        if {"descripcion", "cantidad"} <= mapeo.keys() and con_precio:
+        if requeridos <= mapeo.keys() and con_precio:
             return n, mapeo
     return None
+
+
+def _con_descripcion_deducida(grilla: Grilla, n: int, mapeo: Mapeo) -> Mapeo:
+    """Elige como descripción la columna con encabezado cuyo contenido es mayormente texto (no
+    números ni códigos como «1.2.3»): la llamada «Ítem», o cualquiera si hay columna de unidad.
+    En empate gana la más cercana a la unidad. Sin candidata, el mapeo tal cual."""
+    fila, debajo = grilla[n], grilla[n + 1:n + 1 + MUESTRA_DESCRIPCION]
+    usadas = set(mapeo.values())
+    ancla = mapeo.get("unidad", mapeo["cantidad"])
+    candidatas = [
+        (_proporcion_texto(debajo, i), -abs(ancla - i), i)
+        for i, valor in enumerate(fila)
+        if i not in usadas and valor is not None and str(valor).strip()
+        and ("unidad" in mapeo or normalizar_texto(str(valor)) in _ALIAS_ITEM)
+    ]
+    validas = [c for c in candidatas if c[0] >= MIN_PROPORCION_TEXTO]
+    return {**mapeo, "descripcion": max(validas)[2]} if validas else mapeo
+
+
+def _proporcion_texto(filas: Grilla, i: int) -> float:
+    valores = [v for f in filas if (v := _celda(f, i)) is not None and str(v).strip()]
+    if len(valores) < MIN_VALORES_TEXTO:
+        return 0.0
+    return sum(1 for v in valores if es_texto(v)) / len(valores)
+
+
+def es_texto(valor: object) -> bool:
+    """Texto de verdad: no un número ni un código («1.2.3», «A.1»); trae una palabra."""
+    return not isinstance(valor, (int, float)) and bool(_PALABRA.search(str(valor)))
 
 
 def clasificar(descripcion: str, unidad: str | None, cantidad: float | None,
@@ -183,7 +232,7 @@ def _celda(fila: Sequence[object], i: int | None) -> object:
     return fila[i] if i is not None and i < len(fila) else None
 
 
-def _linea(fila: Sequence[object], mapeo: Mapeo, origen: Origen) -> LineaCruda | None:
+def linea_de_fila(fila: Sequence[object], mapeo: Mapeo, origen: Origen) -> LineaCruda | None:
     descripcion = str(_celda(fila, mapeo["descripcion"]) or "").strip()
     cantidad = a_numero(_celda(fila, mapeo.get("cantidad")))
     pu = a_numero(_celda(fila, mapeo.get("pu")))
@@ -205,7 +254,7 @@ def extraer_lineas(archivo: Path, hoja: str | None, grilla: Grilla,
                    encabezado: Encabezado) -> tuple[LineaCruda, ...]:
     fila_encabezado, mapeo = encabezado
     lineas = (
-        _linea(fila, mapeo, Origen(archivo=archivo.name, hoja=hoja, fila=n))
+        linea_de_fila(fila, mapeo, Origen(archivo=archivo.name, hoja=hoja, fila=n))
         for n, fila in enumerate(grilla[fila_encabezado + 1:], start=fila_encabezado + 2)
     )
     return tuple(l for l in lineas if l is not None)

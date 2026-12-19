@@ -30,14 +30,7 @@ from pydantic import BaseModel
 
 from nextbrick_estudio import precios_publicos
 from nextbrick_estudio.historicos import precios_referencia_clp, registros_de
-from nextbrick_estudio.lectura import (
-    Encabezado,
-    Grilla,
-    campo_de,
-    extraer_lineas,
-    leer_grillas,
-    mapear_por_heuristica,
-)
+from nextbrick_estudio.itemizado_lectura import avisos_itemizado, leer_itemizado
 from nextbrick_estudio.limite import LimitePorIP, ip_de
 from nextbrick_estudio.modelos import (
     Alerta, Fuente, Licitacion, Linea, LineaCruda, Resultado, TipoAlerta, ValorUF,
@@ -51,7 +44,7 @@ logger = logging.getLogger("nextbrick.estudio.licitaciones_creadas")
 
 Json = dict[str, Any]
 
-EXTENSIONES = (".xlsx", ".csv")
+EXTENSIONES = (".xlsx", ".xls", ".csv")
 MAX_BYTES = 4 * 1024 * 1024
 LARGO_NOMBRE = (3, 120)
 MAX_LARGO_TEXTO = 120
@@ -129,7 +122,7 @@ def nombre_itemizado(nombre: str | None) -> str:
     extension = Path(base).suffix.lower()
     if extension not in EXTENSIONES:
         raise SubidaInvalida(f"Formato de itemizado no admitido ({extension or 'sin extensión'})."
-                             " Sube un archivo xlsx o csv.")
+                             " Sube un archivo xlsx, xls o csv.")
     tronco = re.sub(r"[^\w.\- ]+", "_", Path(base).stem).strip(" ._")[:80] or "itemizado"
     return f"{tronco}{extension}"
 
@@ -144,35 +137,6 @@ def validar_tamano(contenido: bytes) -> bytes:
 
 
 # --- lectura y normalización del itemizado -------------------------------------------------
-
-
-def _encabezado(grilla: Grilla) -> Encabezado | None:
-    """Como el motor (descripción y cantidad); si el archivo solo trae código, el código hace
-    de descripción y se resuelve contra el catálogo."""
-    encabezado = mapear_por_heuristica(grilla, exige_precio=False)
-    if encabezado is not None:
-        return encabezado
-    sin_descripcion = mapear_por_heuristica(
-        tuple(tuple("descripcion" if _es_codigo(v) else v for v in fila) for fila in grilla),
-        exige_precio=False)
-    if sin_descripcion is None:
-        return None
-    fila, mapeo = sin_descripcion
-    return fila, {**mapeo, "codigo": mapeo["descripcion"]}
-
-
-def _es_codigo(valor: object) -> bool:
-    return valor is not None and campo_de(str(valor)) == "codigo"
-
-
-def leer_itemizado(archivo: Path) -> tuple[LineaCruda, ...]:
-    """Partidas con cantidad de la primera hoja que tenga un itemizado reconocible."""
-    for hoja, grilla in leer_grillas(archivo):
-        encabezado = _encabezado(grilla)
-        if encabezado is not None:
-            lineas = extraer_lineas(archivo, hoja, grilla, encabezado)
-            return tuple(l for l in lineas if l.cantidad is not None)
-    return ()
 
 
 def normalizar_itemizado(nombre_archivo: str, contenido: bytes, region: str, uf: ValorUF,
@@ -195,8 +159,12 @@ def normalizar_itemizado(nombre_archivo: str, contenido: bytes, region: str, uf:
             f"No se encontró un itemizado en {nombre_archivo}: se necesita una fila de "
             "encabezado con código o descripción, unidad y cantidad.")
     if len(crudas) > MAX_PARTIDAS:
-        raise ItemizadoIlegible(f"El itemizado trae {len(crudas)} partidas (máximo "
-                                f"{MAX_PARTIDAS}). Divide el estudio en licitaciones.")
+        hojas = len({l.origen.hoja for l in crudas})
+        en_hojas = f", sumando {hojas} hojas con el mismo encabezado" if hojas > 1 else ""
+        raise ItemizadoIlegible(
+            f"El itemizado trae {len(crudas)} partidas{en_hojas} (máximo {MAX_PARTIDAS} por "
+            "licitación). Divide el estudio en varias licitaciones, por ejemplo una por hoja "
+            "o sección.")
     cfg = recursos.config
     lineas = normalizar(crudas, {**recursos.diccionario, **sinonimos}, recursos.catalogo,
                         None, cfg.confianza_minima_codigo,
@@ -345,7 +313,8 @@ def detalle(datos: Mapping[str, Any], recursos: Recursos) -> Json:
             "archivo_itemizado": datos["archivo_itemizado"],
             "itemizado": partidas,
             "dudosas": [_dudosa(l, recursos) for l in lineas if l.dudosa],
-            "precios": _precios(partidas, region)}
+            "precios": _precios(partidas, region),
+            "avisos_itemizado": list(avisos_itemizado([l.cruda for l in lineas]))}
 
 
 def resumen_demo(r: Resultado) -> Json:
