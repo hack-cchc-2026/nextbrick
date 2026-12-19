@@ -482,7 +482,7 @@ export function correoTxt(c, lic) {
     // la vista pública de la bandeja no trae los números de cada adjunto: sin ellos, no se inventan
     const cuenta = cs.some(a => a.partidas_leidas != null)
       ? `leí ${num(p)} ${p === 1 ? 'partida' : 'partidas'} y ${n ? `encontré ${cosas(n)}` : 'no encontré nada que revisar'}`
-      : `${cs.length > 1 ? 'las sumé' : 'la sumé'} y la cuadrilla ya ${cs.length > 1 ? 'las revisó' : 'la revisó'}`;
+      : `${cs.length > 1 ? 'las sumé' : 'la sumé'} y los Brickies ya ${cs.length > 1 ? 'las revisaron' : 'la revisaron'}`;
     return { texto: `${llego}: ${cuenta}.`,
       nota: c.motivo ? `No pude leer todo: ${conPunto(c.motivo)}` : '' };
   }
@@ -500,7 +500,7 @@ export function correoTxt(c, lic) {
 export function bandejaTxt(correos, n, id) {
   const ruta = `Para que llegue sola, el asunto del correo lleva [NB:${id}] (el código de esta licitación).`;
   if (!correos.length) return { titular: 'Todavía no llega nada por correo.',
-    detalle: `Cuando un oferente mande su cotización por correo con [NB:${id}] en el asunto, la sumo sola a esta licitación y la cuadrilla la revisa. Si no trae el código, te pregunto a cuál va.`, ruta: '' };
+    detalle: `Cuando un oferente mande su cotización por correo con [NB:${id}] en el asunto, la sumo sola a esta licitación y los Brickies la revisan. Si no trae el código, te pregunto a cuál va.`, ruta: '' };
   return { titular: 'Esto llegó por correo.',
     detalle: !n ? 'Lo más reciente primero.'
       : n === 1 ? 'Uno necesita que me digas a qué licitación va: está primero.'
@@ -610,7 +610,7 @@ const VOZ = {
   dejar: ['Dejaste fuera', 'dejó fuera', 'Se dejó fuera'], adjudicar: ['Adjudicaste', 'adjudicó', 'Se adjudicó'],
   cambiar: ['Cambiaste', 'cambió', 'Se cambió'], sumar: ['Sumaste', 'sumó', 'Se sumó'],
   reemplazar: ['Reemplazaste', 'reemplazó', 'Se reemplazó'], repetir: ['Repetiste', 'repitió', 'Se repitió'],
-  pedir: ['Le pediste a la cuadrilla', 'le pidió a la cuadrilla', 'Se le pidió a la cuadrilla'],
+  pedir: ['Les pediste a los Brickies', 'les pidió a los Brickies', 'Se les pidió a los Brickies'],
   ensenar: ['Le enseñaste a Uni', 'le enseñó a Uni', 'Se le enseñó a Uni'],
   olvidar: ['Le pediste a Uni que olvidara', 'le pidió a Uni que olvidara', 'Se le pidió a Uni que olvidara'],
   cerrar: ['Cerraste', 'cerró', 'Se cerró'], corregir: ['Corregiste', 'corrigió', 'Se corrigió'],
@@ -814,7 +814,7 @@ export function registroLineas(eventos, { hallazgos = [], yo = '', licitaciones 
         const d = e.despues || {}, p = d.partidas_leidas, n = d.hallazgos_nuevos || 0;
         texto = d.version > 1 ? `${di(VOZ.sumar)} la ${ordinal(d.version)} versión de la cotización de ${e.objetivo}`
           : `${di(e.antes?.reemplazada ? VOZ.reemplazar : VOZ.sumar)} la cotización de ${e.objetivo}`;
-        if (p != null) texto += `: ${uni} leyó ${num(p)} ${p === 1 ? 'partida' : 'partidas'}` + (n ? ` y la cuadrilla encontró ${num(n)} ${n === 1 ? 'cosa' : 'cosas'} para revisar` : '');
+        if (p != null) texto += `: ${uni} leyó ${num(p)} ${p === 1 ? 'partida' : 'partidas'}` + (n ? ` y los Brickies encontraron ${num(n)} ${n === 1 ? 'cosa' : 'cosas'} para revisar` : '');
         if (sig?.accion === 'correr_agente' && juntos(e, sig)) i++;   // la revisión que sigue a la subida ya está dicha
         break;
       }
@@ -824,7 +824,7 @@ export function registroLineas(eventos, { hallazgos = [], yo = '', licitaciones 
       case 'ingesta_correo': case 'asignar_correo': {   // «Llegó por correo la cotización de Hidro Norte: Uni leyó…»
         const d = e.despues || {}, p = d.partidas_leidas || 0, n = d.hallazgos_nuevos || 0;
         texto = e.accion === 'asignar_correo' ? `${di(VOZ.asignar)} a esta licitación el correo de ${d.oferente || 'un oferente'}` : `Llegó por correo la cotización de ${d.oferente || 'un oferente'}`;
-        texto += d.estado === 'procesado' ? `: ${uni} leyó ${num(p)} ${p === 1 ? 'partida' : 'partidas'}` + (n ? ` y la cuadrilla encontró ${num(n)} ${n === 1 ? 'cosa' : 'cosas'} para revisar` : '')
+        texto += d.estado === 'procesado' ? `: ${uni} leyó ${num(p)} ${p === 1 ? 'partida' : 'partidas'}` + (n ? ` y los Brickies encontraron ${num(n)} ${n === 1 ? 'cosa' : 'cosas'} para revisar` : '')
           : `, pero ${uni} no pudo leerla`;
         break;
       }
@@ -964,7 +964,7 @@ const cargadoTxt = (p, v) => lista([p ? cuantos(p, 'precio pagado', 'precios pag
   v ? cuantos(v, 'proveedor', 'proveedores') : ''].filter(Boolean));
 
 /* La confirmación de volver a la demo. p, v: cuántos precios y proveedores cargó la empresa. */
-export const borrarPregunta = (p, v) => `Borro lo que cargó tu empresa${p || v ? ` (${cargadoTxt(p, v)})` : ''} y la cuadrilla vuelve a los datos de demostración. Para recuperarlo tendrías que volver a cargar las planillas. ¿Sigo?`;
+export const borrarPregunta = (p, v) => `Borro lo que cargó tu empresa${p || v ? ` (${cargadoTxt(p, v)})` : ''} y los Brickies vuelven a los datos de demostración. Para recuperarlo tendrías que volver a cargar las planillas. ¿Sigo?`;
 
 /* r: la respuesta de DELETE /historico/cargado. */
 export function borradoHistorico(r) {
@@ -1077,10 +1077,10 @@ export function diffTxt(d, corto) {
 export const masPartidas = n => !n ? '' : n === 1 ? 'Y una partida más, con cambios más chicos.' : `Y ${palabra(n)} partidas más, con cambios más chicos.`;
 
 /* Volver a otra versión: la pregunta (en dos pasos) y lo que se dice al terminar. */
-export const volverPregunta = (corto, a, desde) => `¿Vuelvo a la ${ordinal(a)} versión de ${corto}? La ${ordinal(desde)} queda guardada y la cuadrilla revisa todo con la ${ordinal(a)}.`;
+export const volverPregunta = (corto, a, desde) => `¿Vuelvo a la ${ordinal(a)} versión de ${corto}? La ${ordinal(desde)} queda guardada y los Brickies revisan todo con la ${ordinal(a)}.`;
 export const volverHecho = (corto, a, desde, neto) => ({
   titular: `Listo: ${corto} vuelve a su ${ordinal(a)} versión.`,
-  detalle: `La ${ordinal(desde)} queda guardada. La cuadrilla ya revisó la licitación con la ${ordinal(a)}${neto != null ? `: su oferta vuelve a ${clp(neto)}` : ''}.`
+  detalle: `La ${ordinal(desde)} queda guardada. Los Brickies ya revisaron la licitación con la ${ordinal(a)}${neto != null ? `: su oferta vuelve a ${clp(neto)}` : ''}.`
 });
 
 /* Dell, antes de adjudicar: la invitación a pedir una mejor oferta (n: cuántos invitaría). */

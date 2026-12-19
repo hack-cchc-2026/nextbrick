@@ -269,7 +269,7 @@ function formularioSumar(l, v) {
   const s = { oferente: '', rut: '', archivo: null, error: null, estado: 'elige' };
   const pintarF = () => {
     caja.innerHTML = `<div class="fi-sumar-cab"><h2 id="fiSumarT">Sumar una cotización</h2>
-        <p>Uni la lee junto a las demás y la cuadrilla la revisa sola. Si ese oferente ya cotizó, reemplazo su cotización.</p></div>
+        <p>Uni la lee junto a las demás y los Brickies la revisan solos. Si ese oferente ya cotizó, reemplazo su cotización.</p></div>
       <form class="subir" novalidate>${sub.campos(s)}</form>`;
     const f = caja.querySelector('form');
     f.querySelector('#sOferente').addEventListener('input', e => { s.oferente = e.target.value; });
@@ -292,7 +292,7 @@ function formularioSumar(l, v) {
     if (s.error) { pintarF(); caja.querySelector('#' + sub.CONTROL[s.error.campo])?.focus(); return; }
     const oferente = sub.limpio(s.oferente);
     caja.innerHTML = `<div class="fi-sumar-cab" aria-busy="true"><h2 id="fiSumarT">Estoy leyendo la cotización de ${esc(oferente)}…</h2>
-      <p>${esc(s.archivo.name)}. Después la cuadrilla vuelve a revisar la licitación con la oferta nueva; puede tardar más de un minuto.</p></div>`;
+      <p>${esc(s.archivo.name)}. Después los Brickies vuelven a revisar la licitación con la oferta nueva; puede tardar más de un minuto.</p></div>`;
     let r;
     try {
       r = await api.subirCotizacion(l.id, s.archivo, oferente, sub.rutFormato(s.rut) || '');
@@ -402,7 +402,7 @@ function consultaRv(h) {
     <dl><dt>Para</dt><dd>${esc(d.oferente)}</dd><dt>Asunto</dt><dd>${esc(d.asunto)}</dd></dl>
     <div class="consulta-c">${esc(d.cuerpo)}</div>
     <div class="consulta-n">${d.generado_por === 'modelo' ? 'Lo redactó la inteligencia artificial; cada cifra se verificó contra el hallazgo.' : 'Plantilla con las cifras del hallazgo.'}</div>
-    <div class="consulta-n">La cuadrilla no le escribe a ningún oferente: la mandas tú desde tu correo. Cuando la mandes, avísame y quedo esperando su respuesta.</div>
+    <div class="consulta-n">Los Brickies no le escriben a ningún oferente: la mandas tú desde tu correo. Cuando la mandes, avísame y quedo esperando su respuesta.</div>
     ${c.aviso ? `<p class="aviso" role="alert">${esc(c.aviso)}</p>` : ''}
     <div class="acc"><button class="si" data-r="copiar">Copiar</button><button data-r="enviada"${c.estado === 'marcando' ? ' disabled' : ''}>Ya la envié</button><button data-accion="cerrar-consulta"${c.estado === 'marcando' ? ' disabled' : ''}>Cerrar</button><span class="copiado" id="rvCopiado" role="status"></span></div>
   </section>`;
@@ -619,7 +619,7 @@ async function pintarDell(id, { l = null, conf = null, aviso = '' } = {}) {
        ${conf ? `<div class="conf-adj" role="alertdialog" aria-labelledby="rcConfT"><p id="rcConfT"><b>¿Adjudicar a ${esc(conf)}?</b> Queda registrada${quien ? ` a nombre de ${esc(quien)}` : ''}${n ? ` con ${n === 1 ? '1 decisión pendiente' : `${n} decisiones pendientes`}` : ''}.</p>
          <div class="fm-acc"><button type="button" class="fm-si" data-adj="si">Sí, adjudicar</button><button type="button" class="fm-no" data-adj="no">Cancelar</button></div></div>` : ''}
        ${aviso ? `<p class="fm-resp fm-error" role="alert">${esc(aviso)}</p>` : ''}
-       <p class="rc-nota">Adjudicas tú. La cuadrilla no adjudica ni le escribe a ningún oferente.</p>`;
+       <p class="rc-nota">Adjudicas tú. Los Brickies no adjudican ni le escriben a ningún oferente.</p>`;
   v.innerHTML = `<p class="fi-volver"><a href="${esc(urlFicha(id))}">← ${esc(l.obra || l.nombre)}</a></p>
     ${linea(l, l.adjudicada ? 'adjudicacion' : 'recomendacion')}
     <div class="rc rc-dos" style="--ac:${dell.color};--af:${dell.fondo}">
@@ -810,14 +810,14 @@ function entrada(mostrar) {
   e.setAttribute('aria-label', 'Entrar a NextBrick');
   e.innerHTML = `<div class="en-anim" aria-hidden="true">
       <div class="fila-m">${CUADRILLA.map(c => `<div class="mono" data-m="${c.id}">${svg(c.id)}</div>`).join('')}</div>
-      <h2>Llegó la quinta cotización. La cuadrilla partió sola.</h2>
+      <h2>Llegó la quinta cotización. Los Brickies partieron solos.</h2>
       <p class="en-hace">Nadie tuvo que pedírselo.</p>
     </div>
     <div class="en-panel">
       <form class="en-login" novalidate>
         <p class="en-marca"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true">${$('.top .logo')?.innerHTML || ''}</svg><b>NextBrick</b></p>
         <h1>Entra a tu sesión</h1>
-        <p class="en-sub">Revisa las cotizaciones de tus obras con la cuadrilla. Tú decides y adjudicas.</p>
+        <p class="en-sub">Revisa las cotizaciones de tus obras con los Brickies. Tú decides y adjudicas.</p>
         <label for="enNombre">Tu nombre</label>
         <input id="enNombre" name="nombre" autocomplete="name" maxlength="${api.MAX_AUTOR}" required value="${esc(api.autor())}">
         <label for="enEmpresa">Empresa constructora <span>(opcional)</span></label>

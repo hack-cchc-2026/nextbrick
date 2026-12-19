@@ -31,8 +31,8 @@ const CAMINA = 700, CAMBIA = 150, ASOMA_SE_VA = 20000;
    antes: lo que hay que tener en pantalla para mostrarlo. Si el sector no está, el paso se salta. */
 const PASOS = [
   { id: 'hola', titulo: 'Hola, soy Armando.',
-    texto: 'Te muestro en un minuto cómo trabaja la cuadrilla. Ellos leen y comparan; tú decides.' },
-  { id: 'muelle', sel: ['#muelle'], titulo: 'Esta es la cuadrilla.',
+    texto: 'Te muestro en un minuto cómo trabajan los Brickies. Ellos leen y comparan; tú decides.' },
+  { id: 'muelle', sel: ['#muelle'], titulo: 'Estos son los Brickies.',
     texto: 'Seis compañeros, una tarea cada uno. El número sobre cada uno es lo que te dejan por decidir.' },
   { id: 'hallazgo', sel: ['.escena .dice .cod', '.escena .dice h1', '.escena .dice > p', '.escena .dice .fu'], antes: hallazgo,
     titulo: 'Cada hallazgo, con su fuente.',
@@ -156,7 +156,7 @@ function globoHTML(p, n, total) {
 }
 
 const asomaHTML = () => `<h2 id="armT" tabindex="-1">Hola, soy Armando.</h2>
-    <p id="armX">¿Te muestro la cuadrilla? Es un minuto.</p>
+    <p id="armX">¿Te muestro a los Brickies? Es un minuto.</p>
     <div class="arm-pie"><button type="button" class="arm-salto" data-arm="fin">Ahora no</button>
       <button type="button" class="arm-si" data-arm="guia">Muéstrame →</button></div>`;
 
@@ -418,7 +418,7 @@ function boton() {
   const b = document.createElement('button');
   b.id = 'armandoBtn';
   b.type = 'button';
-  b.setAttribute('aria-label', 'Armando: te muestra la cuadrilla en un minuto');
+  b.setAttribute('aria-label', 'Armando: te muestra a los Brickies en un minuto');
   b.innerHTML = `<span class="arm-mini" aria-hidden="true">${svg('armando')}</span>Armando`;
   b.addEventListener('click', abrir);
   const rep = $('#rep');

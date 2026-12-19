@@ -28,6 +28,6 @@ export function escena(k, cod) {
     <h1>${esc(novedadesTxt(k.lista.length))}</h1>
     ${fuera ? `<p>Te cuento las ${esc(vistas.length)} más recientes.</p>` : ''}
     <ul class="chq">${vistas.map(n => `<li><b>${esc(n.titulo)}</b>${n.detalle ? `<p>${esc(n.detalle)}</p>` : ''}<small>${esc(cuandoTxt(n.fecha))}</small>${
-      n.tipo === 'corrida_agente' && n.enlace?.corrida_id ? enlace('Ver lo que hizo la cuadrilla', n.enlace.corrida_id) : ''}</li>`).join('')}</ul>
+      n.tipo === 'corrida_agente' && n.enlace?.corrida_id ? enlace('Ver lo que hicieron los Brickies', n.enlace.corrida_id) : ''}</li>`).join('')}</ul>
     <div class="acc"><button class="si" data-accion="seguir-novedades">Seguir →</button></div></div>`;
 }

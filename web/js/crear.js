@@ -105,7 +105,7 @@ export function primera(lic, l, borrar, { recibe = true, extra = '' } = {}) {
   const hice = itemizadoTxt(l);
   return `<div class="dice"><div class="cod">${esc([lic.nombre, lic.obra].filter(Boolean).join(' · '))}</div>
     <h1>Aún no llega ninguna cotización. Súmame la primera.</h1>
-    ${hice ? `<p>${esc(hice)}</p>` : ''}<p>Cuando llegue, la cuadrilla la revisa sola y te muestra lo que encuentre, una cosa a la vez.</p>
+    ${hice ? `<p>${esc(hice)}</p>` : ''}<p>Cuando llegue, los Brickies la revisan solos y te muestran lo que encuentren, una cosa a la vez.</p>
     ${extra}${recibe ? '<div class="acc"><button class="si" data-accion="sumar">＋ Sumar la primera cotización</button></div>' : ''}${borrar}</div>`;
 }
 

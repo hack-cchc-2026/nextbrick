@@ -11,11 +11,11 @@ import { relato, herramientasTxt, modoTxt, duracionTxt, NO_HICE, revisiones, gat
 const MAX = 8;   // revisiones anteriores a la vista; si hay más, se dice cuántas quedan fuera
 
 /* Una entrada discreta: en el resultado de una subida y en la novedad de una revisión. corrida: su id (null: la última). */
-export const enlace = (texto = 'Ver lo que hizo la cuadrilla', corrida = null) =>
+export const enlace = (texto = 'Ver lo que hicieron los Brickies', corrida = null) =>
   `<div class="fu"><button type="button" data-accion="bitacora"${corrida ? ` data-corrida="${esc(corrida)}"` : ''}>${esc(texto)}</button></div>`;
 
 /* La entrada permanente, en el panel «¿De dónde saca esto Dell?». */
-export const panel = () => `<div><b>Lo que hice solo</b>Cuando llega una cotización, la cuadrilla la revisa sin que nadie lo pida y yo cierro la revisión. <button type="button" data-accion="bitacora">Ver lo que hicimos</button></div>`;
+export const panel = () => `<div><b>Lo que hice solo</b>Cuando llega una cotización, los Brickies la revisan sin que nadie lo pida y yo cierro la revisión. <button type="button" data-accion="bitacora">Ver lo que hicimos</button></div>`;
 
 const COD = 'Lo que hice solo';
 
@@ -43,7 +43,7 @@ export function cuerpo(k, ctx) {
     const vacia = ctx.adj ? ['No revisé esta licitación por mi cuenta.',
       `Se adjudicó a ${ctx.adj} sin que llegara una cotización nueva, y ya no recibe más: no hubo nada que revisar.`]
       : ['Todavía no revisé esta licitación por mi cuenta.',
-        'Cuando subas una cotización o llegue una por correo, la cuadrilla la revisa sola y aquí te cuento qué hizo cada uno.'];
+        'Cuando subas una cotización o llegue una por correo, los Brickies la revisan solos y aquí te cuento qué hizo cada uno.'];
     return `<div class="cod">${COD}</div><h1>${otra ? 'No encontré esa revisión en mis notas.' : esc(vacia[0])}</h1>
       <p>${otra ? 'Te cuento las que sí tengo.' : esc(vacia[1])}</p>
       ${otra ? anteriores(todas, null, k, d, ctx) : ''}${salir}`;
@@ -64,7 +64,7 @@ export function cuerpo(k, ctx) {
 function completa(g, c, ctx) {
   const dur = duracionTxt(c.duracion_s);
   const parte = g?.por === 'persona' ? (dur ? `Tardamos ${dur}.` : '')
-    : `La cuadrilla partió sola, sin que nadie se lo pidiera${dur ? `, y terminó en ${dur}` : ''}.`;
+    : `Los Brickies partieron solos, sin que nadie se lo pidiera${dur ? `, y terminaron en ${dur}` : ''}.`;
   const quien = relato(c, { cotizaciones: ctx.cotizaciones });
   return `<p>${esc([quienSubioTxt(g, ctx.yo), parte].filter(Boolean).join(' '))}</p>
     ${quien.length ? `<ul class="chq bit">${quien.map(x => `<li><span class="bit-m" aria-hidden="true">${ctx.retrato(x.cid)}</span>

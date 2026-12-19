@@ -73,8 +73,8 @@ export function frases(f, h, antes, mock) {
   if (antes && h.estado === 'confirmada' && antes.codigo !== h.codigo) {
     out.titular = `«${h.texto_original}» no era ${nombre(antes, antes.codigo)}: es ${nombre(h, h.codigo)}.`;
     const nuevos = antes.nuevos || 0;
-    const mas = !nuevos ? '' : nuevos === 1 ? ' Ya entra a la comparación, y con eso la cuadrilla vio una cosa nueva: te la muestro ahora.'
-      : ` Ya entra a la comparación, y con eso la cuadrilla vio ${nuevos} cosas nuevas: te las muestro ahora.`;
+    const mas = !nuevos ? '' : nuevos === 1 ? ' Ya entra a la comparación, y con eso los Brickies vieron una cosa nueva: te la muestro ahora.'
+      : ` Ya entra a la comparación, y con eso los Brickies vieron ${nuevos} cosas nuevas: te las muestro ahora.`;
     out.rok = `Aprendí que «${h.texto_original}» es ${nombre(h, h.codigo)}. La próxima vez la reconozco sola.${mas}`;
   }
   return out;
