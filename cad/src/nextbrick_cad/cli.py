@@ -209,7 +209,14 @@ def cmd_demo(datos: Datos, a: argparse.Namespace) -> int:
     generar_demo(datos, salida)
     print(f"Galería: {(salida / 'index.html').resolve()}")
     print("Ábrala en el navegador (no necesita internet ni servidor).")
+    _aviso_match(salida)
     return 0
+
+
+def _aviso_match(salida: Path) -> None:
+    """La galería y el recorrido enlazan a match.html (al lado): si falta, se dice cómo generarla."""
+    if not (salida / "match.html").exists():
+        print("El enlace «¿En qué lote cabe esta casa?» abre match.html: genérela con `uv run nextbrick-cad match`.")
 
 
 def cmd_recorrido(datos: Datos, a: argparse.Namespace) -> int:
@@ -220,6 +227,18 @@ def cmd_recorrido(datos: Datos, a: argparse.Namespace) -> int:
     ruta = (salida / "recorrido.html").resolve()
     print(f"Recorrido: {ruta} ({len(html.encode('utf-8')) / 1e6:.1f} MB)")
     print("Ábralo en el navegador (no necesita internet ni servidor). Siguiente: → o espacio · Anterior: ← · R: desde el inicio.")
+    _aviso_match(salida)
+    return 0
+
+
+def cmd_match(datos: Datos, a: argparse.Namespace) -> int:
+    from .match import generar_match
+
+    salida = Path(a.salida) if a.salida else _junto_a_datos(datos, "demo", "salida")
+    html = generar_match(datos, salida)
+    ruta = (salida / "match.html").resolve()
+    print(f"Match casa ↔ lote: {ruta} ({len(html.encode('utf-8')) / 1e6:.1f} MB)")
+    print("Ábralo en el navegador (sin internet ni servidor). Para mover la casa, ábralo desde la API: /api/cad/match")
     return 0
 
 
@@ -346,6 +365,10 @@ def _parser() -> argparse.ArgumentParser:
     sp = sub.add_parser("recorrido", help="recorrido guiado y animado (HTML autocontenido) para presentar el motor")
     sp.add_argument("--salida", help="carpeta (por omisión cad/demo/salida)")
     sp.set_defaults(fn=cmd_recorrido)
+
+    sp = sub.add_parser("match", help="¿en qué lote cabe esta casa? página HTML autocontenida (y los DXF)")
+    sp.add_argument("--salida", help="carpeta (por omisión, cad/demo/salida)")
+    sp.set_defaults(fn=cmd_match)
 
     sp = sub.add_parser("ejemplos", help="respuestas reales de cada endpoint de la API y LEEME.md")
     sp.add_argument("--salida", help="carpeta (por omisión cad/ejemplos)")

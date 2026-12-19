@@ -1,17 +1,21 @@
 """El enlace «Abrir en AutoCAD»: GET /autocad/abrir?vit=…&lote=…&regimen=… (y POST con el cuerpo de /dibujar).
 
 Un enlace normal (<a href>), que sirve desde cualquier página, una lámina de la presentación o un correo en el
-Mac del presentador. Lo que hace depende de lo que el puente sabe de AutoCAD:
+Mac del presentador. Lo que hace depende de lo que el puente sabe de AutoCAD (`estado_autocad`, de verdad: si la app
+corre, por `ps`, y si nextbrick.lsp dio señales después de que se abrió: lisp.txt, latido-lisp.txt, escucha.txt):
 
-  escuchando  AutoCAD está en NBESCUCHA: el pedido queda pendiente y AutoCAD lo dibuja solo (igual que /dibujar).
-  cargado     AutoCAD está abierto y cargó nextbrick.lsp después de abrirse: el pedido queda pendiente y hay que
-              escribir NBRUN (con `puente.py --teclas`, el puente lo escribe).
-  cerrado     AutoCAD no está abierto, o no cargó nextbrick.lsp: el puente arma la lámina con el motor en un DXF
-              (carpeta de intercambio, abrir/) y se la pasa a AutoCAD (`open -a`). Llega dibujada, sin comandos.
+  escuchando             AutoCAD está en NBESCUCHA: el pedido queda pendiente y AutoCAD lo dibuja solo.
+  cargado                AutoCAD está abierto y nextbrick.lsp dio señales en esta sesión: el pedido queda pendiente y
+                         hay que escribir NBRUN (en modo un clic, el puente carga NextBrick y escribe NBESCUCHA).
+  abierto_sin_nextbrick  AutoCAD está abierto pero nextbrick.lsp no dio señales en esta sesión: como «cerrado».
+  cerrado                AutoCAD no está abierto: el puente arma la lámina con el motor en un DXF (carpeta de
+                         intercambio, abrir/) y se la pasa a AutoCAD (`open -a`). Llega dibujada, sin comandos.
               El DXF trae además el estado de NextBrick (VIT, lote y régimen, la marca de la casa y su grupo): si
               nextbrick.lsp se carga en ese dibujo, NBMUEVE, NBVERIFICA y NBMEJOR funcionan sin redibujar. Y el
               pedido queda pendiente con una nota (abrir.txt) para que nextbrick.lsp, si se carga en ESE dibujo
-              antes de 3 minutos (por ejemplo, porque está en «Cargar al inicio»), lo atienda solo.
+              antes de 3 minutos (por ejemplo, porque está en «Cargar al inicio»), lo atienda solo. En modo un clic
+              (`puente.py --un-clic`), el puente espera la ventana, carga NextBrick escribiendo en la línea de
+              comandos y deja AutoCAD escuchando (ver un_clic.py).
 
 Como es un GET que hace algo, se restringe: solo 127.0.0.1, solo ids del catálogo, ninguna ruta de archivo en el
 pedido, y el mismo enlace dos veces en 3 s cuenta una vez. Cualquier página abierta en este Mac puede usarlo
@@ -40,11 +44,11 @@ import vivo as V
 if TYPE_CHECKING:
     from puente import Puente
 
-ESTADOS = ("escuchando", "cargado", "cerrado")
+ESTADOS = ("escuchando", "cargado", "abierto_sin_nextbrick", "cerrado")
 REPETIDO_S = 3.0  # el mismo enlace dos veces en este lapso (un doble clic, un navegador que precarga) cuenta una
 FRESCO_S = 180  # nextbrick.lsp atiende solo el pedido del enlace si se carga antes de esto (ver nb:al-cargar)
 GUARDAR_DXF = 10  # DXF del enlace que se conservan en la carpeta abrir/
-CAMPOS_GET = {"vit", "lote", "regimen", "posicion", "licitacion", "preset", "volver", "formato"}
+CAMPOS_GET = {"vit", "lote", "regimen", "posicion", "escuchar", "licitacion", "preset", "volver", "formato"}
 NO_USADOS = ("licitacion", "preset")  # se aceptan para que un enlace de la app no falle, pero el puente no los usa
 _ID_SEGURO = re.compile(r"[^0-9A-Za-z_-]+")
 _APP = re.compile(r"/AutoCAD (\d{4})\.app$")
@@ -109,17 +113,15 @@ def autocad_desde() -> float | None:
 
 
 def estado_autocad(pu: "Puente", desde: float | None) -> str:
-    """escuchando (NBESCUCHA al día), cargado (AutoCAD abierto y nextbrick.lsp cargado después de abrirlo, según
-    lisp.txt) o cerrado (no está abierto, o no cargó nextbrick.lsp en esta sesión)."""
+    """escuchando (el latido de NBESCUCHA está al día), cerrado (la app AutoCAD no corre: `desde` es None),
+    cargado (corre y nextbrick.lsp dio señales después de que se abrió: se cargó, corrió un comando NB* o mandó un
+    pedido) o abierto_sin_nextbrick (corre, pero nextbrick.lsp no dio señales en esta sesión de AutoCAD)."""
     if pu.escuchando():
         return "escuchando"
     if desde is None:
         return "cerrado"
-    try:
-        cargado = pu.ruta("lisp.txt").stat().st_mtime
-    except OSError:
-        return "cerrado"
-    return "cargado" if cargado >= desde - 1 else "cerrado"
+    senal = pu.lisp()["desde"]
+    return "cargado" if senal is not None and senal >= desde - 1 else "abierto_sin_nextbrick"
 
 
 # --------------------------------------------------------------------------- la lámina en un DXF, con estado
@@ -213,6 +215,10 @@ def cuerpo_de_enlace(consulta: str) -> tuple[dict[str, Any], dict[str, str]]:
             raise ErrorEnlace(f"El parámetro {k} viene dos veces.")
         vistos[k] = val
     cuerpo: dict[str, Any] = {k: vistos[k] for k in ("vit", "lote", "regimen") if vistos.get(k)}
+    if vistos.get("escuchar"):
+        if vistos["escuchar"] not in ("0", "1"):
+            raise ErrorEnlace("escuchar: 1 (dejar AutoCAD escuchando) o 0.")
+        cuerpo["escuchar"] = vistos["escuchar"] == "1"
     if vistos.get("posicion"):
         partes = vistos["posicion"].split(",")
         if len(partes) != 3:
@@ -259,10 +265,41 @@ QUE_HACER = {
                   "siga escuchando (la línea de comandos dice «escuchando la app»).",
     "cargado": "En AutoCAD, escriba NBRUN y Enter: la lámina se dibuja. Para que la próxima vez se dibuje sola, deje "
                "AutoCAD en NBESCUCHA.",
-    "cerrado": "AutoCAD se abre con la lámina ya dibujada (tarda unos segundos si estaba cerrado). Si NextBrick se "
-               "carga al abrir AutoCAD, queda viva (NBMUEVE, NBVERIFICA); si no, APPLOAD → nextbrick.lsp. Si AutoCAD "
-               "no se abre, abra el archivo a mano.",
+    "abierto_sin_nextbrick": "AutoCAD está abierto, pero NextBrick no está cargado: cargue NextBrick (en AutoCAD, "
+                             "APPLOAD → nextbrick.lsp → Cargar) y escriba NBESCUCHA; desde ahí, cada pedido se dibuja "
+                             "solo.",
+    "cerrado": "AutoCAD está cerrado: «Abrir en AutoCAD» lo abre con la lámina ya dibujada (tarda unos segundos). "
+               "Para moverla o verificarla, cargue NextBrick (APPLOAD → nextbrick.lsp) y escriba NBESCUCHA.",
 }
+QUE_HACER_ABIERTO = ("AutoCAD se abre con la lámina ya dibujada (tarda unos segundos si estaba cerrado). Si NextBrick "
+                     "se carga al abrir AutoCAD, queda viva (NBMUEVE, NBVERIFICA); si no, APPLOAD → nextbrick.lsp y "
+                     "NBESCUCHA. Si AutoCAD no se abre, abra el archivo a mano.")
+QUE_HACER_UN_CLIC = {
+    "escuchando": QUE_HACER["escuchando"],
+    "cargado": "Modo un clic: al pedir, el puente vuelve a cargar NextBrick en AutoCAD, lo dibuja y deja AutoCAD "
+               "escuchando. AutoCAD tiene que poder quedar al frente, sin diálogos abiertos.",
+    "abierto_sin_nextbrick": "Modo un clic: al pedir, el puente abre la lámina en AutoCAD, carga NextBrick (escribe en "
+                             "la línea de comandos) y deja AutoCAD escuchando. No escriba en AutoCAD mientras tanto.",
+    "cerrado": "Modo un clic: al pedir, el puente abre AutoCAD con la lámina, carga NextBrick y deja AutoCAD "
+               "escuchando (tarda unos segundos; no escriba en AutoCAD mientras tanto).",
+}
+DESACTUALIZADO = "NextBrick en AutoCAD está desactualizado: vuelva a cargar con APPLOAD"
+
+
+def que_hacer(estado: str, modo: str = "manual", *, accion: str | None = None, desactualizado: bool = False) -> str:
+    """Qué hacer ahora, en castellano y sin rutas, según el estado real de AutoCAD y el modo del puente. Nunca dice
+    «escriba NBRUN» si NextBrick no está cargado."""
+    if accion == "abierto" and modo == "manual":
+        texto = QUE_HACER_ABIERTO
+    elif accion in ("abierto", "un_clic"):
+        texto = ("El puente lo hace solo: abre la lámina si hace falta, carga NextBrick, la dibuja y deja AutoCAD "
+                 "escuchando. Esta página muestra cada paso; si uno falla, dice qué hacer a mano.")
+    else:
+        texto = (QUE_HACER_UN_CLIC if modo in ("un_clic", "teclas") else QUE_HACER)[estado]
+    if desactualizado:
+        cola = " (si está escuchando, primero Esc)" if estado == "escuchando" else ""
+        texto = f"{DESACTUALIZADO}{cola} → nextbrick.lsp → Cargar. " + texto
+    return texto
 
 
 def pagina(r: dict[str, Any], volver: str | None, enlace: str) -> str:
@@ -274,6 +311,7 @@ def pagina(r: dict[str, Any], volver: str | None, enlace: str) -> str:
     nota = f"<p class=chica>{e(r['nota'])}</p>" if r.get("nota") else ""
     vuelta = f'<p><a href="{e(volver, quote=True)}">← Volver</a></p>' if volver else ""
     datos = json.dumps({"id": r["pendiente_id"], "estado": r["estado_autocad"]}).replace("</", "<\\/")
+    que = r.get("que_hacer") or QUE_HACER[r["estado_autocad"]]
     return f"""<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NextBrick · Abrir en AutoCAD</title>
@@ -286,22 +324,33 @@ h1{{font-size:1.25em;margin:0 0 .6em}}
 </style></head><body>
 <h1>{e(titulo)}</h1>
 <p id=estado class=estado>{e(r['instruccion'])}</p>
-<p>{e(QUE_HACER[r['estado_autocad']])}</p>
+<p id=paso class=chica></p>
+<p>{e(que)}</p>
 {archivo}{nota}
 <p class=chica>Este enlace se puede copiar y pegar en otra página o en una presentación:<br><code>{e(enlace)}</code></p>
 {vuelta}
 <script type="application/json" id=nb>{datos}</script>
 <script>
 (function(){{
-  var d = JSON.parse(document.getElementById('nb').textContent), caja = document.getElementById('estado'), t0 = Date.now();
+  var d = JSON.parse(document.getElementById('nb').textContent), caja = document.getElementById('estado'),
+      paso = document.getElementById('paso'), t0 = Date.now();
   function vuelta(){{
     fetch('/autocad/pendiente/' + encodeURIComponent(d.id), {{cache: 'no-store'}}).then(function(r){{ return r.json(); }}).then(function(p){{
-      if(p.estado === 'dibujado'){{
+      var sigue = p.paso && p.paso !== 'dibujado' && p.paso !== 'error' && p.paso !== 'esperando';
+      if(p.estado === 'dibujado' && !sigue){{
         caja.className = 'estado listo';
         caja.textContent = 'Ya está dibujado en AutoCAD' + (p.resultado && p.resultado.veredicto_txt ? ': ' + p.resultado.veredicto_txt.toUpperCase() : '') + '.';
-      }} else if(p.estado === 'error'){{
+        paso.textContent = p.paso_txt && p.paso_txt !== 'Ya está dibujado' ? p.paso_txt.replace(/^Ya está dibujado( · )?/, '') : '';
+        return;
+      }}
+      if(p.estado === 'error'){{
         caja.className = 'estado error'; caja.textContent = 'AutoCAD no lo dibujó: ' + (p.error || 'error') + '.';
-      }} else if(Date.now() - t0 < 180000){{ setTimeout(vuelta, 1000); }}
+        return;
+      }}
+      if(p.paso === 'error'){{ caja.className = 'estado error'; caja.textContent = p.paso_txt; }}
+      else if(p.paso_txt){{ caja.className = 'estado'; caja.textContent = p.paso_txt; }}
+      if(Date.now() - t0 < 180000){{ setTimeout(vuelta, 1000); }}
+      else {{ paso.textContent = 'Dejé de mirar (3 minutos). Si AutoCAD lo dibuja después, igual queda dibujado.'; }}
     }}, function(){{ caja.className = 'estado error'; caja.textContent = 'Se perdió el contacto con el puente.'; }});
   }}
   setTimeout(vuelta, 800);

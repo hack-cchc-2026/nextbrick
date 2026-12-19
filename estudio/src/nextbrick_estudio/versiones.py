@@ -21,7 +21,7 @@ import logging
 from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING, Any, Literal
 
-from nextbrick_estudio import rondas
+from nextbrick_estudio import invitados, rondas
 from nextbrick_estudio.modelos import Alerta, Cotizacion, Resultado
 from nextbrick_estudio.numeros import normalizar_texto
 from nextbrick_estudio.pipeline import armar, clave_oferente
@@ -43,6 +43,15 @@ Json = dict[str, Any]
 
 class VersionNoEncontrada(LookupError):
     """El oferente no cotizó o no tiene esa versión (404)."""
+
+
+def exigir_no_adjudicada(servicio: Servicio, licitacion_id: str) -> None:
+    """Adjudicada, la cotización con que se decidió ya no se reemplaza (ni con una subida ni
+    volviendo a otra versión): lanza `invitados.LicitacionCerrada` (409)."""
+    if servicio.repo.adjudicacion(licitacion_id) is not None:
+        raise invitados.LicitacionCerrada(
+            f"La licitación {licitacion_id} está adjudicada: la cotización vigente de cada "
+            "oferente ya no cambia.")
 
 
 # --- historial ---------------------------------------------------------------------------
@@ -108,6 +117,7 @@ def registrar(servicio: Servicio, licitacion_id: str, cot: Cotizacion,
     había una cotización de ese oferente (de la carpeta o subida), igual que siempre."""
     if origen not in ORIGENES:
         raise ValueError(f"Origen de cotización desconocido: {origen}")
+    invitados.exigir_abierta(servicio, licitacion_id)  # web, correo o ronda: misma regla (409)
     clave = clave_oferente(cot.oferente)
     ya_estaba = any(clave_oferente(c.oferente) == clave
                     for c in servicio.resultado(licitacion_id).cotizaciones)
@@ -180,6 +190,7 @@ def volver(servicio: Servicio, licitacion_id: str, oferente: str, numero: int) -
     """Deja vigente una versión anterior (o posterior). El ranking se recalcula solo."""
     clave, versiones = _ubicar(servicio, licitacion_id, oferente)
     elegida = _elegir(versiones, numero)
+    exigir_no_adjudicada(servicio, licitacion_id)
     anterior = _numero_vigente(servicio, licitacion_id, clave, versiones)
     _asegurar_guardadas(servicio, licitacion_id, clave, versiones)
     if elegida["origen"] == "demo":

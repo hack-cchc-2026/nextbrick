@@ -45,12 +45,12 @@ const porUnidad = u => (UNIDADES[u] ? UNIDADES[u][2] : `por ${u}`);
 const unos = u => (UNIDADES[u]?.[2].startsWith('la ') ? 'unas' : 'unos');   // «unas 2 unidades», «unos 120 metros»
 
 const PALABRAS = ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'];
-const palabra = n => PALABRAS[n] ?? String(n);
+export const palabra = n => PALABRAS[n] ?? String(n);
 const ORDINALES = ['', 'primera', 'segunda', 'tercera', 'cuarta', 'quinta', 'sexta', 'séptima', 'octava', 'novena', 'décima'];
 export const ordinal = n => ORDINALES[n] ?? `${n}.ª`;
 
-const lista = xs => xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} y ${xs.at(-1)}`;
-const mayus = s => s.charAt(0).toUpperCase() + s.slice(1);
+export const lista = xs => xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} y ${xs.at(-1)}`;
+export const mayus = s => s.charAt(0).toUpperCase() + s.slice(1);
 
 /* «unos 2.400»: redondea a la centena sobre mil, a la decena sobre cien. */
 const aprox = v => num(v >= 1000 ? Math.round(v / 100) * 100 : v >= 100 ? Math.round(v / 10) * 10 : Math.round(v));

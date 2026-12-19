@@ -38,11 +38,12 @@ class CuerpoCierre(BaseModel):
 
 
 def crear_router_cierre(obtener: Callable[[], Servicio],
-                        uf_historica: cierre.UFHistorica | None = None) -> APIRouter:
+                        uf_en: cierre.UFHistorica | None = None) -> APIRouter:
+    """`uf_en(fecha)` da la UF de una fecha (por defecto, `uf_historica`)."""
     router = APIRouter(tags=["estudio-cierre"])
 
     def historica() -> cierre.UFHistorica:
-        return uf_historica or cierre.uf_mindicador(obtener().recursos_demo.config.uf)
+        return uf_en or cierre.uf_por_defecto()
 
     @router.post("/licitaciones/{licitacion_id}/cierre")
     def post_cierre(licitacion_id: str, cuerpo: CuerpoCierre,

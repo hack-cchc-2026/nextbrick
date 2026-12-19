@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 import pytest
-from conftest import LICITACION
+from conftest import LICITACION, sin_uf_historica
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from nextbrick_estudio.api import crear_router, crear_servicio_demo
@@ -23,7 +23,7 @@ COTIZACIONES = Path(__file__).resolve().parents[1] / "demo" / "mirador-sanitaria
 
 def _cliente(servicio) -> TestClient:
     app = FastAPI()  # el cierre primero: UF histórica sin red
-    app.include_router(crear_router_cierre(lambda: servicio, uf_historica=lambda _f: None),
+    app.include_router(crear_router_cierre(lambda: servicio, uf_en=sin_uf_historica),
                        prefix=BASE)
     app.include_router(crear_router(lambda: servicio, redactor=lambda: None,
                                     interprete=lambda: None,

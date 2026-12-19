@@ -12,12 +12,14 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from nextbrick_estudio.api import crear_router, crear_servicio_demo
 from nextbrick_estudio.cierre_api import crear_router_cierre
+from conftest import sin_uf_historica
 from nextbrick_estudio.config import LICITACIONES_DEMO
 from nextbrick_estudio.pipeline import cargar_recursos, procesar
 from nextbrick_estudio.repositorio import RepositorioMemoria
 from nextbrick_estudio.modelos import ValorUF
 from nextbrick_estudio.validacion import instalar as instalar_validacion
 from nextbrick_estudio.servicio import Servicio
+from nextbrick_estudio.uf_historica import UFEnFecha
 
 API = "/api/estudio"
 LIC = "mirador-sanitarias"
@@ -39,7 +41,7 @@ def cliente(servicio: Servicio) -> TestClient:
 
 def _cliente(servicio: Servicio) -> TestClient:
     app = FastAPI()
-    app.include_router(crear_router_cierre(lambda: servicio, uf_historica=lambda _f: None),
+    app.include_router(crear_router_cierre(lambda: servicio, uf_en=sin_uf_historica),
                        prefix=API)
     app.include_router(crear_router(lambda: servicio), prefix=API)
     instalar_validacion(app, prefijo=API)
@@ -202,7 +204,8 @@ def test_uf_historica_si_existe(servicio: Servicio, uf: ValorUF) -> None:
     historica = ValorUF(fecha="2026-11-30", valor_clp=uf.valor_clp * 2, fuente=uf.fuente,
                         ficticio=False)
     app = FastAPI()
-    app.include_router(crear_router_cierre(lambda: servicio, lambda _f: historica), prefix=API)
+    app.include_router(crear_router_cierre(lambda: servicio, lambda _d: UFEnFecha(historica, False)),
+                       prefix=API)
     app.include_router(crear_router(lambda: servicio), prefix=API)
     cliente = TestClient(app)
     _adjudicar(cliente)

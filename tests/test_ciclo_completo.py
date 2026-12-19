@@ -122,6 +122,7 @@ def _cargar_presupuesto(c: TestClient, base: str, itemizado: list[dict]) -> None
 
 
 FALTANTE = "Instalaciones que no cotizó"
+RUT_INVITADO = "79.555.555-5"  # Aguas Claras: la subida web no trae RUT, se toma del invitado
 
 
 def _invitar_y_fijar_plazo(c: TestClient, base: str) -> str:
@@ -129,7 +130,9 @@ def _invitar_y_fijar_plazo(c: TestClient, base: str) -> str:
     detalle = _ok(c.patch(base, json={"fecha_cierre": "2027-01-15"}))
     assert detalle["estado"] == "abierta" and detalle["dias_para_cierre"] > 0
     nombres = [*OFERENTES, FALTANTE]
-    _ok(c.post(f"{base}/invitados", json=[{"nombre": n} for n in nombres]), 201)
+    _ok(c.post(f"{base}/invitados", json=[
+        {"nombre": n, **({"rut": RUT_INVITADO} if n == "Aguas Claras" else {})}
+        for n in nombres]), 201)
     invitados = _ok(c.get(f"{base}/invitados"))
     faltante = next(i for i in invitados["invitados"] if i["nombre"] == FALTANTE)
     recordatorio = _ok(c.post(f"{base}/invitados/{faltante['id']}/recordatorio", json={}))
@@ -152,6 +155,8 @@ def _subir_cotizaciones(c: TestClient, base: str) -> None:
                            files={"archivo": (f"{oferente}.csv", contenido, "text/csv")}))
         assert datos["oferente"] == oferente and datos["avisos_lectura"] == []
         assert datos["corrida_agente"]["modo"] == "guion"  # sin modelo
+    ruts = {x["oferente"]: x["rut"] for x in _ok(c.get(base))["cotizaciones"]}
+    assert ruts["Aguas Claras"] == RUT_INVITADO and ruts["Hidro Sur"] == "sin RUT"
 
 
 def _decidir_hallazgos(c: TestClient, base: str) -> tuple[dict, dict]:
@@ -216,8 +221,12 @@ def _ranking_tres_criterios(c: TestClient, base: str) -> str:
 
 
 def _adjudicar_y_exportar(c: TestClient, base: str, lid: str, ganador: str) -> None:
-    datos = _ok(c.post(f"{base}/adjudicacion", json={"oferente": ganador}))
+    # el nombre como lo escribe la persona: sin mayúsculas ni tildes
+    datos = _ok(c.post(f"{base}/adjudicacion", json={"oferente": ganador.lower()}))
     assert datos["oferente"] == ganador
+    otra = c.post(f"{base}/cotizaciones", data={"oferente": ganador},
+                  files={"archivo": ("tarde.csv", OFERENTES["Hidro Sur"], "text/csv")})
+    assert otra.status_code == 409  # adjudicada: su cotización ya no se reemplaza
     detalle = _ok(c.get(base))
     assert detalle["adjudicacion"]["oferente"] == ganador and detalle["estado"] == "adjudicada"
     pdf = _ok(c.get(f"{base}/informe.pdf"))

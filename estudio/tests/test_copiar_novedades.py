@@ -266,3 +266,38 @@ def test_copiar_sin_invitados_informa_cero(cliente: TestClient) -> None:
     r = _copiar(cliente, creada["id"])
     assert r.status_code == 201, r.text
     assert r.json()["invitados_copiados"] == 0
+
+
+def test_novedad_de_copia_nombra_a_la_original_por_su_nombre(cliente: TestClient) -> None:
+    nombre = next(l["nombre"] for l in cliente.get(f"{BASE}/licitaciones").json()
+                  if l["id"] == LICITACION)
+    copia = _copiar(cliente).json()
+    [creada] = _novedades(cliente, copia["id"])["novedades"]
+    assert creada["titulo"] == f"Licitación copiada de {nombre}"
+
+
+def test_novedad_de_copia_usa_el_id_si_la_original_ya_no_existe(cliente: TestClient) -> None:
+    original = _copiar(cliente, nombre="Original Borrable").json()
+    copia = _copiar(cliente, original["id"]).json()
+    assert cliente.delete(f"{BASE}/licitaciones/{original['id']}").status_code == 200
+    [creada] = _novedades(cliente, copia["id"])["novedades"]
+    assert creada["titulo"] == f"Licitación copiada de {original['id']}"
+
+
+def test_corrida_sin_hallazgos_nuevos_no_sale_en_novedades(cliente: TestClient) -> None:
+    copia = _copiar(cliente).json()
+    assert _subir(cliente, copia["id"]).status_code == 200
+    antes = _novedades(cliente, copia["id"])
+    time.sleep(1.1)  # las fechas van al segundo
+    r = cliente.post(f"{BASE}/licitaciones/{copia['id']}/agente", params={"nueva": "true"})
+    assert r.status_code == 200, r.text
+    despues = _novedades(cliente, copia["id"])
+    assert [n["tipo"] for n in despues["novedades"]] == [
+        "licitacion_creada", "cotizacion_recibida", "corrida_agente"]
+    assert despues["no_vistas"] == 3 and despues["hasta"] == antes["hasta"]
+    nada = _novedades(cliente, copia["id"], desde=antes["hasta"])
+    assert nada == {**nada, "novedades": [], "no_vistas": 0, "hasta": None}
+    globales = cliente.get(f"{BASE}/novedades", params={"desde": antes["hasta"]}).json()
+    assert globales["no_vistas"] == 0 and globales["novedades"] == []
+    assert all("nada nuevo" not in n["titulo"]
+               for n in cliente.get(f"{BASE}/novedades").json()["novedades"])
