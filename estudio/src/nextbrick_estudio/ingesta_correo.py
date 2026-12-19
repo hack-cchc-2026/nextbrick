@@ -14,6 +14,12 @@ Todo es código (sin modelo):
   enfocado en el oferente que mandó el correo (`agente_foco`, como la subida web): revisa solo
   su cotización, con tope corto, en vez de rehacer la licitación completa.
 
+Antes de rutear se clasifica el correo (`clasificacion_correo`: regla, heurística y, si sigue
+ambiguo, modelo): `cotizacion` sigue el camino de siempre; `licitacion` crea una licitación con
+el itemizado adjunto (`licitacion_correo`, `origen = correo`) y deja su id en la bandeja;
+`otro`, o sin modelo para decidir, queda `por_clasificar` para una persona. La decisión queda
+en `clasificacion` {etiqueta, metodo, razon} del registro.
+
 Lo que no se puede rutear queda en la bandeja (`ingesta_bandeja`) para que una persona lo
 asigne. Si la licitación está cerrada o adjudicada (la misma regla que da 409 en la subida web,
 `invitados.exigir_abierta`), el correo queda en la bandeja como `error` con el motivo y no se
@@ -34,12 +40,14 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
-from nextbrick_estudio import (agente, auditoria, carga_cotizacion, invitados, subida,
-                               union_cotizaciones)
+from nextbrick_estudio import (agente, auditoria, carga_cotizacion, clasificacion_correo,
+                               invitados, licitacion_correo, subida, union_cotizaciones)
+from nextbrick_estudio import licitaciones_creadas as creadas
 from nextbrick_estudio.agente import FabricaMotor
 from nextbrick_estudio.consultas import RedactorLLM
 from nextbrick_estudio.ingesta_bandeja import Bandeja
 from nextbrick_estudio.interprete import Interprete
+from nextbrick_estudio.llm import ClienteLLM
 from nextbrick_estudio.modelos import Cotizacion
 from nextbrick_estudio.oferente_adjunto import (dominio_legible, proveedor_del_adjunto,
                                                 sin_forma_legal)
@@ -48,8 +56,9 @@ from nextbrick_estudio.repositorio import ahora_iso
 from nextbrick_estudio.servicio import NoEncontrado, Servicio
 
 Json = dict[str, Any]
-Estado = Literal["procesado", "sin_licitacion", "sin_adjunto", "error", "descartado"]
-ASIGNABLES = ("sin_licitacion", "error")
+Estado = Literal["procesado", "sin_licitacion", "sin_adjunto", "error", "descartado",
+                 "por_clasificar"]
+ASIGNABLES = ("sin_licitacion", "error", "por_clasificar")
 DESCARTABLES = ASIGNABLES  # lo que espera a una persona se puede asignar o descartar
 MAX_MOTIVO_DESCARTE = 300
 AUTOR_CORREO = "correo"
@@ -82,7 +91,7 @@ class CorreoEntrante(BaseModel):
     de: str = Field(max_length=320)
     para: str = Field(default="", max_length=1000)
     asunto: str = Field(default="", max_length=1000)
-    texto: str = ""  # se acepta pero NO se guarda
+    texto: str = ""  # se usa para clasificar y leer región/comuna, pero NO se guarda
     fecha: str | None = Field(default=None, max_length=80)
     id_mensaje: str | None = Field(default=None, max_length=300)
     adjuntos: list[AdjuntoEntrante] = Field(default_factory=list, max_length=MAX_ADJUNTOS)
@@ -103,12 +112,18 @@ class Conflicto(ValueError):
     """El correo no se puede asignar en su estado actual (409)."""
 
 
+def _sin_modelo() -> ClienteLLM | None:
+    return None
+
+
 @dataclass(frozen=True)
 class Contexto:
     servicio: Servicio
     interprete: Interprete | None
     redactor: Callable[[], RedactorLLM | None]
     fabrica_motor: FabricaMotor
+    # Cliente para clasificar correos ambiguos (`clasificacion_correo`); None: sin modelo.
+    cliente_llm: Callable[[], ClienteLLM | None] = _sin_modelo
 
 
 # --- adaptadores de formato --------------------------------------------------------------
@@ -121,7 +136,7 @@ def desde_postmark(datos: Mapping[str, Any]) -> CorreoEntrante:
                                 contenido_base64=a.get("Content") or "")
                 for a in datos.get("Attachments") or []]
     return CorreoEntrante(de=de, para=datos.get("OriginalRecipient") or datos.get("To") or "",
-                          asunto=datos.get("Subject") or "", texto="",
+                          asunto=datos.get("Subject") or "", texto=_texto(datos.get("TextBody")),
                           fecha=datos.get("Date"), id_mensaje=datos.get("MessageID"),
                           adjuntos=adjuntos)
 
@@ -151,7 +166,7 @@ def desde_cloudmailin(datos: Mapping[str, Any]) -> CorreoEntrante:
                 for a in datos.get("attachments") or []]
     return CorreoEntrante(de=_texto(cabeceras.get("from")) or _texto(sobre.get("from")),
                           para=_texto(sobre.get("to")) or _texto(cabeceras.get("to")),
-                          asunto=_texto(cabeceras.get("subject")), texto="",
+                          asunto=_texto(cabeceras.get("subject")), texto=_texto(datos.get("plain")),
                           fecha=_texto(cabeceras.get("date")) or None,
                           id_mensaje=_texto(cabeceras.get("message_id")) or None,
                           adjuntos=adjuntos)
@@ -291,7 +306,8 @@ def _registro_base(correo: CorreoEntrante) -> Json:
             "recibido_en": ahora_iso(), "fecha": _corto(correo.fecha),
             "remitente": _corto(correo.de), "asunto": _corto(correo.asunto),
             "estado": None, "motivo": None, "licitacion_id": None, "oferente": None,
-            "adjuntos": [], "corrida_agente_id": None, "procesado_en": None}
+            "adjuntos": [], "corrida_agente_id": None, "procesado_en": None,
+            "clasificacion": None}
 
 
 def _aceptables(adjuntos: Sequence[AdjuntoEntrante]) -> tuple[list[Json], list[Json]]:
@@ -466,6 +482,66 @@ def _motivo_cerrada(servicio: Servicio, licitacion_id: str) -> str | None:
     return None
 
 
+def _contenido_o_none(adjunto: Mapping[str, Any]) -> bytes | None:
+    try:
+        return subida.validar_contenido(adjunto["nombre"], _decodificar(adjunto))
+    except (subida.SubidaInvalida, subida.ArchivoMuyGrande):
+        return None
+
+
+def _clasificar(ctx: Contexto, correo: CorreoEntrante, codigo: str | None,
+                adjuntos: Sequence[Json]
+                ) -> tuple[clasificacion_correo.Clasificacion,
+                           list[clasificacion_correo.LecturaAdjunto]]:
+    leidas: list[clasificacion_correo.LecturaAdjunto] = []
+
+    def lecturas() -> list[clasificacion_correo.LecturaAdjunto]:
+        leidas.extend(clasificacion_correo.lecturas_de(adjuntos, _contenido_o_none))
+        return leidas
+    clasif = clasificacion_correo.clasificar(codigo, correo.asunto, correo.texto, lecturas,
+                                             ctx.cliente_llm)
+    return clasif, leidas
+
+
+def _crear_licitacion(ctx: Contexto, bandeja: Bandeja, registro: Json, correo: CorreoEntrante,
+                      adjuntos: list[Json], omitidos: list[Json],
+                      lecturas: Sequence[clasificacion_correo.LecturaAdjunto]) -> Json:
+    """Correo `licitacion`: crea la licitación con el itemizado adjunto. Si no se puede, queda
+    `error` con el motivo y sus adjuntos pendientes (no se crea nada)."""
+    try:
+        elegido = licitacion_correo.elegir_itemizado(adjuntos, lecturas)
+        contenido = _decodificar(elegido)
+        creada = licitacion_correo.crear(ctx.servicio, correo.asunto, correo.texto,
+                                         correo.id_mensaje, registro["id"],
+                                         elegido["nombre"], contenido)
+    except (licitacion_correo.SinItemizado, creadas.ItemizadoIlegible,
+            creadas.DemasiadasLicitaciones, subida.SubidaInvalida,
+            subida.ArchivoMuyGrande) as e:
+        cerrado = _cerrar(_pendientes(registro, adjuntos, omitidos), "error",
+                          f"No se pudo crear la licitación: {e}"[:1000])
+        bandeja.guardar(cerrado, adjuntos)
+        return cerrado
+    usados = [{"nombre": a["nombre"], "tipo": a["tipo"], "estado": "cargado", "motivo": None,
+               "bytes": len(contenido), "partidas_leidas": creada.partidas,
+               "hallazgos_nuevos": 0} if a is elegido else
+              {"nombre": a["nombre"], "tipo": a["tipo"], "estado": "omitido",
+               "motivo": f"No se usó: la licitación se creó con {creada.archivo}."}
+              for a in adjuntos]
+    cerrado = _cerrar({**registro, "licitacion_id": creada.licitacion_id,
+                       "licitacion_creada": True, "adjuntos": omitidos + usados,
+                       "procesado_en": ahora_iso()}, "procesado", None)
+    bandeja.guardar(cerrado, None)
+    return cerrado
+
+
+def _por_clasificar(bandeja: Bandeja, registro: Json, adjuntos: list[Json],
+                    omitidos: list[Json], razon: str) -> Json:
+    cerrado = _cerrar(_pendientes(registro, adjuntos, omitidos), "por_clasificar",
+                      f"No se sabe si es licitación o cotización: {razon}"[:1000])
+    bandeja.guardar(cerrado, adjuntos)
+    return cerrado
+
+
 def recibir(ctx: Contexto, bandeja: Bandeja, correo: CorreoEntrante) -> Json:
     """Procesa un correo entrante y lo deja en la bandeja con su estado."""
     if correo.id_mensaje:
@@ -478,8 +554,17 @@ def recibir(ctx: Contexto, bandeja: Bandeja, correo: CorreoEntrante) -> Json:
         cerrado = _cerrar({**registro, "adjuntos": omitidos}, "sin_adjunto",
                           "El correo no trae adjuntos xlsx, csv ni pdf.")
         bandeja.guardar(cerrado, None)
+        _auditar(ctx, cerrado, "ingesta_correo", AUTOR_CORREO)
+        return cerrado
+    codigo = codigo_licitacion(correo)
+    clasif, lecturas = _clasificar(ctx, correo, codigo, adjuntos)
+    registro = {**registro, "clasificacion": clasif.json()}
+    if clasif.etiqueta == "licitacion":
+        cerrado = _crear_licitacion(ctx, bandeja, registro, correo, adjuntos, omitidos, lecturas)
+    elif clasif.etiqueta != "cotizacion":
+        cerrado = _por_clasificar(bandeja, registro, adjuntos, omitidos, clasif.razon)
     else:
-        licitacion_id, motivo = _licitacion_existente(ctx.servicio, codigo_licitacion(correo))
+        licitacion_id, motivo = _licitacion_existente(ctx.servicio, codigo)
         cerrada = _motivo_cerrada(ctx.servicio, licitacion_id) if licitacion_id else None
         if licitacion_id is None:
             cerrado = _cerrar(_pendientes(registro, adjuntos, omitidos), "sin_licitacion", motivo)
@@ -527,15 +612,15 @@ def asignar(ctx: Contexto, bandeja: Bandeja, correo_id: str, asignacion: Asignac
 
 def descartar(ctx: Contexto, bandeja: Bandeja, correo_id: str, motivo: str | None,
               autor: str) -> Json:
-    """Una persona descarta un correo `sin_licitacion` o `error` (spam, duplicado, no era una
-    cotización): queda `descartado` con cuándo y por qué (quién, en la auditoría), y se borran sus adjuntos
+    """Una persona descarta un correo `sin_licitacion`, `por_clasificar` o `error` (spam,
+    duplicado, no era una cotización): queda `descartado` con cuándo y por qué (quién, en la auditoría), y se borran sus adjuntos
     pendientes. Lanza `NoEncontrado` o `Conflicto` (ya procesado, sin adjunto o descartado)."""
     registro = bandeja.obtener(correo_id)
     if registro is None:
         raise NoEncontrado(f"No hay un correo {correo_id} en la bandeja")
     if registro["estado"] not in DESCARTABLES:
         raise Conflicto(f"El correo está «{registro['estado']}»: solo se descartan los que "
-                        "esperan asignación (sin_licitacion o error).")
+                        "esperan asignación (sin_licitacion, por_clasificar o error).")
     nota = " ".join((motivo or "").split())[:MAX_MOTIVO_DESCARTE] or None
     antes = {"estado": registro["estado"], "motivo": registro.get("motivo")}
     descartado = {**_cerrar(registro, "descartado", nota or "Descartado por una persona."),

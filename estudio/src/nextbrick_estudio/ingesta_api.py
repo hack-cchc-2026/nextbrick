@@ -7,15 +7,20 @@
                                            secreto `INGESTA_SECRETO` en la cabecera
                                            `X-Ingesta-Secreto`, como contraseña de HTTP Basic,
                                            como `Authorization: Bearer <secreto>` o en
-                                           `?secreto=`. Sin la variable: 503.
+                                           `?secreto=`. Sin la variable: 503. Clasifica el
+                                           correo (cotizacion | licitacion | otro, ver
+                                           `clasificacion_correo`): una licitación se crea
+                                           con el itemizado adjunto (`licitacion_creada`).
   GET  /ingesta/bandeja                    correos recibidos con su estado y motivo. Es pública:
                                            el remitente va enmascarado (`v***@dominio.cl`), el
                                            asunto recortado y de los adjuntos solo nombre, tipo
                                            y estado (nunca el cuerpo ni el contenido);
                                            `resumen` {adjuntos_cargados, partidas,
-                                           hallazgos_nuevos} en los procesados (null si no)
+                                           hallazgos_nuevos} en los procesados (null si no);
+                                           `clasificacion` {etiqueta, metodo, razon}
   POST /ingesta/bandeja/{id}/asignar       {licitacion_id, oferente}: la persona rutea un correo
-                                           `sin_licitacion` o `error` y se procesa
+                                           `sin_licitacion`, `por_clasificar` o `error` y se
+                                           procesa como cotización
   POST /ingesta/bandeja/{id}/descartar     {motivo?, autor?}: la persona descarta un correo
                                            `sin_licitacion` o `error` (queda `descartado`)
 """
@@ -42,6 +47,7 @@ from nextbrick_estudio.ingesta_correo import (AsignacionCorreo, Conflicto, Conte
                                               DescarteCorreo)
 from nextbrick_estudio.interprete import Interprete
 from nextbrick_estudio.limite import LimitePorIP, ip_de
+from nextbrick_estudio.llm import ClienteLLM
 from nextbrick_estudio.servicio import NoEncontrado, Servicio
 
 logger = logging.getLogger("nextbrick.estudio.ingesta")
@@ -143,8 +149,13 @@ def crear_router_ingesta(obtener: Callable[[], Servicio],
     asignaciones = limite_asignar or LimitePorIP(maximo=MAX_ASIGNACIONES_POR_MINUTO)
     descartes = limite_descartar or LimitePorIP(maximo=MAX_DESCARTES_POR_MINUTO)
 
+    def cliente_llm() -> ClienteLLM | None:
+        """El mismo proveedor del redactor: sin redactor (sin clave) no se clasifica con modelo."""
+        actual = redactor()
+        return actual.llm if actual is not None else None
+
     def contexto() -> Contexto:
-        return Contexto(obtener(), interprete(), redactor, fabrica_motor)
+        return Contexto(obtener(), interprete(), redactor, fabrica_motor, cliente_llm)
 
     @router.post("/ingesta/correo")
     def post_correo(request: Request, datos: dict[str, Any] = Body(...),

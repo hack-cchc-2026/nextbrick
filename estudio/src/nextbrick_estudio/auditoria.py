@@ -182,13 +182,15 @@ def correr_agente(servicio: Servicio, licitacion_id: str, corrida: Mapping[str, 
 
 
 def crear_licitacion(servicio: Servicio, campos: Mapping[str, str], archivo: str,
-                     contenido: bytes, autor: str) -> Json:
+                     contenido: bytes, autor: str,
+                     extra: Mapping[str, Any] | None = None) -> Json:
     """Crea la licitación (misma respuesta de siempre) y deja el evento `crear_licitacion`."""
-    respuesta = servicio.crear_licitacion(campos, archivo, contenido)
+    respuesta = servicio.crear_licitacion(campos, archivo, contenido, extra)
     registrar(servicio.repo, licitacion_id=respuesta["id"], accion="crear_licitacion",
               objetivo=respuesta["id"], antes=None,
               despues={"nombre": respuesta.get("nombre"), "region": respuesta.get("region"),
-                       "archivo_itemizado": archivo, "partidas": respuesta.get("partidas")},
+                       "archivo_itemizado": archivo, "partidas": respuesta.get("partidas"),
+                       "origen": respuesta.get("origen")},
               autor=autor)
     return respuesta
 

@@ -20,6 +20,7 @@ from nextbrick_estudio import presupuesto as presupuestos
 from nextbrick_estudio import presupuesto_carga
 from nextbrick_estudio import licitaciones_creadas as creadas
 from nextbrick_estudio import versiones
+from nextbrick_estudio import origen as origenes
 from nextbrick_estudio.ajuste import ajustados
 from nextbrick_estudio.catalogo_almacen import AlmacenCatalogo, AlmacenCatalogoMemoria
 from nextbrick_estudio.catalogo_vigente import huella as huella_catalogo
@@ -433,8 +434,10 @@ class Servicio:
         return licitacion_id in self._resultados
 
     def crear_licitacion(self, campos: Mapping[str, str], archivo: str,
-                         contenido: bytes) -> respuestas.Json:
-        """Lee y normaliza el itemizado, guarda la licitación y devuelve su detalle."""
+                         contenido: bytes,
+                         extra: Mapping[str, object] | None = None) -> respuestas.Json:
+        """Lee y normaliza el itemizado, guarda la licitación y devuelve su detalle.
+        `campos` puede traer `comuna` y `origen`; `extra` se guarda tal cual en su JSON."""
         if len(self._ids_creadas()) >= creadas.MAX_LICITACIONES:
             raise creadas.DemasiadasLicitaciones(
                 f"Ya hay {creadas.MAX_LICITACIONES} licitaciones creadas: borra alguna antes.")
@@ -452,7 +455,10 @@ class Servicio:
         lineas = con_codigos_locales(lineas, id_)  # sin candidato del catálogo: código local
         datos = creadas.datos_licitacion(id_, campos["nombre"], campos["obra"], campos["region"],
                                          campos["especialidad"], campos["criterio"], lineas,
-                                         archivo, uf)
+                                         archivo, uf, campos.get("comuna") or "",
+                                         campos.get("origen") or origenes.POR_DEFECTO)
+        if extra:  # p. ej. el correo del que salió (idempotencia de la ingesta)
+            datos = {**datos, **extra}
         factor = presupuesto_carga.factor_itemizado(archivo, contenido, uf.valor_clp)
         datos = {**datos, "presupuesto_estimado": presupuestos.pus_de_itemizado(lineas, factor)}
         self._repo.guardar_licitacion_creada(id_, datos)
@@ -476,16 +482,26 @@ class Servicio:
     def licitaciones(self) -> list[respuestas.Json]:
         """Listado: primero las demo (en el orden en que se cargaron), luego las creadas."""
         demo = [{**respuestas.resumen_licitacion(r, self._repo.adjudicacion(i)),
-                 **creadas.resumen_demo(r)}
+                 **creadas.resumen_demo(r),
+                 "cotizaciones_por_origen": origenes.conteo(self._origenes(i, r).values())}
                 for i in self._resultados for r in (self.resultado(i),)]
         try:
             guardadas = list(self._repo.licitaciones_creadas())
         except Exception:
             logger.warning("No se pudieron listar las licitaciones creadas", exc_info=True)
             guardadas = []
-        return demo + [{**self._resumen_creada(d, len(self._subidas(d["licitacion"]["id"]))),
-                        "adjudicada": self._adjudicada(d["licitacion"]["id"])}
-                       for d in guardadas]
+        return demo + [{**self._resumen_creada(d, len(subidas)),
+                        "adjudicada": self._adjudicada(d["licitacion"]["id"]),
+                        "cotizaciones_por_origen": origenes.conteo(
+                            origenes.de_subida(self._repo, d["licitacion"]["id"], s)
+                            for s in subidas)}
+                       for d in guardadas for subidas in (self._subidas(d["licitacion"]["id"]),)]
+
+    def _origenes(self, licitacion_id: str, r: Resultado) -> dict[str, str]:
+        """Oferente -> origen de su cotización vigente (`origen.de_cotizaciones`)."""
+        return origenes.de_cotizaciones(self._repo, licitacion_id,
+                                        [c.oferente for c in r.cotizaciones],
+                                        self._subidas(licitacion_id))
 
     def _adjudicada(self, licitacion_id: str) -> bool:
         try:
@@ -517,8 +533,13 @@ class Servicio:
     def licitacion(self, licitacion_id: str) -> respuestas.Json:
         r = self._resultado(licitacion_id)
         adjudicacion = self._repo.adjudicacion(licitacion_id)
-        return {**respuestas.licitacion(r, adjudicacion,
-                                        self._flujo(licitacion_id, r, adjudicacion)),
+        detalle = respuestas.licitacion(r, adjudicacion,
+                                        self._flujo(licitacion_id, r, adjudicacion))
+        por_oferente = self._origenes(licitacion_id, r)
+        return {**detalle,
+                "cotizaciones": [{**c, "origen": por_oferente.get(c["oferente"], "web")}
+                                 for c in detalle["cotizaciones"]],
+                "cotizaciones_por_origen": origenes.conteo(por_oferente.values()),
                 "presupuesto": presupuestos.resumen(r, self.presupuesto_partidas(licitacion_id)),
                 **self._demo_y_partidas(licitacion_id, r)}
 
@@ -547,7 +568,7 @@ class Servicio:
         datos = None if licitacion_id in self._resultados else self._datos_creada(licitacion_id)
         fila = (self._resumen_creada(datos) if datos is not None
                 else creadas.resumen_demo(r))
-        return {"demo": fila["demo"], "partidas": fila["partidas"]}
+        return {"demo": fila["demo"], "partidas": fila["partidas"], "origen": fila["origen"]}
 
     def hallazgos(self, licitacion_id: str) -> list[respuestas.Json]:
         r = self._resultado(licitacion_id)

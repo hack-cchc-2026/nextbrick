@@ -17,7 +17,7 @@ Cómo usar `/api/estudio` sin leer el código, en el orden del flujo: crear la l
 
 `GET /api/estudio/licitaciones`
 
-Las licitaciones de demo (`demo: true`) y las creadas, con su estado.
+Las licitaciones de demo (`demo: true`) y las creadas, con su estado. Cada fila trae `origen`: de dónde vino (`correo`, `web` subida en la app, `api` creada por un script, `ejemplo` datos de demostración: las demo, el kit y obra-coigues). `cotizaciones_por_origen`: cuántas cotizaciones vigentes llegaron por cada origen, solo los que aparecen (p. ej. `{"correo": 2, "web": 3}`; `{}` sin cotizaciones).
 
 - **Entrada:** nada
 - **Salida (200):** lista de objetos con `adjudicada`, `comuna`, `creada_en`, `criterio_mandante`, `demo`, `dias_para_cierre`, `especialidad`, `estado`, `fecha_cierre`, `ficticio`, `id`, `invitados_pendientes`…
@@ -79,9 +79,9 @@ curl -s "$API/api/estudio/licitaciones"
 
 `POST /api/estudio/licitaciones`
 
-Multipart: `nombre`, `obra`, `region` (01-16; también acepta «RM», «XIII» o el nombre, y guarda el código), `especialidad`, `criterio_mandante` (precio, equilibrado, cumplimiento o integral) e `itemizado` (xlsx o csv: código o descripción, unidad y cantidad; máx. 4 MB y 500 partidas). El itemizado se normaliza sin modelo; las partidas sin código confiable quedan dudosas. Máx. 5 por minuto por IP. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+Multipart: `nombre`, `obra`, `region` (01-16; también acepta «RM», «XIII» o el nombre, y guarda el código), `especialidad`, `criterio_mandante` (precio, equilibrado, cumplimiento o integral) e `itemizado` (xlsx o csv: código o descripción, unidad y cantidad; máx. 4 MB y 500 partidas). El itemizado se normaliza sin modelo; las partidas sin código confiable quedan dudosas. `origen` opcional: `web` (por omisión), `api` o `ejemplo` (`correo` lo pone solo la ingesta); sin él, los casos del kit y obra-coigues quedan `ejemplo` por su nombre. La respuesta trae `origen`. Máx. 5 por minuto por IP. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
 
-- **Entrada:** cuerpo multipart: `nombre`?, `obra`?, `region`?, `especialidad`?, `criterio_mandante`?, `itemizado`?, `autor`?
+- **Entrada:** cuerpo multipart: `nombre`?, `obra`?, `region`?, `especialidad`?, `criterio_mandante`?, `itemizado`?, `autor`?, `origen`?
 - **Salida (201):** objeto con `archivo_itemizado`, `comuna`, `creada_en`, `criterio_mandante`, `demo`, `dudosas`, `especialidad`, `ficticio`, `id`, `itemizado`, `n_cotizaciones`, `nombre`…
 - **Errores:** `400` Faltan campos o el archivo no es xlsx/csv. · `409` Se alcanzó el tope de licitaciones creadas. · `413` El archivo supera el tamaño máximo. · `422` El itemizado no se pudo leer. También: cuerpo o parámetros inválidos. · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After). · `503` La base de datos no respondió; reintenta en un momento.
 
@@ -192,7 +192,7 @@ curl -s -X DELETE "$API/api/estudio/licitaciones/<id_de_una_creada>"
 
 `GET /api/estudio/licitaciones/{licitacion_id}`
 
-Datos de la licitación, oferentes y el estado real de cada paso: `pasos` {02..11: pendiente | en_curso | listo} (07-10 CAD: listos al adjudicar; 11 cierre de contrato) y `pasos_detalle` {paso: {estado, motivo, nombre}}, calculados de cotizaciones, invitados que faltan, hallazgos sin decidir, consultas sin responder, adjudicación y cierre. Más `estado` (abierta, vencida, cerrada o adjudicada), `fecha_cierre`, `dias_para_cierre` e `invitados_pendientes`. Trae `demo` (bool) y `partidas` (int) con los mismos valores que `GET /licitaciones`, y `versiones_por_oferente: [{oferente, oferente_corto, n_versiones, vigente}]` (null si no se pudo leer).
+Datos de la licitación, oferentes y el estado real de cada paso: `pasos` {02..11: pendiente | en_curso | listo} (07-10 CAD: listos al adjudicar; 11 cierre de contrato) y `pasos_detalle` {paso: {estado, motivo, nombre}}, calculados de cotizaciones, invitados que faltan, hallazgos sin decidir, consultas sin responder, adjudicación y cierre. Más `estado` (abierta, vencida, cerrada o adjudicada), `fecha_cierre`, `dias_para_cierre` e `invitados_pendientes`. Trae `demo` (bool) y `partidas` (int) con los mismos valores que `GET /licitaciones`, y `versiones_por_oferente: [{oferente, oferente_corto, n_versiones, vigente}]` (null si no se pudo leer). `origen`: de dónde vino (`correo`, `web` subida en la app, `api` creada por un script, `ejemplo` datos de demostración: las demo, el kit y obra-coigues). Cada elemento de `cotizaciones` trae también su `origen` (`ejemplo` para las de la carpeta de una demo). `cotizaciones_por_origen`: cuántas cotizaciones vigentes llegaron por cada origen, solo los que aparecen (p. ej. `{"correo": 2, "web": 3}`; `{}` sin cotizaciones).
 
 - **Entrada:** `licitacion_id` (path, string)
 - **Salida (200):** objeto con `adjudicacion`, `comuna`, `cotizaciones`, `demo`, `dias_para_cierre`, `estado`, `fecha_cierre`, `ficticio`, `id`, `invitados_pendientes`, `n_cotizaciones`, `nombre`…
@@ -677,11 +677,11 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/invitados/{inv
 
 `POST /api/estudio/licitaciones/{licitacion_id}/cotizaciones`
 
-Multipart `archivo` (xlsx, csv o pdf; máx. 5 MB), `oferente` y `rut` opcional (formato 76.123.456-7; sin él, el del invitado que calza con el oferente). La lee, la suma (o reemplaza la del mismo oferente) y corre el agente; devuelve lo leído, los hallazgos nuevos (solo los que no estaban antes de esta subida) y la corrida del agente. Máx. 3 por minuto por IP. Cada subida es una versión nueva del oferente: `version` es su número y `version_anterior` el de la que regía (None si es la primera; en las demo, la de la carpeta es la v1). `ronda`: número de la ronda de mejor oferta abierta en que entró esta versión, o null. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+Multipart `archivo` (xlsx, csv o pdf; máx. 5 MB), `oferente` y `rut` opcional (formato 76.123.456-7; sin él, el del invitado que calza con el oferente). La lee, la suma (o reemplaza la del mismo oferente) y corre el agente; devuelve lo leído, los hallazgos nuevos (solo los que no estaban antes de esta subida) y la corrida del agente. Máx. 3 por minuto por IP. Cada subida es una versión nueva del oferente: `version` es su número y `version_anterior` el de la que regía (None si es la primera; en las demo, la de la carpeta es la v1). `ronda`: número de la ronda de mejor oferta abierta en que entró esta versión, o null. `origen` opcional: `web` (por omisión) o `api` (script); se ve en `cotizaciones[].origen` del detalle. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
 
-- **Entrada:** `licitacion_id` (path, string); cuerpo multipart: `archivo`?, `oferente`?, `autor`?, `rut`?
+- **Entrada:** `licitacion_id` (path, string); cuerpo multipart: `archivo`?, `oferente`?, `autor`?, `rut`?, `origen`?
 - **Salida (200):** objeto con `aviso_rut`, `avisos_lectura`, `corrida_agente`, `hallazgos_nuevos`, `oferente`, `partidas_leidas`, `reemplazada`, `ronda`, `rut_valido`, `version`, `version_anterior`
-- **Errores:** `400` Falta el archivo o el oferente, la extensión no es válida o el RUT no tiene forma de RUT. · `404` La licitación no existe. · `409` La licitación está cerrada o adjudicada. · `413` El archivo supera el tamaño máximo. · `422` El archivo no se pudo leer. También: cuerpo o parámetros inválidos. · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After). · `503` La base de datos no respondió; reintenta en un momento.
+- **Errores:** `400` Falta el archivo o el oferente, la extensión no es válida, el RUT no tiene forma de RUT o el `origen` no es web ni api. · `404` La licitación no existe. · `409` La licitación está cerrada o adjudicada. · `413` El archivo supera el tamaño máximo. · `422` El archivo no se pudo leer. También: cuerpo o parámetros inválidos. · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After). · `503` La base de datos no respondió; reintenta en un momento.
 
 ```bash
 curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/cotizaciones" \
@@ -916,7 +916,7 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/cotizaciones" 
 
 `GET /api/estudio/licitaciones/{licitacion_id}/cotizaciones/{oferente}/versiones`
 
-v1, v2...: fecha, origen (`subida`, `correo` o `demo`), ronda, totales y cuál está vigente. El oferente va por nombre (sin importar mayúsculas ni tildes) o nombre corto.
+v1, v2...: fecha, origen (`subida`, `correo`, `api` o `demo`), ronda, totales y cuál está vigente. El oferente va por nombre (sin importar mayúsculas ni tildes) o nombre corto.
 
 - **Entrada:** `licitacion_id` (path, string); `oferente` (path, string)
 - **Salida (200):** JSON
@@ -968,11 +968,11 @@ Cuerpo `{moneda?: CLP|UF, iva?: incluido|neto|exento|desconocido}`; lo que no ve
 curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/cotizaciones/{oferente}/normalizacion"
 ```
 
-### Recibir un correo con cotización (webhook)
+### Recibir un correo con cotización o licitación (webhook)
 
 `POST /api/estudio/ingesta/correo`
 
-Webhook de correo entrante (formato propio, Postmark o CloudMailin «JSON Normalized»; se detecta por las claves o se fuerza con `?proveedor=propio|postmark|cloudmailin`). Exige el secreto en la cabecera `X-Ingesta-Secreto`, como contraseña de HTTP Basic o como `Authorization: Bearer <secreto>` o en `?secreto=` (para CloudMailin gratis). La licitación sale del asunto (`[NB:<id>]`) o de la dirección `cotizaciones+<id>@` (o `<buzón>+<id>@cloudmailin.net`). Si reconoce la licitación y el oferente, procesa los adjuntos como una cotización; si no, el correo queda en la bandeja. Si la licitación está cerrada o adjudicada no se carga: queda como `error` con motivo «Licitación cerrada: ...». Después corre una sola vez el agente enfocado en ese oferente (`alcance: "cotizacion:<oferente>"`, como la subida web; su id en `corrida_agente_id`). Máx. 20 por minuto por IP.
+Webhook de correo entrante (formato propio, Postmark o CloudMailin «JSON Normalized»; se detecta por las claves o se fuerza con `?proveedor=propio|postmark|cloudmailin`). Exige el secreto en la cabecera `X-Ingesta-Secreto`, como contraseña de HTTP Basic o como `Authorization: Bearer <secreto>` o en `?secreto=` (para CloudMailin gratis). La licitación sale del asunto (`[NB:<id>]`) o de la dirección `cotizaciones+<id>@` (o `<buzón>+<id>@cloudmailin.net`). Si reconoce la licitación y el oferente, procesa los adjuntos como una cotización; si no, el correo queda en la bandeja. Si la licitación está cerrada o adjudicada no se carga: queda como `error` con motivo «Licitación cerrada: ...». Después corre una sola vez el agente enfocado en ese oferente (`alcance: "cotizacion:<oferente>"`, como la subida web; su id en `corrida_agente_id`). Antes se clasifica (`clasificacion` `{etiqueta: cotizacion|licitacion|otro|null, metodo: regla|heuristica|modelo|null, razon}`): regla (`[NB:<id>]` -> cotización; `[NB:nueva]`, `[NB:licitacion]` o `+nueva` -> licitación), heurística de los adjuntos (partidas sin precios -> licitación, con precios -> cotización) y, solo si sigue ambiguo, una llamada corta al modelo (con tope diario y cortacircuito). Una `licitacion` se crea con el itemizado adjunto (`origen: correo`; nombre del asunto; región y comuna del cuerpo si se encuentran) y el correo queda `procesado` con `licitacion_creada: true` y el id en `licitacion_id`; si el itemizado no se puede leer queda `error` sin crear nada. `otro` o sin modelo para decidir: `por_clasificar`. El mismo `message_id` nunca crea dos licitaciones. Máx. 20 por minuto por IP.
 
 - **Entrada:** `proveedor` (query, ); cuerpo JSON: (libre)
 - **Salida (200):** objeto con `adjuntos`, `asunto`, `corrida_agente_id`, `estado`, `fecha`, `id`, `id_mensaje`, `licitacion_id`, `motivo`, `oferente`, `procesado_en`, `recibido_en`…
@@ -1018,7 +1018,7 @@ curl -s -X POST "$API/api/estudio/ingesta/correo" \
 
 `GET /api/estudio/ingesta/bandeja`
 
-Correos recibidos con su estado (procesado, sin_licitacion, sin_adjunto, error o descartado) y motivo. Es pública, así que el `remitente` va enmascarado (`v***@dominio.cl`), el `asunto` recortado a 80 caracteres y cada adjunto trae solo `{nombre, tipo, estado}`; nunca el cuerpo ni el contenido. Los procesados traen `resumen` `{adjuntos_cargados, partidas, hallazgos_nuevos}` (solo conteos; null en los demás). Para asignar se usa el `id` del correo.
+Correos recibidos con su estado (procesado, sin_licitacion, por_clasificar, sin_adjunto, error o descartado), motivo, `clasificacion` {etiqueta, metodo, razon} y `licitacion_creada` (true si el correo creó la licitación de `licitacion_id`). Es pública, así que el `remitente` va enmascarado (`v***@dominio.cl`), el `asunto` recortado a 80 caracteres y cada adjunto trae solo `{nombre, tipo, estado}`; nunca el cuerpo ni el contenido. Los procesados traen `resumen` `{adjuntos_cargados, partidas, hallazgos_nuevos}` (solo conteos; null en los demás). Para asignar se usa el `id` del correo.
 
 - **Entrada:** nada
 - **Salida (200):** lista de objetos con `adjuntos`, `asunto`, `corrida_agente_id`, `estado`, `fecha`, `id`, `id_mensaje`, `licitacion_id`, `motivo`, `oferente`, `procesado_en`, `recibido_en`…
@@ -1062,7 +1062,7 @@ curl -s "$API/api/estudio/ingesta/bandeja"
 
 `POST /api/estudio/ingesta/bandeja/{correo_id}/asignar`
 
-Cuerpo `{licitacion_id, oferente, autor?}`: la persona rutea un correo `sin_licitacion` o `error` y se procesa como cotización. Máx. 3 por minuto por IP.
+Cuerpo `{licitacion_id, oferente, autor?}`: la persona rutea un correo `sin_licitacion`, `por_clasificar` o `error` y se procesa como cotización. Máx. 3 por minuto por IP.
 
 - **Entrada:** `correo_id` (path, string); cuerpo JSON: `licitacion_id`, `oferente`, `autor`?
 - **Salida (200):** objeto con `adjuntos`, `asunto`, `corrida_agente_id`, `estado`, `fecha`, `id`, `id_mensaje`, `licitacion_id`, `motivo`, `oferente`, `procesado_en`, `recibido_en`…
@@ -1111,7 +1111,7 @@ curl -s -X POST "$API/api/estudio/ingesta/bandeja/<correo_id>/asignar" \
 
 `POST /api/estudio/ingesta/bandeja/{correo_id}/descartar`
 
-Cuerpo opcional `{motivo?, autor?}`: la persona descarta un correo `sin_licitacion` o `error` (spam, duplicado, no era una cotización). Queda `descartado` con `motivo`, `estado_anterior`, `motivo_anterior` y `descartado_en`; se borran sus adjuntos pendientes y deja el evento `descartar_correo` en la auditoría. Máx. 20 por minuto por IP.
+Cuerpo opcional `{motivo?, autor?}`: la persona descarta un correo `sin_licitacion`, `por_clasificar` o `error` (spam, duplicado, no era una cotización). Queda `descartado` con `motivo`, `estado_anterior`, `motivo_anterior` y `descartado_en`; se borran sus adjuntos pendientes y deja el evento `descartar_correo` en la auditoría. Máx. 20 por minuto por IP.
 
 - **Entrada:** `correo_id` (path, string); cuerpo JSON: (libre)
 - **Salida (200):** JSON
