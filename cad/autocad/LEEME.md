@@ -7,7 +7,8 @@ con el veredicto. Después puede mover o girar la casa con las herramientas de s
 verificarla donde quedó: lo que no cumple aparece en rojo, y la línea de comandos dice por qué.
 
 Lo usa quien nunca ha programado AutoCAD y también quien lo usa a diario: todo pasa por comandos
-`NB…` escritos en la línea de comandos.
+`NB…` escritos en la línea de comandos. Para presentar, `NBDEMO` recorre la demo escena por escena con
+Enter; y la app web puede pedirle a AutoCAD que dibuje lo que se está mirando en ella (ida y vuelta).
 
 ## Cómo funciona (en una frase)
 
@@ -20,6 +21,10 @@ tarda menos de un segundo.
 AutoCAD (nextbrick.lsp) ──pedido──▶ ~/nextbrick-cad/ ──▶ puente.py ──▶ motor NextBrick
         ▲                                                     │
         └──────────── dibujo en capas NB-* ◀──respuesta───────┘
+
+app web (navegador) ──HTTP 127.0.0.1:8765──▶ puente.py ──pendiente──▶ NBRUN / NBESCUCHA en AutoCAD
+        ▲                                        │
+        └──── «AutoCAD muestra ahora: … CABE» ◀──┘
 ```
 
 ## Puesta en marcha (una vez por sesión)
@@ -31,8 +36,8 @@ AutoCAD (nextbrick.lsp) ──pedido──▶ ~/nextbrick-cad/ ──▶ puente.
    uv run python autocad/puente.py
    ```
 
-   Deje esa ventana abierta. Imprime la ruta exacta de `nextbrick.lsp` y una línea por cada
-   consulta, por ejemplo:
+   Deje esa ventana abierta. Imprime la ruta exacta de `nextbrick.lsp`, la dirección para la app
+   web (`http://127.0.0.1:8765/autocad/estado`) y una línea por cada consulta, por ejemplo:
    `verificar  huella dibujada en el-quisco-01 · general → NO CABE · falla: distancia a los vecinos`.
    Para cerrarlo: Ctrl+C.
 
@@ -47,7 +52,7 @@ AutoCAD (nextbrick.lsp) ──pedido──▶ ~/nextbrick-cad/ ──▶ puente.
      APPLOAD (opcional).
 
    Si todo va bien, la línea de comandos dice:
-   `NextBrick 1.0 cargado. Escriba NBAYUDA para ver los comandos (puente corriendo).`
+   `NextBrick 1.1 cargado. Escriba NBAYUDA para ver los comandos (puente corriendo).`
 
 3. **Dibuje.** Abra un dibujo nuevo (mejor uno vacío), escriba `NBDIBUJA` y elija de las listas.
 
@@ -62,11 +67,16 @@ AutoCAD (nextbrick.lsp) ──pedido──▶ ~/nextbrick-cad/ ──▶ puente.
 | `NBVIT` | Otra VIT de la lista, en el mismo lote. | La lista de VIT y el dibujo nuevo. |
 | `NBMEJOR` | El motor busca la mejor posición válida y deja la casa allí. | El dibujo con la casa en su lugar y «La casa se movió 4 m hasta la mejor posición…». Si en ese lote no cabe en ninguna posición, la deja donde indica el motor (hoy, centrada sobre la línea de antejardín) y lo dice. |
 | `NBDETALLE` | Muestra u oculta el detalle: cada chequeo con su estado, su frase y su fuente (OGUC, plan regulador, ficha de la VIT). | La primera vez: enciende la capa NB-DETALLE (un texto largo a la derecha de la lámina), encuadra lámina y detalle, y escribe el detalle en la línea de comandos (F2 para leerlo entero). La segunda: apaga la capa y vuelve a encuadrar la lámina. No dibuja ni borra nada. |
-| `NBRUN` | Ejecuta lo que pidió un agente (Claude) con las herramientas MCP; ver más abajo. | «pedido del agente: dibujar», etc. Si no hay pedidos: «no hay pedidos pendientes del agente». |
+| `NBRUN` | Ejecuta lo que se pidió desde la app web («Abrir en AutoCAD») o desde un agente (Claude, MCP); ver más abajo. | «pedido pendiente (app web o agente): dibujar», etc. Si no hay: «no hay pedidos pendientes de la app web ni de un agente». |
+| `NBESCUCHA` | AutoCAD queda escuchando a la app web: cada «Abrir en AutoCAD» se dibuja solo, sin NBRUN. Esc para salir. | «escuchando la app... (Esc para salir)» y, por cada pedido, el dibujo y el veredicto. Al salir: «dejé de escuchar a la app (N pedido(s) atendidos)». |
+| `NBDEMO` | La demo guiada: Enter avanza escena por escena (ver «Demo guiada»). `NBDEMO` y luego `4` parte en la escena 4. | Arriba de la lámina, una franja naranja «DEMO NEXTBRICK · ESCENA N DE 9» con qué mirar; en la línea de comandos, una sola línea y «Enter para seguir». |
 | `NBAYUDA` | La ayuda. | La lista de comandos y si el puente está corriendo. |
 
 **Deshacer:** Cmd+Z (o `U`) deshace un comando NextBrick entero de una vez, incluido todo lo que
-borró y dibujó.
+borró y dibujó. Excepciones: `NBDEMO` y `NBESCUCHA` dibujan varias veces dentro de un mismo comando, y
+U los deshace por partes (una escena o un pedido a la vez, y a veces solo un encuadre). Para volver al
+dibujo de antes de la demo: `DESHACER` → **Retorno** (en inglés `UNDO` → `Back`): NBDEMO deja una marca
+al empezar.
 
 ### Qué hay en el dibujo
 
@@ -104,6 +114,7 @@ se lee igual un lote de 14 m que uno de 100 m.
 | NB-COTA | 8 (gris) | 0,13 mm | las cotas (estilo NB-METROS-<escala>: trazo oblicuo, coma decimal) |
 | NB-NOTA | 7 | 0,18 mm | rótulos, calle, norte, escala, títulos, cuadro de rótulos y marco |
 | NB-DETALLE | 8, **apagada** | 0,13 mm | el detalle de cada chequeo con su fuente |
+| NB-DEMO | 30 (naranja) | 0,25 mm | solo durante `NBDEMO`: la franja de la escena y las miniaturas; se borra al terminar o con Esc |
 
 Los colores se eligieron para leerse sobre el fondo oscuro de AutoCAD y también impresos en blanco.
 Los grosores se ven con LWDISPLAY activado (botón «Grosor de línea»): NextBrick lo activa solo si el
@@ -113,7 +124,53 @@ crean si no existen.
 Cada comando NextBrick borra primero todo lo que esté en capas `NB-*` del espacio modelo y vuelve a
 dibujar. Lo suyo, en otras capas, no se toca. Si usted cambió el color de una capa NB-*, se respeta.
 
-## Demo de 90 segundos
+## Demo guiada (NBDEMO)
+
+Para presentar sin acordarse de nada: escriba `NBDEMO` y Enter, y después **solo Enter**. Cada escena
+se dibuja con el motor (nada está escrito a mano: las cifras y los veredictos salen de la evaluación),
+encuadra la lámina y pone arriba una franja naranja «DEMO NEXTBRICK · ESCENA N DE 9» con lo que hay que
+mirar. La línea de comandos muestra una sola línea, por ejemplo
+`[2/9] NO CABE. Mire lo rojo: distancia a los vecinos: a 2,21 m; mín. 4 m. Enter para seguir:`.
+
+| Tecla | Qué hace |
+|---|---|
+| Enter | la escena siguiente |
+| un número (`4`, Enter) | salta a esa escena; también al empezar: `NBDEMO`, `4` |
+| `S` y Enter, o Esc | termina: borra la franja, deja la lámina de la última escena y la encuadra |
+
+| # | Escena | Qué se ve (hoy, con los datos del repo) |
+|---|---|---|
+| 1 | La casa tipo en el lote de ejemplo de El Quisco (ficticio, en la zona ZR1 real), norma general | CABE · a 6,21 m del vecino más cercano (mín. 4 m) |
+| 2 | La misma casa corrida 4 m a la izquierda | NO CABE en rojo · «distancia a los vecinos: a 2,21 m; mín. 4 m» y la rasante |
+| 3 | `NBMEJOR` la devuelve | «El motor la movió 4 m»: CABE |
+| 4 | **Hazlo tú**: un clic en la casa y otro donde dejarla (la casa sigue al mouse); el motor la verifica ahí, como `NBVERIFICA`. Con Enter, sin mover, sigue | el veredicto donde quedó |
+| 5 | La misma casa en otro lote de ejemplo, La Dehesa (ZHP-3.1, ficticio, angosto), norma general | NO CABE · a 3,21 m; mín. 4 m |
+| 6 | El mismo lugar con densificación predial (OGUC art. 6.2.9) | CABE, SUJETO A CONFIRMAR · 3 puntos por confirmar con la DOM |
+| 7 | ¿Dónde más cabe? Una hoja con la misma casa en los 12 lotes, en el orden de `comparar`: cada miniatura con el lote, la calle (línea gris doble), la casa en el color de su veredicto, la etiqueta «lote de ejemplo, ficticio» o «sitio mapeado en OpenStreetMap» (y «esquina») y el motivo. Enter abre a tamaño completo la mejor que aún no se vio | 1 cabe, 2 caben con complementos, 1 con datos faltantes, 8 no caben; luego Nueva Imperial (sitio mapeado en OpenStreetMap): CABE CON COMPLEMENTOS · complemento térmico |
+| 8 | Un sitio mapeado en OpenStreetMap en Lo Barnechea, con otra VIT (edificio de 5 pisos) | NO CABE · a 1,83 m; mín. 8 m, y la rasante |
+| 9 | `NBDETALLE`: cada chequeo con su fuente; la franja lista lo que el motor **no** revisa | los 11 temas de `no_revisado` |
+
+Qué decir, en corto: 1 «el motor ubica la casa y verifica la norma»; 2 «la corro hacia el vecino y el
+motor dice exactamente cuánto le falta»; 3 «y encuentra dónde sí cabe»; 4 «háganlo ustedes»; 5–6 «en otro
+lote no cabe con la norma general, pero sí con el 6.2.9, con lo que hay que confirmar»; 7 «¿dónde más
+cabe? el motor revisa todos los lotes y abre la mejor alternativa»; 8 «un sitio real del mapa»; 9 «cada
+regla con su fuente, y lo que no revisamos».
+
+- **Los lotes se nombran por lo que son:** los de ejemplo dicen «lote de ejemplo, ficticio» (están en
+  zonas reales, pero el polígono es inventado); los de OpenStreetMap, «sitio mapeado en
+  OpenStreetMap». Ninguna franja llama real a un lote ficticio.
+- **Las escenas son datos:** la lista `ESCENAS` de `demo.py` (tipo, VIT, lote, régimen, corrimiento y
+  los textos con campos como `{veredicto}`, `{motivo}`, `{falla}`). Si un lote o una VIT no existe en
+  los datos, la escena se salta con un aviso y la demo sigue.
+- **Esquinas:** las escenas que verifican lo dibujado (4, 6 y 9) usan lotes con una sola calle. La 7
+  abre un lote de esquina (Nueva Imperial), pero lo dibuja el motor; y `NBVERIFICA` en lotes de
+  esquina también calza con el motor (ver «Qué NO hace»).
+- **Ensayo sin AutoCAD abierto:** `uv run pytest autocad/tests/test_accore_guiado.py` corre la demo
+  entera en AutoCAD sin ventana (unos 10 s).
+
+## Demo de 90 segundos (a mano)
+
+La misma historia con los comandos sueltos (`NBDEMO` la hace sola).
 
 **Antes de subir:**
 - el puente corriendo en la Terminal;
@@ -122,7 +179,7 @@ dibujar. Lo suyo, en otras capas, no se toca. Si usted cambió el color de una c
 
 | Tiempo | Acción | Qué decir |
 |---|---|---|
-| 0:00 | `NBDIBUJA` → `baumax-pequeno-condominio-3p` → `el-quisco-01` → Enter (General). Se puede escribir el número de la lista en vez del id (hoy, 2 y 1). | «Elegimos una vivienda industrializada aprobada y un lote real de El Quisco. El motor la ubica y dibuja el lote, el antejardín, los distanciamientos y los cortes: CABE.» |
+| 0:00 | `NBDIBUJA` → `baumax-pequeno-condominio-3p` → `el-quisco-01` → Enter (General). Se puede escribir el número de la lista en vez del id (hoy, 2 y 1). | «Elegimos una vivienda industrializada aprobada y el lote de ejemplo de El Quisco (ficticio, en la zona ZR1 real). El motor la ubica y dibuja el lote, el antejardín, los distanciamientos y los cortes: CABE.» |
 | 0:20 | Clic en la casa (azul) y muévala 4 m a la izquierda: arrástrela, o escriba `M`, Enter, clic en la casa, Enter, Enter (Desplazamiento), `-4,0`, Enter. | «Ahora hago lo que haría un arquitecto: corro la casa hacia el vecino.» |
 | 0:35 | `NBVERIFICA` | «El motor lee la casa donde la dejé: en rojo, el distanciamiento y la rasante. Le faltan 1,79 m al vecino de la izquierda, con el artículo de la OGUC que lo exige.» |
 | 0:50 | `NBMEJOR` | «Y le pedimos la mejor posición válida: la devuelve a su lugar. CABE.» |
@@ -132,6 +189,173 @@ dibujar. Lo suyo, en otras capas, no se toca. Si usted cambió el color de una c
 | 1:35 | Fin. | |
 
 Cmd+Z deshace cualquiera de estos pasos si algo sale distinto.
+
+## La app web y AutoCAD (ida y vuelta)
+
+El puente abre un pequeño servidor solo para este Mac (`127.0.0.1`, puerto 8765). Con él, la app web
+(o la galería de `uv run nextbrick-cad demo`) puede:
+- **pedir un dibujo**: el botón «Abrir en AutoCAD» de la casilla abierta deja el pedido, y AutoCAD lo
+  dibuja con `NBRUN` (o solo, si está en `NBESCUCHA`);
+- **ver lo que AutoCAD muestra ahora**: después de `NBDIBUJA`, `NBVERIFICA`, `NBMEJOR`, `NBREGIMEN` o
+  `NBDEMO`, la app lee «AutoCAD muestra ahora: Pequeño Condominio 3 pisos en El Quisco …, norma general:
+  NO CABE». Una casa movida a mano se refleja cuando se verifica (`NBVERIFICA`, o el pedido
+  `POST /autocad/verificar` de la app).
+
+**Ida y vuelta, paso a paso:**
+1. Terminal: `cd cad && uv run python autocad/puente.py` (dice «app web: http://127.0.0.1:8765/…»).
+2. AutoCAD: `APPLOAD` → `nextbrick.lsp`; luego `NBESCUCHA` (o deje `NBRUN` para cada pedido).
+3. App web o galería: abra una casilla y pulse **Abrir en AutoCAD**. La pastilla pasa de «puente
+   listo» a «esperando NBRUN» (o «enviado a AutoCAD») y a «dibujado: CABE».
+4. En AutoCAD, Esc sale de `NBESCUCHA`; mueva la casa, `NBVERIFICA`, y la app lo ve en unos segundos.
+
+Tres maneras de que AutoCAD tome el pedido:
+
+| Modo | Cómo | Límites |
+|---|---|---|
+| Manual (por omisión) | se escribe `NBRUN` en AutoCAD | un paso más por pedido |
+| `NBESCUCHA` (**recomendado para la demo**) | AutoCAD revisa la carpeta 4 veces por segundo hasta Esc y dibuja cada pedido solo | mientras escucha, la línea de comandos está ocupada: para usar otros comandos, Esc y después `NBESCUCHA` otra vez. Usa el comando DELAY de AutoCAD (si no responde, NBESCUCHA no parte y lo dice). Probado en AutoCAD sin ventana; en la ventana falta ver que Esc y el refresco respondan bien |
+| Teclas (opcional) | `uv run python autocad/puente.py --teclas` (o `NEXTBRICK_AUTOCAD_TECLAS=1`): el puente trae AutoCAD al frente y escribe `NBRUN` | necesita permiso de Accesibilidad para la Terminal; pulsa Esc dos veces antes (cancela lo que estuviera a medias, también NBDEMO); no se probó en vivo |
+
+### Contrato HTTP (estable)
+
+Base `http://127.0.0.1:8765` (`--puerto N` lo cambia; `--sin-http` lo apaga). Todo es JSON.
+
+| Pedido | Respuesta |
+|---|---|
+| `GET /autocad/estado` | `{ok, puente: true, autocad_cargado, ultimo: {vit, lote, regimen, veredicto, veredicto_txt, hora, …} \| null, modo: "manual" \| "teclas", escuchando, pendiente}` |
+| `POST /autocad/dibujar` con `{vit, lote, regimen?, posicion?}` | `{ok, pendiente_id, modo, instruccion}`; en modo manual `instruccion` es «Escribe NBRUN en AutoCAD» |
+| `POST /autocad/verificar` (sin cuerpo o `{}`) | igual que dibujar: verifica la casa tal como está dibujada |
+| `GET /autocad/pendiente/{id}` | `{ok, id, accion, estado: "pendiente" \| "dibujado" \| "error", resultado: {vit, lote, regimen, veredicto, veredicto_txt, no_cumple, hora} \| null, error}` |
+
+- `regimen`: `general` (por omisión) o `art_6_2_9`. `posicion`: `{x, y, rotacion_grados}` en metros y
+  grados, en las coordenadas del lote; sin ella, el motor ubica la casa.
+- `ultimo` trae además `accion`, `no_cumple`, `dibujado`, `vit_nombre` y `lote_nombre`; `estado` trae
+  además `actividad_autocad_hace_s`. `autocad_cargado` dice que `nextbrick.lsp` se cargó alguna vez con
+  esta carpeta (o que AutoCAD está escuchando), no que AutoCAD siga abierto.
+- Hay un solo pedido pendiente: uno nuevo reemplaza al anterior, que queda en `error` («Lo reemplazó
+  un pedido más nuevo…»). Tras reiniciar el puente, los ids viejos dan 404.
+- Errores: `{ok: false, error}` con 400 (id fuera del catálogo, campo desconocido, posición inválida, no
+  es JSON), 403 (origen u Host no permitido), 404, 405 o 413 (más de 4 KB). Un pedido rechazado no deja
+  nada en la carpeta.
+
+**Navegadores (CORS):** se aceptan `https://nextbrick-tawny.vercel.app`, `http://localhost:*`,
+`http://127.0.0.1:*` y `null` (una página abierta como archivo, como la galería). Responde el preflight
+`OPTIONS` y, si el navegador lo pide, `Access-Control-Allow-Private-Network: true`.
+- **Chrome:** la página publicada (https) puede llamar a `http://127.0.0.1` (Chrome lo considera
+  seguro). Las versiones recientes piden permiso para el «acceso a la red local» la primera vez:
+  acéptelo. Probado: la galería abierta como archivo en Chromium, con AutoCAD sin ventana, de punta a
+  punta («dibujado: NO CABE»).
+- **Safari:** puede bloquear una página https que llama a `http://127.0.0.1` (contenido mixto). No se
+  probó. Si pasa, use Chrome, o la galería local (`uv run nextbrick-cad demo`), o la app en
+  `http://localhost`.
+- **Firefox:** trata `127.0.0.1` como seguro; no se probó.
+
+**Seguridad:** solo escucha en 127.0.0.1 (no se ve desde la red); rechaza un Host que no sea
+`127.0.0.1` o `localhost` (contra el «DNS rebinding»); valida cada id contra el catálogo; no recibe
+rutas ni código, y lo único que hace es dejar un pedido que AutoCAD ejecuta cuando alguien escribe
+`NBRUN` (o está en `NBESCUCHA`). Aceptar el origen `null` permite que cualquier archivo HTML local o
+iframe aislado pida un dibujo: es el precio de que funcione la galería abierta como archivo. Con
+`--teclas`, eso incluye traer AutoCAD al frente y escribir NBRUN: por eso viene apagado.
+
+### Cliente de referencia
+
+El mismo código que usa la galería (`CLIENTE_AUTOCAD_JS` en `src/nextbrick_cad/galeria.py`). Se pega
+en cualquier página; `NBAutoCAD.montar(elemento, () => ({vit, lote, regimen}))` pone el botón, la
+pastilla de estado y la línea «AutoCAD muestra ahora: …». Si el puente está apagado, solo dice «puente
+apagado» y el botón queda desactivado.
+
+```js
+/* NextBrick · cliente del puente local de AutoCAD (cad/autocad/puente.py, http://127.0.0.1:8765).
+   Autocontenido: se pega tal cual en cualquier página. Otra dirección: window.NB_AUTOCAD_URL = '...'.
+   NBAutoCAD.montar(elemento, () => ({vit, lote, regimen})) pone el botón «Abrir en AutoCAD», el estado
+   del puente y la línea «AutoCAD muestra ahora: …». Si el puente está apagado, solo dice «puente apagado». */
+(function(g){
+'use strict';
+var VER = {cabe:'CABE', cabe_con_complementos:'CABE CON COMPLEMENTOS', cabe_sujeto_a_confirmacion:'CABE, SUJETO A CONFIRMAR',
+           no_cabe:'NO CABE', faltan_datos:'FALTAN DATOS'};
+var REG = {general:'norma general', art_6_2_9:'densificación predial (art. 6.2.9)'};
+function base(){ return String(g.NB_AUTOCAD_URL || 'http://127.0.0.1:8765').replace(/\/+$/, ''); }
+function pedir(metodo, ruta, cuerpo){
+  var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+  var t = ctl ? setTimeout(function(){ ctl.abort(); }, 3000) : null;
+  var op = {method: metodo, signal: ctl ? ctl.signal : undefined};
+  if(cuerpo !== undefined){ op.headers = {'Content-Type': 'application/json'}; op.body = JSON.stringify(cuerpo); }
+  return fetch(base() + ruta, op).then(function(r){
+    return r.json().then(function(j){ if(!r.ok || !j.ok) throw new Error(j.error || ('HTTP ' + r.status)); return j; });
+  }).finally(function(){ if(t) clearTimeout(t); });
+}
+var A = {
+  estado: function(){ return pedir('GET', '/autocad/estado'); },
+  dibujar: function(vit, lote, regimen, posicion){
+    var c = {vit: vit, lote: lote};
+    if(regimen) c.regimen = regimen;
+    if(posicion) c.posicion = posicion;
+    return pedir('POST', '/autocad/dibujar', c);
+  },
+  verificar: function(){ return pedir('POST', '/autocad/verificar', {}); },
+  pendiente: function(id){ return pedir('GET', '/autocad/pendiente/' + encodeURIComponent(id)); },
+  esperar: function(id, max){
+    var t0 = Date.now();
+    return new Promise(function(ok, mal){
+      (function vuelta(){
+        A.pendiente(id).then(function(p){
+          if(p.estado !== 'pendiente') ok(p);
+          else if(Date.now() - t0 > (max || 300000)) mal(new Error('AutoCAD todavía no lo toma'));
+          else setTimeout(vuelta, 800);
+        }, mal);
+      })();
+    });
+  },
+  veredicto: function(v){ return VER[v] || v || ''; },
+  texto: function(u){
+    return (u.vit_nombre || u.vit) + ' en ' + (u.lote_nombre || u.lote) + ', ' + (REG[u.regimen] || u.regimen) +
+           ': ' + A.veredicto(u.veredicto);
+  },
+  montar: function(el, obtener){
+    if(!el) return null;
+    el.innerHTML = '<button type="button" class="boton nb-acad-abrir" disabled>Abrir en AutoCAD</button> ' +
+      '<span class="nb-acad-pill" data-estado="apagado" title="Inicie el puente: cd cad &amp;&amp; uv run python autocad/puente.py">puente apagado</span>' +
+      '<span class="nb-acad-ahora" aria-live="polite"></span>';
+    var boton = el.querySelector('.nb-acad-abrir'), pill = el.querySelector('.nb-acad-pill');
+    var ahora = el.querySelector('.nb-acad-ahora'), esperando = null;
+    function pill_(estado, txt){ pill.setAttribute('data-estado', estado); pill.textContent = txt; }
+    function refrescar(){
+      if(document.hidden || el.offsetParent === null) return;
+      A.estado().then(function(s){
+        boton.disabled = false;
+        if(!esperando) pill_(s.ultimo ? 'dibujado' : 'listo', s.ultimo ? 'dibujado: ' + A.veredicto(s.ultimo.veredicto) : 'puente listo');
+        ahora.textContent = s.ultimo ? 'AutoCAD muestra ahora: ' + A.texto(s.ultimo) :
+          (s.autocad_cargado ? 'AutoCAD todavía no muestra nada de NextBrick.' : 'Falta cargar nextbrick.lsp en AutoCAD (APPLOAD).');
+      }, function(){
+        boton.disabled = true; esperando = null; pill_('apagado', 'puente apagado'); ahora.textContent = '';
+      });
+    }
+    boton.addEventListener('click', function(){
+      var q = obtener && obtener();
+      if(!q) return;
+      boton.disabled = true;
+      A.dibujar(q.vit, q.lote, q.regimen, q.posicion).then(function(r){
+        esperando = r.pendiente_id;
+        pill_('esperando', /NBESCUCHA|Enviado/.test(r.instruccion) ? 'enviado a AutoCAD' : 'esperando NBRUN');
+        ahora.textContent = r.instruccion + '.';
+        boton.disabled = false;
+        return A.esperar(r.pendiente_id).then(function(p){
+          if(esperando !== r.pendiente_id) return;
+          esperando = null;
+          if(p.estado === 'dibujado') pill_('dibujado', 'dibujado: ' + A.veredicto((p.resultado || {}).veredicto));
+          else { pill_('error', 'no se dibujó'); ahora.textContent = p.error || ''; }
+          refrescar();
+        });
+      }).catch(function(e){ boton.disabled = false; esperando = null; pill_('error', 'error'); ahora.textContent = e.message; });
+    });
+    refrescar();
+    setInterval(refrescar, 4000);
+    return {refrescar: refrescar};
+  }
+};
+g.NBAutoCAD = A;
+})(window);
+```
 
 ## El agente (MCP)
 
@@ -149,7 +373,8 @@ claude mcp add nextbrick-autocad -- uv run --directory <carpeta del repo>/cad py
   Después, `autocad_estado` trae el resultado: veredicto, frases y coordenadas de la huella. Si el
   puente no está corriendo, el propio servidor MCP atiende los pedidos.
 - **Modo teclas** (opcional): con la variable `NEXTBRICK_AUTOCAD_TECLAS=1`, el servidor trae
-  AutoCAD al frente y escribe `NBRUN` por usted. Necesita dos cosas:
+  AutoCAD al frente y escribe `NBRUN` por usted (el código está en `teclas.py`, el mismo que usa
+  `puente.py --teclas`). Necesita dos cosas:
   - que macOS dé permiso de Accesibilidad a la app que corre el servidor (Ajustes del Sistema →
     Privacidad y seguridad → Accesibilidad);
   - aceptar que antes de escribir pulsa Esc dos veces, lo que cancela el comando que estuviera a
@@ -172,6 +397,10 @@ claude mcp add nextbrick-autocad -- uv run --directory <carpeta del repo>/cad py
 | La línea de comandos no muestra los puntos de «consultando el motor» mientras espera | En Mac la línea de comandos a veces no se refresca durante la espera; el resultado aparece al terminar (menos de un segundo con el puente corriendo). |
 | Al hacer clic en la casa solo se selecciona una parte | La selección de grupos está desactivada (variable PICKSTYLE = 0). Da igual: NBVERIFICA lee solo la polilínea azul y redibuja el resto. |
 | Está en una presentación (layout) | NextBrick pasa solo al espacio modelo. |
+| La app dice «puente apagado» | El puente no corre, o corre con `--sin-http` o en otro puerto (`window.NB_AUTOCAD_URL`). Si al iniciarlo dice «no pude abrir el puerto 8765», ya hay otro puente: ciérrelo o use `--puerto`. |
+| La app dice «esperando NBRUN» y no avanza | Escriba `NBRUN` en AutoCAD, o deje AutoCAD en `NBESCUCHA`. |
+| «NBESCUCHA necesita el comando DELAY» | Use `NBRUN` por cada pedido. |
+| Quedó la franja naranja de NBDEMO | `NBDEMO` y `S`: la borra. O cualquier `NBDIBUJA`. |
 
 ## Qué NO hace
 
@@ -187,13 +416,16 @@ claude mcp add nextbrick-autocad -- uv run --directory <carpeta del repo>/cad py
   ventanas donde alguna orientación las tenga, y lo avisa.
 - **El lote:** se puede editar NB-LOTE, pero el lado de la calle sigue siendo el mismo número de
   arista. Conserve el orden de los vértices.
-- **Solo un frente a la calle:** los sitios de esquina se tratan con un frente.
+- **Sitios de esquina:** `NBVERIFICA` conserva todas las calles del lote del catálogo (se probó con
+  los tres lotes de esquina contra el motor, también en AutoCAD sin ventana), porque cada calle se
+  identifica por su número de arista. Si el lote dibujado queda con otra cantidad de vértices, las
+  calles pueden no calzar: NextBrick lo avisa y `NBLOTE` lo redibuja.
 - **En 2D y en el espacio modelo:** se ignora la cota Z. Los SCP girados se convierten a
   coordenadas universales.
-- **Solo local:** el intercambio es por archivos en `~/nextbrick-cad/` del mismo Mac. Quien pueda
-  escribir en esa carpeta puede pedirle a AutoCAD que dibuje. Aun así, la respuesta solo puede
-  llamar a las funciones de dibujo `nb:` de una lista blanca y con datos (nunca código), y solo
-  toca las capas NB-*.
+- **Solo local:** el intercambio es por archivos en `~/nextbrick-cad/` del mismo Mac y por el
+  servidor de 127.0.0.1 (ver «La app web y AutoCAD»). Quien pueda escribir en esa carpeta puede
+  pedirle a AutoCAD que dibuje. Aun así, la respuesta solo puede llamar a las funciones de dibujo
+  `nb:` de una lista blanca y con datos (nunca código), y solo toca las capas NB-*.
 - **Sin ActiveX:** AutoCAD para Mac no lo tiene, y por eso todo va con entmake.
 
 ## Pruebas
@@ -204,7 +436,9 @@ uv run pytest autocad/tests
 ```
 
 Son dos grupos:
-- `test_entmake.py`, `test_puente.py` y `test_mcp.py` corren sin AutoCAD, en unos segundos.
+- `test_entmake.py`, `test_puente.py`, `test_mcp.py`, `test_demo.py` (cada escena de NBDEMO contra el
+  motor; ningún lote ficticio llamado real) y `test_http.py` (contrato, CORS, validación, 127.0.0.1,
+  modo teclas con osascript simulado) corren sin AutoCAD, en unos segundos.
 - `test_accoreconsole.py` corre AutoCAD de verdad sin ventana (AcCoreConsole), unos 25 s, y se
   salta si AutoCAD 2027 no está instalado. Hace esto:
   - carga el LISP con el puente corriendo y ejecuta los comandos como un usuario;
@@ -217,6 +451,14 @@ Son dos grupos:
   - prueba U, NBMEJOR, NBREGIMEN, NBLOTE, NBVIT, NBDETALLE (enciende y apaga) y NBRUN;
   - prueba los errores del usuario: casa copiada, abierta, con otro número de vértices, en líneas o
     borrada, y el puente apagado.
+- `test_accore_guiado.py`, también en AutoCAD sin ventana (unos 20 s):
+  - recorre NBDEMO entera con Enter (y en «Hazlo tú» mueve la casa 3 m), guarda cada escena y la
+    compara con el motor: veredicto, casa, franja sobre la lámina sin pisarla, 12 miniaturas en el
+    orden de `comparar`; al terminar no queda nada en NB-DEMO; `NBDEMO` `5` `S` salta y sale;
+    `DESHACER Retorno` vuelve a antes de la demo;
+  - deja AutoCAD en NBESCUCHA y, por HTTP como la app, pide dos dibujos y una verificación: los tres
+    se dibujan solos (menos de un segundo cada uno) y `/autocad/estado` dice lo que AutoCAD muestra;
+  - verifica en AutoCAD una casa movida en un lote de esquina (dos calles).
 
   Corre con un perfil aislado (`/isolate`), así que no cambia la configuración de su AutoCAD. Para
   conservar los DXF y lo que imprimió AutoCAD, agregue `NEXTBRICK_ACCORE_SALIDA=/una/carpeta`.
@@ -229,12 +471,20 @@ Son dos grupos:
 - cómo se lee en el proyector (sobre todo las líneas del cuadro de rótulos);
 - los grosores de línea en pantalla (LWDISPLAY) y la máscara bajo los rótulos;
 - que NBDETALLE encuadre bien en la ventana;
-- el modo teclas.
+- el modo teclas;
+- en NBDEMO: «Hazlo tú» con el mouse (la casa siguiendo al cursor), el tamaño de la franja en el
+  proyector, Esc a media escena;
+- en NBESCUCHA: que Esc corte enseguida, que el dibujo se refresque mientras escucha y que se pueda
+  hacer zoom con la rueda;
+- la app publicada (https) llamando al puente en Chrome y en Safari.
 
 ## Archivos
 
 - `nextbrick.lsp` · los comandos NB* (AutoLISP, sin ActiveX).
 - `puente.py` · el puente: vigila la carpeta, llama al motor y escribe la respuesta.
+- `demo.py` · las escenas de NBDEMO (la lista `ESCENAS`), la franja y la hoja de miniaturas.
+- `servidor_local.py` · el servidor HTTP de 127.0.0.1 para la app web.
+- `teclas.py` · el modo teclas (osascript), compartido por el puente y el MCP.
 - `vivo.py` · arma el dibujo en vivo: la lámina del DXF del motor, entidad por entidad, y el detalle.
 - `entmake.py` · traduce entidades de ezdxf a listas de `entmake`.
 - `mcp_autocad.py` · las herramientas MCP.
