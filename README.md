@@ -86,6 +86,7 @@ El agente decide solo qué revisar: usa herramientas (leer, comparar, consultar 
 | Lectura de planillas .xls y de formularios públicos (columna «Ítem», títulos como «OBRAS CIVILES», filas en blanco y varias hojas) | En producción | #191 |
 | Lectura de PDF digitales con tablas sin bordes | En producción | #195 |
 | Lectura de itemizados públicos reales que antes se rechazaban: formularios sin columna de unidad, hojas que declaran un millón de filas, `.xls` que xlrd no abre (reintento con calamine) y «Descripción» antes que «Partidas»; 9 archivos de licitaciones públicas pasan a cargar y la demo lee igual | En producción | #204 |
+| Licitaciones cuyo itemizado no calza con el catálogo: las partidas sin candidato reciben un código local (`NB-LOC-…`) y las ofertas se emparejan por número de ítem o por descripción con la misma unidad, citando la evidencia en cada hallazgo; hasta 2.500 partidas. En 13 licitaciones reales las líneas comparables pasan de 0 a 5.313; la demo da los mismos hallazgos | En producción | #206 |
 | El producto se llama **Brickies** <sub>by NextBrick</sub> en todo lo que ve la persona (títulos, logos, textos, exportación); lo interno no cambia (paquetes `nextbrick_*`, rutas, variables, complemento de AutoCAD `nextbrick.lsp`) | En producción | #199 |
 | Logo con los ojos moviéndose de lado a lado en la app, la presentación y la página de calce | En producción | #201 |
 | Dominio [brickies.app](https://brickies.app) (y `www`): apunta al mismo despliegue de Vercel; `nextbrick-tawny.vercel.app` sigue funcionando | En producción | — |
