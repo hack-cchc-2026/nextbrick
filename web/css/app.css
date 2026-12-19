@@ -307,6 +307,9 @@ html,body{height:100dvh}
   .plano .crit{position:sticky;left:0}
   .plano img{width:620px;max-width:none;max-height:none}
   .pesos.una{white-space:normal}
+  /* lo que cumple, plegado: una fuente larga sin espacios (una ruta) se parte en vez de ensanchar la lista */
+  .refpub .chq{grid-template-columns:minmax(0,1fr)}
+  .chq small{overflow-wrap:anywhere}
 }
 /* La zona de un archivo habla de soltar y hacer clic con el mouse; con el dedo, de tocar (js/subir.js). */
 .solo-dedo{display:none}
