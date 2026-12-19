@@ -197,6 +197,554 @@
     "Frente: arista 0 (100,27 m) hacia «Bernardo O'Higgins» (way/862772065, highway=primary); su eje queda a 7,0 m del medio del frente. Se eligió con la regla de lotes-reales.json: la calle de la dirección (Sotomayor 646, arista 3, eje a 3,4 m) dejaba el edificio que ubica el motor un 12,6 % fuera de ZM2 (en ese costado el límite de la zona queda unos metros adentro del borde OSM), así que se tomó la arista más larga que da a una calle. Las otras aristas también dan a calles (General Pedro Lagos, Juan Antonio Concha, Sotomayor), pero el motor las trata como deslindes: es lo más exigente para la rasante y los distanciamientos."
    ],
    "historia": "Un sitio eriazo en el borde del centro de Nueva Imperial (zona ZM2, 14 m de altura): una manzana de unos 5.500 m² que OSM marca como brownfield. Es el primer sitio real del repo donde la norma de la zona admite un edificio de 5 pisos y 20 departamentos: altura 13,62 m ≤ 14 m, densidad 56 habitantes sobre la superficie bruta (tope 250 hab/ha). Suelo y sanitario son inventados."
+  },
+  {
+   "id": "quilpue-r01",
+   "nombre": "Quilpué · ZR2 · Altos De Marga Marga I (proyecto Minvu)",
+   "ficticio": false,
+   "origen": "minvu_geoide",
+   "escala": "conjunto",
+   "nota_ficticio": "Polígono real de un proyecto Minvu (geoide, Subsidios DS19), no un predio del SII. Suelo y factibilidad sanitaria inventados (marcados ficticio). Ancho de calle ESTIMADO: 2 × 2,1 m, la distancia del medio del frente al eje de «Irma Johnson Molina» mapeada en OSM (way/918054127); no es el ancho oficial entre líneas oficiales.",
+   "fuente": {
+    "texto": "Minvu, Subsidios DS19 (geoide.minvu.cl), COD_PROY R22 («ALTOS DE MARGA MARGA I»), consultado el 19-12-2026. Polígono del conjunto o proyecto, no un predio del SII: puede abarcar varios sitios y pasajes interiores.",
+    "url": "https://geoide.minvu.cl/server/rest/services/Subsidios/Subsidios_DS19/MapServer/1/query?where=COD_PROY%3D%27R22%27&outFields=%2A&outSR=4326&f=geojson"
+   },
+   "licencia": {
+    "estado": "sin_declarar",
+    "texto": "geoide.minvu.cl publica sin licencia declarada. Se cita al Minvu con el mismo criterio con que el repo ya guarda las zonas de geoide en data/zonas/. Falta confirmarlo con el Minvu antes de republicar."
+   },
+   "fecha_consulta": "2026-12-19",
+   "comuna": "Quilpué",
+   "region_codigo": "05",
+   "centro": {
+    "lon": -71.4188434,
+    "lat": -33.0664151
+   },
+   "origen_local": {
+    "lon": -71.4200981,
+    "lat": -33.0674342,
+    "rotacion_grados": 0.0,
+    "nota": "Punto geográfico del (0, 0) de «poligono»: esquina suroeste del rectángulo envolvente del polígono original. Plano tangente local WGS84, x al este, y al norte, en metros."
+   },
+   "zona": "ZR2",
+   "zona_fuente": {
+    "texto": "geoide.minvu.cl IPT/PRC_Valparaíso/MapServer/28 (PRC Quilpué, D.A. 2.732/2019) en el punto interior, consultado el 19-12-2026",
+    "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_Valpara%C3%ADso/MapServer/28"
+   },
+   "zonas_que_toca": [
+    {
+     "zona": "ZR2",
+     "pct": 100.0
+    }
+   ],
+   "poligono": [
+    [
+     0.5,
+     180.33
+    ],
+    [
+     214.66,
+     0.9
+    ],
+    [
+     218.12,
+     1.49
+    ],
+    [
+     219.1,
+     0.0
+    ],
+    [
+     223.36,
+     9.93
+    ],
+    [
+     224.51,
+     15.77
+    ],
+    [
+     224.95,
+     20.38
+    ],
+    [
+     225.18,
+     25.67
+    ],
+    [
+     224.96,
+     30.59
+    ],
+    [
+     224.91,
+     31.71
+    ],
+    [
+     220.93,
+     58.19
+    ],
+    [
+     26.52,
+     220.68
+    ],
+    [
+     25.03,
+     219.03
+    ],
+    [
+     0.0,
+     191.4
+    ]
+   ],
+   "frente_arista": 9,
+   "ancho_calle_m": 4.2,
+   "suelo": {
+    "tipo": "C",
+    "ficticio": true
+   },
+   "sanitario": {
+    "agua_potable_red": true,
+    "alcantarillado_red": true,
+    "distancia_red_m": 0,
+    "ficticio": true
+   },
+   "pendiente_pct": null,
+   "altitud_m": 172.0,
+   "altitud_fuente": {
+    "texto": "SRTM 30 m (NASA) vía api.opentopodata.org, consultado 19-12-2026",
+    "url": "https://api.opentopodata.org/v1/srtm30m?locations=-33.066415,-71.418843"
+   },
+   "caso_real": {
+    "tipo": "construido_terminado",
+    "programa": "Proyectos de Integración Social - DS116",
+    "n_viviendas": 178,
+    "tipo_vivienda": "Departamentos",
+    "estado_obra": "Terminadas",
+    "anio_permiso_edificacion": null,
+    "anio_recepcion_final": null,
+    "codigo_proyecto": "R22",
+    "direccion_publica": null,
+    "pisos": null,
+    "huella_m2": null,
+    "altura_m": null,
+    "fuente": {
+     "texto": "geoide.minvu.cl, Subsidios DS19, COD_PROY R22: N_VIV 178, TIP_VIV «Departamentos», PROGRAMA «Proyectos de Integración Social - DS116», ULT_EST_OB «Terminadas», AGNO_DECLA 2015, AGNO_INICI 0, AGNO_TERMI 0 (0 = sin dato). Consultado el 19-12-2026.",
+     "url": "https://geoide.minvu.cl/server/rest/services/Subsidios/Subsidios_DS19/MapServer/1/query?where=COD_PROY%3D%27R22%27&outFields=%2A&outSR=4326&f=geojson"
+    },
+    "nota": "Resultado real: 178 departamentos (obra terminada según geoide). La fuente no trae pisos, huella ni altura, ni permiso o recepción con año. El sitio no está libre: el motor solo dice si la norma de hoy admitiría el edificio tipo en ese terreno."
+   },
+   "validacion": {
+    "fecha": "2026-12-19",
+    "desvio_max_vs_geoide_m": 0.005,
+    "iou_vs_geoide": 0.9999,
+    "zona_geoide_en_centro": [
+     "ZR2"
+    ],
+    "srtm30m_m": 172.0,
+    "frente": {
+     "arista": 9,
+     "calle_osm": "Irma Johnson Molina",
+     "osm": "way/918054127",
+     "distancia_eje_m": 2.08
+    }
+   },
+   "observaciones": [
+    "Polígono pasado de lon/lat (WGS84) a metros con un plano tangente local con origen en la esquina suroeste de su rectángulo envolvente; x al este, y al norte. Área 13.205,24 m², 14 lados.",
+    "Cotejado el 19-12-2026 contra una segunda bajada de geoide (consulta de «fuente»): coincide (IoU 0,99990, desvío máximo 0,5 cm; área en geoide reproyectada 13.205,15 m²).",
+    "El motor ubica el edificio de 5 pisos y la VIT de 3 pisos enteros dentro de ZR2 (100 % de la huella, revisado con el GeoJSON cacheado).",
+    "Sitio de un conjunto completo (178 departamentos), no un lote individual: el motor prueba UNA vivienda tipo en todo el sitio, así que la ocupación, la constructibilidad y la densidad que calcula no son las del conjunto que se construyó.",
+    "Zona en el centro: ZR2 (geoide en línea y GeoJSON cacheado coinciden). El polígono queda 100,0 % en ZR2.",
+    "ZR2 leída de la ordenanza (D.O. 26-07-2019, CVE 1626640, p. 29, tabla en imagen): 5 pisos o 17,5 m; 340 hab/ha brutos; COS 0,3; CC 1,2; lote mínimo 1.000 m²; antejardín 5 m; distanciamiento OGUC art. 2.6.3. Ver data/zonas/quilpue.geojson.",
+    "Áreas de riesgo del plan: la capa IPT/IPT_AREA_RIESGO de geoide no tiene ningún polígono que toque el rectángulo envolvente de este sitio (consulta del 19-12-2026). El motor no carga esas áreas.",
+    "Frente (arista 9, 26,78 m) hacia «Irma Johnson Molina» (way/918054127, highway=residential); su eje queda a 2,1 m del medio del frente. DS19 no trae dirección: se eligió con la regla de lotes-reales.json (la arista más larga que da a una calle, con el edificio que ubica el motor dentro de ZR2)."
+   ]
+  },
+  {
+   "id": "quilpue-r02",
+   "nombre": "Quilpué · ZR2 · Altos De Marga Marga Ii (proyecto Minvu)",
+   "ficticio": false,
+   "origen": "minvu_geoide",
+   "escala": "conjunto",
+   "nota_ficticio": "Polígono real de un proyecto Minvu (geoide, Subsidios DS19), no un predio del SII. Suelo y factibilidad sanitaria inventados (marcados ficticio). Ancho de calle ESTIMADO: 2 × 3,5 m, la distancia del medio del frente al eje de «Irma Johnson Molina» mapeada en OSM (way/784628971); no es el ancho oficial entre líneas oficiales.",
+   "fuente": {
+    "texto": "Minvu, Subsidios DS19 (geoide.minvu.cl), COD_PROY R25 («ALTOS DE MARGA MARGA II»), consultado el 19-12-2026. Polígono del conjunto o proyecto, no un predio del SII: puede abarcar varios sitios y pasajes interiores.",
+    "url": "https://geoide.minvu.cl/server/rest/services/Subsidios/Subsidios_DS19/MapServer/1/query?where=COD_PROY%3D%27R25%27&outFields=%2A&outSR=4326&f=geojson"
+   },
+   "licencia": {
+    "estado": "sin_declarar",
+    "texto": "geoide.minvu.cl publica sin licencia declarada. Se cita al Minvu con el mismo criterio con que el repo ya guarda las zonas de geoide en data/zonas/. Falta confirmarlo con el Minvu antes de republicar."
+   },
+   "fecha_consulta": "2026-12-19",
+   "comuna": "Quilpué",
+   "region_codigo": "05",
+   "centro": {
+    "lon": -71.4186785,
+    "lat": -33.0656752
+   },
+   "origen_local": {
+    "lon": -71.4200981,
+    "lat": -33.0669109,
+    "rotacion_grados": 0.0,
+    "nota": "Punto geográfico del (0, 0) de «poligono»: esquina suroeste del rectángulo envolvente del polígono original. Plano tangente local WGS84, x al este, y al norte, en metros."
+   },
+   "zona": "ZR2",
+   "zona_fuente": {
+    "texto": "geoide.minvu.cl IPT/PRC_Valparaíso/MapServer/28 (PRC Quilpué, D.A. 2.732/2019) en el punto interior, consultado el 19-12-2026",
+    "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_Valpara%C3%ADso/MapServer/28"
+   },
+   "zonas_que_toca": [
+    {
+     "zona": "ZR2",
+     "pct": 99.5
+    }
+   ],
+   "poligono": [
+    [
+     177.04,
+     196.21
+    ],
+    [
+     170.51,
+     195.42
+    ],
+    [
+     155.86,
+     197.56
+    ],
+    [
+     127.34,
+     196.42
+    ],
+    [
+     50.86,
+     207.3
+    ],
+    [
+     47.84,
+     207.73
+    ],
+    [
+     0.58,
+     169.76
+    ],
+    [
+     0.0,
+     133.21
+    ],
+    [
+     26.52,
+     162.5
+    ],
+    [
+     220.93,
+     0.0
+    ],
+    [
+     230.84,
+     1.39
+    ],
+    [
+     232.92,
+     1.68
+    ],
+    [
+     231.12,
+     16.71
+    ],
+    [
+     233.16,
+     21.63
+    ],
+    [
+     233.36,
+     25.46
+    ],
+    [
+     231.55,
+     29.78
+    ],
+    [
+     229.49,
+     33.1
+    ],
+    [
+     225.98,
+     36.24
+    ],
+    [
+     190.23,
+     68.28
+    ],
+    [
+     178.56,
+     78.74
+    ],
+    [
+     176.29,
+     80.77
+    ],
+    [
+     177.05,
+     82.05
+    ],
+    [
+     177.67,
+     83.1
+    ],
+    [
+     175.96,
+     84.43
+    ],
+    [
+     163.91,
+     93.79
+    ],
+    [
+     162.49,
+     95.4
+    ],
+    [
+     167.36,
+     136.54
+    ],
+    [
+     181.51,
+     147.95
+    ],
+    [
+     193.33,
+     152.6
+    ],
+    [
+     203.15,
+     154.21
+    ],
+    [
+     215.0,
+     154.49
+    ],
+    [
+     219.7,
+     153.7
+    ],
+    [
+     221.14,
+     158.18
+    ],
+    [
+     221.1,
+     160.15
+    ],
+    [
+     221.05,
+     162.11
+    ],
+    [
+     248.13,
+     173.65
+    ],
+    [
+     246.52,
+     202.75
+    ],
+    [
+     238.98,
+     202.39
+    ],
+    [
+     220.33,
+     191.22
+    ]
+   ],
+   "frente_arista": 17,
+   "ancho_calle_m": 7.0,
+   "suelo": {
+    "tipo": "C",
+    "ficticio": true
+   },
+   "sanitario": {
+    "agua_potable_red": true,
+    "alcantarillado_red": true,
+    "distancia_red_m": 0,
+    "ficticio": true
+   },
+   "pendiente_pct": null,
+   "altitud_m": 167.0,
+   "altitud_fuente": {
+    "texto": "SRTM 30 m (NASA) vía api.opentopodata.org, consultado 19-12-2026",
+    "url": "https://api.opentopodata.org/v1/srtm30m?locations=-33.065675,-71.418678"
+   },
+   "caso_real": {
+    "tipo": "construido_terminado",
+    "programa": "Proyectos de Integración Social - DS116",
+    "n_viviendas": 232,
+    "tipo_vivienda": "Departamentos",
+    "estado_obra": "Terminadas",
+    "anio_permiso_edificacion": null,
+    "anio_recepcion_final": null,
+    "codigo_proyecto": "R25",
+    "direccion_publica": null,
+    "pisos": null,
+    "huella_m2": null,
+    "altura_m": null,
+    "fuente": {
+     "texto": "geoide.minvu.cl, Subsidios DS19, COD_PROY R25: N_VIV 232, TIP_VIV «Departamentos», PROGRAMA «Proyectos de Integración Social - DS116», ULT_EST_OB «Terminadas», AGNO_DECLA 2015, AGNO_INICI 0, AGNO_TERMI 0 (0 = sin dato). Consultado el 19-12-2026.",
+     "url": "https://geoide.minvu.cl/server/rest/services/Subsidios/Subsidios_DS19/MapServer/1/query?where=COD_PROY%3D%27R25%27&outFields=%2A&outSR=4326&f=geojson"
+    },
+    "nota": "Resultado real: 232 departamentos (obra terminada según geoide). La fuente no trae pisos, huella ni altura, ni permiso o recepción con año. El sitio no está libre: el motor solo dice si la norma de hoy admitiría el edificio tipo en ese terreno."
+   },
+   "validacion": {
+    "fecha": "2026-12-19",
+    "desvio_max_vs_geoide_m": 0.009,
+    "iou_vs_geoide": 0.99989,
+    "zona_geoide_en_centro": [
+     "ZR2"
+    ],
+    "srtm30m_m": 167.0,
+    "frente": {
+     "arista": 17,
+     "calle_osm": "Irma Johnson Molina",
+     "osm": "way/784628971",
+     "distancia_eje_m": 3.51
+    }
+   },
+   "observaciones": [
+    "Polígono pasado de lon/lat (WGS84) a metros con un plano tangente local con origen en la esquina suroeste de su rectángulo envolvente; x al este, y al norte. Área 20.192,82 m², 39 lados.",
+    "Cotejado el 19-12-2026 contra una segunda bajada de geoide (consulta de «fuente»): coincide (IoU 0,99989, desvío máximo 0,9 cm; área en geoide reproyectada 20.193,18 m²).",
+    "El motor ubica el edificio de 5 pisos y la VIT de 3 pisos enteros dentro de ZR2 (100 % de la huella, revisado con el GeoJSON cacheado).",
+    "Sitio de un conjunto completo (232 departamentos), no un lote individual: el motor prueba UNA vivienda tipo en todo el sitio, así que la ocupación, la constructibilidad y la densidad que calcula no son las del conjunto que se construyó.",
+    "Zona en el centro: ZR2 (geoide en línea y GeoJSON cacheado coinciden). El polígono queda 99,5 % en ZR2; el resto queda fuera de toda zona del plan en geoide (calles).",
+    "ZR2 leída de la ordenanza (D.O. 26-07-2019, CVE 1626640, p. 29, tabla en imagen): 5 pisos o 17,5 m; 340 hab/ha brutos; COS 0,3; CC 1,2; lote mínimo 1.000 m²; antejardín 5 m; distanciamiento OGUC art. 2.6.3. Ver data/zonas/quilpue.geojson.",
+    "Áreas de riesgo del plan: la capa IPT/IPT_AREA_RIESGO de geoide no tiene ningún polígono que toque el rectángulo envolvente de este sitio (consulta del 19-12-2026). El motor no carga esas áreas.",
+    "Frente (arista 17, 48,01 m) hacia «Irma Johnson Molina» (way/784628971, highway=residential); su eje queda a 3,5 m del medio del frente. DS19 no trae dirección: se eligió con la regla de lotes-reales.json (la arista más larga que da a una calle, con el edificio que ubica el motor dentro de ZR2)."
+   ]
+  },
+  {
+   "id": "quilpue-r03",
+   "nombre": "Quilpué · ZR2 · Condominio Doña Sofia (proyecto Minvu)",
+   "ficticio": false,
+   "origen": "minvu_geoide",
+   "escala": "conjunto",
+   "nota_ficticio": "Polígono real de un proyecto Minvu (geoide, Subsidios DS19), no un predio del SII. Suelo y factibilidad sanitaria inventados (marcados ficticio). Ancho de calle ESTIMADO: 2 × 3,7 m, la distancia del medio del frente al eje de «calle sin nombre (living_street)» mapeada en OSM (way/384437436); no es el ancho oficial entre líneas oficiales.",
+   "fuente": {
+    "texto": "Minvu, Subsidios DS19 (geoide.minvu.cl), COD_PROY 159246 («CONDOMINIO DOÑA SOFIA»), consultado el 19-12-2026. Polígono del conjunto o proyecto, no un predio del SII: puede abarcar varios sitios y pasajes interiores.",
+    "url": "https://geoide.minvu.cl/server/rest/services/Subsidios/Subsidios_DS19/MapServer/1/query?where=COD_PROY%3D%27159246%27&outFields=%2A&outSR=4326&f=geojson"
+   },
+   "licencia": {
+    "estado": "sin_declarar",
+    "texto": "geoide.minvu.cl publica sin licencia declarada. Se cita al Minvu con el mismo criterio con que el repo ya guarda las zonas de geoide en data/zonas/. Falta confirmarlo con el Minvu antes de republicar."
+   },
+   "fecha_consulta": "2026-12-19",
+   "comuna": "Quilpué",
+   "region_codigo": "05",
+   "centro": {
+    "lon": -71.407756,
+    "lat": -33.0709739
+   },
+   "origen_local": {
+    "lon": -71.408488,
+    "lat": -33.071558,
+    "rotacion_grados": 0.0,
+    "nota": "Punto geográfico del (0, 0) de «poligono»: esquina suroeste del rectángulo envolvente del polígono original. Plano tangente local WGS84, x al este, y al norte, en metros."
+   },
+   "zona": "ZR2",
+   "zona_fuente": {
+    "texto": "geoide.minvu.cl IPT/PRC_Valparaíso/MapServer/28 (PRC Quilpué, D.A. 2.732/2019) en el punto interior, consultado el 19-12-2026",
+    "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_Valpara%C3%ADso/MapServer/28"
+   },
+   "zonas_que_toca": [
+    {
+     "zona": "ZR2",
+     "pct": 82.5
+    }
+   ],
+   "poligono": [
+    [
+     138.03,
+     85.29
+    ],
+    [
+     36.39,
+     127.14
+    ],
+    [
+     0.0,
+     53.44
+    ],
+    [
+     20.97,
+     38.23
+    ],
+    [
+     62.56,
+     15.1
+    ],
+    [
+     95.92,
+     0.0
+    ]
+   ],
+   "frente_arista": 0,
+   "ancho_calle_m": 7.3,
+   "suelo": {
+    "tipo": "C",
+    "ficticio": true
+   },
+   "sanitario": {
+    "agua_potable_red": true,
+    "alcantarillado_red": true,
+    "distancia_red_m": 0,
+    "ficticio": true
+   },
+   "pendiente_pct": null,
+   "altitud_m": 184.0,
+   "altitud_fuente": {
+    "texto": "SRTM 30 m (NASA) vía api.opentopodata.org, consultado 19-12-2026",
+    "url": "https://api.opentopodata.org/v1/srtm30m?locations=-33.070974,-71.407756"
+   },
+   "caso_real": {
+    "tipo": "en_ejecucion",
+    "programa": "Proyectos de Integración Social - DS19",
+    "n_viviendas": 145,
+    "tipo_vivienda": "Departamento",
+    "estado_obra": "En ejecución",
+    "anio_permiso_edificacion": null,
+    "anio_recepcion_final": null,
+    "codigo_proyecto": "159246",
+    "direccion_publica": null,
+    "pisos": null,
+    "huella_m2": null,
+    "altura_m": null,
+    "fuente": {
+     "texto": "geoide.minvu.cl, Subsidios DS19, COD_PROY 159246: N_VIV 145, TIP_VIV «Departamento», PROGRAMA «Proyectos de Integración Social - DS19», ULT_EST_OB «En ejecución», AGNO_DECLA 2020, AGNO_INICI 2022, AGNO_TERMI 2026 (0 = sin dato). Consultado el 19-12-2026.",
+     "url": "https://geoide.minvu.cl/server/rest/services/Subsidios/Subsidios_DS19/MapServer/1/query?where=COD_PROY%3D%27159246%27&outFields=%2A&outSR=4326&f=geojson"
+    },
+    "nota": "Resultado real: 145 departamento (obra en ejecución según geoide). La fuente no trae pisos, huella ni altura, ni permiso o recepción con año. El sitio no está libre: el motor solo dice si la norma de hoy admitiría el edificio tipo en ese terreno."
+   },
+   "validacion": {
+    "fecha": "2026-12-19",
+    "desvio_max_vs_geoide_m": 0.004,
+    "iou_vs_geoide": 0.99991,
+    "zona_geoide_en_centro": [
+     "ZR2"
+    ],
+    "srtm30m_m": 184.0,
+    "frente": {
+     "arista": 0,
+     "calle_osm": null,
+     "osm": "way/384437436",
+     "distancia_eje_m": 3.67
+    }
+   },
+   "observaciones": [
+    "Polígono pasado de lon/lat (WGS84) a metros con un plano tangente local con origen en la esquina suroeste de su rectángulo envolvente; x al este, y al norte. Área 9.963,54 m², 6 lados.",
+    "Cotejado el 19-12-2026 contra una segunda bajada de geoide (consulta de «fuente»): coincide (IoU 0,99991, desvío máximo 0,4 cm; área en geoide reproyectada 9.963,85 m²).",
+    "El motor ubica el edificio de 5 pisos y la VIT de 3 pisos enteros dentro de ZR2 (100 % de la huella, revisado con el GeoJSON cacheado).",
+    "Sitio de un conjunto completo (145 departamento), no un lote individual: el motor prueba UNA vivienda tipo en todo el sitio, así que la ocupación, la constructibilidad y la densidad que calcula no son las del conjunto que se construyó.",
+    "Zona en el centro: ZR2 (geoide en línea y GeoJSON cacheado coinciden). El polígono queda 82,5 % en ZR2; el resto queda fuera de toda zona del plan en geoide (calles).",
+    "ZR2 leída de la ordenanza (D.O. 26-07-2019, CVE 1626640, p. 29, tabla en imagen): 5 pisos o 17,5 m; 340 hab/ha brutos; COS 0,3; CC 1,2; lote mínimo 1.000 m²; antejardín 5 m; distanciamiento OGUC art. 2.6.3. Ver data/zonas/quilpue.geojson.",
+    "Áreas de riesgo del plan: la capa IPT/IPT_AREA_RIESGO de geoide no tiene ningún polígono que toque el rectángulo envolvente de este sitio (consulta del 19-12-2026). El motor no carga esas áreas.",
+    "Frente (arista 0, 109,92 m) hacia «calle sin nombre (living_street)» (way/384437436, highway=living_street); su eje queda a 3,7 m del medio del frente. DS19 no trae dirección: se eligió con la regla de lotes-reales.json (la arista más larga que da a una calle, con el edificio que ubica el motor dentro de ZR2)."
+   ]
   }
  ]
 }

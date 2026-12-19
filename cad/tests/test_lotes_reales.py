@@ -40,7 +40,7 @@ def test_carga_los_14_y_los_12_de_antes_siguen(datos, crudos):
     antes = {"el-quisco-01", "el-quisco-02", "el-quisco-03", "el-quisco-04", "lo-barnechea-01", "lo-barnechea-02",
              "lo-barnechea-03", "lo-barnechea-04", "puerto-varas-01", "puerto-varas-02", "nueva-imperial-01",
              "nueva-imperial-02"}
-    assert antes <= set(lotes) and len(lotes) == 28  # + 2 sitios en altura de lotes-en-altura.json
+    assert antes <= set(lotes) and len(lotes) == 31  # + 5 sitios en altura de lotes-en-altura.json
 
 
 def test_sin_los_predios_del_sit_municipal(crudos):

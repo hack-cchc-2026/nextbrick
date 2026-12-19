@@ -55,7 +55,7 @@ def test_casa_destacada_y_lotes_en_orden(D, datos):
     assert set(D["vits"]) == set(datos.vits())
     tipos = [D["lotes"][lid]["origen"]["tipo"] for lid in D["orden_lotes"]]
     assert tipos == sorted(tipos, key=["real_minvu", "real_osm", "real", "ficticio"].index), "reales primero"
-    assert tipos.count("real_minvu") == 14 and tipos.count("real_osm") == 4
+    assert tipos.count("real_minvu") == 18 and tipos.count("real_osm") == 5  # + lotes-en-altura.json
     assert set(D["orden_lotes"]) == set(datos.lotes())
     for lid in D["orden_lotes"]:
         L, ol = D["lotes"][lid], origen_lote(datos.lote(lid))
