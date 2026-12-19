@@ -51,8 +51,8 @@ class Repositorio(Protocol):
         ...
 
     def reiniciar(self, licitacion_id: str) -> None:
-        """Borra decisiones, adjudicación y cotizaciones subidas desde la web (los sinónimos
-        se olvidan aparte).
+        """Borra decisiones, adjudicación, cotizaciones subidas desde la web y el ciclo de las
+        consultas al oferente (enviadas y respuestas). Los sinónimos se olvidan aparte.
         No borra las consultas guardadas ni el gasto del modelo: repetir la demo no paga."""
         ...
 
@@ -112,6 +112,15 @@ class Repositorio(Protocol):
         """Eventos en orden cronológico: los de esa licitación o, con None, todos."""
         ...
 
+    def consultas_oferente(self, licitacion_id: str) -> tuple[Mapping[str, Any], ...]:
+        """Ciclo de cada consulta al oferente (borrador, envío, respuestas), en orden de creación."""
+        ...
+
+    def guardar_consulta_oferente(self, licitacion_id: str, hallazgo_id: str,
+                                  datos: Mapping[str, Any]) -> None:
+        """Crea o reemplaza el ciclo de la consulta de ese hallazgo (conserva su lugar)."""
+        ...
+
 
 def ahora_iso() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -133,6 +142,7 @@ class RepositorioMemoria:
         self._corridas: dict[str, tuple[Mapping[str, Any], ...]] = {}
         self._subidas: dict[str, dict[str, Mapping[str, Any]]] = {}
         self._creadas: dict[str, Mapping[str, Any]] = {}
+        self._consultas_oferente: dict[str, dict[str, Mapping[str, Any]]] = {}
 
     def decisiones(self, licitacion_id: str) -> Mapping[str, EstadoHallazgo]:
         return dict(self._decisiones.get(licitacion_id, {}))
@@ -160,6 +170,8 @@ class RepositorioMemoria:
             self._adjudicaciones = {k: v for k, v in self._adjudicaciones.items()
                                     if k != licitacion_id}
             self._subidas = {k: v for k, v in self._subidas.items() if k != licitacion_id}
+            self._consultas_oferente = {k: v for k, v in self._consultas_oferente.items()
+                                        if k != licitacion_id}
 
     def guardar_sinonimo(self, texto: str, codigo: str, autor: str | None = None) -> None:
         clave = normalizar_texto(texto)
@@ -259,3 +271,14 @@ class RepositorioMemoria:
     def eventos(self, licitacion_id: str | None = None) -> tuple[Mapping[str, Any], ...]:
         return tuple(e for e in self._eventos
                      if licitacion_id is None or e.get("licitacion_id") == licitacion_id)
+
+    def consultas_oferente(self, licitacion_id: str) -> tuple[Mapping[str, Any], ...]:
+        return tuple(self._consultas_oferente.get(licitacion_id, {}).values())
+
+    def guardar_consulta_oferente(self, licitacion_id: str, hallazgo_id: str,
+                                  datos: Mapping[str, Any]) -> None:
+        with self._candado:
+            previas = self._consultas_oferente.get(licitacion_id, {})
+            self._consultas_oferente = {
+                **self._consultas_oferente,
+                licitacion_id: {**previas, hallazgo_id: MappingProxyType(dict(datos))}}

@@ -9,6 +9,8 @@ Rutas (contrato en `web/js/api.js`):
   GET  /licitaciones/{id}/hallazgos            hallazgos de los pasos 03, 04 y 05
   POST /licitaciones/{id}/hallazgos/{hid}/consulta  borrador de consulta al oferente (no envía;
                                                se guarda; máx. 10 por minuto por IP -> 429)
+  POST /licitaciones/{id}/hallazgos/{hid}/consulta/enviada|respuesta  ciclo de la consulta
+  GET  /licitaciones/{id}/consultas            (ver `api_consultas`)
   POST /hallazgos/{id}/decision                {decision: confirmar|descartar}
   GET  /licitaciones/{id}/ranking?preset=      ranking del paso 06
   POST /licitaciones/{id}/adjudicacion         {oferente}: registra la decisión de la persona
@@ -42,8 +44,9 @@ from typing import Any
 from fastapi import APIRouter, File, Form, HTTPException, Request, Response, UploadFile
 from pydantic import BaseModel
 
-from nextbrick_estudio import (agente, auditoria, exportar, gasto, informe,
-                               licitaciones_creadas, precios_publicos, sinonimos, subida)
+from nextbrick_estudio import (agente, api_consultas, auditoria, exportar, gasto, informe,
+                               licitaciones_creadas, precios_publicos, respuesta_oferente,
+                               sinonimos, subida)
 from nextbrick_estudio.agente import FabricaMotor
 from nextbrick_estudio.agente_modelo import crear_motor
 from nextbrick_estudio.api_auditoria import crear_router_auditoria
@@ -51,6 +54,7 @@ from nextbrick_estudio.consultas import RedactorLLM, SinConsulta, crear_redactor
 from nextbrick_estudio.config import LICITACIONES_DEMO
 from nextbrick_estudio.interprete import Interprete, crear_interprete
 from nextbrick_estudio.limite import LimitePorIP, ip_de
+from nextbrick_estudio.llm import ClienteLLM, crear_cliente
 from nextbrick_estudio.modelos import ValorUF
 from nextbrick_estudio.pipeline import cargar_recursos, procesar
 from nextbrick_estudio.ponderar import PresetDesconocido
@@ -157,6 +161,13 @@ def redactor_por_defecto() -> RedactorLLM | None:
 
 
 @lru_cache(maxsize=1)
+def llm_por_defecto() -> ClienteLLM | None:
+    """Resume las respuestas de los oferentes; sin clave, None (primeras líneas)."""
+    repositorio_por_defecto()
+    return crear_cliente(cargar_recursos().config.modelo, timeout=30.0)
+
+
+@lru_cache(maxsize=1)
 def interprete_por_defecto() -> Interprete | None:
     """El mismo intérprete de la demo (encabezados raros y códigos dudosos), o None sin clave.
     Se pide después de `obtener()`, que ya conectó el gasto del modelo al repositorio."""
@@ -180,7 +191,9 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
                  limite_agente: LimitePorIP | None = None,
                  interprete: Callable[[], Interprete | None] = interprete_por_defecto,
                  limite_subidas: LimitePorIP | None = None,
-                 limite_creaciones: LimitePorIP | None = None) -> APIRouter:
+                 limite_creaciones: LimitePorIP | None = None,
+                 llm_respuestas: Callable[[], ClienteLLM | None] = llm_por_defecto,
+                 limite_respuestas: LimitePorIP | None = None) -> APIRouter:
     router = APIRouter(tags=["estudio"])
     limite_consultas = limite or LimitePorIP()
     limite_corridas = limite_agente or LimitePorIP(maximo=MAX_CORRIDAS_POR_MINUTO)
@@ -213,11 +226,16 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
                 f"Demasiadas consultas desde tu conexión (máximo {limite_consultas.maximo} por "
                 "minuto). Espera un minuto y vuelve a intentarlo."))
         try:
-            return obtener().consulta(licitacion_id, hallazgo_id, redactor())
+            borrador = obtener().consulta(licitacion_id, hallazgo_id, redactor())
+            respuesta_oferente.registrar_borrador(obtener(), licitacion_id, borrador)
+            return borrador
         except NoEncontrado as e:
             raise _no_encontrado(e) from e
         except SinConsulta as e:
             raise HTTPException(status_code=422, detail=str(e)) from e
+
+    api_consultas.agregar_rutas(router, obtener, llm_respuestas,
+                                limite_respuestas or LimitePorIP())
 
     @router.post("/hallazgos/{hallazgo_id}/decision")
     def post_decision(hallazgo_id: str, cuerpo: CuerpoDecision,
