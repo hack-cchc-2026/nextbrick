@@ -121,14 +121,29 @@ def _estado_licitacion(servicio: Servicio, licitacion_id: str) -> Json:
             "cotizaciones_subidas": len(servicio.repo.cotizaciones_subidas(licitacion_id))}
 
 
+def _cierre_borrado(servicio: Servicio, licitacion_id: str) -> Json:
+    """Para el evento `reiniciar`: si había un cierre de contrato (que reiniciar borra)."""
+    try:
+        cierre = servicio.cierres.cierre(licitacion_id)
+    except Exception:
+        logger.warning("No se pudo leer el cierre de %s", licitacion_id, exc_info=True)
+        cierre = None
+    if cierre is None:
+        return {"borro_cierre": False}
+    return {"borro_cierre": True, "cierre_oferente": cierre.oferente,
+            "aumento_obra_pct": cierre.aumento_obra_pct}
+
+
 def reiniciar(servicio: Servicio, licitacion_id: str, autor: str) -> Json:
-    """Reinicia la licitación y lo deja registrado. La auditoría NO se borra."""
+    """Reinicia la licitación y lo deja registrado. La auditoría NO se borra. El evento dice
+    en `despues` si se borró un cierre de contrato (`borro_cierre` y, si hubo, su resumen)."""
     servicio.resultado_base(licitacion_id)  # 404 antes de leer nada
     antes = _estado_licitacion(servicio, licitacion_id)
+    cierre = _cierre_borrado(servicio, licitacion_id)
     respuesta = servicio.reiniciar(licitacion_id)
     registrar(servicio.repo, licitacion_id=licitacion_id, accion="reiniciar",
               objetivo=licitacion_id, antes=antes,
-              despues=_estado_licitacion(servicio, licitacion_id), autor=autor)
+              despues={**_estado_licitacion(servicio, licitacion_id), **cierre}, autor=autor)
     return respuesta
 
 
