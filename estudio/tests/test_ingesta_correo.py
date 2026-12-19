@@ -418,3 +418,43 @@ def test_correo_sin_invitado_usa_el_proveedor_del_adjunto(cliente: TestClient) -
     assert r.status_code == 200, r.text
     assert r.json()["estado"] == "procesado"
     assert r.json()["oferente"] == "Tubos del Sur SpA"
+
+
+def _partes_del_ejemplo(n: int) -> list[dict]:
+    """El CSV de ejemplo partido en `n` adjuntos (por capítulo), cada uno con su encabezado."""
+    filas = EJEMPLO.read_text(encoding="utf-8").splitlines()
+    cabeza, cuerpo = filas[:2], filas[2:-1]
+    tam = -(-len(cuerpo) // n)
+    return [{"nombre": f"cotizacion-cap{k + 1}.csv", "tipo": "text/csv",
+             "contenido_base64": base64.b64encode(
+                 ("\n".join([*cabeza, *cuerpo[k * tam:(k + 1) * tam]]) + "\n").encode()).decode()}
+            for k in range(n)]
+
+
+def test_varios_adjuntos_del_mismo_oferente_se_combinan_en_una_version(
+        cliente: TestClient) -> None:
+    """Oferta partida por capítulo en un mismo correo: antes cada adjunto reemplazaba al
+    anterior (versión nueva) y quedaban omisiones falsas de lo que venía en los otros."""
+    r = cliente.post(WEBHOOK, json=_correo(adjuntos=_partes_del_ejemplo(3)), headers=CABECERA)
+    assert r.status_code == 200, r.text
+    correo = r.json()
+    assert correo["estado"] == "procesado"
+    assert [a["estado"] for a in correo["adjuntos"]] == ["cargado"] * 3
+    assert sum(a["partidas_leidas"] for a in correo["adjuntos"]) == 15
+    assert {a["version"] for a in correo["adjuntos"]} == {correo["adjuntos"][0]["version"]}
+    lic = cliente.get(f"{BASE}/licitaciones/{LICITACION}").json()
+    [cot] = [c for c in lic["cotizaciones"] if c["oferente"] == OFERENTE]
+    assert cot["neto_ofertado"] == 183_458_800
+    omisiones = [h for h in cliente.get(f"{BASE}/licitaciones/{LICITACION}/hallazgos").json()
+                 if h["oferente"] == OFERENTE and h["tipo"] == "omision"]
+    assert omisiones == []
+    versiones = cliente.get(f"{BASE}/licitaciones/{LICITACION}/cotizaciones/{OFERENTE}/versiones")
+    assert len(versiones.json()["versiones"]) == 1
+
+
+def test_un_adjunto_ilegible_no_bota_a_los_demas(cliente: TestClient) -> None:
+    malo = {"nombre": "firma.csv", "tipo": "text/csv",
+            "contenido_base64": base64.b64encode(b"hola\n").decode()}
+    r = cliente.post(WEBHOOK, json=_correo(adjuntos=[*_partes_del_ejemplo(2), malo]),
+                     headers=CABECERA)
+    assert [a["estado"] for a in r.json()["adjuntos"]] == ["cargado", "cargado", "error"]

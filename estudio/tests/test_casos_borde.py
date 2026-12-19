@@ -27,11 +27,8 @@ _MEDIANA = ("con 3 ofertas, la referencia de cantidad de una oferta limpia es la
 FALLAN_HOY: dict[str, str] = {
     "partida-duplicada": _MEDIANA,
     "cantidades-decimales-absurdos": _MEDIANA,
-    "oferta-usd": "los dólares se leen como pesos: moneda_iva solo distingue CLP y UF",
     "anticipo-100-contradictorio": "la línea «sin anticipo» pisa el «Anticipo 100%»: queda "
                                    "anticipo 0 y sin hallazgo",
-    "correo-cinco-adjuntos": "cada adjunto del mismo oferente reemplaza al anterior (versión "
-                             "nueva): queda el último y salen 15 omisiones",
     "itemizado-codigos-repetidos": "el código repetido se acepta sin marcar (20 partidas, 0 "
                                    "dudosas)",
 }

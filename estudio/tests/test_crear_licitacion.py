@@ -284,3 +284,55 @@ def test_detalle_trae_demo_y_partidas_como_el_listado(cliente: TestClient) -> No
     assert cliente.get(f"{BASE}/licitaciones/{LICITACION}").json()["demo"] is True
     detalle_creada = cliente.get(f"{BASE}/licitaciones/{creada}").json()
     assert detalle_creada["demo"] is False and detalle_creada["partidas"] == 13
+
+
+REALES = Path(__file__).resolve().parents[1] / "ejemplos" / "reales"
+
+
+@pytest.mark.parametrize("carpeta", ["892-6-LE25", "892-8-LE25", "892-10-CO25"])
+def test_itemizado_real_con_descripciones_largas_y_comas_se_crea(cliente: TestClient,
+                                                                 carpeta: str) -> None:
+    """Itemizados reales con descripciones de cientos de caracteres llenas de comas daban 422
+    (el Sniffer elegía «,» como separador); se arregló en #172 y aquí queda fijado."""
+    archivo = REALES / carpeta / "itemizado.csv"
+    filas = len(archivo.read_text(encoding="utf-8").splitlines()) - 2
+    r = _crear(cliente, contenido=archivo.read_bytes())
+    assert r.status_code == 201, r.text
+    assert r.json()["partidas"] + r.json()["partidas_dudosas"] == filas
+
+
+CATALOGO_REPETIDO = """Código;Nombre;Unidad;Especialidad;Sinónimos
+NB-RL-L900-001;Pack 20 fijaciones dobles para cercos;un;obra-civil;Línea 1 prueba
+NB-RL-L900-002;Clavos corrientes de 4 pulgadas;kg;obra-civil;Línea 2 prueba
+NB-RL-L900-003;Pack 20 fijaciones dobles para cercos;un;obra-civil;Línea 3 prueba
+"""
+ITEMIZADO_REPETIDO = """Código;Descripción;Unidad;Cantidad
+NB-RL-L900-001;Pack 20 fijaciones dobles para cercos;un;10
+NB-RL-L900-002;Clavos corrientes de 4 pulgadas;kg;5
+NB-RL-L900-003;Pack 20 fijaciones dobles para cercos;un;4
+"""
+
+
+def _oferta_repetida(pu: int) -> bytes:
+    return ("Ítem;Descripción;Unidad;Cantidad;Precio unitario;Total\n"
+            f"1;Pack 20 fijaciones dobles para cercos;un;10;{pu};{10 * pu}\n"
+            "2;Clavos corrientes de 4 pulgadas;kg;5;1500;7500\n"
+            f"3;Pack 20 fijaciones dobles para cercos;un;4;{pu};{4 * pu}\n").encode()
+
+
+def test_descripcion_repetida_en_el_itemizado_no_da_omisiones_falsas(
+        cliente: TestClient) -> None:
+    """Real (3017-63-LE25): el itemizado repite la descripción en dos líneas y cada oferta
+    completa salía con omisión en una de ellas (las dos líneas caían en el mismo código)."""
+    r = cliente.post(f"{BASE}/catalogo/importar",
+                     files={"archivo": ("catalogo.csv", CATALOGO_REPETIDO.encode(), "text/csv")})
+    assert r.status_code == 200 and r.json()["agregadas"] == 3, r.text
+    creada = _crear(cliente, contenido=ITEMIZADO_REPETIDO.encode())
+    assert creada.status_code == 201 and creada.json()["partidas"] == 3, creada.text
+    lic = creada.json()["id"]
+    for k, oferente in enumerate(("Ferretería Uno", "Ferretería Dos", "Ferretería Tres")):
+        r = cliente.post(f"{BASE}/licitaciones/{lic}/cotizaciones", data={"oferente": oferente},
+                         files={"archivo": ("cot.csv", _oferta_repetida(2000 + k), "text/csv")})
+        assert r.status_code == 200, r.text
+    hallazgos = cliente.get(f"{BASE}/licitaciones/{lic}/hallazgos").json()
+    assert [h for h in hallazgos if h["tipo"] in ("omision", "cantidad_baja", "cantidad_alta")] == []

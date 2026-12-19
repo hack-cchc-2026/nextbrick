@@ -145,7 +145,10 @@ class ValorUF(Inmutable):
     ficticio: bool
 
 
-Moneda = Literal["CLP", "UF"]
+Moneda = Literal["CLP", "UF"]  # las que una persona puede fijar al corregir la lectura
+# Las que se pueden leer: «USD» se detecta pero no se convierte (no hay tipo de cambio en el repo):
+# la cotización queda fuera de la comparación y del ranking, con un hallazgo `iva_o_moneda`.
+MonedaLeida = Literal["CLP", "UF", "USD"]
 EstadoIVA = Literal["incluido", "neto", "exento", "desconocido"]
 
 
@@ -156,7 +159,7 @@ class NormalizacionMoneda(Inmutable):
     `neto_original` es el neto tal como venía (en su moneda y con su IVA).
     `factor_aplicado` multiplica las partidas: UF usada × (1 / 1,19 si traía IVA)."""
 
-    moneda_original: Moneda = "CLP"
+    moneda_original: MonedaLeida = "CLP"
     iva_original: EstadoIVA = "desconocido"
     factor_aplicado: float = 1.0
     uf_usada: ValorUF | None = None
@@ -174,10 +177,18 @@ class Cotizacion(Inmutable):
     avisos_lectura: tuple[str, ...] = ()
     condiciones: Condiciones | None = None  # None: no se leyeron (cotizaciones guardadas antes)
     normalizacion: NormalizacionMoneda | None = None  # None: guardada antes de normalizar
+    # Partidas con P.U. simbólico ($1 o $0): «no oferta esta línea» (ver `no_oferta`). No suman
+    # al neto ni cuentan como cotizadas; el paso 04 las ve como omisión y cita su fila.
+    no_ofertadas: tuple[Linea, ...] = ()
 
     @property
     def oferente(self) -> str:
         return self.recepcion.oferente
+
+    @property
+    def en_moneda_extranjera(self) -> bool:
+        """Vino en dólares: no se compara ni entra al ranking (no se convierte)."""
+        return self.normalizacion is not None and self.normalizacion.moneda_original == "USD"
 
 
 class Licitacion(Inmutable):
@@ -268,6 +279,7 @@ class Alerta(Inmutable):
     origen_dato: OrigenDato | None = None  # precio fuera de rango: de dónde viene la historia
     normalizacion: NormalizacionMoneda | None = None  # solo en `iva_o_moneda`
     motivo: str | None = None  # `iva_o_moneda`: normalizada | sospecha_iva
+    pu_mediana_oferentes: float | None = None  # precio fuera de rango contra los otros oferentes
 
 
 class PrecioUF(Inmutable):

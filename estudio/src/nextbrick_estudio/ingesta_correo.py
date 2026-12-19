@@ -8,7 +8,9 @@ Todo es código (sin modelo):
   (por nombre, correo o dominio); si no calza con ninguno, la razón social escrita en el
   adjunto (`oferente_adjunto`), el nombre del remitente o, al final, su dominio bien escrito.
 - Cada adjunto xlsx/csv/pdf pasa por `carga_cotizacion.cargar`, el mismo camino que la subida
-  desde la web; el agente corre una sola vez por correo, después de cargar los adjuntos, y
+  desde la web. Si el correo trae varios adjuntos de cotización (todos son del mismo oferente,
+  el del correo), se combinan en UNA versión (`union_cotizaciones`): una oferta partida por
+  capítulo no deja omisiones falsas ni una versión por adjunto; el agente corre una sola vez por correo, después de cargar los adjuntos, y
   enfocado en el oferente que mandó el correo (`agente_foco`, como la subida web): revisa solo
   su cotización, con tope corto, en vez de rehacer la licitación completa.
 
@@ -32,11 +34,13 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
-from nextbrick_estudio import agente, auditoria, carga_cotizacion, invitados, subida
+from nextbrick_estudio import (agente, auditoria, carga_cotizacion, invitados, subida,
+                               union_cotizaciones)
 from nextbrick_estudio.agente import FabricaMotor
 from nextbrick_estudio.consultas import RedactorLLM
 from nextbrick_estudio.ingesta_bandeja import Bandeja
 from nextbrick_estudio.interprete import Interprete
+from nextbrick_estudio.modelos import Cotizacion
 from nextbrick_estudio.oferente_adjunto import (dominio_legible, proveedor_del_adjunto,
                                                 sin_forma_legal)
 from nextbrick_estudio.pipeline import clave_oferente
@@ -338,6 +342,53 @@ def _cargar_adjunto(ctx: Contexto, licitacion_id: str, oferente: str,
             "hallazgos_nuevos": len(respuesta["hallazgos_nuevos"])}, respuesta["oferente"]
 
 
+def _leer_adjunto(ctx: Contexto, licitacion_id: str, oferente: str, adjunto: Mapping[str, Any]
+                  ) -> tuple[Json, Cotizacion | None, str | None]:
+    """(resumen, cotización leída o None si falló, RUT usado). No guarda nada."""
+    resumen = {"nombre": adjunto["nombre"], "tipo": adjunto.get("tipo", "")}
+    try:
+        contenido = subida.validar_contenido(adjunto["nombre"], _decodificar(adjunto))
+        cot, rut = carga_cotizacion.leer(ctx.servicio, licitacion_id, oferente,
+                                         adjunto["nombre"], contenido, ctx.interprete)
+    except (subida.SubidaInvalida, subida.ArchivoIlegible, invitados.LicitacionCerrada) as e:
+        return {**resumen, "estado": "error", "motivo": str(e)}, None, None
+    return {**resumen, "bytes": len(contenido)}, cot, rut
+
+
+def _cargar_combinados(ctx: Contexto, licitacion_id: str, oferente: str,
+                       adjuntos: Sequence[Mapping[str, Any]]) -> list[tuple[Json, str | None]]:
+    """Varios adjuntos de cotización del mismo oferente en el mismo correo (oferta partida por
+    capítulo): se leen todos, se combinan en UNA versión (`union_cotizaciones.unir`) y se
+    guarda una vez. Cada adjunto leído queda `cargado` con sus `partidas_leidas` y la misma
+    `version`; los `hallazgos_nuevos` de la versión van en el primero (los demás, 0)."""
+    leidos = [_leer_adjunto(ctx, licitacion_id, oferente, a) for a in adjuntos]
+    cots = [c for _, c, _ in leidos if c is not None]
+    if not cots:
+        return [(r, None) for r, _, _ in leidos]
+    rut = next((r for _, c, r in leidos if c is not None and r), None)
+    try:
+        respuesta = carga_cotizacion.guardar_leida(
+            ctx.servicio, licitacion_id, union_cotizaciones.unir(cots), rut, ctx.redactor,
+            ctx.fabrica_motor, correr_agente=False, origen="correo")
+    except (carga_cotizacion.ErrorGuardado, invitados.LicitacionCerrada) as e:
+        return [({**r, "estado": "error", "motivo": str(e)} if c is not None else r, None)
+                for r, c, _ in leidos]
+    salida: list[tuple[Json, str | None]] = []
+    primero = True
+    for r, c, _ in leidos:
+        if c is None:
+            salida.append((r, None))
+            continue
+        salida.append(({**r, "estado": "cargado", "motivo": None,
+                        "partidas_leidas": subida.partidas_leidas(c),
+                        "reemplazada": respuesta["reemplazada"],
+                        "version": respuesta["version"],
+                        "hallazgos_nuevos": len(respuesta["hallazgos_nuevos"]) if primero else 0},
+                       respuesta["oferente"]))
+        primero = False
+    return salida
+
+
 def _cerrar(registro: Json, estado: Estado, motivo: str | None) -> Json:
     return {**registro, "estado": estado, "motivo": motivo}
 
@@ -366,7 +417,9 @@ def _procesar(ctx: Contexto, bandeja: Bandeja, registro: Json, licitacion_id: st
             for a in adjuntos]}, "error", f"No se pudo saber el oferente: {e}")
         bandeja.guardar(cerrado, adjuntos)
         return cerrado
-    cargas = [_cargar_adjunto(ctx, licitacion_id, nombre_oferente, a) for a in adjuntos]
+    cargas = (_cargar_combinados(ctx, licitacion_id, nombre_oferente, adjuntos)
+              if len(adjuntos) > 1 else
+              [_cargar_adjunto(ctx, licitacion_id, nombre_oferente, a) for a in adjuntos])
     resumenes = [r for r, _ in cargas]
     foco = next((o for _, o in reversed(cargas) if o), nombre_oferente)
     registro = {**registro, "oferente": nombre_oferente, "adjuntos": omitidos + resumenes,

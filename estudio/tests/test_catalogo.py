@@ -291,3 +291,25 @@ def test_las_demo_no_cambian_al_agregar_partidas(cliente: TestClient) -> None:
                      "NB-ALC-PVC-110;Tubo PVC 110;m;Sanitarias;Tubo PVC sanitario 110\n", ""
                  ).encode(), "text/csv")})
     assert foto() == antes
+
+
+NOMBRE_LARGO = ("Contrato de servicio de mantenimiento, reparación y obras menores para las "
+                "viviendas fiscales, casas comando y dependencias de la zona ubicadas en la "
+                "comuna de Victoria. Línea 1")  # 170 caracteres, como en Mercado Público
+
+
+def test_nombre_largo_de_mercado_publico_entra_al_catalogo(cliente: TestClient) -> None:
+    """Las descripciones reales de Mercado Público pasan de 120 caracteres: antes la fila
+    quedaba dudosa, la partida fuera del catálogo y cada oferta la marcaba «código dudoso»."""
+    assert 120 < len(NOMBRE_LARGO) <= 500
+    csv = f"código;nombre;unidad;especialidad;sinónimos\n;{NOMBRE_LARGO};un;Terminaciones;\n"
+    r = cliente.post(f"{BASE}/catalogo/importar",
+                     files={"archivo": ("catalogo.csv", csv.encode(), "text/csv")})
+    assert r.status_code == 200, r.text
+    assert r.json()["agregadas"] == 1 and r.json()["dudosas"] == []
+    assert _agregar(cliente, nombre=NOMBRE_LARGO + " bis", sinonimos=[])["nombre"].endswith("bis")
+
+
+def test_nombre_sobre_el_tope_sigue_rechazado(cliente: TestClient) -> None:
+    r = cliente.post(f"{BASE}/catalogo", json={**PORCELANATO, "nombre": "x" * 501})
+    assert r.status_code == 422 and "500" in r.json()["detail"]

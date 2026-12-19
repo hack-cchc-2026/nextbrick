@@ -332,3 +332,68 @@ def test_reajuste_segun_uf_no_vuelve_uf_una_cotizacion_en_pesos(cliente: TestCli
     c = _cotizacion(cliente, OFERENTE)
     assert (c["moneda_original"], c["iva_original"], c["neto_ofertado"]) == (
         "CLP", "neto", NETO_EJEMPLO)
+
+
+# --- «bruto»: IVA solo si habla de un monto, no de la madera ------------------------------------
+
+def _detectar_iva(tmp_path: Path, encabezado_pu: str, descripcion: str) -> str:
+    from nextbrick_estudio.moneda_iva import detectar
+    archivo = tmp_path / "cot.csv"
+    archivo.write_text(f"Descripcion;Unid;Cantidad;{encabezado_pu};Total\n"
+                       f"{descripcion};m;100;1.500;150.000\n"
+                       "Clavo corriente 4 pulgadas;kg;10;2.000;20.000\n"
+                       "TOTAL;;;;170.000\n", encoding="utf-8")
+    lineas, _, _ = leer_cotizacion(archivo, 1.0)
+    return detectar(archivo, lineas, 1.0).iva
+
+
+@pytest.mark.parametrize("descripcion", ["PINO 2X4 MT BRUTO", "Madera en bruto 2x3",
+                                         "Pino brutos dimensionado"])
+def test_bruto_en_la_descripcion_de_una_partida_no_es_iva(tmp_path: Path,
+                                                          descripcion: str) -> None:
+    """Real (1638-32-LE25): «PINO … MT BRUTO» descontaba 19 % a todas las ofertas."""
+    assert _detectar_iva(tmp_path, "P.U.", descripcion) == "desconocido"
+
+
+@pytest.mark.parametrize("encabezado", ["Precio bruto", "Valor unitario bruto", "Bruto",
+                                        "Montos brutos"])
+def test_bruto_en_un_encabezado_de_precio_si_es_iva_incluido(tmp_path: Path,
+                                                             encabezado: str) -> None:
+    assert _detectar_iva(tmp_path, encabezado, "Pino dimensionado 2x4") == "incluido"
+
+
+# --- Dólares: se avisan y no se comparan (no hay tipo de cambio en el repo) ---------------------
+
+USD = Path(__file__).resolve().parents[1] / "ejemplos" / "bordes" / "contenido" / "oferta-usd.xlsx"
+
+
+def _subir_archivo(cliente: TestClient, ruta: Path, oferente: str) -> dict:
+    r = cliente.post(f"{BASE}/licitaciones/{LICITACION}/cotizaciones", data={"oferente": oferente},
+                     files={"archivo": (ruta.name, ruta.read_bytes(), "application/octet-stream")})
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def test_oferta_en_usd_se_avisa_y_no_se_compara(cliente: TestClient) -> None:
+    oferente = "Acabados Borde SpA"
+    antes = {f["oferente"]: f["ajustado"]
+             for f in cliente.get(f"{BASE}/licitaciones/{LICITACION}/ranking").json()["oferentes"]}
+    _subir_archivo(cliente, USD, oferente)
+    assert _cotizacion(cliente, oferente)["moneda_original"] == "USD"
+    [h] = _hallazgos(cliente, oferente)
+    assert h["motivo"] == "moneda_extranjera" and h["unidad"] == "USD"
+    assert any("dólares" in f["texto"] for f in h["fuentes"])
+    propios = [x for x in cliente.get(f"{BASE}/licitaciones/{LICITACION}/hallazgos").json()
+               if x["oferente"] == oferente]
+    assert not [x for x in propios if x["tipo"] in ("omision", "cantidad_baja", "cantidad_alta",
+                                                     "precio_fuera_de_rango")]
+    rk = cliente.get(f"{BASE}/licitaciones/{LICITACION}/ranking").json()
+    assert oferente not in {f["oferente"] for f in rk["oferentes"]}
+    assert any(s["oferente"] == oferente and "USD" in s["razon"] for s in rk["sin_datos"])
+    assert {f["oferente"]: f["ajustado"] for f in rk["oferentes"]} == antes
+
+
+def test_dolar_en_una_nota_de_reajuste_no_vuelve_usd_una_oferta_en_pesos(
+        cliente: TestClient) -> None:
+    _subir(cliente, _csv(1.0, titulo="Valores netos. Reajuste según tipo de cambio del dólar."))
+    assert _cotizacion(cliente, OFERENTE)["moneda_original"] == "CLP"

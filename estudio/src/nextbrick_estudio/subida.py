@@ -24,6 +24,7 @@ from nextbrick_estudio.interprete import Interprete
 from nextbrick_estudio.lectura_pdf import AVISO_SIN_MODELO
 from nextbrick_estudio.modelos import Cotizacion, Recepcion, Resultado, TipoLinea
 from nextbrick_estudio.normaliza import con_tope
+from nextbrick_estudio import no_oferta
 from nextbrick_estudio.pipeline import Recursos, leer_y_normalizar
 from nextbrick_estudio.seguridad_archivos import ContenidoExcesivo, ContenidoInvalido, revisar
 
@@ -134,6 +135,11 @@ def leer(base: Resultado, oferente: str, nombre_archivo: str, contenido: bytes,
                               None)
         if pdf_sin_modelo:  # el PDF necesitaba al modelo y no estuvo (o falló): pide el Excel
             raise ArchivoIlegible(pdf_sin_modelo)
+        if cot.no_ofertadas:  # todas sus partidas traen P.U. simbólico: no oferta nada
+            raise ArchivoIlegible(
+                f"Todas las partidas de {nombre_archivo} traen P.U. de "
+                f"{no_oferta.pesos(no_oferta.MAX_PU_NO_OFERTA)} o menos (marcador de «no oferta "
+                "esta línea»): no hay precios que comparar.")
         otros = " ".join(a for a in cot.avisos_lectura if not a.startswith(_SIN_TABLA))
         raise ArchivoIlegible(
             f"{_SIN_TABLA} en {nombre_archivo}. Se espera una tabla con encabezados de "

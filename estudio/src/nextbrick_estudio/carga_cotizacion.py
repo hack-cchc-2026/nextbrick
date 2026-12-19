@@ -16,6 +16,7 @@ from nextbrick_estudio import agente, invitados, sinonimos, subida
 from nextbrick_estudio.agente import FabricaMotor
 from nextbrick_estudio.consultas import RedactorLLM
 from nextbrick_estudio.interprete import Interprete
+from nextbrick_estudio.modelos import Cotizacion
 from nextbrick_estudio.servicio import Servicio
 from nextbrick_estudio.versiones import Origen
 
@@ -50,12 +51,29 @@ def cargar(servicio: Servicio, licitacion_id: str, oferente: str, nombre_archivo
     El agente revisa solo esta cotización (corrida enfocada, `agente_foco`): así la subida
     responde rápido. Con `correr_agente=False`, `corrida_agente` queda en None (la ingesta corre el agente una
     sola vez por correo, después de cargar todos los adjuntos)."""
+    cot, rut = leer(servicio, licitacion_id, oferente, nombre_archivo, contenido, interprete,
+                    rut)
+    return guardar_leida(servicio, licitacion_id, cot, rut, redactor, fabrica_motor,
+                         correr_agente, origen)
+
+
+def leer(servicio: Servicio, licitacion_id: str, oferente: str, nombre_archivo: str,
+         contenido: bytes, interprete: Interprete | None,
+         rut: str | None = None) -> tuple[Cotizacion, str | None]:
+    """Solo lee (no guarda): (cotización, RUT usado). Lanza lo mismo que `cargar` al leer."""
     invitados.exigir_abierta(servicio, licitacion_id)
     base = servicio.resultado(licitacion_id)
-    previos = {h["id"] for h in servicio.hallazgos(licitacion_id)}
     rut = rut or invitados.rut_de_invitado(servicio, licitacion_id, oferente)
-    cot = subida.leer(base, oferente, nombre_archivo, contenido,
-                      sinonimos.recursos_con_aprendidos(servicio), interprete, rut)
+    return subida.leer(base, oferente, nombre_archivo, contenido,
+                       sinonimos.recursos_con_aprendidos(servicio), interprete, rut), rut
+
+
+def guardar_leida(servicio: Servicio, licitacion_id: str, cot: Cotizacion, rut: str | None,
+                  redactor: Callable[[], RedactorLLM | None], fabrica_motor: FabricaMotor,
+                  correr_agente: bool = True, origen: Origen = "subida") -> Json:
+    """Guarda una cotización ya leída como versión nueva y arma la respuesta de `cargar`."""
+    invitados.exigir_abierta(servicio, licitacion_id)
+    previos = {h["id"] for h in servicio.hallazgos(licitacion_id)}
     try:
         guardada = servicio.subir_version(licitacion_id, cot, origen)
     except invitados.LicitacionCerrada:
