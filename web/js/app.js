@@ -11,6 +11,7 @@ import * as resp from './respuesta.js';
 import * as hi from './historico.js';
 import * as cre from './crear.js';
 import * as reg from './registro.js';
+import * as cie from './cierre.js';
 import { selector, conectar as conectarSelectores } from './selector.js';
 import * as monos from './monos3d.js';
 import { loQueHice, preguntaDe, recomendacionDe, revisadoTxt } from './bitacora-frases.js';
@@ -51,6 +52,9 @@ const S = {
   borrar: null,      // borrar la licitación (solo las creadas): null | {estado: confirma | borrando, error}
   registro: null,    // quién decidió qué (Archi): {volver, eventos: GET …/auditoria, error, todo, foco}; null fuera de esa escena
   sinonimos: null,   // lo que aprendió Uni: {estado: cargando | listo | error, lista, olvidar: id en segundo paso, aviso, error}
+  cierre: null,      // el cierre del contrato (Archi): {volver, estado: cargando | elige | enviando | listo | error, monto, fecha,
+                     //   atraso, aumentos: [{descripcion, monto, motivo, partida}], nota, adjudicado, partidas, error: {campo, texto},
+                     //   r: la respuesta de …/cierre, guardado: venía de antes, fallo}; null fuera de esa escena
   historico: null,   // el histórico que se está cargando (Billi o Archi): {tipo, volver, archivo, modo, estado: elige |
                      //   enviando | listo | borrado, error, borrar: null | confirma | borrando, borrarError, y al terminar
                      //   r o rb, cambios, primero}; null fuera de esa escena
@@ -61,7 +65,8 @@ const S = {
 /* ---------- utilidades ---------- */
 
 const subiendo = () => S.subir?.estado === 'enviando' || S.crear?.estado === 'enviando'   // una cotización o un itemizado
-  || S.historico?.estado === 'enviando' || S.historico?.borrar === 'borrando';   // o un histórico
+  || S.historico?.estado === 'enviando' || S.historico?.borrar === 'borrando'   // o un histórico
+  || S.cierre?.estado === 'enviando';   // o un cierre
 const pendientes = cid => S.hallazgos.filter(h => h.estado === 'pendiente' && (!cid || integranteDe(h)?.id === cid));
 const porId = id => S.hallazgos.find(h => h.id === id);
 const orden = id => S.hallazgos.findIndex(h => h.id === id);
@@ -132,7 +137,8 @@ function ladoHTML(c, lugar = 'lado', e = '') {
 /* En el panel, Uni muestra lo que aprendió (se pide al abrirlo) y Archi lleva al registro de quién decidió qué. */
 function comoExtra(c) {
   if (c.id === 'uni') return `<div id="aprendi">${reg.aprendidos(S.sinonimos, S.hallazgos, api.autor())}</div>`;
-  if (c.id === 'archi') return `<div><b>Lo que quedó registrado</b>Anoto quién decidió qué y cuándo. <button data-accion="registro">Ver quién decidió qué</button></div>`;
+  if (c.id === 'archi') return `<div><b>Lo que quedó registrado</b>Anoto quién decidió qué y cuándo. <button data-accion="registro">Ver quién decidió qué</button></div>`
+    + (S.adj ? `<div><b>Cuando termine la obra</b>Anoto cómo terminó con ${esc(quienCierra().corto)}: lo que se pagó, los aumentos y los atrasos. <button data-accion="cierre">Cerrar el contrato</button></div>` : '');
   return '';
 }
 
@@ -177,7 +183,7 @@ const creada = () => S.licitaciones?.find(l => l.id === ID)?.demo === false;
 
 function actual() {
   if (S.vista === 'subir' || S.vista === 'crear' || S.vista === 'primera') return 'uni';
-  if (S.vista === 'registro') return 'archi';
+  if (S.vista === 'registro' || S.vista === 'cierre') return 'archi';
   if (S.vista === 'historico') return hi.QUIEN[S.historico?.tipo] || null;
   if (S.vista === 'dell' || S.vista === 'cady') return S.vista;
   if (typeof S.vista === 'string' && S.vista.startsWith('vacio:')) return S.vista.slice(6);
@@ -211,6 +217,7 @@ function ir(v) {
   if (nueva && S.vista === 'subir') soltarSubida();
   if (nueva && S.vista === 'cady') soltarAcad();
   if (nueva && S.vista === 'crear') soltarCreacion();
+  if (nueva && S.vista === 'cierre') S.cierre = null;
   if (nueva && S.vista === 'historico') S.historico = null;
   if (nueva) S.borrar = null;
   S.vista = v;
@@ -222,6 +229,7 @@ function ir(v) {
   if (v === 'dell') return escenaDell(pantalla, nueva);
   if (v === 'cady') return escenaCady(pantalla, nueva);
   if (v === 'registro') return escenaRegistro(pantalla, nueva);
+  if (v === 'cierre') return escenaCierre(nueva);
   if (typeof v === 'string' && v.startsWith('vacio:')) return escenaVacia(integrante(v.slice(6)), nueva);
   const h = porId(v);
   if (!h) return ir(siguiente(null));
@@ -332,7 +340,7 @@ async function escenaDell(pantalla, nueva) {
     <div class="pesos">Pesos: ${esc(pesosTxt(r.pesos))}. Monto mostrado: ajustado por cantidad; tachado, el ofertado.</div>${cuadroHTML(api.cuadro(ID, S.preset), S.preset)}${reg.enlace()}
     ${S.adj
       ? `<div class="resp">Adjudicado a ${esc(S.adj)}, a tu nombre. ${esc(integrante('billi').nombre)} guarda los precios en UF de hoy y ${esc(integrante('archi').nombre)} registrará aumentos y atrasos al cierre.</div>${informeHTML(api.informe(ID, S.preset))}
-         <div class="acc"><button class="si" data-accion="cady">Ahora, ¿cabe en el lote? →</button></div>`
+         <div class="acc"><button class="si" data-accion="cady">Ahora, ¿cabe en el lote? →</button><button class="saltar" data-accion="cierre">Cerrar el contrato</button></div>`
       : `<div class="acc">${selector({ id: 'aQuien', etiqueta: 'Oferente a adjudicar', oculta: true, accion: 'oferente',
           opciones: os.map(o => ({ valor: o.oferente, texto: o.oferente })) })}<button class="si" data-accion="adjudicar">Adjudicar</button></div>
          <div class="pesos">Adjudicas tú. La cuadrilla no adjudica ni le escribe a ningún oferente.</div>`}${borrarSlot()}
@@ -547,6 +555,82 @@ async function olvidar(sid) {
   }
   pintarAprendi();
   E.querySelector('[data-accion=como]')?.focus();
+}
+
+/* ---------- cierre del contrato (Archi) ---------- */
+
+/* El adjudicado: su nombre, cómo lo nombra la cuadrilla y el monto adjudicado (el neto que ofertó). */
+function quienCierra() {
+  const c = S.lic?.cotizaciones?.find(x => x.oferente === S.adj);
+  return { oferente: S.adj, corto: c?.oferente_corto || S.adj, adjudicado: c?.neto_ofertado ?? null };
+}
+
+function escenaCierre(nueva) {
+  const k = S.cierre;
+  if (!k || !S.adj) return ir(siguiente(null));
+  const c = integrante('archi'), q = quienCierra();
+  fondo(c);
+  const dice = k.estado === 'cargando' ? cie.cargando(q) : k.estado === 'enviando' ? cie.guardando(q)
+    : k.estado === 'listo' ? cie.resultado(k, q) : k.estado === 'error' ? cie.fallo(q, k.fallo) : cie.formulario(k, q);
+  E.innerHTML = ladoHTML(c, 'subir', ['cargando', 'enviando'].includes(k.estado) ? 'trabaja' : k.estado === 'listo' ? 'listo' : 'espera') + dice;
+  if (nueva) arriba();
+  vivir();
+  muelle();
+}
+
+/* Solo el formulario, sin repetir la entrada de la escena. foco: id del control que queda enfocado. */
+function pintarCierre(foco) {
+  const f = $('kForm');
+  if (!f || S.vista !== 'cierre') return;
+  f.innerHTML = cie.campos(S.cierre);
+  if (foco) $(foco)?.focus();
+}
+
+/* Solo con la licitación adjudicada. Si ya hay cierre, se muestra lo guardado; si no, el formulario (con las partidas
+   del contrato para los aumentos; sin ellas, no se pregunta la partida). */
+async function abrirCierre() {
+  if (!S.listo || !S.adj || subiendo()) return;
+  const q = quienCierra();
+  const k = S.cierre = { volver: S.vista === 'cierre' ? S.cierre?.volver : S.vista, estado: 'cargando', monto: '', fecha: '', atraso: '',
+    aumentos: [], nota: '', adjudicado: q.adjudicado, partidas: [], error: null, r: null, guardado: false, fallo: null };
+  ir('cierre');
+  enfocarTitulo();
+  let fallo = null;
+  const [r, partidas] = await Promise.all([
+    api.cierre(ID).catch(e => { if (e?.status !== 404) fallo = e; return null; }),
+    api.partidasContrato(ID, q.oferente).catch(e => { console.warn('Sin las partidas del contrato:', e); return []; })
+  ]);
+  if (S.cierre !== k) return;
+  if (fallo) console.error(fallo);
+  Object.assign(k, { partidas }, fallo ? { estado: 'error', fallo } : r ? { estado: 'listo', r, guardado: true } : { estado: 'elige' });
+  ir('cierre');
+  if (k.estado === 'elige') $('kMonto')?.focus(); else enfocarTitulo();
+}
+
+async function enviarCierre() {
+  const k = S.cierre;
+  if (k?.estado !== 'elige') return;   // sin doble envío
+  k.error = cie.validar(k);
+  if (k.error) return pintarCierre(cie.control(k.error.campo));
+  k.estado = 'enviando';
+  ir('cierre');
+  enfocarTitulo();
+  let r;
+  try {
+    r = await api.cerrarContrato(ID, cie.cuerpo(k));
+  } catch (e) {
+    console.error(e);
+    if (S.cierre !== k) return muelle();
+    const texto = e?.status === 409 ? 'La licitación ya no está adjudicada (quizás se repitió la llegada en otra ventana). Vuelve a adjudicarla antes de cerrar el contrato.' : textoError(e);
+    Object.assign(k, { estado: 'elige', error: { campo: e?.status === 400 && /fecha/i.test(e.detalle || '') ? 'fecha' : null, texto } });
+    ir('cierre');
+    if (k.error.campo) $(cie.control(k.error.campo))?.focus(); else E.querySelector('#kForm [type=submit]')?.focus();
+    return;
+  }
+  if (S.cierre !== k) return muelle();
+  Object.assign(k, { estado: 'listo', r, guardado: false });
+  ir('cierre');
+  enfocarTitulo();
 }
 
 /* ---------- sumar una cotización (Uni) ---------- */
@@ -1047,7 +1131,7 @@ async function llegada({ reiniciar = false } = {}) {
   S.pantalla++;
   clearTimeout(S.temp); limpiarTimers(); soltarSubida(); soltarCreacion(); S.historico = null;
   soltarAcad();
-  Object.assign(S, { lic: null, hallazgos: [], listo: false, vista: 'carga', preset: 'equilibrado', adj: null, estados: {}, consulta: null, consultas: {}, nuevos: null, cady: cady0(), registro: null, sinonimos: null, borrar: null });
+  Object.assign(S, { lic: null, hallazgos: [], listo: false, vista: 'carga', preset: 'equilibrado', adj: null, estados: {}, consulta: null, consultas: {}, nuevos: null, cady: cady0(), registro: null, sinonimos: null, borrar: null, cierre: null });
   escenaCarga();
   muelle();
   if (reiniciar) {
@@ -1255,6 +1339,15 @@ E.addEventListener('click', e => {
     case 'olvidar': Object.assign(S.sinonimos, { olvidar: b.dataset.id, aviso: null }); pintarAprendi('olvidar-si'); break;
     case 'olvidar-no': S.sinonimos.olvidar = null; pintarAprendi('olvidar', b.dataset.id); break;
     case 'olvidar-si': olvidar(b.dataset.id); break;
+    case 'cierre': abrirCierre(); break;
+    case 'cierre-aumento': S.cierre.aumentos.push(cie.aumento0()); pintarCierre(`kA${S.cierre.aumentos.length - 1}Descripcion`); break;
+    case 'cierre-quitar':
+      S.cierre.aumentos.splice(+b.dataset.i, 1);
+      if (/^a\d/.test(S.cierre.error?.campo || '')) S.cierre.error = null;
+      pintarCierre('kAgregar');
+      break;
+    case 'cierre-corregir': Object.assign(S.cierre, cie.desdeGuardado(S.cierre.r.cierre), { estado: 'elige', error: null, r: null, guardado: false }); ir('cierre'); $('kMonto')?.focus(); break;
+    case 'salir-cierre': ir(S.cierre?.volver ?? siguiente(null)); if (S.vista !== 'dell' && S.vista !== 'cady') enfocarTitulo(); break;
   }
 });
 
@@ -1324,6 +1417,36 @@ E.addEventListener('submit', e => {
   e.preventDefault();
   enviarLicitacion();
 });
+/* Cierre del contrato: lo escrito se guarda al escribir (y se le quita el aviso); bajo el monto final, la diferencia con
+   lo adjudicado. Al salir de un monto se escribe con sus puntos; la partida de un aumento, al elegirla. */
+E.addEventListener('input', e => {
+  const t = e.target, k = S.cierre;
+  if (t.dataset.accion !== 'cierre-campo' || !k) return;
+  const x = t.dataset.i == null ? k : k.aumentos[+t.dataset.i], clave = t.dataset.i == null ? t.dataset.campo : `a${t.dataset.i}.${t.dataset.campo}`;
+  if (!x) return;
+  x[t.dataset.campo] = t.value;
+  if (k.error?.campo === clave) {
+    k.error = null;
+    $(cie.avisoId(clave))?.remove();
+    t.removeAttribute('aria-invalid');
+    t.removeAttribute('aria-describedby');
+  }
+  if (t.id === 'kMonto') $('kMontoDif').textContent = cie.diferencia(k);
+});
+E.addEventListener('change', e => {
+  const t = e.target, k = S.cierre;
+  if (!k || k.estado !== 'elige') return;
+  if (t.dataset.accion === 'cierre-partida') { const x = k.aumentos[+t.dataset.i]; if (x) x.partida = t.dataset.valor; }
+  if (t.dataset.accion === 'cierre-campo' && t.dataset.campo === 'monto' && cie.pesos(t.value)) {
+    t.value = cie.formatoPesos(t.value);
+    (t.dataset.i == null ? k : k.aumentos[+t.dataset.i]).monto = t.value;
+  }
+});
+E.addEventListener('submit', e => {
+  if (e.target.dataset.accion !== 'cerrar-contrato') return;
+  e.preventDefault();
+  enviarCierre();
+});
 /* Soltar el archivo: en toda la escena (si no, el navegador lo abriría en lugar de la app); se marca la zona. */
 const zonaSoltar = () => ((S.vista === 'subir' && S.subir?.estado === 'elige') || (S.vista === 'crear' && S.crear?.estado === 'elige')
   || (S.vista === 'historico' && S.historico?.estado === 'elige')
@@ -1372,7 +1495,7 @@ async function cargarAgente() {
     if (e?.status !== 404) console.warn('Sin la corrida del agente:', e);
     return;
   }
-  if (S.listo && !['carga', 'cady', 'subir', 'crear', 'historico'].includes(S.vista)) ir(S.vista);
+  if (S.listo && !['carga', 'cady', 'subir', 'crear', 'historico', 'cierre'].includes(S.vista)) ir(S.vista);
 }
 
 /* Si la lista falla (o, en modo ejemplo, trae una sola), la cabecera queda con el texto de siempre. */

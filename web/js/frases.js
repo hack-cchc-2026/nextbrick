@@ -329,6 +329,71 @@ export function itemizadoTxt(l) {
   return d ? `${s} ${d === 1 ? 'Una línea no la reconocí y queda' : `${mayus(palabra(d))} líneas no las reconocí y quedan`} fuera de la comparación.` : s;
 }
 
+/* ---------- Archi: el cierre del contrato ---------- */
+
+/* «+15 %», «−3,5 %», «0 %»; «20 días de atraso» o «sin atraso». */
+const pctTxt = p => `${p > 0 ? '+' : p < 0 ? '−' : ''}${num(Math.abs(p), 1)} %`;
+const diasTxt = d => `${num(d)} ${d === 1 ? 'día' : 'días'}`;
+const atrasoTxt = d => d ? `${diasTxt(d)} de atraso` : 'sin atraso';
+/* '2026-11-30' → «30 de noviembre de 2026». */
+const fechaLarga = f => new Date(`${f}T12:00:00Z`).toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+/* La ficha en pocas palabras: «1 de 4 contratos con aumento de obra y 20 días de atraso en total». */
+function historia(f) {
+  const cs = f?.contratos || [], n = cs.length;
+  const aum = cs.filter(c => c.aumento_pct > 0).length, dias = cs.reduce((a, c) => a + (c.atraso_dias || 0), 0);
+  if (!n) return 'sin contratos contigo';
+  if (n === 1) return `su único contrato contigo, ${aum || dias ? `con ${lista([aum ? 'aumento de obra' : '', dias ? atrasoTxt(dias) : ''].filter(Boolean))}` : 'sin aumentos ni atrasos'}`;
+  const sus = `sus ${num(n)} contratos contigo`;
+  if (aum && dias) return `${aum} de ${num(n)} contratos con aumento de obra y ${atrasoTxt(dias)} en total`;
+  if (aum) return `${aum} de ${num(n)} contratos con aumento de obra`;
+  return dias ? `${atrasoTxt(dias)} en ${sus}` : `${sus} sin aumentos ni atrasos`;
+}
+
+const INDICADOR = { aumentos_de_obra: 'aumentos de obra', atraso: 'plazos', ppc: 'cumplimiento semanal' };
+const puntos = p => num(Math.round(p * 100));
+/* Cómo cambia lo que Dell pondera de su historial: «Dell le baja el puntaje: de 100 a 63 en aumentos de obra…». */
+function pondera(antes, despues) {
+  const a = Object.fromEntries((antes?.indicadores || []).map(i => [i.clave, i.puntaje]));
+  const cs = (despues?.indicadores || []).filter(i => INDICADOR[i.clave] && a[i.clave] != null && puntos(a[i.clave]) !== puntos(i.puntaje));
+  if (!cs.length) return '';
+  const baja = cs.every(i => i.puntaje < a[i.clave]), sube = cs.every(i => i.puntaje > a[i.clave]);
+  return `${integrante('dell').nombre} le ${baja ? 'baja' : sube ? 'sube' : 'cambia'} el puntaje: ${lista(cs.map(i => `de ${puntos(a[i.clave])} a ${puntos(i.puntaje)} en ${INDICADOR[i.clave]}`))}, sobre 100.`;
+}
+
+/* Lo que cuenta Archi al cerrar. r: la respuesta de POST o GET …/cierre; C: el nombre corto del proveedor. */
+export function cierreTxt(r, C) {
+  const c = r.cierre || {}, pct = r.aumento_obra_pct ?? c.aumento_obra_pct ?? 0, d = c.atraso_dias || 0;
+  const antes = r.ficha_antes, despues = r.ficha_despues;
+  const monto = pct > 0 ? `un ${num(pct, 1)} % sobre lo adjudicado` : pct < 0 ? `un ${num(-pct, 1)} % bajo lo adjudicado` : 'en lo adjudicado';
+  const aum = c.aumentos || [], suman = aum.reduce((s, a) => s + (a.monto_clp || 0), 0);
+  const cuales = aum.slice(0, 3).map(a => `${minus(a.descripcion)} (${minus(a.motivo)})`);
+  if (aum.length > 3) cuales.push(`${palabra(aum.length - 3)} más`);
+  let detalle = c.monto_adjudicado_clp != null ? `Adjudicaste ${clp(c.monto_adjudicado_clp)} y se pagaron ${clp(c.monto_final_clp)}.` : '';
+  if (aum.length) detalle += ` ${aum.length === 1 ? 'El aumento que me contaste es de' : `Los ${palabra(aum.length)} aumentos que me contaste suman`} ${clp(suman)}: ${lista(cuales)}.`;
+  const h = historia(despues), primero = !(antes?.contratos || []).length;
+  const ficha = !despues ? ''
+    : primero ? `Es el primer contrato de ${C} que anoto: ${h}.`
+    : !antes.destaca && despues.destaca ? `${C} pasa de ficha limpia a tener historia: ${h}.`
+    : antes.destaca && despues.destaca ? `${C} ya tenía historia y suma este contrato: ${h}.`
+    : antes.destaca ? `${C} vuelve a quedar con ficha limpia: ${h}.`
+    : `${C} sigue con ficha limpia: ${h}.`;
+  const hallazgo = !despues ? ''
+    : despues.destaca ? 'En la próxima licitación donde cotice, te lo muestro como hallazgo antes de que adjudiques.'
+    : 'Su historial no cambia la lectura de sus ofertas: no te lo mostraré como hallazgo.';
+  const billi = integrante('billi').nombre, n = r.precios_agregados?.length || 0, uf = c.uf;
+  const enUf = uf?.fecha ? `, en UF del ${fechaLarga(uf.fecha)}${uf.aproximada ? ' (aproximada: no encontré la UF del día de término)' : ''}` : '';
+  const repartidos = aum.some(a => a.partida_codigo) ? ' Los aumentos de una partida van repartidos en su precio.' : '';
+  return {
+    titular: `La obra con ${C} terminó ${monto} y ${d ? `con ${atrasoTxt(d)}` : 'a tiempo'}.`,
+    detalle: detalle.trim(),
+    ficha, hallazgo, pondera: pondera(antes, despues), billiNombre: billi,
+    billi: n ? `Suma a su memoria ${n === 1 ? 'el precio' : `los ${num(n)} precios`} que pagaste en esta obra${enUf}.${repartidos}`
+      : 'No suma precios: el contrato no traía partidas con precio unitario.',
+    reemplazo: c.reemplaza_cierre_previo ? 'Reemplacé el cierre que tenía anotado.' : ''
+  };
+}
+
 /* ---------- Archi: quién decidió qué ---------- */
 
 /* Cada acción en tres voces: tú (lo decidiste en este navegador), alguien con nombre, o sin nombre (impersonal). */
@@ -340,7 +405,8 @@ const VOZ = {
   reemplazar: ['Reemplazaste', 'reemplazó', 'Se reemplazó'], repetir: ['Repetiste', 'repitió', 'Se repitió'],
   pedir: ['Le pediste a la cuadrilla', 'le pidió a la cuadrilla', 'Se le pidió a la cuadrilla'],
   ensenar: ['Le enseñaste a Uni', 'le enseñó a Uni', 'Se le enseñó a Uni'],
-  olvidar: ['Le pediste a Uni que olvidara', 'le pidió a Uni que olvidara', 'Se le pidió a Uni que olvidara']
+  olvidar: ['Le pediste a Uni que olvidara', 'le pidió a Uni que olvidara', 'Se le pidió a Uni que olvidara'],
+  cerrar: ['Cerraste', 'cerró', 'Se cerró'], corregir: ['Corregiste', 'corrigió', 'Se corrigió']
 };
 const SIN_NOMBRE = 'sin nombre';
 const mismo = (a, b) => normalizado(a) === normalizado(b);
@@ -428,6 +494,12 @@ export function registroLineas(eventos, { hallazgos = [], yo = '' } = {}) {
       case 'correr_agente': texto = `${di(VOZ.pedir)} otra revisión de toda la licitación`; break;
       case 'agregar_sinonimo': texto = `${di(VOZ.ensenar)} que «${e.objetivo}» es ${e.despues?.codigo}`; break;
       case 'borrar_sinonimo': texto = `${di(VOZ.olvidar)} «${e.objetivo}»`; break;
+      case 'cerrar_contrato': {   // «Cerraste el contrato con Sanitaria Cordillera: +15 % y 20 días de atraso»
+        const d = e.despues || {}, otra = e.antes?.reemplaza_cierre_previo;
+        texto = `${di(otra ? VOZ.corregir : VOZ.cerrar)} ${otra ? 'el cierre del contrato' : 'el contrato'} con ${e.objetivo}`;
+        if (d.aumento_obra_pct != null) texto += `: ${pctTxt(d.aumento_obra_pct)} y ${atrasoTxt(d.atraso_dias || 0)}`;
+        break;
+      }
       default: texto = `Quedó registrado: ${String(e.accion).replace(/_/g, ' ')}`; enLaFrase = false;
     }
     out.push({ fecha: e.fecha, texto, autor: e.autor, quien: enLaFrase && v === 1 ? '' : quienEs, reinicio: e.accion === 'reiniciar' });

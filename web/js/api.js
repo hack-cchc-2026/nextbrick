@@ -92,6 +92,22 @@
      La API acepta hasta 5 MB, pero Vercel corta los cuerpos sobre ~4,5 MB: el front no envía archivos de más de 4 MB.
      400 (falta oferente o archivo, formato no admitido), 413 (archivo grande), 422 (no se pudo leer una tabla de
      precios), 429 (más de 3 por minuto por IP). «Repetir la llegada» (POST …/reiniciar) borra lo subido.
+   Paso 11, cierre del contrato (estudio/src/nextbrick_estudio/cierre.py y cierre_api.py):
+   POST /licitaciones/{id}/cierre {monto_final_clp (> 0), fecha_termino ('aaaa-mm-dd', no futura), atraso_dias (0 a 3650),
+                                   aumentos: [{partida_codigo: null | código del contrato, descripcion, monto_clp, motivo}],
+                                   ppc?, nota?}
+     {aumento_obra_pct, cierre: {oferente, monto_adjudicado_clp, monto_final_clp, fecha_termino, atraso_dias, aumentos, nota,
+                                 autor, registrado_en, uf: {valor_clp, fecha, aproximada}, avisos: [texto], n_precios,
+                                 reemplaza_cierre_previo},
+      ficha_antes | ficha_despues: {oferente, rut, ppc, sin_historia, destaca, contratos: [{obra, aumento_pct, atraso_dias,
+                                    partidas_con_aumento}], indicadores: [{clave, pilar, puntaje 0–1, explicacion}]},
+      precios_agregados: [{codigo, unidad, cantidad, pu_clp, pu_final_clp, aumento_clp, precio_uf, fecha, uf_aproximada}]}
+     destaca: la ficha pasa a ser hallazgo en la próxima licitación. Cerrar de nuevo reemplaza el cierre anterior.
+     409 (no está adjudicada), 400 (fecha futura, partida que no es del contrato), 422 (validación)
+   GET  /licitaciones/{id}/cierre  →  lo mismo, sin reemplaza_cierre_previo; 404 si aún no tiene cierre.
+     «Repetir la llegada» (POST …/reiniciar) lo borra, con lo que sumó a la ficha y al histórico.
+   GET  /licitaciones/{id}/presupuesto  →  {partidas: [{codigo, partida, oferentes: [{oferente, estado: 'partida'|'global'|…}]}], …}
+     el front solo la usa para saber las partidas con precio del adjudicado (partidasContrato), que son las del cierre.
    GET  /licitaciones/{id}/agente  →  última corrida del agente (404 si no hay); POST …?nueva=1 corre otra (~40 s). Se muestra en el panel de cada integrante, la pregunta del hallazgo y el párrafo de Dell (app.js + bitacora-frases.js)
 
    Quién decidió qué (estudio/src/nextbrick_estudio/auditoria.py y api_auditoria.py):
@@ -361,6 +377,15 @@ const mock = {
     await licitacionMock(id);
     throw new ErrorApi(`${id} es una licitación demo: no se puede borrar.`, 403);
   },
+  async cierre(id) {
+    await licitacionMock(id);
+    throw new ErrorApi(`${id} aún no tiene cierre de contrato.`, 404);
+  },
+  async cerrarContrato(id) {
+    await licitacionMock(id);
+    throw new ErrorApi('En modo ejemplo no se puede cerrar el contrato: eso necesita la API.', 404);
+  },
+  async partidasContrato(id) { await licitacionMock(id); return []; },
   async reiniciar(id) {
     await licitacionMock(id);
     const antes = { decisiones: Object.keys(estado.decisiones[id] || {}).length, adjudicacion: estado.adjudicacion[id]?.oferente ?? null, cotizaciones_subidas: 0 };
@@ -445,6 +470,10 @@ const real = {
     return estudio('POST', '/licitaciones', f);
   },
   borrarLicitacion: id => estudio('DELETE', `/licitaciones/${enc(id)}`),
+  cierre: id => estudio('GET', `/licitaciones/${enc(id)}/cierre`),
+  cerrarContrato: (id, cierre) => estudio('POST', `/licitaciones/${enc(id)}/cierre`, cierre),
+  partidasContrato: async (id, oferente) => (await estudio('GET', `/licitaciones/${enc(id)}/presupuesto`)).partidas
+    .filter(p => p.oferentes?.some(o => o.oferente === oferente && o.estado === 'partida')).map(p => ({ codigo: p.codigo, partida: p.partida })),
   cadVit: () => cad('GET', '/vit'),
   cadLotes: () => cad('GET', '/lotes'),
   verificar: (vit, lote) => cad('POST', '/verificar', { vit, lote, regimen: 'ambos', svg: false, isometrico: false }),
@@ -492,6 +521,12 @@ export const subirCotizacion = (id, archivo, oferente) => fuente.subirCotizacion
 export const crearLicitacion = (datos, itemizado) => fuente.crearLicitacion(datos, itemizado);
 /* Solo las creadas desde la web (demo: false en licitaciones()); una demo responde 403. */
 export const borrarLicitacion = id => fuente.borrarLicitacion(id);
+/* Cierre del contrato (Archi): el guardado (ErrorApi 404 si aún no hay) y registrarlo. cierre: {monto_final_clp,
+   fecha_termino, atraso_dias, aumentos, nota}, ya validado. En modo ejemplo no hay cierres y cerrar lanza ErrorApi. */
+export const cierre = id => fuente.cierre(id);
+export const cerrarContrato = (id, cierre) => fuente.cerrarContrato(id, cierre);
+/* Las partidas con precio unitario del adjudicado [{codigo, partida}]: a cuál se le puede cargar un aumento. [] en modo ejemplo. */
+export const partidasContrato = (id, oferente) => fuente.partidasContrato(id, oferente);
 
 /* Cady: lo que calcula el motor no cambia mientras corre la demo. Se guarda la promesa de cada pedido (también
    la que va en camino) y se olvida si falla, para que Reintentar vuelva a pedir. Un /verificar por lote trae

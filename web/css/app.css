@@ -150,6 +150,13 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--tinta);outlin
 .confirma .aviso{margin-top:10px;padding-left:0;border-left:0}
 .confirma .acc{margin-top:14px}
 
+/* cierre del contrato (js/cierre.js): los mismos campos; la ayuda bajo cada uno y cada aumento como un grupo marcado al borde */
+.campo-n{font-size:13.5px;color:var(--suave)}
+.campo-n:empty{display:none}
+.aum{display:grid;gap:12px;padding-left:16px;border-left:4px solid var(--linea)}
+.aum .fu{margin-top:0}
+#kAgregar{padding:8px 18px;font-size:15px}
+
 /* quién decidió qué (js/registro.js): Archi cuenta lo registrado en palabras; Uni, lo que aprendió */
 .fu button{border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px}
 .reg p{font-size:17px;margin-top:0}
