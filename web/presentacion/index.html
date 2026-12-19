@@ -63,7 +63,7 @@ html.still .chips i,html.still .sellos i{opacity:1;transform:none}
 .on .sellos i{animation:sello .45s cubic-bezier(.3,1.5,.5,1) forwards}.on .sellos i+i{animation-delay:.45s}@keyframes sello{to{opacity:1;transform:rotate(-3deg)}}
 #flujo{position:absolute;left:90px;top:250px;width:1000px;margin:0;padding:0;list-style:none;display:flex;justify-content:space-between;opacity:0;transition:opacity .4s}
 #flujo::before{content:'';position:absolute;left:40px;right:40px;top:34px;height:6px;background:#d9d9d4;border-radius:3px}
-[data-paso] #flujo{opacity:1}
+[data-paso] #flujo{opacity:0}.lam.paso .globo2{display:none}
 #flujo li{position:relative;width:110px;text-align:center;font-family:'JetBrains Mono',monospace;font-weight:800;font-size:20px;color:#b5b5ae;transition:color .3s}
 #flujo em{display:block;width:62px;height:62px;margin:0 auto 10px;border-radius:50%;background:#fff;border:6px solid #d9d9d4;transition:all .35s cubic-bezier(.3,1.5,.5,1)}
 .tok{position:absolute;top:-62px;left:calc(var(--pi,0) * 148.3px + 33px);width:44px;height:54px;background:#fff;border:5px solid var(--tinta);border-radius:6px;box-shadow:inset 0 12px 0 var(--lad);transition:left .8s cubic-bezier(.5,0,.3,1);z-index:2}
@@ -235,7 +235,7 @@ function ir(n){k=Math.max(0,Math.min(L.length-1,n));L.forEach((l,i)=>l.classList
  [...pts.children].forEach((d,i)=>d.classList.toggle('on',i<=k));history.replaceState(null,'','#'+(k+1));}
 // Los 7 pasos ya se vieron en la demo: al entrar al primero avanzan solos, rápido, hasta «Jorge licita como una empresa grande.».
 const P0=L.findIndex(l=>l.classList.contains('paso')),PN=L.findLastIndex(l=>l.classList.contains('paso'));let auto=null;
-function correr(){auto=setTimeout(()=>{auto=null;ir(k+1);if(k<=PN)correr();},1200);}
+function correr(){auto=setTimeout(()=>{auto=null;ir(k+1);if(k<=PN)correr();},850);}
 function mover(d){if(auto){clearTimeout(auto);auto=null;if(d>0){ir(PN+1);return;}}const a=k;ir(k+d);if(d>0&&a===P0-1&&k===P0&&!document.documentElement.classList.contains('still'))correr();}
 addEventListener('keydown',e=>{if(['ArrowRight',' ','PageDown','Enter'].includes(e.key))mover(1);if(['ArrowLeft','PageUp'].includes(e.key))mover(-1);});
 addEventListener('click',e=>mover(e.clientX<innerWidth/3?-1:1));
