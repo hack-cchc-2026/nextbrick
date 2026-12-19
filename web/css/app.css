@@ -22,14 +22,16 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--tinta);outlin
 @media (max-width:760px){.top .logo{width:30px;height:30px;vertical-align:-7px;margin-right:8px}.top b{font-size:22px}}
 .top button{border:0;background:none;text-decoration:underline;font-size:14px;padding:0;margin-left:14px}
 .top button:disabled{opacity:.5}
-/* Una sola línea desde ~1000 px: la licitación se acorta con «…» y el estado y las acciones no se parten. Más angosta,
-   dos filas: arriba quién es y qué licitación; abajo el estado a la izquierda y las acciones a la derecha. */
+/* Una sola línea desde 1100 px: la licitación se acorta con «…» y el estado y las acciones no se parten. Más angosta,
+   dos filas: arriba quién es y qué licitación; abajo el estado a la izquierda y las acciones a la derecha.
+   A 1100 px: ~290 px fijos a la izquierda (márgenes, logo de 40 y «NextBrick» de 28 px) y ~520 a la derecha (estado y
+   tres acciones; «Decides como …» hasta 20 caracteres): quedan ~290 px para la licitación. */
 .top>span{display:flex;align-items:center;min-width:0}
 .top>span:last-child{flex:none;white-space:nowrap}
 .top b,#prog{flex:none}
 #obra{display:flex;min-width:0}
-#quien{max-width:24ch;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:1000px){.top{flex-wrap:wrap;row-gap:6px}.top>span:last-child{flex:1 1 100%}#prog{margin-right:auto}}
+#quien{max-width:20ch;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:1100px){.top{flex-wrap:wrap;row-gap:6px}.top>span:last-child{flex:1 1 100%}#prog{margin-right:auto}}
 
 /* escena */
 .escena{container-type:size;display:grid;grid-template-columns:minmax(220px,36%) minmax(0,1fr);gap:24px 48px;align-items:center;padding:8px 28px 20px;overflow-y:auto;max-width:1280px;width:100%;margin:0 auto}
