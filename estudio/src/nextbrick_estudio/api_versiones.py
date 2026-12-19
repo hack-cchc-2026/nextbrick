@@ -22,7 +22,7 @@ from typing import Any
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
-from nextbrick_estudio import auditoria, rondas, versiones
+from nextbrick_estudio import auditoria, invitados, rondas, versiones
 from nextbrick_estudio.limite import LimitePorIP, ip_de
 from nextbrick_estudio.llm import ClienteLLM
 from nextbrick_estudio.servicio import NoEncontrado, Servicio
@@ -72,6 +72,8 @@ def crear_router_versiones(obtener: Callable[[], Servicio],
             respuesta = versiones.volver(servicio, licitacion_id, oferente, numero)
         except (NoEncontrado, versiones.VersionNoEncontrada) as e:
             raise _404(e) from e
+        except invitados.LicitacionCerrada as e:
+            raise HTTPException(status_code=409, detail=str(e)) from e
         auditoria.registrar(servicio.repo, licitacion_id=licitacion_id,
                             accion="cambiar_version_vigente", objetivo=respuesta["oferente"],
                             antes={"version": respuesta["vigente_anterior"]},
