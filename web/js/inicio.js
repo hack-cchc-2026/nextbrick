@@ -280,6 +280,84 @@ async function pintar() {
     const l = todas.find(x => x.id === b.dataset.obra);
     if (l) abrirReinicio(l, b, async r => { await pintar(); avisarReinicio($('#inicio .in-cab'), l, r); });
   });
+  /* «Limpiar demo»: toda la demo como al inicio. Sin botón si el GET falla (una API sin esa ruta). */
+  api.limpiezaDemo().then(info => {
+    const c = v.querySelector('.in-crear');
+    if (!info?.ok || !c?.isConnected || c.querySelector('.in-limpiar')) return;
+    c.insertAdjacentHTML('beforeend', '<button type="button" class="in-reini in-limpiar" aria-haspopup="dialog">Limpiar demo</button>');
+    const b = c.querySelector('.in-limpiar');
+    b.addEventListener('click', async () => {
+      b.disabled = true;
+      let fresca;
+      try { fresca = await api.limpiezaDemo(); } catch { b.remove(); return; }
+      b.disabled = false;
+      abrirLimpieza(fresca, b);
+    });
+  }, () => {});
+}
+
+/* ---------- «Limpiar demo»: toda la demo de una vez (GET/POST /demo/reiniciar) ---------- */
+
+const yLista = xs => xs.length > 1 ? `${xs.slice(0, -1).join(', ')} y ${xs.at(-1)}` : xs[0] || '';
+/* Lo que hará (o hizo) la limpieza, una frase por parte; futuro: true para el diálogo. */
+function limpiezaTxt(r, futuro) {
+  const se = (n, raiz) => `Se ${raiz}${futuro ? (n === 1 ? 'ará' : 'arán') : (n === 1 ? 'ó' : 'aron')}`;   // reinici-ará, borr-aron…
+  const re = r?.reiniciadas || [], bo = r?.borradas || [], co = r?.correos_archivados || [];
+  return [
+    re.length && `${se(re.length, 'reinici')} ${plural(re.length, 'obra', 'obras')}: ${yLista(re.map(o => o.nombre || o.id))}.`,
+    bo.length && `${se(bo.length, 'borr')} ${plural(bo.length, 'licitación creada', 'licitaciones creadas')} durante la demo: ${yLista(bo.map(o => o.nombre || o.id))}.`,
+    co.length && `${se(co.length, 'archiv')} ${plural(co.length, 'correo', 'correos')}.`
+  ].filter(Boolean);
+}
+
+/* La confirmación, con el mismo diálogo que «Reiniciar demo»: Escape o un clic fuera lo cierran (salvo mientras limpia)
+   y el foco queda adentro. Al confirmar, POST, vuelve a pintar Tus obras y avisa lo que hizo. */
+function abrirLimpieza(info, desde) {
+  const partes = limpiezaTxt(info, true);
+  let ocupado = false;
+  const fondo = document.createElement('div');
+  fondo.className = 'md-fondo';
+  fondo.innerHTML = `<div class="md" role="dialog" aria-modal="true" aria-labelledby="mdT" aria-describedby="mdX">
+      <h2 id="mdT">¿Limpiar la demo?</h2>
+      <div id="mdX">${partes.length ? partes.map(t => `<p>${esc(t)}</p>`).join('') : '<p>No hay nada que limpiar: la demo ya está como al inicio.</p>'}</div>
+      <p class="md-nota">Las obras quedan como al inicio de la demo.</p>
+      <p class="md-err" role="alert"></p>
+      <div class="md-acc"><button type="button" class="md-si">Confirmar</button><button type="button" class="md-no">Cancelar</button></div>
+    </div>`;
+  document.body.append(fondo);
+  const md = fondo.querySelector('.md'), si = md.querySelector('.md-si'), no = md.querySelector('.md-no'), err = md.querySelector('.md-err');
+  const cerrar = () => { if (ocupado) return; fondo.remove(); document.removeEventListener('keydown', teclas, true); desde?.isConnected && desde.focus(); };
+  const teclas = e => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cerrar(); return; }
+    if (e.key !== 'Tab') return;
+    const f = [...md.querySelectorAll('button:not([disabled])')];
+    if (!f.length) { e.preventDefault(); return; }
+    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f.at(-1).focus(); }
+    else if (!e.shiftKey && document.activeElement === f.at(-1)) { e.preventDefault(); f[0].focus(); }
+    else if (!md.contains(document.activeElement)) { e.preventDefault(); f[0].focus(); }
+  };
+  document.addEventListener('keydown', teclas, true);
+  fondo.addEventListener('mousedown', e => { if (e.target === fondo) cerrar(); });
+  no.addEventListener('click', cerrar);
+  si.addEventListener('click', async () => {
+    ocupado = true; err.textContent = '';
+    si.disabled = no.disabled = true; si.textContent = 'Limpiando…'; md.setAttribute('aria-busy', 'true');
+    let r;
+    try { r = await api.limpiarDemo(); } catch (e) {
+      ocupado = false; si.disabled = no.disabled = false; si.textContent = 'Confirmar'; md.removeAttribute('aria-busy');
+      err.textContent = e?.detalle ? `No se pudo limpiar: ${e.detalle}`.replace(/([^.])$/, '$1.') : e?.message || api.FALLO_NUESTRO;
+      si.focus();
+      return;
+    }
+    ocupado = false;
+    fondo.remove(); document.removeEventListener('keydown', teclas, true);
+    Object.keys(REINICIO).forEach(k => delete REINICIO[k]);
+    await pintar();
+    const donde = $('#inicio .in-cab'), hecho = limpiezaTxt(r, false).join(' ');
+    donde?.insertAdjacentHTML('afterend', `<div class="fi-listo" role="status" tabindex="-1"><b>La demo quedó como al inicio.</b> ${esc(hecho)}</div>`);
+    donde?.parentElement.querySelector('.fi-listo')?.focus();
+  });
+  si.focus();
 }
 
 /* ---------- crear una licitación: una página con el aspecto de la ficha (?crear=1) ---------- */

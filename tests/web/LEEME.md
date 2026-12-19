@@ -13,6 +13,8 @@ importa `web/js/inicio.js` desde el disco y recorre, en modo ejemplo (`?mock=1`,
 5. **La recomendación** (`&etapa=recomendacion`): el ranking del mock y «a quién adjudicar» con el selector propio.
 6. **Armando** (`&guia=1`): arranca el recorrido de los seis Brickies, avanza con → y AvPág, guarda el paso para
    seguir en la ficha y no escribe nada en la API.
+7. **Limpiar demo**: en Tus obras aparece el botón, el diálogo lista la obra que se reiniciará y «Confirmar» la deja
+   como al inicio (el pendiente decidido vuelve a pendiente).
 
 En cada página revisa que no haya controles nativos (`<select>`, `<dialog>`, checkbox, radio, fecha) y, al final, que la
 app no haya escrito errores en la consola.

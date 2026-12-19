@@ -476,6 +476,16 @@ const mock = {
     await mock.reiniciar(id);
     return { ok: true, id, punto: 'inicial', tipo: 'demo_incorporada', antes, despues: { decisiones: 0, adjudicacion: null, cotizaciones_subidas: 0 } };
   },
+  /* «Limpiar demo»: en el mock no hay licitaciones creadas ni correos; solo se reinicia la obra de la carpeta. */
+  async limpiezaDemo() {
+    const l = await leer('licitacion');
+    return { ok: true, reiniciadas: [{ id: l.id, nombre: l.obra || l.nombre, punto: 'inicial' }], borradas: [], correos_archivados: [] };
+  },
+  async limpiarDemo() {
+    const r = await mock.limpiezaDemo();
+    for (const o of r.reiniciadas) await mock.reiniciar(o.id);
+    return r;
+  },
   cadInicio: async () => null,
   async verificar(vit, lote) {
     const r = await leer('cad/verificar');
@@ -512,6 +522,8 @@ const real = {
   reiniciar: id => estudio('POST', `/licitaciones/${enc(id)}/reiniciar`),
   reinicioDemo: id => estudio('GET', `/licitaciones/${enc(id)}/reiniciar-demo`),
   reiniciarDemo: (id, punto) => estudio('POST', `/licitaciones/${enc(id)}/reiniciar-demo`, punto ? { punto } : {}),
+  limpiezaDemo: () => estudio('GET', '/demo/reiniciar'),
+  limpiarDemo: () => estudio('POST', '/demo/reiniciar', {}),
   subirCotizacion(id, archivo, oferente, rut) {
     const f = new FormData();
     f.append('oferente', oferente);
@@ -566,6 +578,11 @@ export const adjudicar = (id, oferente, criterio = null) => fuente.adjudicar(id,
    422 si el punto no es de esa obra. */
 export const reinicioDemo = id => fuente.reinicioDemo(id);
 export const reiniciarDemo = (id, punto) => fuente.reiniciarDemo(id, punto);
+/* «Limpiar demo» (toda la demo de una vez): GET /demo/reiniciar dice lo que haría sin cambiar nada; POST lo hace (el autor
+   va en X-Autor). Ambos: {ok, reiniciadas: [{id, nombre, punto, existe?}], borradas: [{id, nombre, origen}],
+   correos_archivados: [{id, licitacion_id}]}. Idempotente: un 500 se puede repetir. */
+export const limpiezaDemo = () => fuente.limpiezaDemo();
+export const limpiarDemo = () => fuente.limpiarDemo();
 /* archivo: un File (el front ya validó extensión y tamaño); rut: '' o ya validado (con dígito verificador) y con
    puntos. Tarda lo que tarda la corrida del agente. */
 export const subirCotizacion = (id, archivo, oferente, rut = '') => fuente.subirCotizacion(id, archivo, oferente, rut);

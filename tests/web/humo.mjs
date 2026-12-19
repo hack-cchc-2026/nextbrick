@@ -88,4 +88,18 @@ export default async function humo(t) {
   check(['uni', 'compi', 'billi', 'archi'].every(b => r.plan.some(e => e.b === b)) && ['dell', 'cady', 'fin'].every(id => r.plan.some(e => e.id === id)),
     'Armando: el plan presenta a los seis Brickies');
   check(!t.pedidos.slice(antes).some(p => /^(POST|PUT|PATCH|DELETE)/.test(p)), 'Armando: no escribe nada en la API');
+
+  // «Limpiar demo»: el botón en Tus obras, el diálogo con lo que hará y, al confirmar, el pendiente decidido vuelve
+  await t.abrir();
+  const limpiar = await hasta(() => $('#inicio .in-limpiar'), 8000, 'el botón «Limpiar demo»');
+  limpiar.click();
+  await hasta(() => $('.md-fondo .md'), 4000, 'el diálogo de «Limpiar demo»');
+  const obra = lic.obra || lic.nombre;
+  check(texto('.md #mdX') === `Se reiniciará 1 obra: ${obra}.`, `Limpiar demo: el diálogo lista la obra («${texto('.md #mdX')}»)`);
+  t.sinNativos('Limpiar demo');
+  $('.md .md-si').click();
+  await hasta(() => !$('.md-fondo') && $('#inicio .fi-listo'), 6000, 'el aviso de la demo limpia');
+  check(texto('#inicio .fi-listo').startsWith('La demo quedó como al inicio. Se reinició 1 obra'), `Limpiar demo: avisa («${texto('#inicio .fi-listo')}»)`);
+  const h1 = (await api.getHallazgos(ID)).find(h => h.id === p0);
+  check(h1?.estado === 'pendiente', `Limpiar demo: el pendiente decidido volvió a pendiente (${h1?.estado})`);
 }
