@@ -304,7 +304,7 @@ async function pintarFicha(id) {
     <section id="fiSumar" class="fi-sumar" hidden aria-labelledby="fiSumarT"></section>
     ${linea(l)}
     <div class="fi-grid">${CUADRILLA.map(c => apartado(l, c)).join('')}</div>`;
-  document.title = `${l.obra || l.nombre} · NextBrick`;
+  document.title = `${l.obra || l.nombre} · Brickies by NextBrick`;
   formularioSumar(l, v);
   v.querySelector('h1').focus({ preventScroll: true });
   const ancla = location.hash && location.hash !== '#sumar' && v.querySelector(location.hash);
@@ -436,7 +436,7 @@ async function pintarRevision(id, hid, { releer = true } = {}) {
         <div id="rvConsulta" class="rv-consulta">${consultaRv(h)}</div>
       </article>
     </div>`;
-  document.title = `${f.titular.slice(0, 60)} · ${l.obra || l.nombre} · NextBrick`;
+  document.title = `${f.titular.slice(0, 60)} · ${l.obra || l.nombre} · Brickies by NextBrick`;
   v.querySelector('h1').focus({ preventScroll: true });
 }
 
@@ -450,7 +450,7 @@ function consultaRv(h) {
     <div class="acc"><button class="si" data-r="consulta">Reintentar</button><button data-accion="cerrar-consulta">Cerrar</button></div></div>`;
   const d = c.datos || {};
   return `<section class="consulta" aria-label="Borrador de consulta al oferente">
-    <div class="consulta-t">Borrador de consulta. NextBrick no envía nada: lo revisas, lo copias y lo mandas tú.</div>
+    <div class="consulta-t">Borrador de consulta. Brickies no envía nada: lo revisas, lo copias y lo mandas tú.</div>
     <dl><dt>Para</dt><dd>${esc(d.oferente)}</dd><dt>Asunto</dt><dd>${esc(d.asunto)}</dd></dl>
     <div class="consulta-c">${esc(d.cuerpo)}</div>
     <div class="consulta-n">${d.generado_por === 'modelo' ? 'Lo redactó la inteligencia artificial; cada cifra se verificó contra el hallazgo.' : 'Plantilla con las cifras del hallazgo.'}</div>
@@ -694,7 +694,7 @@ async function pintarDell(id, { l = null, conf = null, aviso = '' } = {}) {
         <div class="rc-c"><h2 id="rcAdjT" class="rc-h2">Adjudicación</h2>${adjudicacion}</div>
       </section>
     </div>`;
-  document.title = `Recomendación · ${l.obra || l.nombre} · NextBrick`;
+  document.title = `Recomendación · ${l.obra || l.nombre} · Brickies by NextBrick`;
   v.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
     try { sessionStorage.setItem(PRESET, b.dataset.preset); } catch { /* sigue */ }
     pintarDell(id, { l });
@@ -800,7 +800,7 @@ function pintarLote() {
     <div class="rc ${lado ? 'lt' : ''}" style="--ac:${cady.color};--af:${cady.fondo}">
       ${lado}<section class="rc-caja fi-ap">${lado ? '' : banda(cady)}${main}</section>
     </div>`;
-  document.title = `Lote · ${l.obra || l.nombre} · NextBrick`;
+  document.title = `Lote · ${l.obra || l.nombre} · Brickies by NextBrick`;
   v.querySelectorAll('[data-lote]').forEach(b => b.addEventListener('click', async () => { K.lote = b.dataset.lote; K.r = null; pintarLote(); await verificarLote(); pintarLote(); }));
   v.querySelectorAll('[data-reg]').forEach(b => b.addEventListener('click', () => { K.regimen = b.dataset.reg; pintarLote(); }));
   v.querySelectorAll('[data-vista]').forEach(b => b.addEventListener('click', () => { K.vista = b.dataset.vista; pintarLote(); }));
@@ -860,7 +860,7 @@ function entrada(mostrar) {
   document.body.classList.add('en-intro');
   const e = document.createElement('section');
   e.id = 'entrada';
-  e.setAttribute('aria-label', 'Entrar a NextBrick');
+  e.setAttribute('aria-label', 'Entrar a Brickies');
   e.innerHTML = `<div class="en-anim" aria-hidden="true">
       <div class="fila-m">${CUADRILLA.map(c => `<div class="mono" data-m="${c.id}">${svg(c.id)}</div>`).join('')}</div>
       <h2>Llegó la quinta cotización. Los Brickies partieron solos.</h2>
@@ -868,7 +868,7 @@ function entrada(mostrar) {
     </div>
     <div class="en-panel">
       <form class="en-login" novalidate>
-        <p class="en-marca"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true">${$('.top .logo')?.innerHTML || ''}</svg><b>NextBrick</b></p>
+        <p class="en-marca"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true">${$('.top .logo')?.innerHTML || ''}</svg><b>Brickies<span class="por"> by NextBrick</span></b></p>
         <h1>Entra a tu sesión</h1>
         <p class="en-sub">Revisa las cotizaciones de tus obras con los Brickies. Tú decides y adjudicas.</p>
         <label for="enNombre">Tu nombre</label>
@@ -947,7 +947,7 @@ function volverAInicio() {
   const a = document.createElement('a');
   a.className = 'in-home';
   a.href = urlInicio();
-  a.setAttribute('aria-label', 'NextBrick: volver a tus obras');
+  a.setAttribute('aria-label', 'Brickies: volver a tus obras');
   logo.before(a);
   a.append(logo, nombre);
 }

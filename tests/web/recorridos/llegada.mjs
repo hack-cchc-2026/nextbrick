@@ -93,7 +93,7 @@ export default async function llegada(t) {
   const pc = E().querySelector('.consulta');
   check([...pc.querySelectorAll('dd')].map(d => d.textContent).join('|') === `${esperadaC.oferente}|${esperadaC.asunto}`, 'borrador: a quién va y asunto');
   check(pc.querySelector('.consulta-c').textContent === esperadaC.cuerpo, 'borrador: cuerpo de la API');
-  check(/no le escribe a ningún oferente|NextBrick no envía nada/.test(pc.textContent), 'deja claro que NextBrick no envía nada');
+  check(/no le escribe a ningún oferente|Brickies no envía nada/.test(pc.textContent), 'deja claro que Brickies no envía nada');
   if (!MOCK) check(pedidos.includes(`POST /api/estudio/licitaciones/${LIC}/hallazgos/${encodeURIComponent(h1b.id)}/consulta`), 'llama a POST …/hallazgos/{id}/consulta');
   boton('Copiar').click(); await espera(30);
   check(t.copiado?.includes(esperadaC.asunto) && t.copiado.includes(esperadaC.cuerpo) && $('copiado').textContent === 'Copiado.', 'Copiar pone asunto y cuerpo en el portapapeles');
