@@ -55,9 +55,9 @@ const segundos = () => `${Math.round((Date.now() - B.inicio) / 1000)} s`;
 /* ---------- en la pantalla de cada integrante ---------- */
 
 function yoHTML(cid, hid) {
-  const lineas = loQueHice(B.corrida, cid);
-  if (!lineas.length) return '';
   const sobre = hid ? sobreHallazgo(B.corrida, hid) : null;
+  const lineas = loQueHice(B.corrida, cid, sobre ? 3 : 4);
+  if (!lineas.length) return '';
   const pasos = pasosDe(B.corrida, cid);
   return `<section class="bita" aria-label="Lo que hice">
     <div class="bita-t">Lo que hice · revisión del agente ${esc(modoTxt(B.corrida))}</div>
@@ -103,7 +103,7 @@ function decorar() {
   const dice = E.querySelector('.dice');
   if (!mono || !dice || dice.querySelector('.bita')) return;
   const cid = mono.dataset.mono, vista = B.vista();
-  const esHallazgo = typeof vista === 'string' && vista !== 'dell' && !vista.startsWith('vacio:');
+  const esHallazgo = typeof vista === 'string' && !['dell', 'cady', 'carga'].includes(vista) && !vista.startsWith('vacio:');
   if (B.estado === 'sin-corrida' && vista === 'dell') { dice.insertAdjacentHTML('beforeend', sinCorridaHTML()); return; }
   if (B.estado !== 'listo') return;
   dice.insertAdjacentHTML('afterbegin', yoHTML(cid, esHallazgo ? vista : null));
