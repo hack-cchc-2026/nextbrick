@@ -89,7 +89,9 @@ class ErrorHttp(Exception):
 
 class Servidor(ThreadingHTTPServer):
     daemon_threads = True
-    allow_reuse_address = False  # que un segundo puente en el mismo puerto falle en vez de compartirlo
+    # True: al reiniciar el puente, una conexión vieja del navegador (FIN_WAIT) no deja el puerto «en uso».
+    # Un segundo puente en el mismo puerto falla igual: SO_REUSEADDR no permite dos procesos escuchando.
+    allow_reuse_address = True
 
     def __init__(self, puente: "Puente", puerto: int = PUERTO, *, teclas: bool = False, un_clic: bool = False,
                  abridor: Callable[[Path], str | None] | None = None,
