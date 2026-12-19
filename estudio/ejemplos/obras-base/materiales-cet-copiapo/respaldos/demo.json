@@ -1,0 +1,14 @@
+{
+ "base": true,
+ "licitacion_id": "base-materiales-cet-copiapo",
+ "nombre": "Materiales de construcción CET · Copiapó",
+ "nota": "OBRA BASE: «Limpiar demo» la deja en «inicial» y nunca la borra. Obra REAL de Mercado Público (1173453-11-L124), de estudio/ejemplos/reales/1173453-11-L124/. Lo genera scripts/generar_obras_base.py.",
+ "olvidar_sinonimos": [],
+ "puntos": [
+  {
+   "archivo": "inicial.json",
+   "descripcion": "Con sus 5 cotizaciones, sin decisiones ni adjudicación.",
+   "punto": "inicial"
+  }
+ ]
+}

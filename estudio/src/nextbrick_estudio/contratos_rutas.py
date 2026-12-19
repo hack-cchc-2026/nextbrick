@@ -130,8 +130,9 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
     "GET /demo/reiniciar": _r(
         "licitaciones", "Vista previa del botón «Reiniciar toda la demo»",
         "No cambia nada. Devuelve `{ok, reiniciadas, borradas, correos_archivados}`, lo que "
-        "haría `POST /demo/reiniciar` ahora: `reiniciadas` `[{id, nombre, punto, existe?}]` "
-        "(Coigües y Lota a `sin_licitacion`; Mirador, Alto Maule y las de `origen: ejemplo`, "
+        "haría `POST /demo/reiniciar` ahora: `reiniciadas` `[{id, nombre, punto, base?, "
+        "existe?}]` (Coigües y Lota a `sin_licitacion`; las 4 obras base, `base: true`, a "
+        "`inicial`; Mirador, Alto Maule y las de `origen: ejemplo`, "
         "como el kit, a `inicial`), `borradas` `[{id, nombre, origen}]` (las licitaciones "
         "creadas con `origen` `correo`, `web` o `api`) y `correos_archivados` "
         "`[{id, licitacion_id}]` (correos de la bandeja que apuntan a una licitación que se "
@@ -139,7 +140,9 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
     "POST /demo/reiniciar": _r(
         "licitaciones", "Reiniciar toda la demo («sin nada»)",
         "Un solo botón. Coigües y Lota vuelven a `sin_licitacion` (se borran, para crearlas en "
-        "vivo por correo `[NB:nueva]` con el mismo id); Mirador y Alto Maule a su estado "
+        "vivo por correo `[NB:nueva]` con el mismo id); las 4 obras base (3 reales y el "
+        "respaldo de Lota) a `inicial`, con todas sus cotizaciones (se crean si faltan, NUNCA "
+        "se borran); Mirador y Alto Maule a su estado "
         "inicial; las licitaciones con `origen: ejemplo` (el kit) se reinician como con "
         "`/reiniciar` y NUNCA se borran; las demás creadas (`correo`, `web`, `api`) se BORRAN. "
         "Los correos de la bandeja que apuntaban a una licitación borrada quedan con "
@@ -148,6 +151,19 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "forma que el GET, con lo que hizo. Idempotente: repetirlo es seguro (la segunda vez "
         "`borradas` y `correos_archivados` vienen vacíos). Sin modelo. " + AUTOR,
         e500="No se pudo terminar; es seguro repetirlo."),
+    "GET /demo/obras-base": _r(
+        "licitaciones", "Obras base de la demo",
+        "No cambia nada. Devuelve `{ok, obras: [{id, nombre, existe}]}`: las obras protegidas "
+        "de `ejemplos/obras-base/` (3 obras reales de Mercado Público y el respaldo de Lota) "
+        "y si ya están creadas."),
+    "POST /demo/obras-base": _r(
+        "licitaciones", "Crear las obras base que falten",
+        "Crea las obras base que no existen restaurando su respaldo `inicial` (mismo id, todas "
+        "sus cotizaciones; la de Lota suma su historial de proveedores sin duplicar). Con "
+        "`?reiniciar=1` también deja en `inicial` las que ya están. Devuelve `{ok, obras: "
+        "[{id, accion}]}` con `accion` `creada`, `reiniciada` o `ya_estaba`. Idempotente. Sin "
+        "modelo. Se corre solo al arrancar el servicio.",
+        e409="No se pudo restaurar un respaldo; es seguro repetirlo."),
     "POST /licitaciones/{licitacion_id}/reiniciar-demo": _r(
         "licitaciones", "Reiniciar una obra de demo a un punto conocido",
         "`?punto=` (o cuerpo `{punto, autor}`): `antes_correo` (por omisión) deja la obra "

@@ -7,6 +7,7 @@
 Solo para obras de demo registradas, así una obra real nunca se borra por aquí:
   - las demo de la carpeta (Mirador, Alto Maule) vuelven a su estado inicial con el mismo
     reinicio de `POST /licitaciones/{id}/reiniciar` (el `punto` no cambia nada: hay uno solo);
+  - las obras base (`ejemplos/obras-base/*`) vuelven a su único punto, `inicial`;
   - las obras con respaldos en `ejemplos/<obra>/respaldos/` (hoy «Conjunto Los Coigües» y la
     obra real de Lota, 3017-14-LE26) se
     restauran desde el respaldo del punto (`respaldo.restaurar` en modo `reemplazar`, que
@@ -46,7 +47,10 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from nextbrick_estudio import auditoria, invitados, respaldo
+from nextbrick_estudio import historico_lectura as hl
 from nextbrick_estudio.config import RAIZ_ESTUDIO
+from nextbrick_estudio.historico_carga import leer_proveedores
+from nextbrick_estudio.historico_vigente import fusionar_proveedor
 from nextbrick_estudio.itemizado_lectura import leer_itemizado
 from nextbrick_estudio.repositorio import ahora_iso
 from nextbrick_estudio.servicio import NoEncontrado, Servicio
@@ -60,9 +64,15 @@ PUNTO_INICIAL = "inicial"  # el único punto de las demo de la carpeta
 PUNTO_SIN_LICITACION = "sin_licitacion"  # sin archivo: borra la licitación
 FECHA_RESPALDO = "2026-12-01T12:00:00+00:00"  # marca fija de los respaldos (-> ahora)
 MANIFIESTO = "demo.json"
-# Obras con respaldos de demo: carpeta con `respaldos/demo.json` y un JSON por punto.
-CARPETAS_DEMO: tuple[Path, ...] = (RAIZ_ESTUDIO / "ejemplos" / "obra-coigues" / "respaldos",
-                                   RAIZ_ESTUDIO / "ejemplos" / "obra-lota" / "respaldos")
+OBRAS_BASE = RAIZ_ESTUDIO / "ejemplos" / "obras-base"  # una carpeta por obra base
+# Obras con respaldos de demo: carpeta con `respaldos/demo.json` y un JSON por punto. Las obras
+# base (`obras-base/*`, manifiesto con `base: true`) son obras protegidas: «Limpiar demo» las deja
+# en su punto `inicial` (con todas sus cotizaciones) y nunca las borra.
+CARPETAS_DEMO: tuple[Path, ...] = (
+    RAIZ_ESTUDIO / "ejemplos" / "obra-coigues" / "respaldos",
+    RAIZ_ESTUDIO / "ejemplos" / "obra-lota" / "respaldos",
+    *sorted(c / "respaldos" for c in OBRAS_BASE.glob("*") if (c / "respaldos").is_dir()),
+)
 
 
 class NoEsDemo(RuntimeError):
@@ -82,6 +92,14 @@ class ObraDemo:
     olvidar_sinonimos: tuple[str, ...]
     punto_correo: str | None = None  # respaldo que se restaura al crearla por correo
     archivos_correo: frozenset[str] = frozenset()  # nombres del itemizado de la demo
+    nombre: str = ""
+    base: bool = False  # obra base: «Limpiar demo» la reinicia a `inicial`, nunca la borra
+    historial: Path | None = None  # CSV de proveedores que se suma (modo `sumar`) al reiniciarla
+
+    @property
+    def punto_limpiar(self) -> str:
+        """Adónde la deja «Limpiar demo» (`reinicio_total`)."""
+        return PUNTO_INICIAL if self.base else PUNTO_SIN_LICITACION
 
 
 class CuerpoReinicioDemo(BaseModel):
@@ -95,13 +113,16 @@ def _leer_manifiesto(carpeta: Path) -> ObraDemo | None:
         puntos = {p["punto"]: p.get("archivo") for p in datos["puntos"]}
         por_correo = datos.get("crear_por_correo") or {}
         punto_correo = por_correo.get("punto")
+        historial = datos.get("historial_proveedores")
         return ObraDemo(licitacion_id=datos["licitacion_id"], carpeta=carpeta, puntos=puntos,
                         descripciones={p["punto"]: p.get("descripcion", "")
                                        for p in datos["puntos"]},
                         olvidar_sinonimos=tuple(datos.get("olvidar_sinonimos", ())),
                         punto_correo=punto_correo if puntos.get(punto_correo) else None,
                         archivos_correo=frozenset(
-                            str(a).lower() for a in por_correo.get("archivos", ())))
+                            str(a).lower() for a in por_correo.get("archivos", ())),
+                        nombre=str(datos.get("nombre") or ""), base=bool(datos.get("base")),
+                        historial=(carpeta.parent / historial).resolve() if historial else None)
     except (OSError, ValueError, KeyError, TypeError):
         logger.error("Manifiesto de demo ilegible en %s", carpeta, exc_info=True)
         return None
@@ -205,9 +226,26 @@ def _reiniciar_desde_respaldo(s: Servicio, obra: ObraDemo, punto: str, autor: st
     antes = auditoria._estado_licitacion(s, obra.licitacion_id)
     _olvidar_lo_aprendido(s, obra)
     restaurado = respaldo.restaurar(s, datos, autor, reemplazar=True)
+    cargar_historial(s, obra)
     return {"ok": True, "id": obra.licitacion_id, "punto": punto, "tipo": "respaldo",
             "antes": antes, "despues": auditoria._estado_licitacion(s, obra.licitacion_id),
             "secciones": restaurado["secciones"]}
+
+
+def cargar_historial(s: Servicio, obra: ObraDemo) -> int:
+    """Suma el historial de proveedores de la obra (modo `sumar`, como
+    `POST /historico/proveedores?modo=sumar`: no duplica, se puede repetir). Devuelve los
+    proveedores cargados (0 si la obra no trae historial)."""
+    if obra.historial is None:
+        return 0
+    contenido = obra.historial.read_bytes()
+    extension = hl.validar_archivo(obra.historial.name, contenido)
+    previos = {p.rut: p for p in s.historico.proveedores()}
+    conocidos = frozenset(s.recursos_demo.proveedores) | frozenset(previos)
+    lectura = leer_proveedores(hl.grillas(extension, contenido), obra.historial.name, conocidos)
+    fusionados = tuple(fusionar_proveedor(previos.get(p.rut), p) for p in lectura.cargadas)
+    s.historico.guardar_proveedores(fusionados, "sumar")
+    return len(fusionados)
 
 
 def _reiniciar_incorporada(s: Servicio, licitacion_id: str, punto: str, autor: str) -> Json:
@@ -236,7 +274,8 @@ def reiniciar_demo(s: Servicio, licitacion_id: str, punto: str | None, autor: st
         respuesta = _reiniciar_incorporada(s, licitacion_id, punto or PUNTO_INICIAL, autor)
     else:
         raise NoEsDemo(f"{licitacion_id} no es una obra de demo: «Reiniciar demo» solo sirve "
-                       "para las demo (Mirador, Alto Maule, Conjunto Los Coigües y Lota). Para "
+                       "para las demo (Mirador, Alto Maule, Conjunto Los Coigües, Lota y las "
+                       "obras base). Para "
                        "volver atrás una obra real usa su respaldo.")
     auditoria.registrar(s.repo, licitacion_id=licitacion_id, accion="reiniciar_demo",
                         objetivo=licitacion_id, antes=respuesta["antes"],
