@@ -119,6 +119,14 @@ ese id los oferentes mandan después su oferta con `[NB:<id>]`. Si el itemizado 
 (o solo viene en PDF), el correo queda `error` con el motivo y no se crea nada. El mismo
 `message_id` nunca crea dos licitaciones: la licitación guarda de qué mensaje salió.
 
+**Obra de demo (Conjunto Los Coigües).** Si el itemizado adjunto es el de la demo
+(`estudio/ejemplos/obra-coigues/correo-demo/itemizado-coigues.xlsx`: mismo nombre de archivo y
+mismos códigos que el respaldo `cero`), no se arma una licitación distinta: se restaura el
+respaldo `cero` (`reinicio_demo.crear_desde_correo`) con el mismo id
+`climatizacion-y-envolvente-termica-conjunto-los-2518f1`, su nombre, obra, región, presupuesto e
+invitados, y `origen: "correo"`. Si esa licitación ya existe no se toca. Para dejarla sin crear:
+«Reiniciar demo» con el punto `sin_licitacion`. Guion: `correo-demo/GUION-CORREO.md`.
+
 ## Clasificación
 
 Cada correo con adjuntos se clasifica como `cotizacion`, `licitacion` u `otro`

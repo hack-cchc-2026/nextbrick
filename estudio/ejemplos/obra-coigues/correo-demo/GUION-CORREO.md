@@ -1,8 +1,51 @@
-# Guion · las 2 cotizaciones que llegan por correo (obra Conjunto Los Coigües)
+# Guion · la licitación y las 2 cotizaciones que llegan por correo (obra Conjunto Los Coigües)
 
 Todo es ficticio: los oferentes, sus precios y los archivos de esta carpeta.
 
-## Antes de la demo
+Hay dos formas de hacer la demo:
+
+- **Completa (paso 0 + correos):** la app parte SIN la licitación, se crea mandando el itemizado
+  por correo y después llegan las cotizaciones.
+- **Corta (solo correos):** la licitación ya está con 3 cotizaciones y llegan las otras 2. Para
+  esta, saltar al apartado «Antes de la demo».
+
+## Paso 0 · crear la licitación por correo (demo completa)
+
+1. Dejar la app sin la licitación: **Reiniciar demo** con el punto `sin_licitacion`, o por la API:
+
+   ```bash
+   curl -s -X POST "https://nextbrick-tawny.vercel.app/api/estudio/licitaciones/climatizacion-y-envolvente-termica-conjunto-los-2518f1/reiniciar-demo" \
+     -H 'Content-Type: application/json' -d '{"punto": "sin_licitacion"}'
+   ```
+
+   La obra desaparece de «Tus obras» (con sus cotizaciones, decisiones, adjudicación e
+   invitados). El mismo comando sirve para volver a `antes_correo` o `cero` en cualquier momento,
+   aunque la licitación no exista.
+
+2. En vivo, mandar un correo:
+
+   | | Correo 0 |
+   |---|---|
+   | Para | `bea451aa98e9d8257ebc@cloudmailin.net` |
+   | Asunto | `[NB:nueva] Licitación Climatización y envolvente térmica · Conjunto Los Coigües` |
+   | Adjunto | `itemizado-coigues.xlsx` (de esta carpeta; no cambiarle el nombre) |
+   | Texto | libre |
+
+3. La licitación aparece en «Tus obras» como **llegada por correo**, con el **mismo id**
+   (`climatizacion-y-envolvente-termica-conjunto-los-2518f1`), nombre, obra, región, presupuesto
+   y los 5 invitados de siempre, sin cotizaciones. La app reconoce el itemizado de la demo (nombre
+   del archivo y sus 8 códigos) y restaura el punto `cero` en vez de armar otra licitación; por
+   eso los asuntos `[NB:<id>]` de abajo siguen sirviendo. Si la licitación ya existía, el correo
+   no la toca.
+4. Después mandar los dos correos de cotización (abajo). Con la licitación recién creada llegan
+   esas 2 cotizaciones solamente (las 3 «subidas a mano» son del punto `antes_correo`).
+
+Si algo sale mal: si el itemizado se manda con otro nombre de archivo se crea una licitación
+**distinta** (otro id) y las cotizaciones con `[NB:<id>]` no le llegan. Volver a
+`sin_licitacion` y mandarlo con `itemizado-coigues.xlsx`. Una cotización mandada antes de crear
+la licitación queda «sin licitación» en la bandeja: se asigna a mano o se vuelve a mandar.
+
+## Antes de la demo (corta)
 
 1. En la obra «Climatización y envolvente térmica · Conjunto Los Coigües» apretar **Reiniciar
    demo** (punto `antes_correo`), o por la API:
@@ -42,7 +85,7 @@ local el procesamiento toma alrededor de un segundo; en producción hay que suma
 correo y la llamada al modelo del agente. SUPUESTO sin medir: entre 10 y 60 segundos por correo.
 Medirlo en el ensayo. Si no aparece, recargar la página de la obra.
 
-## Qué ve la audiencia en la app
+## Qué ve la audiencia en la app (demo corta, desde `antes_correo`)
 
 - En «Tus obras» y en la obra: **5 cotizaciones**. Las de Aislaciones Ñielol y Ventanas y Climas
   del Imperial dicen que **llegaron por correo** (origen `correo`).
@@ -68,5 +111,6 @@ Medirlo en el ensayo. Si no aparece, recargar la página de la obra.
   volver a mandar.
 - **Se mandó dos veces**: cada correo nuevo se procesa (trae otro message_id) y reemplaza la
   cotización de ese oferente por una versión nueva. No rompe la demo.
+- Para la demo completa: **Reiniciar demo** con `sin_licitacion` y repetir desde el paso 0.
 - Para empezar de nuevo: **Reiniciar demo** otra vez. Deja siempre lo mismo y conserva el id, así
   que el asunto y la dirección de arriba siguen sirviendo.

@@ -52,7 +52,12 @@ PUNTOS = (
                     "2 que llegan por correo (Aislaciones Ñielol y Ventanas del Imperial)."},
     {"punto": "cero", "archivo": "cero.json",
      "descripcion": "Recién creada: itemizado, presupuesto e invitados, sin cotizaciones."},
+    {"punto": "sin_licitacion", "archivo": None,
+     "descripcion": "Sin la licitación: se crea en vivo mandando el itemizado por correo con "
+                    "[NB:nueva]. Después llegan las cotizaciones."},
 )
+# El correo `[NB:nueva]` con este itemizado restaura `cero` (mismo id) en vez de crear otra.
+CREAR_POR_CORREO = {"punto": "cero", "archivos": ["itemizado-coigues.xlsx"]}
 
 
 def _cliente() -> TestClient:
@@ -157,7 +162,7 @@ def generar() -> dict[str, dict]:
     manifiesto = {
         "nota": "Obra de demo FICTICIA. Lo genera scripts/generar_respaldos_coigues.py.",
         "licitacion_id": ID_PRODUCCION, "nombre": caso["nombre"], "puntos": list(PUNTOS),
-        "olvidar_sinonimos": textos_dudosos(c, lid)}
+        "olvidar_sinonimos": textos_dudosos(c, lid), "crear_por_correo": CREAR_POR_CORREO}
     return {"cero.json": cero, "antes_correo.json": antes_correo,
             reinicio_demo.MANIFIESTO: manifiesto}
 
