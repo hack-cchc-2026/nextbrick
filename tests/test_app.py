@@ -144,3 +144,23 @@ def test_salud_informa_el_proveedor_del_modelo_sin_exponer_la_clave(monkeypatch)
     monkeypatch.setenv("LLM_PROVIDER", "openai")
     cuerpo = TestClient(crear_app()).get("/api/salud")
     assert cuerpo.json()["llm"] == "openai" and "secreta" not in cuerpo.text
+
+
+def test_422_del_estudio_en_espanol_y_el_resto_como_fastapi(monkeypatch):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.delenv("POSTGRES_URL", raising=False)
+    app = crear_app()
+
+    @app.get("/api/otra-cosa")
+    def otra_cosa(n: int) -> dict:
+        return {"n": n}
+
+    cliente = TestClient(app)
+    r = cliente.post("/api/estudio/licitaciones/mirador-sanitarias/cierre",
+                     json={"monto_final_clp": 0, "fecha_termino": "2026-11-30",
+                           "atraso_dias": 0})
+    assert r.status_code == 422
+    assert r.json()["detail"] == "monto_final_clp: debe ser mayor que 0"
+    assert r.json()["errores"][0]["loc"] == ["body", "monto_final_clp"]
+    otra = cliente.get("/api/otra-cosa", params={"n": "x"})
+    assert otra.status_code == 422 and isinstance(otra.json()["detail"], list)
