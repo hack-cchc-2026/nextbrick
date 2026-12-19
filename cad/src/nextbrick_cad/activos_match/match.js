@@ -124,6 +124,16 @@
     const txt = o.tipo === 'real_minvu' ? 'proyecto Minvu (geoide)' : o.tipo === 'ficticio' ? 'lote ficticio' : 'sitio mapeado en OSM';
     return `<span class="badge ${cls}" title="${esc(o.fuente || L.nota || '')}">${esc(txt)}</span>`;
   }
+  // El título grande baja de tamaño hasta caber en una línea (pedido de Gaba).
+  function ajustarTitulo() {
+    const h = $('#t-pag'); if (!h) return;
+    h.style.fontSize = ''; h.style.whiteSpace = 'nowrap';
+    let t = parseFloat(getComputedStyle(h).fontSize);
+    while (h.scrollWidth > h.clientWidth + 1 && t > 18) { t -= 1; h.style.fontSize = t + 'px'; }
+    if (h.scrollWidth > h.clientWidth + 1) h.style.whiteSpace = '';  // si ni así cabe, que corte
+  }
+  addEventListener('resize', () => ajustarTitulo());
+  function sinComuna(L) { const n = nombreCorto(L), p = L.comuna + ' · '; return n.startsWith(p) ? n.slice(p.length) : n; }
   function nombreCorto(L) { return String(L.nombre || L.id).replace(/ \(proyecto Minvu\)$/, ''); }
   function valorTxt(x, u) {
     if (x == null) return 'sin dato';
@@ -145,7 +155,7 @@
     $('#vit-lista').innerHTML = D.orden_vits.filter(id => !DEMO || DEMO[id]).map(id => {
       const v = D.vits[id];
       return `<button type="button" class="vit-btn" role="radio" aria-checked="${id === S.vit}" data-vit="${esc(id)}">${miniHuella(v)}` +
-        `<span>${id === D.destacada ? '<span class="destacada">destacada</span><br>' : ''}<b>${esc(v.nombre)}</b>` +
+        `<span><b>${esc(v.nombre)}</b>` +
         `<small>${esc(v.fabricante || '')} · ${esc(v.pisos || '?')} piso${v.pisos === 1 ? '' : 's'} · ${esc(v.unidades || '?')} viv.</small></span></button>`;
     }).join('');
     const v = D.vits[S.vit], a = v.aprobacion || {}, f = (v.fuentes || [])[0];
@@ -238,7 +248,7 @@
   function pintarLotes() {
     const q = norm(($('#buscar') || {}).value || ''), com = Sel.valor(), reales = ($('#f-reales') || {getAttribute: () => null}).getAttribute('aria-pressed') === 'true';
     const grupos = {real_minvu: 'Polígonos de proyectos Minvu (geoide) · sitios de conjuntos', real_osm: 'Sitios mapeados en OpenStreetMap', real: 'Lotes reales', ficticio: 'Lotes ficticios (casos de enseñanza)'};
-    let ultimo = null, n = 0;
+    let ultimo = null, ultimaCom = null, n = 0;
     const h = [];
     for (const id of D.orden_lotes) {
       const L = D.lotes[id], t = (L.origen || {}).tipo || 'ficticio';
@@ -246,14 +256,16 @@
       if (reales && L.ficticio) continue;
       if (com && L.comuna !== com) continue;
       if (q && !norm([L.nombre, L.comuna, L.zona, id].join(' ')).includes(q)) continue;
-      if (t !== ultimo) { h.push(`<li class="grupo-t">${esc(grupos[t] || t)}</li>`); ultimo = t; }
+      if (t !== ultimo) { h.push(`<li class="grupo-t">${esc(grupos[t] || t)}</li>`); ultimo = t; ultimaCom = null; }
+      // La comuna va como título y cada lote sin repetirla (pedido de Gaba).
+      if (L.comuna !== ultimaCom) { h.push(`<li class="comuna-t">${esc(L.comuna)}</li>`); ultimaCom = L.comuna; }
       const r = D.res[S.vit + '|' + id];
       const luces = (DEMO ? ['general'] : REG).map(reg => {
         const v = r && r[CLAVE[reg]] ? r[CLAVE[reg]].v : null;
         return `<span class="lz" title="${esc(REG_TXT[reg] + ': ' + (v ? VTXT(v) : 'sin resultado'))}"><span class="luz s-${SEM(v)}"></span>${reg === 'general' ? 'Gen' : '6.2.9'}</span>`;
       }).join('');
       h.push(`<li><button type="button" class="lote-btn" data-lote="${esc(id)}" aria-current="${id === S.lote}">` +
-        `<span class="nom" title="${esc(L.nombre)}">${esc(nombreCorto(L))}</span><span class="luces">${luces}</span>` +
+        `<span class="nom" title="${esc(L.nombre)}">${esc(sinComuna(L))}</span><span class="luces">${luces}</span>` +
         // Solo el nombre: tipo, comuna, zona y superficie salen arriba al elegirlo (pedido de Gaba).
         `</button></li>`);
       n++;
@@ -272,8 +284,11 @@
     const zoom = S.zoom || (grande ? 'casa' : 'sitio');
     if (zoom === 'casa' && e && e.h) {
       const hf = e.h.map(M.f), c = centroide(hf);
-      x0 = c[0] - 32; x1 = c[0] + 32; y0 = Math.max(Math.min(...ys), c[1] - 22) ; y1 = y0 + 44;
-      y0 = Math.min(y0, -4);
+      // Ventana según el tamaño de la casa (antes fija en 64 m, que en lotes chicos alejaba en vez de acercar).
+      const hx = hf.map(q => q[0]), hy = hf.map(q => q[1]);
+      const lado = Math.max(Math.max(...hx) - Math.min(...hx), Math.max(...hy) - Math.min(...hy));
+      const rx = Math.min(32, Math.max(10, lado * 1.6)), ry = rx * 22 / 32;
+      x0 = c[0] - rx; x1 = c[0] + rx; y0 = c[1] - ry; y1 = c[1] + ry;
     } else {
       y0 = Math.min(y0, 0) - Math.max(L.ancho_calle || 8, 8);
     }
@@ -480,6 +495,7 @@
     const movido = S.pos ? posicionEnPalabras(L, N.e) : 'la casa está donde la ubica el motor';
     // El nombre del lote va en el título grande de la página (pedido de Gaba); aquí queda solo para lectores de pantalla.
     $('#t-pag').textContent = nombreCorto(L);
+    ajustarTitulo();
     // Y bajo el título, los datos del lote en vez de la bajada (pedido de Gaba).
     $('#bajada').textContent = `${L.comuna} · zona ${L.zona} · ${num(L.area, 1)} m² · ${ancho}`;
     $('#cab-marcas').innerHTML = `${badge(L)}${L.conjunto ? '<span class="badge b-conjunto">sitio de un conjunto</span>' : ''}` +
@@ -488,15 +504,22 @@
     $('#det').innerHTML =
       `<header class="det-cab"><h2 id="t-det" class="solo-lector">${esc(nombreCorto(L))}</h2>` +
       `</header>` +
-      `<div class="veredictos">${ver}</div>` +
-      notaSitio(L, N) +
       `<div class="zona-grande"><div class="vistas"><div class="vistas-barra">` +
+      `</div>` +
+      // Planta / 3D como switch sobre el mapa (pedido de Gaba).
+      `<div class="lienzo-w"><div class="lienzo" id="lienzo"></div><div class="seg-vista" role="group" aria-label="Vista">` +
       `<button type="button" class="tab" data-vista="planta" aria-pressed="${S.vista === 'planta'}">Planta</button>` +
-      `<button type="button" class="tab" data-vista="3d" aria-pressed="${S.vista === '3d'}">3D</button>` +
-      `<button type="button" class="tab der" id="zoom" title="Acercar a la casa o ver todo el sitio">${'ver todo el sitio'}</button></div>` +
-      `<div class="lienzo" id="lienzo"></div>` +
+      `<button type="button" class="tab" data-vista="3d" aria-pressed="${S.vista === '3d'}">3D</button></div>` +
+      // Acercar / alejar como botones de mapa (pedido de Gaba).
+      `<div class="zoom-mapa" role="group" aria-label="Zoom"${S.vista === '3d' ? ' hidden' : ''}>` +
+      // + = la obra completa; − = la pieza destacada, la casa (pedido de Gaba).
+      `<button type="button" id="zoom-in" title="Ver la obra completa" aria-label="Ver la obra completa">+</button>` +
+      `<button type="button" id="zoom-out" title="Ver la pieza destacada" aria-label="Ver la pieza destacada">−</button></div></div>` +
       `<p class="pie-vista">${S.vista === 'planta' ? 'Calle abajo, fondo arriba. Verde punteado: donde se puede construir; rojo: lo que falla.' : 'Vista 3D esquemática desde la calle; vecinos en gris (altura de OSM o 1 piso supuesto).'}` +
-      `${L.contexto ? ' Entorno © colaboradores de OpenStreetMap (ODbL)' + (L.contexto.ilustrativa ? ' · ubicación ilustrativa: lote ficticio' : '') + '.' : ' Sin entorno de OSM.'}${vit.altura ? '' : ' Altura de la casa no publicada: se dibuja con pisos × 2,6 m.'}</p></div>` +
+      `${L.contexto ? ' Entorno © colaboradores de OpenStreetMap (ODbL)' + (L.contexto.ilustrativa ? ' · ubicación ilustrativa: lote ficticio' : '') + '.' : ' Sin entorno de OSM.'}${vit.altura ? '' : ' Altura de la casa no publicada: se dibuja con pisos × 2,6 m.'}</p>` +
+      // El plano arriba y, debajo, el switch de normas con su porqué (pedido de Gaba).
+      `<div class="veredictos">${ver}</div>` +
+      notaSitio(L, N) + `</div>` +
       `<div class="lado"><div class="caja" id="caja-mover"><h3>Mover la casa</h3>` +
       `<div class="flechas"><button type="button" class="f-fondo" data-dir="fondo" title="Hacia el fondo" aria-label="Hacia el fondo">▲</button>` +
       `<button type="button" class="f-izq" data-dir="izquierda" title="A la izquierda" aria-label="A la izquierda">◀</button>` +
@@ -534,8 +557,8 @@
       const loc = huellaLocal(N.e);
       const hasta = {o: N.e.o, r: N.e.r || 0};
       animarCasa(p.M, loc, primera ? casaPrevia : null, hasta);
-      $('#zoom').textContent = p.W.zoom === 'casa' ? 'ver todo el sitio' : (p.W.grande ? 'acercar a la casa' : 'ver todo el sitio');
-      $('#zoom').disabled = !p.W.grande;
+      $('#zoom-in').disabled = p.W.zoom !== 'casa';
+      $('#zoom-out').disabled = p.W.zoom === 'casa';
     }
   }
   let casaPrevia = null;  // la casa antes de un movimiento (para animar)
@@ -876,7 +899,9 @@
     else if (t.dataset.lote) { elegirLote(t.dataset.lote); if (matchMedia('(max-width: 899px)').matches) $('#det').scrollIntoView({block: 'start'}); }
     else if (t.dataset.reg) { S.reg = t.dataset.reg; pintarDetalle(); pintarUrl(); }
     else if (t.dataset.vista) { S.vista = t.dataset.vista; pintarDetalle(); }
-    else if (t.id === 'zoom') { const W = dibujoActual && dibujoActual.W; S.zoom = W && W.zoom === 'casa' ? 'sitio' : 'casa'; pintarVista(false); }
+    else if (t.id === 'zoom-in' || t.id === 'zoom-out') {
+      S.zoom = t.id === 'zoom-in' ? 'sitio' : 'casa'; pintarVista(false);
+    }
     else if (t.dataset.paso) elegirPaso(Number(t.dataset.paso), false);
     else if (t.id === 'f-reales') { t.setAttribute('aria-pressed', String(t.getAttribute('aria-pressed') !== 'true')); pintarLotes(); }
     else if (t.dataset.dir) mover(t.dataset.dir);

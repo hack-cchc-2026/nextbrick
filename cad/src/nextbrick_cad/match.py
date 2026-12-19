@@ -310,21 +310,8 @@ PLANTILLA = """<!DOCTYPE html>
     <span class="puente apagado" id="puente" title="Puente local de AutoCAD">AutoCAD: buscando el puente…</span>
   </nav>
 </header>
-<section class="cab-txt" aria-labelledby="t-pag">
-  @@CADY@@
-  <div><p class="kicker"><b>Cady</b> · Dibuja y verifica el lote</p>
-  <h1 id="t-pag">Pruebo la casa en cada lote.</h1>
-  <p class="bajada" id="bajada">Elige una vivienda y un lote: te digo si cabe con la norma general y con el art. 6.2.9, y qué le falta. Si quieres, la muevo.</p>
-  <p class="marcas" id="cab-marcas"></p>
-  <p class="licitacion" id="licitacion" hidden></p></div>
-</section>
-<main class="cols">
-  <section class="col col-vit" aria-labelledby="t-vit">
-    <h2 id="t-vit" class="col-t">La casa</h2>
-    <div id="vit-lista" class="vit-lista" role="radiogroup" aria-label="Vivienda tipo"></div>
-    <article id="vit-ficha" class="vit-ficha"></article>
-  </section>
-  <section class="col col-lotes" aria-labelledby="t-lotes">
+<div class="cuerpo">
+  <aside class="col col-lotes" aria-labelledby="t-lotes">
     <h2 id="t-lotes" class="col-t">Los lotes <span id="n-lotes" class="suave"></span></h2>
     <div class="filtros">
       <div class="filtros-fila">
@@ -336,11 +323,28 @@ PLANTILLA = """<!DOCTYPE html>
       <p class="leyenda-luces"><span><i class="luz s-verde"></i>cabe</span><span><i class="luz s-amarillo"></i>con complementos</span><span><i class="luz s-azul"></i>por confirmar</span><span><i class="luz s-gris"></i>faltan datos</span><span><i class="luz s-rojo"></i>no cabe</span></p>
     </div>
     <ol id="lotes" class="lotes" aria-label="Lotes"></ol>
+  </aside>
+<div class="derecha">
+<section class="cab-txt" aria-labelledby="t-pag">
+  @@CADY@@
+  <div><p class="kicker"><b>Cady</b> · Dibuja y verifica el lote</p>
+  <h1 id="t-pag">Pruebo la casa en cada lote.</h1>
+  <p class="bajada" id="bajada">Elige una vivienda y un lote: te digo si cabe con la norma general y con el art. 6.2.9, y qué le falta. Si quieres, la muevo.</p>
+  <p class="marcas" id="cab-marcas"></p>
+  <p class="licitacion" id="licitacion" hidden></p></div>
+</section>
+<main class="cols">
+  <section class="col col-vit" aria-labelledby="t-vit">
+    <h2 id="t-vit" class="col-t">La casa <span class="destacada">• Figura destacada</span></h2>
+    <div id="vit-lista" class="vit-lista" role="radiogroup" aria-label="Vivienda tipo"></div>
+    <article id="vit-ficha" class="vit-ficha"></article>
   </section>
   <section class="col col-det" aria-live="polite" aria-labelledby="t-det">
     <div id="det" class="det"><p class="vacio">Elige un lote.</p></div>
   </section>
 </main>
+</div>
+</div>
 <footer class="pie">El veredicto es una ayuda para decidir, no un permiso: la Dirección de Obras Municipales tiene la
   última palabra. Normas: geoide.minvu.cl y OGUC (cada frase trae su fuente). Entorno © colaboradores de OpenStreetMap (ODbL).</footer>
 </div>
