@@ -9,7 +9,7 @@ import { YO, latin1, ayudantesRegistro } from '../lib/registro.mjs';
 
 const SECRETO = process.env.INGESTA_SECRETO || '';
 const RE_ASIGNAR = /^POST \/api\/estudio\/ingesta\/bandeja\/[^/]+\/asignar$/;
-const esperaB = c => c.estado === 'sin_licitacion' || c.estado === 'error';   // los que esperan a la persona
+const esperaB = c => c.estado === 'sin_licitacion' || c.estado === 'por_clasificar' || c.estado === 'error';   // los que esperan a la persona
 const ordenB = cs => [...cs.filter(esperaB), ...cs.filter(c => !esperaB(c))];
 const hace = s => new Date(Date.now() - s * 1000).toISOString().slice(0, 19) + '+00:00';
 const b64 = x => Buffer.from(x).toString('base64');
@@ -101,6 +101,9 @@ export default async function bandeja(t) {
     const conNumeros = { ...de('c-proc'), adjuntos: [{ ...de('c-proc').adjuntos[0], partidas_leidas: 1, hallazgos_nuevos: 1 }] };
     check(F.correoTxt(conNumeros, 'Sanitarias').texto.endsWith('leí 1 partida y encontré 1 cosa.'), 'con números (backend anterior): «leí 1 partida y encontré 1 cosa»');
     check(F.correoTxt(de('c-error'), 'Sanitarias').nota === 'basura.csv: No se encontró una tabla de precios en el archivo.', 'error: el motivo tal cual, con punto');
+    const porClasificar = { ...de('c-sinlic'), estado: 'por_clasificar', motivo: 'Parece una licitación; para crearla, reenvíala con [NB:nueva] en el asunto.', clasificacion: { etiqueta: 'licitacion', metodo: 'heuristica', razon: '' } };
+    check(F.correoTxt(porClasificar, '').texto === 'Este correo de alguien de hidronorte.cl parece una licitación nueva, no una cotización.' && F.correoTxt(porClasificar, '').nota.endsWith('[NB:nueva] en el asunto.'), 'por_clasificar que parece licitación: lo dice, con el motivo');
+    check(F.correoTxt({ ...de('c-proc'), licitacion_creada: true }, 'Sanitarias').texto === 'Este correo de Montajes Quebrada Verde creó la licitación Sanitarias.', 'procesado que creó la licitación: «creó la licitación»');
     check(F.porAsignarTxt(1).join('|') === 'Llegó por correo una cotización que necesita tu ayuda.|Verla' && F.porAsignarTxt(2).join('|') === 'Llegaron por correo dos cotizaciones que necesitan tu ayuda.|Verlas', 'el aviso en singular y plural');
     check(F.asignadoTxt({ estado: 'procesado', licitacion_id: 'x' }, 'Eléctricas', false, 0) === 'Listo, la sumé a Eléctricas. La ves al abrir esa licitación.', 'asignado a otra licitación: dónde verla');
   }
