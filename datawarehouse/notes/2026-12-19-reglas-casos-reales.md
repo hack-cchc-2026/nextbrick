@@ -154,3 +154,44 @@ Viene de `cad/data/casos/casos-documentados.json` (campos `coincide` y `por_que`
 | Puerto Varas r04 | Terminado | VIT 3p no cabe (rasante) | no_comparable |
 
 Resumen honesto: de 17 casos, **1 coincide** (ZAV), **1 no coincide** por una regla que el motor no carga (área de riesgo de tsunami) y **15 no son comparables** (no sabemos qué se construyó, o se decidió con otra regla o con un plan anterior).
+
+---
+
+## Propuesta (no código): chequeo «art. 6.1.8»
+
+Base: el texto citado en (a), leído en la OGUC de MINVU. `cad/data/normativa/oguc.json` ya trae el mismo artículo desde LeyChile (misma versión, D.S. N°68, D.O. 02-10-2026); una sola diferencia de redacción: LeyChile, según ese archivo, dice «altura máxima o menor» y el PDF de MINVU dice «altura máxima o menos». No cambia el sentido.
+
+**Cuándo se activa.** Solo si el proyecto declara que se acoge al art. 6.1.8, como un régimen más (igual que hoy `art_6_2_9`). Si no se acoge, rige la altura del plan regulador y este chequeo no corre: el 6.1.8 es un beneficio optativo, no un tope para toda vivienda.
+
+**Datos que necesita.**
+
+| Dato | De dónde | Para qué |
+|---|---|---|
+| Superficie edificada por vivienda | VIT (`sup_unidad_m2`) | Vivienda económica: «no supere los 140 m2» (art. 6.1.2) |
+| Pisos y altura total | VIT (`pisos`, `altura_total_m`) | «No sobrepasar los cuatro pisos, con una altura máxima de edificación de 14 m» |
+| Altura máxima de la zona (m y pisos) | Plan regulador de la zona | Saber si la zona «admite sólo viviendas con esta altura máxima o menos» (3 pisos y 10,5 m) |
+| Distancia mínima del edificio a los deslindes vecinos | Emplazamiento en el lote | Excepción de los 10 m |
+| Patio por vivienda, o área verde común | Emplazamiento (área libre del lote ÷ unidades) | «superficie mínima de patio de 24 m2 por cada unidad de vivienda» |
+| Pendiente del terreno | Lote (hoy el motor lo trata plano) | La altura se mide desde el nivel natural del terreno; en Lo Barnechea se discutió si niveles bajo el terreno eran pisos |
+
+**Estados y frases.**
+
+- `cumple`: «Se puede acoger al art. 6.1.8: {p} pisos y {h} m (máximo 4 pisos y 14 m), {s} m² por vivienda (máximo 140 m²) y {patio} m² de patio por vivienda (mínimo 24 m²).»
+- `no_cumple`: «No se puede acoger al art. 6.1.8: tiene {p} pisos y {h} m, y el artículo pide no sobrepasar 4 pisos ni 14 m.» (Variantes: «{s} m² por vivienda: pasa de 140 m², no es vivienda económica»; «la zona admite solo 3 pisos y 10,5 m y el edificio queda a {d} m del vecino, menos de 10 m».)
+- `sin_dato`: «No podemos decir si se acoge al art. 6.1.8: falta {dato}.»
+- `por_confirmar`: «Los números caben en el art. 6.1.8, pero {motivo}: lo confirma la DOM con los cortes del proyecto.» Motivos: el lote tiene pendiente (la altura se mide desde el nivel natural del terreno); el patio se cumple con área verde común y no con patios privados.
+
+**Qué casos cambiarían.** Solo uno, y a medias:
+
+- Lo Barnechea · Parque Terraza Andino: si alguien carga los pisos que leyó la DOM (5 en la parte posterior), el chequeo daría `no_cumple` en pisos, igual que la DOM. La altura de 14 m quedaría `por_confirmar`, porque depende del nivel natural del terreno y la propia DOM dijo que no pudo verificarla «cabalmente». Coincidiría en ese motivo, no en los otros (estacionamientos de bicicletas, art. 70 LGUC, datos del predio).
+- El Quisco tsunami: no cambia. Necesita la capa de áreas de riesgo (art. 2.1.17), no este chequeo.
+- Las Golondrinas: no cambia. Necesita evaluar con la norma vigente al ingreso (art. 1.1.3) y el art. 55, no el 6.1.8.
+- Los 13 recepcionados o terminados: no cambian. Falta saber qué se construyó.
+
+## Guion de 5 líneas para el presentador
+
+1. «Pusimos el motor frente a 17 decisiones reales de direcciones de obras y SEREMI, con sus resoluciones públicas.»
+2. «En un caso coincide con la misma regla: El Quisco rechazó una vivienda en zona de área verde, y el motor ve esa zona sin vivienda permitida.»
+3. «En otro no coincide, y sabemos por qué: el rechazo fue por riesgo de tsunami y el motor todavía no carga las áreas de riesgo del plan.»
+4. «Los otros 15 no se pueden comparar con honestidad: se aprobaron con las normas de su época o con otra regla, y no sabemos qué se construyó.»
+5. «La regla que sigue es la del artículo 6.1.8, que pesó en un rechazo en Lo Barnechea: ya está citada de la fuente oficial y el chequeo está diseñado, no programado.»
