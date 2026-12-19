@@ -8,15 +8,17 @@ export const MAX_MB = 4;   // la API acepta 5 MB, pero Vercel corta los cuerpos 
 const MAX_BYTES = MAX_MB * 1024 * 1024, MAX_LARGO = 80;
 const EXTENSIONES = ['.xlsx', '.csv', '.pdf'];
 const FORMATOS = 'Excel (.xlsx), CSV o PDF';
+/* Qué archivo recibe la zona. Otra escena (el histórico, js/historico.js) la reutiliza con sus propias opciones. */
+const COTIZACION = { id: 'sArchivo', extensiones: EXTENSIONES, formatos: FORMATOS, que: 'la cotización' };
 
 /* El nombre como lo guarda la API: sin espacios de más. */
 export const limpio = t => String(t ?? '').split(/\s+/).filter(Boolean).join(' ');
 
 /* Qué tiene de malo el archivo, o null. */
-export function errorArchivo(f) {
-  if (!f) return 'Elige el archivo de la cotización.';
+export function errorArchivo(f, o = COTIZACION) {
+  if (!f) return `Elige el archivo de ${o.que}.`;
   const ext = (f.name.match(/\.[^.]+$/)?.[0] || '').toLowerCase();
-  if (!EXTENSIONES.includes(ext)) return `No sé leer «${f.name}». Sube la cotización en ${FORMATOS}.`;
+  if (!o.extensiones.includes(ext)) return `No sé leer «${f.name}». Sube ${o.que} en ${o.formatos}.`;
   if (!f.size) return `«${f.name}» está vacío.`;
   if (f.size > MAX_BYTES) return `«${f.name}» pesa ${peso(f.size)} y lo máximo que puedo recibir son ${MAX_MB} MB. Prueba con una versión más liviana.`;
   return null;
@@ -33,17 +35,18 @@ export function validar(s) {
 
 /* campo: 'oferente' | 'archivo' | null (lo que respondió la API). */
 const avisoId = campo => `s-${campo || 'envio'}-aviso`;
-const aviso = (s, campo) => s.error && s.error.campo === campo
+export const aviso = (s, campo) => s.error && s.error.campo === campo
   ? `<p class="aviso" id="${avisoId(campo)}" role="alert">${esc(s.error.texto)}</p>` : '';
 const invalido = (s, campo) => s.error?.campo === campo ? ` aria-invalid="true" aria-describedby="${avisoId(campo)}"` : '';
 
-function zona(s) {
-  const f = s.archivo;
+/* o: {id, extensiones, formatos}. Su etiqueta de campo lleva el id `${o.id}-e`. */
+export function zona(s, o = COTIZACION) {
+  const f = s.archivo, id = esc(o.id);
   return `<div class="soltar${f ? ' con' : ''}">
-      <input type="file" id="sArchivo" data-accion="archivo" accept="${EXTENSIONES.join(',')}" aria-labelledby="sArchivo-e sArchivo-z"${invalido(s, 'archivo')}>
-      <label for="sArchivo" id="sArchivo-z">${f
+      <input type="file" id="${id}" data-accion="archivo" accept="${esc(o.extensiones.join(','))}" aria-labelledby="${id}-e ${id}-z"${invalido(s, 'archivo')}>
+      <label for="${id}" id="${id}-z">${f
         ? `<b class="una">${esc(f.name)}</b><small>${esc(peso(f.size))} · Cambiar archivo</small>`
-        : `<b>Suelta aquí el archivo o haz clic para elegirlo</b><small>${FORMATOS}, hasta ${MAX_MB} MB</small>`}</label></div>`;
+        : `<b>Suelta aquí el archivo o haz clic para elegirlo</b><small>${esc(o.formatos)}, hasta ${MAX_MB} MB</small>`}</label></div>`;
 }
 
 /* Lo de adentro del formulario: se vuelve a pintar solo, sin repetir la entrada de la escena. */

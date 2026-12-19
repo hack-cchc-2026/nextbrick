@@ -124,6 +124,12 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--tinta);outlin
 .soltar small{font-size:13.5px;color:var(--suave)}
 .aviso{font-weight:600;font-size:15px;padding-left:10px;border-left:4px solid var(--c);max-width:60ch}
 .subir .acc{margin-top:4px}
+/* el histórico (js/historico.js): sumar o reemplazar, y volver a la demo con su propia confirmación */
+.subir .crit{margin-top:0}
+.subir .crit+.pesos{margin-top:6px}
+.como button{display:block;padding:0;margin-top:4px;text-align:left}
+.confirma{margin-top:18px;max-width:560px;padding-left:12px;border-left:4px solid var(--c)}
+.confirma .acc{margin-top:12px}
 .dice>.hace{color:var(--suave);min-height:1.5em}
 
 /* Dell: la recomendación */

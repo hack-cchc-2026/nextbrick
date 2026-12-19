@@ -234,3 +234,108 @@ export function subida(r, pend) {
       : n === 1 ? 'Te la muestro.' : 'Te las muestro una a una.')
   };
 }
+
+/* ---------- Billi y Archi: el histórico que carga la empresa ---------- */
+
+/* Región por su código ('07'): con artículo, para decir «en el Maule». */
+const REGIONES = { '01': 'Tarapacá', '02': 'Antofagasta', '03': 'Atacama', '04': 'Coquimbo', '05': 'Valparaíso',
+  '06': "O'Higgins", '07': 'el Maule', '08': 'el Biobío', '09': 'La Araucanía', '10': 'Los Lagos', '11': 'Aysén',
+  '12': 'Magallanes', '13': 'la Región Metropolitana', '14': 'Los Ríos', '15': 'Arica y Parinacota', '16': 'Ñuble' };
+const enRegion = r => REGIONES[r] ? `en ${REGIONES[r]}` : r ? `en la región ${r}` : '';
+const conPunto = s => (s = String(s ?? '').trim()) && !/[.!?…]$/.test(s) ? s + '.' : s;
+const cuantos = (n, uno, varios) => `${num(n)} ${n === 1 ? uno : varios}`;
+
+/* Una fila que no se cargó. El motivo lo escribe la API para personas y puede cambiar: va tal cual. */
+export const dudosa = d => `Fila ${num(d.fila)}${d.hoja ? ` de la hoja ${d.hoja}` : ''}: «${d.texto}». ${conPunto(d.motivo)}` +
+  (d.codigo_sugerido ? ` Se parece a ${d.codigo_sugerido}.` : '');
+/* La API manda hasta unas cuantas filas dudosas; si hubo más, se dice cuántas faltan. */
+export const otrasDudosas = (total, mostradas) => total > mostradas
+  ? `Y ${cuantos(total - mostradas, 'fila más', 'filas más')} con problemas que no te muestro aquí.` : '';
+
+/* Lo que cuenta Billi (precios) o Archi (proveedores) al terminar. r: la respuesta de POST /historico/{tipo}. */
+export function historicoCargado(r, tipo) {
+  const l = r.filas_leidas, c = r.filas_cargadas;
+  const titular = c === l ? `Leí ${cuantos(l, 'fila', 'filas')} y ${l === 1 ? 'la cargué' : 'las cargué todas'}.`
+    : `Leí ${cuantos(l, 'fila', 'filas')} y cargué ${num(c)}.`;
+  const partes = [];
+  if (r.modo === 'reemplazar') partes.push(tipo === 'precios'
+    ? 'Reemplacé lo que tenía: desde ahora comparo solo contra estos precios, sin los de demostración.'
+    : 'Reemplacé lo que tenía: desde ahora recuerdo solo a estos proveedores, sin las fichas de demostración.');
+  if (tipo === 'precios') {
+    const cs = r.codigos_nuevos_cubiertos || [];
+    partes.push(cs.length
+      ? `Ahora tengo historia suficiente para comparar ${lista(cs.map(x => [minus(x.partida_nombre) || x.codigo, enRegion(x.region)].filter(Boolean).join(' ')))}.`
+      : 'Ninguna partida pasó a tener historia suficiente: lo que cargué se suma a las que ya la tenían.');
+    if (r.uf_aproximada) partes.push('Los precios en pesos los llevé a UF con la UF de hoy: son aproximados.');
+  } else {
+    const ps = r.proveedores || [], nombre = p => p.nombre || p.rut;
+    const nuevos = ps.filter(p => p.nuevo).map(nombre), ya = ps.filter(p => !p.nuevo).map(nombre);
+    if (nuevos.length) partes.push(`${lista(nuevos)} ${nuevos.length === 1 ? 'es nuevo' : 'son nuevos'} para mí.`);
+    if (ya.length) partes.push(`A ${lista(ya)} ya ${ya.length === 1 ? 'lo conocía: le sumé' : 'los conocía: les sumé'} lo que me pasaste.`);
+  }
+  return { titular, detalle: partes.join(' ') };
+}
+
+/* Qué cambió en la licitación abierta. k: {nuevos, pend, fuera, dellAntes, dell} o null si no se pudo releer. */
+export function cambiosHistorico(k) {
+  if (!k) return 'No pude volver a mirar esta licitación con la memoria nueva. Repite la llegada para verla.';
+  const partes = [];
+  if (k.nuevos) partes.push(k.nuevos === 1 ? 'En esta licitación apareció una cosa nueva para ti.'
+    : `En esta licitación aparecieron ${palabra(k.nuevos)} cosas nuevas para ti.`);
+  if (k.fuera) partes.push(k.fuera === 1 ? 'Una cosa que te había mostrado ya no aplica.'
+    : `${mayus(palabra(k.fuera))} cosas que te había mostrado ya no aplican.`);
+  if (!partes.length) partes.push('En esta licitación no cambió nada de lo que encontramos.');
+  if (k.dell && k.dellAntes && k.dell !== k.dellAntes)
+    partes.push(`Con esto, ${integrante('dell').nombre} ahora recomendaría a ${k.dell} (antes, a ${k.dellAntes}).`);
+  return partes.join(' ');
+}
+
+const cargadoTxt = (p, v) => lista([p ? cuantos(p, 'precio pagado', 'precios pagados') : '',
+  v ? cuantos(v, 'proveedor', 'proveedores') : ''].filter(Boolean));
+
+/* La confirmación de volver a la demo. p, v: cuántos precios y proveedores cargó la empresa. */
+export const borrarPregunta = (p, v) => `Borro lo que cargó tu empresa${p || v ? ` (${cargadoTxt(p, v)})` : ''} y la cuadrilla vuelve a los datos de demostración. Para recuperarlo tendrías que volver a cargar las planillas. ¿Sigo?`;
+
+/* r: la respuesta de DELETE /historico/cargado. */
+export function borradoHistorico(r) {
+  const p = r?.precios_borrados || 0, v = r?.proveedores_borrados || 0;
+  return { titular: 'Volví a los datos de demostración.',
+    detalle: p || v ? `Borré ${cargadoTxt(p, v)} que había cargado tu empresa.` : 'No había nada cargado por tu empresa.' };
+}
+
+/* Con qué memoria trabaja hoy Billi o Archi. m: GET /historico (null si no llegó: no se dice nada). */
+export function memoriaTxt(id, m) {
+  if (id === 'billi' && m?.precios) {
+    const { modo, demo, cargados } = m.precios;
+    if (modo === 'reemplazar') return `Hoy uso solo ${cuantos(cargados, 'precio que cargó', 'precios que cargó')} tu empresa.`;
+    if (!cargados) return `Hoy uso ${cuantos(demo, 'precio', 'precios')} de demostración (ficticios).`;
+    return `Hoy uso ${cuantos(demo, 'precio', 'precios')} de demostración y ${cuantos(cargados, 'que cargó', 'que cargó')} tu empresa.`;
+  }
+  if (id === 'archi' && m?.proveedores) {
+    const ls = m.proveedores.lista || [], suyos = ls.filter(p => p.origen !== 'demo').length;
+    if (m.proveedores.modo === 'reemplazar') return `Hoy recuerdo solo ${cuantos(suyos, 'proveedor que cargó', 'proveedores que cargó')} tu empresa.`;
+    if (!suyos) return `Hoy recuerdo ${cuantos(ls.length, 'proveedor', 'proveedores')}, todos de demostración (ficticios).`;
+    return `Hoy recuerdo ${cuantos(ls.length, 'proveedor', 'proveedores')}: ${num(suyos)} con lo que cargó tu empresa y ${num(ls.length - suyos)} solo de demostración.`;
+  }
+  return '';
+}
+
+/* De dónde viene la evidencia de Billi (precios pagados de esa partida en la región de la licitación) y de Archi
+   (la ficha del proveedor). El hallazgo no trae su origen: sale de GET /historico. '' si no se sabe. */
+export function origenDe(h, m, region) {
+  if (!m) return '';
+  if (h.tipo === 'precio_fuera_de_rango') {
+    const f = (m.precios?.por_codigo_region || []).find(x => x.codigo === h.codigo && x.region === region);
+    if (!f) return '';
+    if (!f.cargados) return 'Estos precios pagados son de demostración (ficticios), no de tu empresa.';
+    if (!f.demo) return 'Estos precios pagados los cargó tu empresa.';
+    return `De los ${num(f.total)} precios pagados de esta partida ${enRegion(region)}, ${num(f.cargados)} los cargó tu empresa y ${num(f.demo)} son de demostración.`;
+  }
+  if (h.tipo === 'ficha_proveedor') {
+    const o = (m.proveedores?.lista || []).find(p => p.rut === h.rut)?.origen;
+    return o === 'demo' ? 'Esta ficha es de demostración (ficticia), no de tu empresa.'
+      : o === 'cargado' ? 'Esta ficha la cargó tu empresa.'
+      : o === 'demo+cargado' ? 'Esta ficha junta datos de demostración con lo que cargó tu empresa.' : '';
+  }
+  return '';
+}
