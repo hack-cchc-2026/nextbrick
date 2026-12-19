@@ -12,12 +12,20 @@
    integrante donde estaba la persona. Las pruebas de tests/web importan app.js y no cargan este archivo.
 
    Armando es un mono 3D como los de la cuadrilla (web/js/monos/armando.js, mismo renderer de monos3d.js); si el 3D no
-   está, usa su dibujo plano de personajes.js. No es de la cuadrilla: no tiene pendientes ni va en el muelle. */
+   está, usa su dibujo plano de personajes.js. No es de la cuadrilla: no tiene pendientes ni va en el muelle.
+
+   Las páginas nuevas (inicio.js, body.en-inicio: Tus obras, la ficha, un pendiente, la recomendación y el lote) tienen
+   cada una su guion corto (GUIONES, abajo), con el mismo motor. El último paso de cada página señala el enlace real
+   que lleva a la siguiente: si la persona lo sigue con la guía abierta (el botón del globo o el mismo enlace
+   iluminado), la guía continúa sola allá (marca en sessionStorage, que se borra al cerrar o terminar). Ahí Armando
+   solo lee la pantalla: no hace clics, no decide, no adjudica ni llama a la API. La primera vez asoma solo en
+   «Tus obras», después de entrar. */
 
 import * as monos from './monos3d.js';
 import { svg } from './personajes.js';
 
 const VISTO = 'nb.armando.visto.v1';
+const SIGUE = 'nb.armando.sigue.v1';   // la guía sigue abierta al pasar a otra página nueva
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const espera = ms => new Promise(r => setTimeout(r, ms));
@@ -49,18 +57,100 @@ const PASOS = [
 ];
 const GESTOS = ['salta', 'si'];
 
+/* ---------- las páginas nuevas (inicio.js) ---------- */
+
+/* Qué página nueva es, por la URL (las mismas reglas de inicio.js). null: la vista de una licitación. */
+function pagina() {
+  const q = new URLSearchParams(location.search);
+  if (q.has('licitacion')) return null;
+  if (!q.get('obra')) return 'obras';
+  if (q.get('p')) return 'pendiente';
+  return { recomendacion: 'recomendacion', lote: 'lote' }[q.get('etapa')] || 'ficha';
+}
+const enInicio = () => document.body.classList.contains('en-inicio') && !document.body.classList.contains('en-intro');
+const $$ = s => [...document.querySelectorAll(s)];
+const txt = el => (el?.textContent || '').replace(/\s*→\s*$/, '').trim();
+/* La página terminó de cargar: su título ya no dice «Cargando…» y no hay nada leyéndose. */
+const paginaLista = () => {
+  const h = $('#inicio h1');
+  return enInicio() && !!h && !h.textContent.trim().endsWith('…') && !$('#inicio [aria-busy="true"]');
+};
+const rvFin = () => $('#inicio .rv-fin .fm-si');
+
+/* Pasos como los de PASOS, pero con buscar(): los elementos que se iluminan (los que faltan, se saltan). ir(): el
+   enlace por donde se sigue a la página siguiente; si está, el último botón del globo lleva ahí. */
+const GUIONES = {
+  obras: [
+    { id: 'hola', titulo: 'Hola, soy Armando.',
+      texto: 'Te muestro en un minuto cómo revisar tus obras. Los Brickies leen y comparan; tú decides.' },
+    { id: 'fila', buscar: () => [$('#inicio .in-obra')], titulo: 'Cada fila es una obra.',
+      texto: 'El número grande es lo que espera tu decisión. Al lado, cada Brickie con lo que te dejó.' },
+    { id: 'entra', buscar: () => [$('#inicio .in-obra .in-tit')], ir: () => $('#inicio .in-obra .in-tit'),
+      titulo: 'Entra por aquí.', texto: 'Toca el nombre de la obra y ves en qué va y qué encontró cada Brickie.' }
+  ],
+  ficha: [
+    { id: 'linea', buscar: () => [$('#inicio .in-linea')], titulo: 'Aquí ves en qué va la obra.',
+      texto: 'Cotizaciones, revisión, recomendación, adjudicación y lote. La raya negra es donde está hoy.' },
+    { id: 'brickie', buscar: () => [$$('#inicio .fi-grid .fi-ap').find(a => a.querySelector('.fi-n')) || $('#inicio .fi-grid .fi-ap')],
+      titulo: 'Cada Brickie, con lo suyo.',
+      texto: 'Te dice lo que encontró y lo que te dejó por decidir. El número es cuánto te espera.' },
+    { id: 'seguir', buscar: () => [$('#inicio .fi-cab .in-acc')], ir: () => $('#inicio .fi-cab .in-si'),
+      titulo: () => $('#inicio .fi-cab .in-sumar') ? 'Aquí sumas y sigues.' : 'Sigue por aquí.',
+      texto: () => ($('#inicio .fi-cab .in-sumar') ? 'Con «Sumar cotización» agregas una oferta y los Brickies la revisan solos. ' : '')
+        + `Para seguir, «${txt($('#inicio .fi-cab .in-si'))}».` }
+  ],
+  pendiente: [
+    { id: 'hallazgo', buscar: () => $$('#inicio .rv-main :is(.fm-cod, h1, .rv-det, .rv-ev, .fm-de)'),
+      titulo: 'Cada hallazgo, con su fuente.',
+      texto: 'Te lo dicen en una frase y, debajo, el archivo y la fila de donde sale.' },
+    { id: 'decides', buscar: () => [$('#inicio .rv-acc:has([data-d], [data-r="consulta"])')], titulo: 'Aquí decides tú.',
+      texto: 'Confirmas, descartas o le preguntas al oferente. Nadie manda nada por ti.' },
+    { id: 'dell', buscar: () => [rvFin() || $$('#inicio .in-linea a').find(a => /[?&]etapa=recomendacion$/.test(a.getAttribute('href')))],
+      ir: () => rvFin() || $$('#inicio .in-linea a').find(a => /[?&]etapa=recomendacion$/.test(a.getAttribute('href'))),
+      titulo: () => rvFin() ? 'Ahora, Dell.' : 'Después, Dell.',
+      texto: () => rvFin() ? 'Revisaste todo: su recomendación queda firme. Te llevo a verla.'
+        : 'Decides uno y pasas al siguiente. Cuando quieras, aquí está la recomendación de Dell.' }
+  ],
+  recomendacion: [
+    { id: 'ordena', buscar: () => $$('#inicio .rc-caja:not(.rc-lat) :is(#rcT, .rc-c > .rv-det, .rc-crit, .rc-rk > li:first-child)'),
+      titulo: 'Dell ordena las ofertas.',
+      texto: 'Con el criterio del mandante, y te explica por qué. Si cambias lo que pesa más, vuelve a ordenar.' },
+    { id: 'adjudica', buscar: () => [$('#inicio #adjudicar')],
+      titulo: () => $('#inicio #adjudicar .rc-adj') ? 'Adjudicar es cosa tuya.' : 'Adjudicaste tú.',
+      texto: () => $('#inicio #adjudicar .rc-adj') ? 'Eliges el oferente y confirmas. Cuando adjudiques, Cady sigue con el lote.'
+        : $('#inicio #adjudicar a[href*="etapa=lote"]') ? 'Queda a tu nombre. Ni Dell ni nadie adjudica por ti.'
+        : 'Cuando haya ofertas, eliges una y confirmas. Ni Dell ni nadie adjudica por ti.' },
+    { id: 'cady', buscar: () => [$('#inicio #adjudicar a[href*="etapa=lote"]')], ir: () => $('#inicio #adjudicar a[href*="etapa=lote"]'),
+      titulo: 'Ahora, Cady.', texto: 'Te muestra si la vivienda adjudicada cabe en el lote.' }
+  ],
+  lote: [
+    { id: 'lote', buscar: () => $('#inicio .lt-plano') ? [$('#inicio .rc-c > h1'), $('#inicio .lt-plano')] : [$('#inicio .rc .rc-caja:last-child')],
+      titulo: () => $('#inicio .lt-plano') ? 'Cady pone la vivienda en el lote.' : 'Después de adjudicar, Cady.',
+      texto: () => $('#inicio .lt-plano') ? 'Y revisa el plan regulador y la norma. Arriba te dice si cabe.'
+        : 'Pone la vivienda en el lote y revisa la norma. Lo que haya que confirmar, te lo marca.' },
+    { id: 'norma', buscar: () => [$('#inicio .lt-dos')], titulo: 'Lo que hay que confirmar.',
+      texto: 'Lo que no cumple sale primero, con la norma de donde viene. Al lado, lo que el lote le pide a la vivienda.' },
+    { id: 'dxf', buscar: () => [$('#inicio .rc-c > .fm-acc a[download]')], titulo: 'Y te lo llevas en DXF.',
+      texto: 'Lo abres en AutoCAD con la vivienda ya puesta. Si me necesitas, estoy aquí arriba.' },
+    { id: 'fin', buscar: () => $('#inicio .lt-dos') ? [] : [$('#armandoBtn')], titulo: 'Eso es todo.',
+      texto: 'Ya conoces el camino de una obra. Si me necesitas, estoy aquí arriba.' }
+  ]
+};
+
 /* modo: null (cerrado), 'asoma' (ofrece la guía en una esquina) o 'guia' (el recorrido). */
 const G = { modo: null, i: 0, volverA: null, foco: null, pidiendo: 0, mono: null, pos: null, gesto: 0, reloj: 0, chao: 0, asomaT: 0 };
 
 /* ---------- lo que hay en pantalla ---------- */
 
 const visible = el => !!el && !el.closest('[hidden]') && el.getClientRects().length > 0;
-const objetivos = p => (p.sel || []).flatMap(s => [...document.querySelectorAll(s)]).filter(visible);
+const objetivos = p => (p.buscar ? p.buscar() : (p.sel || []).flatMap(s => [...document.querySelectorAll(s)])).filter(visible);
+const conSector = p => !!(p.sel || p.buscar);
 const listo = () => {
+  if (G.nueva) return paginaLista();
   const b = [...document.querySelectorAll('#muelle .m')];
   return b.length > 0 && b.some(x => !x.disabled);
 };
-const actualId = () => $('#muelle .m[aria-current="true"]')?.dataset.id || null;
+const actualId = () => G.nueva ? null : $('#muelle .m[aria-current="true"]')?.dataset.id || null;
 
 async function hasta(cond, ms = 3000) {
   const fin = Date.now() + ms;
@@ -86,13 +176,13 @@ async function integranteEnPantalla(id) {
   await espera(250);   // que termine de llegar la escena antes de iluminarla
 }
 
-/* El rectángulo del sector (lo que vive dentro de la escena, que hace scroll, se recorta a lo visible de la escena). */
+/* El rectángulo del sector (lo que vive dentro de la escena o de #inicio, que hacen scroll, se recorta a lo visible). */
 function sector(p) {
   const els = objetivos(p);
   if (!els.length) return null;
   const W = innerWidth, H = innerHeight, pad = 8;
   const rs = els.map(e => {
-    const q = e.getBoundingClientRect(), c = e.closest('.escena')?.getBoundingClientRect();
+    const q = e.getBoundingClientRect(), c = e.closest('.escena, #inicio')?.getBoundingClientRect();
     return c ? { left: q.left, right: q.right, top: Math.max(q.top, c.top), bottom: Math.min(q.bottom, c.bottom) } : q;
   });
   const x1 = Math.max(4, Math.min(...rs.map(q => q.left)) - pad), y1 = Math.max(4, Math.min(...rs.map(q => q.top)) - pad);
@@ -114,11 +204,12 @@ function capa() {
   document.body.append(v);
   v.addEventListener('click', e => {
     const a = e.target.closest('[data-arm]')?.dataset.arm;
-    if (a === 'sig') mover(+1);
+    if (a === 'ir') seguir();
+    else if (a === 'sig') mover(+1);
     else if (a === 'ant') mover(-1);
     else if (a === 'fin') cerrar();
     else if (a === 'guia') guiar(1);
-    else if (G.modo === 'guia' && !e.target.closest('.arm-globo')) mover(+1);   // clic en lo oscuro: sigue
+    else if (G.modo === 'guia' && !e.target.closest('.arm-globo')) enlaceBajo(e) ? seguir(enlaceBajo(e).href) : mover(+1);   // clic en lo oscuro: sigue
     else if (G.modo === 'asoma' && e.target.closest('.arm-yo')) guiar(1);      // clic en Armando: acepta
   });
   v.addEventListener('keydown', e => {
@@ -144,19 +235,20 @@ const mono = (f, ...a) => { try { G.mono?.[f]?.(...a); } catch (e) { console.war
 function globoHTML(p, n, total) {
   const primero = p.id === 'hola', ultimo = n === total;
   const puntos = primero ? '' : Array.from({ length: total }, (_, k) => `<i${k + 1 === n ? ' class="on"' : ''}></i>`).join('');
-  const texto = typeof p.texto === 'function' ? p.texto() : p.texto;
+  const texto = typeof p.texto === 'function' ? p.texto() : p.texto, titulo = typeof p.titulo === 'function' ? p.titulo() : p.titulo;
+  const ir = ultimo && G.ir;
   return `<div class="arm-cab"><b>Armando</b>${puntos ? `<span class="arm-puntos" aria-label="Paso ${n} de ${total}">${puntos}</span>` : ''}</div>
-    <h2 id="armT" tabindex="-1">${esc(p.titulo)}</h2>
+    <h2 id="armT" tabindex="-1">${esc(titulo)}</h2>
     <p id="armX">${esc(texto)}</p>
     <div class="arm-pie">
-      ${ultimo ? '<span class="arm-hueco"></span>' : `<button type="button" class="arm-salto" data-arm="fin">${primero ? 'Ahora no' : 'Saltar'}</button>`}
+      ${ir ? '<button type="button" class="arm-salto" data-arm="fin">Hasta aquí</button>' : ultimo ? '<span class="arm-hueco"></span>' : `<button type="button" class="arm-salto" data-arm="fin">${primero ? 'Ahora no' : 'Saltar'}</button>`}
       ${primero ? '' : '<button type="button" class="arm-ant" data-arm="ant" aria-label="Paso anterior">←</button>'}
-      <button type="button" class="arm-si" data-arm="${ultimo ? 'fin' : 'sig'}">${primero ? 'Vamos →' : ultimo ? 'A trabajar' : 'Siguiente →'}</button>
+      <button type="button" class="arm-si" data-arm="${ir ? 'ir' : ultimo ? 'fin' : 'sig'}">${primero ? 'Vamos →' : ir ? 'Sigamos →' : ultimo ? 'A trabajar' : 'Siguiente →'}</button>
     </div>`;
 }
 
 const asomaHTML = () => `<h2 id="armT" tabindex="-1">Hola, soy Armando.</h2>
-    <p id="armX">¿Te muestro a los Brickies? Es un minuto.</p>
+    <p id="armX">${G.nueva ? '¿Te muestro por dónde partir? Es un minuto.' : '¿Te muestro a los Brickies? Es un minuto.'}</p>
     <div class="arm-pie"><button type="button" class="arm-salto" data-arm="fin">Ahora no</button>
       <button type="button" class="arm-si" data-arm="guia">Muéstrame →</button></div>`;
 
@@ -246,7 +338,7 @@ function ubicar({ gesto = false } = {}) {
     return;
   }
 
-  const p = G.pasos[G.i], r = p.sel ? sector(p) : null;
+  const p = G.pasos[G.i], r = conSector(p) ? sector(p) : null;
   Object.assign(f.style, r
     ? { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` }
     : { left: `${W / 2}px`, top: `${H / 2}px`, width: '0px', height: '0px' });
@@ -282,14 +374,17 @@ async function mostrar(i, dir = 1) {
     const p = G.pasos[i];
     if (p.antes) await p.antes();
     if (pedido !== G.pidiendo || G.modo !== 'guia') return;
-    if (!p.sel || objetivos(p).length) break;
+    if (!conSector(p) || objetivos(p).length) break;
   }
-  if (i < 0 || i >= G.pasos.length) return dir > 0 ? cerrar() : mostrar(G.inicio, 1);
+  if (i < 0 || i >= G.pasos.length) return dir > 0 ? (G.ir ? seguir() : cerrar()) : mostrar(G.inicio, 1);
   G.i = i;
   const p = G.pasos[i];
   const el = objetivos(p)[0];
-  if (el && !p.sel[0].startsWith('#muelle') && !p.sel[0].startsWith('#armando')) el.scrollIntoView({ block: 'nearest', behavior: quieto() ? 'auto' : 'smooth' });
-  const visibles = G.pasos.filter((q, k) => q.id !== 'hola' && (!q.sel || q.antes || objetivos(q).length || k === i));
+  if (el && !el.closest('#muelle, .top')) el.scrollIntoView({ block: 'nearest', behavior: quieto() ? 'auto' : 'smooth' });
+  const visibles = G.pasos.filter((q, k) => q.id !== 'hola' && (!conSector(q) || q.antes || objetivos(q).length || k === i));
+  /* Por dónde seguir: solo en el último paso y solo si el enlace está en pantalla. */
+  const ir = visibles.at(-1) === p && p.ir?.();
+  G.ir = ir && visible(ir) ? ir.href : null;
   await espera(quieto() ? 0 : CAMBIA);
   if (pedido !== G.pidiendo || G.modo !== 'guia') return;
   b.setAttribute('aria-modal', 'true');
@@ -300,6 +395,31 @@ async function mostrar(i, dir = 1) {
 }
 
 function mover(d) { if (G.modo === 'guia') mostrar(G.i + d, d); }
+
+/* Seguir a la página siguiente con la guía abierta: la marca queda y la guía continúa allá. Es solo navegar (lo
+   mismo que tocar el enlace); nada se decide ni se manda. */
+function seguir(href = G.ir) {
+  if (G.modo !== 'guia' || !G.nueva || !href) return;
+  marca(true);
+  G.pidiendo++;
+  mono('reaccionar', 'si');
+  location.href = href;
+}
+
+/* Un clic sobre el enlace iluminado (la capa lo tapa): si lleva a otra página nueva, se sigue con la guía. */
+function enlaceBajo(e) {
+  if (!G.nueva || !G.pasos[G.i]?.ir) return null;
+  const f = $('#armando .arm-foco').getBoundingClientRect();
+  if (e.clientX < f.left || e.clientX > f.right || e.clientY < f.top || e.clientY > f.bottom) return null;
+  const a = document.elementsFromPoint(e.clientX, e.clientY).find(x => !x.closest('#armando'))?.closest('a[href]');
+  if (!a || a.hasAttribute('download') || !objetivos(G.pasos[G.i]).some(x => x.contains(a) || a.contains(x))) return null;
+  const u = new URL(a.href, location.href);
+  return u.origin === location.origin && !u.searchParams.has('licitacion') ? a : null;
+}
+
+function marca(si) {
+  try { si ? sessionStorage.setItem(SIGUE, '1') : sessionStorage.removeItem(SIGUE); } catch { /* sin almacenamiento, no continúa */ }
+}
 
 function teclas(e) {
   if (G.modo !== 'guia') return;
@@ -338,9 +458,12 @@ async function guiar(desde = 0) {
     G.foco = document.activeElement;
   }
   G.volverA = actualId();
-  G.pasos = PASOS;
+  G.pasos = G.nueva ? GUIONES[pagina()] : PASOS;
+  if (G.nueva && desde === 0 && G.pasos[0].id === 'hola' && G.siguio) desde = 1;   // viene de otra página: sin saludo
+  G.siguio = false;
   G.inicio = desde;
   activar('guia');
+  if (G.nueva) marca(true);
   document.body.classList.add('con-armando');
   await montarMono();
   if (G.modo !== 'guia') return;
@@ -353,7 +476,7 @@ export const abrir = () => guiar(0);
 async function asomar() {
   await hasta(listo, 30000);
   await espera(900);
-  if (G.modo || document.body.classList.contains('en-inicio') || document.body.classList.contains('en-intro')) return;
+  if (G.modo || (G.nueva ? !enInicio() : document.body.classList.contains('en-inicio') || document.body.classList.contains('en-intro'))) return;
   const v = activar('asoma'), b = v.querySelector('.arm-globo');
   b.removeAttribute('aria-modal');
   b.classList.add('cambia');
@@ -376,6 +499,8 @@ export function cerrar() {
   if (!G.modo) return;
   const eraGuia = G.modo === 'guia';
   G.modo = null;
+  G.ir = null;
+  marca(false);
   G.pidiendo++;
   clearTimeout(G.asomaT); clearTimeout(G.reloj);
   try { localStorage.setItem(VISTO, new Date().toISOString()); } catch { /* sin almacenamiento, la guía vuelve a salir */ }
@@ -438,14 +563,25 @@ document.addEventListener('keydown', teclas, true);
 
 function iniciar() {
   boton();
-  let visto = null;
-  try { visto = localStorage.getItem(VISTO); } catch { /* sigue */ }
+  let visto = null, sigue = null;
+  try { visto = localStorage.getItem(VISTO); sigue = sessionStorage.getItem(SIGUE); } catch { /* sigue */ }
   const q = new URLSearchParams(location.search);
-  /* En la portada de obras (inicio.js) no sale: sale al entrar a una licitación. */
-  if (document.body.classList.contains('en-inicio') || document.body.classList.contains('en-intro') || !q.has('licitacion')) return;
+  G.nueva = !!pagina();
+  if (G.nueva) return iniciarNueva(q, visto, sigue);
   if (q.has('accion')) return;   // entra a sumar, crear o copiar: no se cruza
   if (q.has('guia')) abrir();
   else if (!visto) asomar();
+}
+
+/* Páginas nuevas: ?guia=1 o la guía que venía abierta arrancan directo; la primera vez, asoma solo en «Tus obras».
+   Nunca en la entrada: espera a que la persona entre (body.en-inicio). */
+async function iniciarNueva(q, visto, sigue) {
+  const pag = pagina();
+  if (!q.has('guia') && !sigue && (pag !== 'obras' || visto)) return;
+  if (!(await hasta(enInicio, 30 * 60000))) return;
+  G.siguio = !!sigue && !q.has('guia');
+  if (q.has('guia') || sigue) abrir();
+  else asomar();
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
