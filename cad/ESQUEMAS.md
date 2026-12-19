@@ -105,6 +105,46 @@ Lista de las mismas `properties`, una por zona distinta, para la búsqueda inver
 
 `poligono` en metros locales; `centro` es el punto real (dentro del polígono de la zona en geoide) donde se ancla. `frente_arista` es la arista que da a la calle.
 
+`origen_local` (opcional, lo escribe `scripts/descargar_contexto.py`): dónde queda el `(0, 0)` del `poligono` en el mundo, para dibujar el entorno.
+
+```json
+"origen_local": {"lon": -70.4951435, "lat": -33.3649755, "rotacion_grados": 0.0, "nota": "..."}
+```
+
+- **Lote real** (`ficticio: false`): el punto geográfico del `(0, 0)`, recuperado ajustando la vía OSM de su `fuente` al polígono (error bajo 1 cm). `rotacion_grados: 0`: x al este, y al norte, como dice la regla general.
+- **Lote ficticio**: no tiene un lugar real. Lleva además `"ubicacion_ilustrativa": true` y un `origen_local` **ilustrativo**: un punto real dentro de su zona, con el frente sobre una calle real (`calle`). Ahí el eje x del lote está girado `rotacion_grados` (antihorario, desde el este): **solo en este caso** «y» no es el norte. El motor no usa la orientación; los dibujos con entorno giran la flecha del norte y dicen «ubicación ilustrativa: lote ficticio». Nunca se presenta un lote ficticio como un predio real.
+
+## `data/contexto/<lote-id>.json` — entorno de OpenStreetMap (solo para dibujar)
+
+Lo escribe `scripts/descargar_contexto.py` (Overpass, una consulta por lote, con caché). Lo lee `Datos.contexto_de(lote_id)` y lo devuelve como `contexto.Contexto`, con geometrías shapely **en metros del lote** (el mismo marco que `poligono`), o `None` si el lote no tiene archivo. **Ningún chequeo lo usa**: el resultado del motor es idéntico con o sin entorno (lo prueba `tests/test_contexto.py`). Datos © colaboradores de OpenStreetMap, licencia ODbL.
+
+```json
+{
+  "type": "FeatureCollection",
+  "lote": "puerto-varas-02",
+  "coordenadas": "metros del lote: el mismo marco que «poligono» en lotes-ejemplo.json",
+  "ubicacion_ilustrativa": false,
+  "origen": {"lon": -72.98, "lat": -41.31, "rotacion_grados": 0.0},
+  "descargado": "2026-12-18",
+  "radio_m": 120.0,
+  "fuente": {"texto": "OpenStreetMap vía Overpass API. © colaboradores de OpenStreetMap (ODbL).", "url": "https://www.openstreetmap.org/copyright"},
+  "licencia": "© colaboradores de OpenStreetMap (ODbL)",
+  "notas": ["…"],
+  "features": [
+    {"type": "Feature", "properties": {"tipo": "calle", "nombre": "Turismo", "highway": "residential", "ancho_m": 8.0, "ancho_supuesto": true, "osm": "way/1"}, "geometry": {"type": "LineString", "coordinates": [[0, 0], [10, 0]]}},
+    {"type": "Feature", "properties": {"tipo": "edificio", "niveles": 2, "altura_m": 6.0, "altura_supuesta": false, "nombre": null, "osm": "way/2"}, "geometry": {"type": "Polygon", "coordinates": [[[0, 0], [5, 0], [5, 5], [0, 0]]]}},
+    {"type": "Feature", "properties": {"tipo": "agua", "clase": "agua", "nombre": null, "osm": "way/3"}, "geometry": {"type": "Polygon", "coordinates": []}},
+    {"type": "Feature", "properties": {"tipo": "verde", "clase": "park", "nombre": null, "osm": "way/4"}, "geometry": {"type": "Polygon", "coordinates": []}}
+  ]
+}
+```
+
+- Coordenadas en **metros del lote**, no en lon/lat (por eso la extensión es `.json`): se dibujan tal cual junto al `poligono`. Para volver al mundo: `origen` + `rotacion_grados` (plano tangente local WGS84).
+- `tipo` ∈ `calle` (eje; `ancho_m` del tag `width` o, si falta, el típico de su clase, con `ancho_supuesto: true`), `edificio` (`altura_m` de `height`, o `building:levels` × 3 m, o **1 piso supuesto** con `altura_supuesta: true`), `agua` (polígono o línea: `clase` agua, playa, costa, río…) y `verde` (parques, pasto, bosque).
+- Los edificios mapeados **dentro** del sitio no se guardan (el motor supone el sitio libre; `notas` lo dice).
+- Para el DXF: `Datos.contexto_de(lote_id)` entrega las mismas geometrías (`calles[i].geom` y su `ancho_m`, `edificios[i].geom` y su `altura_m`, `agua`, `verde`) listas para una capa `NB-CONTEXTO` (gris, solo referencia), sin transformar nada. `Contexto.atribucion` es el texto de licencia que debe acompañar el dibujo y `Contexto.etiqueta` el rótulo «ubicación ilustrativa: lote ficticio» (None en lotes reales).
+- Lotes sin archivo (hoy `lo-barnechea-03`: su zona no tiene ninguna calle mapeada en OSM donde apoyar un lote ilustrativo) se dibujan sin entorno.
+
 ## `data/normativa/*.json`
 
 - `oguc.json`: tabla de distanciamientos del art. 2.6.3 (por tramo de altura, con y sin vano), ángulo de rasante por región, habitantes por vivienda para densidad (art. 2.2.5), definiciones cortas para tooltips (antejardín, rasante, distanciamiento, coeficiente de constructibilidad, coeficiente de ocupación de suelo, adosamiento). Cada entrada con `fuente` y `version_norma`.
@@ -186,11 +226,11 @@ Forma acordada con Nico el 18-dic (su diseño de los pasos 01–06; la versión 
 
 - `estado` ∈ `cumple`, `no_cumple`, `sin_dato`, `requiere_complemento`, `por_confirmar`.
 - **Régimen normativo.** Todo resultado lleva `regimen`: `general` (plan regulador + OGUC art. 2.6.3) o `art_6_2_9` (densificación predial, para la que está diseñada la VIT: no aplican COS, constructibilidad, altura ni densidad del plan, y rigen distanciamientos y adosamiento propios). Con `regimen: "ambos"` el motor devuelve los dos resultados y una frase que los compara.
-- Bajo `art_6_2_9` el resultado trae `condiciones_regimen`: las condiciones para acogerse al artículo, cada una `cumple`, `no_cumple` o `por_confirmar` («a confirmar con la Dirección de Obras Municipales»). Las rasantes se calculan igual y quedan `por_confirmar`, porque el artículo no las menciona.
+- Bajo `art_6_2_9` el resultado trae `condiciones_regimen`: las condiciones para acogerse al artículo, cada una `cumple`, `no_cumple` o `por_confirmar` («a confirmar con la Dirección de Obras Municipales»). Las rasantes rigen igual que en la norma general (el artículo solo deja fuera normas del plan y la rasante es de la OGUC): si la vivienda las pasa, `no_cumple`, con la nota «criterio a confirmar con la DOM»; las partes adosadas al deslinde no la levantan. Otra lectura (el artículo no las menciona, así que no se exigirían) queda anotada en `normativa/oguc.json` y en el README.
 - `grupo` ∈ `plan_regulador`, `aprobacion_vit`.
 - `veredicto` ∈ `cabe`, `cabe_con_complementos`, `cabe_sujeto_a_confirmacion`, `no_cabe`, `faltan_datos`. Sin `no_cumple` pero con algún `por_confirmar` → `cabe_sujeto_a_confirmacion`. Regla: algún `no_cumple` → `no_cabe`; si no, algún `requiere_complemento` → `cabe_con_complementos`; si no, algún `sin_dato` en un chequeo de `plan_regulador` → `faltan_datos`; si no → `cabe`.
 - `geometria_falla`: polígono o línea (metros locales) para dibujar en rojo.
 
 ## Capas DXF
 
-`NB-LOTE`, `NB-ANTEJARDIN`, `NB-DISTANCIAMIENTO`, `NB-RASANTE`, `NB-HUELLA`, `NB-FALLA`, `NB-COTA`, `NB-NOTA`, `NB-DETALLE` (apagada). Unidades en metros.
+`NB-LOTE`, `NB-ANTEJARDIN`, `NB-DISTANCIAMIENTO`, `NB-RASANTE`, `NB-HUELLA`, `NB-FALLA`, `NB-COTA`, `NB-NOTA`, `NB-DETALLE` (apagada). Unidades en metros. Pendiente: `NB-CONTEXTO` (entorno OSM, gris) desde `Datos.contexto_de(lote_id)`; ver arriba.

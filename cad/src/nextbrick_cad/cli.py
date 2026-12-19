@@ -7,6 +7,7 @@
     nextbrick-cad sugerir --vit ID --lote ID [--regimen ...] [-n 5] [--json]
     nextbrick-cad casos [--archivo casos.json] [--json]       (sale con 1 si algún caso difiere)
     nextbrick-cad demo [--salida cad/demo/salida]             (galería HTML autocontenida)
+    nextbrick-cad recorrido [--salida cad/demo/salida]        (recorrido guiado y animado, para presentar)
     nextbrick-cad ejemplos [--salida cad/ejemplos]            (respuestas reales de la API + LEEME.md)
     nextbrick-cad listar
 """
@@ -50,9 +51,9 @@ def _resumen(ev: Evaluacion) -> list[str]:
     return out
 
 
-def _escribir_planos(ev: Evaluacion, salida: Path, sufijo: str = "") -> list[Path]:
-    return [S.guardar(dibujar_svg(ev), salida, f"plano{sufijo}.svg"),
-            S.guardar(dibujar_svg(ev, "isometrica"), salida, f"plano-iso{sufijo}.svg"),
+def _escribir_planos(ev: Evaluacion, salida: Path, sufijo: str = "", contexto: bool = True) -> list[Path]:
+    return [S.guardar(dibujar_svg(ev, contexto=contexto), salida, f"plano{sufijo}.svg"),
+            S.guardar(dibujar_svg(ev, "isometrica", contexto=contexto), salida, f"plano-iso{sufijo}.svg"),
             S.guardar(dxf_bytes(ev), salida, f"plano{sufijo}.dxf")]
 
 
@@ -64,10 +65,10 @@ def cmd_verificar(datos: Datos, a: argparse.Namespace) -> int:
     escritos = [S.guardar(_json(S.resultado(ev)), salida, "resultado.json")]
     if isinstance(ev, EvaluacionAmbos):
         for reg in ("general", "art_6_2_9"):
-            escritos += _escribir_planos(getattr(ev, reg), salida, f"-{reg}")
+            escritos += _escribir_planos(getattr(ev, reg), salida, f"-{reg}", a.contexto)
         lineas = _resumen(ev.general) + _resumen(ev.art_6_2_9) + [ev.comparacion]
     else:
-        escritos += _escribir_planos(ev, salida)
+        escritos += _escribir_planos(ev, salida, contexto=a.contexto)
         lineas = _resumen(ev)
     print("\n".join(lineas))
     print("\nArchivos:\n" + "\n".join(f"  {p}" for p in escritos))
@@ -153,6 +154,17 @@ def cmd_demo(datos: Datos, a: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_recorrido(datos: Datos, a: argparse.Namespace) -> int:
+    from .recorrido import generar_recorrido
+
+    salida = Path(a.salida) if a.salida else _junto_a_datos(datos, "demo", "salida")
+    html = generar_recorrido(datos, salida)
+    ruta = (salida / "recorrido.html").resolve()
+    print(f"Recorrido: {ruta} ({len(html.encode('utf-8')) / 1e6:.1f} MB)")
+    print("Ábralo en el navegador (no necesita internet ni servidor). Siguiente: → o espacio · Anterior: ← · R: desde el inicio.")
+    return 0
+
+
 def cmd_ejemplos(datos: Datos, a: argparse.Namespace) -> int:
     from .ejemplos import generar_ejemplos
 
@@ -178,6 +190,15 @@ def cmd_listar(datos: Datos, a: argparse.Namespace) -> int:
     return 0
 
 
+def _si_no(v: str) -> bool:
+    v = v.strip().lower()
+    if v in ("true", "si", "sí", "1", "yes"):
+        return True
+    if v in ("false", "no", "0"):
+        return False
+    raise argparse.ArgumentTypeError(f"use true o false, no «{v}»")
+
+
 def _parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="nextbrick-cad", description="VIT en el lote: ¿cabe esta vivienda en este lote?")
     p.add_argument("--datos", help="carpeta de datos (por omisión NEXTBRICK_CAD_DATA o cad/data)")
@@ -197,6 +218,8 @@ def _parser() -> argparse.ArgumentParser:
     sp.add_argument("--rotacion", type=float, default=0.0, help="emplazamiento manual: giro antihorario (grados)")
     sp.add_argument("--modo-distanciamiento", default="por_fachada", choices=["por_fachada", "conservador"])
     sp.add_argument("--incluir-verdes", action="store_true", help="agrega las alternativas más verdes opcionales")
+    sp.add_argument("--contexto", type=_si_no, default=True, metavar="true|false",
+                    help="dibujar de fondo el entorno de OpenStreetMap (por omisión true; solo visual)")
     sp.set_defaults(fn=cmd_verificar)
 
     sp = sub.add_parser("comparar", help="la misma VIT en varios lotes, con semáforo y puntaje")
@@ -246,6 +269,10 @@ def _parser() -> argparse.ArgumentParser:
     sp = sub.add_parser("demo", help="galería HTML autocontenida de todas las VIT × lotes")
     sp.add_argument("--salida", help="carpeta (por omisión cad/demo/salida)")
     sp.set_defaults(fn=cmd_demo)
+
+    sp = sub.add_parser("recorrido", help="recorrido guiado y animado (HTML autocontenido) para presentar el motor")
+    sp.add_argument("--salida", help="carpeta (por omisión cad/demo/salida)")
+    sp.set_defaults(fn=cmd_recorrido)
 
     sp = sub.add_parser("ejemplos", help="respuestas reales de cada endpoint de la API y LEEME.md")
     sp.add_argument("--salida", help="carpeta (por omisión cad/ejemplos)")

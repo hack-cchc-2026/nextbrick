@@ -1,7 +1,10 @@
 """Router FastAPI del estudio (pasos 01–06). `api/index.py` lo monta en `/api/estudio`.
 
 Rutas (contrato en `web/js/api.js`):
-  GET  /licitaciones                           listado de licitaciones (id, nombre, obra, región)
+  GET  /licitaciones                           listado: las demo (`demo: true`) y las creadas
+  POST /licitaciones                           multipart: crea una licitación con su itemizado
+                                               (ver `licitaciones_creadas`; máx. 5/min/IP)
+  DELETE /licitaciones/{id}                    borra una licitación creada (las demo: 403)
   GET  /licitaciones/{id}                      licitación y estado de los pasos
   GET  /licitaciones/{id}/hallazgos            hallazgos de los pasos 03, 04 y 05
   POST /licitaciones/{id}/hallazgos/{hid}/consulta  borrador de consulta al oferente (no envía;
@@ -19,6 +22,7 @@ Rutas (contrato en `web/js/api.js`):
   GET  /licitaciones/{id}/agente               última corrida del agente (404 si no hay)
   GET  /licitaciones/{id}/cuadro.xlsx?criterio=  cuadro comparativo en Excel (Resumen, Partidas,
                                                Hallazgos) para adjuntar a la adjudicación
+  GET  /licitaciones/{id}/informe.pdf?criterio=  informe de adjudicación en PDF para firmar
   GET  /licitaciones/{id}/contexto-cad         contrato con la extensión CAD (pasos 07–10)
   GET  /precios-publicos                       códigos NB con precios públicos MINVU/SERVIU
   GET  /precios-publicos/{codigo}              rango y fuentes públicas de un código (respaldo)
@@ -36,7 +40,8 @@ from typing import Any
 from fastapi import APIRouter, File, Form, HTTPException, Request, Response, UploadFile
 from pydantic import BaseModel
 
-from nextbrick_estudio import agente, exportar, gasto, precios_publicos, subida
+from nextbrick_estudio import agente, exportar, gasto, informe, licitaciones_creadas
+from nextbrick_estudio import precios_publicos, subida
 from nextbrick_estudio.agente import FabricaMotor
 from nextbrick_estudio.agente_modelo import crear_motor
 from nextbrick_estudio.consultas import RedactorLLM, SinConsulta, crear_redactor
@@ -169,7 +174,8 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
                  fabrica_motor: FabricaMotor = crear_motor,
                  limite_agente: LimitePorIP | None = None,
                  interprete: Callable[[], Interprete | None] = interprete_por_defecto,
-                 limite_subidas: LimitePorIP | None = None) -> APIRouter:
+                 limite_subidas: LimitePorIP | None = None,
+                 limite_creaciones: LimitePorIP | None = None) -> APIRouter:
     router = APIRouter(tags=["estudio"])
     limite_consultas = limite or LimitePorIP()
     limite_corridas = limite_agente or LimitePorIP(maximo=MAX_CORRIDAS_POR_MINUTO)
@@ -178,6 +184,8 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
     @router.get("/licitaciones")
     def get_licitaciones() -> list[dict[str, Any]]:
         return obtener().licitaciones()
+
+    licitaciones_creadas.registrar(router, obtener, limite_creaciones)
 
     @router.get("/licitaciones/{licitacion_id}")
     def get_licitacion(licitacion_id: str) -> dict[str, Any]:
@@ -315,6 +323,21 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
             )) from e
         nombre = exportar.nombre_archivo(licitacion_id)
         return Response(content=contenido, media_type=exportar.MIME_XLSX,
+                        headers={"Content-Disposition": f'attachment; filename="{nombre}"'})
+
+    @router.get("/licitaciones/{licitacion_id}/informe.pdf")
+    def get_informe_pdf(licitacion_id: str, criterio: str = "equilibrado") -> Response:
+        servicio = obtener()
+        try:
+            contenido = informe.informe_pdf(servicio, licitacion_id, criterio)
+        except NoEncontrado as e:
+            raise _no_encontrado(e) from e
+        except PresetDesconocido as e:
+            raise HTTPException(status_code=422, detail=(
+                f"Criterio desconocido: {criterio}. Usa uno de {', '.join(servicio.presets())}"
+            )) from e
+        nombre = informe.nombre_archivo(licitacion_id)
+        return Response(content=contenido, media_type=informe.MIME_PDF,
                         headers={"Content-Disposition": f'attachment; filename="{nombre}"'})
 
     @router.get("/licitaciones/{licitacion_id}/contexto-cad")

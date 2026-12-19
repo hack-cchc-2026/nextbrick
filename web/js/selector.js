@@ -122,7 +122,7 @@ function tecla(e, caja, borde) {
   e.preventDefault();
 }
 
-/* Una vez por contenedor. Clic fuera, scroll de la escena o cambio de tamaño cierran la lista abierta.
+/* Una vez por contenedor. Clic fuera o cambio de tamaño cierran la lista abierta.
    borde: dentro de qué se abre la lista; por defecto el mismo contenedor (la escena). Uno chico, como la cabecera,
    pasa la página entera (document.documentElement). */
 export function conectar(caja, borde = caja) {
@@ -146,7 +146,12 @@ export function conectar(caja, borde = caja) {
     const o = e.target.closest('.sel-l [role=option]');
     if (o) mover(o.closest('.sel').querySelector('.sel-b'), o, false);
   });
-  caja.addEventListener('scroll', () => cerrarTodo());
+  /* Si la escena se mueve con la lista abierta (pasa sola al enfocar un botón que quedaba bajo el borde), la lista sigue
+     a su botón; solo se cierra cuando el botón sale de la vista. */
+  caja.addEventListener('scroll', () => caja.querySelectorAll('.sel-b[aria-expanded=true]').forEach(b => {
+    const r = b.getBoundingClientRect(), c = caja.getBoundingClientRect();
+    if (r.bottom < c.top || r.top > c.bottom) cerrar(b); else ubicar(b, lista(b), borde);
+  }));
   doc.addEventListener('pointerdown', e => cerrarTodo(e.target));
   doc.defaultView.addEventListener('resize', () => cerrarTodo());
 }

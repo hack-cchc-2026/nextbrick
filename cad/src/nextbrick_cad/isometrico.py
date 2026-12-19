@@ -2,7 +2,7 @@
 las rasantes como planos inclinados y la vivienda como una caja con sus pisos y ventanas.
 
 Se mira desde la calle, un poco desde arriba y de lado, de modo que la fachada de frente queda hacia
-quien mira. Lo que no cumple va en rojo; lo que queda por confirmar (rasantes del art. 6.2.9), en ámbar.
+quien mira. Lo que no cumple va en rojo; lo que queda por confirmar, en ámbar.
 Las caras se dibujan de atrás hacia adelante (orden del pintor), así que no hace falta un motor 3D.
 
 `dibujar_isometrico(ev)` devuelve el SVG como texto. Mismas reglas que la planta: el <svg> raíz lleva
@@ -84,6 +84,7 @@ class _Modelo:
     falla_altura: bool
     rasante_estado: str | None
     adosamientos: list[LineString]
+    contexto: Any = None  # entorno OSM (metros del lote) o None
 
 
 def _chequeo(chs: list[dict[str, Any]], id: str) -> dict[str, Any] | None:
@@ -110,9 +111,9 @@ def _altura_629(chs: list[dict[str, Any]], alt_adosamiento: list[float], pisos: 
     return h, f"tope art. 6.2.9: {num_es(tope, 0)} pisos ({fm(h)})" if tope else f"tope art. 6.2.9: {fm(h)}"
 
 
-def _modelo(ev: Evaluacion | Escena, normativa: Normativa | None) -> _Modelo:
+def _modelo(ev: Evaluacion | Escena, normativa: Normativa | None, contexto: Any = True) -> _Modelo:
     if isinstance(ev, Evaluacion):
-        esc = construir(ev)
+        esc = construir(ev, contexto=contexto)
         e = ev.emplazamiento
         v = ev.verificacion
         vit = v.vit
@@ -187,6 +188,7 @@ def _modelo(ev: Evaluacion | Escena, normativa: Normativa | None) -> _Modelo:
         h=h, h_dato=h_dato, pisos=pisos, hp=hp, hlim=hlim, hlim_txt=hlim_txt, reqs=reqs, fallas=fallas,
         falla_altura=bool(alt and alt.get("estado") == "no_cumple"), rasante_estado=ras.get("estado") if ras else None,
         adosamientos=list(esc.adosamientos),
+        contexto=getattr(esc, "contexto", None) if contexto else None,
     )
 
 
@@ -430,7 +432,8 @@ def _escena3d(md: _Modelo, vista: _Vista) -> tuple[list[_Unidad], list[_Unidad],
 
     # flecha del norte, sobre el suelo, a la derecha del lote
     lx0, ly0, lx1, ly1 = lote_m.bounds
-    dn = mc.punto_a_marco(mc.x0, mc.y0 + 1.0)
+    norte = md.contexto.norte() if md.contexto is not None else (0.0, 1.0)  # ubicación ilustrativa: gira
+    dn = mc.punto_a_marco(mc.x0 + norte[0], mc.y0 + norte[1])
     nvec = (dn[0], dn[1])
     largo = max(3.0, min(6.0, 0.18 * (lx1 - lx0 + ly1 - ly0)))
     base = (lx1 + 2.5, ly0 + 1.0)
@@ -597,6 +600,74 @@ def _escena3d(md: _Modelo, vista: _Vista) -> tuple[list[_Unidad], list[_Unidad],
     return suelo, ordenables, marcas, anclas
 
 
+# --------------------------------------------------------------------------- entorno (OSM): solo referencia visual
+
+
+def _contexto3d(md: _Modelo, vista: _Vista) -> tuple[list[_Unidad], list[_Unidad]]:
+    """(suelo del entorno, edificios vecinos) en el marco, recortados a una «maqueta» alrededor del lote.
+
+    Las calles, el agua y las áreas verdes van planas en el suelo; los edificios vecinos, como cajas grises
+    bajas (altura de OSM o 1 piso supuesto). Se dibujan antes que todo lo del motor: nunca tapan la
+    vivienda, y los que quedan entre la cámara y el lote van más transparentes."""
+    ctx = md.contexto
+    mc = md.marco
+    lote_m = mc.a_marco(md.lote)
+    lx0, ly0, lx1, ly1 = lote_m.bounds
+    s = max(lx1 - lx0, ly1 - ly0)
+    w = max(10.0, min(30.0, 0.4 * s))
+    calle_m = mc.a_marco(md.calle)
+    ventana = box(lx0 - w, min(ly0, calle_m.bounds[1]) - 0.6 * w, lx1 + w, ly1 + w)
+    suelo: list[_Unidad] = []
+    vx = list(ventana.exterior.coords)[:-1]
+    suelo.append(_Unidad("nb-iso-ctx nb-iso-ctx-base", "Entorno (OpenStreetMap): solo referencia visual",
+                         [_poli([(x, y, 0.0) for x, y in vx], "currentColor", 0.035, "tinta", 0.8, 0.22)],
+                         extra=' id="iso-ctx-base"'))
+
+    def plano(g, fill: str, op: float, clase: str, titulo: str) -> None:
+        g = mc.a_marco(g).intersection(ventana)
+        prims = [_poli([(x, y, 0.0) for x, y in an], fill, op) for an in _anillos(g)]
+        if prims:
+            suelo.append(_Unidad(f"nb-iso-ctx {clase}", titulo, prims))
+
+    for a_ in ctx.verde:
+        plano(a_.geom, "#6FAA5E", 0.16, "nb-iso-ctx-verde", "Área verde (OSM)")
+    for a_ in ctx.agua:
+        if a_.geom.geom_type in ("Polygon", "MultiPolygon"):
+            plano(a_.geom, "#5B9BD5", 0.2, "nb-iso-ctx-agua", "Agua (OSM)")
+    bandas = [c.geom.buffer(c.ancho_m / 2, join_style="round") for c in ctx.calles]
+    if bandas:
+        from shapely.ops import unary_union
+
+        plano(unary_union(bandas), "currentColor", 0.08, "nb-iso-ctx-calle", "Calles del entorno (OSM)")
+    vecinos: list[tuple[float, _Unidad]] = []
+    luz = (-0.45, -0.89)
+    for e in ctx.edificios:
+        for pol in partes(mc.a_marco(e.geom).intersection(ventana)):
+            if not isinstance(pol, Polygon) or pol.area < 2.0:
+                continue
+            pts = list(pol.exterior.coords)[:-1]
+            sg = _orientacion(pts)
+            h = float(e.altura_m)
+            delante = pol.centroid.y < ly0  # entre la cámara (la calle) y el lote
+            op = 0.22 if delante else 0.5
+            tit = (f"Edificio vecino (OSM): {num_es(h, 1)} m" + (" (altura supuesta: 1 piso; OSM no la trae)"
+                                                                 if e.altura_supuesta else ""))
+            prims = []
+            for p, q in zip(pts, pts[1:] + pts[:1]):
+                nx, ny = _normal_ext(p, q, sg)
+                if not vista.visible(nx, ny) or math.dist(p, q) < 1e-6:
+                    continue
+                lam = max(0.0, nx * luz[0] + ny * luz[1])
+                prims.append(_poli([(p[0], p[1], 0.0), (q[0], q[1], 0.0), (q[0], q[1], h), (p[0], p[1], h)],
+                                   _mezcla("#C9C4BC", "#6E6A64", 0.55 * (1 - lam)), op, "tinta", 0.6, 0.35))
+            prims.append(_poli([(x, y, h) for x, y in pts], "#E4E0D9", op, "tinta", 0.6, 0.35))
+            c = pol.centroid
+            u = _Unidad("nb-iso-ctx nb-iso-vecino" + (" nb-altura-supuesta" if e.altura_supuesta else ""), tit, prims)
+            vecinos.append((vista.prof((c.x, c.y, 0.0)), u))
+    vecinos.sort(key=lambda t: -t[0])  # de atrás hacia adelante
+    return suelo, [u for _, u in vecinos]
+
+
 # --------------------------------------------------------------------------- dibujo
 
 
@@ -679,10 +750,11 @@ def _alrededor(x: float, y: float, d: float = 14.0) -> list[tuple[float, float, 
             (x, y - 2.4 * d, "middle"), (x, y + 2.4 * d, "middle"), (x - 2 * d, y, "end"), (x + 2 * d, y, "start")]
 
 
-def dibujar_isometrico(ev: Evaluacion | Escena, normativa: Normativa | None = None) -> str:
+def dibujar_isometrico(ev: Evaluacion | Escena, normativa: Normativa | None = None, contexto: bool = True) -> str:
     """Vista 3D (axonométrica) como SVG. `normativa` (opcional) da la altura exacta del tope del art. 6.2.9;
-    sin ella se deduce de la tabla de adosamiento que trae la verificación."""
-    md = _modelo(ev, normativa)
+    sin ella se deduce de la tabla de adosamiento que trae la verificación. `contexto=False` la dibuja sin el
+    entorno de OpenStreetMap (es solo visual)."""
+    md = _modelo(ev, normativa, contexto)
 
     # mirar desde el lado del muro adosado si lo hay (si no, desde la izquierda de la calle)
     beta = AZIMUT
@@ -695,11 +767,19 @@ def dibujar_isometrico(ev: Evaluacion | Escena, normativa: Normativa | None = No
             break
     vista = _Vista(beta)
     suelo, ordenables, marcas, anclas = _escena3d(md, vista)
+    ctx_suelo, vecinos = _contexto3d(md, vista) if md.contexto is not None else ([], [])
     hay = {c for u in ordenables + marcas for c in ("envolvente", "rasante", "falla") if f"nb-iso-{c}" in u.clase}
     items = _items_leyenda(md, hay)
+    if vecinos:
+        items.append(("#B8B3AB", 0.6, "edificio vecino (OSM)"))
+    nota_ctx = ""
+    if md.contexto is not None:
+        nota_ctx = "Entorno: " + md.contexto.atribucion + " · solo referencia visual"
+        if any("nb-altura-supuesta" in u.clase for u in vecinos):
+            nota_ctx += " · edificios sin altura en OSM: 1 piso supuesto"
 
     # encuadre: todo lo dibujado cabe en el ancho, con espacio para la cabecera, los rótulos y la leyenda
-    pts = [vista.plano(*p) for u in suelo + ordenables + marcas for pr in u.prims for p in pr.pts]
+    pts = [vista.plano(*p) for u in ctx_suelo + vecinos + suelo + ordenables + marcas for pr in u.prims for p in pr.pts]
     xs, ys = [p[0] for p in pts], [p[1] for p in pts]
     bw, bh = max(max(xs) - min(xs), 1e-6), max(max(ys) - min(ys), 1e-6)
     ancho_util = ANCHO - 2 * MARGEN - 240  # aire a los lados para los rótulos
@@ -707,7 +787,7 @@ def dibujar_isometrico(ev: Evaluacion | Escena, normativa: Normativa | None = No
     vista.ox = MARGEN + 120 + (ancho_util - bw * vista.k) / 2 - min(xs) * vista.k
     vista.oy = ALTO_CABEZA + 36 - min(ys) * vista.k
     y_leyenda = ALTO_CABEZA + 36 + bh * vista.k + 44
-    alto = y_leyenda + 24 * _filas_leyenda(items) + 6
+    alto = y_leyenda + 24 * _filas_leyenda(items) + 6 + (22 if nota_ctx else 0)
     rot = E.Rotulos(limite=box(0, 0, ANCHO, alto))
 
     for lista in (ordenables, marcas):
@@ -730,8 +810,20 @@ def dibujar_isometrico(ev: Evaluacion | Escena, normativa: Normativa | None = No
     rot.ocupar(box(xv, 18, xv + bw_v, 52))
     cab.append(E.texto(xv + bw_v / 2, 35.5, vtxt, 15, TEXTO_VEREDICTO.get(md.veredicto, "#FFFFFF"), peso="800",
                        familia=E.MONO, halo=False) + "</g>")
+    if md.contexto is not None and md.contexto.etiqueta:
+        et = md.contexto.etiqueta
+        ew = E.ancho_texto(et, 12, "700") + 22
+        cab.append(f'<g id="iso-ubicacion-ilustrativa" class="nb-ilustrativa"><title>El lote es ficticio: se dibuja en un '
+                   f'lugar real de su zona solo para dar contexto.</title><rect x="{E.f(MARGEN)}" y="{E.f(ALTO_CABEZA - 2)}" '
+                   f'width="{E.f(ew)}" height="22" rx="11" fill="{E.ALERTA}"/>'
+                   + E.texto(MARGEN + ew / 2, ALTO_CABEZA + 9.5, et, 12, E.GRAFITO, peso="700", halo=False) + "</g>")
+        rot.ocupar(box(MARGEN - 2, ALTO_CABEZA - 4, MARGEN + ew + 2, ALTO_CABEZA + 22))
     cab.append("</g>")
     ley = _leyenda(items, y_leyenda, rot)
+    if nota_ctx:
+        y_nota = y_leyenda + 24 * _filas_leyenda(items) + 4
+        ley.append('<g id="iso-atribucion-osm" class="nb-atribucion">'
+                   + E.texto(MARGEN, y_nota, nota_ctx, 11, None, ancla="start", halo=False, secundario=True) + "</g>")
 
     rotulos = ['<g id="iso-rotulos">']
     # muro adosado: el rótulo va escrito sobre el muro si se ve y cabe; si no, al lado, afuera de la vivienda
@@ -766,7 +858,7 @@ def dibujar_isometrico(ev: Evaluacion | Escena, normativa: Normativa | None = No
     h_txt = f"{fm(md.h)} de alto" if md.h_dato else f"altura estimada ≈ {fm(md.h, 1)} (no publicada)"
     ym = (a[1] + b[1]) / 2
     rotulos.append(_poner(rot, h_txt, [(xc - 8, ym + dy, "end") for dy in (0, -18, 18, -36, 36)]
-                          + [(xc - 8, b[1] - 14, "end")], size=13, peso="700"))
+                          + [(xc - 8, b[1] - 14, "end")], size=13, peso="700", clase="nb-iso-rotulo-altura"))
     # lo que sobra de alto (en rojo), junto al techo
     if "sobre_altura" in anclas:
         p3, txt = anclas["sobre_altura"]
@@ -778,10 +870,11 @@ def dibujar_isometrico(ev: Evaluacion | Escena, normativa: Normativa | None = No
     if "tope" in anclas:
         tx, ty = vista.px(anclas["tope"])
         rotulos.append(_poner(rot, md.hlim_txt,
-                              _alrededor(tx, ty, 12), size=12.5, color=E.PLANO, peso="700"))
+                              _alrededor(tx, ty, 12), size=12.5, color=E.PLANO, peso="700", clase="nb-iso-rotulo-tope"))
     # calle
     cx, cy = vista.px((*anclas["calle"], 0.0))
-    rotulos.append(_poner(rot, "calle", [(cx, cy, "middle")] + _alrededor(cx, cy, 16), size=14, peso="700"))
+    rotulos.append(_poner(rot, "calle", [(cx, cy, "middle")] + _alrededor(cx, cy, 16), size=14, peso="700",
+                          clase="nb-iso-rotulo-calle"))
     # rasante: en el plano más cercano a la cámara donde quepa el rótulo
     if anclas["rasantes"]:
         txt = "rasante " + num_es(anclas["rasantes"][0][1].grados, 1) + "°" + (" (por confirmar)" if md.rasante_estado == "por_confirmar" else "")
@@ -790,7 +883,7 @@ def dibujar_isometrico(ev: Evaluacion | Escena, normativa: Normativa | None = No
         for p3, _ in sorted(anclas["rasantes"], key=lambda t: vista.prof(t[0])):
             px, py = vista.px(p3)
             opciones += [(px, py, "middle")] + _alrededor(px, py, 16)
-        rotulos.append(_poner(rot, txt, opciones, size=12.5, color=col, peso="700"))
+        rotulos.append(_poner(rot, txt, opciones, size=12.5, color=col, peso="700", clase="nb-iso-rotulo-rasante"))
     for px, py in pendientes_muro:
         cxv = sum(vista.px((x, y, 0.0))[0] for x, y in vpts) / len(vpts)
         lado = -1 if px < cxv else 1
@@ -801,7 +894,15 @@ def dibujar_isometrico(ev: Evaluacion | Escena, normativa: Normativa | None = No
     rotulos.append(_poner(rot, "N", [(nx, ny, "middle")] + _alrededor(nx, ny, 10), size=13, peso="800", familia=E.MONO))
     rotulos.append("</g>")
 
-    cuerpo = ['<g id="iso-suelo"><title>Lote y calle</title>', *(_svg_unidad(vista, u) for u in suelo), "</g>",
+    cuerpo = []
+    if md.contexto is not None:
+        cuerpo += ['<g id="iso-contexto" class="nb-contexto"><title>Entorno (OpenStreetMap): solo referencia visual, '
+                   'no entra en ningún chequeo</title>', *(_svg_unidad(vista, u) for u in ctx_suelo), "</g>"]
+    cuerpo += ['<g id="iso-suelo"><title>Lote y calle</title>', *(_svg_unidad(vista, u) for u in suelo), "</g>"]
+    if vecinos:  # después del suelo del lote (lo tapan si quedan delante), antes de la vivienda (nunca la tapan)
+        cuerpo += ['<g id="iso-vecinos" class="nb-contexto"><title>Edificios vecinos (OpenStreetMap)</title>',
+                   *(_svg_unidad(vista, u) for u in vecinos), "</g>"]
+    cuerpo += [
               '<g id="iso-escena">', *(_svg_unidad(vista, u) for u in ordenables), "</g>",
               '<g id="iso-marcas">', *(_svg_unidad(vista, u) for u in marcas), "</g>"]
     titulo = f"Vista 3D — {vtxt} ({md.regimen_txt})"

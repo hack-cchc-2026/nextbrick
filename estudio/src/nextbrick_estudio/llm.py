@@ -21,6 +21,8 @@ import hashlib
 import json
 import logging
 import os
+import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal, Protocol
@@ -179,6 +181,24 @@ def crear_cliente(modelo_anthropic: str = MODELO_ANTHROPIC, timeout: float = 30.
 
 SIN_CUPO = Respuesta(None, "se alcanzó el tope diario de llamadas al modelo")
 
+# Quien quiera medir las llamadas reales al modelo (la API, para `/api/salud`): proveedor, ms, ok.
+OyenteLlamadas = Callable[[str, float, bool], None]
+_oyente: OyenteLlamadas | None = None
+
+
+def escuchar_llamadas(oyente: OyenteLlamadas | None) -> None:
+    global _oyente
+    _oyente = oyente
+
+
+def _avisar(proveedor: str, ms: float, ok: bool) -> None:
+    if _oyente is None:
+        return
+    try:
+        _oyente(proveedor, ms, ok)
+    except Exception:
+        logger.warning("El oyente de llamadas al modelo falló", exc_info=True)
+
 
 def _clave(cliente: ClienteLLM, system: str | None, user: str, schema: type[BaseModel],
            documento_pdf: Path | None, esfuerzo: Esfuerzo) -> str:
@@ -202,8 +222,11 @@ def pedir_con_tope(cliente: ClienteLLM, system: str | None, user: str, schema: t
         return Respuesta(guardada)
     if not gasto.reservar_llamada():
         return SIN_CUPO
+    inicio = time.perf_counter()
     respuesta = cliente.pedir(system, user, schema, documento_pdf, esfuerzo=esfuerzo,
                               max_tokens=max_tokens)
+    _avisar(cliente.nombre, (time.perf_counter() - inicio) * 1000,
+            ok=isinstance(respuesta.salida, schema))
     if isinstance(respuesta.salida, schema):
         gasto.guardar_respuesta(clave, respuesta.salida)
     return respuesta
