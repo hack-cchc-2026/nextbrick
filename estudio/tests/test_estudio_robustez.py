@@ -38,18 +38,6 @@ def test_global_solo_con_total_cuenta_en_el_neto_y_alerta(tmp_path: Path, recurs
     assert (TipoAlerta.GLOBAL, "NB-ART-INS-000") in {(a.tipo, a.codigo) for a in alertas}
 
 
-def test_falla_del_mapeador_del_modelo_no_rompe_la_lectura(tmp_path: Path) -> None:
-    archivo = tmp_path / "raro.csv"
-    archivo.write_text("Glosa larga;X;Y;Z;W\nPVC sanitario 110;m;10;1.000;10.000\n", encoding="utf-8")
-
-    def mapeador_roto(_: tuple) -> None:
-        raise ValueError("respuesta inválida del modelo")
-
-    lineas, declarado, avisos = leer_cotizacion(archivo, mapeador=mapeador_roto)
-    assert lineas == () and declarado is None
-    assert "No se encontró una tabla" in avisos[0]
-
-
 def test_oferta_sin_neto_queda_fuera_del_ranking_sin_romperlo(resultado: Resultado,
                                                               recursos: Recursos) -> None:
     from nextbrick_estudio.ajuste import ajustados

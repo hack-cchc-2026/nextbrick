@@ -22,7 +22,6 @@ from nextbrick_estudio.historico_carga import ContextoPrecios, leer_precios, lee
 from nextbrick_estudio.historico_vigente import (
     fusionar_proveedor, nuevos_cubiertos, resumen,
 )
-from nextbrick_estudio.interprete import Interprete
 from nextbrick_estudio.limite import LimitePorIP, ip_de
 from nextbrick_estudio.numeros import normalizar_texto
 from nextbrick_estudio.servicio import Servicio
@@ -91,8 +90,8 @@ def _diccionario(servicio: Servicio) -> dict[str, str]:
 
 
 def crear_router_historico(obtener: Callable[[], Servicio],
-                           interprete: Callable[[], Interprete | None],
                            limite: LimitePorIP | None = None) -> APIRouter:
+    """El histórico se lee solo con código (sin modelo): son datos crudos de la empresa."""
     router = APIRouter(tags=["estudio-historico"])
     limite_escrituras = limite or LimitePorIP(maximo=MAX_ESCRITURAS_POR_MINUTO)
 
@@ -118,12 +117,10 @@ def crear_router_historico(obtener: Callable[[], Servicio],
         servicio = obtener()
         antes = servicio.recursos
         demo = servicio.recursos_demo
-        modelo = interprete()
         ctx = ContextoPrecios(
             catalogo=demo.catalogo, diccionario=_diccionario(servicio),
             referencia=antes.historicos or demo.historicos, uf=servicio.uf,
-            confianza_minima=demo.config.confianza_minima_codigo, archivo=nombre,
-            proponer=modelo.proponer_codigo if modelo else None)
+            confianza_minima=demo.config.confianza_minima_codigo, archivo=nombre)
         try:
             lectura = leer_precios(hojas, ctx)
         except hl.HistoricoInvalido as e:

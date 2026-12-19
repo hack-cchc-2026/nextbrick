@@ -36,12 +36,14 @@ def test_texto_ajeno_queda_dudoso_sin_codigo_forzado(recursos: Recursos) -> None
     assert linea.codigo is None and linea.dudosa
 
 
-def test_modelo_con_confianza_suficiente_asigna_codigo(recursos: Recursos) -> None:
+def test_modelo_seguro_solo_sugiere_y_la_linea_sigue_dudosa(recursos: Recursos) -> None:
+    """La sugerencia del modelo nunca se aplica sola: la confirma una persona (paso 08)."""
     def proponer(cruda: LineaCruda, catalogo: Catalogo) -> Propuesta:
         return "NB-APF-PPR-032", 0.9
 
     linea = _normalizar(recursos, _linea("Cañ. fusión 32 AF"), proponer)
-    assert (linea.codigo, linea.metodo, linea.dudosa) == ("NB-APF-PPR-032", Metodo.MODELO, False)
+    assert (linea.codigo, linea.metodo, linea.dudosa) == ("NB-APF-PPR-032", Metodo.MODELO, True)
+    assert linea.confianza == 0.9
 
 
 def test_modelo_bajo_el_umbral_deja_candidato_pero_dudoso(recursos: Recursos) -> None:
@@ -96,16 +98,16 @@ def test_sin_diametro_el_modelo_seguro_no_alcanza_la_confianza_minima(recursos: 
     assert linea.codigo == "NB-ALC-PVC-075"  # el P.U. ofertado (1000) queda más cerca del 75
 
 
-def test_con_diametro_el_modelo_seguro_si_asigna(recursos: Recursos) -> None:
+def test_con_diametro_el_modelo_seguro_sugiere_el_codigo(recursos: Recursos) -> None:
     linea = _normalizar(recursos, _linea("Tubería sanitaria 110 tipo pesado"),
                         lambda c, k: ("NB-ALC-PVC-110", 0.97))
-    assert (linea.codigo, linea.dudosa) == ("NB-ALC-PVC-110", False)
+    assert (linea.codigo, linea.dudosa, linea.confianza) == ("NB-ALC-PVC-110", True, 0.97)
 
 
-def test_sin_medida_pero_codigo_unico_el_modelo_si_asigna(recursos: Recursos) -> None:
+def test_sin_medida_pero_codigo_unico_el_modelo_sugiere_el_codigo(recursos: Recursos) -> None:
     linea = _normalizar(recursos, _linea("Retiro de escombros varios", "m3"),
                         lambda c, k: ("NB-RES-RET-000", 0.9))
-    assert (linea.codigo, linea.dudosa) == ("NB-RES-RET-000", False)
+    assert (linea.codigo, linea.dudosa) == ("NB-RES-RET-000", True)
 
 
 def test_sin_modelo_ni_diametro_sugiere_por_precio_de_referencia(recursos: Recursos) -> None:
