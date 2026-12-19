@@ -254,15 +254,19 @@ export function duracionTxt(s) {
 
 export const NO_HICE = 'No adjudiqué ni le escribí a nadie: eso lo decides tú.';
 
-/* ---------- las revisiones guardadas: de la auditoría (correr_agente) y las novedades (su resumen) ---------- */
+/* ---------- las revisiones guardadas: GET …/corridas (la lista) y la auditoría (quién subió la cotización) ---------- */
 
 const CORREO = ['ingesta_correo', 'asignar_correo'];
 const cerca = (a, b, s) => Math.abs(new Date(a.fecha) - new Date(b.fecha)) <= s * 1000;
 const oferenteDe = alcance => String(alcance || '').startsWith('cotizacion:') ? String(alcance).slice(11) : null;
+const POR = { subida: 'web', correo: 'correo', manual: 'persona' };
 
-/* Qué gatilló la corrida e (un correr_agente): {por: 'web' | 'correo' | 'persona' | null, oferente, autor}. La subida desde la
-   web deja su evento justo antes; el correo deja el suyo cerca y la corrida queda a nombre de «correo». */
-function gatillo(e, eventos, i) {
+/* Por dónde llegó, para la lista de revisiones: «al subir una cotización», «llegó por correo», «me lo pediste tú». */
+export const CANAL = { subida: 'al subir una cotización', correo: 'llegó por correo', manual: 'me lo pediste tú' };
+
+/* Qué gatilló la corrida e (un correr_agente de la auditoría): {por: 'web' | 'correo' | 'persona' | null, oferente, autor}.
+   La subida desde la web deja su evento justo antes; el correo deja el suyo cerca y la corrida queda a nombre de «correo». */
+function gatilloAuditoria(e, eventos, i) {
   const d = e.despues || {}, of = oferenteDe(d.alcance);
   if (e.autor === 'correo') {
     const c = eventos.find(x => CORREO.includes(x.accion) && x.despues?.estado === 'procesado' && cerca(x, e, 120));
@@ -273,18 +277,40 @@ function gatillo(e, eventos, i) {
   return of ? { por: null, oferente: of, autor: null } : { por: 'persona', oferente: null, autor: e.autor };
 }
 
-/* Las revisiones, de la más reciente a la más antigua: [{id, fecha, modo, gatillo, resumen, ultima}].
-   d: {ultima, eventos, novedades} de api.bitacora (eventos y novedades pueden ser null si no se pudieron leer). */
+/* Qué gatilló la corrida c (completa o de la lista): manda su canal; la auditoría, si está, dice además quién la subió o pidió. */
+export function gatillo(c, eventos = null) {
+  const evs = eventos || [], i = evs.findIndex(e => e.accion === 'correr_agente' && (e.despues?.corrida_id || e.objetivo) === c?.corrida_id);
+  const a = i >= 0 ? gatilloAuditoria(evs[i], evs, i) : { por: null, oferente: null, autor: null };
+  const por = POR[c?.canal] ?? a.por;
+  return { por, oferente: a.oferente || oferenteDe(c?.alcance), autor: por === a.por ? a.autor : null };
+}
+
+/* Lo que da GET …/corridas de una corrida completa (la última, si la lista no llegó). */
+const resumenDe = c => ({ corrida_id: c.corrida_id, creada_en: c.creada_en, canal: c.canal ?? null, alcance: c.alcance, modo: c.modo,
+  resumen: c.resumen || '', n_pasos: (c.pasos || []).length, n_preguntas: (c.preguntas || []).length });
+
+/* Las revisiones, de la más reciente a la más antigua: [{id, fecha, canal, gatillo, resumen, n_pasos, n_preguntas, ultima}].
+   d: {ultima, corridas, eventos} de api.bitacora (corridas y eventos pueden ser null si no se pudieron leer). */
 export function revisiones(d) {
-  const eventos = d?.eventos || [], resumen = new Map((d?.novedades || []).filter(n => n.tipo === 'corrida_agente' && n.enlace?.corrida_id)
-    .map(n => [n.enlace.corrida_id, n.detalle || '']));
-  const out = eventos.map((e, i) => e.accion !== 'correr_agente' ? null : { id: e.despues?.corrida_id || e.objetivo, fecha: e.fecha,
-    modo: e.despues?.modo || null, gatillo: gatillo(e, eventos, i), resumen: resumen.get(e.despues?.corrida_id || e.objetivo) || '' }).filter(Boolean);
-  const u = d?.ultima;
-  if (u && !out.some(r => r.id === u.corrida_id))
-    out.push({ id: u.corrida_id, fecha: u.creada_en, modo: u.modo, gatillo: { por: null, oferente: oferenteDe(u.alcance), autor: null }, resumen: u.resumen || '' });
-  return out.map(r => ({ ...r, ultima: !!u && r.id === u.corrida_id, resumen: r.resumen || (u && r.id === u.corrida_id ? u.resumen || '' : '') }))
-    .sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+  const lista = [...(d?.corridas || [])], u = d?.ultima;
+  if (u && !lista.some(x => x.corrida_id === u.corrida_id)) lista.push(resumenDe(u));
+  return lista.map(x => ({ id: x.corrida_id, fecha: x.creada_en, canal: x.canal ?? null, gatillo: gatillo(x, d?.eventos),
+    resumen: x.resumen || '', n_pasos: x.n_pasos ?? null, n_preguntas: x.n_preguntas ?? null }))
+    .sort((a, b) => new Date(b.fecha) - new Date(a.fecha))
+    .map((r, i) => ({ ...r, ultima: u ? r.id === u.corrida_id : i === 0 }));
+}
+
+/* Una revisión en la lista: «Hoy, 10:32, al subir una cotización». cuando: cuandoTxt(fecha). */
+export function cuandoLlegoTxt(r, cuando) {
+  const t = [cuando, CANAL[r.canal]].filter(Boolean).join(', ') || 'Una revisión';
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
+/* «26 pasos y una pregunta», «4 pasos, sin preguntas»; '' si no se sabe. */
+export function pasosTxt(r) {
+  if (!Number.isFinite(r?.n_pasos)) return '';
+  const q = r.n_preguntas;
+  return `${plural(r.n_pasos, 'paso', 'pasos')}${!Number.isFinite(q) ? '' : !q ? ', sin preguntas' : ` y ${q === 1 ? 'una pregunta' : `${palabra(q)} preguntas`}`}`;
 }
 
 /* Qué la gatilló, en una frase: «Llegó la cotización de Montajes Quebrada Verde por la web.» yo: el nombre de quien mira. */
@@ -292,8 +318,9 @@ export function gatilloTxt(g, yo = '') {
   if (!g) return 'Revisé toda la licitación.';
   if (g.por === 'correo') return g.oferente ? `Llegó por correo la cotización de ${g.oferente}.` : 'Llegó una cotización por correo.';
   if (g.oferente) return `Llegó la cotización de ${g.oferente}${g.por === 'web' ? ' por la web' : ''}.`;
-  if (g.por === 'persona') return !g.autor || g.autor === 'sin nombre' ? 'Alguien pidió que revisara toda la licitación de nuevo.'
-    : g.autor === yo ? 'Me pediste que revisara toda la licitación de nuevo.' : `${g.autor} pidió que revisara toda la licitación de nuevo.`;
+  if (g.por === 'persona') return !g.autor || g.autor === yo ? 'Me pediste que revisara toda la licitación de nuevo.'
+    : g.autor === 'sin nombre' ? 'Alguien pidió que revisara toda la licitación de nuevo.'
+    : `${g.autor} pidió que revisara toda la licitación de nuevo.`;
   return 'Revisé toda la licitación.';
 }
 
