@@ -171,7 +171,7 @@ _RESUMEN_VIEJO = (
                                        if m.group(1) else "")),
     (re.compile(r"Vs presupuesto( \(ficticio\))?: ([^;]*);"), _presupuesto_viejo),
     (re.compile(rf"{_NUM}%(?= de aumento| y \d+ días de atraso)"),
-     lambda m: porcentaje(float(m.group(1)))),
+     lambda m: porcentaje_dato(float(m.group(1)))),
 )
 
 

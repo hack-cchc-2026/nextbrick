@@ -298,3 +298,5 @@ def test_dato_porcentual_negativo_conserva_el_signo() -> None:
     assert textos.porcentaje_dato(4.5) == "4,5 %"
     cierre = {"aumento_obra_pct": -2.0, "atraso_dias": 0}
     assert "aumento de obra -2 %" in pasos_flujo._cierre("A", cierre)["motivo"]
+    assert textos.resumen_vigente("A cerró X con -2.5% de aumento.") == (
+        "A cerró X con -2,5 % de aumento.")
