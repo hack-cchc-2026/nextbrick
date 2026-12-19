@@ -23,6 +23,9 @@ from fpdf import FPDF
 from proveedor_caido import ESPERA_COLGADO_S, ProveedorCaido, puerto_cerrado
 
 from nextbrick_estudio import llm_fallas
+from nextbrick_estudio.agente import correr_modelo
+from nextbrick_estudio.agente_herramientas import Herramientas
+from nextbrick_estudio.agente_modelo import Llamada, Turno
 from nextbrick_estudio.api import crear_router, crear_servicio_demo
 from nextbrick_estudio.consultas import crear_redactor
 from nextbrick_estudio.limite import LimitePorIP
@@ -69,7 +72,8 @@ def _preparar(monkeypatch: pytest.MonkeyPatch, modo: str, proveedor: str) -> Ite
         monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-invalida")
         monkeypatch.setenv("ANTHROPIC_BASE_URL", url)
     if modo == "colgado":
-        monkeypatch.setenv("LLM_TIMEOUT_S", str(TIMEOUT_TEST_S))
+        for variable in ("LLM_TIMEOUT_S", "LLM_TIMEOUT_AGENTE_S", "LLM_TIMEOUT_PDF_S"):
+            monkeypatch.setenv(variable, str(TIMEOUT_TEST_S))
     crear_cliente()  # importa el SDK antes de cronometrar (en producción se paga una vez)
     yield Caido(modo, servidor)
     if servidor:
@@ -316,3 +320,81 @@ def test_el_reintento_usa_lo_que_queda_del_presupuesto() -> None:
     assert con_reintento(llamar, presupuesto_s=12.0, reloj=lambda: t[0],
                          dormir=lambda _: None) == "ok"
     assert intentos == [12.0, 12.0 - 4.0 - llm_fallas.ESPERA_REINTENTO_S]
+
+
+# --- timeout por flujo ------------------------------------------------------------------------
+
+
+def test_timeouts_por_flujo_y_variables(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert (llm_fallas.timeout_s(), llm_fallas.timeout_agente_s(),
+            llm_fallas.timeout_pdf_s()) == (12.0, 20.0, 45.0)
+    monkeypatch.setenv("LLM_TIMEOUT_S", "8")
+    monkeypatch.setenv("LLM_TIMEOUT_AGENTE_S", "15")
+    monkeypatch.setenv("LLM_TIMEOUT_PDF_S", "60")
+    assert (llm_fallas.timeout_s(), llm_fallas.timeout_agente_s(),
+            llm_fallas.timeout_pdf_s()) == (8.0, 15.0, 60.0)
+    monkeypatch.setenv("LLM_TIMEOUT_PDF_S", "no")
+    assert llm_fallas.timeout_pdf_s() == 45.0
+
+
+def _colgado_con(monkeypatch: pytest.MonkeyPatch, corto: str) -> Iterator[Caido]:
+    """Proveedor colgado; solo la variable `corto` tiene un timeout corto (las demás, largo)."""
+    for caido in _preparar(monkeypatch, "colgado", "openai"):
+        for variable in ("LLM_TIMEOUT_S", "LLM_TIMEOUT_AGENTE_S", "LLM_TIMEOUT_PDF_S"):
+            monkeypatch.setenv(variable, str(TIMEOUT_TEST_S) if variable == corto else "30")
+        yield caido
+
+
+def test_el_pdf_usa_su_propio_timeout(monkeypatch: pytest.MonkeyPatch, uf: ValorUF,
+                                      tmp_path: Path) -> None:
+    for _ in _colgado_con(monkeypatch, "LLM_TIMEOUT_PDF_S"):
+        c = _app(uf, con_redactor=False)
+        pdf = _pdf_escaneado(tmp_path)
+        r, s = _cronometrar(lambda: c.post(f"{BASE}/cotizaciones", data={"oferente": "E SpA"},
+                                           files={"archivo": ("e.pdf", pdf, "application/pdf")}))
+        assert r.status_code == 422 and s < TIMEOUT_TEST_S + 1.5
+        assert AVISO["colgado"] in r.json()["detail"]
+
+
+def test_el_agente_usa_su_propio_timeout(monkeypatch: pytest.MonkeyPatch, uf: ValorUF) -> None:
+    for _ in _colgado_con(monkeypatch, "LLM_TIMEOUT_AGENTE_S"):
+        c = _app(uf, con_redactor=False)
+        r, s = _cronometrar(lambda: c.post(f"{BASE}/agente?nueva=1"))
+        assert r.json()["modo"] == "guion" and s < TIMEOUT_TEST_S + 1.5
+        assert r.json()["aviso_modelo"] == AVISO["colgado"]
+
+
+def test_la_consulta_no_usa_el_timeout_largo_del_pdf(monkeypatch: pytest.MonkeyPatch,
+                                                     uf: ValorUF) -> None:
+    for _ in _colgado_con(monkeypatch, "LLM_TIMEOUT_S"):
+        c = _app(uf)
+        r, s = _cronometrar(lambda: c.post(f"{BASE}/hallazgos/{PVC}/consulta"))
+        assert r.json()["generado_por"] == "plantilla" and s < TIMEOUT_TEST_S + 1.5
+
+
+class _MotorLento:
+    """Cada turno «tarda» 18 s en el reloj falso y pide una herramienta inocua."""
+
+    proveedor = "openai"
+    modelo = "falso"
+
+    def __init__(self, ahora: list[float]) -> None:
+        self._ahora = ahora
+        self.timeouts: list[float] = []
+
+    def turno(self, resultados: list, timeout: float) -> Turno:
+        self.timeouts.append(timeout)
+        self._ahora[0] += 18.0
+        return Turno("", (Llamada(f"k{len(self.timeouts)}", "listar_cotizaciones",
+                                  {"motivo": "m", "licitacion_id": LICITACION}),))
+
+
+def test_el_tope_total_del_agente_sigue_mandando(uf: ValorUF) -> None:
+    servicio = crear_servicio_demo(uf=uf)
+    ahora = [0.0]
+    motor = _MotorLento(ahora)
+    salida = correr_modelo(motor, Herramientas(servicio, None), tiempo_total_s=50.0,
+                           reloj=lambda: ahora[0])
+    # 20 s por turno, pero el tercero solo tiene lo que queda de los 50 s (50 - 36 = 14 s)
+    assert motor.timeouts == [20.0, 20.0, 14.0]
+    assert salida["terminado_por"] == "tiempo"  # no hay cuarto turno: quedan menos de 5 s

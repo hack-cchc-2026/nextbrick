@@ -8,8 +8,9 @@ tope diario (`gasto`); sin cupo, se corta.
 Sin proveedor (o si el modelo no alcanza a dar ni un paso) corre el **modo guion**: las mismas
 herramientas en un orden fijo, para que la demo nunca quede vacía (`modo: "guion"`). Si el
 modelo falló (timeout, 429, 5xx, clave inválida, sin saldo) la corrida lo dice en
-`aviso_modelo`; cada turno tiene `llm_fallas.timeout_s()` segundos (12) y como mucho un
-reintento rápido, y con el cortacircuito abierto ni se intenta: va directo al guion.
+`aviso_modelo`; cada turno tiene `llm_fallas.timeout_agente_s()` segundos (20), recortado a
+lo que quede de `TIEMPO_TOTAL_S`, y como mucho un reintento rápido; con el cortacircuito
+abierto ni se intenta: va directo al guion.
 
 Cada paso queda en la bitácora `{n, pensamiento_corto, herramienta, argumentos,
 resultado_resumido, personaje}` y la corrida se guarda en el repositorio (`estudio_corridas`).
@@ -87,7 +88,7 @@ def correr_modelo(motor: Motor, caja: Herramientas, *, max_iteraciones: int = MA
         try:
             turno = llm_fallas.con_reintento(
                 lambda t: motor.turno(pendientes, timeout=t),
-                presupuesto_s=min(llm_fallas.timeout_s(), restante))
+                presupuesto_s=min(llm_fallas.timeout_agente_s(), restante))
         except Exception as e:
             motivo = llm_fallas.clasificar(e)
             logger.warning("El modelo falló en el turno %d (%s)", llamadas + 1, motivo,
