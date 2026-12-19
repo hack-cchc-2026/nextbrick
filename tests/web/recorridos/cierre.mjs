@@ -43,6 +43,8 @@ export default async function cierre(t) {
     const ins = [...E().querySelectorAll('#kForm input')];
     check(ins.length === 5 && $('kPpc') && ins.every(i => i.type === 'text'), `campos propios de texto, con el PPC opcional (${ins.map(i => i.type).join(',')})`);
     check(['kMonto', 'kFecha', 'kAtraso', 'kPpc'].every(id => $(id).getAttribute('inputmode') === 'numeric'), 'monto, fecha, atraso y PPC con teclado numérico');
+    check(E().querySelector('label[for=kPpc]')?.textContent === 'De lo que prometía hacer cada semana, ¿cuánto cumplía? (de 0 a 100 %, opcional)' && $('kPpc').value === '', `PPC: la pregunta, en blanco («${E().querySelector('label[for=kPpc]')?.textContent}»)`);
+    check($('kAtraso').closest('.campo').nextElementSibling === $('kPpc').closest('.campo'), 'el PPC va después de los días de atraso');
     sinNativos('formulario de cierre');
     check($('kMonto-n').textContent === `Adjudicaste ${F.clp(cot.neto_ofertado)}. En pesos, con los aumentos incluidos.`, `el monto adjudicado a la vista: «${$('kMonto-n').textContent}»`);
     check($('kForm').lastElementChild.matches('.acc') && $('kForm').lastElementChild.firstElementChild.type === 'submit' && boton('Volver sin cerrar'), 'las acciones van al final del formulario');
@@ -69,9 +71,12 @@ export default async function cierre(t) {
     escribir('kAtraso', '2,5'); enviarK();
     check(avisoK() === 'Escribe los días de atraso con números, sin decimales.', `atraso con decimales: «${avisoK()}»`);
     escribir('kAtraso', '20');
+    escribir('kPpc', 'mucho'); enviarK();
+    check(avisoK() === 'Escribe un número de 0 a 100, por ejemplo 85. Si no lo sabes, déjalo en blanco.' && t.w.document.activeElement === $('kPpc') && $('kPpc').getAttribute('aria-invalid') === 'true', `PPC con letras: «${avisoK()}», con el foco ahí`);
     escribir('kPpc', '150'); enviarK();
     check(avisoK() === 'Escribe un número de 0 a 100, por ejemplo 85. Si no lo sabes, déjalo en blanco.' && t.w.document.activeElement === $('kPpc'), `PPC fuera de rango: «${avisoK()}»`);
     escribir('kPpc', '');   // opcional: en blanco se puede cerrar
+    check(!E().querySelector('#kForm .aviso') && !$('kPpc').hasAttribute('aria-invalid'), 'al escribir en el PPC se quita su aviso');
     boton('＋ Agregar un aumento').click();
     check(E().querySelectorAll('.aum').length === 1 && t.w.document.activeElement === $('kA0Descripcion'), 'agregar un aumento: aparece uno y el foco va a «Qué se agregó»');
     check($('kMonto').value === F.num(M, 0) && $('kFecha').value === FECHA && $('kAtraso').value === '20', 'agregar un aumento no borra lo escrito');
@@ -153,6 +158,7 @@ export default async function cierre(t) {
     check(t.ultima(CIERRE).status === 200 && r.aumento_obra_pct === 15 && r.cierre.atraso_dias === 20 && r.cierre.monto_final_clp === M, `la API registró el ejemplo (+${r.aumento_obra_pct} %, ${r.cierre.atraso_dias} días)`);
     check(r.cierre.aumentos.length === 1 && r.cierre.aumentos[0].partida_codigo === 'NB-ALC-PVC-110' && r.cierre.aumentos[0].monto_clp === M - cot.neto_ofertado, 'el aumento va con su partida y monto');
     check(r.cierre.fecha_termino === FECHA.split('-').reverse().join('-') && r.cierre.nota === null, `fecha en ISO (${r.cierre.fecha_termino}) y sin nota`);
+    check(t.ultima(CIERRE).enviado.ppc === null && r.cierre.ppc === null && f.ppc === '' && !parrafos().some(x => x.includes('cada semana')), 'PPC en blanco: va null y el resultado no lo cuenta');
     check(!r.ficha_antes.destaca && r.ficha_despues.destaca, 'el ejemplo: la ficha de Cordillera pasa de limpia a hallazgo');
     check(h1() === f.titular && h1() === `La obra con ${CORTO} terminó un 15 % sobre lo adjudicado y con 20 días de atraso.`, `titular: «${h1()}»`);
     const ps = parrafos();
@@ -187,7 +193,9 @@ export default async function cierre(t) {
     boton('Corregir el cierre').click();
     check($('kMonto').value === F.num(M, 0) && $('kFecha').value === FECHA && $('kAtraso').value === '20' && $('kA0Descripcion').value === 'Más cañería de 110'
       && $('kA0Monto').value === F.num(M - cot.neto_ofertado, 0) && valorDe('kA0Partida') === 'NB-ALC-PVC-110' && t.w.document.activeElement === $('kMonto'), 'Corregir: el formulario con lo guardado');
+    check($('kPpc').value === '', 'Corregir: el PPC sigue en blanco');
     escribir('kAtraso', '25');
+    escribir('kPpc', '72,5 %');
     escribir('kNota', 'Cordillera pidió <b>más plazo</b> por lluvia');
     enviarK();
     await hasta(() => E().querySelector('.dice h2') && t.ultima(CIERRE)?.cuerpo?.cierre?.atraso_dias === 25, 6000, 'cierre corregido');
@@ -195,6 +203,11 @@ export default async function cierre(t) {
     check(r2.cierre.reemplaza_cierre_previo === true && E().querySelector('.pesos')?.textContent === 'Reemplacé el cierre que tenía anotado.', 'corregido: reemplaza el anterior y lo dice');
     check(h1() === f2.titular && h1().endsWith('con 25 días de atraso.') && parrafos().includes(f2.ficha), `corregido: «${h1()}»`);
     check(parrafos().includes('Tu nota: «Cordillera pidió <b>más plazo</b> por lluvia».') && !E().querySelector('.dice b'), 'la nota se muestra literal');
+    check(r2.cierre.ppc === 72.5 && t.ultima(CIERRE).enviado.ppc === 72.5, `PPC «72,5 %» enviado como 72.5 (escala 0–100 de la API): ${r2.cierre.ppc}`);
+    check(f2.ppc === 'De lo que prometía hacer cada semana, cumplía el 72,5 %: lo anoto en su historial.' && parrafos().indexOf(f2.ppc) === parrafos().indexOf(f2.ficha) + 1, `el resultado cuenta el PPC, junto a lo que recuerda del proveedor: «${f2.ppc}»`);
+    boton('Corregir el cierre').click();
+    check($('kPpc').value === '72,5', `Corregir: el PPC guardado vuelve al formulario (${$('kPpc').value})`);
+    boton('Volver sin cerrar').click(); await espera(30);
     // el registro: el cierre y su corrección, en palabras
     $('quien').click();
     await enRegistro();
