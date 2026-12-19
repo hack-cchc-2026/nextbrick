@@ -6,17 +6,19 @@ import { esc, peso, subida } from './frases.js';
 
 export const MAX_MB = 4;   // la API acepta 5 MB, pero Vercel corta los cuerpos sobre ~4,5 MB
 const MAX_BYTES = MAX_MB * 1024 * 1024, MAX_LARGO = 80;
-const EXTENSIONES = ['.xlsx', '.csv', '.pdf'];
-const FORMATOS = 'Excel (.xlsx), CSV o PDF';
+/* Qué archivo pide la zona: id y data-accion del input, formatos y cómo se nombra en los avisos.
+   crear.js pide el itemizado con su propio tipo (xlsx y csv). */
+const COTIZACION = { id: 'sArchivo', accion: 'archivo', extensiones: ['.xlsx', '.csv', '.pdf'],
+  formatos: 'Excel (.xlsx), CSV o PDF', falta: 'Elige el archivo de la cotización.', sube: 'Sube la cotización' };
 
 /* El nombre como lo guarda la API: sin espacios de más. */
 export const limpio = t => String(t ?? '').split(/\s+/).filter(Boolean).join(' ');
 
 /* Qué tiene de malo el archivo, o null. */
-export function errorArchivo(f) {
-  if (!f) return 'Elige el archivo de la cotización.';
+export function errorArchivo(f, t = COTIZACION) {
+  if (!f) return t.falta;
   const ext = (f.name.match(/\.[^.]+$/)?.[0] || '').toLowerCase();
-  if (!EXTENSIONES.includes(ext)) return `No sé leer «${f.name}». Sube la cotización en ${FORMATOS}.`;
+  if (!t.extensiones.includes(ext)) return `No sé leer «${f.name}». ${t.sube} en ${t.formatos}.`;
   if (!f.size) return `«${f.name}» está vacío.`;
   if (f.size > MAX_BYTES) return `«${f.name}» pesa ${peso(f.size)} y lo máximo que puedo recibir son ${MAX_MB} MB. Prueba con una versión más liviana.`;
   return null;
@@ -37,20 +39,21 @@ const aviso = (s, campo) => s.error && s.error.campo === campo
   ? `<p class="aviso" id="${avisoId(campo)}" role="alert">${esc(s.error.texto)}</p>` : '';
 const invalido = (s, campo) => s.error?.campo === campo ? ` aria-invalid="true" aria-describedby="${avisoId(campo)}"` : '';
 
-function zona(s) {
-  const f = s.archivo;
+/* La zona para soltar el archivo f (o null) del tipo t. La etiqueta del campo es el elemento con id `${t.id}-e`.
+   invalido: los atributos aria del input cuando el archivo tiene un aviso. */
+export function zona(f, t = COTIZACION, invalido = '') {
   return `<div class="soltar${f ? ' con' : ''}">
-      <input type="file" id="sArchivo" data-accion="archivo" accept="${EXTENSIONES.join(',')}" aria-labelledby="sArchivo-e sArchivo-z"${invalido(s, 'archivo')}>
-      <label for="sArchivo" id="sArchivo-z">${f
+      <input type="file" id="${t.id}" data-accion="${t.accion}" accept="${t.extensiones.join(',')}" aria-labelledby="${t.id}-e ${t.id}-z"${invalido}>
+      <label for="${t.id}" id="${t.id}-z">${f
         ? `<b class="una">${esc(f.name)}</b><small>${esc(peso(f.size))} · Cambiar archivo</small>`
-        : `<b>Suelta aquí el archivo o haz clic para elegirlo</b><small>${FORMATOS}, hasta ${MAX_MB} MB</small>`}</label></div>`;
+        : `<b>Suelta aquí el archivo o haz clic para elegirlo</b><small>${t.formatos}, hasta ${MAX_MB} MB</small>`}</label></div>`;
 }
 
 /* Lo de adentro del formulario: se vuelve a pintar solo, sin repetir la entrada de la escena. */
 export function campos(s) {
   return `<div class="campo"><label class="campo-e" for="sOferente">Nombre del oferente</label>
       <input type="text" id="sOferente" data-accion="nombre-oferente" maxlength="${MAX_LARGO}" autocomplete="organization" spellcheck="false" value="${esc(s.oferente)}"${invalido(s, 'oferente')}>${aviso(s, 'oferente')}</div>
-    <div class="campo"><span class="campo-e" id="sArchivo-e">Archivo de la cotización</span>${zona(s)}${aviso(s, 'archivo')}</div>
+    <div class="campo"><span class="campo-e" id="sArchivo-e">Archivo de la cotización</span>${zona(s.archivo, COTIZACION, invalido(s, 'archivo'))}${aviso(s, 'archivo')}</div>
     ${aviso(s, null)}
     <div class="acc"><button class="si" type="submit">Leer la cotización</button><button class="saltar" type="button" data-accion="salir-subida">Volver sin subir</button></div>`;
 }

@@ -194,10 +194,12 @@ export const pesosTxt = pesos => Object.entries(pesos || {}).map(([k, v]) => `${
 
 export function recomendacion(ranking) {
   const primero = ranking.oferentes.find(o => o.posicion === 1) || ranking.oferentes[0];
+  if (ranking.oferentes.length === 1) return `Por ahora solo cotizó ${primero.oferente}.`;
   return primero ? `Con tu criterio, te recomendaría ${primero.oferente}.` : 'No tengo oferentes para recomendar.';
 }
 
 export function resumen(ranking, hallazgos) {
+  if (ranking.oferentes.length === 1) return 'Con una sola oferta no tengo con quién compararla. Súmame otra cotización o, si te basta con esta, adjudícala.';
   const b = ranking.oferentes.find(o => o.posicion_por_precio === 1);
   if (!b) return '';
   const compi = integrante('compi').nombre, archi = integrante('archi').nombre;
@@ -233,6 +235,17 @@ export function subida(r, pend) {
       : pend < n ? `Te muestro ${pend === 1 ? 'la que' : 'las que'} no habías revisado.`
       : n === 1 ? 'Te la muestro.' : 'Te las muestro una a una.')
   };
+}
+
+/* ---------- Uni: una licitación creada desde la web ---------- */
+
+/* Lo que Uni ya hizo con el itemizado. l: la fila de GET /licitaciones (partidas: las que tienen código;
+   partidas_dudosas: las que no reconoció y quedan fuera de la comparación). '' si no se sabe. */
+export function itemizadoTxt(l) {
+  if (l?.partidas == null) return '';
+  const p = l.partidas, d = l.partidas_dudosas || 0;
+  const s = `Ya ordené el itemizado: ${num(p)} ${p === 1 ? 'partida' : 'partidas'} con su código.`;
+  return d ? `${s} ${d === 1 ? 'Una línea no la reconocí y queda' : `${mayus(palabra(d))} líneas no las reconocí y quedan`} fuera de la comparación.` : s;
 }
 
 /* ---------- Archi: quién decidió qué ---------- */
