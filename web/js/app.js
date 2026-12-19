@@ -732,6 +732,12 @@ function pintarRegistro() {
   $('regT').textContent = reg.titulo(S.registro, ctxRegistro());
   $('regLista').innerHTML = reg.lista(S.registro, ctxRegistro());
   fijar();
+  /* Con el nombre enfocado, basta que el campo se vea: si cabe sin bajar, la escena vuelve arriba y el título no queda cortado. */
+  const q = $('rQuien');
+  if (q && document.activeElement === q && E.clientHeight) {
+    const abajo = q.getBoundingClientRect().bottom - E.getBoundingClientRect().top + E.scrollTop;
+    E.scrollTop = Math.min(E.scrollTop, Math.max(0, abajo + 24 - E.clientHeight));
+  }
 }
 
 function guardarAutor() {
@@ -2874,6 +2880,10 @@ async function decidir(h, d) {
   clearTimeout(S.temp);
   S.temp = setTimeout(() => avanzar(h.id), aprendio ? AVANCE_APRENDI_MS : AVANCE_MS);
   try { ir(h.id); } catch (e) { console.warn('Guardé tu decisión, pero no pude mostrarla; sigo al siguiente igual.', e); }
+  /* En pantallas bajas la respuesta queda bajo el muelle y se va antes de verla: se baja lo justo para que se lea. */
+  const resp = E.querySelector('.resp'), fin = aprendio ? resp?.nextElementSibling || resp : resp;
+  const sobra = fin ? fin.getBoundingClientRect().bottom - (E.getBoundingClientRect().bottom - 72) : 0;
+  if (sobra > 0 && E.clientHeight) E.scrollBy?.({ top: sobra, behavior: 'smooth' });   // sin diseño (pruebas), nada
   sinDetener('La reacción del personaje 3D', () => vivos.get('lado:' + integranteDe(h)?.id)?.reaccionar(d === 'confirmar' ? 'si' : 'no'));
 }
 
@@ -3050,9 +3060,12 @@ E.addEventListener('click', e => {
   const h = porId(S.vista);
   switch (b.dataset.accion) {
     case 'como': {
-      const como = $('como');
+      const como = $('como'), y0 = b.getBoundingClientRect().top;
       como.hidden = !como.hidden;
       b.setAttribute('aria-expanded', String(!como.hidden));
+      /* Abierto, el lado deja de ir pegado y corre con la escena: si estaba más abajo, el panel
+         quedaba fuera de la vista. Se deja el botón donde estaba, bajo el dedo. */
+      E.scrollTop += b.getBoundingClientRect().top - y0;
       if (!como.hidden && $('aprendi')) cargarSinonimos();
       break;
     }

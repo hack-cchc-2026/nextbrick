@@ -57,7 +57,7 @@ export const deLaLicitacion = k => k.inicio?.relacion?.frase
 const uf = v => `${num(v, 2)} UF`;
 
 export function espera() {
-  return `<div class="dice"><div class="cod">Pasos 07 a 10</div>
+  return `<div class="dice"><div class="cod">La vivienda en el lote</div>
     <h1>Espero la adjudicación para poner la vivienda en el lote.</h1>
     <div class="acc"><button class="saltar" data-accion="despues">Seguir →</button></div></div>`;
 }
@@ -78,7 +78,7 @@ function selectores(k, r = null) {
     ${otra ? `<div class="pesos">${esc(otra)}</div>` : ''}`;
 }
 
-const cabecera = k => `<div class="cod">Pasos 07 a 10${k.vit ? ` · VIT ${esc(k.vit.nombre)} (${esc(k.vit.fabricante)})` : ''}</div>`;
+const cabecera = k => `<div class="cod">La vivienda en el lote${k.vit ? ` · VIT ${esc(k.vit.nombre)} (${esc(k.vit.fabricante)})` : ''}</div>`;
 
 export function cargando(k) {
   return `<div class="dice" aria-busy="true">${cabecera(k)}
