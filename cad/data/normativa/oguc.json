@@ -207,7 +207,8 @@
      "url": "https://www.minvu.gob.cl/wp-content/uploads/2019/05/OGUC-Octubre-2026-D.S.-N°68-D.O.-02-10-2026_JCB_RLP-22-10-26.pdf"
     }
    ],
-   "version_norma": "OGUC (D.S. N°47/1992 MINVU) - LeyChile idNorma 8201, 'Última Versión - 02-OCT-2026' (última modificación: D.S. N°68 VIVIENDA, D.O. 02.10.2026); incisos 1° (guarismo 2,8), 3° y 4° según D.S. 68 (D.O. 02.10.2026)"
+   "version_norma": "OGUC (D.S. N°47/1992 MINVU) - LeyChile idNorma 8201, 'Última Versión - 02-OCT-2026' (última modificación: D.S. N°68 VIVIENDA, D.O. 02.10.2026); incisos 1° (guarismo 2,8), 3° y 4° según D.S. 68 (D.O. 02.10.2026)",
+   "franja_bruta_max_m": 30
   },
   "definiciones": {
    "antejardin": {
