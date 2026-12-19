@@ -1,5 +1,5 @@
-/* La consulta al oferente después del borrador, dentro de la escena del hallazgo: enviada, la respuesta que llegó y
-   lo que cambió. Funciones puras que devuelven HTML: el estado vive en app.js (S.consulta y S.consultas).
+/* La consulta al oferente después del borrador, dentro de la página del pendiente: enviada, la respuesta que llegó y
+   lo que cambió. Funciones puras que devuelven HTML: el estado vive en inicio.js.
    Los campos son de texto con estilo propio (las cifras con inputmode decimal, sin las flechas del navegador).
    Todo dato pasa por esc(). */
 

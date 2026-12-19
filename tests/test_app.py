@@ -107,8 +107,8 @@ def test_raiz_sirve_el_front_y_sus_archivos():
     raiz = cliente.get("/")
     assert raiz.status_code == 200
     assert "text/html" in raiz.headers["content-type"]
-    assert 'src="js/app.js"' in raiz.text
-    for ruta in ("/js/app.js", "/js/api.js", "/css/app.css", "/mock/licitacion.json"):
+    assert 'src="js/inicio.js"' in raiz.text
+    for ruta in ("/js/inicio.js", "/js/api.js", "/css/app.css", "/mock/licitacion.json"):
         assert cliente.get(ruta).status_code == 200, ruta
 
 

@@ -2,7 +2,7 @@
    selector() devuelve el HTML (función pura); conectar(contenedor) le da comportamiento una vez, por delegación.
    El estado vive en el DOM: aria-expanded y aria-activedescendant en el botón, aria-selected en las opciones,
    y el valor elegido en data-valor del botón. Al elegir otro valor, el botón emite 'change' (burbujea), como un <select>.
-   El foco se queda siempre en el botón; la lista es fija (position:fixed) para que no la corte la escena con scroll. */
+   El foco se queda siempre en el botón; la lista es fija (position:fixed) para que no la corte la página con scroll. */
 
 import { esc } from './frases.js';
 
@@ -31,12 +31,12 @@ function mover(b, o, verla = true) {
   o.setAttribute('data-activa', '');
   b.setAttribute('aria-activedescendant', o.id);
   if (!verla) return;
-  const l = o.parentElement;   // solo la lista hace scroll: scrollIntoView podría mover la escena, y eso la cierra
+  const l = o.parentElement;   // solo la lista hace scroll: scrollIntoView podría mover la página, y eso la cierra
   if (o.offsetTop < l.scrollTop) l.scrollTop = o.offsetTop;
   else if (o.offsetTop + o.offsetHeight > l.scrollTop + l.clientHeight) l.scrollTop = o.offsetTop + o.offsetHeight - l.clientHeight;
 }
 
-/* Abre hacia donde cabe dentro de la caja (la escena): abajo si alcanza, si no hacia el lado con más espacio. */
+/* Abre hacia donde cabe dentro de la caja (la página): abajo si alcanza, si no hacia el lado con más espacio. */
 function ubicar(b, l, caja) {
   const r = b.getBoundingClientRect(), c = caja.getBoundingClientRect(), html = b.ownerDocument.documentElement;
   l.style.minWidth = `${Math.min(r.width, html.clientWidth - AIRE * 2)}px`;   // en el teléfono, nunca más ancha que la pantalla
@@ -127,7 +127,7 @@ function tecla(e, caja, borde) {
 }
 
 /* Una vez por contenedor. Clic fuera o cambio de tamaño cierran la lista abierta.
-   borde: dentro de qué se abre la lista; por defecto el mismo contenedor (la escena). Uno chico, como la cabecera,
+   borde: dentro de qué se abre la lista; por defecto el mismo contenedor (la página). Uno chico, como la cabecera,
    pasa la página entera (document.documentElement). */
 export function conectar(caja, borde = caja) {
   const doc = caja.ownerDocument;
@@ -150,7 +150,7 @@ export function conectar(caja, borde = caja) {
     const o = e.target.closest('.sel-l [role=option]');
     if (o) mover(o.closest('.sel').querySelector('.sel-b'), o, false);
   });
-  /* Si la escena se mueve con la lista abierta (pasa sola al enfocar un botón que quedaba bajo el borde), la lista sigue
+  /* Si la página se mueve con la lista abierta (pasa sola al enfocar un botón que quedaba bajo el borde), la lista sigue
      a su botón; solo se cierra cuando el botón sale de la vista. */
   caja.addEventListener('scroll', () => caja.querySelectorAll('.sel-b[aria-expanded=true]').forEach(b => {
     const r = b.getBoundingClientRect(), c = caja.getBoundingClientRect();

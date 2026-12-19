@@ -7,7 +7,7 @@
 
    GET  /licitaciones  →  [{id, nombre, obra, region, comuna, ficticio, n_cotizaciones, adjudicada, demo,
                             partidas, partidas_dudosas, especialidad, criterio_mandante, creada_en}]
-     las que se pueden elegir en la cabecera: primero las demo (demo: true), luego las creadas desde la web
+     las de «Tus obras»: primero las demo (demo: true), luego las creadas desde la web
      (demo: false; partidas y partidas_dudosas son las de su itemizado). El mock trae solo la suya
    POST /licitaciones  multipart: nombre (3 a 120 caracteres), region ('01'…'16'), itemizado (xlsx o csv, hasta 4 MB)
                        y opcionales obra (hasta 120), especialidad y criterio_mandante (se guardan; hoy nada los usa)
@@ -17,15 +17,10 @@
      Lee y ordena el itemizado sin modelo (es rápido); las cotizaciones se suman después con POST …/cotizaciones.
      400 (campo inválido o falta el itemizado), 413 (más de 4 MB), 422 (no trae un itemizado legible),
      409 (tope de licitaciones creadas), 429 (más de 5 por minuto por IP)
-   DELETE /licitaciones/{id}  →  {ok: true, id}   borra una creada desde la web con todo lo suyo; 403 si es demo
    POST /licitaciones/{id}/copiar {nombre, obra?, region?, especialidad?, criterio_mandante?}  →  201 lo mismo que
      POST /licitaciones más {copiada_de, presupuesto_copiado}. Lo que no se manda se hereda de la original (demo o creada).
      Copia el itemizado y el presupuesto cargado; no copia cotizaciones, decisiones, adjudicación, consultas ni corridas.
      400 (campo inválido), 404 (la original no existe), 409 (tope de creadas), 429 (comparte el límite de crear)
-   GET  /licitaciones/{id}/novedades?desde=ISO  →  {novedades: [{fecha, tipo, titulo, detalle, enlace}], hasta, no_vistas}
-     lo que pasó después de desde (sin desde: todo), de la más antigua a la más nueva. tipo: licitacion_creada |
-     cotizacion_recibida | corrida_agente | consulta_enviada | consulta_respondida | adjudicacion | cierre; titulo y
-     detalle vienen listos para personas. hasta: la fecha de la última (null si no hay ninguna): el próximo desde
    GET  /licitaciones/{id}
      {id, nombre, obra, n_cotizaciones, region, comuna, ficticio,
       pasos: {'02'..'11': 'pendiente'|'en_curso'|'listo'}   desde #101, el avance del flujo (en_curso: hay algo por decidir),
@@ -111,25 +106,7 @@
                    alertas_comerciales: [{tipo, texto, impacto: bajo | medio | alto, puntos}]}]}
      alertas_comerciales, en todo preset: exclusion | validez_corta | anticipo_alto | plazo_mayor (de sus hallazgos de
      condiciones, sin los descartados) | retencion_baja | garantia_baja | sobre_presupuesto | baja_temeraria. Dell dice las
-     de condiciones en una nota de su fila (condiciones.js); el texto es del backend y no se muestra tal cual
-   GET  /licitaciones/{id}/condiciones  →  lo que pide cada oferente además del precio (Compi; la escena es condiciones.js)
-     {licitacion, plazo_estudio_dias, adjudicacion_probable: 'aaaa-mm-dd' | null,
-      umbrales: {validez_minima_dias, anticipo_maximo_pct}, nota,
-      oferentes: [{oferente, oferente_corto, leidas (false: no se encontraron condiciones en su cotización),
-                   plazo_dias, anticipo_pct, retencion_pct, garantia_pct: Dato (número; % o días),
-                   forma_pago: Dato (texto), reajuste: Dato ('UF' | 'IPC' | 'ninguno' | texto), iva_incluido: Dato (bool),
-                   validez: null | {dias: null | n, vence_el: 'aaaa-mm-dd' | null, texto, fuente},
-                   exclusiones: [{texto, codigos, pide_el_itemizado: [codigo], interpretado_por, fuente}],
-                   exclusiones_texto: [{texto, fuente}]   prosa que no se supo leer como exclusión
-                   interpretado_por: null | codigo | modelo | texto, hallazgos: [{id, tipo}]   sus hallazgos de condiciones}]}
-     Dato: null (la cotización no lo dice) | {valor, texto: lo que escribió el oferente, fuente: {archivo, hoja, fila}}.
-     Solo lectura; 404 si la licitación no existe. El mock la trae (mock/condiciones.json, capturada de la API)
-   GET  /licitaciones/{id}/cuadro.xlsx?criterio=precio|equilibrado|cumplimiento  →  descarga del cuadro comparativo
-                   vs_presupuesto: null | {diferencia_clp, diferencia_pct, diferencia_ajustado_clp, diferencia_ajustado_pct},
-                   alertas_comerciales: [{tipo, texto, impacto: alto|medio|bajo, puntos}]}]}
-     integral pondera además el criterio condiciones (pesos.condiciones): las condiciones comerciales (anticipo, plazo,
-     validez, retención y garantía, exclusiones) y el desvío contra el presupuesto. alertas_comerciales viene en todo
-     preset; sus puntos (0 a 100) restan solo cuando el preset pondera condiciones (hoy, integral). texto, listo para personas
+     de condiciones en una nota de su fila; el texto es del backend y no se muestra tal cual
    GET  /licitaciones/{id}/cuadro.xlsx?criterio=precio|equilibrado|cumplimiento|integral  →  descarga del cuadro comparativo
      (hojas Resumen, Partidas y Hallazgos); va en un <a download>. El mock no lo trae (cuadro() da null)
    GET  /licitaciones/{id}/informe.pdf?criterio=…  →  informe de adjudicación en PDF, para firmar (ranking, hallazgos con
@@ -151,20 +128,6 @@
      400 (falta oferente o archivo, formato no admitido, RUT sin forma de RUT: la API no revisa el dígito verificador; el
      front sí), 409 (la licitación está adjudicada o cerrada: ya no recibe cotizaciones), 413 (archivo grande), 422 (no se
      pudo leer una tabla de precios), 429 (más de 3 por minuto por IP). «Repetir la llegada» (POST …/reiniciar) borra lo subido.
-   Paso 11, cierre del contrato (estudio/src/nextbrick_estudio/cierre.py y cierre_api.py):
-   POST /licitaciones/{id}/cierre {monto_final_clp (> 0), fecha_termino ('aaaa-mm-dd', no futura), atraso_dias (0 a 3650),
-                                   aumentos: [{partida_codigo: null | código del contrato, descripcion, monto_clp, motivo}],
-                                   ppc? (0 a 100: el % del plan semanal que cumplía; null si no se sabe), nota?}
-     {aumento_obra_pct, cierre: {oferente, monto_adjudicado_clp, monto_final_clp, fecha_termino, atraso_dias, aumentos, nota,
-                                 autor, registrado_en, uf: {valor_clp, fecha, aproximada}, avisos: [texto], n_precios,
-                                 reemplaza_cierre_previo},
-      ficha_antes | ficha_despues: {oferente, rut, ppc, sin_historia, destaca, contratos: [{obra, aumento_pct, atraso_dias,
-                                    partidas_con_aumento}], indicadores: [{clave, pilar, puntaje 0–1, explicacion}]},
-      precios_agregados: [{codigo, unidad, cantidad, pu_clp, pu_final_clp, aumento_clp, precio_uf, fecha, uf_aproximada}]}
-     destaca: la ficha pasa a ser hallazgo en la próxima licitación. Cerrar de nuevo reemplaza el cierre anterior.
-     409 (no está adjudicada), 400 (fecha futura, partida que no es del contrato), 422 (validación)
-   GET  /licitaciones/{id}/cierre  →  lo mismo, sin reemplaza_cierre_previo; 404 si aún no tiene cierre.
-     «Repetir la llegada» (POST …/reiniciar) lo borra, con lo que sumó a la ficha y al histórico.
    Cotizaciones que llegan por correo (estudio/src/nextbrick_estudio/ingesta_api.py e ingesta_correo.py). La bandeja es
    de toda la API, no de una licitación: «Repetir la llegada» no la toca. El webhook POST /ingesta/correo no es del front
    (lo llama el proveedor de correo con un secreto). La licitación sale de [NB:<id>] en el asunto (o cotizaciones+<id>@).
@@ -179,162 +142,15 @@
      registro): procesado, o error con su motivo si ningún adjunto se pudo leer. Corre el agente como la subida (~8 a 50 s).
      404 (correo o licitación que no existe), 409 (ya estaba procesado o sin adjuntos pendientes), 400 (oferente),
      429 (más de 3 por minuto por IP)
-   GET  /licitaciones/{id}/presupuesto  →  {partidas: [{codigo, partida, unidad, oferentes: [{oferente, estado: 'partida'|'global'|…}]}], …}
-     partidas: las del itemizado de la licitación. El front la usa para las partidas con precio del adjudicado
-     (partidasContrato), que son las del cierre, y para las que Uni ofrece al corregir una línea dudosa (partidasLicitacion).
-   GET  /catalogo  →  {partidas: [{codigo, nombre, unidad, especialidad, …}], total, …}: el catálogo NextBrick; el front lo
-     usa para las opciones de una línea dudosa del itemizado mismo (partidasCatalogo). POST …/decision valida codigo contra él.
-   GET  /licitaciones/{id}/presupuesto  →  el presupuesto del estudio contra las ofertas (estudio/…/presupuesto.py):
-     {total, origen: 'cargado'|'itemizado'|'demo_ficticio'|'mixto'|null, ficticio, partidas_con_presupuesto, partidas_itemizado,
-      cargado: null | {archivo, autor, cargado_en}, notas: [texto], umbral_alerta_pct,
-      oferentes: [{oferente, oferente_corto, ofertado, ajustado, vs_presupuesto, vs_presupuesto_ajustado}]   vs: null | {diferencia_clp, diferencia_pct}
-      partidas: [{codigo, partida, unidad, cantidad, pu_estimado_clp, total_estimado_clp, origen, ficticio,
-                  oferentes: [{oferente, oferente_corto, estado: 'partida'|'global'|'dudosa'|'no_cotizo', pu_clp, total_clp, desviacion_pct}]}],
-      alertas_presupuesto: [{codigo, partida, n_oferentes, desviacion_min_pct, …}]}   partidas donde TODOS se pasan del umbral
-     Lo cargado manda partida por partida; la base es la columna P.U. del itemizado (creadas) o un ficticio (demo). Billi
-     (presupuesto.js) solo compara contra el de la persona (cargado, itemizado o mixto), nunca contra el ficticio. También da
-     las partidas con precio del adjudicado (partidasContrato), que son las del cierre. GET /licitaciones/{id} trae el
-     resumen {total, origen, ficticio} en `presupuesto`, y GET …/ranking trae vs_presupuesto por oferente.
-   PUT  /licitaciones/{id}/presupuesto  multipart: archivo (xlsx o csv: código o descripción y «P.U. presupuesto», en $ o UF)
-     o JSON [{codigo, pu_estimado_clp}]: reemplaza lo cargado; [] lo quita (vuelve a la base).
-     → lo mismo que GET más {partidas_cargadas, ignoradas: [{fila, texto, codigo?, motivo}]}
-     400 (falta el archivo, extensión), 413, 422 (no trae precios para partidas del itemizado), 429 (más de 5 por minuto), 503.
-     «Repetir la llegada» (POST …/reiniciar) lo borra.
-   Respaldo de una licitación completa (estudio/…/respaldo.py y api_respaldo.py):
-   GET  /licitaciones/{id}/respaldo  →  {formato: 'nextbrick-respaldo', version: 1, generado_en, licitacion: {id, nombre, demo,
-     definicion}, secciones: {cotizaciones_subidas, normalizaciones, versiones_y_rondas, sinonimos, decisiones, consultas_guardadas,
-     consultas_oferente, presupuesto, adjudicacion, cierre, ciclo_e_invitados, corrida_agente, auditoria}}; va en un <a download>.
-   POST /licitaciones/respaldo?sobre_demo=1 | ?reemplazar=1  cuerpo: ese JSON. El destino lo dice el archivo (licitacion.id): una
-     demo se reinicia y carga la copia encima (sobre_demo); una creada vuelve con su mismo id (reemplazar: borra la que hubiera).
-     201 {ok, id, origen, modo, secciones: {nombre: cuántos}, secciones_ignoradas}
-     400 (no es un respaldo), 409 (demo sin sobre_demo, reemplazar sobre una demo), 413 (más de 5 MB), 422 (versión o datos), 429.
-   Presupuesto y respaldo no están en el mock: presupuesto() y respaldo() dan null (no se ofrecen) y cargar o recuperar avisan.
-   GET  /licitaciones/{id}/agente  →  última corrida del agente (404 si no hay); POST …?nueva=1 corre otra (~40 s). Se muestra en el panel de cada integrante, la pregunta del hallazgo y el párrafo de Dell (app.js + bitacora-frases.js)
-     {corrida_id, creada_en, duracion_s, modo: modelo | guion, aviso_modelo (el modelo falló y corrió el guion), terminado_por:
-      terminar | error_modelo | max_iteraciones | sin_terminar, alcance: licitacion | 'cotizacion:{oferente}' (la que la gatilló),
-      pasos: [{n, personaje, herramienta, argumentos, pensamiento_corto, resultado_resumido, resultado}], preguntas: [{hallazgo_id,
-      pregunta, personaje, estado}], resumen, recomendacion, …}   el agente no tiene herramientas para decidir, adjudicar ni enviar
-     canal: subida (web) | correo | manual (POST …/agente) | null (las antiguas).
-   GET  /licitaciones/{id}/corridas?limite=20  →  {total, corridas: [{corrida_id, creada_en, duracion_s, modo, alcance, canal,
-     terminado_por, resumen, recomendacion, n_pasos, n_preguntas}]}, la más reciente primero. Reiniciar las borra.
-   GET  /licitaciones/{id}/corridas/{corrida_id}  →  la corrida completa, como GET …/agente (404 si no es de ahí).
-   «Lo que hice solo» (bitacora.js) arma las revisiones con bitacora(): la última, la lista y la auditoría (de ella sale
-   solo quién subió la cotización: subir_cotizacion justo antes del correr_agente de esa corrida).
 
-   A quién se invitó y el plazo (estudio/src/nextbrick_estudio/invitados.py y api_invitados.py; la escena es invitados.js):
-   GET /licitaciones y GET /licitaciones/{id} traen además {estado: abierta | vencida | cerrada | adjudicada,
-     fecha_cierre: ISO en -03:00 | null, dias_para_cierre: días de calendario (0 hoy, negativo pasó) | null,
-     invitados_pendientes}. vencida: pasó la fecha y nadie la cerró (todavía recibe). Las demo parten con cierre en 7 días.
-   PATCH /licitaciones/{id} {fecha_cierre?: 'aaaa-mm-dd' (cierra a las 18:00 de Chile) | null, estado?: abierta | cerrada}
-     →  el detalle de la licitación. 422 (fecha o estado inválidos)
-   Con la licitación cerrada o adjudicada, POST …/cotizaciones responde 409 (vencida todavía acepta).
-   GET  /licitaciones/{id}/invitados  →  {estado, fecha_cierre, dias_para_cierre,
-     invitados: [{id, nombre, rut, contacto, invitado_en, declino: null | {motivo, registrado_en}, recordatorios,
-                  ultimo_recordatorio, ficticio, estado: invitado | cotizó | declinó, oferente_cotizacion}],
-     resumen: {total, cotizaron, declinaron, faltan}, faltan: [nombre], cotizaron_sin_invitacion: [oferente]}
-     cotizó calza por nombre, nombre corto o RUT. Las demo traen a los que cotizaron más uno ficticio que falta.
-   POST /licitaciones/{id}/invitados [{nombre (2 a 120), rut?, contacto? (hasta 200)}]  →  201 lo mismo que GET más
-     {agregados: [id], repetidos: [nombre]} (mismo nombre o RUT: no se duplica). 422, 429 (10 por minuto por IP)
-   POST /licitaciones/{id}/invitados/{iid}/declino  →  el invitado con estado declinó (sin cuerpo: «Sin motivo informado»)
-   DELETE /licitaciones/{id}/invitados/{iid}  →  {ok, id}
-   POST /licitaciones/{id}/invitados/{iid}/recordatorio  →  borrador, no envía nada: {invitado_id, oferente, para, asunto,
-     cuerpo, generado_por: plantilla | modelo, fecha_cierre, dias_para_cierre, enviado: false, registrado_en, recordatorios}
-     queda como ultimo_recordatorio del invitado. 409 (cerrada, adjudicada, o ya cotizó o declinó), 429 (10 por minuto)
-   El mock guarda en memoria la fecha, el estado y los invitados (parte de mock/invitados.json, con cierre en 7 días desde
-   hoy); el recordatorio necesita la API (lo redacta el modelo o la plantilla del backend).
-
-   Versiones de una cotización, ronda de mejor oferta y moneda/IVA a mano (estudio/src/nextbrick_estudio/api_versiones.py,
-   versiones.py, rondas.py y api_normalizacion.py; el front: versiones.js y rondas.js). El oferente va en la ruta por su
-   nombre (sin importar mayúsculas ni tildes) o su nombre corto. Las que escriben dejan un evento en la auditoría.
-   GET  /licitaciones/{id}/cotizaciones/{oferente}/versiones  →  {licitacion_id, oferente, vigente,
-          versiones: [{numero, origen: 'subida'|'correo'|'demo', ronda, creado_en, archivo, fuera_de_plazo, neto_ofertado,
-                       total_declarado, partidas, vigente}]}   404 si el oferente no cotizó
-   GET  …/versiones/diff?de=&a=  (por omisión la vigente contra la anterior; el front manda las dos)  →
-          {oferente, de: {numero, origen, ronda, creado_en, archivo, neto_ofertado}, a: {…},
-           total: {de, a, diferencia_clp (a − de), diferencia_pct}, resumen: {agregadas, quitadas, modificadas, sin_cambio},
-           partidas: [{codigo, partida, descripcion, unidad, cambio: 'agregada'|'quitada'|'modificada', cantidad_de, cantidad_a,
-                       diferencia_cantidad, pu_de, pu_a, diferencia_pu_pct, total_de, total_a, diferencia_total_clp}],
-           hallazgos: {resueltos: [{id, tipo, codigo, partida, texto_original, diferencia_clp}], aparecidos: […],
-                       se_mantienen, aviso?}}   404 si falta una versión (o hay una sola)
-   POST …/versiones/{n}/vigente  →  lo mismo que GET …/versiones más vigente_anterior. 409 si está adjudicada. Recalcula hallazgos y ranking
-   GET  /licitaciones/{id}/rondas  →  [Ronda]
-     Ronda: {numero, estado: 'abierta'|'cerrada', oferentes: [nombre], fecha_limite: 'aaaa-mm-dd', nota, preset, abierta_en,
-             cerrada_en, ranking_antes: [{oferente, posicion, puntaje, ofertado, ajustado, version}], ranking_despues,
-             solicitud: {asunto, cuerpo, generado_por: 'plantilla'|'modelo', aviso_modelo},
-             respuestas: [{oferente, version, creado_en, fuera_de_plazo}],
-             resultado: null | {oferentes: [{oferente, respondio, posicion_antes, posicion_despues, ofertado_antes,
-                                 ofertado_despues, version_antes, version_despues, ahorro_clp}], ahorro_total_clp,
-                                mejor_oferta_antes_clp, mejor_oferta_despues_clp, ahorro_mejor_oferta_clp,
-                                lider_antes, lider_despues, respondieron, invitados}}
-     Mientras una está abierta, lo que suben sus oferentes queda como versión de esa ronda.
-   POST /licitaciones/{id}/rondas {fecha_limite: 'aaaa-mm-dd', oferentes?, preset?, nota?}  →  la Ronda abierta, con el
-     borrador de la solicitud (no envía nada). Sin oferentes, los 3 primeros con el criterio del mandante.
-     400 (fecha pasada o inválida, oferente que no cotizó), 409 (ya hay una abierta), 429 (más de 10 por minuto)
-   POST …/rondas/{n}/cerrar  →  la Ronda cerrada, con ranking_despues y resultado. 409 si ya estaba cerrada
    POST /licitaciones/{id}/cotizaciones/{oferente}/normalizacion {moneda?: 'CLP'|'UF', iva?: 'incluido'|'neto'|'exento'|
      'desconocido'}  →  la cotización como en GET /licitaciones/{id} (moneda_original, iva_original, factor_aplicado,
      uf_usada, normalizacion_manual, neto_ofertado…). La vuelve a llevar a neto en CLP y recalcula hallazgos y ranking.
      422 si no viene ninguna. El hallazgo iva_o_moneda trae lo mismo en moneda_iva.
-   El mock no tiene versiones ni rondas (versiones() y rondas() dan null: no se ofrecen) y lo que escribe avisa con un error.
-
-   Quién decidió qué (estudio/src/nextbrick_estudio/auditoria.py y api_auditoria.py):
-   GET  /licitaciones/{id}/auditoria  →  [{fecha, licitacion_id, accion, objetivo, antes, despues, autor}], del más antiguo
-     al más reciente. accion / objetivo / antes → despues:
-       decidir_hallazgo   id del hallazgo / {estado} → {estado}
-       corregir_codigo    texto_original de la partida dudosa / {codigo} → {codigo}   (va justo después de su decidir_hallazgo:
-                          confirmar aprende el sinónimo, descartar lo olvida)
-       adjudicar          oferente / {oferente: el adjudicado antes o null} → {oferente}
-       reiniciar          id / {decisiones, adjudicacion, cotizaciones_subidas} → lo mismo en cero, más borro_cierre y, si
-                          borró un cierre, cierre_oferente y aumento_obra_pct. La auditoría no se borra
-       subir_cotizacion   oferente / {reemplazada} → {archivo, partidas_leidas, hallazgos_nuevos: n}
-       correr_agente      corrida_id / null → {corrida_id, modo}   (solo corridas nuevas; tras una subida va justo después)
-     agregar_sinonimo y borrar_sinonimo quedan con licitacion_id null: no salen aquí (sí en GET /auditoria, la global).
    Todo POST/DELETE manda el autor en la cabecera X-Autor (ver http()); sin él, la API anota «sin nombre».
-   GET  /sinonimos  →  {aprendidos: [{id, texto_normalizado, codigo, partida_nombre, autor, creado_en, usos, origen}],
-                        catalogo: [{texto_normalizado, codigo, partida_nombre, usos, origen}]}
-   DELETE /sinonimos/{id}  →  {ok, id, texto_normalizado, codigo}   olvida un aprendido (404 si no existe o es de catálogo).
-     El hallazgo sigue confirmado, pero su sinonimo_aprendido pasa a null.
-   POST /sinonimos {texto (hasta 200), codigo}  →  201 {id, texto_normalizado, texto_original, codigo, partida_nombre, autor,
-     creado_en, usos, origen: 'aprendido', licitacion_origen: null}   «Enseñarle uno» (catalogo.js): desde ahora ese texto se
-     lleva a ese código al leer las cotizaciones que se suben. Si el texto ya llevaba a otro código, lo reemplaza. 422 (texto
-     vacío o largo, código que no está en el catálogo)
-
-   El catálogo de partidas (las que conoce Uni; estudio/src/nextbrick_estudio/catalogo.py y api_catalogo.py):
-   GET  /catalogo  →  {partidas: [{codigo, nombre, unidad, especialidad, origen: 'base'|'agregada', n_sinonimos, tiene_historico,
-                                   referencia_publica, autor, actualizado_en}], total, especialidades, unidades_validas, persistencia}
-     acepta ?especialidad=&q=; el front lo pide entero (son unas decenas) y filtra al escribir. persistencia 'memoria': los
-     cambios duran lo que dure la API. Las licitaciones demo se leen con el catálogo base: los cambios no las tocan
-   POST   /catalogo {nombre (hasta 120), unidad (de unidades_validas), especialidad}  →  201 la partida, con su código generado
-     (NB-<ESP>-<MAT>-<NNN>). 409 (código repetido), 422 (dato inválido)
-   PATCH  /catalogo/{codigo} {nombre?, unidad?}  →  la partida. Las base solo cambian el nombre visible (403 si se les cambia la
-     unidad); una agregada que ya se usa no cambia de unidad (409, detail {mensaje, usos}). 404, 422
-   DELETE /catalogo/{codigo}  →  {ok, codigo, sinonimos_borrados}   solo las agregadas sin uso (borra sus sinónimos aprendidos).
-     403 (es base), 404, 409 (se usa: detail {mensaje, usos: {lineas: [{licitacion_id, lineas}], itemizados: [id], historico: n}})
-   Las escrituras: hasta 10 por minuto por IP (429) y 503 si no se pudo guardar. En modo ejemplo no hay catálogo: no se ofrece.
 
    Errores: {detail} con 404 (no existe) o 422 (preset, decisión o consulta inválida). El detail de un 422 viene en español,
    listo para personas (y errores con el detalle de cada campo): el front lo muestra tal cual.
-
-   Histórico de la empresa (la memoria de Billi y Archi: estudio/src/nextbrick_estudio/historico_api.py). Hoy es de
-   demostración (ficticio); la empresa puede cargar el suyo. Es de toda la API, no de una licitación: «Repetir la llegada»
-   (POST …/reiniciar) no lo toca. Cargarlo o borrarlo recalcula los hallazgos (p. ej. uno de precio nuevo).
-
-   POST /historico/precios?modo=sumar|reemplazar      multipart: archivo (xlsx o csv, hasta 4 MB)
-     {modo, filas_leidas, filas_cargadas, precios_nuevos, n_filas_dudosas,
-      filas_dudosas: [{fila, hoja, texto, motivo, codigo_sugerido}]   motivo: texto para personas, puede cambiar
-      codigos_nuevos_cubiertos: [{codigo, region, partida_nombre, registros}]   los que ahora alcanzan historia suficiente
-      uf_aproximada, uf_usada: {valor_clp, fecha, ficticio}}
-     sumar agrega sin duplicar; reemplazar deja solo este archivo (sin la demo ni lo cargado antes)
-   POST /historico/proveedores?modo=sumar|reemplazar  multipart: archivo
-     {modo, filas_leidas, filas_cargadas, n_filas_dudosas, filas_dudosas, proveedores: [{rut, nombre, contratos, ppc, nuevo}]}
-   GET  /historico
-     {persistencia, min_registros_historia,
-      precios: {modo, demo, cargados, vigentes, uf_aproximada,
-                por_codigo_region: [{codigo, region, partida_nombre, demo, cargados, total, suficiente}]},
-      proveedores: {modo, demo, cargados, lista: [{rut, nombre, contratos, ppc, origen: demo | cargado | demo+cargado}]}}
-   DELETE /historico/cargado  →  {ok, precios_borrados, proveedores_borrados}   vuelve a la demo
-     Errores: 400 (modo, archivo o encabezados), 413, 422 (ilegible; si ninguna fila sirvió, detail es un objeto
-     {mensaje, filas_leidas, filas_dudosas}: llega en ErrorApi.datos), 429 (más de 5 escrituras por minuto), 503.
 
    Cady, pasos 07–10 (contrato completo y un ejemplo por ruta en cad/ejemplos/LEEME.md):
 
@@ -347,12 +163,6 @@
      404 si el estudio no conoce la licitación. Con licitacion y preset, /verificar, /svg y /dxf usan su región, UF, pesos
      y precios, y cada /verificar trae {licitacion: {…, lote_fuera_de_region, aviso_region?}}. El mock no lo trae (null).
      Con vit (la vivienda que eligió la persona), los candidatos se ordenan y traen su semáforo para esa vivienda.
-   POST /api/cad/comparar {vit, regimen, licitacion?, preset?}  →  {filas: [{lote, nombre, comuna, semaforo, veredicto,
-     fuera_de_region, …}]}: todos los lotes, de todas las regiones. Cady lo pide solo si ningún lote de la región sirve
-     para la vivienda elegida, para decir dónde sí (el mock no lo trae: null).
-   GET  /api/cad/vit    →  [{id, nombre, fabricante, pisos, altura_total_m, unidades, huella_m, ficticio}]
-     (Cady ofrece elegir la vivienda si hay más de una; el mock deja solo la que sabe verificar)
-   GET  /api/cad/lotes  →  [{id, nombre, comuna, zona, ficticio, historia}]
    POST /api/cad/verificar {vit, lote, regimen: 'ambos', svg: false, isometrico: false}
      {vit, lote, veredictos: {general, art_6_2_9}, comparacion,
       general | art_6_2_9: {regimen, comuna, zona, veredicto, titular,
@@ -377,7 +187,7 @@
    usados, no_aplican: [{criterio, peso, motivo}], frase}: con el criterio «integral», frase dice que las condiciones
    comerciales no se miden en un lote y cómo quedan los pesos con que ordena los lotes.
    Si el módulo no cargó, toda ruta /api/cad responde 503 {estado: 'pendiente', modulo: 'cad'}.
-   El mock de cad (mock/cad/) tiene la misma forma, recortada a lo que usa la escena, y solo un lote.
+   El mock de cad (mock/cad/) tiene la misma forma, recortada a lo que usa la página del lote, y solo un lote.
 
    Cady y AutoCAD: el puente local (cad/autocad/puente.py; contrato completo en cad/autocad/LEEME.md). Es otro origen,
    http://127.0.0.1:8765, y solo existe en el computador que tiene AutoCAD abierto: no pasa por la API y es igual con
@@ -388,19 +198,6 @@
                              estado_autocad?: 'cerrado'|'abierto_sin_nextbrick'|'cargado'|'escuchando', version_puente?, …}
      linea, cambio y movimiento («4 m a la izquierda»): solo tras mover la casa (NBMUEVE); si no, null. Desde la 1.4.
      modo 'teclas' es «dibuja y suelta»: el puente dibuja y AutoCAD queda libre (nunca escuchando).
-     Un puente sin estado_autocad es de la versión anterior: no tiene /autocad/abrir y se usa /autocad/dibujar.
-   POST /autocad/abrir {vit, lote, regimen}  →  {ok, pendiente_id, estado_autocad, instruccion, un_clic?, paso?, paso_txt?,
-                             accion: 'abierto' (abrió AutoCAD con la lámina ya dibujada) | 'error_al_abrir' (no pudo
-                             abrirlo) | 'pendiente' (AutoCAD lo dibuja con NBRUN o solo, si escucha) | 'un_clic' (el puente
-                             carga NextBrick, lo dibuja y deja AutoCAD escuchando; los pasos van en /pendiente)}
-   POST /autocad/dibujar {vit, lote, regimen}  →  {ok, pendiente_id, modo, instruccion}   (el puente anterior)
-     instruccion: lo que hay que hacer en AutoCAD («Escribe NBRUN en AutoCAD»), o que ya lo toma solo (NBESCUCHA)
-   POST /autocad/verificar, /autocad/mover  →  igual que dibujar, con la casa tal como quedó dibujada (el front no los usa)
-   GET  /autocad/pendiente/{id}  →  {ok, id, estado: 'pendiente'|'dibujado'|'error', resultado, error, paso?, paso_txt?,
-                             paso_fallido?, pasos?: [{id, estado: hecho|en_curso|error|pendiente|omitido}], modo?, escuchando?}
-     paso (modo un clic): 'abriendo'|'cargando'|'dibujando'|'escuchando'|'dibujado'|'error'|'esperando'
-     Desde la 1.4 (version_puente en /estado): paso_fallido dice qué paso falló, pasos en cuál va y escuchando si AutoCAD
-     quedó atento; antes, solo el texto de paso_txt. En dibuja y suelta, pasos nunca trae 'escuchando'.
 
    Errores: {ok: false, error} con 400 (id fuera del catálogo), 403 (origen no permitido), 404 (pedido desconocido: el
    puente se reinició). */
@@ -410,7 +207,7 @@ export const MOCK = params.get('mock') === '1';
 
 /* Error con mensaje para personas. status: código HTTP (0 si no hubo respuesta).
    detalle: el detail que mandó el backend (null si la respuesta no lo traía, p. ej. un 413 de Vercel).
-   datos: el detail cuando es un objeto (p. ej. {mensaje, filas_dudosas} al cargar un histórico sin filas válidas). */
+   datos: el detail cuando es un objeto (p. ej. {mensaje, …}). */
 export class ErrorApi extends Error {
   constructor(mensaje, status, detalle = null, datos = null) { super(mensaje); this.name = 'ErrorApi'; this.status = status; this.detalle = detalle; this.datos = datos; }
 }
@@ -420,7 +217,6 @@ function detalle(cuerpo) {
   if (typeof d === 'string') return d;
   if (Array.isArray(d)) return 'Faltan datos o alguno no es válido. Revisa lo que escribiste y vuelve a intentarlo';   // la lista de FastAPI, en inglés
   if (typeof d?.mensaje === 'string') return d.mensaje;
-  /* Jerga («módulo», «la API»), pero cady.mjs lo comprueba tal cual: se cambia junto con ese recorrido (rama de Cady). */
   if (cuerpo?.estado === 'pendiente' && cuerpo.modulo) return `El módulo ${cuerpo.modulo} todavía no está disponible en la API`;
   return null;
 }
@@ -492,11 +288,6 @@ const cad = (metodo, ruta, cuerpo) => http(metodo, '/api/cad' + ruta, cuerpo);
 const cache = {};
 const estado = { decisiones: {}, adjudicacion: {}, eventos: {}, olvidados: new Set(), consultas: {} };
 
-/* Lo que da GET …/corridas de una corrida completa (para el mock). */
-const resumenCorrida = c => ({ corrida_id: c.corrida_id, creada_en: c.creada_en, duracion_s: c.duracion_s, modo: c.modo, alcance: c.alcance,
-  canal: c.canal ?? null, terminado_por: c.terminado_por, resumen: c.resumen, recomendacion: c.recomendacion,
-  n_pasos: (c.pasos || []).length, n_preguntas: (c.preguntas || []).length });
-
 async function leer(nombre) {
   if (!cache[nombre]) {
     const NO = 'No pude abrir los datos de ejemplo. Vuelve a intentarlo.';
@@ -565,11 +356,6 @@ function derivarMock(id) {
 }
 /* Las claves que suman GET /licitaciones y su detalle. */
 const cicloMock = async id => ({ ...derivarMock(id), invitados_pendientes: (await listaMock(id)).resumen.faltan });
-async function invitadoMock(id, iid) {
-  const i = (await invitadosDe(id)).find(x => x.id === iid);
-  if (!i) throw new ErrorApi('Ese invitado ya no está en la licitación.', 404);
-  return i;
-}
 
 const mock = {
   async licitaciones() {
@@ -630,8 +416,6 @@ const mock = {
     await licitacionMock(id);
     throw new ErrorApi('En modo ejemplo no se registran respuestas del oferente: para eso hace falta la versión conectada.', 404);
   },
-  /* El ranking del mock es el capturado sin decisiones: no recalcula al descartar cantidades. */
-  async condiciones(id) { await licitacionMock(id); return leer('condiciones'); },
   async getRanking(id, preset) {
     await licitacionMock(id);
     const todos = await leer('ranking');
@@ -658,54 +442,6 @@ const mock = {
     await licitacionMock(id);
     throw new ErrorApi('En modo ejemplo no se pueden copiar licitaciones: para eso hace falta la versión conectada.', 404);
   },
-  /* En modo ejemplo no hay historia de la licitación: no hay novedades que contar. */
-  novedades: async () => null,
-  async borrarLicitacion(id) {
-    await licitacionMock(id);
-    throw new ErrorApi('Esta es una licitación de ejemplo: no se puede borrar.', 403);
-  },
-  async cierre(id) {
-    await licitacionMock(id);
-    throw new ErrorApi('Esta licitación aún no tiene cierre de contrato.', 404);
-  },
-  async cerrarContrato(id) {
-    await licitacionMock(id);
-    throw new ErrorApi('En modo ejemplo no se puede cerrar el contrato: para eso hace falta la versión conectada.', 404);
-  },
-  async partidasContrato(id) { await licitacionMock(id); return []; },
-  /* Sin presupuesto ni respaldos en modo ejemplo: no se ofrecen, y si se piden, avisan. */
-  presupuesto: async () => null,
-  async cargarPresupuesto(id) {
-    await licitacionMock(id);
-    throw new ErrorApi('En modo ejemplo no se puede cargar el presupuesto: para eso hace falta la versión conectada.', 404);
-  },
-  async quitarPresupuesto(id) {
-    await licitacionMock(id);
-    throw new ErrorApi('En modo ejemplo no se puede quitar el presupuesto: para eso hace falta la versión conectada.', 404);
-  },
-  respaldo: () => null,
-  async restaurarRespaldo() {
-    throw new ErrorApi('En modo ejemplo no se pueden recuperar copias: para eso hace falta la versión conectada.', 404);
-  },
-  /* Sin historia de subidas ni rondas: null (no se ofrecen); lo que escribe avisa que necesita la API. */
-  versiones: async () => null,
-  async diffVersiones(id) {
-    await licitacionMock(id);
-    throw new ErrorApi('En modo ejemplo no hay versiones que comparar: para eso hace falta la versión conectada.', 404);
-  },
-  async volverVersion(id) {
-    await licitacionMock(id);
-    throw new ErrorApi('En modo ejemplo no se puede volver a otra versión: para eso hace falta la versión conectada.', 404);
-  },
-  rondas: async () => null,
-  async abrirRonda(id) {
-    await licitacionMock(id);
-    throw new ErrorApi('En modo ejemplo no se pueden abrir rondas de mejor oferta: para eso hace falta la versión conectada.', 404);
-  },
-  async cerrarRonda(id) {
-    await licitacionMock(id);
-    throw new ErrorApi('En modo ejemplo no se pueden cerrar rondas de mejor oferta: para eso hace falta la versión conectada.', 404);
-  },
   async corregirMoneda(id) {
     await licitacionMock(id);
     throw new ErrorApi('En modo ejemplo no se puede corregir la moneda ni el IVA: para eso hace falta la versión conectada.', 404);
@@ -715,9 +451,6 @@ const mock = {
   async asignarCorreo() {
     throw new ErrorApi('En modo ejemplo no llegan correos: para eso hace falta la versión conectada.', 404);
   },
-  /* Sin el itemizado ni el catálogo en el mock: Uni no ofrece elegir otra partida (null). */
-  async partidasLicitacion(id) { await licitacionMock(id); return null; },
-  partidasCatalogo: async () => null,
   async reiniciar(id) {
     await licitacionMock(id);
     const antes = { decisiones: Object.keys(estado.decisiones[id] || {}).length, adjudicacion: estado.adjudicacion[id]?.oferente ?? null, cotizaciones_subidas: 0 };
@@ -743,30 +476,7 @@ const mock = {
     await mock.reiniciar(id);
     return { ok: true, id, punto: 'inicial', tipo: 'demo_incorporada', antes, despues: { decisiones: 0, adjudicacion: null, cotizaciones_subidas: 0 } };
   },
-  async auditoria(id) { await licitacionMock(id); return structuredClone(estado.eventos[id] || []); },
-  /* Lo aprendido son las partidas dudosas confirmadas (y no olvidadas). El mock no trae el catálogo. */
-  async sinonimos() {
-    const hs = await leer('hallazgos'), id = (await leer('licitacion')).id;
-    const aprendidos = hs.map(h => conDecision(h, id)).filter(h => h.sinonimo_aprendido).map(h => {
-      const { texto_normalizado, codigo, partida_nombre } = h.sinonimo_aprendido;
-      const e = (estado.eventos[id] || []).findLast(x => x.accion === 'corregir_codigo' && x.objetivo === h.texto_original);
-      return { id: h.id, texto_normalizado, codigo, partida_nombre, autor: e?.autor || 'sin nombre', creado_en: e?.fecha || null,
-        usos: 1, origen: 'aprendido' };
-    });
-    return { aprendidos, catalogo: [] };
-  },
-  async olvidarSinonimo(sid) {
-    const h = (await leer('hallazgos')).find(x => x.id === sid);
-    const s = h && conDecision(h, (await leer('licitacion')).id).sinonimo_aprendido;
-    if (!s) throw new ErrorApi(`No existe el sinónimo aprendido ${sid}.`, 404);
-    estado.olvidados.add(sid);
-    return { ok: true, id: sid, texto_normalizado: s.texto_normalizado, codigo: s.codigo };
-  },
-  /* Solo la VIT que el mock sabe verificar: con una, Cady no ofrece elegir vivienda. */
-  cadVit: async () => { const { vit } = await leer('cad/verificar'); return (await leer('cad/vit')).filter(v => v.id === vit); },
-  cadLotes: () => leer('cad/lotes'),
   cadInicio: async () => null,
-  cadComparar: async () => null,
   async verificar(vit, lote) {
     const r = await leer('cad/verificar');
     if (lote !== r.lote) throw new ErrorApi(`En modo ejemplo solo está El Quisco (${r.lote}): para ver los demás lotes hace falta la versión conectada.`, 404);
@@ -775,72 +485,6 @@ const mock = {
   },
   plano: (vit, lote, regimen, vista) => `mock/cad/${vista}-${regimen}.svg`,
   dxf: () => null,
-  async agente(id) { await licitacionMock(id); return leer('agente'); },
-  /* Solo la corrida capturada: la lista tiene esa y nada más. */
-  async corridas(id) { const c = await mock.agente(id); return { licitacion_id: id, total: 1, corridas: [resumenCorrida(c)] }; },
-  async corrida(id, cid) {
-    const c = await mock.agente(id);
-    if (c.corrida_id !== cid) throw new ErrorApi('En modo ejemplo solo está la última revisión.', 404);
-    return c;
-  },
-  async bitacora(id) {
-    const ultima = await mock.agente(id);
-    return { ultima, corridas: [resumenCorrida(ultima)], total: 1, eventos: await mock.auditoria(id) };
-  },
-  async correrAgente(id) { await new Promise(ok => setTimeout(ok, 1500)); return { ...(await mock.agente(id)), desde_cache: false }; },
-  /* El histórico del mock es el de demostración (GET /historico capturado sin nada cargado): no se carga ni se borra. */
-  async cargarHistorico() {
-    throw new ErrorApi('En modo ejemplo no se puede cargar el histórico: para eso hace falta la versión conectada.', 404);
-  },
-  historico: () => leer('historico'),
-  borrarHistorico: async () => ({ ok: true, precios_borrados: 0, proveedores_borrados: 0 }),
-  invitados: id => listaMock(id),
-  async invitar(id, lista) {
-    const l = await licitacionMock(id), guardados = await invitadosDe(id), agregados = [], repetidos = [];
-    for (const x of lista) {
-      const nombre = String(x.nombre ?? '').split(/\s+/).filter(Boolean).join(' ').slice(0, 120);
-      if (nombre.length < 2) throw new ErrorApi('Cada invitado necesita el nombre de la empresa, de al menos 2 letras.', 422);
-      if (guardados.some(i => normalizar(i.nombre) === normalizar(nombre))) { repetidos.push(nombre); continue; }
-      const base = normalizar(nombre).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'invitado';
-      let iid = base;
-      for (let k = 2; guardados.some(i => i.id === iid); k++) iid = `${base}-${k}`;
-      guardados.push({ id: iid, nombre, rut: null, contacto: String(x.contacto ?? '').trim().slice(0, 200) || null,
-        invitado_en: new Date().toISOString().slice(0, 19) + '+00:00', declino: null, recordatorios: 0, ultimo_recordatorio: null, ficticio: false });
-      agregados.push(iid);
-    }
-    return { ...await listaMock(l.id), agregados, repetidos };
-  },
-  async declinarInvitacion(id, iid) {
-    const i = await invitadoMock(id, iid);
-    i.declino = { motivo: 'Sin motivo informado', registrado_en: new Date().toISOString().slice(0, 19) + '+00:00' };
-    return vistaMock(structuredClone(i), (await licitacionMock(id)).cotizaciones);
-  },
-  async quitarInvitado(id, iid) {
-    await invitadoMock(id, iid);
-    invitadosM[id] = invitadosM[id].filter(i => i.id !== iid);
-    return { ok: true, id: iid };
-  },
-  async recordatorio(id, iid) {
-    await invitadoMock(id, iid);
-    throw new ErrorApi('En modo ejemplo no se redactan recordatorios: para eso hace falta la versión conectada.', 404);
-  },
-  async cambiarCiclo(id, cambios) {
-    await licitacionMock(id);
-    const c = cicloDe(id);
-    if ('estado' in cambios && !['abierta', 'cerrada'].includes(cambios.estado))
-      throw new ErrorApi('La licitación solo puede quedar abierta o cerrada.', 422);
-    if ('fecha_cierre' in cambios && cambios.fecha_cierre != null && !/^\d{4}-\d{2}-\d{2}$/.test(cambios.fecha_cierre))
-      throw new ErrorApi(`La fecha de cierre no es válida: ${cambios.fecha_cierre}.`, 422);
-    if ('fecha_cierre' in cambios) c.fecha_cierre = cambios.fecha_cierre ? cierreEl(cambios.fecha_cierre) : null;
-    if ('estado' in cambios) c.estado = cambios.estado;
-    return mock.getLicitacion(id);
-  },
-  /* El catálogo de partidas y enseñarle un sinónimo a Uni necesitan la API: catalogo.js no los ofrece en modo ejemplo. */
-  async catalogo() { throw new ErrorApi('En modo ejemplo no está el catálogo de partidas: para eso hace falta la versión conectada.', 404); },
-  async agregarPartida() { throw new ErrorApi('En modo ejemplo no se agregan partidas: para eso hace falta la versión conectada.', 404); },
-  async corregirPartida() { throw new ErrorApi('En modo ejemplo no se corrigen partidas: para eso hace falta la versión conectada.', 404); },
-  async quitarPartida() { throw new ErrorApi('En modo ejemplo no se quitan partidas: para eso hace falta la versión conectada.', 404); },
-  async ensenarSinonimo() { throw new ErrorApi('En modo ejemplo no se le enseñan sinónimos a Uni: para eso hace falta la versión conectada.', 404); },
   cadMatch: () => null
 };
 
@@ -861,7 +505,6 @@ const real = {
   responderConsulta: (id, hallazgoId, respuesta) =>
     estudio('POST', `/licitaciones/${enc(id)}/hallazgos/${enc(hallazgoId)}/consulta/respuesta`, respuesta),
   getRanking: (id, preset) => estudio('GET', `/licitaciones/${enc(id)}/ranking?preset=${enc(preset)}`),
-  condiciones: id => estudio('GET', `/licitaciones/${enc(id)}/condiciones`),
   cuadro: (id, criterio) => `/api/estudio/licitaciones/${enc(id)}/cuadro.xlsx?${query({ criterio })}`,
   informe: (id, criterio) => `/api/estudio/licitaciones/${enc(id)}/informe.pdf?${query({ criterio })}`,
   adjudicar: (id, oferente, criterio) =>
@@ -884,78 +527,14 @@ const real = {
     f.append('itemizado', itemizado, itemizado.name);
     return estudio('POST', '/licitaciones', f);
   },
-  borrarLicitacion: id => estudio('DELETE', `/licitaciones/${enc(id)}`),
   copiarLicitacion: (id, datos) => estudio('POST', `/licitaciones/${enc(id)}/copiar`, datos),
-  novedades: (id, desde) => estudio('GET', `/licitaciones/${enc(id)}/novedades${desde ? `?${query({ desde })}` : ''}`),
-  cierre: id => estudio('GET', `/licitaciones/${enc(id)}/cierre`),
-  cerrarContrato: (id, cierre) => estudio('POST', `/licitaciones/${enc(id)}/cierre`, cierre),
-  versiones: (id, oferente) => estudio('GET', `/licitaciones/${enc(id)}/cotizaciones/${enc(oferente)}/versiones`),
-  diffVersiones: (id, oferente, de, a) =>
-    estudio('GET', `/licitaciones/${enc(id)}/cotizaciones/${enc(oferente)}/versiones/diff?${query({ de, a })}`),
-  volverVersion: (id, oferente, numero) =>
-    estudio('POST', `/licitaciones/${enc(id)}/cotizaciones/${enc(oferente)}/versiones/${enc(numero)}/vigente`),
-  rondas: id => estudio('GET', `/licitaciones/${enc(id)}/rondas`),
-  abrirRonda: (id, ronda) => estudio('POST', `/licitaciones/${enc(id)}/rondas`, ronda),
-  cerrarRonda: (id, numero) => estudio('POST', `/licitaciones/${enc(id)}/rondas/${enc(numero)}/cerrar`),
   corregirMoneda: (id, oferente, cambio) => estudio('POST', `/licitaciones/${enc(id)}/cotizaciones/${enc(oferente)}/normalizacion`, cambio),
-  partidasContrato: async (id, oferente) => (await estudio('GET', `/licitaciones/${enc(id)}/presupuesto`)).partidas
-    .filter(p => p.oferentes?.some(o => o.oferente === oferente && o.estado === 'partida')).map(p => ({ codigo: p.codigo, partida: p.partida })),
-  presupuesto: id => estudio('GET', `/licitaciones/${enc(id)}/presupuesto`),
-  cargarPresupuesto(id, archivo) {
-    const f = new FormData();
-    f.append('archivo', archivo, archivo.name);
-    return estudio('PUT', `/licitaciones/${enc(id)}/presupuesto`, f);
-  },
-  quitarPresupuesto: id => estudio('PUT', `/licitaciones/${enc(id)}/presupuesto`, []),
-  respaldo: id => `/api/estudio/licitaciones/${enc(id)}/respaldo`,
-  restaurarRespaldo: (datos, demo) => estudio('POST', `/licitaciones/respaldo?${query(demo ? { sobre_demo: 1 } : { reemplazar: 1 })}`, datos),
   bandeja: () => estudio('GET', '/ingesta/bandeja'),
   asignarCorreo: (id, licitacion_id, oferente) => estudio('POST', `/ingesta/bandeja/${enc(id)}/asignar`, { licitacion_id, oferente }),
-  partidasLicitacion: async id => (await estudio('GET', `/licitaciones/${enc(id)}/presupuesto`)).partidas
-    .map(p => ({ codigo: p.codigo, partida: p.partida, unidad: p.unidad })),
-  partidasCatalogo: async () => (await estudio('GET', '/catalogo')).partidas
-    .map(p => ({ codigo: p.codigo, partida: p.nombre, unidad: p.unidad })),
-  cadVit: () => cad('GET', '/vit'),
-  cadLotes: () => cad('GET', '/lotes'),
   cadInicio: (licitacion, preset, vit) => cad('GET', `/inicio?${query({ licitacion, preset, ...(vit ? { vit } : {}) })}`),
-  cadComparar: (vit, lic) => cad('POST', '/comparar', { vit, regimen: 'general', ...lic }),
   verificar: (vit, lote, lic) => cad('POST', '/verificar', { vit, lote, regimen: 'ambos', svg: false, isometrico: false, ...lic }),
   plano: (vit, lote, regimen, vista, lic) => `/api/cad/svg?${query({ vit, lote, regimen, vista, ...lic })}`,
   dxf: (vit, lote, regimen, lic) => `/api/cad/dxf?${query({ vit, lote, regimen, ...lic })}`,
-  agente: id => estudio('GET', `/licitaciones/${enc(id)}/agente`),
-  correrAgente: id => estudio('POST', `/licitaciones/${enc(id)}/agente?nueva=1`),
-  corridas: (id, limite = 20) => estudio('GET', `/licitaciones/${enc(id)}/corridas?${query({ limite })}`),
-  corrida: (id, cid) => estudio('GET', `/licitaciones/${enc(id)}/corridas/${enc(cid)}`),
-  /* La última corrida manda (404: aún no hay, null; otro error se lanza); sin lista o sin auditoría, null en su lugar. */
-  async bitacora(id) {
-    const [ultima, lista, eventos] = await Promise.all([
-      real.agente(id).catch(e => { if (e?.status === 404) return null; throw e; }),
-      real.corridas(id).catch(() => null),
-      real.auditoria(id).catch(() => null)
-    ]);
-    return { ultima, corridas: lista?.corridas ?? null, total: lista?.total ?? null, eventos };
-  },
-  auditoria: id => estudio('GET', `/licitaciones/${enc(id)}/auditoria`),
-  sinonimos: () => estudio('GET', '/sinonimos'),
-  olvidarSinonimo: sid => estudio('DELETE', `/sinonimos/${enc(sid)}`),
-  cargarHistorico(tipo, archivo, modo) {
-    const f = new FormData();
-    f.append('archivo', archivo, archivo.name);
-    return estudio('POST', `/historico/${enc(tipo)}?${query({ modo })}`, f);
-  },
-  historico: () => estudio('GET', '/historico'),
-  borrarHistorico: () => estudio('DELETE', '/historico/cargado'),
-  invitados: id => estudio('GET', `/licitaciones/${enc(id)}/invitados`),
-  invitar: (id, lista) => estudio('POST', `/licitaciones/${enc(id)}/invitados`, lista),
-  declinarInvitacion: (id, iid) => estudio('POST', `/licitaciones/${enc(id)}/invitados/${enc(iid)}/declino`),
-  quitarInvitado: (id, iid) => estudio('DELETE', `/licitaciones/${enc(id)}/invitados/${enc(iid)}`),
-  recordatorio: (id, iid) => estudio('POST', `/licitaciones/${enc(id)}/invitados/${enc(iid)}/recordatorio`),
-  cambiarCiclo: (id, cambios) => estudio('PATCH', `/licitaciones/${enc(id)}`, cambios),
-  catalogo: () => estudio('GET', '/catalogo'),
-  agregarPartida: partida => estudio('POST', '/catalogo', partida),
-  corregirPartida: (codigo, cambios) => estudio('PATCH', `/catalogo/${enc(codigo)}`, cambios),
-  quitarPartida: codigo => estudio('DELETE', `/catalogo/${enc(codigo)}`),
-  ensenarSinonimo: (texto, codigo) => estudio('POST', '/sinonimos', { texto, codigo }),
   cadMatch: (vit, lote, regimen, lic) => `/api/cad/match?${query({ vit, lote, regimen, ...lic })}`
 };
 
@@ -975,16 +554,12 @@ export const consultas = id => fuente.consultas(id);
 export const marcarConsultaEnviada = (id, hallazgoId, asunto, cuerpo) => fuente.marcarConsultaEnviada(id, hallazgoId, asunto, cuerpo);
 export const responderConsulta = (id, hallazgoId, respuesta) => fuente.responderConsulta(id, hallazgoId, respuesta);
 export const getRanking = (id, preset) => fuente.getRanking(id, preset);
-/* Las condiciones comerciales de cada oferente (plazo, validez, pago, anticipo, retención, garantía, reajuste, IVA y
-   exclusiones), cada dato con su celda. También en modo ejemplo. */
-export const condiciones = id => fuente.condiciones(id);
 /* URL del cuadro comparativo en Excel con ese criterio (para un <a download>); null en modo ejemplo. */
 export const cuadro = (id, criterio) => fuente.cuadro(id, criterio);
 /* URL del informe de adjudicación en PDF con ese criterio; null en modo ejemplo. */
 export const informe = (id, criterio) => fuente.informe(id, criterio);
 /* criterio: el preset a la vista en Dell (queda en la adjudicación y en su informe). */
 export const adjudicar = (id, oferente, criterio = null) => fuente.adjudicar(id, oferente, criterio);
-export const reiniciar = id => fuente.reiniciar(id);
 /* «Reiniciar demo» (reinicio_demo.py): GET {disponible, tipo, punto_por_omision, puntos: [{punto, descripcion}]} dice si la
    obra lo tiene (una obra real: disponible false); POST {punto} la deja en ese punto con el mismo id y devuelve
    {ok, punto, antes, despues} (antes/despues: {decisiones, adjudicacion, cotizaciones_subidas}). 409 si no es de demo,
@@ -995,58 +570,18 @@ export const reiniciarDemo = (id, punto) => fuente.reiniciarDemo(id, punto);
    puntos. Tarda lo que tarda la corrida del agente. */
 export const subirCotizacion = (id, archivo, oferente, rut = '') => fuente.subirCotizacion(id, archivo, oferente, rut);
 /* datos: {nombre, obra, region} ya limpios; itemizado: un File (el front ya validó extensión y tamaño).
-   Devuelve la licitación creada, vacía (su id va en ?licitacion=). En modo ejemplo no se puede: lanza ErrorApi. */
+   Devuelve la licitación creada, vacía (su id va en ?obra=). En modo ejemplo no se puede: lanza ErrorApi. */
 export const crearLicitacion = (datos, itemizado) => fuente.crearLicitacion(datos, itemizado);
-/* Solo las creadas desde la web (demo: false en licitaciones()); una demo responde 403. */
-export const borrarLicitacion = id => fuente.borrarLicitacion(id);
 /* Copia la licitación id con datos {nombre, region?}: lo que no va se hereda. Devuelve la copia, vacía (su id va en
-   ?licitacion=). En modo ejemplo no se puede: lanza ErrorApi. */
+   ?obra=). En modo ejemplo no se puede: lanza ErrorApi. */
 export const copiarLicitacion = (id, datos) => fuente.copiarLicitacion(id, datos);
-/* Lo que pasó en la licitación después de desde (ISO; null: todo). null en modo ejemplo. */
-export const novedades = (id, desde = null) => fuente.novedades(id, desde);
-/* Hasta dónde vio las novedades de cada licitación este navegador (la fecha ISO que guardó, o null si nunca entró). */
-const CLAVE_VISTO = id => `nextbrick.visto.${id}`;
-export const ultimaVisita = id => { try { return almacen()?.getItem(CLAVE_VISTO(id)) || null; } catch { return null; } };
-export function fijarUltimaVisita(id, hasta) {
-  try { almacen()?.setItem(CLAVE_VISTO(id), hasta); } catch { /* sin localStorage: cada visita es la primera */ }
-}
-/* Cierre del contrato (Archi): el guardado (ErrorApi 404 si aún no hay) y registrarlo. cierre: {monto_final_clp,
-   fecha_termino, atraso_dias, aumentos, ppc, nota}, ya validado. En modo ejemplo no hay cierres y cerrar lanza ErrorApi. */
-export const cierre = id => fuente.cierre(id);
-export const cerrarContrato = (id, cierre) => fuente.cerrarContrato(id, cierre);
-/* Las partidas con precio unitario del adjudicado [{codigo, partida}]: a cuál se le puede cargar un aumento. [] en modo ejemplo. */
-export const partidasContrato = (id, oferente) => fuente.partidasContrato(id, oferente);
-/* El presupuesto del estudio (Billi): GET …/presupuesto (null en modo ejemplo), cargar una planilla (archivo: un File ya
-   validado; reemplaza lo cargado) y quitar lo cargado. Cargar y quitar devuelven el presupuesto que queda. */
-export const presupuesto = id => fuente.presupuesto(id);
-export const cargarPresupuesto = (id, archivo) => fuente.cargarPresupuesto(id, archivo);
-export const quitarPresupuesto = id => fuente.quitarPresupuesto(id);
-/* La copia de la licitación (Archi): la URL de la descarga (null en modo ejemplo) y recuperarla. datos: el JSON ya leído
-   del archivo; demo: la copia es de una demo (se reinicia y se carga encima); si no, vuelve con su mismo id. */
-export const respaldo = id => fuente.respaldo(id);
-export const restaurarRespaldo = (datos, demo) => fuente.restaurarRespaldo(datos, demo);
-/* Versiones de la cotización de un oferente (null en modo ejemplo: no se ofrecen), qué cambió entre de y a, y dejar
-   vigente la versión numero (recalcula hallazgos y ranking). */
-export const versiones = (id, oferente) => fuente.versiones(id, oferente);
-export const diffVersiones = (id, oferente, de, a) => fuente.diffVersiones(id, oferente, de, a);
-export const volverVersion = (id, oferente, numero) => fuente.volverVersion(id, oferente, numero);
-/* Rondas de mejor oferta (null en modo ejemplo: no se ofrecen). ronda: {fecha_limite, oferentes, preset}, ya validado. */
-export const rondas = id => fuente.rondas(id);
-export const abrirRonda = (id, ronda) => fuente.abrirRonda(id, ronda);
-export const cerrarRonda = (id, numero) => fuente.cerrarRonda(id, numero);
-/* Corregir la moneda o el IVA con que se leyó la cotización de un oferente. cambio: {moneda?, iva?}, solo lo que cambia. */
+/* Corregir la moneda o el IVA con que se leyó la cotización de un oferente (POST …/normalizacion, arriba). cambio: {moneda?, iva?}, solo lo que cambia. */
 export const corregirMoneda = (id, oferente, cambio) => fuente.corregirMoneda(id, oferente, cambio);
 /* Lo que llegó por correo (Uni): los últimos correos con su estado, y asignar a una licitación y un oferente uno que
    quedó sin_licitacion o con error (devuelve el correo como quedó; tarda lo que la subida). El autor va en X-Autor.
    En modo ejemplo la bandeja está vacía y asignar lanza ErrorApi. */
 export const bandeja = () => fuente.bandeja();
 export const asignarCorreo = (id, licitacion_id, oferente) => fuente.asignarCorreo(id, licitacion_id, oferente);
-/* Las partidas del itemizado de la licitación [{codigo, partida, unidad}]: entre ellas, la que elige la persona para una
-   línea dudosa. null en modo ejemplo (no se ofrece). */
-export const partidasLicitacion = id => fuente.partidasLicitacion(id);
-/* Las partidas del catálogo NextBrick, con la misma forma: las que se ofrecen para una línea dudosa del itemizado mismo
-   (licitación creada). null en modo ejemplo. */
-export const partidasCatalogo = () => fuente.partidasCatalogo();
 
 /* Cady: lo que calcula el motor no cambia mientras corre la demo. Se guarda la promesa de cada pedido (también
    la que va en camino) y se olvida si falla, para que Reintentar vuelva a pedir. Un /verificar por lote trae
@@ -1056,54 +591,14 @@ function recordar(clave, pedir) {
   if (!memo.has(clave)) memo.set(clave, pedir().catch(e => { memo.delete(clave); throw e; }));
   return memo.get(clave);
 }
-export const cadVit = () => recordar('vit', fuente.cadVit);
-export const cadLotes = () => recordar('lotes', fuente.cadLotes);
-/* Cómo abre Cady para la licitación con ese criterio; null en modo ejemplo. No se recuerda: la adjudicación puede cambiar
-   (app.js lo guarda mientras dure la escena). */
+/* Cómo abre Cady para la licitación con ese criterio; null en modo ejemplo. No se recuerda: la adjudicación puede cambiar. */
 export const cadInicio = (licitacion, preset, vit = null) => fuente.cadInicio(licitacion, preset, vit);
-/* Todos los lotes ordenados para esa vivienda, de todas las regiones (cada fila con fuera_de_region); null en modo ejemplo. */
-export const cadComparar = (vit, lic = null) => fuente.cadComparar(vit, lic);
 /* lic: {licitacion, preset} (lo que dio /inicio) o null (lo de siempre, sin licitación). */
 export const verificar = (vit, lote, lic = null) =>
   recordar(`verificar|${vit}|${lote}|${lic?.licitacion ?? ''}|${lic?.preset ?? ''}`, () => fuente.verificar(vit, lote, lic));
 /* URL del plano (para un <img>) y del DXF; null si no hay (el mock no trae DXF). */
 export const plano = (vit, lote, regimen, vista, lic = null) => fuente.plano(vit, lote, regimen, vista, lic);
 export const dxf = (vit, lote, regimen, lic = null) => fuente.dxf(vit, lote, regimen, lic);
-/* Agente: última corrida guardada (no gasta) y corrida nueva (~40 s, gasta llamadas al modelo). */
-export const agente = id => fuente.agente(id);
-export const correrAgente = id => fuente.correrAgente(id);
-/* Lo que hizo la cuadrilla sola: {ultima: la corrida o null, corridas: la lista resumida (GET …/corridas) o null, total,
-   eventos: GET …/auditoria o null}. Lanza ErrorApi solo si la última no se pudo leer. En modo ejemplo, la corrida capturada. */
-export const bitacora = id => fuente.bitacora(id);
-/* Una revisión guardada, completa (como agente()); 404 si no es de esa licitación. */
-export const corrida = (id, cid) => fuente.corrida(id, cid);
-/* Quién decidió qué: los eventos de la licitación, del más antiguo al más reciente (en el mock, los de esta visita). */
-export const auditoria = id => fuente.auditoria(id);
-/* Lo que aprendió Uni ({aprendidos, catalogo}) y olvidar uno de los aprendidos por su id. */
-export const sinonimos = () => fuente.sinonimos();
-export const olvidarSinonimo = sid => fuente.olvidarSinonimo(sid);
-/* Histórico de la empresa. tipo: 'precios' (Billi) | 'proveedores' (Archi); modo: 'sumar' | 'reemplazar';
-   archivo: un File (el front ya validó extensión y tamaño). historico(): qué hay hoy, demo y cargado.
-   borrarHistorico(): vuelve a la demo. En modo ejemplo, cargar avisa que necesita la API. */
-export const cargarHistorico = (tipo, archivo, modo) => fuente.cargarHistorico(tipo, archivo, modo);
-export const historico = () => fuente.historico();
-export const borrarHistorico = () => fuente.borrarHistorico();
-/* A quién se invitó y el plazo (Uni). invitados(): la lista con su resumen y el estado de la licitación. invitar(): lista
-   [{nombre, contacto?}] ya limpia. recordatorio(): el borrador, que la persona copia y manda (en modo ejemplo avisa que
-   necesita la API). cambiarCiclo(): {fecha_cierre?: 'aaaa-mm-dd', estado?: 'abierta' | 'cerrada'}; devuelve el detalle. */
-export const invitados = id => fuente.invitados(id);
-export const invitar = (id, lista) => fuente.invitar(id, lista);
-export const declinarInvitacion = (id, iid) => fuente.declinarInvitacion(id, iid);
-export const quitarInvitado = (id, iid) => fuente.quitarInvitado(id, iid);
-export const recordatorio = (id, iid) => fuente.recordatorio(id, iid);
-export const cambiarCiclo = (id, cambios) => fuente.cambiarCiclo(id, cambios);
-/* Las partidas que conoce Uni (GET /catalogo entero), agregar una ({nombre, unidad, especialidad}), corregirla (solo lo que
-   cambió: {nombre?, unidad?}) y quitarla; y enseñarle un sinónimo a mano. En modo ejemplo lanzan ErrorApi (no se ofrecen). */
-export const catalogo = () => fuente.catalogo();
-export const agregarPartida = partida => fuente.agregarPartida(partida);
-export const corregirPartida = (codigo, cambios) => fuente.corregirPartida(codigo, cambios);
-export const quitarPartida = codigo => fuente.quitarPartida(codigo);
-export const ensenarSinonimo = (texto, codigo) => fuente.ensenarSinonimo(texto, codigo);
 /* URL de la página de cruce de cad con lo que Cady tiene a la vista (para un <a target=_blank>); null en modo ejemplo. */
 export const cadMatch = (vit, lote, regimen, lic = null) => fuente.cadMatch(vit, lote, regimen, lic);
 
@@ -1125,23 +620,6 @@ async function puente(metodo, ruta, cuerpo, ms = 3000) {
 }
 /* Una pregunta corta: si no contesta en menos de un segundo, se da por que no está. */
 export const autocadEstado = (ms = 800) => puente('GET', '/estado', undefined, ms);
-/* Desde una página publicada (https), Chrome pregunta antes de dejarla hablar con este computador («acceso a la red
-   local») y deja el pedido esperando hasta que la persona responde: la pregunta corta de arriba se rinde antes y cierra
-   el aviso. Devuelve 'prompt' (va a preguntar), 'denied' (lo tiene bloqueado), 'granted', o null si no aplica: la app
-   corre en este mismo computador, o el navegador no lo dice (entonces se pregunta como siempre). */
-export async function autocadPermiso() {
-  if (!globalThis.navigator?.permissions?.query || /^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname)) return null;
-  for (const name of ['loopback-network', 'local-network-access', 'local-network']) {
-    try { return (await navigator.permissions.query({ name })).state; } catch { /* nombre que este navegador no conoce */ }
-  }
-  return null;
-}
-export const autocadDibujar = (vit, lote, regimen) => puente('POST', '/dibujar', { vit, lote, regimen });
-/* Con AutoCAD cerrado, el puente escribe la lámina y espera a que macOS abra AutoCAD: puede tardar unos segundos. */
-export const autocadAbrir = (vit, lote, regimen) => puente('POST', '/abrir', { vit, lote, regimen }, 25000);
-/* «Reiniciar demo»: el puente descarta los pedidos que esperan, suelta AutoCAD y olvida lo último. No borra el dibujo. */
-export const autocadReiniciar = () => puente('POST', '/reiniciar', {});
-export const autocadPendiente = id => puente('GET', `/pendiente/${enc(id)}`);
 /* El enlace del puente (GET /autocad/abrir, cad/autocad/LEEME.md «El enlace»): la misma lámina, como dirección para un <a>.
    Deja la lámina en AutoCAD esté como esté (escuchando, abierto o cerrado) y su página ofrece volver a «volver». */
 export function autocadEnlace(vit, lote, regimen, { licitacion, preset, volver } = {}) {
