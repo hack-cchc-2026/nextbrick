@@ -32,22 +32,45 @@
     "atraso": "cadena_de_valor",
     "accidentabilidad": "seguridad",
     "f30_1": "trabajadores",
-    "residuos": "medio_ambiente"
+    "residuos": "medio_ambiente",
+    "condiciones_comerciales": "condiciones",
+    "desvio_presupuesto": "condiciones"
   },
   "criterios": {
     "precio_ajustado": {"precio_ajustado": 1.0},
     "cumplimiento": {"ppc": 0.4, "aumentos_de_obra": 0.4, "f30_1": 0.2},
     "plazo": {"atraso": 1.0},
-    "seguridad_y_residuos": {"accidentabilidad": 0.5, "residuos": 0.5}
+    "seguridad_y_residuos": {"accidentabilidad": 0.5, "residuos": 0.5},
+    "condiciones": {"condiciones_comerciales": 0.8, "desvio_presupuesto": 0.2}
   },
   "presets": {
     "precio": {"precio_ajustado": 70, "cumplimiento": 15, "plazo": 10, "seguridad_y_residuos": 5},
     "equilibrado": {"precio_ajustado": 40, "cumplimiento": 30, "plazo": 20, "seguridad_y_residuos": 10},
-    "cumplimiento": {"precio_ajustado": 20, "cumplimiento": 50, "plazo": 20, "seguridad_y_residuos": 10}
+    "cumplimiento": {"precio_ajustado": 20, "cumplimiento": 50, "plazo": 20, "seguridad_y_residuos": 10},
+    "integral": {"precio_ajustado": 35, "cumplimiento": 25, "plazo": 15, "seguridad_y_residuos": 10, "condiciones": 15}
   },
   "condiciones": {
     "validez_minima_dias": 15,
     "anticipo_maximo_pct": 20
+  },
+  "criterio_integral": {
+    "nota": "Solo pesa en el preset integral (criterio condiciones = 80 % condiciones_comerciales + 20 % desvio_presupuesto); los otros presets solo reciben alertas_comerciales para explicar. condiciones_comerciales = 1 - suma de penalizaciones, acotado a [0, 1]: validez_corta y anticipo_alto restan lo fijo; plazo_mayor resta plazo_por_pct por cada 1 % sobre el plazo del estudio (tope plazo_tope); cada exclusión que pide el itemizado resta exclusion_factor x (monto excluido / precio ajustado), monto = P.U. de referencia (presupuesto, o mediana de los otros oferentes) x cantidad del estudio, con piso exclusion_minima; si no se puede valorizar resta exclusion_sin_valor, y si la partida ya falta en su tabla no resta (la omisión ya está en el precio ajustado); retencion_baja y garantia_baja restan si el oferente declara menos que el mínimo. desvio_presupuesto = 1 - baja_temeraria_por_pct x (puntos bajo el umbral) cuando el precio ajustado queda más de baja_temeraria_pct bajo el presupuesto (riesgo de baja temeraria); sobre_presupuesto_pct solo avisa. impacto de cada alerta: alto desde impacto_alto, medio desde impacto_medio (en fracción del indicador). Los hallazgos que la persona descartó no pesan.",
+    "validez_corta": 0.3,
+    "anticipo_alto": 0.2,
+    "plazo_por_pct": 0.01,
+    "plazo_tope": 0.3,
+    "exclusion_factor": 3,
+    "exclusion_minima": 0.05,
+    "exclusion_sin_valor": 0.15,
+    "retencion_minima_pct": 5,
+    "retencion_baja": 0.1,
+    "garantia_minima_pct": 5,
+    "garantia_baja": 0.1,
+    "baja_temeraria_pct": 15,
+    "baja_temeraria_por_pct": 0.05,
+    "sobre_presupuesto_pct": 15,
+    "impacto_alto": 0.2,
+    "impacto_medio": 0.1
   },
   "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos."
 }

@@ -248,11 +248,30 @@ def _mas_barato(pdf: FPDF, rk: Json, hallazgos: Sequence[Json]) -> None:
     _parrafo(pdf, texto)
     _parrafo(pdf, f"Puntaje por criterio ({barato['oferente']} vs {top['oferente']}): "
                   + _comparar_criterios(barato, top) + f". Historial: {barato['historial']}.")
+    condiciones = _por_condiciones(rk, barato, top)
+    if condiciones:
+        _parrafo(pdf, condiciones)
     propios = [h for h in hallazgos
                if h["oferente"] == barato["oferente"] and h["estado"] != "descartada"]
     if propios:
         pdf.ln(1)
         _tabla_hallazgos(pdf, propios, con_oferente=False)
+
+
+def _por_condiciones(rk: Json, barato: Json, top: Json) -> str | None:
+    """Con el preset `integral`, cómo pesan las condiciones comerciales de la más barata."""
+    if "condiciones" not in (rk.get("pesos") or {}):
+        return None
+    pesan = [a["texto"] for a in barato.get("alertas_comerciales") or [] if a["puntos"] > 0]
+    if not pesan:
+        return (f"Con el criterio {rk['preset']} también pesan las condiciones comerciales y el "
+                f"presupuesto; las de {barato['oferente']} no le restan puntos.")
+    mio = barato["por_criterio"].get("condiciones")
+    otro = top["por_criterio"].get("condiciones")
+    cifras = (f" ({_cl(mio)} pts contra {_cl(otro)} de {top['oferente']})"
+              if mio is not None and otro is not None else "")
+    return (f"Con el criterio {rk['preset']} también pesan sus condiciones comerciales{cifras}: "
+            + "; ".join(pesan) + ".")
 
 
 def _comparar_criterios(a: Json, b: Json) -> str:
