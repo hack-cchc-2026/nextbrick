@@ -107,7 +107,7 @@ export default async function respuesta(t) {
   check(E().querySelector('#rForm [type=submit]').disabled && $('rTexto').disabled, 'mientras registra, el formulario queda deshabilitado');
   await hasta(() => $('rResultado'), 8000, 'resultado 1.500');
   let x = ciclo().at(-1), r = x.cuerpo;
-  check(JSON.stringify(x.enviado) === JSON.stringify({ texto: 'Revisamos la cubicación: son 1.500 metros.', cantidad_corregida: 1500 }), `POST …/respuesta con cantidad_corregida (${JSON.stringify(x.enviado)})`);
+  check(JSON.stringify(x.enviado) === JSON.stringify({ texto: 'Revisamos la cubicación: son 1.500 metros.', criterio: 'equilibrado', cantidad_corregida: 1500 }), `POST …/respuesta con el criterio de Dell y cantidad_corregida (${JSON.stringify(x.enviado)})`);
   check(r.hallazgo_despues?.valor === 1500, 'con 1.500 el hallazgo sigue (API)');
   await releerHS();
   let fr = F.respuestaOferente(r, { ...hC, ...r.hallazgo_antes });
@@ -158,7 +158,7 @@ export default async function respuesta(t) {
   setVal('rTexto', 'El P.U. correcto es $130.000.'); setVal('rPrecio', '$130.000'); registrar();
   await hasta(() => $('rResultado'), 8000, 'resultado $130.000');
   x = ciclo().at(-1); r = x.cuerpo;
-  check(x.enviado.precio_corregido === 130000 && !('cantidad_corregida' in x.enviado) && r.hallazgo_despues?.pu_ofertado === 130000, 'POST con precio_corregido 130000; sigue (API)');
+  check(x.enviado.precio_corregido === 130000 && x.enviado.criterio === 'equilibrado' && !('cantidad_corregida' in x.enviado) && r.hallazgo_despues?.pu_ofertado === 130000, 'POST con precio_corregido 130000; sigue (API)');
   check(dice().startsWith('Sigue fuera de rango: con $130.000 el metro') && dice() === F.respuestaOferente(r, { ...hP, ...r.hallazgo_antes }).dice, `sigue fuera de rango: «${dice()}»`);
   check(E().querySelector('.dice>p').textContent.includes('$130.000'), 'la escena muestra el precio corregido');
   check([...E().querySelectorAll('.fu')].some(f => f.textContent.includes('respuesta del oferente')), '«De dónde lo saqué» cita la respuesta del oferente');
