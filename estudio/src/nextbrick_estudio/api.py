@@ -81,6 +81,7 @@ from nextbrick_estudio import (agente, api_consultas, api_invitados, auditoria,
                                ingesta_api, invitados, licitaciones_creadas, precios_publicos,
                                respuesta_oferente, subida, versiones)
 from nextbrick_estudio import api_presupuesto
+from nextbrick_estudio import origen as origenes
 from nextbrick_estudio.agente import FabricaMotor
 from nextbrick_estudio.agente_modelo import crear_motor
 from nextbrick_estudio.api_auditoria import crear_router_auditoria
@@ -282,6 +283,16 @@ def uso_llm() -> dict[str, Any]:
     return {**gasto.uso(), **costo.resumen()}
 
 
+def _origen_cotizacion(origen: str | None) -> versiones.Origen:
+    """Formulario `origen` de la subida: `web` (por omisión) o `api` -> origen de la versión.
+    Lanza `SubidaInvalida` (400) con otro valor."""
+    try:
+        publico = origenes.validar(origen, origenes.DECLARABLES_COTIZACION)
+    except ValueError as e:
+        raise SubidaInvalida(f"{e} (campo «origen»).") from e
+    return origenes.A_VERSION[publico]  # type: ignore[return-value]
+
+
 def _no_encontrado(e: LookupError) -> HTTPException:
     return HTTPException(status_code=404, detail=str(e).strip("'"))
 
@@ -423,7 +434,8 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
                         archivo: UploadFile | None = File(None),
                         oferente: str | None = Form(None),
                         autor: str | None = Form(None),
-                        rut: str | None = Form(None)) -> dict[str, Any]:
+                        rut: str | None = Form(None),
+                        origen: str | None = Form(None)) -> dict[str, Any]:
         servicio = obtener()
         try:
             servicio.resultado(licitacion_id)  # 404 antes de leer el archivo
@@ -435,6 +447,7 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
         try:
             nombre_oferente = subida.validar_oferente(oferente)
             rut_oferente = invitados.validar_rut(rut)
+            origen_version = _origen_cotizacion(origen)
             if archivo is None:
                 raise SubidaInvalida("Falta el archivo de la cotización (campo «archivo»).")
             nombre = subida.nombre_seguro(archivo.filename)
@@ -451,7 +464,8 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
         try:
             respuesta = carga_cotizacion.cargar(servicio, licitacion_id, nombre_oferente, nombre,
                                                 contenido, interprete(), redactor,
-                                                fabrica_motor, rut=rut_oferente)
+                                                fabrica_motor, rut=rut_oferente,
+                                                origen=origen_version)
         except invitados.LicitacionCerrada as e:
             raise HTTPException(status_code=409, detail=str(e)) from e
         except ArchivoIlegible as e:

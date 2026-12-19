@@ -30,6 +30,7 @@ from typing import Any
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from pydantic import BaseModel
 
+from nextbrick_estudio import origen as origenes
 from nextbrick_estudio import precios_publicos
 from nextbrick_estudio.emparejar_local import es_local
 from nextbrick_estudio.historico_lectura import a_region
@@ -194,10 +195,14 @@ def nuevo_id(nombre: str, existe: Callable[[str], bool]) -> str:
 
 def datos_licitacion(id_: str, nombre: str, obra: str, region: str, especialidad: str,
                      criterio: str, itemizado: tuple[Linea, ...], archivo: str,
-                     uf: ValorUF) -> Json:
-    """Lo que se persiste (JSON): la licitación y su itemizado ya normalizado."""
-    lic = Licitacion(id=id_, nombre=nombre, obra=obra, region=region, comuna="", ficticio=False)
+                     uf: ValorUF, comuna: str = "",
+                     origen: origenes.Origen = origenes.POR_DEFECTO) -> Json:
+    """Lo que se persiste (JSON): la licitación y su itemizado ya normalizado. `origen` dice
+    por dónde se creó (`origen.ORIGENES`)."""
+    lic = Licitacion(id=id_, nombre=nombre, obra=obra, region=region, comuna=comuna,
+                     ficticio=False)
     return {
+        origenes.CLAVE: origen,
         "licitacion": lic.model_dump(mode="json"), "especialidad": especialidad or None,
         "criterio_mandante": criterio, "archivo_itemizado": archivo,
         "creada_en": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -307,7 +312,8 @@ def resumen(datos: Mapping[str, Any], recursos: Recursos, n_cotizaciones: int = 
             "criterio_mandante": datos["criterio_mandante"], "creada_en": datos["creada_en"],
             "partidas": sum(1 for l in lineas if l.comparable),
             "partidas_dudosas": sum(1 for l in lineas if l.dudosa),
-            "n_cotizaciones": n_cotizaciones}
+            "n_cotizaciones": n_cotizaciones,
+            "origen": origenes.de_licitacion_creada(datos)}
 
 
 def detalle(datos: Mapping[str, Any], recursos: Recursos) -> Json:
@@ -329,19 +335,31 @@ def resumen_demo(r: Resultado) -> Json:
             "comuna": l.comuna, "ficticio": l.ficticio, "demo": True, "especialidad": l.especialidad,
             "criterio_mandante": CRITERIO_POR_DEFECTO, "creada_en": None,
             "partidas": len(r.itemizado), "partidas_dudosas": 0,
-            "n_cotizaciones": len(r.cotizaciones)}
+            "n_cotizaciones": len(r.cotizaciones), "origen": "ejemplo"}
 
 
 # --- rutas -------------------------------------------------------------------------------
 
 
+def validar_origen(origen: str | None) -> str:
+    """`web` (por omisión), `api` o `ejemplo`: `correo` lo pone solo la ingesta."""
+    try:
+        return origenes.validar(origen, origenes.DECLARABLES_LICITACION)
+    except ValueError as e:
+        raise SubidaInvalida(f"{e} (campo «origen»).") from e
+
+
 def _leer_formulario(nombre: str | None, obra: str | None, region: str | None,
                      especialidad: str | None, criterio: str | None,
-                     itemizado: UploadFile | None) -> tuple[dict[str, str], str, bytes]:
+                     itemizado: UploadFile | None,
+                     origen: str | None = None) -> tuple[dict[str, str], str, bytes]:
     campos = {"nombre": validar_nombre(nombre), "obra": validar_texto("obra", obra),
               "region": validar_region(region),
               "especialidad": validar_texto("especialidad", especialidad),
               "criterio": validar_criterio(criterio)}
+    # Sin origen declarado, los casos del kit y obra-coigues (por su nombre) son `ejemplo`.
+    campos["origen"] = (validar_origen(origen) if (origen or "").strip()
+                        else origenes.de_licitacion_creada({"licitacion": campos}))
     if itemizado is None:
         raise SubidaInvalida("Falta el itemizado del estudio (campo «itemizado»).")
     archivo = nombre_itemizado(itemizado.filename)
@@ -368,12 +386,13 @@ def registrar(router: APIRouter, obtener: Callable[[], Any],
                         especialidad: str | None = Form(None),
                         criterio_mandante: str | None = Form(None),
                         itemizado: UploadFile | None = File(None),
-                        autor: str | None = Form(None)) -> Json:
+                        autor: str | None = Form(None),
+                        origen: str | None = Form(None)) -> Json:
         # import local: auditoria importa servicio, que importa este módulo
         from nextbrick_estudio import auditoria
         try:
             campos, archivo, contenido = _leer_formulario(
-                nombre, obra, region, especialidad, criterio_mandante, itemizado)
+                nombre, obra, region, especialidad, criterio_mandante, itemizado, origen)
         except ArchivoMuyGrande as e:
             raise HTTPException(status_code=413, detail=str(e)) from e
         except SubidaInvalida as e:

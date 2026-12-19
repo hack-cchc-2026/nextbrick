@@ -10,7 +10,9 @@ oferta (`rondas`). La vigente es la última, salvo que la persona vuelva a una a
   volver a la v1 demo es quitar la subida.
 - Las subidas anteriores a este módulo (sin versión guardada) se toman como una versión
   `subida` y se guardan al llegar la siguiente.
-- `origen` dice por dónde llegó: `subida` (web), `correo` (`ingesta_correo`) o `demo`.
+- `origen` dice por dónde llegó: `subida` (web), `correo` (`ingesta_correo`), `api` (un
+  script por la API) o `demo`. La subida vigente guarda además el origen público
+  (`origen.py`: `web`, `correo`, `api`) para que el listado no lea las versiones.
 
 El diff compara dos versiones por CÓDIGO NextBrick (las líneas sin código, por su texto).
 """
@@ -22,6 +24,7 @@ from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING, Any, Literal
 
 from nextbrick_estudio import invitados, rondas
+from nextbrick_estudio import origen as origen_publico
 from nextbrick_estudio.modelos import Alerta, Cotizacion, Resultado
 from nextbrick_estudio.numeros import normalizar_texto
 from nextbrick_estudio.pipeline import armar, clave_oferente
@@ -33,8 +36,8 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger("nextbrick.estudio.versiones")
 
-Origen = Literal["subida", "correo", "demo"]
-ORIGENES: tuple[str, ...] = ("subida", "correo", "demo")
+Origen = Literal["subida", "correo", "demo", "api"]
+ORIGENES: tuple[str, ...] = ("subida", "correo", "demo", "api")
 TOLERANCIA_CLP = 0.5
 TOLERANCIA_CANTIDAD = 1e-6
 
@@ -130,7 +133,8 @@ def registrar(servicio: Servicio, licitacion_id: str, cot: Cotizacion,
     nueva = _version(numero, origen, datos, ronda["numero"] if ronda else None,
                      ahora_iso(), rondas.fuera_de_plazo(ronda) if ronda else False)
     servicio.repo.guardar_version_cotizacion(licitacion_id, clave, numero, _sin_marcas(nueva))
-    servicio.repo.guardar_cotizacion_subida(licitacion_id, clave, datos)
+    servicio.repo.guardar_cotizacion_subida(
+        licitacion_id, clave, {**datos, origen_publico.CLAVE: origen_publico.de_version(origen)})
     servicio.repo.marcar_version_vigente(licitacion_id, clave, numero)
     return {"reemplazada": ya_estaba, "version": numero, "version_anterior": anterior,
             "ronda": nueva["ronda"]}

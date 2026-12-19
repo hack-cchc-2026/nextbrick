@@ -207,6 +207,11 @@ class RedactorLLM:
     def __init__(self, llm: ClienteLLM) -> None:
         self._llm = llm
 
+    @property
+    def llm(self) -> ClienteLLM:
+        """El cliente del proveedor (lo reusa la clasificación de correos)."""
+        return self._llm
+
     def redactar(self, h: Json, citables: list[Json]) -> Respuesta:
         """`salida` es el `BorradorLLM`, o None con el motivo (y `aviso_modelo` si falló)."""
         respuesta = pedir_estructurado(datos_terceros.SISTEMA, _instruccion(h, citables),

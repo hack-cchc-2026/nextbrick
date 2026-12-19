@@ -1,4 +1,4 @@
-# Cotizaciones por correo: proveedor de buzón
+# Cotizaciones y licitaciones por correo: proveedor de buzón
 
 El backend recibe correos en `POST /api/estudio/ingesta/correo` (`estudio/src/nextbrick_estudio/ingesta_api.py`).
 El proveedor de correo (CloudMailin, Postmark u otro) recibe el mensaje y lo reenvía como JSON
@@ -90,3 +90,59 @@ igual para todos.
     https://docs.cloudmailin.com/getting_started/faqs/) y lo leemos de `envelope.to`.
 - Si no trae ninguno, o el id no existe, el correo queda en la bandeja como `sin_licitacion`
   para que una persona lo asigne.
+
+## Mandar una licitación por correo
+
+Para crear una licitación nueva, el mandante (o alguien del equipo) manda el itemizado en
+Excel o CSV (xlsx, xls o csv: descripción, unidad y cantidad, sin precios) con:
+
+- `[NB:nueva]` o `[NB:licitacion]` en el asunto, o
+- la dirección con `+nueva`: `cotizaciones+nueva@<dominio>` o `<buzón>+nueva@cloudmailin.net`.
+
+Sin código también funciona si el adjunto es claramente un itemizado (ver «Clasificación»).
+
+Qué se crea (`estudio/src/nextbrick_estudio/licitacion_correo.py`), por el mismo camino que
+`POST /licitaciones` (misma lectura del itemizado y mismos códigos locales sin catálogo):
+
+- nombre: el asunto sin `[NB:…]` ni `RV:`, `RE:`, `FW:`, `FWD:`; si queda vacío, el nombre del
+  archivo;
+- región y comuna: del cuerpo, si aparecen como «Región del Maule», «Región: RM», «Región VIII»
+  y «Comuna: Talca» / «comuna de Talca». Si no, quedan vacías;
+- `origen: "correo"` (se ve en `GET /licitaciones` y en el detalle).
+
+El correo queda `procesado` con `licitacion_creada: true` y el id nuevo en `licitacion_id`. Con
+ese id los oferentes mandan después su oferta con `[NB:<id>]`. Si el itemizado no se puede leer
+(o solo viene en PDF), el correo queda `error` con el motivo y no se crea nada. El mismo
+`message_id` nunca crea dos licitaciones: la licitación guarda de qué mensaje salió.
+
+## Clasificación
+
+Cada correo con adjuntos se clasifica como `cotizacion`, `licitacion` u `otro`
+(`estudio/src/nextbrick_estudio/clasificacion_correo.py`). La decisión queda en la bandeja como
+`clasificacion: {etiqueta, metodo, razon}`:
+
+1. `regla`: `[NB:<id>]` o `+<id>` -> cotización para esa licitación (como siempre);
+   `[NB:nueva]`, `[NB:licitacion]` o `+nueva` -> licitación.
+2. `heuristica`: se leen las planillas adjuntas. Partidas con descripción y sin precios ->
+   licitación; con precios -> cotización. Si no coinciden, o son PDF, no decide.
+3. `modelo`: solo si sigue ambiguo. Una llamada corta (asunto, primeros ~1.000 caracteres del
+   cuerpo y un resumen de los adjuntos) que responde una etiqueta y una razón. Pasa por el tope
+   diario (`LLM_MAX_LLAMADAS_DIA`) y el cortacircuito. El modelo no tiene herramientas; su
+   respuesta es solo la etiqueta (cualquier otra cosa cuenta como `otro`) y nunca elige a qué
+   licitación va una cotización. El cuerpo del correo se usa para clasificar y leer
+   región/comuna, pero no se guarda.
+
+Si el modelo no está configurado, está en pausa o sin cupo, o responde `otro`, el correo queda
+`por_clasificar` para una persona. Una cotización clasificada sin código queda `sin_licitacion`,
+como antes.
+
+## Estados de la bandeja
+
+| Estado | Qué significa | Qué puede hacer una persona |
+|---|---|---|
+| `procesado` | Cotización cargada, o licitación creada (`licitacion_creada: true`) | nada |
+| `sin_licitacion` | Cotización sin código o con un id que no existe | asignar o descartar |
+| `por_clasificar` | No se supo si es licitación o cotización | asignar (como cotización) o descartar |
+| `error` | Licitación cerrada, adjunto ilegible o itemizado que no se pudo leer | asignar o descartar |
+| `sin_adjunto` | No trae xlsx, csv ni pdf | nada |
+| `descartado` | Lo descartó una persona | nada |
