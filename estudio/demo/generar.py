@@ -85,7 +85,7 @@ def escribir_catalogo_y_sinonimos() -> None:
 def _registros(rng: random.Random, codigo: str, unidad: str, base: float) -> list[dict]:
     factores = ACERO_100_FACTORES if codigo == "NB-RSE-ACE-100" else tuple(
         rng.uniform(0.94, 1.06) for _ in OBRAS_HISTORIA)
-    valores = tuple(round(base / UF_RESPALDO * f, 4) for f in factores)
+    valores = tuple(round(base / UF_RESPALDO * f, 6) for f in factores)
     filas = [{"codigo": codigo, "region": "05", "fecha": f"202{4 + j % 3}-0{3 + j}-15",
               "precio_uf": v, "unidad": unidad, "obra": OBRAS_HISTORIA[j],
               "fuente": "Contrato de subcontrato cerrado", "ficticio": "true"}
