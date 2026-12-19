@@ -233,8 +233,12 @@ function ir(n){k=Math.max(0,Math.min(L.length-1,n));L.forEach((l,i)=>l.classList
  document.getElementById('suelo').classList.toggle('on',k>=1);E.classList.toggle('abre',k>=6);L[k].querySelectorAll('.cuenta').forEach(c=>{const f=+c.dataset.a;let t0=null;const st=t=>{t0??=t;const x=Math.min(1,(t-t0)/1200);c.textContent=Math.round(f*(1-Math.pow(1-x,3)));if(x<1&&!document.documentElement.classList.contains('still'))requestAnimationFrame(st);else c.textContent=f};requestAnimationFrame(st)});const dd=document.getElementById('dice');dd.querySelector('span').textContent=L[k].dataset.dice||'';dd.classList.remove('pop');void dd.offsetWidth;dd.classList.add('pop');dd.classList.toggle('obra',false);dd.hidden=k<6;const kk=document.getElementById('kick');kk.textContent=L[k].dataset.kick||'';kk.classList.toggle('on',!!L[k].dataset.kick);const pa=L[k].dataset.bk;if(pa){E.dataset.paso=pa;E.style.setProperty('--pi',L[k].dataset.i)}else delete E.dataset.paso;
  document.getElementById('marca').style.opacity=k?1:0;void 0;pts.style.opacity=k?1:0;
  [...pts.children].forEach((d,i)=>d.classList.toggle('on',i<=k));history.replaceState(null,'','#'+(k+1));}
-addEventListener('keydown',e=>{if(['ArrowRight',' ','PageDown','Enter'].includes(e.key))ir(k+1);if(['ArrowLeft','PageUp'].includes(e.key))ir(k-1);});
-addEventListener('click',e=>ir(k+(e.clientX<innerWidth/3?-1:1)));
+// Los 7 pasos ya se vieron en la demo: al entrar al primero avanzan solos, rápido, hasta «Jorge licita como una empresa grande.».
+const P0=L.findIndex(l=>l.classList.contains('paso')),PN=L.findLastIndex(l=>l.classList.contains('paso'));let auto=null;
+function correr(){auto=setTimeout(()=>{auto=null;ir(k+1);if(k<=PN)correr();},1200);}
+function mover(d){if(auto){clearTimeout(auto);auto=null;if(d>0){ir(PN+1);return;}}const a=k;ir(k+d);if(d>0&&a===P0-1&&k===P0&&!document.documentElement.classList.contains('still'))correr();}
+addEventListener('keydown',e=>{if(['ArrowRight',' ','PageDown','Enter'].includes(e.key))mover(1);if(['ArrowLeft','PageUp'].includes(e.key))mover(-1);});
+addEventListener('click',e=>mover(e.clientX<innerWidth/3?-1:1));
 function esc(){const s=Math.min(innerWidth/1920,innerHeight/1080);E.style.left=(innerWidth-1920*s)/2+'px';E.style.top=(innerHeight-1080*s)/2+'px';E.style.transform='scale('+s+')';}
 addEventListener('resize',esc);esc();setTimeout(()=>ir(k),150);
 </script>
