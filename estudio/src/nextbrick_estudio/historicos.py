@@ -51,6 +51,8 @@ def precio_uf(codigo: str, unidad: str, region: str, historicos: Sequence[Regist
         uf_por_unidad=None if insuficiente else round(mediana(r.precio_uf for r in registros), 4),
         n_registros=len(registros), historia_insuficiente=insuficiente,
         fuentes=tuple(fuente_de(r) for r in registros),
+        fecha=max((r.fecha for r in registros), default=None),
+        ficticio=any(r.ficticio for r in registros),
     )
 
 

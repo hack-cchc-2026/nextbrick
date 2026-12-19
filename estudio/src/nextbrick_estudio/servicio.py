@@ -176,7 +176,7 @@ class Servicio:
         if preset not in cfg.presets:
             raise KeyError(preset)
         pilares = pesos_pilares(pesos_indicadores(cfg.presets[preset], cfg), cfg)
-        return respuestas.contexto_cad(r, pilares)
+        return respuestas.contexto_cad(r, pilares, self._recursos.precios_complementos)
 
     def presets(self) -> list[str]:
         return list(self._recursos.config.presets)

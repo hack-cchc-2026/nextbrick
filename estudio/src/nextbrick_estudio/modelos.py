@@ -176,9 +176,12 @@ class PrecioUF(Inmutable):
     region: str
     unidad: str
     uf_por_unidad: float | None
-    n_registros: int
+    n_registros: int | None  # None: valor de tabla, no una mediana de registros
     historia_insuficiente: bool
     fuentes: tuple[Fuente, ...]
+    fecha: str | None = None  # del registro más reciente o de la tabla de origen
+    ficticio: bool = False  # True si el precio sale de datos sintéticos de la demo
+    nota: str | None = None
 
 
 class CNC(Inmutable):
