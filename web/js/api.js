@@ -210,6 +210,14 @@
      400 (no es un respaldo), 409 (demo sin sobre_demo, reemplazar sobre una demo), 413 (más de 5 MB), 422 (versión o datos), 429.
    Presupuesto y respaldo no están en el mock: presupuesto() y respaldo() dan null (no se ofrecen) y cargar o recuperar avisan.
    GET  /licitaciones/{id}/agente  →  última corrida del agente (404 si no hay); POST …?nueva=1 corre otra (~40 s). Se muestra en el panel de cada integrante, la pregunta del hallazgo y el párrafo de Dell (app.js + bitacora-frases.js)
+     {corrida_id, creada_en, duracion_s, modo: modelo | guion, aviso_modelo (el modelo falló y corrió el guion), terminado_por:
+      terminar | error_modelo | max_iteraciones | sin_terminar, alcance: licitacion | 'cotizacion:{oferente}' (la que la gatilló),
+      pasos: [{n, personaje, herramienta, argumentos, pensamiento_corto, resultado_resumido, resultado}], preguntas: [{hallazgo_id,
+      pregunta, personaje, estado}], resumen, recomendacion, …}   el agente no tiene herramientas para decidir, adjudicar ni enviar
+   «Lo que hice solo» (bitacora.js) arma las revisiones guardadas con bitacora(): la última trae el paso a paso; de las
+   anteriores solo hay el evento correr_agente de la auditoría {corrida_id, modo, alcance} (lo que la gatilló es el evento de
+   al lado: subir_cotizacion desde la web, o ingesta_correo | asignar_correo con autor 'correo') y, si trajo hallazgos nuevos,
+   la novedad corrida_agente con su resumen (enlace.corrida_id). No hay GET de una corrida por id ni la lista de corridas.
 
    A quién se invitó y el plazo (estudio/src/nextbrick_estudio/invitados.py y api_invitados.py; la escena es invitados.js):
    GET /licitaciones y GET /licitaciones/{id} traen además {estado: abierta | vencida | cerrada | adjudicada,
@@ -708,6 +716,8 @@ const mock = {
   plano: (vit, lote, regimen, vista) => `mock/cad/${vista}-${regimen}.svg`,
   dxf: () => null,
   async agente(id) { await licitacionMock(id); return leer('agente'); },
+  /* Solo la corrida capturada: la auditoría del mock no tiene corridas y no hay novedades. */
+  async bitacora(id) { return { ultima: await mock.agente(id), eventos: await mock.auditoria(id), novedades: null }; },
   async correrAgente(id) { await new Promise(ok => setTimeout(ok, 1500)); return { ...(await mock.agente(id)), desde_cache: false }; },
   /* El histórico del mock es el de demostración (GET /historico capturado sin nada cargado): no se carga ni se borra. */
   async cargarHistorico() {
@@ -842,6 +852,15 @@ const real = {
   dxf: (vit, lote, regimen, lic) => `/api/cad/dxf?${query({ vit, lote, regimen, ...lic })}`,
   agente: id => estudio('GET', `/licitaciones/${enc(id)}/agente`),
   correrAgente: id => estudio('POST', `/licitaciones/${enc(id)}/agente?nueva=1`),
+  /* La última corrida manda (404: aún no hay, null; otro error se lanza); sin auditoría o sin novedades, null en su lugar. */
+  async bitacora(id) {
+    const [ultima, eventos, novedades] = await Promise.all([
+      real.agente(id).catch(e => { if (e?.status === 404) return null; throw e; }),
+      real.auditoria(id).catch(() => null),
+      real.novedades(id).then(r => r?.novedades ?? null, () => null)
+    ]);
+    return { ultima, eventos, novedades };
+  },
   auditoria: id => estudio('GET', `/licitaciones/${enc(id)}/auditoria`),
   sinonimos: () => estudio('GET', '/sinonimos'),
   olvidarSinonimo: sid => estudio('DELETE', `/sinonimos/${enc(sid)}`),
@@ -971,6 +990,9 @@ export const dxf = (vit, lote, regimen, lic = null) => fuente.dxf(vit, lote, reg
 /* Agente: última corrida guardada (no gasta) y corrida nueva (~40 s, gasta llamadas al modelo). */
 export const agente = id => fuente.agente(id);
 export const correrAgente = id => fuente.correrAgente(id);
+/* Lo que hizo la cuadrilla sola: {ultima: la corrida o null, eventos: GET …/auditoria o null, novedades: las de GET …/novedades
+   o null}. Lanza ErrorApi solo si la última no se pudo leer. En modo ejemplo, la corrida capturada y nada más. */
+export const bitacora = id => fuente.bitacora(id);
 /* Quién decidió qué: los eventos de la licitación, del más antiguo al más reciente (en el mock, los de esta visita). */
 export const auditoria = id => fuente.auditoria(id);
 /* Lo que aprendió Uni ({aprendidos, catalogo}) y olvidar uno de los aprendidos por su id. */
