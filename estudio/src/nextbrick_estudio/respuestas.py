@@ -11,6 +11,7 @@ from typing import Any
 
 from nextbrick_estudio.complementos import con_complementos
 from nextbrick_estudio.modelos import Alerta, FichaProveedor, Fuente, PrecioUF, Resultado
+from nextbrick_estudio.normalizacion import json_normalizacion
 from nextbrick_estudio.ponderar import Ranking
 from nextbrick_estudio.repositorio import Adjudicacion
 
@@ -59,6 +60,8 @@ def hallazgo_alerta(a: Alerta, r: Resultado, estado: str) -> Json:
         "contratos_referencia": list(a.contratos_referencia) if a.contratos_referencia else None,
         "texto_original": a.texto_original, "confianza": a.confianza,
         "origen_dato": a.origen_dato,
+        "motivo": a.motivo,
+        "moneda_iva": json_normalizacion(a.normalizacion) if a.normalizacion else None,
     }
     return {**base, **{k: v for k, v in extras.items() if v is not None}}
 
@@ -110,6 +113,7 @@ def licitacion(r: Resultado, adjudicacion: Adjudicacion | None) -> Json:
             "lineas_dudosas": sum(1 for x in c.lineas if x.dudosa),
             "neto_ofertado": num(c.neto_ofertado), "total_declarado": num(c.total_declarado),
             "avisos_lectura": list(c.avisos_lectura),
+            **json_normalizacion(c.normalizacion),
         } for c in r.cotizaciones],
         "adjudicacion": adjudicacion.model_dump() if adjudicacion else None,
     }

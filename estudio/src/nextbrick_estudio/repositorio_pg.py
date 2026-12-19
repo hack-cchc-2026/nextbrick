@@ -187,6 +187,15 @@ ESQUEMA = (
         PRIMARY KEY (licitacion_id, numero)
     )
     """,
+    """
+    CREATE TABLE IF NOT EXISTS estudio_normalizaciones (
+        licitacion_id  text        NOT NULL,
+        clave_oferente text        NOT NULL,
+        datos          jsonb       NOT NULL,
+        actualizado_en timestamptz NOT NULL DEFAULT now(),
+        PRIMARY KEY (licitacion_id, clave_oferente)
+    )
+    """,
 )
 
 # Al borrar una licitación creada se borra todo lo que cuelga de ella.
@@ -194,7 +203,7 @@ TABLAS_DE_LICITACION = ("estudio_decisiones", "estudio_adjudicaciones",
                         "estudio_cotizaciones_subidas", "estudio_consultas", "estudio_corridas",
                         "estudio_consultas_oferente", "estudio_presupuestos",
                         "estudio_cotizacion_versiones", "estudio_cotizacion_vigente",
-                        "estudio_rondas")
+                        "estudio_rondas", "estudio_normalizaciones")
 # Versiones de cotización y rondas de mejor oferta: `reiniciar` también las borra.
 TABLAS_VERSIONES = ("estudio_cotizacion_versiones", "estudio_cotizacion_vigente",
                     "estudio_rondas")
@@ -354,6 +363,8 @@ class RepositorioPostgres:
             for tabla in TABLAS_VERSIONES:  # nombres fijos de este módulo, no del usuario
                 conexion.execute(f"DELETE FROM {tabla} WHERE licitacion_id = %s",
                                  (licitacion_id,))
+            conexion.execute("DELETE FROM estudio_normalizaciones WHERE licitacion_id = %s",
+                             (licitacion_id,))
 
     # --- sinónimos -------------------------------------------------------
 
@@ -746,3 +757,26 @@ class RepositorioPostgres:
                 DO UPDATE SET datos = EXCLUDED.datos, actualizado_en = now()
                 """,
                 (licitacion_id, Jsonb(dict(datos))))
+
+    def normalizaciones(self, licitacion_id: str) -> Mapping[str, Mapping[str, Any]]:
+        with self._conexion() as conexion:
+            filas = conexion.execute(
+                "SELECT clave_oferente, datos FROM estudio_normalizaciones "
+                "WHERE licitacion_id = %s", (licitacion_id,),
+            ).fetchall()
+        return MappingProxyType({clave: MappingProxyType(datos) for clave, datos in filas})
+
+    def guardar_normalizacion(self, licitacion_id: str, clave_oferente: str,
+                              datos: Mapping[str, Any]) -> None:
+        _no_vacio("licitacion_id", licitacion_id)
+        _no_vacio("clave_oferente", clave_oferente)
+        with self._conexion() as conexion:
+            conexion.execute(
+                """
+                INSERT INTO estudio_normalizaciones (licitacion_id, clave_oferente, datos)
+                VALUES (%s, %s, %s)
+                ON CONFLICT (licitacion_id, clave_oferente)
+                DO UPDATE SET datos = EXCLUDED.datos, actualizado_en = now()
+                """,
+                (licitacion_id, clave_oferente, Jsonb(dict(datos))),
+            )

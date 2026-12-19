@@ -264,6 +264,28 @@ def _res_presupuesto(s: Servicio, lic: str, datos: Json | None, _: str) -> int:
     return 1
 
 
+_MONEDAS = (None, "CLP", "UF")
+_IVAS = (None, "incluido", "neto", "exento", "desconocido")
+
+
+def _exp_normalizaciones(s: Servicio, lic: str) -> Json:
+    """Moneda/IVA que la persona corrigió, por clave de oferente (ver `normalizacion`)."""
+    return {k: dict(v) for k, v in s.repo.normalizaciones(lic).items()}
+
+
+def _val_normalizaciones(_: Servicio, datos: Any) -> None:
+    for clave, n in _mapa(datos, "normalizaciones").items():
+        if not (isinstance(n, dict) and n.get("moneda") in _MONEDAS and n.get("iva") in _IVAS):
+            raise DatosInvalidos(f"Corrección de moneda/IVA inválida para «{clave}».")
+
+
+def _res_normalizaciones(s: Servicio, lic: str, datos: Json, _: str) -> int:
+    for clave, n in (datos or {}).items():
+        s.repo.guardar_normalizacion(lic, clave, {"moneda": n.get("moneda"),
+                                                  "iva": n.get("iva")})
+    return len(datos or {})
+
+
 def _exp_cierre(s: Servicio, lic: str) -> Json | None:
     c = s.cierres.cierre(lic)
     return c.model_dump(mode="json") if c is not None else None
@@ -336,6 +358,8 @@ def _sin_validar(_: Servicio, datos: Any) -> None:
 # se apoya en ellos; la auditoría al final.
 SECCIONES: tuple[Seccion, ...] = (
     Seccion("cotizaciones_subidas", _exp_subidas, _val_subidas, _res_subidas),
+    Seccion("normalizaciones", _exp_normalizaciones, _val_normalizaciones,
+            _res_normalizaciones),
     Seccion("sinonimos", _exp_sinonimos, _val_sinonimos, _res_sinonimos),
     Seccion("decisiones", _exp_decisiones, _val_decisiones, _res_decisiones),
     Seccion("consultas_guardadas", _exp_borradores, _sin_validar, _res_borradores),

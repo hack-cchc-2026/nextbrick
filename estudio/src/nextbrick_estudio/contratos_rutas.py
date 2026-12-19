@@ -202,6 +202,15 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "cotizaciones", "Volver a una versión anterior de la cotización",
         "Deja vigente la versión `numero` (hallazgos y ranking se recalculan). " + AUTOR,
         e404="La licitación, el oferente o la versión no existe."),
+    "POST /licitaciones/{licitacion_id}/cotizaciones/{oferente}/normalizacion": _r(
+        "cotizaciones", "Corregir la moneda o el IVA detectados en una cotización",
+        "Cuerpo `{moneda?: CLP|UF, iva?: incluido|neto|exento|desconocido}`; lo que no venga se "
+        "mantiene. La cotización se vuelve a llevar a neto en CLP (UF del día de recepción), se "
+        "recalculan hallazgos y ranking, y devuelve la cotización como en "
+        "`GET /licitaciones/{id}` (`moneda_original`, `iva_original`, `factor_aplicado`, "
+        "`uf_usada`). " + AUTOR,
+        e404="No existe la licitación o ese oferente no cotizó en ella.",
+        e422="Falta `moneda` e `iva`, o un valor no es válido."),
     # --- ingesta por correo ---
     "POST /ingesta/correo": _r(
         "ingesta", "Recibir un correo con cotización (webhook)",

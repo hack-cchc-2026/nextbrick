@@ -179,6 +179,15 @@ class Repositorio(Protocol):
         """Crea o reemplaza el presupuesto cargado de esa licitación."""
         ...
 
+    def normalizaciones(self, licitacion_id: str) -> Mapping[str, Mapping[str, Any]]:
+        """Correcciones de moneda/IVA de la persona, por clave de oferente. `reiniciar` las borra."""
+        ...
+
+    def guardar_normalizacion(self, licitacion_id: str, clave_oferente: str,
+                              datos: Mapping[str, Any]) -> None:
+        """Crea o reemplaza la corrección de moneda/IVA de ese oferente."""
+        ...
+
 
 def ahora_iso() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -207,6 +216,7 @@ class RepositorioMemoria:
         self._versiones: dict[tuple[str, str], dict[int, Mapping[str, Any]]] = {}
         self._vigentes: dict[tuple[str, str], int] = {}
         self._rondas: dict[str, dict[int, Mapping[str, Any]]] = {}
+        self._normalizaciones: dict[str, dict[str, Mapping[str, Any]]] = {}
 
     def decisiones(self, licitacion_id: str) -> Mapping[str, EstadoHallazgo]:
         return dict(self._decisiones.get(licitacion_id, {}))
@@ -242,6 +252,8 @@ class RepositorioMemoria:
                                if k[0] != licitacion_id}
             self._vigentes = {k: v for k, v in self._vigentes.items() if k[0] != licitacion_id}
             self._rondas = {k: v for k, v in self._rondas.items() if k != licitacion_id}
+            self._normalizaciones = {k: v for k, v in self._normalizaciones.items()
+                                     if k != licitacion_id}
 
     def guardar_sinonimo(self, texto: str, codigo: str, autor: str | None = None,
                          licitacion_origen: str | None = None) -> None:
@@ -425,3 +437,14 @@ class RepositorioMemoria:
         with self._candado:
             self._presupuestos = {**self._presupuestos,
                                   licitacion_id: MappingProxyType(dict(datos))}
+
+    def normalizaciones(self, licitacion_id: str) -> Mapping[str, Mapping[str, Any]]:
+        return dict(self._normalizaciones.get(licitacion_id, {}))
+
+    def guardar_normalizacion(self, licitacion_id: str, clave_oferente: str,
+                              datos: Mapping[str, Any]) -> None:
+        with self._candado:
+            previas = self._normalizaciones.get(licitacion_id, {})
+            self._normalizaciones = {
+                **self._normalizaciones,
+                licitacion_id: {**previas, clave_oferente: MappingProxyType(dict(datos))}}
