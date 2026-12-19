@@ -19,10 +19,14 @@ Materiales de construcción y arriendo de maquinaria para un proyecto PMU-E de L
 
 | Archivo | Oferente | Líneas | Total ofertado (neto declarado) | Adjudicado | Qué tiene | Qué pasó al subirla |
 |---|---|---|---|---|---|---|
-| `cot-1-comercializadora-nuevo-dia-s.xlsx` | COMERCIALIZADORA NUEVO DÍA SPA (78.224.736-0) | 161/161 | $13.042.153 | no | Total 1.25x la mediana de las completas; línea 66 a 8.01x la mediana de esa línea. | no probada |
-| `cot-2-eirl-1.csv` | Empresa individual 1 (XX.XXX.XXX-X) | 1/161 | $59.700 | no | Oferta 1 de 161 líneas. | no probada |
-| `cot-3-macov-spa.xlsx` | MACOV SPA (78.209.294-4) | 161/161 | $836.423 | no | Total 0.08x la mediana de las completas; línea 119 a 2.82x la mediana de esa línea. | no probada |
-| `cot-4-mosil-limitada.csv` | MOSIL LIMITADA (76.722.635-7) | 161/161 | $9.920.674 | no | Total 0.95x la mediana de las completas; línea 57 a 3.32x la mediana de esa línea. | no probada |
-| `cot-5-multicomercial-chillan-limit.xlsx` | MULTICOMERCIAL CHILLÁN LIMITADA (76.465.237-1) | 161/161 | $13.578.088 | no | Total 1.30x la mediana de las completas; línea 71 a 9.24x la mediana de esa línea. | no probada |
-| `cot-6-osan-spa.csv` | OSAN SPA (78.105.248-5) | 161/161 | $10.962.095 | sí | Total 1.05x la mediana de las completas; línea 71 a 6.25x la mediana de esa línea; adjudicada en 161 línea(s). | no probada |
-| `cot-7-persona-1.xlsx` | Oferente persona natural 1 (XX.XXX.XXX-X) | 161/161 | $9.937.763 | no | Total 0.95x la mediana de las completas; línea 132 a 5.94x la mediana de esa línea. | no probada |
+| `cot-1-comercializadora-nuevo-dia-s.xlsx` | COMERCIALIZADORA NUEVO DÍA SPA (78.224.736-0) | 161/161 | $13.042.153 | no | Total 1.25x la mediana de las completas; línea 66 a 8.01x la mediana de esa línea. | leyó 161 de 161; hallazgos al subir: iva_o_moneda 1, codigo_dudoso 1, omision 11 |
+| `cot-2-eirl-1.csv` | Empresa individual 1 (XX.XXX.XXX-X) | 1/161 | $59.700 | no | Oferta 1 de 161 líneas. | leyó 1 de 1; hallazgos al subir: omision 159 |
+| `cot-3-macov-spa.xlsx` | MACOV SPA (78.209.294-4) | 161/161 | $836.423 | no | Total 0.08x la mediana de las completas; línea 119 a 2.82x la mediana de esa línea. | leyó 161 de 161; hallazgos al subir: iva_o_moneda 1, codigo_dudoso 1, omision 11 |
+| `cot-4-mosil-limitada.csv` | MOSIL LIMITADA (76.722.635-7) | 161/161 | $9.920.674 | no | Total 0.95x la mediana de las completas; línea 57 a 3.32x la mediana de esa línea. | leyó 161 de 161; hallazgos al subir: iva_o_moneda 1, codigo_dudoso 1, omision 11 |
+| `cot-5-multicomercial-chillan-limit.xlsx` | MULTICOMERCIAL CHILLÁN LIMITADA (76.465.237-1) | 161/161 | $13.578.088 | no | Total 1.30x la mediana de las completas; línea 71 a 9.24x la mediana de esa línea. | leyó 161 de 161; hallazgos al subir: iva_o_moneda 1, codigo_dudoso 1, omision 11 |
+| `cot-6-osan-spa.csv` | OSAN SPA (78.105.248-5) | 161/161 | $10.962.095 | sí | Total 1.05x la mediana de las completas; línea 71 a 6.25x la mediana de esa línea; adjudicada en 161 línea(s). | leyó 161 de 161; hallazgos al subir: iva_o_moneda 1, codigo_dudoso 1, omision 11 |
+| `cot-7-persona-1.xlsx` | Oferente persona natural 1 (XX.XXX.XXX-X) | 161/161 | $9.937.763 | no | Total 0.95x la mediana de las completas; línea 132 a 5.94x la mediana de esa línea. | leyó 161 de 161; hallazgos al subir: iva_o_moneda 1, codigo_dudoso 1, omision 11 |
+
+## Prueba contra el backend local
+
+Backend en memoria, sin presupuesto ni histórico cargados, el 2026-12-19. Catálogo: 160 partidas agregadas. Itemizado: 160 partidas, 1 dudosas. Hallazgos vigentes al final: 238 (iva_o_moneda: 6, codigo_dudoso: 7, omision: 225). Detalle en `resultado.json`.

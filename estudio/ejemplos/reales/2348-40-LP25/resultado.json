@@ -1,0 +1,270 @@
+{
+  "id_licitacion": "2348-40-LP25",
+  "fecha_prueba": "2026-12-19T12:38:40",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.02,
+    "agregadas": 6,
+    "actualizadas": 0,
+    "dudosas": 0
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.01,
+    "id_local": "contratacion-diversos-servicios-y-suministros-re-82c55f",
+    "partidas": 6,
+    "partidas_dudosas": 0,
+    "lineas_itemizado": 6
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-eirl-1.xlsx",
+      "oferente": "Empresa individual 1",
+      "http": 200,
+      "segundos": 0.04,
+      "lineas_en_archivo": 6,
+      "total_en_archivo": 162.0,
+      "partidas_leidas": 6,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-2-hyc-patagonia-group-spa.csv",
+      "oferente": "HYC PATAGONIA GROUP SPA",
+      "http": 200,
+      "segundos": 0.04,
+      "lineas_en_archivo": 6,
+      "total_en_archivo": 162.0,
+      "partidas_leidas": 6,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-3-soluciones-integrales-spynet.xlsx",
+      "oferente": "SOLUCIONES INTEGRALES SPYNET SPA",
+      "http": 200,
+      "segundos": 0.05,
+      "lineas_en_archivo": 2,
+      "total_en_archivo": 5094691.0,
+      "partidas_leidas": 2,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 4
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L411-003",
+          "oferente": "SOLUCIONES INTEGRALES SPYNET SPA",
+          "referencia": 15,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L411-004",
+          "oferente": "SOLUCIONES INTEGRALES SPYNET SPA",
+          "referencia": 2,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L411-005",
+          "oferente": "SOLUCIONES INTEGRALES SPYNET SPA",
+          "referencia": 22,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L411-006",
+          "oferente": "SOLUCIONES INTEGRALES SPYNET SPA",
+          "referencia": 54,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    }
+  ],
+  "hallazgos": {
+    "total": 4,
+    "por_tipo": {
+      "omision": 4
+    },
+    "por_oferente": {
+      "SOLUCIONES INTEGRALES SPYNET SPA": {
+        "omision": 4
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L411-003",
+        "oferente": "SOLUCIONES INTEGRALES SPYNET SPA",
+        "referencia": 15,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L411-004",
+        "oferente": "SOLUCIONES INTEGRALES SPYNET SPA",
+        "referencia": 2,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L411-005",
+        "oferente": "SOLUCIONES INTEGRALES SPYNET SPA",
+        "referencia": 22,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L411-006",
+        "oferente": "SOLUCIONES INTEGRALES SPYNET SPA",
+        "referencia": 54,
+        "unidad": "UN",
+        "fila": null
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "ofertado": 162,
+        "ajustado": 162,
+        "puntaje": 100,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "HYC PATAGONIA GROUP SPA",
+        "oferente_corto": "HYC PATAGONIA GROUP SPA",
+        "ofertado": 162,
+        "ajustado": 162,
+        "puntaje": 100,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "SOLUCIONES INTEGRALES SPYNET SPA",
+        "oferente_corto": "SOLUCIONES INTEGRALES SPYNET SPA",
+        "ofertado": 5094691,
+        "ajustado": 5094784,
+        "puntaje": 0,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "HYC PATAGONIA GROUP SPA",
+        "oferente_corto": "HYC PATAGONIA GROUP SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "SOLUCIONES INTEGRALES SPYNET SPA",
+        "oferente_corto": "SOLUCIONES INTEGRALES SPYNET SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

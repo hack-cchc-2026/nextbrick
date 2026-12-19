@@ -19,5 +19,9 @@ Mejoramiento de sistema eléctrico y climatización en tres escuelas de Pemuco, 
 
 | Archivo | Oferente | Líneas | Total ofertado (neto declarado) | Adjudicado | Qué tiene | Qué pasó al subirla |
 |---|---|---|---|---|---|---|
-| `cot-1-constructora-macrid-spa.xlsx` | CONSTRUCTORA MACRID SPA (77.056.293-7) | 3/3 | $9.328.944 | sí | Total 1.01x la mediana de las completas; adjudicada en 3 línea(s). | no probada |
-| `cot-2-ingenieria-y-construcciones-.csv` | INGENIERÍA Y CONSTRUCCIONES LZ SPA (76.954.972-2) | 3/3 | $9.180.000 | no | Total 0.99x la mediana de las completas. | no probada |
+| `cot-1-constructora-macrid-spa.xlsx` | CONSTRUCTORA MACRID SPA (77.056.293-7) | 3/3 | $9.328.944 | sí | Total 1.01x la mediana de las completas; adjudicada en 3 línea(s). | leyó 3 de 3; hallazgos al subir: ninguno |
+| `cot-2-ingenieria-y-construcciones-.csv` | INGENIERÍA Y CONSTRUCCIONES LZ SPA (76.954.972-2) | 3/3 | $9.180.000 | no | Total 0.99x la mediana de las completas. | leyó 3 de 3; hallazgos al subir: ninguno |
+
+## Prueba contra el backend local
+
+Backend en memoria, sin presupuesto ni histórico cargados, el 2026-12-19. Catálogo: 3 partidas agregadas. Itemizado: 3 partidas, 0 dudosas. Hallazgos vigentes al final: 0 (ninguno). Detalle en `resultado.json`.

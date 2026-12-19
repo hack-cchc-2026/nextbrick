@@ -19,5 +19,9 @@ Cierre de hall de acceso, reparación de frontis y techo cortafuego para estanqu
 
 | Archivo | Oferente | Líneas | Total ofertado (neto declarado) | Adjudicado | Qué tiene | Qué pasó al subirla |
 |---|---|---|---|---|---|---|
-| `cot-1-cima-spa.xlsx` | CIMA SPA (77.943.521-0) | 3/3 | $15.212.600 | sí | Total 0.96x la mediana de las completas; adjudicada en 3 línea(s). | no probada |
-| `cot-2-construcciones-fegobra-spa.csv` | CONSTRUCCIONES FEGOBRA SPA (77.781.801-5) | 3/3 | $16.420.586 | no | Total 1.04x la mediana de las completas. | no probada |
+| `cot-1-cima-spa.xlsx` | CIMA SPA (77.943.521-0) | 3/3 | $15.212.600 | sí | Total 0.96x la mediana de las completas; adjudicada en 3 línea(s). | leyó 3 de 3; hallazgos al subir: ninguno |
+| `cot-2-construcciones-fegobra-spa.csv` | CONSTRUCCIONES FEGOBRA SPA (77.781.801-5) | 3/3 | $16.420.586 | no | Total 1.04x la mediana de las completas. | leyó 3 de 3; hallazgos al subir: ninguno |
+
+## Prueba contra el backend local
+
+Backend en memoria, sin presupuesto ni histórico cargados, el 2026-12-19. Catálogo: 3 partidas agregadas. Itemizado: 3 partidas, 0 dudosas. Hallazgos vigentes al final: 0 (ninguno). Detalle en `resultado.json`.

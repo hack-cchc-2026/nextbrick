@@ -19,6 +19,10 @@ Mejoramiento del sistema de climatización en tres establecimientos educacionale
 
 | Archivo | Oferente | Líneas | Total ofertado (neto declarado) | Adjudicado | Qué tiene | Qué pasó al subirla |
 |---|---|---|---|---|---|---|
-| `cot-1-eirl-1.xlsx` | Empresa individual 1 (XX.XXX.XXX-X) | 1/3 | $129.966.709 | no | Oferta 1 de 3 líneas. | no probada |
-| `cot-2-ingenieria-y-construccion-pa.csv` | INGENIERIA Y CONSTRUCCION PASO DE PIEDRA LIMITADA (76.396.564-3) | 3/3 | $233.171.501 | sí | Total 1.00x la mediana de las completas; adjudicada en 1 línea(s). | no probada |
-| `cot-3-sociedad-de-ventas-y-servici.xlsx` | SOCIEDAD DE VENTAS Y SERVICIOS HIDRÁULICOS E INDUS (76.641.034-0) | 3/3 | $231.069.177 | sí | Total 1.00x la mediana de las completas; adjudicada en 2 línea(s). | no probada |
+| `cot-1-eirl-1.xlsx` | Empresa individual 1 (XX.XXX.XXX-X) | 1/3 | $129.966.709 | no | Oferta 1 de 3 líneas. | leyó 1 de 1; hallazgos al subir: omision 2 |
+| `cot-2-ingenieria-y-construccion-pa.csv` | INGENIERIA Y CONSTRUCCION PASO DE PIEDRA LIMITADA (76.396.564-3) | 3/3 | $233.171.501 | sí | Total 1.00x la mediana de las completas; adjudicada en 1 línea(s). | leyó 3 de 3; hallazgos al subir: ninguno |
+| `cot-3-sociedad-de-ventas-y-servici.xlsx` | SOCIEDAD DE VENTAS Y SERVICIOS HIDRÁULICOS E INDUS (76.641.034-0) | 3/3 | $231.069.177 | sí | Total 1.00x la mediana de las completas; adjudicada en 2 línea(s). | leyó 3 de 3; hallazgos al subir: ninguno |
+
+## Prueba contra el backend local
+
+Backend en memoria, sin presupuesto ni histórico cargados, el 2026-12-19. Catálogo: 3 partidas agregadas. Itemizado: 3 partidas, 0 dudosas. Hallazgos vigentes al final: 2 (omision: 2). Detalle en `resultado.json`.

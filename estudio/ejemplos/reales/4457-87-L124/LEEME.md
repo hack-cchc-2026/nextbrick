@@ -19,5 +19,9 @@ Fabricación e instalación de aleros, vidrios de protección y techumbre para m
 
 | Archivo | Oferente | Líneas | Total ofertado (neto declarado) | Adjudicado | Qué tiene | Qué pasó al subirla |
 |---|---|---|---|---|---|---|
-| `cot-1-arcaya-spa.xlsx` | ARCAYA SPA (76.988.781-4) | 2/3 | $3.069.790 | no | Oferta 2 de 3 líneas. | no probada |
-| `cot-2-eirl-1.csv` | Empresa individual 1 (XX.XXX.XXX-X) | 3/3 | $4.258.938 | sí | Total 1.00x la mediana de las completas; adjudicada en 3 línea(s). | no probada |
+| `cot-1-arcaya-spa.xlsx` | ARCAYA SPA (76.988.781-4) | 2/3 | $3.069.790 | no | Oferta 2 de 3 líneas. | leyó 2 de 2; hallazgos al subir: omision 1 |
+| `cot-2-eirl-1.csv` | Empresa individual 1 (XX.XXX.XXX-X) | 3/3 | $4.258.938 | sí | Total 1.00x la mediana de las completas; adjudicada en 3 línea(s). | leyó 3 de 3; hallazgos al subir: ninguno |
+
+## Prueba contra el backend local
+
+Backend en memoria, sin presupuesto ni histórico cargados, el 2026-12-19. Catálogo: 3 partidas agregadas. Itemizado: 3 partidas, 0 dudosas. Hallazgos vigentes al final: 1 (omision: 1). Detalle en `resultado.json`.

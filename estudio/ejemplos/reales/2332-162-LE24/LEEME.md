@@ -19,7 +19,11 @@ Restauración y habilitación de un box vacunatorio en Puerto Montt: obras de in
 
 | Archivo | Oferente | Líneas | Total ofertado (neto declarado) | Adjudicado | Qué tiene | Qué pasó al subirla |
 |---|---|---|---|---|---|---|
-| `cot-1-constructora-caicaen-limitad.xlsx` | CONSTRUCTORA CAICAEN LIMITADA (77.569.304-5) | 7/7 | $10.500.000 | sí | Total 1.02x la mediana de las completas; adjudicada en 7 línea(s). | no probada |
-| `cot-2-inmobiliaria-cygnus-spa.csv` | INMOBILIARIA CYGNUS SPA (77.360.633-1) | 7/7 | $10.171.200 | no | Total 0.99x la mediana de las completas. | no probada |
-| `cot-3-persona-1.xlsx` | Oferente persona natural 1 (XX.XXX.XXX-X) | 7/7 | $8 | no | Total 0.00x la mediana de las completas; línea 1 a 0.00x la mediana de esa línea. | no probada |
-| `cot-4-risba-spa.csv` | RISBA SPA (77.129.671-8) | 7/7 | $10.373.461 | no | Total 1.01x la mediana de las completas. | no probada |
+| `cot-1-constructora-caicaen-limitad.xlsx` | CONSTRUCTORA CAICAEN LIMITADA (77.569.304-5) | 7/7 | $10.500.000 | sí | Total 1.02x la mediana de las completas; adjudicada en 7 línea(s). | leyó 7 de 7; hallazgos al subir: ninguno |
+| `cot-2-inmobiliaria-cygnus-spa.csv` | INMOBILIARIA CYGNUS SPA (77.360.633-1) | 7/7 | $10.171.200 | no | Total 0.99x la mediana de las completas. | leyó 7 de 7; hallazgos al subir: ninguno |
+| `cot-3-persona-1.xlsx` | Oferente persona natural 1 (XX.XXX.XXX-X) | 7/7 | $8 | no | Total 0.00x la mediana de las completas; línea 1 a 0.00x la mediana de esa línea. | leyó 7 de 7; hallazgos al subir: ninguno |
+| `cot-4-risba-spa.csv` | RISBA SPA (77.129.671-8) | 7/7 | $10.373.461 | no | Total 1.01x la mediana de las completas. | leyó 7 de 7; hallazgos al subir: ninguno |
+
+## Prueba contra el backend local
+
+Backend en memoria, sin presupuesto ni histórico cargados, el 2026-12-19. Catálogo: 7 partidas agregadas. Itemizado: 7 partidas, 0 dudosas. Hallazgos vigentes al final: 0 (ninguno). Detalle en `resultado.json`.

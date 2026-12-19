@@ -19,7 +19,11 @@ Mejoramiento de infraestructura en tres centros de salud de Villarrica (esterili
 
 | Archivo | Oferente | Líneas | Total ofertado (neto declarado) | Adjudicado | Qué tiene | Qué pasó al subirla |
 |---|---|---|---|---|---|---|
-| `cot-1-constructora-mendoza-spa.xlsx` | CONSTRUCTORA MENDOZA SPA (77.984.358-0) | 3/3 | $34.455.198 | sí | Total 1.01x la mediana de las completas; adjudicada en 1 línea(s). | no probada |
-| `cot-2-persona-1.csv` | Oferente persona natural 1 (XX.XXX.XXX-X) | 3/3 | $37.701.898 | sí | Total 1.10x la mediana de las completas; adjudicada en 2 línea(s). | no probada |
-| `cot-3-sau-construcciones-spa.xlsx` | SAU CONSTRUCCIONES SPA (76.713.982-9) | 3/3 | $34.053.540 | no | Total 0.99x la mediana de las completas. | no probada |
-| `cot-4-zconstrucciones-spa.csv` | ZCONSTRUCCIONES SPA (77.810.196-3) | 3/3 | $33.743.040 | no | Total 0.99x la mediana de las completas. | no probada |
+| `cot-1-constructora-mendoza-spa.xlsx` | CONSTRUCTORA MENDOZA SPA (77.984.358-0) | 3/3 | $34.455.198 | sí | Total 1.01x la mediana de las completas; adjudicada en 1 línea(s). | leyó 3 de 3; hallazgos al subir: ninguno |
+| `cot-2-persona-1.csv` | Oferente persona natural 1 (XX.XXX.XXX-X) | 3/3 | $37.701.898 | sí | Total 1.10x la mediana de las completas; adjudicada en 2 línea(s). | leyó 3 de 3; hallazgos al subir: ninguno |
+| `cot-3-sau-construcciones-spa.xlsx` | SAU CONSTRUCCIONES SPA (76.713.982-9) | 3/3 | $34.053.540 | no | Total 0.99x la mediana de las completas. | leyó 3 de 3; hallazgos al subir: ninguno |
+| `cot-4-zconstrucciones-spa.csv` | ZCONSTRUCCIONES SPA (77.810.196-3) | 3/3 | $33.743.040 | no | Total 0.99x la mediana de las completas. | leyó 3 de 3; hallazgos al subir: ninguno |
+
+## Prueba contra el backend local
+
+Backend en memoria, sin presupuesto ni histórico cargados, el 2026-12-19. Catálogo: 3 partidas agregadas. Itemizado: 3 partidas, 0 dudosas. Hallazgos vigentes al final: 0 (ninguno). Detalle en `resultado.json`.

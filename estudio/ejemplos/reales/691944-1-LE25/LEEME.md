@@ -19,9 +19,13 @@ Adquisición de insumos eléctricos (tubería EMT, cajas, barras de cobre, cable
 
 | Archivo | Oferente | Líneas | Total ofertado (neto declarado) | Adjudicado | Qué tiene | Qué pasó al subirla |
 |---|---|---|---|---|---|---|
-| `cot-1-construcciones-y-servicios-l.xlsx` | CONSTRUCCIONES Y SERVICIOS LYG SPA (77.290.971-3) | 68/68 | $10.679.045 | no | Total 1.51x la mediana de las completas; línea 25 a 42.67x la mediana de esa línea. | no probada |
-| `cot-2-eirl-1.csv` | Empresa individual 1 (XX.XXX.XXX-X) | 68/68 | $8.335.371 | no | Total 1.17x la mediana de las completas; línea 24 a 2.24x la mediana de esa línea. | no probada |
-| `cot-3-inversiones-sur-limitada.xlsx` | INVERSIONES SUR LIMITADA (78.043.535-6) | 68/68 | $6.999.676 | no | Total 0.99x la mediana de las completas; línea 25 a 55.77x la mediana de esa línea. | no probada |
-| `cot-4-la-solucion-spa.csv` | LA SOLUCIÓN SPA (77.388.594-K) | 68/68 | $7.188.860 | no | Total 1.01x la mediana de las completas; línea 7 a 16.78x la mediana de esa línea. | no probada |
-| `cot-5-mosil-limitada.xlsx` | MOSIL LIMITADA (76.722.635-7) | 68/68 | $5.082.516 | no | Total 0.72x la mediana de las completas; línea 30 a 0.03x la mediana de esa línea. | no probada |
-| `cot-6-persona-1.csv` | Oferente persona natural 1 (XX.XXX.XXX-X) | 68/68 | $4.755.169 | sí | Total 0.67x la mediana de las completas; línea 54 a 26.63x la mediana de esa línea; adjudicada en 68 línea(s). | no probada |
+| `cot-1-construcciones-y-servicios-l.xlsx` | CONSTRUCCIONES Y SERVICIOS LYG SPA (77.290.971-3) | 68/68 | $10.679.045 | no | Total 1.51x la mediana de las completas; línea 25 a 42.67x la mediana de esa línea. | leyó 68 de 68; hallazgos al subir: omision 1 |
+| `cot-2-eirl-1.csv` | Empresa individual 1 (XX.XXX.XXX-X) | 68/68 | $8.335.371 | no | Total 1.17x la mediana de las completas; línea 24 a 2.24x la mediana de esa línea. | leyó 68 de 68; hallazgos al subir: omision 1 |
+| `cot-3-inversiones-sur-limitada.xlsx` | INVERSIONES SUR LIMITADA (78.043.535-6) | 68/68 | $6.999.676 | no | Total 0.99x la mediana de las completas; línea 25 a 55.77x la mediana de esa línea. | leyó 68 de 68; hallazgos al subir: omision 1 |
+| `cot-4-la-solucion-spa.csv` | LA SOLUCIÓN SPA (77.388.594-K) | 68/68 | $7.188.860 | no | Total 1.01x la mediana de las completas; línea 7 a 16.78x la mediana de esa línea. | leyó 68 de 68; hallazgos al subir: omision 1 |
+| `cot-5-mosil-limitada.xlsx` | MOSIL LIMITADA (76.722.635-7) | 68/68 | $5.082.516 | no | Total 0.72x la mediana de las completas; línea 30 a 0.03x la mediana de esa línea. | leyó 68 de 68; hallazgos al subir: omision 1 |
+| `cot-6-persona-1.csv` | Oferente persona natural 1 (XX.XXX.XXX-X) | 68/68 | $4.755.169 | sí | Total 0.67x la mediana de las completas; línea 54 a 26.63x la mediana de esa línea; adjudicada en 68 línea(s). | leyó 68 de 68; hallazgos al subir: omision 1 |
+
+## Prueba contra el backend local
+
+Backend en memoria, sin presupuesto ni histórico cargados, el 2026-12-19. Catálogo: 68 partidas agregadas. Itemizado: 68 partidas, 0 dudosas. Hallazgos vigentes al final: 7 (iva_o_moneda: 1, omision: 6). Detalle en `resultado.json`.

@@ -19,10 +19,14 @@ Materiales de construcción del programa de mejoramiento de viviendas (PMHM) de 
 
 | Archivo | Oferente | Líneas | Total ofertado (neto declarado) | Adjudicado | Qué tiene | Qué pasó al subirla |
 |---|---|---|---|---|---|---|
-| `cot-1-em-co-spa.xlsx` | EM-CO SPA (76.579.017-4) | 99/99 | $26.999.555 | no | Total 1.01x la mediana de las completas; línea 24 a 4.07x la mediana de esa línea. | no probada |
-| `cot-2-eirl-1.csv` | Empresa individual 1 (XX.XXX.XXX-X) | 99/99 | $31.666.310 | no | Total 1.18x la mediana de las completas; línea 83 a 9.55x la mediana de esa línea. | no probada |
-| `cot-3-ferreteria-el-maestro-constr.xlsx` | FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA (77.033.251-6) | 1/99 | $200 | no | Oferta 1 de 99 líneas; línea 1 a 0.00x la mediana de esa línea. | no probada |
-| `cot-4-ferreteria-multicomercial-lt.csv` | FERRETERIA MULTICOMERCIAL LTDA (76.313.257-9) | 99/99 | $26.862.049 | no | Total 1.00x la mediana de las completas; línea 55 a 2.37x la mediana de esa línea. | no probada |
-| `cot-5-mosil-limitada.xlsx` | MOSIL LIMITADA (76.722.635-7) | 99/99 | $26.626.873 | sí | Total 0.99x la mediana de las completas; línea 2 a 2.38x la mediana de esa línea; adjudicada en 99 línea(s). | no probada |
-| `cot-6-persona-1.csv` | Oferente persona natural 1 (XX.XXX.XXX-X) | 99/99 | $26.772.495 | no | Total 1.00x la mediana de las completas; línea 83 a 9.37x la mediana de esa línea. | no probada |
-| `cot-7-punto-constructor-spa.xlsx` | PUNTO CONSTRUCTOR SPA (77.976.547-4) | 1/99 | $200 | no | Oferta 1 de 99 líneas; línea 1 a 0.00x la mediana de esa línea. | no probada |
+| `cot-1-em-co-spa.xlsx` | EM-CO SPA (76.579.017-4) | 99/99 | $26.999.555 | no | Total 1.01x la mediana de las completas; línea 24 a 4.07x la mediana de esa línea. | leyó 99 de 99; hallazgos al subir: iva_o_moneda 1 |
+| `cot-2-eirl-1.csv` | Empresa individual 1 (XX.XXX.XXX-X) | 99/99 | $31.666.310 | no | Total 1.18x la mediana de las completas; línea 83 a 9.55x la mediana de esa línea. | leyó 99 de 99; hallazgos al subir: iva_o_moneda 1 |
+| `cot-3-ferreteria-el-maestro-constr.xlsx` | FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA (77.033.251-6) | 1/99 | $200 | no | Oferta 1 de 99 líneas; línea 1 a 0.00x la mediana de esa línea. | leyó 1 de 1; hallazgos al subir: omision 98 |
+| `cot-4-ferreteria-multicomercial-lt.csv` | FERRETERIA MULTICOMERCIAL LTDA (76.313.257-9) | 99/99 | $26.862.049 | no | Total 1.00x la mediana de las completas; línea 55 a 2.37x la mediana de esa línea. | leyó 99 de 99; hallazgos al subir: iva_o_moneda 1 |
+| `cot-5-mosil-limitada.xlsx` | MOSIL LIMITADA (76.722.635-7) | 99/99 | $26.626.873 | sí | Total 0.99x la mediana de las completas; línea 2 a 2.38x la mediana de esa línea; adjudicada en 99 línea(s). | leyó 99 de 99; hallazgos al subir: iva_o_moneda 1 |
+| `cot-6-persona-1.csv` | Oferente persona natural 1 (XX.XXX.XXX-X) | 99/99 | $26.772.495 | no | Total 1.00x la mediana de las completas; línea 83 a 9.37x la mediana de esa línea. | leyó 99 de 99; hallazgos al subir: iva_o_moneda 1 |
+| `cot-7-punto-constructor-spa.xlsx` | PUNTO CONSTRUCTOR SPA (77.976.547-4) | 1/99 | $200 | no | Oferta 1 de 99 líneas; línea 1 a 0.00x la mediana de esa línea. | leyó 1 de 1; hallazgos al subir: omision 98 |
+
+## Prueba contra el backend local
+
+Backend en memoria, sin presupuesto ni histórico cargados, el 2026-12-19. Catálogo: 99 partidas agregadas. Itemizado: 99 partidas, 0 dudosas. Hallazgos vigentes al final: 201 (iva_o_moneda: 5, omision: 196). Detalle en `resultado.json`.

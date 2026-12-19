@@ -1,0 +1,1915 @@
+{
+  "id_licitacion": "5041-22-LE24",
+  "fecha_prueba": "2026-12-19T12:45:47",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.06,
+    "agregadas": 99,
+    "actualizadas": 0,
+    "dudosas": 0
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.02,
+    "id_local": "adquisicion-materiales-de-construccion-pmhm-2024-44962f",
+    "partidas": 99,
+    "partidas_dudosas": 0,
+    "lineas_itemizado": 99
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-em-co-spa.xlsx",
+      "oferente": "EM-CO SPA",
+      "http": 200,
+      "segundos": 0.15,
+      "lineas_en_archivo": 99,
+      "total_en_archivo": 26999555.0,
+      "partidas_leidas": 99,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "iva_o_moneda": 1
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "iva_o_moneda",
+          "oferente": "EM-CO SPA",
+          "valor": 26999555,
+          "referencia": 22688702,
+          "unidad": "CLP",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-2-eirl-1.csv",
+      "oferente": "Empresa individual 1",
+      "http": 200,
+      "segundos": 0.21,
+      "lineas_en_archivo": 99,
+      "total_en_archivo": 31666310.0,
+      "partidas_leidas": 99,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "iva_o_moneda": 1
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "iva_o_moneda",
+          "oferente": "Empresa individual 1",
+          "valor": 31666310,
+          "referencia": 26610345,
+          "unidad": "CLP",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-3-ferreteria-el-maestro-constr.xlsx",
+      "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+      "http": 200,
+      "segundos": 0.74,
+      "lineas_en_archivo": 1,
+      "total_en_archivo": 200.0,
+      "partidas_leidas": 1,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 98
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-002",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 40,
+          "unidad": "M3",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-003",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 40,
+          "unidad": "M3",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-004",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 40,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-005",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 15,
+          "unidad": "KG",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-006",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 20,
+          "unidad": "KG",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-007",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-008",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 3,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-009",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-010",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 70,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-011",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 50,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-012",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 70,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-013",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 60,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-014",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 30,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-015",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 80,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-016",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-017",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 180,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-018",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 600,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-019",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-020",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 50,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-021",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 15,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-022",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 15,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-023",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 40,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-024",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-025",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-026",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 20,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-027",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 20,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-028",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 80,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-029",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 350,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-030",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 450,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-031",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 650,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-032",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 150,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-033",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 150,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-034",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-035",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 15,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-036",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 180,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-037",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 4,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-038",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-039",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 5,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-040",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-041",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-042",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-043",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-044",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 25,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-045",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 25,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-046",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 30,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-047",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 25,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-048",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 15,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-049",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 20,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-050",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-051",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 14,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-052",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 15,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-053",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 15,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-054",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 14,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-055",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 20,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-056",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 14,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-057",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 15,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-058",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 20,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-059",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-060",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 25,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-061",
+          "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+          "referencia": 5,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-4-ferreteria-multicomercial-lt.csv",
+      "oferente": "FERRETERIA MULTICOMERCIAL LTDA",
+      "http": 200,
+      "segundos": 1.22,
+      "lineas_en_archivo": 99,
+      "total_en_archivo": 26862049.0,
+      "partidas_leidas": 99,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "iva_o_moneda": 1
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "iva_o_moneda",
+          "oferente": "FERRETERIA MULTICOMERCIAL LTDA",
+          "valor": 26862049,
+          "referencia": 22573150,
+          "unidad": "CLP",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-5-mosil-limitada.xlsx",
+      "oferente": "MOSIL LIMITADA",
+      "http": 200,
+      "segundos": 1.6,
+      "lineas_en_archivo": 99,
+      "total_en_archivo": 26626873.0,
+      "partidas_leidas": 99,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "iva_o_moneda": 1
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "iva_o_moneda",
+          "oferente": "MOSIL LIMITADA",
+          "valor": 26626873,
+          "referencia": 22375524,
+          "unidad": "CLP",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-6-persona-1.csv",
+      "oferente": "Oferente persona natural 1",
+      "http": 200,
+      "segundos": 2.15,
+      "lineas_en_archivo": 99,
+      "total_en_archivo": 26772495.0,
+      "partidas_leidas": 99,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "iva_o_moneda": 1
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "iva_o_moneda",
+          "oferente": "Oferente persona natural 1",
+          "valor": 26772495,
+          "referencia": 22497895,
+          "unidad": "CLP",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-7-punto-constructor-spa.xlsx",
+      "oferente": "PUNTO CONSTRUCTOR SPA",
+      "http": 200,
+      "segundos": 3.37,
+      "lineas_en_archivo": 1,
+      "total_en_archivo": 200.0,
+      "partidas_leidas": 1,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 98
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-002",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 40,
+          "unidad": "M3",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-003",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 40,
+          "unidad": "M3",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-004",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 40,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-005",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 15,
+          "unidad": "KG",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-006",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 20,
+          "unidad": "KG",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-007",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-008",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 3,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-009",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-010",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 70,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-011",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 50,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-012",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 70,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-013",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 60,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-014",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 30,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-015",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 80,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-016",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-017",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 180,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-018",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 600,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-019",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-020",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 50,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-021",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 15,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-022",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 15,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-023",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 40,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-024",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-025",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-026",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 20,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-027",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 20,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-028",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 80,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-029",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 350,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-030",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 450,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-031",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 650,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-032",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 150,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-033",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 150,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-034",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-035",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 15,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-036",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 180,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-037",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 4,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-038",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-039",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 5,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-040",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-041",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-042",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-043",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-044",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 25,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-045",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 25,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-046",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 30,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-047",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 25,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-048",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 15,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-049",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 20,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-050",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-051",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 14,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-052",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 15,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-053",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 15,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-054",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 14,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-055",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 20,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-056",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 14,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-057",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 15,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-058",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 20,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-059",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 10,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-060",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 25,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L415-061",
+          "oferente": "PUNTO CONSTRUCTOR SPA",
+          "referencia": 5,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    }
+  ],
+  "hallazgos": {
+    "total": 201,
+    "por_tipo": {
+      "iva_o_moneda": 5,
+      "omision": 196
+    },
+    "por_oferente": {
+      "EM-CO SPA": {
+        "iva_o_moneda": 1
+      },
+      "Empresa individual 1": {
+        "iva_o_moneda": 1
+      },
+      "FERRETERIA MULTICOMERCIAL LTDA": {
+        "iva_o_moneda": 1
+      },
+      "MOSIL LIMITADA": {
+        "iva_o_moneda": 1
+      },
+      "Oferente persona natural 1": {
+        "iva_o_moneda": 1
+      },
+      "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA": {
+        "omision": 98
+      },
+      "PUNTO CONSTRUCTOR SPA": {
+        "omision": 98
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "iva_o_moneda",
+        "oferente": "EM-CO SPA",
+        "valor": 26999555,
+        "referencia": 22688702,
+        "unidad": "CLP",
+        "fila": null
+      },
+      {
+        "tipo": "iva_o_moneda",
+        "oferente": "Empresa individual 1",
+        "valor": 31666310,
+        "referencia": 26610345,
+        "unidad": "CLP",
+        "fila": null
+      },
+      {
+        "tipo": "iva_o_moneda",
+        "oferente": "FERRETERIA MULTICOMERCIAL LTDA",
+        "valor": 26862049,
+        "referencia": 22573150,
+        "unidad": "CLP",
+        "fila": null
+      },
+      {
+        "tipo": "iva_o_moneda",
+        "oferente": "MOSIL LIMITADA",
+        "valor": 26626873,
+        "referencia": 22375524,
+        "unidad": "CLP",
+        "fila": null
+      },
+      {
+        "tipo": "iva_o_moneda",
+        "oferente": "Oferente persona natural 1",
+        "valor": 26772495,
+        "referencia": 22497895,
+        "unidad": "CLP",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-002",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 40,
+        "unidad": "M3",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-003",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 40,
+        "unidad": "M3",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-004",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 40,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-005",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 15,
+        "unidad": "KG",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-006",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 20,
+        "unidad": "KG",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-007",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 10,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-008",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 3,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-009",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 10,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-010",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 70,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-011",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 50,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-012",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 70,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-013",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 60,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-014",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 30,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-015",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 80,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-016",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 10,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-017",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 180,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-018",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 600,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-019",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 10,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-020",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 50,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-021",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 15,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-022",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 15,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-023",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 40,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-024",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 10,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-025",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 10,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-026",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 20,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-027",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 20,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-028",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 80,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-029",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 350,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-030",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 450,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-031",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 650,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-032",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 150,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-033",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 150,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-034",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 10,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-035",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 15,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-036",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 180,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-037",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 4,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-038",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 10,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-039",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 5,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-040",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 10,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-041",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 10,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-042",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 10,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-043",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 10,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-044",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 25,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-045",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 25,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-046",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 30,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-047",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 25,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-048",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 15,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-049",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 20,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-050",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 10,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-051",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 14,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-052",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 15,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-053",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 15,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-054",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 14,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-055",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 20,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L415-056",
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "referencia": 14,
+        "unidad": "UN",
+        "fila": null
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "oferente_corto": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "ofertado": 200,
+        "ajustado": 22098570,
+        "puntaje": 100,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "PUNTO CONSTRUCTOR SPA",
+        "oferente_corto": "PUNTO CONSTRUCTOR SPA",
+        "ofertado": 200,
+        "ajustado": 22098570,
+        "puntaje": 100,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "MOSIL LIMITADA",
+        "oferente_corto": "MOSIL LIMITADA",
+        "ofertado": 22375524,
+        "ajustado": 22375524,
+        "puntaje": 96,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 96.2,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 96.2,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "Oferente persona natural 1",
+        "oferente_corto": "Oferente persona natural 1",
+        "ofertado": 22497895,
+        "ajustado": 22497895,
+        "puntaje": 95,
+        "posicion_por_precio": 4,
+        "posicion_ajustado": 4,
+        "posicion": 4,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 94.6,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 94.6,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "FERRETERIA MULTICOMERCIAL LTDA",
+        "oferente_corto": "FERRETERIA MULTICOMERCIAL LTDA",
+        "ofertado": 22573150,
+        "ajustado": 22573150,
+        "puntaje": 94,
+        "posicion_por_precio": 5,
+        "posicion_ajustado": 5,
+        "posicion": 5,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 93.6,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 93.6,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "EM-CO SPA",
+        "oferente_corto": "EM-CO SPA",
+        "ofertado": 22688702,
+        "ajustado": 22688702,
+        "puntaje": 92,
+        "posicion_por_precio": 6,
+        "posicion_ajustado": 6,
+        "posicion": 6,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 92.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 92.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "ofertado": 26610345,
+        "ajustado": 26610345,
+        "puntaje": 39,
+        "posicion_por_precio": 7,
+        "posicion_ajustado": 7,
+        "posicion": 7,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 38.8,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 38.8,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "EM-CO SPA",
+        "oferente_corto": "EM-CO SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "oferente_corto": "FERRETERIA EL MAESTRO CONSTRUCTOR LIMITADA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "FERRETERIA MULTICOMERCIAL LTDA",
+        "oferente_corto": "FERRETERIA MULTICOMERCIAL LTDA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "MOSIL LIMITADA",
+        "oferente_corto": "MOSIL LIMITADA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Oferente persona natural 1",
+        "oferente_corto": "Oferente persona natural 1",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "PUNTO CONSTRUCTOR SPA",
+        "oferente_corto": "PUNTO CONSTRUCTOR SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

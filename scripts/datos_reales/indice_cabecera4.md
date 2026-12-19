@@ -57,3 +57,29 @@ ofertas `cot-*` (xlsx y csv alternados), `fuente.json`, `fuente-datos-abiertos.c
   texto libre. Siempre se usa la razón social (el campo `NombreProveedor` a veces trae a una persona de
   contacto). En el texto libre de las demás se reemplazan correos y teléfonos.
 - La especialidad asignada a cada licitación (obra-civil, climatizacion…) es nuestra, para cargarla en la app.
+
+## Lo que el backend leyó mal (prueba local en memoria, 2026-12-19)
+
+Todas las ofertas subieron con HTTP 200 y se leyeron todas sus líneas. Los problemas son de interpretación:
+
+1. **«PINO BRUTO» se lee como «IVA incluido» (alto).** `estudio/src/nextbrick_estudio/moneda_iva.py:40`
+   (`\bbrutos?\b` en `_INCLUIDO`) se dispara con la descripción de una partida («PIEZAS DE 2"X3" DE 3,20 M PINO
+   BRUTO» en las 6 ofertas completas de [3017-63-LE25](3017-63-LE25/LEEME.md) y «PINO 1X4 BRUTO» en las 5 de
+   [5041-22-LE24](5041-22-LE24/LEEME.md)) y divide todos los precios por 1,19: 11 ofertas reales quedan 16 % más baratas. Debería exigir contexto de precio («valores/precios brutos») o ignorar la columna de
+   descripción.
+2. **Partidas con la misma descripción quedan como omitidas (alto).** Si el itemizado repite una descripción
+   en dos líneas (mismo material para dos frentes), cada oferta completa recibe una omisión por cada repetida:
+   11 por oferta en 3017-63-LE25 y 1 por oferta en 691944-1-LE25, aunque la oferta trae esa línea con su número
+   de ítem. Debería emparejar por número de ítem cuando la descripción es ambigua.
+3. **El catálogo rechaza nombres de más de 120 caracteres (medio).** Las descripciones reales de Mercado
+   Público suelen ser largas: 28 partidas de 8 licitaciones quedan «dudosas» al importar el catálogo y luego
+   cada oferta recibe un «código dudoso» por partida (en 2281-313-L124, las 6). Debería recortar con aviso o
+   aceptar el nombre largo.
+4. **Un P.U. de $1 no levanta nada (medio).** 2332-162-LE24, 630424-8-LE25, 2363-20-LE24 y 2348-40-LP25 tienen
+   ofertas con $1 por línea (el precio real va en el anexo) y no sale ningún hallazgo. Tampoco salen ofertas a
+   2 o 3 veces la mediana de las otras: sin presupuesto ni histórico no hay «precio fuera de rango».
+5. **Cada oferta tarda más que la anterior (bajo).** En 3017-63-LE25 (161 líneas) la subida pasa de 0,25 s a
+   7,6 s en la séptima oferta; en 3519-3-LE25 de 0,35 s a 5,4 s. Crece con las ofertas ya cargadas.
+
+Lo que funcionó bien: «el precio incluye el IVA» escrito por un oferente en el texto libre (2409-164-LE25) se
+detectó y se descontó; las omisiones de ofertas parciales (3519-3-LE25, 3212-9-LQ25) salen todas.

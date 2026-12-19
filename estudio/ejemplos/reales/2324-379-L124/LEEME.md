@@ -19,6 +19,10 @@ Materiales para la reparación de una sede social (Puerto Montt): canaletas, pue
 
 | Archivo | Oferente | Líneas | Total ofertado (neto declarado) | Adjudicado | Qué tiene | Qué pasó al subirla |
 |---|---|---|---|---|---|---|
-| `cot-1-ferreterias-weitzler-s-a.xlsx` | FERRETERIAS WEITZLER S A (92.874.000-5) | 50/62 | $1.892.168 | sí | Oferta 50 de 62 líneas; línea 48 a 2.13x la mediana de esa línea; adjudicada en 37 línea(s). | no probada |
-| `cot-2-harro-ingenieria-consultores.csv` | HARRO INGENIERIA & CONSULTORES LIMITADA (76.223.013-5) | 58/62 | $3.572.508 | sí | Oferta 58 de 62 líneas; línea 19 a 2.15x la mediana de esa línea; adjudicada en 25 línea(s). | no probada |
-| `cot-3-issocom-spa.xlsx` | ISSOCOM SPA (77.331.851-4) | 62/62 | $4.262.592 | no | Total 1.00x la mediana de las completas; línea 61 a 15.54x la mediana de esa línea. | no probada |
+| `cot-1-ferreterias-weitzler-s-a.xlsx` | FERRETERIAS WEITZLER S A (92.874.000-5) | 50/62 | $1.892.168 | sí | Oferta 50 de 62 líneas; línea 48 a 2.13x la mediana de esa línea; adjudicada en 37 línea(s). | leyó 50 de 50; hallazgos al subir: omision 10 |
+| `cot-2-harro-ingenieria-consultores.csv` | HARRO INGENIERIA & CONSULTORES LIMITADA (76.223.013-5) | 58/62 | $3.572.508 | sí | Oferta 58 de 62 líneas; línea 19 a 2.15x la mediana de esa línea; adjudicada en 25 línea(s). | leyó 58 de 58; hallazgos al subir: iva_o_moneda 1, codigo_dudoso 2, omision 4 |
+| `cot-3-issocom-spa.xlsx` | ISSOCOM SPA (77.331.851-4) | 62/62 | $4.262.592 | no | Total 1.00x la mediana de las completas; línea 61 a 15.54x la mediana de esa línea. | leyó 62 de 62; hallazgos al subir: codigo_dudoso 2 |
+
+## Prueba contra el backend local
+
+Backend en memoria, sin presupuesto ni histórico cargados, el 2026-12-19. Catálogo: 60 partidas agregadas. Itemizado: 60 partidas, 2 dudosas. Hallazgos vigentes al final: 20 (codigo_dudoso: 6, omision: 14). Detalle en `resultado.json`.

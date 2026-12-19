@@ -19,7 +19,11 @@ Reparaciones y mantenimiento de edificios municipales de Punta Arenas en 4 líne
 
 | Archivo | Oferente | Líneas | Total ofertado (neto declarado) | Adjudicado | Qué tiene | Qué pasó al subirla |
 |---|---|---|---|---|---|---|
-| `cot-1-constructora-imperio-spa.xlsx` | CONSTRUCTORA IMPERIO SPA (77.722.383-6) | 4/4 | $4.584.450 | sí | Total 0.96x la mediana de las completas; adjudicada en 4 línea(s). | no probada |
-| `cot-2-persona-1.csv` | Oferente persona natural 1 (XX.XXX.XXX-X) | 4/4 | $13.532.270 | no | Total 2.83x la mediana de las completas; línea 3 a 4.12x la mediana de esa línea. | no probada |
-| `cot-3-persona-2.xlsx` | Oferente persona natural 2 (XX.XXX.XXX-X) | 4/4 | $4.995.000 | no | Total 1.04x la mediana de las completas. | no probada |
-| `cot-4-r-a-ingenieria-spa.csv` | R A INGENIERIA SPA (76.803.242-4) | 4/4 | $4 | no | Total 0.00x la mediana de las completas; línea 4 a 0.00x la mediana de esa línea. | no probada |
+| `cot-1-constructora-imperio-spa.xlsx` | CONSTRUCTORA IMPERIO SPA (77.722.383-6) | 4/4 | $4.584.450 | sí | Total 0.96x la mediana de las completas; adjudicada en 4 línea(s). | leyó 4 de 4; hallazgos al subir: ninguno |
+| `cot-2-persona-1.csv` | Oferente persona natural 1 (XX.XXX.XXX-X) | 4/4 | $13.532.270 | no | Total 2.83x la mediana de las completas; línea 3 a 4.12x la mediana de esa línea. | leyó 4 de 4; hallazgos al subir: ninguno |
+| `cot-3-persona-2.xlsx` | Oferente persona natural 2 (XX.XXX.XXX-X) | 4/4 | $4.995.000 | no | Total 1.04x la mediana de las completas. | leyó 4 de 4; hallazgos al subir: ninguno |
+| `cot-4-r-a-ingenieria-spa.csv` | R A INGENIERIA SPA (76.803.242-4) | 4/4 | $4 | no | Total 0.00x la mediana de las completas; línea 4 a 0.00x la mediana de esa línea. | leyó 4 de 4; hallazgos al subir: ninguno |
+
+## Prueba contra el backend local
+
+Backend en memoria, sin presupuesto ni histórico cargados, el 2026-12-19. Catálogo: 4 partidas agregadas. Itemizado: 4 partidas, 0 dudosas. Hallazgos vigentes al final: 0 (ninguno). Detalle en `resultado.json`.

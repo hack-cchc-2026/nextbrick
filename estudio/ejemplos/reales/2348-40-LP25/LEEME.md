@@ -19,6 +19,10 @@ Contratación de servicios y suministros diversos (luminarias, circuitos eléctr
 
 | Archivo | Oferente | Líneas | Total ofertado (neto declarado) | Adjudicado | Qué tiene | Qué pasó al subirla |
 |---|---|---|---|---|---|---|
-| `cot-1-eirl-1.xlsx` | Empresa individual 1 (XX.XXX.XXX-X) | 6/6 | $162 | no | Total 1.00x la mediana de las completas. | no probada |
-| `cot-2-hyc-patagonia-group-spa.csv` | HYC PATAGONIA GROUP SPA (77.994.559-6) | 6/6 | $162 | sí | Total 1.00x la mediana de las completas; adjudicada en 6 línea(s). | no probada |
-| `cot-3-soluciones-integrales-spynet.xlsx` | SOLUCIONES INTEGRALES SPYNET SPA (76.998.306-6) | 2/6 | $5.094.691 | no | Oferta 2 de 6 líneas; línea 2 a 79691.00x la mediana de esa línea. | no probada |
+| `cot-1-eirl-1.xlsx` | Empresa individual 1 (XX.XXX.XXX-X) | 6/6 | $162 | no | Total 1.00x la mediana de las completas. | leyó 6 de 6; hallazgos al subir: ninguno |
+| `cot-2-hyc-patagonia-group-spa.csv` | HYC PATAGONIA GROUP SPA (77.994.559-6) | 6/6 | $162 | sí | Total 1.00x la mediana de las completas; adjudicada en 6 línea(s). | leyó 6 de 6; hallazgos al subir: ninguno |
+| `cot-3-soluciones-integrales-spynet.xlsx` | SOLUCIONES INTEGRALES SPYNET SPA (76.998.306-6) | 2/6 | $5.094.691 | no | Oferta 2 de 6 líneas; línea 2 a 79691.00x la mediana de esa línea. | leyó 2 de 2; hallazgos al subir: omision 4 |
+
+## Prueba contra el backend local
+
+Backend en memoria, sin presupuesto ni histórico cargados, el 2026-12-19. Catálogo: 6 partidas agregadas. Itemizado: 6 partidas, 0 dudosas. Hallazgos vigentes al final: 4 (omision: 4). Detalle en `resultado.json`.

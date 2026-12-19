@@ -19,7 +19,11 @@ Confección de muebles a medida, reposición de puertas e instalación de lavade
 
 | Archivo | Oferente | Líneas | Total ofertado (neto declarado) | Adjudicado | Qué tiene | Qué pasó al subirla |
 |---|---|---|---|---|---|---|
-| `cot-1-eirl-1.xlsx` | Empresa individual 1 (XX.XXX.XXX-X) | 5/5 | $4.430.000 | sí | Total 1.03x la mediana de las completas; línea 4 a 0.30x la mediana de esa línea; adjudicada en 2 línea(s). | no probada |
-| `cot-2-gp-ingenieria-limitada.csv` | GP INGENIERIA LIMITADA (77.755.364-K) | 5/5 | $4.000.000 | no | Total 0.93x la mediana de las completas. | no probada |
-| `cot-3-persona-1.xlsx` | Oferente persona natural 1 (XX.XXX.XXX-X) | 5/5 | $4.200.000 | no | Total 0.97x la mediana de las completas; línea 5 a 0.44x la mediana de esa línea. | no probada |
-| `cot-4-sociedad-orion-spa.csv` | Sociedad Orion SpA (76.456.654-8) | 5/5 | $8.174.040 | sí | Total 1.89x la mediana de las completas; línea 5 a 2.12x la mediana de esa línea; adjudicada en 1 línea(s). | no probada |
+| `cot-1-eirl-1.xlsx` | Empresa individual 1 (XX.XXX.XXX-X) | 5/5 | $4.430.000 | sí | Total 1.03x la mediana de las completas; línea 4 a 0.30x la mediana de esa línea; adjudicada en 2 línea(s). | leyó 5 de 5; hallazgos al subir: ninguno |
+| `cot-2-gp-ingenieria-limitada.csv` | GP INGENIERIA LIMITADA (77.755.364-K) | 5/5 | $4.000.000 | no | Total 0.93x la mediana de las completas. | leyó 5 de 5; hallazgos al subir: ninguno |
+| `cot-3-persona-1.xlsx` | Oferente persona natural 1 (XX.XXX.XXX-X) | 5/5 | $4.200.000 | no | Total 0.97x la mediana de las completas; línea 5 a 0.44x la mediana de esa línea. | leyó 5 de 5; hallazgos al subir: ninguno |
+| `cot-4-sociedad-orion-spa.csv` | Sociedad Orion SpA (76.456.654-8) | 5/5 | $8.174.040 | sí | Total 1.89x la mediana de las completas; línea 5 a 2.12x la mediana de esa línea; adjudicada en 1 línea(s). | leyó 5 de 5; hallazgos al subir: ninguno |
+
+## Prueba contra el backend local
+
+Backend en memoria, sin presupuesto ni histórico cargados, el 2026-12-19. Catálogo: 5 partidas agregadas. Itemizado: 5 partidas, 0 dudosas. Hallazgos vigentes al final: 0 (ninguno). Detalle en `resultado.json`.

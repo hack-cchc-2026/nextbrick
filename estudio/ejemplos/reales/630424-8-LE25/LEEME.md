@@ -19,6 +19,10 @@ Reparación y mantención de calderas (leña y petróleo) con red de radiadores 
 
 | Archivo | Oferente | Líneas | Total ofertado (neto declarado) | Adjudicado | Qué tiene | Qué pasó al subirla |
 |---|---|---|---|---|---|---|
-| `cot-1-inversiones-2em-spa.xlsx` | INVERSIONES 2EM SPA (77.325.183-5) | 7/7 | $4.915.967 | sí | Total 1.00x la mediana de las completas; adjudicada en 7 línea(s). | no probada |
-| `cot-2-persona-1.csv` | Oferente persona natural 1 (XX.XXX.XXX-X) | 7/7 | $9.705.885 | sí | Total 1.97x la mediana de las completas; línea 1 a 1386555.00x la mediana de esa línea; adjudicada en 7 línea(s). | no probada |
-| `cot-3-surclima-spa.xlsx` | SURCLIMA SPA (76.599.177-3) | 7/7 | $7 | sí | Total 0.00x la mediana de las completas; línea 3 a 0.00x la mediana de esa línea; adjudicada en 7 línea(s). | no probada |
+| `cot-1-inversiones-2em-spa.xlsx` | INVERSIONES 2EM SPA (77.325.183-5) | 7/7 | $4.915.967 | sí | Total 1.00x la mediana de las completas; adjudicada en 7 línea(s). | leyó 7 de 7; hallazgos al subir: codigo_dudoso 2 |
+| `cot-2-persona-1.csv` | Oferente persona natural 1 (XX.XXX.XXX-X) | 7/7 | $9.705.885 | sí | Total 1.97x la mediana de las completas; línea 1 a 1386555.00x la mediana de esa línea; adjudicada en 7 línea(s). | leyó 7 de 7; hallazgos al subir: codigo_dudoso 2 |
+| `cot-3-surclima-spa.xlsx` | SURCLIMA SPA (76.599.177-3) | 7/7 | $7 | sí | Total 0.00x la mediana de las completas; línea 3 a 0.00x la mediana de esa línea; adjudicada en 7 línea(s). | leyó 7 de 7; hallazgos al subir: codigo_dudoso 2 |
+
+## Prueba contra el backend local
+
+Backend en memoria, sin presupuesto ni histórico cargados, el 2026-12-19. Catálogo: 5 partidas agregadas. Itemizado: 5 partidas, 2 dudosas. Hallazgos vigentes al final: 8 (codigo_dudoso: 8). Detalle en `resultado.json`.

@@ -19,8 +19,12 @@ Instalación de luces ornamentales en 6 espacios públicos de Valdivia. 5 oferta
 
 | Archivo | Oferente | Líneas | Total ofertado (neto declarado) | Adjudicado | Qué tiene | Qué pasó al subirla |
 |---|---|---|---|---|---|---|
-| `cot-1-anmani-servicios-spa.xlsx` | ANMANI SERVICIOS SPA (76.811.425-0) | 6/6 | $4.500.000 | no | Total 0.96x la mediana de las completas. | no probada |
-| `cot-2-ciclo-construccion-spa.csv` | CICLO CONSTRUCCION SPA (77.499.763-6) | 6/6 | $4.710.000 | sí | Total 1.00x la mediana de las completas; adjudicada en 6 línea(s). | no probada |
-| `cot-3-eirl-1.xlsx` | Empresa individual 1 (XX.XXX.XXX-X) | 6/6 | $4.870.000 | no | Total 1.03x la mediana de las completas. | no probada |
-| `cot-4-gescom-ingenieria-y-gestion-.csv` | GESCOM INGENIERÍA Y GESTIÓN LOGÍSTICA LIMITADA (77.994.821-8) | 6/6 | $6.306.996 | no | Total 1.34x la mediana de las completas. | no probada |
-| `cot-5-persona-1.xlsx` | Oferente persona natural 1 (XX.XXX.XXX-X) | 6/6 | $3.500.400 | no | Total 0.74x la mediana de las completas. | no probada |
+| `cot-1-anmani-servicios-spa.xlsx` | ANMANI SERVICIOS SPA (76.811.425-0) | 6/6 | $4.500.000 | no | Total 0.96x la mediana de las completas. | leyó 6 de 6; hallazgos al subir: codigo_dudoso 6 |
+| `cot-2-ciclo-construccion-spa.csv` | CICLO CONSTRUCCION SPA (77.499.763-6) | 6/6 | $4.710.000 | sí | Total 1.00x la mediana de las completas; adjudicada en 6 línea(s). | leyó 6 de 6; hallazgos al subir: codigo_dudoso 6 |
+| `cot-3-eirl-1.xlsx` | Empresa individual 1 (XX.XXX.XXX-X) | 6/6 | $4.870.000 | no | Total 1.03x la mediana de las completas. | leyó 6 de 6; hallazgos al subir: codigo_dudoso 6 |
+| `cot-4-gescom-ingenieria-y-gestion-.csv` | GESCOM INGENIERÍA Y GESTIÓN LOGÍSTICA LIMITADA (77.994.821-8) | 6/6 | $6.306.996 | no | Total 1.34x la mediana de las completas. | leyó 6 de 6; hallazgos al subir: codigo_dudoso 6 |
+| `cot-5-persona-1.xlsx` | Oferente persona natural 1 (XX.XXX.XXX-X) | 6/6 | $3.500.400 | no | Total 0.74x la mediana de las completas. | leyó 6 de 6; hallazgos al subir: codigo_dudoso 6 |
+
+## Prueba contra el backend local
+
+Backend en memoria, sin presupuesto ni histórico cargados, el 2026-12-19. Catálogo: 0 partidas agregadas. Itemizado: 0 partidas, 6 dudosas. Hallazgos vigentes al final: 36 (codigo_dudoso: 36). Detalle en `resultado.json`.

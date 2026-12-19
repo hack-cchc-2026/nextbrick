@@ -19,6 +19,10 @@ Restauración de un box clínico de posta de salud rural (Puerto Montt): obras i
 
 | Archivo | Oferente | Líneas | Total ofertado (neto declarado) | Adjudicado | Qué tiene | Qué pasó al subirla |
 |---|---|---|---|---|---|---|
-| `cot-1-comercial-y-distribuidora-or.xlsx` | COMERCIAL Y DISTRIBUIDORA ORTOPEDIC SPA (77.765.630-9) | 3/6 | $1.014.970 | no | Oferta 3 de 6 líneas; línea 3 a 0.43x la mediana de esa línea. | no probada |
-| `cot-2-constructora-caicaen-limitad.csv` | CONSTRUCTORA CAICAEN LIMITADA (77.569.304-5) | 6/6 | $7.600.000 | sí | Total 0.92x la mediana de las completas; adjudicada en 6 línea(s). | no probada |
-| `cot-3-volcano-construcciones-spa.xlsx` | VOLCANO CONSTRUCCIONES SPA (76.645.552-2) | 6/6 | $8.918.340 | no | Total 1.08x la mediana de las completas. | no probada |
+| `cot-1-comercial-y-distribuidora-or.xlsx` | COMERCIAL Y DISTRIBUIDORA ORTOPEDIC SPA (77.765.630-9) | 3/6 | $1.014.970 | no | Oferta 3 de 6 líneas; línea 3 a 0.43x la mediana de esa línea. | leyó 3 de 3; hallazgos al subir: omision 3 |
+| `cot-2-constructora-caicaen-limitad.csv` | CONSTRUCTORA CAICAEN LIMITADA (77.569.304-5) | 6/6 | $7.600.000 | sí | Total 0.92x la mediana de las completas; adjudicada en 6 línea(s). | leyó 6 de 6; hallazgos al subir: iva_o_moneda 1 |
+| `cot-3-volcano-construcciones-spa.xlsx` | VOLCANO CONSTRUCCIONES SPA (76.645.552-2) | 6/6 | $8.918.340 | no | Total 1.08x la mediana de las completas. | leyó 6 de 6; hallazgos al subir: iva_o_moneda 1 |
+
+## Prueba contra el backend local
+
+Backend en memoria, sin presupuesto ni histórico cargados, el 2026-12-19. Catálogo: 6 partidas agregadas. Itemizado: 6 partidas, 0 dudosas. Hallazgos vigentes al final: 4 (iva_o_moneda: 1, omision: 3). Detalle en `resultado.json`.
