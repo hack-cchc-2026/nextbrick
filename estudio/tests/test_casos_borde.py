@@ -35,10 +35,6 @@ FALLAN_HOY: dict[str, str] = {
                                    "dudosas)",
     "montos-con-texto": "numeros.a_numero: «$ 1.234.567.-» da None y «1,2 MM» da 1,2",
     "excel-con-contrasena": "el mensaje habla de .xls o CSV renombrado, no de la contraseña",
-    "csv-latin1": "lectura.leer_grillas solo decodifica UTF-8: un CSV de Excel en Windows "
-                  "(latin-1) da 422",
-    "csv-filas-de-distinto-ancho": "csv.Sniffer no detecta el «;» si el membrete tiene menos "
-                                   "columnas que la tabla: 422",
 }
 
 
