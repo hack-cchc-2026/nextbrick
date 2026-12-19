@@ -364,7 +364,7 @@ def pagina(r: dict[str, Any], volver: str | None, enlace: str) -> str:
     que = r.get("que_hacer") or QUE_HACER[r["estado_autocad"]]
     return f"""<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NextBrick · Abrir en AutoCAD</title>
+<title>Brickies by NextBrick · Abrir en AutoCAD</title>
 <style>
 body{{font:16px/1.5 -apple-system,system-ui,sans-serif;max-width:40em;margin:3em auto;padding:0 1em;color:#1E2227;background:#F6F4EF}}
 h1{{font-size:1.25em;margin:0 0 .6em}}
