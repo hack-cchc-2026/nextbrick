@@ -39,11 +39,16 @@ class Repositorio(Protocol):
 
     def sinonimos_aprendidos(self) -> Mapping[str, str]: ...
 
-    def guardar_sinonimo(self, texto: str, codigo: str, autor: str | None = None) -> None: ...
+    def guardar_sinonimo(self, texto: str, codigo: str, autor: str | None = None,
+                         licitacion_origen: str | None = None) -> None:
+        """Aprende el sinónimo guardando cómo lo escribió el oferente (`texto`) y, si se
+        aprendió al confirmar una partida, la licitación de origen."""
+        ...
 
     def sinonimos_detalle(self) -> tuple[Mapping[str, Any], ...]:
         """Los sinónimos aprendidos con quién y cuándo: `texto_normalizado`, `codigo`,
-        `autor` (None si se aprendió antes de la auditoría) y `creado_en` (ISO)."""
+        `autor` (None si se aprendió antes de la auditoría), `creado_en` (ISO), `texto_original`
+        y `licitacion_origen` (None si se aprendió antes de guardarlos)."""
         ...
 
     def olvidar_sinonimos(self, textos: Iterable[str]) -> None:
@@ -91,6 +96,10 @@ class Repositorio(Protocol):
         ...
 
     def ultima_corrida(self, licitacion_id: str) -> Mapping[str, Any] | None: ...
+
+    def corridas(self, licitacion_id: str) -> tuple[Mapping[str, Any], ...]:
+        """Todas las corridas de esa licitación, de la más antigua a la más nueva."""
+        ...
 
     def cotizaciones_subidas(self, licitacion_id: str) -> tuple[Mapping[str, Any], ...]:
         """Cotizaciones subidas desde la web (ya leídas y normalizadas), en orden de llegada."""
@@ -154,7 +163,8 @@ class RepositorioMemoria:
         self._decisiones: dict[str, dict[str, EstadoHallazgo]] = {}
         self._adjudicaciones: dict[str, Adjudicacion] = {}
         self._sinonimos: dict[str, str] = {}
-        self._sinonimos_meta: dict[str, tuple[str | None, str]] = {}  # texto -> (autor, creado_en)
+        # texto -> (autor, creado_en, texto_original, licitacion_origen)
+        self._sinonimos_meta: dict[str, tuple[str | None, str, str | None, str | None]] = {}
         self._eventos: tuple[Mapping[str, Any], ...] = ()
         self._consultas: dict[tuple[str, str], Mapping[str, Any]] = {}
         self._respuestas_llm: dict[str, Mapping[str, Any]] = {}
@@ -197,17 +207,22 @@ class RepositorioMemoria:
             self._presupuestos = {k: v for k, v in self._presupuestos.items()
                                   if k != licitacion_id}
 
-    def guardar_sinonimo(self, texto: str, codigo: str, autor: str | None = None) -> None:
+    def guardar_sinonimo(self, texto: str, codigo: str, autor: str | None = None,
+                         licitacion_origen: str | None = None) -> None:
         clave = normalizar_texto(texto)
         with self._candado:
             self._sinonimos = {**self._sinonimos, clave: codigo}
-            self._sinonimos_meta = {**self._sinonimos_meta, clave: (autor, ahora_iso())}
+            self._sinonimos_meta = {**self._sinonimos_meta,
+                                    clave: (autor, ahora_iso(), texto.strip(), licitacion_origen)}
 
     def sinonimos_detalle(self) -> tuple[Mapping[str, Any], ...]:
         sinonimos, meta = self._sinonimos, self._sinonimos_meta
+        vacio = (None, "", None, None)
         return tuple(MappingProxyType({"texto_normalizado": t, "codigo": c,
-                                       "autor": meta.get(t, (None, ""))[0],
-                                       "creado_en": meta.get(t, (None, ""))[1]})
+                                       "autor": meta.get(t, vacio)[0],
+                                       "creado_en": meta.get(t, vacio)[1],
+                                       "texto_original": meta.get(t, vacio)[2],
+                                       "licitacion_origen": meta.get(t, vacio)[3]})
                      for t, c in sinonimos.items())
 
     def olvidar_sinonimos(self, textos: Iterable[str]) -> None:
@@ -274,6 +289,9 @@ class RepositorioMemoria:
     def ultima_corrida(self, licitacion_id: str) -> Mapping[str, Any] | None:
         corridas = self._corridas.get(licitacion_id, ())
         return corridas[-1] if corridas else None
+
+    def corridas(self, licitacion_id: str) -> tuple[Mapping[str, Any], ...]:
+        return self._corridas.get(licitacion_id, ())
 
     def cotizaciones_subidas(self, licitacion_id: str) -> tuple[Mapping[str, Any], ...]:
         return tuple(self._subidas.get(licitacion_id, {}).values())

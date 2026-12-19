@@ -1,0 +1,748 @@
+{
+  "formato": "nextbrick-respaldo",
+  "version": 1,
+  "generado_en": "2026-12-19T04:38:45+00:00",
+  "licitacion": {
+    "id": "mirador-sanitarias",
+    "nombre": "Sanitarias",
+    "demo": true,
+    "definicion": null
+  },
+  "secciones": {
+    "cotizaciones_subidas": [],
+    "sinonimos": [
+      {
+        "texto": "Tubería sanitaria tipo pesado",
+        "codigo": "NB-ALC-PVC-075"
+      }
+    ],
+    "decisiones": {
+      "mirador-sanitarias-codigo_dudoso-aqua-montaje-nb-alc-pvc-075-2523e96b": "confirmada",
+      "mirador-sanitarias-cantidad_baja-redes-del-pacifico-nb-alc-pvc-110": "confirmada"
+    },
+    "consultas_guardadas": {},
+    "consultas_oferente": [],
+    "presupuesto": null,
+    "adjudicacion": null,
+    "cierre": null,
+    "corrida_agente": {
+      "corrida_id": "fa96e82ec20c",
+      "licitacion_id": "mirador-sanitarias",
+      "modo": "guion",
+      "proveedor": null,
+      "modelo": null,
+      "creada_en": "2026-12-19T04:38:45+00:00",
+      "duracion_s": 0.0,
+      "pasos": [
+        {
+          "n": 1,
+          "pensamiento_corto": "Parto viendo quiénes cotizaron",
+          "herramienta": "listar_cotizaciones",
+          "argumentos": {
+            "licitacion_id": "mirador-sanitarias"
+          },
+          "resultado_resumido": "5 cotizaciones en mirador-sanitarias",
+          "personaje": "uni",
+          "resultado": {
+            "licitacion": "mirador-sanitarias",
+            "obra": "Mirador del Puerto",
+            "region": "05",
+            "cotizaciones": [
+              {
+                "oferente": "Sanitaria Cordillera",
+                "corto": "Cordillera",
+                "neto_ofertado_clp": 172815290.0,
+                "archivo": "COT-SC-2026-118.xlsx"
+              },
+              {
+                "oferente": "Hidro Norte",
+                "corto": "Hidro Norte",
+                "neto_ofertado_clp": 199762430.0,
+                "archivo": "HN-2291.csv"
+              },
+              {
+                "oferente": "Redes del Pacífico",
+                "corto": "Redes",
+                "neto_ofertado_clp": 151148918.0,
+                "archivo": "COT-RDP-0412.xlsx"
+              },
+              {
+                "oferente": "Instala Sur",
+                "corto": "Instala Sur",
+                "neto_ofertado_clp": 183441648.0,
+                "archivo": "ppto IS.xlsx"
+              },
+              {
+                "oferente": "Aqua Montaje",
+                "corto": "Aqua",
+                "neto_ofertado_clp": 189460722.0,
+                "archivo": "AM_presup_v2.xlsx"
+              }
+            ]
+          }
+        },
+        {
+          "n": 2,
+          "pensamiento_corto": "Leo la cotización de Sanitaria Cordillera",
+          "herramienta": "leer_cotizacion",
+          "argumentos": {
+            "licitacion_id": "mirador-sanitarias",
+            "oferente": "Sanitaria Cordillera"
+          },
+          "resultado_resumido": "Sanitaria Cordillera: 16 líneas, neto $172.815.290, cuadra, 0 dudosas",
+          "personaje": "uni",
+          "resultado": {
+            "oferente": "Sanitaria Cordillera",
+            "archivo": "COT-SC-2026-118.xlsx",
+            "n_lineas": 16,
+            "neto_ofertado_clp": 172815290.0,
+            "total_declarado_clp": 172815290.0,
+            "cuadra": true,
+            "tolerancia_pct": 1.0,
+            "avisos_lectura": [],
+            "lineas_dudosas": []
+          }
+        },
+        {
+          "n": 3,
+          "pensamiento_corto": "Leo la cotización de Hidro Norte",
+          "herramienta": "leer_cotizacion",
+          "argumentos": {
+            "licitacion_id": "mirador-sanitarias",
+            "oferente": "Hidro Norte"
+          },
+          "resultado_resumido": "Hidro Norte: 16 líneas, neto $199.762.430, cuadra, 0 dudosas",
+          "personaje": "uni",
+          "resultado": {
+            "oferente": "Hidro Norte",
+            "archivo": "HN-2291.csv",
+            "n_lineas": 16,
+            "neto_ofertado_clp": 199762430.0,
+            "total_declarado_clp": 199762430.0,
+            "cuadra": true,
+            "tolerancia_pct": 1.0,
+            "avisos_lectura": [],
+            "lineas_dudosas": []
+          }
+        },
+        {
+          "n": 4,
+          "pensamiento_corto": "Leo la cotización de Redes del Pacífico",
+          "herramienta": "leer_cotizacion",
+          "argumentos": {
+            "licitacion_id": "mirador-sanitarias",
+            "oferente": "Redes del Pacífico"
+          },
+          "resultado_resumido": "Redes del Pacífico: 15 líneas, neto $151.148.918, cuadra, 0 dudosas",
+          "personaje": "uni",
+          "resultado": {
+            "oferente": "Redes del Pacífico",
+            "archivo": "COT-RDP-0412.xlsx",
+            "n_lineas": 15,
+            "neto_ofertado_clp": 151148918.0,
+            "total_declarado_clp": 151148918.0,
+            "cuadra": true,
+            "tolerancia_pct": 1.0,
+            "avisos_lectura": [],
+            "lineas_dudosas": []
+          }
+        },
+        {
+          "n": 5,
+          "pensamiento_corto": "Leo la cotización de Instala Sur",
+          "herramienta": "leer_cotizacion",
+          "argumentos": {
+            "licitacion_id": "mirador-sanitarias",
+            "oferente": "Instala Sur"
+          },
+          "resultado_resumido": "Instala Sur: 21 líneas, neto $183.441.648, cuadra, 0 dudosas",
+          "personaje": "uni",
+          "resultado": {
+            "oferente": "Instala Sur",
+            "archivo": "ppto IS.xlsx",
+            "n_lineas": 21,
+            "neto_ofertado_clp": 183441648.0,
+            "total_declarado_clp": 183441648.0,
+            "cuadra": true,
+            "tolerancia_pct": 1.0,
+            "avisos_lectura": [],
+            "lineas_dudosas": []
+          }
+        },
+        {
+          "n": 6,
+          "pensamiento_corto": "Leo la cotización de Aqua Montaje",
+          "herramienta": "leer_cotizacion",
+          "argumentos": {
+            "licitacion_id": "mirador-sanitarias",
+            "oferente": "Aqua Montaje"
+          },
+          "resultado_resumido": "Aqua Montaje: 18 líneas, neto $189.460.722, cuadra, 1 dudosas",
+          "personaje": "uni",
+          "resultado": {
+            "oferente": "Aqua Montaje",
+            "archivo": "AM_presup_v2.xlsx",
+            "n_lineas": 18,
+            "neto_ofertado_clp": 189460722.0,
+            "total_declarado_clp": 189460722.0,
+            "cuadra": true,
+            "tolerancia_pct": 1.0,
+            "avisos_lectura": [],
+            "lineas_dudosas": [
+              {
+                "hallazgo_id": "mirador-sanitarias-codigo_dudoso-aqua-montaje-nb-alc-pvc-075-2523e96b",
+                "texto_original": "Tubería sanitaria tipo pesado",
+                "codigo_sugerido": "NB-ALC-PVC-075",
+                "confianza": 0.43,
+                "cantidad": 1394,
+                "unidad": "ML",
+                "fuente": {
+                  "archivo": "AM_presup_v2.xlsx",
+                  "fila": 6
+                }
+              }
+            ]
+          }
+        },
+        {
+          "n": 7,
+          "pensamiento_corto": "Comparo a Sanitaria Cordillera con los demás",
+          "herramienta": "comparar_con_oferentes",
+          "argumentos": {
+            "licitacion_id": "mirador-sanitarias",
+            "oferente": "Sanitaria Cordillera"
+          },
+          "resultado_resumido": "Sanitaria Cordillera: 0 alertas (sin alertas)",
+          "personaje": "compi",
+          "resultado": {
+            "oferente": "Sanitaria Cordillera",
+            "n_alertas": 0,
+            "alertas": [],
+            "fuente": "Paso 04: cantidades contra la mediana de los demás oferentes y precios contra lo ya pagado"
+          }
+        },
+        {
+          "n": 8,
+          "pensamiento_corto": "Comparo a Hidro Norte con los demás",
+          "herramienta": "comparar_con_oferentes",
+          "argumentos": {
+            "licitacion_id": "mirador-sanitarias",
+            "oferente": "Hidro Norte"
+          },
+          "resultado_resumido": "Hidro Norte: 1 alertas (precio_fuera_de_rango)",
+          "personaje": "compi",
+          "resultado": {
+            "oferente": "Hidro Norte",
+            "n_alertas": 1,
+            "alertas": [
+              {
+                "hallazgo_id": "mirador-sanitarias-precio_fuera_de_rango-hidro-norte-nb-rse-ace-100",
+                "tipo": "precio_fuera_de_rango",
+                "codigo": "NB-RSE-ACE-100",
+                "partida": "Red seca acero 100 mm",
+                "valor": 135200,
+                "referencia": 52014,
+                "delta_pct": 159.9,
+                "unidad": "ML",
+                "diferencia_clp": null,
+                "fuente": {
+                  "archivo": "HN-2291.csv",
+                  "fila": 12
+                },
+                "estado": "pendiente"
+              }
+            ],
+            "fuente": "Paso 04: cantidades contra la mediana de los demás oferentes y precios contra lo ya pagado"
+          }
+        },
+        {
+          "n": 9,
+          "pensamiento_corto": "Comparo a Redes del Pacífico con los demás",
+          "herramienta": "comparar_con_oferentes",
+          "argumentos": {
+            "licitacion_id": "mirador-sanitarias",
+            "oferente": "Redes del Pacífico"
+          },
+          "resultado_resumido": "Redes del Pacífico: 3 alertas (cantidad_baja, omision)",
+          "personaje": "compi",
+          "resultado": {
+            "oferente": "Redes del Pacífico",
+            "n_alertas": 3,
+            "alertas": [
+              {
+                "hallazgo_id": "mirador-sanitarias-cantidad_baja-redes-del-pacifico-nb-alc-pvc-110",
+                "tipo": "cantidad_baja",
+                "codigo": "NB-ALC-PVC-110",
+                "partida": "Cañería PVC 110 mm alcantarillado",
+                "valor": 912,
+                "referencia": 2409.5,
+                "delta_pct": -62.1,
+                "unidad": "ML",
+                "diferencia_clp": 14119928,
+                "fuente": {
+                  "archivo": "COT-RDP-0412.xlsx",
+                  "fila": 9
+                },
+                "estado": "confirmada"
+              },
+              {
+                "hallazgo_id": "mirador-sanitarias-cantidad_baja-redes-del-pacifico-nb-apf-ppr-032",
+                "tipo": "cantidad_baja",
+                "codigo": "NB-APF-PPR-032",
+                "partida": "Cañería PPR 32 mm agua fría",
+                "valor": 3010,
+                "referencia": 4106,
+                "delta_pct": -26.7,
+                "unidad": "ML",
+                "diferencia_clp": 6080608,
+                "fuente": {
+                  "archivo": "COT-RDP-0412.xlsx",
+                  "fila": 11
+                },
+                "estado": "pendiente"
+              },
+              {
+                "hallazgo_id": "mirador-sanitarias-omision-redes-del-pacifico-nb-res-ret-000",
+                "tipo": "omision",
+                "codigo": "NB-RES-RET-000",
+                "partida": "Retiro de residuos a botadero autorizado",
+                "valor": null,
+                "referencia": 142.5,
+                "delta_pct": null,
+                "unidad": "M3",
+                "diferencia_clp": 2724529,
+                "fuente": {
+                  "archivo": "COT-RDP-0412.xlsx",
+                  "fila": null
+                },
+                "estado": "pendiente"
+              }
+            ],
+            "fuente": "Paso 04: cantidades contra la mediana de los demás oferentes y precios contra lo ya pagado"
+          }
+        },
+        {
+          "n": 10,
+          "pensamiento_corto": "Comparo a Instala Sur con los demás",
+          "herramienta": "comparar_con_oferentes",
+          "argumentos": {
+            "licitacion_id": "mirador-sanitarias",
+            "oferente": "Instala Sur"
+          },
+          "resultado_resumido": "Instala Sur: 1 alertas (global_sin_desglose)",
+          "personaje": "compi",
+          "resultado": {
+            "oferente": "Instala Sur",
+            "n_alertas": 1,
+            "alertas": [
+              {
+                "hallazgo_id": "mirador-sanitarias-global_sin_desglose-instala-sur-nb-art-ins-000",
+                "tipo": "global_sin_desglose",
+                "codigo": "NB-ART-INS-000",
+                "partida": "Artefactos sanitarios instalados",
+                "valor": 12892890,
+                "referencia": 412,
+                "delta_pct": null,
+                "unidad": "UN",
+                "diferencia_clp": null,
+                "fuente": {
+                  "archivo": "ppto IS.xlsx",
+                  "fila": 17
+                },
+                "estado": "pendiente"
+              }
+            ],
+            "fuente": "Paso 04: cantidades contra la mediana de los demás oferentes y precios contra lo ya pagado"
+          }
+        },
+        {
+          "n": 11,
+          "pensamiento_corto": "Comparo a Aqua Montaje con los demás",
+          "herramienta": "comparar_con_oferentes",
+          "argumentos": {
+            "licitacion_id": "mirador-sanitarias",
+            "oferente": "Aqua Montaje"
+          },
+          "resultado_resumido": "Aqua Montaje: 1 alertas (cantidad_alta)",
+          "personaje": "compi",
+          "resultado": {
+            "oferente": "Aqua Montaje",
+            "n_alertas": 1,
+            "alertas": [
+              {
+                "hallazgo_id": "mirador-sanitarias-cantidad_alta-aqua-montaje-nb-med-cu-032",
+                "tipo": "cantidad_alta",
+                "codigo": "NB-MED-CU-032",
+                "partida": "Cañería cobre 32 mm batería de medidores",
+                "valor": 228,
+                "referencia": 61,
+                "delta_pct": 273.8,
+                "unidad": "ML",
+                "diferencia_clp": 4187859,
+                "fuente": {
+                  "archivo": "AM_presup_v2.xlsx",
+                  "fila": 13
+                },
+                "estado": "pendiente"
+              }
+            ],
+            "fuente": "Paso 04: cantidades contra la mediana de los demás oferentes y precios contra lo ya pagado"
+          }
+        },
+        {
+          "n": 12,
+          "pensamiento_corto": "El precio de NB-RSE-ACE-100 se sale: miro lo ya pagado",
+          "herramienta": "precio_historico",
+          "argumentos": {
+            "codigo": "NB-RSE-ACE-100",
+            "region": "05"
+          },
+          "resultado_resumido": "NB-RSE-ACE-100 región 05: mediana 1.2509 UF/m (5 registros)",
+          "personaje": "billi",
+          "resultado": {
+            "codigo": "NB-RSE-ACE-100",
+            "partida": "Red seca acero 100 mm",
+            "region": "05",
+            "unidad": "m",
+            "mediana_uf": 1.2509,
+            "n_registros": 5,
+            "historia_insuficiente": false,
+            "fuentes": [
+              "Contrato de subcontrato cerrado · Condominio Los Aromos, 2024-03-15 (dato sintético)",
+              "Contrato de subcontrato cerrado · Torre Bahía, 2025-04-15 (dato sintético)",
+              "Contrato de subcontrato cerrado · Centro Médico Norte, 2026-05-15 (dato sintético)"
+            ],
+            "referencia_publica": null
+          }
+        },
+        {
+          "n": 13,
+          "pensamiento_corto": "El historial de Redes del Pacífico puede cambiar la lectura",
+          "herramienta": "ficha_proveedor",
+          "argumentos": {
+            "licitacion_id": "mirador-sanitarias",
+            "oferente": "Redes del Pacífico"
+          },
+          "resultado_resumido": "Redes del Pacífico: PPC 64.0, 2 de 3 contratos con aumento de obra",
+          "personaje": "archi",
+          "resultado": {
+            "oferente": "Redes del Pacífico",
+            "rut": "76.333.333-3",
+            "sin_historia": false,
+            "ficticio": true,
+            "ppc": 64.0,
+            "semanas_registradas": 25,
+            "contratos": [
+              {
+                "obra": "Condominio Los Aromos",
+                "aumento_pct": 14.0,
+                "atraso_dias": 0,
+                "partidas_con_aumento": [
+                  "NB-ALC-PVC-110",
+                  "NB-APF-PPR-032"
+                ]
+              },
+              {
+                "obra": "Torre Bahía",
+                "aumento_pct": 9.0,
+                "atraso_dias": 21,
+                "partidas_con_aumento": [
+                  "NB-ALC-PVC-110"
+                ]
+              },
+              {
+                "obra": "Centro Médico Norte",
+                "aumento_pct": 0.0,
+                "atraso_dias": 0,
+                "partidas_con_aumento": []
+              }
+            ],
+            "indicadores": [
+              {
+                "clave": "ppc",
+                "puntaje": 0.467,
+                "explicacion": "PPC 64 % (referencia 80 %); CNC: falta de mano de obra (5), falta de material (3), falta de información (1)"
+              },
+              {
+                "clave": "aumentos_de_obra",
+                "puntaje": 0.233,
+                "explicacion": "2 de 3 contratos con aumento de obra (promedio 7.7 %)"
+              },
+              {
+                "clave": "atraso",
+                "puntaje": 0.767,
+                "explicacion": "21 días de atraso en 3 contratos (promedio 7)"
+              },
+              {
+                "clave": "accidentabilidad",
+                "puntaje": 0.55,
+                "explicacion": "Tasa de accidentabilidad 3.8 %"
+              },
+              {
+                "clave": "f30_1",
+                "puntaje": 1.0,
+                "explicacion": "F30-1 vigente"
+              },
+              {
+                "clave": "residuos",
+                "puntaje": 0.0,
+                "explicacion": "No cotizó el retiro de residuos"
+              }
+            ],
+            "fuente": "Cierres de contrato de obras anteriores · dato sintético",
+            "hallazgo_id": "mirador-sanitarias-ficha_proveedor-redes-del-pacifico"
+          }
+        },
+        {
+          "n": 14,
+          "pensamiento_corto": "El historial de Instala Sur puede cambiar la lectura",
+          "herramienta": "ficha_proveedor",
+          "argumentos": {
+            "licitacion_id": "mirador-sanitarias",
+            "oferente": "Instala Sur"
+          },
+          "resultado_resumido": "Instala Sur: PPC 74.0, 0 de 1 contratos con aumento de obra",
+          "personaje": "archi",
+          "resultado": {
+            "oferente": "Instala Sur",
+            "rut": "78.444.444-4",
+            "sin_historia": false,
+            "ficticio": true,
+            "ppc": 74.0,
+            "semanas_registradas": 12,
+            "contratos": [
+              {
+                "obra": "Torre Bahía",
+                "aumento_pct": 0.0,
+                "atraso_dias": 12,
+                "partidas_con_aumento": []
+              }
+            ],
+            "indicadores": [
+              {
+                "clave": "ppc",
+                "puntaje": 0.8,
+                "explicacion": "PPC 74 % (referencia 80 %); CNC: falta de equipos (2), clima (1)"
+              },
+              {
+                "clave": "aumentos_de_obra",
+                "puntaje": 1.0,
+                "explicacion": "0 de 1 contratos con aumento de obra (promedio 0.0 %)"
+              },
+              {
+                "clave": "atraso",
+                "puntaje": 0.6,
+                "explicacion": "12 días de atraso en 1 contratos (promedio 12)"
+              },
+              {
+                "clave": "accidentabilidad",
+                "puntaje": 0.75,
+                "explicacion": "Tasa de accidentabilidad 3.0 %"
+              },
+              {
+                "clave": "f30_1",
+                "puntaje": 1.0,
+                "explicacion": "F30-1 vigente"
+              },
+              {
+                "clave": "residuos",
+                "puntaje": 1.0,
+                "explicacion": "Cotizó el retiro de residuos"
+              }
+            ],
+            "fuente": "Cierres de contrato de obras anteriores · dato sintético",
+            "hallazgo_id": "mirador-sanitarias-ficha_proveedor-instala-sur"
+          }
+        },
+        {
+          "n": 15,
+          "pensamiento_corto": "La línea es dudosa: preparo la consulta al oferente",
+          "herramienta": "redactar_consulta",
+          "argumentos": {
+            "licitacion_id": "mirador-sanitarias",
+            "hallazgo_id": "mirador-sanitarias-codigo_dudoso-aqua-montaje-nb-alc-pvc-075-2523e96b"
+          },
+          "resultado_resumido": "Borrador (plantilla): Consulta por la línea «Tubería sanitaria tipo pesado»",
+          "personaje": "uni",
+          "resultado": {
+            "hallazgo_id": "mirador-sanitarias-codigo_dudoso-aqua-montaje-nb-alc-pvc-075-2523e96b",
+            "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
+            "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? Si es otro material o diámetro, les pedimos indicarlo.\n\nSaludos cordiales,\nEquipo de Estudio de Propuestas",
+            "generado_por": "plantilla",
+            "enviado": false,
+            "nota": "Borrador: lo revisa y envía la persona"
+          }
+        },
+        {
+          "n": 16,
+          "pensamiento_corto": "No adivino el código: lo confirma la persona",
+          "herramienta": "preguntar_a_la_persona",
+          "argumentos": {
+            "licitacion_id": "mirador-sanitarias",
+            "hallazgo_id": "mirador-sanitarias-codigo_dudoso-aqua-montaje-nb-alc-pvc-075-2523e96b",
+            "pregunta": "¿«Tubería sanitaria tipo pesado» corresponde a NB-ALC-PVC-075?"
+          },
+          "resultado_resumido": "Pregunta registrada para la persona",
+          "personaje": "uni",
+          "resultado": {
+            "registrada": true,
+            "estado": "pendiente",
+            "nota": "Queda para la persona; sigue con el resto"
+          }
+        },
+        {
+          "n": 17,
+          "pensamiento_corto": "Veo cómo queda el ranking con el preset equilibrado",
+          "herramienta": "ranking",
+          "argumentos": {
+            "licitacion_id": "mirador-sanitarias",
+            "preset": "equilibrado"
+          },
+          "resultado_resumido": "Preset equilibrado: lidera Sanitaria Cordillera (100 pts)",
+          "personaje": "dell",
+          "resultado": {
+            "preset": "equilibrado",
+            "pesos": {
+              "precio_ajustado": 40,
+              "cumplimiento": 30,
+              "plazo": 20,
+              "seguridad_y_residuos": 10
+            },
+            "oferentes": [
+              {
+                "oferente": "Sanitaria Cordillera",
+                "posicion": 1,
+                "puntaje": 100,
+                "ofertado": 172815290,
+                "ajustado": 172815290,
+                "posicion_por_precio": 2,
+                "historial": "3 contratos · sin aumentos"
+              },
+              {
+                "oferente": "Aqua Montaje",
+                "posicion": 2,
+                "puntaje": 90,
+                "ofertado": 189460722,
+                "ajustado": 185272863,
+                "posicion_por_precio": 4,
+                "historial": "2 contratos · sin aumentos"
+              },
+              {
+                "oferente": "Instala Sur",
+                "posicion": 3,
+                "puntaje": 81,
+                "ofertado": 183441648,
+                "ajustado": 183441648,
+                "posicion_por_precio": 3,
+                "historial": "1 contrato · 12 días de atraso"
+              },
+              {
+                "oferente": "Redes del Pacífico",
+                "posicion": 4,
+                "puntaje": 72,
+                "ofertado": 151148918,
+                "ajustado": 174073983,
+                "posicion_por_precio": 1,
+                "historial": "2 de 3 con aumento de obra"
+              },
+              {
+                "oferente": "Hidro Norte",
+                "posicion": 5,
+                "puntaje": 58,
+                "ofertado": 199762430,
+                "ajustado": 199762430,
+                "posicion_por_precio": 5,
+                "historial": "Sin historia contigo"
+              }
+            ],
+            "fuente": "Paso 06: precio ajustado por los hallazgos y ficha del proveedor"
+          }
+        },
+        {
+          "n": 18,
+          "pensamiento_corto": "Cierro la revisión",
+          "herramienta": "terminar",
+          "argumentos": {
+            "resumen": "Revisé 5 cotizaciones: 6 alertas del paso 04 y 1 líneas dudosas. Todas las cifras salen de las herramientas.",
+            "recomendacion": "Con el preset equilibrado, Sanitaria Cordillera queda primero (100 pts). Antes de decidir, resuelve las preguntas pendientes y las consultas a los oferentes. La adjudicación es tuya."
+          },
+          "resultado_resumido": "Revisión cerrada",
+          "personaje": "dell",
+          "resultado": {
+            "ok": true
+          }
+        }
+      ],
+      "resumen": "Revisé 5 cotizaciones: 6 alertas del paso 04 y 1 líneas dudosas. Todas las cifras salen de las herramientas.",
+      "recomendacion": "Con el preset equilibrado, Sanitaria Cordillera queda primero (100 pts). Antes de decidir, resuelve las preguntas pendientes y las consultas a los oferentes. La adjudicación es tuya.",
+      "llamadas_modelo": 0,
+      "terminado_por": "terminar",
+      "aviso_modelo": null,
+      "preguntas": [
+        {
+          "hallazgo_id": "mirador-sanitarias-codigo_dudoso-aqua-montaje-nb-alc-pvc-075-2523e96b",
+          "pregunta": "¿«Tubería sanitaria tipo pesado» corresponde a NB-ALC-PVC-075?",
+          "personaje": "uni",
+          "estado": "pendiente"
+        }
+      ],
+      "llamadas_redactor": 0,
+      "aviso": null,
+      "alcance": "licitacion"
+    },
+    "auditoria": [
+      {
+        "fecha": "2026-12-19T04:38:45+00:00",
+        "licitacion_id": "mirador-sanitarias",
+        "accion": "decidir_hallazgo",
+        "objetivo": "mirador-sanitarias-codigo_dudoso-aqua-montaje-nb-alc-pvc-075-2523e96b",
+        "antes": {
+          "estado": "pendiente"
+        },
+        "despues": {
+          "estado": "confirmada"
+        },
+        "autor": "demo"
+      },
+      {
+        "fecha": "2026-12-19T04:38:45+00:00",
+        "licitacion_id": "mirador-sanitarias",
+        "accion": "corregir_codigo",
+        "objetivo": "Tubería sanitaria tipo pesado",
+        "antes": {
+          "codigo": null
+        },
+        "despues": {
+          "codigo": "NB-ALC-PVC-075"
+        },
+        "autor": "demo"
+      },
+      {
+        "fecha": "2026-12-19T04:38:45+00:00",
+        "licitacion_id": "mirador-sanitarias",
+        "accion": "decidir_hallazgo",
+        "objetivo": "mirador-sanitarias-cantidad_baja-redes-del-pacifico-nb-alc-pvc-110",
+        "antes": {
+          "estado": "pendiente"
+        },
+        "despues": {
+          "estado": "confirmada"
+        },
+        "autor": "demo"
+      },
+      {
+        "fecha": "2026-12-19T04:38:45+00:00",
+        "licitacion_id": "mirador-sanitarias",
+        "accion": "correr_agente",
+        "objetivo": "fa96e82ec20c",
+        "antes": null,
+        "despues": {
+          "corrida_id": "fa96e82ec20c",
+          "modo": "guion",
+          "alcance": "licitacion"
+        },
+        "autor": "demo"
+      }
+    ]
+  }
+}

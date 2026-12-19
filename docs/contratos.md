@@ -1,0 +1,2855 @@
+# Contratos de la API del estudio
+
+<!-- Generado por scripts/contratos.py desde el OpenAPI. No editar a mano: edita estudio/src/nextbrick_estudio/contratos_rutas.py y regenera. -->
+
+Cómo usar `/api/estudio` sin leer el código, en el orden del flujo: crear la licitación, recibir cotizaciones, revisar hallazgos, consultar al oferente, adjudicar, informe y cierre.
+
+- **Swagger interactivo:** [`/api/estudio/docs`](https://nextbrick-tawny.vercel.app/api/estudio/docs) · OpenAPI: [`/api/estudio/openapi.json`](https://nextbrick-tawny.vercel.app/api/estudio/openapi.json) · toda la app (estudio, cad, salud): [`/api/docs`](https://nextbrick-tawny.vercel.app/api/docs)
+- **Base:** `export API=https://nextbrick-tawny.vercel.app` (o `http://127.0.0.1:8000` en local).
+- **Errores:** siempre JSON `{"detail": "mensaje en español"}` (en 422 de validación, `detail` es la lista de campos de FastAPI). 429 trae `Retry-After: 60`.
+- **Autor:** las acciones que escriben aceptan `autor` (en el cuerpo o en la cabecera `X-Autor`) y dejan un evento en la auditoría.
+- **Ejemplos:** respuestas reales de la demo en memoria, recortadas (listas a 2 elementos, textos largos cortados). Regenerar: `uv run python scripts/contratos.py --ejemplos`.
+- **Ruta nueva:** dale resumen y área en `contratos_rutas.py` (o `summary=` y `tags=` en el decorador); `tests/test_contratos_api.py` lo exige.
+
+## 1. Crear la licitación
+
+### Listar licitaciones
+
+`GET /api/estudio/licitaciones`
+
+Las licitaciones de demo (`demo: true`) y las creadas, con su estado.
+
+- **Entrada:** nada
+- **Salida (200):** lista de objetos con `adjudicada`, `comuna`, `creada_en`, `criterio_mandante`, `demo`, `especialidad`, `ficticio`, `id`, `n_cotizaciones`, `nombre`, `obra`, `partidas`…
+
+```bash
+curl -s "$API/api/estudio/licitaciones"
+```
+
+<details><summary>Respuesta de ejemplo (recortada)</summary>
+
+```json
+[
+  {
+    "adjudicada": false,
+    "comuna": "Valparaíso",
+    "creada_en": null,
+    "criterio_mandante": "equilibrado",
+    "demo": true,
+    "especialidad": null,
+    "ficticio": true,
+    "id": "mirador-sanitarias",
+    "n_cotizaciones": 5,
+    "nombre": "Sanitarias",
+    "obra": "Mirador del Puerto",
+    "partidas": 15,
+    "partidas_dudosas": 0,
+    "region": "05"
+  },
+  {
+    "adjudicada": false,
+    "comuna": "Talca",
+    "creada_en": null,
+    "criterio_mandante": "equilibrado",
+    "demo": true,
+    "especialidad": null,
+    "ficticio": true,
+    "id": "alto-maule-electricas",
+    "n_cotizaciones": 4,
+    "nombre": "Eléctricas",
+    "obra": "Alto Maule",
+    "partidas": 15,
+    "partidas_dudosas": 0,
+    "region": "07"
+  }
+]
+```
+
+</details>
+
+### Crear una licitación con su itemizado
+
+`POST /api/estudio/licitaciones`
+
+Multipart: `nombre`, `obra`, `region` (01-16), `especialidad`, `criterio_mandante` (precio, equilibrado o cumplimiento) e `itemizado` (xlsx o csv: código o descripción, unidad y cantidad; máx. 4 MB y 500 partidas). El itemizado se normaliza sin modelo; las partidas sin código confiable quedan dudosas. Máx. 5 por minuto por IP. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** cuerpo multipart: `nombre`?, `obra`?, `region`?, `especialidad`?, `criterio_mandante`?, `itemizado`?, `autor`?
+- **Salida (201):** objeto con `archivo_itemizado`, `comuna`, `creada_en`, `criterio_mandante`, `demo`, `dudosas`, `especialidad`, `ficticio`, `id`, `itemizado`, `n_cotizaciones`, `nombre`…
+- **Errores:** `400` Faltan campos o el archivo no es xlsx/csv. · `409` Se alcanzó el tope de licitaciones creadas. · `413` El archivo supera el tamaño máximo. · `422` El itemizado no se pudo leer. También: cuerpo o parámetros inválidos. · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After). · `503` La base de datos no respondió; reintenta en un momento.
+
+```bash
+curl -s -X POST "$API/api/estudio/licitaciones" \
+  -F "nombre=Edificio de prueba" \
+  -F "obra=Obra de prueba" \
+  -F "region=07" \
+  -F "especialidad=sanitarias" \
+  -F "criterio_mandante=equilibrado" \
+  -F "itemizado=@estudio/ejemplos/itemizado-ejemplo.csv"
+```
+
+<details><summary>Respuesta de ejemplo (recortada)</summary>
+
+```json
+{
+  "archivo_itemizado": "itemizado-ejemplo.csv",
+  "comuna": "",
+  "creada_en": "2026-12-19T04:40:16+00:00",
+  "criterio_mandante": "equilibrado",
+  "demo": false,
+  "dudosas": [
+    {
+      "cantidad": 300.0,
+      "codigo_sugerido": null,
+      "confianza": 0.0,
+      "fila": 16,
+      "metodo": "sin_codigo",
+      "partida_sugerida": null,
+      "texto": "Tubería sanitaria tipo pesado",
+      "unidad": "m"
+    }
+  ],
+  "especialidad": "sanitarias",
+  "ficticio": false,
+  "id": "edificio-de-prueba-c8696a",
+  "itemizado": [
+    {
+      "cantidad": 820.0,
+      "codigo": "NB-EXC-ZAN-000",
+      "con_historico": false,
+      "con_referencia_publica": true,
+      "confianza": 1.0,
+      "fila": 3,
+      "metodo": "diccionario",
+      "partida": "Excavación de zanjas",
+      "texto": "Excavación de zanjas",
+      "unidad": "m3"
+    },
+    {
+      "cantidad": 760.0,
+      "codigo": "NB-REL-ZAN-000",
+      "con_historico": false,
+      "con_referencia_publica": true,
+      "confianza": 1.0,
+      "fila": 4,
+      "metodo": "diccionario",
+      "partida": "Relleno compactado de zanjas",
+      "texto": "Relleno compactado de zanjas",
+      "unidad": "m3"
+    }
+  ],
+  "n_cotizaciones": 0,
+  "nombre": "Edificio de prueba",
+  "obra": "Obra de prueba",
+  "partidas": 13,
+  "partidas_dudosas": 1,
+  "precios": {
+    "con_historico": 1,
+    "con_referencia_publica": 8,
+    "nota": "Sin histórico de la empresa en la región 07 para 12 de 13 partidas: esas no tienen hallazgo de precio (no hay contra qué comparar). Los hallazgos muestran el precio público MINVU/SERVIU como respaldo …",
+    "sin_historico": 12
+  },
+  "region": "07"
+}
+```
+
+</details>
+
+### Borrar una licitación creada
+
+`DELETE /api/estudio/licitaciones/{licitacion_id}`
+
+Borra una licitación creada desde la web. Las de demo no se pueden borrar. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** `licitacion_id` (path, string); cuerpo JSON: (libre)
+- **Salida (200):** objeto con `id`, `ok`
+- **Errores:** `403` Es una licitación de demo. · `404` La licitación no existe. · `422` Validation Error
+
+```bash
+curl -s -X DELETE "$API/api/estudio/licitaciones/<id_de_una_creada>"
+```
+
+<details><summary>Respuesta de ejemplo (recortada)</summary>
+
+```json
+{
+  "id": "edificio-de-prueba-c8696a",
+  "ok": true
+}
+```
+
+</details>
+
+### Ver una licitación y el estado de sus pasos
+
+`GET /api/estudio/licitaciones/{licitacion_id}`
+
+Datos de la licitación, oferentes y el estado de cada paso del agente.
+
+- **Entrada:** `licitacion_id` (path, string)
+- **Salida (200):** objeto con `adjudicacion`, `comuna`, `cotizaciones`, `ficticio`, `id`, `n_cotizaciones`, `nombre`, `obra`, `pasos`, `presupuesto`, `region`, `uf_del_dia`
+- **Errores:** `404` La licitación no existe. · `422` Validation Error
+
+```bash
+curl -s "$API/api/estudio/licitaciones/mirador-sanitarias"
+```
+
+<details><summary>Respuesta de ejemplo (recortada)</summary>
+
+```json
+{
+  "adjudicacion": null,
+  "comuna": "Valparaíso",
+  "cotizaciones": [
+    {
+      "archivo": "COT-SC-2026-118.xlsx",
+      "avisos_lectura": [],
+      "hash": "b26f09032590817fdaef4ebad4798cdf97f0d6ef1a9dda09e548af9695bec8df",
+      "lineas_dudosas": 0,
+      "n_lineas": 16,
+      "neto_ofertado": 172815290,
+      "oferente": "Sanitaria Cordillera",
+      "oferente_corto": "Cordillera",
+      "recibido_en": "2026-12-15T09:12:00-03:00",
+      "rut": "76.111.111-1",
+      "total_declarado": 172815290
+    },
+    {
+      "archivo": "HN-2291.csv",
+      "avisos_lectura": [],
+      "hash": "e4c3d0addb459c73d3d6ffd87a9f58ec50f3dc54b63c3a3324821e862d1af491",
+      "lineas_dudosas": 0,
+      "n_lineas": 16,
+      "neto_ofertado": 199762430,
+      "oferente": "Hidro Norte",
+      "oferente_corto": "Hidro Norte",
+      "recibido_en": "2026-12-15T11:40:00-03:00",
+      "rut": "77.222.222-2",
+      "total_declarado": 199762430
+    }
+  ],
+  "ficticio": true,
+  "id": "mirador-sanitarias",
+  "n_cotizaciones": 5,
+  "nombre": "Sanitarias",
+  "obra": "Mirador del Puerto",
+  "pasos": {
+    "02": "listo",
+    "03": "listo",
+    "04": "listo",
+    "05": "listo",
+    "06": "listo"
+  },
+  "presupuesto": {
+    "ficticio": true,
+    "origen": "demo_ficticio",
+    "total": 170305436
+  },
+  "region": "05",
+  "uf_del_dia": {
+    "fecha": "2026-12-18",
+    "ficticio": true,
+    "fuente": {
+      "texto": "Valor fijo de respaldo (UF del 18-12-2026 copiada a mano), usado solo si mindicador.cl no responde",
+      "url": null
+    },
+    "valor_clp": 41574.08
+  }
+}
+```
+
+</details>
+
+### Copiar una licitación
+
+`POST /api/estudio/licitaciones/{licitacion_id}/copiar`
+
+Cuerpo JSON `{nombre, obra?, region?, especialidad?, criterio_mandante?, autor?}`. Crea una licitación nueva con el mismo itemizado (y el presupuesto si ya existe: la columna P.U. del itemizado y lo cargado; el ficticio de las demo no). Lo que no se manda se hereda. No copia cotizaciones, decisiones, adjudicación, consultas ni corridas. Devuelve lo mismo que crear, más `copiada_de` y `presupuesto_copiado`. Comparte el límite de 5 por minuto por IP con crear. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** `licitacion_id` (path, string); cuerpo JSON: (libre)
+- **Salida (201):** JSON
+- **Errores:** `400` Nombre, región, criterio u otro campo inválido. · `404` La licitación no existe. · `409` Se alcanzó el tope de licitaciones creadas. · `422` Validation Error · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After). · `503` La base de datos no respondió; reintenta en un momento.
+
+```bash
+curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/copiar"
+```
+
+### Reiniciar una licitación
+
+`POST /api/estudio/licitaciones/{licitacion_id}/reiniciar`
+
+Borra decisiones, adjudicación, sinónimos aprendidos y cotizaciones subidas: la licitación vuelve a como partió. No toca el histórico. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** `licitacion_id` (path, string); cuerpo JSON: (libre)
+- **Salida (200):** objeto con `ok`
+- **Errores:** `404` La licitación no existe. · `422` Validation Error
+
+```bash
+curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/reiniciar"
+```
+
+<details><summary>Respuesta de ejemplo (recortada)</summary>
+
+```json
+{
+  "ok": true
+}
+```
+
+</details>
+
+### Respaldar una licitación
+
+`GET /api/estudio/licitaciones/{licitacion_id}/respaldo`
+
+JSON versionado (`formato: nextbrick-respaldo`, `version: 1`) con la definición (si es creada) o la referencia a la demo y una sección por módulo: cotizaciones subidas, sinónimos, decisiones, consultas, presupuesto cargado, adjudicación, cierre, corrida del agente y auditoría.
+
+- **Entrada:** `licitacion_id` (path, string)
+- **Salida (200):** JSON
+- **Errores:** `404` La licitación no existe. · `422` Validation Error
+
+```bash
+curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/respaldo"
+```
+
+### Restaurar una licitación desde su respaldo
+
+`POST /api/estudio/licitaciones/respaldo`
+
+Cuerpo: el JSON de `GET /respaldo`. Una creada vuelve con id nuevo (`?reemplazar=1`: mismo id). Una demo solo con `?sobre_demo=1` (la reinicia y carga el respaldo encima). Devuelve `{ok, id, origen, modo, secciones, secciones_ignoradas}`. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** `reemplazar` (query, boolean, por defecto `False`); `sobre_demo` (query, boolean, por defecto `False`)
+- **Salida (201):** JSON
+- **Errores:** `400` No es JSON o no es un respaldo de NextBrick. · `409` Es una demo sin `sobre_demo=1`, `reemplazar` sobre una demo o tope de creadas. · `413` El respaldo pesa más de 5 MB. · `422` Versión de respaldo desconocida o una sección trae datos inválidos. También: cuerpo o parámetros inválidos. · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After).
+
+```bash
+curl -s -X POST "$API/api/estudio/licitaciones/respaldo"
+```
+
+### Ver el presupuesto del estudio contra las ofertas
+
+`GET /api/estudio/licitaciones/{licitacion_id}/presupuesto`
+
+Total del presupuesto, comparación por oferente y por partida, y `alertas_presupuesto` (ofertas bajo el presupuesto).
+
+- **Entrada:** `licitacion_id` (path, string)
+- **Salida (200):** objeto con `alertas_presupuesto`, `cargado`, `ficticio`, `licitacion`, `notas`, `oferentes`, `origen`, `partidas`, `partidas_con_presupuesto`, `partidas_itemizado`, `total`, `umbral_alerta_pct`
+- **Errores:** `404` La licitación no existe. · `422` Validation Error
+
+```bash
+curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/presupuesto"
+```
+
+<details><summary>Respuesta de ejemplo (recortada)</summary>
+
+```json
+{
+  "alertas_presupuesto": [],
+  "cargado": null,
+  "ficticio": true,
+  "licitacion": "mirador-sanitarias",
+  "notas": [
+    "Presupuesto FICTICIO de la demo: P.U. = mediana del histórico demo de la región (en UF, a la UF del día) × cantidad del estudio.",
+    "El presupuesto suma partidas (costo directo); el monto ofertado incluye los recargos que declare el oferente (gastos generales, utilidades)."
+  ],
+  "oferentes": [
+    {
+      "ajustado": 172815290,
+      "oferente": "Sanitaria Cordillera",
+      "oferente_corto": "Cordillera",
+      "ofertado": 172815290,
+      "vs_presupuesto": {
+        "diferencia_clp": 2509854,
+        "diferencia_pct": 1.5
+      },
+      "vs_presupuesto_ajustado": {
+        "diferencia_clp": 2509854,
+        "diferencia_pct": 1.5
+      }
+    },
+    {
+      "ajustado": 199762430,
+      "oferente": "Hidro Norte",
+      "oferente_corto": "Hidro Norte",
+      "ofertado": 199762430,
+      "vs_presupuesto": {
+        "diferencia_clp": 29456994,
+        "diferencia_pct": 17.3
+      },
+      "vs_presupuesto_ajustado": {
+        "diferencia_clp": 29456994,
+        "diferencia_pct": 17.3
+      }
+    }
+  ],
+  "origen": "demo_ficticio",
+  "partidas": [
+    {
+      "cantidad": 820,
+      "codigo": "NB-EXC-ZAN-000",
+      "ficticio": true,
+      "oferentes": [
+        {
+          "desviacion_pct": 2.2,
+          "estado": "partida",
+          "oferente": "Sanitaria Cordillera",
+          "oferente_corto": "Cordillera",
+          "pu_clp": 14501,
+          "total_clp": 11571798
+        },
+        {
+          "desviacion_pct": 10.5,
+          "estado": "partida",
+          "oferente": "Hidro Norte",
+          "oferente_corto": "Hidro Norte",
+          "pu_clp": 15677,
+          "total_clp": 13137326
+        }
+      ],
+      "origen": "demo_ficticio",
+      "partida": "Excavación de zanjas",
+      "pu_estimado_clp": 14191,
+      "todos_sobre_umbral": false,
+      "total_estimado_clp": 11636620,
+      "unidad": "m3"
+    },
+    {
+      "cantidad": 760,
+      "codigo": "NB-REL-ZAN-000",
+      "ficticio": true,
+      "oferentes": [
+        {
+          "desviacion_pct": 4.2,
+          "estado": "partida",
+          "oferente": "Sanitaria Cordillera",
+          "oferente_corto": "Cordillera",
+          "pu_clp": 12984,
+          "total_clp": 9880824
+        },
+        {
+          "desviacion_pct": 7.1,
+          "estado": "partida",
+          "oferente": "Hidro Norte",
+          "oferente_corto": "Hidro Norte",
+          "pu_clp": 13338,
+          "total_clp": 10150218
+        }
+      ],
+      "origen": "demo_ficticio",
+      "partida": "Relleno compactado de zanjas",
+      "pu_estimado_clp": 12457,
+      "todos_sobre_umbral": false,
+      "total_estimado_clp": 9467320,
+      "unidad": "m3"
+    }
+  ],
+  "partidas_con_presupuesto": 15,
+  "partidas_itemizado": 15,
+  "total": 170305436,
+  "umbral_alerta_pct": 10.0
+}
+```
+
+</details>
+
+### Cargar el presupuesto del estudio
+
+`PUT /api/estudio/licitaciones/{licitacion_id}/presupuesto`
+
+Multipart `archivo` (xlsx o csv: código o descripción y «P.U. presupuesto» en $ o UF; `autor` opcional) o JSON `[{codigo, pu_estimado_clp}]`. Reemplaza lo cargado; `[]` lo borra. Devuelve `partidas_cargadas` e `ignoradas`. Máx. 5 por minuto por IP. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** `licitacion_id` (path, string)
+- **Salida (200):** JSON
+- **Errores:** `400` Falta el archivo, JSON inválido o extensión no válida. · `404` La licitación no existe. · `413` El archivo supera el tamaño máximo. · `422` Presupuesto inválido (códigos o precios). También: cuerpo o parámetros inválidos. · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After). · `503` La base de datos no respondió; reintenta en un momento.
+
+```bash
+curl -s -X PUT "$API/api/estudio/licitaciones/mirador-sanitarias/presupuesto" \
+  -H 'Content-Type: application/json' \
+  -d '[{"codigo": "<codigo_nb>", "pu_estimado_clp": 15900}]'
+```
+
+## 3. Recibir cotizaciones
+
+### Subir la cotización de un oferente
+
+`POST /api/estudio/licitaciones/{licitacion_id}/cotizaciones`
+
+Multipart `archivo` (xlsx, csv o pdf; máx. 5 MB) y `oferente`. La lee, la suma (o reemplaza la del mismo oferente) y corre el agente; devuelve lo leído, los hallazgos nuevos y la corrida del agente. Máx. 3 por minuto por IP. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** `licitacion_id` (path, string); cuerpo multipart: `archivo`?, `oferente`?, `autor`?
+- **Salida (200):** objeto con `avisos_lectura`, `corrida_agente`, `hallazgos_nuevos`, `oferente`, `partidas_leidas`, `reemplazada`
+- **Errores:** `400` Falta el archivo o el oferente, o la extensión no es válida. · `404` La licitación no existe. · `413` El archivo supera el tamaño máximo. · `422` El archivo no se pudo leer. También: cuerpo o parámetros inválidos. · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After). · `503` La base de datos no respondió; reintenta en un momento.
+
+```bash
+curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/cotizaciones" \
+  -F "archivo=@estudio/ejemplos/cotizacion-ejemplo.csv" \
+  -F "oferente=Montajes Quebrada Verde"
+```
+
+<details><summary>Respuesta de ejemplo (recortada)</summary>
+
+```json
+{
+  "avisos_lectura": [],
+  "corrida_agente": {
+    "alcance": "cotizacion:Montajes Quebrada Verde",
+    "aviso": null,
+    "aviso_modelo": null,
+    "corrida_id": "45c12943740f",
+    "creada_en": "2026-12-19T04:40:16+00:00",
+    "desde_cache": false,
+    "duracion_s": 0.0,
+    "licitacion_id": "mirador-sanitarias",
+    "llamadas_modelo": 0,
+    "llamadas_redactor": 0,
+    "modelo": null,
+    "modo": "guion",
+    "pasos": [
+      {
+        "argumentos": {
+          "licitacion_id": "mirador-sanitarias",
+          "oferente": "Montajes Quebrada Verde"
+        },
+        "herramienta": "leer_cotizacion",
+        "n": 1,
+        "pensamiento_corto": "Leo la cotización recién subida de Montajes Quebrada Verde",
+        "personaje": "uni",
+        "resultado": {
+          "archivo": "cotizacion-ejemplo.csv",
+          "avisos_lectura": [],
+          "cuadra": true,
+          "lineas_dudosas": [],
+          "n_lineas": 16,
+          "neto_ofertado_clp": 183458800.0,
+          "oferente": "Montajes Quebrada Verde",
+          "tolerancia_pct": 1.0,
+          "total_declarado_clp": 183458800.0
+        },
+        "resultado_resumido": "Montajes Quebrada Verde: 16 líneas, neto $183.458.800, cuadra, 0 dudosas"
+      },
+      {
+        "argumentos": {
+          "licitacion_id": "mirador-sanitarias",
+          "oferente": "Montajes Quebrada Verde"
+        },
+        "herramienta": "comparar_con_oferentes",
+        "n": 2,
+        "pensamiento_corto": "Comparo a Montajes Quebrada Verde con los demás oferentes",
+        "personaje": "compi",
+        "resultado": {
+          "alertas": [
+            {
+              "codigo": "NB-ALC-PVC-110",
+              "delta_pct": -59.3,
+              "diferencia_clp": 14861600,
+              "estado": "pendiente",
+              "fuente": {
+                "archivo": "cotizacion-ejemplo.csv",
+                "fila": 5
+              },
+              "hallazgo_id": "mirador-sanitarias-cantidad_baja-montajes-quebrada-verde-nb-alc-pvc-110",
+              "partida": "Cañería PVC 110 mm alcantarillado",
+              "referencia": 2409,
+              "tipo": "cantidad_baja",
+              "unidad": "ML",
+              "valor": 980
+            },
+            {
+              "codigo": "NB-RSE-ACE-100",
+              "delta_pct": 155.7,
+              "diferencia_clp": null,
+              "estado": "pendiente",
+              "fuente": {
+                "archivo": "cotizacion-ejemplo.csv",
+                "fila": 12
+              },
+              "hallazgo_id": "mirador-sanitarias-precio_fuera_de_rango-montajes-quebrada-verde-nb-rse-ace-100",
+              "partida": "Red seca acero 100 mm",
+              "referencia": 52004,
+              "tipo": "precio_fuera_de_rango",
+              "unidad": "ML",
+              "valor": 133000
+            }
+          ],
+          "fuente": "Paso 04: cantidades contra la mediana de los demás oferentes y precios contra lo ya pagado",
+          "n_alertas": 2,
+          "oferente": "Montajes Quebrada Verde"
+        },
+        "resultado_resumido": "Montajes Quebrada Verde: 2 alertas (cantidad_baja, precio_fuera_de_rango)"
+      }
+    ],
+    "preguntas": [],
+    "proveedor": null,
+    "recomendacion": "Revisa los hallazgos de esta cotización y el borrador de consulta antes de enviarlo. La adjudicación es tuya.",
+    "resumen": "Revisé la cotización nueva de Montajes Quebrada Verde: 16 líneas, 2 alertas contra los demás oferentes y 0 líneas dudosas. Todas las cifras salen de las herramientas.",
+    "terminado_por": "terminar"
+  },
+  "hallazgos_nuevos": [
+    {
+      "codigo": "NB-ALC-PVC-110",
+      "comparacion": [
+        {
+          "cantidad": 2409,
+          "oferente": "Sanitaria Cordillera",
+          "oferente_corto": "Cordillera",
+          "omitio": false
+        },
+        {
+          "cantidad": 2568,
+          "oferente": "Hidro Norte",
+          "oferente_corto": "Hidro Norte",
+          "omitio": false
+        }
+      ],
+      "delta_pct": -59.3,
+      "diferencia_clp": 14861600,
+      "estado": "pendiente",
+      "fuente": {
+        "archivo": "cotizacion-ejemplo.csv",
+        "fila": 5,
+        "hoja": null
+      },
+      "fuentes": [
+        {
+          "texto": "Cotizaciones de la licitación: mediana de los otros 5 oferentes",
+          "url": null
+        }
+      ],
+      "id": "mirador-sanitarias-cantidad_baja-montajes-quebrada-verde-nb-alc-pvc-110",
+      "oferente": "Montajes Quebrada Verde",
+      "oferente_corto": "Montajes Quebrada Verde",
+      "partida_nombre": "Cañería PVC 110 mm alcantarillado",
+      "paso": "04",
+      "pilar": "productividad",
+      "referencia": 2409,
+      "referencia_publica": {
+        "codigo": "NB-ALC-PVC-110",
+        "fuentes": [
+          {
+            "anio": 2026,
+            "documento": "SERVIU Región de Atacama, Res. Ex. N°2953 del 04-09-2026, Tabla de Precios Referenciales DS27 2026",
+            "pagina": "página 14 del PDF",
+            "proxy": false,
+            "region": "03 Atacama",
+            "uf_unidad": 0.3259,
+            "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/09/Resolucion-03R-2026.pdf"
+          },
+          {
+            "anio": 2026,
+            "documento": "SERVIU Región de Coquimbo, Tabla de Precios Referenciales DS27 2026 (publicada en minvu.gob.cl en 07-2026)",
+            "pagina": "página 8 del PDF",
+            "proxy": false,
+            "region": "04 Coquimbo",
+            "uf_unidad": 0.3564,
+            "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/TABLA-DE-PRECIOS-REFERENCIALES-DS27-REGION-DE-COQUIMBO-2026.pdf"
+          }
+        ],
+        "incluye_proxy": false,
+        "max_uf": 0.4821,
+        "mediana_uf": 0.326,
+        "min_uf": 0.1761,
+        "n": 10,
+        "nota": "Precio referencial MINVU/SERVIU DS27 de vivienda social, costo directo sin GG ni utilidades",
+        "unidad": "m"
+      },
+      "tipo": "cantidad_baja",
+      "unidad": "ML",
+      "valor": 980
+    },
+    {
+      "codigo": "NB-RSE-ACE-100",
+      "contratos_referencia": [
+        "Condominio Los Aromos",
+        "Torre Bahía"
+      ],
+      "delta_pct": 155.7,
+      "estado": "pendiente",
+      "fuente": {
+        "archivo": "cotizacion-ejemplo.csv",
+        "fila": 12,
+        "hoja": null
+      },
+      "fuentes": [
+        {
+          "texto": "Contrato de subcontrato cerrado · Condominio Los Aromos, 2024-03-15 (dato sintético)",
+          "url": null
+        },
+        {
+          "texto": "Contrato de subcontrato cerrado · Torre Bahía, 2025-04-15 (dato sintético)",
+          "url": null
+        }
+      ],
+      "id": "mirador-sanitarias-precio_fuera_de_rango-montajes-quebrada-verde-nb-rse-ace-100",
+      "oferente": "Montajes Quebrada Verde",
+      "oferente_corto": "Montajes Quebrada Verde",
+      "partida_nombre": "Red seca acero 100 mm",
+      "paso": "04",
+      "pilar": "productividad",
+      "pu_historico_mediana": 52004,
+      "pu_ofertado": 133000,
+      "referencia": 52004,
+      "referencia_publica": null,
+      "tipo": "precio_fuera_de_rango",
+      "unidad": "ML",
+      "valor": 133000
+    }
+  ],
+  "oferente": "Montajes Quebrada Verde",
+  "partidas_leidas": 15,
+  "reemplazada": false
+}
+```
+
+</details>
+
+### Recibir un correo con cotización (webhook)
+
+`POST /api/estudio/ingesta/correo`
+
+Webhook de correo entrante (formato propio o Postmark). Exige el secreto en la cabecera `X-Ingesta-Secreto` o como contraseña de HTTP Basic. La licitación sale del asunto (`[NB:<id>]`) o de la dirección `cotizaciones+<id>@`. Si reconoce la licitación y el oferente, procesa los adjuntos como una cotización; si no, el correo queda en la bandeja. Máx. 20 por minuto por IP.
+
+- **Entrada:** cuerpo JSON: (libre)
+- **Salida (200):** objeto con `adjuntos`, `asunto`, `corrida_agente_id`, `estado`, `fecha`, `id`, `id_mensaje`, `licitacion_id`, `motivo`, `oferente`, `procesado_en`, `recibido_en`…
+- **Errores:** `401` Secreto de ingesta inválido. · `422` Correo con formato inválido. También: cuerpo o parámetros inválidos. · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After). · `503` Ingesta no configurada (falta INGESTA_SECRETO) o no se pudo procesar.
+
+```bash
+curl -s -X POST "$API/api/estudio/ingesta/correo" \
+  -H "X-Ingesta-Secreto: $INGESTA_SECRETO" \
+  -H 'Content-Type: application/json' \
+  -d '{"de": "ventas@proveedor.cl", "asunto": "Cotización [NB:mirador-sanitarias]", "adjuntos": [{"nombre": "cotizacion.csv", "tipo": "text/csv", "contenido_base64": "<base64>"}]}'
+```
+
+<details><summary>Respuesta de ejemplo (recortada)</summary>
+
+```json
+{
+  "adjuntos": [
+    {
+      "estado": "pendiente",
+      "nombre": "cotizacion.csv",
+      "tipo": "text/csv"
+    }
+  ],
+  "asunto": "Cotización",
+  "corrida_agente_id": null,
+  "estado": "sin_licitacion",
+  "fecha": "",
+  "id": "fc4b080c761345ef",
+  "id_mensaje": null,
+  "licitacion_id": null,
+  "motivo": "El correo no trae el código de la licitación ([NB:<id>] en el asunto o cotizaciones+<id>@ en la dirección).",
+  "oferente": null,
+  "procesado_en": null,
+  "recibido_en": "2026-12-19T04:40:17+00:00",
+  "remitente": "ventas@desconocido.cl"
+}
+```
+
+</details>
+
+### Ver la bandeja de correos recibidos
+
+`GET /api/estudio/ingesta/bandeja`
+
+Correos recibidos con su estado (procesado, sin_licitacion, error...) y motivo.
+
+- **Entrada:** nada
+- **Salida (200):** lista de objetos con `adjuntos`, `asunto`, `corrida_agente_id`, `estado`, `fecha`, `id`, `id_mensaje`, `licitacion_id`, `motivo`, `oferente`, `procesado_en`, `recibido_en`…
+
+```bash
+curl -s "$API/api/estudio/ingesta/bandeja"
+```
+
+<details><summary>Respuesta de ejemplo (recortada)</summary>
+
+```json
+[
+  {
+    "adjuntos": [
+      {
+        "estado": "pendiente",
+        "nombre": "cotizacion.csv",
+        "tipo": "text/csv"
+      }
+    ],
+    "asunto": "Cotización",
+    "corrida_agente_id": null,
+    "estado": "sin_licitacion",
+    "fecha": "",
+    "id": "fc4b080c761345ef",
+    "id_mensaje": null,
+    "licitacion_id": null,
+    "motivo": "El correo no trae el código de la licitación ([NB:<id>] en el asunto o cotizaciones+<id>@ en la dirección).",
+    "oferente": null,
+    "procesado_en": null,
+    "recibido_en": "2026-12-19T04:40:17+00:00",
+    "remitente": "ventas@desconocido.cl"
+  }
+]
+```
+
+</details>
+
+### Asignar un correo a una licitación y oferente
+
+`POST /api/estudio/ingesta/bandeja/{correo_id}/asignar`
+
+Cuerpo `{licitacion_id, oferente, autor?}`: la persona rutea un correo `sin_licitacion` o `error` y se procesa como cotización. Máx. 3 por minuto por IP.
+
+- **Entrada:** `correo_id` (path, string); cuerpo JSON: `licitacion_id`, `oferente`, `autor`?
+- **Salida (200):** objeto con `adjuntos`, `asunto`, `corrida_agente_id`, `estado`, `fecha`, `id`, `id_mensaje`, `licitacion_id`, `motivo`, `oferente`, `procesado_en`, `recibido_en`…
+- **Errores:** `400` El adjunto no es una cotización válida. · `404` El correo o la licitación no existe. · `409` El correo ya fue procesado. · `422` Validation Error · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After).
+
+```bash
+curl -s -X POST "$API/api/estudio/ingesta/bandeja/<correo_id>/asignar" \
+  -H 'Content-Type: application/json' \
+  -d '{"licitacion_id": "mirador-sanitarias", "oferente": "Montajes Quebrada Verde"}'
+```
+
+<details><summary>Respuesta de ejemplo (recortada)</summary>
+
+```json
+{
+  "adjuntos": [
+    {
+      "bytes": 919,
+      "estado": "cargado",
+      "hallazgos_nuevos": 2,
+      "motivo": null,
+      "nombre": "cotizacion.csv",
+      "partidas_leidas": 15,
+      "reemplazada": true,
+      "tipo": "text/csv"
+    }
+  ],
+  "asunto": "Cotización",
+  "corrida_agente_id": "d5ec63753714",
+  "estado": "procesado",
+  "fecha": "",
+  "id": "fc4b080c761345ef",
+  "id_mensaje": null,
+  "licitacion_id": "mirador-sanitarias",
+  "motivo": null,
+  "oferente": "Montajes Quebrada Verde",
+  "procesado_en": "2026-12-19T04:40:17+00:00",
+  "recibido_en": "2026-12-19T04:40:17+00:00",
+  "remitente": "ventas@desconocido.cl"
+}
+```
+
+</details>
+
+## 4. Revisar hallazgos
+
+### Listar los hallazgos de una licitación
+
+`GET /api/estudio/licitaciones/{licitacion_id}/hallazgos`
+
+Hallazgos de cantidades, precios y proveedor (pasos 03, 04 y 05), cada uno con su evidencia, fuente y la decisión de la persona si ya la hay.
+
+- **Entrada:** `licitacion_id` (path, string)
+- **Salida (200):** lista de objetos con `codigo`, `confianza`, `delta_pct`, `estado`, `fuente`, `fuentes`, `id`, `oferente`, `oferente_corto`, `partida_nombre`, `paso`, `pilar`…
+- **Errores:** `404` La licitación no existe. · `422` Validation Error
+
+```bash
+curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/hallazgos"
+```
+
+<details><summary>Respuesta de ejemplo (recortada)</summary>
+
+```json
+[
+  {
+    "codigo": "NB-ALC-PVC-075",
+    "confianza": 0.43,
+    "delta_pct": 3.7,
+    "estado": "pendiente",
+    "fuente": {
+      "archivo": "AM_presup_v2.xlsx",
+      "fila": 6,
+      "hoja": "Detalle"
+    },
+    "fuentes": [
+      {
+        "texto": "Diccionario de sinónimos NextBrick: sin coincidencia exacta; candidato por sugerencia local (texto más parecido del diccionario y el catálogo)",
+        "url": null
+      }
+    ],
+    "id": "mirador-sanitarias-codigo_dudoso-aqua-montaje-nb-alc-pvc-075-2523e96b",
+    "oferente": "Aqua Montaje",
+    "oferente_corto": "Aqua",
+    "partida_nombre": "Cañería PVC 75 mm alcantarillado",
+    "paso": "03",
+    "pilar": null,
+    "referencia": 1344,
+    "referencia_publica": {
+      "codigo": "NB-ALC-PVC-075",
+      "fuentes": [
+        {
+          "anio": 2026,
+          "documento": "SERVIU Región de Atacama, Res. Ex. N°2953 del 04-09-2026, Tabla de Precios Referenciales DS27 2026",
+          "pagina": "página 14 del PDF",
+          "proxy": false,
+          "region": "03 Atacama",
+          "uf_unidad": 0.2021,
+          "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/09/Resolucion-03R-2026.pdf"
+        },
+        {
+          "anio": 2026,
+          "documento": "SERVIU Región de Coquimbo, Tabla de Precios Referenciales DS27 2026 (publicada en minvu.gob.cl en 07-2026)",
+          "pagina": "página 8 del PDF",
+          "proxy": false,
+          "region": "04 Coquimbo",
+          "uf_unidad": 0.2063,
+          "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/TABLA-DE-PRECIOS-REFERENCIALES-DS27-REGION-DE-COQUIMBO-2026.pdf"
+        }
+      ],
+      "incluye_proxy": false,
+      "max_uf": 0.2925,
+      "mediana_uf": 0.2042,
+      "min_uf": 0.1452,
+      "n": 10,
+      "nota": "Precio referencial MINVU/SERVIU DS27 de vivienda social, costo directo sin GG ni utilidades",
+      "unidad": "m"
+    },
+    "sinonimo_aprendido": null,
+    "texto_original": "Tubería sanitaria tipo pesado",
+    "tipo": "codigo_dudoso",
+    "unidad": "ML",
+    "valor": 1394
+  },
+  {
+    "codigo": "NB-ALC-PVC-110",
+    "comparacion": [
+      {
+        "cantidad": 2409,
+        "oferente": "Sanitaria Cordillera",
+        "oferente_corto": "Cordillera",
+        "omitio": false
+      },
+      {
+        "cantidad": 2568,
+        "oferente": "Hidro Norte",
+        "oferente_corto": "Hidro Norte",
+        "omitio": false
+      }
+    ],
+    "delta_pct": -62.1,
+    "diferencia_clp": 14115213,
+    "estado": "pendiente",
+    "fuente": {
+      "archivo": "COT-RDP-0412.xlsx",
+      "fila": 9,
+      "hoja": "COT 0412"
+    },
+    "fuentes": [
+      {
+        "texto": "Cotizaciones de la licitación: mediana de los otros 5 oferentes",
+        "url": null
+      }
+    ],
+    "id": "mirador-sanitarias-cantidad_baja-redes-del-pacifico-nb-alc-pvc-110",
+    "oferente": "Redes del Pacífico",
+    "oferente_corto": "Redes",
+    "partida_nombre": "Cañería PVC 110 mm alcantarillado",
+    "paso": "04",
+    "pilar": "productividad",
+    "referencia": 2409,
+    "referencia_publica": {
+      "codigo": "NB-ALC-PVC-110",
+      "fuentes": [
+        {
+          "anio": 2026,
+          "documento": "SERVIU Región de Atacama, Res. Ex. N°2953 del 04-09-2026, Tabla de Precios Referenciales DS27 2026",
+          "pagina": "página 14 del PDF",
+          "proxy": false,
+          "region": "03 Atacama",
+          "uf_unidad": 0.3259,
+          "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/09/Resolucion-03R-2026.pdf"
+        },
+        {
+          "anio": 2026,
+          "documento": "SERVIU Región de Coquimbo, Tabla de Precios Referenciales DS27 2026 (publicada en minvu.gob.cl en 07-2026)",
+          "pagina": "página 8 del PDF",
+          "proxy": false,
+          "region": "04 Coquimbo",
+          "uf_unidad": 0.3564,
+          "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/TABLA-DE-PRECIOS-REFERENCIALES-DS27-REGION-DE-COQUIMBO-2026.pdf"
+        }
+      ],
+      "incluye_proxy": false,
+      "max_uf": 0.4821,
+      "mediana_uf": 0.326,
+      "min_uf": 0.1761,
+      "n": 10,
+      "nota": "Precio referencial MINVU/SERVIU DS27 de vivienda social, costo directo sin GG ni utilidades",
+      "unidad": "m"
+    },
+    "tipo": "cantidad_baja",
+    "unidad": "ML",
+    "valor": 912
+  }
+]
+```
+
+</details>
+
+### Confirmar o descartar un hallazgo
+
+`POST /api/estudio/hallazgos/{hallazgo_id}/decision`
+
+Cuerpo `{decision: confirmar|descartar, autor?}`. La decisión es de la persona; el agente nunca decide. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** `hallazgo_id` (path, string); cuerpo JSON: `decision`, `autor`?
+- **Salida (200):** objeto con `codigo`, `confianza`, `delta_pct`, `estado`, `fuente`, `fuentes`, `id`, `oferente`, `oferente_corto`, `partida_nombre`, `paso`, `pilar`…
+- **Errores:** `404` El hallazgo no existe. · `422` Validation Error
+
+```bash
+curl -s -X POST "$API/api/estudio/hallazgos/<hallazgo_id>/decision" \
+  -H 'Content-Type: application/json' \
+  -d '{"decision": "confirmar"}'
+```
+
+<details><summary>Respuesta de ejemplo (recortada)</summary>
+
+```json
+{
+  "codigo": "NB-ALC-PVC-075",
+  "confianza": 0.43,
+  "delta_pct": 3.7,
+  "estado": "confirmada",
+  "fuente": {
+    "archivo": "AM_presup_v2.xlsx",
+    "fila": 6,
+    "hoja": "Detalle"
+  },
+  "fuentes": [
+    {
+      "texto": "Diccionario de sinónimos NextBrick: sin coincidencia exacta; candidato por sugerencia local (texto más parecido del diccionario y el catálogo)",
+      "url": null
+    }
+  ],
+  "id": "mirador-sanitarias-codigo_dudoso-aqua-montaje-nb-alc-pvc-075-2523e96b",
+  "oferente": "Aqua Montaje",
+  "oferente_corto": "Aqua",
+  "partida_nombre": "Cañería PVC 75 mm alcantarillado",
+  "paso": "03",
+  "pilar": null,
+  "referencia": 1344,
+  "referencia_publica": {
+    "codigo": "NB-ALC-PVC-075",
+    "fuentes": [
+      {
+        "anio": 2026,
+        "documento": "SERVIU Región de Atacama, Res. Ex. N°2953 del 04-09-2026, Tabla de Precios Referenciales DS27 2026",
+        "pagina": "página 14 del PDF",
+        "proxy": false,
+        "region": "03 Atacama",
+        "uf_unidad": 0.2021,
+        "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/09/Resolucion-03R-2026.pdf"
+      },
+      {
+        "anio": 2026,
+        "documento": "SERVIU Región de Coquimbo, Tabla de Precios Referenciales DS27 2026 (publicada en minvu.gob.cl en 07-2026)",
+        "pagina": "página 8 del PDF",
+        "proxy": false,
+        "region": "04 Coquimbo",
+        "uf_unidad": 0.2063,
+        "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/TABLA-DE-PRECIOS-REFERENCIALES-DS27-REGION-DE-COQUIMBO-2026.pdf"
+      }
+    ],
+    "incluye_proxy": false,
+    "max_uf": 0.2925,
+    "mediana_uf": 0.2042,
+    "min_uf": 0.1452,
+    "n": 10,
+    "nota": "Precio referencial MINVU/SERVIU DS27 de vivienda social, costo directo sin GG ni utilidades",
+    "unidad": "m"
+  },
+  "sinonimo_aprendido": {
+    "codigo": "NB-ALC-PVC-075",
+    "partida_nombre": "Cañería PVC 75 mm alcantarillado",
+    "texto": "Tubería sanitaria tipo pesado",
+    "texto_normalizado": "tuberia sanitaria tipo pesado"
+  },
+  "texto_original": "Tubería sanitaria tipo pesado",
+  "tipo": "codigo_dudoso",
+  "unidad": "ML",
+  "valor": 1394
+}
+```
+
+</details>
+
+### Correr el agente (o devolver la última corrida)
+
+`POST /api/estudio/licitaciones/{licitacion_id}/agente`
+
+Sin `nueva` devuelve la corrida guardada si existe; con `?nueva=true` corre el agente de nuevo (máx. 3 por minuto por IP). Devuelve la bitácora paso a paso, las preguntas y la recomendación (el agente no adjudica). Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** `licitacion_id` (path, string); `nueva` (query, boolean, por defecto `False`); cuerpo JSON: (libre)
+- **Salida (200):** objeto con `alcance`, `aviso`, `aviso_modelo`, `corrida_id`, `creada_en`, `desde_cache`, `duracion_s`, `licitacion_id`, `llamadas_modelo`, `llamadas_redactor`, `modelo`, `modo`…
+- **Errores:** `404` La licitación no existe. · `422` Validation Error · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After).
+
+```bash
+curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/agente"
+```
+
+<details><summary>Respuesta de ejemplo (recortada)</summary>
+
+```json
+{
+  "alcance": "cotizacion:Montajes Quebrada Verde",
+  "aviso": null,
+  "aviso_modelo": null,
+  "corrida_id": "45c12943740f",
+  "creada_en": "2026-12-19T04:40:16+00:00",
+  "desde_cache": true,
+  "duracion_s": 0.0,
+  "licitacion_id": "mirador-sanitarias",
+  "llamadas_modelo": 0,
+  "llamadas_redactor": 0,
+  "modelo": null,
+  "modo": "guion",
+  "pasos": [
+    {
+      "argumentos": {
+        "licitacion_id": "mirador-sanitarias",
+        "oferente": "Montajes Quebrada Verde"
+      },
+      "herramienta": "leer_cotizacion",
+      "n": 1,
+      "pensamiento_corto": "Leo la cotización recién subida de Montajes Quebrada Verde",
+      "personaje": "uni",
+      "resultado": {
+        "archivo": "cotizacion-ejemplo.csv",
+        "avisos_lectura": [],
+        "cuadra": true,
+        "lineas_dudosas": [],
+        "n_lineas": 16,
+        "neto_ofertado_clp": 183458800.0,
+        "oferente": "Montajes Quebrada Verde",
+        "tolerancia_pct": 1.0,
+        "total_declarado_clp": 183458800.0
+      },
+      "resultado_resumido": "Montajes Quebrada Verde: 16 líneas, neto $183.458.800, cuadra, 0 dudosas"
+    },
+    {
+      "argumentos": {
+        "licitacion_id": "mirador-sanitarias",
+        "oferente": "Montajes Quebrada Verde"
+      },
+      "herramienta": "comparar_con_oferentes",
+      "n": 2,
+      "pensamiento_corto": "Comparo a Montajes Quebrada Verde con los demás oferentes",
+      "personaje": "compi",
+      "resultado": {
+        "alertas": [
+          {
+            "codigo": "NB-ALC-PVC-110",
+            "delta_pct": -59.3,
+            "diferencia_clp": 14861600,
+            "estado": "pendiente",
+            "fuente": {
+              "archivo": "cotizacion-ejemplo.csv",
+              "fila": 5
+            },
+            "hallazgo_id": "mirador-sanitarias-cantidad_baja-montajes-quebrada-verde-nb-alc-pvc-110",
+            "partida": "Cañería PVC 110 mm alcantarillado",
+            "referencia": 2409,
+            "tipo": "cantidad_baja",
+            "unidad": "ML",
+            "valor": 980
+          },
+          {
+            "codigo": "NB-RSE-ACE-100",
+            "delta_pct": 155.7,
+            "diferencia_clp": null,
+            "estado": "pendiente",
+            "fuente": {
+              "archivo": "cotizacion-ejemplo.csv",
+              "fila": 12
+            },
+            "hallazgo_id": "mirador-sanitarias-precio_fuera_de_rango-montajes-quebrada-verde-nb-rse-ace-100",
+            "partida": "Red seca acero 100 mm",
+            "referencia": 52004,
+            "tipo": "precio_fuera_de_rango",
+            "unidad": "ML",
+            "valor": 133000
+          }
+        ],
+        "fuente": "Paso 04: cantidades contra la mediana de los demás oferentes y precios contra lo ya pagado",
+        "n_alertas": 2,
+        "oferente": "Montajes Quebrada Verde"
+      },
+      "resultado_resumido": "Montajes Quebrada Verde: 2 alertas (cantidad_baja, precio_fuera_de_rango)"
+    }
+  ],
+  "preguntas": [],
+  "proveedor": null,
+  "recomendacion": "Revisa los hallazgos de esta cotización y el borrador de consulta antes de enviarlo. La adjudicación es tuya.",
+  "resumen": "Revisé la cotización nueva de Montajes Quebrada Verde: 16 líneas, 2 alertas contra los demás oferentes y 0 líneas dudosas. Todas las cifras salen de las herramientas.",
+  "terminado_por": "terminar"
+}
+```
+
+</details>
+
+### Ver la última corrida del agente
+
+`GET /api/estudio/licitaciones/{licitacion_id}/agente`
+
+La última bitácora guardada, con `desde_cache: true`.
+
+- **Entrada:** `licitacion_id` (path, string)
+- **Salida (200):** objeto con `alcance`, `aviso`, `aviso_modelo`, `corrida_id`, `creada_en`, `desde_cache`, `duracion_s`, `licitacion_id`, `llamadas_modelo`, `llamadas_redactor`, `modelo`, `modo`…
+- **Errores:** `404` La licitación no existe o el agente aún no la revisa (usa POST). · `422` Validation Error
+
+```bash
+curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/agente"
+```
+
+<details><summary>Respuesta de ejemplo (recortada)</summary>
+
+```json
+{
+  "alcance": "cotizacion:Montajes Quebrada Verde",
+  "aviso": null,
+  "aviso_modelo": null,
+  "corrida_id": "45c12943740f",
+  "creada_en": "2026-12-19T04:40:16+00:00",
+  "desde_cache": true,
+  "duracion_s": 0.0,
+  "licitacion_id": "mirador-sanitarias",
+  "llamadas_modelo": 0,
+  "llamadas_redactor": 0,
+  "modelo": null,
+  "modo": "guion",
+  "pasos": [
+    {
+      "argumentos": {
+        "licitacion_id": "mirador-sanitarias",
+        "oferente": "Montajes Quebrada Verde"
+      },
+      "herramienta": "leer_cotizacion",
+      "n": 1,
+      "pensamiento_corto": "Leo la cotización recién subida de Montajes Quebrada Verde",
+      "personaje": "uni",
+      "resultado": {
+        "archivo": "cotizacion-ejemplo.csv",
+        "avisos_lectura": [],
+        "cuadra": true,
+        "lineas_dudosas": [],
+        "n_lineas": 16,
+        "neto_ofertado_clp": 183458800.0,
+        "oferente": "Montajes Quebrada Verde",
+        "tolerancia_pct": 1.0,
+        "total_declarado_clp": 183458800.0
+      },
+      "resultado_resumido": "Montajes Quebrada Verde: 16 líneas, neto $183.458.800, cuadra, 0 dudosas"
+    },
+    {
+      "argumentos": {
+        "licitacion_id": "mirador-sanitarias",
+        "oferente": "Montajes Quebrada Verde"
+      },
+      "herramienta": "comparar_con_oferentes",
+      "n": 2,
+      "pensamiento_corto": "Comparo a Montajes Quebrada Verde con los demás oferentes",
+      "personaje": "compi",
+      "resultado": {
+        "alertas": [
+          {
+            "codigo": "NB-ALC-PVC-110",
+            "delta_pct": -59.3,
+            "diferencia_clp": 14861600,
+            "estado": "pendiente",
+            "fuente": {
+              "archivo": "cotizacion-ejemplo.csv",
+              "fila": 5
+            },
+            "hallazgo_id": "mirador-sanitarias-cantidad_baja-montajes-quebrada-verde-nb-alc-pvc-110",
+            "partida": "Cañería PVC 110 mm alcantarillado",
+            "referencia": 2409,
+            "tipo": "cantidad_baja",
+            "unidad": "ML",
+            "valor": 980
+          },
+          {
+            "codigo": "NB-RSE-ACE-100",
+            "delta_pct": 155.7,
+            "diferencia_clp": null,
+            "estado": "pendiente",
+            "fuente": {
+              "archivo": "cotizacion-ejemplo.csv",
+              "fila": 12
+            },
+            "hallazgo_id": "mirador-sanitarias-precio_fuera_de_rango-montajes-quebrada-verde-nb-rse-ace-100",
+            "partida": "Red seca acero 100 mm",
+            "referencia": 52004,
+            "tipo": "precio_fuera_de_rango",
+            "unidad": "ML",
+            "valor": 133000
+          }
+        ],
+        "fuente": "Paso 04: cantidades contra la mediana de los demás oferentes y precios contra lo ya pagado",
+        "n_alertas": 2,
+        "oferente": "Montajes Quebrada Verde"
+      },
+      "resultado_resumido": "Montajes Quebrada Verde: 2 alertas (cantidad_baja, precio_fuera_de_rango)"
+    }
+  ],
+  "preguntas": [],
+  "proveedor": null,
+  "recomendacion": "Revisa los hallazgos de esta cotización y el borrador de consulta antes de enviarlo. La adjudicación es tuya.",
+  "resumen": "Revisé la cotización nueva de Montajes Quebrada Verde: 16 líneas, 2 alertas contra los demás oferentes y 0 líneas dudosas. Todas las cifras salen de las herramientas.",
+  "terminado_por": "terminar"
+}
+```
+
+</details>
+
+## 5. Consultar al oferente
+
+### Redactar el borrador de consulta al oferente
+
+`POST /api/estudio/licitaciones/{licitacion_id}/hallazgos/{hallazgo_id}/consulta`
+
+Arma (con el modelo, o con plantilla si no hay) un borrador de consulta sobre el hallazgo y lo guarda. No envía nada. Máx. 10 por minuto por IP.
+
+- **Entrada:** `licitacion_id` (path, string); `hallazgo_id` (path, string)
+- **Salida (200):** objeto con `asunto`, `aviso_modelo`, `cifras_citadas`, `cuerpo`, `desde_cache`, `generado_por`, `hallazgo_id`, `oferente`
+- **Errores:** `404` La licitación o el hallazgo no existe. · `422` Ese hallazgo no amerita consulta. También: cuerpo o parámetros inválidos. · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After).
+
+```bash
+curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/hallazgos/<hallazgo_id>/consulta"
+```
+
+<details><summary>Respuesta de ejemplo (recortada)</summary>
+
+```json
+{
+  "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
+  "aviso_modelo": null,
+  "cifras_citadas": [
+    {
+      "etiqueta": "cantidad_cotizada",
+      "texto": "1.394 ML",
+      "valor": 1394
+    }
+  ],
+  "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
+  "desde_cache": false,
+  "generado_por": "plantilla",
+  "hallazgo_id": "mirador-sanitarias-codigo_dudoso-aqua-montaje-nb-alc-pvc-075-2523e96b",
+  "oferente": "Aqua Montaje"
+}
+```
+
+</details>
+
+### Marcar la consulta como enviada
+
+`POST /api/estudio/licitaciones/{licitacion_id}/hallazgos/{hallazgo_id}/consulta/enviada`
+
+Cuerpo opcional `{asunto?, cuerpo?}` con el texto final. Canal manual: la persona la envió por su cuenta; aquí solo se registra. Máx. 10 por minuto por IP.
+
+- **Entrada:** `licitacion_id` (path, string); `hallazgo_id` (path, string); cuerpo JSON: (libre)
+- **Salida (200):** objeto con `actualizado_en`, `asunto`, `borrador`, `canal`, `codigo`, `creado_en`, `cuerpo`, `enviada_en`, `envio`, `estado`, `hallazgo_id`, `licitacion_id`…
+- **Errores:** `404` La licitación o el hallazgo no existe. · `409` La consulta no está en un estado que permita enviarla. · `422` No hay borrador para ese hallazgo. También: cuerpo o parámetros inválidos. · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After).
+
+```bash
+curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/hallazgos/<hallazgo_id>/consulta/enviada"
+```
+
+<details><summary>Respuesta de ejemplo (recortada)</summary>
+
+```json
+{
+  "actualizado_en": "2026-12-19T04:40:16+00:00",
+  "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
+  "borrador": {
+    "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
+    "creado_en": "2026-12-19T04:40:16+00:00",
+    "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
+    "generado_por": "plantilla"
+  },
+  "canal": "manual",
+  "codigo": "NB-ALC-PVC-075",
+  "creado_en": "2026-12-19T04:40:16+00:00",
+  "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
+  "enviada_en": "2026-12-19T04:40:16+00:00",
+  "envio": {
+    "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
+    "canal": "manual",
+    "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
+    "enviada_en": "2026-12-19T04:40:16+00:00"
+  },
+  "estado": "enviada",
+  "hallazgo_id": "mirador-sanitarias-codigo_dudoso-aqua-montaje-nb-alc-pvc-075-2523e96b",
+  "licitacion_id": "mirador-sanitarias",
+  "oferente": "Aqua Montaje",
+  "origen": {
+    "archivo": "AM_presup_v2.xlsx",
+    "fila": 6,
+    "hoja": "Detalle"
+  },
+  "partida_nombre": "Cañería PVC 75 mm alcantarillado",
+  "pu_original": null,
+  "respuestas": [],
+  "tipo": "codigo_dudoso",
+  "ultima_respuesta": null,
+  "unidad": "ML",
+  "valor_original": 1394
+}
+```
+
+</details>
+
+### Registrar la respuesta del oferente
+
+`POST /api/estudio/licitaciones/{licitacion_id}/hallazgos/{hallazgo_id}/consulta/respuesta`
+
+Cuerpo `{texto, cantidad_corregida?, precio_corregido?, adjunta_partida?}`. Guarda la respuesta, aplica la corrección y devuelve el hallazgo y el ranking antes y después. Máx. 10 por minuto por IP.
+
+- **Entrada:** `licitacion_id` (path, string); `hallazgo_id` (path, string); cuerpo JSON: `texto`, `cantidad_corregida`?, `precio_corregido`?, `adjunta_partida`?
+- **Salida (200):** objeto con `consulta`, `hallazgo_antes`, `hallazgo_despues`, `nota`, `ranking`
+- **Errores:** `404` La licitación o el hallazgo no existe. · `409` La consulta aún no se marca como enviada. · `422` Corrección inválida o respuesta vacía. También: cuerpo o parámetros inválidos. · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After).
+
+```bash
+curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/hallazgos/<hallazgo_id>/consulta/respuesta" \
+  -H 'Content-Type: application/json' \
+  -d '{"texto": "Texto de ejemplo"}'
+```
+
+<details><summary>Respuesta de ejemplo (recortada)</summary>
+
+```json
+{
+  "consulta": {
+    "actualizado_en": "2026-12-19T04:40:16+00:00",
+    "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
+    "borrador": {
+      "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
+      "creado_en": "2026-12-19T04:40:16+00:00",
+      "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
+      "generado_por": "plantilla"
+    },
+    "canal": "manual",
+    "codigo": "NB-ALC-PVC-075",
+    "creado_en": "2026-12-19T04:40:16+00:00",
+    "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
+    "enviada_en": "2026-12-19T04:40:16+00:00",
+    "envio": {
+      "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
+      "canal": "manual",
+      "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
+      "enviada_en": "2026-12-19T04:40:16+00:00"
+    },
+    "estado": "respondida",
+    "hallazgo_id": "mirador-sanitarias-codigo_dudoso-aqua-montaje-nb-alc-pvc-075-2523e96b",
+    "licitacion_id": "mirador-sanitarias",
+    "oferente": "Aqua Montaje",
+    "origen": {
+      "archivo": "AM_presup_v2.xlsx",
+      "fila": 6,
+      "hoja": "Detalle"
+    },
+    "partida_nombre": "Cañería PVC 75 mm alcantarillado",
+    "pu_original": null,
+    "respuestas": [
+      {
+        "adjunta_partida": false,
+        "aviso_modelo": null,
+        "correccion": null,
+        "motivo_propuesta": null,
+        "propone_resuelto": null,
+        "recibida_en": "2026-12-19T04:40:16+00:00",
+        "resumen": "Revisamos la cantidad: corresponde a lo del plano.",
+        "resumen_por": "texto",
+        "texto": "Revisamos la cantidad: corresponde a lo del plano."
+      }
+    ],
+    "tipo": "codigo_dudoso",
+    "ultima_respuesta": {
+      "adjunta_partida": false,
+      "aviso_modelo": null,
+      "correccion": null,
+      "motivo_propuesta": null,
+      "propone_resuelto": null,
+      "recibida_en": "2026-12-19T04:40:16+00:00",
+      "resumen": "Revisamos la cantidad: corresponde a lo del plano.",
+      "resumen_por": "texto",
+      "texto": "Revisamos la cantidad: corresponde a lo del plano."
+    },
+    "unidad": "ML",
+    "valor_original": 1394
+  },
+  "hallazgo_antes": {
+    "codigo": "NB-ALC-PVC-075",
+    "confianza": 0.43,
+    "delta_pct": 3.7,
+    "estado": "pendiente",
+    "fuente": {
+      "archivo": "AM_presup_v2.xlsx",
+      "fila": 6,
+      "hoja": "Detalle"
+    },
+    "fuentes": [
+      {
+        "texto": "Diccionario de sinónimos NextBrick: sin coincidencia exacta; candidato por sugerencia local (texto más parecido del diccionario y el catálogo)",
+        "url": null
+      }
+    ],
+    "id": "mirador-sanitarias-codigo_dudoso-aqua-montaje-nb-alc-pvc-075-2523e96b",
+    "oferente": "Aqua Montaje",
+    "oferente_corto": "Aqua",
+    "partida_nombre": "Cañería PVC 75 mm alcantarillado",
+    "paso": "03",
+    "pilar": null,
+    "referencia": 1344,
+    "referencia_publica": {
+      "codigo": "NB-ALC-PVC-075",
+      "fuentes": [
+        {
+          "anio": 2026,
+          "documento": "SERVIU Región de Atacama, Res. Ex. N°2953 del 04-09-2026, Tabla de Precios Referenciales DS27 2026",
+          "pagina": "página 14 del PDF",
+          "proxy": false,
+          "region": "03 Atacama",
+          "uf_unidad": 0.2021,
+          "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/09/Resolucion-03R-2026.pdf"
+        },
+        {
+          "anio": 2026,
+          "documento": "SERVIU Región de Coquimbo, Tabla de Precios Referenciales DS27 2026 (publicada en minvu.gob.cl en 07-2026)",
+          "pagina": "página 8 del PDF",
+          "proxy": false,
+          "region": "04 Coquimbo",
+          "uf_unidad": 0.2063,
+          "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/TABLA-DE-PRECIOS-REFERENCIALES-DS27-REGION-DE-COQUIMBO-2026.pdf"
+        }
+      ],
+      "incluye_proxy": false,
+      "max_uf": 0.2925,
+      "mediana_uf": 0.2042,
+      "min_uf": 0.1452,
+      "n": 10,
+      "nota": "Precio referencial MINVU/SERVIU DS27 de vivienda social, costo directo sin GG ni utilidades",
+      "unidad": "m"
+    },
+    "sinonimo_aprendido": null,
+    "texto_original": "Tubería sanitaria tipo pesado",
+    "tipo": "codigo_dudoso",
+    "unidad": "ML",
+    "valor": 1394
+  },
+  "hallazgo_despues": {
+    "codigo": "NB-ALC-PVC-075",
+    "confianza": 0.43,
+    "delta_pct": 3.7,
+    "estado": "pendiente",
+    "fuente": {
+      "archivo": "AM_presup_v2.xlsx",
+      "fila": 6,
+      "hoja": "Detalle"
+    },
+    "fuentes": [
+      {
+        "texto": "Diccionario de sinónimos NextBrick: sin coincidencia exacta; candidato por sugerencia local (texto más parecido del diccionario y el catálogo)",
+        "url": null
+      }
+    ],
+    "id": "mirador-sanitarias-codigo_dudoso-aqua-montaje-nb-alc-pvc-075-2523e96b",
+    "oferente": "Aqua Montaje",
+    "oferente_corto": "Aqua",
+    "partida_nombre": "Cañería PVC 75 mm alcantarillado",
+    "paso": "03",
+    "pilar": null,
+    "referencia": 1344,
+    "referencia_publica": {
+      "codigo": "NB-ALC-PVC-075",
+      "fuentes": [
+        {
+          "anio": 2026,
+          "documento": "SERVIU Región de Atacama, Res. Ex. N°2953 del 04-09-2026, Tabla de Precios Referenciales DS27 2026",
+          "pagina": "página 14 del PDF",
+          "proxy": false,
+          "region": "03 Atacama",
+          "uf_unidad": 0.2021,
+          "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/09/Resolucion-03R-2026.pdf"
+        },
+        {
+          "anio": 2026,
+          "documento": "SERVIU Región de Coquimbo, Tabla de Precios Referenciales DS27 2026 (publicada en minvu.gob.cl en 07-2026)",
+          "pagina": "página 8 del PDF",
+          "proxy": false,
+          "region": "04 Coquimbo",
+          "uf_unidad": 0.2063,
+          "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/TABLA-DE-PRECIOS-REFERENCIALES-DS27-REGION-DE-COQUIMBO-2026.pdf"
+        }
+      ],
+      "incluye_proxy": false,
+      "max_uf": 0.2925,
+      "mediana_uf": 0.2042,
+      "min_uf": 0.1452,
+      "n": 10,
+      "nota": "Precio referencial MINVU/SERVIU DS27 de vivienda social, costo directo sin GG ni utilidades",
+      "unidad": "m"
+    },
+    "sinonimo_aprendido": null,
+    "texto_original": "Tubería sanitaria tipo pesado",
+    "tipo": "codigo_dudoso",
+    "unidad": "ML",
+    "valor": 1394
+  },
+  "nota": null,
+  "ranking": null
+}
+```
+
+</details>
+
+### Listar las consultas de una licitación
+
+`GET /api/estudio/licitaciones/{licitacion_id}/consultas`
+
+Cada consulta con su estado (borrador, enviada, respondida) y su historia.
+
+- **Entrada:** `licitacion_id` (path, string)
+- **Salida (200):** lista de objetos con `actualizado_en`, `asunto`, `borrador`, `canal`, `codigo`, `creado_en`, `cuerpo`, `enviada_en`, `envio`, `estado`, `hallazgo_id`, `hallazgo_vigente`…
+- **Errores:** `404` La licitación no existe. · `422` Validation Error
+
+```bash
+curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/consultas"
+```
+
+<details><summary>Respuesta de ejemplo (recortada)</summary>
+
+```json
+[
+  {
+    "actualizado_en": "2026-12-19T04:40:16+00:00",
+    "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
+    "borrador": {
+      "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
+      "creado_en": "2026-12-19T04:40:16+00:00",
+      "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
+      "generado_por": "plantilla"
+    },
+    "canal": "manual",
+    "codigo": "NB-ALC-PVC-075",
+    "creado_en": "2026-12-19T04:40:16+00:00",
+    "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
+    "enviada_en": "2026-12-19T04:40:16+00:00",
+    "envio": {
+      "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
+      "canal": "manual",
+      "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
+      "enviada_en": "2026-12-19T04:40:16+00:00"
+    },
+    "estado": "respondida",
+    "hallazgo_id": "mirador-sanitarias-codigo_dudoso-aqua-montaje-nb-alc-pvc-075-2523e96b",
+    "hallazgo_vigente": true,
+    "licitacion_id": "mirador-sanitarias",
+    "oferente": "Aqua Montaje",
+    "origen": {
+      "archivo": "AM_presup_v2.xlsx",
+      "fila": 6,
+      "hoja": "Detalle"
+    },
+    "partida_nombre": "Cañería PVC 75 mm alcantarillado",
+    "pu_original": null,
+    "respuestas": [
+      {
+        "adjunta_partida": false,
+        "aviso_modelo": null,
+        "correccion": null,
+        "motivo_propuesta": null,
+        "propone_resuelto": null,
+        "recibida_en": "2026-12-19T04:40:16+00:00",
+        "resumen": "Revisamos la cantidad: corresponde a lo del plano.",
+        "resumen_por": "texto",
+        "texto": "Revisamos la cantidad: corresponde a lo del plano."
+      }
+    ],
+    "tipo": "codigo_dudoso",
+    "ultima_respuesta": {
+      "adjunta_partida": false,
+      "aviso_modelo": null,
+      "correccion": null,
+      "motivo_propuesta": null,
+      "propone_resuelto": null,
+      "recibida_en": "2026-12-19T04:40:16+00:00",
+      "resumen": "Revisamos la cantidad: corresponde a lo del plano.",
+      "resumen_por": "texto",
+      "texto": "Revisamos la cantidad: corresponde a lo del plano."
+    },
+    "unidad": "ML",
+    "valor_original": 1394
+  }
+]
+```
+
+</details>
+
+## 6. Negociar y adjudicar
+
+### Ranking ponderado de oferentes
+
+`GET /api/estudio/licitaciones/{licitacion_id}/ranking`
+
+Ranking del paso 06 según `preset` (precio, equilibrado o cumplimiento), con pesos, puntajes por criterio y por qué cada oferente queda donde queda.
+
+- **Entrada:** `licitacion_id` (path, string); `preset` (query, string, por defecto `equilibrado`)
+- **Salida (200):** objeto con `nota_pilares`, `oferentes`, `pesos`, `pilares`, `preset`, `sin_datos`
+- **Errores:** `404` La licitación no existe. · `422` Criterio o preset desconocido (usa precio, equilibrado o cumplimiento). También: cuerpo o parámetros inválidos.
+
+```bash
+curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/ranking"
+```
+
+<details><summary>Respuesta de ejemplo (recortada)</summary>
+
+```json
+{
+  "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudi…",
+  "oferentes": [
+    {
+      "ajustado": 172815290,
+      "historial": "3 contratos · sin aumentos",
+      "oferente": "Sanitaria Cordillera",
+      "oferente_corto": "Cordillera",
+      "ofertado": 172815290,
+      "por_criterio": {
+        "cumplimiento": 100.0,
+        "plazo": 100.0,
+        "precio_ajustado": 100.0,
+        "seguridad_y_residuos": 98.8
+      },
+      "por_pilar": {
+        "cadena_de_valor": 100.0,
+        "medio_ambiente": 100.0,
+        "productividad": 100.0,
+        "seguridad": 97.5,
+        "trabajadores": 100.0
+      },
+      "posicion": 1,
+      "posicion_ajustado": 1,
+      "posicion_por_precio": 2,
+      "puntaje": 100,
+      "sin_historia": false,
+      "vs_presupuesto": {
+        "diferencia_ajustado_clp": 2509854,
+        "diferencia_ajustado_pct": 1.5,
+        "diferencia_clp": 2509854,
+        "diferencia_pct": 1.5
+      }
+    },
+    {
+      "ajustado": 185272863,
+      "historial": "2 contratos · sin aumentos",
+      "oferente": "Aqua Montaje",
+      "oferente_corto": "Aqua",
+      "ofertado": 189460722,
+      "por_criterio": {
+        "cumplimiento": 97.3,
+        "plazo": 100.0,
+        "precio_ajustado": 78.4,
+        "seguridad_y_residuos": 95.0
+      },
+      "por_pilar": {
+        "cadena_de_valor": 98.2,
+        "medio_ambiente": 100.0,
+        "productividad": 78.4,
+        "seguridad": 90.0,
+        "trabajadores": 100.0
+      },
+      "posicion": 2,
+      "posicion_ajustado": 4,
+      "posicion_por_precio": 5,
+      "puntaje": 90,
+      "sin_historia": false,
+      "vs_presupuesto": {
+        "diferencia_ajustado_clp": 14967427,
+        "diferencia_ajustado_pct": 8.8,
+        "diferencia_clp": 19155286,
+        "diferencia_pct": 11.2
+      }
+    }
+  ],
+  "pesos": {
+    "cumplimiento": 30,
+    "plazo": 20,
+    "precio_ajustado": 40,
+    "seguridad_y_residuos": 10
+  },
+  "pilares": {
+    "cadena_de_valor": 44,
+    "medio_ambiente": 5,
+    "productividad": 40,
+    "seguridad": 5,
+    "trabajadores": 6
+  },
+  "preset": "equilibrado",
+  "sin_datos": []
+}
+```
+
+</details>
+
+### Adjudicar a un oferente
+
+`POST /api/estudio/licitaciones/{licitacion_id}/adjudicacion`
+
+Cuerpo `{oferente, autor?}`: registra la decisión de la persona. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** `licitacion_id` (path, string); cuerpo JSON: `oferente`, `autor`?
+- **Salida (200):** objeto con `licitacion`, `oferente`, `registrada_en`
+- **Errores:** `404` La licitación o el oferente no existe. · `422` Validation Error
+
+```bash
+curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/adjudicacion" \
+  -H 'Content-Type: application/json' \
+  -d '{"oferente": "Montajes Quebrada Verde"}'
+```
+
+<details><summary>Respuesta de ejemplo (recortada)</summary>
+
+```json
+{
+  "licitacion": "mirador-sanitarias",
+  "oferente": "Sanitaria Cordillera",
+  "registrada_en": "2026-12-19T04:40:16+00:00"
+}
+```
+
+</details>
+
+## 7. Informe y exportes
+
+### Descargar el cuadro comparativo (Excel)
+
+`GET /api/estudio/licitaciones/{licitacion_id}/cuadro.xlsx`
+
+Hojas Resumen, Partidas y Hallazgos, según `criterio`. Responde el archivo como adjunto.
+
+- **Entrada:** `licitacion_id` (path, string); `criterio` (query, string, por defecto `equilibrado`)
+- **Salida (200):** JSON
+- **Errores:** `404` La licitación no existe. · `422` Criterio o preset desconocido (usa precio, equilibrado o cumplimiento). También: cuerpo o parámetros inválidos.
+
+```bash
+curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/cuadro.xlsx" \
+  -o cuadro.xlsx
+```
+
+### Descargar el informe de adjudicación (PDF)
+
+`GET /api/estudio/licitaciones/{licitacion_id}/informe.pdf`
+
+Ranking, por qué la más barata no quedó primera, hallazgos con la decisión de la persona y bitácora del agente, según `criterio`.
+
+- **Entrada:** `licitacion_id` (path, string); `criterio` (query, string, por defecto `equilibrado`)
+- **Salida (200):** JSON
+- **Errores:** `404` La licitación no existe. · `422` Criterio o preset desconocido (usa precio, equilibrado o cumplimiento). También: cuerpo o parámetros inválidos.
+
+```bash
+curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/informe.pdf" \
+  -o informe.pdf
+```
+
+### Contexto de la licitación para CAD
+
+`GET /api/estudio/licitaciones/{licitacion_id}/contexto-cad`
+
+Contrato con `/api/cad` (pasos 07-10): adjudicación, precios de complementos y ranking según `preset`.
+
+- **Entrada:** `licitacion_id` (path, string); `preset` (query, string, por defecto `equilibrado`)
+- **Salida (200):** objeto con `adjudicacion`, `licitacion`, `pesos_mandante`, `precios_uf`, `proyecto_tipo`, `uf_del_dia`
+- **Errores:** `404` La licitación no existe. · `422` Criterio o preset desconocido (usa precio, equilibrado o cumplimiento). También: cuerpo o parámetros inválidos.
+
+```bash
+curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/contexto-cad"
+```
+
+<details><summary>Respuesta de ejemplo (recortada)</summary>
+
+```json
+{
+  "adjudicacion": {
+    "fecha": "2026-12-19T04:40:16+00:00",
+    "oferente": "Sanitaria Cordillera",
+    "oferente_corto": "Cordillera",
+    "preset": "equilibrado"
+  },
+  "licitacion": {
+    "comuna": "Valparaíso",
+    "id": "mirador-sanitarias",
+    "nombre": "Sanitarias",
+    "region": "05"
+  },
+  "pesos_mandante": {
+    "cadena_de_valor": 44,
+    "medio_ambiente": 5,
+    "productividad": 40,
+    "seguridad": 5,
+    "trabajadores": 6
+  },
+  "precios_uf": [
+    {
+      "codigo_nb": "NB-EXC-ZAN-000",
+      "fecha": "2026-11-30",
+      "ficticio": true,
+      "fuentes": [
+        {
+          "texto": "Contrato de subcontrato cerrado · Condominio Los Aromos, 2024-03-15 (dato sintético)",
+          "url": null
+        },
+        {
+          "texto": "Contrato de subcontrato cerrado · Torre Bahía, 2025-04-15 (dato sintético)",
+          "url": null
+        }
+      ],
+      "historia_insuficiente": false,
+      "n_registros": 6,
+      "nota": null,
+      "region": "05",
+      "uf_por_unidad": 0.3431,
+      "unidad": "m3"
+    },
+    {
+      "codigo_nb": "NB-REL-ZAN-000",
+      "fecha": "2026-11-30",
+      "ficticio": true,
+      "fuentes": [
+        {
+          "texto": "Contrato de subcontrato cerrado · Condominio Los Aromos, 2024-03-15 (dato sintético)",
+          "url": null
+        },
+        {
+          "texto": "Contrato de subcontrato cerrado · Torre Bahía, 2025-04-15 (dato sintético)",
+          "url": null
+        }
+      ],
+      "historia_insuficiente": false,
+      "n_registros": 6,
+      "nota": null,
+      "region": "05",
+      "uf_por_unidad": 0.3055,
+      "unidad": "m3"
+    }
+  ],
+  "proyecto_tipo": null,
+  "uf_del_dia": {
+    "fecha": "2026-12-18",
+    "ficticio": true,
+    "fuente": {
+      "texto": "Valor fijo de respaldo (UF del 18-12-2026 copiada a mano), usado solo si mindicador.cl no responde",
+      "url": null
+    },
+    "valor_clp": 41574.08
+  }
+}
+```
+
+</details>
+
+## 8. Cierre
+
+### Registrar el cierre del contrato
+
+`POST /api/estudio/licitaciones/{licitacion_id}/cierre`
+
+Paso 11. Cuerpo `{monto_final_clp, fecha_termino, atraso_dias, aumentos?, ppc?, nota?, autor?}`. Compara lo adjudicado con lo pagado (en UF de cada fecha) y alimenta la ficha del proveedor y el histórico. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** `licitacion_id` (path, string); cuerpo JSON: `monto_final_clp`, `fecha_termino`, `atraso_dias`, `aumentos`?, `ppc`?, `nota`?, `autor`?
+- **Salida (200):** objeto con `aumento_obra_pct`, `cierre`, `ficha_antes`, `ficha_despues`, `precios_agregados`
+- **Errores:** `400` Datos del cierre inválidos. · `404` La licitación no existe. · `409` La licitación aún no está adjudicada. · `422` Validation Error · `503` La base de datos no respondió; reintenta en un momento.
+
+```bash
+curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/cierre" \
+  -H 'Content-Type: application/json' \
+  -d '{"monto_final_clp": 1, "fecha_termino": "...", "atraso_dias": 1}'
+```
+
+<details><summary>Respuesta de ejemplo (recortada)</summary>
+
+```json
+{
+  "aumento_obra_pct": -43.0,
+  "cierre": {
+    "atraso_dias": 12,
+    "aumento_obra_pct": -43.0,
+    "aumentos": [],
+    "autor": "sin nombre",
+    "avisos": [
+      "Sin UF del 2026-11-30: los precios se llevaron a UF con la del 2026-12-18 (aproximado)."
+    ],
+    "contrato": {
+      "atraso_dias": 12,
+      "aumento_pct": -43.0,
+      "obra": "Mirador del Puerto · Sanitarias",
+      "partidas_con_aumento": []
+    },
+    "fecha_termino": "2026-11-30",
+    "licitacion_id": "mirador-sanitarias",
+    "monto_adjudicado_clp": 172815290.0,
+    "monto_final_clp": 98500000.0,
+    "n_precios": 15,
+    "nota": null,
+    "obra": "Mirador del Puerto · Sanitarias",
+    "oferente": "Sanitaria Cordillera",
+    "origen": "cierre:mirador-sanitarias",
+    "ppc": null,
+    "reemplaza_cierre_previo": false,
+    "region": "05",
+    "registrado_en": "2026-12-19T04:40:16+00:00",
+    "rut": "76.111.111-1",
+    "uf": {
+      "aproximada": true,
+      "fecha": "2026-12-18",
+      "valor_clp": 41574.08
+    }
+  },
+  "ficha_antes": {
+    "contratos": [
+      {
+        "atraso_dias": 0,
+        "aumento_pct": 0.0,
+        "obra": "Edificio Costanera",
+        "partidas_con_aumento": []
+      },
+      {
+        "atraso_dias": 0,
+        "aumento_pct": 0.0,
+        "obra": "Parque Quilpué",
+        "partidas_con_aumento": []
+      }
+    ],
+    "destaca": false,
+    "indicadores": [
+      {
+        "clave": "ppc",
+        "explicacion": "PPC 86 % (referencia 80 %); CNC: clima (2), falta de información (2)",
+        "pilar": "cadena_de_valor",
+        "puntaje": 1.0
+      },
+      {
+        "clave": "aumentos_de_obra",
+        "explicacion": "0 de 3 contratos con aumento de obra (promedio 0.0 %)",
+        "pilar": "cadena_de_valor",
+        "puntaje": 1.0
+      }
+    ],
+    "oferente": "Sanitaria Cordillera",
+    "ppc": 86.0,
+    "rut": "76.111.111-1",
+    "sin_historia": false
+  },
+  "ficha_despues": {
+    "contratos": [
+      {
+        "atraso_dias": 0,
+        "aumento_pct": 0.0,
+        "obra": "Edificio Costanera",
+        "partidas_con_aumento": []
+      },
+      {
+        "atraso_dias": 0,
+        "aumento_pct": 0.0,
+        "obra": "Parque Quilpué",
+        "partidas_con_aumento": []
+      }
+    ],
+    "destaca": true,
+    "indicadores": [
+      {
+        "clave": "ppc",
+        "explicacion": "PPC 86 % (referencia 80 %); CNC: clima (2), falta de información (2)",
+        "pilar": "cadena_de_valor",
+        "puntaje": 1.0
+      },
+      {
+        "clave": "aumentos_de_obra",
+        "explicacion": "0 de 4 contratos con aumento de obra (promedio -10.8 %)",
+        "pilar": "cadena_de_valor",
+        "puntaje": 1.0
+      }
+    ],
+    "oferente": "Sanitaria Cordillera",
+    "ppc": 86.0,
+    "rut": "76.111.111-1",
+    "sin_historia": false
+  },
+  "precios_agregados": [
+    {
+      "aumento_clp": 0.0,
+      "cantidad": 1324.0,
+      "codigo": "NB-ALC-PVC-075",
+      "fecha": "2026-11-30",
+      "origen": "cierre:mirador-sanitarias",
+      "precio_uf": 0.154567,
+      "pu_clp": 6426.0,
+      "pu_final_clp": 6426.0,
+      "uf_aproximada": true,
+      "unidad": "m"
+    },
+    {
+      "aumento_clp": 0.0,
+      "cantidad": 2409.0,
+      "codigo": "NB-ALC-PVC-110",
+      "fecha": "2026-11-30",
+      "origen": "cierre:mirador-sanitarias",
+      "precio_uf": 0.230095,
+      "pu_clp": 9566.0,
+      "pu_final_clp": 9566.0,
+      "uf_aproximada": true,
+      "unidad": "m"
+    }
+  ]
+}
+```
+
+</details>
+
+### Ver el cierre del contrato
+
+`GET /api/estudio/licitaciones/{licitacion_id}/cierre`
+
+El cierre guardado, con desvíos de monto y plazo.
+
+- **Entrada:** `licitacion_id` (path, string)
+- **Salida (200):** objeto con `aumento_obra_pct`, `cierre`, `ficha_antes`, `ficha_despues`, `precios_agregados`
+- **Errores:** `404` La licitación no existe o aún no tiene cierre. · `422` Validation Error
+
+```bash
+curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/cierre"
+```
+
+<details><summary>Respuesta de ejemplo (recortada)</summary>
+
+```json
+{
+  "aumento_obra_pct": -43.0,
+  "cierre": {
+    "atraso_dias": 12,
+    "aumento_obra_pct": -43.0,
+    "aumentos": [],
+    "autor": "sin nombre",
+    "avisos": [
+      "Sin UF del 2026-11-30: los precios se llevaron a UF con la del 2026-12-18 (aproximado)."
+    ],
+    "contrato": {
+      "atraso_dias": 12,
+      "aumento_pct": -43.0,
+      "obra": "Mirador del Puerto · Sanitarias",
+      "partidas_con_aumento": []
+    },
+    "fecha_termino": "2026-11-30",
+    "licitacion_id": "mirador-sanitarias",
+    "monto_adjudicado_clp": 172815290.0,
+    "monto_final_clp": 98500000.0,
+    "n_precios": 15,
+    "nota": null,
+    "obra": "Mirador del Puerto · Sanitarias",
+    "oferente": "Sanitaria Cordillera",
+    "origen": "cierre:mirador-sanitarias",
+    "ppc": null,
+    "region": "05",
+    "registrado_en": "2026-12-19T04:40:16+00:00",
+    "rut": "76.111.111-1",
+    "uf": {
+      "aproximada": true,
+      "fecha": "2026-12-18",
+      "valor_clp": 41574.08
+    }
+  },
+  "ficha_antes": {
+    "contratos": [
+      {
+        "atraso_dias": 0,
+        "aumento_pct": 0.0,
+        "obra": "Edificio Costanera",
+        "partidas_con_aumento": []
+      },
+      {
+        "atraso_dias": 0,
+        "aumento_pct": 0.0,
+        "obra": "Parque Quilpué",
+        "partidas_con_aumento": []
+      }
+    ],
+    "destaca": false,
+    "indicadores": [
+      {
+        "clave": "ppc",
+        "explicacion": "PPC 86 % (referencia 80 %); CNC: clima (2), falta de información (2)",
+        "pilar": "cadena_de_valor",
+        "puntaje": 1.0
+      },
+      {
+        "clave": "aumentos_de_obra",
+        "explicacion": "0 de 3 contratos con aumento de obra (promedio 0.0 %)",
+        "pilar": "cadena_de_valor",
+        "puntaje": 1.0
+      }
+    ],
+    "oferente": "Sanitaria Cordillera",
+    "ppc": 86.0,
+    "rut": "76.111.111-1",
+    "sin_historia": false
+  },
+  "ficha_despues": {
+    "contratos": [
+      {
+        "atraso_dias": 0,
+        "aumento_pct": 0.0,
+        "obra": "Edificio Costanera",
+        "partidas_con_aumento": []
+      },
+      {
+        "atraso_dias": 0,
+        "aumento_pct": 0.0,
+        "obra": "Parque Quilpué",
+        "partidas_con_aumento": []
+      }
+    ],
+    "destaca": true,
+    "indicadores": [
+      {
+        "clave": "ppc",
+        "explicacion": "PPC 86 % (referencia 80 %); CNC: clima (2), falta de información (2)",
+        "pilar": "cadena_de_valor",
+        "puntaje": 1.0
+      },
+      {
+        "clave": "aumentos_de_obra",
+        "explicacion": "0 de 4 contratos con aumento de obra (promedio -10.8 %)",
+        "pilar": "cadena_de_valor",
+        "puntaje": 1.0
+      }
+    ],
+    "oferente": "Sanitaria Cordillera",
+    "ppc": 86.0,
+    "rut": "76.111.111-1",
+    "sin_historia": false
+  },
+  "precios_agregados": [
+    {
+      "aumento_clp": 0.0,
+      "cantidad": 1324.0,
+      "codigo": "NB-ALC-PVC-075",
+      "fecha": "2026-11-30",
+      "origen": "cierre:mirador-sanitarias",
+      "precio_uf": 0.154567,
+      "pu_clp": 6426.0,
+      "pu_final_clp": 6426.0,
+      "uf_aproximada": true,
+      "unidad": "m"
+    },
+    {
+      "aumento_clp": 0.0,
+      "cantidad": 2409.0,
+      "codigo": "NB-ALC-PVC-110",
+      "fecha": "2026-11-30",
+      "origen": "cierre:mirador-sanitarias",
+      "precio_uf": 0.230095,
+      "pu_clp": 9566.0,
+      "pu_final_clp": 9566.0,
+      "uf_aproximada": true,
+      "unidad": "m"
+    }
+  ]
+}
+```
+
+</details>
+
+## Memoria de la empresa
+
+### Resumen del histórico vigente
+
+`GET /api/estudio/historico`
+
+Cuánto viene de la demo y cuánto cargó la empresa (precios y proveedores).
+
+- **Entrada:** nada
+- **Salida (200):** objeto con `cierres`, `min_registros_historia`, `persistencia`, `precios`, `proveedores`
+- **Errores:** `503` La base de datos no respondió; reintenta en un momento.
+
+```bash
+curl -s "$API/api/estudio/historico"
+```
+
+<details><summary>Respuesta de ejemplo (recortada)</summary>
+
+```json
+{
+  "cierres": {
+    "lista": [
+      {
+        "atraso_dias": 12,
+        "aumento_obra_pct": -43.0,
+        "fecha_termino": "2026-11-30",
+        "licitacion_id": "mirador-sanitarias",
+        "oferente": "Sanitaria Cordillera",
+        "precios": 15,
+        "rut": "76.111.111-1"
+      }
+    ],
+    "n": 1,
+    "persistencia": "memoria",
+    "precios": 15
+  },
+  "min_registros_historia": 3,
+  "persistencia": "memoria",
+  "precios": {
+    "cargados": 0,
+    "demo": 180,
+    "modo": "sumar",
+    "por_codigo_region": [
+      {
+        "cargados": 0,
+        "codigo": "NB-ALC-PVC-075",
+        "demo": 5,
+        "partida_nombre": "Cañería PVC 75 mm alcantarillado",
+        "region": "05",
+        "suficiente": true,
+        "total": 5
+      },
+      {
+        "cargados": 0,
+        "codigo": "NB-ALC-PVC-075",
+        "demo": 1,
+        "partida_nombre": "Cañería PVC 75 mm alcantarillado",
+        "region": "13",
+        "suficiente": false,
+        "total": 1
+      }
+    ],
+    "uf_aproximada": false,
+    "vigentes": 195
+  },
+  "proveedores": {
+    "cargados": 0,
+    "demo": 7,
+    "lista": [
+      {
+        "contratos": 4,
+        "nombre": "Sanitaria Cordillera",
+        "origen": "demo",
+        "ppc": 86,
+        "rut": "76.111.111-1"
+      },
+      {
+        "contratos": 3,
+        "nombre": "Redes del Pacífico",
+        "origen": "demo",
+        "ppc": 64,
+        "rut": "76.333.333-3"
+      }
+    ],
+    "modo": "sumar"
+  }
+}
+```
+
+</details>
+
+### Cargar precios pagados
+
+`POST /api/estudio/historico/precios`
+
+Multipart `archivo` (csv o xlsx, máx. 4 MB) y `?modo=sumar|reemplazar`. Devuelve filas leídas, cargadas y dudosas. Máx. 5 escrituras por minuto por IP.
+
+- **Entrada:** `modo` (query, string, por defecto `sumar`); cuerpo multipart: `archivo`?
+- **Salida (200):** objeto con `codigos_nuevos_cubiertos`, `filas_cargadas`, `filas_dudosas`, `filas_leidas`, `modo`, `n_filas_dudosas`, `precios_nuevos`, `uf_aproximada`, `uf_usada`
+- **Errores:** `400` Falta el archivo, extensión o modo inválido. · `413` El archivo supera el tamaño máximo. · `422` Ninguna fila se pudo cargar (no se cambió nada). También: cuerpo o parámetros inválidos. · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After). · `503` La base de datos no respondió; reintenta en un momento.
+
+```bash
+curl -s -X POST "$API/api/estudio/historico/precios" \
+  -F "archivo=@estudio/ejemplos/historico-precios-ejemplo.csv"
+```
+
+<details><summary>Respuesta de ejemplo (recortada)</summary>
+
+```json
+{
+  "codigos_nuevos_cubiertos": [
+    {
+      "codigo": "NB-ENC-CEN-000",
+      "partida_nombre": "Centro de enchufe",
+      "region": "13",
+      "registros": 3
+    },
+    {
+      "codigo": "NB-TAB-DIS-000",
+      "partida_nombre": "Tablero de distribución de departamento",
+      "region": "13",
+      "registros": 4
+    }
+  ],
+  "filas_cargadas": 12,
+  "filas_dudosas": [
+    {
+      "codigo_sugerido": null,
+      "fila": 15,
+      "hoja": null,
+      "motivo": "Sin código: corrígelo o agrega el sinónimo (columna «código» o el nombre del catálogo).",
+      "texto": "Trabajos varios de terminación"
+    },
+    {
+      "codigo_sugerido": null,
+      "fila": 16,
+      "hoja": null,
+      "motivo": "Sin precio unitario válido (mayor que cero).",
+      "texto": "Centro de iluminación"
+    }
+  ],
+  "filas_leidas": 14,
+  "modo": "sumar",
+  "n_filas_dudosas": 2,
+  "precios_nuevos": 12,
+  "uf_aproximada": true,
+  "uf_usada": {
+    "fecha": "2026-12-18",
+    "ficticio": true,
+    "valor_clp": 41574.08
+  }
+}
+```
+
+</details>
+
+### Cargar fichas de proveedores
+
+`POST /api/estudio/historico/proveedores`
+
+Multipart `archivo` (csv o xlsx, máx. 4 MB) y `?modo=sumar|reemplazar`. Máx. 5 escrituras por minuto por IP.
+
+- **Entrada:** `modo` (query, string, por defecto `sumar`); cuerpo multipart: `archivo`?
+- **Salida (200):** objeto con `filas_cargadas`, `filas_dudosas`, `filas_leidas`, `modo`, `n_filas_dudosas`, `proveedores`
+- **Errores:** `400` Falta el archivo, extensión o modo inválido. · `413` El archivo supera el tamaño máximo. · `422` Ninguna fila se pudo cargar (no se cambió nada). También: cuerpo o parámetros inválidos. · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After). · `503` La base de datos no respondió; reintenta en un momento.
+
+```bash
+curl -s -X POST "$API/api/estudio/historico/proveedores" \
+  -F "archivo=@estudio/ejemplos/historico-proveedores-ejemplo.csv"
+```
+
+<details><summary>Respuesta de ejemplo (recortada)</summary>
+
+```json
+{
+  "filas_cargadas": 4,
+  "filas_dudosas": [
+    {
+      "codigo_sugerido": null,
+      "fila": 6,
+      "hoja": null,
+      "motivo": "El dígito verificador del RUT 11.111.111-2 no calza.",
+      "texto": "Fila con RUT mal escrito"
+    }
+  ],
+  "filas_leidas": 5,
+  "modo": "sumar",
+  "n_filas_dudosas": 1,
+  "proveedores": [
+    {
+      "contratos": 3,
+      "nombre": "Ohmnia Eléctrica",
+      "nuevo": false,
+      "ppc": 64.0,
+      "rut": "77.707.707-7"
+    },
+    {
+      "contratos": 2,
+      "nombre": "Electro Andes SpA (FICTICIO)",
+      "nuevo": true,
+      "ppc": 88.0,
+      "rut": "76.123.456-0"
+    }
+  ]
+}
+```
+
+</details>
+
+### Borrar el histórico cargado
+
+`DELETE /api/estudio/historico/cargado`
+
+Borra lo que cargó la empresa y vuelve a la demo.
+
+- **Entrada:** nada
+- **Salida (200):** objeto con `ok`, `precios_borrados`, `proveedores_borrados`
+- **Errores:** `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After). · `503` La base de datos no respondió; reintenta en un momento.
+
+```bash
+curl -s -X DELETE "$API/api/estudio/historico/cargado"
+```
+
+<details><summary>Respuesta de ejemplo (recortada)</summary>
+
+```json
+{
+  "ok": true,
+  "precios_borrados": 12,
+  "proveedores_borrados": 2
+}
+```
+
+</details>
+
+### Listar sinónimos
+
+`GET /api/estudio/sinonimos`
+
+`{aprendidos: [...], catalogo: [...]}`: los aprendidos se pueden borrar.
+
+- **Entrada:** nada
+- **Salida (200):** objeto con `aprendidos`, `catalogo`
+
+```bash
+curl -s "$API/api/estudio/sinonimos"
+```
+
+<details><summary>Respuesta de ejemplo (recortada)</summary>
+
+```json
+{
+  "aprendidos": [
+    {
+      "autor": "Ana",
+      "codigo": "NB-ALC-PVC-075",
+      "creado_en": "2026-12-19T04:40:16+00:00",
+      "id": "356be1547ab9",
+      "licitacion_origen": "mirador-sanitarias",
+      "origen": "aprendido",
+      "partida_nombre": "Cañería PVC 75 mm alcantarillado",
+      "texto_normalizado": "tuberia sanitaria tipo pesado",
+      "texto_original": "Tubería sanitaria tipo pesado",
+      "usos": 1
+    }
+  ],
+  "catalogo": [
+    {
+      "codigo": "NB-RSE-ACE-100",
+      "origen": "catalogo",
+      "partida_nombre": "Red seca acero 100 mm",
+      "texto_normalizado": "acero galvanizado 100 red seca",
+      "usos": 1
+    },
+    {
+      "codigo": "NB-ALI-CU-016",
+      "origen": "catalogo",
+      "partida_nombre": "Alimentador cobre 16 mm²",
+      "texto_normalizado": "alimentador 16 mm2",
+      "usos": 1
+    }
+  ]
+}
+```
+
+</details>
+
+### Agregar un sinónimo
+
+`POST /api/estudio/sinonimos`
+
+Cuerpo `{texto, codigo, autor?}`: desde ahora esa descripción se lleva a ese código. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** cuerpo JSON: `texto`, `codigo`, `autor`?
+- **Salida (201):** objeto con `autor`, `codigo`, `creado_en`, `id`, `licitacion_origen`, `origen`, `partida_nombre`, `texto_normalizado`, `texto_original`, `usos`
+- **Errores:** `422` El código no está en el catálogo o el texto es inválido. También: cuerpo o parámetros inválidos.
+
+```bash
+curl -s -X POST "$API/api/estudio/sinonimos" \
+  -H 'Content-Type: application/json' \
+  -d '{"texto": "Texto de ejemplo", "codigo": "<codigo_nb>"}'
+```
+
+<details><summary>Respuesta de ejemplo (recortada)</summary>
+
+```json
+{
+  "autor": "sin nombre",
+  "codigo": "NB-RSE-ACE-100",
+  "creado_en": "2026-12-19T04:40:17+00:00",
+  "id": "1ed316c6ef0e",
+  "licitacion_origen": null,
+  "origen": "aprendido",
+  "partida_nombre": "Red seca acero 100 mm",
+  "texto_normalizado": "zanja excavada a mano",
+  "texto_original": "zanja excavada a mano",
+  "usos": 0
+}
+```
+
+</details>
+
+### Borrar un sinónimo aprendido
+
+`DELETE /api/estudio/sinonimos/{sinonimo_id}`
+
+Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** `sinonimo_id` (path, string); cuerpo JSON: (libre)
+- **Salida (200):** objeto con `codigo`, `id`, `ok`, `texto_normalizado`
+- **Errores:** `404` No existe o es de catálogo. · `422` Validation Error
+
+```bash
+curl -s -X DELETE "$API/api/estudio/sinonimos/<sinonimo_id>"
+```
+
+<details><summary>Respuesta de ejemplo (recortada)</summary>
+
+```json
+{
+  "codigo": "NB-RSE-ACE-100",
+  "id": "1ed316c6ef0e",
+  "ok": true,
+  "texto_normalizado": "zanja excavada a mano"
+}
+```
+
+</details>
+
+### Valor de la UF de una fecha
+
+`GET /api/estudio/uf`
+
+`?fecha=AAAA-MM-DD`: `{fecha, valor_clp, fuente, aproximada}` (mindicador.cl, con caché). `aproximada` es true si no había valor para ese día exacto.
+
+- **Entrada:** `fecha` (query, string)
+- **Salida (200):** JSON
+- **Errores:** `422` Fecha inválida o fuera de rango. También: cuerpo o parámetros inválidos.
+
+```bash
+curl -s "$API/api/estudio/uf"
+```
+
+### Códigos con precios públicos
+
+`GET /api/estudio/precios-publicos`
+
+Códigos NextBrick con precios públicos MINVU/SERVIU. Son respaldo: no entran al cálculo.
+
+- **Entrada:** nada
+- **Salida (200):** objeto con `codigos`, `nota`
+
+```bash
+curl -s "$API/api/estudio/precios-publicos"
+```
+
+<details><summary>Respuesta de ejemplo (recortada)</summary>
+
+```json
+{
+  "codigos": [
+    "NB-ALC-CAM-000",
+    "NB-ALC-PVC-075"
+  ],
+  "nota": "Precio referencial MINVU/SERVIU DS27 de vivienda social, costo directo sin GG ni utilidades"
+}
+```
+
+</details>
+
+### Precio público de un código
+
+`GET /api/estudio/precios-publicos/{codigo}`
+
+Rango y fuentes públicas (con URL) de un código NextBrick.
+
+- **Entrada:** `codigo` (path, string)
+- **Salida (200):** objeto con `codigo`, `fuentes`, `incluye_proxy`, `max_uf`, `mediana_uf`, `min_uf`, `n`, `nota`, `unidad`
+- **Errores:** `404` Sin precios públicos para ese código. · `422` Validation Error
+
+```bash
+curl -s "$API/api/estudio/precios-publicos/<codigo_nb>"
+```
+
+<details><summary>Respuesta de ejemplo (recortada)</summary>
+
+```json
+{
+  "codigo": "NB-ALC-CAM-000",
+  "fuentes": [
+    {
+      "anio": 2026,
+      "documento": "SERVIU Región de Atacama, Res. Ex. N°2953 del 04-09-2026, Tabla de Precios Referenciales DS27 2026",
+      "pagina": "página 14 del PDF",
+      "proxy": false,
+      "region": "03 Atacama",
+      "uf_unidad": 5.1745,
+      "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/09/Resolucion-03R-2026.pdf"
+    },
+    {
+      "anio": 2026,
+      "documento": "SERVIU Región de Coquimbo, Tabla de Precios Referenciales DS27 2026 (publicada en minvu.gob.cl en 07-2026)",
+      "pagina": "página 8 del PDF",
+      "proxy": false,
+      "region": "04 Coquimbo",
+      "uf_unidad": 5.8447,
+      "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/TABLA-DE-PRECIOS-REFERENCIALES-DS27-REGION-DE-COQUIMBO-2026.pdf"
+    }
+  ],
+  "incluye_proxy": false,
+  "max_uf": 5.8447,
+  "mediana_uf": 4.5774,
+  "min_uf": 2.7226,
+  "n": 10,
+  "nota": "Precio referencial MINVU/SERVIU DS27 de vivienda social, costo directo sin GG ni utilidades",
+  "unidad": "u"
+}
+```
+
+</details>
+
+## Auditoría
+
+### Auditoría de una licitación
+
+`GET /api/estudio/licitaciones/{licitacion_id}/auditoria`
+
+Eventos de esa licitación (quién, qué, cuándo), en orden cronológico.
+
+- **Entrada:** `licitacion_id` (path, string)
+- **Salida (200):** lista de objetos con `accion`, `antes`, `autor`, `despues`, `fecha`, `licitacion_id`, `objetivo`
+- **Errores:** `404` La licitación no existe. · `422` Validation Error
+
+```bash
+curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/auditoria"
+```
+
+<details><summary>Respuesta de ejemplo (recortada)</summary>
+
+```json
+[
+  {
+    "accion": "subir_cotizacion",
+    "antes": {
+      "reemplazada": false
+    },
+    "autor": "sin nombre",
+    "despues": {
+      "archivo": "cotizacion-ejemplo.csv",
+      "hallazgos_nuevos": 2,
+      "partidas_leidas": 15
+    },
+    "fecha": "2026-12-19T04:40:16+00:00",
+    "licitacion_id": "mirador-sanitarias",
+    "objetivo": "Montajes Quebrada Verde"
+  },
+  {
+    "accion": "correr_agente",
+    "antes": null,
+    "autor": "sin nombre",
+    "despues": {
+      "alcance": "cotizacion:Montajes Quebrada Verde",
+      "corrida_id": "45c12943740f",
+      "modo": "guion"
+    },
+    "fecha": "2026-12-19T04:40:16+00:00",
+    "licitacion_id": "mirador-sanitarias",
+    "objetivo": "45c12943740f"
+  }
+]
+```
+
+</details>
+
+### Auditoría global
+
+`GET /api/estudio/auditoria`
+
+Los últimos 500 eventos de todas las licitaciones y de los sinónimos.
+
+- **Entrada:** nada
+- **Salida (200):** lista de objetos con `accion`, `antes`, `autor`, `despues`, `fecha`, `licitacion_id`, `objetivo`
+
+```bash
+curl -s "$API/api/estudio/auditoria"
+```
+
+<details><summary>Respuesta de ejemplo (recortada)</summary>
+
+```json
+[
+  {
+    "accion": "crear_licitacion",
+    "antes": null,
+    "autor": "sin nombre",
+    "despues": {
+      "archivo_itemizado": "itemizado-ejemplo.csv",
+      "nombre": "Edificio de prueba",
+      "partidas": 13,
+      "region": "07"
+    },
+    "fecha": "2026-12-19T04:40:16+00:00",
+    "licitacion_id": "edificio-de-prueba-c8696a",
+    "objetivo": "edificio-de-prueba-c8696a"
+  },
+  {
+    "accion": "subir_cotizacion",
+    "antes": {
+      "reemplazada": false
+    },
+    "autor": "sin nombre",
+    "despues": {
+      "archivo": "cotizacion-ejemplo.csv",
+      "hallazgos_nuevos": 2,
+      "partidas_leidas": 15
+    },
+    "fecha": "2026-12-19T04:40:16+00:00",
+    "licitacion_id": "mirador-sanitarias",
+    "objetivo": "Montajes Quebrada Verde"
+  }
+]
+```
+
+</details>
+
+## Salud
+
+### Estado del servicio
+
+`GET /api/salud`
+
+Módulos cargados, versión, base de datos, proveedor y uso del modelo (llamadas, tokens y costo del día) y métricas de hoy.
+
+- **Entrada:** nada
+- **Salida (200):** JSON
+
+```bash
+curl -s "$API/api/salud"
+```
+
+## Otras rutas
+
+### Novedades de una licitación
+
+`GET /api/estudio/licitaciones/{licitacion_id}/novedades`
+
+`?desde=ISO` opcional (sin zona = UTC). Lo que pasó después de `desde`, de la más antigua a la más nueva: `licitacion_creada`, `cotizacion_recibida` (web o correo), `corrida_agente` (resumen y hallazgos nuevos), `consulta_enviada`, `consulta_respondida`, `adjudicacion`, `cierre`. Cada item `{fecha, licitacion_id, tipo, titulo, detalle, enlace: {hallazgo_id?|corrida_id?}}`. Devuelve también `no_vistas` y `hasta` (guárdalo como próximo `desde`). Se deriva de lo guardado.
+
+- **Entrada:** `licitacion_id` (path, string); `desde` (query, )
+- **Salida (200):** JSON
+- **Errores:** `400` `desde` no es una fecha ISO. · `404` La licitación no existe. · `422` Validation Error
+
+```bash
+curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/novedades"
+```
+
+### Novedades de todas las licitaciones
+
+`GET /api/estudio/novedades`
+
+Las últimas 50 de todas las licitaciones (cronológicas), mismo formato; `no_vistas` cuenta todas las posteriores a `desde`.
+
+- **Entrada:** `desde` (query, )
+- **Salida (200):** JSON
+- **Errores:** `400` `desde` no es una fecha ISO. · `422` Validation Error
+
+```bash
+curl -s "$API/api/estudio/novedades"
+```

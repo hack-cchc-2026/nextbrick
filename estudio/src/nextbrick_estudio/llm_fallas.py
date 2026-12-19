@@ -1,8 +1,11 @@
 """Qué pasa cuando el modelo FALLA (no solo cuando falta la clave): rápido y al respaldo.
 
-  - Cada llamada tiene un presupuesto de `TIMEOUT_S` segundos (variable `LLM_TIMEOUT_S`, por
-    omisión 12). Los SDK van sin reintentos propios: aquí se hace como mucho UN reintento
-    rápido, y solo en 429 (límite de uso) o 5xx, si queda presupuesto.
+  - Cada llamada tiene un presupuesto según el flujo: consulta y resumen `timeout_s()`
+    (`LLM_TIMEOUT_S`, 12 s), turno del agente `timeout_agente_s()` (`LLM_TIMEOUT_AGENTE_S`,
+    20 s; la corrida completa sigue con su propio tope) y lectura de PDF `timeout_pdf_s()`
+    (`LLM_TIMEOUT_PDF_S`, 45 s: es una subida deliberada y un PDF real puede tardar). Los SDK
+    van sin reintentos propios: aquí se hace como mucho UN reintento rápido, y solo en 429
+    (límite de uso) o 5xx, si queda presupuesto.
   - `clasificar` traduce cualquier excepción del SDK a un motivo corto; `aviso` lo deja en
     palabras para la persona («el modelo no respondió (timeout)»), sin detalles internos.
   - `Cortacircuito`: tras `UMBRAL_FALLAS` fallas seguidas, el modelo queda en pausa
@@ -25,6 +28,10 @@ logger = logging.getLogger("nextbrick.estudio.llm")
 
 VARIABLE_TIMEOUT = "LLM_TIMEOUT_S"
 TIMEOUT_POR_OMISION_S = 12.0
+VARIABLE_TIMEOUT_AGENTE = "LLM_TIMEOUT_AGENTE_S"
+TIMEOUT_AGENTE_POR_OMISION_S = 20.0
+VARIABLE_TIMEOUT_PDF = "LLM_TIMEOUT_PDF_S"
+TIMEOUT_PDF_POR_OMISION_S = 45.0
 ESPERA_REINTENTO_S = 0.5
 MIN_REINTENTO_S = 2.0  # si queda menos presupuesto que esto, no vale la pena reintentar
 UMBRAL_FALLAS = 3
@@ -47,17 +54,31 @@ AVISOS: dict[str, str] = {
 }
 
 
-def timeout_s() -> float:
-    crudo = (os.environ.get(VARIABLE_TIMEOUT) or "").strip()
+def _segundos(variable: str, por_omision: float) -> float:
+    crudo = (os.environ.get(variable) or "").strip()
     if not crudo:
-        return TIMEOUT_POR_OMISION_S
+        return por_omision
     try:
         valor = float(crudo)
     except ValueError:
-        logger.warning("%s=%r no es un número; se usa %s", VARIABLE_TIMEOUT, crudo,
-                       TIMEOUT_POR_OMISION_S)
-        return TIMEOUT_POR_OMISION_S
-    return valor if valor > 0 else TIMEOUT_POR_OMISION_S
+        logger.warning("%s=%r no es un número; se usa %s", variable, crudo, por_omision)
+        return por_omision
+    return valor if valor > 0 else por_omision
+
+
+def timeout_s() -> float:
+    """Consulta al oferente, resumen de su respuesta y el resto de llamadas cortas."""
+    return _segundos(VARIABLE_TIMEOUT, TIMEOUT_POR_OMISION_S)
+
+
+def timeout_agente_s() -> float:
+    """Un turno del agente (la corrida completa tiene su propio tope en `agente`)."""
+    return _segundos(VARIABLE_TIMEOUT_AGENTE, TIMEOUT_AGENTE_POR_OMISION_S)
+
+
+def timeout_pdf_s() -> float:
+    """Lectura de un PDF de cotización por el modelo (subida deliberada)."""
+    return _segundos(VARIABLE_TIMEOUT_PDF, TIMEOUT_PDF_POR_OMISION_S)
 
 
 def _texto_error(exc: BaseException) -> str:

@@ -135,3 +135,18 @@ def test_sin_dsn_usa_memoria(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_postgres_caido_usa_memoria() -> None:
     assert isinstance(crear_almacen_historico("postgresql://nadie:x@127.0.0.1:1/db"),
                       AlmacenHistoricoMemoria)
+
+
+def test_uf_historica_persiste_en_postgres_y_no_pisa_lo_guardado(dsn_historico: str) -> None:
+    from datetime import date
+
+    from nextbrick_estudio.uf_historica_pg import AlmacenUFPostgres
+
+    with psycopg.connect(dsn_historico, autocommit=True) as conexion:
+        conexion.execute("DROP TABLE IF EXISTS estudio_uf_historica")
+    AlmacenUFPostgres(dsn_historico).guardar({date(2024, 6, 3): 37500.5})
+    otra = AlmacenUFPostgres(dsn_historico)
+    otra.guardar({date(2024, 6, 3): 1.0, date(2024, 6, 4): 37510.0})
+    assert otra.leer(date(2024, 6, 3)) == 37500.5
+    assert otra.leer(date(2024, 6, 4)) == 37510.0
+    assert otra.leer(date(2024, 6, 5)) is None

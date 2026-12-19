@@ -312,6 +312,8 @@ def test_corrida_del_agente_persiste_y_sobrevive_a_reiniciar(
     ultima = nuevo_repo().ultima_corrida("lic-1")
     assert ultima is not None and ultima["corrida_id"] == "c-2" and ultima["modo"] == "modelo"
     assert nuevo_repo().ultima_corrida("lic-2") is None
+    assert [c["corrida_id"] for c in nuevo_repo().corridas("lic-1")] == ["c-1", "c-2"]
+    assert nuevo_repo().corridas("lic-2") == ()
 
 
 # --- licitaciones creadas desde la web -----------------------------------

@@ -12,9 +12,10 @@ modelo nunca rompe el flujo. El código que llama sigue validando todo lo que el
 
 Toda llamada pasa por `pedir_con_tope`: primero la caché de respuestas ya pagadas, después el
 cortacircuito (si el modelo viene fallando, ni se intenta) y el tope diario de llamadas (`gasto`,
-variable `LLM_MAX_LLAMADAS_DIA`). Cada llamada tiene `llm_fallas.timeout_s()` segundos (12 por
-omisión) y como mucho un reintento rápido en 429/5xx (ver `llm_fallas`). Los tokens de cada
-llamada real (`usage` de la respuesta) se suman en `costo` para estimar cuánto se gasta.
+variable `LLM_MAX_LLAMADAS_DIA`). Cada llamada tiene el `timeout` de su cliente (por omisión
+`llm_fallas.timeout_s()`, 12 s; el PDF pide más) y como mucho un reintento rápido en 429/5xx.
+Los tokens de cada llamada real (`usage` de la respuesta) se suman en `costo` para estimar
+cuánto se gasta.
 """
 
 from __future__ import annotations
@@ -96,9 +97,11 @@ class ClaudeLLM:
 
     nombre: Proveedor = "anthropic"
 
-    def __init__(self, cliente: Any, modelo: str = MODELO_ANTHROPIC) -> None:
+    def __init__(self, cliente: Any, modelo: str = MODELO_ANTHROPIC,
+                 timeout: float | None = None) -> None:
         self._cliente = cliente
         self.modelo = modelo
+        self.timeout = timeout  # presupuesto por llamada; None → `llm_fallas.timeout_s()`
 
     def pedir(self, system: str | None, user: str, schema: type[BaseModel],
               documento_pdf: Path | None = None, *, esfuerzo: Esfuerzo = "low",
@@ -115,7 +118,7 @@ class ClaudeLLM:
                 model=self.modelo, max_tokens=max_tokens, output_config={"effort": esfuerzo},
                 messages=[{"role": "user", "content": contenido}], output_format=schema,
                 timeout=t, **extra,
-            ))
+            ), presupuesto_s=self.timeout)
         except Exception as e:
             return _falla(self.nombre, e)
         tokens = costo.tokens_anthropic(r)
@@ -141,9 +144,11 @@ class OpenAILLM:
 
     nombre: Proveedor = "openai"
 
-    def __init__(self, cliente: Any, modelo: str = MODELO_OPENAI) -> None:
+    def __init__(self, cliente: Any, modelo: str = MODELO_OPENAI,
+                 timeout: float | None = None) -> None:
         self._cliente = cliente
         self.modelo = modelo
+        self.timeout = timeout  # presupuesto por llamada; None → `llm_fallas.timeout_s()`
 
     def pedir(self, system: str | None, user: str, schema: type[BaseModel],
               documento_pdf: Path | None = None, *, esfuerzo: Esfuerzo = "low",
@@ -160,7 +165,7 @@ class OpenAILLM:
                 model=self.modelo, max_output_tokens=max_tokens, reasoning={"effort": esfuerzo},
                 input=[*mensajes, {"role": "user", "content": contenido}], text_format=schema,
                 timeout=t,
-            ))
+            ), presupuesto_s=self.timeout)
         except Exception as e:
             return _falla(self.nombre, e)
         tokens = costo.tokens_openai(r)
@@ -190,18 +195,18 @@ def proveedor_activo() -> Proveedor | None:
 def crear_cliente(modelo_anthropic: str = MODELO_ANTHROPIC,
                   timeout: float | None = None) -> ClienteLLM | None:
     """El cliente del proveedor activo, o None (sin clave o sin SDK): todo sigue sin modelo.
-    `timeout` por omisión es `llm_fallas.timeout_s()` (cada llamada igual lleva el suyo)."""
+    `timeout` es el presupuesto de cada llamada; por omisión `llm_fallas.timeout_s()` (12 s)."""
     proveedor = proveedor_activo()
     timeout = timeout if timeout is not None else llm_fallas.timeout_s()
     try:
         if proveedor == "anthropic":
             import anthropic
             return ClaudeLLM(anthropic.Anthropic(timeout=timeout, max_retries=MAX_RETRIES),
-                             modelo_anthropic)
+                             modelo_anthropic, timeout)
         if proveedor == "openai":
             import openai
             return OpenAILLM(openai.OpenAI(timeout=timeout, max_retries=MAX_RETRIES),
-                             os.environ.get("OPENAI_MODEL") or MODELO_OPENAI)
+                             os.environ.get("OPENAI_MODEL") or MODELO_OPENAI, timeout)
     except ImportError:
         logger.warning("SDK de %s no instalado; se sigue sin modelo", proveedor)
     return None
