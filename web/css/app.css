@@ -234,6 +234,8 @@ body.espera3d .mono>svg,body.espera3d .muelle svg{visibility:hidden}
 .ronda>p{font-weight:600;font-size:17px}
 .ronda .acc{margin-top:12px}
 .norm{margin-top:14px}
+/* mientras se corrige la moneda o el IVA, los botones de decidir se esconden: una sola acción principal */
+.acc[hidden]{display:none}
 .norm>p{font-size:15px;max-width:52ch}
 #normP .resp:focus{outline:none}
 
@@ -260,6 +262,7 @@ body.espera3d .mono>svg,body.espera3d .muelle svg{visibility:hidden}
 /* lo que dice Cady de los lotes, bajo su selector: con tamaño de nota o de aviso, no de párrafo */
 .dice>p.lotes{font-size:13px}.dice>p.lotes.aviso{font-size:15px}
 .plano{margin:0}
+.plano .desliza{display:none;margin-top:6px;font-size:13.5px;color:var(--suave)}
 .plano img{display:block;width:100%;max-width:620px;max-height:78vh;object-fit:contain;object-position:left top;margin-top:12px;border-radius:12px;background:var(--blanco)}
 .chq{list-style:none;margin:12px 0 0;padding:0;max-width:640px;border-top:2px solid var(--tinta)}
 .chq li{padding:10px 0;border-bottom:1.5px solid var(--linea)}
@@ -354,7 +357,10 @@ html,body{height:100dvh}
   .f .m s{display:inline;margin-right:8px}
   .f .pt{grid-column:3;grid-row:1}
   /* Cady: el plano se ve del mismo porte que en el computador y se recorre de lado */
-  .plano{overflow-x:auto;overscroll-behavior-x:contain}
+  .plano-v{overflow-x:auto;overscroll-behavior-x:contain}
+  .plano .desliza{display:block}
+  /* el lote elegido se lee entero (va en dos líneas si hace falta) */
+  .crit .sel-b .sel-v{white-space:normal}
   .plano img{width:620px;max-width:none;max-height:none}
   .pesos.una{white-space:normal}
   /* lo que cumple, plegado: una fuente larga sin espacios (una ruta) se parte en vez de ensanchar la lista */
@@ -373,6 +379,16 @@ html,body{height:100dvh}
   .top button{position:relative;z-index:1;padding-block:12px;margin-block:-12px}
   .top .sel-b{position:relative}
   .top .sel-b::before{content:'';position:absolute;inset:-8px -4px}
+  /* Los enlaces que van solos (no dentro de una frase): el panel del integrante, «Corregir» y «Quitar» de una partida,
+     «Quitar este aumento» y la entrada de la moneda/IVA. El área que se toca crece hasta 44 px sin mover el texto. */
+  .como button,.pt-acc button,.aum .fu button,#normP .fu button{position:relative;padding-block:13px;margin-block:-13px}
+  .pt-acc button{padding-inline:4px}
+}
+/* Teléfono angosto: en las barras de cada oferta (Billi, frente a tu presupuesto) el monto va al lado del nombre y la barra
+   debajo, a todo el ancho; si no, el monto se come la barra. */
+@media (max-width:480px){
+  .ev-barras .ev-f{grid-template-columns:minmax(0,1fr) auto;row-gap:2px;padding:5px 0}
+  .ev-barras .ev-b{grid-column:1/-1;grid-row:2}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* La salida de respaldo (salida.js): al final de la escena, como el resto de las acciones. */
