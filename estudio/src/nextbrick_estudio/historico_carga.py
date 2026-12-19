@@ -96,6 +96,8 @@ def campo_proveedores(encabezado: str) -> str | None:
         return "rut"
     if "aumento" in h:
         return "aumento"
+    if "readjudic" in h:
+        return "readjudicada"
     if "atraso" in h:
         return "atraso"
     if "ppc" in palabras or "plan cumplido" in h:
@@ -261,14 +263,28 @@ def _fila_proveedor(n: int, hoja: str | None, fila: tuple[object, ...], cols: hl
         return dudosa(f"Atraso fuera de rango ({atraso} días).")
     if semanas is not None and not 0 < semanas <= MAX_PPC_SEMANAS:
         semanas = None
+    readjudicada = _si_no(hl.celda(fila, cols, "readjudicada"))
     contrato = None
+    obra = hl.texto(hl.celda(fila, cols, "obra")) or f"Contrato fila {n}"
     if aumento is not None or atraso is not None:
-        obra = hl.texto(hl.celda(fila, cols, "obra")) or f"Contrato fila {n}"
         contrato = Contrato(obra=obra[:120], aumento_pct=aumento or 0.0,
-                            atraso_dias=int(round(atraso or 0)))
+                            atraso_dias=int(round(atraso or 0)), readjudicada=readjudicada)
+    elif readjudicada is not None:  # solo la adjudicación (datos públicos): sin aumento ni atraso
+        contrato = Contrato(obra=obra[:120], aumento_pct=0.0, atraso_dias=0,
+                            readjudicada=readjudicada, solo_adjudicacion=True)
     if contrato is None and ppc is None:
-        return dudosa("La fila no trae contrato (aumento o atraso) ni PPC.")
+        return dudosa("La fila no trae contrato (aumento, atraso o readjudicada) ni PPC.")
     return rut, (nombre or "")[:120] or None, contrato, ppc, int(semanas) if semanas else None
+
+
+_SI = frozenset({"si", "s", "x", "1", "true", "verdadero", "readjudicada"})
+_NO = frozenset({"no", "n", "0", "false", "falso"})
+
+
+def _si_no(valor: object) -> bool | None:
+    """«sí»/«no» (o 1/0) de la columna readjudicada; None si viene vacía o no se entiende."""
+    texto = normalizar_texto(str(valor)) if valor is not None else ""
+    return True if texto in _SI else False if texto in _NO else None
 
 
 def _agrupar(filas: Sequence[tuple[str, str | None, Contrato | None, float | None, int | None]],
@@ -294,9 +310,9 @@ def leer_proveedores(hojas: Sequence[tuple[str | None, Grilla]], archivo: str,
                      conocidos: frozenset[str]) -> Lectura:
     hoja, grilla, n_enc, cols = _primera_tabla(
         hojas, campo_proveedores,
-        (frozenset({"rut"}), frozenset({"aumento", "atraso", "ppc"})),
+        (frozenset({"rut"}), frozenset({"aumento", "atraso", "ppc", "readjudicada"})),
         "No se encontró el encabezado: el archivo necesita columnas RUT y al menos una de "
-        "aumento de obra, atraso o PPC.")
+        "aumento de obra, atraso, PPC o readjudicada.")
     filas = _filas(grilla, n_enc)
     resultados = [_fila_proveedor(n, hoja, f, cols, conocidos) for n, f in filas]
     validas = [r for r in resultados if not isinstance(r, Dudosa)]

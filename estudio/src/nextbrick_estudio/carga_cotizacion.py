@@ -12,7 +12,7 @@ import logging
 from collections.abc import Callable
 from typing import Any
 
-from nextbrick_estudio import agente, invitados, sinonimos, subida
+from nextbrick_estudio import agente, invitados, oferente_adjunto, sinonimos, subida
 from nextbrick_estudio.agente import FabricaMotor
 from nextbrick_estudio.consultas import RedactorLLM
 from nextbrick_estudio.interprete import Interprete
@@ -63,7 +63,8 @@ def leer(servicio: Servicio, licitacion_id: str, oferente: str, nombre_archivo: 
     """Solo lee (no guarda): (cotización, RUT usado). Lanza lo mismo que `cargar` al leer."""
     invitados.exigir_abierta(servicio, licitacion_id)
     base = servicio.resultado(licitacion_id)
-    rut = rut or invitados.rut_de_invitado(servicio, licitacion_id, oferente)
+    rut = (rut or invitados.rut_de_invitado(servicio, licitacion_id, oferente)
+           or oferente_adjunto.rut_del_adjunto(nombre_archivo, contenido))
     return subida.leer(base, oferente, nombre_archivo, contenido,
                        sinonimos.recursos_con_aprendidos(servicio), interprete, rut), rut
 
