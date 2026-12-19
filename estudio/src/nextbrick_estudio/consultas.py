@@ -1,7 +1,7 @@
 """Borrador de la consulta al oferente a partir de un hallazgo (trabajo que hoy hace una persona).
 
 La persona revisa y aprueba el borrador: aquí no se persiste ni se envía nada.
-Con `ANTHROPIC_API_KEY` el modelo redacta el texto con SOLO las cifras del hallazgo; después,
+Con clave del modelo (Anthropic u OpenAI, ver `llm`) el modelo redacta el texto con SOLO las cifras del hallazgo; después,
 con código, se verifica que todo número del borrador esté entre esas cifras (o en los nombres
 y la fuente del hallazgo). Si no, o sin clave, o si la llamada falla: plantilla por tipo.
 """
@@ -10,13 +10,13 @@ from __future__ import annotations
 
 import json
 import logging
-import os
 import re
 from collections import defaultdict
-from typing import Any, Literal, Protocol
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
+from nextbrick_estudio.llm import ClienteLLM, crear_cliente, estructurado
 from nextbrick_estudio.numeros import a_numero
 
 logger = logging.getLogger("nextbrick.estudio.consultas")
@@ -35,10 +35,6 @@ class SinConsulta(ValueError):
 class BorradorLLM(BaseModel):
     asunto: str = Field(description="Asunto breve del correo, sin números nuevos")
     cuerpo: str = Field(description="Cuerpo del correo, cordial y breve, con saludo y firma")
-
-
-class Cliente(Protocol):
-    messages: Any
 
 
 def _cl(valor: float, decimales: int = 1) -> str:
@@ -152,28 +148,21 @@ def _instruccion(h: Json, citables: list[Json]) -> str:
     )
 
 
-class RedactorClaude:
-    def __init__(self, cliente: Cliente, modelo: str) -> None:
-        self._cliente = cliente
-        self._modelo = modelo
+class RedactorLLM:
+    """Redacta con el proveedor activo (Anthropic u OpenAI); las cifras se revisan en `consulta`."""
+
+    def __init__(self, llm: ClienteLLM) -> None:
+        self._llm = llm
 
     def redactar(self, h: Json, citables: list[Json]) -> BorradorLLM | None:
-        try:
-            r = self._cliente.messages.parse(
-                model=self._modelo, max_tokens=MAX_TOKENS, output_config={"effort": "low"},
-                messages=[{"role": "user", "content": _instruccion(h, citables)}],
-                output_format=BorradorLLM,
-            )
-        except Exception:  # noqa: BLE001 - APIError, red o validación: se usa la plantilla
-            logger.warning("El modelo no redactó la consulta; se usa la plantilla", exc_info=True)
-            return None
-        if r.stop_reason != "end_turn" or not isinstance(r.parsed_output, BorradorLLM):
-            logger.warning("El modelo terminó con %s; se usa la plantilla", r.stop_reason)
-            return None
-        return r.parsed_output
+        borrador = estructurado(None, _instruccion(h, citables), BorradorLLM, cliente=self._llm,
+                                max_tokens=MAX_TOKENS)
+        if borrador is None:
+            logger.warning("El modelo no redactó la consulta; se usa la plantilla")
+        return borrador
 
 
-def consulta(h: Json, redactor: RedactorClaude | None) -> Json:
+def consulta(h: Json, redactor: RedactorLLM | None) -> Json:
     """Borrador para que la persona lo revise. `generado_por` dice si lo escribió el modelo."""
     citables = cifras(h)
     asunto, cuerpo = plantilla(h)
@@ -189,13 +178,7 @@ def consulta(h: Json, redactor: RedactorClaude | None) -> Json:
             "generado_por": generado_por, "cifras_citadas": citadas(cuerpo, citables)}
 
 
-def crear_redactor(modelo: str) -> RedactorClaude | None:
+def crear_redactor(modelo: str) -> RedactorLLM | None:
     """Con clave, el redactor real; sin clave (o sin SDK), None: queda la plantilla."""
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        return None
-    try:
-        import anthropic
-    except ImportError:
-        logger.warning("SDK de Anthropic no instalado; las consultas salen de la plantilla")
-        return None
-    return RedactorClaude(anthropic.Anthropic(timeout=30.0, max_retries=1), modelo)
+    llm = crear_cliente(modelo, timeout=30.0)
+    return RedactorLLM(llm) if llm is not None else None

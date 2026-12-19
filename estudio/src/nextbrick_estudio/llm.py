@@ -1,0 +1,183 @@
+"""El único punto de contacto con un modelo de lenguaje: Anthropic u OpenAI, por variable de entorno.
+
+Elección del proveedor:
+  - `LLM_PROVIDER` = `anthropic` | `openai`, si su clave está cargada;
+  - si no viene, el primero con clave: `ANTHROPIC_API_KEY`, después `OPENAI_API_KEY`;
+  - sin clave: None, y quien llama sigue sin modelo (plantilla, persona o aviso).
+
+Anthropic usa `messages.parse` con `output_format` (igual que antes de este módulo); OpenAI usa
+la Responses API con `responses.parse(text_format=...)`. Ambos reciben el PDF en base64 como
+documento. Cualquier falla, corte o negativa devuelve una respuesta vacía con su motivo: el
+modelo nunca rompe el flujo. El código que llama sigue validando todo lo que el modelo entrega.
+"""
+
+from __future__ import annotations
+
+import base64
+import logging
+import os
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Literal, Protocol
+
+from pydantic import BaseModel
+
+logger = logging.getLogger("nextbrick.estudio.llm")
+
+Proveedor = Literal["anthropic", "openai"]
+Esfuerzo = Literal["low", "medium", "high"]
+
+CLAVES: dict[Proveedor, str] = {"anthropic": "ANTHROPIC_API_KEY", "openai": "OPENAI_API_KEY"}
+MODELO_ANTHROPIC = "claude-opus-5-5"
+# Recomendado por OpenAI como punto de partida (developers.openai.com/api/docs/models, 2026-12).
+MODELO_OPENAI = "gpt-6.3-astra"
+MAX_RETRIES = 1
+
+
+@dataclass(frozen=True)
+class Respuesta:
+    """`salida` es la instancia del esquema, o None con el `motivo` en palabras simples."""
+
+    salida: BaseModel | None
+    motivo: str = ""
+
+
+class ClienteLLM(Protocol):
+    nombre: Proveedor
+
+    def pedir(self, system: str | None, user: str, schema: type[BaseModel],
+              documento_pdf: Path | None = None, *, esfuerzo: Esfuerzo = "low",
+              max_tokens: int = 2000) -> Respuesta: ...
+
+
+def _pdf_base64(documento: Path) -> str:
+    return base64.standard_b64encode(documento.read_bytes()).decode("ascii")
+
+
+SIN_RESPUESTA = Respuesta(None, "el modelo no respondió")
+
+
+class ClaudeLLM:
+    """Anthropic: el mismo `messages.parse` de siempre, con revisión de `stop_reason`."""
+
+    nombre: Proveedor = "anthropic"
+
+    def __init__(self, cliente: Any, modelo: str = MODELO_ANTHROPIC) -> None:
+        self._cliente = cliente
+        self.modelo = modelo
+
+    def pedir(self, system: str | None, user: str, schema: type[BaseModel],
+              documento_pdf: Path | None = None, *, esfuerzo: Esfuerzo = "low",
+              max_tokens: int = 2000) -> Respuesta:
+        try:
+            contenido: Any = user
+            if documento_pdf is not None:
+                documento = {"type": "document", "source": {
+                    "type": "base64", "media_type": "application/pdf",
+                    "data": _pdf_base64(documento_pdf)}}
+                contenido = [documento, {"type": "text", "text": user}]
+            extra = {"system": system} if system else {}
+            r = self._cliente.messages.parse(
+                model=self.modelo, max_tokens=max_tokens, output_config={"effort": esfuerzo},
+                messages=[{"role": "user", "content": contenido}], output_format=schema, **extra,
+            )
+        except Exception:
+            logger.warning("El modelo (%s) no respondió; se sigue sin modelo", self.nombre,
+                           exc_info=True)
+            return SIN_RESPUESTA
+        if r.stop_reason != "end_turn":
+            logger.warning("El modelo terminó con %s; no se usa su respuesta", r.stop_reason)
+            return Respuesta(None, f"el modelo terminó con «{r.stop_reason}»")
+        if not isinstance(r.parsed_output, schema):
+            return Respuesta(None, "la respuesta del modelo no tiene el formato esperado")
+        return Respuesta(r.parsed_output)
+
+
+def _negativa(respuesta: Any) -> str | None:
+    """Texto de la negativa si el modelo se negó (un ítem `refusal` en la salida)."""
+    for item in getattr(respuesta, "output", None) or ():
+        for parte in getattr(item, "content", None) or ():
+            if getattr(parte, "type", None) == "refusal":
+                return getattr(parte, "refusal", "") or "sin detalle"
+    return None
+
+
+class OpenAILLM:
+    """OpenAI: Responses API con salida estructurada (`responses.parse` + `text_format`)."""
+
+    nombre: Proveedor = "openai"
+
+    def __init__(self, cliente: Any, modelo: str = MODELO_OPENAI) -> None:
+        self._cliente = cliente
+        self.modelo = modelo
+
+    def pedir(self, system: str | None, user: str, schema: type[BaseModel],
+              documento_pdf: Path | None = None, *, esfuerzo: Esfuerzo = "low",
+              max_tokens: int = 2000) -> Respuesta:
+        try:
+            contenido: list[dict[str, Any]] = []
+            if documento_pdf is not None:
+                contenido.append({"type": "input_file", "filename": documento_pdf.name,
+                                  "file_data": f"data:application/pdf;base64,"
+                                               f"{_pdf_base64(documento_pdf)}"})
+            contenido.append({"type": "input_text", "text": user})
+            mensajes = [{"role": "system", "content": system}] if system else []
+            r = self._cliente.responses.parse(
+                model=self.modelo, max_output_tokens=max_tokens, reasoning={"effort": esfuerzo},
+                input=[*mensajes, {"role": "user", "content": contenido}], text_format=schema,
+            )
+        except Exception:
+            logger.warning("El modelo (%s) no respondió; se sigue sin modelo", self.nombre,
+                           exc_info=True)
+            return SIN_RESPUESTA
+        if getattr(r, "status", None) == "incomplete":
+            razon = getattr(getattr(r, "incomplete_details", None), "reason", None) or "incomplete"
+            logger.warning("El modelo terminó incompleto (%s); no se usa su respuesta", razon)
+            return Respuesta(None, f"el modelo terminó con «{razon}»")
+        negativa = _negativa(r)
+        if negativa is not None:
+            logger.warning("El modelo se negó: %s", negativa)
+            return Respuesta(None, "el modelo terminó con «refusal»")
+        if not isinstance(r.output_parsed, schema):
+            return Respuesta(None, "la respuesta del modelo no tiene el formato esperado")
+        return Respuesta(r.output_parsed)
+
+
+def proveedor_activo() -> Proveedor | None:
+    """Qué proveedor se usaría ahora. Solo mira si las claves existen; nunca las expone."""
+    pedido = (os.environ.get("LLM_PROVIDER") or "").strip().lower()
+    if pedido in CLAVES:
+        return pedido if os.environ.get(CLAVES[pedido]) else None  # type: ignore[return-value]
+    if pedido:
+        logger.warning("LLM_PROVIDER=%r no es anthropic ni openai; se elige por clave", pedido)
+    return next((p for p, clave in CLAVES.items() if os.environ.get(clave)), None)
+
+
+def crear_cliente(modelo_anthropic: str = MODELO_ANTHROPIC, timeout: float = 30.0) -> ClienteLLM | None:
+    """El cliente del proveedor activo, o None (sin clave o sin SDK): todo sigue sin modelo."""
+    proveedor = proveedor_activo()
+    try:
+        if proveedor == "anthropic":
+            import anthropic
+            return ClaudeLLM(anthropic.Anthropic(timeout=timeout, max_retries=MAX_RETRIES),
+                             modelo_anthropic)
+        if proveedor == "openai":
+            import openai
+            return OpenAILLM(openai.OpenAI(timeout=timeout, max_retries=MAX_RETRIES),
+                             os.environ.get("OPENAI_MODEL") or MODELO_OPENAI)
+    except ImportError:
+        logger.warning("SDK de %s no instalado; se sigue sin modelo", proveedor)
+    return None
+
+
+def estructurado[T: BaseModel](system: str | None, user: str, schema: type[T],
+                               documento_pdf: Path | None = None,
+                               *, cliente: ClienteLLM | None = None, esfuerzo: Esfuerzo = "low",
+                               max_tokens: int = 2000, timeout: float = 30.0) -> T | None:
+    """Instancia de `schema` respondida por el modelo, o None si no hay modelo o algo falla."""
+    cliente = cliente or crear_cliente(timeout=timeout)
+    if cliente is None:
+        return None
+    salida = cliente.pedir(system, user, schema, documento_pdf, esfuerzo=esfuerzo,
+                           max_tokens=max_tokens).salida
+    return salida if isinstance(salida, schema) else None

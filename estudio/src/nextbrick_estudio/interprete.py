@@ -1,26 +1,23 @@
-"""El único módulo que habla con el modelo. El modelo lee e interpreta; nunca calcula.
+"""Interpretación de planillas con el modelo (vía `llm`). El modelo lee e interpreta; nunca calcula.
 
 Dos usos, ambos opcionales:
   (a) mapear las columnas del encabezado cuando la heurística de `lectura` no lo encuentra;
   (b) proponer un código NextBrick para una línea que no está en el diccionario.
-Sin `ANTHROPIC_API_KEY`, o si la llamada falla o el modelo se niega, devuelve None y la
+Sin clave del modelo (ver `llm`), o si la llamada falla o el modelo se niega, devuelve None y la
 línea queda dudosa para una persona. Los tests inyectan un intérprete falso.
 """
 
 from __future__ import annotations
 
 import json
-import logging
-import os
 from typing import Protocol
 
 from pydantic import BaseModel, Field
 
 from nextbrick_estudio.lectura import Encabezado, Grilla
+from nextbrick_estudio.llm import ClienteLLM, crear_cliente, estructurado
 from nextbrick_estudio.modelos import LineaCruda
 from nextbrick_estudio.normaliza import Catalogo, Propuesta
-
-logger = logging.getLogger("nextbrick.estudio.interprete")
 
 MAX_TOKENS = 2000
 CAMPOS = ("descripcion", "unidad", "cantidad", "pu", "total")
@@ -49,29 +46,14 @@ class Interprete(Protocol):
     def proponer_codigo(self, linea: LineaCruda, catalogo: Catalogo) -> Propuesta | None: ...
 
 
-class InterpreteClaude:
-    """Implementación con el SDK oficial de Anthropic y salidas estructuradas."""
+class InterpreteLLM:
+    """Implementación con el proveedor activo (Anthropic u OpenAI) y salidas estructuradas."""
 
-    def __init__(self, cliente: object, modelo: str) -> None:
-        self._cliente = cliente
-        self._modelo = modelo
+    def __init__(self, llm: ClienteLLM) -> None:
+        self._llm = llm
 
     def _preguntar(self, instruccion: str, formato: type[BaseModel]) -> BaseModel | None:
-        try:
-            respuesta = self._cliente.messages.parse(  # type: ignore[attr-defined]
-                model=self._modelo,
-                max_tokens=MAX_TOKENS,
-                output_config={"effort": "low"},
-                messages=[{"role": "user", "content": instruccion}],
-                output_format=formato,
-            )
-        except Exception:  # noqa: BLE001 - APIError, httpx, validación o JSON: sin respuesta
-            logger.warning("El modelo no respondió; la línea queda para una persona", exc_info=True)
-            return None
-        if respuesta.stop_reason != "end_turn":
-            logger.warning("El modelo terminó con %s; no se usa su respuesta", respuesta.stop_reason)
-            return None
-        return respuesta.parsed_output
+        return estructurado(None, instruccion, formato, cliente=self._llm, max_tokens=MAX_TOKENS)
 
     def mapear_encabezado(self, grilla: Grilla) -> Encabezado | None:
         filas = [[("" if c is None else str(c)) for c in f] for f in grilla]
@@ -106,11 +88,5 @@ class InterpreteClaude:
 
 def crear_interprete(modelo: str) -> Interprete | None:
     """Con clave, el intérprete real; sin clave (o sin SDK), None: todo sigue sin modelo."""
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        return None
-    try:
-        import anthropic
-    except ImportError:
-        logger.warning("SDK de Anthropic no instalado; se sigue sin modelo")
-        return None
-    return InterpreteClaude(anthropic.Anthropic(timeout=30.0, max_retries=1), modelo)
+    llm = crear_cliente(modelo, timeout=30.0)
+    return InterpreteLLM(llm) if llm is not None else None

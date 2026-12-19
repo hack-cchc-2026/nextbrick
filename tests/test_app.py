@@ -90,3 +90,19 @@ def test_estudio_faltante_responde_pendiente_y_salud_lo_marca(monkeypatch):
     assert respuesta.status_code == 503
     assert respuesta.json() == {"estado": "pendiente", "modulo": "estudio"}
     assert cliente.get("/api/salud").json()["modulos"]["estudio"] is False
+
+
+def test_salud_informa_el_proveedor_del_modelo_sin_exponer_la_clave(monkeypatch):
+    for nombre in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY", "LLM_PROVIDER"):
+        monkeypatch.delenv(nombre, raising=False)
+    assert TestClient(crear_app()).get("/api/salud").json()["llm"] is None
+
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-secreta-openai")
+    cuerpo = TestClient(crear_app()).get("/api/salud")
+    assert cuerpo.json()["llm"] == "openai" and "sk-secreta" not in cuerpo.text
+
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-secreta")
+    assert TestClient(crear_app()).get("/api/salud").json()["llm"] == "anthropic"
+    monkeypatch.setenv("LLM_PROVIDER", "openai")
+    cuerpo = TestClient(crear_app()).get("/api/salud")
+    assert cuerpo.json()["llm"] == "openai" and "secreta" not in cuerpo.text

@@ -86,6 +86,16 @@ def _version() -> str:
     return "dev"
 
 
+def _llm_activo() -> str | None:
+    """Proveedor del modelo activo ("anthropic" | "openai") o None. Nunca expone la clave."""
+    try:
+        from nextbrick_estudio.llm import proveedor_activo
+    except Exception:
+        logger.warning("No se pudo consultar el proveedor del modelo", exc_info=True)
+        return None
+    return proveedor_activo()
+
+
 def crear_app() -> FastAPI:
     app = FastAPI(title="NextBrick", docs_url="/api/docs", openapi_url="/api/openapi.json")
 
@@ -103,6 +113,7 @@ def crear_app() -> FastAPI:
             "modulos": cargados,
             "version": _version(),
             "base_datos": any(os.environ.get(n) for n in DB_ENV_VARS),
+            "llm": _llm_activo(),
         }
 
     app.frontend("/", directory=FRONTEND_DIR)
