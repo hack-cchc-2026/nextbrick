@@ -154,10 +154,10 @@ export default async function elegir(t) {
   check(valorDe('ePartida') === 'NB-ALC-PVC-110', 'se elige con el teclado');
 
   // ---- 422 y la partida elegida ----
-  t.falla(DECIDE, { status: 422, cuerpo: { detail: 'El código NB-ALC-PVC-110 no está en el catálogo NextBrick.' } });
+  t.falla(DECIDE, { status: 422, cuerpo: { detail: 'El código NB-ALC-PVC-110 no está en el catálogo Brickies.' } });
   boton('Es esta').click();
   await hasta(() => $('e-aviso'), 3000, '422 de la decisión');
-  check($('e-aviso').textContent === 'No pude guardarla. El código NB-ALC-PVC-110 no está en el catálogo NextBrick.' && t.w.document.activeElement === boton('Es esta')
+  check($('e-aviso').textContent === 'No pude guardarla. El código NB-ALC-PVC-110 no está en el catálogo Brickies.' && t.w.document.activeElement === boton('Es esta')
     && !E().querySelector('#acciones button:disabled'), `422: «${$('e-aviso').textContent}», y todo vuelve a estar disponible`);
   check(JSON.stringify(decisiones.at(-1)) === JSON.stringify({ decision: 'confirmar', codigo: 'NB-ALC-PVC-110' }), `manda ${JSON.stringify(decisiones.at(-1))}`);
   check(valorDe('ePartida') === 'NB-ALC-PVC-110' && $('eBuscar').value === 'pvc 110', 'tras el error, lo elegido y lo buscado siguen');
