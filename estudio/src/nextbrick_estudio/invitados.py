@@ -112,6 +112,24 @@ def normalizar_rut(rut: str | None) -> str:
     return re.sub(r"[^0-9K]", "", (rut or "").upper())
 
 
+def formatear_rut(rut: str) -> str:
+    """`76123456-7`, `76.123.456-7` o `761234567` -> `76.123.456-7` (como en el histórico)."""
+    limpio = normalizar_rut(rut)
+    cuerpo, dv = limpio[:-1], limpio[-1]
+    return f"{int(cuerpo):,}".replace(",", ".") + f"-{dv}"
+
+
+def validar_rut(rut: str | None) -> str | None:
+    """RUT opcional con el mismo formato que piden los invitados; lo devuelve formateado.
+    Lanza `DatoInvalido` si no tiene forma de RUT."""
+    limpio = _texto(rut, 20)
+    if not limpio:
+        return None
+    if not _RUT.match(limpio.replace(" ", "")):
+        raise DatoInvalido(f"RUT inválido: {limpio} (formato 76.123.456-7).")
+    return formatear_rut(limpio)
+
+
 def validar_invitado(crudo: Mapping[str, Any]) -> Json:
     nombre = _texto(crudo.get("nombre"), MAX_NOMBRE)
     if len(nombre) < 2:
@@ -445,6 +463,65 @@ def registrar_recordatorio(servicio: Any, licitacion_id: str, invitado: Mapping[
     return momento
 
 
+def para_copia(servicio: Any, licitacion_id: str) -> list[Json]:
+    """Los invitados a llevar a una copia: solo quiénes son (nombre, rut, contacto)."""
+    return [{"nombre": i["nombre"], "rut": i.get("rut"), "contacto": i.get("contacto")}
+            for i in _invitados_crudos(servicio, licitacion_id)]
+
+
+def copiar_a(servicio: Any, licitacion_id: str, crudos: Sequence[Mapping[str, Any]]) -> int:
+    """Guarda en la copia invitados nuevos, sin cotizó/declinó ni recordatorios. La copia no
+    recibe ciclo: arranca abierta y sin `fecha_cierre`. Devuelve cuántos guardó."""
+    momento = _ahora()
+    usados: set[str] = set()
+    for crudo in crudos:
+        iid = _nuevo_id(crudo["nombre"], usados)
+        _almacen(servicio).guardar_invitado(licitacion_id, iid,
+                                            _nuevo_invitado(iid, crudo, momento))
+        usados = usados | {iid}
+    return len(usados)
+
+
+def para_respaldo(servicio: Any, licitacion_id: str) -> Json:
+    """`{ciclo, invitados}` tal como están guardados (en una demo, con su precarga)."""
+    asegurar_semilla(servicio, licitacion_id)
+    almacen = _almacen(servicio)
+    ciclo = almacen.ciclo(licitacion_id)
+    return {"ciclo": dict(ciclo) if ciclo is not None else None,
+            "invitados": [dict(i) for i in almacen.invitados(licitacion_id)]}
+
+
+def validar_respaldo(datos: Any) -> None:
+    """Lanza `DatoInvalido` si la sección `ciclo_e_invitados` de un respaldo viene rota."""
+    if not isinstance(datos, Mapping):
+        raise DatoInvalido("«ciclo_e_invitados» debe ser un objeto {ciclo, invitados}.")
+    ciclo, lista_ = datos.get("ciclo"), datos.get("invitados", [])
+    if ciclo is not None:
+        if not isinstance(ciclo, Mapping) or ciclo.get("estado", "abierta") not in (
+                "abierta", "cerrada"):
+            raise DatoInvalido("El ciclo debe traer «estado» abierta o cerrada.")
+        leer_fecha(ciclo.get("fecha_cierre"))
+    if not isinstance(lista_, list) or len(lista_) > MAX_INVITADOS:
+        raise DatoInvalido(f"«invitados» debe ser una lista de hasta {MAX_INVITADOS}.")
+    for inv in lista_:
+        if not (isinstance(inv, Mapping) and isinstance(inv.get("id"), str) and inv["id"]
+                and isinstance(inv.get("nombre"), str) and inv["nombre"].strip()):
+            raise DatoInvalido("Cada invitado del respaldo necesita «id» y «nombre».")
+
+
+def restaurar_respaldo(servicio: Any, licitacion_id: str, datos: Mapping[str, Any]) -> int:
+    """Reemplaza ciclo e invitados por los del respaldo. Devuelve cuántos registros cargó."""
+    almacen = _almacen(servicio)
+    almacen.borrar(licitacion_id)
+    ciclo = datos.get("ciclo")
+    if ciclo is not None:
+        almacen.guardar_ciclo(licitacion_id, dict(ciclo))
+    lista_ = datos.get("invitados") or []
+    for inv in lista_:
+        almacen.guardar_invitado(licitacion_id, inv["id"], dict(inv))
+    return len(lista_) + (1 if ciclo is not None else 0)
+
+
 def reiniciar(servicio: Any, licitacion_id: str) -> None:
     """Borra invitados y ciclo; una demo vuelve a su precarga en la próxima lectura.
     Nunca lanza: el reinicio del resto ya ocurrió (se avisa en el log)."""
@@ -460,6 +537,16 @@ def olvidar(servicio: Any, licitacion_id: str) -> None:
         _almacen(servicio).borrar(licitacion_id)
     except Exception:
         logger.warning("No se pudo borrar el ciclo de la licitación borrada", exc_info=True)
+
+
+def rut_de_invitado(servicio: Any, licitacion_id: str, oferente: str) -> str | None:
+    """El RUT (formateado) del invitado cuyo nombre calza con el oferente, o None."""
+    buscado = clave_oferente(oferente)
+    for inv in _invitados_crudos(servicio, licitacion_id):
+        rut = inv.get("rut")
+        if rut and clave_oferente(inv["nombre"]) == buscado and _RUT.match(rut.replace(" ", "")):
+            return formatear_rut(rut)
+    return None
 
 
 def para_ingesta(servicio: Any, licitacion_id: str) -> list[tuple[str, str | None]]:

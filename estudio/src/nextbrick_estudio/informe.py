@@ -17,7 +17,9 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from fpdf import FPDF, FontFace
 
 from nextbrick_estudio import agente
-from nextbrick_estudio.exportar import PIE_DEMO, TIPO_DE, _ahora, _cl, _detalle, _fuente
+from nextbrick_estudio.exportar import (
+    NOTA_MONEDA_IVA, PIE_DEMO, TIPO_DE, _ahora, _cl, _detalle, _fuente, moneda_iva_texto,
+)
 from nextbrick_estudio.servicio import Servicio
 from nextbrick_estudio.uf import uf_respaldo
 
@@ -91,6 +93,7 @@ def informe_pdf(servicio: Servicio, licitacion_id: str, criterio: str) -> bytes:
     _recomendacion(pdf, lic, rk)
     _ranking(pdf, rk, lic.get("adjudicacion"))
     _presupuesto(pdf, pp)
+    _moneda_iva(pdf, lic)
     _mas_barato(pdf, rk, hallazgos)
     _hallazgos(pdf, hallazgos)
     _condiciones(pdf, servicio.condiciones(licitacion_id))
@@ -117,6 +120,13 @@ def _parrafo(pdf: FPDF, texto: str, estilo: str = "", tam: float = 9.5) -> None:
     pdf.set_font(FUENTE, estilo, tam)
     pdf.multi_cell(0, 5, _txt(texto), new_x="LMARGIN", new_y="NEXT")
     pdf.set_font(FUENTE, "", 9.5)
+
+
+def _moneda_iva(pdf: FPDF, lic: Json) -> None:
+    """Nota con la moneda y el IVA con que llegó cada cotización (todo se compara neto en CLP)."""
+    _parrafo(pdf, NOTA_MONEDA_IVA, "I", 8.5)
+    for c in lic["cotizaciones"]:
+        _parrafo(pdf, f"{c['oferente']}: {moneda_iva_texto(c)}", tam=8.5)
 
 
 def _titulo(pdf: FPDF, lic: Json) -> None:
@@ -238,11 +248,30 @@ def _mas_barato(pdf: FPDF, rk: Json, hallazgos: Sequence[Json]) -> None:
     _parrafo(pdf, texto)
     _parrafo(pdf, f"Puntaje por criterio ({barato['oferente']} vs {top['oferente']}): "
                   + _comparar_criterios(barato, top) + f". Historial: {barato['historial']}.")
+    condiciones = _por_condiciones(rk, barato, top)
+    if condiciones:
+        _parrafo(pdf, condiciones)
     propios = [h for h in hallazgos
                if h["oferente"] == barato["oferente"] and h["estado"] != "descartada"]
     if propios:
         pdf.ln(1)
         _tabla_hallazgos(pdf, propios, con_oferente=False)
+
+
+def _por_condiciones(rk: Json, barato: Json, top: Json) -> str | None:
+    """Con el preset `integral`, cómo pesan las condiciones comerciales de la más barata."""
+    if "condiciones" not in (rk.get("pesos") or {}):
+        return None
+    pesan = [a["texto"] for a in barato.get("alertas_comerciales") or [] if a["puntos"] > 0]
+    if not pesan:
+        return (f"Con el criterio {rk['preset']} también pesan las condiciones comerciales y el "
+                f"presupuesto; las de {barato['oferente']} no le restan puntos.")
+    mio = barato["por_criterio"].get("condiciones")
+    otro = top["por_criterio"].get("condiciones")
+    cifras = (f" ({_cl(mio)} pts contra {_cl(otro)} de {top['oferente']})"
+              if mio is not None and otro is not None else "")
+    return (f"Con el criterio {rk['preset']} también pesan sus condiciones comerciales{cifras}: "
+            + "; ".join(pesan) + ".")
 
 
 def _comparar_criterios(a: Json, b: Json) -> str:

@@ -233,3 +233,71 @@ def test_novedades_muestra_el_cierre_de_contrato(uf: ValorUF) -> None:
     assert cierre["tipo"] == "cierre" and cierre["titulo"] == "Contrato cerrado con Hidro Sur"
     assert cierre["detalle"] == ("Aumento de obra 15.0 %, 20 días de atraso; "
                                  "3 precios al histórico.")
+
+
+def test_copiar_trae_los_invitados_limpios_y_arranca_abierta(cliente: TestClient) -> None:
+    origen = f"{BASE}/licitaciones/{LICITACION}"
+    cliente.patch(origen, json={"fecha_cierre": "2027-01-10T18:00:00-03:00",
+                                "estado": "cerrada"})
+    faltante = "montajes-quebrada-verde"
+    cliente.post(f"{origen}/invitados/{faltante}/declino", json={"motivo": "Sin capacidad"})
+    originales = cliente.get(f"{origen}/invitados").json()["invitados"]
+    assert len(originales) == 6
+
+    r = _copiar(cliente)
+    assert r.status_code == 201, r.text
+    copia = r.json()
+    assert copia["invitados_copiados"] == 6
+    detalle = cliente.get(f"{BASE}/licitaciones/{copia['id']}").json()
+    assert (detalle["estado"], detalle["fecha_cierre"]) == ("abierta", None)
+    datos = cliente.get(f"{BASE}/licitaciones/{copia['id']}/invitados").json()
+    assert sorted((i["nombre"], i["rut"], i["contacto"]) for i in datos["invitados"]) == sorted(
+        (i["nombre"], i["rut"], i["contacto"]) for i in originales)
+    assert {i["estado"] for i in datos["invitados"]} == {"invitado"}  # nadie cotizó ni declinó
+    assert all(i["declino"] is None and i["recordatorios"] == 0
+               and i["ultimo_recordatorio"] is None for i in datos["invitados"])
+    assert _subir(cliente, copia["id"]).status_code == 200  # abierta: recibe cotizaciones
+
+
+def test_copiar_sin_invitados_informa_cero(cliente: TestClient) -> None:
+    creada = cliente.post(f"{BASE}/licitaciones", data={
+        "nombre": "Sanitarias Lircay", "obra": "Edificio Lircay", "region": "8"},
+        files={"itemizado": ("it.csv", ITEMIZADO.read_bytes(), "text/csv")}).json()
+    r = _copiar(cliente, creada["id"])
+    assert r.status_code == 201, r.text
+    assert r.json()["invitados_copiados"] == 0
+
+
+def test_novedad_de_copia_nombra_a_la_original_por_su_nombre(cliente: TestClient) -> None:
+    nombre = next(l["nombre"] for l in cliente.get(f"{BASE}/licitaciones").json()
+                  if l["id"] == LICITACION)
+    copia = _copiar(cliente).json()
+    [creada] = _novedades(cliente, copia["id"])["novedades"]
+    assert creada["titulo"] == f"Licitación copiada de {nombre}"
+
+
+def test_novedad_de_copia_usa_el_id_si_la_original_ya_no_existe(cliente: TestClient) -> None:
+    original = _copiar(cliente, nombre="Original Borrable").json()
+    copia = _copiar(cliente, original["id"]).json()
+    assert cliente.delete(f"{BASE}/licitaciones/{original['id']}").status_code == 200
+    [creada] = _novedades(cliente, copia["id"])["novedades"]
+    assert creada["titulo"] == f"Licitación copiada de {original['id']}"
+
+
+def test_corrida_sin_hallazgos_nuevos_no_sale_en_novedades(cliente: TestClient) -> None:
+    copia = _copiar(cliente).json()
+    assert _subir(cliente, copia["id"]).status_code == 200
+    antes = _novedades(cliente, copia["id"])
+    time.sleep(1.1)  # las fechas van al segundo
+    r = cliente.post(f"{BASE}/licitaciones/{copia['id']}/agente", params={"nueva": "true"})
+    assert r.status_code == 200, r.text
+    despues = _novedades(cliente, copia["id"])
+    assert [n["tipo"] for n in despues["novedades"]] == [
+        "licitacion_creada", "cotizacion_recibida", "corrida_agente"]
+    assert despues["no_vistas"] == 3 and despues["hasta"] == antes["hasta"]
+    nada = _novedades(cliente, copia["id"], desde=antes["hasta"])
+    assert nada == {**nada, "novedades": [], "no_vistas": 0, "hasta": None}
+    globales = cliente.get(f"{BASE}/novedades", params={"desde": antes["hasta"]}).json()
+    assert globales["no_vistas"] == 0 and globales["novedades"] == []
+    assert all("nada nuevo" not in n["titulo"]
+               for n in cliente.get(f"{BASE}/novedades").json()["novedades"])

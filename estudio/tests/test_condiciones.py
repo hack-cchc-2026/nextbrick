@@ -177,17 +177,22 @@ def test_cuadro_de_condiciones(cliente: TestClient) -> None:
 
 
 def test_ranking_y_hallazgos_previos_no_cambian(uf: ValorUF) -> None:
-    """Las condiciones no tocan el ranking ni los hallazgos que ya existían: la misma demo con
-    las condiciones borradas da el mismo ranking y los mismos hallazgos, menos los nuevos."""
+    """Las condiciones no tocan el ranking de los presets que no las ponderan (todos menos
+    `integral`) ni los hallazgos que ya existían: la misma demo con las condiciones borradas da
+    el mismo ranking (salvo `alertas_comerciales`) y los mismos hallazgos, menos los nuevos."""
     con = crear_servicio_demo(uf=uf)
     sin_condiciones = {
         lic: r.model_copy(update={"cotizaciones": tuple(
             c.model_copy(update={"condiciones": None}) for c in r.cotizaciones)})
         for lic in LICITACIONES for r in (con.resultado(lic),)}
     sin = Servicio(con.recursos_demo, RepositorioMemoria(), sin_condiciones)
+    def sin_alertas(rk: dict) -> dict:  # `alertas_comerciales` solo explica, no pondera
+        return {**rk, "oferentes": [{k: v for k, v in o.items() if k != "alertas_comerciales"}
+                                    for o in rk["oferentes"]]}
+
     for lic in LICITACIONES:
-        for preset in con.presets():
-            assert con.ranking(lic, preset) == sin.ranking(lic, preset)
+        for preset in (p for p in con.presets() if p != "integral"):  # integral sí las pondera
+            assert sin_alertas(con.ranking(lic, preset)) == sin_alertas(sin.ranking(lic, preset))
         ahora = [h for h in con.hallazgos(lic) if h["tipo"] not in TIPOS]
         assert ahora == sin.hallazgos(lic)
         assert len(con.hallazgos(lic)) == len(ahora) + 4

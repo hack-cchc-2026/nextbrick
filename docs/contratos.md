@@ -20,7 +20,7 @@ Cómo usar `/api/estudio` sin leer el código, en el orden del flujo: crear la l
 Las licitaciones de demo (`demo: true`) y las creadas, con su estado.
 
 - **Entrada:** nada
-- **Salida (200):** lista de objetos con `adjudicada`, `comuna`, `creada_en`, `criterio_mandante`, `demo`, `especialidad`, `ficticio`, `id`, `n_cotizaciones`, `nombre`, `obra`, `partidas`…
+- **Salida (200):** lista de objetos con `adjudicada`, `comuna`, `creada_en`, `criterio_mandante`, `demo`, `dias_para_cierre`, `especialidad`, `estado`, `fecha_cierre`, `ficticio`, `id`, `invitados_pendientes`…
 
 ```bash
 curl -s "$API/api/estudio/licitaciones"
@@ -36,9 +36,13 @@ curl -s "$API/api/estudio/licitaciones"
     "creada_en": null,
     "criterio_mandante": "equilibrado",
     "demo": true,
-    "especialidad": null,
+    "dias_para_cierre": 7,
+    "especialidad": "Instalaciones sanitarias",
+    "estado": "abierta",
+    "fecha_cierre": "2026-12-26T18:00:00-03:00",
     "ficticio": true,
     "id": "mirador-sanitarias",
+    "invitados_pendientes": 1,
     "n_cotizaciones": 5,
     "nombre": "Sanitarias",
     "obra": "Mirador del Puerto",
@@ -52,9 +56,13 @@ curl -s "$API/api/estudio/licitaciones"
     "creada_en": null,
     "criterio_mandante": "equilibrado",
     "demo": true,
-    "especialidad": null,
+    "dias_para_cierre": 7,
+    "especialidad": "Instalaciones eléctricas",
+    "estado": "abierta",
+    "fecha_cierre": "2026-12-26T18:00:00-03:00",
     "ficticio": true,
     "id": "alto-maule-electricas",
+    "invitados_pendientes": 1,
     "n_cotizaciones": 4,
     "nombre": "Eléctricas",
     "obra": "Alto Maule",
@@ -71,7 +79,7 @@ curl -s "$API/api/estudio/licitaciones"
 
 `POST /api/estudio/licitaciones`
 
-Multipart: `nombre`, `obra`, `region` (01-16), `especialidad`, `criterio_mandante` (precio, equilibrado o cumplimiento) e `itemizado` (xlsx o csv: código o descripción, unidad y cantidad; máx. 4 MB y 500 partidas). El itemizado se normaliza sin modelo; las partidas sin código confiable quedan dudosas. Máx. 5 por minuto por IP. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+Multipart: `nombre`, `obra`, `region` (01-16), `especialidad`, `criterio_mandante` (precio, equilibrado, cumplimiento o integral) e `itemizado` (xlsx o csv: código o descripción, unidad y cantidad; máx. 4 MB y 500 partidas). El itemizado se normaliza sin modelo; las partidas sin código confiable quedan dudosas. Máx. 5 por minuto por IP. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
 
 - **Entrada:** cuerpo multipart: `nombre`?, `obra`?, `region`?, `especialidad`?, `criterio_mandante`?, `itemizado`?, `autor`?
 - **Salida (201):** objeto con `archivo_itemizado`, `comuna`, `creada_en`, `criterio_mandante`, `demo`, `dudosas`, `especialidad`, `ficticio`, `id`, `itemizado`, `n_cotizaciones`, `nombre`…
@@ -93,7 +101,7 @@ curl -s -X POST "$API/api/estudio/licitaciones" \
 {
   "archivo_itemizado": "itemizado-ejemplo.csv",
   "comuna": "",
-  "creada_en": "2026-12-19T05:09:02+00:00",
+  "creada_en": "2026-12-19T05:49:42+00:00",
   "criterio_mandante": "equilibrado",
   "demo": false,
   "dudosas": [
@@ -110,7 +118,7 @@ curl -s -X POST "$API/api/estudio/licitaciones" \
   ],
   "especialidad": "sanitarias",
   "ficticio": false,
-  "id": "edificio-de-prueba-c795e5",
+  "id": "edificio-de-prueba-ac9d31",
   "itemizado": [
     {
       "cantidad": 820.0,
@@ -172,7 +180,7 @@ curl -s -X DELETE "$API/api/estudio/licitaciones/<id_de_una_creada>"
 
 ```json
 {
-  "id": "edificio-de-prueba-c795e5",
+  "id": "edificio-de-prueba-ac9d31",
   "ok": true
 }
 ```
@@ -183,10 +191,10 @@ curl -s -X DELETE "$API/api/estudio/licitaciones/<id_de_una_creada>"
 
 `GET /api/estudio/licitaciones/{licitacion_id}`
 
-Datos de la licitación, oferentes y el estado de cada paso del agente, más `estado` (abierta, vencida, cerrada o adjudicada), `fecha_cierre`, `dias_para_cierre` e `invitados_pendientes`.
+Datos de la licitación, oferentes y el estado real de cada paso: `pasos` {02..11: pendiente | en_curso | listo} (07-10 CAD: listos al adjudicar; 11 cierre de contrato) y `pasos_detalle` {paso: {estado, motivo, nombre}}, calculados de cotizaciones, invitados que faltan, hallazgos sin decidir, consultas sin responder, adjudicación y cierre. Más `estado` (abierta, vencida, cerrada o adjudicada), `fecha_cierre`, `dias_para_cierre` e `invitados_pendientes`. Trae `demo` (bool) y `partidas` (int) con los mismos valores que `GET /licitaciones`.
 
 - **Entrada:** `licitacion_id` (path, string)
-- **Salida (200):** objeto con `adjudicacion`, `comuna`, `cotizaciones`, `ficticio`, `id`, `n_cotizaciones`, `nombre`, `obra`, `pasos`, `presupuesto`, `region`, `uf_del_dia`
+- **Salida (200):** objeto con `adjudicacion`, `comuna`, `cotizaciones`, `demo`, `dias_para_cierre`, `estado`, `fecha_cierre`, `ficticio`, `id`, `invitados_pendientes`, `n_cotizaciones`, `nombre`…
 - **Errores:** `404` La licitación no existe. · `422` Validation Error
 
 ```bash
@@ -202,36 +210,74 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias"
   "cotizaciones": [
     {
       "archivo": "COT-SC-2026-118.xlsx",
+      "aviso_normalizacion": null,
       "avisos_lectura": [],
-      "hash": "b26f09032590817fdaef4ebad4798cdf97f0d6ef1a9dda09e548af9695bec8df",
+      "evidencias_normalizacion": [
+        {
+          "texto": "COT-SC-2026-118.xlsx, hoja Cotización, fila 17: las partidas suman la fila «Total neto» (172.815.290)",
+          "url": null
+        },
+        {
+          "texto": "COT-SC-2026-118.xlsx, hoja Cotización, fila 27: «Valores netos, más IVA.» (texto)",
+          "url": null
+        }
+      ],
+      "factor_aplicado": 1.0,
+      "hash": "c49e42ee0f7eef34ee2ba258fc2a45e13facfd82b84156b9a044f52564c50173",
+      "iva_original": "neto",
       "lineas_dudosas": 0,
+      "moneda_original": "CLP",
       "n_lineas": 16,
       "neto_ofertado": 172815290,
+      "normalizacion_manual": false,
       "oferente": "Sanitaria Cordillera",
       "oferente_corto": "Cordillera",
       "recibido_en": "2026-12-15T09:12:00-03:00",
       "rut": "76.111.111-1",
-      "total_declarado": 172815290
+      "total_declarado": 172815290,
+      "uf_usada": null
     },
     {
       "archivo": "HN-2291.csv",
+      "aviso_normalizacion": null,
       "avisos_lectura": [],
-      "hash": "e4c3d0addb459c73d3d6ffd87a9f58ec50f3dc54b63c3a3324821e862d1af491",
+      "evidencias_normalizacion": [
+        {
+          "texto": "HN-2291.csv, fila 25: «Precios fijos en pesos, sin reajuste.» (pesos)",
+          "url": null
+        },
+        {
+          "texto": "HN-2291.csv, fila 18: las partidas suman la fila «TOTAL NETO» (199.762.430)",
+          "url": null
+        }
+      ],
+      "factor_aplicado": 1.0,
+      "hash": "292554d5b617dcb7f022162bc372d2af0078a01afc006c13a52869aecb7a68c3",
+      "iva_original": "neto",
       "lineas_dudosas": 0,
+      "moneda_original": "CLP",
       "n_lineas": 16,
       "neto_ofertado": 199762430,
+      "normalizacion_manual": false,
       "oferente": "Hidro Norte",
       "oferente_corto": "Hidro Norte",
       "recibido_en": "2026-12-15T11:40:00-03:00",
       "rut": "77.222.222-2",
-      "total_declarado": 199762430
+      "total_declarado": 199762430,
+      "uf_usada": null
     }
   ],
+  "demo": true,
+  "dias_para_cierre": 7,
+  "estado": "abierta",
+  "fecha_cierre": "2026-12-26T18:00:00-03:00",
   "ficticio": true,
   "id": "mirador-sanitarias",
+  "invitados_pendientes": 1,
   "n_cotizaciones": 5,
   "nombre": "Sanitarias",
   "obra": "Mirador del Puerto",
+  "partidas": 15,
   "pasos": {
     "02": "listo",
     "03": "listo",
@@ -263,7 +309,7 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias"
 
 `POST /api/estudio/licitaciones/{licitacion_id}/copiar`
 
-Cuerpo JSON `{nombre, obra?, region?, especialidad?, criterio_mandante?, autor?}`. Crea una licitación nueva con el mismo itemizado (y el presupuesto si ya existe: la columna P.U. del itemizado y lo cargado; el ficticio de las demo no). Lo que no se manda se hereda. No copia cotizaciones, decisiones, adjudicación, consultas ni corridas. Devuelve lo mismo que crear, más `copiada_de` y `presupuesto_copiado`. Comparte el límite de 5 por minuto por IP con crear. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+Cuerpo JSON `{nombre, obra?, region?, especialidad?, criterio_mandante?, autor?}`. Crea una licitación nueva con el mismo itemizado (y el presupuesto si ya existe: la columna P.U. del itemizado y lo cargado; el ficticio de las demo no). Lo que no se manda se hereda. No copia cotizaciones, decisiones, adjudicación, consultas ni corridas. Copia los invitados (sin cotizó/declinó ni recordatorios) pero no la fecha de cierre: la copia arranca abierta. Devuelve lo mismo que crear, más `copiada_de`, `presupuesto_copiado` e `invitados_copiados`. Comparte el límite de 5 por minuto por IP con crear. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
 
 - **Entrada:** `licitacion_id` (path, string); cuerpo JSON: (libre)
 - **Salida (201):** JSON
@@ -301,7 +347,7 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/reiniciar"
 
 `GET /api/estudio/licitaciones/{licitacion_id}/respaldo`
 
-JSON versionado (`formato: nextbrick-respaldo`, `version: 1`) con la definición (si es creada) o la referencia a la demo y una sección por módulo: cotizaciones subidas, sinónimos, decisiones, consultas, presupuesto cargado, adjudicación, cierre, corrida del agente y auditoría.
+JSON versionado (`formato: nextbrick-respaldo`, `version: 1`) con la definición (si es creada) o la referencia a la demo y una sección por módulo: cotizaciones subidas, sinónimos, decisiones, consultas, presupuesto cargado, adjudicación, cierre, ciclo e invitados (`ciclo_e_invitados`), corrida del agente y auditoría.
 
 - **Entrada:** `licitacion_id` (path, string)
 - **Salida (200):** JSON
@@ -559,11 +605,11 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/invitados/{inv
 
 `POST /api/estudio/licitaciones/{licitacion_id}/cotizaciones`
 
-Multipart `archivo` (xlsx, csv o pdf; máx. 5 MB) y `oferente`. La lee, la suma (o reemplaza la del mismo oferente) y corre el agente; devuelve lo leído, los hallazgos nuevos y la corrida del agente. Máx. 3 por minuto por IP. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+Multipart `archivo` (xlsx, csv o pdf; máx. 5 MB), `oferente` y `rut` opcional (formato 76.123.456-7; sin él, el del invitado que calza con el oferente). La lee, la suma (o reemplaza la del mismo oferente) y corre el agente; devuelve lo leído, los hallazgos nuevos (solo los que no estaban antes de esta subida) y la corrida del agente. Máx. 3 por minuto por IP. Cada subida es una versión nueva del oferente: `version` es su número y `version_anterior` el de la que regía (None si es la primera; en las demo, la de la carpeta es la v1). Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
 
-- **Entrada:** `licitacion_id` (path, string); cuerpo multipart: `archivo`?, `oferente`?, `autor`?
-- **Salida (200):** objeto con `avisos_lectura`, `corrida_agente`, `hallazgos_nuevos`, `oferente`, `partidas_leidas`, `reemplazada`
-- **Errores:** `400` Falta el archivo o el oferente, o la extensión no es válida. · `404` La licitación no existe. · `409` La licitación está cerrada o adjudicada. · `413` El archivo supera el tamaño máximo. · `422` El archivo no se pudo leer. También: cuerpo o parámetros inválidos. · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After). · `503` La base de datos no respondió; reintenta en un momento.
+- **Entrada:** `licitacion_id` (path, string); cuerpo multipart: `archivo`?, `oferente`?, `autor`?, `rut`?
+- **Salida (200):** objeto con `avisos_lectura`, `corrida_agente`, `hallazgos_nuevos`, `oferente`, `partidas_leidas`, `reemplazada`, `version`, `version_anterior`
+- **Errores:** `400` Falta el archivo o el oferente, la extensión no es válida o el RUT no tiene forma de RUT. · `404` La licitación no existe. · `409` La licitación está cerrada o adjudicada. · `413` El archivo supera el tamaño máximo. · `422` El archivo no se pudo leer. También: cuerpo o parámetros inválidos. · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After). · `503` La base de datos no respondió; reintenta en un momento.
 
 ```bash
 curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/cotizaciones" \
@@ -580,8 +626,8 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/cotizaciones" 
     "alcance": "cotizacion:Montajes Quebrada Verde",
     "aviso": null,
     "aviso_modelo": null,
-    "corrida_id": "9f2e7d60aff4",
-    "creada_en": "2026-12-19T05:09:02+00:00",
+    "corrida_id": "70c78a97e521",
+    "creada_en": "2026-12-19T05:49:43+00:00",
     "desde_cache": false,
     "duracion_s": 0.0,
     "licitacion_id": "mirador-sanitarias",
@@ -782,17 +828,75 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/cotizaciones" 
   ],
   "oferente": "Montajes Quebrada Verde",
   "partidas_leidas": 15,
-  "reemplazada": false
+  "reemplazada": false,
+  "version": 1,
+  "version_anterior": null
 }
 ```
 
 </details>
 
+### Versiones de la cotización de un oferente
+
+`GET /api/estudio/licitaciones/{licitacion_id}/cotizaciones/{oferente}/versiones`
+
+v1, v2...: fecha, origen (`subida`, `correo` o `demo`), ronda, totales y cuál está vigente. El oferente va por nombre (sin importar mayúsculas ni tildes) o nombre corto.
+
+- **Entrada:** `licitacion_id` (path, string); `oferente` (path, string)
+- **Salida (200):** JSON
+- **Errores:** `404` La licitación no existe o el oferente no cotizó. · `422` Validation Error
+
+```bash
+curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/cotizaciones/{oferente}/versiones"
+```
+
+### Qué cambió entre dos versiones de una cotización
+
+`GET /api/estudio/licitaciones/{licitacion_id}/cotizaciones/{oferente}/versiones/diff`
+
+`?de=1&a=2` (por omisión, la vigente contra la anterior). Diferencias por código NextBrick: cantidad, precio unitario, partidas agregadas o quitadas y total; y los hallazgos que se resolvieron o aparecieron con la nueva versión.
+
+- **Entrada:** `licitacion_id` (path, string); `oferente` (path, string); `de` (query, ); `a` (query, )
+- **Salida (200):** JSON
+- **Errores:** `404` La licitación, el oferente o la versión no existe. · `422` Validation Error
+
+```bash
+curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/cotizaciones/{oferente}/versiones/diff"
+```
+
+### Volver a una versión anterior de la cotización
+
+`POST /api/estudio/licitaciones/{licitacion_id}/cotizaciones/{oferente}/versiones/{numero}/vigente`
+
+Deja vigente la versión `numero` (hallazgos y ranking se recalculan). Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** `licitacion_id` (path, string); `oferente` (path, string); `numero` (path, integer); cuerpo JSON: (libre)
+- **Salida (200):** JSON
+- **Errores:** `404` La licitación, el oferente o la versión no existe. · `409` La licitación está adjudicada: la versión vigente ya no cambia. · `422` Validation Error
+
+```bash
+curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/cotizaciones/{oferente}/versiones/{numero}/vigente"
+```
+
+### Corregir la moneda o el IVA detectados en una cotización
+
+`POST /api/estudio/licitaciones/{licitacion_id}/cotizaciones/{oferente}/normalizacion`
+
+Cuerpo `{moneda?: CLP|UF, iva?: incluido|neto|exento|desconocido}`; lo que no venga se mantiene. La cotización se vuelve a llevar a neto en CLP (UF del día de recepción), se recalculan hallazgos y ranking, y devuelve la cotización como en `GET /licitaciones/{id}` (`moneda_original`, `iva_original`, `factor_aplicado`, `uf_usada`). Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** `licitacion_id` (path, string); `oferente` (path, string); cuerpo JSON: `moneda`?, `iva`?, `autor`?
+- **Salida (200):** JSON
+- **Errores:** `404` No existe la licitación o ese oferente no cotizó en ella. · `422` Falta `moneda` e `iva`, o un valor no es válido. También: cuerpo o parámetros inválidos.
+
+```bash
+curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/cotizaciones/{oferente}/normalizacion"
+```
+
 ### Recibir un correo con cotización (webhook)
 
 `POST /api/estudio/ingesta/correo`
 
-Webhook de correo entrante (formato propio o Postmark). Exige el secreto en la cabecera `X-Ingesta-Secreto` o como contraseña de HTTP Basic. La licitación sale del asunto (`[NB:<id>]`) o de la dirección `cotizaciones+<id>@`. Si reconoce la licitación y el oferente, procesa los adjuntos como una cotización; si no, el correo queda en la bandeja. Máx. 20 por minuto por IP.
+Webhook de correo entrante (formato propio o Postmark). Exige el secreto en la cabecera `X-Ingesta-Secreto` o como contraseña de HTTP Basic. La licitación sale del asunto (`[NB:<id>]`) o de la dirección `cotizaciones+<id>@`. Si reconoce la licitación y el oferente, procesa los adjuntos como una cotización; si no, el correo queda en la bandeja. Si la licitación está cerrada o adjudicada no se carga: queda como `error` con motivo «Licitación cerrada: ...». Máx. 20 por minuto por IP.
 
 - **Entrada:** cuerpo JSON: (libre)
 - **Salida (200):** objeto con `adjuntos`, `asunto`, `corrida_agente_id`, `estado`, `fecha`, `id`, `id_mensaje`, `licitacion_id`, `motivo`, `oferente`, `procesado_en`, `recibido_en`…
@@ -820,13 +924,13 @@ curl -s -X POST "$API/api/estudio/ingesta/correo" \
   "corrida_agente_id": null,
   "estado": "sin_licitacion",
   "fecha": "",
-  "id": "97d3eea86f12466c",
+  "id": "5f1325f849a04cc8",
   "id_mensaje": null,
   "licitacion_id": null,
   "motivo": "El correo no trae el código de la licitación ([NB:<id>] en el asunto o cotizaciones+<id>@ en la dirección).",
   "oferente": null,
   "procesado_en": null,
-  "recibido_en": "2026-12-19T05:09:03+00:00",
+  "recibido_en": "2026-12-19T05:49:43+00:00",
   "remitente": "ventas@desconocido.cl"
 }
 ```
@@ -837,7 +941,7 @@ curl -s -X POST "$API/api/estudio/ingesta/correo" \
 
 `GET /api/estudio/ingesta/bandeja`
 
-Correos recibidos con su estado (procesado, sin_licitacion, error...) y motivo.
+Correos recibidos con su estado (procesado, sin_licitacion, error...) y motivo. Es pública, así que el `remitente` va enmascarado (`v***@dominio.cl`), el `asunto` recortado a 80 caracteres y cada adjunto trae solo `{nombre, tipo, estado}`; nunca el cuerpo ni el contenido. Para asignar se usa el `id` del correo.
 
 - **Entrada:** nada
 - **Salida (200):** lista de objetos con `adjuntos`, `asunto`, `corrida_agente_id`, `estado`, `fecha`, `id`, `id_mensaje`, `licitacion_id`, `motivo`, `oferente`, `procesado_en`, `recibido_en`…
@@ -862,14 +966,14 @@ curl -s "$API/api/estudio/ingesta/bandeja"
     "corrida_agente_id": null,
     "estado": "sin_licitacion",
     "fecha": "",
-    "id": "97d3eea86f12466c",
+    "id": "5f1325f849a04cc8",
     "id_mensaje": null,
     "licitacion_id": null,
     "motivo": "El correo no trae el código de la licitación ([NB:<id>] en el asunto o cotizaciones+<id>@ en la dirección).",
     "oferente": null,
     "procesado_en": null,
-    "recibido_en": "2026-12-19T05:09:03+00:00",
-    "remitente": "ventas@desconocido.cl"
+    "recibido_en": "2026-12-19T05:49:43+00:00",
+    "remitente": "v***@desconocido.cl"
   }
 ]
 ```
@@ -883,8 +987,8 @@ curl -s "$API/api/estudio/ingesta/bandeja"
 Cuerpo `{licitacion_id, oferente, autor?}`: la persona rutea un correo `sin_licitacion` o `error` y se procesa como cotización. Máx. 3 por minuto por IP.
 
 - **Entrada:** `correo_id` (path, string); cuerpo JSON: `licitacion_id`, `oferente`, `autor`?
-- **Salida (200):** objeto con `adjuntos`, `asunto`, `corrida_agente_id`, `estado`, `fecha`, `id`, `id_mensaje`, `licitacion_id`, `motivo`, `oferente`, `procesado_en`, `recibido_en`…
-- **Errores:** `400` El adjunto no es una cotización válida. · `404` El correo o la licitación no existe. · `409` El correo ya fue procesado. · `422` Validation Error · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After).
+- **Salida (200):** JSON
+- **Errores:** `400` El adjunto no es una cotización válida. · `404` El correo o la licitación no existe. · `409` El correo ya fue procesado o la licitación está cerrada o adjudicada. · `422` Validation Error · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After).
 
 ```bash
 curl -s -X POST "$API/api/estudio/ingesta/bandeja/<correo_id>/asignar" \
@@ -892,46 +996,13 @@ curl -s -X POST "$API/api/estudio/ingesta/bandeja/<correo_id>/asignar" \
   -d '{"licitacion_id": "mirador-sanitarias", "oferente": "Montajes Quebrada Verde"}'
 ```
 
-<details><summary>Respuesta de ejemplo (recortada)</summary>
-
-```json
-{
-  "adjuntos": [
-    {
-      "bytes": 919,
-      "estado": "cargado",
-      "hallazgos_nuevos": 2,
-      "motivo": null,
-      "nombre": "cotizacion.csv",
-      "partidas_leidas": 15,
-      "reemplazada": true,
-      "tipo": "text/csv"
-    }
-  ],
-  "asunto": "Cotización",
-  "corrida_agente_id": "23fada25425b",
-  "estado": "procesado",
-  "fecha": "",
-  "id": "97d3eea86f12466c",
-  "id_mensaje": null,
-  "licitacion_id": "mirador-sanitarias",
-  "motivo": null,
-  "oferente": "Montajes Quebrada Verde",
-  "procesado_en": "2026-12-19T05:09:03+00:00",
-  "recibido_en": "2026-12-19T05:09:03+00:00",
-  "remitente": "ventas@desconocido.cl"
-}
-```
-
-</details>
-
 ## 4. Revisar hallazgos
 
 ### Listar los hallazgos de una licitación
 
 `GET /api/estudio/licitaciones/{licitacion_id}/hallazgos`
 
-Hallazgos de cantidades, precios y proveedor (pasos 03, 04 y 05), cada uno con su evidencia, fuente y la decisión de la persona si ya la hay. Incluye los de condiciones comerciales: `exclusion`, `validez_corta`, `anticipo_alto` y `plazo_mayor`.
+Hallazgos de cantidades, precios y proveedor (pasos 03, 04 y 05), cada uno con su evidencia, fuente y la decisión de la persona si ya la hay. Incluye los de condiciones comerciales: `exclusion`, `validez_corta`, `anticipo_alto` y `plazo_mayor`. En una licitación creada, cada línea dudosa del itemizado es un `codigo_dudoso` con `oferente` «Itemizado del estudio».
 
 - **Entrada:** `licitacion_id` (path, string)
 - **Salida (200):** lista de objetos con `codigo`, `confianza`, `delta_pct`, `estado`, `fuente`, `fuentes`, `id`, `oferente`, `oferente_corto`, `partida_nombre`, `paso`, `pilar`…
@@ -1098,11 +1169,11 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/condiciones"
 
 `POST /api/estudio/hallazgos/{hallazgo_id}/decision`
 
-Cuerpo `{decision: confirmar|descartar, autor?}`. La decisión es de la persona; el agente nunca decide. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+Cuerpo `{decision: confirmar|descartar, codigo?, autor?}`. La decisión es de la persona; el agente nunca decide. Confirmar una línea dudosa (de una cotización o del itemizado) la deja con su código sugerido o con `codigo` (el que elige la persona, del catálogo), la suma a la comparación y aprende el sinónimo; el hallazgo sigue, confirmado y con ese `codigo`. Descartarla la vuelve dudosa. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
 
-- **Entrada:** `hallazgo_id` (path, string); cuerpo JSON: `decision`, `autor`?
+- **Entrada:** `hallazgo_id` (path, string); cuerpo JSON: `decision`, `autor`?, `codigo`?
 - **Salida (200):** objeto con `codigo`, `confianza`, `delta_pct`, `estado`, `fuente`, `fuentes`, `id`, `oferente`, `oferente_corto`, `partida_nombre`, `paso`, `pilar`…
-- **Errores:** `404` El hallazgo no existe. · `422` Validation Error
+- **Errores:** `404` El hallazgo no existe. · `422` `codigo` no está en el catálogo o el hallazgo no es una línea dudosa. También: cuerpo o parámetros inválidos.
 
 ```bash
 curl -s -X POST "$API/api/estudio/hallazgos/<hallazgo_id>/decision" \
@@ -1202,8 +1273,8 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/agente"
   "alcance": "cotizacion:Montajes Quebrada Verde",
   "aviso": null,
   "aviso_modelo": null,
-  "corrida_id": "9f2e7d60aff4",
-  "creada_en": "2026-12-19T05:09:02+00:00",
+  "corrida_id": "70c78a97e521",
+  "creada_en": "2026-12-19T05:49:43+00:00",
   "desde_cache": true,
   "duracion_s": 0.0,
   "licitacion_id": "mirador-sanitarias",
@@ -1316,8 +1387,8 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/agente"
   "alcance": "cotizacion:Montajes Quebrada Verde",
   "aviso": null,
   "aviso_modelo": null,
-  "corrida_id": "9f2e7d60aff4",
-  "creada_en": "2026-12-19T05:09:02+00:00",
+  "corrida_id": "70c78a97e521",
+  "creada_en": "2026-12-19T05:49:43+00:00",
   "desde_cache": true,
   "duracion_s": 0.0,
   "licitacion_id": "mirador-sanitarias",
@@ -1466,24 +1537,24 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/hallazgos/<hal
 
 ```json
 {
-  "actualizado_en": "2026-12-19T05:09:02+00:00",
+  "actualizado_en": "2026-12-19T05:49:43+00:00",
   "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
   "borrador": {
     "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
-    "creado_en": "2026-12-19T05:09:02+00:00",
+    "creado_en": "2026-12-19T05:49:43+00:00",
     "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
     "generado_por": "plantilla"
   },
   "canal": "manual",
   "codigo": "NB-ALC-PVC-075",
-  "creado_en": "2026-12-19T05:09:02+00:00",
+  "creado_en": "2026-12-19T05:49:43+00:00",
   "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
-  "enviada_en": "2026-12-19T05:09:02+00:00",
+  "enviada_en": "2026-12-19T05:49:43+00:00",
   "envio": {
     "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
     "canal": "manual",
     "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
-    "enviada_en": "2026-12-19T05:09:02+00:00"
+    "enviada_en": "2026-12-19T05:49:43+00:00"
   },
   "estado": "enviada",
   "hallazgo_id": "mirador-sanitarias-codigo_dudoso-aqua-montaje-nb-alc-pvc-075-2523e96b",
@@ -1512,8 +1583,8 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/hallazgos/<hal
 
 Cuerpo `{texto, cantidad_corregida?, precio_corregido?, adjunta_partida?, criterio?}`. Guarda la respuesta, aplica la corrección y devuelve el hallazgo y el ranking antes y después. `criterio` (o `preset`, como en GET /ranking; en el cuerpo o en la query) elige el ranking; por defecto `equilibrado`. Si la corrección deja la partida con un hallazgo de otro tipo (p. ej. de cantidad baja a alta), vuelve en `hallazgo_despues` con `hallazgo_cambio_id: true` e `id_nuevo`. `cerrado` dice si el hallazgo ya no aparece en GET /hallazgos. Máx. 10 por minuto por IP.
 
-- **Entrada:** `licitacion_id` (path, string); `hallazgo_id` (path, string); `criterio` (query, ); `preset` (query, ); cuerpo JSON: `texto`, `cantidad_corregida`?, `precio_corregido`?, `adjunta_partida`?, `criterio`?, `preset`?
-- **Salida (200):** objeto con `consulta`, `hallazgo_antes`, `hallazgo_despues`, `nota`, `ranking`
+- **Entrada:** `licitacion_id` (path, string); `hallazgo_id` (path, string); `criterio` (query, ); `preset` (query, ); cuerpo JSON: `texto`, `cantidad_corregida`?, `precio_corregido`?, `adjunta_partida`?, `criterio`?, `preset`?, `autor`?
+- **Salida (200):** objeto con `cerrado`, `consulta`, `hallazgo_antes`, `hallazgo_cambio_id`, `hallazgo_despues`, `id_nuevo`, `nota`, `ranking`
 - **Errores:** `404` La licitación o el hallazgo no existe. · `409` La consulta aún no se marca como enviada. · `422` Corrección inválida, respuesta vacía o criterio desconocido. También: cuerpo o parámetros inválidos. · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After).
 
 ```bash
@@ -1526,25 +1597,26 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/hallazgos/<hal
 
 ```json
 {
+  "cerrado": false,
   "consulta": {
-    "actualizado_en": "2026-12-19T05:09:02+00:00",
+    "actualizado_en": "2026-12-19T05:49:43+00:00",
     "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
     "borrador": {
       "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
-      "creado_en": "2026-12-19T05:09:02+00:00",
+      "creado_en": "2026-12-19T05:49:43+00:00",
       "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
       "generado_por": "plantilla"
     },
     "canal": "manual",
     "codigo": "NB-ALC-PVC-075",
-    "creado_en": "2026-12-19T05:09:02+00:00",
+    "creado_en": "2026-12-19T05:49:43+00:00",
     "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
-    "enviada_en": "2026-12-19T05:09:02+00:00",
+    "enviada_en": "2026-12-19T05:49:43+00:00",
     "envio": {
       "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
       "canal": "manual",
       "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
-      "enviada_en": "2026-12-19T05:09:02+00:00"
+      "enviada_en": "2026-12-19T05:49:43+00:00"
     },
     "estado": "respondida",
     "hallazgo_id": "mirador-sanitarias-codigo_dudoso-aqua-montaje-nb-alc-pvc-075-2523e96b",
@@ -1564,7 +1636,7 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/hallazgos/<hal
         "correccion": null,
         "motivo_propuesta": null,
         "propone_resuelto": null,
-        "recibida_en": "2026-12-19T05:09:02+00:00",
+        "recibida_en": "2026-12-19T05:49:43+00:00",
         "resumen": "Revisamos la cantidad: corresponde a lo del plano.",
         "resumen_por": "texto",
         "texto": "Revisamos la cantidad: corresponde a lo del plano."
@@ -1577,7 +1649,7 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/hallazgos/<hal
       "correccion": null,
       "motivo_propuesta": null,
       "propone_resuelto": null,
-      "recibida_en": "2026-12-19T05:09:02+00:00",
+      "recibida_en": "2026-12-19T05:49:43+00:00",
       "resumen": "Revisamos la cantidad: corresponde a lo del plano.",
       "resumen_por": "texto",
       "texto": "Revisamos la cantidad: corresponde a lo del plano."
@@ -1644,6 +1716,7 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/hallazgos/<hal
     "unidad": "ML",
     "valor": 1394
   },
+  "hallazgo_cambio_id": false,
   "hallazgo_despues": {
     "codigo": "NB-ALC-PVC-075",
     "confianza": 0.43,
@@ -1703,6 +1776,7 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/hallazgos/<hal
     "unidad": "ML",
     "valor": 1394
   },
+  "id_nuevo": null,
   "nota": null,
   "ranking": null
 }
@@ -1729,24 +1803,24 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/consultas"
 ```json
 [
   {
-    "actualizado_en": "2026-12-19T05:09:02+00:00",
+    "actualizado_en": "2026-12-19T05:49:43+00:00",
     "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
     "borrador": {
       "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
-      "creado_en": "2026-12-19T05:09:02+00:00",
+      "creado_en": "2026-12-19T05:49:43+00:00",
       "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
       "generado_por": "plantilla"
     },
     "canal": "manual",
     "codigo": "NB-ALC-PVC-075",
-    "creado_en": "2026-12-19T05:09:02+00:00",
+    "creado_en": "2026-12-19T05:49:43+00:00",
     "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
-    "enviada_en": "2026-12-19T05:09:02+00:00",
+    "enviada_en": "2026-12-19T05:49:43+00:00",
     "envio": {
       "asunto": "Consulta por la línea «Tubería sanitaria tipo pesado»",
       "canal": "manual",
       "cuerpo": "Estimados Aqua Montaje:\n\nEn su cotización (AM_presup_v2.xlsx, fila 6) aparece la línea «Tubería sanitaria tipo pesado» por 1.394 ML. ¿Nos confirman que corresponde a Cañería PVC 75 mm alcantarillado? …",
-      "enviada_en": "2026-12-19T05:09:02+00:00"
+      "enviada_en": "2026-12-19T05:49:43+00:00"
     },
     "estado": "respondida",
     "hallazgo_id": "mirador-sanitarias-codigo_dudoso-aqua-montaje-nb-alc-pvc-075-2523e96b",
@@ -1767,7 +1841,7 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/consultas"
         "correccion": null,
         "motivo_propuesta": null,
         "propone_resuelto": null,
-        "recibida_en": "2026-12-19T05:09:02+00:00",
+        "recibida_en": "2026-12-19T05:49:43+00:00",
         "resumen": "Revisamos la cantidad: corresponde a lo del plano.",
         "resumen_por": "texto",
         "texto": "Revisamos la cantidad: corresponde a lo del plano."
@@ -1780,7 +1854,7 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/consultas"
       "correccion": null,
       "motivo_propuesta": null,
       "propone_resuelto": null,
-      "recibida_en": "2026-12-19T05:09:02+00:00",
+      "recibida_en": "2026-12-19T05:49:43+00:00",
       "resumen": "Revisamos la cantidad: corresponde a lo del plano.",
       "resumen_por": "texto",
       "texto": "Revisamos la cantidad: corresponde a lo del plano."
@@ -1799,11 +1873,11 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/consultas"
 
 `GET /api/estudio/licitaciones/{licitacion_id}/ranking`
 
-Ranking del paso 06 según `preset` (precio, equilibrado o cumplimiento), con pesos, puntajes por criterio y por qué cada oferente queda donde queda.
+Ranking del paso 06 según `preset` (precio, equilibrado, cumplimiento o integral), con pesos, puntajes por criterio y por qué cada oferente queda donde queda. `integral` pondera además el criterio `condiciones` (condiciones comerciales y desvío contra el presupuesto). Cada oferente trae `alertas_comerciales: [{tipo, texto, impacto, puntos}]` en todo preset (`puntos` restan solo si el preset pondera `condiciones`).
 
 - **Entrada:** `licitacion_id` (path, string); `preset` (query, string, por defecto `equilibrado`)
 - **Salida (200):** objeto con `nota_pilares`, `oferentes`, `pesos`, `pilares`, `preset`, `sin_datos`
-- **Errores:** `404` La licitación no existe. · `422` Criterio o preset desconocido (usa precio, equilibrado o cumplimiento). También: cuerpo o parámetros inválidos.
+- **Errores:** `404` La licitación no existe. · `422` Criterio o preset desconocido (usa precio, equilibrado, cumplimiento o integral). También: cuerpo o parámetros inválidos.
 
 ```bash
 curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/ranking"
@@ -1902,11 +1976,11 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/ranking"
 
 `POST /api/estudio/licitaciones/{licitacion_id}/adjudicacion`
 
-Cuerpo `{oferente, criterio?, autor?}`: registra la decisión de la persona y el criterio (preset) con que se tomó; `preset` vale como sinónimo y sin ninguno se guarda `equilibrado`. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+Cuerpo `{oferente, criterio?, autor?}`: registra la decisión de la persona y el criterio (preset) con que se tomó; `preset` vale como sinónimo y sin ninguno se guarda `equilibrado`. `oferente` acepta el nombre o el corto, sin importar mayúsculas ni tildes; se guarda y devuelve el nombre completo. Con la licitación adjudicada ya no se reemplazan cotizaciones (409 en la subida, el correo y las versiones). Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
 
 - **Entrada:** `licitacion_id` (path, string); cuerpo JSON: `oferente`, `autor`?, `criterio`?, `preset`?
 - **Salida (200):** objeto con `licitacion`, `oferente`, `registrada_en`
-- **Errores:** `404` La licitación o el oferente no existe. · `422` Criterio o preset desconocido (usa precio, equilibrado o cumplimiento). También: cuerpo o parámetros inválidos.
+- **Errores:** `404` La licitación o el oferente no existe. · `422` Criterio o preset desconocido (usa precio, equilibrado, cumplimiento o integral). También: cuerpo o parámetros inválidos.
 
 ```bash
 curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/adjudicacion" \
@@ -1920,11 +1994,55 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/adjudicacion" 
 {
   "licitacion": "mirador-sanitarias",
   "oferente": "Sanitaria Cordillera",
-  "registrada_en": "2026-12-19T05:09:02+00:00"
+  "registrada_en": "2026-12-19T05:49:43+00:00"
 }
 ```
 
 </details>
+
+### Listar las rondas de mejor oferta
+
+`GET /api/estudio/licitaciones/{licitacion_id}/rondas`
+
+Cada ronda con sus oferentes, fecha límite, borrador de solicitud y quién respondió.
+
+- **Entrada:** `licitacion_id` (path, string)
+- **Salida (200):** JSON
+- **Errores:** `404` La licitación no existe. · `422` Validation Error
+
+```bash
+curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/rondas"
+```
+
+### Abrir una ronda de mejor oferta
+
+`POST /api/estudio/licitaciones/{licitacion_id}/rondas`
+
+Cuerpo `{oferentes?, fecha_limite, nota?, preset?, autor?}`. Por omisión invita a los 3 primeros del ranking con el criterio del mandante. Guarda la foto del ranking y un borrador de la solicitud (modelo o plantilla; no se envía). Mientras está abierta, las subidas de esos oferentes quedan como versión de la ronda. Máx. 10 por minuto por IP. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** `licitacion_id` (path, string); cuerpo JSON: `oferentes`?, `fecha_limite`, `nota`?, `preset`?, `autor`?
+- **Salida (200):** JSON
+- **Errores:** `400` Fecha límite inválida o pasada, oferente que no cotizó o preset desconocido. · `404` La licitación no existe. · `409` Ya hay una ronda abierta. · `422` Validation Error · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After).
+
+```bash
+curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/rondas" \
+  -H 'Content-Type: application/json' \
+  -d '{"fecha_limite": "..."}'
+```
+
+### Cerrar una ronda de mejor oferta
+
+`POST /api/estudio/licitaciones/{licitacion_id}/rondas/{numero}/cerrar`
+
+Devuelve el ranking antes y después de la ronda, el ahorro por oferente y el ahorro total contra la ronda anterior. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** `licitacion_id` (path, string); `numero` (path, integer); cuerpo JSON: (libre)
+- **Salida (200):** JSON
+- **Errores:** `404` La licitación o la ronda no existe. · `409` La ronda ya está cerrada. · `422` Validation Error
+
+```bash
+curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/rondas/{numero}/cerrar"
+```
 
 ## 7. Informe y exportes
 
@@ -1936,7 +2054,7 @@ Hojas Resumen, Partidas y Hallazgos, según `criterio`. Responde el archivo como
 
 - **Entrada:** `licitacion_id` (path, string); `criterio` (query, string, por defecto `equilibrado`)
 - **Salida (200):** JSON
-- **Errores:** `404` La licitación no existe. · `422` Criterio o preset desconocido (usa precio, equilibrado o cumplimiento). También: cuerpo o parámetros inválidos.
+- **Errores:** `404` La licitación no existe. · `422` Criterio o preset desconocido (usa precio, equilibrado, cumplimiento o integral). También: cuerpo o parámetros inválidos.
 
 ```bash
 curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/cuadro.xlsx" \
@@ -1951,7 +2069,7 @@ Ranking, por qué la más barata no quedó primera, hallazgos con la decisión d
 
 - **Entrada:** `licitacion_id` (path, string); `criterio` (query, string, por defecto `equilibrado`)
 - **Salida (200):** JSON
-- **Errores:** `404` La licitación no existe. · `422` Criterio o preset desconocido (usa precio, equilibrado o cumplimiento). También: cuerpo o parámetros inválidos.
+- **Errores:** `404` La licitación no existe. · `422` Criterio o preset desconocido (usa precio, equilibrado, cumplimiento o integral). También: cuerpo o parámetros inválidos.
 
 ```bash
 curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/informe.pdf" \
@@ -1966,7 +2084,7 @@ Contrato con `/api/cad` (pasos 07-10): adjudicación, precios de complementos y 
 
 - **Entrada:** `licitacion_id` (path, string); `preset` (query, string, por defecto `equilibrado`)
 - **Salida (200):** objeto con `adjudicacion`, `licitacion`, `pesos_mandante`, `precios_uf`, `proyecto_tipo`, `uf_del_dia`
-- **Errores:** `404` La licitación no existe. · `422` Criterio o preset desconocido (usa precio, equilibrado o cumplimiento). También: cuerpo o parámetros inválidos.
+- **Errores:** `404` La licitación no existe. · `422` Criterio o preset desconocido (usa precio, equilibrado, cumplimiento o integral). También: cuerpo o parámetros inválidos.
 
 ```bash
 curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/contexto-cad"
@@ -1977,13 +2095,15 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/contexto-cad"
 ```json
 {
   "adjudicacion": {
-    "fecha": "2026-12-19T05:09:02+00:00",
+    "criterio": "equilibrado",
+    "fecha": "2026-12-19T05:49:43+00:00",
     "oferente": "Sanitaria Cordillera",
     "oferente_corto": "Cordillera",
     "preset": "equilibrado"
   },
   "licitacion": {
     "comuna": "Valparaíso",
+    "especialidad": "Instalaciones sanitarias",
     "id": "mirador-sanitarias",
     "nombre": "Sanitarias",
     "region": "05"
@@ -2013,6 +2133,7 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/contexto-cad"
       "historia_insuficiente": false,
       "n_registros": 6,
       "nota": null,
+      "origen": "licitacion",
       "region": "05",
       "uf_por_unidad": 0.3431,
       "unidad": "m3"
@@ -2034,6 +2155,7 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/contexto-cad"
       "historia_insuficiente": false,
       "n_registros": 6,
       "nota": null,
+      "origen": "licitacion",
       "region": "05",
       "uf_por_unidad": 0.3055,
       "unidad": "m3"
@@ -2103,7 +2225,7 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/cierre" \
     "ppc": null,
     "reemplaza_cierre_previo": false,
     "region": "05",
-    "registrado_en": "2026-12-19T05:09:02+00:00",
+    "registrado_en": "2026-12-19T05:49:43+00:00",
     "rut": "76.111.111-1",
     "uf": {
       "aproximada": true,
@@ -2256,7 +2378,7 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/cierre"
     "origen": "cierre:mirador-sanitarias",
     "ppc": null,
     "region": "05",
-    "registrado_en": "2026-12-19T05:09:02+00:00",
+    "registrado_en": "2026-12-19T05:49:43+00:00",
     "rut": "76.111.111-1",
     "uf": {
       "aproximada": true,
@@ -2621,7 +2743,7 @@ curl -s "$API/api/estudio/sinonimos"
     {
       "autor": "Ana",
       "codigo": "NB-ALC-PVC-075",
-      "creado_en": "2026-12-19T05:09:02+00:00",
+      "creado_en": "2026-12-19T05:49:43+00:00",
       "id": "356be1547ab9",
       "licitacion_origen": "mirador-sanitarias",
       "origen": "aprendido",
@@ -2674,7 +2796,7 @@ curl -s -X POST "$API/api/estudio/sinonimos" \
 {
   "autor": "sin nombre",
   "codigo": "NB-RSE-ACE-100",
-  "creado_en": "2026-12-19T05:09:03+00:00",
+  "creado_en": "2026-12-19T05:49:43+00:00",
   "id": "1ed316c6ef0e",
   "licitacion_origen": null,
   "origen": "aprendido",
@@ -2829,15 +2951,17 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/auditoria"
   {
     "accion": "subir_cotizacion",
     "antes": {
-      "reemplazada": false
+      "reemplazada": false,
+      "version": null
     },
     "autor": "sin nombre",
     "despues": {
       "archivo": "cotizacion-ejemplo.csv",
       "hallazgos_nuevos": 2,
-      "partidas_leidas": 15
+      "partidas_leidas": 15,
+      "version": 1
     },
-    "fecha": "2026-12-19T05:09:02+00:00",
+    "fecha": "2026-12-19T05:49:43+00:00",
     "licitacion_id": "mirador-sanitarias",
     "objetivo": "Montajes Quebrada Verde"
   },
@@ -2847,12 +2971,12 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/auditoria"
     "autor": "sin nombre",
     "despues": {
       "alcance": "cotizacion:Montajes Quebrada Verde",
-      "corrida_id": "9f2e7d60aff4",
+      "corrida_id": "70c78a97e521",
       "modo": "guion"
     },
-    "fecha": "2026-12-19T05:09:02+00:00",
+    "fecha": "2026-12-19T05:49:43+00:00",
     "licitacion_id": "mirador-sanitarias",
-    "objetivo": "9f2e7d60aff4"
+    "objetivo": "70c78a97e521"
   }
 ]
 ```
@@ -2886,22 +3010,24 @@ curl -s "$API/api/estudio/auditoria"
       "partidas": 13,
       "region": "07"
     },
-    "fecha": "2026-12-19T05:09:02+00:00",
-    "licitacion_id": "edificio-de-prueba-c795e5",
-    "objetivo": "edificio-de-prueba-c795e5"
+    "fecha": "2026-12-19T05:49:42+00:00",
+    "licitacion_id": "edificio-de-prueba-ac9d31",
+    "objetivo": "edificio-de-prueba-ac9d31"
   },
   {
     "accion": "subir_cotizacion",
     "antes": {
-      "reemplazada": false
+      "reemplazada": false,
+      "version": null
     },
     "autor": "sin nombre",
     "despues": {
       "archivo": "cotizacion-ejemplo.csv",
       "hallazgos_nuevos": 2,
-      "partidas_leidas": 15
+      "partidas_leidas": 15,
+      "version": 1
     },
-    "fecha": "2026-12-19T05:09:02+00:00",
+    "fecha": "2026-12-19T05:49:43+00:00",
     "licitacion_id": "mirador-sanitarias",
     "objetivo": "Montajes Quebrada Verde"
   }
@@ -3013,7 +3139,7 @@ curl -s -X DELETE "$API/api/estudio/catalogo/<codigo_nb>"
 
 `GET /api/estudio/licitaciones/{licitacion_id}/novedades`
 
-`?desde=ISO` opcional (sin zona = UTC). Lo que pasó después de `desde`, de la más antigua a la más nueva: `licitacion_creada`, `cotizacion_recibida` (web o correo), `corrida_agente` (resumen y hallazgos nuevos), `consulta_enviada`, `consulta_respondida`, `adjudicacion`, `cierre`. Cada item `{fecha, licitacion_id, tipo, titulo, detalle, enlace: {hallazgo_id?|corrida_id?}}`. Devuelve también `no_vistas` y `hasta` (guárdalo como próximo `desde`). Se deriva de lo guardado.
+`?desde=ISO` opcional (sin zona = UTC). Lo que pasó después de `desde`, de la más antigua a la más nueva: `licitacion_creada`, `cotizacion_recibida` (web o correo), `corrida_agente` (resumen y hallazgos nuevos; las corridas sin hallazgos nuevos no salen), `consulta_enviada`, `consulta_respondida`, `adjudicacion`, `cierre`. Cada item `{fecha, licitacion_id, tipo, titulo, detalle, enlace: {hallazgo_id?|corrida_id?}}`. Devuelve también `no_vistas` y `hasta` (guárdalo como próximo `desde`). Se deriva de lo guardado.
 
 - **Entrada:** `licitacion_id` (path, string); `desde` (query, )
 - **Salida (200):** JSON

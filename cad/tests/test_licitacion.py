@@ -557,3 +557,20 @@ def test_router_sin_mcp_ni_estudio_en_python_312():
 
 def test_router_sin_mcp_ni_estudio_en_este_python():
     assert _correr_sin_mcp([sys.executable]).startswith("ok ")
+
+
+def test_textos_para_la_pantalla_sin_rutas_ni_tercera_persona():
+    """Pedido del front: `lotes.mensaje` no nombra rutas de la API, y hay una `frase_corta` en la voz de Cady
+    que no ofrece cambiar la vivienda (la pantalla no lo permite)."""
+    import json
+    import re
+    from pathlib import Path
+
+    for f in sorted((Path(__file__).parents[1] / "ejemplos").glob("inicio-*.json")):
+        d = json.loads(f.read_text(encoding="utf-8"))
+        assert not re.search(r"/[a-z]{4,}", d["lotes"]["mensaje"]), d["lotes"]["mensaje"]
+        for clave in ("relacion", "proyecto_tipo"):
+            corta = d[clave]["frase_corta"]
+            assert corta and len(corta) <= 160, corta
+            assert "Cady" not in corta and "cambiar" not in corta.lower(), corta
+            assert d[clave]["frase"], "la frase larga sigue estando"

@@ -86,11 +86,12 @@ def _codigo_aprendido(h: Mapping[str, Any]) -> str | None:
     return aprendido.get("codigo") if aprendido else None
 
 
-def decidir(servicio: Servicio, hallazgo_id: str, decision: Decision, autor: str) -> Json:
+def decidir(servicio: Servicio, hallazgo_id: str, decision: Decision, autor: str,
+            codigo: str | None = None) -> Json:
     """Confirmar/descartar un hallazgo. En una partida dudosa eso corrige el código (aprende
     u olvida el sinónimo): queda un segundo evento `corregir_codigo`."""
     licitacion_id, antes = servicio.ubicar(hallazgo_id)
-    despues = servicio.decidir(hallazgo_id, decision, autor)
+    despues = servicio.decidir(hallazgo_id, decision, autor, codigo)
     registrar(servicio.repo, licitacion_id=licitacion_id, accion="decidir_hallazgo",
               objetivo=hallazgo_id, antes={"estado": antes["estado"]},
               despues={"estado": despues["estado"]}, autor=autor)
@@ -109,8 +110,9 @@ def adjudicar(servicio: Servicio, licitacion_id: str, oferente: str, autor: str,
     previa = servicio.repo.adjudicacion(licitacion_id)
     respuesta = servicio.adjudicar(licitacion_id, oferente, criterio)
     registrar(servicio.repo, licitacion_id=licitacion_id, accion="adjudicar",
-              objetivo=oferente, antes={"oferente": previa.oferente if previa else None},
-              despues={"oferente": oferente}, autor=autor)
+              objetivo=respuesta["oferente"],
+              antes={"oferente": previa.oferente if previa else None},
+              despues={"oferente": respuesta["oferente"]}, autor=autor)
     return respuesta
 
 
@@ -121,14 +123,29 @@ def _estado_licitacion(servicio: Servicio, licitacion_id: str) -> Json:
             "cotizaciones_subidas": len(servicio.repo.cotizaciones_subidas(licitacion_id))}
 
 
+def _cierre_borrado(servicio: Servicio, licitacion_id: str) -> Json:
+    """Para el evento `reiniciar`: si había un cierre de contrato (que reiniciar borra)."""
+    try:
+        cierre = servicio.cierres.cierre(licitacion_id)
+    except Exception:
+        logger.warning("No se pudo leer el cierre de %s", licitacion_id, exc_info=True)
+        cierre = None
+    if cierre is None:
+        return {"borro_cierre": False}
+    return {"borro_cierre": True, "cierre_oferente": cierre.oferente,
+            "aumento_obra_pct": cierre.aumento_obra_pct}
+
+
 def reiniciar(servicio: Servicio, licitacion_id: str, autor: str) -> Json:
-    """Reinicia la licitación y lo deja registrado. La auditoría NO se borra."""
+    """Reinicia la licitación y lo deja registrado. La auditoría NO se borra. El evento dice
+    en `despues` si se borró un cierre de contrato (`borro_cierre` y, si hubo, su resumen)."""
     servicio.resultado_base(licitacion_id)  # 404 antes de leer nada
     antes = _estado_licitacion(servicio, licitacion_id)
+    cierre = _cierre_borrado(servicio, licitacion_id)
     respuesta = servicio.reiniciar(licitacion_id)
     registrar(servicio.repo, licitacion_id=licitacion_id, accion="reiniciar",
               objetivo=licitacion_id, antes=antes,
-              despues=_estado_licitacion(servicio, licitacion_id), autor=autor)
+              despues={**_estado_licitacion(servicio, licitacion_id), **cierre}, autor=autor)
     return respuesta
 
 
@@ -136,9 +153,11 @@ def subir_cotizacion(servicio: Servicio, licitacion_id: str, respuesta: Mapping[
                      archivo: str, autor: str) -> None:
     registrar(servicio.repo, licitacion_id=licitacion_id, accion="subir_cotizacion",
               objetivo=respuesta["oferente"],
-              antes={"reemplazada": respuesta["reemplazada"]},
+              antes={"reemplazada": respuesta["reemplazada"],
+                     "version": respuesta.get("version_anterior")},
               despues={"archivo": archivo, "partidas_leidas": respuesta["partidas_leidas"],
-                       "hallazgos_nuevos": len(respuesta["hallazgos_nuevos"])},
+                       "hallazgos_nuevos": len(respuesta["hallazgos_nuevos"]),
+                       "version": respuesta.get("version")},
               autor=autor)
 
 
@@ -189,5 +208,23 @@ def cargar_presupuesto(servicio: Servicio, licitacion_id: str, pus: Mapping[str,
               antes={"total": antes["total"], "origen": antes["origen"]},
               despues={"total": despues["total"], "origen": despues["origen"],
                        "partidas_cargadas": len(pus), "archivo": archivo},
+              autor=autor)
+    return despues
+
+
+def _moneda_iva(c: Mapping[str, Any]) -> Json:
+    return {"moneda": c.get("moneda_original"), "iva": c.get("iva_original"),
+            "factor_aplicado": c.get("factor_aplicado"), "neto_ofertado": c.get("neto_ofertado")}
+
+
+def corregir_normalizacion(servicio: Servicio, licitacion_id: str, oferente: str,
+                           moneda: str | None, iva: str | None, autor: str) -> Json:
+    """La persona corrige la moneda/IVA detectados de una cotización: evento
+    `corregir_normalizacion` con lo que había y lo que quedó."""
+    nombre = servicio.cotizacion_de(licitacion_id, oferente).oferente
+    antes = servicio.cotizacion_json(licitacion_id, nombre)
+    despues = servicio.corregir_normalizacion(licitacion_id, nombre, moneda, iva)  # type: ignore[arg-type]
+    registrar(servicio.repo, licitacion_id=licitacion_id, accion="corregir_normalizacion",
+              objetivo=nombre, antes=_moneda_iva(antes), despues=_moneda_iva(despues),
               autor=autor)
     return despues

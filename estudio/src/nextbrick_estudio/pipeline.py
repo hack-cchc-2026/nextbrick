@@ -30,10 +30,14 @@ from nextbrick_estudio.normaliza import (
     Catalogo, PartidaCatalogo, PreciosReferencia, Proponedor, cargar_catalogo, cargar_diccionario,
     normalizar,
 )
+from nextbrick_estudio.normalizacion import (
+    ProveedorUF, alertas_iva_moneda, normalizar_cotizacion, proveedor_uf,
+)
 from nextbrick_estudio.numeros import delta_pct, normalizar_texto, sin_tildes
-from nextbrick_estudio.proveedores import cargar_proveedores, ficha
+from nextbrick_estudio.proveedores import cargar_proveedores, clave_proveedor, ficha
 
-ORDEN_TIPOS = (TipoAlerta.CODIGO_DUDOSO, TipoAlerta.CANTIDAD_BAJA, TipoAlerta.CANTIDAD_ALTA,
+ORDEN_TIPOS = (TipoAlerta.IVA_O_MONEDA, TipoAlerta.CODIGO_DUDOSO,
+               TipoAlerta.CANTIDAD_BAJA, TipoAlerta.CANTIDAD_ALTA,
                TipoAlerta.OMISION, TipoAlerta.GLOBAL, TipoAlerta.PRECIO, TipoAlerta.EXCLUSION,
                TipoAlerta.VALIDEZ_CORTA, TipoAlerta.ANTICIPO_ALTO, TipoAlerta.PLAZO_MAYOR)
 
@@ -72,21 +76,29 @@ def recibir(carpeta: Path, licitacion_id: str, dato: Mapping[str, Any]) -> Recep
 
 def leer_y_normalizar(carpeta: Path, recepcion: Recepcion, recursos: Recursos,
                       proponer: Proponedor | None = None,
-                      precios_ref: PreciosReferencia | None = None) -> Cotizacion:
+                      precios_ref: PreciosReferencia | None = None,
+                      uf_para: ProveedorUF | None = None) -> Cotizacion:
     """Pasos 02 y 03 para una cotización. Excel/CSV se leen solo con código (encabezado por
-    heurística); `proponer` (el modelo) sugiere códigos para líneas dudosas y nunca los aplica."""
+    heurística); `proponer` (el modelo) sugiere códigos para líneas dudosas y nunca los aplica.
+    Antes de codificar, moneda e IVA se llevan a neto en CLP (`normalizacion`); `uf_para` da la
+    UF del día de recepción (por omisión, mindicador.cl con respaldo)."""
     cfg = recursos.config
     archivo = carpeta / "cotizaciones" / recepcion.archivo
     if archivo.suffix.lower() == ".pdf":
         crudas, declarado, avisos = leer_pdf(archivo, tolerancia_pct=cfg.tolerancia_total_pct)
     else:
         crudas, declarado, avisos = leer_cotizacion(archivo, cfg.tolerancia_total_pct)
+    crudas_orig = crudas
+    crudas, declarado, avisos, moneda_iva = normalizar_cotizacion(
+        archivo, crudas, declarado, avisos, recepcion.recibido_en,
+        uf_para or proveedor_uf(cfg.uf), cfg.tolerancia_total_pct)
     lineas = normalizar(crudas, recursos.diccionario, recursos.catalogo, proponer,
                         cfg.confianza_minima_codigo, precios_ref)
     condiciones = leer_condiciones(archivo, crudas, recursos.diccionario, recursos.catalogo)
     return Cotizacion(recepcion=recepcion, lineas=lineas, total_declarado=declarado,
                       neto_ofertado=round(neto_ofertado(crudas)), avisos_lectura=avisos,
-                      condiciones=condiciones)
+                      condiciones=condiciones,
+                      normalizacion=moneda_iva if crudas_orig else None)
 
 
 _SIN_SINONIMO = "Diccionario de sinónimos NextBrick: sin coincidencia exacta"
@@ -175,8 +187,10 @@ def procesar(carpeta: Path, recursos: Recursos, uf: ValorUF,
     datos = leer_json(carpeta / "licitacion.json")
     lic = Licitacion.model_validate(datos["licitacion"])
     precios_ref = precios_referencia_clp(recursos.historicos, lic.region, uf.valor_clp)
+    uf_para = proveedor_uf(recursos.config.uf, uf)
     cots = tuple(
-        leer_y_normalizar(carpeta, recibir(carpeta, lic.id, d), recursos, proponer, precios_ref)
+        leer_y_normalizar(carpeta, recibir(carpeta, lic.id, d), recursos, proponer, precios_ref,
+                          uf_para)
         for d in datos["cotizaciones"]
     )
     itemizado = tuple(l for l in normalizar(leer_itemizado(carpeta / datos["itemizado"]),
@@ -189,10 +203,11 @@ def armar(lic: Licitacion, cots: tuple[Cotizacion, ...], itemizado: tuple[Linea,
           recursos: Recursos, uf: ValorUF, comparador: Comparador | None = None) -> Resultado:
     """Pasos 03–05 sobre cotizaciones ya leídas (las alertas dependen de todas juntas)."""
     comparar = comparador or comparador_por_region(lic.region, _pilares(recursos.catalogo))
-    alertas = (*alertas_dudosas(cots),
+    alertas = (*alertas_iva_moneda(cots), *alertas_dudosas(cots),
                *comparar(cots, itemizado, recursos.historicos, uf, recursos.config))
     fichas = tuple(
-        ficha(c.recepcion, recursos.proveedores.get(c.recepcion.rut),
+        ficha(c.recepcion,
+              recursos.proveedores.get(clave_proveedor(c.recepcion.rut, c.oferente)),
               _cotizo_residuos(c, itemizado, recursos.catalogo), recursos.config)
         for c in cots
     )

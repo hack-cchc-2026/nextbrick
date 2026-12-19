@@ -238,10 +238,12 @@ Licitación desconocida → 404; preset desconocido → 422. Sin `licitacion` na
 `GET /inicio?licitacion=&preset=` (forma completa en `cad/ejemplos/inicio-*.json`): `licitacion` (más `obra`,
 `region_nombre`, `especialidad` con `especialidad_fuente`, `adjudicatario_corto`, `adjudicada_en`,
 `adjudicacion_fuente`, `adjudicacion_frase`), `que_usa_cady`, `relacion` {es_proyecto_de_vivienda, ficha_parecida,
-frase}, `proyecto_tipo` {de_la_licitacion, vit, elegida_por, frase}, `lotes` {region, hay_en_region, mensaje,
+frase, frase_corta}, `proyecto_tipo` {de_la_licitacion, vit, elegida_por, frase, frase_corta}, `lotes` {region, hay_en_region, mensaje,
 candidatos[] con `fuera_de_region` y `misma_comuna`, lote_inicial, otras_regiones}, `uf_del_dia`, `pesos`,
 `fuente_precios` {precios, reales, reales_publicos, ficticios, historia_insuficiente, complementos.por_region,
 region_licitacion, frase}, `avisos` y `siguiente` (el /verificar para abrir y los parámetros a repetir).
+`frase_corta` es la versión para pantalla: una o dos oraciones en la voz de Cady, sin ofrecer cambiar la vivienda;
+`frase` es la explicación completa. Ningún texto para personas nombra rutas de la API.
 
 ## Resultados del motor
 

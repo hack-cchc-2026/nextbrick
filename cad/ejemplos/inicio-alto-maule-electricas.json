@@ -6,8 +6,8 @@
     "region": "07",
     "region_nombre": "Maule",
     "comuna": "Talca",
-    "especialidad": "Eléctricas",
-    "especialidad_fuente": "nombre de la licitación (el estudio no informa una especialidad)",
+    "especialidad": "Instalaciones eléctricas",
+    "especialidad_fuente": "licitación (estudio)",
     "ficticio": true,
     "n_cotizaciones": 4,
     "partidas": 15,
@@ -27,7 +27,8 @@
   "relacion": {
     "es_proyecto_de_vivienda": false,
     "ficha_parecida": null,
-    "frase": "«Eléctricas» (Alto Maule) es un paquete de partidas, no un proyecto de vivienda: la licitación no adjudicó una casa. Sus 15 precios de la región 07 son del paquete: ninguno es de un complemento de vivienda. Cady usa de la licitación: región, UF, pesos del mandante y precios de partidas; la vivienda tipo y el lote se eligen aquí."
+    "frase": "«Eléctricas» (Alto Maule) es un paquete de partidas (Instalaciones eléctricas), no un proyecto de vivienda: la licitación no adjudicó una casa. Sus 15 precios de la región 07 son del paquete: ninguno es de un complemento de vivienda. Cady usa de la licitación: región, UF, pesos del mandante y precios de partidas; la vivienda tipo y el lote se eligen aquí.",
+    "frase_corta": "Esta licitación es un paquete de partidas (Instalaciones eléctricas), no un proyecto de vivienda. De ella tomo la región, la UF, los pesos y los precios."
   },
   "proyecto_tipo": {
     "de_la_licitacion": null,
@@ -46,7 +47,8 @@
       "ficticio": false
     },
     "elegida_por": "omision",
-    "frase": "La licitación no nombra una vivienda tipo: se elige aquí. Propongo la VIT por omisión, «Pequeño Condominio 3 pisos» (Baumax); la puedes cambiar."
+    "frase": "La licitación no nombra una vivienda tipo: se elige aquí. Propongo la VIT por omisión, «Pequeño Condominio 3 pisos» (Baumax); la puedes cambiar.",
+    "frase_corta": "La licitación no nombra una vivienda tipo: uso «Pequeño Condominio 3 pisos» (Baumax)."
   },
   "lotes": {
     "region": "07",

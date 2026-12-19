@@ -17,6 +17,7 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
+from nextbrick_estudio import proveedores
 from nextbrick_estudio.condiciones_modelo import interpretar
 from nextbrick_estudio.historicos import precios_referencia_clp
 from nextbrick_estudio.interprete import Interprete
@@ -32,7 +33,7 @@ EXTENSIONES = (".xlsx", ".csv", ".pdf")
 MAX_BYTES = 5 * 1024 * 1024
 MAX_LARGO_OFERENTE = 80
 MAX_LARGO_NOMBRE_ARCHIVO = 80
-RUT_DESCONOCIDO = "sin RUT"  # la web no pide RUT: la ficha del proveedor sale «sin historia»
+RUT_DESCONOCIDO = proveedores.RUT_DESCONOCIDO  # la ficha se busca por nombre (`clave_proveedor`)
 PARTIDAS = (TipoLinea.PARTIDA, TipoLinea.GLOBAL)
 _SIN_TABLA = "No se encontró una tabla de precios"
 MAX_SUGERENCIAS_MODELO = 20  # líneas dudosas por archivo a las que el modelo sugiere código
@@ -94,18 +95,22 @@ def validar_contenido(nombre_archivo: str, contenido: bytes) -> bytes:
     return contenido
 
 
-def _recepcion(licitacion_id: str, oferente: str, archivo: str, contenido: bytes) -> Recepcion:
+def _recepcion(licitacion_id: str, oferente: str, archivo: str, contenido: bytes,
+               rut: str | None = None) -> Recepcion:
     return Recepcion(
-        licitacion_id=licitacion_id, oferente=oferente, rut=RUT_DESCONOCIDO, corto=oferente,
+        licitacion_id=licitacion_id, oferente=oferente, rut=rut or RUT_DESCONOCIDO,
+        corto=oferente,
         archivo=archivo, hash=hashlib.sha256(contenido).hexdigest(),
         recibido_en=datetime.now(timezone.utc).isoformat(timespec="seconds"),
     )
 
 
 def leer(base: Resultado, oferente: str, nombre_archivo: str, contenido: bytes,
-         recursos: Recursos, interprete: Interprete | None) -> Cotizacion:
-    """Lee y normaliza el archivo con el mismo camino que la demo. Lanza `ArchivoIlegible`."""
-    recepcion = _recepcion(base.licitacion.id, oferente, nombre_archivo, contenido)
+         recursos: Recursos, interprete: Interprete | None,
+         rut: str | None = None) -> Cotizacion:
+    """Lee y normaliza el archivo con el mismo camino que la demo. Lanza `ArchivoIlegible`.
+    Sin `rut`, la recepción queda con `RUT_DESCONOCIDO` (la ficha se busca por nombre)."""
+    recepcion = _recepcion(base.licitacion.id, oferente, nombre_archivo, contenido, rut)
     precios_ref = precios_referencia_clp(recursos.historicos, base.licitacion.region,
                                          base.uf.valor_clp)
     proponer = con_tope(interprete.proponer_codigo if interprete else None,

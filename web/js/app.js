@@ -12,6 +12,7 @@ import * as hi from './historico.js';
 import * as cre from './crear.js';
 import * as reg from './registro.js';
 import * as cie from './cierre.js';
+import * as nov from './novedades.js';
 import { selector, conectar as conectarSelectores } from './selector.js';
 import * as monos from './monos3d.js';
 import { loQueHice, preguntaDe, recomendacionDe, revisadoTxt } from './bitacora-frases.js';
@@ -62,6 +63,7 @@ const S = {
                      //   enviando | listo | borrado, error, borrar: null | confirma | borrando, borrarError, y al terminar
                      //   r o rb, cambios, primero}; null fuera de esa escena
   memoria: null,     // GET /historico: qué hay hoy en la memoria de la empresa (demo y cargado); null si no llegó
+  novedades: null,   // lo que pasó desde la última visita: {lista, hasta, destino, quien}; null fuera de esa escena
   temp: null, timers: []
 };
 
@@ -177,11 +179,11 @@ function barra() {
 
 /* Con más de una licitación (y la de la URL entre ellas), el nombre de la cabecera es un selector. Con la API lo es aunque
    haya una sola: al final trae «＋ Crear una licitación» (CREAR no es un id). En modo ejemplo no se crea nada. */
-const CREAR = '+crear';
+const CREAR = '+crear', COPIAR = '+copiar';
 const eligeLicitacion = () => S.licitaciones?.some(l => l.id === ID) && (S.licitaciones.length > 1 || !api.MOCK);
 const licitacionesHTML = ls => selector({ id: 'licSel', etiqueta: 'Licitación', oculta: true, accion: 'licitacion', valor: ID,
   opciones: [...ls.map(l => ({ valor: l.id, texto: [l.nombre, l.obra].filter(Boolean).join(' · ') })),
-    ...(api.MOCK ? [] : [{ valor: CREAR, texto: '＋ Crear una licitación' }])] });
+    ...(api.MOCK ? [] : [{ valor: COPIAR, texto: '＋ Copiar esta licitación' }, { valor: CREAR, texto: '＋ Crear una licitación' }])] });
 /* Las creadas desde la web (demo: false) se pueden borrar; las demo, no. */
 const creada = () => S.licitaciones?.find(l => l.id === ID)?.demo === false;
 
@@ -190,6 +192,7 @@ function actual() {
   if (S.vista === 'registro' || S.vista === 'cierre') return 'archi';
   if (S.vista === 'historico') return hi.QUIEN[S.historico?.tipo] || null;
   if (S.vista === 'dell' || S.vista === 'cady') return S.vista;
+  if (S.vista === 'novedades') return S.novedades?.quien || 'uni';
   if (typeof S.vista === 'string' && S.vista.startsWith('vacio:')) return S.vista.slice(6);
   const h = porId(S.vista) || (S.consulta?.hid === S.vista ? S.consulta.antes : null);   // o el que se cerró con la respuesta
   return h ? integranteDe(h)?.id : null;
@@ -223,6 +226,7 @@ function ir(v) {
   if (nueva && S.vista === 'crear') soltarCreacion();
   if (nueva && S.vista === 'cierre') S.cierre = null;
   if (nueva && S.vista === 'historico') S.historico = null;
+  if (nueva && S.vista === 'novedades') vistas();
   if (nueva) S.borrar = null;
   S.vista = v;
   const pantalla = ++S.pantalla;
@@ -234,6 +238,7 @@ function ir(v) {
   if (v === 'cady') return escenaCady(pantalla, nueva);
   if (v === 'registro') return escenaRegistro(pantalla, nueva);
   if (v === 'cierre') return escenaCierre(nueva);
+  if (v === 'novedades') return escenaNovedades(nueva);
   if (typeof v === 'string' && v.startsWith('vacio:')) return escenaVacia(integrante(v.slice(6)), nueva);
   const h = porId(v);
   if (!h) return ir(siguiente(null));
@@ -650,6 +655,7 @@ async function enviarCierre() {
     if (k.error.campo) $(cie.control(k.error.campo))?.focus(); else E.querySelector('#kForm [type=submit]')?.focus();
     return;
   }
+  alDia();
   if (S.cierre !== k) return muelle();
   Object.assign(k, { estado: 'listo', r, guardado: false });
   ir('cierre');
@@ -734,6 +740,7 @@ async function enviarCotizacion() {
       .catch(e => { console.warn('Sumé la cotización, pero no pude releer la licitación:', e); return [null, null]; });
   } catch (e) { fallo = e; }
   clearInterval(s.reloj);
+  if (!fallo) alDia();
   trabajan.forEach(c => { S.estados[c.id] = 'listo'; });
   if (S.subir !== s) return muelle();
   if (fallo) {
@@ -760,7 +767,7 @@ function escenaCrear(nueva) {
   if (!c) return ir(siguiente(null));
   fondo(integrante('uni'));
   E.innerHTML = ladoHTML(integrante('uni'), 'subir', c.estado === 'enviando' ? 'trabaja' : 'espera')
-    + (c.estado === 'enviando' ? cre.creando(c) : cre.formulario(c));
+    + (c.estado === 'enviando' ? cre.creando(c, origenCopia()) : cre.formulario(c, origenCopia()));
   if (nueva) arriba();
   vivir();
   muelle();
@@ -776,17 +783,28 @@ function pintarCrear(foco) {
 
 /* Desde la cabecera, en cualquier momento salvo mientras se sube algo. A media llegada, la llegada se deja
    (S.ronda descarta lo que responda) y «Volver sin crear» la parte de nuevo. Devuelve si abrió la escena. */
-function abrirCreacion() {
+function abrirCreacion(copia = false) {
   if (subiendo()) return false;
   if (!S.listo) { S.ronda++; clearTimeout(S.temp); limpiarTimers(); }
   if (S.vista !== 'crear')
     S.crear = { volver: S.listo ? S.vista : null, nombre: '', obra: '', region: '', itemizado: null, estado: 'elige', error: null };
+  modoCreacion(copia);
   ir('crear');
   $('cNombre')?.focus();
   return true;
 }
 
 function soltarCreacion() { S.crear = null; }
+
+/* Copiar parte de la licitación abierta: su fila de GET /licitaciones. Sin ella (o en modo ejemplo) no se ofrece. */
+const origenCopia = () => (api.MOCK ? null : S.licitaciones?.find(l => l.id === ID) || null);
+/* Crear desde un itemizado o copiar (lo escrito se conserva). Al copiar, la región parte con la de la original. */
+function modoCreacion(copia) {
+  const c = S.crear, o = origenCopia();
+  copia = copia && !!o;
+  if (!c || !!c.copia === copia) return;
+  Object.assign(c, { copia, error: null }, copia && !c.region ? { region: o.region } : {});
+}
 
 function elegirItemizado(f) {
   const c = S.crear;
@@ -809,7 +827,8 @@ async function enviarLicitacion() {
   enfocarTitulo();
   let r;
   try {
-    r = await api.crearLicitacion({ nombre: sub.limpio(c.nombre), obra: sub.limpio(c.obra), region: c.region }, c.itemizado);
+    r = c.copia ? await api.copiarLicitacion(ID, cre.cuerpoCopia(c, origenCopia()))
+      : await api.crearLicitacion({ nombre: sub.limpio(c.nombre), obra: sub.limpio(c.obra), region: c.region }, c.itemizado);
   } catch (e) {
     console.error(e);
     if (S.crear !== c) return muelle();
@@ -1061,6 +1080,59 @@ function error(mensaje, e, reintentar, conMock = false) {
   if (e) console.error(e);
 }
 
+/* ---------- desde tu última visita ---------- */
+
+/* La marca de quien entró cuando aún no había pasado nada: lo que venga después es nuevo. */
+const NUNCA = '1970-01-01T00:00:00+00:00';
+
+/* Lo que pasó desde la última visita de este navegador, o null si no hay nada que contar. La primera visita no cuenta
+   nada: solo anota hasta dónde había. En modo ejemplo (sin novedades) o si la API falla, null: la llegada sigue igual. */
+async function pedirNovedades() {
+  const desde = api.ultimaVisita(ID);
+  let r;
+  try { r = await api.novedades(ID, desde); } catch (e) { console.warn('Sin las novedades desde la última visita:', e); return null; }
+  if (!r) return null;
+  if (!desde) { api.fijarUltimaVisita(ID, r.hasta || NUNCA); return null; }
+  return r.novedades?.length ? r : null;
+}
+
+/* Al terminar la llegada: si pasó algo desde la última visita, se cuenta antes del destino (el primer hallazgo). */
+async function llegar(ronda, novedades, destino) {
+  const r = await novedades;
+  if (ronda !== S.ronda) return;
+  if (!r) return ir(destino);
+  S.novedades = { lista: r.novedades, hasta: r.hasta, destino, quien: nov.quien(r.novedades, S.hallazgos) };
+  ir('novedades');
+}
+
+function escenaNovedades(nueva) {
+  const k = S.novedades;
+  if (!k) return ir(siguiente(null));
+  const c = integrante(k.quien);
+  fondo(c);
+  E.innerHTML = ladoHTML(c) + nov.escena(k, [S.lic?.nombre, S.lic?.obra].filter(Boolean).join(' · '));
+  if (nueva) arriba();
+  vivir();
+  muelle();
+}
+
+/* Se dan por vistas al dejar la escena (con «Seguir →», el muelle o la cabecera): si se recarga antes, se cuentan de nuevo. */
+function vistas() {
+  if (S.novedades?.hasta) api.fijarUltimaVisita(ID, S.novedades.hasta);
+  S.novedades = null;
+}
+
+/* Lo que hace la persona en esta visita no es novedad para ella: tras cada acción suya que deja una (sumar una
+   cotización, la consulta enviada o respondida, adjudicar, cerrar el contrato), la marca avanza hasta la última.
+   Si en esos mismos segundos alguien más hizo algo, también queda como visto. */
+async function alDia() {
+  const desde = api.ultimaVisita(ID);
+  try {
+    const r = await api.novedades(ID, desde);
+    if (r && (r.hasta || !desde)) api.fijarUltimaVisita(ID, r.hasta || NUNCA);
+  } catch (e) { console.warn('Sin las novedades para marcarlas como vistas:', e); }
+}
+
 /* ---------- llegada: la cuadrilla trabaja sola ---------- */
 
 function escenaCarga() {
@@ -1072,7 +1144,10 @@ function escenaCarga() {
   vivir();
 }
 
+/* Cady no tiene pasos en la API del estudio (los 07 a 10 son de /api/cad): su estado sale de la adjudicación.
+   Adjudicada, ya puede trabajar y llega con los demás; sin adjudicar, espera. */
 function estadoDe(c, pasos) {
+  if (c.id === 'cady') return S.adj ? 'listo' : 'espera';
   const es = c.pasos.map(p => pasos[p] || 'pendiente');
   if (es.every(e => e === 'listo')) return 'listo';
   if (es.some(e => e !== 'pendiente')) return 'trabaja';
@@ -1106,6 +1181,7 @@ function llegan(lic) {
 }
 
 async function cargar(ronda) {
+  const novedades = pedirNovedades();   // en paralelo con la entrada: no la demora
   let lic;
   try {
     lic = await api.getLicitacion(ID);
@@ -1120,7 +1196,7 @@ async function cargar(ronda) {
   muelle();
   if (!lic.n_cotizaciones) {   // recién creada: no hay nada que revisar, así que nadie entra a trabajar
     Object.assign(S, { hallazgos: [], listo: true });
-    return ir('primera');
+    return llegar(ronda, novedades, 'primera');
   }
 
   const hallazgos = api.getHallazgos(ID).then(hs => ({ hs }), e => ({ e }));
@@ -1145,7 +1221,7 @@ async function cargar(ronda) {
   S.consultas = porHallazgo(cs);
   S.listo = true;
   const p = pendientes();
-  ir(p.length ? p[0].id : 'dell');
+  llegar(ronda, novedades, p.length ? p[0].id : 'dell');
 }
 
 /* reiniciar: «Repetir la llegada» vuelve la demo a su estado inicial en la API antes de cargar. */
@@ -1238,6 +1314,7 @@ async function marcarEnviada(h) {
     const k = await api.marcarConsultaEnviada(ID, h.id, c.datos.asunto, c.datos.cuerpo);
     if (ronda !== S.ronda) return;
     S.consultas[h.id] = k;
+    alDia();
     if (S.consulta === c) S.consulta = null;
   } catch (e) {
     console.error(e);
@@ -1283,6 +1360,7 @@ async function registrarRespuesta(h) {
     if (S.vista === h.id) { pintarConsulta(h); E.querySelector('#rForm [type=submit]')?.focus(); }
     return;
   }
+  alDia();
   if (ronda !== S.ronda) return;
   const d = r.hallazgo_despues;
   S.hallazgos = hs || (d ? S.hallazgos.map(x => (x.id === h.id ? { ...x, ...d } : x)) : S.hallazgos.filter(x => x.id !== h.id));
@@ -1310,6 +1388,8 @@ async function adjudicar(oferente) {
     return;
   }
   S.adj = r?.oferente || oferente;
+  if (S.estados.cady !== 'trabaja') S.estados.cady = 'listo';   // con la adjudicación, Cady deja de esperar en el muelle
+  alDia();
   await ir('dell');
   E.querySelector('.resp')?.scrollIntoView?.({ block: 'center' });   // el resultado y el paso siguiente quedan al final de una escena larga
 }
@@ -1353,6 +1433,8 @@ E.addEventListener('click', e => {
     case 'ver-nuevo': S.nuevos = S.subir.nuevos; ir(S.subir.primero); enfocarTitulo(); break;
     case 'sumar': abrirSubida(); break;
     case 'salir-creacion': if (S.crear?.volver) ir(S.crear.volver); else llegada(); break;
+    case 'crear-modo': if (S.crear?.estado === 'elige') { modoCreacion(b.dataset.m === 'copia'); ir('crear'); $('cNombre')?.focus(); } break;
+    case 'seguir-novedades': ir(S.novedades?.destino ?? siguiente(null)); enfocarTitulo(); break;
     case 'borrar': S.borrar = { estado: 'confirma' }; pintarBorrar('borrar-no'); break;
     case 'borrar-no': S.borrar = null; pintarBorrar('borrar'); break;
     case 'borrar-si': borrarLicitacion(); break;
@@ -1496,9 +1578,9 @@ $('quien').addEventListener('click', () => abrirRegistro('rQuien'));
 /* Elegir otra licitación abre su enlace: ?licitacion= cambia (se conserva ?mock=1) y todo parte de cero. */
 $('obra').addEventListener('change', e => {
   if (e.target.dataset.accion !== 'licitacion') return;
-  if (e.target.dataset.valor === CREAR) {   // no es una licitación: la cabecera vuelve a mostrar la actual y Uni pide el itemizado
+  if (e.target.dataset.valor === CREAR || e.target.dataset.valor === COPIAR) {   // no es una licitación: la cabecera vuelve a mostrar la actual y Uni pide el itemizado (o el nombre de la copia)
     $('obra').innerHTML = licitacionesHTML(S.licitaciones);
-    if (!abrirCreacion()) $('licSel')?.focus();
+    if (!abrirCreacion(e.target.dataset.valor === COPIAR)) $('licSel')?.focus();
     return;
   }
   const u = new URL(location.href);
@@ -1539,4 +1621,9 @@ cargarAgente();
 cargarMemoria();
 cargarLicitaciones();
 llegada();
-monos.preparar().then(ok => { if (ok) { vivir(); muelle(); } });
+/* Mientras carga el 3D no se muestran los dibujos planos de respaldo (se veían un instante antes de los monos): su
+   lugar queda reservado y vacío. Si el 3D no llega (sin WebGL, sin three) o tarda más de 6 s, aparecen los dibujos. */
+document.body.classList.add('espera3d');
+const fin3d = () => document.body.classList.remove('espera3d');
+setTimeout(fin3d, 6000);
+monos.preparar().then(ok => { if (ok) { vivir(); muelle(); } fin3d(); }, fin3d);

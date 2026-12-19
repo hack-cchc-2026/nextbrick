@@ -23,7 +23,9 @@ from typing import Any, Protocol
 
 from nextbrick_estudio.historico_almacen import PrecioCargado, ProveedorCargado
 from nextbrick_estudio.historico_vigente import fusionar_proveedor
-from nextbrick_estudio.modelos import Contrato, Inmutable
+from nextbrick_estudio.modelos import Contrato, FichaProveedor, Inmutable
+from nextbrick_estudio.numeros import normalizar_texto
+from nextbrick_estudio.proveedores import clave_proveedor
 
 log = logging.getLogger(__name__)
 
@@ -79,7 +81,8 @@ class Cierre(Inmutable):
 
     def proveedor(self) -> ProveedorCargado:
         """El aporte a la ficha: un contrato cerrado (y el PPC de la obra, si vino)."""
-        return ProveedorCargado(rut=self.rut, nombre=self.oferente, ppc=self.ppc,
+        return ProveedorCargado(rut=clave_proveedor(self.rut, self.oferente),
+                                nombre=self.oferente, ppc=self.ppc,
                                 contratos=(self.contrato,), archivo=self.origen)
 
 
@@ -108,8 +111,22 @@ def aportes(cierres: Sequence[Cierre], manuales: Sequence[ProveedorCargado]
     precios = tuple(p for c in cierres for p in c.precios)
     fichas = {p.rut: p for p in manuales}
     for c in sorted(cierres, key=lambda c: c.registrado_en):
-        fichas = {**fichas, c.rut: fusionar_proveedor(fichas.get(c.rut), c.proveedor())}
+        clave = clave_proveedor(c.rut, c.oferente)
+        fichas = {**fichas, clave: fusionar_proveedor(fichas.get(clave), c.proveedor())}
     return precios, tuple(fichas.values())
+
+
+def ficha_sin_cierre(ficha: FichaProveedor, cierre: Cierre) -> FichaProveedor:
+    """La ficha sin lo que le sumó ese cierre (su contrato y, si lo trajo, su PPC).
+
+    Sirve para no mostrar, en la misma licitación que se cerró, un hallazgo que nace solo de
+    ese cierre: la memoria del cierre es para las licitaciones que vienen."""
+    obra = normalizar_texto(cierre.contrato.obra)
+    contratos = tuple(c for c in ficha.contratos if normalizar_texto(c.obra) != obra)
+    ppc = ficha.ppc
+    if cierre.ppc is not None and ficha.ppc == cierre.ppc:
+        ppc = (cierre.ficha_antes or {}).get("ppc")
+    return ficha.model_copy(update={"contratos": contratos, "ppc": ppc})
 
 
 class AlmacenCierresMemoria:

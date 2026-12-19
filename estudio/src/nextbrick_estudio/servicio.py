@@ -9,25 +9,32 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
 
-from nextbrick_estudio import condiciones_hallazgos, consultas, precios_publicos
-from nextbrick_estudio import respuesta_oferente, respuestas
+from nextbrick_estudio import condiciones_hallazgos, consultas, criterio_integral, precios_publicos
+from nextbrick_estudio import invitados, pasos_flujo, respuesta_oferente, respuestas
 from nextbrick_estudio import presupuesto as presupuestos
 from nextbrick_estudio import presupuesto_carga
 from nextbrick_estudio import licitaciones_creadas as creadas
+from nextbrick_estudio import versiones
 from nextbrick_estudio.ajuste import ajustados
 from nextbrick_estudio.catalogo_almacen import AlmacenCatalogo, AlmacenCatalogoMemoria
 from nextbrick_estudio.catalogo_vigente import huella as huella_catalogo
 from nextbrick_estudio.catalogo_vigente import recursos_con_catalogo
 from nextbrick_estudio.correccion_oferente import con_correcciones
-from nextbrick_estudio.cierre_almacen import AlmacenCierres, AlmacenCierresMemoria, aportes
+from nextbrick_estudio.cierre_almacen import (
+    AlmacenCierres, AlmacenCierresMemoria, Cierre, aportes, ficha_sin_cierre,
+)
 from nextbrick_estudio.historico_almacen import AlmacenHistorico, AlmacenHistoricoMemoria
 from nextbrick_estudio.historico_vigente import recursos_con_cargado
-from nextbrick_estudio.modelos import Cotizacion, Resultado, TipoAlerta, ValorUF
+from nextbrick_estudio.modelos import (
+    Alerta, Cotizacion, EstadoIVA, FichaProveedor, Linea, Metodo, Moneda, Resultado, TipoAlerta,
+    ValorUF,
+)
+from nextbrick_estudio.normalizacion import proveedor_uf, renormalizar
 from nextbrick_estudio.normaliza import PartidaCatalogo
 from nextbrick_estudio.numeros import normalizar_texto
 from nextbrick_estudio.pipeline import (
@@ -49,10 +56,37 @@ class NoEncontrado(LookupError):
     pass
 
 
+class CodigoInvalido(ValueError):
+    """El código elegido para una línea dudosa no sirve (422)."""
+
+
 def _sinonimo(h: respuestas.Json) -> respuestas.Json:
     """Paso 09: lo que entró al diccionario al confirmar una partida dudosa."""
     return {"texto": h["texto_original"], "texto_normalizado": normalizar_texto(h["texto_original"]),
             "codigo": h["codigo"], "partida_nombre": h.get("partida_nombre")}
+
+
+def codigos_confirmados(alertas: Sequence[Alerta], decisiones: Mapping[str, str],
+                        aprendidos: Mapping[str, str],
+                        catalogo: Mapping[str, PartidaCatalogo]) -> dict[str, str]:
+    """Id de hallazgo -> código de cada línea dudosa que una persona confirmó: el sinónimo
+    aprendido para su texto (lo que eligió al confirmar) o, si no hay, el sugerido."""
+    codigos: dict[str, str] = {}
+    for a in alertas:
+        if a.tipo != TipoAlerta.CODIGO_DUDOSO or decisiones.get(a.id) != "confirmada":
+            continue
+        aprendido = aprendidos.get(normalizar_texto(a.texto_original or ""))
+        codigo = aprendido if aprendido in catalogo else a.codigo
+        if codigo:
+            codigos = {**codigos, a.id: codigo}
+    return codigos
+
+
+def _con_codigo_confirmado(alertas: Sequence[Alerta],
+                           codigos: Mapping[str, str]) -> tuple[Alerta, ...]:
+    """Las alertas dudosas confirmadas muestran el código con que quedó la línea (mismo id)."""
+    return tuple(a.model_copy(update={"codigo": codigos[a.id]})
+                 if a.id in codigos and a.codigo != codigos[a.id] else a for a in alertas)
 
 
 def _aprendido(h: respuestas.Json, aprendidos: Mapping[str, str]) -> respuestas.Json:
@@ -75,6 +109,7 @@ class Servicio:
         self._resultados = dict(resultados)
         self._combinados: dict[str, tuple[str, Resultado]] = {}
         self._creadas: dict[str, tuple[str, Resultado]] = {}
+        self._confirmados: dict[str, tuple[str, Resultado]] = {}
         self._historico = historico or AlmacenHistoricoMemoria()
         self._cierres = cierres or AlmacenCierresMemoria()
         self._vigentes: tuple[str, Recursos] | None = None
@@ -159,22 +194,46 @@ class Servicio:
 
     def resultado(self, licitacion_id: str) -> Resultado:
         """Salida de los pasos 01–05 (solo lectura: los modelos son inmutables), con las
-        cotizaciones subidas desde la web sumadas, las cifras que los oferentes corrigieron
-        al responder una consulta y el histórico que cargó la empresa. Se recalcula solo si
-        cambian las subidas, las correcciones o el histórico."""
-        base = self.resultado_base(licitacion_id)
-        subidas = self._subidas(licitacion_id)
+        cotizaciones subidas desde la web sumadas, las líneas dudosas que una persona confirmó
+        (ya comparables, con su código), las cifras que los oferentes corrigieron al responder
+        una consulta y el histórico que cargó la empresa. Se recalcula solo si cambia algo."""
         corregidas = respuesta_oferente.correcciones(
             respuesta_oferente.registros(self._repo, licitacion_id))
-        version, recursos = self._recursos_vigentes()
-        if not subidas and not corregidas and recursos is self._recursos:
-            return base
+        huella_cargado, con_cargado = self._con_cargado(licitacion_id)
+        codigos = self._codigos_confirmados(licitacion_id, con_cargado.alertas)
+        if not codigos and not corregidas:
+            return con_cargado
         huella = hashlib.sha256(json.dumps(
-            [subidas, [c.model_dump() for c in corregidas], version, id(base)],
+            [huella_cargado, [c.model_dump() for c in corregidas], sorted(codigos.items())],
             sort_keys=True, default=str).encode()).hexdigest()
-        guardado = self._combinados.get(licitacion_id)
+        guardado = self._confirmados.get(licitacion_id)
         if guardado is not None and guardado[0] == huella:
             return guardado[1]
+        recursos = self._recursos_vigentes()[1]
+        confirmado = self._con_dudosas_confirmadas(con_cargado, codigos, recursos)
+        combinado = con_correcciones(confirmado, corregidas, recursos)
+        if codigos:  # al rearmar, las confirmadas ya no son dudosas: su hallazgo se mantiene
+            dudosas = _con_codigo_confirmado(
+                [a for a in con_cargado.alertas if a.tipo == TipoAlerta.CODIGO_DUDOSO], codigos)
+            combinado = combinado.model_copy(update={"alertas": (
+                *dudosas,
+                *(a for a in combinado.alertas if a.tipo != TipoAlerta.CODIGO_DUDOSO))})
+        self._confirmados = {**self._confirmados, licitacion_id: (huella, combinado)}
+        return combinado
+
+    def _con_cargado(self, licitacion_id: str) -> tuple[str, Resultado]:
+        """(huella, la licitación con las subidas y el histórico cargado), sin decisiones."""
+        base = self.resultado_base(licitacion_id)
+        subidas = self._subidas(licitacion_id)
+        version, recursos = self._recursos_vigentes()
+        monedas = self._normalizaciones(licitacion_id)
+        huella = hashlib.sha256(json.dumps([subidas, version, id(base), monedas],
+                                           sort_keys=True, default=str).encode()).hexdigest()
+        if not subidas and not monedas and recursos is self._recursos:
+            return huella, base
+        guardado = self._combinados.get(licitacion_id)
+        if guardado is not None and guardado[0] == huella:
+            return guardado
         cots = tuple(Cotizacion.model_validate(d) for d in subidas)
         if cots:
             con_cargado = con_subidas(base, cots, recursos)
@@ -183,9 +242,49 @@ class Servicio:
                                 base.uf)
         else:
             con_cargado = base
-        combinado = con_correcciones(con_cargado, corregidas, recursos)
-        self._combinados = {**self._combinados, licitacion_id: (huella, combinado)}
-        return combinado
+        con_cargado = self._con_normalizaciones(con_cargado, monedas, recursos)
+        self._combinados = {**self._combinados, licitacion_id: (huella, con_cargado)}
+        return huella, con_cargado
+
+    def _codigos_confirmados(self, licitacion_id: str,
+                             alertas: Sequence[Alerta]) -> dict[str, str]:
+        if not any(a.tipo == TipoAlerta.CODIGO_DUDOSO for a in alertas):
+            return {}
+        try:
+            decisiones = self._repo.decisiones(licitacion_id)
+            if "confirmada" not in decisiones.values():
+                return {}
+            aprendidos = self._repo.sinonimos_aprendidos()
+        except Exception:
+            logger.warning("No se pudieron leer las decisiones o los sinónimos", exc_info=True)
+            return {}
+        return codigos_confirmados(alertas, decisiones, aprendidos,
+                                   self.recursos_demo.catalogo)
+
+    def _con_dudosas_confirmadas(self, r: Resultado, codigos: Mapping[str, str],
+                                 recursos: Recursos) -> Resultado:
+        """Las líneas dudosas confirmadas de las cotizaciones, con su código y comparables."""
+        if not codigos:
+            return r
+        por_origen = {(clave_oferente(a.oferente), a.origen.archivo, a.origen.hoja,
+                       a.origen.fila, a.texto_original): codigos[a.id]
+                      for a in r.alertas if a.id in codigos}
+        catalogo = self.recursos_demo.catalogo
+
+        def linea(oferente: str, l: Linea) -> Linea:
+            o = l.cruda.origen
+            codigo = por_origen.get((clave_oferente(oferente), o.archivo, o.hoja, o.fila,
+                                     l.cruda.descripcion)) if l.dudosa else None
+            if codigo is None:
+                return l
+            return l.model_copy(update={"codigo": codigo, "dudosa": False,
+                                        "unidad": l.unidad or catalogo[codigo].unidad,
+                                        "metodo": Metodo.PERSONA, "confianza": 1.0})
+
+        cots = tuple(c.model_copy(update={"lineas": tuple(linea(c.oferente, l)
+                                                          for l in c.lineas)})
+                     for c in r.cotizaciones)
+        return armar(r.licitacion, cots, r.itemizado, recursos, r.uf)
 
     def resultado_base(self, licitacion_id: str) -> Resultado:
         """La licitación tal como viene de su carpeta (o como se creó en la web), sin subidas."""
@@ -195,6 +294,55 @@ class Servicio:
         if creada is None:
             raise NoEncontrado(f"No existe la licitación {licitacion_id}")
         return creada
+
+    # --- moneda e IVA corregidos por la persona (`normalizacion`) -------------------------
+
+    def _normalizaciones(self, licitacion_id: str) -> dict[str, dict]:
+        try:
+            return {k: dict(v) for k, v in self._repo.normalizaciones(licitacion_id).items()}
+        except Exception:
+            logger.warning("No se pudieron leer las correcciones de moneda/IVA", exc_info=True)
+            return {}
+
+    def _con_normalizaciones(self, r: Resultado, monedas: Mapping[str, Mapping],
+                             recursos: Recursos) -> Resultado:
+        """Rehace moneda/IVA de las cotizaciones corregidas y vuelve a correr los pasos 03–05."""
+        if not monedas:
+            return r
+        uf_para = proveedor_uf(self._recursos.config.uf, r.uf)
+        tol = self._recursos.config.tolerancia_total_pct
+        cots = tuple(
+            renormalizar(c, m.get("moneda"), m.get("iva"), uf_para, tol)
+            if (m := monedas.get(clave_oferente(c.oferente))) else c
+            for c in r.cotizaciones)
+        return armar(r.licitacion, cots, r.itemizado, recursos, r.uf)
+
+    def cotizacion_de(self, licitacion_id: str, oferente: str) -> Cotizacion:
+        """La cotización del oferente (nombre completo o corto, sin importar tildes/mayúsculas)."""
+        clave = clave_oferente(oferente)
+        r = self.resultado(licitacion_id)
+        cot = next((c for c in r.cotizaciones
+                    if clave in (clave_oferente(c.oferente), clave_oferente(c.recepcion.corto))),
+                   None)
+        if cot is None:
+            raise NoEncontrado(f"{oferente} no cotizó en {licitacion_id}")
+        return cot
+
+    def corregir_normalizacion(self, licitacion_id: str, oferente: str, moneda: Moneda | None,
+                               iva: EstadoIVA | None) -> respuestas.Json:
+        """La persona corrige la moneda y/o el IVA detectados; se recalcula todo. Devuelve la
+        cotización como en `GET /licitaciones/{id}` (con las claves de normalización)."""
+        cot = self.cotizacion_de(licitacion_id, oferente)
+        clave = clave_oferente(cot.oferente)
+        previa = self._normalizaciones(licitacion_id).get(clave, {})
+        datos = {"moneda": moneda or previa.get("moneda"), "iva": iva or previa.get("iva")}
+        self._repo.guardar_normalizacion(licitacion_id, clave, datos)
+        return self.cotizacion_json(licitacion_id, cot.oferente)
+
+    def cotizacion_json(self, licitacion_id: str, oferente: str) -> respuestas.Json:
+        nombre = self.cotizacion_de(licitacion_id, oferente).oferente
+        lic = self.licitacion(licitacion_id)
+        return next(c for c in lic["cotizaciones"] if c["oferente"] == nombre)
 
     # --- licitaciones creadas desde la web (`licitaciones_creadas`) ---------------------
 
@@ -217,13 +365,38 @@ class Servicio:
             return None
         uf = self._uf()
         clave_catalogo, recursos = self._recursos_base()
-        huella = f"{datos['creada_en']}|{uf.valor_clp if uf else ''}|{clave_catalogo}"
+        confirmadas = self._itemizado_confirmado(licitacion_id, datos)
+        codigos = self._codigos_confirmados(licitacion_id, creadas.alertas_itemizado(datos))
+        huella = (f"{datos['creada_en']}|{uf.valor_clp if uf else ''}|{clave_catalogo}"
+                  f"|{sorted(confirmadas)}|{sorted(codigos.items())}")
         guardado = self._creadas.get(licitacion_id)
         if guardado is not None and guardado[0] == huella:
             return guardado[1]
-        r = creadas.resultado_de(datos, recursos, uf)
+        r = creadas.resultado_de(datos, recursos, uf, confirmadas, codigos)
         self._creadas = {**self._creadas, licitacion_id: (huella, r)}
         return r
+
+    def _itemizado_confirmado(self, licitacion_id: str, datos: Mapping) -> frozenset[str]:
+        """Ids de los hallazgos del itemizado que una persona confirmó (entran a comparar)."""
+        ids = {a.id for a in creadas.alertas_itemizado(datos)}
+        if not ids:
+            return frozenset()
+        try:
+            decisiones = self._repo.decisiones(licitacion_id)
+        except Exception:
+            logger.warning("No se pudieron leer las decisiones", exc_info=True)
+            return frozenset()
+        return frozenset(i for i in ids if decisiones.get(i) == "confirmada")
+
+    def _alertas_itemizado(self, licitacion_id: str) -> tuple:
+        """Las líneas dudosas del itemizado de una licitación creada (las demo no tienen)."""
+        if licitacion_id in self._resultados:
+            return ()
+        datos = self._datos_creada(licitacion_id)
+        if datos is None:
+            return ()
+        alertas = creadas.alertas_itemizado(datos)
+        return _con_codigo_confirmado(alertas, self._codigos_confirmados(licitacion_id, alertas))
 
     def _ids_creadas(self) -> list[str]:
         try:
@@ -273,6 +446,7 @@ class Servicio:
             raise NoEncontrado(f"No existe la licitación {licitacion_id}")
         self._creadas = {k: v for k, v in self._creadas.items() if k != licitacion_id}
         self._combinados = {k: v for k, v in self._combinados.items() if k != licitacion_id}
+        self._confirmados = {k: v for k, v in self._confirmados.items() if k != licitacion_id}
         return {"ok": True, "id": licitacion_id}
 
     def licitaciones(self) -> list[respuestas.Json]:
@@ -307,36 +481,68 @@ class Servicio:
     def subir(self, licitacion_id: str, cotizacion: Cotizacion) -> bool:
         """Guarda una cotización subida desde la web. True si reemplazó la de ese oferente
         (sea una subida anterior o una de la carpeta de la licitación)."""
-        base = self.resultado(licitacion_id)
-        clave = clave_oferente(cotizacion.oferente)
-        ya_estaba = any(clave_oferente(c.oferente) == clave for c in base.cotizaciones)
-        self._repo.guardar_cotizacion_subida(licitacion_id, clave,
-                                             cotizacion.model_dump(mode="json"))
-        return ya_estaba
+        return self.subir_version(licitacion_id, cotizacion)["reemplazada"]
+
+    def subir_version(self, licitacion_id: str, cotizacion: Cotizacion,
+                      origen: versiones.Origen = "subida") -> respuestas.Json:
+        """Como `subir`, pero la guarda como versión nueva (ver `versiones`) y devuelve
+        `{reemplazada, version, version_anterior, ronda}`."""
+        return versiones.registrar(self, licitacion_id, cotizacion, origen)
 
     _resultado = resultado
 
     def licitacion(self, licitacion_id: str) -> respuestas.Json:
         r = self._resultado(licitacion_id)
-        return {**respuestas.licitacion(r, self._repo.adjudicacion(licitacion_id)),
-                "presupuesto": presupuestos.resumen(r, self.presupuesto_partidas(licitacion_id))}
+        adjudicacion = self._repo.adjudicacion(licitacion_id)
+        return {**respuestas.licitacion(r, adjudicacion,
+                                        self._flujo(licitacion_id, r, adjudicacion)),
+                "presupuesto": presupuestos.resumen(r, self.presupuesto_partidas(licitacion_id)),
+                **self._demo_y_partidas(licitacion_id, r)}
+
+    def _flujo(self, licitacion_id: str, r: Resultado,
+               adjudicacion: Adjudicacion | None) -> respuestas.Json:
+        """Estado real de los pasos (ver `pasos_flujo`); lo que no se pueda leer no lo frena."""
+        try:
+            ciclo = invitados.estado(self, licitacion_id)
+            faltan = [f["nombre"] for f in invitados.faltan(self, licitacion_id)]
+        except Exception:
+            logger.warning("No se pudo leer el ciclo de %s", licitacion_id, exc_info=True)
+            ciclo, faltan = {}, []
+        try:
+            cierre = self._cierres.cierre(licitacion_id)
+        except Exception:
+            logger.warning("No se pudo leer el cierre de %s", licitacion_id, exc_info=True)
+            cierre = None
+        return pasos_flujo.calcular(
+            len(r.cotizaciones), self.hallazgos(licitacion_id),
+            respuesta_oferente.registros(self._repo, licitacion_id), ciclo, faltan,
+            adjudicacion.oferente if adjudicacion else None,
+            cierre.model_dump() if cierre is not None else None)
+
+    def _demo_y_partidas(self, licitacion_id: str, r: Resultado) -> respuestas.Json:
+        """`demo` y `partidas` con los mismos valores que la fila de `GET /licitaciones`."""
+        datos = None if licitacion_id in self._resultados else self._datos_creada(licitacion_id)
+        fila = (creadas.resumen(datos, self._recursos) if datos is not None
+                else creadas.resumen_demo(r))
+        return {"demo": fila["demo"], "partidas": fila["partidas"]}
 
     def hallazgos(self, licitacion_id: str) -> list[respuestas.Json]:
         r = self._resultado(licitacion_id)
         decisiones = self._repo.decisiones(licitacion_id)
+        alertas = (*r.alertas, *self._alertas_itemizado(licitacion_id))  # al final: no mueve [0]
         de_alertas = [respuestas.hallazgo_alerta(a, r, decisiones.get(a.id, "pendiente"))
-                      for a in r.alertas]
-        cfg = self._recursos.config
-        fichas = [f for f in r.fichas if respuestas.ficha_destaca(f, cfg.ppc_referencia)]
+                      for a in alertas]
+        fichas = self._fichas_que_destacan(licitacion_id, r.fichas)
         de_fichas = [
             respuestas.hallazgo_ficha(f, id_, decisiones.get(id_, "pendiente"))
             for f in fichas for id_ in (id_ficha(licitacion_id, f.oferente),)
         ]
         de_condiciones = [  # condiciones comerciales: no tocan alertas ni ranking
             respuestas.hallazgo_alerta(a, r, decisiones.get(a.id, "pendiente"))
-            for a in condiciones_hallazgos.alertas_condiciones(r, cfg.condiciones)]
+            for a in condiciones_hallazgos.alertas_condiciones(
+                r, self._recursos.config.condiciones)]
         aprendidos = self._repo.sinonimos_aprendidos() if any(
-            a.tipo == TipoAlerta.CODIGO_DUDOSO for a in r.alertas) else {}
+            a.tipo == TipoAlerta.CODIGO_DUDOSO for a in alertas) else {}
         return [{**h, **_aprendido(h, aprendidos),
                  "referencia_publica": precios_publicos.referencia(h.get("codigo"))}
                 for h in de_alertas + de_fichas + de_condiciones]  # respaldo: no toca el ranking
@@ -345,6 +551,27 @@ class Servicio:
         """Cuadro comparativo de condiciones comerciales por oferente (solo lectura)."""
         r = self._resultado(licitacion_id)
         return condiciones_hallazgos.cuadro(r, self._recursos.config.condiciones)
+
+    def _cierre_propio(self, licitacion_id: str) -> Cierre | None:
+        try:
+            return self._cierres.cierre(licitacion_id)
+        except Exception:
+            logger.warning("No se pudo leer el cierre de %s", licitacion_id, exc_info=True)
+            return None
+
+    def _fichas_que_destacan(self, licitacion_id: str, fichas: tuple[FichaProveedor, ...]
+                             ) -> list[FichaProveedor]:
+        """Las fichas que son hallazgo. La del adjudicado no cuenta lo que sumó el cierre de
+        esta misma licitación: esa memoria es para las licitaciones que vienen."""
+        ref = self._recursos.config.ppc_referencia
+        propio = self._cierre_propio(licitacion_id)
+
+        def destaca(f: FichaProveedor) -> bool:
+            if propio is not None and propio.oferente == f.oferente:
+                f = ficha_sin_cierre(f, propio)
+            return respuestas.ficha_destaca(f, ref)
+
+        return [f for f in fichas if destaca(f)]
 
     def _ubicar(self, hallazgo_id: str) -> tuple[str, respuestas.Json]:
         candidatas = [*self._resultados,
@@ -357,10 +584,28 @@ class Servicio:
 
     ubicar = _ubicar  # (licitacion_id, hallazgo) para la auditoría
 
+    def _validar_codigo(self, h: respuestas.Json, codigo: str | None) -> str | None:
+        """El código que eligió la persona para una línea dudosa: debe estar en el catálogo."""
+        if codigo is None:
+            return None
+        limpio = codigo.strip().upper()
+        if h["tipo"] != TipoAlerta.CODIGO_DUDOSO.value:
+            raise CodigoInvalido("Solo una línea dudosa (codigo_dudoso) acepta «codigo».")
+        if limpio not in self.recursos_demo.catalogo:
+            raise CodigoInvalido(f"El código {codigo.strip()} no está en el catálogo NextBrick.")
+        return limpio
+
     def decidir(self, hallazgo_id: str, decision: Decision,
-                autor: str | None = None) -> respuestas.Json:
+                autor: str | None = None, codigo: str | None = None) -> respuestas.Json:
+        """Confirma o descarta. En una línea dudosa, `codigo` (del catálogo) es el que elige la
+        persona: con `confirmar` la línea queda con ese código, entra a la comparación y se
+        aprende el sinónimo, igual que con el código sugerido. Lanza `CodigoInvalido`."""
         licitacion_id, h = self._ubicar(hallazgo_id)
+        elegido = self._validar_codigo(h, codigo)
         estado = ESTADO_DE[decision]
+        if elegido is not None and estado == "confirmada":
+            h = {**h, "codigo": elegido,
+                 "partida_nombre": self.recursos_demo.catalogo[elegido].nombre}
         self._repo.guardar_decision(licitacion_id, hallazgo_id, estado)
         es_dudoso = h["tipo"] == TipoAlerta.CODIGO_DUDOSO.value
         if es_dudoso and estado == "confirmada" and h["codigo"]:
@@ -380,6 +625,10 @@ class Servicio:
         h = next((x for x in self.hallazgos(licitacion_id) if x["id"] == hallazgo_id), None)
         if h is None:
             raise NoEncontrado(f"No existe el hallazgo {hallazgo_id} en {licitacion_id}")
+        if h["oferente"] == creadas.OFERENTE_ITEMIZADO:
+            raise consultas.SinConsulta(
+                f"El hallazgo {hallazgo_id} es una línea del itemizado del estudio: no hay "
+                "oferente a quien consultar; confírmalo o descártalo.")
         guardada = self._consulta_guardada(licitacion_id, hallazgo_id)
         if guardada is not None:
             return {**guardada, "desde_cache": True}
@@ -408,12 +657,17 @@ class Servicio:
         descartadas = {i for i, e in self._repo.decisiones(licitacion_id).items()
                        if e == "descartada"}
         cfg = self._recursos.config
-        rk = ranking(r.cotizaciones, ajustados(r.cotizaciones, r.alertas, descartadas),
-                     r.fichas, preset, cfg)
+        ajust = ajustados(r.cotizaciones, r.alertas, descartadas)
+        ppto = self.presupuesto_partidas(licitacion_id)
+        comercial = criterio_integral.evaluar(r, ajust, ppto, cfg, descartadas)
+        rk = ranking(r.cotizaciones, ajust, r.fichas, preset, cfg,
+                     extras={o: e.indicadores for o, e in comercial.items()})
         respuesta = respuestas.ranking(rk, cfg.nota_pilares)
-        total = presupuestos.total(r, self.presupuesto_partidas(licitacion_id))
+        total = presupuestos.total(r, ppto)
         return {**respuesta, "oferentes": [
-            {**o, "vs_presupuesto": presupuestos.vs_ranking(o["ofertado"], o["ajustado"], total)}
+            {**o, "vs_presupuesto": presupuestos.vs_ranking(o["ofertado"], o["ajustado"], total),
+             "alertas_comerciales": list(comercial[o["oferente"]].alertas)
+             if o["oferente"] in comercial else []}
             for o in respuesta["oferentes"]]}
 
     # --- presupuesto del estudio (`presupuesto`) ---------------------------------------
@@ -463,13 +717,20 @@ class Servicio:
     def adjudicar(self, licitacion_id: str, oferente: str,
                   criterio: str | None = None) -> respuestas.Json:
         """Registra la decisión y el criterio (preset) con que se tomó; sin criterio, el del
-        ranking por defecto. Un criterio desconocido levanta `KeyError`."""
+        ranking por defecto. Un criterio desconocido levanta `KeyError`. `oferente` puede ser
+        el nombre o el corto, sin importar mayúsculas ni tildes (como en `versiones`)."""
         criterio = criterio or PRESET_POR_DEFECTO
         if criterio not in self._recursos.config.presets:
             raise KeyError(criterio)
         r = self._resultado(licitacion_id)
-        if oferente not in {c.oferente for c in r.cotizaciones}:
+        buscado = clave_oferente(oferente)
+        cot = next((c for c in r.cotizaciones if c.oferente == oferente), None) or next(
+            (c for c in r.cotizaciones
+             if buscado in (clave_oferente(c.oferente), clave_oferente(c.recepcion.corto))),
+            None)
+        if cot is None:
             raise NoEncontrado(f"{oferente} no cotizó en {licitacion_id}")
+        oferente = cot.oferente  # se guarda el nombre completo, como lo cotizó
         adj = Adjudicacion(licitacion=licitacion_id, oferente=oferente,
                            registrada_en=datetime.now(timezone.utc).isoformat(timespec="seconds"),
                            criterio=criterio)

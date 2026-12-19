@@ -24,7 +24,7 @@ from typing import Any, Literal
 
 from pydantic import ValidationError
 
-from nextbrick_estudio import auditoria
+from nextbrick_estudio import auditoria, invitados
 from nextbrick_estudio import licitaciones_creadas as creadas
 from nextbrick_estudio.cierre_almacen import PREFIJO_ORIGEN, Cierre
 from nextbrick_estudio.modelos import Cotizacion, TipoAlerta
@@ -264,6 +264,28 @@ def _res_presupuesto(s: Servicio, lic: str, datos: Json | None, _: str) -> int:
     return 1
 
 
+_MONEDAS = (None, "CLP", "UF")
+_IVAS = (None, "incluido", "neto", "exento", "desconocido")
+
+
+def _exp_normalizaciones(s: Servicio, lic: str) -> Json:
+    """Moneda/IVA que la persona corrigió, por clave de oferente (ver `normalizacion`)."""
+    return {k: dict(v) for k, v in s.repo.normalizaciones(lic).items()}
+
+
+def _val_normalizaciones(_: Servicio, datos: Any) -> None:
+    for clave, n in _mapa(datos, "normalizaciones").items():
+        if not (isinstance(n, dict) and n.get("moneda") in _MONEDAS and n.get("iva") in _IVAS):
+            raise DatosInvalidos(f"Corrección de moneda/IVA inválida para «{clave}».")
+
+
+def _res_normalizaciones(s: Servicio, lic: str, datos: Json, _: str) -> int:
+    for clave, n in (datos or {}).items():
+        s.repo.guardar_normalizacion(lic, clave, {"moneda": n.get("moneda"),
+                                                  "iva": n.get("iva")})
+    return len(datos or {})
+
+
 def _exp_cierre(s: Servicio, lic: str) -> Json | None:
     c = s.cierres.cierre(lic)
     return c.model_dump(mode="json") if c is not None else None
@@ -311,6 +333,23 @@ def _res_auditoria(s: Servicio, lic: str, datos: list[Json], _: str) -> int:
     return len(nuevos)
 
 
+def _exp_ciclo(s: Servicio, lic: str) -> Json:
+    return invitados.para_respaldo(s, lic)
+
+
+def _val_ciclo(_: Servicio, datos: Any) -> None:
+    try:
+        invitados.validar_respaldo(datos)
+    except invitados.DatoInvalido as e:
+        raise DatosInvalidos(str(e)) from e
+
+
+def _res_ciclo(s: Servicio, lic: str, datos: Json, _: str) -> int:
+    """Fecha de cierre, estado manual e invitados (con su declinó y recordatorios). Un respaldo
+    sin esta sección deja la licitación sin ciclo (una demo vuelve a su precarga)."""
+    return invitados.restaurar_respaldo(s, lic, datos)
+
+
 def _sin_validar(_: Servicio, datos: Any) -> None:
     _mapa(datos, "consultas_guardadas")
 
@@ -319,6 +358,8 @@ def _sin_validar(_: Servicio, datos: Any) -> None:
 # se apoya en ellos; la auditoría al final.
 SECCIONES: tuple[Seccion, ...] = (
     Seccion("cotizaciones_subidas", _exp_subidas, _val_subidas, _res_subidas),
+    Seccion("normalizaciones", _exp_normalizaciones, _val_normalizaciones,
+            _res_normalizaciones),
     Seccion("sinonimos", _exp_sinonimos, _val_sinonimos, _res_sinonimos),
     Seccion("decisiones", _exp_decisiones, _val_decisiones, _res_decisiones),
     Seccion("consultas_guardadas", _exp_borradores, _sin_validar, _res_borradores),
@@ -326,6 +367,7 @@ SECCIONES: tuple[Seccion, ...] = (
     Seccion("presupuesto", _exp_presupuesto, _val_presupuesto, _res_presupuesto),
     Seccion("adjudicacion", _exp_adjudicacion, _val_adjudicacion, _res_adjudicacion),
     Seccion("cierre", _exp_cierre, _val_cierre, _res_cierre),
+    Seccion("ciclo_e_invitados", _exp_ciclo, _val_ciclo, _res_ciclo),
     Seccion("corrida_agente", _exp_corrida, _val_corrida, _res_corrida),
     Seccion("auditoria", _exp_auditoria, _val_auditoria, _res_auditoria),
 )
@@ -414,6 +456,7 @@ def _preparar(s: Servicio, lic: Json, secciones: Json, destino: str) -> tuple[Js
 
 
 def _preparar_destino(s: Servicio, lic: Json, destino: str, modo: Modo) -> None:
+    invitados.reiniciar(s, destino)  # un respaldo viejo (sin ciclo_e_invitados) parte limpio
     if modo == "sobre_demo":
         s.reiniciar(destino)
         return
@@ -432,6 +475,7 @@ def _deshacer(s: Servicio, destino: str, modo: Modo) -> None:
         else:
             s.borrar_licitacion(destino)
             s.cierres.borrar(destino)
+        invitados.reiniciar(s, destino)
     except Exception:
         logger.error("No se pudo deshacer la restauración de %s", destino, exc_info=True)
 

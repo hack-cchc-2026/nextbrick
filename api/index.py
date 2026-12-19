@@ -84,6 +84,17 @@ def _router_pendiente(modulo: Modulo) -> APIRouter:
     return router
 
 
+def _validacion_en_espanol(app: FastAPI) -> None:
+    """422 de validación con `detail` en español en las rutas del estudio (y la lista
+    original en `errores`). Si el módulo no carga, queda el 422 de FastAPI."""
+    try:
+        from nextbrick_estudio.validacion import instalar
+    except Exception:
+        logger.warning("No se pudo instalar el 422 en español del estudio", exc_info=True)
+        return
+    instalar(app, prefijo="/api/estudio")
+
+
 def _version() -> str:
     for nombre in VERSION_ENV_VARS:
         valor = os.environ.get(nombre)
@@ -166,6 +177,7 @@ def crear_app() -> FastAPI:
 
     _agregar_rutas_src()
     _escuchar_llm(metricas)
+    _validacion_en_espanol(app)
     docs_estudio.instalar(app, prefijo="/api/estudio")
     cargados = {}
     for modulo in MODULOS:

@@ -9,12 +9,14 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Any
 
+from nextbrick_estudio import pasos_flujo
 from nextbrick_estudio.complementos import con_complementos
 from nextbrick_estudio.modelos import Alerta, FichaProveedor, Fuente, PrecioUF, Resultado
+from nextbrick_estudio.normalizacion import json_normalizacion
 from nextbrick_estudio.ponderar import Ranking
 from nextbrick_estudio.repositorio import Adjudicacion
 
-PASOS = ("02", "03", "04", "05", "06")
+PASOS = pasos_flujo.PASOS
 MARGEN_PPC = 10  # un PPC bajo la referencia por más de esto vuelve la ficha un hallazgo
 UNIDAD_FRONT = {"m": "ML", "m2": "M2", "m3": "M3", "un": "UN", "kg": "KG", "gl": "GL"}
 Json = dict[str, Any]
@@ -59,6 +61,8 @@ def hallazgo_alerta(a: Alerta, r: Resultado, estado: str) -> Json:
         "contratos_referencia": list(a.contratos_referencia) if a.contratos_referencia else None,
         "texto_original": a.texto_original, "confianza": a.confianza,
         "origen_dato": a.origen_dato,
+        "motivo": a.motivo,
+        "moneda_iva": json_normalizacion(a.normalizacion) if a.normalizacion else None,
     }
     return {**base, **{k: v for k, v in extras.items() if v is not None}}
 
@@ -97,11 +101,18 @@ def resumen_licitacion(r: Resultado, adjudicacion: Adjudicacion | None) -> Json:
             "adjudicada": adjudicacion is not None}
 
 
-def licitacion(r: Resultado, adjudicacion: Adjudicacion | None) -> Json:
+def licitacion(r: Resultado, adjudicacion: Adjudicacion | None,
+               flujo: Json | None = None) -> Json:
+    """`flujo` es `pasos_flujo.calcular(...)` con los datos de la licitación (hallazgos,
+    consultas, ciclo, cierre). Sin él, los pasos salen solo de cotizaciones y adjudicación."""
     l = r.licitacion
+    flujo = flujo or pasos_flujo.calcular(
+        len(r.cotizaciones), (), (), {}, (), adjudicacion.oferente if adjudicacion else None,
+        None)
     return {
         "id": l.id, "nombre": l.nombre, "obra": l.obra, "n_cotizaciones": len(r.cotizaciones),
-        "pasos": {p: "listo" for p in PASOS}, "region": l.region, "comuna": l.comuna,
+        "pasos": flujo["pasos"], "pasos_detalle": flujo["pasos_detalle"],
+        "region": l.region, "comuna": l.comuna,
         "ficticio": l.ficticio, "uf_del_dia": uf_del_dia(r),
         "cotizaciones": [{
             "oferente": c.oferente, "oferente_corto": c.recepcion.corto, "rut": c.recepcion.rut,
@@ -110,6 +121,7 @@ def licitacion(r: Resultado, adjudicacion: Adjudicacion | None) -> Json:
             "lineas_dudosas": sum(1 for x in c.lineas if x.dudosa),
             "neto_ofertado": num(c.neto_ofertado), "total_declarado": num(c.total_declarado),
             "avisos_lectura": list(c.avisos_lectura),
+            **json_normalizacion(c.normalizacion),
         } for c in r.cotizaciones],
         "adjudicacion": adjudicacion.model_dump() if adjudicacion else None,
     }

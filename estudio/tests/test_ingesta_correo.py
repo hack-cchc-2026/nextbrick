@@ -176,7 +176,8 @@ def test_post_cotizaciones_sigue_igual(cliente: TestClient) -> None:
                      files={"archivo": ("c.csv", EJEMPLO.read_bytes(), "text/csv")})
     assert r.status_code == 200
     assert set(r.json()) == {"oferente", "partidas_leidas", "reemplazada", "avisos_lectura",
-                             "hallazgos_nuevos", "corrida_agente"}
+                             "hallazgos_nuevos", "corrida_agente",
+                             "version", "version_anterior"}  # claves nuevas (versiones)
     assert r.json()["corrida_agente"]["corrida_id"]
 
 
@@ -188,3 +189,75 @@ def test_oferente_sale_del_remitente_o_del_dominio() -> None:
     assert oferente_de("Constructora Sur <c@consur.cl>", conocidos) == "Constructora Sur"
     assert oferente_de("ventas@aguas-claras.cl", conocidos) == "Aguas Claras"
     assert oferente_de("x@gmail.com", conocidos) == ""
+
+
+# --- licitación cerrada o adjudicada (misma regla que la subida web) ----------------------
+
+def test_correo_a_licitacion_cerrada_queda_en_bandeja_y_no_se_carga(cliente: TestClient) -> None:
+    lic = f"{BASE}/licitaciones/{LICITACION}"
+    assert cliente.patch(lic, json={"estado": "cerrada"}).json()["estado"] == "cerrada"
+    r = cliente.post(WEBHOOK, json=_correo(), headers=CABECERA)
+    assert r.status_code == 200, r.text
+    correo = r.json()
+    assert correo["estado"] == "error" and correo["licitacion_id"] == LICITACION
+    assert correo["motivo"].startswith("Licitación cerrada") and "cerrada" in correo["motivo"]
+    assert [a["estado"] for a in correo["adjuntos"]] == ["pendiente"]
+    assert _n_cotizaciones(cliente) == 5
+    [en_bandeja] = cliente.get(BANDEJA).json()
+    assert en_bandeja["id"] == correo["id"] and en_bandeja["estado"] == "error"
+
+    asignar = f"{BANDEJA}/{correo['id']}/asignar"
+    cuerpo = {"licitacion_id": LICITACION, "oferente": OFERENTE}
+    r = cliente.post(asignar, json=cuerpo)
+    assert r.status_code == 409 and "cerrada" in r.json()["detail"]
+    assert _n_cotizaciones(cliente) == 5
+
+    cliente.patch(lic, json={"estado": "abierta"})
+    r = cliente.post(asignar, json=cuerpo)
+    assert r.status_code == 200, r.text
+    assert r.json()["estado"] == "procesado" and _n_cotizaciones(cliente) == 6
+
+
+def test_correo_a_licitacion_adjudicada_no_se_carga(cliente: TestClient) -> None:
+    lic = f"{BASE}/licitaciones/{LICITACION}"
+    oferente = cliente.get(f"{lic}/ranking").json()["oferentes"][0]["oferente"]
+    cliente.post(f"{lic}/adjudicacion", json={"oferente": oferente})
+    correo = cliente.post(WEBHOOK, json=_correo(), headers=CABECERA).json()
+    assert correo["estado"] == "error" and "adjudicada" in correo["motivo"]
+    assert _n_cotizaciones(cliente) == 5
+
+
+def test_bandeja_no_expone_el_correo_completo_ni_el_contenido(cliente: TestClient) -> None:
+    largo = "Cotización alcantarillado torre norte " + "x" * 200
+    sin = cliente.post(WEBHOOK, headers=CABECERA, json=_correo(asunto=largo)).json()
+    assert sin["estado"] == "sin_licitacion"
+    cliente.post(WEBHOOK, headers=CABECERA, json=_correo())
+    bandeja = cliente.get(BANDEJA)
+    assert bandeja.status_code == 200
+    texto = bandeja.text
+    assert "ventas@quebradaverde.cl" not in texto
+    assert "Adjunto cotización" not in texto  # cuerpo
+    contenido = base64.b64encode(EJEMPLO.read_bytes()).decode()
+    assert contenido[:40] not in texto
+    for correo in bandeja.json():
+        assert correo["remitente"] == "v***@quebradaverde.cl"
+        assert len(correo["asunto"]) <= 80
+        assert {"id", "estado", "motivo", "licitacion_id", "oferente", "adjuntos",
+                "recibido_en"} <= set(correo)
+        assert all(set(a) == {"nombre", "tipo", "estado"} for a in correo["adjuntos"])
+    procesado = next(c for c in bandeja.json() if c["estado"] == "procesado")
+    assert procesado["oferente"] == OFERENTE
+    # asignar sigue funcionando por id del correo y tampoco devuelve el correo completo
+    asignado = cliente.post(f"{BANDEJA}/{sin['id']}/asignar",
+                            json={"licitacion_id": LICITACION, "oferente": OFERENTE})
+    assert asignado.status_code == 200, asignado.text
+    assert asignado.json()["estado"] == "procesado"
+    assert "ventas@quebradaverde.cl" not in asignado.text
+
+
+def test_enmascarar_correo() -> None:
+    from nextbrick_estudio.ingesta_api import enmascarar_correo
+    assert enmascarar_correo("Ventas <ventas@quebradaverde.cl>") == "v***@quebradaverde.cl"
+    assert enmascarar_correo("ana@lumen.cl") == "a***@lumen.cl"
+    assert enmascarar_correo("Sin correo") == "***"
+    assert enmascarar_correo("") == "" and enmascarar_correo(None) == ""

@@ -12,11 +12,12 @@ import logging
 from collections.abc import Callable
 from typing import Any
 
-from nextbrick_estudio import agente, sinonimos, subida
+from nextbrick_estudio import agente, invitados, sinonimos, subida
 from nextbrick_estudio.agente import FabricaMotor
 from nextbrick_estudio.consultas import RedactorLLM
 from nextbrick_estudio.interprete import Interprete
 from nextbrick_estudio.servicio import Servicio
+from nextbrick_estudio.versiones import Origen
 
 logger = logging.getLogger("nextbrick.estudio.carga_cotizacion")
 
@@ -30,26 +31,43 @@ class ErrorGuardado(RuntimeError):
 def cargar(servicio: Servicio, licitacion_id: str, oferente: str, nombre_archivo: str,
            contenido: bytes, interprete: Interprete | None,
            redactor: Callable[[], RedactorLLM | None], fabrica_motor: FabricaMotor,
-           correr_agente: bool = True) -> Json:
-    """Lee y suma la cotización (reemplaza la del mismo oferente). Devuelve la respuesta de
-    `POST /cotizaciones`. Lanza `NoEncontrado`, `subida.ArchivoIlegible` o `ErrorGuardado`.
+           correr_agente: bool = True, origen: Origen = "subida",
+           rut: str | None = None) -> Json:
+    """Lee y suma la cotización como versión nueva del oferente (la vigente pasa a ser esta;
+    las anteriores quedan en `versiones`). Devuelve la respuesta de `POST /cotizaciones`.
+    Lanza `NoEncontrado`, `subida.ArchivoIlegible`, `ErrorGuardado` o
+    `invitados.LicitacionCerrada` (cerrada o adjudicada: no se reemplaza nada).
+
+    `rut` (ya validado) queda en la recepción; sin él, el del invitado que calza con el
+    oferente (si lo tiene). `hallazgos_nuevos` trae solo los que no estaban antes de esta subida.
+
+    `reemplazada` sigue diciendo si ya había una cotización de ese oferente; `version` es el
+    número de esta y `version_anterior` el de la que regía (None si es la primera).
 
     El agente revisa solo esta cotización (corrida enfocada, `agente_foco`): así la subida
     responde rápido. Con `correr_agente=False`, `corrida_agente` queda en None (la ingesta corre el agente una
     sola vez por correo, después de cargar todos los adjuntos)."""
+    invitados.exigir_abierta(servicio, licitacion_id)
     base = servicio.resultado(licitacion_id)
+    previos = {h["id"] for h in servicio.hallazgos(licitacion_id)}
+    rut = rut or invitados.rut_de_invitado(servicio, licitacion_id, oferente)
     cot = subida.leer(base, oferente, nombre_archivo, contenido,
-                      sinonimos.recursos_con_aprendidos(servicio), interprete)
+                      sinonimos.recursos_con_aprendidos(servicio), interprete, rut)
     try:
-        reemplazada = servicio.subir(licitacion_id, cot)
+        guardada = servicio.subir_version(licitacion_id, cot, origen)
+    except invitados.LicitacionCerrada:
+        raise
     except Exception as e:
         logger.exception("No se pudo guardar la cotización subida")
         raise ErrorGuardado(
             "No se pudo guardar la cotización. Intenta de nuevo en un momento.") from e
-    hallazgos = [h for h in servicio.hallazgos(licitacion_id) if h["oferente"] == cot.oferente]
+    hallazgos = [h for h in servicio.hallazgos(licitacion_id)
+                 if h["oferente"] == cot.oferente and h["id"] not in previos]
     corrida = (agente.correr_o_cache(servicio, licitacion_id, True, redactor, fabrica_motor,
                                      foco=cot.oferente)
                if correr_agente else None)
     return {"oferente": cot.oferente, "partidas_leidas": subida.partidas_leidas(cot),
-            "reemplazada": reemplazada, "avisos_lectura": list(cot.avisos_lectura),
+            "reemplazada": guardada["reemplazada"], "version": guardada["version"],
+            "version_anterior": guardada["version_anterior"],
+            "avisos_lectura": list(cot.avisos_lectura),
             "hallazgos_nuevos": hallazgos, "corrida_agente": corrida}

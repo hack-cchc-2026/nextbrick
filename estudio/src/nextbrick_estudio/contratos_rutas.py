@@ -44,7 +44,8 @@ AREAS: MappingProxyType[str, str] = MappingProxyType({
 E404_LICITACION = "La licitación no existe."
 E404_HALLAZGO = "La licitación o el hallazgo no existe."
 E429 = "Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After)."
-E422_CRITERIO = "Criterio o preset desconocido (usa precio, equilibrado o cumplimiento)."
+E422_CRITERIO = ("Criterio o preset desconocido (usa precio, equilibrado, cumplimiento o "
+                 "integral).")
 E413 = "El archivo supera el tamaño máximo."
 E503_BASE = "La base de datos no respondió; reintenta en un momento."
 AUTOR = ("Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento "
@@ -73,17 +74,23 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
     "POST /licitaciones": _r(
         "licitaciones", "Crear una licitación con su itemizado",
         "Multipart: `nombre`, `obra`, `region` (01-16), `especialidad`, `criterio_mandante` "
-        "(precio, equilibrado o cumplimiento) e `itemizado` (xlsx o csv: código o descripción, "
-        "unidad y cantidad; máx. 4 MB y 500 partidas). El itemizado se normaliza sin modelo; "
-        "las partidas sin código confiable quedan dudosas. Máx. 5 por minuto por IP. " + AUTOR,
+        "(precio, equilibrado, cumplimiento o integral) e `itemizado` (xlsx o csv: código o "
+        "descripción, unidad y cantidad; máx. 4 MB y 500 partidas). El itemizado se normaliza "
+        "sin modelo; las partidas sin código confiable quedan dudosas. Máx. 5 por minuto por IP. " + AUTOR,
         e400="Faltan campos o el archivo no es xlsx/csv.", e409="Se alcanzó el tope de "
         "licitaciones creadas.", e413=E413, e422="El itemizado no se pudo leer.", e429=E429,
         e503=E503_BASE),
     "GET /licitaciones/{licitacion_id}": _r(
         "licitaciones", "Ver una licitación y el estado de sus pasos",
-        "Datos de la licitación, oferentes y el estado de cada paso del agente, más `estado` "
+        "Datos de la licitación, oferentes y el estado real de cada paso: `pasos` "
+        "{02..11: pendiente | en_curso | listo} (07-10 CAD: listos al adjudicar; 11 cierre de "
+        "contrato) y `pasos_detalle` {paso: {estado, motivo, nombre}}, calculados de "
+        "cotizaciones, invitados que "
+        "faltan, hallazgos sin decidir, consultas sin responder, adjudicación y cierre. "
+        "Más `estado` "
         "(abierta, vencida, cerrada o adjudicada), `fecha_cierre`, `dias_para_cierre` e "
-        "`invitados_pendientes`.",
+        "`invitados_pendientes`. Trae `demo` (bool) y `partidas` (int) con los mismos valores "
+        "que `GET /licitaciones`.",
         e404=E404_LICITACION),
     "DELETE /licitaciones/{licitacion_id}": _r(
         "licitaciones", "Borrar una licitación creada",
@@ -98,8 +105,8 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "licitaciones", "Respaldar una licitación",
         "JSON versionado (`formato: nextbrick-respaldo`, `version: 1`) con la definición (si es "
         "creada) o la referencia a la demo y una sección por módulo: cotizaciones subidas, "
-        "sinónimos, decisiones, consultas, presupuesto cargado, adjudicación, cierre, corrida "
-        "del agente y auditoría.", e404=E404_LICITACION),
+        "sinónimos, decisiones, consultas, presupuesto cargado, adjudicación, cierre, ciclo e "
+        "invitados (`ciclo_e_invitados`), corrida del agente y auditoría.", e404=E404_LICITACION),
     "POST /licitaciones/respaldo": _r(
         "licitaciones", "Restaurar una licitación desde su respaldo",
         "Cuerpo: el JSON de `GET /respaldo`. Una creada vuelve con id nuevo (`?reemplazar=1`: "
@@ -115,7 +122,9 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "Crea una licitación nueva con el mismo itemizado (y el presupuesto si ya existe: la "
         "columna P.U. del itemizado y lo cargado; el ficticio de las demo no). Lo que no se "
         "manda se hereda. No copia cotizaciones, decisiones, adjudicación, consultas ni "
-        "corridas. Devuelve lo mismo que crear, más `copiada_de` y `presupuesto_copiado`. "
+        "corridas. Copia los invitados (sin cotizó/declinó ni recordatorios) pero no la fecha "
+        "de cierre: la copia arranca abierta. Devuelve lo mismo que crear, más `copiada_de`, "
+        "`presupuesto_copiado` e `invitados_copiados`. "
         "Comparte el límite de 5 por minuto por IP con crear. " + AUTOR,
         e400="Nombre, región, criterio u otro campo inválido.", e404=E404_LICITACION,
         e409="Se alcanzó el tope de licitaciones creadas.", e429=E429, e503=E503_BASE),
@@ -175,13 +184,43 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
     # --- cotizaciones ---
     "POST /licitaciones/{licitacion_id}/cotizaciones": _r(
         "cotizaciones", "Subir la cotización de un oferente",
-        "Multipart `archivo` (xlsx, csv o pdf; máx. 5 MB) y `oferente`. La lee, la suma (o "
-        "reemplaza la del mismo oferente) y corre el agente; devuelve lo leído, los hallazgos "
-        "nuevos y la corrida del agente. Máx. 3 por minuto por IP. " + AUTOR,
-        e400="Falta el archivo o el oferente, o la extensión no es válida.",
+        "Multipart `archivo` (xlsx, csv o pdf; máx. 5 MB), `oferente` y `rut` opcional "
+        "(formato 76.123.456-7; sin él, el del invitado que calza con el oferente). La lee, la "
+        "suma (o reemplaza la del mismo oferente) y corre el agente; devuelve lo leído, los "
+        "hallazgos nuevos (solo los que no estaban antes de esta subida) y la corrida del "
+        "agente. Máx. 3 por minuto por IP. Cada subida es una versión "
+        "nueva del oferente: `version` es su número y `version_anterior` el de la que regía "
+        "(None si es la primera; en las demo, la de la carpeta es la v1). " + AUTOR,
+        e400="Falta el archivo o el oferente, la extensión no es válida o el RUT no tiene "
+             "forma de RUT.",
         e404=E404_LICITACION, e409="La licitación está cerrada o adjudicada.", e413=E413,
         e422="El archivo no se pudo leer.", e429=E429,
         e503=E503_BASE),
+    "GET /licitaciones/{licitacion_id}/cotizaciones/{oferente}/versiones": _r(
+        "cotizaciones", "Versiones de la cotización de un oferente",
+        "v1, v2...: fecha, origen (`subida`, `correo` o `demo`), ronda, totales y cuál está "
+        "vigente. El oferente va por nombre (sin importar mayúsculas ni tildes) o nombre corto.",
+        e404="La licitación no existe o el oferente no cotizó."),
+    "GET /licitaciones/{licitacion_id}/cotizaciones/{oferente}/versiones/diff": _r(
+        "cotizaciones", "Qué cambió entre dos versiones de una cotización",
+        "`?de=1&a=2` (por omisión, la vigente contra la anterior). Diferencias por código "
+        "NextBrick: cantidad, precio unitario, partidas agregadas o quitadas y total; y los "
+        "hallazgos que se resolvieron o aparecieron con la nueva versión.",
+        e404="La licitación, el oferente o la versión no existe."),
+    "POST /licitaciones/{licitacion_id}/cotizaciones/{oferente}/versiones/{numero}/vigente": _r(
+        "cotizaciones", "Volver a una versión anterior de la cotización",
+        "Deja vigente la versión `numero` (hallazgos y ranking se recalculan). " + AUTOR,
+        e404="La licitación, el oferente o la versión no existe.",
+        e409="La licitación está adjudicada: la versión vigente ya no cambia."),
+    "POST /licitaciones/{licitacion_id}/cotizaciones/{oferente}/normalizacion": _r(
+        "cotizaciones", "Corregir la moneda o el IVA detectados en una cotización",
+        "Cuerpo `{moneda?: CLP|UF, iva?: incluido|neto|exento|desconocido}`; lo que no venga se "
+        "mantiene. La cotización se vuelve a llevar a neto en CLP (UF del día de recepción), se "
+        "recalculan hallazgos y ranking, y devuelve la cotización como en "
+        "`GET /licitaciones/{id}` (`moneda_original`, `iva_original`, `factor_aplicado`, "
+        "`uf_usada`). " + AUTOR,
+        e404="No existe la licitación o ese oferente no cotizó en ella.",
+        e422="Falta `moneda` e `iva`, o un valor no es válido."),
     # --- ingesta por correo ---
     "POST /ingesta/correo": _r(
         "ingesta", "Recibir un correo con cotización (webhook)",
@@ -189,24 +228,31 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "cabecera `X-Ingesta-Secreto` o como contraseña de HTTP Basic. La licitación sale "
         "del asunto (`[NB:<id>]`) o de la dirección `cotizaciones+<id>@`. Si reconoce la "
         "licitación y el oferente, procesa los adjuntos como una cotización; si no, el correo "
-        "queda en la bandeja. Máx. 20 por minuto por IP.",
+        "queda en la bandeja. Si la licitación está cerrada o adjudicada no se carga: queda "
+        "como `error` con motivo «Licitación cerrada: ...». Máx. 20 por minuto por IP.",
         e401="Secreto de ingesta inválido.", e422="Correo con formato inválido.", e429=E429,
         e503="Ingesta no configurada (falta INGESTA_SECRETO) o no se pudo procesar."),
     "GET /ingesta/bandeja": _r(
         "ingesta", "Ver la bandeja de correos recibidos",
-        "Correos recibidos con su estado (procesado, sin_licitacion, error...) y motivo."),
+        "Correos recibidos con su estado (procesado, sin_licitacion, error...) y motivo. Es "
+        "pública, así que el `remitente` va enmascarado (`v***@dominio.cl`), el `asunto` "
+        "recortado a 80 caracteres y cada adjunto trae solo `{nombre, tipo, estado}`; nunca "
+        "el cuerpo ni el contenido. Para asignar se usa el `id` del correo."),
     "POST /ingesta/bandeja/{correo_id}/asignar": _r(
         "ingesta", "Asignar un correo a una licitación y oferente",
         "Cuerpo `{licitacion_id, oferente, autor?}`: la persona rutea un correo "
         "`sin_licitacion` o `error` y se procesa como cotización. Máx. 3 por minuto por IP.",
         e400="El adjunto no es una cotización válida.", e404="El correo o la licitación no "
-        "existe.", e409="El correo ya fue procesado.", e429=E429),
+        "existe.", e409="El correo ya fue procesado o la licitación está cerrada o adjudicada.",
+        e429=E429),
     # --- hallazgos ---
     "GET /licitaciones/{licitacion_id}/hallazgos": _r(
         "hallazgos", "Listar los hallazgos de una licitación",
         "Hallazgos de cantidades, precios y proveedor (pasos 03, 04 y 05), cada uno con su "
         "evidencia, fuente y la decisión de la persona si ya la hay. Incluye los de condiciones "
-        "comerciales: `exclusion`, `validez_corta`, `anticipo_alto` y `plazo_mayor`.",
+        "comerciales: `exclusion`, `validez_corta`, `anticipo_alto` y `plazo_mayor`. En una "
+        "licitación creada, cada línea dudosa del itemizado es un `codigo_dudoso` con "
+        "`oferente` «Itemizado del estudio».",
         e404=E404_LICITACION),
     "GET /licitaciones/{licitacion_id}/condiciones": _r(
         "hallazgos", "Cuadro de condiciones comerciales por oferente",
@@ -218,8 +264,13 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         e404=E404_LICITACION),
     "POST /hallazgos/{hallazgo_id}/decision": _r(
         "hallazgos", "Confirmar o descartar un hallazgo",
-        "Cuerpo `{decision: confirmar|descartar, autor?}`. La decisión es de la persona; el "
-        "agente nunca decide. " + AUTOR, e404="El hallazgo no existe."),
+        "Cuerpo `{decision: confirmar|descartar, codigo?, autor?}`. La decisión es de la "
+        "persona; el agente nunca decide. Confirmar una línea dudosa (de una cotización o del "
+        "itemizado) la deja con su código sugerido o con `codigo` (el que elige la persona, "
+        "del catálogo), la suma a la comparación y aprende el sinónimo; el hallazgo sigue, "
+        "confirmado y con ese `codigo`. Descartarla la vuelve dudosa. " + AUTOR,
+        e404="El hallazgo no existe.",
+        e422="`codigo` no está en el catálogo o el hallazgo no es una línea dudosa."),
     # --- consultas al oferente ---
     "POST /licitaciones/{licitacion_id}/hallazgos/{hallazgo_id}/consulta": _r(
         "consultas", "Redactar el borrador de consulta al oferente",
@@ -261,14 +312,37 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
     # --- adjudicación ---
     "GET /licitaciones/{licitacion_id}/ranking": _r(
         "adjudicación", "Ranking ponderado de oferentes",
-        "Ranking del paso 06 según `preset` (precio, equilibrado o cumplimiento), con pesos, "
-        "puntajes por criterio y por qué cada oferente queda donde queda.",
+        "Ranking del paso 06 según `preset` (precio, equilibrado, cumplimiento o integral), con "
+        "pesos, puntajes por criterio y por qué cada oferente queda donde queda. `integral` "
+        "pondera además el criterio `condiciones` (condiciones comerciales y desvío contra el "
+        "presupuesto). Cada oferente trae `alertas_comerciales: [{tipo, texto, impacto, puntos}]` "
+        "en todo preset (`puntos` restan solo si el preset pondera `condiciones`).",
         e404=E404_LICITACION, e422=E422_CRITERIO),
+    "POST /licitaciones/{licitacion_id}/rondas": _r(
+        "adjudicación", "Abrir una ronda de mejor oferta",
+        "Cuerpo `{oferentes?, fecha_limite, nota?, preset?, autor?}`. Por omisión invita a los "
+        "3 primeros del ranking con el criterio del mandante. Guarda la foto del ranking y un "
+        "borrador de la solicitud (modelo o plantilla; no se envía). Mientras está abierta, las "
+        "subidas de esos oferentes quedan como versión de la ronda. Máx. 10 por minuto por "
+        "IP. " + AUTOR,
+        e400="Fecha límite inválida o pasada, oferente que no cotizó o preset desconocido.",
+        e404=E404_LICITACION, e409="Ya hay una ronda abierta.", e429=E429),
+    "GET /licitaciones/{licitacion_id}/rondas": _r(
+        "adjudicación", "Listar las rondas de mejor oferta",
+        "Cada ronda con sus oferentes, fecha límite, borrador de solicitud y quién respondió.",
+        e404=E404_LICITACION),
+    "POST /licitaciones/{licitacion_id}/rondas/{numero}/cerrar": _r(
+        "adjudicación", "Cerrar una ronda de mejor oferta",
+        "Devuelve el ranking antes y después de la ronda, el ahorro por oferente y el ahorro "
+        "total contra la ronda anterior. " + AUTOR,
+        e404="La licitación o la ronda no existe.", e409="La ronda ya está cerrada."),
     "POST /licitaciones/{licitacion_id}/adjudicacion": _r(
         "adjudicación", "Adjudicar a un oferente",
         "Cuerpo `{oferente, criterio?, autor?}`: registra la decisión de la persona y el "
         "criterio (preset) con que se tomó; `preset` vale como sinónimo y sin ninguno se guarda "
-        "`equilibrado`. " + AUTOR,
+        "`equilibrado`. `oferente` acepta el nombre o el corto, sin importar mayúsculas ni "
+        "tildes; se guarda y devuelve el nombre completo. Con la licitación adjudicada ya no "
+        "se reemplazan cotizaciones (409 en la subida, el correo y las versiones). " + AUTOR,
         e404="La licitación o el oferente no existe.", e422=E422_CRITERIO),
     # --- exportes ---
     "GET /licitaciones/{licitacion_id}/cuadro.xlsx": _r(
@@ -324,7 +398,8 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "novedades", "Novedades de una licitación",
         "`?desde=ISO` opcional (sin zona = UTC). Lo que pasó después de `desde`, de la más "
         "antigua a la más nueva: `licitacion_creada`, `cotizacion_recibida` (web o correo), "
-        "`corrida_agente` (resumen y hallazgos nuevos), `consulta_enviada`, "
+        "`corrida_agente` (resumen y hallazgos nuevos; las corridas sin hallazgos nuevos no "
+        "salen), `consulta_enviada`, "
         "`consulta_respondida`, `adjudicacion`, `cierre`. Cada item `{fecha, licitacion_id, "
         "tipo, titulo, detalle, enlace: {hallazgo_id?|corrida_id?}}`. Devuelve también "
         "`no_vistas` y `hasta` (guárdalo como próximo `desde`). Se deriva de lo guardado.",

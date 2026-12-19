@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import json
+import shutil
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -9,13 +12,19 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from nextbrick_estudio.api import crear_router, crear_servicio_demo
 from nextbrick_estudio.cierre_api import crear_router_cierre
+from nextbrick_estudio.config import LICITACIONES_DEMO
+from nextbrick_estudio.pipeline import cargar_recursos, procesar
+from nextbrick_estudio.repositorio import RepositorioMemoria
 from nextbrick_estudio.modelos import ValorUF
+from nextbrick_estudio.validacion import instalar as instalar_validacion
 from nextbrick_estudio.servicio import Servicio
 
 API = "/api/estudio"
 LIC = "mirador-sanitarias"
 OFERENTE = "Sanitaria Cordillera"  # ficha limpia en la demo: sin hallazgo de ficha
 RUT = "76.111.111-1"
+DEMO = Path(__file__).resolve().parents[1] / "demo"
+OTRA = "prueba-mismo-proveedor"
 
 
 @pytest.fixture
@@ -25,10 +34,15 @@ def servicio(uf: ValorUF) -> Servicio:
 
 @pytest.fixture
 def cliente(servicio: Servicio) -> TestClient:
+    return _cliente(servicio)
+
+
+def _cliente(servicio: Servicio) -> TestClient:
     app = FastAPI()
     app.include_router(crear_router_cierre(lambda: servicio, uf_historica=lambda _f: None),
                        prefix=API)
     app.include_router(crear_router(lambda: servicio), prefix=API)
+    instalar_validacion(app, prefijo=API)
     return TestClient(app)
 
 
@@ -89,11 +103,11 @@ def test_cierre_empeora_la_ficha_y_alimenta_el_historico(cliente: TestClient,
     assert all(p["origen"] == f"cierre:{LIC}" and p["uf_aproximada"]
                for p in cuerpo["precios_agregados"])
 
-    # la próxima vez que se mira la licitación, el proveedor ya trae el aumento
-    hallazgo = _ficha(cliente, LIC, OFERENTE)
-    assert hallazgo is not None
+    # la memoria del cierre es para las licitaciones que vienen: aquí no nace un hallazgo
+    assert _ficha(cliente, LIC, OFERENTE) is None
+    vigente = servicio.recursos.proveedores[RUT]
     assert any(c["aumento_pct"] == pytest.approx(15, abs=0.01) and c["atraso_dias"] == 20
-               and codigo in c["partidas_con_aumento"] for c in hallazgo["contratos"])
+               and codigo in c["partidas_con_aumento"] for c in vigente["contratos"])
     historico = cliente.get(f"{API}/historico").json()
     assert historico["cierres"]["n"] == 1
     assert historico["cierres"]["precios"] == len(cuerpo["precios_agregados"])
@@ -141,7 +155,8 @@ def test_borrar_historico_cargado_no_borra_cierres(cliente: TestClient,
     assert cliente.delete(f"{API}/historico/cargado").status_code == 200
 
     assert cliente.get(f"{API}/licitaciones/{LIC}/cierre").status_code == 200
-    assert _ficha(cliente, LIC, OFERENTE) is not None
+    assert any(c["obra"].startswith("Mirador del Puerto")
+               for c in servicio.recursos.proveedores[RUT]["contratos"])
 
 
 def test_sin_adjudicar_es_409(cliente: TestClient, servicio: Servicio) -> None:
@@ -211,3 +226,83 @@ def test_volver_a_cerrar_reemplaza(cliente: TestClient, servicio: Servicio) -> N
     assert r.json()["aumento_obra_pct"] == 0
     assert cliente.get(f"{API}/historico").json()["cierres"]["n"] == 1
     assert _ficha(cliente, LIC, OFERENTE) is None  # el contrato corregido ya no tiene problemas
+
+
+def _servicio_con_otra_licitacion(uf: ValorUF, carpeta: Path) -> Servicio:
+    """La demo más una licitación de prueba (otra obra) donde también cotiza Sanitaria
+    Cordillera con el mismo RUT: las demo no comparten oferentes."""
+    shutil.copytree(DEMO / LIC, carpeta)
+    datos = json.loads((carpeta / "licitacion.json").read_text(encoding="utf-8"))
+    datos["licitacion"] = {**datos["licitacion"], "id": OTRA, "obra": "Torre Lircay"}
+    (carpeta / "licitacion.json").write_text(json.dumps(datos), encoding="utf-8")
+    recursos = cargar_recursos()
+    resultados = [procesar(c, recursos, uf) for c in (*LICITACIONES_DEMO, carpeta)]
+    return Servicio(recursos, RepositorioMemoria(), {r.licitacion.id: r for r in resultados})
+
+
+def test_cierre_no_agrega_hallazgo_en_su_licitacion_pero_si_en_otra(
+        uf: ValorUF, tmp_path: Path) -> None:
+    servicio = _servicio_con_otra_licitacion(uf, tmp_path / OTRA)
+    cliente = _cliente(servicio)
+    otra = OTRA
+    ids_antes = {h["id"] for h in cliente.get(f"{API}/licitaciones/{LIC}/hallazgos").json()}
+    assert _ficha(cliente, otra, OFERENTE) is None  # sin el cierre, ficha limpia en ambas
+    _adjudicar(cliente)
+
+    assert cliente.post(f"{API}/licitaciones/{LIC}/cierre",
+                        json=_cuerpo(servicio)).status_code == 200
+
+    ids_despues = {h["id"] for h in cliente.get(f"{API}/licitaciones/{LIC}/hallazgos").json()}
+    assert ids_despues == ids_antes  # en mirador no nace ningún hallazgo nuevo
+    ficha = _ficha(cliente, otra, OFERENTE)
+    assert ficha is not None and ficha["rut"] == RUT  # en la otra sí, con el contrato cerrado
+    assert any(c["obra"].startswith("Mirador del Puerto")
+               and c["aumento_pct"] == pytest.approx(15, abs=0.01) for c in ficha["contratos"])
+
+
+def _evento_reiniciar(cliente: TestClient) -> dict[str, Any]:
+    eventos = cliente.get(f"{API}/licitaciones/{LIC}/auditoria").json()
+    lista = eventos if isinstance(eventos, list) else eventos["eventos"]
+    return [e for e in lista if e["accion"] == "reiniciar"][-1]
+
+
+def test_reiniciar_dice_en_la_auditoria_si_borro_un_cierre(cliente: TestClient,
+                                                         servicio: Servicio) -> None:
+    _adjudicar(cliente)
+    cliente.post(f"{API}/licitaciones/{LIC}/cierre", json=_cuerpo(servicio))
+
+    cliente.post(f"{API}/licitaciones/{LIC}/reiniciar")
+    con_cierre = _evento_reiniciar(cliente)["despues"]
+    cliente.post(f"{API}/licitaciones/{LIC}/reiniciar")
+    sin_cierre = _evento_reiniciar(cliente)["despues"]
+
+    assert con_cierre["borro_cierre"] is True
+    assert con_cierre["cierre_oferente"] == OFERENTE
+    assert con_cierre["aumento_obra_pct"] == pytest.approx(15, abs=0.01)
+    assert sin_cierre["borro_cierre"] is False and "cierre_oferente" not in sin_cierre
+
+
+def test_422_explica_en_espanol_y_guarda_la_lista(cliente: TestClient,
+                                                  servicio: Servicio) -> None:
+    _adjudicar(cliente)
+    r = cliente.post(f"{API}/licitaciones/{LIC}/cierre",
+                     json=_cuerpo(servicio, monto_final_clp=0, fecha_termino="30-11-2026"))
+
+    assert r.status_code == 422
+    cuerpo = r.json()
+    assert "monto_final_clp: debe ser mayor que 0;" in cuerpo["detail"]
+    assert "fecha_termino: debe ser una fecha con formato AAAA-MM-DD" in cuerpo["detail"]
+    assert {tuple(e["loc"]) for e in cuerpo["errores"]} >= {
+        ("body", "monto_final_clp"), ("body", "fecha_termino")}
+
+
+def test_422_de_un_aumento_dice_cual_y_falta_campo(cliente: TestClient,
+                                                   servicio: Servicio) -> None:
+    _adjudicar(cliente)
+    cuerpo = _cuerpo(servicio, aumentos=[{"descripcion": "", "monto_clp": 5, "motivo": "y"}])
+    del cuerpo["atraso_dias"]
+
+    detalle = cliente.post(f"{API}/licitaciones/{LIC}/cierre", json=cuerpo).json()["detail"]
+
+    assert "aumentos[0].descripcion: no puede estar vacío" in detalle
+    assert "atraso_dias: es obligatorio" in detalle

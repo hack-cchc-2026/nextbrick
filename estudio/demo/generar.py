@@ -74,7 +74,8 @@ def escribir_licitacion(lic: dict, tabla: ModuleType, semilla: int) -> Path:
     carpeta = DEMO / lic["id"]
     rng = random.Random(semilla)
     for o in tabla.OFERENTES:
-        escritor_de(o)(carpeta / "cotizaciones" / o["archivo"], o, lineas_de(tabla, o, rng))
+        escritor_de(o)(carpeta / "cotizaciones" / o["archivo"], {**o, "uf_clp": UF_RESPALDO},
+                       lineas_de(tabla, o, rng))
     extra = ({} if tabla is sanitarias else
              {"obra": lic["obra"], "especialidad": tabla.ESPECIALIDAD, "sin_codigo": tabla.SIN_CODIGO})
     escribir_itemizado(carpeta / "itemizado-estudio.xlsx", tabla.PARTIDAS, **extra)

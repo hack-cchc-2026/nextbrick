@@ -90,7 +90,9 @@ def test_flujo_completo_sobre_la_licitacion_creada(cliente: TestClient) -> None:
     lic = _crear(cliente).json()["id"]
     url = f"{BASE}/licitaciones/{lic}"
     assert cliente.get(url).json()["n_cotizaciones"] == 0
-    assert cliente.get(f"{url}/hallazgos").json() == []
+    # sin cotizaciones, el único hallazgo es la línea dudosa del itemizado
+    assert [h["oferente"] for h in cliente.get(f"{url}/hallazgos").json()] == [
+        licitaciones_creadas.OFERENTE_ITEMIZADO]
 
     r = _subir(cliente, lic, "Montajes Quebrada Verde")
     assert r.status_code == 200, r.text
@@ -212,3 +214,72 @@ def test_borrar_una_demo_no_deja_evento(cliente: TestClient) -> None:
     assert cliente.delete(f"{BASE}/licitaciones/{LICITACION}").status_code == 403
     assert not [e for e in cliente.get(f"{BASE}/auditoria").json()
                 if e["accion"] == "borrar_licitacion"]
+
+
+# --- líneas dudosas del itemizado como hallazgos `codigo_dudoso` ----------------------------
+
+LINEA_PARECIDA = ";Cañeria pvc 110 sanitaria;m;10\n"  # sugerencia local NB-ALC-PVC-110, dudosa
+
+
+def _dudosos_itemizado(cliente: TestClient, lic: str) -> list[dict]:
+    return [h for h in cliente.get(f"{BASE}/licitaciones/{lic}/hallazgos").json()
+            if h["tipo"] == "codigo_dudoso"
+            and h["oferente"] == licitaciones_creadas.OFERENTE_ITEMIZADO]
+
+
+def test_linea_dudosa_del_itemizado_es_un_hallazgo_codigo_dudoso(cliente: TestClient) -> None:
+    lic = _crear(cliente).json()["id"]
+    hallazgos = _dudosos_itemizado(cliente, lic)
+    assert len(hallazgos) == 1
+    h = hallazgos[0]
+    assert h["id"].startswith(f"{lic}-codigo_dudoso-")
+    assert (h["paso"], h["estado"], h["codigo"]) == ("03", "pendiente", None)
+    assert h["texto_original"] == "Tubería sanitaria tipo pesado"
+    assert h["valor"] == 300 and h["unidad"] == "ML" and h["fuente"]["fila"] == 16
+    assert "línea del itemizado" in h["fuentes"][0]["texto"].lower()
+    assert "sinonimo_aprendido" in h  # misma forma que los dudosos de las cotizaciones
+    # no hay oferente a quien consultar
+    url = f"{BASE}/licitaciones/{lic}/hallazgos/{h['id']}/consulta"
+    assert cliente.post(url).status_code == 422
+
+
+def test_confirmar_la_linea_dudosa_del_itemizado_la_suma_a_la_comparacion(
+        cliente: TestClient) -> None:
+    contenido = ITEMIZADO.read_bytes() + LINEA_PARECIDA.encode()
+    lic = _crear(cliente, contenido=contenido).json()["id"]
+    url = f"{BASE}/licitaciones/{lic}"
+    h = next(h for h in _dudosos_itemizado(cliente, lic)
+             if h["texto_original"] == "Cañeria pvc 110 sanitaria")
+    assert h["codigo"] == "NB-ALC-PVC-110"
+    carga = cliente.put(f"{url}/presupuesto",
+                        json=[{"codigo": "NB-ALC-PVC-110", "pu_estimado_clp": 1000}])
+    assert carga.status_code == 200, carga.text
+    antes = cliente.get(url).json()["presupuesto"]["total"]
+
+    decidido = cliente.post(f"{BASE}/hallazgos/{h['id']}/decision",
+                            json={"decision": "confirmar"})
+    assert decidido.status_code == 200 and decidido.json()["estado"] == "confirmada"
+    assert cliente.get(url).json()["presupuesto"]["total"] == antes + 10 * 1000
+    confirmado = next(x for x in _dudosos_itemizado(cliente, lic) if x["id"] == h["id"])
+    assert confirmado["estado"] == "confirmada"  # el hallazgo sigue, ya decidido
+
+    cliente.post(f"{BASE}/hallazgos/{h['id']}/decision", json={"decision": "descartar"})
+    assert cliente.get(url).json()["presupuesto"]["total"] == antes
+
+
+def test_las_demo_no_suman_hallazgos_de_itemizado(cliente: TestClient) -> None:
+    assert _dudosos_itemizado(cliente, LICITACION) == []
+
+
+# --- `demo` y `partidas` en el detalle ------------------------------------------------------
+
+def test_detalle_trae_demo_y_partidas_como_el_listado(cliente: TestClient) -> None:
+    creada = _crear(cliente).json()["id"]
+    listado = {l["id"]: l for l in cliente.get(f"{BASE}/licitaciones").json()}
+    for lic in (LICITACION, creada):
+        detalle = cliente.get(f"{BASE}/licitaciones/{lic}").json()
+        assert (detalle["demo"], detalle["partidas"]) == (
+            listado[lic]["demo"], listado[lic]["partidas"])
+    assert cliente.get(f"{BASE}/licitaciones/{LICITACION}").json()["demo"] is True
+    detalle_creada = cliente.get(f"{BASE}/licitaciones/{creada}").json()
+    assert detalle_creada["demo"] is False and detalle_creada["partidas"] == 13
