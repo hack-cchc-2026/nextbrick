@@ -54,3 +54,9 @@ vercel deploy --prod --scope nextbrick-hack                    # producción
 ```
 
 No hay previews automáticas por rama: el repo no está conectado a Vercel (conectarlo requiere un admin de la organización en GitHub). Cada deploy se hace a mano con los comandos de arriba.
+
+### Regla de deploy
+
+- Producción (`vercel deploy --prod --scope nextbrick-hack`) solo desde `main` actualizado: `git switch main && git pull` antes. Nunca desde una rama ni con cambios sin commit: el último deploy pisa al anterior y lo que se sube es la copia local, no GitHub.
+- Ramas en desarrollo: solo preview (`vercel deploy --scope nextbrick-hack`); la URL se comparte en el hilo del aviso en Slack.
+- Después de cada deploy a producción, avisar en el canal con el commit (`/api/salud` lo muestra).
