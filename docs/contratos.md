@@ -605,11 +605,11 @@ curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/invitados/{inv
 
 `POST /api/estudio/licitaciones/{licitacion_id}/cotizaciones`
 
-Multipart `archivo` (xlsx, csv o pdf; máx. 5 MB) y `oferente`. La lee, la suma (o reemplaza la del mismo oferente) y corre el agente; devuelve lo leído, los hallazgos nuevos y la corrida del agente. Máx. 3 por minuto por IP. Cada subida es una versión nueva del oferente: `version` es su número y `version_anterior` el de la que regía (None si es la primera; en las demo, la de la carpeta es la v1). Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+Multipart `archivo` (xlsx, csv o pdf; máx. 5 MB), `oferente` y `rut` opcional (formato 76.123.456-7; sin él, el del invitado que calza con el oferente). La lee, la suma (o reemplaza la del mismo oferente) y corre el agente; devuelve lo leído, los hallazgos nuevos (solo los que no estaban antes de esta subida) y la corrida del agente. Máx. 3 por minuto por IP. Cada subida es una versión nueva del oferente: `version` es su número y `version_anterior` el de la que regía (None si es la primera; en las demo, la de la carpeta es la v1). Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
 
-- **Entrada:** `licitacion_id` (path, string); cuerpo multipart: `archivo`?, `oferente`?, `autor`?
+- **Entrada:** `licitacion_id` (path, string); cuerpo multipart: `archivo`?, `oferente`?, `autor`?, `rut`?
 - **Salida (200):** objeto con `avisos_lectura`, `corrida_agente`, `hallazgos_nuevos`, `oferente`, `partidas_leidas`, `reemplazada`, `version`, `version_anterior`
-- **Errores:** `400` Falta el archivo o el oferente, o la extensión no es válida. · `404` La licitación no existe. · `409` La licitación está cerrada o adjudicada. · `413` El archivo supera el tamaño máximo. · `422` El archivo no se pudo leer. También: cuerpo o parámetros inválidos. · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After). · `503` La base de datos no respondió; reintenta en un momento.
+- **Errores:** `400` Falta el archivo o el oferente, la extensión no es válida o el RUT no tiene forma de RUT. · `404` La licitación no existe. · `409` La licitación está cerrada o adjudicada. · `413` El archivo supera el tamaño máximo. · `422` El archivo no se pudo leer. También: cuerpo o parámetros inválidos. · `429` Demasiados pedidos desde tu conexión; reintenta en un minuto (cabecera Retry-After). · `503` La base de datos no respondió; reintenta en un momento.
 
 ```bash
 curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/cotizaciones" \
@@ -872,7 +872,7 @@ Deja vigente la versión `numero` (hallazgos y ranking se recalculan). Acepta `a
 
 - **Entrada:** `licitacion_id` (path, string); `oferente` (path, string); `numero` (path, integer); cuerpo JSON: (libre)
 - **Salida (200):** JSON
-- **Errores:** `404` La licitación, el oferente o la versión no existe. · `422` Validation Error
+- **Errores:** `404` La licitación, el oferente o la versión no existe. · `409` La licitación está adjudicada: la versión vigente ya no cambia. · `422` Validation Error
 
 ```bash
 curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/cotizaciones/{oferente}/versiones/{numero}/vigente"
@@ -1169,11 +1169,11 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/condiciones"
 
 `POST /api/estudio/hallazgos/{hallazgo_id}/decision`
 
-Cuerpo `{decision: confirmar|descartar, autor?}`. La decisión es de la persona; el agente nunca decide. Confirmar una línea dudosa del itemizado con código sugerido la suma a la comparación. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+Cuerpo `{decision: confirmar|descartar, codigo?, autor?}`. La decisión es de la persona; el agente nunca decide. Confirmar una línea dudosa (de una cotización o del itemizado) la deja con su código sugerido o con `codigo` (el que elige la persona, del catálogo), la suma a la comparación y aprende el sinónimo; el hallazgo sigue, confirmado y con ese `codigo`. Descartarla la vuelve dudosa. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
 
-- **Entrada:** `hallazgo_id` (path, string); cuerpo JSON: `decision`, `autor`?
+- **Entrada:** `hallazgo_id` (path, string); cuerpo JSON: `decision`, `autor`?, `codigo`?
 - **Salida (200):** objeto con `codigo`, `confianza`, `delta_pct`, `estado`, `fuente`, `fuentes`, `id`, `oferente`, `oferente_corto`, `partida_nombre`, `paso`, `pilar`…
-- **Errores:** `404` El hallazgo no existe. · `422` Validation Error
+- **Errores:** `404` El hallazgo no existe. · `422` `codigo` no está en el catálogo o el hallazgo no es una línea dudosa. También: cuerpo o parámetros inválidos.
 
 ```bash
 curl -s -X POST "$API/api/estudio/hallazgos/<hallazgo_id>/decision" \
@@ -1976,7 +1976,7 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/ranking"
 
 `POST /api/estudio/licitaciones/{licitacion_id}/adjudicacion`
 
-Cuerpo `{oferente, criterio?, autor?}`: registra la decisión de la persona y el criterio (preset) con que se tomó; `preset` vale como sinónimo y sin ninguno se guarda `equilibrado`. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+Cuerpo `{oferente, criterio?, autor?}`: registra la decisión de la persona y el criterio (preset) con que se tomó; `preset` vale como sinónimo y sin ninguno se guarda `equilibrado`. `oferente` acepta el nombre o el corto, sin importar mayúsculas ni tildes; se guarda y devuelve el nombre completo. Con la licitación adjudicada ya no se reemplazan cotizaciones (409 en la subida, el correo y las versiones). Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
 
 - **Entrada:** `licitacion_id` (path, string); cuerpo JSON: `oferente`, `autor`?, `criterio`?, `preset`?
 - **Salida (200):** objeto con `licitacion`, `oferente`, `registrada_en`

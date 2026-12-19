@@ -112,6 +112,24 @@ def normalizar_rut(rut: str | None) -> str:
     return re.sub(r"[^0-9K]", "", (rut or "").upper())
 
 
+def formatear_rut(rut: str) -> str:
+    """`76123456-7`, `76.123.456-7` o `761234567` -> `76.123.456-7` (como en el histórico)."""
+    limpio = normalizar_rut(rut)
+    cuerpo, dv = limpio[:-1], limpio[-1]
+    return f"{int(cuerpo):,}".replace(",", ".") + f"-{dv}"
+
+
+def validar_rut(rut: str | None) -> str | None:
+    """RUT opcional con el mismo formato que piden los invitados; lo devuelve formateado.
+    Lanza `DatoInvalido` si no tiene forma de RUT."""
+    limpio = _texto(rut, 20)
+    if not limpio:
+        return None
+    if not _RUT.match(limpio.replace(" ", "")):
+        raise DatoInvalido(f"RUT inválido: {limpio} (formato 76.123.456-7).")
+    return formatear_rut(limpio)
+
+
 def validar_invitado(crudo: Mapping[str, Any]) -> Json:
     nombre = _texto(crudo.get("nombre"), MAX_NOMBRE)
     if len(nombre) < 2:
@@ -519,6 +537,16 @@ def olvidar(servicio: Any, licitacion_id: str) -> None:
         _almacen(servicio).borrar(licitacion_id)
     except Exception:
         logger.warning("No se pudo borrar el ciclo de la licitación borrada", exc_info=True)
+
+
+def rut_de_invitado(servicio: Any, licitacion_id: str, oferente: str) -> str | None:
+    """El RUT (formateado) del invitado cuyo nombre calza con el oferente, o None."""
+    buscado = clave_oferente(oferente)
+    for inv in _invitados_crudos(servicio, licitacion_id):
+        rut = inv.get("rut")
+        if rut and clave_oferente(inv["nombre"]) == buscado and _RUT.match(rut.replace(" ", "")):
+            return formatear_rut(rut)
+    return None
 
 
 def para_ingesta(servicio: Any, licitacion_id: str) -> list[tuple[str, str | None]]:
