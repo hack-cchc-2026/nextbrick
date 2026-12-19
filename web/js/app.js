@@ -1158,7 +1158,7 @@ async function abrirVersion(b) {
   } catch (e) { fallo = e; console.error(e); }
   if (pantalla !== S.pantalla) return;
   if (desdeSubida?.primero) S.nuevos = desdeSubida.nuevos;
-  S.version = { volver, oferente, corto: cortoDe(oferente), de, a, vigente: lista?.vigente ?? a, diff, fallo,
+  S.version = { volver, oferente, corto: cortoDe(oferente), de, a, vigente: lista?.vigente ?? a, diff, fallo, cerrada: !!S.adj,
     estado: fallo ? 'error' : 'listo', error: null, quien: diff ? ver.quienDiff(diff) : 'billi' };
   ir('version');
   enfocarTitulo();
@@ -1197,8 +1197,13 @@ async function volverVersion() {
     [lic, hs] = await Promise.all([api.getLicitacion(ID), api.getHallazgos(ID)])
       .catch(e => { console.warn('Volví a la versión, pero no pude releer la licitación:', e); return [null, null]; });
   } catch (e) {
-    console.error(e);
+    if (e?.status !== 409) console.error(e);
     if (S.version !== k) return muelle();
+    if (e?.status === 409) {   // la adjudicaron en otra ventana: ya no se cambia la vigente
+      Object.assign(k, { estado: 'listo', cerrada: true, error: 'La adjudicaron mientras tanto (quizás en otra ventana): la versión que rige ya no cambia.' });
+      api.getLicitacion(ID).then(l => { S.lic = l; S.adj = l.adjudicacion?.oferente || null; muelle(); }, e2 => console.warn(e2));
+      return pintarVersion('salir-version');
+    }
     Object.assign(k, { estado: 'confirma', error: `No pude volver. ${textoError(e)}` });
     return pintarVersion('volver-version-si');
   }

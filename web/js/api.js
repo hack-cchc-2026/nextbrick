@@ -133,7 +133,7 @@
                        diferencia_cantidad, pu_de, pu_a, diferencia_pu_pct, total_de, total_a, diferencia_total_clp}],
            hallazgos: {resueltos: [{id, tipo, codigo, partida, texto_original, diferencia_clp}], aparecidos: […],
                        se_mantienen, aviso?}}   404 si falta una versión (o hay una sola)
-   POST …/versiones/{n}/vigente  →  lo mismo que GET …/versiones más vigente_anterior. Recalcula hallazgos y ranking
+   POST …/versiones/{n}/vigente  →  lo mismo que GET …/versiones más vigente_anterior. 409 si está adjudicada. Recalcula hallazgos y ranking
    GET  /licitaciones/{id}/rondas  →  [Ronda]
      Ronda: {numero, estado: 'abierta'|'cerrada', oferentes: [nombre], fecha_limite: 'aaaa-mm-dd', nota, preset, abierta_en,
              cerrada_en, ranking_antes: [{oferente, posicion, puntaje, ofertado, ajustado, version}], ranking_despues,
