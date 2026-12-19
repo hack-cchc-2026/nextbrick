@@ -71,6 +71,39 @@ curl -F oferente="Montajes Quebrada Verde" -F archivo=@estudio/ejemplos/cotizaci
   http://localhost:8000/api/estudio/licitaciones/mirador-sanitarias/cotizaciones
 ```
 
+## Cargar el histórico real de la empresa
+
+La «memoria» del producto: lo que la constructora ya pagó y cómo le fue con cada proveedor.
+Módulos `historico_*.py`; se guarda en `estudio_historico_precios`, `estudio_historico_proveedores`
+y `estudio_historico_estado` (o en memoria). `reiniciar` de una licitación no lo borra.
+
+- `POST /api/estudio/historico/precios?modo=sumar|reemplazar` (multipart `archivo`, csv/xlsx, máx.
+  4 MB, 5000 filas). Columnas: fecha, región (`07`, `VII`, `Maule`, `RM`), descripción y/o código
+  NB, unidad, precio unitario en UF (`precio unitario uf`) o en pesos (`precio unitario`, con
+  `moneda` UF/CLP opcional); RUT del proveedor y obra opcionales. Cada descripción pasa por la
+  misma normalización del motor; los pesos se pasan a UF con la UF del día (`uf_aproximada`).
+  Responde `{modo, filas_leidas, filas_cargadas, precios_nuevos, filas_dudosas[], n_filas_dudosas,
+  codigos_nuevos_cubiertos[], uf_aproximada, uf_usada}`. Un mismo contrato subido dos veces no
+  cuenta doble.
+- `POST /api/estudio/historico/proveedores?modo=...`: una fila por contrato cerrado: RUT, razón
+  social, obra, aumento de obra %, atraso en días, PPC y semanas (opcionales). Solo se guardan RUT
+  y razón social de la empresa; otras columnas se ignoran.
+- `GET /api/estudio/historico`: resumen (registros por código y región, demo vs. cargado,
+  proveedores con su origen).
+- `DELETE /api/estudio/historico/cargado`: borra lo cargado y vuelve a la demo.
+
+`sumar` (por defecto) agrega al histórico de demo; `reemplazar` deja solo lo cargado (para ese
+tipo). 400 si el archivo o el modo no sirven, 413 sobre 4 MB, 422 si no hay encabezado o ninguna
+fila se pudo cargar (no cambia nada), 429 sobre 5 escrituras por minuto por IP. Ejemplos
+ficticios: con `estudio/ejemplos/historico-precios-ejemplo.csv`, Ohmnia pasa a tener un precio
+fuera de rango en luminarias LED de `alto-maule-electricas`; con
+`historico-proveedores-ejemplo.csv`, la ficha de Ohmnia se vuelve hallazgo.
+
+```bash
+curl -F archivo=@estudio/ejemplos/historico-precios-ejemplo.csv \
+  http://localhost:8000/api/estudio/historico/precios
+```
+
 ## Estado
 
 `repositorio.py`: decisiones, adjudicación y sinónimos aprendidos detrás de `Repositorio`. Hoy en

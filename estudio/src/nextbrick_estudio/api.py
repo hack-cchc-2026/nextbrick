@@ -30,6 +30,8 @@ Rutas (contrato en `web/js/api.js`):
   GET  /precios-publicos/{codigo}              rango y fuentes públicas de un código (respaldo)
   Auditoría y sinónimos: ver `api_auditoria`. Las acciones que escriben aceptan `autor`
   opcional (en el cuerpo o en la cabecera `X-Autor`) y dejan un evento en la auditoría.
+  POST /historico/precios | /historico/proveedores, GET /historico, DELETE /historico/cargado
+                                               histórico real de la empresa (ver historico_api)
 """
 
 from __future__ import annotations
@@ -52,6 +54,8 @@ from nextbrick_estudio.agente_modelo import crear_motor
 from nextbrick_estudio.api_auditoria import crear_router_auditoria
 from nextbrick_estudio.consultas import RedactorLLM, SinConsulta, crear_redactor
 from nextbrick_estudio.config import LICITACIONES_DEMO
+from nextbrick_estudio.historico_almacen import AlmacenHistorico, crear_almacen_historico
+from nextbrick_estudio.historico_api import crear_router_historico
 from nextbrick_estudio.interprete import Interprete, crear_interprete
 from nextbrick_estudio.limite import LimitePorIP, ip_de
 from nextbrick_estudio.llm import ClienteLLM, crear_cliente
@@ -80,7 +84,8 @@ class CuerpoAdjudicacion(BaseModel):
 
 
 def crear_servicio_demo(uf: ValorUF | None = None, interprete: Interprete | None = None,
-                        repo: Repositorio | None = None) -> Servicio:
+                        repo: Repositorio | None = None,
+                        historico: AlmacenHistorico | None = None) -> Servicio:
     """Carga la memoria de la empresa y procesa las licitaciones demo (`LICITACIONES_DEMO`).
 
     La demo se procesa con el diccionario semilla (no con los sinónimos aprendidos) para que
@@ -90,7 +95,7 @@ def crear_servicio_demo(uf: ValorUF | None = None, interprete: Interprete | None
     recursos = cargar_recursos()
     uf = uf or obtener_uf(recursos.config.uf)
     resultados = (procesar(carpeta, recursos, uf, interprete) for carpeta in LICITACIONES_DEMO)
-    return Servicio(recursos, repo, {r.licitacion.id: r for r in resultados})
+    return Servicio(recursos, repo, {r.licitacion.id: r for r in resultados}, historico)
 
 
 @lru_cache(maxsize=1)
@@ -100,6 +105,12 @@ def repositorio_por_defecto() -> Repositorio:
     repo = crear_repositorio()
     gasto.usar_almacen(repo)
     return repo
+
+
+@lru_cache(maxsize=1)
+def historico_por_defecto() -> AlmacenHistorico:
+    """El histórico cargado por la empresa: Postgres si hay `DATABASE_URL`, si no memoria."""
+    return crear_almacen_historico()
 
 
 REINTENTO_UF_S = 60.0
@@ -142,7 +153,7 @@ class ServicioDemo:
         repo = repositorio_por_defecto()  # antes de cualquier llamada al modelo
         config = cargar_recursos().config
         self._servicio = crear_servicio_demo(uf=uf, interprete=crear_interprete(config.modelo),
-                                             repo=repo)
+                                             repo=repo, historico=historico_por_defecto())
         self._uf = uf
 
     def cache_clear(self) -> None:
@@ -193,8 +204,10 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
                  limite_subidas: LimitePorIP | None = None,
                  limite_creaciones: LimitePorIP | None = None,
                  llm_respuestas: Callable[[], ClienteLLM | None] = llm_por_defecto,
-                 limite_respuestas: LimitePorIP | None = None) -> APIRouter:
+                 limite_respuestas: LimitePorIP | None = None,
+                 limite_historico: LimitePorIP | None = None) -> APIRouter:
     router = APIRouter(tags=["estudio"])
+    router.include_router(crear_router_historico(obtener, interprete, limite_historico))
     limite_consultas = limite or LimitePorIP()
     limite_corridas = limite_agente or LimitePorIP(maximo=MAX_CORRIDAS_POR_MINUTO)
     limite_cotizaciones = limite_subidas or LimitePorIP(maximo=MAX_CORRIDAS_POR_MINUTO)
