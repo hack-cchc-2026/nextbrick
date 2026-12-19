@@ -83,10 +83,12 @@ class CuerpoAdjudicacion(BaseModel):
     autor: str | None = None
 
 
-def crear_servicio_demo(uf: ValorUF | None = None, interprete: Interprete | None = None,
-                        repo: Repositorio | None = None,
+def crear_servicio_demo(uf: ValorUF | None = None, repo: Repositorio | None = None,
                         historico: AlmacenHistorico | None = None) -> Servicio:
     """Carga la memoria de la empresa y procesa las licitaciones demo (`LICITACIONES_DEMO`).
+
+    Sin modelo: los datos de la demo son nuestros y se procesan solo con código (diccionario,
+    catálogo y sugerencia local), así el arranque no gasta cupo y el resultado es siempre igual.
 
     La demo se procesa con el diccionario semilla (no con los sinónimos aprendidos) para que
     su partida dudosa salga siempre, en cualquier instancia: lo aprendido queda en el
@@ -94,7 +96,7 @@ def crear_servicio_demo(uf: ValorUF | None = None, interprete: Interprete | None
     repo = repo or RepositorioMemoria()
     recursos = cargar_recursos()
     uf = uf or obtener_uf(recursos.config.uf)
-    resultados = (procesar(carpeta, recursos, uf, interprete) for carpeta in LICITACIONES_DEMO)
+    resultados = (procesar(carpeta, recursos, uf) for carpeta in LICITACIONES_DEMO)
     return Servicio(recursos, repo, {r.licitacion.id: r for r in resultados}, historico)
 
 
@@ -117,7 +119,7 @@ REINTENTO_UF_S = 60.0
 
 
 class ServicioDemo:
-    """Procesa la demo una vez por instancia; las respuestas del modelo salen de la caché.
+    """Procesa la demo una vez por instancia, sin modelo (ver `crear_servicio_demo`).
 
     Si la instancia arrancó con la UF de respaldo (ficticia), cada `REINTENTO_UF_S` segundos
     como mucho vuelve a pedir la UF y, solo si llega la real, reconstruye la demo. El estado
@@ -150,10 +152,8 @@ class ServicioDemo:
 
     def _construir(self, uf: ValorUF) -> None:
         self._ultimo_intento = self._reloj()
-        repo = repositorio_por_defecto()  # antes de cualquier llamada al modelo
-        config = cargar_recursos().config
-        self._servicio = crear_servicio_demo(uf=uf, interprete=crear_interprete(config.modelo),
-                                             repo=repo, historico=historico_por_defecto())
+        repo = repositorio_por_defecto()  # conecta el gasto del modelo antes de cualquier ruta
+        self._servicio = crear_servicio_demo(uf=uf, repo=repo, historico=historico_por_defecto())
         self._uf = uf
 
     def cache_clear(self) -> None:
@@ -180,8 +180,8 @@ def llm_por_defecto() -> ClienteLLM | None:
 
 @lru_cache(maxsize=1)
 def interprete_por_defecto() -> Interprete | None:
-    """El mismo intérprete de la demo (encabezados raros y códigos dudosos), o None sin clave.
-    Se pide después de `obtener()`, que ya conectó el gasto del modelo al repositorio."""
+    """Sugiere códigos para líneas dudosas de cotizaciones subidas (nunca los aplica), o None
+    sin clave. Se pide después de `obtener()`, que ya conectó el gasto del modelo al repositorio."""
     return crear_interprete(cargar_recursos().config.modelo)
 
 
@@ -207,7 +207,7 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
                  limite_respuestas: LimitePorIP | None = None,
                  limite_historico: LimitePorIP | None = None) -> APIRouter:
     router = APIRouter(tags=["estudio"])
-    router.include_router(crear_router_historico(obtener, interprete, limite_historico))
+    router.include_router(crear_router_historico(obtener, limite_historico))
     limite_consultas = limite or LimitePorIP()
     limite_corridas = limite_agente or LimitePorIP(maximo=MAX_CORRIDAS_POR_MINUTO)
     limite_cotizaciones = limite_subidas or LimitePorIP(maximo=MAX_CORRIDAS_POR_MINUTO)

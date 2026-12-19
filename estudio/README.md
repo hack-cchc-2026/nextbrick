@@ -9,8 +9,8 @@ adjudica: la persona confirma, descarta y adjudica.
 | Paso | Módulo | Qué hace |
 |---|---|---|
 | 01 | `pipeline.recibir` | Evento de llegada `{licitacion_id, oferente, archivo, hash, recibido_en}` |
-| 02 | `lectura` | Excel/CSV → líneas; encabezado por heurística (el modelo solo si falla); clasifica partida, subtotal, recargo, global; valida cantidad × P.U. y el neto |
-| 03 | `normaliza` | Código `NB-SISTEMA-MATERIAL-DIMENSION`: diccionario → modelo (opcional) → dudosa para una persona |
+| 02 | `lectura` | Excel/CSV → líneas; encabezado por heurística, sin modelo (si no aparece, 422 con las columnas esperadas); clasifica partida, subtotal, recargo, global; valida cantidad × P.U. y el neto |
+| 03 | `normaliza` | Código `NB-SISTEMA-MATERIAL-DIMENSION`: código declarado → diccionario → dudosa para una persona (en cotizaciones subidas, el modelo puede sugerir un código que la persona confirma) |
 | 04 | `comparar`, `ajuste` | Cantidad baja/alta (±25 % vs. mediana de los otros), omisión, global sin desglose, precio fuera de rango (±35 % vs. mediana histórica en UF); precio ajustado |
 | 05 | `proveedores` | Ficha por RUT: PPC (ref. 80 %), CNC, contratos (aumento, atraso), accidentabilidad, F30-1, residuos |
 | 06 | `ponderar` | Presets `precio`, `equilibrado`, `cumplimiento` sobre 4 criterios; debajo, pilares CChC |
@@ -43,10 +43,18 @@ no cambian.
 
 ## Modelo (opcional)
 
+**Principio: el modelo solo donde aporta criterio o lenguaje; el dato crudo lo procesa código.**
+Usan modelo: el agente con herramientas (`agente*.py`), la redacción del borrador de consulta
+(`consultas.py`), la lectura de un PDF de cotización sin tabla (`lectura_pdf.py`), el resumen de la
+respuesta del oferente (`respuesta_oferente.py`) y la sugerencia de código para una línea dudosa de
+una cotización subida (`interprete.py`: a lo más 20 por archivo, nunca se aplica sola). No usan
+modelo: el encabezado de Excel/CSV, la carga del histórico y el armado de las licitaciones demo; son
+datos estructurados o nuestros, y el código es gratis, repetible y auditable.
+
 Todas las llamadas al modelo pasan por `llm.py` (salida estructurada). El proveedor se elige con
 `LLM_PROVIDER` (`anthropic` | `openai`); si no viene, el primero con clave: `ANTHROPIC_API_KEY`
 (`claude-opus-5-5`) o `OPENAI_API_KEY` (modelo en `OPENAI_MODEL`, por defecto `gpt-6.3-astra`).
-Sin clave, o si la llamada falla o el modelo se niega, la línea queda dudosa para una persona. La demo funciona sin modelo: todo está en el diccionario.
+Sin clave, o si la llamada falla o el modelo se niega, la línea queda dudosa para una persona. La demo se arma siempre sin modelo.
 
 Tope de gasto (`gasto.py`; la app es pública): cada llamada real reserva un cupo del día (UTC) en
 el repositorio (tabla `estudio_llm_uso`, global entre instancias); el tope es

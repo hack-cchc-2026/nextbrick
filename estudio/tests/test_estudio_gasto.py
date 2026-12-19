@@ -159,25 +159,25 @@ def test_tope_sale_de_la_variable(monkeypatch: pytest.MonkeyPatch, valor: str | 
 
 
 class InterpreteFalso(ModeloFalso):
-    """Propone «ningún código» (la línea queda dudosa) y no sabe mapear encabezados."""
+    """Propone «ningún código» (la línea queda dudosa)."""
 
     def pedir(self, system: str | None, user: str, schema: type[BaseModel],
               documento_pdf: Path | None = None, **_: object) -> Respuesta:
         self.llamadas.append(schema.__name__)
         if schema is PropuestaCodigoLLM:
             return Respuesta(PropuestaCodigoLLM(codigo=None, confianza=0, razon="no calza"))
-        return Respuesta(None, "sin encabezado")
+        return Respuesta(None, "sin respuesta")
 
 
-def test_procesar_la_demo_de_nuevo_no_repite_lo_que_el_modelo_ya_respondio(
+def test_la_misma_sugerencia_de_codigo_no_se_paga_dos_veces(
         recursos: Recursos, uf: ValorUF) -> None:
-    """Un arranque en frío reprocesa la demo: lo ya respondido sale de la caché del repositorio.
+    """Releer las mismas líneas dudosas saca lo ya respondido de la caché del repositorio.
     Lo que falló no se guarda (se reintenta, y cuenta contra el tope)."""
     modelo = InterpreteFalso()
-    procesar(LICITACION_DEMO, recursos, uf, InterpreteLLM(modelo))
+    procesar(LICITACION_DEMO, recursos, uf, InterpreteLLM(modelo).proponer_codigo)
     propuestas = modelo.llamadas.count("PropuestaCodigoLLM")
     assert propuestas >= 1
-    procesar(LICITACION_DEMO, recursos, uf, InterpreteLLM(modelo))
+    procesar(LICITACION_DEMO, recursos, uf, InterpreteLLM(modelo).proponer_codigo)
     assert modelo.llamadas.count("PropuestaCodigoLLM") == propuestas
     assert gasto.uso()["llm_llamadas_hoy"] == len(modelo.llamadas)
 
