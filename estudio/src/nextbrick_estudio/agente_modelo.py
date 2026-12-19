@@ -18,6 +18,7 @@ import os
 from dataclasses import dataclass
 from typing import Any, Protocol
 
+from nextbrick_estudio import costo
 from nextbrick_estudio.llm import MAX_RETRIES, MODELO_ANTHROPIC, MODELO_OPENAI, proveedor_activo
 
 logger = logging.getLogger("nextbrick.estudio.agente")
@@ -86,6 +87,7 @@ class MotorOpenAI:
         r = self._cliente.with_options(timeout=timeout).responses.create(
             model=self.modelo, instructions=self._system, input=entrada, tools=self._tools,
             reasoning={"effort": "low"}, max_output_tokens=MAX_TOKENS_TURNO, **extra)
+        costo.registrar(self.modelo, costo.tokens_openai(r))
         self._anterior = r.id
         llamadas = tuple(Llamada(o.call_id, o.name, _argumentos(o.arguments))
                          for o in (r.output or ()) if getattr(o, "type", None) == "function_call")
@@ -112,6 +114,7 @@ class MotorAnthropic:
         r = self._cliente.with_options(timeout=timeout).messages.create(
             model=self.modelo, max_tokens=MAX_TOKENS_TURNO, system=self._system,
             tools=self._tools, messages=self._mensajes)
+        costo.registrar(self.modelo, costo.tokens_anthropic(r))
         self._mensajes = [*self._mensajes, {"role": "assistant", "content": r.content}]
         texto = " ".join(b.text for b in r.content if getattr(b, "type", None) == "text")
         llamadas = tuple(Llamada(b.id, b.name, _argumentos(b.input))

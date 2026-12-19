@@ -56,6 +56,26 @@ también (`estudio_consultas`; `reiniciar` no los borra). `/consulta` acepta 10 
 por IP (en memoria de cada instancia; 429 al pasarse). `/api/salud` muestra `llm_llamadas_hoy` y
 `llm_tope_dia`.
 
+Costo (`costo.py`): cada llamada real (también los turnos del agente) suma los tokens que informa
+el proveedor en `usage` a la tabla `estudio_llm_tokens` (por día UTC y modelo, UPSERT atómico; en
+memoria sin Postgres). `entrada` son los tokens de entrada a precio completo, `cacheados` los
+leídos de la caché del proveedor y `salida` los de salida (en OpenAI incluye razonamiento).
+`/api/salud` suma `llm_tokens_hoy` (`entrada`, `salida`, `cacheados`, `por_modelo`),
+`llm_costo_hoy_usd` y `llm_costo_total_usd` (desde que hay registro). El código no trae precios:
+mientras no se configuren, los dos costos son `null` y salud agrega
+`"costo": "sin precio configurado"`. Para configurarlos, en USD por millón de tokens según la
+página de precios del proveedor para el modelo en uso:
+
+```bash
+LLM_PRECIO_ENTRADA_USD_MTOK=...   # entrada
+LLM_PRECIO_SALIDA_USD_MTOK=...    # salida
+LLM_PRECIO_CACHE_USD_MTOK=...     # opcional; sin él, los cacheados se cobran como entrada
+```
+
+Valen para todos los modelos (sirve mientras se use uno). Para precios distintos por modelo, se
+agregan en `PRECIOS_POR_MODELO` de `costo.py`; las variables mandan sobre esa tabla. Es una
+estimación: el número oficial está en el panel de uso del proveedor.
+
 ## Subir una cotización desde la web
 
 `POST /api/estudio/licitaciones/{id}/cotizaciones` (multipart: `archivo` xlsx/csv/pdf de hasta 5 MB

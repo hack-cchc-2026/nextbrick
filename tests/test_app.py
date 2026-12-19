@@ -25,6 +25,36 @@ def test_salud_informa_el_uso_del_modelo(monkeypatch):
     assert isinstance(datos["llm_llamadas_hoy"], int)
 
 
+def test_salud_trae_tokens_y_costo_sin_perder_las_claves_viejas(monkeypatch):
+    from nextbrick_estudio import gasto
+
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.delenv("POSTGRES_URL", raising=False)
+    monkeypatch.setenv("LLM_PRECIO_ENTRADA_USD_MTOK", "1")
+    monkeypatch.setenv("LLM_PRECIO_SALIDA_USD_MTOK", "4")
+    cliente = TestClient(crear_app())
+    gasto.almacen().sumar_tokens_llm(gasto.hoy(), "modelo-salud", 1_000_000, 1_000_000, 0)
+    datos = cliente.get("/api/salud").json()
+    for clave in ("ok", "modulos", "version", "base_datos", "llm", "llm_llamadas_hoy",
+                  "llm_tope_dia", "metricas_hoy"):
+        assert clave in datos
+    assert datos["llm_tokens_hoy"]["por_modelo"]["modelo-salud"] == {
+        "entrada": 1_000_000, "salida": 1_000_000, "cacheados": 0}
+    assert datos["llm_costo_hoy_usd"] >= 5.0
+    assert datos["llm_costo_total_usd"] >= datos["llm_costo_hoy_usd"]
+
+
+def test_salud_sin_precio_deja_el_costo_en_null(monkeypatch):
+    for nombre in ("DATABASE_URL", "POSTGRES_URL", "LLM_PRECIO_ENTRADA_USD_MTOK",
+                   "LLM_PRECIO_SALIDA_USD_MTOK"):
+        monkeypatch.delenv(nombre, raising=False)
+    datos = TestClient(crear_app()).get("/api/salud").json()
+    assert datos["llm_costo_hoy_usd"] is None
+    assert datos["llm_costo_total_usd"] is None
+    assert datos["costo"] == "sin precio configurado"
+    assert {"entrada", "salida", "cacheados", "por_modelo"} <= set(datos["llm_tokens_hoy"])
+
+
 def test_modulo_faltante_responde_pendiente(monkeypatch):
     monkeypatch.setitem(sys.modules, "nextbrick_cad", None)  # fuerza ImportError
     monkeypatch.setitem(sys.modules, "nextbrick_cad.api", None)

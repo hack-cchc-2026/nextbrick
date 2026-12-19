@@ -1,10 +1,10 @@
 # Precios públicos reales para la base histórica
 
-Base de referencia con precios unitarios **reales y públicos** para las partidas de instalaciones sanitarias que compara NextBrick. Todas las filas de `precios_publicos.csv` salen de un documento oficial descargable, con su URL y la página donde está el número. No hay filas sintéticas.
+Base de referencia con precios unitarios **reales y públicos** para las partidas de instalaciones sanitarias y eléctricas que compara NextBrick. Todas las filas de `precios_publicos.csv` salen de un documento oficial descargable, con su URL y la página donde está el número. No hay filas sintéticas.
 
 ## Qué hay
 
-- `precios_publicos.csv`: 81 filas, 9 códigos NB. 77 vienen de tablas MINVU DS27 (8 regiones, 2024 y 2026) y 4 de un presupuesto tipo SUBDERE de 2019.
+- `precios_publicos.csv`: 107 filas, 12 códigos NB (9 sanitarios y 3 eléctricos). 103 vienen de tablas MINVU DS27 (8 regiones, 2024 y 2026) y 4 de un presupuesto tipo SUBDERE de 2019. Las eléctricas (26 filas) salen de las mismas tablas DS27.
 - `fuentes/`: copia de los PDF de menos de 2 MB (los más grandes quedan solo como URL en el CSV).
 
 Columnas: `codigo_nb, descripcion_fuente, unidad, precio_clp, precio_uf, fecha, region, fuente_texto, fuente_url, pagina_o_hoja, nota`.
@@ -55,14 +55,18 @@ Revisadas y descartadas: Valparaíso 2024 (en [Res. Ex. N°5451](https://www.min
 | NB-EXC-ZAN-000 | B 05 02 05 90000 Excavación en zanja con máquina (m3) | 9 | 0,1431 ($5.838) | 0,0556 · 0,0882 · 0,1431 |
 | NB-REL-ZAN-000 | B 05 04 00 90000 Relleno con material de obra (m3) | 9 + 1 SUBDERE (proxy) | 0,4986 ($20.342) | 0,4451 · 0,5523 · 0,7699 |
 | NB-RES-RET-000 | B 05 03 02 90000 Retiro de escombros (m3) | 9 | 0,4842 ($19.755) | 0,3681 · 0,4395 · 1,0524 |
+| NB-TAB-DIS-000 | E 16 05 01 90001 Tablero unidad de vivienda (u) | 8 | 3,1571 ($128.805) | 3,0930 · 3,5449 · 4,9816 (7 regiones) |
+| NB-ILU-CEN-000 | E 16 04 01 90002 Centro de alumbrado (u) | 9 | 2,2700 ($92.613) | 0,9023 · 2,0530 · 2,7981 |
+| NB-ENC-CEN-000 | E 16 04 01 90000 Centro de energía eléctrica, enchufe hembra embutido (u) | 9 | 2,3275 ($94.959) | 0,9598 · 2,1895 · 2,8570 |
 
-O'Higgins 2026 no trae PPR, y Araucanía y Coquimbo no traen la reinstalación de artefactos. Por eso esos códigos tienen menos filas.
+O'Higgins 2026 no trae PPR, Araucanía y Coquimbo no traen la reinstalación de artefactos y Biobío no trae el tablero. Por eso esos códigos tienen menos filas. Las partidas eléctricas son costo directo igual que las sanitarias y no entran al cálculo del motor: son referencia.
 
 ### Códigos sin equivalente
 
 - **NB-APC-PPR-020** (PPR agua caliente): las tablas tienen un solo ítem PPR PN16, en "Red interior agua fría". En agua caliente solo aparece cobre (1/2", 3/4", 1"). Si se quiere, la fila de PPR 20 sirve como proxy, pero no se duplicó.
 - **NB-MED-CU-032** (cobre 32 mm): el cobre llega hasta 1" (unos 28 mm de diámetro exterior). No hay 1 1/4" ni 32 mm.
 - **NB-RSE-ACE-100** (red seca acero 100 mm): no está. El DS 27 es para mejorar viviendas y no incluye redes de incendio.
+- **Eléctricas sin fuente**: malla de puesta a tierra (la tabla solo trae barra Coperweld), luminaria LED 18 W (solo O'Higgins trae "Luminarias LED interiores en pasillos", sin potencia), conductores, conduit, alimentador y tablero general.
 - Partidas que no se usaron a propósito: "Retiro de escombros o material sanitario de pozo negro" (E 17) es otra cosa, y "Relleno estabilizado" es un material distinto del relleno con material de obra.
 
 ## Limitaciones (decirlas en la demo)

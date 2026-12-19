@@ -75,6 +75,16 @@ class Repositorio(Protocol):
 
     def llamadas_llm(self, dia: str) -> int: ...
 
+    def sumar_tokens_llm(self, dia: str, modelo: str, entrada: int, salida: int,
+                         cacheados: int) -> None:
+        """Suma los tokens de una llamada al día y modelo (atómico entre instancias)."""
+        ...
+
+    def tokens_llm(self, dia: str | None = None) -> Mapping[str, Mapping[str, int]]:
+        """Tokens por modelo (`entrada`, `salida`, `cacheados`, `llamadas`) de ese día, o de
+        todos los días si `dia` es None."""
+        ...
+
     def guardar_corrida(self, licitacion_id: str, corrida_id: str,
                         corrida: Mapping[str, Any]) -> None:
         """Bitácora de una corrida del agente. `reiniciar` no la borra: la demo no vuelve a pagar."""
@@ -139,6 +149,7 @@ class RepositorioMemoria:
         self._consultas: dict[tuple[str, str], Mapping[str, Any]] = {}
         self._respuestas_llm: dict[str, Mapping[str, Any]] = {}
         self._llamadas_llm: dict[str, int] = {}
+        self._tokens_llm: dict[tuple[str, str], Mapping[str, int]] = {}
         self._corridas: dict[str, tuple[Mapping[str, Any], ...]] = {}
         self._subidas: dict[str, dict[str, Mapping[str, Any]]] = {}
         self._creadas: dict[str, Mapping[str, Any]] = {}
@@ -220,6 +231,25 @@ class RepositorioMemoria:
 
     def llamadas_llm(self, dia: str) -> int:
         return self._llamadas_llm.get(dia, 0)
+
+    def sumar_tokens_llm(self, dia: str, modelo: str, entrada: int, salida: int,
+                         cacheados: int) -> None:
+        with self._candado:
+            previo = self._tokens_llm.get((dia, modelo), {})
+            nuevo = {"entrada": previo.get("entrada", 0) + entrada,
+                     "salida": previo.get("salida", 0) + salida,
+                     "cacheados": previo.get("cacheados", 0) + cacheados,
+                     "llamadas": previo.get("llamadas", 0) + 1}
+            self._tokens_llm = {**self._tokens_llm, (dia, modelo): MappingProxyType(nuevo)}
+
+    def tokens_llm(self, dia: str | None = None) -> Mapping[str, Mapping[str, int]]:
+        suma: dict[str, dict[str, int]] = {}
+        for (d, modelo), fila in self._tokens_llm.items():
+            if dia is not None and d != dia:
+                continue
+            previo = suma.get(modelo, {})
+            suma = {**suma, modelo: {k: previo.get(k, 0) + v for k, v in fila.items()}}
+        return suma
 
     def guardar_corrida(self, licitacion_id: str, corrida_id: str,
                         corrida: Mapping[str, Any]) -> None:
