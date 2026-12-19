@@ -9,12 +9,16 @@ La historia: Voltamar es la más barata en papel porque midió menos conductor y
 no cotizó la malla de tierra; con el precio ajustado pasa Faradio. Ohmnia cobra el tablero de
 departamento muy sobre lo ya pagado, y Ampere duplica las luminarias y escribe una línea de
 conductor que el diccionario no conoce (queda dudosa para una persona).
+
+Condiciones comerciales: Faradio limpias; Ohmnia pide 25 % de anticipo; Voltamar vence en 10 días
+y pide 100 días (el estudio fija 90); Ampere excluye la declaración TE1 que el itemizado pide.
 """
 
 from __future__ import annotations
 
 LICITACION = {"id": "alto-maule-electricas", "nombre": "Eléctricas", "obra": "Alto Maule",
-              "region": "07", "comuna": "Talca", "ficticio": True}
+              "region": "07", "comuna": "Talca", "ficticio": True,
+              "plazo_dias": 90, "adjudicacion_probable": "2027-01-15"}
 ESPECIALIDAD = "Instalaciones eléctricas"
 SIN_CODIGO = frozenset({"NB-ESC-ACE-000", "NB-PRU-ELE-000"})
 
@@ -22,20 +26,47 @@ _COMUN = {"obra": LICITACION["obra"], "especialidad": ESPECIALIDAD}
 OFERENTES = (
     {"clave": "FM", "oferente": "Faradio Montajes", "corto": "Faradio",
      "rut": "76.606.606-6", "archivo": "FM-cotizacion-0087.xlsx", "factor": 0.96,
-     "formato": "limpia", "recibido_en": "2026-12-16T10:05:00-03:00", **_COMUN},
+     "formato": "limpia", "recibido_en": "2026-12-16T10:05:00-03:00",
+     "condiciones": ("Plazo de ejecución: 90 días corridos.",
+                     "Validez de la oferta: 60 días.",
+                     "Forma de pago: estados de pago mensuales contra avance.",
+                     "Anticipo 10%.",
+                     "Retención 5% hasta la recepción.",
+                     "Reajuste según UF.",
+                     "Valores netos, más IVA."),
+     **_COMUN},
     {"clave": "OE", "oferente": "Ohmnia Eléctrica", "corto": "Ohmnia",
      "rut": "77.707.707-7", "archivo": "OHMNIA-P-1120.csv", "factor": 1.04,
      "formato": "csv_chileno", "razon_social": "Ohmnia Eléctrica SpA", "numero": "1120",
-     "recibido_en": "2026-12-16T15:48:00-03:00", **_COMUN},
+     "recibido_en": "2026-12-16T15:48:00-03:00",
+     "condiciones": ("Plazo de ejecución: 85 días corridos.",
+                     "Validez de la oferta: 45 días.",
+                     "Forma de pago: anticipo 25% y saldo en estados de pago mensuales.",
+                     "Sin reajuste.",
+                     "Valores no incluyen IVA."),
+     **_COMUN},
     {"clave": "VI", "oferente": "Voltamar Instalaciones", "corto": "Voltamar",
      "rut": "76.808.808-8", "archivo": "VOLTAMAR COT 77.xlsx", "factor": 1.00,
      "formato": "con_titulos", "razon_social": "VOLTAMAR INSTALACIONES LTDA.", "numero": "77",
-     "recibido_en": "2026-12-17T09:30:00-03:00", **_COMUN},
+     "recibido_en": "2026-12-17T09:30:00-03:00",
+     "condiciones": ("Plazo de ejecución: 100 días corridos.",
+                     "Forma de pago: estados de pago mensuales contra avance.",
+                     "Sin anticipo.",
+                     "Reajuste según IPC.",
+                     "Valores netos, más IVA."),
+     "validez": "Validez: 10 días", **_COMUN},
     {"clave": "AL", "oferente": "Ampere Lontué", "corto": "Ampere",
      "rut": "78.909.909-9", "archivo": "ampere_lontue_ppto.xlsx", "factor": 1.02,
      "formato": "por_secciones", "razon_social": "Ampere Lontué Ltda.",
      "secciones": ("CANALIZACIONES Y CONDUCTORES", "TABLEROS, ARTEFACTOS Y PRUEBAS"),
-     "recibido_en": "2026-12-18T12:15:00-03:00", **_COMUN},
+     "recibido_en": "2026-12-18T12:15:00-03:00",
+     "condiciones": ("Plazo de ejecución: 90 días corridos.",
+                     "Validez de la oferta: 30 días.",
+                     "Forma de pago: estados de pago mensuales contra avance.",
+                     "Anticipo 10%.",
+                     "Excluye: trámites y declaración TE1 ante la SEC, empalme eléctrico.",
+                     "Valores netos, más IVA."),
+     **_COMUN},
 )
 
 # codigo, nombre, unidad, cantidad del itemizado, P.U. base CLP, pilar, textos (FM, OE, VI, AL)

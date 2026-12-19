@@ -30,7 +30,7 @@ from collections.abc import Callable
 from datetime import datetime, timezone
 from typing import Any
 
-from nextbrick_estudio import agente_foco, gasto, llm_fallas
+from nextbrick_estudio import agente_foco, datos_terceros, gasto, llm_fallas
 from nextbrick_estudio.agente_herramientas import (ESPECIFICACIONES, ESPECIFICACIONES_FOCO,
                                                    Herramientas, paso)
 from nextbrick_estudio.agente_modelo import Llamada, Motor, crear_motor
@@ -53,7 +53,8 @@ Reglas:
 - Nunca confirmas, descartas ni adjudicas: eso lo hace la persona. Tu recomendación es una \
 sugerencia de qué mirar y por qué.
 - Sé eficiente: pide varias herramientas en un mismo turno cuando no dependan entre sí. \
-Termina con terminar(resumen, recomendacion) en español de Chile, breve."""
+Termina con terminar(resumen, recomendacion) en español de Chile, breve.
+""" + datos_terceros.AVISO_AGENTE
 
 
 def pedido_inicial(licitacion_id: str, region: str) -> str:

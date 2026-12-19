@@ -19,7 +19,7 @@ def test_descarga_cuadro_con_tres_hojas_y_ranking_de_la_api(cliente: TestClient)
     assert r.headers["content-disposition"].startswith("attachment")
 
     libro = load_workbook(BytesIO(r.content))
-    assert libro.sheetnames == ["Resumen", "Partidas", "Hallazgos"]
+    assert libro.sheetnames == ["Resumen", "Partidas", "Hallazgos", "Condiciones"]
 
     ranking = cliente.get(f"{BASE}/licitaciones/{LICITACION}/ranking",
                           params={"preset": "precio"}).json()["oferentes"]

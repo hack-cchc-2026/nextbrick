@@ -7,7 +7,9 @@ Todos los modelos son inmutables: cada paso devuelve objetos nuevos.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from enum import StrEnum
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
@@ -87,12 +89,62 @@ class Recepcion(Inmutable):
     recibido_en: str
 
 
+class Dato(Inmutable):
+    """Una condición comercial leída: el valor, el texto de donde salió y su celda o página."""
+
+    valor: bool | int | float | str
+    texto: str
+    origen: Origen
+
+
+class Nota(Inmutable):
+    """Texto libre de la cotización (celda de notas u observaciones, o línea del PDF)."""
+
+    texto: str
+    origen: Origen
+
+
+InterpretadoPor = Literal["codigo", "modelo", "texto"]
+
+
+class Exclusion(Inmutable):
+    """Algo que el oferente deja fuera («no incluye…», «excluye…», «por cuenta del mandante…»).
+    `codigos`: partidas del catálogo NextBrick que calzan con el texto (puede no haber)."""
+
+    texto: str
+    codigos: tuple[str, ...] = ()
+    origen: Origen
+    interpretado_por: Literal["codigo", "modelo"] = "codigo"
+
+
+class Condiciones(Inmutable):
+    """Condiciones comerciales de una cotización. `None` = la cotización no lo dice.
+
+    Los números (plazo, validez, porcentajes) los saca solo el código. `exclusiones_texto` es la
+    prosa que el código no supo interpretar; `interpretado_por` dice quién la leyó: «codigo»
+    (no hubo prosa pendiente), «modelo» o «texto» (quedó cruda: sin modelo o el modelo falló)."""
+
+    plazo_dias: Dato | None = None
+    validez_dias: Dato | None = None
+    validez_hasta: Dato | None = None
+    forma_pago: Dato | None = None
+    anticipo_pct: Dato | None = None
+    retencion_pct: Dato | None = None
+    garantia_pct: Dato | None = None
+    reajuste: Dato | None = None
+    iva_incluido: Dato | None = None
+    exclusiones: tuple[Exclusion, ...] = ()
+    exclusiones_texto: tuple[Nota, ...] = ()
+    interpretado_por: InterpretadoPor | None = None
+
+
 class Cotizacion(Inmutable):
     recepcion: Recepcion
     lineas: tuple[Linea, ...]
     total_declarado: float | None
     neto_ofertado: float
     avisos_lectura: tuple[str, ...] = ()
+    condiciones: Condiciones | None = None  # None: no se leyeron (cotizaciones guardadas antes)
 
     @property
     def oferente(self) -> str:
@@ -107,6 +159,8 @@ class Licitacion(Inmutable):
     comuna: str
     ficticio: bool = True
     especialidad: str | None = None  # mismo texto libre que guarda `POST /licitaciones`
+    plazo_dias: int | None = None  # plazo de ejecución que pide el estudio (si lo fija)
+    adjudicacion_probable: str | None = None  # fecha ISO en que se espera adjudicar
 
 
 class ValorUF(Inmutable):
@@ -114,6 +168,17 @@ class ValorUF(Inmutable):
     valor_clp: float
     fuente: Fuente
     ficticio: bool
+
+
+OrigenDato = Literal["demo", "cargado", "mixto"]
+
+
+def origen_dato(ficticios: Iterable[bool]) -> OrigenDato:
+    """«demo» si todo es sintético, «cargado» si nada lo es (empresa o cierres), si no «mixto»."""
+    marcas = set(ficticios)
+    if marcas == {True}:
+        return "demo"
+    return "cargado" if marcas <= {False} else "mixto"
 
 
 class RegistroPrecio(Inmutable):
@@ -136,6 +201,10 @@ class TipoAlerta(StrEnum):
     OMISION = "omision"
     GLOBAL = "global_sin_desglose"
     PRECIO = "precio_fuera_de_rango"
+    EXCLUSION = "exclusion"  # condiciones comerciales (ver `condiciones_hallazgos`)
+    VALIDEZ_CORTA = "validez_corta"
+    ANTICIPO_ALTO = "anticipo_alto"
+    PLAZO_MAYOR = "plazo_mayor"
 
 
 class CantidadOferente(Inmutable):
@@ -173,6 +242,7 @@ class Alerta(Inmutable):
     contratos_referencia: tuple[str, ...] | None = None
     texto_original: str | None = None
     confianza: float | None = None
+    origen_dato: OrigenDato | None = None  # precio fuera de rango: de dónde viene la historia
 
 
 class PrecioUF(Inmutable):
@@ -226,6 +296,7 @@ class FichaProveedor(Inmutable):
     contratos: tuple[Contrato, ...]
     indicadores: tuple[Indicador, ...]
     fuente_contratos: Fuente | None
+    origen_dato: OrigenDato = "demo"
 
 
 class Resultado(Inmutable):

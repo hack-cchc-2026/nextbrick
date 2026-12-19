@@ -518,6 +518,7 @@
      Contrato (lo sirve el puente local de cad/autocad; si no está, la página funciona igual y no muestra botones):
        GET  /autocad/estado          → {ok, puente, autocad_cargado, ultimo: {vit, lote, regimen, veredicto, veredicto_txt, hora}|null, modo}
        POST /autocad/dibujar         {vit, lote, regimen} → {ok, pendiente_id, modo, instruccion}
+       POST /autocad/abrir           igual, pero si AutoCAD no escucha lo abre con la lámina → {…, estado_autocad}
        GET  /autocad/pendiente/{id}  → {estado: "pendiente"|"dibujado"|"error", ...}
      Todo pasa por Puente: si el contrato cambia, se ajusta solo aquí. ?puente=http://127.0.0.1:PUERTO cambia la dirección. */
   const Puente = (() => {
@@ -539,16 +540,18 @@
       base,
       estado: () => pedir('/autocad/estado'),
       dibujar: p => pedir('/autocad/dibujar', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(p)}),
+      abrir: p => pedir('/autocad/abrir', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(p)}),
       pendiente: id => pedir('/autocad/pendiente/' + encodeURIComponent(id)),
       estadoDe: e => e && (e.estado || (e.dibujado ? 'dibujado' : (e.error ? 'error' : 'pendiente'))),
     };
   })();
-  let puenteOn = false, acActual = null, relojPuente = null, esperaPuente = 0;
+  let puenteOn = false, puenteEscucha = false, acActual = null, relojPuente = null, esperaPuente = 0;
   function botonAc() { $('#ac-abrir').hidden = !(puenteOn && acActual); }
   async function revisarPuente() {
     let e = null;
     try { e = await Puente.estado(); } catch (err) { e = null; }
     puenteOn = !!(e && e.ok);
+    puenteEscucha = !!(e && e.escuchando);
     document.body.classList.toggle('puente-on', puenteOn);
     const pill = $('#puente');
     pill.hidden = false;
@@ -574,7 +577,8 @@
     const msg = t => { caja.textContent = t; };
     msg('Enviando a AutoCAD…');
     let r;
-    try { r = await Puente.dibujar(p); } catch (err) { msg('No se pudo hablar con el puente de AutoCAD.'); revisarPuente(); return; }
+    // AutoCAD escuchando: el pedido de siempre; si no, «abrir» (abre AutoCAD con la lámina si hace falta)
+    try { r = await (puenteEscucha ? Puente.dibujar(p) : Puente.abrir(p)); } catch (err) { msg('No se pudo hablar con el puente de AutoCAD.'); revisarPuente(); return; }
     if (!r || r.ok === false) { msg((r && (r.error || r.mensaje)) ? String(r.error || r.mensaje) : 'El puente no aceptó el pedido.'); return; }
     msg(r.instruccion || 'Pedido enviado a AutoCAD…');
     if (!r.pendiente_id) { revisarPuente(); return; }

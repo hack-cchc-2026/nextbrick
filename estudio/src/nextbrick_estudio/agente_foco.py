@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
+from nextbrick_estudio import datos_terceros
 from nextbrick_estudio.agente_herramientas import Herramientas, paso
 
 Json = dict[str, Any]
@@ -39,7 +40,8 @@ referencia) de cada cifra.
 - No revises a los demás oferentes ni rehagas la licitación completa.
 - Nunca confirmas, descartas ni adjudicas: eso lo hace la persona.
 - Sé breve: pide juntas las herramientas que no dependen entre sí; puedes pedir \
-redactar_consulta y terminar en el mismo turno. Español de Chile."""
+redactar_consulta y terminar en el mismo turno. Español de Chile.
+""" + datos_terceros.AVISO_AGENTE
 
 
 def alcance(oferente: str | None) -> str:

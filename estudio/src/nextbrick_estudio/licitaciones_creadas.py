@@ -42,7 +42,8 @@ from nextbrick_estudio.limite import LimitePorIP, ip_de
 from nextbrick_estudio.modelos import Licitacion, Linea, LineaCruda, Resultado, ValorUF
 from nextbrick_estudio.normaliza import normalizar
 from nextbrick_estudio.pipeline import Recursos, armar, slug
-from nextbrick_estudio.subida import ArchivoMuyGrande, SubidaInvalida
+from nextbrick_estudio.seguridad_archivos import ContenidoExcesivo
+from nextbrick_estudio.subida import ArchivoMuyGrande, SubidaInvalida, validar_contenido
 
 logger = logging.getLogger("nextbrick.estudio.licitaciones_creadas")
 
@@ -175,6 +176,8 @@ def normalizar_itemizado(nombre_archivo: str, contenido: bytes, region: str, uf:
         archivo.write_bytes(contenido)
         try:
             crudas = leer_itemizado(archivo)
+        except ContenidoExcesivo as e:  # más filas u hojas de las que se leen
+            raise ItemizadoIlegible(str(e)) from e
         except Exception as e:
             logger.warning("No se pudo leer el itemizado %s", nombre_archivo, exc_info=True)
             raise ItemizadoIlegible(
@@ -311,7 +314,8 @@ def _leer_formulario(nombre: str | None, obra: str | None, region: str | None,
     if itemizado is None:
         raise SubidaInvalida("Falta el itemizado del estudio (campo «itemizado»).")
     archivo = nombre_itemizado(itemizado.filename)
-    return campos, archivo, validar_tamano(itemizado.file.read(MAX_BYTES + 1))
+    contenido = validar_tamano(itemizado.file.read(MAX_BYTES + 1))
+    return campos, archivo, validar_contenido(archivo, contenido)
 
 
 class CuerpoAutorBorrar(BaseModel):

@@ -9,6 +9,7 @@ configuración regional, así que en un equipo en español de Chile sale con pun
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable, Mapping, Sequence
 from datetime import datetime, timezone
 from io import BytesIO
@@ -46,12 +47,22 @@ TIPO_DE = {
     "cantidad_alta": "Cantidad alta", "omision": "Omisión",
     "global_sin_desglose": "Global sin desglose", "precio_fuera_de_rango": "Precio fuera de rango",
     "ficha_proveedor": "Ficha del proveedor",
+    "exclusion": "Exclusión", "validez_corta": "Validez corta", "anticipo_alto": "Anticipo alto",
+    "plazo_mayor": "Plazo mayor",
 }
 # Hallazgos que marcan una celda de la hoja Partidas como «diferencia».
 TIPOS_DIFERENCIA = {"cantidad_baja", "cantidad_alta", "precio_fuera_de_rango", "codigo_dudoso",
                     "global_sin_desglose"}
 
+TIPOS_CONDICIONES = {"exclusion", "validez_corta", "anticipo_alto", "plazo_mayor"}
+SI_NO = {True: "Incluido", False: "No incluido (neto)"}
+
 Json = dict[str, Any]
+
+# Inyección de fórmulas (CSV/Excel injection): un texto de terceros que empieza así puede
+# ejecutarse como fórmula al abrir o reeditar la celda. Se le antepone «'».
+INICIOS_FORMULA = ("=", "+", "-", "@", "\t", "\r")
+_NUMERO_EN_TEXTO = re.compile(r"^[+-]?\d[\d.,\s]*%?$")
 
 
 def nombre_archivo(licitacion_id: str, criterio: str) -> str:
@@ -74,12 +85,36 @@ def cuadro_xlsx(servicio: Servicio, licitacion_id: str, criterio: str) -> bytes:
     _presupuesto_partidas(libro["Partidas"], r, pp)
     _hoja_hallazgos(libro.create_sheet("Hallazgos"), hallazgos,
                     respuesta_oferente.estados(servicio.repo, licitacion_id))
+    _hoja_condiciones(libro.create_sheet("Condiciones"), servicio.condiciones(licitacion_id))
     if lic["ficticio"]:
         for hoja in libro.worksheets:
             _pie(hoja)
+    _neutralizar_formulas(libro)
     salida = BytesIO()
     libro.save(salida)
     return salida.getvalue()
+
+
+def texto_seguro(valor: Any) -> Any:
+    """Neutraliza un texto que Excel tomaría como fórmula; números y textos numéricos («-12,5»,
+    «+3%») quedan iguales."""
+    if not isinstance(valor, str) or not valor.startswith(INICIOS_FORMULA):
+        return valor
+    if _NUMERO_EN_TEXTO.match(valor):
+        return valor
+    return "'" + valor
+
+
+def _neutralizar_formulas(libro: Workbook) -> None:
+    """Ninguna celda del cuadro es fórmula: todo texto (de oferentes, nombres de archivo,
+    respuestas) se escribe como texto."""
+    for hoja in libro.worksheets:
+        for fila in hoja.iter_rows():
+            for celda in fila:
+                seguro = texto_seguro(celda.value)
+                if seguro is not celda.value or celda.data_type == "f":
+                    celda.value = seguro
+                    celda.data_type = "s"
 
 
 # --- Resumen -------------------------------------------------------------------------------
@@ -302,6 +337,8 @@ def _detalle(h: Json) -> str:
         return f"No cotizó; los demás cotizan {ref} {unidad}".strip()
     if h["tipo"] == "global_sin_desglose":
         return f"Global por ${valor} sin desglose; el estudio pide {ref} {unidad}".strip()
+    if h["tipo"] in TIPOS_CONDICIONES:
+        return f"«{h.get('texto_original')}» ({valor} vs {ref} {unidad.lower()})"
     if h["tipo"] == "precio_fuera_de_rango":
         return (f"P.U. ${_cl(h.get('pu_ofertado'))} vs mediana histórica "
                 f"${_cl(h.get('pu_historico_mediana'))}")
@@ -347,6 +384,46 @@ def _hoja_hallazgos(hoja: Worksheet, hallazgos: Sequence[Json],
         for col in (4, 5):
             hoja.cell(row=n, column=col).alignment = Alignment(wrap_text=True, vertical="top")
     hoja.freeze_panes = "A2"
+    _anchos(hoja, desde=1)
+
+
+# --- Condiciones ---------------------------------------------------------------------------
+
+def _valor(d: Json | None, sufijo: str = "") -> object:
+    return None if d is None else (f"{_cl(d['valor'])}{sufijo}" if sufijo else d["valor"])
+
+
+def _fila_condiciones(o: Json) -> list[object]:
+    validez = o.get("validez") or {}
+    iva = o.get("iva_incluido")
+    excl = "; ".join(f"{e['texto']}" + (f" (itemizado: {', '.join(e['pide_el_itemizado'])})"
+                                        if e["pide_el_itemizado"] else "")
+                     for e in o["exclusiones"])
+    fuentes = {" · ".join(str(v) for v in (x["fuente"]["archivo"], x["fuente"].get("hoja")) if v)
+               for x in (o.get(k) for k in ("plazo_dias", "validez", "anticipo_pct")) if x}
+    return [o["oferente"], _valor(o.get("plazo_dias")), validez.get("dias"),
+            validez.get("vence_el"), _valor(o.get("forma_pago")),
+            _valor(o.get("anticipo_pct"), "%"), _valor(o.get("retencion_pct"), "%"),
+            _valor(o.get("garantia_pct"), "%"), _valor(o.get("reajuste")),
+            SI_NO.get(iva["valor"]) if iva else None, excl or None,
+            "; ".join(n["texto"] for n in o["exclusiones_texto"]) or None,
+            o.get("interpretado_por"), ", ".join(sorted(fuentes)) or None]
+
+
+def _hoja_condiciones(hoja: Worksheet, cuadro: Json) -> None:
+    _encabezado(hoja, 1, ["Oferente", "Plazo (días)", "Validez (días)", "Vence el",
+                          "Forma de pago", "Anticipo", "Retención", "Boleta de garantía",
+                          "Reajuste", "IVA", "Exclusiones", "Texto sin interpretar",
+                          "Interpretado por", "Fuente"])
+    for o in cuadro["oferentes"]:
+        hoja.append(_fila_condiciones(o))
+        for col in (5, 11, 12):
+            hoja.cell(row=hoja.max_row, column=col).alignment = Alignment(wrap_text=True,
+                                                                          vertical="top")
+    hoja.append([])
+    hoja.append([cuadro["nota"]])
+    hoja.cell(row=hoja.max_row, column=1).font = GRIS
+    hoja.freeze_panes = "B2"
     _anchos(hoja, desde=1)
 
 

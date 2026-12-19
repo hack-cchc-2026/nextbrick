@@ -13,6 +13,9 @@ Rutas (contrato en `web/js/api.js`):
   GET  /licitaciones/{id}/novedades?desde=     novedades derivadas (ver `api_novedades`)
   GET  /novedades?desde=                       las últimas 50 de todas las licitaciones
   GET  /licitaciones/{id}/hallazgos            hallazgos de los pasos 03, 04 y 05
+  GET  /licitaciones/{id}/condiciones          cuadro de condiciones comerciales por oferente
+                                               (plazo, validez, pago, anticipo, garantías,
+                                               reajuste, IVA, exclusiones; ver `condiciones`)
   POST /licitaciones/{id}/hallazgos/{hid}/consulta  borrador de consulta al oferente (no envía;
                                                se guarda; máx. 10 por minuto por IP -> 429)
   POST /licitaciones/{id}/hallazgos/{hid}/consulta/enviada|respuesta  ciclo de la consulta
@@ -63,7 +66,7 @@ from functools import lru_cache
 from typing import Any
 
 from fastapi import APIRouter, File, Form, HTTPException, Request, Response, UploadFile
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from nextbrick_estudio import (agente, api_consultas, api_invitados, auditoria,
                                carga_cotizacion, copiar_licitacion, costo, exportar, gasto,
@@ -105,14 +108,17 @@ MAX_CORRIDAS_POR_MINUTO = 3
 CACHE_ESTATICO = "public, max-age=300, s-maxage=3600"
 
 
+MAX_LARGO_CAMPO = 2000  # barrera contra cuerpos enormes; el autor se recorta en `auditoria`
+
+
 class CuerpoDecision(BaseModel):
     decision: Decision
-    autor: str | None = None
+    autor: str | None = Field(None, max_length=MAX_LARGO_CAMPO)
 
 
 class CuerpoAdjudicacion(BaseModel):
-    oferente: str
-    autor: str | None = None
+    oferente: str = Field(max_length=MAX_LARGO_CAMPO)
+    autor: str | None = Field(None, max_length=MAX_LARGO_CAMPO)
     criterio: str | None = None  # preset con que se adjudica; `preset` es sinónimo
     preset: str | None = None
 
@@ -318,6 +324,13 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
         except NoEncontrado as e:
             raise _no_encontrado(e) from e
 
+    @router.get("/licitaciones/{licitacion_id}/condiciones")
+    def get_condiciones(licitacion_id: str) -> dict[str, Any]:
+        try:
+            return obtener().condiciones(licitacion_id)
+        except NoEncontrado as e:
+            raise _no_encontrado(e) from e
+
     @router.post("/licitaciones/{licitacion_id}/hallazgos/{hallazgo_id}/consulta")
     def post_consulta(licitacion_id: str, hallazgo_id: str, request: Request) -> dict[str, Any]:
         if not limite_consultas.permitir(ip_de(request)):
@@ -403,7 +416,8 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
             if archivo is None:
                 raise SubidaInvalida("Falta el archivo de la cotización (campo «archivo»).")
             nombre = subida.nombre_seguro(archivo.filename)
-            contenido = subida.validar_tamano(archivo.file.read(subida.MAX_BYTES + 1))
+            contenido = subida.validar_contenido(
+                nombre, subida.validar_tamano(archivo.file.read(subida.MAX_BYTES + 1)))
         except ArchivoMuyGrande as e:
             raise HTTPException(status_code=413, detail=str(e)) from e
         except SubidaInvalida as e:

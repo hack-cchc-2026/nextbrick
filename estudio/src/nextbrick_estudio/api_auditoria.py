@@ -16,18 +16,20 @@ from collections.abc import Callable
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from nextbrick_estudio import auditoria, sinonimos
 from nextbrick_estudio.servicio import NoEncontrado, Servicio
 
 MAX_EVENTOS_GLOBAL = 500
+MAX_LARGO_CUERPO = 2000  # barrera contra cuerpos enormes; el recorte fino lo hace cada módulo
+MAX_LARGO_CODIGO = 40
 
 
 class CuerpoSinonimo(BaseModel):
-    texto: str
-    codigo: str
-    autor: str | None = None
+    texto: str = Field(max_length=MAX_LARGO_CUERPO)  # `sinonimos` exige 200 con su mensaje
+    codigo: str = Field(max_length=MAX_LARGO_CODIGO)
+    autor: str | None = Field(None, max_length=MAX_LARGO_CUERPO)
 
 
 def _404(e: LookupError) -> HTTPException:

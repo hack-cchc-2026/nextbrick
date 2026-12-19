@@ -84,6 +84,20 @@ Valen para todos los modelos (sirve mientras se use uno). Para precios distintos
 agregan en `PRECIOS_POR_MODELO` de `costo.py`; las variables mandan sobre esa tabla. Es una
 estimación: el número oficial está en el panel de uso del proveedor.
 
+## Condiciones comerciales
+
+`GET /api/estudio/licitaciones/{id}/condiciones`: cuadro por oferente con plazo de ejecución,
+validez (días y fecha en que vence), forma de pago, anticipo, retención, boleta de garantía,
+reajuste (UF/IPC/ninguno), IVA y exclusiones, cada dato con su texto y su celda o página. Lo lee
+el código (`condiciones.py`) de las notas de la planilla y del texto del PDF; la prosa que ningún
+patrón entiende queda en `exclusiones_texto` (`interpretado_por: "texto"`) y, al subir una
+cotización con modelo, la interpreta `condiciones_modelo.py`. Suma cuatro hallazgos
+(`condiciones_hallazgos.py`, sin tocar el ranking): `exclusion`, `validez_corta`, `anticipo_alto`
+y `plazo_mayor`; umbrales en `config.json` → `condiciones`, plazo y fecha de adjudicación probable
+en `licitacion.json` (`plazo_dias`, `adjudicacion_probable`). También van en la hoja
+«Condiciones» del Excel, en una sección del informe PDF y en la herramienta
+`condiciones_comerciales` del agente.
+
 ## Subir una cotización desde la web
 
 `POST /api/estudio/licitaciones/{id}/cotizaciones` (multipart: `archivo` xlsx/csv/pdf de hasta 5 MB

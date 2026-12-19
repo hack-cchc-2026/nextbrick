@@ -15,6 +15,7 @@ from typing import Any
 
 from nextbrick_estudio.comparar import Comparador, comparador_por_region
 from nextbrick_estudio.complementos import cargar_complementos
+from nextbrick_estudio.condiciones import leer_condiciones
 from nextbrick_estudio.config import DATOS, Config, cargar_config, leer_json
 from nextbrick_estudio.historicos import cargar_historicos, precios_referencia_clp, precios_uf
 from nextbrick_estudio.indice import mediana_cantidad_otros
@@ -33,7 +34,8 @@ from nextbrick_estudio.numeros import delta_pct, normalizar_texto, sin_tildes
 from nextbrick_estudio.proveedores import cargar_proveedores, ficha
 
 ORDEN_TIPOS = (TipoAlerta.CODIGO_DUDOSO, TipoAlerta.CANTIDAD_BAJA, TipoAlerta.CANTIDAD_ALTA,
-               TipoAlerta.OMISION, TipoAlerta.GLOBAL, TipoAlerta.PRECIO)
+               TipoAlerta.OMISION, TipoAlerta.GLOBAL, TipoAlerta.PRECIO, TipoAlerta.EXCLUSION,
+               TipoAlerta.VALIDEZ_CORTA, TipoAlerta.ANTICIPO_ALTO, TipoAlerta.PLAZO_MAYOR)
 
 
 class Recursos(Inmutable):
@@ -81,8 +83,10 @@ def leer_y_normalizar(carpeta: Path, recepcion: Recepcion, recursos: Recursos,
         crudas, declarado, avisos = leer_cotizacion(archivo, cfg.tolerancia_total_pct)
     lineas = normalizar(crudas, recursos.diccionario, recursos.catalogo, proponer,
                         cfg.confianza_minima_codigo, precios_ref)
+    condiciones = leer_condiciones(archivo, crudas, recursos.diccionario, recursos.catalogo)
     return Cotizacion(recepcion=recepcion, lineas=lineas, total_declarado=declarado,
-                      neto_ofertado=round(neto_ofertado(crudas)), avisos_lectura=avisos)
+                      neto_ofertado=round(neto_ofertado(crudas)), avisos_lectura=avisos,
+                      condiciones=condiciones)
 
 
 _SIN_SINONIMO = "Diccionario de sinónimos NextBrick: sin coincidencia exacta"
