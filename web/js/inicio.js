@@ -699,7 +699,7 @@ function pintarLote() {
           <div class="rc-crit" role="group" aria-label="Vista del plano"><button type="button" data-vista="planta" aria-pressed="${K.vista === 'planta'}">Planta</button><button type="button" data-vista="isometrica" aria-pressed="${K.vista === 'isometrica'}">Vista 3D</button></div>
           <div class="lt-img"><img src="${esc(api.plano(vit.id, K.lote, K.regimen, K.vista, lic))}" alt="${esc(`${K.vista === 'planta' ? 'Planta' : 'Vista 3D'} de la vivienda en el lote, ${cad.REGIMENES[K.regimen]}`)}" decoding="async"></div>
         </figure>
-        <div class="fm-acc">${dxf ? `<a class="fm-si" href="${esc(dxf)}" download>Descargar DXF para AutoCAD</a>` : ''}<a class="fm-saltar" href="${esc(url(id, 'ver-cady'))}">Abrir en AutoCAD desde la escena de Cady</a></div>
+        <div class="fm-acc">${dxf ? `<a class="fm-si" href="${esc(dxf)}" download>Descargar DXF para AutoCAD</a>` : ''}<a class="fm-saltar" id="ltAcad" href="${esc(api.autocadEnlace(vit.id, K.lote, K.regimen, { ...lic, volver: location.href }))}"${K.puente ? '' : ' hidden'}>Abrir en AutoCAD</a></div>
         <div class="lt-dos"><div>${chequeosHTML(g)}</div><div>${complementosHTML(g)}</div></div>
       </div>`;
   }
@@ -712,6 +712,9 @@ function pintarLote() {
   v.querySelectorAll('[data-lote]').forEach(b => b.addEventListener('click', async () => { K.lote = b.dataset.lote; K.r = null; pintarLote(); await verificarLote(); pintarLote(); }));
   v.querySelectorAll('[data-reg]').forEach(b => b.addEventListener('click', () => { K.regimen = b.dataset.reg; pintarLote(); }));
   v.querySelectorAll('[data-vista]').forEach(b => b.addEventListener('click', () => { K.vista = b.dataset.vista; pintarLote(); }));
+  /* «Abrir en AutoCAD» es el enlace del puente local de Vicente: solo se muestra si el puente responde en este Mac. */
+  const acad = v.querySelector('#ltAcad');
+  if (acad && !K.puente) api.autocadEstado().then(() => { K.puente = true; acad.hidden = false; }).catch(() => {});
 }
 
 /* ---------- la entrada: la llegada de la cuadrilla y un login simple ---------- */
