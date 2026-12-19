@@ -161,7 +161,7 @@ export function escena(k, yo = '') {
   return `<div class="dice"><div class="cod">Las partidas que conozco</div>
     <h1 id="ptT">${esc(titulo(k))}</h1>
     <p>Cada línea de una cotización la llevo a una de estas partidas para compararla con las demás. Si falta una, agrégala; si un nombre no te dice nada, corrígelo.</p>
-    ${lista0 && k.persistencia === 'memoria' ? '<p class="pesos">Por ahora los cambios me duran hasta que me reinicien: después vuelvo a mi catálogo base.</p>' : ''}
+    ${lista0 && k.persistencia === 'memoria' ? '<p class="pesos">Por ahora no guardo estos cambios para siempre: si me apagan, vuelvo a mi catálogo base.</p>' : ''}
     ${lista0 ? `<div class="campo pt-busca"><label class="campo-e" for="ptBuscar">Buscar una partida</label>
       <input type="text" id="ptBuscar" data-accion="pt-campo" data-f="q" autocomplete="off" spellcheck="false" enterkeyhint="search" value="${esc(k.q)}" aria-controls="ptLista"></div>` : ''}
     <div id="ptLista">${lista(k, yo)}</div>

@@ -65,6 +65,7 @@ function ofertasTxt(os) {
   if (os.length === 1) return `${quedaTxt(primera, primera.vs_presupuesto, primera.vs_presupuesto_ajustado?.diferencia_pct)}.`;
   if (bajo.length === os.length) return `Todas las ofertas quedan bajo tu presupuesto. La más baja, ${corto(primera)}, queda ${frente(primera.vs_presupuesto.diferencia_pct)}.`;
   if (!bajo.length) return `Todas las ofertas quedan sobre tu presupuesto. La más cercana, ${corto(primera)}, queda ${frente(primera.vs_presupuesto.diferencia_pct)}.`;
+  if (bajo.length === 1) return `Solo una de las ${num(os.length)} ofertas queda bajo tu presupuesto: ${corto(primera)}, ${frente(primera.vs_presupuesto.diferencia_pct, false)}.`;
   return `${num(bajo.length)} de ${num(os.length)} ofertas quedan bajo tu presupuesto. La más baja, ${corto(primera)}, queda ${frente(primera.vs_presupuesto.diferencia_pct)}.`;
 }
 

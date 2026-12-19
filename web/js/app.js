@@ -194,10 +194,10 @@ function montarVivos() {
 function ladoHTML(c, lugar = 'lado', e = '') {
   return `<div class="lado">${monoHTML(c.id, lugar, e ? `data-e="${esc(e)}"` : '')}<div class="nom">${esc(c.nombre)}</div><div class="rol">${esc(c.rol)}</div>
     <button data-accion="como" aria-expanded="false" aria-controls="como">¿De dónde saca esto ${esc(c.nombre)}?</button>
-    <div class="como" id="como" hidden><div><b>Qué mira</b>${esc(c.mira)}</div><div><b>De dónde saca la información</b>${esc(c.fuente)}</div>${memoriaHTML(c)}<div><b>Cuándo te avisa</b>${esc(c.avisa)}</div>${hiceHTML(c)}${comoExtra(c)}</div></div>`;
+    <div class="como" id="como" hidden><div><b>Qué mira</b>${esc(c.mira)}</div><div><b>De dónde saca la información</b>${esc(c.fuente)}</div>${memoriaHTML(c)}${fuentesExtra(c)}<div><b>Cuándo te avisa</b>${esc(c.avisa)}</div>${hiceHTML(c)}${comoExtra(c)}</div></div>`;
 }
 
-/* En el panel, Uni muestra lo que aprendió (se pide al abrirlo), Billi su presupuesto y Archi lleva al registro de quién
+/* En el panel, Uni muestra lo que aprendió (se pide al abrirlo) y Archi lleva al registro de quién
    decidió qué y guarda o recupera una copia de la licitación. */
 function comoExtra(c) {
   if (c.id === 'uni') return `<div id="aprendi">${reg.aprendidos(S.sinonimos, S.hallazgos, api.autor())}</div>`   // lo que sabe y,
@@ -206,12 +206,14 @@ function comoExtra(c) {
   if (c.id === 'cady') return cad.deLaLicitacion(S.cady);
   if (c.id === 'dell') return S.listo && S.vista !== 'bitacora' ? bit.panel() : '';
   if (c.id === 'compi') return S.listo && S.lic?.n_cotizaciones ? cond.panel(S.vista === 'condiciones') : '';
-  if (c.id === 'billi') return pre.panel(S.presupuesto, entraPpto());
   if (c.id === 'archi') return `<div><b>Lo que quedó registrado</b>Anoto quién decidió qué y cuándo. <button data-accion="registro">Ver quién decidió qué</button></div>`
     + (S.adj ? `<div><b>Cuando termine la obra</b>Anoto cómo terminó con ${esc(quienCierra().corto)}: lo que se pagó, los aumentos y los atrasos. <button data-accion="cierre">Cerrar el contrato</button></div>` : '')
     + rsp.panel(api.respaldo(ID), ID, entraPpto());
   return '';
 }
+
+/* Junto a «Tu memoria hoy», lo demás de donde saca la información: Billi, el presupuesto contra el que compara. */
+const fuentesExtra = c => c.id === 'billi' ? pre.panel(S.presupuesto, entraPpto()) : '';
 
 /* Lo que este integrante hizo en la última corrida del agente, dentro del mismo panel. */
 function hiceHTML(c) {
@@ -2784,6 +2786,8 @@ async function pedirConsulta(h) {
   if (S.consulta?.hid !== h.id) return;
   S.consulta = nuevo;
   pintarConsulta(h);
+  if (document.activeElement === document.body)   // el botón quedó deshabilitado mientras redactaba: el foco, al borrador
+    E.querySelector('.consulta [data-accion=copiar-consulta], .consulta [data-accion=cerrar-consulta]')?.focus();
   E.querySelector('.consulta')?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
 }
 

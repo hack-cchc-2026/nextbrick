@@ -394,12 +394,15 @@ export const consultaEnviada = (k, h) => ({
   texto: `Le mandaste la consulta a ${corto(h)}${k.enviada_en ? ` el ${fecha(k.enviada_en)}` : ''}. Cuando te responda, cuéntame qué dijo y vuelvo a revisar.`
 });
 
+/* Lo que respondió, entre comillas: sin el punto final (la frase lleva el suyo después de «»). */
+const dicho = u => String(u.resumen || u.texto || '').trim().replace(/[.;,:]+$/, '');
+
 export function consultaRespondida(k, h) {
   const u = k.ultima_respuesta || {}, c = u.correccion;
   const corr = c ? ` Corrigió ${c.cantidad && c.precio ? 'la partida a' : c.cantidad ? 'la cantidad a' : 'el precio unitario a'} ${cifraTxt(h.unidad, c.cantidad?.corregida, c.precio?.corregida)}.` : '';
   return {
     titulo: `Respondida${u.recibida_en ? ` el ${fecha(u.recibida_en)}` : ''}`,
-    texto: `${corto(h)} respondió: «${u.resumen || u.texto || ''}».${corr}`
+    texto: `${corto(h)} respondió: «${dicho(u)}».${corr}`
   };
 }
 
@@ -438,7 +441,7 @@ export function respuestaOferente(r, h) {
   }
   const propuesta = d && u.resumen_por === 'modelo' && u.propone_resuelto != null
     ? `Leyendo su respuesta, creo que ${u.propone_resuelto ? 'lo aclara' : 'no lo aclara'}${u.motivo_propuesta ? `: ${minus(u.motivo_propuesta).replace(/\.$/, '')}` : ''}. Decides tú.` : '';
-  return { dice, ranking, cita: `${C} respondió: «${u.resumen || u.texto || ''}».`, propuesta };
+  return { dice, ranking, cita: `${C} respondió: «${dicho(u)}».`, propuesta };
 }
 
 /* ---------- Uni: una licitación creada desde la web ---------- */

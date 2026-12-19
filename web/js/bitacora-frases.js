@@ -31,7 +31,8 @@ function comparar(pasos) {
   const ps = de(pasos, 'comparar_con_oferentes');
   if (!ps.length) return [];
   const alertas = ps.flatMap(p => (res(p).alertas || []).map(a => ({ ...a, oferente: res(p).oferente || p.argumentos?.oferente })));
-  const out = [`Comparé a los ${ps.length} oferentes entre sí: ${plural(alertas.length, 'alerta', 'alertas')}.`];
+  const uno = ps.length === 1 && (res(ps[0]).oferente || ps[0].argumentos?.oferente);   // una cotización nueva: ella contra las demás
+  const out = [`${uno ? `Comparé a ${uno} con los demás` : `Comparé a los ${ps.length} oferentes entre sí`}: ${plural(alertas.length, 'alerta', 'alertas')}.`];
   const mayor = alertas.filter(a => Number.isFinite(a.delta_pct))
     .sort((a, b) => Math.abs(b.delta_pct) - Math.abs(a.delta_pct))[0];
   if (mayor) out.push(`${mayor.oferente}: ${mayor.partida} está ${num(Math.abs(mayor.delta_pct), 0)} % ${mayor.delta_pct < 0 ? 'bajo' : 'sobre'} la mediana.`);

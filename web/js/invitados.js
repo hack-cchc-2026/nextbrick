@@ -234,7 +234,7 @@ export const hecho = {
   quitar: n => `Saqué a ${n} de los invitados.`,
   invitar: i => i?.estado === 'cotizó' ? `Anoté a ${i.nombre}: ya había cotizado.` : `Anoté a ${i?.nombre}. Cuando llegue su cotización, lo marco solo.`,
   repetido: n => `${n} ya estaba en la lista.`,
-  fecha: c => `Listo: la recepción cierra el ${diaTxt(diaDe(c.fecha_cierre))}${c.estado === 'cerrada' ? ', pero sigue cerrada hasta que la vuelvas a abrir' : ''}.`,
+  fecha: c => `Listo: la fecha de cierre queda el ${diaTxt(diaDe(c.fecha_cierre))}.${c.estado === 'cerrada' ? ' La recepción sigue cerrada hasta que la vuelvas a abrir.' : ''}`,
   cerrar: () => 'Listo, cerré la recepción.',
   abrir: c => c.estado === 'vencida' ? 'Volví a abrir la recepción, pero el plazo ya venció: cámbiale la fecha si quieres.' : 'Volví a abrir la recepción.'
 };
