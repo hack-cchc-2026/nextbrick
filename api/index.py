@@ -21,6 +21,10 @@ from pathlib import Path
 from fastapi import APIRouter, FastAPI
 from fastapi.responses import JSONResponse
 
+from api.metricas import PREFIJO_LLM, Metricas, hoy_utc, resumen, sumar
+from api.metricas_pg import AlmacenPostgres, Volcador, dsn_del_entorno
+from api.monitoreo import MiddlewareMonitoreo, configurar_logger
+
 logger = logging.getLogger("nextbrick")
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -106,10 +110,47 @@ def _uso_llm() -> dict:
         return {"llm_llamadas_hoy": None, "llm_tope_dia": None}
 
 
+def _escuchar_llm(metricas: Metricas) -> None:
+    """Las llamadas reales al modelo suman a las métricas como `LLM <proveedor>`."""
+    try:
+        from nextbrick_estudio.llm import escuchar_llamadas
+    except Exception:
+        logger.warning("No se pudo medir las llamadas al modelo", exc_info=True)
+        return
+    escuchar_llamadas(lambda proveedor, ms, ok: metricas.registrar(
+        f"{PREFIJO_LLM}{proveedor}", ms, error=not ok))
+
+
+def _volcador(metricas: Metricas) -> Volcador | None:
+    dsn = dsn_del_entorno()
+    return Volcador(metricas, AlmacenPostgres(dsn)) if dsn else None
+
+
+def _metricas_hoy(metricas: Metricas, volcador: Volcador | None) -> dict:
+    """Con base: lo guardado por todas las instancias + lo que esta aún no sube. Sin base (o si
+    falla la lectura): solo lo de esta instancia."""
+    try:
+        dia = hoy_utc()
+        guardado = volcador.leer(dia) if volcador is not None else None
+        if guardado is not None:
+            return resumen(dia, sumar(guardado, metricas.pendientes_de(dia)), "base_datos")
+        dia, tabla = metricas.hoy()
+        return resumen(dia, tabla, "instancia")
+    except Exception:
+        logger.warning("No se pudieron calcular las métricas de hoy", exc_info=True)
+        return {}
+
+
 def crear_app() -> FastAPI:
     app = FastAPI(title="NextBrick", docs_url="/api/docs", openapi_url="/api/openapi.json")
+    configurar_logger()
+    metricas = Metricas()
+    volcador = _volcador(metricas)
+    app.add_middleware(MiddlewareMonitoreo, metricas=metricas, volcador=volcador)
+    app.state.metricas = metricas
 
     _agregar_rutas_src()
+    _escuchar_llm(metricas)
     cargados = {}
     for modulo in MODULOS:
         router = _cargar_router(modulo)
@@ -125,6 +166,7 @@ def crear_app() -> FastAPI:
             "base_datos": any(os.environ.get(n) for n in DB_ENV_VARS),
             "llm": _llm_activo(),
             **_uso_llm(),
+            "metricas_hoy": _metricas_hoy(metricas, volcador),
         }
 
     app.frontend("/", directory=FRONTEND_DIR)
