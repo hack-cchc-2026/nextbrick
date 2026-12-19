@@ -1,0 +1,57 @@
+/* Bitácora del agente (js/bitacora.js): lo que cada integrante cuenta en su pantalla y, secundario,
+   la línea de tiempo completa en un diálogo. Usa las variables de app.css (--c, --bg, --tinta, --suave). */
+
+.bita{max-width:620px;margin:0 0 16px;padding:10px 14px;border-left:4px solid var(--c);background:rgba(255,255,255,.6);border-radius:0 14px 14px 0;font-size:14.5px;animation:llega .3s ease}
+.bita-t{font-weight:600;font-size:12.5px;color:var(--suave)}
+.bita-l{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:3px}
+.bita-l li{overflow-wrap:anywhere}
+.bita-l li::before{content:'«';color:var(--suave)}
+.bita-l li::after{content:'»';color:var(--suave)}
+.bita-l .bita-sobre{font-weight:600}
+.bita-d{margin-top:6px;font-size:13.5px}
+.bita-d summary{cursor:pointer;font-weight:600;color:var(--suave);font-size:13px}
+.bita-d ol{margin:6px 0 0;padding-left:20px;display:grid;gap:4px}
+.bita-d p{margin-top:6px;max-width:60ch}
+.bita-h{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--suave);background:rgba(16,16,20,.06);border-radius:6px;padding:1px 6px;white-space:nowrap}
+.bita-r{color:var(--suave);overflow-wrap:anywhere}
+.bita-todo{border:0;background:none;padding:0;margin-top:8px;text-decoration:underline;font-size:13px;color:var(--suave)}
+
+/* la pregunta del agente para la persona: arriba de sus botones */
+.bita-q{max-width:620px;margin-top:18px;padding:12px 16px;border:2px solid var(--tinta);border-radius:18px;background:var(--blanco)}
+.bita-q p{font-family:var(--titulo);font-weight:600;font-size:19px;letter-spacing:-.01em;margin-top:4px;overflow-wrap:anywhere}
+.bita-q small{display:block;color:var(--suave);font-size:12.5px;margin-top:6px}
+.bita-q + .acc{margin-top:12px}
+
+/* Dell */
+.bita-dell{margin:16px 0 0}
+.bita-rec{font-weight:600;font-size:16px;margin-top:4px;max-width:60ch}
+.bita-nota{font-weight:600;font-size:13.5px;margin-top:8px;padding:6px 10px;border:1.5px dashed var(--tinta);border-radius:10px;display:inline-block}
+
+/* diálogo: línea de tiempo completa */
+.bita-dlg{width:min(780px,calc(100vw - 24px));max-height:88vh;border:2px solid var(--tinta);border-radius:20px;padding:0;color:var(--tinta);background:#FBFAF6}
+.bita-dlg::backdrop{background:rgba(16,16,20,.45)}
+.bita-cab{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;background:#FBFAF6;border-bottom:1.5px solid var(--linea);z-index:1}
+.bita-cab h2{font-family:var(--titulo);font-weight:800;font-size:22px;letter-spacing:-.02em}
+.bita-cab button,.bita-acc button,.bita-conf button{border:2px solid var(--tinta);border-radius:999px;padding:6px 16px;background:none;font-weight:600;font-size:14px}
+.bita-conf button.si{background:var(--tinta);color:#fff}
+.bita-cuerpo{padding:14px 20px 20px;font-size:14.5px}
+.bita-cuerpo h3{font-family:var(--titulo);font-size:17px;margin:16px 0 4px}
+.bita-cuerpo>p{max-width:65ch}
+.bita-chips{display:flex;flex-wrap:wrap;gap:6px;font-size:12.5px;font-weight:500;color:var(--suave)}
+.bita-chips span{border:1.5px solid var(--linea);border-radius:999px;padding:2px 10px}
+.bita-chips .bita-modo{font-weight:700;color:#fff;background:var(--tinta);border-color:var(--tinta)}
+.bita-chips .bita-modo[data-modo=guion]{background:#fff;color:var(--tinta);border-color:var(--tinta)}
+.bita-cuerpo .bita-q{margin-top:14px}
+.bita-cuerpo .bita-q p{font-size:16px}
+.bita-linea{list-style:none;margin:14px 0 0;padding:0;display:grid}
+.bita-paso{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--linea)}
+.bita-n{width:26px;height:26px;border-radius:999px;background:var(--pc);color:var(--pt,#fff);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.bita-paso b{font-weight:700;box-shadow:inset 0 -3px 0 var(--pc)}
+.bita-paso p{margin:0}
+.bita-dice{font-weight:500}
+.bita-paso .bita-r{font-size:13.5px}
+.bita-acc{margin-top:16px}
+.bita-conf{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bita-conf p{flex-basis:100%;font-weight:500}
+.bita-run{font-weight:600}
+.bita-err{color:#B3261E;font-weight:600;margin-top:10px}

@@ -48,6 +48,7 @@
                    posicion_ajustado, historial, sin_historia, por_criterio, por_pilar}]}
    POST /licitaciones/{id}/adjudicacion {oferente}  →  {licitacion, oferente, registrada_en}
    POST /licitaciones/{id}/reiniciar  →  {ok: true}   borra decisiones, adjudicación y sinónimos aprendidos
+   GET  /licitaciones/{id}/agente  →  última corrida del agente (404 si no hay); POST …?nueva=1 corre otra (~40 s). Vista: bitacora.js
 
    Errores: {detail} con 404 (no existe) o 422 (preset, decisión o consulta inválida).
 
@@ -195,7 +196,9 @@ const mock = {
     return r;
   },
   plano: (vit, lote, regimen, vista) => `mock/cad/${vista}-${regimen}.svg`,
-  dxf: () => null
+  dxf: () => null,
+  async agente(id) { await licitacionMock(id); return leer('agente'); },
+  async correrAgente(id) { await new Promise(ok => setTimeout(ok, 1500)); return { ...(await mock.agente(id)), desde_cache: false }; }
 };
 
 /* ---------- API real ---------- */
@@ -214,7 +217,9 @@ const real = {
   cadLotes: () => cad('GET', '/lotes'),
   verificar: (vit, lote) => cad('POST', '/verificar', { vit, lote, regimen: 'ambos', svg: false, isometrico: false }),
   plano: (vit, lote, regimen, vista) => `/api/cad/svg?${query({ vit, lote, regimen, vista })}`,
-  dxf: (vit, lote, regimen) => `/api/cad/dxf?${query({ vit, lote, regimen })}`
+  dxf: (vit, lote, regimen) => `/api/cad/dxf?${query({ vit, lote, regimen })}`,
+  agente: id => estudio('GET', `/licitaciones/${enc(id)}/agente`),
+  correrAgente: id => estudio('POST', `/licitaciones/${enc(id)}/agente?nueva=1`)
 };
 
 const fuente = MOCK ? mock : real;
@@ -242,3 +247,6 @@ export const verificar = (vit, lote) => recordar(`verificar|${vit}|${lote}`, () 
 /* URL del plano (para un <img>) y del DXF; null si no hay (el mock no trae DXF). */
 export const plano = (vit, lote, regimen, vista) => fuente.plano(vit, lote, regimen, vista);
 export const dxf = (vit, lote, regimen) => fuente.dxf(vit, lote, regimen);
+/* Agente (bitacora.js): última corrida guardada (no gasta) y corrida nueva (~40 s, gasta llamadas al modelo). */
+export const agente = id => fuente.agente(id);
+export const correrAgente = id => fuente.correrAgente(id);
