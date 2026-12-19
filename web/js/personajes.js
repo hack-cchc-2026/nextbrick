@@ -36,7 +36,13 @@ const DIBUJO = {
     `${OJOS(39, 61, 53)}${BOCA(50, 63, '#fff')}`,
   // letra A de dibujo técnico, gorda y con su hueco, y el cursor de CAD (cruz con cuadradito lima)
   cady: c => `${PATAS(76, 27, 71)}<path d="M14 78L37 4H63L86 78H65L57 64H43L35 78zM40.5 36H59.5L50 15z" fill="${c}" fill-rule="evenodd" stroke="${c}" stroke-width="6" stroke-linejoin="round"/>` +
-    `${OJOS(41, 59, 42)}${BOCA(50, 54, '#fff')}<path d="M64 20H90M77 7V33" stroke="${T}" stroke-width="3" stroke-linecap="round"/><rect x="72" y="15" width="10" height="10" rx="1.5" fill="#C9F26B" stroke="${T}" stroke-width="2.5"/>`
+    `${OJOS(41, 59, 42)}${BOCA(50, 54, '#fff')}<path d="M64 20H90M77 7V33" stroke="${T}" stroke-width="3" stroke-linecap="round"/><rect x="72" y="15" width="10" height="10" rx="1.5" fill="#C9F26B" stroke="${T}" stroke-width="2.5"/>`,
+  // Armando, el guía: un ladrillo de obra con casco amarillo y su huincha de medir
+  armando: c => `${PATAS(74)}<path d="M80 52l12-14" stroke="${T}" stroke-width="4" stroke-linecap="round"/>` +
+    `<rect x="86" y="26" width="12" height="12" rx="3" fill="#F2C230" stroke="${T}" stroke-width="2"/>` +
+    `<rect x="14" y="30" width="72" height="46" rx="8" fill="${c}"/><path d="M14 53h72M38 30v23M62 53v23" stroke="${P}" stroke-width="2.4" opacity=".55"/>` +
+    `<path d="M18 31a32 22 0 0 1 64 0z" fill="#F2C230"/><rect x="10" y="27" width="80" height="7" rx="3.5" fill="#F2C230" stroke="${T}" stroke-width="2"/>` +
+    `${OJOS(40, 60, 45)}${BOCA(50, 62, '#fff')}`
 };
 
 /* pasos: qué pasos del estudio atiende (para la escena de carga).
@@ -80,7 +86,11 @@ export const CUADRILLA = [
 
 export const NEUTRO = { color: '#101014', fondo: '#F2F1EC' };
 
-export const integrante = id => CUADRILLA.find(c => c.id === id);
+/* Armando no es de la cuadrilla: es el guía (js/armando.js). No decide ni tiene pendientes, así que no va en CUADRILLA
+   ni en el muelle; vive aquí para tener su color, su dibujo de respaldo y su forma 3D (monos/armando.js). */
+export const GUIA = { id: 'armando', nombre: 'Armando', rol: 'Te muestra la cuadrilla', color: '#C4502F', fondo: '#F4EFE8' };
+
+export const integrante = id => CUADRILLA.find(c => c.id === id) || (id === GUIA.id ? GUIA : undefined);
 
 /* Qué integrante presenta un hallazgo: por paso y, si el paso es compartido, por tipo. */
 export function integranteDe(h) {
