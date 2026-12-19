@@ -46,7 +46,7 @@ TIPO_DE = {
     "codigo_dudoso": "Partida dudosa", "cantidad_baja": "Cantidad baja",
     "cantidad_alta": "Cantidad alta", "omision": "Omisión",
     "global_sin_desglose": "Global sin desglose", "precio_fuera_de_rango": "Precio fuera de rango",
-    "ficha_proveedor": "Ficha del proveedor",
+    "ficha_proveedor": "Ficha del proveedor", "iva_o_moneda": "IVA o moneda",
     "exclusion": "Exclusión", "validez_corta": "Validez corta", "anticipo_alto": "Anticipo alto",
     "plazo_mayor": "Plazo mayor",
 }
@@ -161,16 +161,19 @@ def _hoja_resumen(hoja: Worksheet, lic: Json, rk: Json, hallazgos: Sequence[Json
 
     encabezado = ["Lugar", "Oferente", "Puntaje", "Monto ofertado", "Monto ajustado",
                   "Lugar por precio ofertado", "Lugar por precio ajustado", "N° hallazgos",
-                  "Pendientes", "Confirmados", "Descartados", "Adjudicado"]
+                  "Pendientes", "Confirmados", "Descartados", "Adjudicado",
+                  "Moneda e IVA de origen"]
     fila_enc = hoja.max_row + 1
     _encabezado(hoja, fila_enc, encabezado)
     conteo = _conteo(hallazgos)
+    origen = {c["oferente"]: moneda_iva_texto(c) for c in lic["cotizaciones"]}
     for o in rk["oferentes"]:
         c = conteo.get(o["oferente"], dict.fromkeys(ESTADOS, 0))
         hoja.append([o["posicion"], o["oferente"], o["puntaje"], o["ofertado"], o["ajustado"],
                      o["posicion_por_precio"], o["posicion_ajustado"], sum(c.values()),
                      c["pendiente"], c["confirmada"], c["descartada"],
-                     "Sí" if adj and adj["oferente"] == o["oferente"] else ""])
+                     "Sí" if adj and adj["oferente"] == o["oferente"] else "",
+                     origen.get(o["oferente"], "")])
         for col in (4, 5):
             hoja.cell(row=hoja.max_row, column=col).number_format = FMT_CLP
     hoja.freeze_panes = "A2"
@@ -179,6 +182,31 @@ def _hoja_resumen(hoja: Worksheet, lic: Json, rk: Json, hallazgos: Sequence[Json
     hoja.append(["El monto ajustado suma lo omitido o mal cuantificado según los hallazgos no "
                  "descartados. NextBrick no adjudica: la decisión es de la persona."])
     hoja.cell(row=hoja.max_row, column=1).font = GRIS
+    hoja.append([NOTA_MONEDA_IVA])
+    hoja.cell(row=hoja.max_row, column=1).font = GRIS
+
+
+NOTA_MONEDA_IVA = ("Todos los montos se comparan netos y en pesos: las cotizaciones en UF se "
+                   "convierten con la UF del día de recepción y las que traían IVA se dividen "
+                   "por 1,19 (columna «Moneda e IVA de origen»).")
+
+
+def _uf_cl(valor: float) -> str:
+    return f"{valor:,.2f}".replace(",", "_").replace(".", ",").replace("_", ".")
+
+
+def moneda_iva_texto(c: Mapping[str, Any]) -> str:
+    """«UF a $39.643,56 (2026-12-18) · IVA neto», «CLP · IVA incluido (se dividió por 1,19)»."""
+    moneda, iva = c.get("moneda_original"), c.get("iva_original")
+    if moneda is None:
+        return "Sin dato"
+    uf = c.get("uf_usada")
+    texto_moneda = (f"UF a ${_uf_cl(uf['valor_clp'])} ({uf['fecha']})" if moneda == "UF" and uf
+                    else moneda)
+    texto_iva = {"incluido": "IVA incluido (se dividió por 1,19)", "neto": "IVA neto",
+                 "exento": "exento de IVA", "desconocido": "IVA sin indicar"}.get(iva, str(iva))
+    manual = " · corregido por una persona" if c.get("normalizacion_manual") else ""
+    return f"{texto_moneda} · {texto_iva}{manual}"
 
 
 def _pct(valor: float | None) -> float | None:
@@ -342,6 +370,12 @@ def _detalle(h: Json) -> str:
     if h["tipo"] == "precio_fuera_de_rango":
         return (f"P.U. ${_cl(h.get('pu_ofertado'))} vs mediana histórica "
                 f"${_cl(h.get('pu_historico_mediana'))}")
+    if h["tipo"] == "iva_o_moneda":
+        if h.get("motivo") == "sospecha_iva":
+            return (f"IVA sin indicar y P.U. {_cl(h.get('delta_pct'))}% sobre los demás: "
+                    f"¿trae IVA? Neto ${valor}; sin IVA serían ${ref}")
+        origen = moneda_iva_texto(h.get("moneda_iva") or {})
+        return f"Venía en {origen}: {valor} {unidad} → ${ref} neto".strip()
     delta = (f" ({'+' if h['delta_pct'] > 0 else ''}{_cl(h['delta_pct'])}%)"
              if h.get("delta_pct") is not None else "")
     return f"{valor} vs {ref} {unidad}{delta}".strip()

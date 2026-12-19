@@ -830,6 +830,20 @@ Deja vigente la versión `numero` (hallazgos y ranking se recalculan). Acepta `a
 curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/cotizaciones/{oferente}/versiones/{numero}/vigente"
 ```
 
+### Corregir la moneda o el IVA detectados en una cotización
+
+`POST /api/estudio/licitaciones/{licitacion_id}/cotizaciones/{oferente}/normalizacion`
+
+Cuerpo `{moneda?: CLP|UF, iva?: incluido|neto|exento|desconocido}`; lo que no venga se mantiene. La cotización se vuelve a llevar a neto en CLP (UF del día de recepción), se recalculan hallazgos y ranking, y devuelve la cotización como en `GET /licitaciones/{id}` (`moneda_original`, `iva_original`, `factor_aplicado`, `uf_usada`). Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+
+- **Entrada:** `licitacion_id` (path, string); `oferente` (path, string); cuerpo JSON: `moneda`?, `iva`?, `autor`?
+- **Salida (200):** JSON
+- **Errores:** `404` No existe la licitación o ese oferente no cotizó en ella. · `422` Falta `moneda` e `iva`, o un valor no es válido. También: cuerpo o parámetros inválidos.
+
+```bash
+curl -s -X POST "$API/api/estudio/licitaciones/mirador-sanitarias/cotizaciones/{oferente}/normalizacion"
+```
+
 ### Recibir un correo con cotización (webhook)
 
 `POST /api/estudio/ingesta/correo`

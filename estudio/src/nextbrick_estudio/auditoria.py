@@ -193,3 +193,21 @@ def cargar_presupuesto(servicio: Servicio, licitacion_id: str, pus: Mapping[str,
                        "partidas_cargadas": len(pus), "archivo": archivo},
               autor=autor)
     return despues
+
+
+def _moneda_iva(c: Mapping[str, Any]) -> Json:
+    return {"moneda": c.get("moneda_original"), "iva": c.get("iva_original"),
+            "factor_aplicado": c.get("factor_aplicado"), "neto_ofertado": c.get("neto_ofertado")}
+
+
+def corregir_normalizacion(servicio: Servicio, licitacion_id: str, oferente: str,
+                           moneda: str | None, iva: str | None, autor: str) -> Json:
+    """La persona corrige la moneda/IVA detectados de una cotización: evento
+    `corregir_normalizacion` con lo que había y lo que quedó."""
+    nombre = servicio.cotizacion_de(licitacion_id, oferente).oferente
+    antes = servicio.cotizacion_json(licitacion_id, nombre)
+    despues = servicio.corregir_normalizacion(licitacion_id, nombre, moneda, iva)  # type: ignore[arg-type]
+    registrar(servicio.repo, licitacion_id=licitacion_id, accion="corregir_normalizacion",
+              objetivo=nombre, antes=_moneda_iva(antes), despues=_moneda_iva(despues),
+              autor=autor)
+    return despues

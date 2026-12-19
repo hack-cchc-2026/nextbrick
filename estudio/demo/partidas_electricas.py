@@ -12,6 +12,10 @@ conductor que el diccionario no conoce (queda dudosa para una persona).
 
 Condiciones comerciales: Faradio limpias; Ohmnia pide 25 % de anticipo; Voltamar vence en 10 días
 y pide 100 días (el estudio fija 90); Ampere excluye la declaración TE1 que el itemizado pide.
+
+Moneda e IVA: Faradio cotiza con IVA incluido y Ampere en UF (mismos montos netos). El motor
+los lleva a neto en CLP antes de comparar, así que el ranking no cambia; cada caso queda como
+hallazgo `iva_o_moneda` para que una persona lo vea y confirme.
 """
 
 from __future__ import annotations
@@ -26,14 +30,14 @@ _COMUN = {"obra": LICITACION["obra"], "especialidad": ESPECIALIDAD}
 OFERENTES = (
     {"clave": "FM", "oferente": "Faradio Montajes", "corto": "Faradio",
      "rut": "76.606.606-6", "archivo": "FM-cotizacion-0087.xlsx", "factor": 0.96,
-     "formato": "limpia", "recibido_en": "2026-12-16T10:05:00-03:00",
+     "formato": "limpia_con_iva", "recibido_en": "2026-12-16T10:05:00-03:00",
      "condiciones": ("Plazo de ejecución: 90 días corridos.",
                      "Validez de la oferta: 60 días.",
                      "Forma de pago: estados de pago mensuales contra avance.",
                      "Anticipo 10%.",
                      "Retención 5% hasta la recepción.",
                      "Reajuste según UF.",
-                     "Valores netos, más IVA."),
+                     "Valores con IVA incluido."),
      **_COMUN},
     {"clave": "OE", "oferente": "Ohmnia Eléctrica", "corto": "Ohmnia",
      "rut": "77.707.707-7", "archivo": "OHMNIA-P-1120.csv", "factor": 1.04,
@@ -57,7 +61,7 @@ OFERENTES = (
      "validez": "Validez: 10 días", **_COMUN},
     {"clave": "AL", "oferente": "Ampere Lontué", "corto": "Ampere",
      "rut": "78.909.909-9", "archivo": "ampere_lontue_ppto.xlsx", "factor": 1.02,
-     "formato": "por_secciones", "razon_social": "Ampere Lontué Ltda.",
+     "formato": "por_secciones_uf", "razon_social": "Ampere Lontué Ltda.",
      "secciones": ("CANALIZACIONES Y CONDUCTORES", "TABLEROS, ARTEFACTOS Y PRUEBAS"),
      "recibido_en": "2026-12-18T12:15:00-03:00",
      "condiciones": ("Plazo de ejecución: 90 días corridos.",

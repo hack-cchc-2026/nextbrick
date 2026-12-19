@@ -37,6 +37,8 @@ Rutas (contrato en `web/js/api.js`):
   POST /licitaciones/{id}/agente?nueva=1       corre el agente con herramientas (sin `nueva`
                                                devuelve la corrida guardada; nueva: máx. 3/min/IP)
   GET  /licitaciones/{id}/agente               última corrida del agente (404 si no hay)
+  POST /licitaciones/{id}/cotizaciones/{oferente}/normalizacion  {moneda?, iva?}: corrige la
+                                               moneda/IVA detectados (ver api_normalizacion)
   GET  /licitaciones/{id}/cuadro.xlsx?criterio=  cuadro comparativo en Excel (Resumen, Partidas,
                                                Hallazgos) para adjuntar a la adjudicación
   GET  /licitaciones/{id}/informe.pdf?criterio=  informe de adjudicación en PDF para firmar
@@ -88,6 +90,7 @@ from nextbrick_estudio.api_respaldo import crear_router_respaldo
 from nextbrick_estudio.api_catalogo import crear_router_catalogo
 from nextbrick_estudio.catalogo_almacen import AlmacenCatalogo, crear_almacen_catalogo
 from nextbrick_estudio.api_versiones import crear_router_versiones
+from nextbrick_estudio.api_normalizacion import crear_router_normalizacion
 from nextbrick_estudio.consultas import RedactorLLM, SinConsulta, crear_redactor
 from nextbrick_estudio.config import LICITACIONES_DEMO
 from nextbrick_estudio.historico_almacen import AlmacenHistorico, crear_almacen_historico
@@ -534,6 +537,7 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
     router.include_router(crear_router_respaldo(obtener))
     router.include_router(crear_router_novedades(obtener))
     router.include_router(crear_router_versiones(obtener, llm_respuestas, limite_rondas))
+    router.include_router(crear_router_normalizacion(obtener))
     return router
 
 

@@ -28,11 +28,14 @@ from nextbrick_estudio.correccion_oferente import con_correcciones
 from nextbrick_estudio.cierre_almacen import AlmacenCierres, AlmacenCierresMemoria, aportes
 from nextbrick_estudio.historico_almacen import AlmacenHistorico, AlmacenHistoricoMemoria
 from nextbrick_estudio.historico_vigente import recursos_con_cargado
-from nextbrick_estudio.modelos import Cotizacion, Resultado, TipoAlerta, ValorUF
+from nextbrick_estudio.modelos import (
+    Cotizacion, EstadoIVA, Moneda, Resultado, TipoAlerta, ValorUF,
+)
+from nextbrick_estudio.normalizacion import proveedor_uf, renormalizar
 from nextbrick_estudio.normaliza import PartidaCatalogo
 from nextbrick_estudio.numeros import normalizar_texto
 from nextbrick_estudio.pipeline import (
-    Recursos, armar, con_subidas, id_ficha, slug,
+    Recursos, armar, clave_oferente, con_subidas, id_ficha, slug,
 )
 from nextbrick_estudio.ponderar import pesos_indicadores, pesos_pilares, ranking
 from nextbrick_estudio.repositorio import Adjudicacion, EstadoHallazgo, Repositorio
@@ -168,10 +171,11 @@ class Servicio:
         corregidas = respuesta_oferente.correcciones(
             respuesta_oferente.registros(self._repo, licitacion_id))
         version, recursos = self._recursos_vigentes()
-        if not subidas and not corregidas and recursos is self._recursos:
+        monedas = self._normalizaciones(licitacion_id)
+        if not subidas and not corregidas and not monedas and recursos is self._recursos:
             return base
         huella = hashlib.sha256(json.dumps(
-            [subidas, [c.model_dump() for c in corregidas], version, id(base)],
+            [subidas, [c.model_dump() for c in corregidas], version, id(base), monedas],
             sort_keys=True, default=str).encode()).hexdigest()
         guardado = self._combinados.get(licitacion_id)
         if guardado is not None and guardado[0] == huella:
@@ -184,6 +188,7 @@ class Servicio:
                                 base.uf)
         else:
             con_cargado = base
+        con_cargado = self._con_normalizaciones(con_cargado, monedas, recursos)
         combinado = con_correcciones(con_cargado, corregidas, recursos)
         self._combinados = {**self._combinados, licitacion_id: (huella, combinado)}
         return combinado
@@ -196,6 +201,55 @@ class Servicio:
         if creada is None:
             raise NoEncontrado(f"No existe la licitación {licitacion_id}")
         return creada
+
+    # --- moneda e IVA corregidos por la persona (`normalizacion`) -------------------------
+
+    def _normalizaciones(self, licitacion_id: str) -> dict[str, dict]:
+        try:
+            return {k: dict(v) for k, v in self._repo.normalizaciones(licitacion_id).items()}
+        except Exception:
+            logger.warning("No se pudieron leer las correcciones de moneda/IVA", exc_info=True)
+            return {}
+
+    def _con_normalizaciones(self, r: Resultado, monedas: Mapping[str, Mapping],
+                             recursos: Recursos) -> Resultado:
+        """Rehace moneda/IVA de las cotizaciones corregidas y vuelve a correr los pasos 03–05."""
+        if not monedas:
+            return r
+        uf_para = proveedor_uf(self._recursos.config.uf, r.uf)
+        tol = self._recursos.config.tolerancia_total_pct
+        cots = tuple(
+            renormalizar(c, m.get("moneda"), m.get("iva"), uf_para, tol)
+            if (m := monedas.get(clave_oferente(c.oferente))) else c
+            for c in r.cotizaciones)
+        return armar(r.licitacion, cots, r.itemizado, recursos, r.uf)
+
+    def cotizacion_de(self, licitacion_id: str, oferente: str) -> Cotizacion:
+        """La cotización del oferente (nombre completo o corto, sin importar tildes/mayúsculas)."""
+        clave = clave_oferente(oferente)
+        r = self.resultado(licitacion_id)
+        cot = next((c for c in r.cotizaciones
+                    if clave in (clave_oferente(c.oferente), clave_oferente(c.recepcion.corto))),
+                   None)
+        if cot is None:
+            raise NoEncontrado(f"{oferente} no cotizó en {licitacion_id}")
+        return cot
+
+    def corregir_normalizacion(self, licitacion_id: str, oferente: str, moneda: Moneda | None,
+                               iva: EstadoIVA | None) -> respuestas.Json:
+        """La persona corrige la moneda y/o el IVA detectados; se recalcula todo. Devuelve la
+        cotización como en `GET /licitaciones/{id}` (con las claves de normalización)."""
+        cot = self.cotizacion_de(licitacion_id, oferente)
+        clave = clave_oferente(cot.oferente)
+        previa = self._normalizaciones(licitacion_id).get(clave, {})
+        datos = {"moneda": moneda or previa.get("moneda"), "iva": iva or previa.get("iva")}
+        self._repo.guardar_normalizacion(licitacion_id, clave, datos)
+        return self.cotizacion_json(licitacion_id, cot.oferente)
+
+    def cotizacion_json(self, licitacion_id: str, oferente: str) -> respuestas.Json:
+        nombre = self.cotizacion_de(licitacion_id, oferente).oferente
+        lic = self.licitacion(licitacion_id)
+        return next(c for c in lic["cotizaciones"] if c["oferente"] == nombre)
 
     # --- licitaciones creadas desde la web (`licitaciones_creadas`) ---------------------
 
