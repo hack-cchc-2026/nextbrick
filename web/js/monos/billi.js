@@ -49,7 +49,7 @@ export function construir(ctx) {
     pts.push([x + (i + 1) * w / M.dientes, y + D, R0.valle]);
   }
   pts.push([x + w, y + h, 0]);
-  const tira = ctx.extruir(poligonoRedondo(THREE, pts), M.grosor, M.bisel, 3);
+  const tira = ctx.extruir(ctx.poligonoRedondo(pts), M.grosor, M.bisel, 3);
   g.add(ctx.malla(ctx.doblar(subdividir(THREE, tira), k), [papel, canto, dorso]));
 
   // Encabezado: franja verde impresa arriba del papel, bajo el rollo (solo en modo papel).
@@ -105,24 +105,6 @@ export function construir(ctx) {
   return g;
 }
 
-/* Contorno cerrado desde puntos [x, y, radio]: cada esquina con radio > 0 se redondea con una curva. */
-function poligonoRedondo(THREE, pts) {
-  const s = new THREE.Shape(), n = pts.length, V = (a, b) => new THREE.Vector2(a, b);
-  const esq = pts.map(([px, py, r], i) => {
-    const p = V(px, py), a = V(...pts[(i - 1 + n) % n]), b = V(...pts[(i + 1) % n]);
-    if (!r) return { p };
-    const da = a.clone().sub(p), db = b.clone().sub(p);
-    const t = Math.min(r, da.length() / 2, db.length() / 2);
-    return { p, ent: p.clone().add(da.setLength(t)), sal: p.clone().add(db.setLength(t)) };
-  });
-  esq.forEach((e, i) => {
-    const ini = e.ent || e.p;
-    i ? s.lineTo(ini.x, ini.y) : s.moveTo(ini.x, ini.y);
-    if (e.ent) s.quadraticCurveTo(e.p.x, e.p.y, e.sal.x, e.sal.y);
-  });
-  s.closePath();
-  return s;
-}
 
 /* Signo «$» de alto `alto` centrado en (cx, cy), en el plano z = 0: una S de tubo con puntas redondas
    y una barra vertical que la cruza. Devuelve geometrías sueltas (sin material). */

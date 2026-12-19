@@ -1,0 +1,119 @@
+/* Cady (pasos 07–10): lo que dice del lote, como HTML. Funciones puras: el estado vive en app.js (S.cady).
+   Todo dato pasa por esc(); los enlaces, por enlace() (solo http(s)). Cady informa: no pide decisiones. */
+
+import { esc, num } from './frases.js';
+import { enlace } from './evidencia.js';
+
+export const REGIMENES = { general: 'Norma general', art_6_2_9: 'Art. 6.2.9' };
+
+const VEREDICTOS = {
+  cabe: 'Puse la vivienda en el lote y cabe.',
+  cabe_con_complementos: 'Puse la vivienda en el lote: cabe, con complementos.',
+  cabe_sujeto_a_confirmacion: 'Puse la vivienda en el lote: cabe, pero hay cosas por confirmar.',
+  faltan_datos: 'Me faltan datos para saber si la vivienda cabe en este lote.',
+  no_cabe: 'Puse la vivienda en el lote y no cabe.'
+};
+
+/* El titular en primera persona; si el motor trae un veredicto nuevo, su propio titular. */
+export const titular = g => VEREDICTOS[g.veredicto] || String(g.titular || '');
+
+const ESTADOS = { cumple: 'Cumple', no_cumple: 'No cumple', requiere_complemento: 'Pide complemento',
+  sin_dato: 'Sin dato', por_confirmar: 'Por confirmar' };
+
+const UNIDADES = { m2: 'm²', coeficiente: '' };
+const medida = (v, u) => {
+  if (v == null || v === '') return '';
+  if (u === 'zona') return `zona ${v}`;
+  const n = typeof v === 'number' ? num(v) : String(v);
+  return [n, UNIDADES[u] ?? u ?? ''].filter(Boolean).join(' ');
+};
+
+/* La historia del lote en una línea: su primera oración. */
+const primera = s => String(s || '').split(/(?<=\.)\s+(?=[A-ZÁÉÍÓÚÑ¿«])/)[0];
+const nombreLote = l => (l.nombre.startsWith(l.comuna) ? l.nombre : `${l.nombre} (${l.comuna})`);
+
+const uf = v => `${num(v, 2)} UF`;
+
+export function espera() {
+  return `<div class="dice"><div class="cod">Pasos 07 a 10</div>
+    <h1>Espero la adjudicación para poner la vivienda en el lote.</h1>
+    <div class="acc"><button class="saltar" data-accion="despues">Seguir →</button></div></div>`;
+}
+
+/* Lote y régimen: el lote en un <select> (son muchos), el régimen con los botones de los presets de Dell. */
+function selectores(k) {
+  const l = k.lotes?.find(x => x.id === k.lote);
+  return `<div class="crit" role="group" aria-label="Lote y régimen"><label for="cLote">Lote</label>
+      <select id="cLote" data-accion="lote">${(k.lotes || []).map(x =>
+        `<option value="${esc(x.id)}"${x.id === k.lote ? ' selected' : ''}>${esc(nombreLote(x))}</option>`).join('')}</select>
+      ${Object.entries(REGIMENES).map(([r, txt]) =>
+        `<button id="cR-${esc(r)}" data-accion="regimen" data-r="${esc(r)}" aria-pressed="${r === k.regimen}">${esc(txt)}</button>`).join('')}</div>
+    ${l ? `<div class="pesos una" title="${esc(l.historia)}">${esc(primera(l.historia))}</div>` : ''}`;
+}
+
+const cabecera = k => `<div class="cod">Pasos 07 a 10${k.vit ? ` · VIT ${esc(k.vit.nombre)} (${esc(k.vit.fabricante)})` : ''}</div>`;
+
+export function cargando(k) {
+  return `<div class="dice" aria-busy="true">${cabecera(k)}
+    <h1>Estoy poniendo la vivienda en el lote…</h1>${k.lotes ? selectores(k) : ''}</div>`;
+}
+
+/* El /verificar del lote falló: los selectores quedan, para elegir otro lote o reintentar. */
+export function fallo(k, e) {
+  return `<div class="dice">${cabecera(k)}<h1>No pude poner la vivienda en este lote.</h1>${selectores(k)}
+    <div class="acc" role="alert"><p>${esc(e?.message || 'Error desconocido')}</p><button class="si" data-accion="reintentar">Reintentar</button></div></div>`;
+}
+
+function chequeo(c) {
+  const v = medida(c.valor, c.unidad), lim = medida(c.limite, c.unidad);
+  const cifras = v && lim ? `${v} · límite ${lim}` : v;
+  const fuente = c.fuente?.texto ? `Fuente: ${enlace(c.fuente.texto, c.fuente.url)}` : '';
+  return `<li><span class="est ${esc(c.estado)}">${esc(ESTADOS[c.estado] || c.estado)}</span><b>${esc(c.titulo || c.texto)}</b>
+    <p>${esc(c.frase)}</p>${cifras || fuente ? `<small>${[esc(cifras), fuente].filter(Boolean).join(' · ')}</small>` : ''}</li>`;
+}
+
+/* Primero lo que no cumple; lo que cumple, plegado en una línea. */
+function chequeos(g) {
+  const todos = [...(g.chequeos || []), ...(g.condiciones_regimen || [])];
+  const falla = todos.filter(c => c.estado !== 'cumple'), ok = todos.filter(c => c.estado === 'cumple');
+  const noAplican = (g.no_aplican || []).map(x => x.titulo);
+  return `<h2>Lo que revisé</h2>
+    ${falla.length ? `<ul class="chq">${falla.map(chequeo).join('')}</ul>` : ''}
+    ${ok.length ? `<details class="ev refpub"><summary>${ok.length === 1 ? '1 norma cumple' : `${ok.length} normas cumplen`}</summary>
+      <ul class="chq">${ok.map(chequeo).join('')}</ul></details>` : ''}
+    ${noAplican.length ? `<div class="pesos">Con este régimen no se aplican: ${esc(noAplican.join(', '))}.</div>` : ''}`;
+}
+
+function complementos(g) {
+  const fichas = g.fichas || [];
+  if (!fichas.length) return `<h2>Complementos</h2><div class="pesos">El lote no le pide complementos a la vivienda.</div>`;
+  const ficticio = g.precios_ficticios ? ` <small>${esc(g.etiqueta_precios || 'precios de ejemplo (ficticios)')}</small>` : '';
+  const costo = v => v == null ? 'sin precio' : uf(v);
+  return `<h2>Complementos</h2><ul class="chq">${fichas.map(f => {
+    const barata = (f.alternativas || []).filter(a => (f.combinacion_mas_barata || []).includes(a.id)).map(a => a.titulo);
+    return `<li><span class="uf">desde ${esc(costo(f.costo_minimo_uf))}${ficticio}</span><b>${esc(f.titulo)}</b>
+      <p>${esc((f.motivo || []).join(' '))}</p>${barata.length ? `<small>La alternativa más barata: ${esc(barata.join(' + '))}</small>` : ''}</li>`;
+  }).join('')}</ul>
+    <div class="pesos">Total: ${esc(costo(g.costo_complementos_uf))}${ficticio}, sumando la alternativa más barata de cada uno.</div>`;
+}
+
+/* La escena con el resultado. r: el /verificar «ambos» del lote; plano y dxf: URLs de la vista actual (dxf puede ser null). */
+export function informe(k, r, plano, dxf) {
+  const g = r[k.regimen];
+  const motor = String(g.titular || '');
+  const diceMas = motor.replace(/\.$/, '').toLowerCase() !== String(g.veredicto).replace(/_/g, ' ');
+  const difieren = r.veredictos && r.veredictos.general !== r.veredictos.art_6_2_9;
+  const vista = k.vista;
+  const fu = [dxf ? `<a href="${esc(dxf)}" download>Descargar DXF</a> para abrir en AutoCAD` : '', esc(g.origen_lote?.etiqueta)].filter(Boolean);
+  return `<div class="dice">${cabecera(k)}
+    <h1>${esc(titular(g))}</h1>${diceMas && motor !== titular(g) ? `<p>${esc(motor)}</p>` : ''}
+    ${selectores(k)}
+    ${difieren ? `<div class="pesos">${esc(r.comparacion)}</div>` : ''}
+    <figure class="plano"><div class="crit" role="group" aria-label="Vista del plano">
+      <button id="cV-planta" data-accion="vista" data-v="planta" aria-pressed="${vista === 'planta'}">Planta</button>
+      <button id="cV-isometrica" data-accion="vista" data-v="isometrica" aria-pressed="${vista === 'isometrica'}">Vista 3D</button></div>
+      <img src="${esc(plano)}" alt="${esc(`${vista === 'planta' ? 'Planta' : 'Vista 3D'} de la vivienda en el lote, ${REGIMENES[k.regimen]}`)}" loading="lazy" decoding="async"></figure>
+    ${chequeos(g)}${complementos(g)}
+    ${fu.length ? `<div class="fu">${fu.join(' · ')}</div>` : ''}
+  </div>`;
+}
