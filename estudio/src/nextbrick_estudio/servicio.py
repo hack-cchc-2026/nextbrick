@@ -18,6 +18,7 @@ from nextbrick_estudio import consultas, precios_publicos, respuesta_oferente, r
 from nextbrick_estudio import licitaciones_creadas as creadas
 from nextbrick_estudio.ajuste import ajustados
 from nextbrick_estudio.correccion_oferente import con_correcciones
+from nextbrick_estudio.cierre_almacen import AlmacenCierres, AlmacenCierresMemoria, aportes
 from nextbrick_estudio.historico_almacen import AlmacenHistorico, AlmacenHistoricoMemoria
 from nextbrick_estudio.historico_vigente import recursos_con_cargado
 from nextbrick_estudio.modelos import Cotizacion, Resultado, TipoAlerta, ValorUF
@@ -58,14 +59,16 @@ def _aprendido(h: respuestas.Json, aprendidos: Mapping[str, str]) -> respuestas.
 class Servicio:
     def __init__(self, recursos: Recursos, repo: Repositorio,
                  resultados: Mapping[str, Resultado],
-                 historico: AlmacenHistorico | None = None) -> None:
+                 historico: AlmacenHistorico | None = None,
+                 cierres: AlmacenCierres | None = None) -> None:
         self._recursos = recursos
         self._repo = repo
         self._resultados = dict(resultados)
         self._combinados: dict[str, tuple[str, Resultado]] = {}
         self._creadas: dict[str, tuple[str, Resultado]] = {}
         self._historico = historico or AlmacenHistoricoMemoria()
-        self._vigentes: tuple[int, Recursos] | None = None
+        self._cierres = cierres or AlmacenCierresMemoria()
+        self._vigentes: tuple[object, Recursos] | None = None
 
     @property
     def recursos(self) -> Recursos:
@@ -85,17 +88,24 @@ class Servicio:
     def historico(self) -> AlmacenHistorico:
         return self._historico
 
-    def _recursos_vigentes(self) -> tuple[int, Recursos]:
-        """(versión del histórico cargado, recursos). Si el almacén falla, la demo."""
+    @property
+    def cierres(self) -> AlmacenCierres:
+        """Cierres de contrato (paso 11): también alimentan la memoria vigente."""
+        return self._cierres
+
+    def _recursos_vigentes(self) -> tuple[object, Recursos]:
+        """(versión del histórico cargado y de los cierres, recursos). Si falla, la demo."""
         try:
-            version = self._historico.version()
-            if version == 0:
+            version = (self._historico.version(), self._cierres.version())
+            if version == (0, "0"):
                 return 0, self._recursos
             if self._vigentes is not None and self._vigentes[0] == version:
                 return self._vigentes
-            vigentes = recursos_con_cargado(self._recursos, self._historico.precios(),
-                                            self._historico.proveedores(),
-                                            self._historico.modos())
+            precios, proveedores = aportes(self._cierres.cierres(),
+                                           self._historico.proveedores())
+            vigentes = recursos_con_cargado(self._recursos,
+                                            (*self._historico.precios(), *precios),
+                                            proveedores, self._historico.modos())
         except Exception:
             logger.warning("No se pudo leer el histórico cargado: se usa el de demo",
                            exc_info=True)
@@ -355,6 +365,7 @@ class Servicio:
         y sin los sinónimos que se aprendieron con sus partidas dudosas (demo repetible)."""
         r = self._resultado(licitacion_id)
         self._repo.reiniciar(licitacion_id)
+        self._cierres.borrar(licitacion_id)  # y con él lo que sumó al histórico y a la ficha
         self._repo.olvidar_sinonimos(
             a.texto_original for a in r.alertas
             if a.tipo == TipoAlerta.CODIGO_DUDOSO and a.texto_original)
