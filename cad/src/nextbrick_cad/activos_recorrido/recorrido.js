@@ -516,10 +516,12 @@
 
   /* ---------------------------------------------------------------- puente a AutoCAD (opcional)
      Contrato (lo sirve el puente local de cad/autocad; si no está, la página funciona igual y no muestra botones):
-       GET  /autocad/estado          → {ok, puente, autocad_cargado, ultimo: {vit, lote, regimen, veredicto, veredicto_txt, hora}|null, modo}
+       GET  /autocad/estado          → {ok, puente, autocad_cargado, ultimo: {vit, lote, regimen, veredicto, veredicto_txt, hora}|null, modo,
+                                        estado_autocad: cerrado|abierto_sin_nextbrick|cargado|escuchando, que_hacer, escuchando}
        POST /autocad/dibujar         {vit, lote, regimen} → {ok, pendiente_id, modo, instruccion}
-       POST /autocad/abrir           igual, pero si AutoCAD no escucha lo abre con la lámina → {…, estado_autocad}
-       GET  /autocad/pendiente/{id}  → {estado: "pendiente"|"dibujado"|"error", ...}
+       POST /autocad/abrir           igual, pero si AutoCAD no escucha lo abre con la lámina → {…, estado_autocad, accion}
+       GET  /autocad/pendiente/{id}  → {estado: "pendiente"|"dibujado"|"error", paso, paso_txt, ...}
+                                        (paso_txt: «Abriendo AutoCAD… → Cargando NextBrick… → Dibujando… → Ya está dibujado»)
      Todo pasa por Puente: si el contrato cambia, se ajusta solo aquí. ?puente=http://127.0.0.1:PUERTO cambia la dirección. */
   const Puente = (() => {
     let base = 'http://127.0.0.1:8765';
@@ -562,9 +564,10 @@
     } else {
       const u = e.ultimo;
       pill.className = 'puente ' + (e.autocad_cargado ? 'listo' : 'espera');
-      pill.textContent = (e.autocad_cargado ? 'AutoCAD conectado' : 'Puente encendido · cargue NextBrick en AutoCAD') +
+      pill.textContent = (e.escuchando ? 'AutoCAD escucha' : e.autocad_cargado ? 'AutoCAD conectado' :
+        e.estado_autocad === 'cerrado' ? 'Puente encendido · AutoCAD cerrado' : 'Puente encendido · cargue NextBrick en AutoCAD') +
         (u ? ` · último: ${u.lote || ''} · ${u.veredicto_txt || u.veredicto || ''}${u.hora ? ' · ' + u.hora : ''}` : '');
-      pill.title = 'Puente local ' + Puente.base + (e.modo ? ' · modo ' + e.modo : '');
+      pill.title = (e.que_hacer ? e.que_hacer + ' · ' : '') + 'Puente local ' + Puente.base + (e.modo ? ' · modo ' + e.modo : '');
     }
     botonAc();
     clearTimeout(relojPuente);
@@ -587,9 +590,15 @@
       let e;
       try { e = await Puente.pendiente(r.pendiente_id); } catch (err) { msg('Se perdió el contacto con el puente.'); return; }
       const est = Puente.estadoDe(e);
-      if (est === 'dibujado') { msg('Dibujado en AutoCAD ✓' + (e.veredicto_txt ? ' · ' + e.veredicto_txt : '')); revisarPuente(); return; }
+      const vt = (e.resultado && e.resultado.veredicto_txt) || e.veredicto_txt;
+      // dibujado, pero el puente todavía deja AutoCAD escuchando (modo un clic): un poco más
+      if (est === 'dibujado' && e.paso !== 'escuchando') {
+        msg((e.paso_txt && e.paso_txt !== 'Ya está dibujado' ? e.paso_txt : 'Dibujado en AutoCAD') + ' ✓' + (vt ? ' · ' + vt : ''));
+        revisarPuente(); return;
+      }
       if (est === 'error') { msg('AutoCAD respondió con un error' + ((e.error || e.mensaje) ? ': ' + (e.error || e.mensaje) : '.')); return; }
-      if (Date.now() - t0 > 120000) { msg('Sigue pendiente en AutoCAD' + (r.instruccion ? ': ' + r.instruccion : '.')); return; }
+      if (e.paso_txt) msg(e.paso_txt);  // «Cargando NextBrick en AutoCAD…», o qué hacer a mano si un paso falló
+      if (Date.now() - t0 > 180000) { msg(e.paso_txt || ('Sigue pendiente en AutoCAD' + (r.instruccion ? ': ' + r.instruccion : '.'))); return; }
       setTimeout(vuelta, 800);
     };
     setTimeout(vuelta, 600);

@@ -345,7 +345,9 @@ apagado» y el botón queda desactivado.
 /* NextBrick · cliente del puente local de AutoCAD (cad/autocad/puente.py, http://127.0.0.1:8765).
    Autocontenido: se pega tal cual en cualquier página. Otra dirección: window.NB_AUTOCAD_URL = '...'.
    NBAutoCAD.montar(elemento, () => ({vit, lote, regimen})) pone el botón «Abrir en AutoCAD», el estado
-   del puente y la línea «AutoCAD muestra ahora: …». Si el puente está apagado, solo dice «puente apagado». */
+   del puente y la línea «AutoCAD muestra ahora: …». Si el puente está apagado, solo dice «puente apagado».
+   Mientras AutoCAD trabaja, muestra cada paso (paso_txt: «Abriendo AutoCAD… → Cargando NextBrick… →
+   Dibujando… → Ya está dibujado · AutoCAD quedó escuchando», con puente.py --un-clic). */
 (function(g){
 'use strict';
 var VER = {cabe:'CABE', cabe_con_complementos:'CABE CON COMPLEMENTOS', cabe_sujeto_a_confirmacion:'CABE, SUJETO A CONFIRMAR',
@@ -386,13 +388,16 @@ var A = {
     return u;
   },
   pendiente: function(id){ return pedir('GET', '/autocad/pendiente/' + encodeURIComponent(id)); },
-  esperar: function(id, max){
+  /* esperar: hasta que AutoCAD lo dibuje (o falle); alPaso(p) recibe cada vuelta, con p.paso y p.paso_txt. Si ya
+     está dibujado pero el puente todavía deja AutoCAD escuchando (paso «escuchando»), sigue un poco más. */
+  esperar: function(id, max, alPaso){
     var t0 = Date.now();
     return new Promise(function(ok, mal){
       (function vuelta(){
         A.pendiente(id).then(function(p){
-          if(p.estado !== 'pendiente') ok(p);
-          else if(Date.now() - t0 > (max || 300000)) mal(new Error('AutoCAD todavía no lo toma'));
+          if(alPaso) alPaso(p);
+          if(p.estado !== 'pendiente' && p.paso !== 'escuchando') ok(p);
+          else if(Date.now() - t0 > (max || 300000)) mal(new Error(p.paso_txt || 'AutoCAD todavía no lo toma'));
           else setTimeout(vuelta, 800);
         }, mal);
       })();
@@ -423,8 +428,10 @@ var A = {
       A.estado().then(function(s){
         boton.disabled = false; escuchando = !!s.escuchando; poner_enlace();
         if(!esperando) pill_(s.ultimo ? 'dibujado' : 'listo', s.ultimo ? 'dibujado: ' + A.veredicto(s.ultimo.veredicto) : 'puente listo');
-        ahora.textContent = s.ultimo ? 'AutoCAD muestra ahora: ' + A.texto(s.ultimo) :
-          (s.autocad_cargado ? 'AutoCAD todavía no muestra nada de NextBrick.' : 'Falta cargar nextbrick.lsp en AutoCAD (APPLOAD).');
+        pill.title = s.que_hacer || '';
+        ahora.textContent = (s.desactualizado ? s.que_hacer + ' ' : '') + (s.ultimo ? 'AutoCAD muestra ahora: ' + A.texto(s.ultimo) :
+          (s.autocad_cargado ? 'AutoCAD todavía no muestra nada de NextBrick.' :
+           (s.que_hacer || 'Falta cargar nextbrick.lsp en AutoCAD (APPLOAD).')));
       }, function(){
         boton.disabled = true; esperando = null; pill_('apagado', 'puente apagado'); ahora.textContent = '';
         enlace.hidden = true;
@@ -436,25 +443,33 @@ var A = {
       boton.disabled = true;
       /* AutoCAD escuchando: el pedido de siempre; si no, abrir (que abre AutoCAD con la lámina si hace falta) */
       (escuchando ? A.dibujar : A.abrir)(q.vit, q.lote, q.regimen, q.posicion).then(function(r){
-        var abierto = r.estado_autocad === 'cerrado';
+        var abierto = r.accion === 'abierto', solo = !!r.un_clic;  /* abrió la lámina / el puente carga NextBrick */
         esperando = r.pendiente_id;
-        pill_('esperando', abierto ? 'abriendo AutoCAD' :
-              (/NBESCUCHA|Enviado/.test(r.instruccion) ? 'enviado a AutoCAD' : 'esperando NBRUN'));
-        ahora.textContent = r.instruccion + '.';
+        pill_('esperando', solo ? 'enviado a AutoCAD' : abierto ? 'abriendo AutoCAD' :
+              (/NBESCUCHA|Enviado/.test(r.instruccion) ? 'enviado a AutoCAD' :
+               (r.estado_autocad === 'cargado' ? 'esperando NBRUN' : 'falta NextBrick')));
+        ahora.textContent = String(r.paso_txt || r.instruccion).replace(/\.?$/, '.');
         boton.disabled = false;
-        return A.esperar(r.pendiente_id, abierto ? 90000 : 300000).then(function(p){
+        return A.esperar(r.pendiente_id, abierto && !solo ? 90000 : 300000, function(p){
+          if(esperando !== r.pendiente_id || !p.paso_txt) return;
+          if(p.paso === 'error') pill_('error', 'no se pudo');
+          ahora.textContent = p.paso_txt;
+        }).then(function(p){
           if(esperando !== r.pendiente_id) return;
           esperando = null;
-          if(p.estado === 'dibujado') pill_('dibujado', 'dibujado: ' + A.veredicto((p.resultado || {}).veredicto));
+          if(p.estado === 'dibujado'){
+            pill_('dibujado', 'dibujado: ' + A.veredicto((p.resultado || {}).veredicto));
+            if(p.paso_txt) ahora.textContent = p.paso_txt + '.';
+          }
           else { pill_('error', 'no se dibujó'); ahora.textContent = p.error || ''; }
-          refrescar();
+          setTimeout(refrescar, 4000);
         }, function(e){
           if(esperando !== r.pendiente_id) return;
           esperando = null;
-          if(!abierto) throw e;
+          if(!abierto || solo){ pill_('error', 'no se pudo'); ahora.textContent = e.message; return; }
           pill_('dibujado', 'abierto en AutoCAD');
           ahora.textContent = 'AutoCAD abrió la lámina (' + A.veredicto(r.veredicto) + '). Para moverla y verificarla ahí, ' +
-            'cargue nextbrick.lsp (APPLOAD) y use NBMUEVE.';
+            'cargue nextbrick.lsp (APPLOAD), escriba NBESCUCHA y use NBMUEVE.';
         });
       }).catch(function(e){ boton.disabled = false; esperando = null; pill_('error', 'error'); ahora.textContent = e.message; });
     });
