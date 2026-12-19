@@ -1,0 +1,111 @@
+{
+  "id_licitacion": "4215-5-LE25",
+  "nombre": "Mejoramiento VV.FF. Pichi Pelluco en Puerto Montt",
+  "organismo": "DIRECCION GENERAL DE AERONAUTICA CIVIL",
+  "unidad_compra": "UNIDAD DE COMPRA BIENESTAR SOCIAL PUERTO MONTT",
+  "comuna": "Puerto Montt",
+  "region": "Región de los Lagos",
+  "region_codigo": "10",
+  "tipo": "LE",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2025-08-22",
+  "fecha_cierre": "2025-09-03",
+  "fecha_adjudicacion": "2025-09-12",
+  "monto_estimado_total": 8650000.0,
+  "monto_estimado_visible": true,
+  "numero_oferentes_declarado": "5",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=4215-5-LE25",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2025-8.zip",
+  "archivo_mensual": "lic_2025-8.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "terminaciones",
+  "numero_en_kit": 108,
+  "lineas": 7,
+  "ofertas": [
+    {
+      "archivo": "cot-1-empresa-individual-1.xlsx",
+      "oferente": "Empresa individual 1",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural": true,
+      "fecha_envio": "2025-08-28",
+      "nombre_oferta": "[texto libre omitido: oferente persona natural]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 7,
+      "lineas_licitacion": 7,
+      "total_ofertado": 6929979.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-2-empresa-individual-2.csv",
+      "oferente": "Empresa individual 2",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural": true,
+      "fecha_envio": "2025-08-30",
+      "nombre_oferta": "[texto libre omitido: oferente persona natural]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 7,
+      "lineas_licitacion": 7,
+      "total_ofertado": 6786000.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-3-lyl-servicios-integrales-spa.xlsx",
+      "oferente": "LYL SERVICIOS INTEGRALES SPA",
+      "rut": "77.636.506-8",
+      "persona_natural": false,
+      "fecha_envio": "2025-09-03",
+      "nombre_oferta": "MEJORAMIENTO VV.FF DGAC",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 7,
+      "lineas_licitacion": 7,
+      "total_ofertado": 7013000.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-4-madecova-ingenieria-construc.csv",
+      "oferente": "MADECOVA INGENIERÍA & CONSTRUCCIÓN SPA",
+      "rut": "76.588.727-5",
+      "persona_natural": false,
+      "fecha_envio": "2025-09-03",
+      "nombre_oferta": "Mejoramiento VV.FF. Pichi Pelluco en Puerto Montt",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 7,
+      "lineas_licitacion": 7,
+      "total_ofertado": 12285000.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-5-sociedad-de-ingenieria-y-con.xlsx",
+      "oferente": "SOCIEDAD DE INGENIERIA Y CONSTRUCCIÓN MARSUR SPA",
+      "rut": "76.357.377-k",
+      "persona_natural": false,
+      "fecha_envio": "2025-09-03",
+      "nombre_oferta": "Mejoramiento VV.FF. Pichi Pelluco en Puerto Montt",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 7,
+      "lineas_licitacion": 7,
+      "total_ofertado": 7105000.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ]
+    }
+  ],
+  "adjudicados": [
+    "SOCIEDAD DE INGENIERIA Y CONSTRUCCIÓN MARSUR SPA"
+  ],
+  "personas_naturales_anonimizadas": 2,
+  "adjudicado_por_oferente": {
+    "SOCIEDAD DE INGENIERIA Y CONSTRUCCIÓN MARSUR SPA": 7105000.0
+  },
+  "archivos": {
+    "fuente": "https://transparenciachc.blob.core.windows.net/lic-da/2025-8.zip",
+    "ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=4215-5-LE25"
+  }
+}

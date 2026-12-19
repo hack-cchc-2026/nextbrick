@@ -17,6 +17,11 @@ dentro del JSON y el DXF como descarga. Los datos se leen de NEXTBRICK_CAD_DATA 
     GET  /svg?vit=&lote=&regimen=&vista=&licitacion=&preset=   el SVG solo (image/svg+xml), para un <img>
     GET  /dxf?vit=&lote=&regimen=&licitacion=&preset=          descarga del DXF
     GET  /casos                     casos reales calculados a mano contra el motor
+    GET  /proyectos                 proyectos con juego de planos y presupuesto (ficticios, paquete de la Hack)
+    GET  /proyectos/{id}/modelo3d   el edificio levantado desde los planos, con el material de cada pieza
+    GET  /proyectos/{id}/cubicacion planos contra presupuesto: parámetros, partidas recalculadas y materiales
+    GET  /proyectos/{id}/3d         página 3D (HTML): materiales por capa, corte por piso, Vista 2D / 3D
+    GET  /proyectos/{id}/dxf3d      descarga del DXF con la planta y el 3D (capas NB3D-*, una por material)
     GET  /demo                      galería HTML de todas las VIT × lotes (pide los planos a esta API)
     GET  /recorrido                 recorrido guiado y animado (HTML autocontenido, ?paso=N)
 
@@ -311,6 +316,40 @@ def get_svg(
     contenido = _llamar(S.svg_ids, _datos(licitacion, preset), vit, lote, regimen=regimen, emplazamiento=emp,
                         vista=vista, contexto=contexto)
     return Response(content=contenido, media_type="image/svg+xml")
+
+
+@router.get("/proyectos")
+def get_proyectos() -> dict[str, Any]:
+    """Proyectos con juego de planos y presupuesto (los dos ficticios del paquete de la Hack 2026 CChC)."""
+    return _llamar(S.proyectos)
+
+
+@router.get("/proyectos/{proyecto_id}/modelo3d")
+def get_modelo_3d(proyecto_id: str, geometria: bool = Query(True, description="false: solo el resumen, sin las piezas")) -> dict[str, Any]:
+    """El edificio levantado desde los planos: materiales, plantas (piezas con z relativa al NPT), niveles y supuestos."""
+    return _llamar(S.modelo_3d, proyecto_id, geometria=geometria)
+
+
+@router.get("/proyectos/{proyecto_id}/cubicacion")
+def get_cubicacion(proyecto_id: str) -> dict[str, Any]:
+    """Planos contra presupuesto: parámetros medidos, partidas recalculadas y materiales valorizados."""
+    return _llamar(S.cubicacion, proyecto_id)
+
+
+@router.get("/proyectos/{proyecto_id}/3d", response_class=HTMLResponse)
+def get_visor_3d(proyecto_id: str, three: str | None = Query(None, description="URL de three.module.min.js; sin ella va dentro de la página o se pide a un CDN")) -> HTMLResponse:
+    """Página 3D del proyecto: materiales por capa, corte por piso, Vista 2D / 3D y la comparación con el presupuesto."""
+    if three is not None and not re.fullmatch(r"/[A-Za-z0-9_./-]+\.js", three):
+        raise HTTPException(status_code=422, detail="«three» debe ser una ruta de este mismo sitio, como /vendor/three.module.min.js.")
+    return HTMLResponse(_llamar(S.visor_3d, proyecto_id, three_url=three))
+
+
+@router.get("/proyectos/{proyecto_id}/dxf3d")
+def get_dxf_3d(proyecto_id: str, vista: str = Query("3d", description="3d | 2d: la vista con que abre el dibujo")) -> Response:
+    """Descarga del DXF con la planta (capas de origen) y el edificio en 3D (una capa NB3D-* por material)."""
+    contenido = _llamar(S.dxf_3d, proyecto_id, vista=vista)
+    return Response(content=contenido, media_type="application/dxf",
+                    headers={"Content-Disposition": f'attachment; filename="{proyecto_id}-3d.dxf"'})
 
 
 @router.get("/casos")

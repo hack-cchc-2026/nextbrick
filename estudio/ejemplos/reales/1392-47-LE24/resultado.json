@@ -1,0 +1,327 @@
+{
+  "id_licitacion": "1392-47-LE24",
+  "fecha_prueba": "2026-12-19T12:13:45",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.02,
+    "agregadas": 18,
+    "actualizadas": 0,
+    "dudosas": 4
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.03,
+    "id_local": "servicio-de-habilitacion-de-banos-y-remodelacion-fec4a4",
+    "partidas": 18,
+    "partidas_dudosas": 4,
+    "lineas_itemizado": 22
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-constructora-alfa-y-omega-sp.xlsx",
+      "oferente": "CONSTRUCTORA ALFA Y OMEGA SPA",
+      "http": 200,
+      "segundos": 0.09,
+      "lineas_en_archivo": 22,
+      "total_en_archivo": 22113049.0,
+      "partidas_leidas": 22,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 4
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "CONSTRUCTORA ALFA Y OMEGA SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Instalación de Faenas: Inst. provisorias, bodega, baño quimico, según lo establecido en numeral 1 de las Bases Técnicas y Formulario de Presupuesto.",
+          "fila": 8
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "CONSTRUCTORA ALFA Y OMEGA SPA",
+          "valor": 5,
+          "unidad": "UN",
+          "texto_original": "Puertas, según lo establecido en numeral 8, desde el 8.1 al 8.5, de las Bases Técnicas y Formulario de Presupuesto respectivamente.",
+          "fila": 15
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "CONSTRUCTORA ALFA Y OMEGA SPA",
+          "valor": 75,
+          "unidad": "ML",
+          "texto_original": "Guardapolvos y junquillos, según lo establecido en numeral 9, 9.1 y 9.2 de las Bases Técnicas y Formulario de Presupuesto.",
+          "fila": 16
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "CONSTRUCTORA ALFA Y OMEGA SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Retiro de Escombros y Aseo General, según lo establecido en numeral 22, de las Bases Técnicas y Formulario de Presupuesto",
+          "fila": 29
+        }
+      ]
+    },
+    {
+      "archivo": "cot-2-soneka-spa.csv",
+      "oferente": "SONEKA SPA",
+      "http": 200,
+      "segundos": 0.21,
+      "lineas_en_archivo": 22,
+      "total_en_archivo": 19314057.0,
+      "partidas_leidas": 22,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 4
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SONEKA SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Instalación de Faenas: Inst. provisorias, bodega, baño quimico, según lo establecido en numeral 1 de las Bases Técnicas y Formulario de Presupuesto.",
+          "fila": 3
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SONEKA SPA",
+          "valor": 5,
+          "unidad": "UN",
+          "texto_original": "Puertas, según lo establecido en numeral 8, desde el 8.1 al 8.5, de las Bases Técnicas y Formulario de Presupuesto respectivamente.",
+          "fila": 10
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SONEKA SPA",
+          "valor": 75,
+          "unidad": "ML",
+          "texto_original": "Guardapolvos y junquillos, según lo establecido en numeral 9, 9.1 y 9.2 de las Bases Técnicas y Formulario de Presupuesto.",
+          "fila": 11
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SONEKA SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Retiro de Escombros y Aseo General, según lo establecido en numeral 22, de las Bases Técnicas y Formulario de Presupuesto",
+          "fila": 24
+        }
+      ]
+    }
+  ],
+  "hallazgos": {
+    "total": 12,
+    "por_tipo": {
+      "codigo_dudoso": 12
+    },
+    "por_oferente": {
+      "CONSTRUCTORA ALFA Y OMEGA SPA": {
+        "codigo_dudoso": 4
+      },
+      "SONEKA SPA": {
+        "codigo_dudoso": 4
+      },
+      "Itemizado del estudio": {
+        "codigo_dudoso": 4
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "CONSTRUCTORA ALFA Y OMEGA SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Instalación de Faenas: Inst. provisorias, bodega, baño quimico, según lo establecido en numeral 1 de las Bases Técnicas y Formulario de Presupuesto.",
+        "fila": 8
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "CONSTRUCTORA ALFA Y OMEGA SPA",
+        "valor": 5,
+        "unidad": "UN",
+        "texto_original": "Puertas, según lo establecido en numeral 8, desde el 8.1 al 8.5, de las Bases Técnicas y Formulario de Presupuesto respectivamente.",
+        "fila": 15
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "CONSTRUCTORA ALFA Y OMEGA SPA",
+        "valor": 75,
+        "unidad": "ML",
+        "texto_original": "Guardapolvos y junquillos, según lo establecido en numeral 9, 9.1 y 9.2 de las Bases Técnicas y Formulario de Presupuesto.",
+        "fila": 16
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "CONSTRUCTORA ALFA Y OMEGA SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Retiro de Escombros y Aseo General, según lo establecido en numeral 22, de las Bases Técnicas y Formulario de Presupuesto",
+        "fila": 29
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SONEKA SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Instalación de Faenas: Inst. provisorias, bodega, baño quimico, según lo establecido en numeral 1 de las Bases Técnicas y Formulario de Presupuesto.",
+        "fila": 3
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SONEKA SPA",
+        "valor": 5,
+        "unidad": "UN",
+        "texto_original": "Puertas, según lo establecido en numeral 8, desde el 8.1 al 8.5, de las Bases Técnicas y Formulario de Presupuesto respectivamente.",
+        "fila": 10
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SONEKA SPA",
+        "valor": 75,
+        "unidad": "ML",
+        "texto_original": "Guardapolvos y junquillos, según lo establecido en numeral 9, 9.1 y 9.2 de las Bases Técnicas y Formulario de Presupuesto.",
+        "fila": 11
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SONEKA SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Retiro de Escombros y Aseo General, según lo establecido en numeral 22, de las Bases Técnicas y Formulario de Presupuesto",
+        "fila": 24
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Instalación de Faenas: Inst. provisorias, bodega, baño quimico, según lo establecido en numeral 1 de las Bases Técnicas y Formulario de Presupuesto.",
+        "fila": 3
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 5,
+        "unidad": "UN",
+        "texto_original": "Puertas, según lo establecido en numeral 8, desde el 8.1 al 8.5, de las Bases Técnicas y Formulario de Presupuesto respectivamente.",
+        "fila": 10
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 75,
+        "unidad": "ML",
+        "texto_original": "Guardapolvos y junquillos, según lo establecido en numeral 9, 9.1 y 9.2 de las Bases Técnicas y Formulario de Presupuesto.",
+        "fila": 11
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Retiro de Escombros y Aseo General, según lo establecido en numeral 22, de las Bases Técnicas y Formulario de Presupuesto",
+        "fila": 24
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "SONEKA SPA",
+        "oferente_corto": "SONEKA SPA",
+        "ofertado": 19314057,
+        "ajustado": 19314057,
+        "puntaje": 100,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "CONSTRUCTORA ALFA Y OMEGA SPA",
+        "oferente_corto": "CONSTRUCTORA ALFA Y OMEGA SPA",
+        "ofertado": 22113049,
+        "ajustado": 22113049,
+        "puntaje": 56,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 56.5,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 56.5,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "CONSTRUCTORA ALFA Y OMEGA SPA",
+        "oferente_corto": "CONSTRUCTORA ALFA Y OMEGA SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "SONEKA SPA",
+        "oferente_corto": "SONEKA SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

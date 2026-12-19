@@ -1,0 +1,912 @@
+{
+  "id_licitacion": "926853-3-LP25",
+  "fecha_prueba": "2026-12-19T12:31:46",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.02,
+    "agregadas": 7,
+    "actualizadas": 0,
+    "dudosas": 6
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.05,
+    "id_local": "obras-menores-temporales-y-casas-comandos-zb-val-cd541f",
+    "partidas": 7,
+    "partidas_dudosas": 6,
+    "lineas_itemizado": 13
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-empresa-individual-1.xlsx",
+      "oferente": "Empresa individual 1",
+      "http": 200,
+      "segundos": 0.07,
+      "lineas_en_archivo": 5,
+      "total_en_archivo": 42831200.0,
+      "partidas_leidas": 5,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 1,
+        "omision": 3
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Contrato de servicio de mantenimiento, reparación y obras menores para las Viviendas Fiscales, Casas Comando y dependencias de la Zona de Bienestar Valdivia ubicadas en la comuna de Temuco - Lonquimay. Línea 2",
+          "fila": 8
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L116-008",
+          "oferente": "Empresa individual 1",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L116-012",
+          "oferente": "Empresa individual 1",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L116-013",
+          "oferente": "Empresa individual 1",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-2-ingenieria-y-construccion-sa.csv",
+      "oferente": "INGENIERIA Y CONSTRUCCION SAN PEDRO SPA",
+      "http": 200,
+      "segundos": 0.07,
+      "lineas_en_archivo": 3,
+      "total_en_archivo": 20235250.0,
+      "partidas_leidas": 3,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 2,
+        "omision": 6
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "INGENIERIA Y CONSTRUCCION SAN PEDRO SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Contrato de servicio de mantenimiento, reparación y obras menores para las Viviendas Fiscales, Casas Comando y dependencias de la Zona de Bienestar Valdivia ubicadas en la comuna de Valdivia. Línea 3",
+          "fila": 3
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "INGENIERIA Y CONSTRUCCION SAN PEDRO SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Contrato de servicio de mantenimiento, reparación y obras menores para las Viviendas Fiscales, Casas Comando y dependencias de la Zona de Bienestar Valdivia ubicadas en la comuna de La Unión. Línea 4",
+          "fila": 4
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L116-007",
+          "oferente": "INGENIERIA Y CONSTRUCCION SAN PEDRO SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L116-008",
+          "oferente": "INGENIERIA Y CONSTRUCCION SAN PEDRO SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L116-009",
+          "oferente": "INGENIERIA Y CONSTRUCCION SAN PEDRO SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L116-010",
+          "oferente": "INGENIERIA Y CONSTRUCCION SAN PEDRO SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L116-011",
+          "oferente": "INGENIERIA Y CONSTRUCCION SAN PEDRO SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L116-012",
+          "oferente": "INGENIERIA Y CONSTRUCCION SAN PEDRO SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-3-mbd-inversiones-spa.xlsx",
+      "oferente": "MBD INVERSIONES SPA",
+      "http": 200,
+      "segundos": 0.06,
+      "lineas_en_archivo": 1,
+      "total_en_archivo": 14375400.0,
+      "partidas_leidas": 1,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 6
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L116-007",
+          "oferente": "MBD INVERSIONES SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L116-008",
+          "oferente": "MBD INVERSIONES SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L116-010",
+          "oferente": "MBD INVERSIONES SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L116-011",
+          "oferente": "MBD INVERSIONES SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L116-012",
+          "oferente": "MBD INVERSIONES SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L116-013",
+          "oferente": "MBD INVERSIONES SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-4-oferente-persona-natural-1.csv",
+      "oferente": "Oferente persona natural 1",
+      "http": 200,
+      "segundos": 0.14,
+      "lineas_en_archivo": 13,
+      "total_en_archivo": 26178971.0,
+      "partidas_leidas": 13,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 6
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 1",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Contrato de servicio de mantenimiento, reparación y obras menores para las Viviendas Fiscales, Casas Comando y dependencias de la Zona de Bienestar Valdivia ubicadas en la comuna de Victoria. Línea 1",
+          "fila": 3
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 1",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Contrato de servicio de mantenimiento, reparación y obras menores para las Viviendas Fiscales, Casas Comando y dependencias de la Zona de Bienestar Valdivia ubicadas en la comuna de Temuco - Lonquimay. Línea 2",
+          "fila": 4
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 1",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Contrato de servicio de mantenimiento, reparación y obras menores para las Viviendas Fiscales, Casas Comando y dependencias de la Zona de Bienestar Valdivia ubicadas en la comuna de Valdivia. Línea 3",
+          "fila": 5
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 1",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Contrato de servicio de mantenimiento, reparación y obras menores para las Viviendas Fiscales, Casas Comando y dependencias de la Zona de Bienestar Valdivia ubicadas en la comuna de La Unión. Línea 4",
+          "fila": 6
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 1",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Contrato de servicio de mantenimiento, reparación y obras menores para las Viviendas Fiscales, Casas Comando y dependencias de la Zona de Bienestar Valdivia ubicadas en la comuna de Osorno. Línea 5",
+          "fila": 7
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 1",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Contrato de servicio de mantenimiento, reparación y obras menores para las Viviendas Fiscales, Casas Comando y dependencias de la Zona de Bienestar Valdivia ubicadas en la comuna de Puerto Varas - Puerto Montt. Línea 6",
+          "fila": 8
+        }
+      ]
+    },
+    {
+      "archivo": "cot-5-syseir-spa.xlsx",
+      "oferente": "SYSEIR SPA",
+      "http": 200,
+      "segundos": 0.1,
+      "lineas_en_archivo": 4,
+      "total_en_archivo": 27616636.0,
+      "partidas_leidas": 4,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 3,
+        "omision": 6
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SYSEIR SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Contrato de servicio de mantenimiento, reparación y obras menores para las Viviendas Fiscales, Casas Comando y dependencias de la Zona de Bienestar Valdivia ubicadas en la comuna de La Unión. Línea 4",
+          "fila": 8
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SYSEIR SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Contrato de servicio de mantenimiento, reparación y obras menores para las Viviendas Fiscales, Casas Comando y dependencias de la Zona de Bienestar Valdivia ubicadas en la comuna de Osorno. Línea 5",
+          "fila": 9
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SYSEIR SPA",
+          "valor": 1,
+          "unidad": "UN",
+          "texto_original": "Contrato de servicio de mantenimiento, reparación y obras menores para las Viviendas Fiscales, Casas Comando y dependencias de la Zona de Bienestar Valdivia ubicadas en la comuna de Puerto Varas - Puerto Montt. Línea 6",
+          "fila": 10
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L116-007",
+          "oferente": "SYSEIR SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L116-008",
+          "oferente": "SYSEIR SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L116-009",
+          "oferente": "SYSEIR SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L116-010",
+          "oferente": "SYSEIR SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L116-011",
+          "oferente": "SYSEIR SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L116-013",
+          "oferente": "SYSEIR SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    }
+  ],
+  "hallazgos": {
+    "total": 39,
+    "por_tipo": {
+      "codigo_dudoso": 18,
+      "omision": 21
+    },
+    "por_oferente": {
+      "Empresa individual 1": {
+        "codigo_dudoso": 1,
+        "omision": 3
+      },
+      "INGENIERIA Y CONSTRUCCION SAN PEDRO SPA": {
+        "codigo_dudoso": 2,
+        "omision": 6
+      },
+      "Oferente persona natural 1": {
+        "codigo_dudoso": 6
+      },
+      "SYSEIR SPA": {
+        "codigo_dudoso": 3,
+        "omision": 6
+      },
+      "MBD INVERSIONES SPA": {
+        "omision": 6
+      },
+      "Itemizado del estudio": {
+        "codigo_dudoso": 6
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Contrato de servicio de mantenimiento, reparación y obras menores para las Viviendas Fiscales, Casas Comando y dependencias de la Zona de Bienestar Valdivia ubicadas en la comuna de Temuco - Lonquimay. Línea 2",
+        "fila": 8
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "INGENIERIA Y CONSTRUCCION SAN PEDRO SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Contrato de servicio de mantenimiento, reparación y obras menores para las Viviendas Fiscales, Casas Comando y dependencias de la Zona de Bienestar Valdivia ubicadas en la comuna de Valdivia. Línea 3",
+        "fila": 3
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "INGENIERIA Y CONSTRUCCION SAN PEDRO SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Contrato de servicio de mantenimiento, reparación y obras menores para las Viviendas Fiscales, Casas Comando y dependencias de la Zona de Bienestar Valdivia ubicadas en la comuna de La Unión. Línea 4",
+        "fila": 4
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 1",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Contrato de servicio de mantenimiento, reparación y obras menores para las Viviendas Fiscales, Casas Comando y dependencias de la Zona de Bienestar Valdivia ubicadas en la comuna de Victoria. Línea 1",
+        "fila": 3
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 1",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Contrato de servicio de mantenimiento, reparación y obras menores para las Viviendas Fiscales, Casas Comando y dependencias de la Zona de Bienestar Valdivia ubicadas en la comuna de Temuco - Lonquimay. Línea 2",
+        "fila": 4
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 1",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Contrato de servicio de mantenimiento, reparación y obras menores para las Viviendas Fiscales, Casas Comando y dependencias de la Zona de Bienestar Valdivia ubicadas en la comuna de Valdivia. Línea 3",
+        "fila": 5
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 1",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Contrato de servicio de mantenimiento, reparación y obras menores para las Viviendas Fiscales, Casas Comando y dependencias de la Zona de Bienestar Valdivia ubicadas en la comuna de La Unión. Línea 4",
+        "fila": 6
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 1",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Contrato de servicio de mantenimiento, reparación y obras menores para las Viviendas Fiscales, Casas Comando y dependencias de la Zona de Bienestar Valdivia ubicadas en la comuna de Osorno. Línea 5",
+        "fila": 7
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 1",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Contrato de servicio de mantenimiento, reparación y obras menores para las Viviendas Fiscales, Casas Comando y dependencias de la Zona de Bienestar Valdivia ubicadas en la comuna de Puerto Varas - Puerto Montt. Línea 6",
+        "fila": 8
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SYSEIR SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Contrato de servicio de mantenimiento, reparación y obras menores para las Viviendas Fiscales, Casas Comando y dependencias de la Zona de Bienestar Valdivia ubicadas en la comuna de La Unión. Línea 4",
+        "fila": 8
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SYSEIR SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Contrato de servicio de mantenimiento, reparación y obras menores para las Viviendas Fiscales, Casas Comando y dependencias de la Zona de Bienestar Valdivia ubicadas en la comuna de Osorno. Línea 5",
+        "fila": 9
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SYSEIR SPA",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Contrato de servicio de mantenimiento, reparación y obras menores para las Viviendas Fiscales, Casas Comando y dependencias de la Zona de Bienestar Valdivia ubicadas en la comuna de Puerto Varas - Puerto Montt. Línea 6",
+        "fila": 10
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L116-008",
+        "oferente": "Empresa individual 1",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L116-012",
+        "oferente": "Empresa individual 1",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L116-013",
+        "oferente": "Empresa individual 1",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L116-007",
+        "oferente": "INGENIERIA Y CONSTRUCCION SAN PEDRO SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L116-008",
+        "oferente": "INGENIERIA Y CONSTRUCCION SAN PEDRO SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L116-009",
+        "oferente": "INGENIERIA Y CONSTRUCCION SAN PEDRO SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L116-010",
+        "oferente": "INGENIERIA Y CONSTRUCCION SAN PEDRO SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L116-011",
+        "oferente": "INGENIERIA Y CONSTRUCCION SAN PEDRO SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L116-012",
+        "oferente": "INGENIERIA Y CONSTRUCCION SAN PEDRO SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L116-007",
+        "oferente": "MBD INVERSIONES SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L116-008",
+        "oferente": "MBD INVERSIONES SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L116-010",
+        "oferente": "MBD INVERSIONES SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L116-011",
+        "oferente": "MBD INVERSIONES SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L116-012",
+        "oferente": "MBD INVERSIONES SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L116-013",
+        "oferente": "MBD INVERSIONES SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L116-007",
+        "oferente": "SYSEIR SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L116-008",
+        "oferente": "SYSEIR SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L116-009",
+        "oferente": "SYSEIR SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L116-010",
+        "oferente": "SYSEIR SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L116-011",
+        "oferente": "SYSEIR SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L116-013",
+        "oferente": "SYSEIR SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Contrato de servicio de mantenimiento, reparación y obras menores para las Viviendas Fiscales, Casas Comando y dependencias de la Zona de Bienestar Valdivia ubicadas en la comuna de Victoria. Línea 1",
+        "fila": 3
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Contrato de servicio de mantenimiento, reparación y obras menores para las Viviendas Fiscales, Casas Comando y dependencias de la Zona de Bienestar Valdivia ubicadas en la comuna de Temuco - Lonquimay. Línea 2",
+        "fila": 4
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Contrato de servicio de mantenimiento, reparación y obras menores para las Viviendas Fiscales, Casas Comando y dependencias de la Zona de Bienestar Valdivia ubicadas en la comuna de Valdivia. Línea 3",
+        "fila": 5
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Contrato de servicio de mantenimiento, reparación y obras menores para las Viviendas Fiscales, Casas Comando y dependencias de la Zona de Bienestar Valdivia ubicadas en la comuna de La Unión. Línea 4",
+        "fila": 6
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Contrato de servicio de mantenimiento, reparación y obras menores para las Viviendas Fiscales, Casas Comando y dependencias de la Zona de Bienestar Valdivia ubicadas en la comuna de Osorno. Línea 5",
+        "fila": 7
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "UN",
+        "texto_original": "Contrato de servicio de mantenimiento, reparación y obras menores para las Viviendas Fiscales, Casas Comando y dependencias de la Zona de Bienestar Valdivia ubicadas en la comuna de Puerto Varas - Puerto Montt. Línea 6",
+        "fila": 8
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "Oferente persona natural 1",
+        "oferente_corto": "Oferente persona natural 1",
+        "ofertado": 26178971,
+        "ajustado": 26178971,
+        "puntaje": 100,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "MBD INVERSIONES SPA",
+        "oferente_corto": "MBD INVERSIONES SPA",
+        "ofertado": 14375400,
+        "ajustado": 30806557,
+        "puntaje": 47,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 47.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 47.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "ofertado": 42831200,
+        "ajustado": 45471147,
+        "puntaje": 0,
+        "posicion_por_precio": 5,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "INGENIERIA Y CONSTRUCCION SAN PEDRO SPA",
+        "oferente_corto": "INGENIERIA Y CONSTRUCCION SAN PEDRO SPA",
+        "ofertado": 20235250,
+        "ajustado": 51912631,
+        "puntaje": 0,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 4,
+        "posicion": 4,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "SYSEIR SPA",
+        "oferente_corto": "SYSEIR SPA",
+        "ofertado": 27616636,
+        "ajustado": 57646823,
+        "puntaje": 0,
+        "posicion_por_precio": 4,
+        "posicion_ajustado": 5,
+        "posicion": 5,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 0.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 0.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "INGENIERIA Y CONSTRUCCION SAN PEDRO SPA",
+        "oferente_corto": "INGENIERIA Y CONSTRUCCION SAN PEDRO SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "MBD INVERSIONES SPA",
+        "oferente_corto": "MBD INVERSIONES SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Oferente persona natural 1",
+        "oferente_corto": "Oferente persona natural 1",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "SYSEIR SPA",
+        "oferente_corto": "SYSEIR SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

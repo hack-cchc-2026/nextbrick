@@ -440,3 +440,53 @@ def guardar(contenido: str | bytes, carpeta: str | Path, nombre: str) -> Path:
     else:
         ruta.write_text(contenido, encoding="utf-8")
     return ruta.resolve()
+
+
+# --------------------------------------------------------------------------- proyectos: 3D y materiales
+
+def proyectos() -> dict[str, Any]:
+    """Los proyectos con juego de planos y presupuesto (hoy, los dos ficticios del paquete de la Hack 2026 CChC)."""
+    from .proyectos import cargar_proyecto, listar_proyectos
+
+    return {"proyectos": [cargar_proyecto(i).ficha() for i in listar_proyectos()]}
+
+
+def _proyecto(proyecto_id: str):
+    from .proyectos import cargar_proyecto
+
+    return cargar_proyecto(proyecto_id)
+
+
+def modelo_3d(proyecto_id: str, *, geometria: bool = True) -> dict[str, Any]:
+    """El edificio levantado desde los planos. Sin `geometria` devuelve solo el resumen (niveles, materiales con su
+    cantidad, supuestos), que es lo que le sirve a un agente; con ella, todas las piezas (para dibujarlo)."""
+    from . import modelo3d
+
+    modelo = modelo3d.construir(_proyecto(proyecto_id))
+    if geometria:
+        return modelo
+    return {
+        "proyecto": modelo["proyecto"], "unidades": modelo["unidades"], "caja": modelo["caja"],
+        "niveles": [{k: n[k] for k in ("id", "nombre", "npt", "tipo", "planta", "alto")} for n in modelo["niveles"]],
+        "piezas_por_planta": {k: len(v) for k, v in modelo["plantas"].items()},
+        "materiales": modelo3d.cubicar(modelo), "supuestos": modelo["supuestos"], "avisos": modelo["avisos"],
+    }
+
+
+def cubicacion(proyecto_id: str) -> dict[str, Any]:
+    """Planos contra presupuesto: parámetros medidos, partidas recalculadas y materiales valorizados."""
+    from . import modelo3d
+
+    return modelo3d.comparar(_proyecto(proyecto_id))
+
+
+def visor_3d(proyecto_id: str, *, three_url: str | None = None) -> str:
+    from .visor3d import generar_visor
+
+    return generar_visor(_proyecto(proyecto_id), three_url=three_url)
+
+
+def dxf_3d(proyecto_id: str, *, vista: str = "3d") -> str:
+    from .dxf3d import dxf_3d_texto
+
+    return dxf_3d_texto(_proyecto(proyecto_id), vista=vista)

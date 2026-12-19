@@ -1,0 +1,116 @@
+{
+  "id_licitacion": "926853-3-LP25",
+  "nombre": "Obras menores temporales y casas comandos ZB Vald",
+  "organismo": "DIVISION LOGISTICA DEL EJERCITO",
+  "unidad_compra": "Zona de Bienestar Valdivia",
+  "comuna": "Valdivia",
+  "region": "Región de Los Ríos",
+  "region_codigo": "14",
+  "tipo": "LP",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2025-01-22",
+  "fecha_cierre": "2025-02-11",
+  "fecha_adjudicacion": "2025-03-03",
+  "monto_estimado_total": 117797765.0,
+  "monto_estimado_visible": false,
+  "numero_oferentes_declarado": "5",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=926853-3-LP25",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2025-1.zip",
+  "archivo_mensual": "lic_2025-1.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "terminaciones",
+  "numero_en_kit": 116,
+  "lineas": 13,
+  "ofertas": [
+    {
+      "archivo": "cot-1-empresa-individual-1.xlsx",
+      "oferente": "Empresa individual 1",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural": true,
+      "fecha_envio": "2025-02-11",
+      "nombre_oferta": "[texto libre omitido: oferente persona natural]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 5,
+      "lineas_licitacion": 13,
+      "total_ofertado": 42831200.0,
+      "lineas_adjudicadas": [
+        "11"
+      ]
+    },
+    {
+      "archivo": "cot-2-ingenieria-y-construccion-sa.csv",
+      "oferente": "INGENIERIA Y CONSTRUCCION SAN PEDRO SPA",
+      "rut": "77.527.158-2",
+      "persona_natural": false,
+      "fecha_envio": "2025-02-11",
+      "nombre_oferta": "Obras menores temporales y casas comandos ZB Vald",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 3,
+      "lineas_licitacion": 13,
+      "total_ofertado": 20235250.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-3-mbd-inversiones-spa.xlsx",
+      "oferente": "MBD INVERSIONES SPA",
+      "rut": "77.514.142-5",
+      "persona_natural": false,
+      "fecha_envio": "2025-02-11",
+      "nombre_oferta": "Obras menores temporales y casas comandos ZB Vald",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 1,
+      "lineas_licitacion": 13,
+      "total_ofertado": 14375400.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-4-oferente-persona-natural-1.csv",
+      "oferente": "Oferente persona natural 1",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural": true,
+      "fecha_envio": "2025-02-06",
+      "nombre_oferta": "[texto libre omitido: oferente persona natural]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 13,
+      "lineas_licitacion": 13,
+      "total_ofertado": 26178971.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "9",
+        "10"
+      ]
+    },
+    {
+      "archivo": "cot-5-syseir-spa.xlsx",
+      "oferente": "SYSEIR SPA",
+      "rut": "77.804.767-5",
+      "persona_natural": false,
+      "fecha_envio": "2025-02-11",
+      "nombre_oferta": "servicio de mantenimiento reparación y obras menores para las Viviendas Fiscales",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 4,
+      "lineas_licitacion": 13,
+      "total_ofertado": 27616636.0,
+      "lineas_adjudicadas": []
+    }
+  ],
+  "adjudicados": [
+    "Empresa individual 1",
+    "Oferente persona natural 1"
+  ],
+  "personas_naturales_anonimizadas": 2,
+  "adjudicado_por_oferente": {
+    "Oferente persona natural 1": 26178966.0,
+    "Empresa individual 1": 2363500.0
+  },
+  "archivos": {
+    "fuente": "https://transparenciachc.blob.core.windows.net/lic-da/2025-1.zip",
+    "ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=926853-3-LP25"
+  }
+}

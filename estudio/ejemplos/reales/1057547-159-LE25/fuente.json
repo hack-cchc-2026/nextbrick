@@ -1,0 +1,102 @@
+{
+  "id_licitacion": "1057547-159-LE25",
+  "nombre": "CONVENIO DE CONFECCIÓN E INSTALACION DE VENTANAS",
+  "organismo": "SERVICIO DE SALUD VALDIVIA HOSPITAL BASE",
+  "unidad_compra": "Bienes y Servicios",
+  "comuna": "Valdivia",
+  "region": "Región de Los Ríos",
+  "region_codigo": "14",
+  "tipo": "LE",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2025-03-31",
+  "fecha_cierre": "2025-04-10",
+  "fecha_adjudicacion": "2025-05-26",
+  "monto_estimado_total": 50000000.0,
+  "monto_estimado_visible": true,
+  "numero_oferentes_declarado": "4",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=1057547-159-LE25",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2025-3.zip",
+  "archivo_mensual": "lic_2025-3.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "terminaciones",
+  "numero_en_kit": 124,
+  "lineas": 11,
+  "ofertas": [
+    {
+      "archivo": "cot-1-aislatech-spa.xlsx",
+      "oferente": "AISLATECH SPA",
+      "rut": "77.196.472-9",
+      "persona_natural": false,
+      "fecha_envio": "2025-04-10",
+      "nombre_oferta": "CONVENIO DE FABRICACIÓN E INSTALACIÓN DE VENTANAS",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 11,
+      "lineas_licitacion": 11,
+      "total_ofertado": 1111000.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-2-comercial-godoy-spa.csv",
+      "oferente": "COMERCIAL GODOY SPA",
+      "rut": "77.103.602-3",
+      "persona_natural": false,
+      "fecha_envio": "2025-04-10",
+      "nombre_oferta": "CONVENIO DE CONFECCIÓN E INSTALACION DE VENTANAS",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 11,
+      "lineas_licitacion": 11,
+      "total_ofertado": 1008015.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11"
+      ]
+    },
+    {
+      "archivo": "cot-3-constructora-mc-spa.xlsx",
+      "oferente": "CONSTRUCTORA MC SPA",
+      "rut": "77.101.135-7",
+      "persona_natural": false,
+      "fecha_envio": "2025-04-09",
+      "nombre_oferta": "CONVENIO DE CONFECCIÓN E INSTALACION DE VENTANAS PARA EDIFICIO DE PSIQUIATRIA DEL HOSPITAL BASE VALDIVIA",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 11,
+      "lineas_licitacion": 11,
+      "total_ofertado": 1666000.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-4-empresa-individual-1.csv",
+      "oferente": "Empresa individual 1",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural": true,
+      "fecha_envio": "2025-04-09",
+      "nombre_oferta": "[texto libre omitido: oferente persona natural]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 11,
+      "lineas_licitacion": 11,
+      "total_ofertado": 759000.0,
+      "lineas_adjudicadas": []
+    }
+  ],
+  "adjudicados": [
+    "COMERCIAL GODOY SPA"
+  ],
+  "personas_naturales_anonimizadas": 1,
+  "adjudicado_por_oferente": {
+    "COMERCIAL GODOY SPA": 1008015.0
+  },
+  "archivos": {
+    "fuente": "https://transparenciachc.blob.core.windows.net/lic-da/2025-3.zip",
+    "ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=1057547-159-LE25"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id_licitacion": "892-8-LE25",
+  "fecha_prueba": "2026-12-19T12:24:40",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.03,
+    "agregadas": 0,
+    "actualizadas": 0,
+    "dudosas": 58
+  },
+  "creacion": {
+    "http": 422,
+    "error": {
+      "detail": "No se pudo leer itemizado.csv: revisa que sea un Excel o un CSV (UTF-8, separado por ; o ,) válido."
+    },
+    "segundos": 0.04
+  }
+}

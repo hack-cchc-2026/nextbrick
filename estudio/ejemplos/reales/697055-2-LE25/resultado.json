@@ -1,0 +1,452 @@
+{
+  "id_licitacion": "697055-2-LE25",
+  "fecha_prueba": "2026-12-19T12:34:57",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.03,
+    "agregadas": 7,
+    "actualizadas": 0,
+    "dudosas": 0
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.01,
+    "id_local": "obras-de-habilitacion-y-mantencion-de-fiscalias-ee3a02",
+    "partidas": 7,
+    "partidas_dudosas": 0,
+    "lineas_itemizado": 7
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-e-k-proteccion-y-construccio.xlsx",
+      "oferente": "E.K. PROTECCION Y CONSTRUCCION LIMITADA",
+      "http": 200,
+      "segundos": 0.06,
+      "lineas_en_archivo": 7,
+      "total_en_archivo": 36826174.0,
+      "partidas_leidas": 7,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-2-eco-construccion-limitada.csv",
+      "oferente": "ECO CONSTRUCCION LIMITADA",
+      "http": 200,
+      "segundos": 0.03,
+      "lineas_en_archivo": 7,
+      "total_en_archivo": 46379000.0,
+      "partidas_leidas": 7,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-3-grupo-integral-v-p-limitada.xlsx",
+      "oferente": "GRUPO INTEGRAL V&P LIMITADA",
+      "http": 200,
+      "segundos": 0.06,
+      "lineas_en_archivo": 7,
+      "total_en_archivo": 46602320.0,
+      "partidas_leidas": 7,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {},
+      "hallazgos_nuevos": []
+    },
+    {
+      "archivo": "cot-4-servicios-electromecanicos-y.csv",
+      "oferente": "SERVICIOS ELECTROMECÁNICOS Y CONSTRUCCIÓN SPA",
+      "http": 200,
+      "segundos": 0.04,
+      "lineas_en_archivo": 2,
+      "total_en_archivo": 13209000.0,
+      "partidas_leidas": 2,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 5
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L119-001",
+          "oferente": "SERVICIOS ELECTROMECÁNICOS Y CONSTRUCCIÓN SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L119-003",
+          "oferente": "SERVICIOS ELECTROMECÁNICOS Y CONSTRUCCIÓN SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L119-004",
+          "oferente": "SERVICIOS ELECTROMECÁNICOS Y CONSTRUCCIÓN SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L119-006",
+          "oferente": "SERVICIOS ELECTROMECÁNICOS Y CONSTRUCCIÓN SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L119-007",
+          "oferente": "SERVICIOS ELECTROMECÁNICOS Y CONSTRUCCIÓN SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    },
+    {
+      "archivo": "cot-5-sociedad-comercial-e-ingenie.xlsx",
+      "oferente": "SOCIEDAD COMERCIAL E INGENIERÍA ENTRE CORDILLERA SPA",
+      "http": 200,
+      "segundos": 0.06,
+      "lineas_en_archivo": 3,
+      "total_en_archivo": 11760000.0,
+      "partidas_leidas": 3,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "omision": 4
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L119-003",
+          "oferente": "SOCIEDAD COMERCIAL E INGENIERÍA ENTRE CORDILLERA SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L119-004",
+          "oferente": "SOCIEDAD COMERCIAL E INGENIERÍA ENTRE CORDILLERA SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L119-006",
+          "oferente": "SOCIEDAD COMERCIAL E INGENIERÍA ENTRE CORDILLERA SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        },
+        {
+          "tipo": "omision",
+          "codigo": "NB-RL-L119-007",
+          "oferente": "SOCIEDAD COMERCIAL E INGENIERÍA ENTRE CORDILLERA SPA",
+          "referencia": 1,
+          "unidad": "UN",
+          "fila": null
+        }
+      ]
+    }
+  ],
+  "hallazgos": {
+    "total": 9,
+    "por_tipo": {
+      "omision": 9
+    },
+    "por_oferente": {
+      "SERVICIOS ELECTROMECÁNICOS Y CONSTRUCCIÓN SPA": {
+        "omision": 5
+      },
+      "SOCIEDAD COMERCIAL E INGENIERÍA ENTRE CORDILLERA SPA": {
+        "omision": 4
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L119-001",
+        "oferente": "SERVICIOS ELECTROMECÁNICOS Y CONSTRUCCIÓN SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L119-003",
+        "oferente": "SERVICIOS ELECTROMECÁNICOS Y CONSTRUCCIÓN SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L119-004",
+        "oferente": "SERVICIOS ELECTROMECÁNICOS Y CONSTRUCCIÓN SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L119-006",
+        "oferente": "SERVICIOS ELECTROMECÁNICOS Y CONSTRUCCIÓN SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L119-007",
+        "oferente": "SERVICIOS ELECTROMECÁNICOS Y CONSTRUCCIÓN SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L119-003",
+        "oferente": "SOCIEDAD COMERCIAL E INGENIERÍA ENTRE CORDILLERA SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L119-004",
+        "oferente": "SOCIEDAD COMERCIAL E INGENIERÍA ENTRE CORDILLERA SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L119-006",
+        "oferente": "SOCIEDAD COMERCIAL E INGENIERÍA ENTRE CORDILLERA SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      },
+      {
+        "tipo": "omision",
+        "codigo": "NB-RL-L119-007",
+        "oferente": "SOCIEDAD COMERCIAL E INGENIERÍA ENTRE CORDILLERA SPA",
+        "referencia": 1,
+        "unidad": "UN",
+        "fila": null
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "E.K. PROTECCION Y CONSTRUCCION LIMITADA",
+        "oferente_corto": "E.K. PROTECCION Y CONSTRUCCION LIMITADA",
+        "ofertado": 36826174,
+        "ajustado": 36826174,
+        "puntaje": 100,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "SOCIEDAD COMERCIAL E INGENIERÍA ENTRE CORDILLERA SPA",
+        "oferente_corto": "SOCIEDAD COMERCIAL E INGENIERÍA ENTRE CORDILLERA SPA",
+        "ofertado": 11760000,
+        "ajustado": 43338352,
+        "puntaje": 47,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 46.9,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 46.9,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "SERVICIOS ELECTROMECÁNICOS Y CONSTRUCCIÓN SPA",
+        "oferente_corto": "SERVICIOS ELECTROMECÁNICOS Y CONSTRUCCIÓN SPA",
+        "ofertado": 13209000,
+        "ajustado": 45536702,
+        "puntaje": 29,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 29.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 29.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "ECO CONSTRUCCION LIMITADA",
+        "oferente_corto": "ECO CONSTRUCCION LIMITADA",
+        "ofertado": 46379000,
+        "ajustado": 46379000,
+        "puntaje": 22,
+        "posicion_por_precio": 4,
+        "posicion_ajustado": 4,
+        "posicion": 4,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 22.2,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 22.2,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "GRUPO INTEGRAL V&P LIMITADA",
+        "oferente_corto": "GRUPO INTEGRAL V&P LIMITADA",
+        "ofertado": 46602320,
+        "ajustado": 46602320,
+        "puntaje": 20,
+        "posicion_por_precio": 5,
+        "posicion_ajustado": 5,
+        "posicion": 5,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 20.4,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 20.4,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "E.K. PROTECCION Y CONSTRUCCION LIMITADA",
+        "oferente_corto": "E.K. PROTECCION Y CONSTRUCCION LIMITADA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "ECO CONSTRUCCION LIMITADA",
+        "oferente_corto": "ECO CONSTRUCCION LIMITADA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "GRUPO INTEGRAL V&P LIMITADA",
+        "oferente_corto": "GRUPO INTEGRAL V&P LIMITADA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "SERVICIOS ELECTROMECÁNICOS Y CONSTRUCCIÓN SPA",
+        "oferente_corto": "SERVICIOS ELECTROMECÁNICOS Y CONSTRUCCIÓN SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "SOCIEDAD COMERCIAL E INGENIERÍA ENTRE CORDILLERA SPA",
+        "oferente_corto": "SOCIEDAD COMERCIAL E INGENIERÍA ENTRE CORDILLERA SPA",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}

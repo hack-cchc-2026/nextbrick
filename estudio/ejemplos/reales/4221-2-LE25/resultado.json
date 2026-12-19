@@ -1,0 +1,389 @@
+{
+  "id_licitacion": "4221-2-LE25",
+  "fecha_prueba": "2026-12-19T12:16:14",
+  "backend": "local en memoria (sin DATABASE_URL, sin clave de modelo)",
+  "catalogo": {
+    "http": 200,
+    "segundos": 0.01,
+    "agregadas": 8,
+    "actualizadas": 0,
+    "dudosas": 3
+  },
+  "creacion": {
+    "http": 201,
+    "segundos": 0.02,
+    "id_local": "mantenimiento-de-viviendas-fiscales-real-4221-2-e5239b",
+    "partidas": 8,
+    "partidas_dudosas": 3,
+    "lineas_itemizado": 11
+  },
+  "presupuesto": "no cargado: no hay presupuesto por partida público",
+  "cotizaciones": [
+    {
+      "archivo": "cot-1-empresa-individual-1.xlsx",
+      "oferente": "Empresa individual 1",
+      "http": 200,
+      "segundos": 0.05,
+      "lineas_en_archivo": 11,
+      "total_en_archivo": 12640000.0,
+      "partidas_leidas": 11,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 3
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "PASAJE LOS JACARANDAES 92: RETIRO DE TINA DE BAÑO E INSTALACIÓN RECEPTÁCULO DUCHA Y MAMPARA VIDRIO, según punto 4.1 de las Bases Técnicas.",
+          "fila": 8
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "BANDERA 7344 / DEPTO 12 MEJORAMIENTO SISTEMA ELÉCTRICO MEJORAMIENTO DE CIRCUITOS INTERNO DEPARTAMENTO, según punto 4.10 de las Bases Técnicas.",
+          "fila": 17
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Empresa individual 1",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "BANDERA 7344  DEPTO. 22: REPARACIÓN CIRCUITO COCINA Y REPARACIÓN DESCARGA DUCHA, según punto 4.11 de las Bases Técnicas.",
+          "fila": 18
+        }
+      ]
+    },
+    {
+      "archivo": "cot-2-oferente-persona-natural-1.csv",
+      "oferente": "Oferente persona natural 1",
+      "http": 200,
+      "segundos": 0.05,
+      "lineas_en_archivo": 11,
+      "total_en_archivo": 13780000.0,
+      "partidas_leidas": 11,
+      "avisos_lectura": [],
+      "rut_valido": null,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 3
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 1",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "PASAJE LOS JACARANDAES 92: RETIRO DE TINA DE BAÑO E INSTALACIÓN RECEPTÁCULO DUCHA Y MAMPARA VIDRIO, según punto 4.1 de las Bases Técnicas.",
+          "fila": 3
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 1",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "BANDERA 7344 / DEPTO 12 MEJORAMIENTO SISTEMA ELÉCTRICO MEJORAMIENTO DE CIRCUITOS INTERNO DEPARTAMENTO, según punto 4.10 de las Bases Técnicas.",
+          "fila": 12
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "Oferente persona natural 1",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "BANDERA 7344  DEPTO. 22: REPARACIÓN CIRCUITO COCINA Y REPARACIÓN DESCARGA DUCHA, según punto 4.11 de las Bases Técnicas.",
+          "fila": 13
+        }
+      ]
+    },
+    {
+      "archivo": "cot-3-servicios-ingenieria-obras-c.xlsx",
+      "oferente": "SERVICIOS, INGENIERIA, OBRAS CIVILES Y MENORES EN CONSTRUCCION RECARVAL LIMITADA",
+      "http": 200,
+      "segundos": 0.08,
+      "lineas_en_archivo": 11,
+      "total_en_archivo": 13084800.0,
+      "partidas_leidas": 11,
+      "avisos_lectura": [],
+      "rut_valido": true,
+      "aviso_rut": null,
+      "hallazgos_nuevos_por_tipo": {
+        "codigo_dudoso": 3
+      },
+      "hallazgos_nuevos": [
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SERVICIOS, INGENIERIA, OBRAS CIVILES Y MENORES EN CONSTRUCCION RECARVAL LIMITADA",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "PASAJE LOS JACARANDAES 92: RETIRO DE TINA DE BAÑO E INSTALACIÓN RECEPTÁCULO DUCHA Y MAMPARA VIDRIO, según punto 4.1 de las Bases Técnicas.",
+          "fila": 8
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SERVICIOS, INGENIERIA, OBRAS CIVILES Y MENORES EN CONSTRUCCION RECARVAL LIMITADA",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "BANDERA 7344 / DEPTO 12 MEJORAMIENTO SISTEMA ELÉCTRICO MEJORAMIENTO DE CIRCUITOS INTERNO DEPARTAMENTO, según punto 4.10 de las Bases Técnicas.",
+          "fila": 17
+        },
+        {
+          "tipo": "codigo_dudoso",
+          "oferente": "SERVICIOS, INGENIERIA, OBRAS CIVILES Y MENORES EN CONSTRUCCION RECARVAL LIMITADA",
+          "valor": 1,
+          "unidad": "GL",
+          "texto_original": "BANDERA 7344  DEPTO. 22: REPARACIÓN CIRCUITO COCINA Y REPARACIÓN DESCARGA DUCHA, según punto 4.11 de las Bases Técnicas.",
+          "fila": 18
+        }
+      ]
+    }
+  ],
+  "hallazgos": {
+    "total": 12,
+    "por_tipo": {
+      "codigo_dudoso": 12
+    },
+    "por_oferente": {
+      "Empresa individual 1": {
+        "codigo_dudoso": 3
+      },
+      "Oferente persona natural 1": {
+        "codigo_dudoso": 3
+      },
+      "SERVICIOS, INGENIERIA, OBRAS CIVILES Y MENORES EN CONSTRUCCION RECARVAL LIMITADA": {
+        "codigo_dudoso": 3
+      },
+      "Itemizado del estudio": {
+        "codigo_dudoso": 3
+      }
+    },
+    "detalle": [
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "PASAJE LOS JACARANDAES 92: RETIRO DE TINA DE BAÑO E INSTALACIÓN RECEPTÁCULO DUCHA Y MAMPARA VIDRIO, según punto 4.1 de las Bases Técnicas.",
+        "fila": 8
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "BANDERA 7344 / DEPTO 12 MEJORAMIENTO SISTEMA ELÉCTRICO MEJORAMIENTO DE CIRCUITOS INTERNO DEPARTAMENTO, según punto 4.10 de las Bases Técnicas.",
+        "fila": 17
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Empresa individual 1",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "BANDERA 7344  DEPTO. 22: REPARACIÓN CIRCUITO COCINA Y REPARACIÓN DESCARGA DUCHA, según punto 4.11 de las Bases Técnicas.",
+        "fila": 18
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 1",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "PASAJE LOS JACARANDAES 92: RETIRO DE TINA DE BAÑO E INSTALACIÓN RECEPTÁCULO DUCHA Y MAMPARA VIDRIO, según punto 4.1 de las Bases Técnicas.",
+        "fila": 3
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 1",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "BANDERA 7344 / DEPTO 12 MEJORAMIENTO SISTEMA ELÉCTRICO MEJORAMIENTO DE CIRCUITOS INTERNO DEPARTAMENTO, según punto 4.10 de las Bases Técnicas.",
+        "fila": 12
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Oferente persona natural 1",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "BANDERA 7344  DEPTO. 22: REPARACIÓN CIRCUITO COCINA Y REPARACIÓN DESCARGA DUCHA, según punto 4.11 de las Bases Técnicas.",
+        "fila": 13
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SERVICIOS, INGENIERIA, OBRAS CIVILES Y MENORES EN CONSTRUCCION RECARVAL LIMITADA",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "PASAJE LOS JACARANDAES 92: RETIRO DE TINA DE BAÑO E INSTALACIÓN RECEPTÁCULO DUCHA Y MAMPARA VIDRIO, según punto 4.1 de las Bases Técnicas.",
+        "fila": 8
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SERVICIOS, INGENIERIA, OBRAS CIVILES Y MENORES EN CONSTRUCCION RECARVAL LIMITADA",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "BANDERA 7344 / DEPTO 12 MEJORAMIENTO SISTEMA ELÉCTRICO MEJORAMIENTO DE CIRCUITOS INTERNO DEPARTAMENTO, según punto 4.10 de las Bases Técnicas.",
+        "fila": 17
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "SERVICIOS, INGENIERIA, OBRAS CIVILES Y MENORES EN CONSTRUCCION RECARVAL LIMITADA",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "BANDERA 7344  DEPTO. 22: REPARACIÓN CIRCUITO COCINA Y REPARACIÓN DESCARGA DUCHA, según punto 4.11 de las Bases Técnicas.",
+        "fila": 18
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "PASAJE LOS JACARANDAES 92: RETIRO DE TINA DE BAÑO E INSTALACIÓN RECEPTÁCULO DUCHA Y MAMPARA VIDRIO, según punto 4.1 de las Bases Técnicas.",
+        "fila": 3
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "BANDERA 7344 / DEPTO 12 MEJORAMIENTO SISTEMA ELÉCTRICO MEJORAMIENTO DE CIRCUITOS INTERNO DEPARTAMENTO, según punto 4.10 de las Bases Técnicas.",
+        "fila": 12
+      },
+      {
+        "tipo": "codigo_dudoso",
+        "oferente": "Itemizado del estudio",
+        "valor": 1,
+        "unidad": "GL",
+        "texto_original": "BANDERA 7344  DEPTO. 22: REPARACIÓN CIRCUITO COCINA Y REPARACIÓN DESCARGA DUCHA, según punto 4.11 de las Bases Técnicas.",
+        "fila": 13
+      }
+    ]
+  },
+  "condiciones_http": 200,
+  "ranking": {
+    "preset": "equilibrado",
+    "pesos": {
+      "precio_ajustado": 40,
+      "cumplimiento": 30,
+      "plazo": 20,
+      "seguridad_y_residuos": 10
+    },
+    "pilares": {
+      "productividad": 40,
+      "cadena_de_valor": 44,
+      "trabajadores": 6,
+      "seguridad": 5,
+      "medio_ambiente": 5
+    },
+    "nota_pilares": "Pilares CChC ponderados: productividad, cadena_de_valor, seguridad, trabajadores, medio_ambiente. Gobernanza no se pondera: es la trazabilidad (toda cifra con fuente). Comunidad queda fuera del estudio de subcontratos.",
+    "oferentes": [
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "ofertado": 12640000,
+        "ajustado": 12640000,
+        "puntaje": 100,
+        "posicion_por_precio": 1,
+        "posicion_ajustado": 1,
+        "posicion": 1,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 100.0,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 100.0,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "SERVICIOS, INGENIERIA, OBRAS CIVILES Y MENORES EN CONSTRUCCION RECARVAL LIMITADA",
+        "oferente_corto": "SERVICIOS, INGENIERIA, OBRAS CIVILES Y MENORES EN CONSTRUCCION RECARVAL LIMITADA",
+        "ofertado": 13084800,
+        "ajustado": 13084800,
+        "puntaje": 89,
+        "posicion_por_precio": 2,
+        "posicion_ajustado": 2,
+        "posicion": 2,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 89.4,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 89.4,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      },
+      {
+        "oferente": "Oferente persona natural 1",
+        "oferente_corto": "Oferente persona natural 1",
+        "ofertado": 13780000,
+        "ajustado": 13780000,
+        "puntaje": 73,
+        "posicion_por_precio": 3,
+        "posicion_ajustado": 3,
+        "posicion": 3,
+        "historial": "Sin historia contigo",
+        "sin_historia": true,
+        "por_criterio": {
+          "precio_ajustado": 72.9,
+          "cumplimiento": null,
+          "plazo": null,
+          "seguridad_y_residuos": null
+        },
+        "por_pilar": {
+          "cadena_de_valor": null,
+          "medio_ambiente": null,
+          "productividad": 72.9,
+          "seguridad": null,
+          "trabajadores": null
+        },
+        "vs_presupuesto": null,
+        "puntos_condiciones": 0,
+        "alertas_comerciales": []
+      }
+    ],
+    "sin_datos": [],
+    "versiones_por_oferente": [
+      {
+        "oferente": "Empresa individual 1",
+        "oferente_corto": "Empresa individual 1",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "Oferente persona natural 1",
+        "oferente_corto": "Oferente persona natural 1",
+        "n_versiones": 1,
+        "vigente": 1
+      },
+      {
+        "oferente": "SERVICIOS, INGENIERIA, OBRAS CIVILES Y MENORES EN CONSTRUCCION RECARVAL LIMITADA",
+        "oferente_corto": "SERVICIOS, INGENIERIA, OBRAS CIVILES Y MENORES EN CONSTRUCCION RECARVAL LIMITADA",
+        "n_versiones": 1,
+        "vigente": 1
+      }
+    ]
+  }
+}
