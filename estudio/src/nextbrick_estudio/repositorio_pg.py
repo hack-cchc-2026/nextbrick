@@ -88,6 +88,16 @@ ESQUEMA = (
     CREATE INDEX IF NOT EXISTS estudio_corridas_licitacion
         ON estudio_corridas (licitacion_id, creado_en DESC)
     """,
+    """
+    CREATE TABLE IF NOT EXISTS estudio_cotizaciones_subidas (
+        licitacion_id  text        NOT NULL,
+        clave_oferente text        NOT NULL,
+        datos          jsonb       NOT NULL,
+        creado_en      timestamptz NOT NULL DEFAULT now(),
+        actualizado_en timestamptz NOT NULL DEFAULT now(),
+        PRIMARY KEY (licitacion_id, clave_oferente)
+    )
+    """,
 )
 
 
@@ -227,6 +237,8 @@ class RepositorioPostgres:
                              (licitacion_id,))
             conexion.execute("DELETE FROM estudio_adjudicaciones WHERE licitacion_id = %s",
                              (licitacion_id,))
+            conexion.execute("DELETE FROM estudio_cotizaciones_subidas WHERE licitacion_id = %s",
+                             (licitacion_id,))
 
     # --- sinónimos -------------------------------------------------------
 
@@ -347,3 +359,30 @@ class RepositorioPostgres:
                 "ORDER BY creado_en DESC LIMIT 1", (licitacion_id,),
             ).fetchone()
         return MappingProxyType(fila[0]) if fila else None
+
+    # --- cotizaciones subidas desde la web ------------------------------------
+
+    def cotizaciones_subidas(self, licitacion_id: str) -> tuple[Mapping[str, Any], ...]:
+        with self._conexion() as conexion:
+            filas = conexion.execute(
+                "SELECT datos FROM estudio_cotizaciones_subidas WHERE licitacion_id = %s "
+                "ORDER BY creado_en, clave_oferente", (licitacion_id,),
+            ).fetchall()
+        return tuple(MappingProxyType(fila[0]) for fila in filas)
+
+    def guardar_cotizacion_subida(self, licitacion_id: str, clave_oferente: str,
+                                  cotizacion: Mapping[str, Any]) -> bool:
+        _no_vacio("licitacion_id", licitacion_id)
+        _no_vacio("clave_oferente", clave_oferente)
+        with self._conexion() as conexion:
+            fila = conexion.execute(
+                """
+                INSERT INTO estudio_cotizaciones_subidas (licitacion_id, clave_oferente, datos)
+                VALUES (%s, %s, %s)
+                ON CONFLICT (licitacion_id, clave_oferente)
+                DO UPDATE SET datos = EXCLUDED.datos, actualizado_en = now()
+                RETURNING (xmax <> 0) AS reemplazo
+                """,
+                (licitacion_id, clave_oferente, Jsonb(dict(cotizacion))),
+            ).fetchone()
+        return bool(fila and fila[0])

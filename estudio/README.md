@@ -56,6 +56,21 @@ también (`estudio_consultas`; `reiniciar` no los borra). `/consulta` acepta 10 
 por IP (en memoria de cada instancia; 429 al pasarse). `/api/salud` muestra `llm_llamadas_hoy` y
 `llm_tope_dia`.
 
+## Subir una cotización desde la web
+
+`POST /api/estudio/licitaciones/{id}/cotizaciones` (multipart: `archivo` xlsx/csv/pdf de hasta 5 MB
+y `oferente`). La lee con el mismo camino que la demo (`subida.py` → `pipeline.leer_y_normalizar`),
+la suma a la licitación (si el oferente ya existe, reemplaza su cotización) y corre el agente de
+nuevo. Lo leído se guarda en `estudio_cotizaciones_subidas` (o en memoria); `reiniciar` lo borra.
+400 si falta algo o el formato no sirve, 413 si pesa más de 5 MB, 422 si no trae tabla de precios
+(o es un PDF sin tabla y no hay modelo), 429 sobre 3 por minuto por IP. Ejemplo ficticio para
+probar: `estudio/ejemplos/cotizacion-ejemplo.csv`.
+
+```bash
+curl -F oferente="Montajes Quebrada Verde" -F archivo=@estudio/ejemplos/cotizacion-ejemplo.csv \
+  http://localhost:8000/api/estudio/licitaciones/mirador-sanitarias/cotizaciones
+```
+
 ## Estado
 
 `repositorio.py`: decisiones, adjudicación y sinónimos aprendidos detrás de `Repositorio`. Hoy en
