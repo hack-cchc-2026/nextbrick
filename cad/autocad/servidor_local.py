@@ -16,6 +16,9 @@ Contrato (estable; ver LEEME.md; lo nuevo es opcional y las claves de antes sigu
     POST /autocad/verificar       {escuchar?} (o sin cuerpo)       → lo mismo
     POST /autocad/mover           {dx_m, dy_m} | {direccion: "izquierda"|"derecha"|"fondo"|"calle", metros?} |
                                   {mejor: true}  (+ escuchar?)     → lo mismo
+    POST /autocad/reiniciar       (sin cuerpo) → {ok, pedidos_descartados, escuchaba, olvido_ultimo, estado_autocad,
+                                  instruccion}: «Reiniciar la demo»: descarta los pedidos que esperan, suelta AutoCAD
+                                  y olvida el último resultado. No borra el dibujo.
     POST /autocad/soltar          (sin cuerpo) → {ok, escuchaba, estado_autocad, instruccion}: AutoCAD deja NBESCUCHA
                                   en menos de un segundo (y, si un apretón de manos iba a escribirlo, ya no lo escribe)
     GET  /autocad/pendiente/{id}  {ok, id, estado: "pendiente"|"dibujado"|"error", resultado, error,
@@ -147,6 +150,23 @@ class Servidor(ThreadingHTTPServer):
                                                                        if cancelado else ""))
         return {"ok": True, "escuchaba": estaba, "estado_autocad": "cargado" if estaba else self.estado_autocad(),
                 "instruccion": instruccion}
+
+    def reiniciar(self) -> dict[str, Any]:
+        """POST /autocad/reiniciar: «Reiniciar la demo». Descarta los pedidos que esperan, suelta AutoCAD si estaba
+        escuchando y olvida el último resultado: el puente queda como recién encendido. No borra el dibujo."""
+        p = self.puente
+        if self.saludos is not None:
+            self.saludos.no_escuchar()
+        o = p.olvidar()   # antes de soltar: con un nextbrick.lsp viejo, soltar deja «fin-escucha» en pendiente.lsp
+        estaba = p.soltar("«Reiniciar la demo» en la app")["escuchaba"]
+        n = o["pedidos_descartados"]
+        partes = [("Descarté 1 pedido que esperaba." if n == 1 else f"Descarté {n} pedidos que esperaban.") if n
+                  else "No había pedidos esperando."]
+        if estaba:
+            partes.append("AutoCAD deja de escuchar en menos de un segundo.")
+        partes.append("Lo próximo que mandes se dibuja desde cero.")
+        return {"ok": True, "pedidos_descartados": n, "escuchaba": estaba, "olvido_ultimo": o["habia_ultimo"],
+                "estado_autocad": "cargado" if estaba else self.estado_autocad(), "instruccion": " ".join(partes)}
 
     def estado_autocad(self) -> str:
         return AB.estado_autocad(self.puente, self.autocad_desde())
@@ -519,13 +539,17 @@ class Manejador(BaseHTTPRequestHandler):
             elif metodo == "POST" and ruta == "/autocad/soltar":
                 self._cuerpo()  # se lee (y se valida) aunque no se use
                 self._json(200, self.server.soltar())
+            elif metodo == "POST" and ruta == "/autocad/reiniciar":
+                self._cuerpo()
+                self._json(200, self.server.reiniciar())
             elif metodo == "POST" and ruta in RUTAS_POST:
                 self._json(200, self.server.pedir(ruta.rsplit("/", 1)[1], self._cuerpo()))
-            elif ruta == "/autocad/estado" or ruta in RUTAS_POST or ruta.startswith("/autocad/pendiente/"):
+            elif ruta in ("/autocad/estado", "/autocad/reiniciar") or ruta in RUTAS_POST or ruta.startswith("/autocad/pendiente/"):
                 raise ErrorHttp(405, "Método no permitido.")
             else:
                 raise ErrorHttp(404, "No existe: usa /autocad/estado, /autocad/dibujar, /autocad/verificar, "
-                                     "/autocad/mover, /autocad/abrir, /autocad/soltar o /autocad/pendiente/{id}.")
+                                     "/autocad/mover, /autocad/abrir, /autocad/soltar, /autocad/reiniciar o "
+                                     "/autocad/pendiente/{id}.")
         except ErrorHttp as e:
             self._json(e.codigo, {"ok": False, "error": str(e)})
         except Exception as e:  # noqa: BLE001 - el servidor no se cae por un pedido

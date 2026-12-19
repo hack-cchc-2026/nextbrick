@@ -282,7 +282,8 @@ function autocadConectar(a) {
 export function autocad(a) {
   if (!a?.hay) return a?.permiso || a?.conectando || a?.aviso ? autocadConectar(a) : '';
   return `<div class="acc"><button id="acadB" data-accion="autocad" aria-disabled="${a.pedido?.estado === 'enviando'}">Abrir en AutoCAD</button>
-    <span class="acad-e" id="acadE" role="status">${esc(autocadTxt(a.pedido))}</span></div>`;
+    <button class="saltar" id="acadR" data-accion="autocad-reiniciar" title="Descarta lo que quedó pedido a AutoCAD y lo suelta. No borra el dibujo.">Reiniciar demo</button>
+    <span class="acad-e" id="acadE" role="status">${esc(autocadTxt(a.pedido) || a.nota || '')}</span></div>`;
 }
 
 /* La página de cruce de cad (/api/cad/match) en otra pestaña, con la vivienda, el lote y el régimen a la vista: ahí se

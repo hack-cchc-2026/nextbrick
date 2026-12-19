@@ -297,6 +297,27 @@ class Puente:
                             "amarillo"))
         return {"escuchaba": estaba, "fin_escucha": fin}
 
+    def olvidar(self, motivo: str = "«Reiniciar la demo» en la app") -> dict[str, Any]:
+        """Deja el puente como recién encendido: descarta los pedidos que AutoCAD todavía no tomó (pendiente.lsp y
+        los anotados), olvida el último resultado (ultimo.json) y borra los avisos sueltos de la carpeta. No toca lo
+        que AutoCAD está dibujando en este momento ni borra nada del dibujo: el próximo pedido reemplaza la lámina."""
+        descartados = 0
+        with self.cerrojo:
+            for p in self.pedidos_app.values():
+                if p["estado"] == "pendiente" and not p.get("en_curso"):
+                    p.update(estado="error", error="Se reinició la demo antes de que AutoCAD lo tomara.")
+                    descartados += 1
+            habia = self.ultimo_veredicto is not None or self.ruta("ultimo.json").exists()
+            self.ultimo_veredicto = None
+        for nombre in ("pendiente.lsp", "ultimo.json", "un-clic.txt"):
+            try:
+                self.ruta(nombre).unlink()
+            except OSError:
+                pass
+        self.anotar(self._c(f"reiniciar la demo ({motivo}): {descartados} pedido(s) descartado(s)"
+                            + (", último resultado olvidado" if habia else ""), "amarillo"))
+        return {"pedidos_descartados": descartados, "habia_ultimo": habia}
+
     def version_disco(self) -> str | None:
         """La versión de nextbrick.lsp en el disco (se vuelve a leer si el archivo cambió)."""
         try:

@@ -277,7 +277,7 @@ PLANTILLA = """<!DOCTYPE html>
   <div class="marca"><span class="logo-txt">Next<span>Brick</span></span></div>
   <div class="cab-txt"><p class="kicker">Match casa ↔ lote</p><h1>¿En qué lote cabe esta casa?</h1></div>
   <p class="licitacion" id="licitacion" hidden></p>
-  <nav class="enlaces"><a id="a-galeria" href="#">Galería</a><a id="a-recorrido" href="#">Recorrido</a></nav>
+  <nav class="enlaces"><a id="a-galeria" href="#">Galería</a><a id="a-recorrido" href="#">Recorrido</a><button type="button" id="reiniciar" title="Vuelve al principio: descarta lo que quedó pedido a AutoCAD, lo suelta y deja esta página como recién abierta. No borra el dibujo de AutoCAD.">Reiniciar demo</button></nav>
   <span class="puente apagado" id="puente" title="Puente local de AutoCAD">AutoCAD: buscando el puente…</span>
 </header>
 <main class="cols">

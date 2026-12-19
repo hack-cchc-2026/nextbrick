@@ -1117,6 +1117,8 @@ export async function autocadPermiso() {
 export const autocadDibujar = (vit, lote, regimen) => puente('POST', '/dibujar', { vit, lote, regimen });
 /* Con AutoCAD cerrado, el puente escribe la lámina y espera a que macOS abra AutoCAD: puede tardar unos segundos. */
 export const autocadAbrir = (vit, lote, regimen) => puente('POST', '/abrir', { vit, lote, regimen }, 25000);
+/* «Reiniciar demo»: el puente descarta los pedidos que esperan, suelta AutoCAD y olvida lo último. No borra el dibujo. */
+export const autocadReiniciar = () => puente('POST', '/reiniciar', {});
 export const autocadPendiente = id => puente('GET', `/pendiente/${enc(id)}`);
 /* El enlace del puente (GET /autocad/abrir, cad/autocad/LEEME.md «El enlace»): la misma lámina, como dirección para un <a>.
    Deja la lámina en AutoCAD esté como esté (escuchando, abierto o cerrado) y su página ofrece volver a «volver». */

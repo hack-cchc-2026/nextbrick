@@ -574,6 +574,7 @@
     return {
       base,
       estado: ms => pedir('/autocad/estado', null, false, ms),
+      reiniciar: () => post('/autocad/reiniciar', {}),
       dibujar: p => post('/autocad/dibujar', p),
       mover: p => post('/autocad/mover', p),
       pendiente: id => pedir('/autocad/pendiente/' + encodeURIComponent(id)),
@@ -805,6 +806,19 @@
     else if (t.id === 'ac-copiar') copiar();
     else if (t.id === 'ac-traer') traerDeAutocad();
   });
+  // «Reiniciar demo»: cuando quedaron pedidos cruzados (dos pestañas, dos personas, un clic de más). El puente descarta
+  // lo que esperaba, suelta AutoCAD y olvida lo último; la página vuelve a abrirse limpia (conserva ?demo=1 y la
+  // licitación). Sin puente, o con uno anterior que no lo sabe hacer, igual se limpia la página.
+  async function reiniciarDemo() {
+    const b = $('#reiniciar');
+    b.disabled = true; b.textContent = 'Reiniciando…';
+    clearTimeout(AC.reloj);
+    if (AC.on) { try { await Puente.reiniciar(); } catch (e) { /* puente anterior o apagado: se limpia la página */ } }
+    const u = new URL(location.href), q = new URLSearchParams();
+    for (const k of ['demo', 'reales', 'licitacion', 'preset', 'puente']) if (u.searchParams.get(k)) q.set(k, u.searchParams.get(k));
+    location.assign(u.pathname + (String(q) ? '?' + q : ''));
+  }
+  $('#reiniciar').addEventListener('click', reiniciarDemo);
   const pedirPuente = () => { if ($('#puente').getAttribute('role') === 'button') revisarPuente(true); };
   $('#puente').addEventListener('click', pedirPuente);
   $('#puente').addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pedirPuente(); } });
