@@ -289,6 +289,59 @@ No hay exportación a IFC ni a Revit.
 
 Para cargar otro paquete: `uv run --with openpyxl python scripts/importar_proyecto.py <carpeta descomprimida>`.
 
+## Cady: el detalle constructivo y sus alternativas
+
+Cady toma **el detalle que el proyecto ya trae** y propone alternativas **más económicas o más ecológicas**. No
+decide: muestra cada una con lo que gana, lo que cuesta, lo que arrastra hacia el resto del proyecto y su fuente,
+y elige quien firma. La regla es una sola: **sin fuente pública verificada, no se muestra**.
+
+Trabaja sobre los dos proyectos del paquete «Documentación tipo» de la Hack (los dos **ficticios**): Edificio
+Mirador Los Aromos (Ñuñoa, zona térmica D) y Condominio Parque Los Boldos (San Pedro de la Paz, zona térmica E).
+Los dos especifican lo mismo: muro de hormigón con EPS 40 mm y yeso-cartón por dentro, termopanel 4-12-4 en PVC
+y hormigón H30. Son cuatro detalles:
+
+| | Detalle | Lo que trae | Alternativas que se muestran |
+|---|---|---|---|
+| D1 | Muro perimetral y canto de losa | EPS 40 mm por dentro; la losa corta la aislación en cada piso | A · aislación continua por el exterior (EIFS, 60 mm). B · más espesor por dentro (55 mm en zona D, 60 mm en E) |
+| D2 | Hormigón de la estructura | H30 sin exigencia de cemento | A · cemento con menos clínker en losas y muros. B · solo en fundaciones y radier |
+| D3 | Ventanas | PVC con termopanel 4-12-4 | A · vidrio de baja emisividad |
+| D4 | Cubierta | Losa con membrana; la ficha no rotula aislación | A · aislación sobre la losa (95 mm en zona D, 110 mm en E) |
+
+Lo que el motor calcula (`detalles.py`, con los datos de `data/detalles/catalogo.json`):
+
+- **Transmitancia del muro**, capa por capa (R = e/λ más las resistencias superficiales, método de NCh853), con
+  los λ del Listado Oficial del MINVU. Da el U del muro, el de la franja del canto de losa y su promedio por
+  área. En Los Aromos el muro actual da 0,79 W/m²K (la ficha oficial para ese muro da 0,77) y con 60 mm por
+  fuera, 0,57, igual que la ficha oficial.
+- **Si cumple la reglamentación térmica** (DS 15, art. 4.1.10 de la OGUC, para permisos ingresados desde el
+  28-11-2025): el muro de Los Aromos cumple justo (0,79 contra 0,80 en zona D) y el de **Los Boldos no cumple**
+  (0,81 contra 0,60 en zona E); las dos alternativas lo hacen cumplir. La cubierta se compara por el R100 del
+  aislante (263 en zona D, 303 en E).
+- **Carbono del cemento** por m³ de hormigón (206 kg CO₂/m³, cálculo propio con dos cifras de las hojas de ruta
+  del sector) y lo que baja con menos clínker (10 %).
+- **La mejor de cada detalle**: la más ecológica (la que más mejora) y la más económica (la de menor costo).
+
+Lo que **no** se afirma, porque no se encontró fuente pública: el λ del yeso-cartón (se dibuja y no suma, así el
+resultado queda del lado seguro), el U de la cubierta completa, el U de la ventana con su marco (los valores son
+del vidrio solo), precios por m² para un edificio en altura (el costo va como «criterio del equipo, no un precio»,
+con un precio de referencia para viviendas al lado), la resistencia al fuego de una fachada liviana (por eso esa
+alternativa aparece como descartada) y si San Pedro de la Paz está en un plan de descontaminación (si lo está,
+rigen las exigencias del plan). El promedio con el canto de losa es por área: una simplificación, no un cálculo de
+puente térmico lineal. Las referencias de carbono y de puente térmico que no son chilenas se rotulan así.
+
+Dónde se ve:
+
+- **Página** `GET /api/cad/detalles?proyecto=<id>` (`pagina_detalles.py`): cada detalle con su corte dibujado, las
+  cifras, las fuentes con su enlace, la óptima marcada (más ecológica o más económica) y «Elegir esta», que
+  lista qué cambia aguas abajo (queda en el navegador). El botón **«Abrir en AutoCAD»** le pide al puente local
+  que abra el proyecto **en planta (2D)**.
+- **JSON** `GET /api/cad/proyectos/<id>/detalles` y la herramienta MCP `detalles_del_proyecto`.
+- **AutoCAD**: el DXF del proyecto trae, a la derecha de la planta, la **hoja de detalles** (capas `NBDET-*`) y,
+  apagadas, las **mejoras óptimas** sobre el dibujo (capas `NBOPT-ECO-*` y `NBOPT-UF-*`). Comandos de
+  `nextbrick.lsp`: `NB3DMODE` pasa al edificio en 3D, `NBAESTHETIC` pone la versión visual, `NBOPTIMAL` muestra
+  las mejores mejoras de material (ecológica, económica o apagar) y `NB2DMODE` vuelve a la planta. Detalle en
+  [autocad/LEEME.md](autocad/LEEME.md).
+
 ## AutoCAD (Mac)
 
 El motor también dibuja en el AutoCAD abierto: `uv run python autocad/puente.py` y, en AutoCAD,
