@@ -1770,4 +1770,9 @@ cargarMemoria();
 cargarLicitaciones();
 cargarCorreos();
 llegada();
-monos.preparar().then(ok => { if (ok) { vivir(); muelle(); } });
+/* Mientras carga el 3D no se muestran los dibujos planos de respaldo (se veían un instante antes de los monos): su
+   lugar queda reservado y vacío. Si el 3D no llega (sin WebGL, sin three) o tarda más de 6 s, aparecen los dibujos. */
+document.body.classList.add('espera3d');
+const fin3d = () => document.body.classList.remove('espera3d');
+setTimeout(fin3d, 6000);
+monos.preparar().then(ok => { if (ok) { vivir(); muelle(); } fin3d(); }, fin3d);

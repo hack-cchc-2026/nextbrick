@@ -39,6 +39,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--tinta);outlin
 .lado{display:grid;justify-items:center;align-content:center;gap:10px;text-align:center;position:sticky;top:0;align-self:start;height:calc(100cqh - 28px)}
 /* personaje: .mono es su caja; adentro va el SVG de respaldo o el canvas del 3D */
 .mono>svg,.mono>canvas{display:block;width:100%;height:100%}
+body.espera3d .mono>svg,body.espera3d .muelle svg{visibility:hidden}
 .lado .mono{width:min(260px,26vw);aspect-ratio:1}
 .lado .mono>svg{transform-origin:50% 96%;animation:respira 3.2s ease-in-out infinite}
 .lado .mono[data-e=trabaja]>svg{animation:trota .35s infinite alternate ease-in-out}
