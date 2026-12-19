@@ -7,7 +7,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from nextbrick_estudio import llm
+from nextbrick_estudio import gasto, llm
 from nextbrick_estudio.consultas import BorradorLLM, RedactorLLM, consulta
 from nextbrick_estudio.interprete import InterpreteLLM, PropuestaCodigoLLM
 from nextbrick_estudio.lectura_pdf import (
@@ -24,6 +24,7 @@ from nextbrick_estudio.llm import (
     proveedor_activo,
 )
 from nextbrick_estudio.modelos import LineaCruda, Origen, TipoLinea
+from nextbrick_estudio.repositorio import RepositorioMemoria
 from pydantic import BaseModel
 
 
@@ -160,6 +161,7 @@ def test_openai_consulta_sigue_validando_las_cifras() -> None:
          "partida_nombre": "Cañería"}
     inventa = OpenAIFalso(BorradorLLM(asunto="Consulta", cuerpo="Respondan en 5 días; mediana 100 ML"))
     assert consulta(h, RedactorLLM(OpenAILLM(inventa)))["generado_por"] == "plantilla"
+    gasto.usar_almacen(RepositorioMemoria())  # la misma pregunta no se repite: caché nueva
     limpio = OpenAIFalso(BorradorLLM(asunto="Consulta", cuerpo="La mediana es 100 ML. ¿Está incluida?"))
     assert consulta(h, RedactorLLM(OpenAILLM(limpio)))["generado_por"] == "modelo"
 

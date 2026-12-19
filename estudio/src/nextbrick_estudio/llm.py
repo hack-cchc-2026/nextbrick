@@ -9,11 +9,16 @@ Anthropic usa `messages.parse` con `output_format` (igual que antes de este mód
 la Responses API con `responses.parse(text_format=...)`. Ambos reciben el PDF en base64 como
 documento. Cualquier falla, corte o negativa devuelve una respuesta vacía con su motivo: el
 modelo nunca rompe el flujo. El código que llama sigue validando todo lo que el modelo entrega.
+
+Toda llamada pasa por `pedir_con_tope`: primero la caché de respuestas ya pagadas y después el
+tope diario de llamadas (`gasto`, variable `LLM_MAX_LLAMADAS_DIA`).
 """
 
 from __future__ import annotations
 
 import base64
+import hashlib
+import json
 import logging
 import os
 from dataclasses import dataclass
@@ -21,6 +26,8 @@ from pathlib import Path
 from typing import Any, Literal, Protocol
 
 from pydantic import BaseModel
+
+from nextbrick_estudio import gasto
 
 logger = logging.getLogger("nextbrick.estudio.llm")
 
@@ -170,6 +177,38 @@ def crear_cliente(modelo_anthropic: str = MODELO_ANTHROPIC, timeout: float = 30.
     return None
 
 
+SIN_CUPO = Respuesta(None, "se alcanzó el tope diario de llamadas al modelo")
+
+
+def _clave(cliente: ClienteLLM, system: str | None, user: str, schema: type[BaseModel],
+           documento_pdf: Path | None, esfuerzo: Esfuerzo) -> str:
+    pdf = hashlib.sha256(documento_pdf.read_bytes()).hexdigest() if documento_pdf else None
+    return gasto.clave(cliente.nombre, getattr(cliente, "modelo", ""), schema.__name__,
+                       json.dumps(schema.model_json_schema(), sort_keys=True), system, user, pdf,
+                       esfuerzo)
+
+
+def pedir_con_tope(cliente: ClienteLLM, system: str | None, user: str, schema: type[BaseModel],
+                   documento_pdf: Path | None = None, *, esfuerzo: Esfuerzo = "low",
+                   max_tokens: int = 2000) -> Respuesta:
+    """`cliente.pedir`, pero primero la caché y después el cupo del día. Nunca lanza."""
+    try:
+        clave = _clave(cliente, system, user, schema, documento_pdf, esfuerzo)
+    except OSError:
+        logger.warning("No se pudo leer el documento para la clave de caché", exc_info=True)
+        return SIN_RESPUESTA
+    guardada = gasto.leer_respuesta(clave, schema)
+    if guardada is not None:
+        return Respuesta(guardada)
+    if not gasto.reservar_llamada():
+        return SIN_CUPO
+    respuesta = cliente.pedir(system, user, schema, documento_pdf, esfuerzo=esfuerzo,
+                              max_tokens=max_tokens)
+    if isinstance(respuesta.salida, schema):
+        gasto.guardar_respuesta(clave, respuesta.salida)
+    return respuesta
+
+
 def estructurado[T: BaseModel](system: str | None, user: str, schema: type[T],
                                documento_pdf: Path | None = None,
                                *, cliente: ClienteLLM | None = None, esfuerzo: Esfuerzo = "low",
@@ -178,6 +217,6 @@ def estructurado[T: BaseModel](system: str | None, user: str, schema: type[T],
     cliente = cliente or crear_cliente(timeout=timeout)
     if cliente is None:
         return None
-    salida = cliente.pedir(system, user, schema, documento_pdf, esfuerzo=esfuerzo,
-                           max_tokens=max_tokens).salida
+    salida = pedir_con_tope(cliente, system, user, schema, documento_pdf, esfuerzo=esfuerzo,
+                            max_tokens=max_tokens).salida
     return salida if isinstance(salida, schema) else None

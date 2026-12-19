@@ -1,4 +1,4 @@
-"""`Repositorio` sobre Postgres (Neon): decisiones, adjudicaciones y sinónimos aprendidos.
+"""`Repositorio` sobre Postgres (Neon): decisiones, adjudicaciones, sinónimos y gasto del modelo.
 
 Pensado para serverless (Vercel): cada operación abre una conexión corta y la cierra.
 Usar la URL *pooled* de Neon (`DATABASE_URL`, host con `-pooler`): pasa por PgBouncer en
@@ -14,9 +14,10 @@ import threading
 from collections.abc import Iterable, Iterator, Mapping
 from contextlib import contextmanager
 from types import MappingProxyType
-from typing import get_args
+from typing import Any, get_args
 
 import psycopg
+from psycopg.types.json import Jsonb
 
 from nextbrick_estudio.numeros import normalizar_texto
 from nextbrick_estudio.repositorio import Adjudicacion, EstadoHallazgo
@@ -50,6 +51,29 @@ ESQUEMA = (
         texto_normalizado text        PRIMARY KEY,
         codigo            text        NOT NULL,
         creado_en         timestamptz NOT NULL DEFAULT now()
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS estudio_consultas (
+        licitacion_id text        NOT NULL,
+        hallazgo_id   text        NOT NULL,
+        respuesta     jsonb       NOT NULL,
+        creado_en     timestamptz NOT NULL DEFAULT now(),
+        PRIMARY KEY (licitacion_id, hallazgo_id)
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS estudio_llm_respuestas (
+        clave     text        PRIMARY KEY,
+        respuesta jsonb       NOT NULL,
+        creado_en timestamptz NOT NULL DEFAULT now()
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS estudio_llm_uso (
+        dia            date        PRIMARY KEY,
+        llamadas       integer     NOT NULL DEFAULT 0,
+        actualizado_en timestamptz NOT NULL DEFAULT now()
     )
     """,
 )
@@ -222,3 +246,69 @@ class RepositorioPostgres:
         with self._conexion() as conexion:
             conexion.execute("DELETE FROM estudio_sinonimos WHERE texto_normalizado = ANY(%s)",
                              (claves,))
+
+    # --- gasto del modelo ------------------------------------------------
+
+    def consulta_guardada(self, licitacion_id: str, hallazgo_id: str) -> Mapping[str, Any] | None:
+        with self._conexion() as conexion:
+            fila = conexion.execute(
+                "SELECT respuesta FROM estudio_consultas "
+                "WHERE licitacion_id = %s AND hallazgo_id = %s",
+                (licitacion_id, hallazgo_id),
+            ).fetchone()
+        return MappingProxyType(fila[0]) if fila else None
+
+    def guardar_consulta(self, licitacion_id: str, hallazgo_id: str,
+                         consulta: Mapping[str, Any]) -> None:
+        _no_vacio("licitacion_id", licitacion_id)
+        _no_vacio("hallazgo_id", hallazgo_id)
+        with self._conexion() as conexion:
+            conexion.execute(
+                """
+                INSERT INTO estudio_consultas (licitacion_id, hallazgo_id, respuesta)
+                VALUES (%s, %s, %s)
+                ON CONFLICT (licitacion_id, hallazgo_id) DO NOTHING
+                """,
+                (licitacion_id, hallazgo_id, Jsonb(dict(consulta))),
+            )
+
+    def respuesta_llm(self, clave: str) -> Mapping[str, Any] | None:
+        with self._conexion() as conexion:
+            fila = conexion.execute(
+                "SELECT respuesta FROM estudio_llm_respuestas WHERE clave = %s", (clave,),
+            ).fetchone()
+        return MappingProxyType(fila[0]) if fila else None
+
+    def guardar_respuesta_llm(self, clave: str, respuesta: Mapping[str, Any]) -> None:
+        _no_vacio("clave", clave)
+        with self._conexion() as conexion:
+            conexion.execute(
+                """
+                INSERT INTO estudio_llm_respuestas (clave, respuesta) VALUES (%s, %s)
+                ON CONFLICT (clave) DO NOTHING
+                """,
+                (clave, Jsonb(dict(respuesta))),
+            )
+
+    def reservar_llamada_llm(self, dia: str, tope: int) -> bool:
+        if tope <= 0:
+            return False
+        with self._conexion() as conexion:
+            fila = conexion.execute(
+                """
+                INSERT INTO estudio_llm_uso (dia, llamadas) VALUES (%s, 1)
+                ON CONFLICT (dia) DO UPDATE
+                    SET llamadas = estudio_llm_uso.llamadas + 1, actualizado_en = now()
+                    WHERE estudio_llm_uso.llamadas < %s
+                RETURNING llamadas
+                """,
+                (dia, tope),
+            ).fetchone()
+        return fila is not None
+
+    def llamadas_llm(self, dia: str) -> int:
+        with self._conexion() as conexion:
+            fila = conexion.execute(
+                "SELECT llamadas FROM estudio_llm_uso WHERE dia = %s", (dia,),
+            ).fetchone()
+        return int(fila[0]) if fila else 0

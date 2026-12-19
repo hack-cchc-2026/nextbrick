@@ -36,7 +36,8 @@ from nextbrick_estudio.repositorio_pg import RepositorioPostgres  # noqa: E402
 VARIABLE_TEST = "NEXTBRICK_TEST_DATABASE_URL"
 PUERTO_DOCKER = 55432
 DSN_DOCKER = f"postgresql://postgres:test@localhost:{PUERTO_DOCKER}/postgres"
-TABLAS = ("estudio_decisiones", "estudio_adjudicaciones", "estudio_sinonimos")
+TABLAS = ("estudio_decisiones", "estudio_adjudicaciones", "estudio_sinonimos",
+          "estudio_consultas", "estudio_llm_respuestas", "estudio_llm_uso")
 
 
 def _esperar_postgres(dsn: str, segundos: float = 30) -> bool:
@@ -253,3 +254,31 @@ def test_fabrica_con_base_viva_usa_postgres(dsn_limpia: str,
                                            monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("DATABASE_URL", dsn_limpia)
     assert isinstance(crear_repositorio(), RepositorioPostgres)
+
+
+# --- gasto del modelo ----------------------------------------------------
+
+def test_consulta_guardada_sobrevive_a_otra_instancia_y_a_reiniciar(
+        nuevo_repo: Callable[[], Repositorio]) -> None:
+    borrador = {"hallazgo_id": "h-1", "asunto": "Consulta", "cifras_citadas": [{"valor": 912.0}]}
+    nuevo_repo().guardar_consulta("lic-1", "h-1", borrador)
+    nuevo_repo().guardar_consulta("lic-1", "h-1", {"asunto": "otra"})  # la primera se queda
+    nuevo_repo().reiniciar("lic-1")
+    otro = nuevo_repo()
+    assert dict(otro.consulta_guardada("lic-1", "h-1")) == borrador
+    assert otro.consulta_guardada("lic-1", "h-2") is None
+
+
+def test_respuesta_del_modelo_persiste(nuevo_repo: Callable[[], Repositorio]) -> None:
+    nuevo_repo().guardar_respuesta_llm("clave-1", {"codigo": None, "confianza": 0.0})
+    assert dict(nuevo_repo().respuesta_llm("clave-1")) == {"codigo": None, "confianza": 0.0}
+    assert nuevo_repo().respuesta_llm("otra") is None
+
+
+def test_contador_del_modelo_respeta_el_tope_entre_instancias(
+        nuevo_repo: Callable[[], Repositorio]) -> None:
+    reservas = [nuevo_repo().reservar_llamada_llm("2026-12-18", 2) for _ in range(3)]
+    assert reservas == [True, True, False]
+    assert nuevo_repo().llamadas_llm("2026-12-18") == 2
+    assert nuevo_repo().llamadas_llm("2026-12-19") == 0
+    assert nuevo_repo().reservar_llamada_llm("2026-12-19", 0) is False
