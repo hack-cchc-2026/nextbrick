@@ -215,7 +215,7 @@ def _cargar_adjunto(ctx: Contexto, licitacion_id: str, oferente: str,
                     adjunto: Mapping[str, Any]) -> Json:
     resumen = {"nombre": adjunto["nombre"], "tipo": adjunto.get("tipo", "")}
     try:
-        contenido = _decodificar(adjunto)
+        contenido = subida.validar_contenido(adjunto["nombre"], _decodificar(adjunto))
         respuesta = carga_cotizacion.cargar(ctx.servicio, licitacion_id, oferente,
                                             adjunto["nombre"], contenido, ctx.interprete,
                                             ctx.redactor, ctx.fabrica_motor, correr_agente=False)

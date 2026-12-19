@@ -22,6 +22,7 @@ from nextbrick_estudio.lectura_pdf import AVISO_SIN_MODELO
 from nextbrick_estudio.modelos import Cotizacion, Recepcion, Resultado, TipoLinea
 from nextbrick_estudio.normaliza import con_tope
 from nextbrick_estudio.pipeline import Recursos, leer_y_normalizar
+from nextbrick_estudio.seguridad_archivos import ContenidoExcesivo, ContenidoInvalido, revisar
 
 logger = logging.getLogger("nextbrick.estudio.subida")
 
@@ -79,6 +80,18 @@ def validar_tamano(contenido: bytes) -> bytes:
     return contenido
 
 
+def validar_contenido(nombre_archivo: str, contenido: bytes) -> bytes:
+    """El contenido calza con la extensión y no es una bomba (ver `seguridad_archivos`).
+    `nombre_archivo` ya pasó por `nombre_seguro`; solo se mira su extensión."""
+    try:
+        revisar(Path(nombre_archivo).suffix, contenido)
+    except ContenidoExcesivo as e:
+        raise ArchivoMuyGrande(str(e)) from e
+    except ContenidoInvalido as e:
+        raise SubidaInvalida(str(e)) from e
+    return contenido
+
+
 def _recepcion(licitacion_id: str, oferente: str, archivo: str, contenido: bytes) -> Recepcion:
     return Recepcion(
         licitacion_id=licitacion_id, oferente=oferente, rut=RUT_DESCONOCIDO, corto=oferente,
@@ -101,6 +114,8 @@ def leer(base: Resultado, oferente: str, nombre_archivo: str, contenido: bytes,
         (carpeta / "cotizaciones" / nombre_archivo).write_bytes(contenido)
         try:
             cot = leer_y_normalizar(carpeta, recepcion, recursos, proponer, precios_ref)
+        except ContenidoExcesivo as e:  # más filas u hojas de las que se leen
+            raise ArchivoIlegible(str(e)) from e
         except Exception as e:  # noqa: BLE001 - xlsx dañado, CSV sin separador, otra codificación
             logger.warning("No se pudo leer la cotización subida %s", nombre_archivo,
                            exc_info=True)

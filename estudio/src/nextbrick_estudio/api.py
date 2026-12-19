@@ -63,7 +63,7 @@ from functools import lru_cache
 from typing import Any
 
 from fastapi import APIRouter, File, Form, HTTPException, Request, Response, UploadFile
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from nextbrick_estudio import (agente, api_consultas, api_invitados, auditoria,
                                carga_cotizacion, copiar_licitacion, costo, exportar, gasto,
@@ -105,14 +105,17 @@ MAX_CORRIDAS_POR_MINUTO = 3
 CACHE_ESTATICO = "public, max-age=300, s-maxage=3600"
 
 
+MAX_LARGO_CAMPO = 2000  # barrera contra cuerpos enormes; el autor se recorta en `auditoria`
+
+
 class CuerpoDecision(BaseModel):
     decision: Decision
-    autor: str | None = None
+    autor: str | None = Field(None, max_length=MAX_LARGO_CAMPO)
 
 
 class CuerpoAdjudicacion(BaseModel):
-    oferente: str
-    autor: str | None = None
+    oferente: str = Field(max_length=MAX_LARGO_CAMPO)
+    autor: str | None = Field(None, max_length=MAX_LARGO_CAMPO)
     criterio: str | None = None  # preset con que se adjudica; `preset` es sinónimo
     preset: str | None = None
 
@@ -403,7 +406,8 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
             if archivo is None:
                 raise SubidaInvalida("Falta el archivo de la cotización (campo «archivo»).")
             nombre = subida.nombre_seguro(archivo.filename)
-            contenido = subida.validar_tamano(archivo.file.read(subida.MAX_BYTES + 1))
+            contenido = subida.validar_contenido(
+                nombre, subida.validar_tamano(archivo.file.read(subida.MAX_BYTES + 1)))
         except ArchivoMuyGrande as e:
             raise HTTPException(status_code=413, detail=str(e)) from e
         except SubidaInvalida as e:
