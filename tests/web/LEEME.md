@@ -73,9 +73,10 @@ reales y deja simular fallas o demoras por ruta), reiniciar el backend, y decidi
 
 ## Qué no cubren
 
-- Lo que llegó al front con #109 y #110 y todavía no tiene recorrido: la bandeja del correo (Uni), a quién se le pidió
+- Lo que llegó al front con #109, #110 y #113 y todavía no tiene recorrido: la bandeja del correo (Uni), a quién se le pidió
   cotización y el plazo (invitados), las versiones de una cotización más allá de la línea «Esta es la segunda versión»
-  (ver qué cambió, volver a una anterior), la ronda de mejor oferta y corregir moneda o IVA a mano.
+  (ver qué cambió, volver a una anterior), la ronda de mejor oferta, corregir moneda o IVA a mano, y lo de #113: el
+  presupuesto del estudio (Billi) y guardar o recuperar una copia de la licitación (Archi).
 - La corrida del agente (`GET …/agente`): las preguntas del agente en cada hallazgo y lo que hizo cada integrante.
   Contra la demo recién reiniciada no hay corrida, así que la app queda con lo fijo.
 - Las descargas `cuadro.xlsx` e `informe.pdf`, y el `GET /autocad/abrir` del puente (el front no lo usa).
