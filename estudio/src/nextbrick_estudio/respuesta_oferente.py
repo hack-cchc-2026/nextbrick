@@ -5,7 +5,10 @@
   "manual"`: el correo lo manda la persona desde su casilla.
 - `registrar_respuesta` guarda lo que contestó el oferente. Si trae una cifra corregida, el
   `Servicio` la aplica (`correccion_oferente`) y el hallazgo, el precio ajustado y el ranking
-  se recalculan; el valor original queda en el historial. Con modelo, se resume la respuesta en
+  se recalculan (con el `criterio` de ranking que pida la persona; por defecto «equilibrado»);
+  el valor original queda en el historial. Si la corrección deja la partida con un hallazgo de
+  otro tipo (p. ej. de cantidad baja a alta), ese vuelve en `hallazgo_despues` con
+  `hallazgo_cambio_id` e `id_nuevo`, y `cerrado` es false. Con modelo, se resume la respuesta en
   una línea y se propone si el hallazgo queda resuelto, pero el estado lo cambia la persona.
 """
 
@@ -23,6 +26,7 @@ from nextbrick_estudio.consultas import SinConsulta, cifras
 from nextbrick_estudio.correccion_oferente import Correccion
 from nextbrick_estudio.llm import ClienteLLM, pedir_estructurado
 from nextbrick_estudio.modelos import Origen
+from nextbrick_estudio.ponderar import PresetDesconocido
 from nextbrick_estudio.repositorio import Repositorio
 
 logger = logging.getLogger("nextbrick.estudio.respuesta_oferente")
@@ -34,6 +38,10 @@ MAX_RESUMEN = 300
 LINEAS_RESUMEN = 2
 MAX_TOKENS = 600
 PRESET_RANKING = "equilibrado"
+NOTA_CERRADO = "Con la corrección, el hallazgo ya no aparece en la lista de hallazgos"
+NOTA_SIGUE = "Con la corrección, el hallazgo sigue abierto"
+NOTA_CAMBIO_ID = ("Con la corrección, el hallazgo sigue abierto, ahora como {tipo} y con otro "
+                  "id (id_nuevo)")
 
 
 class ConsultaFueraDeOrden(ValueError):
@@ -220,36 +228,71 @@ def resumir(r: Json, texto: str, llm: ClienteLLM | None) -> Json:
             "aviso_modelo": None}
 
 
-def _ranking_corto(servicio: Any, licitacion_id: str) -> list[Json]:
-    rk = servicio.ranking(licitacion_id, PRESET_RANKING)
+def _ranking_corto(servicio: Any, licitacion_id: str, criterio: str) -> list[Json]:
+    rk = servicio.ranking(licitacion_id, criterio)
     return [{k: o[k] for k in ("oferente", "posicion", "puntaje", "ofertado", "ajustado")}
             for o in rk["oferentes"]]
 
 
+def _validar_criterio(servicio: Any, criterio: str) -> None:
+    if criterio not in servicio.presets():
+        raise PresetDesconocido(criterio)
+
+
+def _sucesor(previo: Json, ids_antes: set[str], hallazgos: Sequence[Json]) -> Json | None:
+    """El hallazgo que quedó sobre la misma partida y oferente con otro id (p. ej. la cantidad
+    corregida pasó de baja a alta) y que no estaba en `ids_antes`."""
+    if not previo.get("codigo"):
+        return None
+    return next((h for h in hallazgos if h["id"] not in ids_antes
+                 and h.get("oferente") == previo["oferente"]
+                 and h.get("codigo") == previo["codigo"]), None)
+
+
+def _nota(correccion: Json | None, despues: Json | None, cambio_id: bool) -> str | None:
+    if correccion is None:
+        return None
+    if despues is None:
+        return NOTA_CERRADO
+    if cambio_id:
+        return NOTA_CAMBIO_ID.format(tipo=despues["tipo"])
+    return NOTA_SIGUE
+
+
 def registrar_respuesta(servicio: Any, licitacion_id: str, hallazgo_id: str, texto: str,
                         cantidad: float | None, precio: float | None, adjunta_partida: bool,
-                        llm: Callable[[], ClienteLLM | None]) -> Json:
+                        llm: Callable[[], ClienteLLM | None],
+                        criterio: str = PRESET_RANKING) -> Json:
     servicio.resultado(licitacion_id)  # 404 si no existe la licitación
+    _validar_criterio(servicio, criterio)
     previo = _registro(servicio.repo, licitacion_id, hallazgo_id)
     if previo is None or previo["estado"] == "borrador":
         raise ConsultaFueraDeOrden("Primero marca la consulta como enviada")
     _validar(previo["tipo"], cantidad, precio)
     fecha = ahora()
     correccion = _correccion(previo, cantidad, precio, fecha)
-    antes = _ranking_corto(servicio, licitacion_id) if correccion else None
-    h_antes = next((h for h in servicio.hallazgos(licitacion_id) if h["id"] == hallazgo_id), None)
+    antes = _ranking_corto(servicio, licitacion_id, criterio) if correccion else None
+    hallazgos_antes = servicio.hallazgos(licitacion_id)
+    h_antes = next((h for h in hallazgos_antes if h["id"] == hallazgo_id), None)
     respuesta = {"texto": texto, "recibida_en": fecha, "adjunta_partida": adjunta_partida,
                  "correccion": correccion, **resumir(previo, texto, llm())}
     nuevo = {**previo, "estado": "respondida", "actualizado_en": fecha,
              "respuestas": [*previo["respuestas"], respuesta]}
     servicio.repo.guardar_consulta_oferente(licitacion_id, hallazgo_id, nuevo)
-    h_despues = next((h for h in servicio.hallazgos(licitacion_id) if h["id"] == hallazgo_id),
-                     None)
+    hallazgos_despues = servicio.hallazgos(licitacion_id)
+    mismo = next((h for h in hallazgos_despues if h["id"] == hallazgo_id), None)
+    # Si el id ya había cambiado en una respuesta anterior, el sucesor existía desde antes.
+    previos = {h["id"] for h in hallazgos_antes} if h_antes is not None else set()
+    sucesor = None if mismo else _sucesor(previo, previos, hallazgos_despues)
+    h_despues = mismo or sucesor
     return {"consulta": vista(nuevo), "hallazgo_antes": h_antes, "hallazgo_despues": h_despues,
-            "nota": None if h_despues or not correccion else
-            "Con la cifra corregida el hallazgo ya no aparece; la persona decide si lo cierra",
-            "ranking": {"preset": PRESET_RANKING, "antes": antes,
-                        "despues": _ranking_corto(servicio, licitacion_id)} if correccion else None}
+            "hallazgo_cambio_id": sucesor is not None,
+            "id_nuevo": sucesor["id"] if sucesor else None,
+            "cerrado": h_despues is None,
+            "nota": _nota(correccion, h_despues, sucesor is not None),
+            "ranking": {"preset": criterio, "criterio": criterio, "antes": antes,
+                        "despues": _ranking_corto(servicio, licitacion_id, criterio)}
+            if correccion else None}
 
 
 __all__ = ["ConsultaFueraDeOrden", "CorreccionInvalida", "SinConsulta", "correcciones",

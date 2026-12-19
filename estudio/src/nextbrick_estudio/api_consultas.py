@@ -3,7 +3,9 @@
   POST /licitaciones/{id}/hallazgos/{hid}/consulta/enviada   {asunto?, cuerpo?}: marca el
        borrador como enviado (canal "manual": no se envía nada). Máx. 10/min por IP -> 429
   POST /licitaciones/{id}/hallazgos/{hid}/consulta/respuesta {texto, cantidad_corregida?,
-       precio_corregido?, adjunta_partida?}: registra la respuesta y aplica la corrección
+       precio_corregido?, adjunta_partida?, criterio?}: registra la respuesta y aplica la
+       corrección. `criterio` (o `preset`, como en GET /ranking; en el cuerpo o en la query)
+       elige el ranking de antes/después; por defecto «equilibrado». Desconocido -> 422
   GET  /licitaciones/{id}/consultas                          consultas con su estado
 """
 
@@ -18,10 +20,12 @@ from pydantic import BaseModel, Field, field_validator
 from nextbrick_estudio import respuesta_oferente as ro
 from nextbrick_estudio.limite import LimitePorIP, ip_de
 from nextbrick_estudio.llm import ClienteLLM
+from nextbrick_estudio.ponderar import PresetDesconocido
 from nextbrick_estudio.servicio import NoEncontrado, Servicio
 
 MAX_ASUNTO = 300
 MAX_TEXTO = 20_000
+MAX_CRITERIO = 50
 
 
 def _limpio(valor: str | None) -> str | None:
@@ -40,6 +44,8 @@ class CuerpoRespuesta(BaseModel):
     cantidad_corregida: float | None = Field(None, gt=0, allow_inf_nan=False)
     precio_corregido: float | None = Field(None, gt=0, allow_inf_nan=False)
     adjunta_partida: bool = False
+    criterio: str | None = Field(None, max_length=MAX_CRITERIO)
+    preset: str | None = Field(None, max_length=MAX_CRITERIO)
 
     @field_validator("texto")
     @classmethod
@@ -66,6 +72,9 @@ def agregar_rutas(router: APIRouter, obtener: Callable[[], Servicio],
             raise HTTPException(status_code=409, detail=str(e)) from e
         except (ro.CorreccionInvalida, ro.SinConsulta) as e:
             raise HTTPException(status_code=422, detail=str(e)) from e
+        except PresetDesconocido as e:
+            raise HTTPException(status_code=422, detail=(
+                f"Preset desconocido: {e}. Usa uno de {', '.join(obtener().presets())}")) from e
 
     @router.post("/licitaciones/{licitacion_id}/hallazgos/{hallazgo_id}/consulta/enviada")
     def post_enviada(licitacion_id: str, hallazgo_id: str, request: Request,
@@ -77,11 +86,14 @@ def agregar_rutas(router: APIRouter, obtener: Callable[[], Servicio],
 
     @router.post("/licitaciones/{licitacion_id}/hallazgos/{hallazgo_id}/consulta/respuesta")
     def post_respuesta(licitacion_id: str, hallazgo_id: str, request: Request,
-                       cuerpo: CuerpoRespuesta) -> dict[str, Any]:
+                       cuerpo: CuerpoRespuesta, criterio: str | None = None,
+                       preset: str | None = None) -> dict[str, Any]:
         _limitar(request)
+        elegido = (cuerpo.criterio or cuerpo.preset or criterio or preset
+                   or ro.PRESET_RANKING).strip()
         return _correr(lambda: ro.registrar_respuesta(
             obtener(), licitacion_id, hallazgo_id, cuerpo.texto, cuerpo.cantidad_corregida,
-            cuerpo.precio_corregido, cuerpo.adjunta_partida, llm))
+            cuerpo.precio_corregido, cuerpo.adjunta_partida, llm, elegido))
 
     @router.get("/licitaciones/{licitacion_id}/consultas")
     def get_consultas(licitacion_id: str) -> list[dict[str, Any]]:

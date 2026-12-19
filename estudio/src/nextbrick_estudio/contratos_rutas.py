@@ -225,11 +225,15 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         e422="No hay borrador para ese hallazgo.", e429=E429),
     "POST /licitaciones/{licitacion_id}/hallazgos/{hallazgo_id}/consulta/respuesta": _r(
         "consultas", "Registrar la respuesta del oferente",
-        "Cuerpo `{texto, cantidad_corregida?, precio_corregido?, adjunta_partida?}`. Guarda la "
-        "respuesta, aplica la corrección y devuelve el hallazgo y el ranking antes y después. "
-        "Máx. 10 por minuto por IP.",
+        "Cuerpo `{texto, cantidad_corregida?, precio_corregido?, adjunta_partida?, criterio?}`. "
+        "Guarda la respuesta, aplica la corrección y devuelve el hallazgo y el ranking antes y "
+        "después. `criterio` (o `preset`, como en GET /ranking; en el cuerpo o en la query) "
+        "elige el ranking; por defecto `equilibrado`. Si la corrección deja la partida con un "
+        "hallazgo de otro tipo (p. ej. de cantidad baja a alta), vuelve en `hallazgo_despues` "
+        "con `hallazgo_cambio_id: true` e `id_nuevo`. `cerrado` dice si el hallazgo ya no "
+        "aparece en GET /hallazgos. Máx. 10 por minuto por IP.",
         e404=E404_HALLAZGO, e409="La consulta aún no se marca como enviada.",
-        e422="Corrección inválida o respuesta vacía.", e429=E429),
+        e422="Corrección inválida, respuesta vacía o criterio desconocido.", e429=E429),
     "GET /licitaciones/{licitacion_id}/consultas": _r(
         "consultas", "Listar las consultas de una licitación",
         "Cada consulta con su estado (borrador, enviada, respondida) y su historia.",
