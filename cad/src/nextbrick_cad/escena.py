@@ -108,6 +108,7 @@ class Escena:
     lote_resumen: str = ""  # «lote ficticio de 640 m² · El Quisco · zona ZR1»
     avisos_vit: list[str] = field(default_factory=list)
     deslindes: list[tuple[int, str, bool]] = field(default_factory=list)  # (arista, lado, da a una calle)
+    contexto: Any = None  # entorno OSM (`contexto.Contexto`, metros del lote) o None: solo dibujo, fondo suave
 
 
 def _cota_retiro(e, r: RequisitoArista) -> Cota | None:
@@ -228,7 +229,17 @@ def _corte(ev: Evaluacion, eje: str) -> Corte | None:
                  fallas, not fallas, dudas, False)
 
 
-def construir(ev: Evaluacion) -> Escena:
+def contexto_para(ev: Evaluacion, contexto: Any = True) -> Any:
+    """El entorno a dibujar: `True` → el que trae la evaluación (`ev.contexto`); `False`/None → ninguno;
+    un `Contexto` → ese."""
+    if contexto is True:
+        return getattr(ev, "contexto", None)
+    return contexto or None
+
+
+def construir(ev: Evaluacion, contexto: Any = True) -> Escena:
+    """Escena de un régimen. `contexto` (opcional, por omisión el de la evaluación) agrega el entorno OSM
+    como fondo; no cambia ninguna geometría ni chequeo de la escena."""
     if not isinstance(ev, Evaluacion):
         raise TypeError("construir() dibuja un solo régimen: pasa ev.general o ev.art_6_2_9, no la evaluación «ambos».")
     v = ev.verificacion
@@ -299,4 +310,5 @@ def construir(ev: Evaluacion) -> Escena:
         lote_resumen=" · ".join(x for x in [lote_txt, lote.comuna, zona_txt] if x),
         avisos_vit=avisos,
         deslindes=[(r.arista, r.lado, r.es_frente) for r in e.requisitos],
+        contexto=contexto_para(ev, contexto),
     )

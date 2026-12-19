@@ -140,11 +140,90 @@ def _candidatos_sobre(geom_px: BaseGeometry, rot: float, eje: tuple[float, float
     return out
 
 
+CTX_CALLE_OP, CTX_EDIF_OP, CTX_EDIF_BORDE_OP = 0.075, 0.09, 0.34  # entorno OSM: tinta muy diluida
+CTX_AGUA, CTX_PLAYA, CTX_VERDE = "#5B9BD5", "#D9C27E", "#6FAA5E"
+
+
+def _contexto_planta(esc: Escena, tr: _Plano, x0: float, y0: float, w: float, h: float) -> tuple[list[str], list]:
+    """Fondo suave con el entorno OSM (áreas verdes, agua, calles con su ancho, edificios vecinos), recortado
+    al panel. Devuelve (svg, calles con nombre para rotular). Va debajo de todo lo del motor."""
+    from shapely.geometry import MultiLineString
+
+    ctx = esc.contexto
+    k = tr.k
+    # la ventana visible, en metros del lote
+    vx0, vx1 = (x0 + 1 - tr.ox) / k, (x0 + w - 1 - tr.ox) / k
+    vy0, vy1 = (tr.oy - (y0 + h - 1)) / k, (tr.oy - (y0 + 1)) / k
+    ctx = ctx.recortar((vx0 - 5, vy0 - 5, vx1 + 5, vy1 + 5))
+    import re
+
+    cid = "nb-ctx-recorte-" + re.sub(r"[^\w-]", "", f"{ctx.lote_id}-{esc.regimen}")  # único si hay varios SVG en una página
+    out = ['<clipPath id="{}"><rect x="{}" y="{}" width="{}" height="{}" rx="9"/></clipPath>'.format(
+        cid, f(x0 + 1), f(y0 + 1), f(w - 2), f(h - 2)),
+        f'<g id="contexto" class="nb-contexto" clip-path="url(#{cid})">'
+        f'<title>Entorno: {t(ctx.atribucion)}. Solo referencia visual: no entra en ningún chequeo.</title>']
+    for a_ in ctx.verde:
+        out.append(f'<path class="nb-ctx-verde" d="{tr.ruta(a_.geom)}" fill="{CTX_VERDE}" fill-opacity="0.16" stroke="none"/>')
+    for a_ in ctx.agua:
+        if a_.geom.geom_type in ("LineString", "MultiLineString"):
+            out.append(f'<path class="nb-ctx-agua" d="{tr.ruta(a_.geom)}" fill="none" stroke="{CTX_AGUA}" '
+                       f'stroke-opacity="0.55" stroke-width="2"/>')
+        else:
+            col = CTX_PLAYA if a_.clase == "playa" else CTX_AGUA
+            out.append(f'<path class="nb-ctx-agua" d="{tr.ruta(a_.geom)}" fill="{col}" fill-opacity="0.2" stroke="none"/>')
+    bandas = [c.geom.buffer(c.ancho_m / 2, join_style="round") for c in ctx.calles]
+    if bandas:
+        out.append(f'<path class="nb-ctx-calles" d="{tr.ruta(unary_union(bandas))}" fill="currentColor" '
+                   f'fill-opacity="{CTX_CALLE_OP}" stroke="currentColor" stroke-opacity="0.18" stroke-width="0.8"/>')
+    if ctx.edificios:
+        d = " ".join(tr.ruta(e.geom) for e in ctx.edificios)
+        out.append(f'<path class="nb-ctx-edificios" d="{d}" fill="currentColor" fill-opacity="{CTX_EDIF_OP}" '
+                   f'stroke="currentColor" stroke-opacity="{CTX_EDIF_BORDE_OP}" stroke-width="0.9" stroke-linejoin="round"/>')
+    out.append("</g>")
+    # calles con nombre: una entrada por nombre, con todos sus tramos visibles
+    por_nombre: dict[str, list] = {}
+    for c in ctx.calles:
+        if c.nombre:
+            por_nombre.setdefault(c.nombre, []).extend(p for p in partes(c.geom) if isinstance(p, LineString))
+    calles = [(n, MultiLineString(ls)) for n, ls in sorted(por_nombre.items()) if ls]
+    return out, calles
+
+
+def _rotular_calles_ctx(calles: list, tr: _Plano, esc: Escena, rot_: Rotulos) -> list[str]:
+    """Nombre de cada calle del entorno, a lo largo de su tramo recto más largo, sin tapar el lote."""
+    lote_px = tr.g(esc.lote).buffer(4)
+    out = []
+    for nombre, ml in calles:
+        tramos = []
+        for ls in ml.geoms:
+            pts = [tr.p(*c) for c in ls.coords]
+            tramos += [(a_, b_) for a_, b_ in zip(pts, pts[1:])]
+        tramos.sort(key=lambda s: -math.dist(*s))
+        cands = []
+        ancho = 0.56 * 12 * len(nombre)
+        for (ax, ay), (bx, by) in tramos[:4]:
+            lg = math.dist((ax, ay), (bx, by))
+            if lg < ancho * 0.8:
+                continue
+            rot = angulo_legible(bx - ax, by - ay)
+            for s in (0.5, 0.3, 0.7, 0.18, 0.82):
+                cx, cy = ax + (bx - ax) * s, ay + (by - ay) * s
+                c = Candidato(cx, cy, rot)
+                if not caja_texto(cx, cy, nombre, 12, "middle", "600", rot).intersects(lote_px):
+                    cands.append(c)
+        if cands:
+            out.append(rot_.poner(nombre, cands, 12, None, peso="600", clase="nb-ctx-nombre-calle", secundario=True))
+    return out
+
+
 def _plano(esc: Escena, x0: float, y0: float, w: float, h: float) -> list[str]:
     out: list[str] = []
     todo = unary_union([esc.lote, esc.calle, *(getattr(esc, "calles_extra", None) or [])])
     minx, miny, maxx, maxy = todo.bounds
+    ctx = getattr(esc, "contexto", None)
     m = 0.10 * max(maxx - minx, maxy - miny) + 2.0
+    if ctx is not None:  # con entorno se ve un poco más de barrio alrededor
+        m = max(9.0, 0.2 * max(maxx - minx, maxy - miny) + 4.0)
     tr = _Plano((minx - m, miny - m, maxx + m, maxy + m), x0 + 10, y0 + 10, w - 20, h - 56)
     k = tr.k
     rot_ = Rotulos(limite=box(x0 + 2, y0 + 2, x0 + w - 2, y0 + h - 2), papel=tr.g(todo))
@@ -152,14 +231,36 @@ def _plano(esc: Escena, x0: float, y0: float, w: float, h: float) -> list[str]:
 
     out.append('<g id="planta" class="nb-planta">')
     out.append(f'<rect x="{x0}" y="{y0}" width="{w}" height="{h}" class="nb-panel" rx="10"/>')
+    calles_ctx: list = []
+    if ctx is not None:
+        ctx_svg, calles_ctx = _contexto_planta(esc, tr, x0, y0, w, h)
+        out.extend(ctx_svg)
 
     # ---- obstáculos fijos: norte, escala, leyenda
     nx0, ny0 = x0 + w - 34, y0 + 44
-    capas["fondo"].append(
-        '<g id="norte" class="nb-norte"><title>Norte</title>'
-        f'<path d="M{f(nx0)},{f(ny0 - 24)} L{f(nx0 + 10)},{f(ny0 + 6)} L{f(nx0)},{f(ny0)} L{f(nx0 - 10)},{f(ny0 + 6)} Z" class="nb-rl"/>'
-        + texto(nx0, ny0 - 34, "N", 15, None, peso="700", familia=MONO, halo=False) + "</g>")
-    rot_.ocupar(box(nx0 - 14, ny0 - 44, nx0 + 14, ny0 + 8))
+    giro = ctx.rotacion_grados if ctx is not None else 0.0  # ubicación ilustrativa: el norte verdadero gira
+    giro_attr = f' transform="rotate({f(giro)} {f(nx0)} {f(ny0 - 9)})"' if abs(giro) > 1e-6 else ""
+    flecha = (f'<path d="M{f(nx0)},{f(ny0 - 24)} L{f(nx0 + 10)},{f(ny0 + 6)} L{f(nx0)},{f(ny0)} L{f(nx0 - 10)},{f(ny0 + 6)} Z" class="nb-rl"/>'
+              + texto(nx0, ny0 - 34, "N", 15, None, peso="700", familia=MONO, halo=ctx is not None))
+    if giro_attr:
+        flecha = f"<g{giro_attr}>{flecha}</g>"
+    capas["fondo"].append(f'<g id="norte" class="nb-norte"><title>Norte</title>{flecha}</g>')
+    rot_.ocupar(box(nx0 - 24, ny0 - 48, nx0 + 24, ny0 + 16) if giro_attr else box(nx0 - 14, ny0 - 44, nx0 + 14, ny0 + 8))
+    if ctx is not None:  # rótulos honestos del entorno, arriba a la izquierda
+        yy = y0 + 20
+        if ctx.etiqueta:
+            et = ctx.etiqueta
+            ew = 7.0 * len(et) + 20
+            capas["fondo"].append(f'<g id="ubicacion-ilustrativa" class="nb-ilustrativa"><title>El lote es ficticio: '
+                                  f'se dibuja en un lugar real de su zona solo para dar contexto.</title>'
+                                  f'<rect x="{f(x0 + 12)}" y="{f(yy - 11)}" width="{f(ew)}" height="22" rx="11" fill="{ALERTA}"/>'
+                                  + texto(x0 + 12 + ew / 2, yy + 0.5, et, 12, GRAFITO, peso="700", halo=False) + "</g>")
+            rot_.ocupar(box(x0 + 10, yy - 13, x0 + 14 + ew, yy + 13))
+            yy += 24
+        capas["fondo"].append(f'<g id="atribucion-osm" class="nb-atribucion">'
+                              + texto(x0 + 14, yy, ctx.atribucion, 10.5, None, ancla="start", halo=True, secundario=True)
+                              + "</g>")
+        rot_.ocupar(caja_texto(x0 + 14, yy, ctx.atribucion, 10.5, "start"))
     largo = next((L for L in (1, 2, 5, 10, 20, 50, 100, 200) if L * k >= 70), 200)
     sx0, sy0 = x0 + 20, y0 + h - 24
     seg = largo * k / 2
@@ -357,6 +458,9 @@ def _plano(esc: Escena, x0: float, y0: float, w: float, h: float) -> list[str]:
         cands = [Candidato(mx + sg * dy / lg * o + dx * s, my - sg * dx / lg * o + dy * s, angulo_legible(dx, dy))
                  for o in (14, 30, 46) for s in (0, -0.25, 0.25)]
         R.append(rot_.poner("muro adosado", cands, 11, None, peso="700", clase="nb-rotulo-adosado"))
+    # nombres de las calles del entorno: lo último, solo donde no tapan nada
+    if calles_ctx:
+        R.extend(_rotular_calles_ctx(calles_ctx, tr, esc, rot_))
 
     out += capas["fondo"] + capas["dibujo"] + capas["cotas"] + capas["rotulos"]
     if rot_.omitidos:
@@ -547,16 +651,21 @@ def _fichas(esc: Escena, x0: float, y0: float, w: float) -> tuple[list[str], flo
 # --------------------------------------------------------------------------- documento
 
 
-def dibujar_svg(ev: Evaluacion | Escena, vista: str = "planta") -> str:
+def dibujar_svg(ev: Evaluacion | Escena, vista: str = "planta", contexto: bool = True) -> str:
     """SVG completo como texto (no escribe archivos). `vista`: «planta» (por omisión) o «isometrica».
-    Con una evaluación «ambos», pasa `ev.general` o `ev.art_6_2_9`: cada régimen tiene su propio plano."""
+    Con una evaluación «ambos», pasa `ev.general` o `ev.art_6_2_9`: cada régimen tiene su propio plano.
+    `contexto=False` dibuja sin el entorno de OpenStreetMap (calles y edificios vecinos); es solo visual."""
     if vista not in VISTAS:
         raise ValueError(f"Vista desconocida «{vista}»: use {' o '.join(VISTAS)}.")
     if vista == "isometrica":
         from .isometrico import dibujar_isometrico
 
-        return dibujar_isometrico(ev, getattr(ev, "normativa", None))
-    esc = ev if isinstance(ev, Escena) else construir(ev)
+        return dibujar_isometrico(ev, getattr(ev, "normativa", None), contexto=contexto)
+    esc = ev if isinstance(ev, Escena) else construir(ev, contexto=contexto)
+    if isinstance(ev, Escena) and not contexto:
+        import dataclasses
+
+        esc = dataclasses.replace(esc, contexto=None)
     cuerpo: list[str] = []
     vtxt = VEREDICTO_TXT[esc.veredicto]
     bw = 30 + 11 * len(vtxt)
@@ -625,8 +734,8 @@ def _tambien_txt(esc: Escena) -> str:
     return ("También: " + " · ".join(partes)) if partes else ""
 
 
-def guardar_svg(ev: Evaluacion | Escena, ruta: str | Path, vista: str = "planta") -> Path:
+def guardar_svg(ev: Evaluacion | Escena, ruta: str | Path, vista: str = "planta", contexto: bool = True) -> Path:
     ruta = Path(ruta)
     ruta.parent.mkdir(parents=True, exist_ok=True)
-    ruta.write_text(dibujar_svg(ev, vista), encoding="utf-8")
+    ruta.write_text(dibujar_svg(ev, vista, contexto=contexto), encoding="utf-8")
     return ruta

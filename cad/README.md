@@ -20,6 +20,7 @@ editado en CAD se puede volver a verificar. Una **galería** HTML muestra todas 
 cd cad
 uv sync                                   # 1. instalar (Python ≥ 3.11)
 uv run nextbrick-cad demo                 # 2. galería: abre demo/salida/index.html en el navegador
+uv run nextbrick-cad recorrido            #    recorrido guiado: abre demo/salida/recorrido.html
 uv run nextbrick-cad verificar --vit baumax-pequeno-condominio-3p --lote puerto-varas-01 \
     --regimen ambos --salida salida/      # 3. un caso: resultado.json, planos SVG (planta y 3D) y DXF
 uv run nextbrick-cad sugerir --vit baumax-pequeno-condominio-3p --lote el-quisco-01 --regimen ambos
@@ -67,10 +68,69 @@ uv run nextbrick-cad demo --salida /tmp/galeria                                 
 uv run nextbrick-cad ejemplos                     # respuestas reales de cada endpoint en cad/ejemplos/
 ```
 
-`verificar` también escribe `plano-iso.svg` (vista 3D). La posición manual acepta cualquier ángulo
+`verificar` también escribe `plano-iso.svg` (vista 3D). Los planos llevan de fondo el **entorno real** del lote
+(ver «Entorno de OpenStreetMap» más abajo); `--contexto false` los dibuja sin él. La posición manual acepta cualquier ángulo
 (`--rotacion 30`); la automática prueba 0°, 90°, 180° y 270° respecto del frente.
 
 Los datos se leen de `cad/data/` (o de la carpeta en la variable `NEXTBRICK_CAD_DATA`, o `--datos`).
+
+## Recorrido guiado (para presentar)
+
+`uv run nextbrick-cad recorrido` escribe `demo/salida/recorrido.html`: **una sola página**, sin internet ni
+servidor (se abre con doble clic), que cuenta en 12 pasos qué hace el motor. Cada cifra sale del motor al
+generarla (van en un JSON dentro de la página); nada está escrito a mano.
+
+| Tecla | Hace |
+|---|---|
+| → · espacio · Enter · «Siguiente» | avanza (algunos pasos tienen varias fases) |
+| ← · «Anterior» | retrocede |
+| R · Inicio | vuelve al comienzo; Fin va al último paso |
+| `?paso=6` (`&fase=2`) en la dirección | abre directo en ese paso |
+
+Los pasos: la casa (VIT) → el lote → las reglas una por una → la rasante en 3D → la casa baja a su lugar →
+**¿y si la corro 4 m?** (centrada cabe; corrida hacia un vecino no cabe, con la cota en rojo y la rasante
+cortando la casa en 3D; el motor prueba posiciones y vuelve a la mejor, como `NBMEJOR`) → un sitio mapeado en
+OpenStreetMap con la norma general y con el **art. 6.2.9** → otra vivienda en otro sitio mapeado → complementos
+→ **¿dónde más cabe esta casa?** (los 12 lotes, de mejor a peor) → cierre con el DXF y los comandos de AutoCAD.
+El Quisco es un **caso de enseñanza** (lote ficticio, rotulado así, en una ubicación ilustrativa); Puerto Varas
+y Nueva Imperial son sitios mapeados en OpenStreetMap. Respeta «reducir movimiento» del sistema y se lee bien
+de 1280×720 a 1920×1080. También se sirve en `GET /api/cad/recorrido`.
+
+**Botón «Abrir en AutoCAD» (opcional).** Si el puente local de AutoCAD está corriendo en
+`http://127.0.0.1:8765`, la página muestra arriba su estado y, en cada paso con un lote (y en cada tarjeta de
+«¿dónde más cabe?»), un botón que pide a AutoCAD dibujar esa VIT en ese lote con ese régimen. Si el puente no
+está, la página funciona igual y solo dice «AutoCAD: puente apagado». Contrato que usa el cliente (todo en el
+objeto `Puente` de `activos_recorrido/recorrido.js`, para ajustarlo en un solo lugar):
+
+- `GET /autocad/estado` → `{ok, puente, autocad_cargado, ultimo: {vit, lote, regimen, veredicto, veredicto_txt, hora} | null, modo}`
+- `POST /autocad/dibujar` con `{vit, lote, regimen}` → `{ok, pendiente_id, modo, instruccion}`
+- `GET /autocad/pendiente/{id}` → `{estado: "pendiente" | "dibujado" | "error", …}` (se consulta cada 0,8 s, hasta 2 min)
+
+El puente debe responder CORS (`Access-Control-Allow-Origin`, y `Access-Control-Allow-Headers: Content-Type`
+para el `OPTIONS` del POST; si la página se sirve por https, también `Access-Control-Allow-Private-Network: true`).
+Para probar con otro puerto: `recorrido.html?puente=http://127.0.0.1:8799` (solo acepta 127.0.0.1 o localhost).
+
+## Entorno de OpenStreetMap bajo cada dibujo
+
+La planta y la vista 3D muestran, de fondo y en tonos suaves, las calles con su nombre, los edificios vecinos,
+el agua y las áreas verdes que hay alrededor del lote, sacados de OpenStreetMap como vectores (no como
+imagen): la demo funciona sin internet y el dibujo sigue pareciendo un plano. En la vista 3D los vecinos son
+cajas grises bajas (la altura de OSM, o 1 piso si OSM no la trae, y la leyenda lo dice). Es **solo una
+referencia visual**: ningún chequeo lo usa y el veredicto es idéntico con o sin entorno.
+
+- **Sitios mapeados en OpenStreetMap**: el entorno es el de su lugar exacto (el origen del polígono se recuperó ajustando la
+  vía OSM, con error bajo 1 cm).
+- **Lotes ficticios**: no existen, así que se dibujan en una **ubicación ilustrativa**: un lugar real dentro de
+  su zona del plan regulador, con el frente sobre una calle real y sin edificios encima. Todo dibujo con
+  entorno de un lote así dice **«ubicación ilustrativa: lote ficticio»**, y la flecha del norte gira con él.
+- Todo dibujo con entorno lleva «© colaboradores de OpenStreetMap (ODbL)».
+- `lo-barnechea-03` no tiene entorno: su zona no toca ninguna calle mapeada en OSM.
+
+Se apaga con `contexto=false`: `--contexto false` en la CLI, `"contexto": false` en `POST /verificar`,
+`&contexto=false` en `GET /svg` y `contexto: false` en la herramienta MCP `dibujar_svg`. Los datos están en
+`data/contexto/` (forma en `ESQUEMAS.md`); para volver a bajarlos (una consulta a Overpass por lote, con
+caché): `uv run python scripts/descargar_contexto.py`. Para el DXF, `Datos.contexto_de(lote_id)` entrega las
+mismas geometrías en metros del lote.
 
 ## Usarlo desde Claude Code (MCP)
 
@@ -127,14 +187,15 @@ nada a disco.
 |---|---|
 | `GET /vit` | VIT disponibles |
 | `GET /lotes`, `GET /lotes/{id}` | lotes; un lote con su zona y su `historia` |
-| `POST /verificar` | `{vit, lote, emplazamiento?, regimen?, modo_distanciamiento?, incluir_verdes?, isometrico?}` → el resultado del motor **y los SVG regenerados en `svg` (planta) y `svg_isometrico` (3D)**, en la misma respuesta (con `ambos`, dentro de `general` y `art_6_2_9`) |
+| `POST /verificar` | `{vit, lote, emplazamiento?, regimen?, modo_distanciamiento?, incluir_verdes?, isometrico?, contexto?}` → el resultado del motor **y los SVG regenerados en `svg` (planta) y `svg_isometrico` (3D)**, en la misma respuesta (con `ambos`, dentro de `general` y `art_6_2_9`) |
 | `POST /emplazar/sugerir` | `{vit, lote, regimen?, n?}` → hasta `n` (1–20) posiciones donde cabe, ordenadas, cada una con su `emplazamiento` listo para `POST /verificar` |
 | `POST /comparar` | `{vit, lotes?, regimen?, pesos?}` → filas ordenadas (con `titular` y `tambien`) |
 | `GET /zonas/buscar` | `?vit=&superficie_m2=` (o `frente_m` y `fondo_m`) `&ancho_calle_m=&comuna=&regimen=` |
-| `GET /svg` | `?vit=&lote=&regimen=&vista=planta\|isometrica` (y opcional `x`, `y`, `rotacion_grados`) → el SVG solo, `image/svg+xml`, para un `<img>` |
+| `GET /svg` | `?vit=&lote=&regimen=&vista=planta\|isometrica` (y opcional `x`, `y`, `rotacion_grados`, `contexto=false`) → el SVG solo, `image/svg+xml`, para un `<img>` |
 | `GET /dxf` | `?vit=&lote=&regimen=` (y opcional `x`, `y`, `rotacion_grados`) → descarga del DXF |
 | `GET /casos` | el motor contra los casos calculados a mano (404 si no hay archivo de casos) |
 | `GET /demo` | la galería HTML; pide el detalle de cada casilla a esta misma API |
+| `GET /recorrido` | el recorrido guiado (HTML autocontenido); su enlace a la galería apunta a `GET /demo` de esta API |
 
 `cad/ejemplos/` tiene una respuesta real de cada endpoint (`uv run nextbrick-cad ejemplos` la regenera).
 

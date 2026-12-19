@@ -114,27 +114,29 @@ def evaluar_ids(datos: Datos, vit_id: str, lote_id: str, *, regimen: str = "gene
                    modo_distanciamiento=modo_distanciamiento, incluir_verdes=incluir_verdes)
 
 
-def _con_svgs(d: dict[str, Any], ev: Evaluacion, isometrico: bool) -> None:
+def _con_svgs(d: dict[str, Any], ev: Evaluacion, isometrico: bool, contexto: bool = True) -> None:
     from .svg import dibujar_svg
 
-    d["svg"] = dibujar_svg(ev)
+    d["svg"] = dibujar_svg(ev, contexto=contexto)
     if isometrico:
         try:
-            d["svg_isometrico"] = dibujar_svg(ev, "isometrica")
+            d["svg_isometrico"] = dibujar_svg(ev, "isometrica", contexto=contexto)
         except Exception as e:  # la vista 3D es secundaria: si falla, el resultado y la planta igual salen
             d["svg_isometrico"] = None
             d["error_isometrico"] = f"{type(e).__name__}: {e}"
 
 
-def resultado(ev: Evaluacion | EvaluacionAmbos, *, con_svg: bool = False, isometrico: bool = True) -> dict[str, Any]:
-    """Resultado JSON; con `con_svg` cada régimen lleva su planta en `svg` y su vista 3D en `svg_isometrico`."""
+def resultado(ev: Evaluacion | EvaluacionAmbos, *, con_svg: bool = False, isometrico: bool = True,
+              contexto: bool = True) -> dict[str, Any]:
+    """Resultado JSON; con `con_svg` cada régimen lleva su planta en `svg` y su vista 3D en `svg_isometrico`.
+    `contexto` (por omisión sí) dibuja el entorno de OpenStreetMap: cambia solo los SVG, nunca el resultado."""
     d = ev.a_dict()
     if con_svg:
         if isinstance(ev, EvaluacionAmbos):
-            _con_svgs(d["general"], ev.general, isometrico)
-            _con_svgs(d["art_6_2_9"], ev.art_6_2_9, isometrico)
+            _con_svgs(d["general"], ev.general, isometrico, contexto)
+            _con_svgs(d["art_6_2_9"], ev.art_6_2_9, isometrico, contexto)
         else:
-            _con_svgs(d, ev, isometrico)
+            _con_svgs(d, ev, isometrico, contexto)
     return d
 
 
@@ -170,15 +172,16 @@ def buscar_zonas(datos: Datos, vit_id: str, **kw: Any) -> dict[str, Any]:
 
 def svg_ids(datos: Datos, vit_id: str, lote_id: str, *, regimen: str = "general",
             emplazamiento: dict[str, Any] | None = None, modo_distanciamiento: str = "por_fachada",
-            vista: str = "planta") -> str:
-    """SVG de un régimen: `vista` «planta» (planta + cortes + chequeos) o «isometrica» (vista 3D)."""
+            vista: str = "planta", contexto: bool = True) -> str:
+    """SVG de un régimen: `vista` «planta» (planta + cortes + chequeos) o «isometrica» (vista 3D). `contexto`:
+    con (por omisión) o sin el entorno de OpenStreetMap; es solo visual."""
     from .svg import VISTAS, dibujar_svg
 
     validar_regimen(regimen, permitir_ambos=False)
     if vista not in VISTAS:
         raise ValueError(f"Vista desconocida «{vista}»: use {' o '.join(VISTAS)}.")
     return dibujar_svg(evaluar_ids(datos, vit_id, lote_id, regimen=regimen, emplazamiento=emplazamiento,
-                                   modo_distanciamiento=modo_distanciamiento), vista)
+                                   modo_distanciamiento=modo_distanciamiento), vista, contexto=contexto)
 
 
 def dxf_ids(datos: Datos, vit_id: str, lote_id: str, *, regimen: str = "general",
