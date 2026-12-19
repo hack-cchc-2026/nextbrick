@@ -51,7 +51,7 @@ function asignarHTML(a, licitaciones) {
     <div class="campo"><label class="campo-e" for="${ID.oferente}">Nombre del oferente</label>
       <input type="text" id="${ID.oferente}" data-accion="correo-oferente" maxlength="${MAX_OFERENTE}" autocomplete="organization" spellcheck="false"
         value="${esc(a.oferente)}"${invalido(a, 'oferente')}${ocupado}>${aviso(a, 'oferente')}</div>
-    ${aviso(a, null)}${ocupado ? `<p class="hace">Estoy leyendo la cotización de ${esc(limpio(a.oferente))}. La cuadrilla la revisa enseguida; puede tardar más de un minuto.</p>` : ''}
+    ${aviso(a, null)}${ocupado ? `<p class="hace">Estoy leyendo la cotización de ${esc(limpio(a.oferente))}. Los Brickies la revisan enseguida; puede tardar más de un minuto.</p>` : ''}
     <div class="acc"><button class="si" type="submit"${ocupado}>${ocupado ? 'Leyendo…' : 'Leer la cotización'}</button><button type="button" data-accion="cancelar-asignar"${ocupado}>Cancelar</button></div>
   </form>`;
 }

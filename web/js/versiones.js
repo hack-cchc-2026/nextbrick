@@ -76,7 +76,7 @@ export function escena(k) {
   return `<div class="dice">${cod(k)}
     <h1>${esc(f.titular)}</h1><p>${esc(f.detalle)}</p>
     ${f.partidas.length ? `<h2>Lo que cambió</h2><ul class="chq">${f.partidas.map(x => `<li><b>${esc(x.nombre)}</b><p>${esc(x.texto)}</p></li>`).join('')}</ul>${f.mas ? `<div class="fu">${esc(masPartidas(f.mas))}</div>` : ''}` : ''}
-    <h2>Lo que vio la cuadrilla</h2>${hallazgos || `<p>${esc(f.igual)}</p>`}${rige}
+    <h2>Lo que vieron los Brickies</h2>${hallazgos || `<p>${esc(f.igual)}</p>`}${rige}
     <div id="volverV">${acciones(k)}</div></div>`;
 }
 
@@ -110,7 +110,7 @@ export function normalizacion(h, n, cot) {
   if (!n) return entrada;
   const off = n.estado === 'enviando' ? ' disabled' : '';
   return `<form class="subir norm" data-accion="normalizar" novalidate aria-label="Corregir la moneda o el IVA">
-    <p>Dime cómo viene la cotización de ${esc(corto)} y la vuelvo a leer. La cuadrilla recalcula todo y queda anotado a tu nombre.</p>
+    <p>Dime cómo viene la cotización de ${esc(corto)} y la vuelvo a leer. Los Brickies recalculan todo y queda anotado a tu nombre.</p>
     <div class="campo">${selector({ id: 'nMoneda', etiqueta: 'Moneda', accion: 'norm-moneda', valor: n.moneda, opciones: MONEDAS.map(([valor, texto]) => ({ valor, texto })) })}</div>
     <div class="campo">${selector({ id: 'nIva', etiqueta: 'IVA', accion: 'norm-iva', valor: n.iva, opciones: IVAS.map(([valor, texto]) => ({ valor, texto })) })}</div>
     ${n.error ? `<p class="aviso" id="n-aviso" role="alert">${esc(n.error.texto)}</p>` : ''}

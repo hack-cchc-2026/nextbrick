@@ -88,7 +88,7 @@ export const NEUTRO = { color: '#101014', fondo: '#F2F1EC' };
 
 /* Armando no es de la cuadrilla: es el guía (js/armando.js). No decide ni tiene pendientes, así que no va en CUADRILLA
    ni en el muelle; vive aquí para tener su color, su dibujo de respaldo y su forma 3D (monos/armando.js). */
-export const GUIA = { id: 'armando', nombre: 'Armando', rol: 'Te muestra la cuadrilla', color: '#C4502F', fondo: '#F4EFE8' };
+export const GUIA = { id: 'armando', nombre: 'Armando', rol: 'Te muestra a los Brickies', color: '#C4502F', fondo: '#F4EFE8' };
 
 export const integrante = id => CUADRILLA.find(c => c.id === id) || (id === GUIA.id ? GUIA : undefined);
 

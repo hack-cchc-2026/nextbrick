@@ -46,7 +46,7 @@ export default async function respuesta(t) {
   check(h1() === titularDe(hC), 'Compi: la cantidad baja de PVC 110');
   boton('Preguntarle al oferente').click();
   await hasta(() => boton('Ya la envié'), 4000, 'borrador con «Ya la envié»');
-  check(slot().textContent.includes('La cuadrilla no le escribe a ningún oferente: la mandas tú desde tu correo'), 'el borrador dice que la manda la persona por su correo');
+  check(slot().textContent.includes('Los Brickies no le escriben a ningún oferente: la mandas tú desde tu correo'), 'el borrador dice que la manda la persona por su correo');
   const borrador = MOCK ? mockJson('consultas')[hC.id] : { asunto: slot().querySelectorAll('dd')[1].textContent, cuerpo: slot().querySelector('.consulta-c').textContent };
   const nApi = pedidos.filter(p => p.includes('/api/')).length;
   boton('Ya la envié').click();

@@ -90,7 +90,7 @@ export default async function versiones(t) {
   check(lis.length === dAPI.partidas.length && lis.map(li => li.querySelector('b').textContent).join('|') === fd.partidas.map(x => x.nombre).join('|'),
     `diff: las partidas que cambiaron, la de más plata primero (${lis.map(li => li.querySelector('b').textContent).join(', ')})`);
   check(lis[0].querySelector('p').textContent === fd.partidas[0].texto && /^Bajó el precio de \$5\.270 a \$4\.900 el metro: \$1,5 millones menos\.$/.test(fd.partidas[0].texto), `diff: «${lis[0].querySelector('p').textContent}»`);
-  check(E().textContent.includes(fd.igual) && fd.igual === 'Lo que te había mostrado de Instala Sur sigue igual.', 'diff: lo que vio la cuadrilla');
+  check(E().textContent.includes(fd.igual) && fd.igual === 'Lo que te había mostrado de Instala Sur sigue igual.', 'diff: lo que vieron los Brickies');
   check(t.w.document.activeElement === E().querySelector('h1') && t.scroll === 0, 'diff: arriba y con el foco en el titular');
   sinNativos('diff');
 

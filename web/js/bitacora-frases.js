@@ -238,7 +238,7 @@ export function modoTxt(c) {
     const corte = { error_modelo: ' La inteligencia artificial dejó de responder a mitad de camino: esto es lo que alcancé.',
       max_iteraciones: ' Se me acabaron los turnos antes de cerrar: esto es lo que alcancé.',
       sin_terminar: ' No alcancé a cerrar la revisión: esto es lo que hice.' }[c.terminado_por] || '';
-    return `La inteligencia artificial eligió qué revisar y en qué orden; cada cifra sale de los cálculos de la cuadrilla.${corte}`;
+    return `La inteligencia artificial eligió qué revisar y en qué orden; cada cifra sale de los cálculos de los Brickies.${corte}`;
   }
   return c.aviso_modelo ? 'La inteligencia artificial no respondió, así que seguí el orden de siempre, sin ella.' : 'Seguí el orden de siempre, sin inteligencia artificial.';
 }

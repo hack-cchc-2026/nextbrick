@@ -17,7 +17,7 @@ export default async function llegada(t) {
   if (!MOCK) await caida();
   async function caida() {
   await hasta(() => E().querySelector('[role=alert]'), 6000, 'error de carga');
-  check(h1() === 'No pude saber cómo va la cuadrilla.', `API caída: «${h1()}»`);
+  check(h1() === 'No pude saber cómo van los Brickies.', `API caída: «${h1()}»`);
   check(E().querySelector('p').textContent.startsWith('No logro conectarme'), `mensaje de red: «${E().querySelector('p').textContent}»`);
   const ej = [...E().querySelectorAll('a')].find(a => a.textContent === 'Ver con datos de ejemplo');
   if (MOCK) check(!ej, 'en modo ejemplo no ofrece «Ver con datos de ejemplo»');
@@ -33,7 +33,7 @@ export default async function llegada(t) {
   const tCarga0 = Date.now();
   const vistos = new Set(), haceTxt = new Set(), titCarga = new Set();
   check($('muelle').querySelectorAll('button:disabled').length === P.CUADRILLA.length, `muelle deshabilitado durante la carga (${P.CUADRILLA.length})`);
-  check(prog() === 'La cuadrilla está trabajando', `barra durante la carga: «${prog()}»`);
+  check(prog() === 'Los Brickies están trabajando', `barra durante la carga: «${prog()}»`);
   check($('sumar').hidden, 'durante la carga no se ofrece sumar una cotización');
   await hasta(() => {
     $('muelle').querySelectorAll('button').forEach(b => vistos.add(b.dataset.id + ':' + b.dataset.e));
@@ -42,7 +42,7 @@ export default async function llegada(t) {
   }, 8000, 'primer hallazgo');
   const tCarga = Date.now() - tCarga0;
   check(tCarga > 2000 && tCarga < 4000, `la entrada dura ~2,5 s (${tCarga} ms)`);
-  check(titCarga.has(`Llegó la ${F.ordinal(esperado.lic.n_cotizaciones)} cotización. La cuadrilla partió sola.`), `título de carga: ${[...titCarga].join(' / ')}`);
+  check(titCarga.has(`Llegó la ${F.ordinal(esperado.lic.n_cotizaciones)} cotización. Los Brickies partieron solos.`), `título de carga: ${[...titCarga].join(' / ')}`);
   for (const id of ['uni', 'compi', 'billi', 'archi', 'dell'])
     check(vistos.has(id + ':trabaja') && vistos.has(id + ':listo'), `${id} pasa por trabaja y listo en el muelle`);
   check([...haceTxt].some(x => x.startsWith('Uni: ordenando')), `texto de carga: ${[...haceTxt].slice(0, 2).join(' / ')}`);
@@ -230,7 +230,7 @@ export default async function llegada(t) {
   // ---- repetir la llegada ----
   check($('rep').textContent === '↻ Repetir' && $('rep').getAttribute('aria-label') === 'Repetir la llegada', 'cabecera: «↻ Repetir» con aria-label «Repetir la llegada»');
   $('rep').click(); await espera(30);
-  check(prog() === 'La cuadrilla está trabajando' && !!$('cargaT'), 'Repetir la llegada vuelve a la carga');
+  check(prog() === 'Los Brickies están trabajando' && !!$('cargaT'), 'Repetir la llegada vuelve a la carga');
   check(fondo() === '#F2F1EC', 'fondo neutro en la carga');
   HS = structuredClone(esperado.hallazgos);
   await t.llegar(HS);

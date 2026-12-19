@@ -172,7 +172,7 @@ export default async function crear(t) {
     check(fila?.demo === false && fila.partidas === 13 && fila.n_cotizaciones === 0, 'la lista trae la creada (demo: false)');
     await hasta(() => E().textContent.includes(F.itemizadoTxt(fila)), 3000, 'lo que hizo Uni con el itemizado');
     check(F.itemizadoTxt(fila) === 'Ya ordené el itemizado: 13 partidas con su código. Una línea no la reconocí y queda fuera de la comparación.', `Uni cuenta el itemizado: «${F.itemizadoTxt(fila)}»`);
-    check(!$('cargaT') && E().querySelector('.lado .nom')?.textContent === 'Uni' && fondo() === P.integrante('uni').fondo, 'sin la entrada de la cuadrilla: la recibe Uni');
+    check(!$('cargaT') && E().querySelector('.lado .nom')?.textContent === 'Uni' && fondo() === P.integrante('uni').fondo, 'sin la entrada de los Brickies: la recibe Uni');
     check(E().querySelector('.dice .cod').textContent === `${NOMBRE} · ${OBRA}`, `código: «${E().querySelector('.dice .cod').textContent}»`);
     check(!!boton('＋ Sumar la primera cotización') && !!boton('Borrar esta licitación'), 'invita a sumar la primera y deja borrarla');
     check(antesEn(boton('＋ Sumar la primera cotización'), boton('Borrar esta licitación')), 'borrar va al final, después de sumar');
