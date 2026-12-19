@@ -63,3 +63,22 @@ def test_oferta_sin_neto_queda_fuera_del_ranking_sin_romperlo(resultado: Resulta
     assert [s.oferente for s in rk.sin_datos] == ["Ilegible Ltda"] and rk.sin_datos[0].razon
     assert "Ilegible Ltda" not in {f.oferente for f in rk.filas}
     assert sorted(f.posicion for f in rk.filas) == [1, 2, 3, 4, 5]
+
+
+def test_ids_por_contenido_estables_y_seguros_para_url(resultado: Resultado, recursos: Recursos,
+                                                       uf) -> None:  # noqa: ANN001
+    import re
+
+    from conftest import LICITACION_DEMO
+
+    from nextbrick_estudio.pipeline import procesar
+
+    ids = [a.id for a in resultado.alertas]
+    assert len(set(ids)) == len(ids)
+    assert all(re.fullmatch(r"[a-z0-9_-]+", i) for i in ids)
+    assert "mirador-sanitarias-cantidad_baja-redes-del-pacifico-nb-alc-pvc-110" in ids
+    # Un umbral más estricto agrega hallazgos, pero los de antes conservan su id.
+    estricto = recursos.model_copy(update={
+        "config": recursos.config.model_copy(update={"umbral_cantidad_pct": 2})})
+    otros = {a.id for a in procesar(LICITACION_DEMO, estricto, uf).alertas}
+    assert set(ids) <= otros and len(otros) > len(ids)
