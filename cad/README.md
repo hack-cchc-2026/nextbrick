@@ -31,7 +31,17 @@ uv run pytest -q                          # 5. todos los tests
 En la galería, cada casilla es una VIT en un lote, con dos semáforos (norma general y art. 6.2.9). Un
 clic abre la planta, la vista 3D, cada chequeo con su frase y su fuente, los complementos con su costo y
 los DXF para abrir en AutoCAD. Las marcas «dimensiones inferidas» y «altura no publicada» avisan de VIT con
-datos incompletos; «lote real (OpenStreetMap)» y «lote ficticio» dicen de dónde salió cada lote.
+datos incompletos; «lote real (OpenStreetMap)», «polígono de proyecto Minvu (geoide)» y «lote ficticio» dicen de
+dónde salió cada lote.
+
+**Qué lotes hay (26):** 8 **ficticios** (casos de enseñanza, rotulados así), 4 **sitios mapeados en
+OpenStreetMap** y 14 **polígonos de proyectos Minvu** de geoide.minvu.cl (`data/lotes/lotes-reales.json`), cada
+uno con su fuente, cotejado contra geoide el 19-12-2026 y con lo que pasó de verdad (permiso, recepción o
+aprobación). Estos 14 son **sitios de conjuntos completos, no lotes individuales**: el motor prueba una sola
+vivienda en todo el sitio y lo dice en cada veredicto. En todos, el suelo y la factibilidad sanitaria son de
+ejemplo. `data/casos/casos-documentados.json` compara los resultados reales con lo que dice el motor, sin decir
+que lo «reproduce» cuando la regla que decidió el caso es otra (detalle en
+`datawarehouse/notes/2026-12-19-predios-minvu-y-casos-documentados.md`).
 
 ## Instalar y correr
 
@@ -91,7 +101,8 @@ Los pasos: la casa (VIT) → el lote → las reglas una por una → la rasante e
 **¿y si la corro 4 m?** (centrada cabe; corrida hacia un vecino no cabe, con la cota en rojo y la rasante
 cortando la casa en 3D; el motor prueba posiciones y vuelve a la mejor, como `NBMEJOR`) → un sitio mapeado en
 OpenStreetMap con la norma general y con el **art. 6.2.9** → otra vivienda en otro sitio mapeado → complementos
-→ **¿dónde más cabe esta casa?** (los 12 lotes, de mejor a peor) → cierre con el DXF y los comandos de AutoCAD.
+→ **¿dónde más cabe esta casa?** (los 12 lotes de la cartera, de mejor a peor; los 14 sitios de proyectos Minvu
+no se comparan ahí, se ven en la página de match) → cierre con el DXF y los comandos de AutoCAD.
 El Quisco es un **caso de enseñanza** (lote ficticio, rotulado así, en una ubicación ilustrativa); Puerto Varas
 y Nueva Imperial son sitios mapeados en OpenStreetMap. Respeta «reducir movimiento» del sistema y se lee bien
 de 1280×720 a 1920×1080. También se sirve en `GET /api/cad/recorrido`.
@@ -120,6 +131,8 @@ referencia visual**: ningún chequeo lo usa y el veredicto es idéntico con o si
 
 - **Sitios mapeados en OpenStreetMap**: el entorno es el de su lugar exacto (el origen del polígono se recuperó ajustando la
   vía OSM, con error bajo 1 cm).
+- **Polígonos de proyectos Minvu**: el entorno es el de su lugar exacto (el origen viene con el polígono). Las
+  edificaciones del conjunto ya construido no se dibujan: el motor supone el sitio libre.
 - **Lotes ficticios**: no existen, así que se dibujan en una **ubicación ilustrativa**: un lugar real dentro de
   su zona del plan regulador, con el frente sobre una calle real y sin edificios encima. Todo dibujo con
   entorno de un lote así dice **«ubicación ilustrativa: lote ficticio»**, y la flecha del norte gira con él.
@@ -482,6 +495,11 @@ Cada criterio lleva la lectura alternativa, para discutirlo con la DOM.
   donde se cotejaron con la ordenanza. En El Quisco el campo DIST de geoide es la distancia de
   adosamiento a la línea oficial, no el distanciamiento a los vecinos; por eso ahí se aplica la OGUC.
 - **Lotes, suelos y factibilidad sanitaria de ejemplo son ficticios** (lo dicen sus fichas y cada frase).
+- **Los polígonos de proyectos Minvu son sitios de conjuntos, no predios del SII**: la ocupación de suelo, la
+  constructibilidad y la densidad son las de una sola vivienda en todo el sitio. El motor aplica la zona del
+  centro a todo el sitio y no revisa en qué zona queda la casa (varios tocan áreas verdes o equipamiento).
+  Su ancho de calle es una estimación desde OSM (7, rotulada «ESTIMADO») o sin dato (7). No modela el tope DFL 2 del art. 6.1.8
+  ni las áreas de riesgo del plan (art. 2.1.17).
 - El veredicto es una ayuda para decidir, no un permiso: la Dirección de Obras Municipales tiene la última
   palabra.
 

@@ -3,7 +3,7 @@
 Quien presenta aprieta «Siguiente» (o →, espacio, AvPág) y cada paso anima un resultado del motor: la casa,
 el lugar, las reglas una por una, la rasante en 3D, la casa que baja a su lugar con los chequeos, qué pasa
 si se corre 4 m, otro lote, el art. 6.2.9, un sitio mapeado en OpenStreetMap, los complementos, la misma casa
-en los 12 lotes y cómo llevarlo a AutoCAD.
+en los lotes de la cartera y cómo llevarlo a AutoCAD.
 
 **Todas las cifras salen del motor al generar la página** (`evaluar`), nunca escritas a mano: la página trae
 los resultados en un JSON (`#nb-recorrido-datos`) y la geometría animada se arma con la escena del motor
@@ -40,7 +40,7 @@ from .formato import lista_es, num_es
 from .geometria import colocar, partes
 from .motor import Evaluacion, evaluar
 from .svg import _contexto_planta, _Plano, _rotular_calles_ctx
-from .verificar import origen_lote
+from .verificar import es_conjunto, origen_lote
 
 VIT = "baumax-pequeno-condominio-3p"
 VIT_5P = "baumax-edificio-5p"
@@ -490,14 +490,31 @@ def _mini_lote(datos: Datos, lote_id: str, ev: Evaluacion) -> str:
             f'<path class="m-casa s-{sem}" d="{dh}"/></svg>')
 
 
+def lotes_cartera(datos: Datos) -> dict[str, Any]:
+    """Los lotes del paso «¿dónde más cabe?»: todos menos los sitios de conjuntos completos."""
+    return {lid: lo for lid, lo in datos.lotes().items() if not es_conjunto(lo)}
+
+
+def _tipo_tag(ol: dict[str, Any]) -> tuple[str, str]:
+    """(texto corto de la etiqueta, texto del title) según el origen del lote."""
+    if ol["tipo"] == "ficticio":
+        return "lote ficticio", "lote ficticio (caso de enseñanza)"
+    if ol["tipo"] == "real_minvu":
+        return "proyecto Minvu", f'{ol["etiqueta"]}: {ol.get("nota_escala") or ""}'.rstrip(": ")
+    return "mapeado en OSM", "sitio mapeado en OpenStreetMap"
+
+
 def _cartera(datos: Datos) -> tuple[str, dict[str, Any], dict[str, Any]]:
     """Paso «¿dónde más cabe esta casa?»: una tarjeta por lote, ordenadas de mejor a peor veredicto (los sitios
-    primero a igual veredicto), con mini planta, dos semáforos y un botón para abrir ese lote en AutoCAD."""
+    primero a igual veredicto), con mini planta, dos semáforos y un botón para abrir ese lote en AutoCAD.
+
+    Deja fuera los sitios de conjuntos completos (polígonos de proyectos Minvu): no son lotes comparables con los
+    demás; se ven en la página de match (`match.html`)."""
     from .galeria import motivo
 
     vit = datos.vit(VIT)
     filas = []
-    for lid, lo in datos.lotes().items():
+    for lid, lo in lotes_cartera(datos).items():
         ev = evaluar(datos, VIT, lid, regimen="ambos")
         ver = ev.veredictos
         rango = min(ORDEN_VEREDICTO.index(ver[r]) for r in ver)
@@ -524,12 +541,12 @@ def _cartera(datos: Datos) -> tuple[str, dict[str, Any], dict[str, Any]]:
         tarjetas.append(
             f'<div class="tarjeta-lote {"cabe-g" if cabe["general"] else "cabe-a" if cabe["art_6_2_9"] else "no-cabe"}" '
             f'style="--i:{i}" data-lote="{_e(lid)}" title="{_e(lo.comuna)} · zona {_e(lo.zona)} · '
-            f'{"lote ficticio (caso de enseñanza)" if ol["tipo"] == "ficticio" else "sitio mapeado en OpenStreetMap"}">'
+            f'{_e(_tipo_tag(ol)[1])}">'
             f'{_mini_lote(datos, lid, ev.general)}'
             f'<div class="tl-txt"><strong>{_e(lo.comuna)}</strong>'
             f'<span class="tl-sub">zona {_e(lo.zona)}</span><span class="tl-sub">{num_es(area, 0)} m²</span>'
             f'<span class="tag {"t-ficticio" if ol["tipo"] == "ficticio" else "t-real"}">'
-            f'{"lote ficticio" if ol["tipo"] == "ficticio" else "mapeado en OSM"}</span>'
+            f'{_e(_tipo_tag(ol)[0])}</span>'
             f'<button type="button" class="ac-mini" data-ac="{ac}" title="Dibujar esta casa en este lote en AutoCAD">AutoCAD</button>'
             f'</div><div class="luces">{luces}</div></div>')
     html_ = (f'<div class="cartera" aria-label="La {_e(vit.nombre)} en los {len(tarjetas)} lotes">'
@@ -889,7 +906,8 @@ def _pasos(datos: Datos, vit, R: dict[str, dict[str, Any]], escenas, sug, comp, 
            '<p class="nota-honesta rev">El veredicto es una ayuda para decidir, no un permiso: la Dirección de Obras '
            'Municipales tiene la última palabra.</p>')
 
-    n_fic = sum(1 for lo in datos.lotes().values() if lo.ficticio)
+    n_fic = sum(1 for lo in lotes_cartera(datos).values() if lo.ficticio)
+    n_minvu = sum(1 for lo in datos.lotes().values() if es_conjunto(lo))
     vit5_chips = [_chip("VIT aprobada (Minvu)", "real")] + ([_chip("altura no publicada", "ficticio")] if v5.altura_total_m is None else [])
     precios = [_chip("precios ficticios", "ficticio", comp.get("etiqueta"))] if comp.get("precios_ficticios") else []
     todo = ["ctx", "calle", "lote", "antejardin", "franja", "casa", "cotas", "fallas"]
@@ -943,7 +961,10 @@ def _pasos(datos: Datos, vit, R: dict[str, dict[str, Any]], escenas, sug, comp, 
         {"id": "donde-mas", "titulo": "¿Dónde más cabe esta casa?",
          "subtitulo": f"la misma casa en los {len(cartera)} lotes · norma general y art. 6.2.9", "escenario": "cartera",
          "fases": [{"panel": p11[0]}, {"panel": p11[1], "donde": True}, {"panel": p11[2], "atenuar": True}],
-         "chips": [_chip(f"{n_fic} lotes ficticios (casos de enseñanza), {len(cartera) - n_fic} sitios mapeados en OSM", "ficticio"), osm]},
+         "chips": [_chip(f"{n_fic} lotes ficticios (casos de enseñanza), {len(cartera) - n_fic} sitios mapeados en OSM", "ficticio"), osm]
+                  + ([_chip(f"{n_minvu} sitios de proyectos Minvu en la página de match", "real",
+                            "Polígonos de proyectos Minvu (geoide): sitios de conjuntos completos, no lotes individuales; "
+                            "no se comparan aquí con los lotes.")] if n_minvu else [])},
         {"id": "cierre", "titulo": "Llévelo a AutoCAD", "subtitulo": "DXF en capas y comandos NB…", "escenario": "cierre",
          "fases": [{"panel": p12, "ac": eq_g}], "chips": [_chip("DXF del lote de El Quisco", "real")]},
     ]

@@ -10,18 +10,22 @@ repositorio.
     uv run python scripts/descargar_contexto.py                    # todos los lotes
     uv run python scripts/descargar_contexto.py --lote el-quisco-01
     uv run python scripts/descargar_contexto.py --sin-red          # solo lo que ya está en la caché
-    uv run python scripts/descargar_contexto.py --no-tocar-lotes   # no reescribe lotes-ejemplo.json
+    uv run python scripts/descargar_contexto.py --no-tocar-lotes   # no reescribe los archivos de lotes
 
 Cortesía con Overpass: una consulta por lote, un User-Agent genérico (sin datos personales), reintentos
 con espera creciente y caché de cada respuesta en `cad/.cache/overpass/` (no se sube). Si la respuesta
 de un lote ya está en la caché, no se vuelve a pedir (`--forzar` la pide de nuevo).
 
-Dónde queda cada lote en el mundo (se escribe en `lotes-ejemplo.json`, clave `origen_local`):
+Lee todos los archivos de `cad/data/lotes/` (`lotes-ejemplo.json`, `lotes-reales.json`, …). Dónde queda cada
+lote en el mundo (se escribe en su archivo, clave `origen_local`):
 
 - **Lotes reales** (`ficticio: false`, geometría de una vía OSM): el polígono se pasó a metros con una
   proyección local centrada en el sitio, pero el origen no quedó anotado. Se recupera bajando la misma
   vía OSM y ajustando la traslación que lleva sus vértices a los del `poligono` (el error máximo se
   informa; con coordenadas redondeadas a 1 cm da menos de 1 cm). Giro 0: x al este, y al norte.
+- **Lotes reales con origen conocido** (`ficticio: false` con `origen_local` y sin vía OSM, como los polígonos
+  de proyectos Minvu de geoide en `lotes-reales.json`): el origen ya viene con el lote (se calculó al pasar el
+  polígono de lon/lat a metros); se usa tal cual y no se reescribe.
 - **Lotes ficticios** (rectángulos inventados dentro de una zona real): no tienen un lugar real. Se les
   da una **ubicación ilustrativa**: un punto real dentro del polígono de su zona (`cad/data/zonas/`),
   con el frente paralelo a la calle real más conveniente y a medio ancho de calle de su eje (así la
@@ -55,7 +59,7 @@ from shapely.ops import unary_union
 
 AQUI = Path(__file__).resolve().parent
 CAD = AQUI.parent
-LOTES = CAD / "data" / "lotes" / "lotes-ejemplo.json"
+CARPETA_LOTES = CAD / "data" / "lotes"
 ZONAS = CAD / "data" / "zonas"
 SALIDA = CAD / "data" / "contexto"
 CACHE = CAD / ".cache" / "overpass"
@@ -424,7 +428,7 @@ def armar_contexto(lote: dict, el: dict, dx: float, dy: float, theta: float, met
     return {
         "type": "FeatureCollection",
         "lote": lote["id"],
-        "coordenadas": "metros del lote: el mismo marco que «poligono» en lotes-ejemplo.json",
+        "coordenadas": "metros del lote: el mismo marco que «poligono» del lote (data/lotes/)",
         **meta,
         "radio_m": RADIO_M,
         "fuente": {"texto": f"OpenStreetMap vía Overpass API. {LICENCIA}.", "url": LICENCIA_URL},
@@ -443,14 +447,29 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--lote", action="append", help="solo este lote (se puede repetir)")
     ap.add_argument("--sin-red", action="store_true", help="no consultar Overpass: solo la caché")
     ap.add_argument("--forzar", action="store_true", help="volver a pedir aunque esté en la caché")
-    ap.add_argument("--no-tocar-lotes", action="store_true", help="no reescribir lotes-ejemplo.json")
+    ap.add_argument("--no-tocar-lotes", action="store_true", help="no reescribir los archivos de lotes")
     a = ap.parse_args(argv)
 
-    crudo = LOTES.read_text(encoding="utf-8")
-    datos = json.loads(crudo)
     hoy = dt.date.today().isoformat()
     SALIDA.mkdir(parents=True, exist_ok=True)
     resumen = []
+    for ruta_lotes in sorted(CARPETA_LOTES.glob("*.json")):
+        crudo = ruta_lotes.read_text(encoding="utf-8")
+        datos = json.loads(crudo)
+        if _un_archivo(datos, a, hoy, resumen) and not a.no_tocar_lotes:
+            nuevo_txt = json.dumps(datos, ensure_ascii=False, indent=2)
+            if nuevo_txt != crudo:
+                ruta_lotes.write_text(nuevo_txt, encoding="utf-8")
+                print(f"actualizado {ruta_lotes.relative_to(CAD)} (origen_local)")
+    print("\nResumen:")
+    for lid, tipo, det in resumen:
+        print(f"  {lid:<20} {tipo:<12} {det}")
+    return 0
+
+
+def _un_archivo(datos: dict, a: argparse.Namespace, hoy: str, resumen: list) -> bool:
+    """Descarga el entorno de los lotes de un archivo. Devuelve True si cambió el `origen_local` de alguno."""
+    tocado = False
     for lote in datos["lotes"]:
         lid = lote["id"]
         if a.lote and lid not in a.lote:
@@ -460,6 +479,11 @@ def main(argv: list[str] | None = None) -> int:
         if real:
             m = re.search(r"/way/(\d+)", (lote.get("fuente") or {}).get("url") or "")
             via_id = int(m.group(1)) if m else None
+        conocido = lote.get("origen_local") if real and via_id is None else None
+        if real and via_id is None and not conocido:
+            print(f"{lid}: SIN CONTEXTO (lote real sin vía OSM ni origen_local)")
+            resumen.append((lid, "sin contexto", "sin vía OSM ni origen_local"))
+            continue
         lon, lat = lote["centro"]["lon"], lote["centro"]["lat"]
         pol = Polygon(lote["poligono"])
         semi = math.hypot(*(pol.bounds[2] - pol.bounds[0], pol.bounds[3] - pol.bounds[1])) / 2
@@ -473,7 +497,20 @@ def main(argv: list[str] | None = None) -> int:
             continue
         pr = Proyeccion(lon, lat)
         el = elementos(osm, pr)
-        if real:
+        if conocido:
+            # polígono real de otra fuente (p. ej. Minvu/geoide): el origen vino con el lote, no se ajusta
+            dx_l, dy_l = pr.a_m(conocido["lon"], conocido["lat"])
+            theta = float(conocido.get("rotacion_grados") or 0.0)
+            origen = conocido
+            notas = []
+            if lote.get("escala") == "conjunto":
+                notas.append("Sitio de un conjunto habitacional que ya está construido: sus edificaciones mapeadas en "
+                             "OSM no se dibujan, porque el motor prueba una vivienda tipo en el sitio como si estuviera "
+                             "vacío.")
+            meta = {"ubicacion_ilustrativa": False, "origen": {k: origen[k] for k in ("lon", "lat", "rotacion_grados")},
+                    "descargado": hoy, "notas": notas}
+            estado = "real, origen dado por el lote"
+        elif real:
             via = el["vias"].get(via_id)
             if via is None:
                 print(f"{lid}: SIN CONTEXTO (la vía {via_id} no vino en la respuesta)")
@@ -523,7 +560,10 @@ def main(argv: list[str] | None = None) -> int:
         n = {t: sum(1 for f in ctx["features"] if f["properties"]["tipo"] == t) for t in ("calle", "edificio", "agua", "verde")}
         print(f"{lid}: {estado} · {n} · {ruta.stat().st_size / 1024:.0f} KB")
         resumen.append((lid, "ilustrativa" if not real else "real", estado))
+        if conocido:
+            continue  # el origen ya estaba en el lote
         # anotar el origen en el lote (después de «centro»)
+        tocado = True
         nuevo = {}
         for k, v in lote.items():
             if k in ("origen_local", "ubicacion_ilustrativa"):
@@ -535,15 +575,7 @@ def main(argv: list[str] | None = None) -> int:
                 nuevo["origen_local"] = origen
         lote.clear()
         lote.update(nuevo)
-    if not a.no_tocar_lotes:
-        nuevo_txt = json.dumps(datos, ensure_ascii=False, indent=2)
-        if nuevo_txt != crudo:
-            LOTES.write_text(nuevo_txt, encoding="utf-8")
-            print(f"actualizado {LOTES.relative_to(CAD)} (origen_local)")
-    print("\nResumen:")
-    for lid, tipo, det in resumen:
-        print(f"  {lid:<20} {tipo:<12} {det}")
-    return 0
+    return tocado
 
 
 if __name__ == "__main__":

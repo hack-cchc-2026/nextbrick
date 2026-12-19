@@ -81,7 +81,9 @@ Contrato entre los datos (`cad/data/`) y el motor (`cad/src/nextbrick_cad/`). Qu
 
 Lista de las mismas `properties`, una por zona distinta, para la búsqueda inversa sin cargar polígonos.
 
-## `data/lotes/lotes-ejemplo.json` — lotes
+## `data/lotes/*.json` — lotes
+
+El motor lee **todos** los `.json` de `data/lotes/` (un `id` repetido entre archivos es error): `lotes-ejemplo.json` (8 lotes ficticios y 4 sitios mapeados en OSM) y `lotes-reales.json` (14 polígonos de proyectos Minvu, ver abajo). Misma forma en los dos:
 
 ```json
 {
@@ -113,6 +115,39 @@ Lista de las mismas `properties`, una por zona distinta, para la búsqueda inver
 
 - **Lote real** (`ficticio: false`): el punto geográfico del `(0, 0)`, recuperado ajustando la vía OSM de su `fuente` al polígono (error bajo 1 cm). `rotacion_grados: 0`: x al este, y al norte, como dice la regla general.
 - **Lote ficticio**: no tiene un lugar real. Lleva además `"ubicacion_ilustrativa": true` y un `origen_local` **ilustrativo**: un punto real dentro de su zona, con el frente sobre una calle real (`calle`). Ahí el eje x del lote está girado `rotacion_grados` (antihorario, desde el este): **solo en este caso** «y» no es el norte. El motor no usa la orientación; los dibujos con entorno giran la flecha del norte y dicen «ubicación ilustrativa: lote ficticio». Nunca se presenta un lote ficticio como un predio real.
+- **Polígono de proyecto Minvu** (`lotes-reales.json`): `origen_local` es la esquina suroeste del rectángulo envolvente del polígono original de geoide (`rotacion_grados: 0`); `scripts/descargar_contexto.py` lo usa tal cual.
+
+### `data/lotes/lotes-reales.json` — polígonos de proyectos Minvu (geoide)
+
+14 sitios de conjuntos habitacionales (Catastro Nacional de Viviendas Sociales y Subsidios DS19 de geoide.minvu.cl), pasados a metros y cotejados el 19-12-2026 contra la geometría original. **Son sitios de conjuntos completos, no lotes individuales**: el motor prueba una sola vivienda tipo en todo el sitio. Claves además de las de arriba (el motor ignora las que no usa; quedan en `Lote.crudo`):
+
+| Clave | Qué es |
+|---|---|
+| `origen` | `"minvu_geoide"`. `verificar.origen_lote` da entonces `tipo: "real_minvu"`, `etiqueta: "polígono de proyecto Minvu (geoide)"`. |
+| `escala` | `"conjunto"`: el polígono es el sitio de un conjunto entero. `origen_lote` agrega `escala` y `nota_escala` («sitio de un conjunto completo, no un lote individual»); el veredicto suma una observación, y las frases de ocupación, constructibilidad y densidad dicen «una sola vivienda en todo el sitio del conjunto». |
+| `licencia` | `{estado, texto}`. `estado: "sin_declarar"`: geoide publica sin licencia declarada; se cita al Minvu con el mismo criterio que `data/zonas/`. |
+| `fecha_consulta` | Día en que se bajó y cotejó la geometría. |
+| `zona_fuente` | `{texto, url}` de la consulta de zona en geoide (el punto `centro`). |
+| `zonas_que_toca` | `[{zona, pct}]`: qué parte del polígono cae en cada zona (el resto son calles sin zona). El motor aplica `zona` a todo el sitio y no revisa en qué zona queda la casa. |
+| `caso_real` | Lo que pasó de verdad: `tipo` (`construido_y_recepcionado`, `recepcionado`, `terminado`, `en_ejecucion`), `programa`, `n_viviendas`, `anio_permiso_edificacion`, `anio_recepcion_final`, `direccion_publica`, `pisos`/`huella_m2`/`altura_m` (`null` = la fuente no lo trae), `fuente {texto, url}` y `nota`. |
+| `validacion` | `{fecha, desvio_max_vs_geoide_m, iou_vs_geoide, zona_geoide_en_centro, srtm30m_m, frente}`. `frente` dice qué calle de OSM queda frente a `frente_arista`, a qué distancia de su eje, y `arista_propuesta` si se cambió la que propuso el equipo de datos (regla en `observaciones`). |
+| `ancho_calle_m` | **Estimado** como 2 × la distancia del medio del frente al eje de la calle en OSM (solo entre 2 y 15 m; el mismo método del equipo de datos); si no, `null`. `nota_ficticio` lo dice. |
+
+Suelo y factibilidad sanitaria van `ficticio: true` (inventados). No se suben los predios del SIT municipal de Lo Barnechea (sin licencia declarada).
+
+### `data/casos/casos-documentados.json` — resultados reales frente al motor
+
+```json
+{"nota": "…", "fecha": "2026-12-19", "fuente_general": "…", "casos": [{
+  "id": "puerto-varas-r03-en_ejecucion", "lote": "puerto-varas-r03",
+  "pedido": "…", "resultado_real": {"tipo": "aprobado_en_obra", "anio": null, "texto": "…", "fuente": {"texto": "…", "url": "…"}, "verificado": true},
+  "regla_decisiva": null, "poligono_en_repo": true,
+  "comparacion": "otra_regla",
+  "motor": [{"vit": "baumax-pequeno-condominio-3p", "general": {"veredicto": "no_cabe", "no_cumple": ["altura_maxima"]}, "art_6_2_9": {"veredicto": "…", "no_cumple": []}}],
+  "explicacion": "…"}]}
+```
+
+`comparacion`: `misma_regla` (el motor evalúa la regla que decidió el caso), `otra_regla` (se decidió con otro plan o régimen), `no_evalua` (el motor no modela esa regla, p. ej. el art. 6.1.8 o las áreas de riesgo) o `sin_edificio_comparable` (no se sabe qué se construyó). Un caso sin polígono en el repo lleva `lote: null` y, si hay, `punto`. `tests/test_lotes_reales.py` vuelve a calcular cada veredicto guardado. No es lo mismo que `casos-reales.json` (los 34 casos calculados a mano que corre `nextbrick-cad casos`).
 
 ## `data/contexto/<lote-id>.json` — entorno de OpenStreetMap (solo para dibujar)
 
@@ -122,7 +157,7 @@ Lo escribe `scripts/descargar_contexto.py` (Overpass, una consulta por lote, con
 {
   "type": "FeatureCollection",
   "lote": "puerto-varas-02",
-  "coordenadas": "metros del lote: el mismo marco que «poligono» en lotes-ejemplo.json",
+  "coordenadas": "metros del lote: el mismo marco que «poligono» del lote (data/lotes/)",
   "ubicacion_ilustrativa": false,
   "origen": {"lon": -72.98, "lat": -41.31, "rotacion_grados": 0.0},
   "descargado": "2026-12-18",
@@ -141,7 +176,7 @@ Lo escribe `scripts/descargar_contexto.py` (Overpass, una consulta por lote, con
 
 - Coordenadas en **metros del lote**, no en lon/lat (por eso la extensión es `.json`): se dibujan tal cual junto al `poligono`. Para volver al mundo: `origen` + `rotacion_grados` (plano tangente local WGS84).
 - `tipo` ∈ `calle` (eje; `ancho_m` del tag `width` o, si falta, el típico de su clase, con `ancho_supuesto: true`), `edificio` (`altura_m` de `height`, o `building:levels` × 3 m, o **1 piso supuesto** con `altura_supuesta: true`), `agua` (polígono o línea: `clase` agua, playa, costa, río…) y `verde` (parques, pasto, bosque).
-- Los edificios mapeados **dentro** del sitio no se guardan (el motor supone el sitio libre; `notas` lo dice).
+- Los edificios mapeados **dentro** del sitio no se guardan (el motor supone el sitio libre; `notas` lo dice). En los sitios de proyectos Minvu eso incluye el conjunto ya construido.
 - Para el DXF: `Datos.contexto_de(lote_id)` entrega las mismas geometrías (`calles[i].geom` y su `ancho_m`, `edificios[i].geom` y su `altura_m`, `agua`, `verde`) listas para una capa `NB-CONTEXTO` (gris, solo referencia), sin transformar nada. `Contexto.atribucion` es el texto de licencia que debe acompañar el dibujo y `Contexto.etiqueta` el rótulo «ubicación ilustrativa: lote ficticio» (None en lotes reales).
 - Lotes sin archivo (hoy `lo-barnechea-03`: su zona no tiene ninguna calle mapeada en OSM donde apoyar un lote ilustrativo) se dibujan sin entorno.
 
