@@ -193,15 +193,55 @@ Forma acordada con Nico el 18-dic (su diseño de los pasos 01–06; la versión 
       "fuentes": ["cotización / contrato …"] }
   ],
   "pesos_mandante": { "productividad": 40, "cadena_de_valor": 30, "seguridad": 10,
-                      "trabajadores": 10, "medio_ambiente": 10 }
+                      "trabajadores": 10, "medio_ambiente": 10 },
+  "adjudicacion": { "oferente": "…", "oferente_corto": "…", "fecha": "2026-12-19T04:10:00+00:00",
+                    "preset": "equilibrado" }
 }
 ```
 
 - `precios_uf` es una lista, un precio por código y región. `uf_por_unidad` es la mediana histórica.
 - Con `historia_insuficiente: true` (menos de 3 registros) **no se costea** con ese precio: el costo queda en `null` y se dice «historia de precios insuficiente».
-- `proyecto_tipo` se carga al crear la licitación; no sale de las cotizaciones.
+- `proyecto_tipo`: hoy el estudio lo manda en `null` **a propósito** (no sabe qué VIT se va a construir; se elige en
+  Cady). Es el caso normal, no un dato faltante: Cady propone la VIT por omisión y lo dice («la licitación no nombra
+  una vivienda tipo: se elige aquí»). Si algún día trae `codigo_vit`, Cady parte de esa VIT.
+- `adjudicacion`: `{oferente, oferente_corto, fecha, preset}` o `null` (sin adjudicar); la agregó el estudio en main
+  el 19-dic. Si la respuesta no trae la clave (versiones anteriores), Cady lee la adjudicación del detalle
+  `GET /licitaciones/{id}` (`adjudicacion: {licitacion, oferente, registrada_en}`), y si tampoco, de `adjudicada`
+  en el listado (sabe que sí, no a quién). Las dos formas se aceptan.
+- `licitacion` trae `id, nombre, region, comuna`; la `obra`, `n_cotizaciones`, `especialidad` (null en las demo: Cady
+  usa el nombre y lo dice) y `criterio_mandante` se leen del detalle y del listado del estudio.
 - `pesos_mandante`: los pilares CChC, pendiente de decisión del equipo. El motor acepta cualquier conjunto de claves que sume 100.
 - Código NextBrick: `NB-SISTEMA-MATERIAL-DIMENSIÓN` (p. ej. `NB-ALC-PVC-110`). **Unidades con un solo vocabulario: `m`, `m2`, `m3`, `un`, `kg`, `gl`.** Esto vale también para `partidas_nb` en `alternativas.json`.
+
+### La licitación en cada pedido (`licitacion`, `preset`)
+
+Con `licitacion` (id) y `preset` (por omisión `equilibrado`), `/verificar`, `/comparar`, `/emplazar/sugerir`,
+`/svg` y `/dxf` usan el traspaso de esa licitación (leído del estudio en el mismo proceso, o de
+`NEXTBRICK_CAD_HANDOFF_URL` con el id, o del archivo de ejemplo avisando). Caché por (licitación, preset) de 60 s.
+Licitación desconocida → 404; preset desconocido → 422. Sin `licitacion` nada cambia. La respuesta lleva:
+
+```json
+"licitacion": {
+  "id": "alto-maule-electricas", "nombre": "Eléctricas", "region": "07", "comuna": "Talca",
+  "preset": "equilibrado", "adjudicada": false, "adjudicatario": null,
+  "fuente": "estudio", "encontrada": true,
+  "lote_fuera_de_region": true,
+  "aviso_region": "El lote está en la región 05 (Valparaíso) y la licitación en la 07 (Maule): los precios de los complementos son los de la región 05, no los de la licitación."
+}
+```
+
+- `adjudicada`: `true`, `false` o `null` (el estudio no lo informa: no es lo mismo que «sin adjudicar»).
+- `fuente`: `estudio` (mismo proceso), `url` o `archivo`; `encontrada: false` = no se pudo leer la licitación y los
+  precios, la UF y los pesos son los del ejemplo (ficticios); `avisos` dice por qué.
+- En `/comparar` cada fila trae además `region_codigo` y `fuera_de_region`.
+
+`GET /inicio?licitacion=&preset=` (forma completa en `cad/ejemplos/inicio-*.json`): `licitacion` (más `obra`,
+`region_nombre`, `especialidad` con `especialidad_fuente`, `adjudicatario_corto`, `adjudicada_en`,
+`adjudicacion_fuente`, `adjudicacion_frase`), `que_usa_cady`, `relacion` {es_proyecto_de_vivienda, ficha_parecida,
+frase}, `proyecto_tipo` {de_la_licitacion, vit, elegida_por, frase}, `lotes` {region, hay_en_region, mensaje,
+candidatos[] con `fuera_de_region` y `misma_comuna`, lote_inicial, otras_regiones}, `uf_del_dia`, `pesos`,
+`fuente_precios` {precios, reales, reales_publicos, ficticios, historia_insuficiente, complementos.por_region,
+region_licitacion, frase}, `avisos` y `siguiente` (el /verificar para abrir y los parámetros a repetir).
 
 ## Resultados del motor
 

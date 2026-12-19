@@ -4,11 +4,15 @@ Respuestas reales del motor con los datos de `cad/data`, para construir la web s
 
 ```bash
 cd cad && uv run nextbrick-cad ejemplos --salida ejemplos
+# con los ejemplos que llevan licitación (el estudio en el mismo proceso), desde la raíz del repo:
+PYTHONPATH=cad/src:estudio/src uv run python -m nextbrick_cad.cli ejemplos --salida cad/ejemplos
 ```
 
 Los ejemplos usan la VIT `baumax-pequeno-condominio-3p` y el lote `el-quisco-01` (el primer par donde la norma general y el art. 6.2.9 dan veredictos distintos). Los precios de los complementos son ficticios (de ejemplo): mientras lo sean, cada costo viene con `precios_ficticios: true` y la web debe mostrar la etiqueta «precios de ejemplo (ficticios)».
 
 Todas las rutas van bajo `/api/cad`. Errores: id desconocido → 404; pedido inválido → 422 (con `detail` en palabras); datos mal formados → 500.
+
+**Partir de lo adjudicado (paso 06 → 07).** `/verificar`, `/comparar`, `/emplazar/sugerir`, `/svg` y `/dxf` aceptan `licitacion` (id del estudio) y `preset` (criterio de los pesos, por omisión «equilibrado»): con ellos usan la región, la UF, los pesos del mandante y los precios de esa licitación, y la respuesta trae un bloque `licitacion`. Sin `licitacion`, todo es como antes. Licitación desconocida → 404. El primer pedido de Cady es `GET /inicio?licitacion=…&preset=…` (abajo). Los ejemplos con licitación (`inicio-*.json`, `verificar-licitacion.json`) se generaron con el estudio en el mismo proceso: UF real del día, licitaciones sin adjudicar.
 
 ## Palabras que conviene saber
 
@@ -83,6 +87,42 @@ Respuesta:
 | `zona` | normas de la zona: antejardín, distanciamiento, COS, CC, altura, densidad, subdivisión mínima, con su fuente |
 | `historia` | la historia del lote en la demo |
 
+## Cómo abre Cady para una licitación — `GET /api/cad/inicio`
+
+Lo primero que pide Cady al llegar desde el paso 06: todo con datos reales de la licitación. También [`inicio-alto-maule-electricas.json`](inicio-alto-maule-electricas.json): región 07, sin lotes cargados (lo dice y marca cada lote `fuera_de_region`).
+
+Ejemplo: [`inicio-mirador-sanitarias.json`](inicio-mirador-sanitarias.json)
+
+Pedido:
+
+```http
+GET /api/cad/inicio?licitacion=mirador-sanitarias&preset=equilibrado
+```
+
+Parámetros:
+
+| parámetro | qué es |
+|---|---|
+| `licitacion` | id de la licitación del estudio (obligatorio) |
+| `preset` | criterio de los pesos: equilibrado (por omisión), precio o cumplimiento |
+| `vit` | opcional: ordenar los lotes para esta VIT |
+| `regimen` | para ordenar los lotes |
+
+Respuesta:
+
+| campo | qué es |
+|---|---|
+| `licitacion` | la licitación del estudio: `nombre`, `obra`, `region` (+ `region_nombre`), `comuna`, `especialidad` (con `especialidad_fuente`), `preset`, `adjudicada` (true, false o null = el estudio no lo dice), `adjudicatario`, `adjudicada_en`, `adjudicacion_fuente`, `adjudicacion_frase`, `fuente` (`estudio`, `url` o `archivo`) y `encontrada` (false: no se pudo leer y se usa el ejemplo, ficticio) |
+| `que_usa_cady` | en palabras: qué toma Cady de la licitación (región, UF, pesos, precios) y qué se elige aquí |
+| `relacion` | `es_proyecto_de_vivienda`, `ficha_parecida` y `frase`: si la licitación es un paquete de partidas (las dos demo lo son) y no adjudicó una casa |
+| `proyecto_tipo` | `de_la_licitacion` (hoy siempre null: la licitación no nombra una vivienda tipo), `vit` propuesta, `elegida_por` (omision, licitacion o pedido) y `frase` |
+| `lotes` | `hay_en_region`, `mensaje` (p. ej. «No hay lotes cargados para la región 07 (Maule)…»), `candidatos` ordenados como /comparar (cada uno con `fuera_de_region`, `misma_comuna`, semáforo, puntaje y costo), `lote_inicial` y `otras_regiones` |
+| `uf_del_dia` | `valor_clp`, `fecha`, `fuente`, `ficticio` y `frase` |
+| `pesos` | `valores` que se usarán para ordenar lotes y `fuente` |
+| `fuente_precios` | cuántos precios son `reales` (y `reales_publicos`, SERVIU/MINVU), `ficticios`, con `historia_insuficiente`; por región para los códigos de complementos; y `frase` |
+| `avisos` | lo que no se pudo leer, en palabras |
+| `siguiente` | el /verificar para abrir (`vit`, `lote`, `regimen`, `licitacion`, `preset`) y los `parametros` que hay que pasar en cada pedido siguiente |
+
 ## Verificar (norma general) — `POST /api/cad/verificar`
 
 ¿Cabe esta VIT en este lote con el plan regulador y la OGUC? Devuelve el veredicto, cada chequeo en palabras y los planos. Con `emplazamiento` se prueba una posición dada (cualquier ángulo); sin él, el motor busca la mejor.
@@ -121,6 +161,7 @@ Respuesta:
 | `precios_ficticios / etiqueta_precios` | true y «precios de ejemplo (ficticios)» mientras se usen los precios de ejemplo: la web debe mostrar esa etiqueta junto a cada costo |
 | `cantidades_estimadas` | qué cantidades se estimaron con un supuesto (ver `supuesto` en cada partida) |
 | `fuente_precios` | de dónde salieron los precios: `origen` (`archivo`, `url` o `estudio`), `ruta` y `codigos_de_respaldo` (códigos que el estudio no trae, tomados del archivo de ejemplo) |
+| `licitacion` | solo si se pidió con `licitacion`: {id, nombre, region, comuna, preset, adjudicada, adjudicatario, fuente, encontrada, lote_fuera_de_region, aviso_region?, avisos?} |
 | `observaciones` | notas del motor en palabras (qué se supuso, qué falta) |
 | `svg / svg_isometrico` | la planta con cortes y chequeos, y la vista 3D, como texto SVG listo para insertar (escalan con el contenedor; colores de texto por `currentColor`) |
 | `lote_poligono, lote_frente_arista, ancho_calle_m` | geometría del lote para dibujarlo en la web |
@@ -152,6 +193,7 @@ Respuesta:
 | `precios_ficticios / etiqueta_precios` | true y «precios de ejemplo (ficticios)» mientras se usen los precios de ejemplo: la web debe mostrar esa etiqueta junto a cada costo |
 | `cantidades_estimadas` | qué cantidades se estimaron con un supuesto (ver `supuesto` en cada partida) |
 | `fuente_precios` | de dónde salieron los precios: `origen` (`archivo`, `url` o `estudio`), `ruta` y `codigos_de_respaldo` (códigos que el estudio no trae, tomados del archivo de ejemplo) |
+| `licitacion` | solo si se pidió con `licitacion`: {id, nombre, region, comuna, preset, adjudicada, adjudicatario, fuente, encontrada, lote_fuera_de_region, aviso_region?, avisos?} |
 | `observaciones` | notas del motor en palabras (qué se supuso, qué falta) |
 | `svg / svg_isometrico` | la planta con cortes y chequeos, y la vista 3D, como texto SVG listo para insertar (escalan con el contenedor; colores de texto por `currentColor`) |
 | `lote_poligono, lote_frente_arista, ancho_calle_m` | geometría del lote para dibujarlo en la web |
@@ -180,6 +222,35 @@ Respuesta:
 | `veredictos` | {general, art_6_2_9} |
 | `comparacion` | frase en palabras: qué cambia entre uno y otro |
 | `general, art_6_2_9` | cada uno con la misma forma que la respuesta de un régimen (incluye svg) |
+
+## Verificar con la licitación — `POST /api/cad/verificar`
+
+El mismo /verificar con `licitacion` y `preset`: los complementos se costean con los precios y la UF de esa licitación y la respuesta trae el bloque `licitacion`. Lo mismo vale para /comparar, /emplazar/sugerir, /svg y /dxf.
+
+Ejemplo: [`verificar-licitacion.json`](verificar-licitacion.json)
+
+Pedido:
+
+```http
+POST /api/cad/verificar
+Content-Type: application/json
+
+{"vit": "baumax-pequeno-condominio-3p", "lote": "el-quisco-01", "regimen": "ambos", "svg": false, "licitacion": "mirador-sanitarias", "preset": "equilibrado"}
+```
+
+Cuerpo:
+
+| campo | qué es |
+|---|---|
+| `licitacion` | id de la licitación del estudio; sin ella, todo como antes |
+| `preset` | criterio de los pesos (por omisión equilibrado); sin licitacion no hace nada |
+
+Respuesta:
+
+| campo | qué es |
+|---|---|
+| `licitacion` | {id, nombre, region, comuna, preset, adjudicada, adjudicatario, fuente, encontrada, lote_fuera_de_region} y `aviso_region` si el lote está en otra región |
+| `general, art_6_2_9` | como en «Verificar con los dos regímenes»; `fuente_precios.ruta` dice de qué licitación salieron los precios |
 
 ## Sugerir dónde ponerla — `POST /api/cad/emplazar/sugerir`
 
@@ -279,8 +350,8 @@ Respuesta:
 
 | método | ruta | qué hace |
 |---|---|---|
-| GET | `/api/cad/svg?vit=&lote=&regimen=&vista=planta|isometrica` | el SVG solo (image/svg+xml), para usar en un <img> |
-| GET | `/api/cad/dxf?vit=&lote=&regimen=` | descarga el DXF por capas para abrir en AutoCAD, BricsCAD o LibreCAD |
+| GET | `/api/cad/svg?vit=&lote=&regimen=&vista=planta|isometrica&licitacion=&preset=` | el SVG solo (image/svg+xml), para usar en un <img> |
+| GET | `/api/cad/dxf?vit=&lote=&regimen=&licitacion=&preset=` | descarga el DXF por capas para abrir en AutoCAD, BricsCAD o LibreCAD |
 | GET | `/api/cad/casos` | los casos reales calculados a mano contra el motor (OK / DIFIERE) |
 | GET | `/api/cad/demo` | galería HTML de todas las VIT × lotes; pide los planos a esta misma API |
 

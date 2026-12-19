@@ -1,7 +1,8 @@
 """Convierte las filas de un histórico subido en precios y fichas listos para guardar.
 
-Precios: cada descripción pasa por la misma normalización del motor (`normaliza`: código
-declarado, diccionario de sinónimos y, si hay, el modelo) y se lleva a UF. Lo que no se puede
+Precios: solo código, sin modelo (son datos crudos de la empresa). Cada descripción pasa por
+la normalización del motor sin proponedor (`normaliza`: código declarado, sinónimos semilla y
+aprendidos, y nombres del catálogo) y se lleva a UF. Lo que no se puede
 cargar con seguridad vuelve como «fila dudosa» con su motivo; nunca se fuerza un código.
 Proveedores: una fila por contrato cerrado (RUT, obra, aumento de obra %, atraso en días) y,
 si se conoce, el PPC. Solo se guardan RUT y razón social de la empresa: otras columnas
@@ -20,11 +21,12 @@ from nextbrick_estudio.historico_almacen import PrecioCargado, ProveedorCargado
 from nextbrick_estudio.historicos import registros_de
 from nextbrick_estudio.lectura import Grilla
 from nextbrick_estudio.modelos import Contrato, LineaCruda, Origen, TipoLinea, ValorUF
-from nextbrick_estudio.normaliza import Catalogo, Proponedor, normalizar_linea
+from nextbrick_estudio.normaliza import Catalogo, normalizar_linea
 from nextbrick_estudio.numeros import mediana, normalizar_texto, normalizar_unidad
 
 MAX_DUDOSAS_EN_RESPUESTA = 100
-MAX_PROPUESTAS_MODELO = 40  # descripciones distintas que se le preguntan al modelo por archivo
+MOTIVO_SIN_CODIGO = ("Sin código: corrígelo o agrega el sinónimo (columna «código» o el nombre "
+                     "del catálogo).")
 FACTOR_PRECIO_SOSPECHOSO = 5.0  # 5 veces sobre o bajo la mediana conocida: ¿moneda equivocada?
 MAX_PPC_SEMANAS = 520
 
@@ -136,23 +138,7 @@ class ContextoPrecios:
     uf: ValorUF
     confianza_minima: float
     archivo: str
-    proponer: Proponedor | None = None
     hoy: Callable[[], date] = date.today
-
-
-def _con_tope(proponer: Proponedor | None, tope: int) -> Proponedor | None:
-    """El modelo responde a lo más `tope` descripciones por archivo (el resto queda dudoso)."""
-    if proponer is None:
-        return None
-    usadas = {"n": 0}
-
-    def acotado(linea: LineaCruda, catalogo: Catalogo) -> Any:
-        if usadas["n"] >= tope:
-            return None
-        usadas["n"] += 1
-        return proponer(linea, catalogo)
-
-    return acotado
 
 
 def _precio_uf(fila: tuple[object, ...], cols: hl.Columnas,
@@ -181,7 +167,7 @@ def _sospechoso(codigo: str, region: str, precio: float, referencia: Sequence[An
 
 
 def _fila_precio(n: int, hoja: str | None, fila: tuple[object, ...], cols: hl.Columnas,
-                 ctx: ContextoPrecios, proponer: Proponedor | None) -> PrecioCargado | Dudosa:
+                 ctx: ContextoPrecios) -> PrecioCargado | Dudosa:
     descripcion = hl.texto(hl.celda(fila, cols, "descripcion"))
     declarado = hl.texto(hl.celda(fila, cols, "codigo"))
     mostrar = descripcion or declarado
@@ -208,11 +194,9 @@ def _fila_precio(n: int, hoja: str | None, fila: tuple[object, ...], cols: hl.Co
                        pu=None, total=None, tipo=TipoLinea.PARTIDA,
                        origen=Origen(archivo=ctx.archivo, hoja=hoja, fila=n),
                        codigo_declarado=(declarado or "").upper() or None)
-    linea = normalizar_linea(cruda, ctx.diccionario, ctx.catalogo, proponer,
-                             ctx.confianza_minima)
+    linea = normalizar_linea(cruda, ctx.diccionario, ctx.catalogo, None, ctx.confianza_minima)
     if linea.dudosa or linea.codigo is None:
-        return dudosa("Descripción sin código NextBrick confiable: agrégale la columna «código» "
-                      "o usa el nombre del catálogo.", linea.codigo)
+        return dudosa(MOTIVO_SIN_CODIGO, linea.codigo)
     esperada = ctx.catalogo[linea.codigo].unidad
     if unidad is not None and unidad != esperada:
         return dudosa(f"La unidad {unidad} no calza con la del código {linea.codigo} "
@@ -234,9 +218,8 @@ def leer_precios(hojas: Sequence[tuple[str | None, Grilla]], ctx: ContextoPrecio
          frozenset({"precio", "precio_uf", "precio_clp"})),
         "No se encontró el encabezado: el archivo necesita columnas fecha, región, descripción "
         "(o código) y precio unitario.")
-    proponer = _con_tope(ctx.proponer, MAX_PROPUESTAS_MODELO)
     filas = _filas(grilla, n_enc)
-    resultados = [_fila_precio(n, hoja, f, cols, ctx, proponer) for n, f in filas]
+    resultados = [_fila_precio(n, hoja, f, cols, ctx) for n, f in filas]
     return Lectura(filas_leidas=len(filas),
                    cargadas=tuple(r for r in resultados if isinstance(r, PrecioCargado)),
                    dudosas=tuple(r for r in resultados if isinstance(r, Dudosa)))

@@ -39,7 +39,7 @@ DSN_DOCKER = f"postgresql://postgres:test@localhost:{PUERTO_DOCKER}/postgres"
 TABLAS = ("estudio_decisiones", "estudio_adjudicaciones", "estudio_sinonimos",
           "estudio_consultas", "estudio_llm_respuestas", "estudio_llm_uso", "estudio_llm_tokens",
           "estudio_corridas", "estudio_cotizaciones_subidas", "estudio_licitaciones_creadas",
-          "estudio_auditoria", "estudio_consultas_oferente")
+          "estudio_auditoria", "estudio_consultas_oferente", "estudio_presupuestos")
 
 
 def _esperar_postgres(dsn: str, segundos: float = 30) -> bool:
@@ -391,3 +391,14 @@ def test_ciclo_de_consulta_al_oferente_persiste_y_reiniciar_lo_borra(
     nuevo_repo().reiniciar("lic-1")
     assert nuevo_repo().consultas_oferente("lic-1") == ()
     assert len(nuevo_repo().consultas_oferente("lic-2")) == 1
+
+
+def test_presupuesto_cargado_persiste_y_reiniciar_lo_borra(
+        nuevo_repo: Callable[[], Repositorio]) -> None:
+    nuevo_repo().guardar_presupuesto_cargado("lic-1", {"partidas": {"NB-A": 100.0},
+                                                       "autor": "NV"})
+    nuevo_repo().guardar_presupuesto_cargado("lic-2", {"partidas": {"NB-B": 5.0}})
+    assert dict(nuevo_repo().presupuesto_cargado("lic-1"))["partidas"] == {"NB-A": 100.0}
+    nuevo_repo().reiniciar("lic-1")
+    assert nuevo_repo().presupuesto_cargado("lic-1") is None
+    assert nuevo_repo().presupuesto_cargado("lic-2") is not None

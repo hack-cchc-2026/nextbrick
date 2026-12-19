@@ -6,6 +6,11 @@ documentación viva: se regeneran con el mismo comando cuando cambian los datos 
 
 Si FastAPI está instalado, las respuestas se piden de verdad a la API (con `TestClient`); si no, se
 arman con las mismas funciones de `servicios` que usa la API.
+
+Los ejemplos sin licitación salen del archivo de ejemplo (`handoff/`), siempre iguales. Los que llevan
+`licitacion` (`inicio-*.json`, `verificar-licitacion.json`) necesitan el estudio: en el mismo proceso (desde la
+raíz del repo, `PYTHONPATH=cad/src:estudio/src uv run python -m nextbrick_cad.cli ejemplos --salida cad/ejemplos`)
+o por `NEXTBRICK_CAD_HANDOFF_URL`. Sin estudio se saltan y se dice.
 """
 
 from __future__ import annotations
@@ -35,6 +40,8 @@ CAMPOS_VERIFICAR = [
     ("cantidades_estimadas", "qué cantidades se estimaron con un supuesto (ver `supuesto` en cada partida)"),
     ("fuente_precios", "de dónde salieron los precios: `origen` (`archivo`, `url` o `estudio`), `ruta` y "
                        "`codigos_de_respaldo` (códigos que el estudio no trae, tomados del archivo de ejemplo)"),
+    ("licitacion", "solo si se pidió con `licitacion`: {id, nombre, region, comuna, preset, adjudicada, adjudicatario, "
+                   "fuente, encontrada, lote_fuera_de_region, aviso_region?, avisos?}"),
     ("observaciones", "notas del motor en palabras (qué se supuso, qué falta)"),
     ("svg / svg_isometrico", "la planta con cortes y chequeos, y la vista 3D, como texto SVG listo para insertar "
                              "(escalan con el contenedor; colores de texto por `currentColor`)"),
@@ -112,9 +119,56 @@ ENDPOINTS: list[dict[str, Any]] = [
                 ("zonas_revisadas", "cuántas zonas se revisaron")]},
 ]
 
+LICITACIONES_DEMO = ("mirador-sanitarias", "alto-maule-electricas")
+
+CAMPOS_INICIO = [
+    ("licitacion", "la licitación del estudio: `nombre`, `obra`, `region` (+ `region_nombre`), `comuna`, `especialidad` "
+                   "(con `especialidad_fuente`), `preset`, `adjudicada` (true, false o null = el estudio no lo dice), "
+                   "`adjudicatario`, `adjudicada_en`, `adjudicacion_fuente`, `adjudicacion_frase`, `fuente` (`estudio`, "
+                   "`url` o `archivo`) y `encontrada` (false: no se pudo leer y se usa el ejemplo, ficticio)"),
+    ("que_usa_cady", "en palabras: qué toma Cady de la licitación (región, UF, pesos, precios) y qué se elige aquí"),
+    ("relacion", "`es_proyecto_de_vivienda`, `ficha_parecida` y `frase`: si la licitación es un paquete de partidas "
+                 "(las dos demo lo son) y no adjudicó una casa"),
+    ("proyecto_tipo", "`de_la_licitacion` (hoy siempre null: la licitación no nombra una vivienda tipo), `vit` "
+                      "propuesta, `elegida_por` (omision, licitacion o pedido) y `frase`"),
+    ("lotes", "`hay_en_region`, `mensaje` (p. ej. «No hay lotes cargados para la región 07 (Maule)…»), `candidatos` "
+              "ordenados como /comparar (cada uno con `fuera_de_region`, `misma_comuna`, semáforo, puntaje y costo), "
+              "`lote_inicial` y `otras_regiones`"),
+    ("uf_del_dia", "`valor_clp`, `fecha`, `fuente`, `ficticio` y `frase`"),
+    ("pesos", "`valores` que se usarán para ordenar lotes y `fuente`"),
+    ("fuente_precios", "cuántos precios son `reales` (y `reales_publicos`, SERVIU/MINVU), `ficticios`, con "
+                       "`historia_insuficiente`; por región para los códigos de complementos; y `frase`"),
+    ("avisos", "lo que no se pudo leer, en palabras"),
+    ("siguiente", "el /verificar para abrir (`vit`, `lote`, `regimen`, `licitacion`, `preset`) y los `parametros` "
+                  "que hay que pasar en cada pedido siguiente"),
+]
+
+ENDPOINTS_LICITACION: list[dict[str, Any]] = [
+    {"archivo": "inicio-mirador-sanitarias.json", "metodo": "GET", "ruta": "/inicio", "titulo": "Cómo abre Cady para una licitación",
+     "para_que": "Lo primero que pide Cady al llegar desde el paso 06: todo con datos reales de la licitación. "
+                 "También [`inicio-alto-maule-electricas.json`](inicio-alto-maule-electricas.json): región 07, sin lotes "
+                 "cargados (lo dice y marca cada lote `fuera_de_region`).",
+     "params_doc": [("licitacion", "id de la licitación del estudio (obligatorio)"),
+                    ("preset", "criterio de los pesos: equilibrado (por omisión), precio o cumplimiento"),
+                    ("vit", "opcional: ordenar los lotes para esta VIT"), ("regimen", "para ordenar los lotes")],
+     "campos": CAMPOS_INICIO},
+    {"archivo": "verificar-licitacion.json", "metodo": "POST", "ruta": "/verificar", "titulo": "Verificar con la licitación",
+     "para_que": "El mismo /verificar con `licitacion` y `preset`: los complementos se costean con los precios y la UF "
+                 "de esa licitación y la respuesta trae el bloque `licitacion`. Lo mismo vale para /comparar, "
+                 "/emplazar/sugerir, /svg y /dxf.",
+     "cuerpo_doc": [("licitacion", "id de la licitación del estudio; sin ella, todo como antes"),
+                    ("preset", "criterio de los pesos (por omisión equilibrado); sin licitacion no hace nada")],
+     "campos": [("licitacion", "{id, nombre, region, comuna, preset, adjudicada, adjudicatario, fuente, encontrada, "
+                               "lote_fuera_de_region} y `aviso_region` si el lote está en otra región"),
+                ("general, art_6_2_9", "como en «Verificar con los dos regímenes»; `fuente_precios.ruta` dice de qué "
+                                       "licitación salieron los precios")]},
+]
+
 OTROS = [
-    ("GET", "/svg?vit=&lote=&regimen=&vista=planta|isometrica", "el SVG solo (image/svg+xml), para usar en un <img>"),
-    ("GET", "/dxf?vit=&lote=&regimen=", "descarga el DXF por capas para abrir en AutoCAD, BricsCAD o LibreCAD"),
+    ("GET", "/svg?vit=&lote=&regimen=&vista=planta|isometrica&licitacion=&preset=",
+     "el SVG solo (image/svg+xml), para usar en un <img>"),
+    ("GET", "/dxf?vit=&lote=&regimen=&licitacion=&preset=",
+     "descarga el DXF por capas para abrir en AutoCAD, BricsCAD o LibreCAD"),
     ("GET", "/casos", "los casos reales calculados a mano contra el motor (OK / DIFIERE)"),
     ("GET", "/demo", "galería HTML de todas las VIT × lotes; pide los planos a esta misma API"),
 ]
@@ -152,6 +206,26 @@ def pedidos(vit: str, lote: str) -> list[dict[str, Any]]:
     ]
 
 
+def pedidos_licitacion(vit: str, lote: str) -> list[dict[str, Any]]:
+    """Los ejemplos que llevan `licitacion` (necesitan el estudio)."""
+    return [
+        *({"archivo": f"inicio-{i}.json", "metodo": "GET", "ruta": f"/inicio?licitacion={i}&preset=equilibrado"}
+          for i in LICITACIONES_DEMO),
+        {"archivo": "verificar-licitacion.json", "metodo": "POST", "ruta": "/verificar",
+         "cuerpo": {"vit": vit, "lote": lote, "regimen": "ambos", "svg": False,
+                    "licitacion": LICITACIONES_DEMO[0], "preset": "equilibrado"}},
+    ]
+
+
+def hay_estudio() -> bool:
+    """¿Hay de dónde leer una licitación (el estudio en este proceso o NEXTBRICK_CAD_HANDOFF_URL)?"""
+    import os
+
+    from .licitacion import _modulo_estudio
+
+    return _modulo_estudio([]) is not None or bool(os.environ.get("NEXTBRICK_CAD_HANDOFF_URL"))
+
+
 def _con_servicios(datos: Datos, p: dict[str, Any]) -> Any:
     from urllib.parse import parse_qs, urlparse
 
@@ -164,9 +238,17 @@ def _con_servicios(datos: Datos, p: dict[str, Any]) -> Any:
         return S.listar_lotes(datos)
     if ruta.path.startswith("/lotes/"):
         return S.buscar_lote(datos, ruta.path.removeprefix("/lotes/"))
+    if ruta.path == "/inicio":
+        from .licitacion import inicio
+
+        return inicio(datos, q["licitacion"], q.get("preset"))
+    if c.get("licitacion"):
+        from .licitacion import datos_para
+
+        datos = datos_para(datos, c["licitacion"], c.get("preset"))
     if ruta.path == "/verificar":
         ev = S.evaluar_ids(datos, c["vit"], c["lote"], regimen=c.get("regimen", "general"))
-        return S.resultado(ev, con_svg=True)
+        return S.resultado(ev, con_svg=c.get("svg", True), datos=datos)
     if ruta.path == "/emplazar/sugerir":
         return S.sugerir_emplazamientos(datos, c["vit"], c["lote"], regimen=c.get("regimen", "general"), n=c.get("n", 5))
     if ruta.path == "/comparar":
@@ -204,10 +286,26 @@ def generar_ejemplos(datos: Datos, salida: str | Path, *, vit: str | None = None
         vit, lote = vit or v0, lote or l0
     datos.vit(vit), datos.lote(lote)  # KeyError si no existen
     previo = os.environ.get("NEXTBRICK_CAD_DATA")
+    previo_estudio = os.environ.get("NEXTBRICK_CAD_HANDOFF_ESTUDIO")
     cliente = _cliente(datos)
     escritos: list[Path] = []
+    con_estudio = hay_estudio()
+    lista = [*pedidos(vit, lote), *(pedidos_licitacion(vit, lote) if con_estudio else [])]
+    if not con_estudio:
+        print("aviso: sin el estudio en este proceso ni NEXTBRICK_CAD_HANDOFF_URL; no se regeneran los ejemplos con "
+              "licitación (ver el docstring de ejemplos.py)")
     try:
-        for p in pedidos(vit, lote):
+        for p in lista:
+            # sin licitación, el traspaso de siempre sale del archivo de ejemplo: los ejemplos no cambian con el estudio
+            con_lic = "licitacion" in p["ruta"] or "licitacion" in (p.get("cuerpo") or {})
+            if con_lic:
+                if previo_estudio is None:
+                    os.environ.pop("NEXTBRICK_CAD_HANDOFF_ESTUDIO", None)
+                else:
+                    os.environ["NEXTBRICK_CAD_HANDOFF_ESTUDIO"] = previo_estudio
+            else:
+                os.environ["NEXTBRICK_CAD_HANDOFF_ESTUDIO"] = "0"
+            base = datos if con_lic or cliente is not None else Datos(datos.raiz, estudio=False)
             if cliente is not None:
                 r = (cliente.get(BASE + p["ruta"]) if p["metodo"] == "GET"
                      else cliente.post(BASE + p["ruta"], json=p["cuerpo"]))
@@ -215,11 +313,15 @@ def generar_ejemplos(datos: Datos, salida: str | Path, *, vit: str | None = None
                     raise RuntimeError(f"{p['metodo']} {p['ruta']}: {r.status_code} {r.text[:300]}")
                 cuerpo = r.json()
             else:
-                cuerpo = S.a_json(_con_servicios(datos, p))
+                cuerpo = S.a_json(_con_servicios(base, p))
             ruta = salida / p["archivo"]
             ruta.write_text(json.dumps(cuerpo, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             escritos.append(ruta)
     finally:
+        if previo_estudio is None:
+            os.environ.pop("NEXTBRICK_CAD_HANDOFF_ESTUDIO", None)
+        else:
+            os.environ["NEXTBRICK_CAD_HANDOFF_ESTUDIO"] = previo_estudio
         if cliente is not None:
             if previo is None:
                 os.environ.pop("NEXTBRICK_CAD_DATA", None)
@@ -239,8 +341,10 @@ def _tabla(filas: list[tuple[str, str]], cab: tuple[str, str] = ("campo", "qué 
 
 def leeme_md(vit: str, lote: str, datos: Datos) -> str:
     """LEEME.md: cada endpoint en palabras simples, con el pedido exacto del ejemplo."""
-    pp = {p["archivo"]: p for p in pedidos(vit, lote)}
-    precios = "ficticios (de ejemplo)" if datos.resumen().get("precios_ficticios") else "del traspaso real"
+    pp = {p["archivo"]: p for p in [*pedidos(vit, lote), *pedidos_licitacion(vit, lote)]}
+    # los ejemplos sin licitación salen del traspaso de siempre sin el estudio (ver generar_ejemplos)
+    sin_estudio = Datos(datos.raiz, estudio=False)
+    precios = "ficticios (de ejemplo)" if sin_estudio.resumen().get("precios_ficticios") else "del traspaso real"
     L = [
         "# Ejemplos de la API del motor CAD (`/api/cad`)",
         "",
@@ -249,6 +353,8 @@ def leeme_md(vit: str, lote: str, datos: Datos) -> str:
         "",
         "```bash",
         "cd cad && uv run nextbrick-cad ejemplos --salida ejemplos",
+        "# con los ejemplos que llevan licitación (el estudio en el mismo proceso), desde la raíz del repo:",
+        "PYTHONPATH=cad/src:estudio/src uv run python -m nextbrick_cad.cli ejemplos --salida cad/ejemplos",
         "```",
         "",
         f"Los ejemplos usan la VIT `{vit}` y el lote `{lote}` (el primer par donde la norma general y el "
@@ -258,6 +364,14 @@ def leeme_md(vit: str, lote: str, datos: Datos) -> str:
         "",
         "Todas las rutas van bajo `/api/cad`. Errores: id desconocido → 404; pedido inválido → 422 (con "
         "`detail` en palabras); datos mal formados → 500.",
+        "",
+        "**Partir de lo adjudicado (paso 06 → 07).** `/verificar`, `/comparar`, `/emplazar/sugerir`, `/svg` y `/dxf` "
+        "aceptan `licitacion` (id del estudio) y `preset` (criterio de los pesos, por omisión «equilibrado»): con "
+        "ellos usan la región, la UF, los pesos del mandante y los precios de esa licitación, y la respuesta trae un "
+        "bloque `licitacion`. Sin `licitacion`, todo es como antes. Licitación desconocida → 404. El primer pedido "
+        "de Cady es `GET /inicio?licitacion=…&preset=…` (abajo). Los ejemplos con licitación (`inicio-*.json`, "
+        "`verificar-licitacion.json`) se generaron con el estudio en el mismo proceso: UF real del día, licitaciones "
+        "sin adjudicar.",
         "",
         "## Palabras que conviene saber",
         "",
@@ -271,7 +385,7 @@ def leeme_md(vit: str, lote: str, datos: Datos) -> str:
         "`rotacion_grados` (giro antihorario; cualquier ángulo).",
         "",
     ]
-    for e in ENDPOINTS:
+    for e in [*ENDPOINTS[:3], *ENDPOINTS_LICITACION[:1], *ENDPOINTS[3:6], *ENDPOINTS_LICITACION[1:], *ENDPOINTS[6:]]:
         p = pp[e["archivo"]]
         L += [f"## {e['titulo']} — `{e['metodo']} /api/cad{e['ruta']}`", "", e["para_que"], "",
               f"Ejemplo: [`{e['archivo']}`]({e['archivo']})", ""]

@@ -6,12 +6,13 @@
 
 import { esc } from './frases.js';
 
-/* opciones: [{valor, texto}]; valor: el elegido (si no está, el primero). oculta: la etiqueta solo para lectores de pantalla. */
-export function selector({ id, etiqueta, opciones, valor, accion, oculta = false }) {
+/* opciones: [{valor, texto}]; valor: el elegido (si no está, el primero). oculta: la etiqueta solo para lectores de pantalla.
+   attrs: atributos extra del botón, ya escapados (p. ej. aria-invalid y aria-describedby de un campo con aviso). */
+export function selector({ id, etiqueta, opciones, valor, accion, oculta = false, attrs = '' }) {
   const elegida = opciones.find(o => o.valor === valor) || opciones[0];
   return `<div class="sel"><span class="sel-e${oculta ? ' oculta' : ''}" id="${esc(id)}-e">${esc(etiqueta)}</span>
     <button type="button" class="sel-b" id="${esc(id)}" role="combobox" aria-haspopup="listbox" aria-expanded="false"
-      aria-controls="${esc(id)}-l" aria-labelledby="${esc(id)}-e" data-accion="${esc(accion)}" data-valor="${esc(elegida?.valor)}"><span class="sel-v">${esc(elegida?.texto)}</span></button>
+      aria-controls="${esc(id)}-l" aria-labelledby="${esc(id)}-e" data-accion="${esc(accion)}" data-valor="${esc(elegida?.valor)}"${attrs}><span class="sel-v">${esc(elegida?.texto)}</span></button>
     <ul class="sel-l" id="${esc(id)}-l" role="listbox" aria-labelledby="${esc(id)}-e" hidden>${opciones.map((o, i) =>
       `<li id="${esc(id)}-${i}" role="option" aria-selected="${o === elegida}" data-valor="${esc(o.valor)}">${esc(o.texto)}</li>`).join('')}</ul></div>`;
 }

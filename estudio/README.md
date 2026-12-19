@@ -9,8 +9,8 @@ adjudica: la persona confirma, descarta y adjudica.
 | Paso | Módulo | Qué hace |
 |---|---|---|
 | 01 | `pipeline.recibir` | Evento de llegada `{licitacion_id, oferente, archivo, hash, recibido_en}` |
-| 02 | `lectura` | Excel/CSV → líneas; encabezado por heurística (el modelo solo si falla); clasifica partida, subtotal, recargo, global; valida cantidad × P.U. y el neto |
-| 03 | `normaliza` | Código `NB-SISTEMA-MATERIAL-DIMENSION`: diccionario → modelo (opcional) → dudosa para una persona |
+| 02 | `lectura` | Excel/CSV → líneas; encabezado por heurística, sin modelo (si no aparece, 422 con las columnas esperadas); clasifica partida, subtotal, recargo, global; valida cantidad × P.U. y el neto |
+| 03 | `normaliza` | Código `NB-SISTEMA-MATERIAL-DIMENSION`: código declarado → diccionario → dudosa para una persona (en cotizaciones subidas, el modelo puede sugerir un código que la persona confirma) |
 | 04 | `comparar`, `ajuste` | Cantidad baja/alta (±25 % vs. mediana de los otros), omisión, global sin desglose, precio fuera de rango (±35 % vs. mediana histórica en UF); precio ajustado |
 | 05 | `proveedores` | Ficha por RUT: PPC (ref. 80 %), CNC, contratos (aumento, atraso), accidentabilidad, F30-1, residuos |
 | 06 | `ponderar` | Presets `precio`, `equilibrado`, `cumplimiento` sobre 4 criterios; debajo, pilares CChC |
@@ -43,10 +43,18 @@ no cambian.
 
 ## Modelo (opcional)
 
+**Principio: el modelo solo donde aporta criterio o lenguaje; el dato crudo lo procesa código.**
+Usan modelo: el agente con herramientas (`agente*.py`), la redacción del borrador de consulta
+(`consultas.py`), la lectura de un PDF de cotización sin tabla (`lectura_pdf.py`), el resumen de la
+respuesta del oferente (`respuesta_oferente.py`) y la sugerencia de código para una línea dudosa de
+una cotización subida (`interprete.py`: a lo más 20 por archivo, nunca se aplica sola). No usan
+modelo: el encabezado de Excel/CSV, la carga del histórico y el armado de las licitaciones demo; son
+datos estructurados o nuestros, y el código es gratis, repetible y auditable.
+
 Todas las llamadas al modelo pasan por `llm.py` (salida estructurada). El proveedor se elige con
 `LLM_PROVIDER` (`anthropic` | `openai`); si no viene, el primero con clave: `ANTHROPIC_API_KEY`
 (`claude-opus-5-5`) o `OPENAI_API_KEY` (modelo en `OPENAI_MODEL`, por defecto `gpt-6.3-astra`).
-Sin clave, o si la llamada falla o el modelo se niega, la línea queda dudosa para una persona. La demo funciona sin modelo: todo está en el diccionario.
+Sin clave, o si la llamada falla o el modelo se niega, la línea queda dudosa para una persona. La demo se arma siempre sin modelo.
 
 Tope de gasto (`gasto.py`; la app es pública): cada llamada real reserva un cupo del día (UTC) en
 el repositorio (tabla `estudio_llm_uso`, global entre instancias); el tope es
@@ -89,6 +97,52 @@ probar: `estudio/ejemplos/cotizacion-ejemplo.csv`.
 ```bash
 curl -F oferente="Montajes Quebrada Verde" -F archivo=@estudio/ejemplos/cotizacion-ejemplo.csv \
   http://localhost:8000/api/estudio/licitaciones/mirador-sanitarias/cotizaciones
+```
+
+## Recibir cotizaciones por correo
+
+Módulos `ingesta_correo.py` (ruteo y carga), `ingesta_bandeja.py` (tabla `estudio_ingesta_correos`
+o memoria) e `ingesta_api.py` (rutas). Cada adjunto pasa por `carga_cotizacion.cargar`, el mismo
+camino de `POST /cotizaciones`; el agente corre una vez por correo.
+
+- `POST /api/estudio/ingesta/correo`: webhook de correo entrante. Exige la variable
+  `INGESTA_SECRETO`: sin ella responde **503** ("Ingesta no configurada"); con ella, el secreto va
+  en la cabecera `X-Ingesta-Secreto` o como contraseña de HTTP Basic (`https://x:SECRETO@host/...`,
+  para proveedores que no permiten cabeceras). Si no calza: **401**. 20 correos por minuto por IP.
+  Cuerpo JSON propio:
+  `{de, para?, asunto, texto?, fecha?, id_mensaje?, adjuntos: [{nombre, tipo, contenido_base64}]}`
+  (máx. 10 adjuntos, 5 MB cada uno). También acepta el JSON de **Postmark Inbound** tal cual
+  (se reconoce por `From`/`Subject`/`Attachments`). Responde 200 con el registro de la bandeja
+  aunque el correo no se haya podido rutear (así el proveedor no reintenta); con el mismo
+  `id_mensaje` devuelve el registro existente (`duplicado: true`) sin volver a cargar.
+- Licitación: `[NB:<id>]` en el asunto (p. ej. `[NB:mirador-sanitarias]`) o la dirección
+  `cotizaciones+<id>@tu-dominio`. Oferente: el remitente comparado con los oferentes que ya
+  cotizaron (por nombre o dominio, p. ej. `@hidronorte.cl` → "Hidro Norte"); si no calza, el
+  nombre del remitente o su dominio. Adjuntos que no son xlsx/csv/pdf (firmas, logos) se omiten.
+  Varios adjuntos del mismo oferente: cada uno reemplaza al anterior (queda el último).
+- `GET /api/estudio/ingesta/bandeja`: los últimos 100 correos con `estado` (`procesado`,
+  `sin_licitacion`, `sin_adjunto`, `error`), `motivo`, licitación, oferente y resumen por adjunto.
+  No se guarda el cuerpo del correo ni más datos personales que el remitente; los archivos solo se
+  guardan mientras el correo espera asignación y se borran al procesarse.
+- `POST /api/estudio/ingesta/bandeja/{id}/asignar` con `{licitacion_id, oferente, autor?}`: la
+  persona rutea un correo `sin_licitacion` o `error` y se procesa (404 si no existe, 409 si ya se
+  procesó, 3 por minuto por IP). Cada correo y cada asignación quedan en la auditoría
+  (`ingesta_correo`, `asignar_correo`).
+
+Conectar un proveedor (después de definir `INGESTA_SECRETO` en el entorno):
+- **Postmark**: Inbound stream → webhook URL `https://ingesta:<SECRETO>@<host>/api/estudio/ingesta/correo`.
+- **SendGrid Inbound Parse / Mailgun / Cloudflare Email Workers**: envían otro formato; poner un
+  Worker o función chica que traduzca al JSON propio y llame al webhook con `X-Ingesta-Secreto`.
+- Pedir a los oferentes que respondan con el código `[NB:<id>]` en el asunto, o darles la
+  dirección `cotizaciones+<id>@...` (alias con "+" del buzón que recibe el proveedor).
+
+```bash
+curl -X POST http://localhost:8000/api/estudio/ingesta/correo \
+  -H "X-Ingesta-Secreto: $INGESTA_SECRETO" -H "Content-Type: application/json" \
+  -d "{\"de\": \"Montajes Quebrada Verde <ventas@quebradaverde.cl>\",
+       \"asunto\": \"Cotización [NB:mirador-sanitarias]\",
+       \"adjuntos\": [{\"nombre\": \"cotizacion.csv\", \"tipo\": \"text/csv\",
+         \"contenido_base64\": \"$(base64 < estudio/ejemplos/cotizacion-ejemplo.csv | tr -d '\n')\"}]}"
 ```
 
 ## Cargar el histórico real de la empresa

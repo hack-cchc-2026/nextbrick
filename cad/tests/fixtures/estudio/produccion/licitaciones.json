@@ -1,0 +1,34 @@
+[
+    {
+        "id": "mirador-sanitarias",
+        "nombre": "Sanitarias",
+        "obra": "Mirador del Puerto",
+        "region": "05",
+        "comuna": "Valparaíso",
+        "ficticio": true,
+        "n_cotizaciones": 5,
+        "adjudicada": false,
+        "demo": true,
+        "especialidad": null,
+        "criterio_mandante": "equilibrado",
+        "creada_en": null,
+        "partidas": 15,
+        "partidas_dudosas": 0
+    },
+    {
+        "id": "alto-maule-electricas",
+        "nombre": "Eléctricas",
+        "obra": "Alto Maule",
+        "region": "07",
+        "comuna": "Talca",
+        "ficticio": true,
+        "n_cotizaciones": 4,
+        "adjudicada": false,
+        "demo": true,
+        "especialidad": null,
+        "criterio_mandante": "equilibrado",
+        "creada_en": null,
+        "partidas": 15,
+        "partidas_dudosas": 0
+    }
+]

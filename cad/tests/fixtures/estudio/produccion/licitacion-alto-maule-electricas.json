@@ -1,0 +1,80 @@
+{
+    "id": "alto-maule-electricas",
+    "nombre": "Eléctricas",
+    "obra": "Alto Maule",
+    "n_cotizaciones": 4,
+    "pasos": {
+        "02": "listo",
+        "03": "listo",
+        "04": "listo",
+        "05": "listo",
+        "06": "listo"
+    },
+    "region": "07",
+    "comuna": "Talca",
+    "ficticio": true,
+    "uf_del_dia": {
+        "fecha": "2026-12-19",
+        "valor_clp": 41582.1,
+        "fuente": {
+            "texto": "mindicador.cl (Banco Central de Chile)",
+            "url": "https://mindicador.cl/api/uf"
+        },
+        "ficticio": false
+    },
+    "cotizaciones": [
+        {
+            "oferente": "Faradio Montajes",
+            "oferente_corto": "Faradio",
+            "rut": "76.606.606-6",
+            "archivo": "FM-cotizacion-0087.xlsx",
+            "recibido_en": "2026-12-16T10:05:00-03:00",
+            "hash": "41861315e1941bf6ea7bd28b8412d5f16516679da607538c49aa5ebec8686e17",
+            "n_lineas": 16,
+            "lineas_dudosas": 0,
+            "neto_ofertado": 98052497,
+            "total_declarado": 98052497,
+            "avisos_lectura": []
+        },
+        {
+            "oferente": "Ohmnia Eléctrica",
+            "oferente_corto": "Ohmnia",
+            "rut": "77.707.707-7",
+            "archivo": "OHMNIA-P-1120.csv",
+            "recibido_en": "2026-12-16T15:48:00-03:00",
+            "hash": "980c0ad2f98c48efbfb7b2ac43d609302935487f8ff64d10f2bfe942ec2c51b1",
+            "n_lineas": 16,
+            "lineas_dudosas": 0,
+            "neto_ofertado": 122317326,
+            "total_declarado": 122317326,
+            "avisos_lectura": []
+        },
+        {
+            "oferente": "Voltamar Instalaciones",
+            "oferente_corto": "Voltamar",
+            "rut": "76.808.808-8",
+            "archivo": "VOLTAMAR COT 77.xlsx",
+            "recibido_en": "2026-12-17T09:30:00-03:00",
+            "hash": "2fea944b3615adb250d9af707b0cbabc85cd5cdbf08b41d9d797c54521e1983e",
+            "n_lineas": 15,
+            "lineas_dudosas": 0,
+            "neto_ofertado": 88033347,
+            "total_declarado": 88033347,
+            "avisos_lectura": []
+        },
+        {
+            "oferente": "Ampere Lontué",
+            "oferente_corto": "Ampere",
+            "rut": "78.909.909-9",
+            "archivo": "ampere_lontue_ppto.xlsx",
+            "recibido_en": "2026-12-18T12:15:00-03:00",
+            "hash": "1895237b87b009312d817b67736b911f4282991bfd58d550c00a662bb395700b",
+            "n_lineas": 18,
+            "lineas_dudosas": 1,
+            "neto_ofertado": 111939417,
+            "total_declarado": 111939417,
+            "avisos_lectura": []
+        }
+    ],
+    "adjudicacion": null
+}

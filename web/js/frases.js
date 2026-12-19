@@ -194,10 +194,12 @@ export const pesosTxt = pesos => Object.entries(pesos || {}).map(([k, v]) => `${
 
 export function recomendacion(ranking) {
   const primero = ranking.oferentes.find(o => o.posicion === 1) || ranking.oferentes[0];
+  if (ranking.oferentes.length === 1) return `Por ahora solo cotizó ${primero.oferente}.`;
   return primero ? `Con tu criterio, te recomendaría ${primero.oferente}.` : 'No tengo oferentes para recomendar.';
 }
 
 export function resumen(ranking, hallazgos) {
+  if (ranking.oferentes.length === 1) return 'Con una sola oferta no tengo con quién compararla. Súmame otra cotización o, si te basta con esta, adjudícala.';
   const b = ranking.oferentes.find(o => o.posicion_por_precio === 1);
   if (!b) return '';
   const compi = integrante('compi').nombre, archi = integrante('archi').nombre;
@@ -233,4 +235,121 @@ export function subida(r, pend) {
       : pend < n ? `Te muestro ${pend === 1 ? 'la que' : 'las que'} no habías revisado.`
       : n === 1 ? 'Te la muestro.' : 'Te las muestro una a una.')
   };
+}
+
+/* ---------- Uni: una licitación creada desde la web ---------- */
+
+/* Lo que Uni ya hizo con el itemizado. l: la fila de GET /licitaciones (partidas: las que tienen código;
+   partidas_dudosas: las que no reconoció y quedan fuera de la comparación). '' si no se sabe. */
+export function itemizadoTxt(l) {
+  if (l?.partidas == null) return '';
+  const p = l.partidas, d = l.partidas_dudosas || 0;
+  const s = `Ya ordené el itemizado: ${num(p)} ${p === 1 ? 'partida' : 'partidas'} con su código.`;
+  return d ? `${s} ${d === 1 ? 'Una línea no la reconocí y queda' : `${mayus(palabra(d))} líneas no las reconocí y quedan`} fuera de la comparación.` : s;
+}
+
+/* ---------- Archi: quién decidió qué ---------- */
+
+/* Cada acción en tres voces: tú (lo decidiste en este navegador), alguien con nombre, o sin nombre (impersonal). */
+const VOZ = {
+  confirmar: ['Confirmaste', 'confirmó', 'Se confirmó'], descartar: ['Descartaste', 'descartó', 'Se descartó'],
+  decir: ['Dijiste', 'dijo', 'Se dijo'], considerar: ['Tomaste en cuenta', 'tomó en cuenta', 'Se tomó en cuenta'],
+  dejar: ['Dejaste fuera', 'dejó fuera', 'Se dejó fuera'], adjudicar: ['Adjudicaste', 'adjudicó', 'Se adjudicó'],
+  cambiar: ['Cambiaste', 'cambió', 'Se cambió'], sumar: ['Sumaste', 'sumó', 'Se sumó'],
+  reemplazar: ['Reemplazaste', 'reemplazó', 'Se reemplazó'], repetir: ['Repetiste', 'repitió', 'Se repitió'],
+  pedir: ['Le pediste a la cuadrilla', 'le pidió a la cuadrilla', 'Se le pidió a la cuadrilla'],
+  ensenar: ['Le enseñaste a Uni', 'le enseñó a Uni', 'Se le enseñó a Uni'],
+  olvidar: ['Le pediste a Uni que olvidara', 'le pidió a Uni que olvidara', 'Se le pidió a Uni que olvidara']
+};
+const SIN_NOMBRE = 'sin nombre';
+const mismo = (a, b) => normalizado(a) === normalizado(b);
+const normalizado = s => String(s ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+const vozDe = (autor, yo) => !autor || autor === SIN_NOMBRE ? 2 : yo && mismo(autor, yo) ? 0 : 1;
+
+/* Lo que dijo el hallazgo, como afirmación corta: «Redes cubicó menos en cañería PVC 110 mm». */
+function afirmacion(h) {
+  const C = corto(h), p = nombreDe(h);
+  switch (h.tipo) {
+    case 'cantidad_baja': return `${C} cubicó menos en ${p}`;
+    case 'cantidad_alta': return `${C} cubicó de más en ${p}`;
+    case 'omision': return `${C} no cotizó ${conArticulo(h)}`;
+    case 'global_sin_desglose': return `${C} cotizó ${conArticulo(h)} en un global`;
+    case 'precio_fuera_de_rango':
+      return `${C} cobra ${conArticulo(h)} más ${(h.pu_ofertado ?? h.valor) >= (h.pu_historico_mediana ?? h.referencia) ? 'caro' : 'barato'} de lo que has pagado`;
+    default: return null;
+  }
+}
+
+/* Una decisión sobre un hallazgo. aprendio: el código que Uni aprendió (o undefined) / null si lo olvidó. */
+function decision(e, h, di, aprendio) {
+  const si = e.despues?.estado === 'confirmada';
+  if (!h) return `${di(si ? VOZ.confirmar : VOZ.descartar)} un hallazgo que ya no está en la licitación`;
+  if (h.tipo === 'ficha_proveedor') return `${di(si ? VOZ.considerar : VOZ.dejar)} el historial de ${corto(h)}`;
+  const uni = aprendio ? `, y ${integrante('uni').nombre} lo aprendió` : aprendio === null ? `, y ${integrante('uni').nombre} lo olvidó` : '';
+  if (h.tipo === 'codigo_dudoso')
+    return `${di(si ? VOZ.confirmar : VOZ.decir)} que «${h.texto_original}» ${si ? 'es' : 'no es'} ${nombreDe(h)}${uni}`;
+  const a = afirmacion(h);
+  if (!a) return `${di(si ? VOZ.confirmar : VOZ.descartar)} un hallazgo de ${corto(h) || 'un oferente'}`;
+  return si ? `${di(VOZ.confirmar)} que ${a}` : `${di(VOZ.descartar)} el aviso de que ${a}`;
+}
+
+function reinicio(e, di) {
+  const a = e.antes || {}, n = a.cotizaciones_subidas || 0, partes = [];
+  if (a.decisiones) partes.push(`${num(a.decisiones)} ${a.decisiones === 1 ? 'decisión' : 'decisiones'}`);
+  if (a.adjudicacion) partes.push(`la adjudicación a ${a.adjudicacion}`);
+  if (n) partes.push(n === 1 ? 'la cotización que se sumó' : `las ${num(n)} cotizaciones que se sumaron`);
+  return `${di(VOZ.repetir)} la llegada` + (partes.length ? ` y se borró todo: ${lista(partes)}` : '; no había nada que borrar');
+}
+
+/* Dos eventos de la misma acción: el segundo llega justo después, del mismo autor. */
+const juntos = (a, b) => b && a.autor === b.autor && Math.abs(new Date(b.fecha) - new Date(a.fecha)) <= 2000;
+
+/* El registro en palabras, de lo más reciente a lo más antiguo: [{fecha, texto, autor, quien, reinicio}].
+   eventos: los de GET …/auditoria (del más antiguo al más reciente). hallazgos: para nombrarlos como su escena.
+   yo: el nombre con que decide quien mira (api.autor()). quien: 'tú', 'sin nombre' o el nombre cuando la frase no lo dice. */
+export function registroLineas(eventos, { hallazgos = [], yo = '' } = {}) {
+  const out = [], uni = integrante('uni').nombre;
+  for (let i = 0; i < eventos.length; i++) {
+    const e = eventos[i], sig = eventos[i + 1], v = vozDe(e.autor, yo);
+    const di = voz => v === 1 ? `${e.autor} ${voz[1]}` : voz[v];
+    const quienEs = v === 0 ? 'tú' : v === 2 ? SIN_NOMBRE : e.autor;
+    let texto, enLaFrase = true;
+    switch (e.accion) {
+      case 'decidir_hallazgo': {
+        const h = hallazgos.find(x => x.id === e.objetivo);
+        let aprendio;
+        if (h?.tipo === 'codigo_dudoso' && sig?.accion === 'corregir_codigo' && sig.objetivo === h.texto_original && juntos(e, sig)) {
+          aprendio = sig.despues?.codigo ?? null;
+          i++;
+        }
+        texto = decision(e, h, di, aprendio);
+        break;
+      }
+      case 'corregir_codigo': {
+        const cod = e.despues?.codigo, antes = e.antes?.codigo;
+        texto = cod ? `${uni} aprendió que «${e.objetivo}» es ${cod}` : `${uni} olvidó que «${e.objetivo}» era ${antes || 'otra partida'}`;
+        enLaFrase = false;
+        break;
+      }
+      case 'adjudicar': {
+        const previa = e.antes?.oferente;
+        texto = previa && previa !== e.objetivo ? `${di(VOZ.cambiar)} la adjudicación de ${previa} a ${e.objetivo}` : `${di(VOZ.adjudicar)} a ${e.objetivo}`;
+        break;
+      }
+      case 'reiniciar': texto = reinicio(e, di); break;
+      case 'subir_cotizacion': {
+        const d = e.despues || {}, p = d.partidas_leidas, n = d.hallazgos_nuevos || 0;
+        texto = `${di(e.antes?.reemplazada ? VOZ.reemplazar : VOZ.sumar)} la cotización de ${e.objetivo}`;
+        if (p != null) texto += `: ${uni} leyó ${num(p)} ${p === 1 ? 'partida' : 'partidas'}` + (n ? ` y la cuadrilla encontró ${num(n)} ${n === 1 ? 'cosa' : 'cosas'} para revisar` : '');
+        if (sig?.accion === 'correr_agente' && juntos(e, sig)) i++;   // la revisión que sigue a la subida ya está dicha
+        break;
+      }
+      case 'correr_agente': texto = `${di(VOZ.pedir)} otra revisión de toda la licitación`; break;
+      case 'agregar_sinonimo': texto = `${di(VOZ.ensenar)} que «${e.objetivo}» es ${e.despues?.codigo}`; break;
+      case 'borrar_sinonimo': texto = `${di(VOZ.olvidar)} «${e.objetivo}»`; break;
+      default: texto = `Quedó registrado: ${String(e.accion).replace(/_/g, ' ')}`; enLaFrase = false;
+    }
+    out.push({ fecha: e.fecha, texto, autor: e.autor, quien: enLaFrase && v === 1 ? '' : quienEs, reinicio: e.accion === 'reiniciar' });
+  }
+  return out.reverse();
 }
