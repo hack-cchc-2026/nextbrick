@@ -161,12 +161,35 @@ def test_cargado_deja_el_pedido_para_nbrun(ab):
     assert pendiente_lsp(ab) == ["dibujar", r["pendiente_id"], VIT, LOTE, "general"]
 
 
-def test_autocad_abierto_sin_nextbrick_es_cerrado(ab):
-    """lisp.txt de una sesión anterior de AutoCAD no cuenta: hay que abrir la lámina."""
+def test_autocad_abierto_sin_nextbrick_abre_la_lamina(ab):
+    """lisp.txt de una sesión anterior de AutoCAD no cuenta: AutoCAD está abierto sin NextBrick y se abre la lámina
+    (llega dibujada); lo que hay que hacer dice APPLOAD, nunca NBRUN."""
     cargado(ab, hace_s=100)
     os.utime(ab.puente.ruta("lisp.txt"), (time.time() - 3600, time.time() - 3600))
     r = get(ab, enlace())[2]
-    assert r["estado_autocad"] == "cerrado" and len(ab.grabador.abiertos) == 1
+    assert r["estado_autocad"] == "abierto_sin_nextbrick" and r["accion"] == "abierto"
+    assert len(ab.grabador.abiertos) == 1 and "APPLOAD" in r["que_hacer"] and "NBRUN" not in r["que_hacer"]
+    e = get(ab, "/autocad/estado")[2]
+    assert (e["estado_autocad"], e["autocad_cargado"]) == ("abierto_sin_nextbrick", False)
+    assert "APPLOAD" in e["que_hacer"] and "NBRUN" not in e["que_hacer"]
+
+
+def test_un_comando_nb_reciente_tambien_cuenta_como_cargado(ab):
+    """latido-lisp.txt (cada comando NB*) dice que NextBrick sigue cargado aunque lisp.txt sea viejo."""
+    cargado(ab, hace_s=100)
+    os.utime(ab.puente.ruta("lisp.txt"), (time.time() - 3600, time.time() - 3600))
+    ab.puente.ruta("latido-lisp.txt").write_text("hora=1\nversion=1.3\ndibujo=Casa.dwg\n")
+    e = get(ab, "/autocad/estado")[2]
+    assert (e["estado_autocad"], e["autocad_cargado"], e["dibujo_nextbrick"]) == ("cargado", True, "Casa.dwg")
+
+
+def test_autocad_cerrado_no_esta_cargado_aunque_haya_lisp_txt(ab):
+    """Con AutoCAD cerrado, autocad_cargado es falso aunque quede lisp.txt de la sesión anterior."""
+    cargado(ab)
+    ab.reloj["desde"] = None
+    e = get(ab, "/autocad/estado")[2]
+    assert (e["estado_autocad"], e["autocad_cargado"], e["dibujo_nextbrick"]) == ("cerrado", False, None)
+    assert "cerrado" in e["que_hacer"] and "NBRUN" not in e["que_hacer"]
 
 
 def test_escuchando_lo_dibuja_solo(ab):
@@ -177,13 +200,11 @@ def test_escuchando_lo_dibuja_solo(ab):
     assert pendiente_lsp(ab) == ["dibujar", r["pendiente_id"], VIT, "lo-barnechea-02", "general"]
 
 
-def test_cargado_con_teclas_escribe_nbrun(ab, monkeypatch):
-    escritos = []
-    monkeypatch.setattr(T, "teclear", lambda c="NBRUN": escritos.append(c))
-    ab.teclas = True
+def test_cargado_manual_dice_nbrun(ab):
     cargado(ab)
     r = get(ab, enlace())[2]
-    assert (r["estado_autocad"], r["accion"]) == ("cargado", "teclas") and escritos == ["NBRUN"]
+    assert (r["estado_autocad"], r["accion"]) == ("cargado", "pendiente") and r["instruccion"] == "Escribe NBRUN en AutoCAD"
+    assert not ab.grabador.abiertos
 
 
 def test_si_autocad_no_se_puede_abrir_lo_dice_y_deja_el_archivo(ab):
