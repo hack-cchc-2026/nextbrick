@@ -102,3 +102,4 @@ Como el repo no está conectado a Vercel, Vercel no conoce el commit: sin el fla
 - Producción (`vercel deploy --prod --scope nextbrick-hack -e NEXTBRICK_VERSION=$(git rev-parse --short HEAD)`) solo desde `main` actualizado: `git switch main && git pull` antes. Nunca desde una rama ni con cambios sin commit: el último deploy pisa al anterior y lo que se sube es la copia local, no GitHub.
 - Ramas en desarrollo: solo preview (`vercel deploy --scope nextbrick-hack`); la URL se comparte en el hilo del aviso en Slack.
 - Después de cada deploy a producción, avisar en el canal con el commit (`/api/salud` lo muestra); si muestra `version: "dev"`, faltó el flag `-e NEXTBRICK_VERSION`).
+- Después de deployar, correr `uv run python scripts/humo.py` (prueba de humo contra producción, solo lectura; sale con error si algo falla).
