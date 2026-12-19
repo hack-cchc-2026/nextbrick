@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from conftest import LICITACION
+from conftest import LICITACION, sin_uf_historica
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from nextbrick_estudio import agente, pasos_flujo
@@ -30,7 +30,7 @@ def servicio(uf: ValorUF) -> Servicio:
 @pytest.fixture
 def cliente(servicio: Servicio) -> TestClient:
     app = FastAPI()
-    app.include_router(crear_router_cierre(lambda: servicio, uf_historica=lambda _f: None),
+    app.include_router(crear_router_cierre(lambda: servicio, uf_en=sin_uf_historica),
                        prefix=BASE)
     app.include_router(crear_router(lambda: servicio, redactor=lambda: None,
                                     interprete=lambda: None, llm_respuestas=lambda: None,

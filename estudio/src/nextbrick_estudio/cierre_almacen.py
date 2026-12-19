@@ -1,8 +1,9 @@
 """Dónde viven los cierres de contrato (paso 11): tabla `estudio_cierres` o memoria.
 
 Va aparte del histórico cargado a mano (`historico_almacen`) a propósito:
-- `reiniciar` una licitación borra su cierre y, con él, todo lo que el cierre sumó a la memoria
-  (precios y contrato en la ficha), sin tocar lo que la empresa cargó a mano.
+- `reiniciar` una licitación (o borrarla, si es creada, o readjudicarla a otro oferente) borra
+  su cierre y, con él, todo lo que el cierre sumó a la memoria (precios y contrato en la ficha),
+  sin tocar lo que la empresa cargó a mano.
 - `DELETE /historico/cargado` borra solo lo cargado a mano: los cierres son la memoria que el
   propio producto generó al cerrar contratos, y se deshacen licitación por licitación con
   `reiniciar` (así un "volver a la demo" del histórico no borra obras ya cerradas).

@@ -6,7 +6,9 @@ Al cerrar una licitación adjudicada:
    aumentos por partida), en UF de la fecha de término, con origen `cierre:{licitacion_id}`;
 3. queda un evento `cerrar_contrato` en la auditoría.
 
-Son números: todo lo hace código, sin modelo. `reiniciar` deshace 1 y 2 (ver `cierre_almacen`).
+Son números: todo lo hace código, sin modelo. `reiniciar`, borrar la licitación creada y
+readjudicar a otro oferente deshacen 1 y 2 (ver `cierre_almacen`). La UF de la fecha de término
+sale de `uf_historica` (la misma caché del histórico cargado).
 """
 
 from __future__ import annotations
@@ -19,17 +21,17 @@ from typing import Any
 
 from nextbrick_estudio import auditoria, respuestas
 from nextbrick_estudio.cierre_almacen import AumentoCierre, Cierre, UFCierre, origen_de
-from nextbrick_estudio.config import ConfigUF
 from nextbrick_estudio.historico_almacen import PrecioCargado
 from nextbrick_estudio.modelos import Contrato, Cotizacion, FichaProveedor, ValorUF
 from nextbrick_estudio.repositorio import ahora_iso
 from nextbrick_estudio.servicio import NoEncontrado, Servicio
-from nextbrick_estudio.uf import _desde_mindicador, _leer_url, hoy_en_chile
+from nextbrick_estudio.uf import hoy_en_chile
+from nextbrick_estudio.uf_historica import UFEnFecha, uf_por_fecha_por_defecto
 
 logger = logging.getLogger("nextbrick.estudio.cierre")
 
 Json = dict[str, Any]
-UFHistorica = Callable[[str], ValorUF | None]
+UFHistorica = Callable[[date], UFEnFecha]
 TOLERANCIA_AUMENTOS = 0.01  # 1 %: si los aumentos no explican la diferencia, se avisa
 
 
@@ -47,34 +49,19 @@ class CierreNoGuardado(RuntimeError):
 
 # --- UF de la fecha de término -----------------------------------------------------------
 
-_cache_uf: dict[str, ValorUF] = {}
-
-
-def uf_mindicador(config: ConfigUF) -> UFHistorica:
-    """UF de una fecha desde mindicador.cl (`/api/uf/dd-mm-aaaa`). None si no se pudo."""
-    def buscar(fecha: str) -> ValorUF | None:
-        if fecha in _cache_uf:
-            return _cache_uf[fecha]
-        dia = date.fromisoformat(fecha)
-        url = f"{config.url.rstrip('/')}/{dia.strftime('%d-%m-%Y')}"
-        try:
-            uf = _desde_mindicador(_leer_url(url, config.timeout_s), url)
-        except Exception as e:  # noqa: BLE001 - red, SSL o formato: se usa la UF del día
-            logger.warning("UF histórica de %s no disponible: %s", fecha, type(e).__name__)
-            return None
-        if uf.fecha != fecha:
-            return None
-        _cache_uf[fecha] = uf
-        return uf
-    return buscar
+def uf_por_defecto() -> UFHistorica:
+    """La UF por fecha compartida (`uf_historica`, #70: caché en memoria y Postgres)."""
+    return lambda dia: uf_por_fecha_por_defecto().uf_en(dia)
 
 
 def uf_para(fecha: str, uf_dia: ValorUF, historica: UFHistorica) -> UFCierre:
+    """La UF de la fecha de término. Sin valor para ese día, la UF del día marcada como
+    aproximada."""
     if uf_dia.fecha == fecha and not uf_dia.ficticio:
         return UFCierre(valor_clp=uf_dia.valor_clp, fecha=fecha, aproximada=False)
-    encontrada = historica(fecha)
-    if encontrada is not None:
-        return UFCierre(valor_clp=encontrada.valor_clp, fecha=fecha, aproximada=False)
+    encontrada = historica(date.fromisoformat(fecha))
+    if not encontrada.aproximada:
+        return UFCierre(valor_clp=encontrada.valor.valor_clp, fecha=fecha, aproximada=False)
     return UFCierre(valor_clp=uf_dia.valor_clp, fecha=uf_dia.fecha, aproximada=True)
 
 
@@ -259,4 +246,4 @@ def resumen_cierres(servicio: Servicio) -> Json:
 
 
 __all__ = ["CierreInvalido", "CierreNoGuardado", "NoEncontrado", "SinAdjudicar", "cerrar", "leer",
-           "resumen_cierres", "uf_mindicador"]
+           "resumen_cierres", "uf_por_defecto"]

@@ -116,11 +116,12 @@ def crear_router_historico(obtener: Callable[[], Servicio],
             raise HTTPException(status_code=503, detail="No se pudo leer el histórico.") from e
         try:
             cierres = resumen_cierres(servicio)
+            de_cierres = tuple(p for c in servicio.cierres.cierres() for p in c.precios)
         except Exception:
             logger.warning("No se pudieron leer los cierres de contrato", exc_info=True)
-            cierres = None
+            cierres, de_cierres = None, ()
         return {**resumen(servicio.recursos_demo, servicio.recursos, precios, proveedores,
-                          modos, almacen.persistencia), "cierres": cierres}
+                          modos, almacen.persistencia, de_cierres), "cierres": cierres}
 
     @router.post("/historico/precios")
     def post_precios(request: Request, archivo: UploadFile | None = File(None),

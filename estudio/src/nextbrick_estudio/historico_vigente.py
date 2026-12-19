@@ -106,48 +106,68 @@ def nuevos_cubiertos(antes: Sequence[RegistroPrecio], despues: Sequence[Registro
             if n >= min_registros and previo.get((c, r), 0) < min_registros]
 
 
+def _origen_dato(demo: int, propios: int) -> str:
+    """De dónde vienen los datos, como en los hallazgos (#83): demo, cargado o mixto."""
+    if propios and demo:
+        return "mixto"
+    return "cargado" if propios else "demo"
+
+
+ORIGEN_LISTA = {"demo": "demo", "cargado": "cargado", "mixto": "demo+cargado"}
+
+
+def _fila_precios(recursos_demo: Recursos, clave: tuple[str, str], demo: int, cargados: int,
+                  de_cierres: int, minimo: int) -> dict[str, Any]:
+    """`cargados` cuenta todo lo de la empresa (a mano y de cierres); `de_cierres`, solo lo de
+    cierres de contrato."""
+    codigo, region = clave
+    propios = cargados + de_cierres
+    return {"codigo": codigo, "region": region, "partida_nombre": _nombre(recursos_demo, codigo),
+            "demo": demo, "cargados": propios, "de_cierres": de_cierres,
+            "total": demo + propios, "suficiente": demo + propios >= minimo,
+            "origen_dato": _origen_dato(demo, propios)}
+
+
+def _fila_proveedor(rut: str, reg: Mapping[str, Any]) -> dict[str, Any]:
+    """El origen sale de la ficha vigente (`origen_dato`): así cuenta también lo que sumó un
+    cierre de contrato. `origen` lo dice con los textos de siempre (demo+cargado = mixto)."""
+    origen_dato = str(reg.get("origen_dato") or "demo")
+    return {"rut": rut, "nombre": reg.get("nombre"), "contratos": len(reg.get("contratos", [])),
+            "ppc": (reg.get("ppc") or {}).get("valor"),
+            "origen": ORIGEN_LISTA.get(origen_dato, origen_dato), "origen_dato": origen_dato}
+
+
 def resumen(recursos_demo: Recursos, vigentes: Recursos, precios: Sequence[PrecioCargado],
             proveedores: Sequence[ProveedorCargado], modos: Modos,
-            persistencia: str) -> dict[str, Any]:
-    """Lo que hay hoy en la memoria de la empresa, separando demo de cargado."""
+            persistencia: str, de_cierres: Sequence[PrecioCargado] = ()) -> dict[str, Any]:
+    """Lo que hay hoy en la memoria de la empresa, separando demo de lo cargado a mano y de lo
+    que sumaron los cierres de contrato (`de_cierres`)."""
     minimo = recursos_demo.config.min_registros_historia
     demo = conteo(recursos_demo.historicos) if modos.precios == "sumar" else Counter()
     cargado = conteo(tuple(registro(p) for p in precios))
+    cierres = conteo(tuple(registro(p) for p in de_cierres))
     por_codigo = [
-        {"codigo": c, "region": r, "partida_nombre": _nombre(recursos_demo, c),
-         "demo": demo.get((c, r), 0), "cargados": cargado.get((c, r), 0),
-         "total": demo.get((c, r), 0) + cargado.get((c, r), 0),
-         "suficiente": demo.get((c, r), 0) + cargado.get((c, r), 0) >= minimo}
-        for c, r in sorted(set(demo) | set(cargado))
-    ]
-    ruts_cargados = {p.rut for p in proveedores}
-    lista = [
-        {"rut": rut, "nombre": reg.get("nombre"), "contratos": len(reg.get("contratos", [])),
-         "ppc": (reg.get("ppc") or {}).get("valor"),
-         "origen": _origen(rut in recursos_demo.proveedores and modos.proveedores == "sumar",
-                           rut in ruts_cargados)}
-        for rut, reg in sorted(vigentes.proveedores.items())
+        _fila_precios(recursos_demo, k, demo.get(k, 0), cargado.get(k, 0), cierres.get(k, 0),
+                      minimo)
+        for k in sorted(set(demo) | set(cargado) | set(cierres))
     ]
     return {
         "persistencia": persistencia,
         "min_registros_historia": minimo,
         "precios": {"modo": modos.precios, "demo": sum(demo.values()),
-                    "cargados": len(precios), "vigentes": len(vigentes.historicos),
-                    "uf_aproximada": any(p.uf_aproximada for p in precios),
+                    "cargados": len(precios), "de_cierres": len(de_cierres),
+                    "vigentes": len(vigentes.historicos),
+                    "uf_aproximada": any(p.uf_aproximada for p in (*precios, *de_cierres)),
                     "por_codigo_region": por_codigo},
         "proveedores": {"modo": modos.proveedores,
                         "demo": len(recursos_demo.proveedores) if modos.proveedores == "sumar"
                         else 0,
-                        "cargados": len(proveedores), "lista": lista},
+                        "cargados": len(proveedores),
+                        "lista": [_fila_proveedor(rut, reg)
+                                  for rut, reg in sorted(vigentes.proveedores.items())]},
     }
 
 
 def _nombre(recursos: Recursos, codigo: str) -> str | None:
     partida = recursos.catalogo.get(codigo)
     return partida.nombre if partida else None
-
-
-def _origen(en_demo: bool, cargado: bool) -> str:
-    if en_demo and cargado:
-        return "demo+cargado"
-    return "cargado" if cargado else "demo"

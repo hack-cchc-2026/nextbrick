@@ -94,7 +94,9 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         e404=E404_LICITACION),
     "DELETE /licitaciones/{licitacion_id}": _r(
         "licitaciones", "Borrar una licitación creada",
-        "Borra una licitación creada desde la web. Las de demo no se pueden borrar. " + AUTOR,
+        "Borra una licitación creada desde la web, con su cierre de contrato y lo que este "
+        "sumó al histórico y a la ficha (`borro_cierre`). Su auditoría queda solo en "
+        "`GET /auditoria`. Las de demo no se pueden borrar. " + AUTOR,
         e403="Es una licitación de demo.", e404=E404_LICITACION),
     "POST /licitaciones/{licitacion_id}/reiniciar": _r(
         "licitaciones", "Reiniciar una licitación",
@@ -106,7 +108,8 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "JSON versionado (`formato: nextbrick-respaldo`, `version: 1`) con la definición (si es "
         "creada) o la referencia a la demo y una sección por módulo: cotizaciones subidas, "
         "sinónimos, decisiones, consultas, presupuesto cargado, adjudicación, cierre, ciclo e "
-        "invitados (`ciclo_e_invitados`), corrida del agente y auditoría.", e404=E404_LICITACION),
+        "invitados (`ciclo_e_invitados`), versiones de cotización y rondas "
+        "(`versiones_y_rondas`), corrida del agente y auditoría.", e404=E404_LICITACION),
     "POST /licitaciones/respaldo": _r(
         "licitaciones", "Restaurar una licitación desde su respaldo",
         "Cuerpo: el JSON de `GET /respaldo`. Una creada vuelve con id nuevo (`?reemplazar=1`: "
@@ -342,7 +345,9 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "criterio (preset) con que se tomó; `preset` vale como sinónimo y sin ninguno se guarda "
         "`equilibrado`. `oferente` acepta el nombre o el corto, sin importar mayúsculas ni "
         "tildes; se guarda y devuelve el nombre completo. Con la licitación adjudicada ya no "
-        "se reemplazan cotizaciones (409 en la subida, el correo y las versiones). " + AUTOR,
+        "se reemplazan cotizaciones (409 en la subida, el correo y las versiones). Si había "
+        "un cierre de contrato con otro oferente, se borra junto con lo que sumó a la memoria: "
+        "la respuesta lo dice en `borro_cierre`. " + AUTOR,
         e404="La licitación o el oferente no existe.", e422=E422_CRITERIO),
     # --- exportes ---
     "GET /licitaciones/{licitacion_id}/cuadro.xlsx": _r(
@@ -376,7 +381,9 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
     # --- histórico ---
     "GET /historico": _r(
         "histórico", "Resumen del histórico vigente",
-        "Cuánto viene de la demo y cuánto cargó la empresa (precios y proveedores).",
+        "Cuánto viene de la demo, cuánto cargó la empresa y cuánto sumaron los cierres de "
+        "contrato (`de_cierres`), por código y región y por proveedor, con `origen_dato` "
+        "(demo, cargado o mixto).",
         e503=E503_BASE),
     "POST /historico/precios": _r(
         "histórico", "Cargar precios pagados",
