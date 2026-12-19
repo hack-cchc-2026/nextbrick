@@ -19,14 +19,18 @@
 
 | Archivo | Oferente | Líneas | Total ofertado (neto declarado) | Qué tiene | Qué pasó al subirla |
 |---|---|---|---|---|---|
-| `cot-1-constructora-e-inmobiliaria-.xlsx` | CONSTRUCTORA E INMOBILIARIA REGIONAL SPA (76.971.765-k) | 42/42 | $15.508.680 | sin nada llamativo frente a los demás | no probada |
-| `cot-2-constructora-los-arrayanes-s.csv` | CONSTRUCTORA LOS ARRAYANES SPA (77.741.822-K) | 42/42 | $11.513.250 | 14 líneas con P.U. a ≥3x o ≤1/3 de la mediana de los demás (L31 0.2x, L12 0.2x, L15 0.2x); adjudicada en 42 líneas | no probada |
-| `cot-3-empresa-individual-1.xlsx` | Empresa individual 1 (XX.XXX.XXX-X) | 42/42 | $12.327.681 | sin nada llamativo frente a los demás | no probada |
-| `cot-4-get-biosave-spa.csv` | GET BIOSAVE SPA (77.871.582-1) | 42/42 | $16.770.286 | sin nada llamativo frente a los demás | no probada |
-| `cot-5-mantencion-construccion-desa.xlsx` | MANTENCIÓN, CONSTRUCCIÓN, DESARROLLO E INGENIERÍA SPA (77.979.046-0) | 42/42 | $16.799.012 | sin nada llamativo frente a los demás | no probada |
-| `cot-6-oferente-persona-natural-1.csv` | Oferente persona natural 1 (XX.XXX.XXX-X) | 42/42 | $9.404.600 | total 0.63x la mediana de las ofertas completas | no probada |
-| `cot-7-oferente-persona-natural-2.xlsx` | Oferente persona natural 2 (XX.XXX.XXX-X) | 42/42 | $16.457.000 | sin nada llamativo frente a los demás | no probada |
-| `cot-8-r-m-ingenieria-spa.csv` | R&M INGENIERIA SPA (78.112.945-3) | 42/42 | $14.982.443 | sin nada llamativo frente a los demás | no probada |
-| `cot-9-servema-spa.xlsx` | SERVEMA SPA (76.333.652-2) | 42/42 | $16.271.848 | sin nada llamativo frente a los demás | no probada |
-| `cot-10-servimant-cya-spa.csv` | SERVIMANT CYA SPA (76.741.565-6) | 42/42 | $9.500.000 | total 0.63x la mediana de las ofertas completas | no probada |
-| `cot-11-simetria-construccion-y-dise.xlsx` | SIMETRIA CONSTRUCCION Y DISEÑO SPA (77.161.774-3) | 42/42 | $11.206.484 | total 0.75x la mediana de las ofertas completas; 2 líneas con P.U. a ≥3x o ≤1/3 de la mediana de los demás (L25 0.3x, L33 0.3x) | no probada |
+| `cot-1-constructora-e-inmobiliaria-.xlsx` | CONSTRUCTORA E INMOBILIARIA REGIONAL SPA (76.971.765-k) | 42/42 | $15.508.680 | sin nada llamativo frente a los demás | leyó 42 de 42; hallazgos al subir: codigo_dudoso 14 |
+| `cot-2-constructora-los-arrayanes-s.csv` | CONSTRUCTORA LOS ARRAYANES SPA (77.741.822-K) | 42/42 | $11.513.250 | 14 líneas con P.U. a ≥3x o ≤1/3 de la mediana de los demás (L31 0.2x, L12 0.2x, L15 0.2x); adjudicada en 42 líneas | leyó 42 de 42; hallazgos al subir: codigo_dudoso 14 |
+| `cot-3-empresa-individual-1.xlsx` | Empresa individual 1 (XX.XXX.XXX-X) | 42/42 | $12.327.681 | sin nada llamativo frente a los demás | leyó 42 de 42; hallazgos al subir: codigo_dudoso 14 |
+| `cot-4-get-biosave-spa.csv` | GET BIOSAVE SPA (77.871.582-1) | 42/42 | $16.770.286 | sin nada llamativo frente a los demás | leyó 42 de 42; hallazgos al subir: codigo_dudoso 14 |
+| `cot-5-mantencion-construccion-desa.xlsx` | MANTENCIÓN, CONSTRUCCIÓN, DESARROLLO E INGENIERÍA SPA (77.979.046-0) | 42/42 | $16.799.012 | sin nada llamativo frente a los demás | leyó 42 de 42; hallazgos al subir: codigo_dudoso 14 |
+| `cot-6-oferente-persona-natural-1.csv` | Oferente persona natural 1 (XX.XXX.XXX-X) | 42/42 | $9.404.600 | total 0.63x la mediana de las ofertas completas | leyó 42 de 42; hallazgos al subir: codigo_dudoso 14 |
+| `cot-7-oferente-persona-natural-2.xlsx` | Oferente persona natural 2 (XX.XXX.XXX-X) | 42/42 | $16.457.000 | sin nada llamativo frente a los demás | leyó 42 de 42; hallazgos al subir: codigo_dudoso 14 |
+| `cot-8-r-m-ingenieria-spa.csv` | R&M INGENIERIA SPA (78.112.945-3) | 42/42 | $14.982.443 | sin nada llamativo frente a los demás | leyó 42 de 42; hallazgos al subir: codigo_dudoso 14 |
+| `cot-9-servema-spa.xlsx` | SERVEMA SPA (76.333.652-2) | 42/42 | $16.271.848 | sin nada llamativo frente a los demás | leyó 42 de 42; hallazgos al subir: codigo_dudoso 14 |
+| `cot-10-servimant-cya-spa.csv` | SERVIMANT CYA SPA (76.741.565-6) | 42/42 | $9.500.000 | total 0.63x la mediana de las ofertas completas | leyó 42 de 42; hallazgos al subir: codigo_dudoso 14 |
+| `cot-11-simetria-construccion-y-dise.xlsx` | SIMETRIA CONSTRUCCION Y DISEÑO SPA (77.161.774-3) | 42/42 | $11.206.484 | total 0.75x la mediana de las ofertas completas; 2 líneas con P.U. a ≥3x o ≤1/3 de la mediana de los demás (L25 0.3x, L33 0.3x) | leyó 42 de 42; hallazgos al subir: codigo_dudoso 14 |
+
+## Prueba contra el backend local
+
+Backend en memoria, sin presupuesto ni histórico, el 2026-12-19. Catálogo: 28 partidas agregadas. Itemizado: 28 partidas, 14 dudosas. Hallazgos vigentes al final: 168 (codigo_dudoso: 168). Detalle en `resultado.json`.

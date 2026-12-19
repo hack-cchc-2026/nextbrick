@@ -19,7 +19,11 @@
 
 | Archivo | Oferente | Líneas | Total ofertado (neto declarado) | Qué tiene | Qué pasó al subirla |
 |---|---|---|---|---|---|
-| `cot-1-atac-consulting-spa.xlsx` | ATAC CONSULTING SPA (76.841.391-6) | 8/8 | $2.544.295 | 1 líneas con P.U. a ≥3x o ≤1/3 de la mediana de los demás (L5 0.1x); adjudicada en 8 líneas | no probada |
-| `cot-2-gescom-ingenieria-y-gestion-.csv` | GESCOM INGENIERÍA Y GESTIÓN LOGÍSTICA LIMITADA (77.994.821-8) | 8/8 | $3.499.907 | 1 líneas con P.U. a ≥3x o ≤1/3 de la mediana de los demás (L5 8.0x) | no probada |
-| `cot-3-transportes-ramirez-limitada.xlsx` | TRANSPORTES RAMIREZ LIMITADA (76.227.571-6) | 8/8 | $2.700.000 | 1 líneas con P.U. a ≥3x o ≤1/3 de la mediana de los demás (L5 5.5x) | no probada |
-| `cot-4-tecnica-constructora-spa.csv` | TÉCNICA CONSTRUCTORA SPA (78.052.253-4) | 8/8 | $3.353.143 | 2 líneas con P.U. a ≥3x o ≤1/3 de la mediana de los demás (L5 0.2x, L7 0.2x) | no probada |
+| `cot-1-atac-consulting-spa.xlsx` | ATAC CONSULTING SPA (76.841.391-6) | 8/8 | $2.544.295 | 1 líneas con P.U. a ≥3x o ≤1/3 de la mediana de los demás (L5 0.1x); adjudicada en 8 líneas | leyó 8 de 8; hallazgos al subir: ninguno |
+| `cot-2-gescom-ingenieria-y-gestion-.csv` | GESCOM INGENIERÍA Y GESTIÓN LOGÍSTICA LIMITADA (77.994.821-8) | 8/8 | $3.499.907 | 1 líneas con P.U. a ≥3x o ≤1/3 de la mediana de los demás (L5 8.0x) | leyó 8 de 8; hallazgos al subir: ninguno |
+| `cot-3-transportes-ramirez-limitada.xlsx` | TRANSPORTES RAMIREZ LIMITADA (76.227.571-6) | 8/8 | $2.700.000 | 1 líneas con P.U. a ≥3x o ≤1/3 de la mediana de los demás (L5 5.5x) | leyó 8 de 8; hallazgos al subir: ninguno |
+| `cot-4-tecnica-constructora-spa.csv` | TÉCNICA CONSTRUCTORA SPA (78.052.253-4) | 8/8 | $3.353.143 | 2 líneas con P.U. a ≥3x o ≤1/3 de la mediana de los demás (L5 0.2x, L7 0.2x) | leyó 8 de 8; hallazgos al subir: iva_o_moneda 1 |
+
+## Prueba contra el backend local
+
+Backend en memoria, sin presupuesto ni histórico, el 2026-12-19. Catálogo: 8 partidas agregadas. Itemizado: 8 partidas, 0 dudosas. Hallazgos vigentes al final: 2 (iva_o_moneda: 2). Detalle en `resultado.json`.

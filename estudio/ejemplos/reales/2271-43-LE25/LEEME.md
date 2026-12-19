@@ -19,8 +19,12 @@
 
 | Archivo | Oferente | Líneas | Total ofertado (neto declarado) | Qué tiene | Qué pasó al subirla |
 |---|---|---|---|---|---|
-| `cot-1-inmobiliaria-y-constructora-.xlsx` | INMOBILIARIA Y CONSTRUCTORA ARQCONS SPA (77.312.375-6) | 8/8 | $4.770.686 | sin nada llamativo frente a los demás | no probada |
-| `cot-2-koch-ingenieria-y-construcci.csv` | KOCH INGENIERIA Y CONSTRUCCION LTDA (76.826.890-8) | 8/8 | $5.879.500 | adjudicada en 8 líneas | no probada |
-| `cot-3-nyj-servicios-y-proyectos-li.xlsx` | NYJ SERVICIOS Y PROYECTOS LIMITADA (77.305.719-2) | 8/8 | $4.913.582 | 1 líneas con P.U. a ≥3x o ≤1/3 de la mediana de los demás (L4 0.3x) | no probada |
-| `cot-4-oferente-persona-natural-1.csv` | Oferente persona natural 1 (XX.XXX.XXX-X) | 8/8 | $5.970.000 | 2 líneas con P.U. a ≥3x o ≤1/3 de la mediana de los demás (L8 0.2x, L5 0.3x) | no probada |
-| `cot-5-zona-norte-servicios-spa.xlsx` | ZONA NORTE SERVICIOS SPA (76.953.023-1) | 8/8 | $5.443.179 | sin nada llamativo frente a los demás | no probada |
+| `cot-1-inmobiliaria-y-constructora-.xlsx` | INMOBILIARIA Y CONSTRUCTORA ARQCONS SPA (77.312.375-6) | 8/8 | $4.770.686 | sin nada llamativo frente a los demás | leyó 8 de 8; hallazgos al subir: ninguno |
+| `cot-2-koch-ingenieria-y-construcci.csv` | KOCH INGENIERIA Y CONSTRUCCION LTDA (76.826.890-8) | 8/8 | $5.879.500 | adjudicada en 8 líneas | leyó 8 de 8; hallazgos al subir: ninguno |
+| `cot-3-nyj-servicios-y-proyectos-li.xlsx` | NYJ SERVICIOS Y PROYECTOS LIMITADA (77.305.719-2) | 8/8 | $4.913.582 | 1 líneas con P.U. a ≥3x o ≤1/3 de la mediana de los demás (L4 0.3x) | leyó 8 de 8; hallazgos al subir: ninguno |
+| `cot-4-oferente-persona-natural-1.csv` | Oferente persona natural 1 (XX.XXX.XXX-X) | 8/8 | $5.970.000 | 2 líneas con P.U. a ≥3x o ≤1/3 de la mediana de los demás (L8 0.2x, L5 0.3x) | leyó 8 de 8; hallazgos al subir: ninguno |
+| `cot-5-zona-norte-servicios-spa.xlsx` | ZONA NORTE SERVICIOS SPA (76.953.023-1) | 8/8 | $5.443.179 | sin nada llamativo frente a los demás | leyó 8 de 8; hallazgos al subir: ninguno |
+
+## Prueba contra el backend local
+
+Backend en memoria, sin presupuesto ni histórico, el 2026-12-19. Catálogo: 8 partidas agregadas. Itemizado: 8 partidas, 0 dudosas. Hallazgos vigentes al final: 0 (ninguno). Detalle en `resultado.json`.

@@ -22,3 +22,7 @@
 | `cot-1-constructora-los-arrayanes-s.xlsx` | CONSTRUCTORA LOS ARRAYANES SPA (77.741.822-K) | 26/26 | $27.984.675 | 3 líneas con P.U. a ≥3x o ≤1/3 de la mediana de los demás (L25 0.2x, L13 0.2x, L19 0.2x); adjudicada en 26 líneas | no probada |
 | `cot-2-empresa-individual-1.csv` | Empresa individual 1 (XX.XXX.XXX-X) | 26/26 | $31.431.929 | sin nada llamativo frente a los demás | no probada |
 | `cot-3-simetria-construccion-y-dise.xlsx` | SIMETRIA CONSTRUCCION Y DISEÑO SPA (77.161.774-3) | 26/26 | $23.330.848 | 2 líneas con P.U. a ≥3x o ≤1/3 de la mediana de los demás (L25 3.5x, L3 0.3x) | no probada |
+
+## Prueba contra el backend local
+
+Backend en memoria, sin presupuesto ni histórico, el 2026-12-19. Catálogo: 0 partidas agregadas. Itemizado: None partidas, None dudosas. Hallazgos vigentes al final: 0 (ninguno). Detalle en `resultado.json`.

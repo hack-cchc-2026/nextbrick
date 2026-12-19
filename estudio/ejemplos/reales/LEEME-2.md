@@ -23,13 +23,13 @@ cantidad, total, la descripción que escribió el proveedor y si se adjudicó.
 | [1116003-5-LE25](1116003-5-LE25/LEEME.md) | MANTENIMIENTO DE INFRAESTRUCTURA Y NORMALIZACION ELECTRICA | DIRECCION GENERAL DE AERONAUTICA CIVIL | 02 | electricas | 15 | 2 | 6 | brecha de totales 1.4x |
 | [2271-17-LE25](2271-17-LE25/LEEME.md) | Mantenimiento general de cámaras eléctricas en Aeropuerto Ar | DIRECCION GENERAL DE AERONAUTICA CIVIL | 13 | electricas | 11 | 4 | 0 | brecha de totales 1.2x |
 | [1116007-49-LE24](1116007-49-LE24/LEEME.md) | Servicio mantenimiento y reparación casas fiscales | DIRECCION GENERAL DE AERONAUTICA CIVIL | 12 | terminaciones | 9 | 5 | 0 | brecha de totales 1.4x |
-| [4215-5-LE25](4215-5-LE25/LEEME.md) | Mejoramiento VV.FF. Pichi Pelluco en Puerto Montt | DIRECCION GENERAL DE AERONAUTICA CIVIL | 10 | terminaciones | 7 | 5 | — | brecha de totales 1.8x |
-| [2271-43-LE25](2271-43-LE25/LEEME.md) | Trabajos de regularización de la oficina de Transporte y otr | DIRECCION GENERAL DE AERONAUTICA CIVIL | 13 | terminaciones | 8 | 5 | — | brecha de totales 1.3x |
+| [4215-5-LE25](4215-5-LE25/LEEME.md) | Mejoramiento VV.FF. Pichi Pelluco en Puerto Montt | DIRECCION GENERAL DE AERONAUTICA CIVIL | 10 | terminaciones | 7 | 5 | 0 | brecha de totales 1.8x |
+| [2271-43-LE25](2271-43-LE25/LEEME.md) | Trabajos de regularización de la oficina de Transporte y otr | DIRECCION GENERAL DE AERONAUTICA CIVIL | 13 | terminaciones | 8 | 5 | 0 | brecha de totales 1.3x |
 | [892-8-LE25](892-8-LE25/LEEME.md) | CONSERVACION DE ESTACIONES METEOROLOGICAS. | MINISTERIO DE OBRAS PUBLICAS DIREC CION  | 07 | obras_civiles | 58 | 4 | — | brecha de totales 1.3x |
-| [892-5-LE25](892-5-LE25/LEEME.md) | CONSERVACIÓN DE ESTACIONES PIEZOMÉTRICAS | MINISTERIO DE OBRAS PUBLICAS DIREC CION  | 07 | obras_civiles | 42 | 11 | — | brecha de totales 1.8x |
+| [892-5-LE25](892-5-LE25/LEEME.md) | CONSERVACIÓN DE ESTACIONES PIEZOMÉTRICAS | MINISTERIO DE OBRAS PUBLICAS DIREC CION  | 07 | obras_civiles | 42 | 11 | 168 | brecha de totales 1.8x |
 | [892-6-LE25](892-6-LE25/LEEME.md) | CONSERVACIÓN DE ESTACIONES HIDROMÉTRICAS. | MINISTERIO DE OBRAS PUBLICAS DIREC CION  | 07 | obras_civiles | 26 | 3 | — | brecha de totales 1.3x |
 | [892-10-CO25](892-10-CO25/LEEME.md) | CONSERVACION ESTACIONES FLUVIOMETRICAS | MINISTERIO DE OBRAS PUBLICAS DIREC CION  | 07 | obras_civiles | 62 | 3 | — | brecha de totales 1.1x |
-| [822-15-L124](822-15-L124/LEEME.md) | OBRAS DE HABILITACIÓN DIRECCIÓN ARQUITECTURA VALPARAISO | MINISTERIO DE OBRAS PUBLICAS DIREC CION  | 13 | terminaciones | 8 | 4 | — | brecha de totales 1.4x |
+| [822-15-L124](822-15-L124/LEEME.md) | OBRAS DE HABILITACIÓN DIRECCIÓN ARQUITECTURA VALPARAISO | MINISTERIO DE OBRAS PUBLICAS DIREC CION  | 13 | terminaciones | 8 | 4 | 2 | brecha de totales 1.4x |
 | [1024-29-LE25](1024-29-LE25/LEEME.md) | SERV. SISTEMA LUMINARIAS PESAJE HUARA DRV-TARAPACA | MINISTERIO DE OBRAS PUBLICAS DIREC CION  | 01 | electricas | 7 | 2 | — | brecha de totales 1.1x |
 | [926853-3-LP25](926853-3-LP25/LEEME.md) | Obras menores temporales y casas comandos ZB Vald | DIVISION LOGISTICA DEL EJERCITO | 14 | terminaciones | 13 | 5 | — | 4 ofertas parciales |
 | [3351-3-LE25](3351-3-LE25/LEEME.md) | SERVICIO DE MANTENIMIENTO Y REPARACIÓN LABORATORIO | DIVISION LOGISTICA DEL EJERCITO | 13 | terminaciones | 40 | 2 | — | brecha de totales 1.3x |

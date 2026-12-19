@@ -22,3 +22,7 @@
 | `cot-1-empresa-individual-1.xlsx` | Empresa individual 1 (XX.XXX.XXX-X) | 62/62 | $45.227.744 | 2 líneas con P.U. a ≥3x o ≤1/3 de la mediana de los demás (L36 0.3x, L33 0.3x) | no probada |
 | `cot-2-empresa-individual-2.csv` | Empresa individual 2 (XX.XXX.XXX-X) | 62/62 | $47.830.608 | 2 líneas con P.U. a ≥3x o ≤1/3 de la mediana de los demás (L5 0.3x, L9 0.3x) | no probada |
 | `cot-3-simetria-construccion-y-dise.xlsx` | SIMETRIA CONSTRUCCION Y DISEÑO SPA (77.161.774-3) | 62/62 | $50.874.768 | 3 líneas con P.U. a ≥3x o ≤1/3 de la mediana de los demás (L9 4.4x, L36 4.3x, L3 0.3x); adjudicada en 62 líneas | no probada |
+
+## Prueba contra el backend local
+
+Backend en memoria, sin presupuesto ni histórico, el 2026-12-19. Catálogo: 0 partidas agregadas. Itemizado: None partidas, None dudosas. Hallazgos vigentes al final: 0 (ninguno). Detalle en `resultado.json`.

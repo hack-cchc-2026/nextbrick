@@ -23,3 +23,7 @@
 | `cot-2-empresa-individual-2.csv` | Empresa individual 2 (XX.XXX.XXX-X) | 58/58 | $37.777.090 | sin nada llamativo frente a los demás | no probada |
 | `cot-3-servema-spa.xlsx` | SERVEMA SPA (76.333.652-2) | 58/58 | $36.790.000 | sin nada llamativo frente a los demás | no probada |
 | `cot-4-simetria-construccion-y-dise.csv` | SIMETRIA CONSTRUCCION Y DISEÑO SPA (77.161.774-3) | 58/58 | $44.739.820 | adjudicada en 58 líneas | no probada |
+
+## Prueba contra el backend local
+
+Backend en memoria, sin presupuesto ni histórico, el 2026-12-19. Catálogo: 0 partidas agregadas. Itemizado: None partidas, None dudosas. Hallazgos vigentes al final: 0 (ninguno). Detalle en `resultado.json`.
