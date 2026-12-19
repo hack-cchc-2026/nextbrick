@@ -462,6 +462,11 @@ def olvidar(servicio: Any, licitacion_id: str) -> None:
         logger.warning("No se pudo borrar el ciclo de la licitación borrada", exc_info=True)
 
 
+def para_ingesta(servicio: Any, licitacion_id: str) -> list[tuple[str, str | None]]:
+    """(nombre, contacto) de los invitados, para reconocer al remitente de un correo."""
+    return [(i["nombre"], i.get("contacto")) for i in _invitados_crudos(servicio, licitacion_id)]
+
+
 def resumen_agente(servicio: Any, licitacion_id: str) -> Json:
     """Lo que el agente necesita para decir «falta X, cierra en N días»."""
     pend = faltan(servicio, licitacion_id)

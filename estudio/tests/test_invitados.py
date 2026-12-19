@@ -273,3 +273,53 @@ def test_el_agente_sabe_quien_falta_y_cuando_cierra(uf: ValorUF) -> None:
     assert primero["herramienta"] == "listar_cotizaciones"
     assert primero["resultado"]["ciclo"]["faltan"][0]["nombre"] == FALTANTE
     assert f"falta {FALTANTE}, cierra en 7 días" in primero["resultado_resumido"]
+
+
+# --- ingesta por correo ------------------------------------------------------------------
+
+def _cliente_correo(uf: ValorUF, monkeypatch: pytest.MonkeyPatch) -> TestClient:
+    from nextbrick_estudio.ingesta_bandeja import BandejaMemoria
+    monkeypatch.setenv("INGESTA_SECRETO", "secreto-de-prueba-no-real")
+    servicio = crear_servicio_demo(uf=uf, repo=RepositorioMemoria())
+    bandeja = BandejaMemoria()
+    app = FastAPI()
+    app.include_router(crear_router(lambda: servicio, redactor=lambda: None,
+                                    interprete=lambda: None, bandeja_correo=lambda: bandeja,
+                                    limite_ingesta=LimitePorIP(maximo=100)), prefix=BASE)
+    return TestClient(app)
+
+
+def _correo(de: str) -> dict:
+    import base64
+    return {"de": de, "asunto": f"Cotización [NB:{LICITACION}]", "texto": "Adjunto.",
+            "adjuntos": [{"nombre": "cotizacion.csv", "tipo": "text/csv",
+                          "contenido_base64": base64.b64encode(
+                              COTIZACION.read_bytes()).decode()}]}
+
+
+@pytest.mark.parametrize("de", [
+    "Ventas <estudios@quebradaverde.example>",      # contacto exacto, nombre que no calza
+    "Juan Pérez <juan.perez@quebradaverde.example>",  # mismo dominio que el contacto
+])
+def test_correo_de_un_invitado_lo_deja_en_cotizo(uf: ValorUF, monkeypatch: pytest.MonkeyPatch,
+                                                 de: str) -> None:
+    cliente = _cliente_correo(uf, monkeypatch)
+    r = cliente.post(f"{BASE}/ingesta/correo", json=_correo(de),
+                     headers={"X-Ingesta-Secreto": "secreto-de-prueba-no-real"})
+    assert r.status_code == 200, r.text
+    assert r.json()["estado"] == "procesado" and r.json()["oferente"] == FALTANTE
+    datos = _invitados(cliente)
+    assert next(i for i in datos["invitados"] if i["id"] == FALTANTE_ID)["estado"] == "cotizó"
+    assert datos["faltan"] == []
+
+
+def test_oferente_de_reconoce_invitados_sin_romper_lo_anterior() -> None:
+    from nextbrick_estudio.ingesta_correo import oferente_de
+    invitados_ = [("Lumen Andes Eléctrica", "cotizaciones@lumenandes.example")]
+    assert oferente_de("x <a@lumenandes.example>", ["Faradio Montajes"],
+                       invitados_) == "Lumen Andes Eléctrica"
+    assert oferente_de("LUMEN ANDES ELECTRICA <a@gmail.com>", [],
+                       invitados_) == "Lumen Andes Eléctrica"
+    assert oferente_de("Faradio <v@faradio.cl>", ["Faradio Montajes"],
+                       invitados_) == "Faradio Montajes"
+    assert oferente_de("Otro <o@gmail.com>", ["Faradio Montajes"]) == "Otro"
