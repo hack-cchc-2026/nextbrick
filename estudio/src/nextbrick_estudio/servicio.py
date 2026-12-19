@@ -6,6 +6,7 @@ El agente nunca adjudica: `adjudicar` solo registra la decisión de la persona.
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable, Mapping
 from datetime import datetime, timezone
 from pathlib import Path
@@ -18,6 +19,8 @@ from nextbrick_estudio.numeros import normalizar_texto
 from nextbrick_estudio.pipeline import Recursos, id_ficha
 from nextbrick_estudio.ponderar import pesos_indicadores, pesos_pilares, ranking
 from nextbrick_estudio.repositorio import Adjudicacion, EstadoHallazgo, Repositorio
+
+logger = logging.getLogger("nextbrick.estudio.servicio")
 
 Decision = Literal["confirmar", "descartar"]
 ESTADO_DE: dict[str, EstadoHallazgo] = {"confirmar": "confirmada", "descartar": "descartada"}
@@ -97,11 +100,35 @@ class Servicio:
 
     def consulta(self, licitacion_id: str, hallazgo_id: str,
                  redactor: consultas.RedactorLLM | None) -> respuestas.Json:
-        """Borrador de consulta al oferente; no guarda ni envía nada (lo aprueba una persona)."""
+        """Borrador de consulta al oferente; no envía nada (lo aprueba una persona).
+
+        El borrador que escribió el modelo se guarda: el mismo hallazgo devuelve el mismo texto
+        sin volver a pagar (`reiniciar` no lo borra). La plantilla no se guarda: es gratis."""
         h = next((x for x in self.hallazgos(licitacion_id) if x["id"] == hallazgo_id), None)
         if h is None:
             raise NoEncontrado(f"No existe el hallazgo {hallazgo_id} en {licitacion_id}")
-        return consultas.consulta(h, redactor)
+        guardada = self._consulta_guardada(licitacion_id, hallazgo_id)
+        if guardada is not None:
+            return {**guardada, "desde_cache": True}
+        borrador = consultas.consulta(h, redactor)
+        if borrador["generado_por"] == "modelo":
+            self._guardar_consulta(licitacion_id, hallazgo_id, borrador)
+        return {**borrador, "desde_cache": False}
+
+    def _consulta_guardada(self, licitacion_id: str, hallazgo_id: str) -> respuestas.Json | None:
+        try:
+            guardada = self._repo.consulta_guardada(licitacion_id, hallazgo_id)
+        except Exception:
+            logger.warning("No se pudo leer la consulta guardada", exc_info=True)
+            return None
+        return dict(guardada) if guardada is not None else None
+
+    def _guardar_consulta(self, licitacion_id: str, hallazgo_id: str,
+                          borrador: respuestas.Json) -> None:
+        try:
+            self._repo.guardar_consulta(licitacion_id, hallazgo_id, borrador)
+        except Exception:
+            logger.warning("No se pudo guardar la consulta redactada", exc_info=True)
 
     def ranking(self, licitacion_id: str, preset: str) -> respuestas.Json:
         r = self._resultado(licitacion_id)

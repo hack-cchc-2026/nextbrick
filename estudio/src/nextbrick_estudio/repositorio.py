@@ -1,4 +1,7 @@
-"""Estado que deja la persona: decisiones sobre hallazgos, adjudicación y sinónimos aprendidos.
+"""Estado que deja la persona (decisiones, adjudicación, sinónimos) y el gasto del modelo.
+
+El gasto del modelo: borradores de consulta ya redactados, respuestas del modelo ya pagadas
+(para no repetirlas en cada arranque) y el contador de llamadas del día (tope en `gasto`).
 
 Detrás de `Repositorio` para poder cambiar la memoria por Postgres (Neon, `DATABASE_URL`)
 sin tocar el resto. Hoy solo existe `RepositorioMemoria` (se pierde al reiniciar).
@@ -8,7 +11,8 @@ from __future__ import annotations
 
 import threading
 from collections.abc import Iterable, Mapping
-from typing import Literal, Protocol
+from types import MappingProxyType
+from typing import Any, Literal, Protocol
 
 from nextbrick_estudio.modelos import Inmutable
 from nextbrick_estudio.numeros import normalizar_texto
@@ -41,8 +45,28 @@ class Repositorio(Protocol):
         ...
 
     def reiniciar(self, licitacion_id: str) -> None:
-        """Borra decisiones y adjudicación de la licitación (los sinónimos se olvidan aparte)."""
+        """Borra decisiones y adjudicación de la licitación (los sinónimos se olvidan aparte).
+        No borra las consultas guardadas ni el gasto del modelo: repetir la demo no paga."""
         ...
+
+    def consulta_guardada(self, licitacion_id: str, hallazgo_id: str) -> Mapping[str, Any] | None:
+        """El borrador de consulta ya redactado para ese hallazgo, o None."""
+        ...
+
+    def guardar_consulta(self, licitacion_id: str, hallazgo_id: str,
+                         consulta: Mapping[str, Any]) -> None: ...
+
+    def respuesta_llm(self, clave: str) -> Mapping[str, Any] | None:
+        """Respuesta del modelo ya pagada para esa clave (hash de la pregunta), o None."""
+        ...
+
+    def guardar_respuesta_llm(self, clave: str, respuesta: Mapping[str, Any]) -> None: ...
+
+    def reservar_llamada_llm(self, dia: str, tope: int) -> bool:
+        """Suma una llamada al día si quedan bajo el tope (atómico). False si ya se llegó."""
+        ...
+
+    def llamadas_llm(self, dia: str) -> int: ...
 
 
 class RepositorioMemoria:
@@ -53,6 +77,9 @@ class RepositorioMemoria:
         self._decisiones: dict[str, dict[str, EstadoHallazgo]] = {}
         self._adjudicaciones: dict[str, Adjudicacion] = {}
         self._sinonimos: dict[str, str] = {}
+        self._consultas: dict[tuple[str, str], Mapping[str, Any]] = {}
+        self._respuestas_llm: dict[str, Mapping[str, Any]] = {}
+        self._llamadas_llm: dict[str, int] = {}
 
     def decisiones(self, licitacion_id: str) -> Mapping[str, EstadoHallazgo]:
         return dict(self._decisiones.get(licitacion_id, {}))
@@ -88,3 +115,31 @@ class RepositorioMemoria:
         claves = {normalizar_texto(t) for t in textos}
         with self._candado:
             self._sinonimos = {k: v for k, v in self._sinonimos.items() if k not in claves}
+
+    def consulta_guardada(self, licitacion_id: str, hallazgo_id: str) -> Mapping[str, Any] | None:
+        return self._consultas.get((licitacion_id, hallazgo_id))
+
+    def guardar_consulta(self, licitacion_id: str, hallazgo_id: str,
+                         consulta: Mapping[str, Any]) -> None:
+        with self._candado:  # la primera se queda, igual que en Postgres
+            self._consultas = {(licitacion_id, hallazgo_id): MappingProxyType(dict(consulta)),
+                               **self._consultas}
+
+    def respuesta_llm(self, clave: str) -> Mapping[str, Any] | None:
+        return self._respuestas_llm.get(clave)
+
+    def guardar_respuesta_llm(self, clave: str, respuesta: Mapping[str, Any]) -> None:
+        with self._candado:  # la primera se queda, igual que en Postgres
+            self._respuestas_llm = {clave: MappingProxyType(dict(respuesta)),
+                                    **self._respuestas_llm}
+
+    def reservar_llamada_llm(self, dia: str, tope: int) -> bool:
+        with self._candado:
+            usadas = self._llamadas_llm.get(dia, 0)
+            if usadas >= tope:
+                return False
+            self._llamadas_llm = {**self._llamadas_llm, dia: usadas + 1}
+            return True
+
+    def llamadas_llm(self, dia: str) -> int:
+        return self._llamadas_llm.get(dia, 0)
