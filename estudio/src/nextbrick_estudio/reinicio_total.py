@@ -3,21 +3,19 @@
     GET  /demo/reiniciar   vista previa: qué se reinicia y qué se borra (no cambia nada)
     POST /demo/reiniciar   lo hace y devuelve el resumen (misma forma que la vista previa)
 
-Qué hace, en orden:
-  1. Las obras con respaldos (`reinicio_demo`: Conjunto Los Coigües y Lota) vuelven a
-     `sin_licitacion`: se borran con todo lo que cuelga de ellas, para crearlas en vivo por correo.
-     Las OBRAS BASE (`ejemplos/obras-base/*`: 3 obras reales y el respaldo de Lota) vuelven a
-     `inicial` (todas sus cotizaciones, sin decisiones ni adjudicación) y nunca se borran: si no
-     existen, se crean.
-  2. Las demo de la carpeta (Mirador, Alto Maule) vuelven a su estado inicial (el reinicio de
-     siempre: sin decisiones, adjudicación ni cotizaciones subidas).
-  3. Las licitaciones creadas con `origen = ejemplo` y las del kit (reconocidas por id, prefijo
-     `sanitarias-los-boldos-kit`, o por «(kit)» en el nombre, digan lo que digan en `origen`:
-     en producción el kit de Parque Los Boldos quedó con `origen: web`) se reinician igual que
-     con `POST /licitaciones/{id}/reiniciar`. NUNCA se borran.
-  4. Las demás licitaciones creadas (`origen` `correo`, `web` o `api`: las que se crearon durante
-     la demo, por ejemplo copias de Lota por correos extra) se BORRAN.
-  5. Los correos de la bandeja que apuntaban a una licitación borrada (en 1 o 4) quedan
+Deja SOLO las obras base (`ejemplos/obras-base/*`: 3 obras reales y el respaldo de Lota). En orden:
+  1. Las obras base vuelven a `inicial` (todas sus cotizaciones, sin decisiones ni
+     adjudicación) y nunca se borran: si no existen, se crean.
+  2. Las obras con respaldos que no son base (`reinicio_demo`: Lota del correo y Conjunto Los
+     Coigües) vuelven a `sin_licitacion`: se borran con todo lo que cuelga de ellas (Lota, para
+     crearla otra vez en vivo por correo `[NB:nueva]`).
+  3. Las demo de la carpeta, si la instancia las procesa (en producción ninguna:
+     `config.LICITACIONES_PRODUCCION`; en los tests, Mirador y Alto Maule), vuelven a su estado
+     inicial: no se pueden borrar porque no están en la base de datos.
+  4. TODAS las demás licitaciones creadas se BORRAN, digan lo que digan en `origen`: las
+     ficticias (el kit de Parque Los Boldos, las de `origen: ejemplo`) y las creadas durante la
+     demo (`correo`, `web`, `api`).
+  5. Los correos de la bandeja que apuntaban a una licitación borrada (en 2 o 4) quedan
      archivados (`archivado: true`, `licitacion_id: null`, `licitacion_borrada: <id>`) y
      `GET /ingesta/bandeja` deja de mostrarlos. La bandeja no se borra; el Message-ID sigue ahí,
      así un reintento del mismo correo no se procesa de nuevo.
@@ -28,7 +26,7 @@ paso deja su evento en la auditoría (`reiniciar_demo`, `reiniciar`, `borrar_lic
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable, Mapping
+from collections.abc import Callable
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request
@@ -42,17 +40,6 @@ logger = logging.getLogger("nextbrick.estudio.reinicio_total")
 
 Json = dict[str, Any]
 MAX_CORREOS = 5000  # correos de la bandeja que se revisan para archivar
-ORIGEN_PROTEGIDO = "ejemplo"
-# Obras fijas del kit: se reinician aunque su `origen` diga otra cosa (nunca se borran).
-PREFIJOS_KIT: tuple[str, ...] = ("sanitarias-los-boldos-kit", "electricas-los-boldos-kit")
-MARCA_KIT = "(kit)"
-
-
-def _protegida(c: Json) -> bool:
-    """Si la licitación creada es de ejemplo o del kit: se reinicia, no se borra."""
-    nombre = (c.get("nombre") or "").lower()
-    return (c["origen"] == ORIGEN_PROTEGIDO or c["id"].startswith(PREFIJOS_KIT)
-            or MARCA_KIT in nombre)
 
 
 class CuerpoReinicioTotal(BaseModel):
@@ -78,15 +65,14 @@ def _plan(s: Servicio, bandeja: Bandeja) -> Json:
     incorporadas = [{"id": i, "nombre": s.resultado(i).licitacion.nombre,
                      "punto": reinicio_demo.PUNTO_INICIAL}
                     for i in s.ids_licitaciones() if s.es_demo(i)]
-    ejemplo = [{**c, "punto": "inicial"} for c in creadas if _protegida(c)]
-    borrar = [c for c in creadas if not _protegida(c)]
+    borrar = creadas  # todo lo creado que no es obra con respaldo (base, Lota o Coigües)
     sin_licitacion = ({o["id"] for o in con_respaldo
                        if o["punto"] == reinicio_demo.PUNTO_SIN_LICITACION}
                       | {c["id"] for c in borrar})
     archivar = [{"id": c["id"], "licitacion_id": c.get("licitacion_id")}
                 for c in bandeja.listar(MAX_CORREOS)
                 if c.get("licitacion_id") in sin_licitacion and not c.get("archivado")]
-    return {"reiniciadas": [*con_respaldo, *incorporadas, *ejemplo], "borradas": borrar,
+    return {"reiniciadas": [*con_respaldo, *incorporadas], "borradas": borrar,
             "correos_archivados": archivar}
 
 
@@ -107,11 +93,8 @@ def reiniciar_todo(s: Servicio, bandeja: Bandeja, autor: str) -> Json:
         lid = obra["id"]
         if lid in obras:
             reinicio_demo.reiniciar_demo(s, lid, obras[lid].punto_limpiar, autor, obras)
-        elif s.es_demo(lid):
-            reinicio_demo.reiniciar_demo(s, lid, reinicio_demo.PUNTO_INICIAL, autor, obras)
         else:
-            auditoria.reiniciar(s, lid, autor)
-            invitados.reiniciar(s, lid)
+            reinicio_demo.reiniciar_demo(s, lid, reinicio_demo.PUNTO_INICIAL, autor, obras)
     for lic in plan["borradas"]:
         try:
             auditoria.borrar_licitacion(s, lic["id"], autor)

@@ -113,8 +113,10 @@ class Servicio:
                  resultados: Mapping[str, Resultado],
                  historico: AlmacenHistorico | None = None,
                  cierres: AlmacenCierres | None = None,
-                 catalogo: AlmacenCatalogo | None = None) -> None:
+                 catalogo: AlmacenCatalogo | None = None,
+                 uf: ValorUF | None = None) -> None:
         self._recursos = recursos
+        self._uf_instancia = uf  # la UF del día; sin ella, la de las demo
         self._repo = repo
         self._resultados = dict(resultados)
         self._combinados: dict[str, tuple[str, Resultado]] = {}
@@ -357,7 +359,10 @@ class Servicio:
     # --- licitaciones creadas desde la web (`licitaciones_creadas`) ---------------------
 
     def _uf(self) -> ValorUF | None:
-        """La UF de la instancia (la de las demo); sin demo, la guardada al crear."""
+        """La UF de la instancia (la del día o la de las demo); sin ninguna, la guardada al
+        crear. Producción no procesa demo (`config.LICITACIONES_PRODUCCION`): usa la del día."""
+        if self._uf_instancia is not None:
+            return self._uf_instancia
         return next((r.uf for r in self._resultados.values()), None)
 
     def _datos_creada(self, licitacion_id: str) -> Mapping | None:

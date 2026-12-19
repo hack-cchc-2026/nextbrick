@@ -1,6 +1,6 @@
-"""POST /demo/reiniciar: un botón deja toda la demo «sin nada» (Coigües y Lota sin licitación,
-las demo de la carpeta y el kit en su estado inicial, lo creado en la demo borrado) y se puede
-repetir."""
+"""POST /demo/reiniciar: un botón deja solo las obras base (Coigües y Lota sin licitación, el
+kit y todo lo creado en la demo borrado; las demo de la carpeta, que en producción no se
+procesan, en su estado inicial) y se puede repetir."""
 
 from __future__ import annotations
 
@@ -84,10 +84,10 @@ def test_vista_previa_no_cambia_nada(cliente: TestClient) -> None:
     ids = _desordenar(cliente)
     antes = _ids(cliente)
     d = cliente.get(f"{BASE}/demo/reiniciar").json()
-    assert {b["id"] for b in d["borradas"]} == {ids["copia"], ids["web"]}
+    assert {b["id"] for b in d["borradas"]} == {ids["copia"], ids["web"], ids["kit"]}
     puntos = {r["id"]: r["punto"] for r in d["reiniciadas"]}
     assert puntos[LOTA] == puntos[COIGUES] == "sin_licitacion"
-    assert puntos[MIRADOR] == "inicial" and puntos[ids["kit"]] == "inicial"
+    assert puntos[MIRADOR] == "inicial"
     assert {c["licitacion_id"] for c in d["correos_archivados"]} == {LOTA, ids["copia"]}
     assert _ids(cliente) == antes
 
@@ -99,8 +99,7 @@ def test_reinicia_borra_archiva_y_se_puede_repetir(cliente: TestClient) -> None:
     quedan = _ids(cliente)
     assert LOTA not in quedan and COIGUES not in quedan
     assert ids["copia"] not in quedan and ids["web"] not in quedan
-    assert ids["kit"] in quedan  # origen ejemplo: nunca se borra
-    assert cliente.get(f"{BASE}/licitaciones/{ids['kit']}").json()["cotizaciones"] == []
+    assert ids["kit"] not in quedan  # ficticia: se borra aunque diga `origen: ejemplo`
     assert all(h["estado"] == "pendiente"
                for h in cliente.get(f"{BASE}/licitaciones/{MIRADOR}/hallazgos").json())
     assert cliente.get(f"{BASE}/ingesta/bandeja").json() == []  # archivados: no se muestran
@@ -114,17 +113,11 @@ def test_reinicia_borra_archiva_y_se_puede_repetir(cliente: TestClient) -> None:
     assert len(cliente.get(f"{BASE}/ingesta/bandeja").json()) == 1
 
 
-def test_kit_con_origen_web_se_reinicia_no_se_borra(cliente: TestClient) -> None:
-    """En producción el kit de Parque Los Boldos quedó con `origen: web`: igual se reinicia."""
+def test_kit_con_origen_web_tambien_se_borra(cliente: TestClient) -> None:
+    """En producción el kit de Parque Los Boldos quedó con `origen: web`: se borra igual."""
     kit = _crear(cliente, "Sanitarias Los Boldos (kit)", "web")
     assert kit.startswith("sanitarias-los-boldos-kit")
-    r = cliente.post(f"{BASE}/licitaciones/{kit}/cotizaciones", data={"oferente": "Climatérmica"},
-                     files={"archivo": ("cot.xlsx", (COI / "cot-a-climatermica-cautin.xlsx")
-                                        .read_bytes(), "application/octet-stream")})
-    assert r.status_code == 200, r.text
     vista = cliente.get(f"{BASE}/demo/reiniciar").json()
-    assert kit not in {b["id"] for b in vista["borradas"]}
-    assert {x["id"]: x["punto"] for x in vista["reiniciadas"]}[kit] == "inicial"
+    assert kit in {b["id"] for b in vista["borradas"]}
     assert cliente.post(f"{BASE}/demo/reiniciar").status_code == 200
-    assert kit in _ids(cliente)
-    assert cliente.get(f"{BASE}/licitaciones/{kit}").json()["cotizaciones"] == []
+    assert kit not in _ids(cliente)

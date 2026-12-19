@@ -15,6 +15,10 @@ DEMO = RAIZ_ESTUDIO / "demo"
 LICITACION_DEMO = DEMO / "mirador-sanitarias"  # la principal (la usa también la extensión CAD)
 # Todas las licitaciones demo que procesa la API, en el orden del listado.
 LICITACIONES_DEMO = (LICITACION_DEMO, DEMO / "alto-maule-electricas")
+# Las que procesa PRODUCCIÓN (`api.ServicioDemo`): ninguna. Las demo ficticias (Mirador y Alto
+# Maule) quedan en el repo para los tests y la extensión CAD, pero no se muestran: la demo parte
+# de las obras base (`ejemplos/obras-base/`), que se siembran solas.
+LICITACIONES_PRODUCCION: tuple[Path, ...] = ()
 
 
 class UFRespaldo(BaseModel):

@@ -5,8 +5,8 @@
     uv run python scripts/humo.py URL --escritura       # además sube una cotización y reinicia
 
 Por defecto no modifica datos: solo GET (y POST /api/cad/verificar, que calcula sin guardar).
-Con --escritura sube `estudio/ejemplos/cotizacion-ejemplo.csv` a mirador-sanitarias, decide un
-hallazgo y al final reinicia la licitación; gasta una corrida del modelo.
+Con --escritura sube una oferta real extra (la de 1 de 6 líneas) a la obra base de Rancagua, decide
+un hallazgo y al final la deja en `inicial` con «Reiniciar demo»; gasta una corrida del modelo.
 Sale con código 1 si algún chequeo falla (los avisos no cambian el código de salida).
 """
 
@@ -25,11 +25,13 @@ URL_PRODUCCION = "https://nextbrick-tawny.vercel.app"
 TIMEOUT_S = 45.0
 UMBRAL_USO_LLM = 0.8
 PRESETS = ("precio", "equilibrado", "cumplimiento")
-LICITACIONES = ("mirador-sanitarias", "alto-maule-electricas")
-LICITACION_ESCRITURA = "mirador-sanitarias"
+LICITACIONES = ("base-aeropuerto-el-tepual", "base-materiales-cet-copiapo",
+                "base-cubiertas-rancagua", "lota-807-respaldo")  # las obras base
+LICITACION_ESCRITURA = "base-cubiertas-rancagua"
 COTIZACIONES_BASE = 5
-OFERENTE_EJEMPLO = "Montajes Quebrada Verde"
-CSV_EJEMPLO = Path(__file__).resolve().parent.parent / "estudio" / "ejemplos" / "cotizacion-ejemplo.csv"
+OFERENTE_EJEMPLO = "Humo prueba"
+CSV_EJEMPLO = (Path(__file__).resolve().parent.parent / "estudio" / "ejemplos" / "reales"
+               / "557639-44-LE25" / "cot-2-empresa-individual-1.csv")
 MIME_XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 CAD_VIT = "baumax-pequeno-condominio-3p"
 CAD_LOTE = "el-quisco-01"  # lote de ejemplo donde la VIT cabe con la norma general
@@ -163,8 +165,8 @@ def chequeo_ranking(cliente: httpx.Client, lic: str, preset: str) -> str:
     primero = min(oferentes, key=lambda o: o["posicion"])
     barato = min(oferentes, key=lambda o: o["posicion_por_precio"])
     texto = f"1° {primero['oferente_corto']} · más barato en papel {barato['oferente_corto']} queda {barato['posicion']}°"
-    if barato["oferente"] == primero["oferente"]:
-        raise Falla(f"{texto}: el más barato en papel salió 1°")
+    if barato["oferente"] == primero["oferente"]:  # datos reales: puede pasar
+        raise Aviso(f"{texto}: el más barato en papel salió 1°")
     return texto
 
 
@@ -246,7 +248,8 @@ def chequeo_decision(cliente: httpx.Client, estado: dict) -> str:
 
 
 def chequeo_reinicio(cliente: httpx.Client) -> str:
-    pedir(cliente, "POST", ruta_lic(LICITACION_ESCRITURA, "/reiniciar"))
+    pedir(cliente, "POST", ruta_lic(LICITACION_ESCRITURA, "/reiniciar-demo"),
+          params={"punto": "inicial"})
     d = json_de(cliente, ruta_lic(LICITACION_ESCRITURA))
     hallazgos = json_de(cliente, ruta_lic(LICITACION_ESCRITURA, "/hallazgos"))
     decididos = [h["id"] for h in hallazgos if h["estado"] != "pendiente"]
