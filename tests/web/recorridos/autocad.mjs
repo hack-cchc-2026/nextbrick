@@ -27,7 +27,7 @@ function pythonDelPuente() {
 }
 
 /* El puente de cad/autocad (Puente + servidor_local) con el Mac inyectado. argv: carpeta de intercambio, carpeta de
-   control y modo (manual | un_clic). En la carpeta de control: «abierto» (AutoCAD corre desde esa hora), «no-abre»
+   control y modo (manual | un_clic | teclas, el «dibuja y suelta»). En la carpeta de control: «abierto» (AutoCAD corre desde esa hora), «no-abre»
    (`open -a` no encuentra AutoCAD), «dialogo» (AutoCAD tiene un aviso abierto); el puente anota «abiertos.txt» (los DXF
    que abrió) y «teclas.txt» (lo que escribió en AutoCAD), y «version.txt» (la versión de nextbrick.lsp en el disco). */
 const ARNES = `
@@ -89,12 +89,12 @@ def registro(s):
 
 p = P.Puente(carpeta, cargar_datos(), registro=registro, colores=False)
 p.preparar()
-un = modo == "un_clic"
+un, suelta = modo == "un_clic", modo == "teclas"
 kw = {}
-if un:
+if un or suelta:
     kw = dict(escritor=escritor, sondeo=sondeo, tiempos=U.Tiempos(abrir_s=20, sin_titulo_s=2, anuncio_s=0.5, carga_s=8,
               toma_s=4, dibujo_s=10, escucha_s=6, entre_fallas_s=1, intervalo=0.1))
-s = SL.iniciar(p, 8765, un_clic=un, abridor=abridor, autocad_desde=desde, **kw)
+s = SL.iniciar(p, 8765, un_clic=un, teclas=suelta, abridor=abridor, autocad_desde=desde, **kw)
 p.bucle(0.1)
 `;
 
@@ -114,7 +114,7 @@ export default async function autocad(t) {
     if (anterior && url.pathname === '/autocad/abrir') return t.responder(404, { ok: false, error: 'No existe: use /autocad/estado, /autocad/dibujar, /autocad/verificar o /autocad/pendiente/{id}.' });
     if (anterior && url.pathname === '/autocad/estado') {
       const j = await (await nativeFetch(url, o)).json();
-      for (const k of ['estado_autocad', 'que_hacer', 'dibujo_nextbrick', 'version_lisp', 'version_archivo', 'desactualizado', 'un_clic', 'pendiente', 'actividad_autocad_hace_s']) delete j[k];
+      for (const k of ['estado_autocad', 'que_hacer', 'dibujo_nextbrick', 'version_lisp', 'version_archivo', 'desactualizado', 'un_clic', 'pendiente', 'actividad_autocad_hace_s', 'version_puente', 'version_lsp']) delete j[k];
       if (j.modo !== 'manual') j.modo = 'teclas';
       return t.responder(200, j);
     }
@@ -470,11 +470,12 @@ export default async function autocad(t) {
     await espera(300);
     const e0 = nPuente('GET', 'estado');
     await nbmueve({ direccion: 'izquierda', metros: 30 });
-    await hasta(() => acadE()?.startsWith('Moviste la casa en AutoCAD'), 5000, 'movida en AutoCAD');
+    await hasta(() => acadE()?.startsWith('Moviste la casa 30 m a la izquierda en AutoCAD'), 5000, 'movida en AutoCAD');
     const u = (await puenteDirecto('/estado')).ultimo;
-    check(u?.accion === 'mover', `el puente anotó el movimiento (${u?.accion})`);
-    check(/^Moviste la casa en AutoCAD: ahora (no cabe|cabe|me faltan)/.test(acadE()), `tras mover: «${acadE()}»`);
-    check(u?.cambio ? acadE().includes(u.cambio) : (u?.no_cumple?.length ? acadE().includes(u.no_cumple[0]) : true), 'tras mover: lo que cambió, si el puente lo dice; si no, lo que no cumple');
+    check(u?.accion === 'mover' && u.movimiento === '30 m a la izquierda', `el puente anotó el movimiento (${u?.accion}, ${u?.movimiento})`);
+    check(/^Moviste la casa 30 m a la izquierda en AutoCAD: ahora (no cabe|cabe|me faltan)/.test(acadE()), `tras mover: «${acadE()}»`);
+    check(u?.cambio ? acadE().includes(`Lo que cambió: ${u.cambio}`) : acadE().includes('Con ese paso no cambió ninguna medida.'),
+      `tras mover: lo que cambió, como lo dice el puente (${u?.cambio})`);
     check(nPuente('GET', 'estado') - e0 <= 5, `mientras está dibujado, mira el estado cada ~2 s (${nPuente('GET', 'estado') - e0})`);
     const regAntes = regimenAct();
     await otroRegimen();
@@ -521,11 +522,33 @@ export default async function autocad(t) {
     check(!pedidos.some(p => p.startsWith('POST /autocad/verificar') || p.startsWith('POST /autocad/mover')), 'el front no pide /autocad/verificar ni /autocad/mover');
   }
 
+  /* Dibuja y suelta (puente 1.4, el de la demo): abre AutoCAD, carga NextBrick y lo dibuja; AutoCAD queda libre. Nunca
+     espera el paso «escuchando» ni dice que AutoCAD quedó atento. */
+  async function puenteSuelta() {
+    await encenderPuente('teclas');
+    await reentrar();
+    const est0 = await puenteDirecto('/estado');
+    check(est0.modo === 'teclas' && est0.version_puente === '1.4', `el puente está en dibuja y suelta (${est0.modo}, ${est0.version_puente})`);
+    const vistos = [], LIBRE = 'Ya está dibujado en AutoCAD, y AutoCAD quedó libre: puedes seguir usándolo.';
+    acadB().click();
+    await hasta(() => { const x = acadE(); if (vistos.at(-1) !== x) vistos.push(x); return x === LIBRE; }, 15000, 'dibuja y suelta: dibujado y libre');
+    check(vistos.every(x => !/atento|NBESCUCHA|NBRUN|APPLOAD/.test(x)), `dibuja y suelta: ni «atento» ni comandos (${vistos.join(' / ')})`);
+    check(!teclas().includes('NBESCUCHA'), `dibuja y suelta: el puente nunca escribe NBESCUCHA (${teclas().join(' | ')})`);
+    const pe = await puenteDirecto(`/pendiente/${acadAbrir.at(-1)?.pendiente_id}`);
+    check(pe.estado === 'dibujado' && !pe.pasos.some(x => x.id === 'escuchando') && pe.escuchando === false, `dibuja y suelta: /pendiente sin paso «escuchando» (${JSON.stringify(pe.pasos)})`);
+    await espera(300);
+    await nbmueve({ mejor: true });
+    await hasta(() => acadE()?.startsWith('Moviste la casa a la mejor posición en AutoCAD'), 5000, 'a la mejor posición');
+    check(/(mejor posición|ninguna posición)\.$/.test(acadE()), `tras «Mejor»: dónde quedó, de la línea de NBMUEVE («${acadE()}»)`);
+    await apagarPuente();
+  }
+
   try {
     await sinPuente();
     await puenteAnterior();
     await puenteManual();
     await puenteUnClic();
+    await puenteSuelta();
   } finally {
     clearInterval(teclasT);
     escuchar(false);
