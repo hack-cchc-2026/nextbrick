@@ -7,6 +7,7 @@ import { esc, clp, ordinal, frasesDe, PRESETS, presetTxt, pesosTxt, recomendacio
 import { evidencia, referenciaPublica, deDonde, aprendido } from './evidencia.js';
 import * as cad from './cad.js';
 import * as sub from './subir.js';
+import * as cre from './crear.js';
 import { selector, conectar as conectarSelectores } from './selector.js';
 import * as monos from './monos3d.js';
 import { loQueHice, preguntaDe, recomendacionDe, revisadoTxt } from './bitacora-frases.js';
@@ -37,12 +38,15 @@ const S = {
   subir: null,       // la cotización que se está sumando: {volver, oferente, archivo, estado: elige | enviando | listo,
                      //   error: {campo, texto}, frase, reloj, y al terminar r, pend, primero}; null fuera de esa escena
   licitaciones: null, // GET /licitaciones: con más de una, la cabecera deja elegir
+  crear: null,       // la licitación que se está creando: {volver, nombre, obra, region, itemizado, estado: elige | enviando,
+                     //   error: {campo, texto}}; null fuera de esa escena. volver null: se dejó la llegada a medias
+  borrar: null,      // borrar la licitación (solo las creadas): null | {estado: confirma | borrando, error}
   temp: null, timers: []
 };
 
 /* ---------- utilidades ---------- */
 
-const subiendo = () => S.subir?.estado === 'enviando';
+const subiendo = () => S.subir?.estado === 'enviando' || S.crear?.estado === 'enviando';   // una cotización o un itemizado
 const pendientes = cid => S.hallazgos.filter(h => h.estado === 'pendiente' && (!cid || integranteDe(h)?.id === cid));
 const porId = id => S.hallazgos.find(h => h.id === id);
 const orden = id => S.hallazgos.findIndex(h => h.id === id);
@@ -123,20 +127,27 @@ function barra() {
   const t = pendientes().length;
   $('prog').textContent = !S.listo ? 'La cuadrilla está trabajando'
     : S.adj ? `Adjudicada a ${S.adj}`
+    : S.lic && !S.lic.n_cotizaciones ? 'Sin cotizaciones todavía'
     : t ? `${t} ${t === 1 ? 'decisión te espera' : 'decisiones te esperan'}`
     : 'Todo revisado';
   /* Sumar una cotización: después de la llegada y antes de adjudicar. Mientras se lee, nada se repite ni se suma. */
   $('sumar').hidden = !S.listo || !!S.adj;
   $('sumar').disabled = $('rep').disabled = subiendo();
+  $('rep').hidden = creada();   // en una creada, reiniciar borraría las cotizaciones que subió la persona
 }
 
-/* Con más de una licitación (y la de la URL entre ellas), el nombre de la cabecera es un selector. */
-const eligeLicitacion = () => S.licitaciones?.length > 1 && S.licitaciones.some(l => l.id === ID);
+/* Con más de una licitación (y la de la URL entre ellas), el nombre de la cabecera es un selector. Con la API lo es aunque
+   haya una sola: al final trae «＋ Crear una licitación» (CREAR no es un id). En modo ejemplo no se crea nada. */
+const CREAR = '+crear';
+const eligeLicitacion = () => S.licitaciones?.some(l => l.id === ID) && (S.licitaciones.length > 1 || !api.MOCK);
 const licitacionesHTML = ls => selector({ id: 'licSel', etiqueta: 'Licitación', oculta: true, accion: 'licitacion', valor: ID,
-  opciones: ls.map(l => ({ valor: l.id, texto: [l.nombre, l.obra].filter(Boolean).join(' · ') })) });
+  opciones: [...ls.map(l => ({ valor: l.id, texto: [l.nombre, l.obra].filter(Boolean).join(' · ') })),
+    ...(api.MOCK ? [] : [{ valor: CREAR, texto: '＋ Crear una licitación' }])] });
+/* Las creadas desde la web (demo: false) se pueden borrar; las demo, no. */
+const creada = () => S.licitaciones?.find(l => l.id === ID)?.demo === false;
 
 function actual() {
-  if (S.vista === 'subir') return 'uni';
+  if (S.vista === 'subir' || S.vista === 'crear' || S.vista === 'primera') return 'uni';
   if (S.vista === 'dell' || S.vista === 'cady') return S.vista;
   if (typeof S.vista === 'string' && S.vista.startsWith('vacio:')) return S.vista.slice(6);
   const h = porId(S.vista);
@@ -167,9 +178,13 @@ function ir(v) {
   clearTimeout(S.temp);
   const nueva = v !== S.vista;
   if (nueva && S.vista === 'subir') soltarSubida();
+  if (nueva && S.vista === 'crear') soltarCreacion();
+  if (nueva) S.borrar = null;
   S.vista = v;
   const pantalla = ++S.pantalla;
   if (v === 'subir') return escenaSubir(nueva);
+  if (v === 'crear') return escenaCrear(nueva);
+  if (v === 'primera') return escenaPrimera(nueva);
   if (v === 'dell') return escenaDell(pantalla, nueva);
   if (v === 'cady') return escenaCady(pantalla, nueva);
   if (typeof v === 'string' && v.startsWith('vacio:')) return escenaVacia(integrante(v.slice(6)), nueva);
@@ -233,7 +248,7 @@ function escenaHallazgo(h, nueva) {
 function escenaVacia(c, nueva) {
   fondo(c);
   E.innerHTML = ladoHTML(c) + `<div class="dice"><div class="cod">Sin hallazgos</div>
-    <h1>Revisé todo y no encontré nada que necesite tu decisión.</h1>
+    <h1>${esc(cre.nadaQueRevisar(c, S.lic?.n_cotizaciones) || 'Revisé todo y no encontré nada que necesite tu decisión.')}</h1>
     <div class="acc"><button class="saltar" data-accion="despues">Seguir →</button></div></div>`;
   if (nueva) arriba();
   vivir();
@@ -251,6 +266,12 @@ async function escenaDell(pantalla, nueva) {
   }
   if (pantalla !== S.pantalla) return;
   fondo(c);
+  if (!r.oferentes.length) {   // licitación sin cotizaciones: nada que ponderar ni adjudicar
+    E.innerHTML = ladoHTML(c) + cre.sinOferentes(borrarSlot());
+    if (nueva) arriba();
+    vivir();
+    return muelle();
+  }
   const os = [...r.oferentes].sort((a, b) => a.posicion - b.posicion);
   const rec = recomendacionDe(S.corrida, S.preset);
   E.innerHTML = ladoHTML(c) + `<div class="dice"><div class="cod">Recomendación para quien adjudica</div>
@@ -267,7 +288,7 @@ async function escenaDell(pantalla, nueva) {
          <div class="acc"><button class="si" data-accion="cady">Ahora, ¿cabe en el lote? →</button></div>`
       : `<div class="acc">${selector({ id: 'aQuien', etiqueta: 'Oferente a adjudicar', oculta: true, accion: 'oferente',
           opciones: os.map(o => ({ valor: o.oferente, texto: o.oferente })) })}<button class="si" data-accion="adjudicar">Adjudicar</button></div>
-         <div class="pesos">Adjudicas tú. La cuadrilla no adjudica ni le escribe a ningún oferente.</div>`}
+         <div class="pesos">Adjudicas tú. La cuadrilla no adjudica ni le escribe a ningún oferente.</div>`}${borrarSlot()}
   </div>`;
   if (nueva) arriba();
   vivir();
@@ -417,6 +438,121 @@ async function enviarCotizacion() {
   enfocarTitulo();
 }
 
+/* ---------- crear una licitación (Uni) y la licitación vacía ---------- */
+
+function escenaCrear(nueva) {
+  const c = S.crear;
+  if (!c) return ir(siguiente(null));
+  fondo(integrante('uni'));
+  E.innerHTML = ladoHTML(integrante('uni'), 'subir', c.estado === 'enviando' ? 'trabaja' : 'espera')
+    + (c.estado === 'enviando' ? cre.creando(c) : cre.formulario(c));
+  if (nueva) arriba();
+  vivir();
+  muelle();
+}
+
+/* Solo el formulario, sin repetir la entrada de la escena. foco: id del control que queda enfocado. */
+function pintarCrear(foco) {
+  const f = $('cForm');
+  if (!f || S.vista !== 'crear') return;
+  f.innerHTML = cre.campos(S.crear);
+  if (foco) $(foco)?.focus();
+}
+
+/* Desde la cabecera, en cualquier momento salvo mientras se sube algo. A media llegada, la llegada se deja
+   (S.ronda descarta lo que responda) y «Volver sin crear» la parte de nuevo. Devuelve si abrió la escena. */
+function abrirCreacion() {
+  if (subiendo()) return false;
+  if (!S.listo) { S.ronda++; clearTimeout(S.temp); limpiarTimers(); }
+  if (S.vista !== 'crear')
+    S.crear = { volver: S.listo ? S.vista : null, nombre: '', obra: '', region: '', itemizado: null, estado: 'elige', error: null };
+  ir('crear');
+  $('cNombre')?.focus();
+  return true;
+}
+
+function soltarCreacion() { S.crear = null; }
+
+function elegirItemizado(f) {
+  const c = S.crear;
+  if (!f || c?.estado !== 'elige') return;
+  const mal = cre.errorItemizado(f);
+  c.itemizado = mal ? null : f;
+  c.error = mal ? { campo: 'itemizado', texto: mal } : null;
+  pintarCrear('cItemizado');
+}
+
+const CONTROL = { nombre: 'cNombre', obra: 'cObra', region: 'cRegion', itemizado: 'cItemizado' };
+
+async function enviarLicitacion() {
+  const c = S.crear;
+  if (c?.estado !== 'elige') return;   // sin doble envío
+  c.error = cre.validar(c);
+  if (c.error) return pintarCrear(CONTROL[c.error.campo]);
+  c.estado = 'enviando';
+  ir('crear');
+  enfocarTitulo();
+  let r;
+  try {
+    r = await api.crearLicitacion({ nombre: sub.limpio(c.nombre), obra: sub.limpio(c.obra), region: c.region }, c.itemizado);
+  } catch (e) {
+    console.error(e);
+    if (S.crear !== c) return muelle();
+    const texto = e?.status === 429 && !e.detalle ? 'Se crearon demasiadas licitaciones seguidas. Espera un minuto y vuelve a intentarlo.' : textoError(e);
+    Object.assign(c, { estado: 'elige', error: { campo: null, texto } });
+    ir('crear');
+    E.querySelector('#cForm [type=submit]')?.focus();
+    return;
+  }
+  abrirLicitacion(r.id);
+}
+
+/* Como al elegirla en la cabecera: su enlace (se conservan los demás parámetros) y todo parte de cero. null: sin ?licitacion=. */
+function abrirLicitacion(id) {
+  const u = new URL(location.href);
+  if (id) u.searchParams.set('licitacion', id); else u.searchParams.delete('licitacion');
+  location.assign(u.href);
+}
+
+/* Sin cotizaciones (una licitación recién creada): Uni invita a sumar la primera. Si ya llegó, se sigue de largo. */
+function escenaPrimera(nueva) {
+  if (!S.lic || S.lic.n_cotizaciones) return ir(siguiente(null));
+  const c = integrante('uni');
+  fondo(c);
+  E.innerHTML = ladoHTML(c) + cre.primera(S.lic, S.licitaciones?.find(l => l.id === ID) || null, borrarSlot());
+  if (nueva) arriba();
+  vivir();
+  muelle();
+}
+
+/* Borrar: solo en una creada desde la web, al final de la escena vacía y de la de Dell. La confirmación es en dos pasos,
+   en el mismo lugar; al borrar se vuelve a la primera licitación demo. */
+const borrarSlot = () => creada() ? `<div id="borrarP">${cre.borrarHTML(S.borrar, S.lic?.nombre)}</div>` : '';
+
+function pintarBorrar(foco) {
+  const slot = $('borrarP');
+  if (!slot) return;
+  slot.innerHTML = cre.borrarHTML(S.borrar, S.lic?.nombre);
+  if (foco) E.querySelector(`[data-accion="${foco}"]`)?.focus();
+}
+
+async function borrarLicitacion() {
+  if (S.borrar?.estado !== 'confirma') return;
+  const b = S.borrar = { estado: 'borrando' };
+  pintarBorrar();
+  try {
+    await api.borrarLicitacion(ID);
+  } catch (e) {
+    if (e?.status !== 404) {   // 404: ya no estaba; se sigue igual
+      console.error(e);
+      if (S.borrar !== b) return;
+      S.borrar = { estado: 'confirma', error: `No pude borrarla. ${textoError(e)}` };
+      return pintarBorrar('borrar-si');
+    }
+  }
+  abrirLicitacion(S.licitaciones?.find(l => l.demo)?.id || null);
+}
+
 /* conMock: al cargar, si la API no responde, ofrece ver la demo con los datos de ejemplo (nunca en silencio). */
 function error(mensaje, e, reintentar, conMock = false) {
   clearTimeout(S.temp);
@@ -489,6 +625,10 @@ async function cargar(ronda) {
   S.adj = lic.adjudicacion?.oferente || null;
   if ($('cargaT') && lic.n_cotizaciones) $('cargaT').textContent = `Llegó la ${ordinal(lic.n_cotizaciones)} cotización. La cuadrilla partió sola.`;
   muelle();
+  if (!lic.n_cotizaciones) {   // recién creada: no hay nada que revisar, así que nadie entra a trabajar
+    Object.assign(S, { hallazgos: [], listo: true });
+    return ir('primera');
+  }
 
   const hallazgos = api.getHallazgos(ID).then(hs => ({ hs }), e => ({ e }));
   await llegan(lic);
@@ -516,8 +656,8 @@ async function cargar(ronda) {
 async function llegada({ reiniciar = false } = {}) {
   const ronda = ++S.ronda;
   S.pantalla++;
-  clearTimeout(S.temp); limpiarTimers(); soltarSubida();
-  Object.assign(S, { lic: null, hallazgos: [], listo: false, vista: 'carga', preset: 'equilibrado', adj: null, estados: {}, consulta: null, cady: cady0() });
+  clearTimeout(S.temp); limpiarTimers(); soltarSubida(); soltarCreacion();
+  Object.assign(S, { lic: null, hallazgos: [], listo: false, vista: 'carga', preset: 'equilibrado', adj: null, estados: {}, consulta: null, cady: cady0(), borrar: null });
   escenaCarga();
   muelle();
   if (reiniciar) {
@@ -594,6 +734,7 @@ async function adjudicar(oferente) {
 
 function irAIntegrante(cid) {
   if (cid === 'dell' || cid === 'cady') return ir(cid);
+  if (cid === 'uni' && S.lic && !S.lic.n_cotizaciones) return ir('primera');
   const p = pendientes(cid);
   const h = p[0] || S.hallazgos.find(x => integranteDe(x)?.id === cid);
   ir(h ? h.id : 'vacio:' + cid);
@@ -623,6 +764,11 @@ E.addEventListener('click', e => {
     case 'reintentar': if (S.reintentar) S.reintentar(); break;
     case 'salir-subida': ir(S.subir?.volver ?? siguiente(null)); break;
     case 'ver-nuevo': ir(S.subir.primero); enfocarTitulo(); break;
+    case 'sumar': abrirSubida(); break;
+    case 'salir-creacion': if (S.crear?.volver) ir(S.crear.volver); else llegada(); break;
+    case 'borrar': S.borrar = { estado: 'confirma' }; pintarBorrar('borrar-no'); break;
+    case 'borrar-no': S.borrar = null; pintarBorrar('borrar'); break;
+    case 'borrar-si': borrarLicitacion(); break;
   }
 });
 
@@ -647,8 +793,34 @@ E.addEventListener('submit', e => {
   e.preventDefault();
   enviarCotizacion();
 });
+/* Crear una licitación: lo escrito se guarda al escribir (y se le quita el aviso); la región y el itemizado, al elegirlos. */
+E.addEventListener('input', e => {
+  const campo = { 'nombre-licitacion': 'nombre', 'obra-licitacion': 'obra' }[e.target.dataset.accion];
+  if (!campo || !S.crear) return;
+  S.crear[campo] = e.target.value;
+  if (S.crear.error?.campo === campo) {
+    S.crear.error = null;
+    $(`c-${campo}-aviso`)?.remove();
+    e.target.removeAttribute('aria-invalid');
+    e.target.removeAttribute('aria-describedby');
+  }
+});
+E.addEventListener('change', e => {
+  if (!S.crear) return;
+  if (e.target.dataset.accion === 'itemizado') elegirItemizado(e.target.files?.[0]);
+  if (e.target.dataset.accion === 'region') {
+    S.crear.region = e.target.dataset.valor;
+    if (S.crear.error?.campo === 'region') { S.crear.error = null; pintarCrear('cRegion'); }
+  }
+});
+E.addEventListener('submit', e => {
+  if (e.target.dataset.accion !== 'crear') return;
+  e.preventDefault();
+  enviarLicitacion();
+});
 /* Soltar el archivo: en toda la escena (si no, el navegador lo abriría en lugar de la app); se marca la zona. */
-const zonaSoltar = () => (S.vista === 'subir' && S.subir?.estado === 'elige' ? E.querySelector('.soltar') : null);
+const zonaSoltar = () => ((S.vista === 'subir' && S.subir?.estado === 'elige') || (S.vista === 'crear' && S.crear?.estado === 'elige')
+  ? E.querySelector('.soltar') : null);
 E.addEventListener('dragover', e => { const z = zonaSoltar(); if (z) { e.preventDefault(); z.classList.add('encima'); } });
 E.addEventListener('dragleave', e => { if (!E.contains(e.relatedTarget)) zonaSoltar()?.classList.remove('encima'); });
 E.addEventListener('drop', e => {
@@ -656,7 +828,7 @@ E.addEventListener('drop', e => {
   if (!z) return;
   e.preventDefault();
   z.classList.remove('encima');
-  elegirArchivo(e.dataTransfer?.files?.[0]);
+  (S.vista === 'crear' ? elegirItemizado : elegirArchivo)(e.dataTransfer?.files?.[0]);
 });
 
 $('muelle').addEventListener('click', e => {
@@ -670,6 +842,11 @@ $('sumar').addEventListener('click', abrirSubida);
 /* Elegir otra licitación abre su enlace: ?licitacion= cambia (se conserva ?mock=1) y todo parte de cero. */
 $('obra').addEventListener('change', e => {
   if (e.target.dataset.accion !== 'licitacion') return;
+  if (e.target.dataset.valor === CREAR) {   // no es una licitación: la cabecera vuelve a mostrar la actual y Uni pide el itemizado
+    $('obra').innerHTML = licitacionesHTML(S.licitaciones);
+    if (!abrirCreacion()) $('licSel')?.focus();
+    return;
+  }
   const u = new URL(location.href);
   u.searchParams.set('licitacion', e.target.dataset.valor);
   location.assign(u.href);
@@ -687,10 +864,10 @@ async function cargarAgente() {
     if (e?.status !== 404) console.warn('Sin la corrida del agente:', e);
     return;
   }
-  if (S.listo && !['carga', 'cady', 'subir'].includes(S.vista)) ir(S.vista);
+  if (S.listo && !['carga', 'cady', 'subir', 'crear'].includes(S.vista)) ir(S.vista);
 }
 
-/* Si la lista falla o trae una sola, la cabecera queda con el texto de siempre. */
+/* Si la lista falla (o, en modo ejemplo, trae una sola), la cabecera queda con el texto de siempre. */
 async function cargarLicitaciones() {
   try {
     S.licitaciones = await api.licitaciones();
@@ -699,6 +876,9 @@ async function cargarLicitaciones() {
     return;
   }
   if (eligeLicitacion()) $('obra').innerHTML = licitacionesHTML(S.licitaciones);
+  barra();
+  /* En una creada, la escena vacía (lo que se hizo con el itemizado) y la de Dell suman «Borrar esta licitación». */
+  if (creada() && S.listo && (S.vista === 'primera' || S.vista === 'dell')) ir(S.vista);
 }
 
 cargarAgente();

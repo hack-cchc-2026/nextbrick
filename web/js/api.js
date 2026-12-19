@@ -5,8 +5,19 @@
 
    Contrato (forma de respuestas.py; el mock tiene exactamente la misma):
 
-   GET  /licitaciones  →  [{id, nombre, obra, region, comuna, ficticio, n_cotizaciones, adjudicada}]
-     las que se pueden elegir en la cabecera; el mock trae solo la suya
+   GET  /licitaciones  →  [{id, nombre, obra, region, comuna, ficticio, n_cotizaciones, adjudicada, demo,
+                            partidas, partidas_dudosas, especialidad, criterio_mandante, creada_en}]
+     las que se pueden elegir en la cabecera: primero las demo (demo: true), luego las creadas desde la web
+     (demo: false; partidas y partidas_dudosas son las de su itemizado). El mock trae solo la suya
+   POST /licitaciones  multipart: nombre (3 a 120 caracteres), region ('01'…'16'), itemizado (xlsx o csv, hasta 4 MB)
+                       y opcionales obra (hasta 120), especialidad y criterio_mandante (se guardan; hoy nada los usa)
+     201 {id, nombre, obra, region, demo: false, partidas, partidas_dudosas, n_cotizaciones: 0, archivo_itemizado,
+          itemizado: [{fila, texto, codigo, partida, unidad, cantidad, …}], dudosas: [{fila, texto, …}],
+          precios: {con_historico, sin_historico, con_referencia_publica, nota}}
+     Lee y ordena el itemizado sin modelo (es rápido); las cotizaciones se suman después con POST …/cotizaciones.
+     400 (campo inválido o falta el itemizado), 413 (más de 4 MB), 422 (no trae un itemizado legible),
+     409 (tope de licitaciones creadas), 429 (más de 5 por minuto por IP)
+   DELETE /licitaciones/{id}  →  {ok: true, id}   borra una creada desde la web con todo lo suyo; 403 si es demo
    GET  /licitaciones/{id}
      {id, nombre, obra, n_cotizaciones, region, comuna, ficticio,
       pasos: {'02'..'06': 'pendiente'|'trabajando'|'listo'}   hoy el backend procesa síncrono: todo 'listo'
@@ -163,7 +174,7 @@ async function licitacionMock(id) {
 const mock = {
   async licitaciones() {
     const { id, nombre, obra, region, comuna, ficticio, n_cotizaciones } = await leer('licitacion');
-    return [{ id, nombre, obra, region, comuna, ficticio, n_cotizaciones, adjudicada: !!estado.adjudicacion[id] }];
+    return [{ id, nombre, obra, region, comuna, ficticio, n_cotizaciones, adjudicada: !!estado.adjudicacion[id], demo: true }];
   },
   async getLicitacion(id) {
     const l = await licitacionMock(id);
@@ -208,6 +219,13 @@ const mock = {
     await licitacionMock(id);
     throw new ErrorApi('En modo ejemplo no se pueden subir cotizaciones: eso necesita la API.', 404);
   },
+  async crearLicitacion() {
+    throw new ErrorApi('En modo ejemplo no se pueden crear licitaciones: eso necesita la API.', 404);
+  },
+  async borrarLicitacion(id) {
+    await licitacionMock(id);
+    throw new ErrorApi(`${id} es una licitación demo: no se puede borrar.`, 403);
+  },
   async reiniciar(id) {
     await licitacionMock(id);
     delete estado.decisiones[id];
@@ -249,6 +267,15 @@ const real = {
     f.append('archivo', archivo, archivo.name);
     return estudio('POST', `/licitaciones/${enc(id)}/cotizaciones`, f);
   },
+  crearLicitacion({ nombre, obra, region }, itemizado) {
+    const f = new FormData();
+    f.append('nombre', nombre);
+    f.append('region', region);
+    if (obra) f.append('obra', obra);
+    f.append('itemizado', itemizado, itemizado.name);
+    return estudio('POST', '/licitaciones', f);
+  },
+  borrarLicitacion: id => estudio('DELETE', `/licitaciones/${enc(id)}`),
   cadVit: () => cad('GET', '/vit'),
   cadLotes: () => cad('GET', '/lotes'),
   verificar: (vit, lote) => cad('POST', '/verificar', { vit, lote, regimen: 'ambos', svg: false, isometrico: false }),
@@ -275,6 +302,11 @@ export const adjudicar = (id, oferente) => fuente.adjudicar(id, oferente);
 export const reiniciar = id => fuente.reiniciar(id);
 /* archivo: un File (el front ya validó extensión y tamaño). Tarda lo que tarda la corrida del agente. */
 export const subirCotizacion = (id, archivo, oferente) => fuente.subirCotizacion(id, archivo, oferente);
+/* datos: {nombre, obra, region} ya limpios; itemizado: un File (el front ya validó extensión y tamaño).
+   Devuelve la licitación creada, vacía (su id va en ?licitacion=). En modo ejemplo no se puede: lanza ErrorApi. */
+export const crearLicitacion = (datos, itemizado) => fuente.crearLicitacion(datos, itemizado);
+/* Solo las creadas desde la web (demo: false en licitaciones()); una demo responde 403. */
+export const borrarLicitacion = id => fuente.borrarLicitacion(id);
 
 /* Cady: lo que calcula el motor no cambia mientras corre la demo. Se guarda la promesa de cada pedido (también
    la que va en camino) y se olvida si falla, para que Reintentar vuelva a pedir. Un /verificar por lote trae
