@@ -183,7 +183,7 @@ curl -s -X DELETE "$API/api/estudio/licitaciones/<id_de_una_creada>"
 
 `GET /api/estudio/licitaciones/{licitacion_id}`
 
-Datos de la licitación, oferentes y el estado de cada paso del agente, más `estado` (abierta, vencida, cerrada o adjudicada), `fecha_cierre`, `dias_para_cierre` e `invitados_pendientes`.
+Datos de la licitación, oferentes y el estado de cada paso del agente, más `estado` (abierta, vencida, cerrada o adjudicada), `fecha_cierre`, `dias_para_cierre` e `invitados_pendientes`. Trae `demo` (bool) y `partidas` (int) con los mismos valores que `GET /licitaciones`.
 
 - **Entrada:** `licitacion_id` (path, string)
 - **Salida (200):** objeto con `adjudicacion`, `comuna`, `cotizaciones`, `ficticio`, `id`, `n_cotizaciones`, `nombre`, `obra`, `pasos`, `presupuesto`, `region`, `uf_del_dia`
@@ -973,7 +973,7 @@ curl -s -X POST "$API/api/estudio/ingesta/bandeja/<correo_id>/asignar" \
 
 `GET /api/estudio/licitaciones/{licitacion_id}/hallazgos`
 
-Hallazgos de cantidades, precios y proveedor (pasos 03, 04 y 05), cada uno con su evidencia, fuente y la decisión de la persona si ya la hay. Incluye los de condiciones comerciales: `exclusion`, `validez_corta`, `anticipo_alto` y `plazo_mayor`.
+Hallazgos de cantidades, precios y proveedor (pasos 03, 04 y 05), cada uno con su evidencia, fuente y la decisión de la persona si ya la hay. Incluye los de condiciones comerciales: `exclusion`, `validez_corta`, `anticipo_alto` y `plazo_mayor`. En una licitación creada, cada línea dudosa del itemizado es un `codigo_dudoso` con `oferente` «Itemizado del estudio».
 
 - **Entrada:** `licitacion_id` (path, string)
 - **Salida (200):** lista de objetos con `codigo`, `confianza`, `delta_pct`, `estado`, `fuente`, `fuentes`, `id`, `oferente`, `oferente_corto`, `partida_nombre`, `paso`, `pilar`…
@@ -1140,7 +1140,7 @@ curl -s "$API/api/estudio/licitaciones/mirador-sanitarias/condiciones"
 
 `POST /api/estudio/hallazgos/{hallazgo_id}/decision`
 
-Cuerpo `{decision: confirmar|descartar, autor?}`. La decisión es de la persona; el agente nunca decide. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
+Cuerpo `{decision: confirmar|descartar, autor?}`. La decisión es de la persona; el agente nunca decide. Confirmar una línea dudosa del itemizado con código sugerido la suma a la comparación. Acepta `autor` opcional (en el cuerpo o en la cabecera `X-Autor`) y deja un evento en la auditoría.
 
 - **Entrada:** `hallazgo_id` (path, string); cuerpo JSON: `decision`, `autor`?
 - **Salida (200):** objeto con `codigo`, `confianza`, `delta_pct`, `estado`, `fuente`, `fuentes`, `id`, `oferente`, `oferente_corto`, `partida_nombre`, `paso`, `pilar`…

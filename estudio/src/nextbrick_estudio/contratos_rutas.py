@@ -83,7 +83,8 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "licitaciones", "Ver una licitación y el estado de sus pasos",
         "Datos de la licitación, oferentes y el estado de cada paso del agente, más `estado` "
         "(abierta, vencida, cerrada o adjudicada), `fecha_cierre`, `dias_para_cierre` e "
-        "`invitados_pendientes`.",
+        "`invitados_pendientes`. Trae `demo` (bool) y `partidas` (int) con los mismos valores "
+        "que `GET /licitaciones`.",
         e404=E404_LICITACION),
     "DELETE /licitaciones/{licitacion_id}": _r(
         "licitaciones", "Borrar una licitación creada",
@@ -223,7 +224,9 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "hallazgos", "Listar los hallazgos de una licitación",
         "Hallazgos de cantidades, precios y proveedor (pasos 03, 04 y 05), cada uno con su "
         "evidencia, fuente y la decisión de la persona si ya la hay. Incluye los de condiciones "
-        "comerciales: `exclusion`, `validez_corta`, `anticipo_alto` y `plazo_mayor`.",
+        "comerciales: `exclusion`, `validez_corta`, `anticipo_alto` y `plazo_mayor`. En una "
+        "licitación creada, cada línea dudosa del itemizado es un `codigo_dudoso` con "
+        "`oferente` «Itemizado del estudio».",
         e404=E404_LICITACION),
     "GET /licitaciones/{licitacion_id}/condiciones": _r(
         "hallazgos", "Cuadro de condiciones comerciales por oferente",
@@ -236,7 +239,8 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
     "POST /hallazgos/{hallazgo_id}/decision": _r(
         "hallazgos", "Confirmar o descartar un hallazgo",
         "Cuerpo `{decision: confirmar|descartar, autor?}`. La decisión es de la persona; el "
-        "agente nunca decide. " + AUTOR, e404="El hallazgo no existe."),
+        "agente nunca decide. Confirmar una línea dudosa del itemizado con código sugerido "
+        "la suma a la comparación. " + AUTOR, e404="El hallazgo no existe."),
     # --- consultas al oferente ---
     "POST /licitaciones/{licitacion_id}/hallazgos/{hallazgo_id}/consulta": _r(
         "consultas", "Redactar el borrador de consulta al oferente",
