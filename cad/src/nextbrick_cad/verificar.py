@@ -12,15 +12,16 @@ devuelve los dos resultados y una frase que los compara.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Callable
 
 from shapely.ops import unary_union
 
-from .emplazar import ADOSADO_TOL, Emplazamiento, Posicion, RequisitoArista, emplazar, validar_regimen
-from .formato import lista_es, m, m2, normalizar, num_es, pct
+from .emplazar import (ADOSADO_TOL, DENTRO_TOL, Emplazamiento, Posicion, RequisitoArista, emplazar, rasante_oguc,
+                       validar_regimen)
+from .formato import falta_es, lista_es, m, m2, normalizar, num_es, par_es, pct
 from .geometria import TOL, a_geojson, poligono, semiplano_marco
-from .modelos import POR_CONFIRMAR_DOM, Chequeo, Fuente, Lote, Normativa, Vit, Zona, veredicto
+from .modelos import POR_CONFIRMAR_DOM, Chequeo, Fuente, Lote, Normativa, Vit, Zona, falta_dato, veredicto
 
 PR, AV = "plan_regulador", "aprobacion_vit"
 LADO_TXT = {
@@ -33,6 +34,34 @@ REGIMEN_TXT = {
 }
 FICHA_POR_CHEQUEO = {"zona_termica": "termico", "zona_sismica": "fundacion", "suelo": "fundacion", "sanitario": "sanitario"}
 GEOIDE_OGUC = "el plan regulador (según geoide) no trae un valor propio; se aplica la OGUC"
+FICHA_TXT = {"termico": "paquete térmico", "fundacion": "refuerzo de fundación", "sanitario": "solución sanitaria"}
+FUENTE_OGUC_112 = Fuente("OGUC art. 1.1.2: el distanciamiento se mide desde el deslinde del predio y el adosamiento "
+                         "es contiguo a él; se construye dentro del propio predio",
+                         "https://www.bcn.cl/leychile/navegar?idNorma=8201")
+NOTA_RASANTE_629 = ("El art. 6.2.9 solo deja fuera normas del plan regulador, y la rasante es de la OGUC: no exime de "
+                    "rasantes (criterio a confirmar con la DOM).")
+
+# Lo que el motor NO revisa: va en todo resultado, para que «cabe» no se lea como «cumple todo».
+NO_REVISADO: list[dict[str, str]] = [
+    {"id": "estacionamientos", "corto": "estacionamientos", "texto": "Dotación de estacionamientos que pide el plan regulador (el art. 6.2.9 no la "
+                                        "exige hasta 4 viviendas)."},
+    {"id": "cierros_ochavos", "corto": "cierros y ochavos", "texto": "Cierros, ochavos y líneas de edificación especiales de la ordenanza local."},
+    {"id": "envolvente_adosamiento", "corto": "envolvente de 45° del adosamiento", "texto": "Envolvente de 45° del adosamiento desde su altura máxima, y el 80 % en "
+                                              "primer piso (arts. 2.6.2 y 6.2.9 N° 4)."},
+    {"id": "agrupamiento", "corto": "agrupamiento pareado o continuo", "texto": "Agrupamiento pareado o continuo: se verifica como edificación aislada."},
+    {"id": "distanciamiento_calle", "corto": "distanciamiento hacia la calle", "texto": "Distanciamiento del art. 2.6.3 hacia la calle: hacia la calle se revisan "
+                                             "el antejardín y la rasante."},
+    {"id": "tramos_con_y_sin_vano", "corto": "tramos de fachada con y sin vanos", "texto": "Fachadas con tramos con y sin vanos: se usa la fachada completa (si tiene "
+                                             "algún vano, cuenta con vano)."},
+    {"id": "superficie_5_1_11", "corto": "superficie según art. 5.1.11", "texto": "Superficie edificada medida según el art. 5.1.11 (cara exterior de los "
+                                         "muros, partes al 50 %): se usa la superficie declarada en la aprobación."},
+    {"id": "area_verde_y_calles_anchas", "corto": "rasante frente a áreas verdes o calles anchas", "texto": "Rasante frente a un área verde pública o a calles de más de 100 m: "
+                                                  "siempre se mide desde el eje de la calle."},
+    {"id": "accesibilidad", "corto": "accesibilidad universal", "texto": "Accesibilidad universal (art. 4.1.7) y condiciones de habitabilidad del Título 4."},
+    {"id": "proyectos_especialidad", "corto": "cálculo y especialidades", "texto": "Proyecto de cálculo estructural, mecánica de suelos y proyectos de "
+                                              "especialidades (agua, alcantarillado, electricidad, gas)."},
+    {"id": "terreno", "corto": "pendiente del terreno", "texto": "Pendiente del terreno y nivel de suelo natural: se supone un lote plano."},
+]
 
 
 @dataclass
@@ -57,6 +86,20 @@ class Verificacion:
     def condicion(self, id: str) -> Chequeo:
         return next(c for c in self.condiciones if c.id == id)
 
+    @property
+    def tambien(self) -> dict[str, list[str]]:
+        """Lo que el veredicto no muestra: complementos que pide el lote, datos que faltan y lo que no se revisa."""
+        todos = [*self.chequeos, *self.condiciones]
+        comp = [c.ficha or FICHA_POR_CHEQUEO.get(c.id, c.id) for c in todos if c.estado == "requiere_complemento"]
+        return {"complementos": list(dict.fromkeys(comp)),
+                "faltan_datos": [c.id for c in todos if falta_dato(c)],
+                "no_revisado": [x["id"] for x in NO_REVISADO]}
+
+    @property
+    def titular(self) -> str:
+        """El veredicto en una línea, sin esconder complementos ni datos faltantes."""
+        return _mayus(_parte(self)) + "."
+
     def a_dict(self) -> dict[str, Any]:
         d = {
             "vit": self.vit.id, "lote": self.lote.id, "regimen": self.regimen,
@@ -65,7 +108,12 @@ class Verificacion:
             "emplazamiento": self.emplazamiento.a_dict(),
             "chequeos": [c.a_dict() for c in self.chequeos],
             "veredicto": self.veredicto,
+            "titular": self.titular,
+            "tambien": self.tambien,
+            "avisos_vit": avisos_vit(self.vit),
+            "origen_lote": origen_lote(self.lote),
             "observaciones": list(dict.fromkeys(self.observaciones + self.emplazamiento.observaciones)),
+            "no_revisado": [dict(x) for x in NO_REVISADO],
         }
         if self.regimen == "art_6_2_9":
             d["condiciones_regimen"] = [condicion_dict(c) for c in self.condiciones]
@@ -126,6 +174,10 @@ def _zona_txt(zona: Zona | None) -> str:
     return f"la zona {zona.zona}" + (f" de {zona.comuna}" if zona.comuna else "")
 
 
+def _minus(s: str) -> str:
+    return s[:1].lower() + s[1:] if s[:2] != s[:2].upper() else s
+
+
 def _mayus(s: str) -> str:
     return s[:1].upper() + s[1:]
 
@@ -141,6 +193,59 @@ def _sin_zona(id: str, titulo: str, lote: Lote) -> Chequeo:
     return _ch(id, PR, titulo,
                f"No encontramos la zona del plan regulador de este lote (comuna {lote.comuna or 'sin dato'}, "
                f"zona {lote.zona or 'sin dato'}): no se puede verificar.", "sin_dato")
+
+
+def avisos_vit(vit: Vit) -> list[dict[str, str]]:
+    """Marcas visibles de una VIT con datos incompletos: dimensiones inferidas, altura no publicada."""
+    out = []
+    crudo = vit.crudo if isinstance(vit.crudo, dict) else {}
+    if crudo.get("dimensiones_inferidas"):
+        out.append({"id": "dimensiones_inferidas", "texto": "dimensiones inferidas",
+                    "detalle": "Las medidas de la huella se infirieron de la ficha (no están acotadas): el resultado "
+                               "depende de esa lectura."})
+    if vit.altura_total_m is None:
+        out.append({"id": "altura_no_publicada", "texto": "altura no publicada",
+                    "detalle": "La ficha no publica la altura total: lo que depende de ella (distanciamiento por tramo "
+                               "de la OGUC, rasantes, altura en metros) queda sin dato."})
+    return out
+
+
+def origen_lote(lote: Lote) -> dict[str, Any]:
+    """«lote real (OpenStreetMap)» o «lote ficticio», con su fuente."""
+    crudo = lote.crudo if isinstance(lote.crudo, dict) else {}
+    f = crudo.get("fuente") if isinstance(crudo.get("fuente"), dict) else {}
+    txt_f = str(f.get("texto") or "")
+    if not lote.ficticio:
+        tipo = "real_osm" if "openstreetmap" in (txt_f + str(f.get("url") or "")).lower() else "real"
+        etiqueta = "lote real (OpenStreetMap)" if tipo == "real_osm" else "lote real"
+    else:
+        tipo, etiqueta = "ficticio", "lote ficticio"
+    return {"tipo": tipo, "etiqueta": etiqueta, "nota": lote.nota_ficticio, "fuente": txt_f or None, "url": f.get("url")}
+
+
+def chequeo_dentro_lote(vit: Vit, lote: Lote, zona: Zona | None, e: Emplazamiento, nv: Normativa) -> Chequeo:
+    """La huella entera dentro del lote (1 mm de tolerancia). Si no, «no cumple» y se dibuja lo que sobresale."""
+    t = "Dentro del lote"
+    fuera = e.fuera
+    if fuera.is_empty:
+        return _ch("dentro_del_lote", PR, t, "La vivienda queda entera dentro del lote.", "cumple", 0.0, 0.0, "m2",
+                   FUENTE_OGUC_112)
+    cruces = {r.arista: -e.retiro(r.arista) for r in e.requisitos if e.retiro(r.arista) < -DENTRO_TOL}
+    partes_txt = []
+    for i, d in sorted(cruces.items(), key=lambda x: -x[1]):
+        r = e.requisitos[i]
+        donde = "hacia la calle" if r.es_frente else f"dentro del predio vecino {LADO_TXT[r.lado]}"
+        partes_txt.append(f"{falta_es(d)} {donde}")
+    area = fuera.area
+    frase = (f"La vivienda sale del lote: {m2(area, 2) if area < 0.1 else m2(area)} quedan fuera"
+             + (f", hasta {lista_es(partes_txt)}" if partes_txt else "") + ". Se construye dentro del propio predio.")
+    hb = e.marco.a_marco(e.huella).bounds
+    lb = e.marco.a_marco(e.lote).bounds
+    if hb[2] - hb[0] > lb[2] - lb[0] + DENTRO_TOL and hb[3] - hb[1] > lb[2] - lb[0] + DENTRO_TOL:
+        frase += (f" El lote mide {m(lb[2] - lb[0])} de ancho y la vivienda {m(hb[2] - hb[0])}: no cabe ni pegada a "
+                  "los deslindes.")
+    return _ch("dentro_del_lote", PR, t, frase, "no_cumple", _r(area, 3), 0.0, "m2", FUENTE_OGUC_112, fuera,
+               detalle={"fuera_m2": _r(area, 3), "cruza_m": {e.requisitos[i].lado: _r(d) for i, d in cruces.items()}})
 
 
 def chequeo_uso(vit: Vit, lote: Lote, zona: Zona | None, e: Emplazamiento, nv: Normativa) -> Chequeo:
@@ -173,16 +278,26 @@ def chequeo_sdpm(vit: Vit, lote: Lote, zona: Zona | None, e: Emplazamiento, nv: 
         return _ch("subdivision_predial_minima", PR, t,
                    f"El lote tiene {m2(a)}; en {_zona_txt(zona)} un lote debe tener al menos {m2(zona.sdpm_m2)}.",
                    "cumple", _r(a, 2), zona.sdpm_m2, "m2", zona.fuente)
+    va, vl = par_es(a, zona.sdpm_m2, 1, "m²")
     return _ch("subdivision_predial_minima", PR, t,
-               f"El lote tiene {m2(a)}, menos que los {m2(zona.sdpm_m2)} mínimos de {_zona_txt(zona)}. "
+               f"El lote tiene {va}, menos que los {vl} mínimos de {_zona_txt(zona)}. "
                "(La regla es para lotes nuevos: si el lote ya existe, revisar con la Dirección de Obras.)",
                "no_cumple", _r(a, 2), zona.sdpm_m2, "m2", zona.fuente)
 
 
 def chequeo_antejardin(vit: Vit, lote: Lote, zona: Zona | None, e: Emplazamiento, nv: Normativa) -> Chequeo:
     t = "Antejardín"
-    req = next(r for r in e.requisitos if r.es_frente)
+    frentes = [r for r in e.requisitos if r.es_frente]
+
+    def holgura(r: RequisitoArista) -> float:
+        lim = r.exigido_m if r.exigido_m is not None else (r.tope_m or 0.0)
+        return e.retiro(r.arista) - lim
+
+    req = min(frentes, key=holgura)
     ret = e.retiro(req.arista)
+    esquina = len(frentes) > 1
+    cual = ("" if not esquina else
+            (" (frente principal)" if req.principal else f" (la calle {LADO_TXT[req.lado]}, en la esquina)"))
     if zona is None and not _es_629(e):
         return _sin_zona("antejardin", t, lote)
     fuente = req.fuente or (zona.fuente if zona else None)
@@ -211,13 +326,19 @@ def chequeo_antejardin(vit: Vit, lote: Lote, zona: Zona | None, e: Emplazamiento
                        f"La vivienda queda a {m(max(ret, 0))} de la calle.", "sin_dato", _r(ret), None, "m", fuente)
         motivo = f"el antejardín exige {m(req.exigido_m)}"
     if ret >= req.exigido_m - TOL:
-        return _ch("antejardin", PR, t, f"La vivienda queda a {m(ret)} de la reja de la calle; {motivo}.",
+        todos = " (lo más justo de sus {} frentes)".format(len(frentes)) if esquina else ""
+        return _ch("antejardin", PR, t, f"La vivienda queda a {m(ret)} de la reja de la calle{todos}; {motivo}.",
                    "cumple", _r(ret), req.exigido_m, "m", fuente)
-    franja = e.marco.a_mundo(semiplano_marco(-1e5, req.exigido_m))
+    if req.principal:
+        franja = e.marco.a_mundo(semiplano_marco(-1e5, req.exigido_m))
+    else:
+        franja = req.segmento.buffer(req.exigido_m, cap_style="flat")
     falla = e.huella.intersection(franja)
+    va, vl = par_es(max(ret, 0.0), req.exigido_m)
+    lugar = f"queda a {va} de la calle{cual}" if ret >= 0 else f"se mete {m(-ret)} en la calle{cual}"
     return _ch("antejardin", PR, t,
-               f"La vivienda queda a {m(ret)} de la calle y {motivo}: entra {m(req.exigido_m - ret)} en la franja "
-               "donde no se construye.", "no_cumple", _r(ret), req.exigido_m, "m", fuente, falla)
+               f"La vivienda {lugar} y {motivo.replace(m(req.exigido_m), vl)}: entra {falta_es(req.exigido_m - ret)} en "
+               "la franja donde no se construye.", "no_cumple", _r(ret), req.exigido_m, "m", fuente, falla)
 
 
 def _vano_txt(r: RequisitoArista, modo: str) -> str:
@@ -233,7 +354,7 @@ def _vano_txt(r: RequisitoArista, modo: str) -> str:
 def _origen_txt(r: RequisitoArista, vit: Vit, modo: str) -> str:
     """Por qué se exige esa distancia, en una frase corta."""
     h = m(vit.altura_total_m)
-    if r.origen == "plan_regulador":
+    if r.origen in ("plan_regulador", "plan_sin_altura"):
         extra = f"; la OGUC pediría {m(r.oguc_m)}" if r.oguc_m is not None else ""
         return f"lo fija el plan regulador{extra}"
     if r.origen == "oguc_supletorio":
@@ -246,11 +367,16 @@ def _origen_txt(r: RequisitoArista, vit: Vit, modo: str) -> str:
     return "sin dato"
 
 
-def _ados_txt(r: RequisitoArista, largo: float) -> str:
+def _ados_txt(r: RequisitoArista, largo: float, ret: float = 0.0) -> str:
     a = r.adosamiento or {}
-    return (f"va pegada al deslinde {LADO_TXT[r.lado]} con un muro sin ventanas de {m(largo)} "
-            f"({num_es(100 * largo / max(r.segmento.length, 1e-9), 0)} % del deslinde; el art. {a.get('articulo')} "
-            f"admite hasta {num_es(a.get('pct_max'), 0)} % y {m(a.get('altura_max_m'))} de alto)")
+    pct_muro = 100 * largo / max(r.segmento.length, 1e-9)
+    donde = (f"va pegada al deslinde {LADO_TXT[r.lado]}" if ret <= ADOSADO_TOL else
+             f"va a {m(ret)} del deslinde {LADO_TXT[r.lado]} (el art. 6.2.9 N° 4 permite el muro de adosamiento hasta a "
+             f"{m(r.adosado_max_m)} del deslinde en proyectos de hasta 4 viviendas, cerrando ese espacio)")
+    art = "2.6.2" if a.get("articulo") in (None, "2.6.2") else a.get("articulo")
+    return (f"{donde} con un muro sin ventanas de {m(largo)} ({num_es(pct_muro, 1 if pct_muro < 10 else 0)} % del "
+            f"deslinde; el art. {art} admite hasta {num_es(a.get('pct_max'), 0)} % y {m(a.get('altura_max_m'))} de alto); "
+            "la parte adosada no lleva distanciamiento ni rasante en ese deslinde")
 
 
 def chequeo_distanciamientos(vit: Vit, lote: Lote, zona: Zona | None, e: Emplazamiento, nv: Normativa) -> Chequeo:
@@ -268,6 +394,8 @@ def chequeo_distanciamientos(vit: Vit, lote: Lote, zona: Zona | None, e: Emplaza
             est = "sin_dato"
         else:
             est = "cumple" if ret >= r.exigido_m - TOL else "no_cumple"
+            if est == "cumple" and r.oguc_max_sin_altura_m is not None and ret < r.oguc_max_sin_altura_m - TOL:
+                est = "sin_dato"  # cumple con el plan, pero la OGUC podría pedir más según la altura, que no se conoce
         filas.append((r, ret, est))
     detalle = {
         f"{r.lado}_{r.arista}": {
@@ -289,9 +417,13 @@ def chequeo_distanciamientos(vit: Vit, lote: Lote, zona: Zona | None, e: Emplaza
             motivo = (peor.adosamiento or {}).get("motivo") or "este régimen no permite adosar"
             frase = (f"La vivienda queda pegada al deslinde {LADO_TXT[peor.lado]}, y ahí no se puede adosar: {motivo}. "
                      f"Tendría que quedar a {m(peor.exigido_m)} ({_origen_txt(peor, vit, e.modo_distanciamiento)}).")
+        elif ret < 0:
+            frase = (f"La vivienda cruza el deslinde {LADO_TXT[peor.lado]}: se mete {m(-ret)} en el predio vecino, y "
+                     f"tendría que quedar a {m(peor.exigido_m)} ({_origen_txt(peor, vit, e.modo_distanciamiento)}).")
         else:
-            frase = (f"La vivienda queda a {m(ret)} del vecino {LADO_TXT[peor.lado]} y se exigen {m(peor.exigido_m)} "
-                     f"({_origen_txt(peor, vit, e.modo_distanciamiento)}): le faltan {m(peor.exigido_m - ret)}.")
+            va, vl = par_es(ret, peor.exigido_m or 0.0)
+            frase = (f"La vivienda queda a {va} del vecino {LADO_TXT[peor.lado]} y se exigen {vl} "
+                     f"({_origen_txt(peor, vit, e.modo_distanciamiento)}): le faltan {falta_es((peor.exigido_m or 0) - ret)}.")
         otros = [r for r, _ in malos if r is not peor]
         if otros:
             frase += " También falla hacia " + lista_es([f"el vecino {LADO_TXT[r.lado]}" for r in otros]) + "."
@@ -304,6 +436,14 @@ def chequeo_distanciamientos(vit: Vit, lote: Lote, zona: Zona | None, e: Emplaza
         motivo = ("la VIT no informa su altura, y la distancia exigida depende de ella" if vit.altura_total_m is None
                   else "falta la tabla de distanciamientos de la OGUC (art. 2.6.3)")
         cerca = min(filas, key=lambda f: f[1])
+        con_plan = [(r, ret) for r, ret, est in filas if est == "sin_dato" and r.oguc_max_sin_altura_m is not None]
+        if con_plan:
+            r0, ret0 = min(con_plan, key=lambda f: f[1])
+            return _ch("distanciamientos", PR, t,
+                       f"La vivienda queda a {m(ret0)} del vecino {LADO_TXT[r0.lado]}: cumple los {m(r0.exigido_m)} del plan "
+                       f"regulador, pero la OGUC pide más según la altura (hasta {m(r0.oguc_max_sin_altura_m)}) y manda el "
+                       "mayor; la VIT no informa su altura, así que no se puede verificar.",
+                       "sin_dato", _r(ret0), r0.exigido_m, "m", r0.fuente, detalle=detalle)
         return _ch("distanciamientos", PR, t,
                    f"No se puede verificar: {motivo}. La vivienda queda a {m(cerca[1])} del vecino {LADO_TXT[cerca[0].lado]}.",
                    "sin_dato", _r(cerca[1]), None, "m", zona.fuente if zona else None, detalle=detalle)
@@ -320,10 +460,11 @@ def chequeo_distanciamientos(vit: Vit, lote: Lote, zona: Zona | None, e: Emplaza
         valor, limite, fuente = _r(ret), cerca.exigido_m, cerca.fuente
     for r in reqs:
         if r.arista in adosados:
-            partes.append(_ados_txt(r, adosados[r.arista]))
-            fuente = fuente or r.fuente
+            partes.append(_ados_txt(r, adosados[r.arista], e.retiro(r.arista)))
+            fa = r.fuente_adosamiento or r.fuente
+            fuente = fa if fuente is None else (fuente.unir(fa) if fa else fuente)
             if valor is None:
-                valor = 0.0
+                valor = _r(max(e.retiro(r.arista), 0.0))
     frase = _mayus("; ".join(partes)) + "."
     return _ch("distanciamientos", PR, t, frase, "cumple", valor, limite, "m", fuente, detalle=detalle)
 
@@ -343,14 +484,25 @@ def chequeo_rasante(vit: Vit, lote: Lote, zona: Zona | None, e: Emplazamiento, n
                    f"No se puede verificar: falta el ángulo de rasante de la OGUC para la región {lote.region_codigo or 'sin dato'}.",
                    "sin_dato", h, None, "m", fuente_zona)
     filas = []
+    exentos = []
     for r in reqs:
         if r.rasante_grados is None:
+            continue
+        if e.adosado(r.arista) and r.adosable:
+            exentos.append(r)  # art. 2.6.2, inciso final (y 6.2.9 N° 4): la parte adosada no lleva rasante
             continue
         d = e.retiro(r.arista) + (r.rasante_desfase_m if r.es_frente else 0.0)
         tg = math.inf if r.rasante_grados >= 90 else math.tan(math.radians(r.rasante_grados))
         permitida = max(d, 0.0) * tg
         filas.append((permitida - h, r, d, permitida))
     filas.sort(key=lambda f: f[0])
+    art_ados = "6.2.9 N° 4" if _es_629(e) else "2.6.2, inciso final"
+    exento_txt = (" Hacia " + lista_es([f"el deslinde {LADO_TXT[r.lado]}" for r in exentos]) +
+                  f" la vivienda va adosada: la parte adosada no lleva rasante (art. {art_ados})."
+                  if exentos else "")
+    if not filas:
+        return _ch("rasante", PR, t, f"Con {m(h)} de alto.{exento_txt}", "cumple", h, None, "m",
+                   exentos[0].fuente_adosamiento if exentos else fuente_zona)
     margen, peor, d, permitida = filas[0]
     ang = num_es(peor.rasante_grados, 1)
     pide = peor.rasante_m or 0.0
@@ -364,15 +516,24 @@ def chequeo_rasante(vit: Vit, lote: Lote, zona: Zona | None, e: Emplazamiento, n
     detalle["origen"] = peor.rasante_origen
     origen = {"oguc_supletorio": f" ({GEOIDE_OGUC}: {ang}° en la región {lote.region_codigo})",
               "oguc": f" (OGUC, {ang}° en la región {lote.region_codigo})",
+              "oguc_sobre_plan": (f" (OGUC, {ang}° en la región {lote.region_codigo}: el plan fija "
+                                  f"{num_es(peor.rasante_plan_grados, 1)}°, menos exigente, y el art. 2.6.3 solo le "
+                                  "permite ser más exigente)"),
               "plan_regulador": f" (la fija el plan regulador en {ang}°)"}.get(peor.rasante_origen, "")
+    r_oguc = rasante_oguc(nv, lote.region_codigo)
+    if peor.rasante_origen == "plan_regulador" and r_oguc is not None and (peor.rasante_grados or 0) > r_oguc + 1e-9:
+        origen = (f" (la fija el plan regulador en {ang}°, menos exigente que los {num_es(r_oguc, 1)}° de la OGUC: en la "
+                  f"región {lote.region_codigo} el art. 2.6.3 permite que el plan pida menos)")
     desde = ("desde el eje de la calle" if peor.es_frente and lote.ancho_calle_m else
              "desde la línea de la calle (sin ancho de calle)" if peor.es_frente else f"desde el deslinde {LADO_TXT[peor.lado]}")
     base = (f"Con {m(h)} de alto, la rasante de {ang}°{origen} pide quedar a {m(pide)} de cada deslinde "
             f"(hacia la calle, medido desde el eje)")
+    detalle["exentos_por_adosamiento"] = [r.lado for r in exentos]
     if margen >= -TOL:
-        frase = f"{base}. El punto más justo está {desde}: a {m(d)} la rasante permite {m(permitida)} y la vivienda mide {m(h)}."
+        frase = (f"{base}. El punto más justo está {desde}: a {m(d)} la rasante permite {m(permitida)} y la vivienda "
+                 f"mide {m(h)}.{exento_txt}")
         if _es_629(e):
-            frase += " El art. 6.2.9 no menciona las rasantes; igual se cumplen."
+            frase += " " + NOTA_RASANTE_629
         return _ch("rasante", PR, t, frase, "cumple", h, _r(permitida, 2), "m", fuente, detalle=detalle)
     piezas, malos = [], []
     for mg, r, dd, p in filas:
@@ -380,20 +541,23 @@ def chequeo_rasante(vit: Vit, lote: Lote, zona: Zona | None, e: Emplazamiento, n
             continue
         malos.append(r)
         dr = r.rasante_m or 0.0
-        if r.es_frente:
+        if r.es_frente and r.principal:
             piezas.append(e.huella.intersection(e.marco.a_mundo(semiplano_marco(-1e5, dr - r.rasante_desfase_m))))
+        elif r.es_frente:
+            piezas.append(e.huella.intersection(r.segmento.buffer(max(dr - r.rasante_desfase_m, ADOSADO_TOL * 5),
+                                                                  cap_style="flat")))
         else:
             piezas.append(e.huella.intersection(r.segmento.buffer(max(dr, ADOSADO_TOL * 5))))
-    frase = (f"{base}. {_mayus(desde)} la vivienda queda a {m(d)}, donde la rasante permite solo {m(permitida)}: "
-             f"el techo pasa la rasante y faltan {m(pide - d)}.")
+    vp, vh = par_es(permitida, h)
+    frase = (f"{base}. {_mayus(desde)} la vivienda queda a {m(max(d, 0.0))}, donde la rasante permite solo {vp} de "
+             f"alto y la vivienda mide {vh}: el techo pasa la rasante y faltan {falta_es(pide - d)} de distancia.")
     otros = [r for r in malos if r is not peor]
     if otros:
         frase += " También pasa la rasante hacia " + lista_es(
             ["la calle" if r.es_frente else f"el vecino {LADO_TXT[r.lado]}" for r in otros]) + "."
+    frase += exento_txt
     if _es_629(e):
-        frase = (f"Si las rasantes rigen también para la densificación predial (el art. 6.2.9 no las menciona), aquí no se "
-                 f"cumplirían. {frase} {_mayus(POR_CONFIRMAR_DOM)}.")
-        return _ch("rasante", PR, t, frase, "por_confirmar", h, _r(permitida, 2), "m", fuente, unary_union(piezas), detalle=detalle)
+        frase += " " + NOTA_RASANTE_629
     return _ch("rasante", PR, t, frase, "no_cumple", h, _r(permitida, 2), "m", fuente, unary_union(piezas), detalle=detalle)
 
 
@@ -408,8 +572,9 @@ def chequeo_cos(vit: Vit, lote: Lote, zona: Zona | None, e: Emplazamiento, nv: N
                    f"La vivienda ocupa {m2(hu)} del suelo, el {pct(ratio)} del lote; el plan regulador no informa "
                    f"el máximo de {_zona_txt(zona)}.", "sin_dato", _r(ratio, 4), None, "coeficiente", zona.fuente)
     ok = ratio <= zona.cos + 1e-9
-    frase = (f"La vivienda ocupa {m2(hu)} del suelo, el {pct(ratio)} del lote de {m2(a)}; "
-             f"{'aquí se permite' if ok else 'pero aquí se permite solo'} hasta el {pct(zona.cos)}.")
+    vr, vl = par_es(100 * ratio, 100 * zona.cos, 1, "%")
+    frase = (f"La vivienda ocupa {m2(hu)} del suelo, el {vr} del lote de {m2(a)}; "
+             f"{'aquí se permite' if ok else 'pero aquí se permite solo'} hasta el {vl}.")
     return _ch("ocupacion_suelo", PR, t, frase, "cumple" if ok else "no_cumple", _r(ratio, 4), zona.cos, "coeficiente", zona.fuente)
 
 
@@ -427,12 +592,16 @@ def chequeo_cc(vit: Vit, lote: Lote, zona: Zona | None, e: Emplazamiento, nv: No
         return _ch("constructibilidad", PR, t, "La VIT no informa su superficie edificada: no se puede verificar.",
                    "sin_dato", None, zona.cc, "coeficiente", zona.fuente)
     ratio = sup / a if a > 0 else math.inf
-    base = f"Se construyen {m2(sup)} en total{nota} en un lote de {m2(a)}: {num_es(ratio, 2)} veces la superficie del lote"
+    nota_5111 = ("" if nota else " La superficie es la declarada en la aprobación de la VIT; el art. 5.1.11 la mide "
+                 "hasta la cara exterior de los muros, lo que puede dar algo más.")
     if zona.cc is None:
-        return _ch("constructibilidad", PR, t, f"{base}; el plan regulador no informa el máximo de {_zona_txt(zona)}.",
+        base = f"Se construyen {m2(sup)} en total{nota} en un lote de {m2(a)}: {num_es(ratio, 2)} veces la superficie del lote"
+        return _ch("constructibilidad", PR, t, f"{base}; el plan regulador no informa el máximo de {_zona_txt(zona)}.{nota_5111}",
                    "sin_dato", _r(ratio, 4), None, "coeficiente", zona.fuente)
     ok = ratio <= zona.cc + 1e-9
-    frase = f"{base}; {'aquí se permite' if ok else 'pero aquí se permite solo'} hasta {num_es(zona.cc, 2)} veces."
+    vr, vl = par_es(ratio, zona.cc, 2, "")
+    base = f"Se construyen {m2(sup)} en total{nota} en un lote de {m2(a)}: {vr} veces la superficie del lote"
+    frase = f"{base}; {'aquí se permite' if ok else 'pero aquí se permite solo'} hasta {vl} veces.{nota_5111}"
     return _ch("constructibilidad", PR, t, frase, "cumple" if ok else "no_cumple", _r(ratio, 4), zona.cc, "coeficiente", zona.fuente)
 
 
@@ -446,9 +615,12 @@ def chequeo_altura(vit: Vit, lote: Lote, zona: Zona | None, e: Emplazamiento, nv
         if p is None:
             return _ch("altura_maxima", PR, t, "La VIT no informa cuántos pisos tiene.", "sin_dato", None, tope, "pisos", r.fuente)
         if vit.unidades is not None and vit.unidades > 4:
+            tope5 = r.pisos_max_hasta_12_unidades
+            ok = p <= tope5
             return _ch("altura_maxima", PR, t,
-                       f"La VIT tiene {vit.unidades} viviendas: sobre 4, el art. 6.2.9 permite hasta 5 pisos solo en programas "
-                       f"de densificación del Minvu. {_mayus(POR_CONFIRMAR_DOM)}.", "por_confirmar", p, None, "pisos", r.fuente)
+                       f"Con {vit.unidades} viviendas (más de 4, en un programa de densificación del Minvu) el art. 6.2.9 "
+                       f"permite hasta {tope5} pisos más mansarda; la VIT tiene {p}.", "cumple" if ok else "no_cumple",
+                       p, tope5, "pisos", r.fuente)
         ok = p <= tope
         return _ch("altura_maxima", PR, t,
                    f"Con hasta 4 viviendas, el art. 6.2.9 permite {tope} pisos más mansarda (en vez de la altura del plan "
@@ -467,9 +639,14 @@ def chequeo_altura(vit: Vit, lote: Lote, zona: Zona | None, e: Emplazamiento, nv
             estados.append("sin_dato")
         else:
             ok = h <= lim_m + TOL
-            partes.append(f"la vivienda mide {m(h)} de alto y aquí se permiten {m(lim_m)}"
-                          + ("" if ok else f": sobran {m(h - lim_m)}"))
+            vh, vl = par_es(h, lim_m)
+            partes.append(f"la vivienda mide {vh} de alto y aquí se permiten {vl}"
+                          + ("" if ok else f": sobran {falta_es(h - lim_m)}"))
             estados.append("cumple" if ok else "no_cumple")
+            cub = (vit.crudo.get("alturas_m") or {}).get("nivel_cubierta") if isinstance(vit.crudo, dict) else None
+            if isinstance(cub, (int, float)) and cub < h - 1e-6:
+                partes.append(f"se compara la altura total hasta el coronamiento; la losa de cubierta está a {m(cub)}"
+                              + ("" if ok or cub > lim_m + TOL else ", así que con otra lectura de la ordenanza sí cabría"))
     if lim_p is not None:  # solo si el plan trae pisos (geoide no los trae: se revisan solo los metros)
         if p is None:
             partes.append(f"se permiten {num_es(lim_p, 0)} pisos, pero la VIT no informa los suyos")
@@ -492,15 +669,21 @@ def superficies_densidad(e: Emplazamiento, lote: Lote, nv: Normativa) -> dict[st
         bruta = área_lote + largo_frente × min(ancho_calle_m / 2, tope)
     """
     neta = e.lote.area
-    req = next(r for r in e.requisitos if r.es_frente)
+    frentes = [r for r in e.requisitos if r.es_frente]
+    req = next(r for r in frentes if r.principal)
     frente = req.segmento.length
     if lote.ancho_calle_m is None:
         return {"neta_m2": neta, "bruta_m2": None, "franja_m": None, "frente_m": frente,
                 "nota": "el lote no informa el ancho de la calle"}
-    franja = lote.ancho_calle_m / 2
-    if nv.franja_bruta_max_m is not None:
-        franja = min(franja, nv.franja_bruta_max_m)
-    return {"neta_m2": neta, "bruta_m2": neta + frente * franja, "franja_m": franja, "frente_m": frente, "nota": None}
+
+    def franja_de(anc: float) -> float:
+        fr = anc / 2
+        return min(fr, nv.franja_bruta_max_m) if nv.franja_bruta_max_m is not None else fr
+
+    franja = franja_de(lote.ancho_calle_m)
+    extra = sum(r.segmento.length * franja_de(r.ancho_calle_m or lote.ancho_calle_m) for r in frentes if not r.principal)
+    return {"neta_m2": neta, "bruta_m2": neta + frente * franja + extra, "franja_m": franja, "frente_m": frente,
+            "otros_frentes_m2": extra or None, "nota": None}
 
 
 def chequeo_densidad(vit: Vit, lote: Lote, zona: Zona | None, e: Emplazamiento, nv: Normativa) -> Chequeo:
@@ -527,8 +710,9 @@ def chequeo_densidad(vit: Vit, lote: Lote, zona: Zona | None, e: Emplazamiento, 
         "superficie_usada": "bruta" if usa_bruta else "neta",
     }
     if usa_bruta:
+        otros = (f", y {m2(sup['otros_frentes_m2'])} de la otra calle de la esquina" if sup.get("otros_frentes_m2") else "")
         sup_txt = (f"{m2(sup['bruta_m2'])} de superficie bruta (el lote de {m2(sup['neta_m2'])} más {m(sup['franja_m'])} "
-                   f"de calle hasta el eje, a lo largo de los {m(sup['frente_m'])} de frente)")
+                   f"de calle hasta el eje, a lo largo de los {m(sup['frente_m'])} de frente{otros})")
     else:
         sup_txt = f"{m2(sup['neta_m2'])} del lote"
         if nv.superficie_densidad == "bruta":
@@ -539,7 +723,10 @@ def chequeo_densidad(vit: Vit, lote: Lote, zona: Zona | None, e: Emplazamiento, 
         return _ch("densidad", PR, t, f"{base}; el plan regulador no informa la densidad máxima de {_zona_txt(zona)}.",
                    "sin_dato", _r(dens, 2), None, "hab/ha", fuente, detalle=detalle)
     ok = dens <= zona.densidad_hab_ha + 1e-9
-    frase = f"{base}; {'aquí se permiten' if ok else 'pero aquí se permiten solo'} {num_es(zona.densidad_hab_ha, 1)} hab/ha."
+    vd, vl = par_es(dens, zona.densidad_hab_ha, 1, "hab/ha")
+    if not ok and vd != f"{num_es(dens, 1)} hab/ha":
+        base = base.replace(f"{num_es(dens, 1)} hab/ha", vd)
+    frase = f"{base}; {'aquí se permiten' if ok else 'pero aquí se permiten solo'} {vl}."
     if not ok:
         caben = math.floor(zona.densidad_hab_ha * ((sup["bruta_m2"] if usa_bruta else sup["neta_m2"]) / 10_000) / hab + 1e-9)
         frase += f" Caben {caben} vivienda{'s' if caben != 1 else ''}."
@@ -712,7 +899,7 @@ def chequeo_pisos(vit: Vit, lote: Lote, zona: Zona | None, e: Emplazamiento, nv:
 
 
 CHEQUEOS_PLAN: list[Callable[..., Chequeo]] = [
-    chequeo_uso, chequeo_sdpm, chequeo_antejardin, chequeo_distanciamientos, chequeo_rasante,
+    chequeo_dentro_lote, chequeo_uso, chequeo_sdpm, chequeo_antejardin, chequeo_distanciamientos, chequeo_rasante,
     chequeo_cos, chequeo_cc, chequeo_altura, chequeo_densidad,
 ]
 CHEQUEOS_VIT: list[Callable[..., Chequeo]] = [
@@ -732,8 +919,21 @@ NO_APLICAN_629 = {
              "El art. 6.2.9 no aplica las normas del plan que no nombra; fija su propio mínimo de predio (ver condiciones)."),
 }
 # El artículo dice que no rigen las normas del plan salvo las que nombra: la subdivisión predial
-# mínima no la nombra, así que también queda fuera aunque oguc.json no la liste (ver README).
-NO_APLICAN_629_SIEMPRE = ("sdpm",)
+# mínima no la nombra, pero oguc.json no la lista. No se omite en silencio: se informa como
+# «por confirmar» con la DOM (ver `sdpm_629`), salvo que el lote cumpla igual el mínimo del plan.
+NO_APLICAN_629_SIEMPRE: tuple[str, ...] = ()
+
+
+def sdpm_629(plan: Chequeo, r) -> Chequeo:
+    """Subdivisión predial mínima bajo el art. 6.2.9: el artículo no la nombra entre las normas que rigen."""
+    lectura = ("El art. 6.2.9 deja fuera las normas del plan regulador que no nombra, y no nombra la subdivisión "
+               "predial mínima; esa lectura hay que confirmarla con la Dirección de Obras Municipales.")
+    if plan.estado == "cumple":
+        return replace(plan, frase=f"{plan.frase} Da lo mismo cómo se lea el art. 6.2.9: el lote cumple igual.")
+    return replace(plan, estado="por_confirmar", frase=f"{lectura} Con la norma del plan: {_minus(plan.frase)}",
+                   fuente=r.fuente, detalle={**(plan.detalle or {}), "estado_con_el_plan": plan.estado,
+                                            "fuente_plan": plan.fuente.a_dict() if plan.fuente else None},
+                   geometria_falla=None, ficha=None)
 
 
 # --------------------------------------------------------------------------- régimen art. 6.2.9
@@ -745,7 +945,7 @@ def patio_libre(e: Emplazamiento, ancho_min: float = 1.4) -> dict[str, float]:
     También informa la cifra que suma el antejardín, que el artículo permite contar."""
     libre = e.lote.difference(e.huella)
     sin_ante = libre.difference(e.antejardin) if not e.antejardin.is_empty else libre
-    r = ancho_min / 2
+    r = ancho_min / 2 - 1e-4  # una franja de 1,4 m justos sí cuenta (sin el margen, el redondeo la pierde)
 
     def abrir(g):
         if g.is_empty:
@@ -784,40 +984,82 @@ def condiciones_629(vit: Vit, lote: Lote, zona: Zona | None, e: Emplazamiento, n
                 out.append(_cond(c, "por_confirmar", frase, uso.fuente if uso else f))
         elif c.id == "superficie_min":
             ok = area >= r.superficie_predio_min_m2 - 1e-6
+            va, vl = par_es(area, r.superficie_predio_min_m2, 1, "m²")
             out.append(_cond(c, "cumple" if ok else "no_cumple",
-                             f"El predio mide {m2(area)}; el art. 6.2.9 pide al menos {m2(r.superficie_predio_min_m2)}.",
+                             f"El predio mide {va}; el art. 6.2.9 pide al menos {vl}.",
                              f, _r(area, 2), r.superficie_predio_min_m2, "m2"))
         elif c.id == "unidades_por_superficie":
             u = vit.unidades
             banda = next((b for b in r.unidades_max_por_superficie if b.contiene(area)), None)
+            area_txt = m2(area, 2) if any(abs(area - x) < 0.05 for b in r.unidades_max_por_superficie
+                                           for x in (b.desde_m2, b.hasta_m2 or -1)) else m2(area)
             if u is None:
                 out.append(_cond(c, "por_confirmar", f"La VIT no informa cuántas viviendas tiene. {_mayus(POR_CONFIRMAR_DOM)}.", f))
+            elif u > r.unidades_max_total:
+                out.append(_cond(c, "no_cumple",
+                                 f"La VIT tiene {u} viviendas: el art. 6.2.9 permite hasta {r.unidades_max_total} por predio "
+                                 "(incluidas las existentes), y solo en programas de densificación del Minvu.",
+                                 f, u, r.unidades_max_total, "viviendas"))
+            elif u > 4:
+                dn = u / (area / 10_000) if area > 0 else math.inf
+                ok = dn <= r.densidad_neta_max_viv_ha + 1e-9
+                vd, vl = par_es(dn, r.densidad_neta_max_viv_ha, 1, "viv/ha")
+                out.append(_cond(c, "cumple" if ok else "no_cumple",
+                                 f"Con {u} viviendas (más de 4) no rige la tabla por superficie: el art. 6.2.9 permite hasta "
+                                 f"{r.unidades_max_total} en programas de densificación del Minvu con una densidad neta de "
+                                 f"hasta {vl}. {u} viviendas en {area_txt} son {vd}"
+                                 + ("." if ok else f": caben {math.floor(r.densidad_neta_max_viv_ha * area / 10_000 + 1e-9)}."),
+                                 f, _r(dn, 2), r.densidad_neta_max_viv_ha, "viv/ha", viviendas=u, densidad_neta_viv_ha=_r(dn, 2)))
             elif banda is None:
-                out.append(_cond(c, "no_cumple", f"Un predio de {m2(area)} no está en la tabla del art. 6.2.9 (parte en "
+                out.append(_cond(c, "no_cumple", f"Un predio de {area_txt} no está en la tabla del art. 6.2.9 (parte en "
                                  f"{m2(r.superficie_predio_min_m2)}).", f, u, None, "viviendas"))
+            elif banda.unidades_max is None and banda.hasta_m2 is None and u <= r.unidades_max_nuevas:
+                # la tabla llega hasta 200 m²; sobre eso no hay tope por superficie y rige el del inciso primero
+                out.append(_cond(c, "cumple",
+                                 f"La VIT tiene {u} viviendas en un predio de {area_txt}. La tabla del art. 6.2.9 (condominios "
+                                 f"de hasta 4 viviendas) llega hasta {m2(banda.desde_m2)}; sobre esa superficie no fija un "
+                                 f"máximo menor y rige el tope del inciso primero: hasta {r.unidades_max_nuevas} viviendas "
+                                 f"nuevas ({r.unidades_max_nuevas - 1} si se conserva una existente). Criterio adoptado: "
+                                 "confirmar con la DOM.", f, u, r.unidades_max_nuevas, "viviendas",
+                                 banda={"desde_m2": banda.desde_m2, "hasta_m2": None}, criterio="tope_inciso_primero"))
             elif banda.unidades_max is None:
                 nota = banda.nota or "el artículo no da el máximo para esta superficie"
                 nota = nota[:1].lower() + nota[1:]
-                out.append(_cond(c, "por_confirmar", f"La VIT tiene {u} viviendas en un predio de {m2(area)}: {nota}",
+                out.append(_cond(c, "por_confirmar", f"La VIT tiene {u} viviendas en un predio de {area_txt}: {nota}",
                                  f, u, None, "viviendas", banda={"desde_m2": banda.desde_m2, "hasta_m2": banda.hasta_m2}))
             else:
                 ok = u <= banda.unidades_max
                 rango = f"de {m2(banda.desde_m2)} a {m2(banda.hasta_m2)}" if banda.hasta_m2 else f"sobre {m2(banda.desde_m2)}"
                 out.append(_cond(c, "cumple" if ok else "no_cumple",
-                                 f"La VIT tiene {u} viviendas; en un predio {rango} el art. 6.2.9 permite "
-                                 f"{'hasta ' if ok else 'solo '}{banda.unidades_max}.", f, u, banda.unidades_max, "viviendas"))
+                                 f"La VIT tiene {u} viviendas; en un predio {rango} (este mide {area_txt}) el art. 6.2.9 "
+                                 f"permite {'hasta ' if ok else 'solo '}{banda.unidades_max} (tabla para condominios de hasta "
+                                 "4 viviendas).", f, u, banda.unidades_max, "viviendas"))
         elif c.id == "patio_min":
             p = patio_libre(e)
-            ok = p["patio_m2"] >= r.patio_min_m2 - 1e-6
-            frase = (f"Queda un patio de {m2(p['patio_m2'])} fuera de la vivienda y del antejardín (sin contar franjas de "
-                     f"menos de 1,4 m); el art. 6.2.9 pide {m2(r.patio_min_m2)} hasta 4 viviendas.")
-            if not ok:
-                frase += f" Contando el antejardín, que el artículo admite, serían {m2(p['patio_con_antejardin_m2'])}."
-            out.append(_cond(c, "cumple" if ok else "no_cumple", frase, f, _r(p["patio_m2"], 2), r.patio_min_m2, "m2",
+            u = vit.unidades
+            lim = r.patio_min_para(u)
+            tramo = next(((d, h) for d, h, mm in r.patio_min_m2_por_unidades if u is not None and d <= u <= h), None)
+            tramo_txt = (f"para {tramo[0]} a {tramo[1]} viviendas" if tramo and tramo[0] > 1 else
+                         f"hasta {tramo[1]} viviendas" if tramo else "")
+            valor = p["patio_con_antejardin_m2"]  # letra B: el patio suma el antejardín y las áreas comunes
+            ok = valor >= lim - 1e-6
+            vv, vl = par_es(valor, lim, 1, "m²")
+            frase = (f"Queda un patio de {vv} contando el antejardín, que el artículo suma (letra B), y "
+                     f"{m2(p['patio_m2'])} sin él; no se cuentan franjas de menos de 1,4 m. El art. 6.2.9 pide {vl}"
+                     f"{' ' + tramo_txt if tramo_txt else ''}. Los estacionamientos, terrazas y circulaciones que el "
+                     "proyecto agregue se descuentan.")
+            out.append(_cond(c, "cumple" if ok else "no_cumple", frase, f, _r(valor, 2), lim, "m2",
                              patio_con_antejardin_m2=_r(p["patio_con_antejardin_m2"], 2),
-                             metodo="lote − huella − antejardín, sin franjas de menos de 1,4 m"))
+                             patio_sin_antejardin_m2=_r(p["patio_m2"], 2),
+                             metodo="lote − huella, sin franjas de menos de 1,4 m (antejardín incluido, letra B)"))
         else:
             out.append(_cond(c, "por_confirmar", f"{c.texto} El motor no sabe revisar esta condición: {POR_CONFIRMAR_DOM}.", f))
+    if vit.unidades is not None and 4 < vit.unidades <= r.unidades_max_total:
+        from .modelos import CondicionRegimen
+
+        cp = CondicionRegimen("programa_minvu", "El proyecto se ejecuta en un programa de densificación predial del Minvu "
+                              "(requisito para más de 4 viviendas).", "por_confirmar")
+        out.append(_cond(cp, "por_confirmar", f"{cp.texto} No se sabe desde los datos: {POR_CONFIRMAR_DOM}.", r.fuente))
     return out
 
 
@@ -839,6 +1081,7 @@ def _verificar_uno(vit: Vit, lote: Lote, zona: Zona | None, normativa: Normativa
         no_aplican = [{"id": NO_APLICAN_629[k][0], "titulo": NO_APLICAN_629[k][1], "motivo": NO_APLICAN_629[k][2],
                        "en_oguc_json": k in r.no_aplican_del_plan}
                       for k in fuera if k in NO_APLICAN_629]
+        chs = [sdpm_629(c, r) if c.id == "subdivision_predial_minima" else c for c in chs]
         conds = condiciones_629(vit, lote, zona, emp, normativa, chs)
         obs.append("Régimen de densificación predial (OGUC art. 6.2.9): solo sirve si el proyecto es un condominio de "
                    "densificación predial para beneficiarios de programas del Estado, con financiamiento estatal.")
@@ -900,6 +1143,8 @@ _CORTO = {
     "constructibilidad": "la constructibilidad",
     "subdivision_predial_minima": "el tamaño mínimo del lote",
     "uso_suelo": "el uso de suelo",
+    "dentro_del_lote": "salir del lote",
+    "programa_minvu": "que sea un programa de densificación del Minvu",
     "zona_termica": "la zona térmica",
     "zona_sismica": "la zona sísmica",
     "suelo": "el tipo de suelo",
@@ -915,17 +1160,39 @@ def _motivos(v: Verificacion, estado: str, grupo: str | None = None) -> list[str
     return list(dict.fromkeys(out))
 
 
+def _de(items: list[str]) -> str:
+    """«de la zona térmica y el uso de suelo» → contrae «de el» en «del»."""
+    t = lista_es(items)
+    return "del " + t[3:] if t.startswith("el ") else "de " + t
+
+
+def _faltan(v: Verificacion) -> list[str]:
+    out = [_CORTO.get(c.id, c.titulo[:1].lower() + c.titulo[1:]) for c in v.chequeos + v.condiciones if falta_dato(c)]
+    return list(dict.fromkeys(out))
+
+
 def _parte(v: Verificacion) -> str:
+    """El veredicto en palabras, con lo que también hace falta (complementos, datos) para no esconderlo."""
     ver = v.veredicto
+    comp = [FICHA_TXT.get(x, x) for x in v.tambien["complementos"]]
+    faltan = _faltan(v)
     if ver == "no_cabe":
         return f"no cabe por {lista_es(_motivos(v, 'no_cumple'))}"
     if ver == "cabe_sujeto_a_confirmacion":
-        return f"cabe, sujeto a confirmar {lista_es(_motivos(v, 'por_confirmar'))}"
-    if ver == "cabe_con_complementos":
-        return f"cabe con complementos ({lista_es(_motivos(v, 'requiere_complemento'))})"
-    if ver == "faltan_datos":
-        return f"faltan datos de {lista_es(_motivos(v, 'sin_dato', PR)[:3])}"
-    return "cabe"
+        base = f"cabe, sujeto a confirmar {lista_es(_motivos(v, 'por_confirmar'))}"
+    elif ver == "cabe_con_complementos":
+        base = f"cabe con complementos: {lista_es(comp)}"
+        comp = []
+    elif ver == "faltan_datos":
+        return f"faltan datos {_de(faltan[:4])}"
+    else:
+        return "cabe"
+    extra = []
+    if comp:
+        extra.append(f"necesita {lista_es(comp)}")
+    if faltan:
+        extra.append(f"faltan datos {_de(faltan[:4])}")
+    return base + ("; además " + lista_es(extra) if extra else "")
 
 
 def frase_comparacion(g: Verificacion, a: Verificacion) -> str:

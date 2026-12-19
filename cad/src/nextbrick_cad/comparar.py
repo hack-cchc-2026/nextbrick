@@ -20,7 +20,7 @@ from typing import Any, Callable
 
 from .datos import Datos
 from .formato import normalizar, num_es
-from .modelos import Lote, Zona
+from .modelos import APROBACION_DEPENDE_DEL_LOTE, Lote, Zona, veredicto
 from .motor import Evaluacion, EvaluacionAmbos, evaluar, evaluar_objetos
 
 ORDEN_VEREDICTO = {"cabe": 0, "cabe_con_complementos": 1, "cabe_sujeto_a_confirmacion": 2, "faltan_datos": 3, "no_cabe": 4}
@@ -158,6 +158,7 @@ def _fila(ev: Evaluacion) -> dict[str, Any]:
         "lote": v.lote.id, "nombre": v.lote.nombre, "comuna": v.lote.comuna,
         "zona": v.zona.zona if v.zona else v.lote.zona, "ficticio": v.lote.ficticio,
         "regimen": ev.regimen, "veredicto": ev.veredicto, "semaforo": SEMAFORO[ev.veredicto], **_estados(ev),
+        "titular": v.titular, "tambien": v.tambien,
         "fichas": [f["id"] for f in _fichas(ev)],
         "costo_complementos_uf": ev.complementos["costo_complementos_uf"],
         "retiros_m": ev.emplazamiento.retiros_m(),
@@ -229,6 +230,9 @@ def tabla(res: dict[str, Any]) -> str:
         lineas.append(f"{f['posicion']:>2}  {f['lote']:<20} {f['semaforo']:<9} {num_es(f['puntaje'], 1):>7} {costo:>11}  {detalle}")
         if ambos:
             lineas.append(f"    {f['comparacion']}")
+        elif f.get("titular") and f["veredicto"] == "cabe_sujeto_a_confirmacion" and (
+                f["tambien"]["complementos"] or f["tambien"]["faltan_datos"]):
+            lineas.append(f"    {f['titular']}")  # bajo el 6.2.9 el «por confirmar» tapa complementos y datos
     for n in res["notas"]:
         lineas.append(f"nota: {n}")
     return "\n".join(lineas)
@@ -261,9 +265,14 @@ def medidas_lote(superficie_m2: float | None, frente_m: float | None, fondo_m: f
 
 
 def _fila_zona(ev: Evaluacion) -> dict[str, Any]:
+    """Fila de la búsqueda por zonas. El lote es supuesto: los datos del sitio (zona térmica y sísmica, suelo,
+    sanitario) no se conocen, así que no cambian el veredicto; quedan en `datos_del_sitio_pendientes`."""
     ch = ev.verificacion.chequeos
+    pendientes = [c.id for c in ch if c.estado == "sin_dato" and c.id in APROBACION_DEPENDE_DEL_LOTE]
+    ver = veredicto([c for c in ch if c.id not in pendientes], ev.verificacion.condiciones)
     return {
-        "regimen": ev.regimen, "veredicto": ev.veredicto, "semaforo": SEMAFORO[ev.veredicto],
+        "regimen": ev.regimen, "veredicto": ver, "semaforo": SEMAFORO[ver],
+        "datos_del_sitio_pendientes": pendientes,
         "verificados": [c.id for c in ch if c.grupo == "plan_regulador" and c.estado in ("cumple", "no_cumple")],
         "cumple": [c.id for c in ch if c.estado == "cumple"], **_estados(ev),
         "fichas": [f["id"] for f in _fichas(ev)],

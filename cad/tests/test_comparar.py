@@ -40,10 +40,20 @@ def test_buscar_zonas(datos):
     zonas = {(f["comuna"], f["zona"]): f["veredicto"] for f in res["resultados"]}
     assert zonas[("Comuna Prueba", "ZP1")] == "cabe"
     assert zonas[("Comuna Fría", "ZF1")] == "cabe_con_complementos"
-    angosto = buscar_zonas(datos, "vit-prueba", frente_m=10.5, fondo_m=19, ancho_calle_m=10)
+    angosto = buscar_zonas(datos, "vit-prueba", frente_m=11, fondo_m=18, ancho_calle_m=10)
     assert all(f["veredicto"] != "cabe" for f in angosto["resultados"])
-    ambos = buscar_zonas(datos, "vit-prueba", frente_m=10.5, fondo_m=19, ancho_calle_m=10, regimen="ambos")
+    ambos = buscar_zonas(datos, "vit-prueba", frente_m=11, fondo_m=18, ancho_calle_m=10, regimen="ambos")
     assert any(f["mejor_regimen"] == "art_6_2_9" for f in ambos["resultados"])
+
+
+def test_buscar_zonas_no_exige_datos_del_sitio(datos):
+    """El lote de la búsqueda es supuesto: sin suelo ni factibilidad sanitaria, el veredicto no pasa a
+    «faltan datos» (eso queda para lotes reales); los datos pendientes se listan aparte."""
+    res = buscar_zonas(datos, "vit-prueba", frente_m=20, fondo_m=30, ancho_calle_m=10)
+    fila = next(f for f in res["resultados"] if f["zona"] == "ZP1")
+    assert fila["veredicto"] == "cabe"
+    assert set(fila["datos_del_sitio_pendientes"]) <= {"zona_termica", "zona_sismica", "suelo", "sanitario"}
+    assert fila["datos_del_sitio_pendientes"]
 
 
 def test_comparar_lotes_reales(reales):

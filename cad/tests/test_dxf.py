@@ -218,3 +218,184 @@ def test_guardar_dxf_escribe_un_archivo_legible(evals, tmp_path):
         leido = leer_dxf(fuente)
         assert _cerca(leido["lote_poligono"], ev.verificacion.lote.poligono)
         assert leido["frente_arista"] == 0
+
+
+# --------------------------------------------------------------------------- (f) huella redibujada: asociar la VIT por forma (auditoría A3)
+
+
+def _rect(w, h):
+    return [(0.0, 0.0), (w, 0.0), (w, h), (0.0, h)]
+
+
+def _vanos_por_lado(ev) -> dict[str, bool | None]:
+    out: dict[str, bool | None] = {}
+    for r in ev.emplazamiento.requisitos:
+        if not r.es_frente:
+            out[r.lado] = r.con_vano
+    return out
+
+
+def _redibujar(doc, puntos):
+    """Borra la polilínea de la huella y dibuja otra nueva (como RECTANG/PLINE: sin la marca del motor)."""
+    msp = doc.modelspace()
+    for e in _polilineas(doc, "NB-HUELLA"):
+        msp.delete_entity(e)
+    msp.add_lwpolyline(puntos, format="xy", close=True, dxfattribs={"layer": "NB-HUELLA"})
+
+
+def _caso_auditoria(reales):
+    """Lote de 13 × 13,17 m con los datos y la zona de el-quisco-01, art. 6.2.9, VIT en (2,71; 2): el fondo
+    queda a 2,0 m y la fachada trasera tiene ventanas (se exigen 2,5 m)."""
+    from dataclasses import replace
+
+    from apoyo import VIT_REAL
+
+    from nextbrick_cad.emplazar import Posicion
+    from nextbrick_cad.motor import evaluar_objetos
+
+    if "el-quisco-01" not in reales.lotes() or VIT_REAL not in reales.vits():
+        pytest.skip("faltan el lote el-quisco-01 o la VIT real")
+    base = reales.lote("el-quisco-01")
+    lote = replace(base, poligono=_rect(13.0, 13.17), frente_arista=0)
+    return evaluar_objetos(reales, reales.vit(VIT_REAL), lote, reales.zona_de_lote(base), regimen="art_6_2_9",
+                           posicion=Posicion(2.71, 2.0, 0.0))
+
+
+@pytest.mark.parametrize("inicio", [1, 2, 3])
+def test_auditoria_a3_huella_redibujada_desde_otra_esquina(reales, inicio):
+    """Antes: redibujar el rectángulo desde el vértice 1 pasaba ventanas a otras fachadas y el veredicto
+    cambiaba de «no cabe» a «cabe sujeto a confirmación»; además avisaba que la huella «no tiene las
+    medidas de la VIT», lo que era falso."""
+    ev = _caso_auditoria(reales)
+    doc = exportar_dxf(ev)
+    pts = list(ev.emplazamiento.huella.exterior.coords)[:-1]
+    _redibujar(doc, pts[inicio:] + pts[:inicio])
+    ev2 = verificar_dxf(reales, _bytes(doc))
+    assert ev2.veredicto == ev.veredicto
+    assert _estados(ev2) == _estados(ev)
+    assert ev2.verificacion.chequeo("distanciamientos").estado == ev.verificacion.chequeo("distanciamientos").estado
+    # la fachada trasera sigue con ventanas; ningún lado queda menos exigente que en la verificación directa
+    v1, v2 = _vanos_por_lado(ev), _vanos_por_lado(ev2)
+    assert v2["fondo"] == v1["fondo"]
+    for lado, vano in v1.items():
+        if vano is not False:
+            assert v2[lado] is not False, (lado, v1, v2)
+    obs = " ".join(ev2.emplazamiento.observaciones)
+    assert "no tiene las medidas de la VIT" not in obs
+    # la ubicación informada sigue la correspondencia: el (0,0) de la VIT en (2,71; 2) sin giro
+    assert ev2.emplazamiento.origen == pytest.approx((2.71, 2.0), abs=1e-6)
+    assert abs(((ev2.emplazamiento.rotacion_grados + 180) % 360) - 180) < 1e-6
+
+
+@pytest.mark.parametrize("inicio", [1, 2, 3])
+def test_auditoria_a3_misma_regla_con_datos_de_prueba(datos, inicio):
+    """Mismo mecanismo con datos de prueba: lote 12 × 13,4, art. 6.2.9, la fachada trasera con ventanas
+    decide (fondo a 2,0 m; con ventanas se exigen 2,5 m, sin ventanas 1,4 m)."""
+    from dataclasses import replace
+
+    from nextbrick_cad.emplazar import Posicion
+    from nextbrick_cad.motor import evaluar_objetos
+
+    base = datos.lote("prueba-01")
+    lote = replace(base, poligono=_rect(13.0, 14.0), frente_arista=0)
+    vit = datos.vit(VIT)
+    ev = evaluar_objetos(datos, vit, lote, datos.zona_de_lote(base), regimen="art_6_2_9", posicion=Posicion(2.5, 2.0, 0.0))
+    assert ev.verificacion.chequeo("distanciamientos").estado == "no_cumple"  # fondo 2 m < 2,5 m
+    doc = exportar_dxf(ev)
+    pts = list(ev.emplazamiento.huella.exterior.coords)[:-1]
+    _redibujar(doc, pts[inicio:] + pts[:inicio])  # con inicio = 3, antes la fachada trasera quedaba «sin ventanas»
+    ev2 = verificar_dxf(datos, _bytes(doc))
+    assert ev2.veredicto == ev.veredicto and _estados(ev2) == _estados(ev)
+    assert _vanos_por_lado(ev2)["fondo"] is True
+
+
+def test_polilinea_invertida_no_es_espejo(datos, evals):
+    """Invertir el sentido de la polilínea (PEDIT/REVERSE) no cambia la forma: mismo veredicto, mismas
+    ventanas por lado, sin aviso de espejo."""
+    for lote_id in ("prueba-01", "girado-01"):
+        ev = evals[lote_id]
+        doc = exportar_dxf(ev)
+        pl = _polilineas(doc, "NB-HUELLA")[0]
+        pl.set_points(list(reversed(pl.get_points("xy"))), format="xy")
+        ev2 = verificar_dxf(datos, _bytes(doc))
+        assert ev2.veredicto == ev.veredicto and _estados(ev2) == _estados(ev)
+        assert _vanos_por_lado(ev2) == _vanos_por_lado(ev)
+        obs = " ".join(ev2.emplazamiento.observaciones)
+        assert "reflejo (espejo)" not in obs and "no tiene las medidas" not in obs and "simétrica" not in obs
+        assert ev2.emplazamiento.origen == pytest.approx(ev.emplazamiento.origen, abs=1e-6)
+
+
+def test_polilinea_invertida_en_629_conserva_muro_adosado(datos):
+    """En el lote angosto (art. 6.2.9) la casa cabe solo adosando el muro sin ventanas: invertir la
+    polilínea en CAD no puede cambiar eso."""
+    ev = evaluar(datos, VIT, "angosto-629", regimen="art_6_2_9")
+    doc = exportar_dxf(ev)
+    pl = _polilineas(doc, "NB-HUELLA")[0]
+    pl.set_points(list(reversed(pl.get_points("xy"))), format="xy")
+    ev2 = verificar_dxf(datos, _bytes(doc))
+    assert ev2.veredicto == ev.veredicto and _estados(ev2) == _estados(ev)
+    assert _vanos_por_lado(ev2) == _vanos_por_lado(ev)
+
+
+# asociación por forma, sin pasar por DXF: una L (sin simetrías) con ventanas en una sola fachada
+L_VIT = [(0.0, 0.0), (10.0, 0.0), (10.0, 4.0), (4.0, 4.0), (4.0, 8.0), (0.0, 8.0)]
+L_VANOS = [True, False, False, False, False, False]
+
+
+def _mover(pts, giro, dx, dy):
+    import math
+
+    c, s = math.cos(math.radians(giro)), math.sin(math.radians(giro))
+    return [(c * x - s * y + dx, s * x + c * y + dy) for x, y in pts]
+
+
+@pytest.mark.parametrize("inicio", range(6))
+@pytest.mark.parametrize("giro", [0, 30, 90, 217])
+def test_asociar_fachadas_forma_sin_simetria(inicio, giro):
+    from nextbrick_cad.dxf import asociar_fachadas
+
+    dib = _mover(L_VIT, giro, 5.0, -3.0)
+    dib = dib[inicio:] + dib[:inicio]
+    a = asociar_fachadas(L_VIT, L_VANOS, dib)
+    assert a["calzan"] == 1 and not a["reflejo"] and a["avisos"] in ([], [a["avisos"][0]])
+    # la huella devuelta empieza en el vértice 0 de la VIT y las ventanas quedan en la arista 0
+    assert a["huella"][0] == pytest.approx(_mover(L_VIT, giro, 5.0, -3.0)[0])
+    assert a["con_vano"] == L_VANOS
+    assert not any("medidas" in x or "reflejo" in x for x in a["avisos"])
+
+
+def test_asociar_fachadas_espejo_avisa():
+    """La L reflejada (x → −x) no calza girando: solo como espejo, y se avisa."""
+    from nextbrick_cad.dxf import asociar_fachadas
+
+    espejo = [(-x, y) for x, y in L_VIT][::-1]  # reflejada y vuelta a antihoraria
+    a = asociar_fachadas(L_VIT, L_VANOS, _mover(espejo, 45, 2.0, 2.0))
+    assert a["reflejo"] and any("reflejo" in x for x in a["avisos"])
+    assert not any("no tiene las medidas" in x for x in a["avisos"])
+    # la fachada con ventanas (la arista larga de abajo, 10 m) sigue siendo la de 10 m en el dibujo
+    h, cv = a["huella"], a["con_vano"]
+    import math
+
+    largos = [math.dist(h[i], h[(i + 1) % 6]) for i in range(6)]
+    assert [largos[i] for i in range(6) if cv[i]] == [pytest.approx(10.0)]
+
+
+def test_asociar_fachadas_otra_forma_avisa_la_diferencia_real():
+    from nextbrick_cad.dxf import asociar_fachadas
+
+    a = asociar_fachadas(_rect(8, 10), [True, True, True, False], _rect(8, 10.3))
+    (aviso,) = [x for x in a["avisos"] if "no tiene las medidas" in x]
+    assert "0,3" in aviso  # la diferencia real de la mejor correspondencia, no la de un vértice mal emparejado
+
+
+def test_rectangulo_simetrico_redibujado_es_prudente():
+    """Un rectángulo redibujado calza de dos maneras (girado 180°): una fachada tiene ventanas si en alguna
+    de las dos las tiene."""
+    from nextbrick_cad.dxf import asociar_fachadas
+
+    a = asociar_fachadas(_rect(8, 10), [True, True, True, False], _rect(8, 10))
+    assert a["calzan"] == 2 and a["con_vano"] == [True, True, True, True]
+    assert any("simétrica" in x for x in a["avisos"])
+    # con la marca del motor (orden de vértices conservado), se respeta el orden
+    b = asociar_fachadas(_rect(8, 10), [True, True, True, False], _rect(8, 10), inicio_dibujo=0)
+    assert b["con_vano"] == [True, True, True, False] and b["avisos"] == []

@@ -114,17 +114,27 @@ def evaluar_ids(datos: Datos, vit_id: str, lote_id: str, *, regimen: str = "gene
                    modo_distanciamiento=modo_distanciamiento, incluir_verdes=incluir_verdes)
 
 
-def resultado(ev: Evaluacion | EvaluacionAmbos, *, con_svg: bool = False) -> dict[str, Any]:
-    """Resultado JSON; con `con_svg` cada régimen lleva su plano en `svg` (texto)."""
+def _con_svgs(d: dict[str, Any], ev: Evaluacion, isometrico: bool) -> None:
+    from .svg import dibujar_svg
+
+    d["svg"] = dibujar_svg(ev)
+    if isometrico:
+        try:
+            d["svg_isometrico"] = dibujar_svg(ev, "isometrica")
+        except Exception as e:  # la vista 3D es secundaria: si falla, el resultado y la planta igual salen
+            d["svg_isometrico"] = None
+            d["error_isometrico"] = f"{type(e).__name__}: {e}"
+
+
+def resultado(ev: Evaluacion | EvaluacionAmbos, *, con_svg: bool = False, isometrico: bool = True) -> dict[str, Any]:
+    """Resultado JSON; con `con_svg` cada régimen lleva su planta en `svg` y su vista 3D en `svg_isometrico`."""
     d = ev.a_dict()
     if con_svg:
-        from .svg import dibujar_svg
-
         if isinstance(ev, EvaluacionAmbos):
-            d["general"]["svg"] = dibujar_svg(ev.general)
-            d["art_6_2_9"]["svg"] = dibujar_svg(ev.art_6_2_9)
+            _con_svgs(d["general"], ev.general, isometrico)
+            _con_svgs(d["art_6_2_9"], ev.art_6_2_9, isometrico)
         else:
-            d["svg"] = dibujar_svg(ev)
+            _con_svgs(d, ev, isometrico)
     return d
 
 
@@ -159,12 +169,16 @@ def buscar_zonas(datos: Datos, vit_id: str, **kw: Any) -> dict[str, Any]:
 
 
 def svg_ids(datos: Datos, vit_id: str, lote_id: str, *, regimen: str = "general",
-            emplazamiento: dict[str, Any] | None = None, modo_distanciamiento: str = "por_fachada") -> str:
-    from .svg import dibujar_svg
+            emplazamiento: dict[str, Any] | None = None, modo_distanciamiento: str = "por_fachada",
+            vista: str = "planta") -> str:
+    """SVG de un régimen: `vista` «planta» (planta + cortes + chequeos) o «isometrica» (vista 3D)."""
+    from .svg import VISTAS, dibujar_svg
 
     validar_regimen(regimen, permitir_ambos=False)
+    if vista not in VISTAS:
+        raise ValueError(f"Vista desconocida «{vista}»: use {' o '.join(VISTAS)}.")
     return dibujar_svg(evaluar_ids(datos, vit_id, lote_id, regimen=regimen, emplazamiento=emplazamiento,
-                                   modo_distanciamiento=modo_distanciamiento))
+                                   modo_distanciamiento=modo_distanciamiento), vista)
 
 
 def dxf_ids(datos: Datos, vit_id: str, lote_id: str, *, regimen: str = "general",
@@ -174,6 +188,124 @@ def dxf_ids(datos: Datos, vit_id: str, lote_id: str, *, regimen: str = "general"
     validar_regimen(regimen, permitir_ambos=False)
     return dxf_bytes(evaluar_ids(datos, vit_id, lote_id, regimen=regimen, emplazamiento=emplazamiento,
                                  modo_distanciamiento=modo_distanciamiento))
+
+
+# --------------------------------------------------------------------------- sugerir emplazamientos
+
+ORDEN_SUGERENCIA = {"cabe": 0, "cabe_con_complementos": 1, "cabe_sujeto_a_confirmacion": 2, "faltan_datos": 3}
+UBICACION_TXT = {
+    "adelante_centrada": "Pegada a la línea de antejardín y centrada",
+    "al_fondo": "Al fondo del lote (deja más espacio adelante)",
+    "a_la_izquierda": "Adelante y lo más a la izquierda posible (mirando desde la calle)",
+    "a_la_derecha": "Adelante y lo más a la derecha posible (mirando desde la calle)",
+    "adosada": "Adosada al deslinde (muro sin ventanas pegado al vecino)",
+    "al_centro": "Al centro del área libre",
+}
+ORDEN_UBICACION = list(UBICACION_TXT)
+ORDEN_GIRO = {0: 0, 90: 1, 270: 2, 180: 3}
+
+
+def _giro_txt(rot_rel: float) -> str:
+    r = round(rot_rel) % 360
+    if r == 0:
+        return "con la fachada principal hacia la calle"
+    if r == 180:
+        return "dada vuelta: la fachada de atrás hacia la calle"
+    if r in (90, 270):
+        return f"girada {r}°: un costado hacia la calle"
+    return f"girada {r}° respecto del frente"
+
+
+def sugerir_emplazamientos(datos: Datos, vit_id: str, lote_id: str, *, regimen: str = "general", n: int = 5,
+                           modo_distanciamiento: str = "por_fachada") -> dict[str, Any]:
+    """Ver `_sugerir`. Con `regimen="ambos"` devuelve una lista por régimen."""
+    validar_regimen(regimen)
+    if regimen == "ambos":
+        g, a = (_sugerir(datos, vit_id, lote_id, regimen=r, n=n, modo_distanciamiento=modo_distanciamiento)
+                for r in REGIMENES)
+        return {"vit": vit_id, "lote": lote_id, "regimen": "ambos", "general": g, "art_6_2_9": a}
+    return _sugerir(datos, vit_id, lote_id, regimen=regimen, n=n, modo_distanciamiento=modo_distanciamiento)
+
+
+def _sugerir(datos: Datos, vit_id: str, lote_id: str, *, regimen: str = "general", n: int = 5,
+             modo_distanciamiento: str = "por_fachada") -> dict[str, Any]:
+    """Hasta `n` posiciones distintas donde la VIT cabe en el lote, verificadas una por una y ordenadas:
+    primero el mejor veredicto, luego menos cosas por confirmar, luego más patio libre, luego la
+    posición más simple (pegada al antejardín, sin girar). Cada una trae `emplazamiento` {x, y,
+    rotacion_grados} para volver a pedirla a /verificar."""
+    from .emplazar import candidatas
+    from .motor import evaluar_objetos
+    from .verificar import patio_libre
+
+    validar_regimen(regimen, permitir_ambos=False)
+    validar_modo(modo_distanciamiento)
+    if not isinstance(n, int) or n < 1:
+        raise ValueError("n debe ser un entero mayor o igual a 1.")
+    n = min(n, 20)
+    vit, lote = datos.vit(vit_id), datos.lote(lote_id)
+    zona, nv = datos.zona_de_lote(lote), datos.normativa()
+    auto = evaluar_objetos(datos, vit, lote, zona, regimen=regimen, modo_distanciamiento=modo_distanciamiento)
+    vistos: set[tuple[float, float, float]] = set()
+    evaluadas = []
+    for c in candidatas(vit, lote, zona, nv, regimen=regimen, modo_distanciamiento=modo_distanciamiento):
+        clave = (round(c.posicion.x, 2), round(c.posicion.y, 2), round(c.posicion.rotacion_grados, 1))
+        if clave in vistos:
+            continue
+        vistos.add(clave)
+        ev = evaluar_objetos(datos, vit, lote, zona, regimen=regimen, posicion=c.posicion,
+                             modo_distanciamiento=modo_distanciamiento)
+        if ev.veredicto not in ORDEN_SUGERENCIA:
+            continue
+        v = ev.verificacion
+        dudas = [x.id for x in [*v.chequeos, *v.condiciones] if x.estado == "por_confirmar"]
+        patio = patio_libre(v.emplazamiento)["patio_m2"]
+        clave_orden = (ORDEN_SUGERENCIA[ev.veredicto], len(dudas), ORDEN_UBICACION.index(c.ubicacion),
+                       ORDEN_GIRO.get(round(c.rotacion_respecto_frente_grados) % 360, 9), -round(patio, 1))
+        evaluadas.append((clave_orden, c, ev, dudas, patio))
+    evaluadas.sort(key=lambda x: x[0])
+    elegidas: list[tuple] = []
+    for item in evaluadas:
+        h, rot = item[2].verificacion.emplazamiento.huella, round(item[1].rotacion_respecto_frente_grados) % 360
+
+        def parecida(o) -> bool:
+            comun = h.intersection(o[2].verificacion.emplazamiento.huella).area
+            misma_rot = round(o[1].rotacion_respecto_frente_grados) % 360 == rot
+            return comun > (0.5 if misma_rot else 0.9) * h.area
+
+        if any(parecida(o) for o in elegidas):
+            continue  # casi la misma posición que otra ya elegida
+        elegidas.append(item)
+        if len(elegidas) >= n:
+            break
+    sugerencias = []
+    for i, (_, c, ev, dudas, patio) in enumerate(elegidas, 1):
+        e = ev.verificacion.emplazamiento
+        sugerencias.append({
+            "rango": i,
+            # 6 decimales (1 µm): pedida de vuelta a /verificar da lo mismo (la tolerancia del motor es 0,01 mm)
+            "emplazamiento": {"x": round(c.posicion.x, 6) + 0.0, "y": round(c.posicion.y, 6) + 0.0,
+                              "rotacion_grados": round(c.posicion.rotacion_grados, 6) + 0.0},
+            "rotacion_respecto_frente_grados": round(c.rotacion_respecto_frente_grados, 4) + 0.0,
+            "ubicacion": c.ubicacion,
+            "descripcion": f"{UBICACION_TXT[c.ubicacion]}, {_giro_txt(c.rotacion_respecto_frente_grados)}.",
+            "veredicto": ev.veredicto,
+            "por_confirmar": dudas,
+            "patio_m2": round(patio, 2),
+            "retiros_m": e.retiros_m(),
+            "adosada": bool(e.adosamientos()),
+            "respeta_rasantes": c.con_rasante,
+            "huella": e.a_dict()["huella"],
+        })
+    nota = None
+    if not sugerencias:
+        malos = [x.titulo for x in auto.verificacion.chequeos if x.estado == "no_cumple"]
+        nota = (f"No hay ninguna posición donde la VIT quepa en este lote con el régimen {regimen}"
+                + (f": falla {', '.join(m.lower() for m in malos)}" if malos else "") + ".")
+    return {
+        "vit": vit_id, "lote": lote_id, "regimen": regimen, "modo_distanciamiento": modo_distanciamiento,
+        "veredicto_automatico": auto.veredicto,
+        "revisadas": len(vistos), "sugerencias": sugerencias, "nota": nota,
+    }
 
 
 def nombre_archivo(vit_id: str, lote_id: str, regimen: str, ext: str) -> str:

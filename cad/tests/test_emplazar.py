@@ -50,10 +50,11 @@ def test_posicion_manual_movida(datos):
 
 
 def test_629_adosa_el_muro_ciego(datos):
-    """angosto-629 (10,5 m): 0 m al lado ciego (adosado) + 8 m + 2,5 m al lado con ventanas = 10,5 m."""
+    """angosto-629 (11 m): 0 m al lado ciego (adosado, sin rasante) + 8 m + 3 m al lado con ventanas,
+    que pide 2,5 m de distanciamiento y 2,73 m de rasante (7,5 m a 70°)."""
     e = evaluar(datos, "vit-prueba", "angosto-629", regimen="art_6_2_9").emplazamiento
     assert e.cabe
-    assert e.retiros_m()["izquierda"] == 0.0 and e.retiros_m()["derecha"] == 2.5
+    assert e.retiros_m()["izquierda"] == 0.0 and e.retiros_m()["derecha"] == 3.0
     (req, muro), = e.adosamientos()
     assert req.lado == "izquierda" and not req.con_vano and muro.length == pytest.approx(10.0, abs=0.05)
     assert e.retiros_m()["frente"] == 2.0  # antejardín: mín(plan 3 m, 2 m del art. 6.2.9)

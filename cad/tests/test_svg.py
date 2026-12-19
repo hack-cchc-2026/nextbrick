@@ -84,7 +84,7 @@ def test_629_dibuja_muro_adosado_y_condiciones(datos):
     raiz = _raiz(dibujar_svg(evaluar(datos, "vit-prueba", "angosto-629", regimen="art_6_2_9")))
     assert raiz.find(".//s:g[@class='nb-adosamiento']", NS) is not None
     assert raiz.find(".//s:g[@id='chequeo-condicion-beneficiarios']", NS).get("data-estado") == "por_confirmar"
-    assert raiz.find(".//s:g[@class='nb-por-confirmar']", NS) is not None  # la rasante, por confirmar
+    assert raiz.find(".//s:g[@class='nb-por-confirmar']", NS) is None  # la rasante rige: ya no va «por confirmar»
     assert raiz.get("data-veredicto") == "cabe_sujeto_a_confirmacion"
 
 
@@ -107,3 +107,60 @@ def test_lotes_reales(reales):
         ev = evaluar(reales, VIT_REAL, lid, regimen="ambos")
         _raiz(dibujar_svg(ev.general))
         _raiz(dibujar_svg(ev.art_6_2_9))
+
+
+# ---------------------------------------------------------------- rótulos sin montarse y colores para fondo claro u oscuro
+
+
+def _todas_las_combinaciones(d):
+    for vid in sorted(d.vits()):
+        for lid in sorted(d.lotes()):
+            yield vid, lid
+
+
+@pytest.mark.parametrize("regimen", ["general", "art_6_2_9"])
+def test_rotulos_de_la_planta_no_se_montan_fixtures(datos, regimen):
+    from apoyo import choques_texto
+
+    for vid, lid in _todas_las_combinaciones(datos):
+        svg = dibujar_svg(evaluar(datos, vid, lid, regimen=regimen))
+        for panel in ("planta", "corte-longitudinal", "corte-transversal"):
+            assert not choques_texto(svg, panel), (vid, lid, regimen, panel, choques_texto(svg, panel))
+
+
+@pytest.mark.parametrize("regimen", ["general", "art_6_2_9"])
+def test_rotulos_de_la_planta_no_se_montan_reales(reales, regimen):
+    """Para cada VIT real × lote real (los que haya en cad/data): ningún par de textos de la planta se cruza."""
+    from apoyo import choques_texto
+
+    for vid, lid in _todas_las_combinaciones(reales):
+        svg = dibujar_svg(evaluar(reales, vid, lid, regimen=regimen))
+        for panel in ("planta", "corte-longitudinal", "corte-transversal"):
+            assert not choques_texto(svg, panel), (vid, lid, regimen, panel, choques_texto(svg, panel))
+
+
+def test_el_antejardin_siempre_tiene_rotulo(datos, reales):
+    for d in (datos, reales):
+        for vid, lid in _todas_las_combinaciones(d):
+            for reg in ("general", "art_6_2_9"):
+                ev = evaluar(d, vid, lid, regimen=reg)
+                svg = dibujar_svg(ev)
+                if 'id="antejardin"' in svg:
+                    assert "antejardín: aquí no se construye" in svg, (vid, lid, reg)
+
+
+def test_colores_de_tinta_heredan_del_anfitrion(datos):
+    svg = dibujar_svg(evaluar(datos, "vit-prueba", "prueba-02"))
+    raiz = _raiz(svg)
+    assert "nb-svg" in raiz.get("class")
+    estilo = raiz.find("s:style", NS)
+    assert estilo is not None and "currentColor" in estilo.text and "--nb-tinta" in estilo.text and "--nb-halo" in estilo.text
+    textos = list(raiz.iter("{http://www.w3.org/2000/svg}text"))
+    # todo texto o hereda la tinta del anfitrión (nb-tx/nb-tx2 → currentColor) o lleva un color de marca explícito
+    # (blanco sobre los íconos y la vivienda, rojo de falla, etc.); nunca el negro por omisión del navegador
+    for tx in textos:
+        assert "nb-tx" in (tx.get("class") or "") or tx.get("fill"), ET.tostring(tx, encoding="unicode")
+    tinta = [tx for tx in textos if not tx.get("fill")]
+    assert len(tinta) >= 0.6 * len(textos)
+    # halos con variable CSS, no blanco fijo
+    assert 'stroke="#FFFFFF" stroke-width="3.5"' not in svg

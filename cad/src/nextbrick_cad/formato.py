@@ -39,6 +39,33 @@ def pct(x: float | None, dec: int = 1) -> str:
     return "sin dato" if x is None else f"{num_es(100 * x, dec)} %"
 
 
+def par_es(valor: float, limite: float, dec: int = 2, unidad: str = "m", max_dec: int = 4) -> tuple[str, str]:
+    """Dos cifras que se comparan, con decimales suficientes para que se vea la diferencia.
+
+    Si `valor` ≠ `limite` pero a `dec` decimales se ven iguales, se agregan decimales (hasta
+    `max_dec`). Así una frase de «no cumple» nunca dice «4 m contra 4 m».
+
+    >>> par_es(3.9996, 4.0)
+    ('3,9996 m', '4 m')
+    >>> par_es(99.99, 100, 1, "m²")
+    ('99,99 m²', '100 m²')
+    """
+    u = f" {unidad}" if unidad else ""
+    d = dec
+    while d < max_dec and valor != limite and num_es(valor, d) == num_es(limite, d):
+        d += 1
+    return f"{num_es(valor, d)}{u}", f"{num_es(limite, d)}{u}"
+
+
+def falta_es(x: float, dec: int = 2, unidad: str = "m") -> str:
+    """Diferencia positiva en palabras: «0,79 m» o, si es muy chica, «menos de 1 cm»."""
+    if unidad == "m" and 0 < x < 0.005:
+        return "menos de 1 cm" if x >= 0.0005 else "menos de 1 mm"
+    if unidad == "m²" and 0 < x < 0.05:
+        return "menos de 0,1 m²"
+    return f"{num_es(x, dec)} {unidad}".strip()
+
+
 def lista_es(items: list[str], conj: str = "y") -> str:
     """«A, B y C»."""
     items = [str(i) for i in items]

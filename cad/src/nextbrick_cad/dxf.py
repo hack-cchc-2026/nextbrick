@@ -98,6 +98,8 @@ VAR_VIT, VAR_LOTE, VAR_FRENTE, VAR_REGIMEN, VAR_ANCHO = (
 VAR_MODO = "NB_MODO_DISTANCIAMIENTO"
 VAR_FORMATO = "NB_FORMATO"
 FORMATO = "1"
+APPID = "NEXTBRICK"  # XDATA de la huella exportada
+MARCA_ORDEN_VIT = "huella_en_orden_de_la_vit"
 
 
 # --------------------------------------------------------------------------- utilidades de dibujo
@@ -129,10 +131,10 @@ def _texto(
     t.set_placement((p[0], p[1]), align=alin)
 
 
-def _polilinea(msp: Modelspace, pts: Iterable[Punto], capa: str, *, cerrada: bool = True, **extra: Any) -> None:
+def _polilinea(msp: Modelspace, pts: Iterable[Punto], capa: str, *, cerrada: bool = True, **extra: Any):
     color = extra.pop("color", None)
-    msp.add_lwpolyline([(float(x), float(y)) for x, y in pts], format="xy", close=cerrada,
-                       dxfattribs=_attrs(capa, color, **extra))
+    return msp.add_lwpolyline([(float(x), float(y)) for x, y in pts], format="xy", close=cerrada,
+                              dxfattribs=_attrs(capa, color, **extra))
 
 
 def _anillos(pol: Polygon) -> list[list[Punto]]:
@@ -214,6 +216,8 @@ def _documento() -> Drawing:
         "dimscale": 1.0, "dimlfac": 1.0,
     })
     doc.header["$DIMSTYLE"] = ESTILO_COTA
+    if APPID not in doc.appids:
+        doc.appids.add(APPID)
     return doc
 
 
@@ -299,7 +303,10 @@ def _planta(msp: Modelspace, esc: Escena, lote_pts: list[Punto]) -> None:
 
     # huella: UNA polilínea cerrada, en el orden de la huella de la VIT
     _sombreado(msp, esc.huella, CAPA_HUELLA, transparencia=0.55)
-    _polilinea(msp, list(esc.huella.exterior.coords)[:-1], CAPA_HUELLA, cerrada=True)
+    pl = _polilinea(msp, list(esc.huella.exterior.coords)[:-1], CAPA_HUELLA, cerrada=True)
+    # marca: «el vértice 0 de esta polilínea es el vértice 0 de la VIT». Mover, girar o invertir la
+    # polilínea en CAD la conserva; redibujarla (RECTANG, PLINE) no. Ver `asociar_fachadas`.
+    pl.set_xdata(APPID, [(1000, MARCA_ORDEN_VIT)])
     hb = marco.a_marco(esc.huella).bounds
     hc = esc.huella.centroid
     _texto(msp, "vivienda", (hc.x, hc.y + 0.35), H_ROTULO, CAPA_HUELLA, color=7)
@@ -604,8 +611,17 @@ def _area_firmada(pts: list[Punto]) -> float:
     return a / 2
 
 
-def _polilineas_cerradas(msp: Modelspace, capa: str) -> list[tuple[list[Punto], bool]]:
-    """Polilíneas cerradas de una capa: (vértices en el mundo sin repetir el primero, tiene arcos)."""
+def _marcada(e: Any) -> bool:
+    """¿La polilínea trae la marca de que su vértice 0 es el vértice 0 de la VIT?"""
+    try:
+        return e.has_xdata(APPID) and any(v == MARCA_ORDEN_VIT for _, v in e.get_xdata(APPID))
+    except Exception:  # XDATA ilegible: se trata como sin marca (lo más prudente)
+        return False
+
+
+def _polilineas_cerradas(msp: Modelspace, capa: str) -> list[tuple[list[Punto], bool, bool]]:
+    """Polilíneas cerradas de una capa: (vértices en el mundo sin repetir el primero, tiene arcos,
+    trae la marca de orden de la VIT)."""
     out = []
     for e in msp.query("LWPOLYLINE POLYLINE"):
         if e.dxf.layer.upper() != capa:
@@ -628,24 +644,26 @@ def _polilineas_cerradas(msp: Modelspace, capa: str) -> list[tuple[list[Punto], 
             limpios.pop()
             cerrada = True
         if cerrada and len(limpios) >= 3 and abs(_area_firmada(limpios)) > 1e-9:
-            out.append((limpios, arcos))
+            out.append((limpios, arcos, _marcada(e)))
     return out
 
 
-def _mayor(candidatos: list[tuple[list[Punto], bool]], capa: str, que: str, avisos: list[str]) -> list[Punto]:
+def _mayor(candidatos: list[tuple[list[Punto], bool, bool]], capa: str, que: str,
+           avisos: list[str]) -> tuple[list[Punto], bool]:
+    """(vértices, marca de orden de la VIT) de la polilínea cerrada de mayor área de la capa."""
     if not candidatos:
         raise ValueError(f"El DXF no tiene {que} en la capa {capa}: se espera una polilínea cerrada.")
-    pts, arcos = max(candidatos, key=lambda c: abs(_area_firmada(c[0])))
+    pts, arcos, marcada = max(candidatos, key=lambda c: abs(_area_firmada(c[0])))
     if len(candidatos) > 1:
         avisos.append(f"La capa {capa} tiene {len(candidatos)} polilíneas cerradas: se usó la de mayor área como {que}.")
     if arcos:
         avisos.append(f"{que.capitalize()} tiene arcos: se usaron sus cuerdas (vértice a vértice).")
-    return pts
+    return pts, marcada
 
 
 def _frente_por_antejardin(pts: list[Punto], msp: Modelspace) -> int | None:
     """Arista del lote cubierta por el antejardín dibujado (la que más se superpone), o None."""
-    pols = [Polygon(p) for p, _ in _polilineas_cerradas(msp, CAPA_ANTEJARDIN)]
+    pols = [Polygon(p) for p, _, _ in _polilineas_cerradas(msp, CAPA_ANTEJARDIN)]
     pols = [p if p.is_valid else p.buffer(0) for p in pols]
     if not pols:
         return None
@@ -690,8 +708,8 @@ def leer_dxf(fuente: str | Path | bytes | Drawing) -> dict[str, Any]:
     if unidades != 6:
         avisos.append(f"El DXF declara unidades $INSUNITS={unidades} (6 = metros): se supone que las coordenadas están en metros.")
 
-    lote = _mayor(_polilineas_cerradas(msp, CAPA_LOTE), CAPA_LOTE, "el lote", avisos)
-    huella = _mayor(_polilineas_cerradas(msp, CAPA_HUELLA), CAPA_HUELLA, "la huella", avisos)
+    lote, _ = _mayor(_polilineas_cerradas(msp, CAPA_LOTE), CAPA_LOTE, "el lote", avisos)
+    huella, huella_marcada = _mayor(_polilineas_cerradas(msp, CAPA_HUELLA), CAPA_HUELLA, "la huella", avisos)
     n = len(lote)
 
     cv = doc.header.custom_vars
@@ -720,8 +738,7 @@ def leer_dxf(fuente: str | Path | bytes | Drawing) -> dict[str, Any]:
     huella_invertida = _area_firmada(huella) < 0
     if huella_invertida:
         huella = huella[::-1]
-        avisos.append("La huella venía en sentido horario (¿reflejada en CAD?): se invirtió a antihorario; "
-                      "las ventanas por fachada pueden no corresponder a la VIT.")
+        avisos.append("La huella venía en sentido horario: se invirtió a antihorario (la forma no cambia).")
     if not Polygon(lote).is_valid:
         avisos.append("El polígono del lote se cruza a sí mismo: se corrige antes de verificar.")
     if not Polygon(huella).is_valid:
@@ -742,7 +759,165 @@ def leer_dxf(fuente: str | Path | bytes | Drawing) -> dict[str, Any]:
         "avisos": avisos,
         "lote_invertido": lote_invertido,
         "huella_invertida": huella_invertida,
+        # la polilínea de la huella es la que exportó el motor (movida, girada o invertida en CAD, pero no
+        # redibujada): su vértice 0 tal como venía es el vértice 0 de la VIT
+        "huella_en_orden_vit": huella_marcada,
     }
+
+
+# --------------------------------------------------------------------------- huella dibujada ↔ VIT
+
+TOL_LARGO_M = 0.05  # m: diferencia de largo de arista aceptada al reconocer la VIT en el dibujo
+TOL_ANGULO_GRADOS = 1.0  # grados: diferencia de ángulo interior aceptada
+
+
+def _largos(pts: list[Punto]) -> list[float]:
+    n = len(pts)
+    return [math.dist(pts[i], pts[(i + 1) % n]) for i in range(n)]
+
+
+def _angulos_interiores(pts: list[Punto]) -> list[float]:
+    """Ángulo interior en cada vértice de un polígono antihorario (grados, en (0, 360))."""
+    n = len(pts)
+    out = []
+    for i in range(n):
+        (x0, y0), (x1, y1), (x2, y2) = pts[i - 1], pts[i], pts[(i + 1) % n]
+        giro = math.degrees(math.atan2(y2 - y1, x2 - x1) - math.atan2(y1 - y0, x1 - x0))
+        giro = (giro + 180.0) % 360.0 - 180.0  # (−180, 180]: positivo = dobla a la izquierda
+        out.append(180.0 - giro)
+    return out
+
+
+@dataclasses.dataclass(frozen=True)
+class Correspondencia:
+    """VIT ↔ huella dibujada (ambas antihorarias, n vértices).
+
+    `reflejo=False`: el vértice k de la VIT es el vértice (k + desplazamiento) mod n del dibujo.
+    `reflejo=True`: es el (desplazamiento − k) mod n (la VIT dibujada en espejo).
+    """
+
+    desplazamiento: int
+    reflejo: bool
+    dif_largo_m: float
+    dif_angulo_grados: float
+
+    @property
+    def calza(self) -> bool:
+        return self.dif_largo_m <= TOL_LARGO_M and self.dif_angulo_grados <= TOL_ANGULO_GRADOS
+
+    def vertice(self, k: int, n: int) -> int:
+        return (self.desplazamiento - k) % n if self.reflejo else (self.desplazamiento + k) % n
+
+    def arista(self, k: int, n: int) -> int:
+        """Arista del dibujo que corresponde a la arista k de la VIT (la que va del vértice k al k+1)."""
+        return (self.desplazamiento - k - 1) % n if self.reflejo else (self.desplazamiento + k) % n
+
+
+def correspondencias(vit_pts: list[Punto], dib_pts: list[Punto]) -> list[Correspondencia]:
+    """Todas las formas de superponer la VIT al dibujo (cada desplazamiento cíclico, con y sin espejo),
+    con la mayor diferencia de largo de arista y de ángulo interior de cada una."""
+    n = len(vit_pts)
+    if len(dib_pts) != n:
+        return []
+    lv, ld = _largos(vit_pts), _largos(dib_pts)
+    av, ad = _angulos_interiores(vit_pts), _angulos_interiores(dib_pts)
+    out = []
+    for reflejo in (False, True):
+        for s in range(n):
+            c = Correspondencia(s, reflejo, 0.0, 0.0)
+            dl = max(abs(lv[k] - ld[c.arista(k, n)]) for k in range(n))
+            da = max(abs(av[k] - ad[c.vertice(k, n)]) for k in range(n))
+            out.append(dataclasses.replace(c, dif_largo_m=dl, dif_angulo_grados=da))
+    return out
+
+
+def _giro(c: Correspondencia, vit_pts: list[Punto], dib_pts: list[Punto]) -> float:
+    """Giro (grados, en (−180, 180]) que lleva la arista 0 de la VIT a su arista en el dibujo."""
+    n = len(vit_pts)
+    (a0, a1), (b0, b1) = (vit_pts[0], vit_pts[1]), (dib_pts[c.vertice(0, n)], dib_pts[c.vertice(1, n)])
+    g = math.degrees(math.atan2(b1[1] - b0[1], b1[0] - b0[0]) - math.atan2(a1[1] - a0[1], a1[0] - a0[0]))
+    return (g + 180.0) % 360.0 - 180.0
+
+
+def asociar_fachadas(vit_pts: list[Punto], con_vano: list[bool | None], dib_pts: list[Punto],
+                     inicio_dibujo: int | Iterable[int] | None = None) -> dict[str, Any]:
+    """Reconoce la VIT en la huella dibujada y le asigna a cada arista dibujada si tiene ventanas.
+
+    - Se prueban todos los desplazamientos cíclicos en los dos sentidos y se comparan largos de
+      arista (±5 cm) y ángulos interiores (±1°). Dibujar desde otra esquina no cambia nada.
+    - `inicio_dibujo`: solo cuando la polilínea es la que exportó el motor (trae su marca XDATA), el
+      índice (o los índices posibles), en `dib_pts`, del vértice 0 de la VIT. Si de esas
+      correspondencias calza una sola, se usa (mover, girar o invertir en CAD conserva el orden); si
+      calzan varias, se juntan como abajo.
+    - Si no, y calzan varias (formas simétricas, p. ej. un rectángulo redibujado), una fachada
+      dibujada tiene ventanas si alguna de ellas lo dice; si unas dicen que no y otras no saben,
+      queda sin dato (que se trata como con ventanas). Para ubicar la VIT se toma, de esas, la de
+      menor giro.
+    - Un espejo solo se acepta si ninguna correspondencia sin espejo calza; se avisa.
+
+    Devuelve `huella` (el dibujo reordenado para que su vértice 0 sea el 0 de la VIT, antihoraria),
+    `con_vano` (por arista de esa huella), `correspondencia` (la usada para ordenar), `calzan` (cuántas),
+    `reflejo` y `avisos`.
+    """
+    n = len(dib_pts)
+    todas = correspondencias(vit_pts, dib_pts)
+    avisos: list[str] = []
+    if inicio_dibujo is None:
+        inicios: set[int] = set()
+    elif isinstance(inicio_dibujo, int):
+        inicios = {inicio_dibujo % n}
+    else:
+        inicios = {i % n for i in inicio_dibujo}
+    directas = [c for c in todas if c.calza and not c.reflejo]
+    espejos = [c for c in todas if c.calza and c.reflejo]
+    calzan = directas or espejos
+    reflejo = not directas and bool(espejos)
+    if calzan:
+        confiables = [c for c in calzan if c.desplazamiento in inicios]
+        confiable = confiables[0] if len(confiables) == 1 else None
+        usadas = confiables or calzan
+        principal = min(usadas, key=lambda c: (round(abs(_giro(c, vit_pts, dib_pts)), 6), c.desplazamiento))
+        if confiable is None and len(usadas) > 1:
+            avisos.append("La huella dibujada no conserva el orden de vértices de la VIT y su forma es simétrica: "
+                          f"calza de {len(usadas)} maneras; una fachada se toma con ventanas si en alguna de "
+                          "ellas las tiene.")
+        elif confiable is None:
+            avisos.append("La huella dibujada empieza en otra esquina de la VIT: las fachadas se asociaron por "
+                          "su forma (largos y ángulos).")
+        if reflejo:
+            avisos.append("La huella dibujada es el reflejo (espejo) de la VIT: las fachadas con ventanas se "
+                          "asignaron reflejadas. Una VIT reflejada no es la planta aprobada: confírmelo.")
+    else:
+        principal = min(todas, key=lambda c: (c.dif_largo_m + c.dif_angulo_grados / 10, c.reflejo,
+                                              c.desplazamiento not in inicios))
+        usadas = [principal]
+        detalle = f"difiere hasta {fm(principal.dif_largo_m)} en una arista"
+        if principal.dif_angulo_grados > TOL_ANGULO_GRADOS:
+            detalle += f" y {num_es(principal.dif_angulo_grados, 1)}° en un ángulo"
+        avisos.append(f"La huella dibujada no tiene las medidas de la VIT ({detalle}): se verifica la huella "
+                      "tal como está dibujada.")
+        reflejo = principal.reflejo
+
+    # ventanas por arista del dibujo, juntando las correspondencias usadas
+    por_arista: list[list[bool | None]] = [[] for _ in range(n)]
+    for c in usadas:
+        for k in range(n):
+            por_arista[c.arista(k, n)].append(con_vano[k])
+    vano_dib: list[bool | None] = []
+    for vals in por_arista:
+        if any(v is True for v in vals):
+            vano_dib.append(True)
+        elif vals and all(v is False for v in vals):
+            vano_dib.append(False)
+        else:
+            vano_dib.append(None)
+
+    # reordenar el dibujo para que su vértice 0 sea el vértice 0 de la VIT (sigue antihorario)
+    s0 = principal.vertice(0, n)
+    huella = [dib_pts[(s0 + i) % n] for i in range(n)]
+    con_vano_ord = [vano_dib[(s0 + i) % n] for i in range(n)]
+    return {"huella": huella, "con_vano": con_vano_ord, "correspondencia": principal, "calzan": len(calzan),
+            "reflejo": reflejo, "avisos": avisos}
 
 
 # --------------------------------------------------------------------------- verificar
@@ -787,17 +962,15 @@ def verificar_dxf(
     n = len(huella)
     con_vano: list[bool | None] | None
     if n == len(vit.huella):
-        # vértice i de la huella dibujada = vértice i de la VIT; si se reflejó, la arista j es la n−2−j
-        mapa = [(n - 2 - j) % n for j in range(n)] if leido["huella_invertida"] else list(range(n))
-        con_vano = [vit.con_vano[k] for k in mapa]
-        if leido["huella_invertida"]:
-            avisos.append("Las fachadas con ventanas se reasignaron suponiendo que la VIT se reflejó.")
-        vit_l = [math.dist(vit.huella[k], vit.huella[(k + 1) % n]) for k in mapa]
-        dib_l = [math.dist(huella[j], huella[(j + 1) % n]) for j in range(n)]
-        dif = max(abs(a - b) for a, b in zip(vit_l, dib_l))
-        if dif > 0.01:
-            avisos.append(f"La huella dibujada no tiene las medidas de la VIT (difiere hasta {fm(dif)} en una arista): "
-                          "se verifica la huella tal como está dibujada.")
+        # el vértice 0 tal como venía en el dibujo: si la polilínea era horaria, quedó al final al invertirla
+        # Polilínea del motor (con su marca): su primer vértice es el 0 de la VIT. Si venía horaria (invertida
+        # en CAD), según cómo se invirtió el 0 de la VIT quedó al principio o al final de la lista.
+        inicio: list[int] | None = None
+        if leido.get("huella_en_orden_vit"):
+            inicio = [0, n - 1] if leido["huella_invertida"] else [0]
+        asoc = asociar_fachadas(list(vit.huella), list(vit.con_vano), huella, inicio)
+        huella, con_vano = asoc["huella"], asoc["con_vano"]
+        avisos.extend(asoc["avisos"])
     else:
         con_vano = None
         avisos.append(f"La huella dibujada tiene {n} vértices y la de la VIT {len(vit.huella)}: no se pueden asociar "

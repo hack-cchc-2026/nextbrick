@@ -1,0 +1,3080 @@
+{
+  "vit": "baumax-pequeno-condominio-3p",
+  "regimen": "ambos",
+  "pesos": {
+    "productividad": 30.0,
+    "cadena_de_valor": 30.0,
+    "seguridad": 15.0,
+    "trabajadores": 10.0,
+    "medio_ambiente": 15.0
+  },
+  "formula": "puntaje = 100 × Σ(peso × indicador) / Σ peso; el semáforo ordena primero y el puntaje dentro de cada color",
+  "pilares_sin_indicador": [],
+  "notas": [],
+  "filas": [
+    {
+      "lote": "el-quisco-01",
+      "nombre": "El Quisco · ZR1 · lote de 20 × 32 m (aquí cabe)",
+      "comuna": "El Quisco",
+      "zona": "ZR1",
+      "ficticio": true,
+      "regimen": "ambos",
+      "veredicto": "cabe",
+      "semaforo": "verde",
+      "no_cumple": [],
+      "requiere_complemento": [],
+      "por_confirmar": [],
+      "sin_dato": [],
+      "fallas": [],
+      "titular": "Cabe.",
+      "tambien": {
+        "complementos": [],
+        "faltan_datos": [],
+        "no_revisado": [
+          "estacionamientos",
+          "cierros_ochavos",
+          "envolvente_adosamiento",
+          "agrupamiento",
+          "distanciamiento_calle",
+          "tramos_con_y_sin_vano",
+          "superficie_5_1_11",
+          "area_verde_y_calles_anchas",
+          "accesibilidad",
+          "proyectos_especialidad",
+          "terreno"
+        ]
+      },
+      "fichas": [],
+      "costo_complementos_uf": 0.0,
+      "retiros_m": {
+        "frente": 2.0,
+        "fondo": 20.83,
+        "izquierda": 6.21,
+        "derecha": 6.21
+      },
+      "puntaje": 98.3,
+      "detalle_puntaje": {
+        "productividad": {
+          "peso": 30.0,
+          "indicador": 1.0,
+          "aporte": 30.0,
+          "explicacion": "0 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+        },
+        "cadena_de_valor": {
+          "peso": 30.0,
+          "indicador": 1.0,
+          "aporte": 30.0,
+          "explicacion": "la VIT se construye tal como fue aprobada: sin complementos"
+        },
+        "seguridad": {
+          "peso": 15.0,
+          "indicador": 1.0,
+          "aporte": 15.0,
+          "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+        },
+        "trabajadores": {
+          "peso": 10.0,
+          "indicador": 0.833,
+          "aporte": 8.33,
+          "explicacion": "pendiente del terreno 5 %: obra en pendiente es más difícil y riesgosa (1 − pendiente/30)"
+        },
+        "medio_ambiente": {
+          "peso": 15.0,
+          "indicador": 1.0,
+          "aporte": 15.0,
+          "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+        }
+      },
+      "mejor_regimen": "general",
+      "veredictos": {
+        "general": "cabe",
+        "art_6_2_9": "cabe_sujeto_a_confirmacion"
+      },
+      "comparacion": "Con la norma general cabe; como densificación predial (art. 6.2.9) cabe, sujeto a confirmar que las viviendas sean para beneficiarios de programas del Estado, el financiamiento del Estado y que el predio sea elegible.",
+      "regimenes": {
+        "general": {
+          "lote": "el-quisco-01",
+          "nombre": "El Quisco · ZR1 · lote de 20 × 32 m (aquí cabe)",
+          "comuna": "El Quisco",
+          "zona": "ZR1",
+          "ficticio": true,
+          "regimen": "general",
+          "veredicto": "cabe",
+          "semaforo": "verde",
+          "no_cumple": [],
+          "requiere_complemento": [],
+          "por_confirmar": [],
+          "sin_dato": [],
+          "fallas": [],
+          "titular": "Cabe.",
+          "tambien": {
+            "complementos": [],
+            "faltan_datos": [],
+            "no_revisado": [
+              "estacionamientos",
+              "cierros_ochavos",
+              "envolvente_adosamiento",
+              "agrupamiento",
+              "distanciamiento_calle",
+              "tramos_con_y_sin_vano",
+              "superficie_5_1_11",
+              "area_verde_y_calles_anchas",
+              "accesibilidad",
+              "proyectos_especialidad",
+              "terreno"
+            ]
+          },
+          "fichas": [],
+          "costo_complementos_uf": 0.0,
+          "retiros_m": {
+            "frente": 2.0,
+            "fondo": 20.83,
+            "izquierda": 6.21,
+            "derecha": 6.21
+          },
+          "puntaje": 98.3,
+          "detalle_puntaje": {
+            "productividad": {
+              "peso": 30.0,
+              "indicador": 1.0,
+              "aporte": 30.0,
+              "explicacion": "0 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+            },
+            "cadena_de_valor": {
+              "peso": 30.0,
+              "indicador": 1.0,
+              "aporte": 30.0,
+              "explicacion": "la VIT se construye tal como fue aprobada: sin complementos"
+            },
+            "seguridad": {
+              "peso": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+            },
+            "trabajadores": {
+              "peso": 10.0,
+              "indicador": 0.833,
+              "aporte": 8.33,
+              "explicacion": "pendiente del terreno 5 %: obra en pendiente es más difícil y riesgosa (1 − pendiente/30)"
+            },
+            "medio_ambiente": {
+              "peso": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+            }
+          }
+        },
+        "art_6_2_9": {
+          "lote": "el-quisco-01",
+          "nombre": "El Quisco · ZR1 · lote de 20 × 32 m (aquí cabe)",
+          "comuna": "El Quisco",
+          "zona": "ZR1",
+          "ficticio": true,
+          "regimen": "art_6_2_9",
+          "veredicto": "cabe_sujeto_a_confirmacion",
+          "semaforo": "azul",
+          "no_cumple": [],
+          "requiere_complemento": [],
+          "por_confirmar": [
+            "beneficiarios",
+            "financiamiento",
+            "predio_elegible"
+          ],
+          "sin_dato": [],
+          "fallas": [],
+          "titular": "Cabe, sujeto a confirmar que las viviendas sean para beneficiarios de programas del Estado, el financiamiento del Estado y que el predio sea elegible.",
+          "tambien": {
+            "complementos": [],
+            "faltan_datos": [],
+            "no_revisado": [
+              "estacionamientos",
+              "cierros_ochavos",
+              "envolvente_adosamiento",
+              "agrupamiento",
+              "distanciamiento_calle",
+              "tramos_con_y_sin_vano",
+              "superficie_5_1_11",
+              "area_verde_y_calles_anchas",
+              "accesibilidad",
+              "proyectos_especialidad",
+              "terreno"
+            ]
+          },
+          "fichas": [],
+          "costo_complementos_uf": 0.0,
+          "retiros_m": {
+            "frente": 2.0,
+            "fondo": 20.83,
+            "izquierda": 6.21,
+            "derecha": 6.21
+          },
+          "puntaje": 98.3,
+          "detalle_puntaje": {
+            "productividad": {
+              "peso": 30.0,
+              "indicador": 1.0,
+              "aporte": 30.0,
+              "explicacion": "0 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+            },
+            "cadena_de_valor": {
+              "peso": 30.0,
+              "indicador": 1.0,
+              "aporte": 30.0,
+              "explicacion": "la VIT se construye tal como fue aprobada: sin complementos"
+            },
+            "seguridad": {
+              "peso": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+            },
+            "trabajadores": {
+              "peso": 10.0,
+              "indicador": 0.833,
+              "aporte": 8.33,
+              "explicacion": "pendiente del terreno 5 %: obra en pendiente es más difícil y riesgosa (1 − pendiente/30)"
+            },
+            "medio_ambiente": {
+              "peso": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+            }
+          }
+        }
+      },
+      "posicion": 1
+    },
+    {
+      "lote": "nueva-imperial-02",
+      "nombre": "Nueva Imperial · ZH3 · sitio real en construcción con frente norte (OSM)",
+      "comuna": "Nueva Imperial",
+      "zona": "ZH3",
+      "ficticio": false,
+      "regimen": "ambos",
+      "veredicto": "cabe_con_complementos",
+      "semaforo": "amarillo",
+      "no_cumple": [],
+      "requiere_complemento": [
+        "zona_termica"
+      ],
+      "por_confirmar": [],
+      "sin_dato": [],
+      "fallas": [],
+      "titular": "Cabe con complementos: paquete térmico.",
+      "tambien": {
+        "complementos": [
+          "termico"
+        ],
+        "faltan_datos": [],
+        "no_revisado": [
+          "estacionamientos",
+          "cierros_ochavos",
+          "envolvente_adosamiento",
+          "agrupamiento",
+          "distanciamiento_calle",
+          "tramos_con_y_sin_vano",
+          "superficie_5_1_11",
+          "area_verde_y_calles_anchas",
+          "accesibilidad",
+          "proyectos_especialidad",
+          "terreno"
+        ]
+      },
+      "fichas": [
+        "termico"
+      ],
+      "costo_complementos_uf": 386.66,
+      "retiros_m": {
+        "frente": 3.0,
+        "fondo": 20.346,
+        "izquierda": 59.836,
+        "lateral": 42.035
+      },
+      "puntaje": 59.9,
+      "detalle_puntaje": {
+        "productividad": {
+          "peso": 30.0,
+          "indicador": 0.667,
+          "aporte": 20.0,
+          "explicacion": "1 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+        },
+        "cadena_de_valor": {
+          "peso": 30.0,
+          "indicador": 0.287,
+          "aporte": 8.61,
+          "explicacion": "costo 386,7 UF frente al mayor de la comparación (542,2 UF): 1 − costo/máximo"
+        },
+        "seguridad": {
+          "peso": 15.0,
+          "indicador": 1.0,
+          "aporte": 15.0,
+          "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+        },
+        "trabajadores": {
+          "peso": 10.0,
+          "indicador": 0.5,
+          "aporte": 5.0,
+          "explicacion": "pendiente del terreno sin dato: valor neutro 0,5"
+        },
+        "medio_ambiente": {
+          "peso": 15.0,
+          "indicador": 0.75,
+          "aporte": 11.25,
+          "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+        }
+      },
+      "mejor_regimen": "general",
+      "veredictos": {
+        "general": "cabe_con_complementos",
+        "art_6_2_9": "cabe_sujeto_a_confirmacion"
+      },
+      "comparacion": "Con la norma general cabe con complementos: paquete térmico; como densificación predial (art. 6.2.9) cabe, sujeto a confirmar que las viviendas sean para beneficiarios de programas del Estado, el financiamiento del Estado y que el predio sea elegible; además necesita paquete térmico.",
+      "regimenes": {
+        "general": {
+          "lote": "nueva-imperial-02",
+          "nombre": "Nueva Imperial · ZH3 · sitio real en construcción con frente norte (OSM)",
+          "comuna": "Nueva Imperial",
+          "zona": "ZH3",
+          "ficticio": false,
+          "regimen": "general",
+          "veredicto": "cabe_con_complementos",
+          "semaforo": "amarillo",
+          "no_cumple": [],
+          "requiere_complemento": [
+            "zona_termica"
+          ],
+          "por_confirmar": [],
+          "sin_dato": [],
+          "fallas": [],
+          "titular": "Cabe con complementos: paquete térmico.",
+          "tambien": {
+            "complementos": [
+              "termico"
+            ],
+            "faltan_datos": [],
+            "no_revisado": [
+              "estacionamientos",
+              "cierros_ochavos",
+              "envolvente_adosamiento",
+              "agrupamiento",
+              "distanciamiento_calle",
+              "tramos_con_y_sin_vano",
+              "superficie_5_1_11",
+              "area_verde_y_calles_anchas",
+              "accesibilidad",
+              "proyectos_especialidad",
+              "terreno"
+            ]
+          },
+          "fichas": [
+            "termico"
+          ],
+          "costo_complementos_uf": 386.66,
+          "retiros_m": {
+            "frente": 3.0,
+            "fondo": 20.346,
+            "izquierda": 59.836,
+            "lateral": 42.035
+          },
+          "puntaje": 59.9,
+          "detalle_puntaje": {
+            "productividad": {
+              "peso": 30.0,
+              "indicador": 0.667,
+              "aporte": 20.0,
+              "explicacion": "1 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+            },
+            "cadena_de_valor": {
+              "peso": 30.0,
+              "indicador": 0.287,
+              "aporte": 8.61,
+              "explicacion": "costo 386,7 UF frente al mayor de la comparación (542,2 UF): 1 − costo/máximo"
+            },
+            "seguridad": {
+              "peso": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+            },
+            "trabajadores": {
+              "peso": 10.0,
+              "indicador": 0.5,
+              "aporte": 5.0,
+              "explicacion": "pendiente del terreno sin dato: valor neutro 0,5"
+            },
+            "medio_ambiente": {
+              "peso": 15.0,
+              "indicador": 0.75,
+              "aporte": 11.25,
+              "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+            }
+          }
+        },
+        "art_6_2_9": {
+          "lote": "nueva-imperial-02",
+          "nombre": "Nueva Imperial · ZH3 · sitio real en construcción con frente norte (OSM)",
+          "comuna": "Nueva Imperial",
+          "zona": "ZH3",
+          "ficticio": false,
+          "regimen": "art_6_2_9",
+          "veredicto": "cabe_sujeto_a_confirmacion",
+          "semaforo": "azul",
+          "no_cumple": [],
+          "requiere_complemento": [
+            "zona_termica"
+          ],
+          "por_confirmar": [
+            "beneficiarios",
+            "financiamiento",
+            "predio_elegible"
+          ],
+          "sin_dato": [],
+          "fallas": [],
+          "titular": "Cabe, sujeto a confirmar que las viviendas sean para beneficiarios de programas del Estado, el financiamiento del Estado y que el predio sea elegible; además necesita paquete térmico.",
+          "tambien": {
+            "complementos": [
+              "termico"
+            ],
+            "faltan_datos": [],
+            "no_revisado": [
+              "estacionamientos",
+              "cierros_ochavos",
+              "envolvente_adosamiento",
+              "agrupamiento",
+              "distanciamiento_calle",
+              "tramos_con_y_sin_vano",
+              "superficie_5_1_11",
+              "area_verde_y_calles_anchas",
+              "accesibilidad",
+              "proyectos_especialidad",
+              "terreno"
+            ]
+          },
+          "fichas": [
+            "termico"
+          ],
+          "costo_complementos_uf": 386.66,
+          "retiros_m": {
+            "frente": 2.0,
+            "fondo": 21.142,
+            "izquierda": 59.905,
+            "lateral": 41.865
+          },
+          "puntaje": 59.9,
+          "detalle_puntaje": {
+            "productividad": {
+              "peso": 30.0,
+              "indicador": 0.667,
+              "aporte": 20.0,
+              "explicacion": "1 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+            },
+            "cadena_de_valor": {
+              "peso": 30.0,
+              "indicador": 0.287,
+              "aporte": 8.61,
+              "explicacion": "costo 386,7 UF frente al mayor de la comparación (542,2 UF): 1 − costo/máximo"
+            },
+            "seguridad": {
+              "peso": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+            },
+            "trabajadores": {
+              "peso": 10.0,
+              "indicador": 0.5,
+              "aporte": 5.0,
+              "explicacion": "pendiente del terreno sin dato: valor neutro 0,5"
+            },
+            "medio_ambiente": {
+              "peso": 15.0,
+              "indicador": 0.75,
+              "aporte": 11.25,
+              "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+            }
+          }
+        }
+      },
+      "posicion": 2
+    },
+    {
+      "lote": "puerto-varas-02",
+      "nombre": "Puerto Varas · ZC · sitio real en construcción, esquina Turismo / Santa Rosa (OSM)",
+      "comuna": "Puerto Varas",
+      "zona": "ZC",
+      "ficticio": false,
+      "regimen": "ambos",
+      "veredicto": "cabe_con_complementos",
+      "semaforo": "amarillo",
+      "no_cumple": [],
+      "requiere_complemento": [
+        "zona_termica",
+        "suelo"
+      ],
+      "por_confirmar": [],
+      "sin_dato": [
+        "antejardin"
+      ],
+      "fallas": [],
+      "titular": "Cabe con complementos: paquete térmico y refuerzo de fundación; además faltan datos del antejardín.",
+      "tambien": {
+        "complementos": [
+          "termico",
+          "fundacion"
+        ],
+        "faltan_datos": [
+          "antejardin"
+        ],
+        "no_revisado": [
+          "estacionamientos",
+          "cierros_ochavos",
+          "envolvente_adosamiento",
+          "agrupamiento",
+          "distanciamiento_calle",
+          "tramos_con_y_sin_vano",
+          "superficie_5_1_11",
+          "area_verde_y_calles_anchas",
+          "accesibilidad",
+          "proyectos_especialidad",
+          "terreno"
+        ]
+      },
+      "fichas": [
+        "termico",
+        "fundacion"
+      ],
+      "costo_complementos_uf": 542.25,
+      "retiros_m": {
+        "frente": 0.54,
+        "fondo": 19.563,
+        "izquierda": 5.98,
+        "derecha": 7.226
+      },
+      "puntaje": 33.8,
+      "detalle_puntaje": {
+        "productividad": {
+          "peso": 30.0,
+          "indicador": 0.333,
+          "aporte": 10.0,
+          "explicacion": "2 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+        },
+        "cadena_de_valor": {
+          "peso": 30.0,
+          "indicador": 0.0,
+          "aporte": 0.0,
+          "explicacion": "costo 542,2 UF frente al mayor de la comparación (542,2 UF): 1 − costo/máximo"
+        },
+        "seguridad": {
+          "peso": 15.0,
+          "indicador": 0.5,
+          "aporte": 7.5,
+          "explicacion": "la fundación requiere revisión o no hay datos de suelo / zona sísmica"
+        },
+        "trabajadores": {
+          "peso": 10.0,
+          "indicador": 0.5,
+          "aporte": 5.0,
+          "explicacion": "pendiente del terreno sin dato: valor neutro 0,5"
+        },
+        "medio_ambiente": {
+          "peso": 15.0,
+          "indicador": 0.75,
+          "aporte": 11.25,
+          "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+        }
+      },
+      "mejor_regimen": "general",
+      "veredictos": {
+        "general": "cabe_con_complementos",
+        "art_6_2_9": "cabe_sujeto_a_confirmacion"
+      },
+      "comparacion": "Con la norma general cabe con complementos: paquete térmico y refuerzo de fundación; además faltan datos del antejardín; como densificación predial (art. 6.2.9) cabe, sujeto a confirmar que las viviendas sean para beneficiarios de programas del Estado, el financiamiento del Estado y que el predio sea elegible; además necesita paquete térmico y refuerzo de fundación.",
+      "regimenes": {
+        "general": {
+          "lote": "puerto-varas-02",
+          "nombre": "Puerto Varas · ZC · sitio real en construcción, esquina Turismo / Santa Rosa (OSM)",
+          "comuna": "Puerto Varas",
+          "zona": "ZC",
+          "ficticio": false,
+          "regimen": "general",
+          "veredicto": "cabe_con_complementos",
+          "semaforo": "amarillo",
+          "no_cumple": [],
+          "requiere_complemento": [
+            "zona_termica",
+            "suelo"
+          ],
+          "por_confirmar": [],
+          "sin_dato": [
+            "antejardin"
+          ],
+          "fallas": [],
+          "titular": "Cabe con complementos: paquete térmico y refuerzo de fundación; además faltan datos del antejardín.",
+          "tambien": {
+            "complementos": [
+              "termico",
+              "fundacion"
+            ],
+            "faltan_datos": [
+              "antejardin"
+            ],
+            "no_revisado": [
+              "estacionamientos",
+              "cierros_ochavos",
+              "envolvente_adosamiento",
+              "agrupamiento",
+              "distanciamiento_calle",
+              "tramos_con_y_sin_vano",
+              "superficie_5_1_11",
+              "area_verde_y_calles_anchas",
+              "accesibilidad",
+              "proyectos_especialidad",
+              "terreno"
+            ]
+          },
+          "fichas": [
+            "termico",
+            "fundacion"
+          ],
+          "costo_complementos_uf": 542.25,
+          "retiros_m": {
+            "frente": 0.54,
+            "fondo": 19.563,
+            "izquierda": 5.98,
+            "derecha": 7.226
+          },
+          "puntaje": 33.8,
+          "detalle_puntaje": {
+            "productividad": {
+              "peso": 30.0,
+              "indicador": 0.333,
+              "aporte": 10.0,
+              "explicacion": "2 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+            },
+            "cadena_de_valor": {
+              "peso": 30.0,
+              "indicador": 0.0,
+              "aporte": 0.0,
+              "explicacion": "costo 542,2 UF frente al mayor de la comparación (542,2 UF): 1 − costo/máximo"
+            },
+            "seguridad": {
+              "peso": 15.0,
+              "indicador": 0.5,
+              "aporte": 7.5,
+              "explicacion": "la fundación requiere revisión o no hay datos de suelo / zona sísmica"
+            },
+            "trabajadores": {
+              "peso": 10.0,
+              "indicador": 0.5,
+              "aporte": 5.0,
+              "explicacion": "pendiente del terreno sin dato: valor neutro 0,5"
+            },
+            "medio_ambiente": {
+              "peso": 15.0,
+              "indicador": 0.75,
+              "aporte": 11.25,
+              "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+            }
+          }
+        },
+        "art_6_2_9": {
+          "lote": "puerto-varas-02",
+          "nombre": "Puerto Varas · ZC · sitio real en construcción, esquina Turismo / Santa Rosa (OSM)",
+          "comuna": "Puerto Varas",
+          "zona": "ZC",
+          "ficticio": false,
+          "regimen": "art_6_2_9",
+          "veredicto": "cabe_sujeto_a_confirmacion",
+          "semaforo": "azul",
+          "no_cumple": [],
+          "requiere_complemento": [
+            "zona_termica",
+            "suelo"
+          ],
+          "por_confirmar": [
+            "beneficiarios",
+            "financiamiento",
+            "predio_elegible"
+          ],
+          "sin_dato": [],
+          "fallas": [],
+          "titular": "Cabe, sujeto a confirmar que las viviendas sean para beneficiarios de programas del Estado, el financiamiento del Estado y que el predio sea elegible; además necesita paquete térmico y refuerzo de fundación.",
+          "tambien": {
+            "complementos": [
+              "termico",
+              "fundacion"
+            ],
+            "faltan_datos": [],
+            "no_revisado": [
+              "estacionamientos",
+              "cierros_ochavos",
+              "envolvente_adosamiento",
+              "agrupamiento",
+              "distanciamiento_calle",
+              "tramos_con_y_sin_vano",
+              "superficie_5_1_11",
+              "area_verde_y_calles_anchas",
+              "accesibilidad",
+              "proyectos_especialidad",
+              "terreno"
+            ]
+          },
+          "fichas": [
+            "termico",
+            "fundacion"
+          ],
+          "costo_complementos_uf": 542.25,
+          "retiros_m": {
+            "frente": 2.0,
+            "fondo": 17.979,
+            "izquierda": 5.703,
+            "derecha": 7.333
+          },
+          "puntaje": 33.8,
+          "detalle_puntaje": {
+            "productividad": {
+              "peso": 30.0,
+              "indicador": 0.333,
+              "aporte": 10.0,
+              "explicacion": "2 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+            },
+            "cadena_de_valor": {
+              "peso": 30.0,
+              "indicador": 0.0,
+              "aporte": 0.0,
+              "explicacion": "costo 542,2 UF frente al mayor de la comparación (542,2 UF): 1 − costo/máximo"
+            },
+            "seguridad": {
+              "peso": 15.0,
+              "indicador": 0.5,
+              "aporte": 7.5,
+              "explicacion": "la fundación requiere revisión o no hay datos de suelo / zona sísmica"
+            },
+            "trabajadores": {
+              "peso": 10.0,
+              "indicador": 0.5,
+              "aporte": 5.0,
+              "explicacion": "pendiente del terreno sin dato: valor neutro 0,5"
+            },
+            "medio_ambiente": {
+              "peso": 15.0,
+              "indicador": 0.75,
+              "aporte": 11.25,
+              "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+            }
+          }
+        }
+      },
+      "posicion": 3
+    },
+    {
+      "lote": "el-quisco-02",
+      "nombre": "El Quisco · ZR1 · lote chico de 11 × 17 m (187 m²)",
+      "comuna": "El Quisco",
+      "zona": "ZR1",
+      "ficticio": true,
+      "regimen": "ambos",
+      "veredicto": "cabe_sujeto_a_confirmacion",
+      "semaforo": "azul",
+      "no_cumple": [],
+      "requiere_complemento": [],
+      "por_confirmar": [
+        "subdivision_predial_minima",
+        "beneficiarios",
+        "financiamiento",
+        "predio_elegible"
+      ],
+      "sin_dato": [],
+      "fallas": [],
+      "titular": "Cabe, sujeto a confirmar el tamaño mínimo del lote, que las viviendas sean para beneficiarios de programas del Estado, el financiamiento del Estado y que el predio sea elegible.",
+      "tambien": {
+        "complementos": [],
+        "faltan_datos": [],
+        "no_revisado": [
+          "estacionamientos",
+          "cierros_ochavos",
+          "envolvente_adosamiento",
+          "agrupamiento",
+          "distanciamiento_calle",
+          "tramos_con_y_sin_vano",
+          "superficie_5_1_11",
+          "area_verde_y_calles_anchas",
+          "accesibilidad",
+          "proyectos_especialidad",
+          "terreno"
+        ]
+      },
+      "fichas": [],
+      "costo_complementos_uf": 0.0,
+      "retiros_m": {
+        "frente": 2.0,
+        "fondo": 5.83,
+        "izquierda": 0.0,
+        "derecha": 3.42
+      },
+      "puntaje": 99.0,
+      "detalle_puntaje": {
+        "productividad": {
+          "peso": 30.0,
+          "indicador": 1.0,
+          "aporte": 30.0,
+          "explicacion": "0 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+        },
+        "cadena_de_valor": {
+          "peso": 30.0,
+          "indicador": 1.0,
+          "aporte": 30.0,
+          "explicacion": "la VIT se construye tal como fue aprobada: sin complementos"
+        },
+        "seguridad": {
+          "peso": 15.0,
+          "indicador": 1.0,
+          "aporte": 15.0,
+          "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+        },
+        "trabajadores": {
+          "peso": 10.0,
+          "indicador": 0.9,
+          "aporte": 9.0,
+          "explicacion": "pendiente del terreno 3 %: obra en pendiente es más difícil y riesgosa (1 − pendiente/30)"
+        },
+        "medio_ambiente": {
+          "peso": 15.0,
+          "indicador": 1.0,
+          "aporte": 15.0,
+          "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+        }
+      },
+      "mejor_regimen": "art_6_2_9",
+      "veredictos": {
+        "general": "no_cabe",
+        "art_6_2_9": "cabe_sujeto_a_confirmacion"
+      },
+      "comparacion": "Con la norma general no cabe por el tamaño mínimo del lote, la distancia a los vecinos, las rasantes y la densidad; como densificación predial (art. 6.2.9) cabe, sujeto a confirmar el tamaño mínimo del lote, que las viviendas sean para beneficiarios de programas del Estado, el financiamiento del Estado y que el predio sea elegible.",
+      "regimenes": {
+        "general": {
+          "lote": "el-quisco-02",
+          "nombre": "El Quisco · ZR1 · lote chico de 11 × 17 m (187 m²)",
+          "comuna": "El Quisco",
+          "zona": "ZR1",
+          "ficticio": true,
+          "regimen": "general",
+          "veredicto": "no_cabe",
+          "semaforo": "rojo",
+          "no_cumple": [
+            "subdivision_predial_minima",
+            "distanciamientos",
+            "rasante",
+            "densidad"
+          ],
+          "requiere_complemento": [],
+          "por_confirmar": [],
+          "sin_dato": [],
+          "fallas": [
+            "El lote tiene 187 m², menos que los 300 m² mínimos de la zona ZR1 de El Quisco. (La regla es para lotes nuevos: si el lote ya existe, revisar con la Dirección de Obras.)",
+            "La vivienda queda a 1,71 m del vecino de la izquierda y se exigen 4 m (el plan regulador (según geoide) no trae un valor propio; se aplica la OGUC: con 8,21 m de alto, y como la fachada que mira hacia allá no tiene ventanas, pide 4 m): le faltan 2,29 m. También falla hacia el vecino de la derecha.",
+            "Con 8,21 m de alto, la rasante de 70° (el plan regulador (según geoide) no trae un valor propio; se aplica la OGUC: 70° en la región 05) pide quedar a 2,99 m de cada deslinde (hacia la calle, medido desde el eje). Desde el deslinde de la izquierda la vivienda queda a 1,71 m, donde la rasante permite solo 4,7 m de alto y la vivienda mide 8,21 m: el techo pasa la rasante y faltan 1,28 m de distancia. También pasa la rasante hacia el vecino de la derecha.",
+            "3 viviendas × 2,8 habitantes = 8,4 habitantes en 231 m² de superficie bruta (el lote de 187 m² más 4 m de calle hasta el eje, a lo largo de los 11 m de frente): 363,6 hab/ha; pero aquí se permiten solo 200 hab/ha. Caben 1 vivienda."
+          ],
+          "titular": "No cabe por el tamaño mínimo del lote, la distancia a los vecinos, las rasantes y la densidad.",
+          "tambien": {
+            "complementos": [],
+            "faltan_datos": [],
+            "no_revisado": [
+              "estacionamientos",
+              "cierros_ochavos",
+              "envolvente_adosamiento",
+              "agrupamiento",
+              "distanciamiento_calle",
+              "tramos_con_y_sin_vano",
+              "superficie_5_1_11",
+              "area_verde_y_calles_anchas",
+              "accesibilidad",
+              "proyectos_especialidad",
+              "terreno"
+            ]
+          },
+          "fichas": [],
+          "costo_complementos_uf": 0.0,
+          "retiros_m": {
+            "frente": 2.0,
+            "fondo": 5.83,
+            "izquierda": 1.71,
+            "derecha": 1.71
+          },
+          "puntaje": 99.0,
+          "detalle_puntaje": {
+            "productividad": {
+              "peso": 30.0,
+              "indicador": 1.0,
+              "aporte": 30.0,
+              "explicacion": "0 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+            },
+            "cadena_de_valor": {
+              "peso": 30.0,
+              "indicador": 1.0,
+              "aporte": 30.0,
+              "explicacion": "la VIT se construye tal como fue aprobada: sin complementos"
+            },
+            "seguridad": {
+              "peso": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+            },
+            "trabajadores": {
+              "peso": 10.0,
+              "indicador": 0.9,
+              "aporte": 9.0,
+              "explicacion": "pendiente del terreno 3 %: obra en pendiente es más difícil y riesgosa (1 − pendiente/30)"
+            },
+            "medio_ambiente": {
+              "peso": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+            }
+          }
+        },
+        "art_6_2_9": {
+          "lote": "el-quisco-02",
+          "nombre": "El Quisco · ZR1 · lote chico de 11 × 17 m (187 m²)",
+          "comuna": "El Quisco",
+          "zona": "ZR1",
+          "ficticio": true,
+          "regimen": "art_6_2_9",
+          "veredicto": "cabe_sujeto_a_confirmacion",
+          "semaforo": "azul",
+          "no_cumple": [],
+          "requiere_complemento": [],
+          "por_confirmar": [
+            "subdivision_predial_minima",
+            "beneficiarios",
+            "financiamiento",
+            "predio_elegible"
+          ],
+          "sin_dato": [],
+          "fallas": [],
+          "titular": "Cabe, sujeto a confirmar el tamaño mínimo del lote, que las viviendas sean para beneficiarios de programas del Estado, el financiamiento del Estado y que el predio sea elegible.",
+          "tambien": {
+            "complementos": [],
+            "faltan_datos": [],
+            "no_revisado": [
+              "estacionamientos",
+              "cierros_ochavos",
+              "envolvente_adosamiento",
+              "agrupamiento",
+              "distanciamiento_calle",
+              "tramos_con_y_sin_vano",
+              "superficie_5_1_11",
+              "area_verde_y_calles_anchas",
+              "accesibilidad",
+              "proyectos_especialidad",
+              "terreno"
+            ]
+          },
+          "fichas": [],
+          "costo_complementos_uf": 0.0,
+          "retiros_m": {
+            "frente": 2.0,
+            "fondo": 5.83,
+            "izquierda": 0.0,
+            "derecha": 3.42
+          },
+          "puntaje": 99.0,
+          "detalle_puntaje": {
+            "productividad": {
+              "peso": 30.0,
+              "indicador": 1.0,
+              "aporte": 30.0,
+              "explicacion": "0 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+            },
+            "cadena_de_valor": {
+              "peso": 30.0,
+              "indicador": 1.0,
+              "aporte": 30.0,
+              "explicacion": "la VIT se construye tal como fue aprobada: sin complementos"
+            },
+            "seguridad": {
+              "peso": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+            },
+            "trabajadores": {
+              "peso": 10.0,
+              "indicador": 0.9,
+              "aporte": 9.0,
+              "explicacion": "pendiente del terreno 3 %: obra en pendiente es más difícil y riesgosa (1 − pendiente/30)"
+            },
+            "medio_ambiente": {
+              "peso": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+            }
+          }
+        }
+      },
+      "posicion": 4
+    },
+    {
+      "lote": "lo-barnechea-02",
+      "nombre": "La Dehesa · ZHP-3.1 · lote angosto de 14 × 50 m",
+      "comuna": "Lo Barnechea",
+      "zona": "ZHP-3.1",
+      "ficticio": true,
+      "regimen": "ambos",
+      "veredicto": "cabe_sujeto_a_confirmacion",
+      "semaforo": "azul",
+      "no_cumple": [],
+      "requiere_complemento": [],
+      "por_confirmar": [
+        "beneficiarios",
+        "financiamiento",
+        "predio_elegible"
+      ],
+      "sin_dato": [],
+      "fallas": [],
+      "titular": "Cabe, sujeto a confirmar que las viviendas sean para beneficiarios de programas del Estado, el financiamiento del Estado y que el predio sea elegible.",
+      "tambien": {
+        "complementos": [],
+        "faltan_datos": [],
+        "no_revisado": [
+          "estacionamientos",
+          "cierros_ochavos",
+          "envolvente_adosamiento",
+          "agrupamiento",
+          "distanciamiento_calle",
+          "tramos_con_y_sin_vano",
+          "superficie_5_1_11",
+          "area_verde_y_calles_anchas",
+          "accesibilidad",
+          "proyectos_especialidad",
+          "terreno"
+        ]
+      },
+      "fichas": [],
+      "costo_complementos_uf": 0.0,
+      "retiros_m": {
+        "frente": 2.0,
+        "fondo": 38.83,
+        "izquierda": 3.21,
+        "derecha": 3.21
+      },
+      "puntaje": 98.0,
+      "detalle_puntaje": {
+        "productividad": {
+          "peso": 30.0,
+          "indicador": 1.0,
+          "aporte": 30.0,
+          "explicacion": "0 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+        },
+        "cadena_de_valor": {
+          "peso": 30.0,
+          "indicador": 1.0,
+          "aporte": 30.0,
+          "explicacion": "la VIT se construye tal como fue aprobada: sin complementos"
+        },
+        "seguridad": {
+          "peso": 15.0,
+          "indicador": 1.0,
+          "aporte": 15.0,
+          "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+        },
+        "trabajadores": {
+          "peso": 10.0,
+          "indicador": 0.8,
+          "aporte": 8.0,
+          "explicacion": "pendiente del terreno 6 %: obra en pendiente es más difícil y riesgosa (1 − pendiente/30)"
+        },
+        "medio_ambiente": {
+          "peso": 15.0,
+          "indicador": 1.0,
+          "aporte": 15.0,
+          "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+        }
+      },
+      "mejor_regimen": "art_6_2_9",
+      "veredictos": {
+        "general": "no_cabe",
+        "art_6_2_9": "cabe_sujeto_a_confirmacion"
+      },
+      "comparacion": "Con la norma general no cabe por la distancia a los vecinos; como densificación predial (art. 6.2.9) cabe, sujeto a confirmar que las viviendas sean para beneficiarios de programas del Estado, el financiamiento del Estado y que el predio sea elegible.",
+      "regimenes": {
+        "general": {
+          "lote": "lo-barnechea-02",
+          "nombre": "La Dehesa · ZHP-3.1 · lote angosto de 14 × 50 m",
+          "comuna": "Lo Barnechea",
+          "zona": "ZHP-3.1",
+          "ficticio": true,
+          "regimen": "general",
+          "veredicto": "no_cabe",
+          "semaforo": "rojo",
+          "no_cumple": [
+            "distanciamientos"
+          ],
+          "requiere_complemento": [],
+          "por_confirmar": [],
+          "sin_dato": [
+            "ocupacion_suelo",
+            "densidad"
+          ],
+          "fallas": [
+            "La vivienda queda a 3,21 m del vecino de la izquierda y se exigen 4 m (con 8,21 m de alto la OGUC exige 4 m, porque la fachada que mira hacia allá no tiene ventanas, más que los 3 m del plan): le faltan 0,79 m. También falla hacia el vecino de la derecha."
+          ],
+          "titular": "No cabe por la distancia a los vecinos.",
+          "tambien": {
+            "complementos": [],
+            "faltan_datos": [
+              "ocupacion_suelo",
+              "densidad"
+            ],
+            "no_revisado": [
+              "estacionamientos",
+              "cierros_ochavos",
+              "envolvente_adosamiento",
+              "agrupamiento",
+              "distanciamiento_calle",
+              "tramos_con_y_sin_vano",
+              "superficie_5_1_11",
+              "area_verde_y_calles_anchas",
+              "accesibilidad",
+              "proyectos_especialidad",
+              "terreno"
+            ]
+          },
+          "fichas": [],
+          "costo_complementos_uf": 0.0,
+          "retiros_m": {
+            "frente": 5.0,
+            "fondo": 35.83,
+            "izquierda": 3.21,
+            "derecha": 3.21
+          },
+          "puntaje": 98.0,
+          "detalle_puntaje": {
+            "productividad": {
+              "peso": 30.0,
+              "indicador": 1.0,
+              "aporte": 30.0,
+              "explicacion": "0 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+            },
+            "cadena_de_valor": {
+              "peso": 30.0,
+              "indicador": 1.0,
+              "aporte": 30.0,
+              "explicacion": "la VIT se construye tal como fue aprobada: sin complementos"
+            },
+            "seguridad": {
+              "peso": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+            },
+            "trabajadores": {
+              "peso": 10.0,
+              "indicador": 0.8,
+              "aporte": 8.0,
+              "explicacion": "pendiente del terreno 6 %: obra en pendiente es más difícil y riesgosa (1 − pendiente/30)"
+            },
+            "medio_ambiente": {
+              "peso": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+            }
+          }
+        },
+        "art_6_2_9": {
+          "lote": "lo-barnechea-02",
+          "nombre": "La Dehesa · ZHP-3.1 · lote angosto de 14 × 50 m",
+          "comuna": "Lo Barnechea",
+          "zona": "ZHP-3.1",
+          "ficticio": true,
+          "regimen": "art_6_2_9",
+          "veredicto": "cabe_sujeto_a_confirmacion",
+          "semaforo": "azul",
+          "no_cumple": [],
+          "requiere_complemento": [],
+          "por_confirmar": [
+            "beneficiarios",
+            "financiamiento",
+            "predio_elegible"
+          ],
+          "sin_dato": [],
+          "fallas": [],
+          "titular": "Cabe, sujeto a confirmar que las viviendas sean para beneficiarios de programas del Estado, el financiamiento del Estado y que el predio sea elegible.",
+          "tambien": {
+            "complementos": [],
+            "faltan_datos": [],
+            "no_revisado": [
+              "estacionamientos",
+              "cierros_ochavos",
+              "envolvente_adosamiento",
+              "agrupamiento",
+              "distanciamiento_calle",
+              "tramos_con_y_sin_vano",
+              "superficie_5_1_11",
+              "area_verde_y_calles_anchas",
+              "accesibilidad",
+              "proyectos_especialidad",
+              "terreno"
+            ]
+          },
+          "fichas": [],
+          "costo_complementos_uf": 0.0,
+          "retiros_m": {
+            "frente": 2.0,
+            "fondo": 38.83,
+            "izquierda": 3.21,
+            "derecha": 3.21
+          },
+          "puntaje": 98.0,
+          "detalle_puntaje": {
+            "productividad": {
+              "peso": 30.0,
+              "indicador": 1.0,
+              "aporte": 30.0,
+              "explicacion": "0 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+            },
+            "cadena_de_valor": {
+              "peso": 30.0,
+              "indicador": 1.0,
+              "aporte": 30.0,
+              "explicacion": "la VIT se construye tal como fue aprobada: sin complementos"
+            },
+            "seguridad": {
+              "peso": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+            },
+            "trabajadores": {
+              "peso": 10.0,
+              "indicador": 0.8,
+              "aporte": 8.0,
+              "explicacion": "pendiente del terreno 6 %: obra en pendiente es más difícil y riesgosa (1 − pendiente/30)"
+            },
+            "medio_ambiente": {
+              "peso": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+            }
+          }
+        }
+      },
+      "posicion": 5
+    },
+    {
+      "lote": "lo-barnechea-03",
+      "nombre": "Lo Barnechea · ZHP-4.1 · lote de 16 × 22,5 m (360 m²)",
+      "comuna": "Lo Barnechea",
+      "zona": "ZHP-4.1",
+      "ficticio": true,
+      "regimen": "ambos",
+      "veredicto": "cabe_sujeto_a_confirmacion",
+      "semaforo": "azul",
+      "no_cumple": [],
+      "requiere_complemento": [],
+      "por_confirmar": [
+        "beneficiarios",
+        "financiamiento",
+        "predio_elegible"
+      ],
+      "sin_dato": [],
+      "fallas": [],
+      "titular": "Cabe, sujeto a confirmar que las viviendas sean para beneficiarios de programas del Estado, el financiamiento del Estado y que el predio sea elegible.",
+      "tambien": {
+        "complementos": [],
+        "faltan_datos": [],
+        "no_revisado": [
+          "estacionamientos",
+          "cierros_ochavos",
+          "envolvente_adosamiento",
+          "agrupamiento",
+          "distanciamiento_calle",
+          "tramos_con_y_sin_vano",
+          "superficie_5_1_11",
+          "area_verde_y_calles_anchas",
+          "accesibilidad",
+          "proyectos_especialidad",
+          "terreno"
+        ]
+      },
+      "fichas": [],
+      "costo_complementos_uf": 0.0,
+      "retiros_m": {
+        "frente": 2.0,
+        "fondo": 11.33,
+        "izquierda": 4.21,
+        "derecha": 4.21
+      },
+      "puntaje": 97.3,
+      "detalle_puntaje": {
+        "productividad": {
+          "peso": 30.0,
+          "indicador": 1.0,
+          "aporte": 30.0,
+          "explicacion": "0 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+        },
+        "cadena_de_valor": {
+          "peso": 30.0,
+          "indicador": 1.0,
+          "aporte": 30.0,
+          "explicacion": "la VIT se construye tal como fue aprobada: sin complementos"
+        },
+        "seguridad": {
+          "peso": 15.0,
+          "indicador": 1.0,
+          "aporte": 15.0,
+          "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+        },
+        "trabajadores": {
+          "peso": 10.0,
+          "indicador": 0.733,
+          "aporte": 7.33,
+          "explicacion": "pendiente del terreno 8 %: obra en pendiente es más difícil y riesgosa (1 − pendiente/30)"
+        },
+        "medio_ambiente": {
+          "peso": 15.0,
+          "indicador": 1.0,
+          "aporte": 15.0,
+          "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+        }
+      },
+      "mejor_regimen": "art_6_2_9",
+      "veredictos": {
+        "general": "no_cabe",
+        "art_6_2_9": "cabe_sujeto_a_confirmacion"
+      },
+      "comparacion": "Con la norma general no cabe por la constructibilidad; como densificación predial (art. 6.2.9) cabe, sujeto a confirmar que las viviendas sean para beneficiarios de programas del Estado, el financiamiento del Estado y que el predio sea elegible.",
+      "regimenes": {
+        "general": {
+          "lote": "lo-barnechea-03",
+          "nombre": "Lo Barnechea · ZHP-4.1 · lote de 16 × 22,5 m (360 m²)",
+          "comuna": "Lo Barnechea",
+          "zona": "ZHP-4.1",
+          "ficticio": true,
+          "regimen": "general",
+          "veredicto": "no_cabe",
+          "semaforo": "rojo",
+          "no_cumple": [
+            "constructibilidad"
+          ],
+          "requiere_complemento": [],
+          "por_confirmar": [],
+          "sin_dato": [
+            "ocupacion_suelo",
+            "densidad"
+          ],
+          "fallas": [
+            "Se construyen 169,3 m² en total en un lote de 360 m²: 0,47 veces la superficie del lote; pero aquí se permite solo hasta 0,42 veces. La superficie es la declarada en la aprobación de la VIT; el art. 5.1.11 la mide hasta la cara exterior de los muros, lo que puede dar algo más."
+          ],
+          "titular": "No cabe por la constructibilidad.",
+          "tambien": {
+            "complementos": [],
+            "faltan_datos": [
+              "ocupacion_suelo",
+              "densidad"
+            ],
+            "no_revisado": [
+              "estacionamientos",
+              "cierros_ochavos",
+              "envolvente_adosamiento",
+              "agrupamiento",
+              "distanciamiento_calle",
+              "tramos_con_y_sin_vano",
+              "superficie_5_1_11",
+              "area_verde_y_calles_anchas",
+              "accesibilidad",
+              "proyectos_especialidad",
+              "terreno"
+            ]
+          },
+          "fichas": [],
+          "costo_complementos_uf": 0.0,
+          "retiros_m": {
+            "frente": 3.0,
+            "fondo": 10.33,
+            "izquierda": 4.21,
+            "derecha": 4.21
+          },
+          "puntaje": 97.3,
+          "detalle_puntaje": {
+            "productividad": {
+              "peso": 30.0,
+              "indicador": 1.0,
+              "aporte": 30.0,
+              "explicacion": "0 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+            },
+            "cadena_de_valor": {
+              "peso": 30.0,
+              "indicador": 1.0,
+              "aporte": 30.0,
+              "explicacion": "la VIT se construye tal como fue aprobada: sin complementos"
+            },
+            "seguridad": {
+              "peso": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+            },
+            "trabajadores": {
+              "peso": 10.0,
+              "indicador": 0.733,
+              "aporte": 7.33,
+              "explicacion": "pendiente del terreno 8 %: obra en pendiente es más difícil y riesgosa (1 − pendiente/30)"
+            },
+            "medio_ambiente": {
+              "peso": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+            }
+          }
+        },
+        "art_6_2_9": {
+          "lote": "lo-barnechea-03",
+          "nombre": "Lo Barnechea · ZHP-4.1 · lote de 16 × 22,5 m (360 m²)",
+          "comuna": "Lo Barnechea",
+          "zona": "ZHP-4.1",
+          "ficticio": true,
+          "regimen": "art_6_2_9",
+          "veredicto": "cabe_sujeto_a_confirmacion",
+          "semaforo": "azul",
+          "no_cumple": [],
+          "requiere_complemento": [],
+          "por_confirmar": [
+            "beneficiarios",
+            "financiamiento",
+            "predio_elegible"
+          ],
+          "sin_dato": [],
+          "fallas": [],
+          "titular": "Cabe, sujeto a confirmar que las viviendas sean para beneficiarios de programas del Estado, el financiamiento del Estado y que el predio sea elegible.",
+          "tambien": {
+            "complementos": [],
+            "faltan_datos": [],
+            "no_revisado": [
+              "estacionamientos",
+              "cierros_ochavos",
+              "envolvente_adosamiento",
+              "agrupamiento",
+              "distanciamiento_calle",
+              "tramos_con_y_sin_vano",
+              "superficie_5_1_11",
+              "area_verde_y_calles_anchas",
+              "accesibilidad",
+              "proyectos_especialidad",
+              "terreno"
+            ]
+          },
+          "fichas": [],
+          "costo_complementos_uf": 0.0,
+          "retiros_m": {
+            "frente": 2.0,
+            "fondo": 11.33,
+            "izquierda": 4.21,
+            "derecha": 4.21
+          },
+          "puntaje": 97.3,
+          "detalle_puntaje": {
+            "productividad": {
+              "peso": 30.0,
+              "indicador": 1.0,
+              "aporte": 30.0,
+              "explicacion": "0 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+            },
+            "cadena_de_valor": {
+              "peso": 30.0,
+              "indicador": 1.0,
+              "aporte": 30.0,
+              "explicacion": "la VIT se construye tal como fue aprobada: sin complementos"
+            },
+            "seguridad": {
+              "peso": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+            },
+            "trabajadores": {
+              "peso": 10.0,
+              "indicador": 0.733,
+              "aporte": 7.33,
+              "explicacion": "pendiente del terreno 8 %: obra en pendiente es más difícil y riesgosa (1 − pendiente/30)"
+            },
+            "medio_ambiente": {
+              "peso": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+            }
+          }
+        }
+      },
+      "posicion": 6
+    },
+    {
+      "lote": "lo-barnechea-04",
+      "nombre": "Lo Barnechea · ZM-6a · sitio real junto a Av. Las Condes (OSM)",
+      "comuna": "Lo Barnechea",
+      "zona": "ZM-6a",
+      "ficticio": false,
+      "regimen": "ambos",
+      "veredicto": "cabe_sujeto_a_confirmacion",
+      "semaforo": "azul",
+      "no_cumple": [],
+      "requiere_complemento": [],
+      "por_confirmar": [
+        "beneficiarios",
+        "financiamiento",
+        "predio_elegible"
+      ],
+      "sin_dato": [],
+      "fallas": [],
+      "titular": "Cabe, sujeto a confirmar que las viviendas sean para beneficiarios de programas del Estado, el financiamiento del Estado y que el predio sea elegible.",
+      "tambien": {
+        "complementos": [],
+        "faltan_datos": [],
+        "no_revisado": [
+          "estacionamientos",
+          "cierros_ochavos",
+          "envolvente_adosamiento",
+          "agrupamiento",
+          "distanciamiento_calle",
+          "tramos_con_y_sin_vano",
+          "superficie_5_1_11",
+          "area_verde_y_calles_anchas",
+          "accesibilidad",
+          "proyectos_especialidad",
+          "terreno"
+        ]
+      },
+      "fichas": [],
+      "costo_complementos_uf": 0.0,
+      "retiros_m": {
+        "frente": 2.0,
+        "fondo": 46.875,
+        "izquierda": 10.393,
+        "derecha": 9.701
+      },
+      "puntaje": 95.0,
+      "detalle_puntaje": {
+        "productividad": {
+          "peso": 30.0,
+          "indicador": 1.0,
+          "aporte": 30.0,
+          "explicacion": "0 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+        },
+        "cadena_de_valor": {
+          "peso": 30.0,
+          "indicador": 1.0,
+          "aporte": 30.0,
+          "explicacion": "la VIT se construye tal como fue aprobada: sin complementos"
+        },
+        "seguridad": {
+          "peso": 15.0,
+          "indicador": 1.0,
+          "aporte": 15.0,
+          "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+        },
+        "trabajadores": {
+          "peso": 10.0,
+          "indicador": 0.5,
+          "aporte": 5.0,
+          "explicacion": "pendiente del terreno sin dato: valor neutro 0,5"
+        },
+        "medio_ambiente": {
+          "peso": 15.0,
+          "indicador": 1.0,
+          "aporte": 15.0,
+          "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+        }
+      },
+      "mejor_regimen": "art_6_2_9",
+      "veredictos": {
+        "general": "faltan_datos",
+        "art_6_2_9": "cabe_sujeto_a_confirmacion"
+      },
+      "comparacion": "Con la norma general faltan datos de la ocupación de suelo y la densidad; como densificación predial (art. 6.2.9) cabe, sujeto a confirmar que las viviendas sean para beneficiarios de programas del Estado, el financiamiento del Estado y que el predio sea elegible.",
+      "regimenes": {
+        "general": {
+          "lote": "lo-barnechea-04",
+          "nombre": "Lo Barnechea · ZM-6a · sitio real junto a Av. Las Condes (OSM)",
+          "comuna": "Lo Barnechea",
+          "zona": "ZM-6a",
+          "ficticio": false,
+          "regimen": "general",
+          "veredicto": "faltan_datos",
+          "semaforo": "gris",
+          "no_cumple": [],
+          "requiere_complemento": [],
+          "por_confirmar": [],
+          "sin_dato": [
+            "ocupacion_suelo",
+            "densidad"
+          ],
+          "fallas": [],
+          "titular": "Faltan datos de la ocupación de suelo y la densidad.",
+          "tambien": {
+            "complementos": [],
+            "faltan_datos": [
+              "ocupacion_suelo",
+              "densidad"
+            ],
+            "no_revisado": [
+              "estacionamientos",
+              "cierros_ochavos",
+              "envolvente_adosamiento",
+              "agrupamiento",
+              "distanciamiento_calle",
+              "tramos_con_y_sin_vano",
+              "superficie_5_1_11",
+              "area_verde_y_calles_anchas",
+              "accesibilidad",
+              "proyectos_especialidad",
+              "terreno"
+            ]
+          },
+          "fichas": [],
+          "costo_complementos_uf": 0.0,
+          "retiros_m": {
+            "frente": 5.0,
+            "fondo": 43.929,
+            "izquierda": 10.288,
+            "derecha": 9.597
+          },
+          "puntaje": 95.0,
+          "detalle_puntaje": {
+            "productividad": {
+              "peso": 30.0,
+              "indicador": 1.0,
+              "aporte": 30.0,
+              "explicacion": "0 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+            },
+            "cadena_de_valor": {
+              "peso": 30.0,
+              "indicador": 1.0,
+              "aporte": 30.0,
+              "explicacion": "la VIT se construye tal como fue aprobada: sin complementos"
+            },
+            "seguridad": {
+              "peso": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+            },
+            "trabajadores": {
+              "peso": 10.0,
+              "indicador": 0.5,
+              "aporte": 5.0,
+              "explicacion": "pendiente del terreno sin dato: valor neutro 0,5"
+            },
+            "medio_ambiente": {
+              "peso": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+            }
+          }
+        },
+        "art_6_2_9": {
+          "lote": "lo-barnechea-04",
+          "nombre": "Lo Barnechea · ZM-6a · sitio real junto a Av. Las Condes (OSM)",
+          "comuna": "Lo Barnechea",
+          "zona": "ZM-6a",
+          "ficticio": false,
+          "regimen": "art_6_2_9",
+          "veredicto": "cabe_sujeto_a_confirmacion",
+          "semaforo": "azul",
+          "no_cumple": [],
+          "requiere_complemento": [],
+          "por_confirmar": [
+            "beneficiarios",
+            "financiamiento",
+            "predio_elegible"
+          ],
+          "sin_dato": [],
+          "fallas": [],
+          "titular": "Cabe, sujeto a confirmar que las viviendas sean para beneficiarios de programas del Estado, el financiamiento del Estado y que el predio sea elegible.",
+          "tambien": {
+            "complementos": [],
+            "faltan_datos": [],
+            "no_revisado": [
+              "estacionamientos",
+              "cierros_ochavos",
+              "envolvente_adosamiento",
+              "agrupamiento",
+              "distanciamiento_calle",
+              "tramos_con_y_sin_vano",
+              "superficie_5_1_11",
+              "area_verde_y_calles_anchas",
+              "accesibilidad",
+              "proyectos_especialidad",
+              "terreno"
+            ]
+          },
+          "fichas": [],
+          "costo_complementos_uf": 0.0,
+          "retiros_m": {
+            "frente": 2.0,
+            "fondo": 46.875,
+            "izquierda": 10.393,
+            "derecha": 9.701
+          },
+          "puntaje": 95.0,
+          "detalle_puntaje": {
+            "productividad": {
+              "peso": 30.0,
+              "indicador": 1.0,
+              "aporte": 30.0,
+              "explicacion": "0 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+            },
+            "cadena_de_valor": {
+              "peso": 30.0,
+              "indicador": 1.0,
+              "aporte": 30.0,
+              "explicacion": "la VIT se construye tal como fue aprobada: sin complementos"
+            },
+            "seguridad": {
+              "peso": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+            },
+            "trabajadores": {
+              "peso": 10.0,
+              "indicador": 0.5,
+              "aporte": 5.0,
+              "explicacion": "pendiente del terreno sin dato: valor neutro 0,5"
+            },
+            "medio_ambiente": {
+              "peso": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+            }
+          }
+        }
+      },
+      "posicion": 7
+    },
+    {
+      "lote": "puerto-varas-01",
+      "nombre": "Puerto Varas · ZH4 · Altos de Decher (sitio real de esquina, OSM)",
+      "comuna": "Puerto Varas",
+      "zona": "ZH4",
+      "ficticio": false,
+      "regimen": "ambos",
+      "veredicto": "cabe_sujeto_a_confirmacion",
+      "semaforo": "azul",
+      "no_cumple": [],
+      "requiere_complemento": [
+        "zona_termica"
+      ],
+      "por_confirmar": [
+        "beneficiarios",
+        "financiamiento",
+        "predio_elegible"
+      ],
+      "sin_dato": [],
+      "fallas": [],
+      "titular": "Cabe, sujeto a confirmar que las viviendas sean para beneficiarios de programas del Estado, el financiamiento del Estado y que el predio sea elegible; además necesita paquete térmico.",
+      "tambien": {
+        "complementos": [
+          "termico"
+        ],
+        "faltan_datos": [],
+        "no_revisado": [
+          "estacionamientos",
+          "cierros_ochavos",
+          "envolvente_adosamiento",
+          "agrupamiento",
+          "distanciamiento_calle",
+          "tramos_con_y_sin_vano",
+          "superficie_5_1_11",
+          "area_verde_y_calles_anchas",
+          "accesibilidad",
+          "proyectos_especialidad",
+          "terreno"
+        ]
+      },
+      "fichas": [
+        "termico"
+      ],
+      "costo_complementos_uf": 409.51,
+      "retiros_m": {
+        "frente": 2.0,
+        "fondo": 9.601,
+        "izquierda": 20.13,
+        "derecha": 29.198,
+        "lateral": 2.0
+      },
+      "puntaje": 58.6,
+      "detalle_puntaje": {
+        "productividad": {
+          "peso": 30.0,
+          "indicador": 0.667,
+          "aporte": 20.0,
+          "explicacion": "1 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+        },
+        "cadena_de_valor": {
+          "peso": 30.0,
+          "indicador": 0.245,
+          "aporte": 7.34,
+          "explicacion": "costo 409,5 UF frente al mayor de la comparación (542,2 UF): 1 − costo/máximo"
+        },
+        "seguridad": {
+          "peso": 15.0,
+          "indicador": 1.0,
+          "aporte": 15.0,
+          "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+        },
+        "trabajadores": {
+          "peso": 10.0,
+          "indicador": 0.5,
+          "aporte": 5.0,
+          "explicacion": "pendiente del terreno sin dato: valor neutro 0,5"
+        },
+        "medio_ambiente": {
+          "peso": 15.0,
+          "indicador": 0.75,
+          "aporte": 11.25,
+          "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+        }
+      },
+      "mejor_regimen": "art_6_2_9",
+      "veredictos": {
+        "general": "no_cabe",
+        "art_6_2_9": "cabe_sujeto_a_confirmacion"
+      },
+      "comparacion": "Con la norma general no cabe por la altura; como densificación predial (art. 6.2.9) cabe, sujeto a confirmar que las viviendas sean para beneficiarios de programas del Estado, el financiamiento del Estado y que el predio sea elegible; además necesita paquete térmico.",
+      "regimenes": {
+        "general": {
+          "lote": "puerto-varas-01",
+          "nombre": "Puerto Varas · ZH4 · Altos de Decher (sitio real de esquina, OSM)",
+          "comuna": "Puerto Varas",
+          "zona": "ZH4",
+          "ficticio": false,
+          "regimen": "general",
+          "veredicto": "no_cabe",
+          "semaforo": "rojo",
+          "no_cumple": [
+            "altura_maxima"
+          ],
+          "requiere_complemento": [
+            "zona_termica"
+          ],
+          "por_confirmar": [],
+          "sin_dato": [],
+          "fallas": [
+            "La vivienda mide 8,21 m de alto y aquí se permiten 7,2 m: sobran 1,01 m; se compara la altura total hasta el coronamiento; la losa de cubierta está a 7,5 m."
+          ],
+          "titular": "No cabe por la altura.",
+          "tambien": {
+            "complementos": [
+              "termico"
+            ],
+            "faltan_datos": [],
+            "no_revisado": [
+              "estacionamientos",
+              "cierros_ochavos",
+              "envolvente_adosamiento",
+              "agrupamiento",
+              "distanciamiento_calle",
+              "tramos_con_y_sin_vano",
+              "superficie_5_1_11",
+              "area_verde_y_calles_anchas",
+              "accesibilidad",
+              "proyectos_especialidad",
+              "terreno"
+            ]
+          },
+          "fichas": [
+            "termico"
+          ],
+          "costo_complementos_uf": 409.51,
+          "retiros_m": {
+            "frente": 3.0,
+            "fondo": 8.597,
+            "izquierda": 20.104,
+            "derecha": 29.07,
+            "lateral": 3.0
+          },
+          "puntaje": 58.6,
+          "detalle_puntaje": {
+            "productividad": {
+              "peso": 30.0,
+              "indicador": 0.667,
+              "aporte": 20.0,
+              "explicacion": "1 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+            },
+            "cadena_de_valor": {
+              "peso": 30.0,
+              "indicador": 0.245,
+              "aporte": 7.34,
+              "explicacion": "costo 409,5 UF frente al mayor de la comparación (542,2 UF): 1 − costo/máximo"
+            },
+            "seguridad": {
+              "peso": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+            },
+            "trabajadores": {
+              "peso": 10.0,
+              "indicador": 0.5,
+              "aporte": 5.0,
+              "explicacion": "pendiente del terreno sin dato: valor neutro 0,5"
+            },
+            "medio_ambiente": {
+              "peso": 15.0,
+              "indicador": 0.75,
+              "aporte": 11.25,
+              "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+            }
+          }
+        },
+        "art_6_2_9": {
+          "lote": "puerto-varas-01",
+          "nombre": "Puerto Varas · ZH4 · Altos de Decher (sitio real de esquina, OSM)",
+          "comuna": "Puerto Varas",
+          "zona": "ZH4",
+          "ficticio": false,
+          "regimen": "art_6_2_9",
+          "veredicto": "cabe_sujeto_a_confirmacion",
+          "semaforo": "azul",
+          "no_cumple": [],
+          "requiere_complemento": [
+            "zona_termica"
+          ],
+          "por_confirmar": [
+            "beneficiarios",
+            "financiamiento",
+            "predio_elegible"
+          ],
+          "sin_dato": [],
+          "fallas": [],
+          "titular": "Cabe, sujeto a confirmar que las viviendas sean para beneficiarios de programas del Estado, el financiamiento del Estado y que el predio sea elegible; además necesita paquete térmico.",
+          "tambien": {
+            "complementos": [
+              "termico"
+            ],
+            "faltan_datos": [],
+            "no_revisado": [
+              "estacionamientos",
+              "cierros_ochavos",
+              "envolvente_adosamiento",
+              "agrupamiento",
+              "distanciamiento_calle",
+              "tramos_con_y_sin_vano",
+              "superficie_5_1_11",
+              "area_verde_y_calles_anchas",
+              "accesibilidad",
+              "proyectos_especialidad",
+              "terreno"
+            ]
+          },
+          "fichas": [
+            "termico"
+          ],
+          "costo_complementos_uf": 409.51,
+          "retiros_m": {
+            "frente": 2.0,
+            "fondo": 9.601,
+            "izquierda": 20.13,
+            "derecha": 29.198,
+            "lateral": 2.0
+          },
+          "puntaje": 58.6,
+          "detalle_puntaje": {
+            "productividad": {
+              "peso": 30.0,
+              "indicador": 0.667,
+              "aporte": 20.0,
+              "explicacion": "1 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+            },
+            "cadena_de_valor": {
+              "peso": 30.0,
+              "indicador": 0.245,
+              "aporte": 7.34,
+              "explicacion": "costo 409,5 UF frente al mayor de la comparación (542,2 UF): 1 − costo/máximo"
+            },
+            "seguridad": {
+              "peso": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+            },
+            "trabajadores": {
+              "peso": 10.0,
+              "indicador": 0.5,
+              "aporte": 5.0,
+              "explicacion": "pendiente del terreno sin dato: valor neutro 0,5"
+            },
+            "medio_ambiente": {
+              "peso": 15.0,
+              "indicador": 0.75,
+              "aporte": 11.25,
+              "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+            }
+          }
+        }
+      },
+      "posicion": 8
+    },
+    {
+      "lote": "lo-barnechea-01",
+      "nombre": "Farellones · PA1 · lote de 32 × 30 m a 2.468 msnm",
+      "comuna": "Lo Barnechea",
+      "zona": "PA1",
+      "ficticio": true,
+      "regimen": "ambos",
+      "veredicto": "cabe_sujeto_a_confirmacion",
+      "semaforo": "azul",
+      "no_cumple": [],
+      "requiere_complemento": [
+        "zona_termica"
+      ],
+      "por_confirmar": [
+        "beneficiarios",
+        "financiamiento",
+        "predio_elegible"
+      ],
+      "sin_dato": [],
+      "fallas": [],
+      "titular": "Cabe, sujeto a confirmar que las viviendas sean para beneficiarios de programas del Estado, el financiamiento del Estado y que el predio sea elegible; además necesita paquete térmico.",
+      "tambien": {
+        "complementos": [
+          "termico"
+        ],
+        "faltan_datos": [],
+        "no_revisado": [
+          "estacionamientos",
+          "cierros_ochavos",
+          "envolvente_adosamiento",
+          "agrupamiento",
+          "distanciamiento_calle",
+          "tramos_con_y_sin_vano",
+          "superficie_5_1_11",
+          "area_verde_y_calles_anchas",
+          "accesibilidad",
+          "proyectos_especialidad",
+          "terreno"
+        ]
+      },
+      "fichas": [
+        "termico"
+      ],
+      "costo_complementos_uf": 469.46,
+      "retiros_m": {
+        "frente": 2.0,
+        "fondo": 18.83,
+        "izquierda": 12.21,
+        "derecha": 12.21
+      },
+      "puntaje": 56.3,
+      "detalle_puntaje": {
+        "productividad": {
+          "peso": 30.0,
+          "indicador": 0.667,
+          "aporte": 20.0,
+          "explicacion": "1 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+        },
+        "cadena_de_valor": {
+          "peso": 30.0,
+          "indicador": 0.134,
+          "aporte": 4.03,
+          "explicacion": "costo 469,5 UF frente al mayor de la comparación (542,2 UF): 1 − costo/máximo"
+        },
+        "seguridad": {
+          "peso": 15.0,
+          "indicador": 1.0,
+          "aporte": 15.0,
+          "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+        },
+        "trabajadores": {
+          "peso": 10.0,
+          "indicador": 0.6,
+          "aporte": 6.0,
+          "explicacion": "pendiente del terreno 12 %: obra en pendiente es más difícil y riesgosa (1 − pendiente/30)"
+        },
+        "medio_ambiente": {
+          "peso": 15.0,
+          "indicador": 0.75,
+          "aporte": 11.25,
+          "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+        }
+      },
+      "mejor_regimen": "art_6_2_9",
+      "veredictos": {
+        "general": "no_cabe",
+        "art_6_2_9": "cabe_sujeto_a_confirmacion"
+      },
+      "comparacion": "Con la norma general no cabe por la altura; como densificación predial (art. 6.2.9) cabe, sujeto a confirmar que las viviendas sean para beneficiarios de programas del Estado, el financiamiento del Estado y que el predio sea elegible; además necesita paquete térmico.",
+      "regimenes": {
+        "general": {
+          "lote": "lo-barnechea-01",
+          "nombre": "Farellones · PA1 · lote de 32 × 30 m a 2.468 msnm",
+          "comuna": "Lo Barnechea",
+          "zona": "PA1",
+          "ficticio": true,
+          "regimen": "general",
+          "veredicto": "no_cabe",
+          "semaforo": "rojo",
+          "no_cumple": [
+            "altura_maxima"
+          ],
+          "requiere_complemento": [
+            "zona_termica"
+          ],
+          "por_confirmar": [],
+          "sin_dato": [],
+          "fallas": [
+            "La vivienda mide 8,21 m de alto y aquí se permiten 8 m: sobran 0,21 m; se compara la altura total hasta el coronamiento; la losa de cubierta está a 7,5 m, así que con otra lectura de la ordenanza sí cabría."
+          ],
+          "titular": "No cabe por la altura.",
+          "tambien": {
+            "complementos": [
+              "termico"
+            ],
+            "faltan_datos": [],
+            "no_revisado": [
+              "estacionamientos",
+              "cierros_ochavos",
+              "envolvente_adosamiento",
+              "agrupamiento",
+              "distanciamiento_calle",
+              "tramos_con_y_sin_vano",
+              "superficie_5_1_11",
+              "area_verde_y_calles_anchas",
+              "accesibilidad",
+              "proyectos_especialidad",
+              "terreno"
+            ]
+          },
+          "fichas": [
+            "termico"
+          ],
+          "costo_complementos_uf": 469.46,
+          "retiros_m": {
+            "frente": 5.0,
+            "fondo": 15.83,
+            "izquierda": 12.21,
+            "derecha": 12.21
+          },
+          "puntaje": 56.3,
+          "detalle_puntaje": {
+            "productividad": {
+              "peso": 30.0,
+              "indicador": 0.667,
+              "aporte": 20.0,
+              "explicacion": "1 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+            },
+            "cadena_de_valor": {
+              "peso": 30.0,
+              "indicador": 0.134,
+              "aporte": 4.03,
+              "explicacion": "costo 469,5 UF frente al mayor de la comparación (542,2 UF): 1 − costo/máximo"
+            },
+            "seguridad": {
+              "peso": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+            },
+            "trabajadores": {
+              "peso": 10.0,
+              "indicador": 0.6,
+              "aporte": 6.0,
+              "explicacion": "pendiente del terreno 12 %: obra en pendiente es más difícil y riesgosa (1 − pendiente/30)"
+            },
+            "medio_ambiente": {
+              "peso": 15.0,
+              "indicador": 0.75,
+              "aporte": 11.25,
+              "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+            }
+          }
+        },
+        "art_6_2_9": {
+          "lote": "lo-barnechea-01",
+          "nombre": "Farellones · PA1 · lote de 32 × 30 m a 2.468 msnm",
+          "comuna": "Lo Barnechea",
+          "zona": "PA1",
+          "ficticio": true,
+          "regimen": "art_6_2_9",
+          "veredicto": "cabe_sujeto_a_confirmacion",
+          "semaforo": "azul",
+          "no_cumple": [],
+          "requiere_complemento": [
+            "zona_termica"
+          ],
+          "por_confirmar": [
+            "beneficiarios",
+            "financiamiento",
+            "predio_elegible"
+          ],
+          "sin_dato": [],
+          "fallas": [],
+          "titular": "Cabe, sujeto a confirmar que las viviendas sean para beneficiarios de programas del Estado, el financiamiento del Estado y que el predio sea elegible; además necesita paquete térmico.",
+          "tambien": {
+            "complementos": [
+              "termico"
+            ],
+            "faltan_datos": [],
+            "no_revisado": [
+              "estacionamientos",
+              "cierros_ochavos",
+              "envolvente_adosamiento",
+              "agrupamiento",
+              "distanciamiento_calle",
+              "tramos_con_y_sin_vano",
+              "superficie_5_1_11",
+              "area_verde_y_calles_anchas",
+              "accesibilidad",
+              "proyectos_especialidad",
+              "terreno"
+            ]
+          },
+          "fichas": [
+            "termico"
+          ],
+          "costo_complementos_uf": 469.46,
+          "retiros_m": {
+            "frente": 2.0,
+            "fondo": 18.83,
+            "izquierda": 12.21,
+            "derecha": 12.21
+          },
+          "puntaje": 56.3,
+          "detalle_puntaje": {
+            "productividad": {
+              "peso": 30.0,
+              "indicador": 0.667,
+              "aporte": 20.0,
+              "explicacion": "1 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+            },
+            "cadena_de_valor": {
+              "peso": 30.0,
+              "indicador": 0.134,
+              "aporte": 4.03,
+              "explicacion": "costo 469,5 UF frente al mayor de la comparación (542,2 UF): 1 − costo/máximo"
+            },
+            "seguridad": {
+              "peso": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+            },
+            "trabajadores": {
+              "peso": 10.0,
+              "indicador": 0.6,
+              "aporte": 6.0,
+              "explicacion": "pendiente del terreno 12 %: obra en pendiente es más difícil y riesgosa (1 − pendiente/30)"
+            },
+            "medio_ambiente": {
+              "peso": 15.0,
+              "indicador": 0.75,
+              "aporte": 11.25,
+              "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+            }
+          }
+        }
+      },
+      "posicion": 9
+    },
+    {
+      "lote": "nueva-imperial-01",
+      "nombre": "Nueva Imperial · ZH3 · lote de 25 × 40 m sin alcantarillado",
+      "comuna": "Nueva Imperial",
+      "zona": "ZH3",
+      "ficticio": true,
+      "regimen": "ambos",
+      "veredicto": "cabe_sujeto_a_confirmacion",
+      "semaforo": "azul",
+      "no_cumple": [],
+      "requiere_complemento": [
+        "zona_termica",
+        "sanitario"
+      ],
+      "por_confirmar": [
+        "beneficiarios",
+        "financiamiento",
+        "predio_elegible"
+      ],
+      "sin_dato": [],
+      "fallas": [],
+      "titular": "Cabe, sujeto a confirmar que las viviendas sean para beneficiarios de programas del Estado, el financiamiento del Estado y que el predio sea elegible; además necesita paquete térmico y solución sanitaria.",
+      "tambien": {
+        "complementos": [
+          "termico",
+          "sanitario"
+        ],
+        "faltan_datos": [],
+        "no_revisado": [
+          "estacionamientos",
+          "cierros_ochavos",
+          "envolvente_adosamiento",
+          "agrupamiento",
+          "distanciamiento_calle",
+          "tramos_con_y_sin_vano",
+          "superficie_5_1_11",
+          "area_verde_y_calles_anchas",
+          "accesibilidad",
+          "proyectos_especialidad",
+          "terreno"
+        ]
+      },
+      "fichas": [
+        "termico",
+        "sanitario"
+      ],
+      "costo_complementos_uf": 507.34,
+      "retiros_m": {
+        "frente": 2.0,
+        "fondo": 28.83,
+        "izquierda": 8.71,
+        "derecha": 8.71
+      },
+      "puntaje": 43.4,
+      "detalle_puntaje": {
+        "productividad": {
+          "peso": 30.0,
+          "indicador": 0.333,
+          "aporte": 10.0,
+          "explicacion": "2 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+        },
+        "cadena_de_valor": {
+          "peso": 30.0,
+          "indicador": 0.064,
+          "aporte": 1.93,
+          "explicacion": "costo 507,3 UF frente al mayor de la comparación (542,2 UF): 1 − costo/máximo"
+        },
+        "seguridad": {
+          "peso": 15.0,
+          "indicador": 1.0,
+          "aporte": 15.0,
+          "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+        },
+        "trabajadores": {
+          "peso": 10.0,
+          "indicador": 0.9,
+          "aporte": 9.0,
+          "explicacion": "pendiente del terreno 3 %: obra en pendiente es más difícil y riesgosa (1 − pendiente/30)"
+        },
+        "medio_ambiente": {
+          "peso": 15.0,
+          "indicador": 0.5,
+          "aporte": 7.5,
+          "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+        }
+      },
+      "mejor_regimen": "art_6_2_9",
+      "veredictos": {
+        "general": "no_cabe",
+        "art_6_2_9": "cabe_sujeto_a_confirmacion"
+      },
+      "comparacion": "Con la norma general no cabe por la densidad; como densificación predial (art. 6.2.9) cabe, sujeto a confirmar que las viviendas sean para beneficiarios de programas del Estado, el financiamiento del Estado y que el predio sea elegible; además necesita paquete térmico y solución sanitaria.",
+      "regimenes": {
+        "general": {
+          "lote": "nueva-imperial-01",
+          "nombre": "Nueva Imperial · ZH3 · lote de 25 × 40 m sin alcantarillado",
+          "comuna": "Nueva Imperial",
+          "zona": "ZH3",
+          "ficticio": true,
+          "regimen": "general",
+          "veredicto": "no_cabe",
+          "semaforo": "rojo",
+          "no_cumple": [
+            "densidad"
+          ],
+          "requiere_complemento": [
+            "zona_termica",
+            "sanitario"
+          ],
+          "por_confirmar": [],
+          "sin_dato": [],
+          "fallas": [
+            "3 viviendas × 2,8 habitantes = 8,4 habitantes en 1.187,5 m² de superficie bruta (el lote de 1.000 m² más 7,5 m de calle hasta el eje, a lo largo de los 25 m de frente): 70,7 hab/ha; pero aquí se permiten solo 40 hab/ha. Caben 1 vivienda."
+          ],
+          "titular": "No cabe por la densidad.",
+          "tambien": {
+            "complementos": [
+              "termico",
+              "sanitario"
+            ],
+            "faltan_datos": [],
+            "no_revisado": [
+              "estacionamientos",
+              "cierros_ochavos",
+              "envolvente_adosamiento",
+              "agrupamiento",
+              "distanciamiento_calle",
+              "tramos_con_y_sin_vano",
+              "superficie_5_1_11",
+              "area_verde_y_calles_anchas",
+              "accesibilidad",
+              "proyectos_especialidad",
+              "terreno"
+            ]
+          },
+          "fichas": [
+            "termico",
+            "sanitario"
+          ],
+          "costo_complementos_uf": 507.34,
+          "retiros_m": {
+            "frente": 3.0,
+            "fondo": 27.83,
+            "izquierda": 8.71,
+            "derecha": 8.71
+          },
+          "puntaje": 43.4,
+          "detalle_puntaje": {
+            "productividad": {
+              "peso": 30.0,
+              "indicador": 0.333,
+              "aporte": 10.0,
+              "explicacion": "2 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+            },
+            "cadena_de_valor": {
+              "peso": 30.0,
+              "indicador": 0.064,
+              "aporte": 1.93,
+              "explicacion": "costo 507,3 UF frente al mayor de la comparación (542,2 UF): 1 − costo/máximo"
+            },
+            "seguridad": {
+              "peso": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+            },
+            "trabajadores": {
+              "peso": 10.0,
+              "indicador": 0.9,
+              "aporte": 9.0,
+              "explicacion": "pendiente del terreno 3 %: obra en pendiente es más difícil y riesgosa (1 − pendiente/30)"
+            },
+            "medio_ambiente": {
+              "peso": 15.0,
+              "indicador": 0.5,
+              "aporte": 7.5,
+              "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+            }
+          }
+        },
+        "art_6_2_9": {
+          "lote": "nueva-imperial-01",
+          "nombre": "Nueva Imperial · ZH3 · lote de 25 × 40 m sin alcantarillado",
+          "comuna": "Nueva Imperial",
+          "zona": "ZH3",
+          "ficticio": true,
+          "regimen": "art_6_2_9",
+          "veredicto": "cabe_sujeto_a_confirmacion",
+          "semaforo": "azul",
+          "no_cumple": [],
+          "requiere_complemento": [
+            "zona_termica",
+            "sanitario"
+          ],
+          "por_confirmar": [
+            "beneficiarios",
+            "financiamiento",
+            "predio_elegible"
+          ],
+          "sin_dato": [],
+          "fallas": [],
+          "titular": "Cabe, sujeto a confirmar que las viviendas sean para beneficiarios de programas del Estado, el financiamiento del Estado y que el predio sea elegible; además necesita paquete térmico y solución sanitaria.",
+          "tambien": {
+            "complementos": [
+              "termico",
+              "sanitario"
+            ],
+            "faltan_datos": [],
+            "no_revisado": [
+              "estacionamientos",
+              "cierros_ochavos",
+              "envolvente_adosamiento",
+              "agrupamiento",
+              "distanciamiento_calle",
+              "tramos_con_y_sin_vano",
+              "superficie_5_1_11",
+              "area_verde_y_calles_anchas",
+              "accesibilidad",
+              "proyectos_especialidad",
+              "terreno"
+            ]
+          },
+          "fichas": [
+            "termico",
+            "sanitario"
+          ],
+          "costo_complementos_uf": 507.34,
+          "retiros_m": {
+            "frente": 2.0,
+            "fondo": 28.83,
+            "izquierda": 8.71,
+            "derecha": 8.71
+          },
+          "puntaje": 43.4,
+          "detalle_puntaje": {
+            "productividad": {
+              "peso": 30.0,
+              "indicador": 0.333,
+              "aporte": 10.0,
+              "explicacion": "2 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+            },
+            "cadena_de_valor": {
+              "peso": 30.0,
+              "indicador": 0.064,
+              "aporte": 1.93,
+              "explicacion": "costo 507,3 UF frente al mayor de la comparación (542,2 UF): 1 − costo/máximo"
+            },
+            "seguridad": {
+              "peso": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+            },
+            "trabajadores": {
+              "peso": 10.0,
+              "indicador": 0.9,
+              "aporte": 9.0,
+              "explicacion": "pendiente del terreno 3 %: obra en pendiente es más difícil y riesgosa (1 − pendiente/30)"
+            },
+            "medio_ambiente": {
+              "peso": 15.0,
+              "indicador": 0.5,
+              "aporte": 7.5,
+              "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+            }
+          }
+        }
+      },
+      "posicion": 10
+    },
+    {
+      "lote": "el-quisco-03",
+      "nombre": "El Quisco · ZR1 · lote mínimo de 9 × 15 m (135 m²)",
+      "comuna": "El Quisco",
+      "zona": "ZR1",
+      "ficticio": true,
+      "regimen": "ambos",
+      "veredicto": "no_cabe",
+      "semaforo": "rojo",
+      "no_cumple": [
+        "subdivision_predial_minima",
+        "distanciamientos",
+        "rasante",
+        "densidad"
+      ],
+      "requiere_complemento": [],
+      "por_confirmar": [],
+      "sin_dato": [],
+      "fallas": [
+        "El lote tiene 135 m², menos que los 300 m² mínimos de la zona ZR1 de El Quisco. (La regla es para lotes nuevos: si el lote ya existe, revisar con la Dirección de Obras.)",
+        "La vivienda queda a 0,71 m del vecino de la izquierda y se exigen 4 m (el plan regulador (según geoide) no trae un valor propio; se aplica la OGUC: con 8,21 m de alto, y como la fachada que mira hacia allá no tiene ventanas, pide 4 m): le faltan 3,29 m. También falla hacia el vecino de la derecha y el vecino del fondo.",
+        "Con 8,21 m de alto, la rasante de 70° (el plan regulador (según geoide) no trae un valor propio; se aplica la OGUC: 70° en la región 05) pide quedar a 2,99 m de cada deslinde (hacia la calle, medido desde el eje). Desde el deslinde de la izquierda la vivienda queda a 0,71 m, donde la rasante permite solo 1,95 m de alto y la vivienda mide 8,21 m: el techo pasa la rasante y faltan 2,28 m de distancia. También pasa la rasante hacia el vecino de la derecha.",
+        "3 viviendas × 2,8 habitantes = 8,4 habitantes en 171 m² de superficie bruta (el lote de 135 m² más 4 m de calle hasta el eje, a lo largo de los 9 m de frente): 491,2 hab/ha; pero aquí se permiten solo 200 hab/ha. Caben 1 vivienda."
+      ],
+      "titular": "No cabe por el tamaño mínimo del lote, la distancia a los vecinos, las rasantes y la densidad.",
+      "tambien": {
+        "complementos": [],
+        "faltan_datos": [],
+        "no_revisado": [
+          "estacionamientos",
+          "cierros_ochavos",
+          "envolvente_adosamiento",
+          "agrupamiento",
+          "distanciamiento_calle",
+          "tramos_con_y_sin_vano",
+          "superficie_5_1_11",
+          "area_verde_y_calles_anchas",
+          "accesibilidad",
+          "proyectos_especialidad",
+          "terreno"
+        ]
+      },
+      "fichas": [],
+      "costo_complementos_uf": 0.0,
+      "retiros_m": {
+        "frente": 2.0,
+        "fondo": 3.83,
+        "izquierda": 0.71,
+        "derecha": 0.71
+      },
+      "puntaje": 99.3,
+      "detalle_puntaje": {
+        "productividad": {
+          "peso": 30.0,
+          "indicador": 1.0,
+          "aporte": 30.0,
+          "explicacion": "0 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+        },
+        "cadena_de_valor": {
+          "peso": 30.0,
+          "indicador": 1.0,
+          "aporte": 30.0,
+          "explicacion": "la VIT se construye tal como fue aprobada: sin complementos"
+        },
+        "seguridad": {
+          "peso": 15.0,
+          "indicador": 1.0,
+          "aporte": 15.0,
+          "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+        },
+        "trabajadores": {
+          "peso": 10.0,
+          "indicador": 0.933,
+          "aporte": 9.33,
+          "explicacion": "pendiente del terreno 2 %: obra en pendiente es más difícil y riesgosa (1 − pendiente/30)"
+        },
+        "medio_ambiente": {
+          "peso": 15.0,
+          "indicador": 1.0,
+          "aporte": 15.0,
+          "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+        }
+      },
+      "mejor_regimen": "general",
+      "veredictos": {
+        "general": "no_cabe",
+        "art_6_2_9": "no_cabe"
+      },
+      "comparacion": "Con la norma general no cabe por el tamaño mínimo del lote, la distancia a los vecinos, las rasantes y la densidad, y como densificación predial (art. 6.2.9) tampoco, por la distancia a los vecinos, las rasantes y cuántas viviendas admite el art. 6.2.9 en un predio de esta superficie.",
+      "regimenes": {
+        "general": {
+          "lote": "el-quisco-03",
+          "nombre": "El Quisco · ZR1 · lote mínimo de 9 × 15 m (135 m²)",
+          "comuna": "El Quisco",
+          "zona": "ZR1",
+          "ficticio": true,
+          "regimen": "general",
+          "veredicto": "no_cabe",
+          "semaforo": "rojo",
+          "no_cumple": [
+            "subdivision_predial_minima",
+            "distanciamientos",
+            "rasante",
+            "densidad"
+          ],
+          "requiere_complemento": [],
+          "por_confirmar": [],
+          "sin_dato": [],
+          "fallas": [
+            "El lote tiene 135 m², menos que los 300 m² mínimos de la zona ZR1 de El Quisco. (La regla es para lotes nuevos: si el lote ya existe, revisar con la Dirección de Obras.)",
+            "La vivienda queda a 0,71 m del vecino de la izquierda y se exigen 4 m (el plan regulador (según geoide) no trae un valor propio; se aplica la OGUC: con 8,21 m de alto, y como la fachada que mira hacia allá no tiene ventanas, pide 4 m): le faltan 3,29 m. También falla hacia el vecino de la derecha y el vecino del fondo.",
+            "Con 8,21 m de alto, la rasante de 70° (el plan regulador (según geoide) no trae un valor propio; se aplica la OGUC: 70° en la región 05) pide quedar a 2,99 m de cada deslinde (hacia la calle, medido desde el eje). Desde el deslinde de la izquierda la vivienda queda a 0,71 m, donde la rasante permite solo 1,95 m de alto y la vivienda mide 8,21 m: el techo pasa la rasante y faltan 2,28 m de distancia. También pasa la rasante hacia el vecino de la derecha.",
+            "3 viviendas × 2,8 habitantes = 8,4 habitantes en 171 m² de superficie bruta (el lote de 135 m² más 4 m de calle hasta el eje, a lo largo de los 9 m de frente): 491,2 hab/ha; pero aquí se permiten solo 200 hab/ha. Caben 1 vivienda."
+          ],
+          "titular": "No cabe por el tamaño mínimo del lote, la distancia a los vecinos, las rasantes y la densidad.",
+          "tambien": {
+            "complementos": [],
+            "faltan_datos": [],
+            "no_revisado": [
+              "estacionamientos",
+              "cierros_ochavos",
+              "envolvente_adosamiento",
+              "agrupamiento",
+              "distanciamiento_calle",
+              "tramos_con_y_sin_vano",
+              "superficie_5_1_11",
+              "area_verde_y_calles_anchas",
+              "accesibilidad",
+              "proyectos_especialidad",
+              "terreno"
+            ]
+          },
+          "fichas": [],
+          "costo_complementos_uf": 0.0,
+          "retiros_m": {
+            "frente": 2.0,
+            "fondo": 3.83,
+            "izquierda": 0.71,
+            "derecha": 0.71
+          },
+          "puntaje": 99.3,
+          "detalle_puntaje": {
+            "productividad": {
+              "peso": 30.0,
+              "indicador": 1.0,
+              "aporte": 30.0,
+              "explicacion": "0 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+            },
+            "cadena_de_valor": {
+              "peso": 30.0,
+              "indicador": 1.0,
+              "aporte": 30.0,
+              "explicacion": "la VIT se construye tal como fue aprobada: sin complementos"
+            },
+            "seguridad": {
+              "peso": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+            },
+            "trabajadores": {
+              "peso": 10.0,
+              "indicador": 0.933,
+              "aporte": 9.33,
+              "explicacion": "pendiente del terreno 2 %: obra en pendiente es más difícil y riesgosa (1 − pendiente/30)"
+            },
+            "medio_ambiente": {
+              "peso": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+            }
+          }
+        },
+        "art_6_2_9": {
+          "lote": "el-quisco-03",
+          "nombre": "El Quisco · ZR1 · lote mínimo de 9 × 15 m (135 m²)",
+          "comuna": "El Quisco",
+          "zona": "ZR1",
+          "ficticio": true,
+          "regimen": "art_6_2_9",
+          "veredicto": "no_cabe",
+          "semaforo": "rojo",
+          "no_cumple": [
+            "distanciamientos",
+            "rasante",
+            "unidades_por_superficie"
+          ],
+          "requiere_complemento": [],
+          "por_confirmar": [
+            "subdivision_predial_minima",
+            "beneficiarios",
+            "financiamiento",
+            "predio_elegible"
+          ],
+          "sin_dato": [],
+          "fallas": [
+            "La vivienda queda a 0,71 m del vecino de la derecha y se exigen 2,5 m (el art. 6.2.9 pide 2,5 m en toda la altura, porque la fachada que mira hacia allá tiene ventanas): le faltan 1,79 m. También falla hacia el vecino de la izquierda.",
+            "Con 8,21 m de alto, la rasante de 70° (OGUC, 70° en la región 05) pide quedar a 2,99 m de cada deslinde (hacia la calle, medido desde el eje). Desde el deslinde de la izquierda la vivienda queda a 0,71 m, donde la rasante permite solo 1,95 m de alto y la vivienda mide 8,21 m: el techo pasa la rasante y faltan 2,28 m de distancia. También pasa la rasante hacia el vecino de la derecha. El art. 6.2.9 solo deja fuera normas del plan regulador, y la rasante es de la OGUC: no exime de rasantes (criterio a confirmar con la DOM).",
+            "La VIT tiene 3 viviendas; en un predio de 100 m² a 150 m² (este mide 135 m²) el art. 6.2.9 permite solo 2 (tabla para condominios de hasta 4 viviendas)."
+          ],
+          "titular": "No cabe por la distancia a los vecinos, las rasantes y cuántas viviendas admite el art. 6.2.9 en un predio de esta superficie.",
+          "tambien": {
+            "complementos": [],
+            "faltan_datos": [],
+            "no_revisado": [
+              "estacionamientos",
+              "cierros_ochavos",
+              "envolvente_adosamiento",
+              "agrupamiento",
+              "distanciamiento_calle",
+              "tramos_con_y_sin_vano",
+              "superficie_5_1_11",
+              "area_verde_y_calles_anchas",
+              "accesibilidad",
+              "proyectos_especialidad",
+              "terreno"
+            ]
+          },
+          "fichas": [],
+          "costo_complementos_uf": 0.0,
+          "retiros_m": {
+            "frente": 2.0,
+            "fondo": 3.83,
+            "izquierda": 0.71,
+            "derecha": 0.71
+          },
+          "puntaje": 99.3,
+          "detalle_puntaje": {
+            "productividad": {
+              "peso": 30.0,
+              "indicador": 1.0,
+              "aporte": 30.0,
+              "explicacion": "0 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+            },
+            "cadena_de_valor": {
+              "peso": 30.0,
+              "indicador": 1.0,
+              "aporte": 30.0,
+              "explicacion": "la VIT se construye tal como fue aprobada: sin complementos"
+            },
+            "seguridad": {
+              "peso": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+            },
+            "trabajadores": {
+              "peso": 10.0,
+              "indicador": 0.933,
+              "aporte": 9.33,
+              "explicacion": "pendiente del terreno 2 %: obra en pendiente es más difícil y riesgosa (1 − pendiente/30)"
+            },
+            "medio_ambiente": {
+              "peso": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+            }
+          }
+        }
+      },
+      "posicion": 11
+    },
+    {
+      "lote": "el-quisco-04",
+      "nombre": "El Quisco · ZM5 · zona donde no se permite vivienda",
+      "comuna": "El Quisco",
+      "zona": "ZM5",
+      "ficticio": true,
+      "regimen": "ambos",
+      "veredicto": "no_cabe",
+      "semaforo": "rojo",
+      "no_cumple": [
+        "uso_suelo",
+        "densidad"
+      ],
+      "requiere_complemento": [],
+      "por_confirmar": [],
+      "sin_dato": [],
+      "fallas": [
+        "En la zona ZM5 de El Quisco no se permite vivienda. Usos permitidos: «Residencial: hospedaje; Equipamiento de clase: científico, comercio, culto y cultura, deporte, servicios, social; Espacio Público; Áreas ver…».",
+        "3 viviendas × 2,8 habitantes = 8,4 habitantes en 700 m² de superficie bruta (el lote de 600 m² más 5 m de calle hasta el eje, a lo largo de los 20 m de frente): 120 hab/ha; pero aquí se permiten solo 50 hab/ha. Caben 1 vivienda."
+      ],
+      "titular": "No cabe por el uso de suelo y la densidad.",
+      "tambien": {
+        "complementos": [],
+        "faltan_datos": [],
+        "no_revisado": [
+          "estacionamientos",
+          "cierros_ochavos",
+          "envolvente_adosamiento",
+          "agrupamiento",
+          "distanciamiento_calle",
+          "tramos_con_y_sin_vano",
+          "superficie_5_1_11",
+          "area_verde_y_calles_anchas",
+          "accesibilidad",
+          "proyectos_especialidad",
+          "terreno"
+        ]
+      },
+      "fichas": [],
+      "costo_complementos_uf": 0.0,
+      "retiros_m": {
+        "frente": 4.0,
+        "fondo": 16.83,
+        "izquierda": 6.21,
+        "derecha": 6.21
+      },
+      "puntaje": 98.7,
+      "detalle_puntaje": {
+        "productividad": {
+          "peso": 30.0,
+          "indicador": 1.0,
+          "aporte": 30.0,
+          "explicacion": "0 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+        },
+        "cadena_de_valor": {
+          "peso": 30.0,
+          "indicador": 1.0,
+          "aporte": 30.0,
+          "explicacion": "la VIT se construye tal como fue aprobada: sin complementos"
+        },
+        "seguridad": {
+          "peso": 15.0,
+          "indicador": 1.0,
+          "aporte": 15.0,
+          "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+        },
+        "trabajadores": {
+          "peso": 10.0,
+          "indicador": 0.867,
+          "aporte": 8.67,
+          "explicacion": "pendiente del terreno 4 %: obra en pendiente es más difícil y riesgosa (1 − pendiente/30)"
+        },
+        "medio_ambiente": {
+          "peso": 15.0,
+          "indicador": 1.0,
+          "aporte": 15.0,
+          "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+        }
+      },
+      "mejor_regimen": "general",
+      "veredictos": {
+        "general": "no_cabe",
+        "art_6_2_9": "no_cabe"
+      },
+      "comparacion": "Con la norma general no cabe por el uso de suelo y la densidad, y como densificación predial (art. 6.2.9) tampoco, por el uso de suelo y el uso residencial.",
+      "regimenes": {
+        "general": {
+          "lote": "el-quisco-04",
+          "nombre": "El Quisco · ZM5 · zona donde no se permite vivienda",
+          "comuna": "El Quisco",
+          "zona": "ZM5",
+          "ficticio": true,
+          "regimen": "general",
+          "veredicto": "no_cabe",
+          "semaforo": "rojo",
+          "no_cumple": [
+            "uso_suelo",
+            "densidad"
+          ],
+          "requiere_complemento": [],
+          "por_confirmar": [],
+          "sin_dato": [],
+          "fallas": [
+            "En la zona ZM5 de El Quisco no se permite vivienda. Usos permitidos: «Residencial: hospedaje; Equipamiento de clase: científico, comercio, culto y cultura, deporte, servicios, social; Espacio Público; Áreas ver…».",
+            "3 viviendas × 2,8 habitantes = 8,4 habitantes en 700 m² de superficie bruta (el lote de 600 m² más 5 m de calle hasta el eje, a lo largo de los 20 m de frente): 120 hab/ha; pero aquí se permiten solo 50 hab/ha. Caben 1 vivienda."
+          ],
+          "titular": "No cabe por el uso de suelo y la densidad.",
+          "tambien": {
+            "complementos": [],
+            "faltan_datos": [],
+            "no_revisado": [
+              "estacionamientos",
+              "cierros_ochavos",
+              "envolvente_adosamiento",
+              "agrupamiento",
+              "distanciamiento_calle",
+              "tramos_con_y_sin_vano",
+              "superficie_5_1_11",
+              "area_verde_y_calles_anchas",
+              "accesibilidad",
+              "proyectos_especialidad",
+              "terreno"
+            ]
+          },
+          "fichas": [],
+          "costo_complementos_uf": 0.0,
+          "retiros_m": {
+            "frente": 4.0,
+            "fondo": 16.83,
+            "izquierda": 6.21,
+            "derecha": 6.21
+          },
+          "puntaje": 98.7,
+          "detalle_puntaje": {
+            "productividad": {
+              "peso": 30.0,
+              "indicador": 1.0,
+              "aporte": 30.0,
+              "explicacion": "0 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+            },
+            "cadena_de_valor": {
+              "peso": 30.0,
+              "indicador": 1.0,
+              "aporte": 30.0,
+              "explicacion": "la VIT se construye tal como fue aprobada: sin complementos"
+            },
+            "seguridad": {
+              "peso": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+            },
+            "trabajadores": {
+              "peso": 10.0,
+              "indicador": 0.867,
+              "aporte": 8.67,
+              "explicacion": "pendiente del terreno 4 %: obra en pendiente es más difícil y riesgosa (1 − pendiente/30)"
+            },
+            "medio_ambiente": {
+              "peso": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+            }
+          }
+        },
+        "art_6_2_9": {
+          "lote": "el-quisco-04",
+          "nombre": "El Quisco · ZM5 · zona donde no se permite vivienda",
+          "comuna": "El Quisco",
+          "zona": "ZM5",
+          "ficticio": true,
+          "regimen": "art_6_2_9",
+          "veredicto": "no_cabe",
+          "semaforo": "rojo",
+          "no_cumple": [
+            "uso_suelo",
+            "uso_residencial"
+          ],
+          "requiere_complemento": [],
+          "por_confirmar": [
+            "beneficiarios",
+            "financiamiento",
+            "predio_elegible"
+          ],
+          "sin_dato": [],
+          "fallas": [
+            "En la zona ZM5 de El Quisco no se permite vivienda. Usos permitidos: «Residencial: hospedaje; Equipamiento de clase: científico, comercio, culto y cultura, deporte, servicios, social; Espacio Público; Áreas ver…».",
+            "No: En la zona ZM5 de El Quisco no se permite vivienda. Usos permitidos: «Residencial: hospedaje; Equipamiento de clase: científico, comercio, culto y cultura, deporte, servicios, social; Espacio Público; Áreas ver…»."
+          ],
+          "titular": "No cabe por el uso de suelo y el uso residencial.",
+          "tambien": {
+            "complementos": [],
+            "faltan_datos": [],
+            "no_revisado": [
+              "estacionamientos",
+              "cierros_ochavos",
+              "envolvente_adosamiento",
+              "agrupamiento",
+              "distanciamiento_calle",
+              "tramos_con_y_sin_vano",
+              "superficie_5_1_11",
+              "area_verde_y_calles_anchas",
+              "accesibilidad",
+              "proyectos_especialidad",
+              "terreno"
+            ]
+          },
+          "fichas": [],
+          "costo_complementos_uf": 0.0,
+          "retiros_m": {
+            "frente": 2.0,
+            "fondo": 18.83,
+            "izquierda": 6.21,
+            "derecha": 6.21
+          },
+          "puntaje": 98.7,
+          "detalle_puntaje": {
+            "productividad": {
+              "peso": 30.0,
+              "indicador": 1.0,
+              "aporte": 30.0,
+              "explicacion": "0 ficha(s) de complemento: cada una es diseño, permiso y obra extra (1 − n/3)"
+            },
+            "cadena_de_valor": {
+              "peso": 30.0,
+              "indicador": 1.0,
+              "aporte": 30.0,
+              "explicacion": "la VIT se construye tal como fue aprobada: sin complementos"
+            },
+            "seguridad": {
+              "peso": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "la fundación tipo sirve para el suelo y la zona sísmica"
+            },
+            "trabajadores": {
+              "peso": 10.0,
+              "indicador": 0.867,
+              "aporte": 8.67,
+              "explicacion": "pendiente del terreno 4 %: obra en pendiente es más difícil y riesgosa (1 − pendiente/30)"
+            },
+            "medio_ambiente": {
+              "peso": 15.0,
+              "indicador": 1.0,
+              "aporte": 15.0,
+              "explicacion": "promedio de: envolvente aprobada sirve para la zona térmica (1 o 0,5) y hay red sanitaria pública (1 o 0,5)"
+            }
+          }
+        }
+      },
+      "posicion": 12
+    }
+  ]
+}

@@ -162,6 +162,27 @@
           "3": 9.0
         }
       },
+      "adosamiento_distancia_max_m": 0.5,
+      "unidades_max_total": 12,
+      "densidad_neta_max_viv_ha": 220,
+      "pisos_max_hasta_12_unidades": 5,
+      "patio_min_m2_por_unidades": [
+        {
+          "desde": 1,
+          "hasta": 4,
+          "m2": 36
+        },
+        {
+          "desde": 5,
+          "hasta": 8,
+          "m2": 60
+        },
+        {
+          "desde": 9,
+          "hasta": 12,
+          "m2": 90
+        }
+      ],
       "distanciamiento_m": {
         "con_vano": 2.5,
         "sin_vano": 1.4,
@@ -175,7 +196,7 @@
         "altura_max",
         "densidad"
       ],
-      "rasantes": "no mencionadas en el artículo: se calculan y quedan por_confirmar",
+      "rasantes": "no mencionadas en el artículo, que solo deja fuera normas del plan: rigen las de la OGUC",
       "condiciones": [
         {
           "id": "uso_residencial",

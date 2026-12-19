@@ -4,6 +4,10 @@
     nextbrick-cad comparar --vit ID [--lotes a,b] [--regimen ...] [--json]
     nextbrick-cad buscar-zonas --vit ID (--superficie M2 | --frente M --fondo M) [--regimen ...]
     nextbrick-cad verificar-dxf ARCHIVO.dxf [--salida DIR]
+    nextbrick-cad sugerir --vit ID --lote ID [--regimen ...] [-n 5] [--json]
+    nextbrick-cad casos [--archivo casos.json] [--json]       (sale con 1 si algún caso difiere)
+    nextbrick-cad demo [--salida cad/demo/salida]             (galería HTML autocontenida)
+    nextbrick-cad ejemplos [--salida cad/ejemplos]            (respuestas reales de la API + LEEME.md)
     nextbrick-cad listar
 """
 
@@ -48,6 +52,7 @@ def _resumen(ev: Evaluacion) -> list[str]:
 
 def _escribir_planos(ev: Evaluacion, salida: Path, sufijo: str = "") -> list[Path]:
     return [S.guardar(dibujar_svg(ev), salida, f"plano{sufijo}.svg"),
+            S.guardar(dibujar_svg(ev, "isometrica"), salida, f"plano-iso{sufijo}.svg"),
             S.guardar(dxf_bytes(ev), salida, f"plano{sufijo}.dxf")]
 
 
@@ -100,6 +105,60 @@ def cmd_verificar_dxf(datos: Datos, a: argparse.Namespace) -> int:
         escritos = [S.guardar(_json(S.resultado(ev)), salida, "resultado.json"),
                     S.guardar(dibujar_svg(ev), salida, "plano.svg")]
         print("\nArchivos:\n" + "\n".join(f"  {p}" for p in escritos))
+    return 0
+
+
+def cmd_sugerir(datos: Datos, a: argparse.Namespace) -> int:
+    res = S.sugerir_emplazamientos(datos, a.vit, a.lote, regimen=a.regimen, n=a.n,
+                                   modo_distanciamiento=a.modo_distanciamiento)
+    if a.json:
+        print(_json(res))
+        return 0
+    for r in ([res["general"], res["art_6_2_9"]] if a.regimen == "ambos" else [res]):
+        print(f"[{r['regimen']}] {r['vit']} en {r['lote']} · sin emplazamiento: {r['veredicto_automatico']} · "
+              f"{r['revisadas']} posiciones revisadas")
+        for sg in r["sugerencias"]:
+            e = sg["emplazamiento"]
+            print(f"  {sg['rango']}. {sg['veredicto']:<27} x={e['x']:.2f} y={e['y']:.2f} giro={e['rotacion_grados']:.1f}°  "
+                  f"{sg['descripcion']}")
+        if r["nota"]:
+            print(f"  {r['nota']}")
+    print("\nPara ver una: nextbrick-cad verificar --vit … --lote … --x X --y Y --rotacion GIRO --salida DIR")
+    return 0
+
+
+def cmd_casos(datos: Datos, a: argparse.Namespace) -> int:
+    from .casos import correr_casos, tabla_casos
+
+    try:
+        res = correr_casos(datos, a.archivo, ids=a.caso or None)
+    except FileNotFoundError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
+    print(_json(res) if a.json else tabla_casos(res))
+    return 0 if res["difieren"] == 0 and res["errores"] == 0 else 1
+
+
+def _junto_a_datos(datos: Datos, *partes: str) -> Path:
+    return Path(datos.raiz).parent.joinpath(*partes)
+
+
+def cmd_demo(datos: Datos, a: argparse.Namespace) -> int:
+    from .galeria import generar_demo
+
+    salida = Path(a.salida) if a.salida else _junto_a_datos(datos, "demo", "salida")
+    generar_demo(datos, salida)
+    print(f"Galería: {(salida / 'index.html').resolve()}")
+    print("Ábrala en el navegador (no necesita internet ni servidor).")
+    return 0
+
+
+def cmd_ejemplos(datos: Datos, a: argparse.Namespace) -> int:
+    from .ejemplos import generar_ejemplos
+
+    salida = Path(a.salida) if a.salida else _junto_a_datos(datos, "ejemplos")
+    for p in generar_ejemplos(datos, salida, vit=a.vit, lote=a.lote):
+        print(f"  {p}")
     return 0
 
 
@@ -168,6 +227,31 @@ def _parser() -> argparse.ArgumentParser:
     sp.set_defaults(regimen=None)
     sp.add_argument("--salida", help="carpeta para resultado.json y plano.svg")
     sp.set_defaults(fn=cmd_verificar_dxf)
+
+    sp = sub.add_parser("sugerir", help="posiciones distintas donde la VIT cabe, verificadas y ordenadas")
+    sp.add_argument("--vit", required=True)
+    sp.add_argument("--lote", required=True)
+    regimen(sp)
+    sp.add_argument("-n", type=int, default=5, help="cuántas posiciones (1 a 20)")
+    sp.add_argument("--modo-distanciamiento", default="por_fachada", choices=["por_fachada", "conservador"])
+    sp.add_argument("--json", action="store_true")
+    sp.set_defaults(fn=cmd_sugerir)
+
+    sp = sub.add_parser("casos", help="casos reales calculados a mano contra el motor (sale con 1 si alguno difiere)")
+    sp.add_argument("--archivo", help="por omisión NEXTBRICK_CAD_CASOS o <datos>/casos/casos-reales.json")
+    sp.add_argument("--caso", action="append", help="solo este caso (se puede repetir)")
+    sp.add_argument("--json", action="store_true")
+    sp.set_defaults(fn=cmd_casos)
+
+    sp = sub.add_parser("demo", help="galería HTML autocontenida de todas las VIT × lotes")
+    sp.add_argument("--salida", help="carpeta (por omisión cad/demo/salida)")
+    sp.set_defaults(fn=cmd_demo)
+
+    sp = sub.add_parser("ejemplos", help="respuestas reales de cada endpoint de la API y LEEME.md")
+    sp.add_argument("--salida", help="carpeta (por omisión cad/ejemplos)")
+    sp.add_argument("--vit", help="VIT de los ejemplos (por omisión, la primera donde los regímenes difieren)")
+    sp.add_argument("--lote", help="lote de los ejemplos")
+    sp.set_defaults(fn=cmd_ejemplos)
 
     sp = sub.add_parser("listar", help="VIT y lotes disponibles")
     sp.add_argument("--json", action="store_true")

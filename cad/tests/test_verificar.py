@@ -141,9 +141,11 @@ def test_629_angosto(datos):
     ev = evaluar(datos, "vit-prueba", "angosto-629", regimen="art_6_2_9")
     v = ev.verificacion
     assert ev.veredicto == "cabe_sujeto_a_confirmacion"
-    assert v.chequeo("rasante").estado == "por_confirmar"
+    ras = v.chequeo("rasante")
+    assert ras.estado == "cumple"  # rige la rasante de la OGUC; el lado adosado queda exento
+    assert "no exime de rasantes" in ras.frase and "adosada" in ras.frase
     assert v.chequeo("distanciamientos").estado == "cumple"
-    assert v.condicion("unidades_por_superficie").estado == "cumple"  # 199,5 m² → hasta 4; la VIT tiene 3
+    assert v.condicion("unidades_por_superficie").estado == "cumple"  # 198 m² → hasta 4; la VIT tiene 3
     assert v.condicion("patio_min").estado == "cumple"
     assert v.condicion("beneficiarios").estado == "por_confirmar"
     assert {"ocupacion_suelo", "constructibilidad", "densidad"} <= {n["id"] for n in v.no_aplican}
@@ -161,27 +163,30 @@ def test_629_predio_chico_no_admite_tres_viviendas(datos, base):
 
 
 def test_629_patio_cuenta_franjas_de_1_4_m(datos, base):
-    """VIT ciega salvo el frente, 2 viviendas, lote 10,8 × 13,4: 1,4 m a cada lado y al fondo.
-    Las franjas de 1,4 m sí cuentan: patio = 144,72 − 80 − 21,6 (antejardín) = 43,12 m² ≥ 36."""
+    """VIT ciega salvo el frente, 2 viviendas, lote 10,8 × 13,4, vivienda a 1,4 m de cada lado y del fondo.
+    Las franjas de 1,4 m sí cuentan. El patio suma el antejardín (letra B): 144,72 − 80 = 64,72 m² ≥ 36;
+    sin el antejardín (21,6 m²) serían 43,12 m², y se informan las dos cifras."""
     v, lo, z = base
     ciega = replace(v, con_vano=[True, False, False, False], unidades=2)
     lote = replace(lo, id="justo", poligono=rect(10.8, 13.4))
-    ev = evaluar_objetos(datos, ciega, lote, z, regimen="art_6_2_9")
-    assert ev.emplazamiento.cabe
+    ev = evaluar_objetos(datos, ciega, lote, z, regimen="art_6_2_9", posicion=Posicion(1.4, 2.0))
     c = ev.verificacion.condicion("patio_min")
-    assert c.estado == "cumple" and c.valor == pytest.approx(43.12, abs=0.01)
+    assert c.estado == "cumple" and c.valor == pytest.approx(64.72, abs=0.01)
+    assert c.detalle["patio_sin_antejardin_m2"] == pytest.approx(43.12, abs=0.01)
     assert "1,4 m" in c.detalle["metodo"]
+    assert "64,7 m²" in c.frase and "43,1 m²" in c.frase
 
 
 def test_629_patio_chico(datos, base):
     """Lote 10,5 × 13 con la vivienda a 1,25 m de cada lado y 1 m del fondo: lo libre son franjas
-    de menos de 1,4 m, que no sirven de patio → 0 m² < 36."""
+    de menos de 1,4 m, que no sirven de patio; queda solo el antejardín, 21 m² < 36."""
     v, lo, z = base
     ciega = replace(v, con_vano=[True, False, False, False], unidades=2)
     lote = replace(lo, id="apretado", poligono=rect(10.5, 13.0))
     ev = evaluar_objetos(datos, ciega, lote, z, regimen="art_6_2_9", posicion=Posicion(1.25, 2.0))
     c = ev.verificacion.condicion("patio_min")
-    assert c.estado == "no_cumple" and c.valor == pytest.approx(0.0, abs=0.01)
+    assert c.estado == "no_cumple" and c.valor == pytest.approx(21.0, abs=0.01)
+    assert c.detalle["patio_sin_antejardin_m2"] == pytest.approx(0.0, abs=0.01)
     assert ev.veredicto == "no_cabe"
 
 
@@ -223,3 +228,43 @@ def test_orden_del_veredicto(estados, esperado):
 
 def test_sin_dato_de_la_vit_no_cambia_el_veredicto():
     assert veredicto([_c("cumple"), _c("sin_dato", "aprobacion_vit")]) == "cabe"
+
+
+# ---------------------------------------------------------------- zona térmica por altitud, con datos reales
+
+
+def test_real_zona_termica_se_resuelve_con_altitud(reales):
+    """Comunas cuya zona térmica depende de la altitud (p. ej. Lo Barnechea: D bajo 2.000 msnm, H desde ahí):
+    con `altitud_m` en el lote, el chequeo deja de quedar «sin dato». Si el lote real ya trae su altitud, se usa
+    esa; además se prueba a cada lado del límite inyectando la altitud."""
+    from dataclasses import replace
+
+    from apoyo import VIT_REAL
+
+    from nextbrick_cad.motor import evaluar_objetos
+    from nextbrick_cad.verificar import zona_termica_lote
+    from nextbrick_cad.formato import normalizar
+
+    nv = reales.normativa()
+    vit = reales.vit(VIT_REAL)
+    probados = 0
+    for lote in reales.lotes().values():
+        fila = nv.termicas.get(normalizar(lote.comuna))
+        if fila is None or not fila.por_altitud:
+            continue
+        bajo = next(z for z, op, _ in fila.por_altitud if op == "<")
+        sobre = next(z for z, op, _ in fila.por_altitud if op == "≥")
+        limite = fila.por_altitud[0][2]
+        if lote.altitud_m is not None:
+            zt, motivo = zona_termica_lote(lote, nv)
+            assert zt == (bajo if lote.altitud_m < limite else sobre) and motivo is None, lote.id
+        for alt, esperada in ((limite - 1200, bajo), (limite + 300, sobre)):
+            lo = replace(lote, altitud_m=alt)
+            assert zona_termica_lote(lo, nv) == (esperada, None)
+            ev = evaluar_objetos(reales, vit, lo, reales.zona_de_lote(lo))
+            c = ev.verificacion.chequeo("zona_termica")
+            assert c.estado != "sin_dato" and c.valor == esperada, (lote.id, alt, c.frase)
+            assert "msnm" in c.frase
+        probados += 1
+    if not probados:
+        pytest.skip("ningún lote real está en una comuna con zona térmica por altitud")

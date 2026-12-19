@@ -1,0 +1,620 @@
+{
+  "vit": "baumax-pequeno-condominio-3p",
+  "lote": "el-quisco-01",
+  "regimen": "general",
+  "zona": "ZR1",
+  "comuna": "El Quisco",
+  "emplazamiento": {
+    "huella": [
+      [
+        6.21,
+        2.0
+      ],
+      [
+        13.79,
+        2.0
+      ],
+      [
+        13.79,
+        11.17
+      ],
+      [
+        6.21,
+        11.17
+      ]
+    ],
+    "origen": [
+      6.21,
+      2.0
+    ],
+    "rotacion_grados": 0.0,
+    "rotacion_respecto_frente_grados": 0.0,
+    "modo": "automatico",
+    "regimen": "general",
+    "modo_distanciamiento": "por_fachada",
+    "cabe_en_area_edificable": true,
+    "dentro_del_lote": true,
+    "fuera_del_lote_m2": 0.0,
+    "retiros_m": {
+      "frente": 2.0,
+      "fondo": 20.83,
+      "izquierda": 6.21,
+      "derecha": 6.21
+    },
+    "retiros_por_arista": [
+      {
+        "arista": 0,
+        "lado": "frente",
+        "retiro_m": 2.0,
+        "exigido_m": 2.0,
+        "origen": "plan_regulador",
+        "con_vano": true,
+        "fachadas_vit": [
+          0
+        ],
+        "rasante_grados": 70.0,
+        "rasante_m": 2.988,
+        "adosable": false,
+        "adosado": false
+      },
+      {
+        "arista": 1,
+        "lado": "derecha",
+        "retiro_m": 6.21,
+        "exigido_m": 4.0,
+        "origen": "oguc_supletorio",
+        "con_vano": true,
+        "fachadas_vit": [
+          1
+        ],
+        "rasante_grados": 70.0,
+        "rasante_m": 2.988,
+        "adosable": false,
+        "adosado": false
+      },
+      {
+        "arista": 2,
+        "lado": "fondo",
+        "retiro_m": 20.83,
+        "exigido_m": 4.0,
+        "origen": "oguc_supletorio",
+        "con_vano": true,
+        "fachadas_vit": [
+          2
+        ],
+        "rasante_grados": 70.0,
+        "rasante_m": 2.988,
+        "adosable": false,
+        "adosado": false
+      },
+      {
+        "arista": 3,
+        "lado": "izquierda",
+        "retiro_m": 6.21,
+        "exigido_m": 4.0,
+        "origen": "oguc_supletorio",
+        "con_vano": false,
+        "fachadas_vit": [
+          3
+        ],
+        "rasante_grados": 70.0,
+        "rasante_m": 2.988,
+        "adosable": false,
+        "adosado": false
+      }
+    ],
+    "adosamientos": [],
+    "area_edificable": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            4.0,
+            2.0
+          ],
+          [
+            4.0,
+            28.0
+          ],
+          [
+            16.0,
+            28.0
+          ],
+          [
+            16.0,
+            2.0
+          ],
+          [
+            4.0,
+            2.0
+          ]
+        ]
+      ]
+    },
+    "observaciones": []
+  },
+  "chequeos": [
+    {
+      "id": "dentro_del_lote",
+      "grupo": "plan_regulador",
+      "titulo": "Dentro del lote",
+      "frase": "La vivienda queda entera dentro del lote.",
+      "valor": 0.0,
+      "limite": 0.0,
+      "unidad": "m2",
+      "estado": "cumple",
+      "fuente": {
+        "texto": "OGUC art. 1.1.2: el distanciamiento se mide desde el deslinde del predio y el adosamiento es contiguo a él; se construye dentro del propio predio",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201"
+      },
+      "geometria_falla": null
+    },
+    {
+      "id": "uso_suelo",
+      "grupo": "plan_regulador",
+      "titulo": "Uso de suelo: vivienda",
+      "frase": "En la zona ZR1 de El Quisco se permite construir vivienda.",
+      "valor": "vivienda",
+      "limite": null,
+      "unidad": null,
+      "estado": "cumple",
+      "fuente": {
+        "texto": "geoide.minvu.cl IPT/PRC_Valparaíso/MapServer/56 · interpretación de los planos oficiales · Decreto N° 1688 · D.O. 22/05/2025",
+        "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_Valpara%C3%ADso/MapServer/56"
+      },
+      "geometria_falla": null
+    },
+    {
+      "id": "subdivision_predial_minima",
+      "grupo": "plan_regulador",
+      "titulo": "Tamaño mínimo del lote (subdivisión predial mínima)",
+      "frase": "El lote tiene 640 m²; en la zona ZR1 de El Quisco un lote debe tener al menos 300 m².",
+      "valor": 640.0,
+      "limite": 300.0,
+      "unidad": "m2",
+      "estado": "cumple",
+      "fuente": {
+        "texto": "geoide.minvu.cl IPT/PRC_Valparaíso/MapServer/56 · interpretación de los planos oficiales · Decreto N° 1688 · D.O. 22/05/2025",
+        "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_Valpara%C3%ADso/MapServer/56"
+      },
+      "geometria_falla": null
+    },
+    {
+      "id": "antejardin",
+      "grupo": "plan_regulador",
+      "titulo": "Antejardín",
+      "frase": "La vivienda queda a 2 m de la reja de la calle; el antejardín exige 2 m.",
+      "valor": 2.0,
+      "limite": 2.0,
+      "unidad": "m",
+      "estado": "cumple",
+      "fuente": {
+        "texto": "geoide.minvu.cl IPT/PRC_Valparaíso/MapServer/56 · interpretación de los planos oficiales · Decreto N° 1688 · D.O. 22/05/2025",
+        "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_Valpara%C3%ADso/MapServer/56"
+      },
+      "geometria_falla": null
+    },
+    {
+      "id": "distanciamientos",
+      "grupo": "plan_regulador",
+      "titulo": "Distancia a los vecinos (distanciamientos)",
+      "frase": "La vivienda queda a 6,21 m del vecino de la izquierda, el más cercano; ahí se exigen 4 m (el plan regulador (según geoide) no trae un valor propio; se aplica la OGUC: con 8,21 m de alto, y como la fachada que mira hacia allá no tiene ventanas, pide 4 m).",
+      "valor": 6.21,
+      "limite": 4.0,
+      "unidad": "m",
+      "estado": "cumple",
+      "fuente": {
+        "texto": "OGUC art. 2.6.3 (LeyChile)",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100008850"
+      },
+      "geometria_falla": null,
+      "detalle": {
+        "derecha_1": {
+          "lado": "derecha",
+          "retiro_m": 6.21,
+          "exigido_m": 4.0,
+          "con_vano": true,
+          "origen": "oguc_supletorio",
+          "plan_m": null,
+          "oguc_m": 4.0,
+          "rasante_m": 2.988,
+          "adosado": false,
+          "adosamiento": {
+            "articulo": "2.6.2",
+            "largo_muro_m": 9.17,
+            "largo_deslinde_m": 32.0,
+            "pct_deslinde": 28.7,
+            "pct_max": 40.0,
+            "altura_m": 8.21,
+            "altura_max_m": 3.5,
+            "motivo": "la fachada que lo mira tiene ventanas; la vivienda mide 8,21 m y el adosamiento admite hasta 3,5 m"
+          },
+          "estado": "cumple"
+        },
+        "fondo_2": {
+          "lado": "fondo",
+          "retiro_m": 20.83,
+          "exigido_m": 4.0,
+          "con_vano": true,
+          "origen": "oguc_supletorio",
+          "plan_m": null,
+          "oguc_m": 4.0,
+          "rasante_m": 2.988,
+          "adosado": false,
+          "adosamiento": {
+            "articulo": "2.6.2",
+            "largo_muro_m": 7.58,
+            "largo_deslinde_m": 20.0,
+            "pct_deslinde": 37.9,
+            "pct_max": 40.0,
+            "altura_m": 8.21,
+            "altura_max_m": 3.5,
+            "motivo": "la fachada que lo mira tiene ventanas; la vivienda mide 8,21 m y el adosamiento admite hasta 3,5 m"
+          },
+          "estado": "cumple"
+        },
+        "izquierda_3": {
+          "lado": "izquierda",
+          "retiro_m": 6.21,
+          "exigido_m": 4.0,
+          "con_vano": false,
+          "origen": "oguc_supletorio",
+          "plan_m": null,
+          "oguc_m": 4.0,
+          "rasante_m": 2.988,
+          "adosado": false,
+          "adosamiento": {
+            "articulo": "2.6.2",
+            "largo_muro_m": 9.17,
+            "largo_deslinde_m": 32.0,
+            "pct_deslinde": 28.7,
+            "pct_max": 40.0,
+            "altura_m": 8.21,
+            "altura_max_m": 3.5,
+            "motivo": "la vivienda mide 8,21 m y el adosamiento admite hasta 3,5 m"
+          },
+          "estado": "cumple"
+        }
+      }
+    },
+    {
+      "id": "rasante",
+      "grupo": "plan_regulador",
+      "titulo": "Rasantes",
+      "frase": "Con 8,21 m de alto, la rasante de 70° (el plan regulador (según geoide) no trae un valor propio; se aplica la OGUC: 70° en la región 05) pide quedar a 2,99 m de cada deslinde (hacia la calle, medido desde el eje). El punto más justo está desde el deslinde de la izquierda: a 6,21 m la rasante permite 17,06 m y la vivienda mide 8,21 m.",
+      "valor": 8.21,
+      "limite": 17.06,
+      "unidad": "m",
+      "estado": "cumple",
+      "fuente": {
+        "texto": "OGUC art. 2.6.3 (LeyChile); tabla de regiones como imagen LeyChile https://nuevo.leychile.cl/servicios/Navegar/imagen/JPG/164926.jpg; 2.6.11 en idParte=100018453; aclaración DDU 109 (MINVU, 12.07.2002) https://www.minvu.gob.cl/wp-content/uploads/2019/06/Cir109.pdf",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100008850"
+      },
+      "geometria_falla": null,
+      "detalle": {
+        "izquierda_3": {
+          "lado": "izquierda",
+          "distancia_m": 6.21,
+          "altura_permitida_m": 17.06,
+          "grados": 70.0,
+          "distancia_pedida_m": 2.988,
+          "desde": "deslinde a nivel de suelo"
+        },
+        "derecha_1": {
+          "lado": "derecha",
+          "distancia_m": 6.21,
+          "altura_permitida_m": 17.06,
+          "grados": 70.0,
+          "distancia_pedida_m": 2.988,
+          "desde": "deslinde a nivel de suelo"
+        },
+        "frente_0": {
+          "lado": "frente",
+          "distancia_m": 7.0,
+          "altura_permitida_m": 19.23,
+          "grados": 70.0,
+          "distancia_pedida_m": 2.988,
+          "desde": "eje de la calle"
+        },
+        "fondo_2": {
+          "lado": "fondo",
+          "distancia_m": 20.83,
+          "altura_permitida_m": 57.23,
+          "grados": 70.0,
+          "distancia_pedida_m": 2.988,
+          "desde": "deslinde a nivel de suelo"
+        },
+        "origen": "oguc_supletorio",
+        "exentos_por_adosamiento": []
+      }
+    },
+    {
+      "id": "ocupacion_suelo",
+      "grupo": "plan_regulador",
+      "titulo": "Ocupación de suelo (COS)",
+      "frase": "La vivienda ocupa 69,5 m² del suelo, el 10,9 % del lote de 640 m²; aquí se permite hasta el 60 %.",
+      "valor": 0.1086,
+      "limite": 0.6,
+      "unidad": "coeficiente",
+      "estado": "cumple",
+      "fuente": {
+        "texto": "geoide.minvu.cl IPT/PRC_Valparaíso/MapServer/56 · interpretación de los planos oficiales · Decreto N° 1688 · D.O. 22/05/2025",
+        "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_Valpara%C3%ADso/MapServer/56"
+      },
+      "geometria_falla": null
+    },
+    {
+      "id": "constructibilidad",
+      "grupo": "plan_regulador",
+      "titulo": "Constructibilidad (CC)",
+      "frase": "Se construyen 169,3 m² en total en un lote de 640 m²: 0,26 veces la superficie del lote; aquí se permite hasta 2 veces. La superficie es la declarada en la aprobación de la VIT; el art. 5.1.11 la mide hasta la cara exterior de los muros, lo que puede dar algo más.",
+      "valor": 0.2645,
+      "limite": 2.0,
+      "unidad": "coeficiente",
+      "estado": "cumple",
+      "fuente": {
+        "texto": "geoide.minvu.cl IPT/PRC_Valparaíso/MapServer/56 · interpretación de los planos oficiales · Decreto N° 1688 · D.O. 22/05/2025",
+        "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_Valpara%C3%ADso/MapServer/56"
+      },
+      "geometria_falla": null
+    },
+    {
+      "id": "altura_maxima",
+      "grupo": "plan_regulador",
+      "titulo": "Altura máxima",
+      "frase": "La vivienda mide 8,21 m de alto y aquí se permiten 10,5 m; se compara la altura total hasta el coronamiento; la losa de cubierta está a 7,5 m.",
+      "valor": 8.21,
+      "limite": 10.5,
+      "unidad": "m",
+      "estado": "cumple",
+      "fuente": {
+        "texto": "geoide.minvu.cl IPT/PRC_Valparaíso/MapServer/56 · interpretación de los planos oficiales · Decreto N° 1688 · D.O. 22/05/2025",
+        "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_Valpara%C3%ADso/MapServer/56"
+      },
+      "geometria_falla": null
+    },
+    {
+      "id": "densidad",
+      "grupo": "plan_regulador",
+      "titulo": "Densidad",
+      "frase": "3 viviendas × 2,8 habitantes = 8,4 habitantes en 740 m² de superficie bruta (el lote de 640 m² más 5 m de calle hasta el eje, a lo largo de los 20 m de frente): 113,5 hab/ha; aquí se permiten 200 hab/ha.",
+      "valor": 113.51,
+      "limite": 200.0,
+      "unidad": "hab/ha",
+      "estado": "cumple",
+      "fuente": {
+        "texto": "geoide.minvu.cl IPT/PRC_Valparaíso/MapServer/56 · interpretación de los planos oficiales · Decreto N° 1688 · D.O. 22/05/2025 · OGUC art. 2.1.22 (LeyChile); definiciones art. 1.1.2 idParte=100008628; art. 2.2.5 idParte=100008834",
+        "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_Valpara%C3%ADso/MapServer/56"
+      },
+      "geometria_falla": null,
+      "detalle": {
+        "viviendas": 3,
+        "habitantes_por_vivienda": 2.8,
+        "habitantes": 8.4,
+        "superficie_neta_m2": 640.0,
+        "superficie_bruta_m2": 740.0,
+        "franja_calle_m": 5.0,
+        "frente_m": 20.0,
+        "tope_franja_m": 30.0,
+        "densidad_neta_hab_ha": 131.25,
+        "densidad_bruta_hab_ha": 113.51,
+        "superficie_usada": "bruta"
+      }
+    },
+    {
+      "id": "cobertura_regional",
+      "grupo": "aprobacion_vit",
+      "titulo": "Región aprobada",
+      "frase": "La aprobación de la VIT no informa en qué regiones se puede construir.",
+      "valor": "05",
+      "limite": null,
+      "unidad": null,
+      "estado": "sin_dato",
+      "fuente": {
+        "texto": "Minvu, ficha VIT N° 14 «Tipo Pequeño Condominio 3 pisos» (Baumax) con el ORD. N° 2105 de 06-12-2023 (aprobación y código)",
+        "url": "https://www.minvu.gob.cl/wp-content/uploads/2025/10/14-Ficha-Baumax-departamento-pequeno-condominio-2025.pdf"
+      },
+      "geometria_falla": null
+    },
+    {
+      "id": "zona_termica",
+      "grupo": "aprobacion_vit",
+      "titulo": "Zona térmica",
+      "frase": "El lote está en zona térmica C y la VIT está aprobada para A, B, C y D.",
+      "valor": "C",
+      "limite": "A, B, C, D",
+      "unidad": null,
+      "estado": "cumple",
+      "fuente": {
+        "texto": "MINVU/CEV 'Tabla Zona Térmica, Regiones, Provincias y Comunas', p.2: 'De Valparaíso | San Antonio | El Quisco | C | - | -' · Minvu, ficha VIT N° 14 «Tipo Pequeño Condominio 3 pisos» (Baumax) con el ORD. N° 2105 de 06-12-2023 (aprobación y código)",
+        "url": "https://www.calificacionenergetica.cl/media/TABLA-ZT_REGIONES_PROVINCIAS-Y-COMUNAS.pdf"
+      },
+      "geometria_falla": null
+    },
+    {
+      "id": "zona_sismica",
+      "grupo": "aprobacion_vit",
+      "titulo": "Zona sísmica",
+      "frase": "El lote está en zona sísmica 3 y la VIT está aprobada hasta la zona 3.",
+      "valor": 3,
+      "limite": 3,
+      "unidad": "zona",
+      "estado": "cumple",
+      "fuente": {
+        "texto": "NCh433 (ed. INN 2012) Tabla 4.1, p. 14 (PDF p. 24), fila '5a.', columna 'Zona 3' · Minvu, ficha VIT N° 14 «Tipo Pequeño Condominio 3 pisos» (Baumax) con el ORD. N° 2105 de 06-12-2023 (aprobación y código)",
+        "url": "https://ingenieria-civil.github.io/chile/normas/00-NCh-433-Of-1996-Mod-2009-DS-61-2011-refundido.pdf"
+      },
+      "geometria_falla": null
+    },
+    {
+      "id": "suelo",
+      "grupo": "aprobacion_vit",
+      "titulo": "Tipo de suelo",
+      "frase": "El suelo del lote es tipo D (estudio de suelo ficticio) y la fundación de la VIT está aprobada para suelos A a D.",
+      "valor": "D",
+      "limite": "D",
+      "unidad": null,
+      "estado": "cumple",
+      "fuente": {
+        "texto": "Ficha del lote: tipo de suelo DS 61 (estudio de suelo ficticio) · Minvu, ficha VIT N° 14 «Tipo Pequeño Condominio 3 pisos» (Baumax) con el ORD. N° 2105 de 06-12-2023 (aprobación y código)",
+        "url": "https://www.minvu.gob.cl/wp-content/uploads/2025/10/14-Ficha-Baumax-departamento-pequeno-condominio-2025.pdf"
+      },
+      "geometria_falla": null
+    },
+    {
+      "id": "sanitario",
+      "grupo": "aprobacion_vit",
+      "titulo": "Agua y alcantarillado",
+      "frase": "El lote tiene agua potable y alcantarillado de red pública (factibilidad ficticia).",
+      "valor": null,
+      "limite": null,
+      "unidad": null,
+      "estado": "cumple",
+      "fuente": {
+        "texto": "Ficha del lote: factibilidad sanitaria (factibilidad ficticia)",
+        "url": null
+      },
+      "geometria_falla": null
+    },
+    {
+      "id": "pisos",
+      "grupo": "aprobacion_vit",
+      "titulo": "Pisos aprobados",
+      "frase": "La VIT tiene 3 pisos y su aprobación permite hasta 3.",
+      "valor": 3,
+      "limite": 3,
+      "unidad": "pisos",
+      "estado": "cumple",
+      "fuente": {
+        "texto": "Minvu, ficha VIT N° 14 «Tipo Pequeño Condominio 3 pisos» (Baumax) con el ORD. N° 2105 de 06-12-2023 (aprobación y código)",
+        "url": "https://www.minvu.gob.cl/wp-content/uploads/2025/10/14-Ficha-Baumax-departamento-pequeno-condominio-2025.pdf"
+      },
+      "geometria_falla": null
+    }
+  ],
+  "veredicto": "cabe",
+  "titular": "Cabe.",
+  "tambien": {
+    "complementos": [],
+    "faltan_datos": [],
+    "no_revisado": [
+      "estacionamientos",
+      "cierros_ochavos",
+      "envolvente_adosamiento",
+      "agrupamiento",
+      "distanciamiento_calle",
+      "tramos_con_y_sin_vano",
+      "superficie_5_1_11",
+      "area_verde_y_calles_anchas",
+      "accesibilidad",
+      "proyectos_especialidad",
+      "terreno"
+    ]
+  },
+  "avisos_vit": [],
+  "origen_lote": {
+    "tipo": "ficticio",
+    "etiqueta": "lote ficticio",
+    "nota": "Lote dibujado (rectángulo) dentro de una zona real de geoide.minvu.cl: no corresponde a un predio inscrito. Suelo y factibilidad sanitaria son inventados; el ancho de calle es supuesto.",
+    "fuente": null,
+    "url": null
+  },
+  "observaciones": [
+    "Lote ficticio: Lote dibujado (rectángulo) dentro de una zona real de geoide.minvu.cl: no corresponde a un predio inscrito. Suelo y factibilidad sanitaria son inventados; el ancho de calle es supuesto.",
+    "La zona admite agrupamiento «aislado, pareado»; el motor verifica como edificación aislada (adosamiento solo según el art. 2.6.2).",
+    "Unidades: AMAXED en metros (10,5 / 14 / 17,5 / 21); COS y CC son coeficientes; DEN en hab/ha (densidad bruta); ANTJ en metros. El campo DIST de geoide es el «distanciamiento mínimo de adosamiento a L.O.», no la distancia a deslindes: no se usa como distanciamiento. geoide no trae RAS.",
+    "DIST = 4 m en geoide es el «distanciamiento mínimo de adosamiento a L.O.» de la ordenanza, no la distancia a deslindes (la ordenanza dice «OGUC», pero geoide no lo trae): distanciamiento sin dato.",
+    "Ordenanza Local PRC El Quisco (D.A. 1688, D.O. 22/05/2025), art. 15: Cotejado (cuadro 64): coinciden SDPM, COS, CC, altura, antejardín y densidad (200 hab/há bruta); distanciamiento a medianeros «OGUC». https://elquisco.cl/wp-content/uploads/2025/05/ElQuisco_Ordenanza.pdf"
+  ],
+  "no_revisado": [
+    {
+      "id": "estacionamientos",
+      "corto": "estacionamientos",
+      "texto": "Dotación de estacionamientos que pide el plan regulador (el art. 6.2.9 no la exige hasta 4 viviendas)."
+    },
+    {
+      "id": "cierros_ochavos",
+      "corto": "cierros y ochavos",
+      "texto": "Cierros, ochavos y líneas de edificación especiales de la ordenanza local."
+    },
+    {
+      "id": "envolvente_adosamiento",
+      "corto": "envolvente de 45° del adosamiento",
+      "texto": "Envolvente de 45° del adosamiento desde su altura máxima, y el 80 % en primer piso (arts. 2.6.2 y 6.2.9 N° 4)."
+    },
+    {
+      "id": "agrupamiento",
+      "corto": "agrupamiento pareado o continuo",
+      "texto": "Agrupamiento pareado o continuo: se verifica como edificación aislada."
+    },
+    {
+      "id": "distanciamiento_calle",
+      "corto": "distanciamiento hacia la calle",
+      "texto": "Distanciamiento del art. 2.6.3 hacia la calle: hacia la calle se revisan el antejardín y la rasante."
+    },
+    {
+      "id": "tramos_con_y_sin_vano",
+      "corto": "tramos de fachada con y sin vanos",
+      "texto": "Fachadas con tramos con y sin vanos: se usa la fachada completa (si tiene algún vano, cuenta con vano)."
+    },
+    {
+      "id": "superficie_5_1_11",
+      "corto": "superficie según art. 5.1.11",
+      "texto": "Superficie edificada medida según el art. 5.1.11 (cara exterior de los muros, partes al 50 %): se usa la superficie declarada en la aprobación."
+    },
+    {
+      "id": "area_verde_y_calles_anchas",
+      "corto": "rasante frente a áreas verdes o calles anchas",
+      "texto": "Rasante frente a un área verde pública o a calles de más de 100 m: siempre se mide desde el eje de la calle."
+    },
+    {
+      "id": "accesibilidad",
+      "corto": "accesibilidad universal",
+      "texto": "Accesibilidad universal (art. 4.1.7) y condiciones de habitabilidad del Título 4."
+    },
+    {
+      "id": "proyectos_especialidad",
+      "corto": "cálculo y especialidades",
+      "texto": "Proyecto de cálculo estructural, mecánica de suelos y proyectos de especialidades (agua, alcantarillado, electricidad, gas)."
+    },
+    {
+      "id": "terreno",
+      "corto": "pendiente del terreno",
+      "texto": "Pendiente del terreno y nivel de suelo natural: se supone un lote plano."
+    }
+  ],
+  "fichas": [],
+  "costo_complementos_uf": 0.0,
+  "costo_complementos_clp": 0,
+  "nota_costo": null,
+  "precios_ficticios": true,
+  "etiqueta_precios": "precios de ejemplo (ficticios)",
+  "cantidades_estimadas": [],
+  "fuente_precios": {
+    "origen": "archivo",
+    "ruta": "handoff/ejemplo-pasos-01-06.json",
+    "codigos_de_respaldo": []
+  },
+  "lote_poligono": [
+    [
+      0.0,
+      0.0
+    ],
+    [
+      20.0,
+      0.0
+    ],
+    [
+      20.0,
+      32.0
+    ],
+    [
+      0.0,
+      32.0
+    ]
+  ],
+  "lote_frente_arista": 0,
+  "ancho_calle_m": 10.0,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1280 1961\" preserveAspectRatio=\"xMidYMin meet\" role=\"img\" aria-label=\"¿Cabe «Pequeño Condominio 3 pisos» en «El Quisco · ZR1 · lote de 20 × 32 m (aquí cabe)»? — Cabe\" class=\"nb-svg nb-vit-en-el-lote\" data-veredicto=\"cabe\" data-regimen=\"general\" data-vista=\"planta\">\n<title>¿Cabe «Pequeño Condominio 3 pisos» en «El Quisco · ZR1 · lote de 20 × 32 m (aquí cabe)»? — Cabe</title>\n<style>.nb-svg{color:var(--nb-tinta,#1E2227)}.nb-svg .nb-tx{fill:currentColor}.nb-svg .nb-tx2{fill:currentColor;fill-opacity:.62}.nb-svg .nb-halo{stroke:var(--nb-halo,#FFFFFF);stroke-width:3.5px;stroke-linejoin:round;paint-order:stroke}.nb-svg .nb-halo-fijo{stroke:#FFFFFF;stroke-width:3.5px;stroke-linejoin:round;paint-order:stroke}.nb-svg .nb-ln{stroke:currentColor}.nb-svg .nb-ln2{stroke:currentColor;stroke-opacity:.5}.nb-svg .nb-rl{fill:currentColor}.nb-svg .nb-panel{fill:none;stroke:var(--nb-panel,currentColor);stroke-opacity:.18;stroke-width:1.5px}</style>\n<defs>\n  <pattern id=\"nb-rayado-antejardin\" patternUnits=\"userSpaceOnUse\" width=\"9\" height=\"9\" patternTransform=\"rotate(45)\">\n    <rect width=\"9\" height=\"9\" fill=\"#F4EFE8\"/><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"9\" stroke=\"#F2B134\" stroke-width=\"4\"/>\n  </pattern>\n  <pattern id=\"nb-rayado-falla\" patternUnits=\"userSpaceOnUse\" width=\"7\" height=\"7\" patternTransform=\"rotate(-45)\">\n    <rect width=\"7\" height=\"7\" fill=\"#D62828\" fill-opacity=\"0.35\"/><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"7\" stroke=\"#D62828\" stroke-width=\"3\"/>\n  </pattern>\n  <pattern id=\"nb-rayado-confirmar\" patternUnits=\"userSpaceOnUse\" width=\"7\" height=\"7\" patternTransform=\"rotate(-45)\">\n    <rect width=\"7\" height=\"7\" fill=\"#F2B134\" fill-opacity=\"0.35\"/><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"7\" stroke=\"#8A6D1E\" stroke-width=\"2\"/>\n  </pattern>\n  <marker id=\"nb-flecha\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n    <path d=\"M0,1 L9,5 L0,9 z\" fill=\"context-stroke\"/>\n  </marker>\n</defs>\n<g id=\"titulo\"><title>¿Cabe «Pequeño Condominio 3 pisos» en «El Quisco · ZR1 · lote de 20 × 32 m (aquí cabe)»?</title><text x=\"28\" y=\"34\" font-family=\"'JetBrains Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace\" font-size=\"20.64\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"800\" class=\"nb-tx\">¿Cabe «Pequeño Condominio 3 pisos» en «El Quisco · ZR1 · lote de 20 × 32 m (aquí cabe)»?</text></g>\n<text x=\"28\" y=\"60\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"14\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx2\">El Quisco · zona ZR1 · lote ficticio de 640 m² · VIT 69,5 m² de huella, 3 pisos, 8,21 m</text>\n<g id=\"regimen\" class=\"nb-regimen nb-regimen-general\" data-regimen=\"general\"><title>Régimen normativo con que se revisó el lote</title><rect x=\"28\" y=\"74\" width=\"297.6\" height=\"24\" rx=\"12\" fill=\"none\" stroke=\"#2F6FDE\" stroke-width=\"1.5\"/><text x=\"176.8\" y=\"86.5\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"12.5\" fill=\"#2F6FDE\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"700\" class=\"\">Norma general: plan regulador + OGUC</text></g>\n<g id=\"veredicto\" class=\"nb-veredicto nb-veredicto-cabe\" data-veredicto=\"cabe\"><rect x=\"1178\" y=\"20\" width=\"74\" height=\"40\" rx=\"20\" fill=\"#2F6FDE\"/><text x=\"1215\" y=\"41\" font-family=\"'JetBrains Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace\" font-size=\"18\" fill=\"#FFFFFF\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"800\" class=\"\">Cabe</text></g>\n<g id=\"planta\" class=\"nb-planta\">\n<rect x=\"20\" y=\"110\" width=\"740\" height=\"700\" class=\"nb-panel\" rx=\"10\"/>\n<g id=\"norte\" class=\"nb-norte\"><title>Norte</title><path d=\"M726,130 L736,160 L726,154 L716,160 Z\" class=\"nb-rl\"/><text x=\"726\" y=\"120\" font-family=\"'JetBrains Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace\" font-size=\"15\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"700\" class=\"nb-tx\">N</text></g>\n<g id=\"escala\" class=\"nb-escala\"><title>Escala gráfica</title><rect x=\"40\" y=\"786\" width=\"59.19\" height=\"7\" class=\"nb-rl\"/><rect x=\"99.19\" y=\"786\" width=\"59.19\" height=\"7\" fill=\"none\" class=\"nb-ln\" stroke-width=\"1\"/><text x=\"40\" y=\"776\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx\">0</text><text x=\"158.38\" y=\"776\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx\">10 m</text></g>\n<g id=\"leyenda\" class=\"nb-leyenda\">\n<rect x=\"204.38\" y=\"781\" width=\"16\" height=\"16\" fill=\"url(#nb-rayado-antejardin)\" class=\"nb-ln\" stroke-width=\"0.8\"/>\n<text x=\"226.38\" y=\"789\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"12\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx\">antejardín</text>\n<rect x=\"304.38\" y=\"781\" width=\"16\" height=\"16\" fill=\"#F2B134\" fill-opacity=\"0.3\" class=\"nb-ln\" stroke-width=\"0.8\"/>\n<text x=\"326.38\" y=\"789\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"12\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx\">distancia a los vecinos</text>\n<rect x=\"490.18\" y=\"781\" width=\"16\" height=\"16\" fill=\"#2F6FDE\" class=\"nb-ln\" stroke-width=\"0.8\"/>\n<text x=\"512.18\" y=\"789\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"12\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx\">vivienda</text>\n<rect x=\"576.98\" y=\"781\" width=\"16\" height=\"16\" fill=\"url(#nb-rayado-falla)\" class=\"nb-ln\" stroke-width=\"0.8\"/>\n<text x=\"598.98\" y=\"789\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"12\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx\">no cumple</text>\n</g>\n<g id=\"calle\" class=\"nb-calle\"><title>Calle (10 m). La rasante del frente se mide desde su eje.</title>\n<path d=\"M543.9,690.6 L543.9,572.22 L236.1,572.22 L236.1,690.6 Z\" fill=\"#D9D4CC\" stroke=\"none\"/>\n<path d=\"M236.1,631.41 L543.9,631.41\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"2\" stroke-dasharray=\"10 8\"/>\n</g>\n<g id=\"lote\" class=\"nb-lote\"><title>Lote: 640 m²</title><path d=\"M271.62,572.22 L508.38,572.22 L508.38,193.4 L271.62,193.4 Z\" fill=\"#F4EFE8\" stroke=\"none\"/></g>\n<g id=\"distanciamiento\" class=\"nb-distanciamiento\" data-def=\"Es la distancia mínima que debe quedar entre el deslinde del terreno y el punto más cercano del edificio, sin contar aleros, vigas, jardineras o marquesinas que sobresalgan.\"><title>Es la distancia mínima que debe quedar entre el deslinde del terreno y el punto más cercano del edificio, sin contar aleros, vigas, jardineras o marquesinas que sobresalgan.</title><path d=\"M271.62,193.4 L508.38,193.4 L508.38,548.54 L461.03,548.54 L461.03,240.75 L318.97,240.75 L318.97,548.54 L271.62,548.54 Z\" fill=\"#F2B134\" fill-opacity=\"0.30\" stroke=\"none\"/></g>\n<g id=\"antejardin\" class=\"nb-antejardin\" data-def=\"Es la franja del terreno entre el límite con la vereda o calle (línea oficial) y la línea desde donde se permite construir; el plan regulador fija su ancho.\"><title>Es la franja del terreno entre el límite con la vereda o calle (línea oficial) y la línea desde donde se permite construir; el plan regulador fija su ancho.</title><path d=\"M508.38,572.22 L271.62,572.22 L271.62,548.54 L508.38,548.54 Z\" fill=\"url(#nb-rayado-antejardin)\" stroke=\"#F2B134\" stroke-width=\"1\"/></g>\n<g id=\"area-edificable\" class=\"nb-area-edificable\"><title>Área donde se puede construir</title><path d=\"M318.97,548.54 L318.97,240.75 L461.03,240.75 L461.03,548.54 Z\" fill=\"none\" stroke=\"#2F6FDE\" stroke-width=\"1.5\" stroke-dasharray=\"6 5\"/></g>\n<path id=\"lote-borde\" d=\"M271.62,572.22 L508.38,572.22 L508.38,193.4 L271.62,193.4 Z\" fill=\"none\" stroke=\"#1E2227\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/>\n<g id=\"huella\" class=\"nb-huella nb-ok\"><title>Vivienda (7,58 × 9,17 m): cabe en el lote</title><path d=\"M345.13,548.54 L434.87,548.54 L434.87,439.99 L345.13,439.99 Z\" fill=\"#2F6FDE\" fill-opacity=\"0.88\" stroke=\"#1E2227\" stroke-width=\"2\"/></g>\n<g id=\"cotas\" class=\"nb-cotas\">\n<g class=\"nb-cota-retiro\" data-lado=\"frente\"><title>Retiro frente: 2 m (se exigen 2 m)</title><line x1=\"390\" y1=\"572.22\" x2=\"390\" y2=\"548.54\" stroke=\"#1E2227\" stroke-width=\"1.6\" marker-start=\"url(#nb-flecha)\" marker-end=\"url(#nb-flecha)\"/>\n<text x=\"390\" y=\"587.22\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"13\" fill=\"#1E2227\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"700\" class=\"nb-sobre-papel nb-halo-fijo nb-cota-num\">2 m</text>\n</g>\n<g class=\"nb-cota-retiro\" data-lado=\"derecha\"><title>Retiro derecha: 6,21 m (se exigen 4 m)</title><line x1=\"508.38\" y1=\"494.27\" x2=\"434.87\" y2=\"494.27\" stroke=\"#1E2227\" stroke-width=\"1.6\" marker-start=\"url(#nb-flecha)\" marker-end=\"url(#nb-flecha)\"/>\n<text x=\"471.62\" y=\"483.27\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"13\" fill=\"#1E2227\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"700\" class=\"nb-sobre-papel nb-halo-fijo nb-cota-num\">6,21 m</text>\n</g>\n<g class=\"nb-cota-retiro\" data-lado=\"fondo\"><title>Retiro fondo: 20,83 m (se exigen 4 m)</title><line x1=\"390\" y1=\"193.4\" x2=\"390\" y2=\"439.99\" stroke=\"#1E2227\" stroke-width=\"1.6\" marker-start=\"url(#nb-flecha)\" marker-end=\"url(#nb-flecha)\"/>\n<text x=\"379\" y=\"316.69\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"13\" fill=\"#1E2227\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"700\" class=\"nb-sobre-papel nb-halo-fijo nb-cota-num\" transform=\"rotate(90 379 316.69)\">20,83 m</text>\n</g>\n<g class=\"nb-cota-retiro\" data-lado=\"izquierda\"><title>Retiro izquierda: 6,21 m (se exigen 4 m)</title><line x1=\"271.62\" y1=\"494.27\" x2=\"345.13\" y2=\"494.27\" stroke=\"#1E2227\" stroke-width=\"1.6\" marker-start=\"url(#nb-flecha)\" marker-end=\"url(#nb-flecha)\"/>\n<text x=\"308.38\" y=\"505.27\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"13\" fill=\"#1E2227\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"700\" class=\"nb-sobre-papel nb-halo-fijo nb-cota-num\">6,21 m</text>\n</g>\n</g>\n<line x1=\"390\" y1=\"560.38\" x2=\"390\" y2=\"612.38\" class=\"nb-ln2 nb-guia\" stroke-width=\"1\" stroke-dasharray=\"2 2\"/><text x=\"390\" y=\"612.38\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"12\" fill=\"#1E2227\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"600\" class=\"nb-sobre-papel nb-halo-fijo nb-rotulo-antejardin\">antejardín: aquí no se construye</text>\n<text x=\"390\" y=\"485.27\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"15\" fill=\"#FFFFFF\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"700\" class=\"nb-rotulo-vivienda\">vivienda</text>\n<text x=\"390\" y=\"505.52\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"12\" fill=\"#FFFFFF\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-rotulo-vivienda\">7,58 × 9,17 m</text>\n<text x=\"390\" y=\"631.41\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"15\" fill=\"#1E2227\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"700\" class=\"nb-sobre-papel nb-rotulo-calle\">calle · 10 m</text>\n<text x=\"295.29\" y=\"394.65\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"13\" fill=\"#1E2227\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"600\" class=\"nb-sobre-papel nb-halo-fijo nb-rotulo-franja\" transform=\"rotate(90 295.29 394.65)\">distancia a los vecinos</text>\n<g class=\"nb-cotas-lado\">\n<text x=\"342.65\" y=\"587.22\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"13\" fill=\"#1E2227\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-sobre-papel nb-halo-fijo nb-cota-lado\">20 m</text>\n<text x=\"523.38\" y=\"382.81\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx nb-halo nb-cota-lado\" transform=\"rotate(90 523.38 382.81)\">32 m</text>\n<text x=\"390\" y=\"178.4\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx nb-halo nb-cota-lado\">20 m</text>\n<text x=\"256.62\" y=\"382.81\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx nb-halo nb-cota-lado\" transform=\"rotate(90 256.62 382.81)\">32 m</text>\n</g>\n</g>\n<g id=\"corte-longitudinal\" class=\"nb-corte\">\n<rect x=\"780\" y=\"110\" width=\"480\" height=\"340\" class=\"nb-panel\" rx=\"10\"/>\n<text x=\"794\" y=\"128\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"14\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"700\" class=\"nb-tx\">Corte de la calle al fondo</text>\n<rect x=\"826\" y=\"410\" width=\"99.52\" height=\"8\" fill=\"#D9D4CC\"/>\n<rect x=\"925.52\" y=\"410\" width=\"318.48\" height=\"8\" fill=\"#F4EFE8\" class=\"nb-ln\" stroke-width=\"0.8\"/>\n<line x1=\"826\" y1=\"410\" x2=\"1244\" y2=\"410\" class=\"nb-ln\" stroke-width=\"2\"/>\n<text x=\"828\" y=\"432\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"12\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"600\" class=\"nb-tx\">calle</text>\n<text x=\"1242\" y=\"432\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"12\" text-anchor=\"end\" dominant-baseline=\"middle\" font-weight=\"600\" class=\"nb-tx\">fondo</text>\n<line x1=\"925.52\" y1=\"410\" x2=\"925.52\" y2=\"292.44\" class=\"nb-ln2\" stroke-width=\"1\" stroke-dasharray=\"2 4\"/>\n<line x1=\"1244\" y1=\"410\" x2=\"1244\" y2=\"292.44\" class=\"nb-ln2\" stroke-width=\"1\" stroke-dasharray=\"2 4\"/>\n<line x1=\"945.43\" y1=\"410\" x2=\"945.43\" y2=\"338.16\" stroke=\"#F2B134\" stroke-width=\"1.5\" stroke-dasharray=\"4 3\"><title>antejardín 2 m</title></line>\n<line x1=\"1204.19\" y1=\"410\" x2=\"1204.19\" y2=\"338.16\" stroke=\"#F2B134\" stroke-width=\"1.5\" stroke-dasharray=\"4 3\"><title>distanciamiento 4 m</title></line>\n<rect class=\"nb-corte-edificio nb-ln\" x=\"945.43\" y=\"328.29\" width=\"91.26\" height=\"81.71\" fill=\"#2F6FDE\" fill-opacity=\"0.85\" stroke-width=\"1.5\"><title>Vivienda: 8,21 m de alto</title></rect>\n<g class=\"nb-altura-maxima\"><title>Altura máxima del plan regulador</title><line x1=\"925.52\" y1=\"305.5\" x2=\"1244\" y2=\"305.5\" class=\"nb-ln\" stroke-width=\"1.5\" stroke-dasharray=\"8 5\"/></g>\n<g class=\"nb-rasante\"><title>rasante 70° desde el eje de la calle</title><line x1=\"875.76\" y1=\"410\" x2=\"923.31\" y2=\"279.38\" stroke=\"#C4502F\" stroke-width=\"2\" stroke-dasharray=\"7 4\"/></g>\n<g class=\"nb-rasante\"><title>rasante 70° desde el deslinde</title><line x1=\"1244\" y1=\"410\" x2=\"1196.46\" y2=\"279.38\" stroke=\"#C4502F\" stroke-width=\"2\" stroke-dasharray=\"7 4\"/></g>\n<text x=\"991.06\" y=\"369.15\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"13\" fill=\"#FFFFFF\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"700\" class=\"\">8,21 m</text>\n<text x=\"1084.76\" y=\"296.5\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx nb-halo\">altura máxima 10,5 m</text>\n<text x=\"876.39\" y=\"291.38\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"12\" fill=\"#C4502F\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"700\" class=\"nb-halo\">rasante 70°</text>\n\n</g>\n<g id=\"corte-transversal\" class=\"nb-corte\">\n<rect x=\"780\" y=\"470\" width=\"480\" height=\"340\" class=\"nb-panel\" rx=\"10\"/>\n<text x=\"794\" y=\"488\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"14\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"700\" class=\"nb-tx\">Corte de lado a lado (mirando desde la calle)</text>\n<rect x=\"826\" y=\"770\" width=\"396.19\" height=\"8\" fill=\"#F4EFE8\" class=\"nb-ln\" stroke-width=\"0.8\"/>\n<line x1=\"826\" y1=\"770\" x2=\"1222.19\" y2=\"770\" class=\"nb-ln\" stroke-width=\"2\"/>\n<text x=\"828\" y=\"792\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"12\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"600\" class=\"nb-tx\">izquierda</text>\n<text x=\"1220.19\" y=\"792\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"12\" text-anchor=\"end\" dominant-baseline=\"middle\" font-weight=\"600\" class=\"nb-tx\">derecha</text>\n<line x1=\"826\" y1=\"770\" x2=\"826\" y2=\"536\" class=\"nb-ln2\" stroke-width=\"1\" stroke-dasharray=\"2 4\"/>\n<line x1=\"1222.19\" y1=\"770\" x2=\"1222.19\" y2=\"536\" class=\"nb-ln2\" stroke-width=\"1\" stroke-dasharray=\"2 4\"/>\n<line x1=\"905.24\" y1=\"770\" x2=\"905.24\" y2=\"627\" stroke=\"#F2B134\" stroke-width=\"1.5\" stroke-dasharray=\"4 3\"><title>distanciamiento 4 m</title></line>\n<line x1=\"1142.95\" y1=\"770\" x2=\"1142.95\" y2=\"627\" stroke=\"#F2B134\" stroke-width=\"1.5\" stroke-dasharray=\"4 3\"><title>distanciamiento 4 m</title></line>\n<rect class=\"nb-corte-edificio nb-ln\" x=\"949.02\" y=\"607.36\" width=\"150.16\" height=\"162.64\" fill=\"#2F6FDE\" fill-opacity=\"0.85\" stroke-width=\"1.5\"><title>Vivienda: 8,21 m de alto</title></rect>\n<g class=\"nb-altura-maxima\"><title>Altura máxima del plan regulador</title><line x1=\"826\" y1=\"562\" x2=\"1222.19\" y2=\"562\" class=\"nb-ln\" stroke-width=\"1.5\" stroke-dasharray=\"8 5\"/></g>\n<g class=\"nb-rasante\"><title>rasante 70° desde el deslinde</title><line x1=\"826\" y1=\"770\" x2=\"920.63\" y2=\"510\" stroke=\"#C4502F\" stroke-width=\"2\" stroke-dasharray=\"7 4\"/></g>\n<g class=\"nb-rasante\"><title>rasante 70° desde el deslinde</title><line x1=\"1222.19\" y1=\"770\" x2=\"1127.56\" y2=\"510\" stroke=\"#C4502F\" stroke-width=\"2\" stroke-dasharray=\"7 4\"/></g>\n<text x=\"1024.1\" y=\"688.68\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"13\" fill=\"#FFFFFF\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"700\" class=\"\">8,21 m</text>\n<text x=\"1024.1\" y=\"553\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx nb-halo\">altura máxima 10,5 m</text>\n<text x=\"873.71\" y=\"522\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"12\" fill=\"#C4502F\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"700\" class=\"nb-halo\">rasante 70°</text>\n<text x=\"1174.48\" y=\"522\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"12\" fill=\"#C4502F\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"700\" class=\"nb-halo\">rasante 70°</text>\n</g>\n<g id=\"chequeos\" class=\"nb-chequeos\">\n<text x=\"28\" y=\"846\" font-family=\"'JetBrains Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace\" font-size=\"17\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"700\" class=\"nb-tx\">Plan regulador y OGUC</text>\n<g id=\"chequeo-dentro_del_lote\" class=\"nb-chequeo nb-estado-cumple\" data-estado=\"cumple\" data-chequeo=\"dentro_del_lote\"><title>cumple · fuente: OGUC art. 1.1.2: el distanciamiento se mide desde el deslinde del predio y el adosamiento es contiguo a él; se construye dentro del propio predio · https://www.bcn.cl/leychile/navegar?idNorma=8201</title>\n<circle cx=\"38\" cy=\"872\" r=\"10\" fill=\"#2E8B57\"/>\n<text x=\"38\" y=\"873\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"13\" fill=\"#FFFFFF\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"700\" class=\"\">✓</text>\n<text x=\"58\" y=\"872\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"14\" class=\"nb-tx\" dominant-baseline=\"middle\"><tspan font-weight=\"700\">Dentro del lote:</tspan> La vivienda queda entera dentro del lote.</text>\n<text x=\"58\" y=\"889\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"11\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx2 nb-fuente\">Fuente: OGUC art. 1.1.2: el distanciamiento se mide desde el deslinde del predio y el adosamiento es contiguo a él; se construye dentro del propio predio</text>\n</g>\n<g id=\"chequeo-uso_suelo\" class=\"nb-chequeo nb-estado-cumple\" data-estado=\"cumple\" data-chequeo=\"uso_suelo\"><title>cumple · fuente: geoide.minvu.cl IPT/PRC_Valparaíso/MapServer/56 · interpretación de los planos oficiales · Decreto N° 1688 · D.O. 22/05/2025 · https://geoide.minvu.cl/server/rest/services/IPT/PRC_Valpara%C3%ADso/MapServer/56</title>\n<circle cx=\"38\" cy=\"913\" r=\"10\" fill=\"#2E8B57\"/>\n<text x=\"38\" y=\"914\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"13\" fill=\"#FFFFFF\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"700\" class=\"\">✓</text>\n<text x=\"58\" y=\"913\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"14\" class=\"nb-tx\" dominant-baseline=\"middle\"><tspan font-weight=\"700\">Uso de suelo: vivienda:</tspan> En la zona ZR1 de El Quisco se permite construir vivienda.</text>\n<text x=\"58\" y=\"930\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"11\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx2 nb-fuente\">Fuente: geoide.minvu.cl IPT/PRC_Valparaíso/MapServer/56 · interpretación de los planos oficiales · Decreto N° 1688 · D.O. 22/05/2025</text>\n</g>\n<g id=\"chequeo-subdivision_predial_minima\" class=\"nb-chequeo nb-estado-cumple\" data-estado=\"cumple\" data-chequeo=\"subdivision_predial_minima\"><title>cumple · fuente: geoide.minvu.cl IPT/PRC_Valparaíso/MapServer/56 · interpretación de los planos oficiales · Decreto N° 1688 · D.O. 22/05/2025 · https://geoide.minvu.cl/server/rest/services/IPT/PRC_Valpara%C3%ADso/MapServer/56</title>\n<circle cx=\"38\" cy=\"954\" r=\"10\" fill=\"#2E8B57\"/>\n<text x=\"38\" y=\"955\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"13\" fill=\"#FFFFFF\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"700\" class=\"\">✓</text>\n<text x=\"58\" y=\"954\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"14\" class=\"nb-tx\" dominant-baseline=\"middle\"><tspan font-weight=\"700\">Tamaño mínimo del lote (subdivisión predial mínima):</tspan> El lote tiene 640 m²; en la zona ZR1 de El Quisco un lote debe tener al menos 300 m².</text>\n<text x=\"58\" y=\"971\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"11\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx2 nb-fuente\">Fuente: geoide.minvu.cl IPT/PRC_Valparaíso/MapServer/56 · interpretación de los planos oficiales · Decreto N° 1688 · D.O. 22/05/2025</text>\n</g>\n<g id=\"chequeo-antejardin\" class=\"nb-chequeo nb-estado-cumple\" data-estado=\"cumple\" data-chequeo=\"antejardin\"><title>cumple · fuente: geoide.minvu.cl IPT/PRC_Valparaíso/MapServer/56 · interpretación de los planos oficiales · Decreto N° 1688 · D.O. 22/05/2025 · https://geoide.minvu.cl/server/rest/services/IPT/PRC_Valpara%C3%ADso/MapServer/56</title>\n<circle cx=\"38\" cy=\"995\" r=\"10\" fill=\"#2E8B57\"/>\n<text x=\"38\" y=\"996\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"13\" fill=\"#FFFFFF\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"700\" class=\"\">✓</text>\n<text x=\"58\" y=\"995\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"14\" class=\"nb-tx\" dominant-baseline=\"middle\"><tspan font-weight=\"700\">Antejardín:</tspan> La vivienda queda a 2 m de la reja de la calle; el antejardín exige 2 m.</text>\n<text x=\"58\" y=\"1012\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"11\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx2 nb-fuente\">Fuente: geoide.minvu.cl IPT/PRC_Valparaíso/MapServer/56 · interpretación de los planos oficiales · Decreto N° 1688 · D.O. 22/05/2025</text>\n</g>\n<g id=\"chequeo-distanciamientos\" class=\"nb-chequeo nb-estado-cumple\" data-estado=\"cumple\" data-chequeo=\"distanciamientos\"><title>cumple · fuente: OGUC art. 2.6.3 (LeyChile) · https://www.bcn.cl/leychile/navegar?idNorma=8201&amp;idParte=100008850</title>\n<circle cx=\"38\" cy=\"1036\" r=\"10\" fill=\"#2E8B57\"/>\n<text x=\"38\" y=\"1037\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"13\" fill=\"#FFFFFF\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"700\" class=\"\">✓</text>\n<text x=\"58\" y=\"1036\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"14\" class=\"nb-tx\" dominant-baseline=\"middle\"><tspan font-weight=\"700\">Distancia a los vecinos (distanciamientos):</tspan> La vivienda queda a 6,21 m del vecino de la izquierda, el más cercano; ahí se exigen 4 m (el plan regulador</text>\n<text x=\"58\" y=\"1055\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"14\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx\">(según geoide) no trae un valor propio; se aplica la OGUC: con 8,21 m de alto, y como la fachada que mira hacia allá no tiene ventanas, pide 4 m).</text>\n<text x=\"58\" y=\"1072\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"11\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx2 nb-fuente\">Fuente: OGUC art. 2.6.3 (LeyChile)</text>\n</g>\n<g id=\"chequeo-rasante\" class=\"nb-chequeo nb-estado-cumple\" data-estado=\"cumple\" data-chequeo=\"rasante\"><title>cumple · fuente: OGUC art. 2.6.3 (LeyChile); tabla de regiones como imagen LeyChile https://nuevo.leychile.cl/servicios/Navegar/imagen/JPG/164926.jpg; 2.6.11 en idParte=100018453; aclaración DDU 109 (MINVU, 12.07.2002) https://www.minvu.gob.cl/wp-content/uploads/2019/06/Cir109.pdf · https://www.bcn.cl/leychile/navegar?idNorma=8201&amp;idParte=100008850</title>\n<circle cx=\"38\" cy=\"1096\" r=\"10\" fill=\"#2E8B57\"/>\n<text x=\"38\" y=\"1097\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"13\" fill=\"#FFFFFF\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"700\" class=\"\">✓</text>\n<text x=\"58\" y=\"1096\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"14\" class=\"nb-tx\" dominant-baseline=\"middle\"><tspan font-weight=\"700\">Rasantes:</tspan> Con 8,21 m de alto, la rasante de 70° (el plan regulador (según geoide) no trae un valor propio; se aplica la OGUC: 70° en la región 05) pide</text>\n<text x=\"58\" y=\"1115\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"14\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx\">quedar a 2,99 m de cada deslinde (hacia la calle, medido desde el eje). El punto más justo está desde el deslinde de la izquierda: a 6,21 m la rasante</text>\n<text x=\"58\" y=\"1134\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"14\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx\">permite 17,06 m y la vivienda mide 8,21 m.</text>\n<text x=\"58\" y=\"1151\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"11\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx2 nb-fuente\">Fuente: OGUC art. 2.6.3 (LeyChile); tabla de regiones como imagen LeyChile https://nuevo.leychile.cl/servicios/Navegar/imagen/JPG/164926.jpg; 2.6.11 en</text>\n<text x=\"58\" y=\"1165\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"11\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx2 nb-fuente\">idParte=100018453; aclaración DDU 109 (MINVU, 12.07.2002) https://www.minvu.gob.cl/wp-content/uploads/2019/06/Cir109.pdf</text>\n</g>\n<g id=\"chequeo-ocupacion_suelo\" class=\"nb-chequeo nb-estado-cumple\" data-estado=\"cumple\" data-chequeo=\"ocupacion_suelo\"><title>cumple · fuente: geoide.minvu.cl IPT/PRC_Valparaíso/MapServer/56 · interpretación de los planos oficiales · Decreto N° 1688 · D.O. 22/05/2025 · https://geoide.minvu.cl/server/rest/services/IPT/PRC_Valpara%C3%ADso/MapServer/56</title>\n<circle cx=\"38\" cy=\"1189\" r=\"10\" fill=\"#2E8B57\"/>\n<text x=\"38\" y=\"1190\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"13\" fill=\"#FFFFFF\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"700\" class=\"\">✓</text>\n<text x=\"58\" y=\"1189\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"14\" class=\"nb-tx\" dominant-baseline=\"middle\"><tspan font-weight=\"700\">Ocupación de suelo (COS):</tspan> La vivienda ocupa 69,5 m² del suelo, el 10,9 % del lote de 640 m²; aquí se permite hasta el 60 %.</text>\n<text x=\"58\" y=\"1206\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"11\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx2 nb-fuente\">Fuente: geoide.minvu.cl IPT/PRC_Valparaíso/MapServer/56 · interpretación de los planos oficiales · Decreto N° 1688 · D.O. 22/05/2025</text>\n</g>\n<g id=\"chequeo-constructibilidad\" class=\"nb-chequeo nb-estado-cumple\" data-estado=\"cumple\" data-chequeo=\"constructibilidad\"><title>cumple · fuente: geoide.minvu.cl IPT/PRC_Valparaíso/MapServer/56 · interpretación de los planos oficiales · Decreto N° 1688 · D.O. 22/05/2025 · https://geoide.minvu.cl/server/rest/services/IPT/PRC_Valpara%C3%ADso/MapServer/56</title>\n<circle cx=\"38\" cy=\"1230\" r=\"10\" fill=\"#2E8B57\"/>\n<text x=\"38\" y=\"1231\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"13\" fill=\"#FFFFFF\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"700\" class=\"\">✓</text>\n<text x=\"58\" y=\"1230\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"14\" class=\"nb-tx\" dominant-baseline=\"middle\"><tspan font-weight=\"700\">Constructibilidad (CC):</tspan> Se construyen 169,3 m² en total en un lote de 640 m²: 0,26 veces la superficie del lote; aquí se permite hasta 2 veces. La superficie</text>\n<text x=\"58\" y=\"1249\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"14\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx\">es la declarada en la aprobación de la VIT; el art. 5.1.11 la mide hasta la cara exterior de los muros, lo que puede dar algo más.</text>\n<text x=\"58\" y=\"1266\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"11\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx2 nb-fuente\">Fuente: geoide.minvu.cl IPT/PRC_Valparaíso/MapServer/56 · interpretación de los planos oficiales · Decreto N° 1688 · D.O. 22/05/2025</text>\n</g>\n<g id=\"chequeo-altura_maxima\" class=\"nb-chequeo nb-estado-cumple\" data-estado=\"cumple\" data-chequeo=\"altura_maxima\"><title>cumple · fuente: geoide.minvu.cl IPT/PRC_Valparaíso/MapServer/56 · interpretación de los planos oficiales · Decreto N° 1688 · D.O. 22/05/2025 · https://geoide.minvu.cl/server/rest/services/IPT/PRC_Valpara%C3%ADso/MapServer/56</title>\n<circle cx=\"38\" cy=\"1290\" r=\"10\" fill=\"#2E8B57\"/>\n<text x=\"38\" y=\"1291\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"13\" fill=\"#FFFFFF\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"700\" class=\"\">✓</text>\n<text x=\"58\" y=\"1290\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"14\" class=\"nb-tx\" dominant-baseline=\"middle\"><tspan font-weight=\"700\">Altura máxima:</tspan> La vivienda mide 8,21 m de alto y aquí se permiten 10,5 m; se compara la altura total hasta el coronamiento; la losa de cubierta está a 7,5 m.</text>\n<text x=\"58\" y=\"1307\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"11\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx2 nb-fuente\">Fuente: geoide.minvu.cl IPT/PRC_Valparaíso/MapServer/56 · interpretación de los planos oficiales · Decreto N° 1688 · D.O. 22/05/2025</text>\n</g>\n<g id=\"chequeo-densidad\" class=\"nb-chequeo nb-estado-cumple\" data-estado=\"cumple\" data-chequeo=\"densidad\"><title>cumple · fuente: geoide.minvu.cl IPT/PRC_Valparaíso/MapServer/56 · interpretación de los planos oficiales · Decreto N° 1688 · D.O. 22/05/2025 · OGUC art. 2.1.22 (LeyChile); definiciones art. 1.1.2 idParte=100008628; art. 2.2.5 idParte=100008834 · https://geoide.minvu.cl/server/rest/services/IPT/PRC_Valpara%C3%ADso/MapServer/56</title>\n<circle cx=\"38\" cy=\"1331\" r=\"10\" fill=\"#2E8B57\"/>\n<text x=\"38\" y=\"1332\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"13\" fill=\"#FFFFFF\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"700\" class=\"\">✓</text>\n<text x=\"58\" y=\"1331\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"14\" class=\"nb-tx\" dominant-baseline=\"middle\"><tspan font-weight=\"700\">Densidad:</tspan> 3 viviendas × 2,8 habitantes = 8,4 habitantes en 740 m² de superficie bruta (el lote de 640 m² más 5 m de calle hasta el eje, a lo largo de los 20</text>\n<text x=\"58\" y=\"1350\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"14\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx\">m de frente): 113,5 hab/ha; aquí se permiten 200 hab/ha.</text>\n<text x=\"58\" y=\"1367\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"11\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx2 nb-fuente\">Fuente: geoide.minvu.cl IPT/PRC_Valparaíso/MapServer/56 · interpretación de los planos oficiales · Decreto N° 1688 · D.O. 22/05/2025 · OGUC art. 2.1.22 (LeyChile);</text>\n<text x=\"58\" y=\"1381\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"11\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx2 nb-fuente\">definiciones art. 1.1.2 idParte=100008628; art. 2.2.5 idParte=100008834</text>\n</g>\n<text x=\"28\" y=\"1415\" font-family=\"'JetBrains Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace\" font-size=\"17\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"700\" class=\"nb-tx\">Aprobación de la VIT</text>\n<g id=\"chequeo-cobertura_regional\" class=\"nb-chequeo nb-estado-sin_dato\" data-estado=\"sin_dato\" data-chequeo=\"cobertura_regional\"><title>sin dato · fuente: Minvu, ficha VIT N° 14 «Tipo Pequeño Condominio 3 pisos» (Baumax) con el ORD. N° 2105 de 06-12-2023 (aprobación y código) · https://www.minvu.gob.cl/wp-content/uploads/2025/10/14-Ficha-Baumax-departamento-pequeno-condominio-2025.pdf</title>\n<circle cx=\"38\" cy=\"1441\" r=\"10\" fill=\"#8A8F98\"/>\n<text x=\"38\" y=\"1442\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"13\" fill=\"#FFFFFF\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"700\" class=\"\">?</text>\n<text x=\"58\" y=\"1441\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"14\" class=\"nb-tx\" dominant-baseline=\"middle\"><tspan font-weight=\"700\">Región aprobada:</tspan> La aprobación de la VIT no informa en qué regiones se puede construir.</text>\n<text x=\"58\" y=\"1458\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"11\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx2 nb-fuente\">Fuente: Minvu, ficha VIT N° 14 «Tipo Pequeño Condominio 3 pisos» (Baumax) con el ORD. N° 2105 de 06-12-2023 (aprobación y código)</text>\n</g>\n<g id=\"chequeo-zona_termica\" class=\"nb-chequeo nb-estado-cumple\" data-estado=\"cumple\" data-chequeo=\"zona_termica\"><title>cumple · fuente: MINVU/CEV 'Tabla Zona Térmica, Regiones, Provincias y Comunas', p.2: 'De Valparaíso | San Antonio | El Quisco | C | - | -' · Minvu, ficha VIT N° 14 «Tipo Pequeño Condominio 3 pisos» (Baumax) con el ORD. N° 2105 de 06-12-2023 (aprobación y código) · https://www.calificacionenergetica.cl/media/TABLA-ZT_REGIONES_PROVINCIAS-Y-COMUNAS.pdf</title>\n<circle cx=\"38\" cy=\"1482\" r=\"10\" fill=\"#2E8B57\"/>\n<text x=\"38\" y=\"1483\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"13\" fill=\"#FFFFFF\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"700\" class=\"\">✓</text>\n<text x=\"58\" y=\"1482\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"14\" class=\"nb-tx\" dominant-baseline=\"middle\"><tspan font-weight=\"700\">Zona térmica:</tspan> El lote está en zona térmica C y la VIT está aprobada para A, B, C y D.</text>\n<text x=\"58\" y=\"1499\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"11\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx2 nb-fuente\">Fuente: MINVU/CEV 'Tabla Zona Térmica, Regiones, Provincias y Comunas', p.2: 'De Valparaíso | San Antonio | El Quisco | C | - | -' · Minvu, ficha VIT N° 14 «Tipo Pequeño</text>\n<text x=\"58\" y=\"1513\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"11\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx2 nb-fuente\">Condominio 3 pisos» (Baumax) con el ORD. N° 2105 de 06-12-2023 (aprobación y código)</text>\n</g>\n<g id=\"chequeo-zona_sismica\" class=\"nb-chequeo nb-estado-cumple\" data-estado=\"cumple\" data-chequeo=\"zona_sismica\"><title>cumple · fuente: NCh433 (ed. INN 2012) Tabla 4.1, p. 14 (PDF p. 24), fila '5a.', columna 'Zona 3' · Minvu, ficha VIT N° 14 «Tipo Pequeño Condominio 3 pisos» (Baumax) con el ORD. N° 2105 de 06-12-2023 (aprobación y código) · https://ingenieria-civil.github.io/chile/normas/00-NCh-433-Of-1996-Mod-2009-DS-61-2011-refundido.pdf</title>\n<circle cx=\"38\" cy=\"1537\" r=\"10\" fill=\"#2E8B57\"/>\n<text x=\"38\" y=\"1538\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"13\" fill=\"#FFFFFF\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"700\" class=\"\">✓</text>\n<text x=\"58\" y=\"1537\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"14\" class=\"nb-tx\" dominant-baseline=\"middle\"><tspan font-weight=\"700\">Zona sísmica:</tspan> El lote está en zona sísmica 3 y la VIT está aprobada hasta la zona 3.</text>\n<text x=\"58\" y=\"1554\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"11\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx2 nb-fuente\">Fuente: NCh433 (ed. INN 2012) Tabla 4.1, p. 14 (PDF p. 24), fila '5a.', columna 'Zona 3' · Minvu, ficha VIT N° 14 «Tipo Pequeño Condominio 3 pisos» (Baumax) con el ORD.</text>\n<text x=\"58\" y=\"1568\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"11\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx2 nb-fuente\">N° 2105 de 06-12-2023 (aprobación y código)</text>\n</g>\n<g id=\"chequeo-suelo\" class=\"nb-chequeo nb-estado-cumple\" data-estado=\"cumple\" data-chequeo=\"suelo\"><title>cumple · fuente: Ficha del lote: tipo de suelo DS 61 (estudio de suelo ficticio) · Minvu, ficha VIT N° 14 «Tipo Pequeño Condominio 3 pisos» (Baumax) con el ORD. N° 2105 de 06-12-2023 (aprobación y código) · https://www.minvu.gob.cl/wp-content/uploads/2025/10/14-Ficha-Baumax-departamento-pequeno-condominio-2025.pdf</title>\n<circle cx=\"38\" cy=\"1592\" r=\"10\" fill=\"#2E8B57\"/>\n<text x=\"38\" y=\"1593\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"13\" fill=\"#FFFFFF\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"700\" class=\"\">✓</text>\n<text x=\"58\" y=\"1592\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"14\" class=\"nb-tx\" dominant-baseline=\"middle\"><tspan font-weight=\"700\">Tipo de suelo:</tspan> El suelo del lote es tipo D (estudio de suelo ficticio) y la fundación de la VIT está aprobada para suelos A a D.</text>\n<text x=\"58\" y=\"1609\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"11\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx2 nb-fuente\">Fuente: Ficha del lote: tipo de suelo DS 61 (estudio de suelo ficticio) · Minvu, ficha VIT N° 14 «Tipo Pequeño Condominio 3 pisos» (Baumax) con el ORD. N° 2105 de</text>\n<text x=\"58\" y=\"1623\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"11\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx2 nb-fuente\">06-12-2023 (aprobación y código)</text>\n</g>\n<g id=\"chequeo-sanitario\" class=\"nb-chequeo nb-estado-cumple\" data-estado=\"cumple\" data-chequeo=\"sanitario\"><title>cumple · fuente: Ficha del lote: factibilidad sanitaria (factibilidad ficticia)</title>\n<circle cx=\"38\" cy=\"1647\" r=\"10\" fill=\"#2E8B57\"/>\n<text x=\"38\" y=\"1648\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"13\" fill=\"#FFFFFF\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"700\" class=\"\">✓</text>\n<text x=\"58\" y=\"1647\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"14\" class=\"nb-tx\" dominant-baseline=\"middle\"><tspan font-weight=\"700\">Agua y alcantarillado:</tspan> El lote tiene agua potable y alcantarillado de red pública (factibilidad ficticia).</text>\n<text x=\"58\" y=\"1664\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"11\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx2 nb-fuente\">Fuente: Ficha del lote: factibilidad sanitaria (factibilidad ficticia)</text>\n</g>\n<g id=\"chequeo-pisos\" class=\"nb-chequeo nb-estado-cumple\" data-estado=\"cumple\" data-chequeo=\"pisos\"><title>cumple · fuente: Minvu, ficha VIT N° 14 «Tipo Pequeño Condominio 3 pisos» (Baumax) con el ORD. N° 2105 de 06-12-2023 (aprobación y código) · https://www.minvu.gob.cl/wp-content/uploads/2025/10/14-Ficha-Baumax-departamento-pequeno-condominio-2025.pdf</title>\n<circle cx=\"38\" cy=\"1688\" r=\"10\" fill=\"#2E8B57\"/>\n<text x=\"38\" y=\"1689\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"13\" fill=\"#FFFFFF\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"700\" class=\"\">✓</text>\n<text x=\"58\" y=\"1688\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"14\" class=\"nb-tx\" dominant-baseline=\"middle\"><tspan font-weight=\"700\">Pisos aprobados:</tspan> La VIT tiene 3 pisos y su aprobación permite hasta 3.</text>\n<text x=\"58\" y=\"1705\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"11\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx2 nb-fuente\">Fuente: Minvu, ficha VIT N° 14 «Tipo Pequeño Condominio 3 pisos» (Baumax) con el ORD. N° 2105 de 06-12-2023 (aprobación y código)</text>\n</g>\n</g>\n<text x=\"28\" y=\"1745\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"12\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx2 nb-nota\">Lote ficticio: Lote dibujado (rectángulo) dentro de una zona real de geoide.minvu.cl: no corresponde a un predio inscrito. Suelo y factibilidad sanitaria son inventados;</text>\n<text x=\"28\" y=\"1761\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"12\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx2 nb-nota\">el ancho de calle es supuesto.</text>\n<text x=\"28\" y=\"1777\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"12\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx2 nb-nota\">La zona admite agrupamiento «aislado, pareado»; el motor verifica como edificación aislada (adosamiento solo según el art. 2.6.2).</text>\n<text x=\"28\" y=\"1793\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"12\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx2 nb-nota\">Unidades: AMAXED en metros (10,5 / 14 / 17,5 / 21); COS y CC son coeficientes; DEN en hab/ha (densidad bruta); ANTJ en metros. El campo DIST de geoide es el</text>\n<text x=\"28\" y=\"1809\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"12\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx2 nb-nota\">«distanciamiento mínimo de adosamiento a L.O.», no la distancia a deslindes: no se usa como distanciamiento. geoide no trae RAS.</text>\n<text x=\"28\" y=\"1825\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"12\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx2 nb-nota\">DIST = 4 m en geoide es el «distanciamiento mínimo de adosamiento a L.O.» de la ordenanza, no la distancia a deslindes (la ordenanza dice «OGUC», pero geoide no lo trae):</text>\n<text x=\"28\" y=\"1841\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"12\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx2 nb-nota\">distanciamiento sin dato.</text>\n<text x=\"28\" y=\"1857\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"12\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx2 nb-nota\">Ordenanza Local PRC El Quisco (D.A. 1688, D.O. 22/05/2025), art. 15: Cotejado (cuadro 64): coinciden SDPM, COS, CC, altura, antejardín y densidad (200 hab/há bruta);</text>\n<text x=\"28\" y=\"1873\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"12\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx2 nb-nota\">distanciamiento a medianeros «OGUC». https://elquisco.cl/wp-content/uploads/2025/05/ElQuisco_Ordenanza.pdf</text>\n<text x=\"28\" y=\"1889\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"12\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx2 nb-nota\">No revisado (queda para el proyecto y la DOM): estacionamientos, cierros y ochavos, envolvente de 45° del adosamiento, agrupamiento pareado o continuo, distanciamiento</text>\n<text x=\"28\" y=\"1905\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"12\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx2 nb-nota\">hacia la calle, tramos de fachada con y sin vanos, superficie según art. 5.1.11, rasante frente a áreas verdes o calles anchas, accesibilidad universal, cálculo y</text>\n<text x=\"28\" y=\"1921\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"12\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx2 nb-nota\">especialidades, pendiente del terreno.</text>\n</svg>\n",
+  "svg_isometrico": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1000 753\" preserveAspectRatio=\"xMidYMin meet\" role=\"img\" aria-label=\"Vista 3D — Cabe (Norma general: plan regulador + OGUC)\" class=\"nb-svg nb-isometrico\" data-veredicto=\"cabe\" data-regimen=\"general\">\n<title>Vista 3D — Cabe (Norma general: plan regulador + OGUC)</title>\n<style>.nb-svg{color:var(--nb-tinta,#1E2227)}.nb-svg .nb-tx{fill:currentColor}.nb-svg .nb-tx2{fill:currentColor;fill-opacity:.62}.nb-svg .nb-halo{stroke:var(--nb-halo,#FFFFFF);stroke-width:3.5px;stroke-linejoin:round;paint-order:stroke}.nb-svg .nb-halo-fijo{stroke:#FFFFFF;stroke-width:3.5px;stroke-linejoin:round;paint-order:stroke}.nb-svg .nb-ln{stroke:currentColor}.nb-svg .nb-ln2{stroke:currentColor;stroke-opacity:.5}.nb-svg .nb-rl{fill:currentColor}.nb-svg .nb-panel{fill:none;stroke:var(--nb-panel,currentColor);stroke-opacity:.18;stroke-width:1.5px}</style>\n<g id=\"iso-encabezado\">\n<text x=\"28\" y=\"30\" font-family=\"'JetBrains Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace\" font-size=\"18\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"800\" class=\"nb-tx\">Vista 3D</text>\n<text x=\"28\" y=\"54\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"12.5\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx2\">Norma general: plan regulador + OGUC · vista desde la calle</text>\n<g class=\"nb-veredicto\" data-veredicto=\"cabe\"><rect x=\"904.8\" y=\"18\" width=\"67.2\" height=\"34\" rx=\"17\" fill=\"#2F6FDE\"/>\n<text x=\"938.4\" y=\"35.5\" font-family=\"'JetBrains Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace\" font-size=\"15\" fill=\"#FFFFFF\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"800\" class=\"\">Cabe</text></g>\n</g>\n<g id=\"iso-suelo\"><title>Lote y calle</title>\n<g class=\"nb-iso-calle\"><title>Calle</title><path d=\"M852,559.72 L765.98,480.77 L378.58,599.29 L464.6,678.25 Z\" fill=\"#D9D4CC\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-eje\"><title>Eje de la calle: de aquí nace la rasante del frente</title><path d=\"M421.59,638.77 L808.99,520.25\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"2\" stroke-dasharray=\"8 6\" stroke-linecap=\"round\"/></g>\n<g class=\"nb-iso-lote\"><title>Lote: 640 m²</title><path d=\"M423.28,585.62 L721.28,494.44 L446,241.78 L148,332.95 Z\" fill=\"#F4EFE8\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-antejardin\"><title>Antejardín: aquí no se construye</title><path d=\"M721.28,494.44 L423.28,585.62 L406.07,569.82 L704.07,478.65 Z\" fill=\"#F2B134\" fill-opacity=\"0.55\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-distanciamiento\"><title>Distancia a los vecinos</title><path d=\"M148,332.95 L446,241.78 L704.07,478.65 L644.47,496.89 L420.81,291.6 L242.01,346.3 L465.67,551.59 L406.07,569.82 Z\" fill=\"#F2B134\" fill-opacity=\"0.25\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-lote-borde\"><title>Deslindes del lote</title><path d=\"M423.28,585.62 L721.28,494.44 L446,241.78 L148,332.95 Z\" fill=\"none\" class=\"nb-ln\" stroke-width=\"2\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-norte\" id=\"iso-norte\"><title>Norte (sobre el suelo)</title><path d=\"M749.92,475.15 L717.92,445.78\" fill=\"none\" class=\"nb-ln\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M698.31,427.78 L703.62,450.15 L732.23,441.4 Z\" fill=\"#1E2227\" class=\"nb-ln\" stroke-width=\"1\" stroke-linejoin=\"round\"/></g>\n</g>\n<g id=\"iso-escena\">\n<g class=\"nb-iso-rasante\" data-lado=\"derecha\"><title>Rasante de 70° desde el deslinde derecha: la casa debe quedar bajo este plano</title><path d=\"M389.05,106 L446,241.78 L467.17,261.22 L410.23,125.44 Z\" fill=\"#C4502F\" fill-opacity=\"0.13\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-rasante\" data-lado=\"fondo\"><title>Rasante de 70° desde el deslinde fondo: la casa debe quedar bajo este plano</title><path d=\"M441.62,130.15 L408.75,253.18 L446,241.78 L478.87,118.75 Z\" fill=\"#C4502F\" fill-opacity=\"0.13\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-rasante\" data-lado=\"fondo\"><title>Rasante de 70° desde el deslinde fondo: la casa debe quedar bajo este plano</title><path d=\"M404.37,141.55 L371.5,264.57 L408.75,253.18 L441.62,130.15 Z\" fill=\"#C4502F\" fill-opacity=\"0.13\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-rasante\" data-lado=\"derecha\"><title>Rasante de 70° desde el deslinde derecha: la casa debe quedar bajo este plano</title><path d=\"M410.23,125.44 L467.17,261.22 L488.35,280.65 L431.41,144.87 Z\" fill=\"#C4502F\" fill-opacity=\"0.13\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-rasante\" data-lado=\"fondo\"><title>Rasante de 70° desde el deslinde fondo: la casa debe quedar bajo este plano</title><path d=\"M367.12,152.94 L334.25,275.97 L371.5,264.57 L404.37,141.55 Z\" fill=\"#C4502F\" fill-opacity=\"0.13\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-envolvente\"><title>Volumen permitido: donde se puede construir (retiros y altura máxima 10,5 m)</title><path d=\"M420.81,291.6 L420.81,138.4\" fill=\"none\" stroke=\"#2F6FDE\" stroke-width=\"1\" stroke-opacity=\"0.7\" stroke-dasharray=\"4 4\" stroke-linecap=\"round\"/></g>\n<g class=\"nb-iso-rasante\" data-lado=\"fondo\"><title>Rasante de 70° desde el deslinde fondo: la casa debe quedar bajo este plano</title><path d=\"M329.87,164.34 L297,287.37 L334.25,275.97 L367.12,152.94 Z\" fill=\"#C4502F\" fill-opacity=\"0.13\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-envolvente\"><title>Volumen permitido: donde se puede construir (retiros y altura máxima 10,5 m)</title><path d=\"M385.05,302.54 L420.81,291.6 L420.81,138.4 L385.05,149.34 Z\" fill=\"#2F6FDE\" fill-opacity=\"0.05\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-rasante\" data-lado=\"derecha\"><title>Rasante de 70° desde el deslinde derecha: la casa debe quedar bajo este plano</title><path d=\"M431.41,144.87 L488.35,280.65 L509.52,300.09 L452.58,164.31 Z\" fill=\"#C4502F\" fill-opacity=\"0.13\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-envolvente\"><title>Volumen permitido: donde se puede construir (retiros y altura máxima 10,5 m)</title><path d=\"M420.81,291.6 L441.14,310.26 L441.14,157.06 L420.81,138.4 Z\" fill=\"#2F6FDE\" fill-opacity=\"0.05\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-rasante\"><title>Rasante de 70° desde el deslinde fondo: la casa debe quedar bajo este plano</title><path d=\"M478.87,118.75 L180.88,209.93 L148,332.95 L446,241.78 L478.87,118.75\" fill=\"none\" stroke=\"#C4502F\" stroke-width=\"1.1\" stroke-opacity=\"0.7\" stroke-dasharray=\"5 3\" stroke-linecap=\"round\"/></g>\n<g class=\"nb-iso-envolvente\"><title>Volumen permitido: donde se puede construir (retiros y altura máxima 10,5 m)</title><path d=\"M349.29,313.48 L385.05,302.54 L385.05,149.34 L349.29,160.28 Z\" fill=\"#2F6FDE\" fill-opacity=\"0.05\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-rasante\" data-lado=\"fondo\"><title>Rasante de 70° desde el deslinde fondo: la casa debe quedar bajo este plano</title><path d=\"M292.62,175.74 L259.75,298.76 L297,287.37 L329.87,164.34 Z\" fill=\"#C4502F\" fill-opacity=\"0.13\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-rasante\" data-lado=\"derecha\"><title>Rasante de 70° desde el deslinde derecha: la casa debe quedar bajo este plano</title><path d=\"M452.58,164.31 L509.52,300.09 L530.7,319.52 L473.76,183.74 Z\" fill=\"#C4502F\" fill-opacity=\"0.13\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-envolvente\"><title>Volumen permitido: donde se puede construir (retiros y altura máxima 10,5 m)</title><path d=\"M313.53,324.42 L349.29,313.48 L349.29,160.28 L313.53,171.22 Z\" fill=\"#2F6FDE\" fill-opacity=\"0.05\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-rasante\" data-lado=\"fondo\"><title>Rasante de 70° desde el deslinde fondo: la casa debe quedar bajo este plano</title><path d=\"M255.38,187.13 L222.5,310.16 L259.75,298.76 L292.62,175.74 Z\" fill=\"#C4502F\" fill-opacity=\"0.13\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-envolvente\"><title>Volumen permitido: donde se puede construir (retiros y altura máxima 10,5 m)</title><path d=\"M441.14,310.26 L461.47,328.92 L461.47,175.72 L441.14,157.06 Z\" fill=\"#2F6FDE\" fill-opacity=\"0.05\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-envolvente\"><title>Volumen permitido: donde se puede construir (retiros y altura máxima 10,5 m)</title><path d=\"M277.77,335.36 L313.53,324.42 L313.53,171.22 L277.77,182.16 Z\" fill=\"#2F6FDE\" fill-opacity=\"0.05\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-rasante\" data-lado=\"fondo\"><title>Rasante de 70° desde el deslinde fondo: la casa debe quedar bajo este plano</title><path d=\"M218.13,198.53 L185.25,321.56 L222.5,310.16 L255.38,187.13 Z\" fill=\"#C4502F\" fill-opacity=\"0.13\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-rasante\" data-lado=\"derecha\"><title>Rasante de 70° desde el deslinde derecha: la casa debe quedar bajo este plano</title><path d=\"M473.76,183.74 L530.7,319.52 L551.87,338.96 L494.93,203.18 Z\" fill=\"#C4502F\" fill-opacity=\"0.13\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-envolvente\"><title>Volumen permitido: donde se puede construir (retiros y altura máxima 10,5 m)</title><path d=\"M461.47,328.92 L481.81,347.58 L481.81,194.38 L461.47,175.72 Z\" fill=\"#2F6FDE\" fill-opacity=\"0.05\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-envolvente\"><title>Volumen permitido: donde se puede construir (retiros y altura máxima 10,5 m)</title><path d=\"M242.01,346.3 L277.77,335.36 L277.77,182.16 L242.01,193.1 Z\" fill=\"#2F6FDE\" fill-opacity=\"0.05\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-rasante\" data-lado=\"fondo\"><title>Rasante de 70° desde el deslinde fondo: la casa debe quedar bajo este plano</title><path d=\"M180.88,209.93 L148,332.95 L185.25,321.56 L218.13,198.53 Z\" fill=\"#C4502F\" fill-opacity=\"0.13\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-envolvente\"><title>Volumen permitido: donde se puede construir (retiros y altura máxima 10,5 m)</title><path d=\"M481.81,347.58 L502.14,366.25 L502.14,213.05 L481.81,194.38 Z\" fill=\"#2F6FDE\" fill-opacity=\"0.05\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-rasante\" data-lado=\"derecha\"><title>Rasante de 70° desde el deslinde derecha: la casa debe quedar bajo este plano</title><path d=\"M494.93,203.18 L551.87,338.96 L573.05,358.39 L516.11,222.61 Z\" fill=\"#C4502F\" fill-opacity=\"0.13\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-envolvente\"><title>Volumen permitido: donde se puede construir (retiros y altura máxima 10,5 m)</title><path d=\"M502.14,366.25 L522.47,384.91 L522.47,231.71 L502.14,213.05 Z\" fill=\"#2F6FDE\" fill-opacity=\"0.05\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-rasante\" data-lado=\"derecha\"><title>Rasante de 70° desde el deslinde derecha: la casa debe quedar bajo este plano</title><path d=\"M516.11,222.61 L573.05,358.39 L594.22,377.83 L537.28,242.05 Z\" fill=\"#C4502F\" fill-opacity=\"0.13\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-envolvente\"><title>Volumen permitido: donde se puede construir (retiros y altura máxima 10,5 m)</title><path d=\"M522.47,384.91 L542.81,403.57 L542.81,250.37 L522.47,231.71 Z\" fill=\"#2F6FDE\" fill-opacity=\"0.05\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-rasante\" data-lado=\"derecha\"><title>Rasante de 70° desde el deslinde derecha: la casa debe quedar bajo este plano</title><path d=\"M537.28,242.05 L594.22,377.83 L615.4,397.26 L558.46,261.49 Z\" fill=\"#C4502F\" fill-opacity=\"0.13\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-rasante\"><title>Rasante de 70° desde el deslinde derecha: la casa debe quedar bajo este plano</title><path d=\"M664.33,358.66 L389.05,106 L446,241.78 L721.28,494.44 L664.33,358.66\" fill=\"none\" stroke=\"#C4502F\" stroke-width=\"1.1\" stroke-opacity=\"0.7\" stroke-dasharray=\"5 3\" stroke-linecap=\"round\"/></g>\n<g class=\"nb-iso-envolvente\"><title>Volumen permitido: donde se puede construir (retiros y altura máxima 10,5 m)</title><path d=\"M542.81,403.57 L563.14,422.24 L563.14,269.03 L542.81,250.37 Z\" fill=\"#2F6FDE\" fill-opacity=\"0.05\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-rasante\" data-lado=\"derecha\"><title>Rasante de 70° desde el deslinde derecha: la casa debe quedar bajo este plano</title><path d=\"M558.46,261.49 L615.4,397.26 L636.57,416.7 L579.63,280.92 Z\" fill=\"#C4502F\" fill-opacity=\"0.13\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-envolvente\"><title>Volumen permitido: donde se puede construir (retiros y altura máxima 10,5 m)</title><path d=\"M563.14,422.24 L583.47,440.9 L583.47,287.7 L563.14,269.03 Z\" fill=\"#2F6FDE\" fill-opacity=\"0.05\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-rasante\" data-lado=\"derecha\"><title>Rasante de 70° desde el deslinde derecha: la casa debe quedar bajo este plano</title><path d=\"M579.63,280.92 L636.57,416.7 L657.75,436.14 L600.81,300.36 Z\" fill=\"#C4502F\" fill-opacity=\"0.13\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-envolvente\"><title>Volumen permitido: donde se puede construir (retiros y altura máxima 10,5 m)</title><path d=\"M583.47,440.9 L603.81,459.56 L603.81,306.36 L583.47,287.7 Z\" fill=\"#2F6FDE\" fill-opacity=\"0.05\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-rasante\" data-lado=\"derecha\"><title>Rasante de 70° desde el deslinde derecha: la casa debe quedar bajo este plano</title><path d=\"M600.81,300.36 L657.75,436.14 L678.93,455.57 L621.98,319.79 Z\" fill=\"#C4502F\" fill-opacity=\"0.13\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-envolvente\"><title>Volumen permitido: donde se puede construir (retiros y altura máxima 10,5 m)</title><path d=\"M603.81,459.56 L624.14,478.22 L624.14,325.02 L603.81,306.36 Z\" fill=\"#2F6FDE\" fill-opacity=\"0.05\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-rasante\" data-lado=\"derecha\"><title>Rasante de 70° desde el deslinde derecha: la casa debe quedar bajo este plano</title><path d=\"M621.98,319.79 L678.93,455.57 L700.1,475.01 L643.16,339.23 Z\" fill=\"#C4502F\" fill-opacity=\"0.13\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-envolvente\"><title>Volumen permitido: donde se puede construir (retiros y altura máxima 10,5 m)</title><path d=\"M624.14,478.22 L644.47,496.89 L644.47,343.68 L624.14,325.02 Z\" fill=\"#2F6FDE\" fill-opacity=\"0.05\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-rasante\" data-lado=\"derecha\"><title>Rasante de 70° desde el deslinde derecha: la casa debe quedar bajo este plano</title><path d=\"M643.16,339.23 L700.1,475.01 L721.28,494.44 L664.33,358.66 Z\" fill=\"#C4502F\" fill-opacity=\"0.13\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-vivienda nb-iso-muro nb-fachada-ciega\"><title>Vivienda · Fachada sin ventanas · 8,21 m de alto, 3 pisos</title><path d=\"M419.72,469.11 L498.6,541.51 L498.6,421.73 L419.72,349.32 Z\" fill=\"#275BB7\" class=\"nb-ln\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/><path d=\"M419.72,432.63 L498.6,505.04\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1\" stroke-opacity=\"0.55\" stroke-linecap=\"round\"/><path d=\"M419.72,396.16 L498.6,468.56\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1\" stroke-opacity=\"0.55\" stroke-linecap=\"round\"/></g>\n<g class=\"nb-iso-vivienda nb-iso-muro nb-fachada-vano\"><title>Vivienda · Fachada con ventanas · 8,21 m de alto, 3 pisos</title><path d=\"M498.6,541.51 L611.54,506.96 L611.54,387.17 L498.6,421.73 Z\" fill=\"#2D6BD6\" class=\"nb-ln\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/><path d=\"M498.6,505.04 L611.54,470.48\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1\" stroke-opacity=\"0.55\" stroke-linecap=\"round\"/><path d=\"M498.6,468.56 L611.54,434.01\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1\" stroke-opacity=\"0.55\" stroke-linecap=\"round\"/><path d=\"M517.9,522.48 L535.78,517.01 L535.78,499.5 L517.9,504.97 Z\" fill=\"#EAF1FD\" fill-opacity=\"0.92\" class=\"nb-ln nb-iso-ventana\" stroke-width=\"0.7\" stroke-opacity=\"0.6\" stroke-linejoin=\"round\"/><path d=\"M574.37,505.2 L592.25,499.73 L592.25,482.22 L574.37,487.69 Z\" fill=\"#EAF1FD\" fill-opacity=\"0.92\" class=\"nb-ln nb-iso-ventana\" stroke-width=\"0.7\" stroke-opacity=\"0.6\" stroke-linejoin=\"round\"/><path d=\"M517.9,486 L535.78,480.53 L535.78,463.02 L517.9,468.49 Z\" fill=\"#EAF1FD\" fill-opacity=\"0.92\" class=\"nb-ln nb-iso-ventana\" stroke-width=\"0.7\" stroke-opacity=\"0.6\" stroke-linejoin=\"round\"/><path d=\"M574.37,468.73 L592.25,463.26 L592.25,445.75 L574.37,451.22 Z\" fill=\"#EAF1FD\" fill-opacity=\"0.92\" class=\"nb-ln nb-iso-ventana\" stroke-width=\"0.7\" stroke-opacity=\"0.6\" stroke-linejoin=\"round\"/><path d=\"M517.9,449.53 L535.78,444.06 L535.78,426.55 L517.9,432.02 Z\" fill=\"#EAF1FD\" fill-opacity=\"0.92\" class=\"nb-ln nb-iso-ventana\" stroke-width=\"0.7\" stroke-opacity=\"0.6\" stroke-linejoin=\"round\"/><path d=\"M574.37,432.25 L592.25,426.78 L592.25,409.27 L574.37,414.74 Z\" fill=\"#EAF1FD\" fill-opacity=\"0.92\" class=\"nb-ln nb-iso-ventana\" stroke-width=\"0.7\" stroke-opacity=\"0.6\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-vivienda nb-iso-techo\"><title>Vivienda: techo a 8,21 m</title><path d=\"M498.6,421.73 L611.54,387.17 L532.66,314.77 L419.72,349.32 Z\" fill=\"#6997E7\" class=\"nb-ln\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-rasante\" data-lado=\"izquierda\"><title>Rasante de 70° desde el deslinde izquierda: la casa debe quedar bajo este plano</title><path d=\"M148,332.95 L204.94,162.33 L226.12,181.76 L169.18,352.39 Z\" fill=\"#C4502F\" fill-opacity=\"0.13\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-envolvente\"><title>Volumen permitido: donde se puede construir (retiros y altura máxima 10,5 m)</title><path d=\"M242.01,346.3 L242.01,193.1\" fill=\"none\" stroke=\"#2F6FDE\" stroke-width=\"1\" stroke-opacity=\"0.7\" stroke-dasharray=\"4 4\" stroke-linecap=\"round\"/></g>\n<g class=\"nb-iso-rasante\" data-lado=\"izquierda\"><title>Rasante de 70° desde el deslinde izquierda: la casa debe quedar bajo este plano</title><path d=\"M169.18,352.39 L226.12,181.76 L247.29,201.2 L190.35,371.82 Z\" fill=\"#C4502F\" fill-opacity=\"0.13\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-envolvente\"><title>Volumen permitido: donde se puede construir (retiros y altura máxima 10,5 m)</title><path d=\"M262.34,364.96 L242.01,346.3 L242.01,193.1 L262.34,211.76 Z\" fill=\"#2F6FDE\" fill-opacity=\"0.05\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-rasante\" data-lado=\"izquierda\"><title>Rasante de 70° desde el deslinde izquierda: la casa debe quedar bajo este plano</title><path d=\"M190.35,371.82 L247.29,201.2 L268.47,220.64 L211.53,391.26 Z\" fill=\"#C4502F\" fill-opacity=\"0.13\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-envolvente\"><title>Volumen permitido: donde se puede construir (retiros y altura máxima 10,5 m)</title><path d=\"M282.68,383.63 L262.34,364.96 L262.34,211.76 L282.68,230.42 Z\" fill=\"#2F6FDE\" fill-opacity=\"0.05\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-rasante\" data-lado=\"izquierda\"><title>Rasante de 70° desde el deslinde izquierda: la casa debe quedar bajo este plano</title><path d=\"M211.53,391.26 L268.47,220.64 L289.64,240.07 L232.7,410.69 Z\" fill=\"#C4502F\" fill-opacity=\"0.13\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-envolvente\"><title>Volumen permitido: donde se puede construir (retiros y altura máxima 10,5 m)</title><path d=\"M303.01,402.29 L282.68,383.63 L282.68,230.42 L303.01,249.09 Z\" fill=\"#2F6FDE\" fill-opacity=\"0.05\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-envolvente\"><title>Volumen permitido: donde se puede construir (retiros y altura máxima 10,5 m)</title><path d=\"M323.34,420.95 L303.01,402.29 L303.01,249.09 L323.34,267.75 Z\" fill=\"#2F6FDE\" fill-opacity=\"0.05\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-rasante\" data-lado=\"izquierda\"><title>Rasante de 70° desde el deslinde izquierda: la casa debe quedar bajo este plano</title><path d=\"M232.7,410.69 L289.64,240.07 L310.82,259.51 L253.88,430.13 Z\" fill=\"#C4502F\" fill-opacity=\"0.13\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-envolvente\"><title>Volumen permitido: donde se puede construir (retiros y altura máxima 10,5 m)</title><path d=\"M343.67,439.61 L323.34,420.95 L323.34,267.75 L343.67,286.41 Z\" fill=\"#2F6FDE\" fill-opacity=\"0.05\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-rasante\" data-lado=\"izquierda\"><title>Rasante de 70° desde el deslinde izquierda: la casa debe quedar bajo este plano</title><path d=\"M253.88,430.13 L310.82,259.51 L331.99,278.94 L275.05,449.57 Z\" fill=\"#C4502F\" fill-opacity=\"0.13\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-envolvente\"><title>Volumen permitido: donde se puede construir (retiros y altura máxima 10,5 m)</title><path d=\"M364.01,458.28 L343.67,439.61 L343.67,286.41 L364.01,305.07 Z\" fill=\"#2F6FDE\" fill-opacity=\"0.05\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-rasante\" data-lado=\"izquierda\"><title>Rasante de 70° desde el deslinde izquierda: la casa debe quedar bajo este plano</title><path d=\"M275.05,449.57 L331.99,278.94 L353.17,298.38 L296.23,469 Z\" fill=\"#C4502F\" fill-opacity=\"0.13\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-envolvente nb-iso-tope\"><title>Volumen permitido: donde se puede construir (retiros y altura máxima 10,5 m)</title><path d=\"M465.67,398.39 L242.01,193.1 L420.81,138.4 L644.47,343.68 Z\" fill=\"#2F6FDE\" fill-opacity=\"0.07\" stroke=\"#2F6FDE\" stroke-width=\"1.4\" stroke-opacity=\"0.85\" stroke-dasharray=\"6 4\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-envolvente\"><title>Volumen permitido: donde se puede construir (retiros y altura máxima 10,5 m)</title><path d=\"M384.34,476.94 L364.01,458.28 L364.01,305.07 L384.34,323.74 Z\" fill=\"#2F6FDE\" fill-opacity=\"0.05\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-rasante\" data-lado=\"izquierda\"><title>Rasante de 70° desde el deslinde izquierda: la casa debe quedar bajo este plano</title><path d=\"M296.23,469 L353.17,298.38 L374.34,317.81 L317.4,488.44 Z\" fill=\"#C4502F\" fill-opacity=\"0.13\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-rasante\"><title>Rasante de 70° desde el deslinde izquierda: la casa debe quedar bajo este plano</title><path d=\"M423.28,585.62 L148,332.95 L204.94,162.33 L480.22,414.99 L423.28,585.62\" fill=\"none\" stroke=\"#C4502F\" stroke-width=\"1.1\" stroke-opacity=\"0.7\" stroke-dasharray=\"5 3\" stroke-linecap=\"round\"/></g>\n<g class=\"nb-iso-envolvente\"><title>Volumen permitido: donde se puede construir (retiros y altura máxima 10,5 m)</title><path d=\"M404.67,495.6 L384.34,476.94 L384.34,323.74 L404.67,342.4 Z\" fill=\"#2F6FDE\" fill-opacity=\"0.05\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-rasante\" data-lado=\"izquierda\"><title>Rasante de 70° desde el deslinde izquierda: la casa debe quedar bajo este plano</title><path d=\"M317.4,488.44 L374.34,317.81 L395.52,337.25 L338.58,507.87 Z\" fill=\"#C4502F\" fill-opacity=\"0.13\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-envolvente\"><title>Volumen permitido: donde se puede construir (retiros y altura máxima 10,5 m)</title><path d=\"M644.47,496.89 L644.47,343.68\" fill=\"none\" stroke=\"#2F6FDE\" stroke-width=\"1\" stroke-opacity=\"0.7\" stroke-dasharray=\"4 4\" stroke-linecap=\"round\"/></g>\n<g class=\"nb-iso-envolvente\"><title>Volumen permitido: donde se puede construir (retiros y altura máxima 10,5 m)</title><path d=\"M644.47,496.89 L608.71,507.83 L608.71,354.63 L644.47,343.68 Z\" fill=\"#2F6FDE\" fill-opacity=\"0.05\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-envolvente\"><title>Volumen permitido: donde se puede construir (retiros y altura máxima 10,5 m)</title><path d=\"M425.01,514.26 L404.67,495.6 L404.67,342.4 L425.01,361.06 Z\" fill=\"#2F6FDE\" fill-opacity=\"0.05\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-rasante\" data-lado=\"izquierda\"><title>Rasante de 70° desde el deslinde izquierda: la casa debe quedar bajo este plano</title><path d=\"M338.58,507.87 L395.52,337.25 L416.7,356.69 L359.75,527.31 Z\" fill=\"#C4502F\" fill-opacity=\"0.13\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-envolvente\"><title>Volumen permitido: donde se puede construir (retiros y altura máxima 10,5 m)</title><path d=\"M608.71,507.83 L572.95,518.77 L572.95,365.57 L608.71,354.63 Z\" fill=\"#2F6FDE\" fill-opacity=\"0.05\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-envolvente\"><title>Volumen permitido: donde se puede construir (retiros y altura máxima 10,5 m)</title><path d=\"M445.34,532.93 L425.01,514.26 L425.01,361.06 L445.34,379.73 Z\" fill=\"#2F6FDE\" fill-opacity=\"0.05\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-envolvente\"><title>Volumen permitido: donde se puede construir (retiros y altura máxima 10,5 m)</title><path d=\"M572.95,518.77 L537.19,529.71 L537.19,376.51 L572.95,365.57 Z\" fill=\"#2F6FDE\" fill-opacity=\"0.05\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-rasante\" data-lado=\"izquierda\"><title>Rasante de 70° desde el deslinde izquierda: la casa debe quedar bajo este plano</title><path d=\"M359.75,527.31 L416.7,356.69 L437.87,376.12 L380.93,546.74 Z\" fill=\"#C4502F\" fill-opacity=\"0.13\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-envolvente\"><title>Volumen permitido: donde se puede construir (retiros y altura máxima 10,5 m)</title><path d=\"M537.19,529.71 L501.43,540.65 L501.43,387.45 L537.19,376.51 Z\" fill=\"#2F6FDE\" fill-opacity=\"0.05\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-envolvente\"><title>Volumen permitido: donde se puede construir (retiros y altura máxima 10,5 m)</title><path d=\"M465.67,551.59 L445.34,532.93 L445.34,379.73 L465.67,398.39 Z\" fill=\"#2F6FDE\" fill-opacity=\"0.05\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-envolvente\"><title>Volumen permitido: donde se puede construir (retiros y altura máxima 10,5 m)</title><path d=\"M501.43,540.65 L465.67,551.59 L465.67,398.39 L501.43,387.45 Z\" fill=\"#2F6FDE\" fill-opacity=\"0.05\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-rasante\" data-lado=\"izquierda\"><title>Rasante de 70° desde el deslinde izquierda: la casa debe quedar bajo este plano</title><path d=\"M380.93,546.74 L437.87,376.12 L459.05,395.56 L402.1,566.18 Z\" fill=\"#C4502F\" fill-opacity=\"0.13\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n<g class=\"nb-iso-envolvente\"><title>Volumen permitido: donde se puede construir (retiros y altura máxima 10,5 m)</title><path d=\"M465.67,551.59 L465.67,398.39\" fill=\"none\" stroke=\"#2F6FDE\" stroke-width=\"1\" stroke-opacity=\"0.7\" stroke-dasharray=\"4 4\" stroke-linecap=\"round\"/></g>\n<g class=\"nb-iso-rasante\" data-lado=\"izquierda\"><title>Rasante de 70° desde el deslinde izquierda: la casa debe quedar bajo este plano</title><path d=\"M402.1,566.18 L459.05,395.56 L480.22,414.99 L423.28,585.62 Z\" fill=\"#C4502F\" fill-opacity=\"0.13\" stroke=\"none\" stroke-linejoin=\"round\"/></g>\n</g>\n<g id=\"iso-marcas\">\n</g>\n<g id=\"iso-rotulos\">\n<g class=\"nb-iso-cota-altura\"><title>Altura de la vivienda</title><line x1=\"403.72\" y1=\"469.11\" x2=\"403.72\" y2=\"349.32\" class=\"nb-ln\" stroke-width=\"1.2\"/><line x1=\"398.72\" y1=\"469.11\" x2=\"408.72\" y2=\"469.11\" class=\"nb-ln\" stroke-width=\"1.2\"/><line x1=\"398.72\" y1=\"349.32\" x2=\"408.72\" y2=\"349.32\" class=\"nb-ln\" stroke-width=\"1.2\"/></g>\n<text x=\"395.72\" y=\"409.22\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"13\" text-anchor=\"end\" dominant-baseline=\"middle\" font-weight=\"700\" class=\"nb-tx nb-halo\">8,21 m de alto</text>\n<text x=\"242.01\" y=\"181.1\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"12.5\" fill=\"#2F6FDE\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"700\" class=\"nb-halo\">altura máxima 10,5 m</text>\n<text x=\"615.29\" y=\"579.51\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"14\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"700\" class=\"nb-tx nb-halo\">calle</text>\n<text x=\"314.11\" y=\"373.97\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"12.5\" fill=\"#C4502F\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"700\" class=\"nb-halo\">rasante 70°</text>\n<text x=\"685.4\" y=\"415.93\" font-family=\"'JetBrains Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-weight=\"800\" class=\"nb-tx nb-halo\">N</text>\n</g>\n<g id=\"iso-leyenda\" class=\"nb-leyenda\">\n<rect x=\"28\" y=\"714.25\" width=\"16\" height=\"16\" fill=\"#2F6FDE\" fill-opacity=\"1\" class=\"nb-ln\" stroke-width=\"0.8\"/>\n<text x=\"50\" y=\"722.25\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"12\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx\">vivienda (fachada con ventanas)</text>\n<rect x=\"278.32\" y=\"714.25\" width=\"16\" height=\"16\" fill=\"#204B97\" fill-opacity=\"1\" class=\"nb-ln\" stroke-width=\"0.8\"/>\n<text x=\"300.32\" y=\"722.25\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"12\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx\">fachada sin ventanas</text>\n<rect x=\"454.72\" y=\"714.25\" width=\"16\" height=\"16\" fill=\"#2F6FDE\" fill-opacity=\"0.18\" class=\"nb-ln\" stroke-width=\"0.8\"/>\n<text x=\"476.72\" y=\"722.25\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"12\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx\">volumen permitido</text>\n<rect x=\"610.96\" y=\"714.25\" width=\"16\" height=\"16\" fill=\"#C4502F\" fill-opacity=\"0.3\" class=\"nb-ln\" stroke-width=\"0.8\"/>\n<text x=\"632.96\" y=\"722.25\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"12\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx\">rasante</text>\n<rect x=\"700\" y=\"714.25\" width=\"16\" height=\"16\" fill=\"#F2B134\" fill-opacity=\"0.55\" class=\"nb-ln\" stroke-width=\"0.8\"/>\n<text x=\"722\" y=\"722.25\" font-family=\"Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif\" font-size=\"12\" text-anchor=\"start\" dominant-baseline=\"middle\" font-weight=\"normal\" class=\"nb-tx\">antejardín</text>\n</g>\n</svg>\n"
+}

@@ -25,6 +25,12 @@ from .modelos import (
 )
 
 ENV_DATOS = "NEXTBRICK_CAD_DATA"
+ENV_HANDOFF = "NEXTBRICK_CAD_HANDOFF"
+ENV_HANDOFF_URL = "NEXTBRICK_CAD_HANDOFF_URL"  # GET …/api/estudio/licitaciones/{id}/contexto-cad?preset=…
+ENV_HANDOFF_ESTUDIO = "NEXTBRICK_CAD_HANDOFF_ESTUDIO"  # "0" apaga la llamada en el mismo proceso
+ENV_LICITACION = "NEXTBRICK_CAD_LICITACION"
+ENV_PRESET = "NEXTBRICK_CAD_PRESET"
+PRESET_POR_OMISION = "equilibrado"
 
 # OGUC art. 1.1.2, def. «Densidad bruta»: la franja de espacio público que se suma al predio llega
 # hasta el eje de la calle, con un ancho máximo de 30 m. oguc.json lo dice en prosa
@@ -278,9 +284,31 @@ def lote_desde_dict(d: dict[str, Any], donde: str = "lote") -> Lote:
     frente = _ent(d.get("frente_arista"), f"{donde}.frente_arista") or 0
     if not 0 <= frente < len(pol):
         raise ErrorDatos(f"{donde}.frente_arista: {frente} no es una arista del polígono (0 a {len(pol) - 1})")
+    n_pts = len(pol)
+    frentes_raw = _lista(d.get("frentes_aristas"), f"{donde}.frentes_aristas", opcional=True) or []
+    frentes: list[tuple[int, float | None]] = []
+    for i, fr in enumerate(frentes_raw):
+        w = f"{donde}.frentes_aristas[{i}]"
+        if isinstance(fr, dict):
+            k = _ent(_req(fr, "arista", w), f"{w}.arista", opcional=False)
+            anc = _num(fr.get("ancho_calle_m"), f"{w}.ancho_calle_m")
+        else:
+            k, anc = _ent(fr, w, opcional=False), None
+        if not 0 <= k < n_pts:  # type: ignore[operator]
+            raise ErrorDatos(f"{w}: {k} no es una arista del polígono (0 a {n_pts - 1})")
+        frentes.append((k, anc))  # type: ignore[arg-type]
     pol, frente, inv = _ccw(pol, frente)
     if inv:
         obs.append("El polígono venía en sentido horario; se invirtió a antihorario.")
+        frentes = [((n_pts - 2 - k) % n_pts, anc) for k, anc in frentes]
+    frente = frente % n_pts
+    if frentes and frente not in {k for k, _ in frentes}:
+        frentes.insert(0, (frente, None))
+    esquina = bool(_bool(d.get("esquina"), f"{donde}.esquina")) or len(frentes) > 1
+    if esquina and len(frentes) < 2:
+        obs.append("Lote esquina sin «frentes_aristas»: el motor revisa un solo frente y trata la otra calle como un "
+                   "vecino. El antejardín y la rasante de la segunda calle no se revisan: el resultado no vale para "
+                   "este lote esquina.")
     centro = _dict(d.get("centro"), f"{donde}.centro", opcional=True)
     lonlat = None
     if centro is not None:
@@ -305,6 +333,9 @@ def lote_desde_dict(d: dict[str, Any], donde: str = "lote") -> Lote:
         ),
         pendiente_pct=_num(d.get("pendiente_pct"), f"{donde}.pendiente_pct"),
         altitud_m=_num(d.get("altitud_m"), f"{donde}.altitud_m"),
+        frentes_aristas=tuple(k for k, _ in frentes) if len(frentes) > 1 else (),
+        anchos_calle={k: anc for k, anc in frentes if anc is not None} if len(frentes) > 1 else {},
+        esquina=esquina,
         ficticio=bool(_bool(d.get("ficticio"), f"{donde}.ficticio")),
         nota_ficticio=_txt(d.get("nota_ficticio"), f"{donde}.nota_ficticio"), observaciones=obs, crudo=d,
     )
@@ -391,7 +422,88 @@ def _adosamiento_general(sec: dict[str, Any], donde: str) -> ReglaAdosamiento:
     )
 
 
-def _regimen_629(sec: dict[str, Any], donde: str) -> Regimen629:
+_NUMEROS_ES = {"cuatro": 4, "cinco": 5, "seis": 6, "ocho": 8, "nueve": 9, "diez": 10, "once": 11, "doce": 12,
+               "doscientas veinte": 220, "doscientos veinte": 220}
+
+
+def _valores_629_mas_de_4(sec: dict[str, Any], entrada: dict[str, Any], donde: str) -> dict[str, Any]:
+    """Valores del art. 6.2.9 para más de 4 viviendas. Primero, claves del bloque estructurado
+    (`unidades_max_total`, `densidad_neta_max_viv_ha`, `pisos_max_hasta_12_unidades`,
+    `patio_min_m2_por_unidades`, `adosamiento_distancia_max_m`); si no están, se leen del texto de la
+    entrada 6.2.9 de `excepciones_vivienda_social` (texto literal y resumen); si tampoco, el valor
+    fijo del código. `origen_valores` dice de dónde salió cada uno."""
+    lit = str(entrada.get("texto_literal") or "")
+    resumen = " ".join(str(entrada.get(k) or "") for k in ("aplica_a", "que_relaja", "condiciones"))
+    out: dict[str, Any] = {}
+    origen: dict[str, str] = {}
+
+    def poner(clave: str, valor: Any, de: str) -> None:
+        out[clave] = valor
+        origen[clave] = de
+
+    # tope de unidades: «hasta doce unidades en un mismo predio»
+    if sec.get("unidades_max_total") is not None:
+        poner("unidades_max_total", _ent(sec["unidades_max_total"], f"{donde}.unidades_max_total"), "oguc.json (bloque)")
+    elif (mt := re.search(r"hasta (\w+) unidades en un mismo predio", lit)) and mt.group(1) in _NUMEROS_ES:
+        poner("unidades_max_total", _NUMEROS_ES[mt.group(1)], "texto literal del art. 6.2.9")
+    else:
+        poner("unidades_max_total", 12, "fijo en el código")
+    # densidad neta: «no exceda las doscientas veinte viviendas por hectárea»
+    if sec.get("densidad_neta_max_viv_ha") is not None:
+        poner("densidad_neta_max_viv_ha", _num(sec["densidad_neta_max_viv_ha"], f"{donde}.densidad_neta_max_viv_ha"),
+              "oguc.json (bloque)")
+    elif (mt := re.search(r"no exceda las ([a-záéíóú ]+?) viviendas por hect", lit)) and mt.group(1).strip() in _NUMEROS_ES:
+        poner("densidad_neta_max_viv_ha", float(_NUMEROS_ES[mt.group(1).strip()]), "texto literal del art. 6.2.9")
+    elif mt := re.search(r"(\d+)\s*viv/ha", resumen):
+        poner("densidad_neta_max_viv_ha", float(mt.group(1)), "resumen del art. 6.2.9 en oguc.json")
+    else:
+        poner("densidad_neta_max_viv_ha", 220.0, "fijo en el código")
+    # pisos con 5 a 12 viviendas: «hasta 5 pisos más mansarda para >4 y ≤12» (el literal está cortado)
+    if sec.get("pisos_max_hasta_12_unidades") is not None:
+        poner("pisos_max_hasta_12_unidades", _ent(sec["pisos_max_hasta_12_unidades"], f"{donde}.pisos_max_hasta_12_unidades"),
+              "oguc.json (bloque)")
+    elif mt := re.search(r"hasta (\d+) pisos más mansarda para >\s*4", resumen):
+        poner("pisos_max_hasta_12_unidades", int(mt.group(1)), "resumen del art. 6.2.9 en oguc.json")
+    else:
+        poner("pisos_max_hasta_12_unidades", 5, "fijo en el código")
+    # patio por tramo: «36 m2 para hasta 4 viviendas (60 m2 para 5 a 8, 90 m2 para 9 a 12)»
+    if sec.get("patio_min_m2_por_unidades") is not None:
+        filas = []
+        for i, f in enumerate(_lista(sec["patio_min_m2_por_unidades"], f"{donde}.patio_min_m2_por_unidades")):  # type: ignore[arg-type]
+            w = f"{donde}.patio_min_m2_por_unidades[{i}]"
+            f = _dict(f, w)
+            filas.append((_ent(_req(f, "desde", w), f"{w}.desde", opcional=False), _ent(_req(f, "hasta", w), f"{w}.hasta", opcional=False),
+                          _num(_req(f, "m2", w), f"{w}.m2", opcional=False)))
+        poner("patio_min_m2_por_unidades", tuple(filas), "oguc.json (bloque)")
+    elif mt := re.search(r"(\d+) m2 para 5 a 8, (\d+) m2 para 9 a 12", resumen):
+        base = _num(sec.get("patio_min_m2_hasta_4_viviendas"), f"{donde}.patio_min_m2_hasta_4_viviendas") or 36.0
+        poner("patio_min_m2_por_unidades", ((1, 4, base), (5, 8, float(mt.group(1))), (9, 12, float(mt.group(2)))),
+              "resumen del art. 6.2.9 en oguc.json")
+    else:
+        base = _num(sec.get("patio_min_m2_hasta_4_viviendas"), f"{donde}.patio_min_m2_hasta_4_viviendas") or 36.0
+        poner("patio_min_m2_por_unidades", ((1, 4, base), (5, 8, 60.0), (9, 12, 90.0)), "fijo en el código")
+    # N° 4: «el muro de adosamiento se podrá construir a una distancia máxima de 0,5 m del deslinde»
+    if "adosamiento_distancia_max_m" in sec:
+        poner("adosamiento_distancia_max_m", _num(sec["adosamiento_distancia_max_m"], f"{donde}.adosamiento_distancia_max_m"),
+              "oguc.json (bloque)")
+    elif mt := re.search(r"hasta cuatro unidades, el muro de adosamiento se podrá construir a una distancia máxima de "
+                         r"(\d+(?:,\d+)?) m del deslinde", lit):
+        poner("adosamiento_distancia_max_m", float(mt.group(1).replace(",", ".")), "texto literal del art. 6.2.9")
+    else:
+        poner("adosamiento_distancia_max_m", None, "no se encontró en oguc.json: el muro debe ir contiguo al deslinde")
+    # inciso primero: «la construcción simultánea de hasta cuatro nuevas viviendas en aquellos predios donde no
+    # existieren en él edificaciones» (tope de un predio de hasta 4 unidades, también sobre 200 m²)
+    if sec.get("unidades_max_nuevas") is not None:
+        poner("unidades_max_nuevas", _ent(sec["unidades_max_nuevas"], f"{donde}.unidades_max_nuevas"), "oguc.json (bloque)")
+    elif (mt := re.search(r"simultánea de hasta (\w+) nuevas viviendas en aquellos predios", lit)) and mt.group(1) in _NUMEROS_ES:
+        poner("unidades_max_nuevas", _NUMEROS_ES[mt.group(1)], "texto literal del art. 6.2.9")
+    else:
+        poner("unidades_max_nuevas", 4, "fijo en el código")
+    out["origen_valores"] = origen
+    return out
+
+
+def _regimen_629(sec: dict[str, Any], donde: str, texto_629: dict[str, Any] | None = None) -> Regimen629:
     bandas = []
     for i, b in enumerate(_lista(_req(sec, "unidades_max_por_superficie", donde), f"{donde}.unidades_max_por_superficie")):  # type: ignore[arg-type]
         w = f"{donde}.unidades_max_por_superficie[{i}]"
@@ -428,7 +540,8 @@ def _regimen_629(sec: dict[str, Any], donde: str) -> Regimen629:
     if raros:
         raise ErrorDatos(f"{donde}.no_aplican_del_plan: no sé qué chequeo es {raros} (conozco {sorted(conocidos)})")
     fuente = _fuente(sec.get("fuente"), f"{donde}.fuente")
-    return Regimen629(
+    extra = _valores_629_mas_de_4(sec, texto_629 or {}, donde)
+    return Regimen629(**extra,  # type: ignore[arg-type]
         superficie_predio_min_m2=_num(_req(sec, "superficie_predio_min_m2", donde), f"{donde}.superficie_predio_min_m2", opcional=False),  # type: ignore[arg-type]
         unidades_max_por_superficie=bandas,
         pisos_max_hasta_4_unidades=_ent(_req(sec, "pisos_max_hasta_4_unidades", donde), f"{donde}.pisos_max_hasta_4_unidades", opcional=False),  # type: ignore[arg-type]
@@ -523,6 +636,32 @@ def _sismicas(d: Any, ruta: str) -> tuple[dict[str, ComunaSismica], Fuente | Non
     return out, _fuente(d.get("fuente"), f"{ruta}.fuente"), suelos  # type: ignore[union-attr]
 
 
+# Art. 2.6.3: «Excepcionalmente, para las Regiones de Arica y Parinacota, de Tarapacá, de Antofagasta, de
+# Aysén … y de Magallanes …, los Planes Reguladores Comunales podrán disponer menores exigencias.»
+REGIONES_PLAN_MENOS_EXIGENTE_OGUC = ("15", "01", "02", "11", "12")
+_NOMBRES_REGION = {"arica": "15", "tarapac": "01", "antofagasta": "02", "ays": "11", "magallanes": "12",
+                   "atacama": "03", "coquimbo": "04", "valpara": "05", "higgins": "06", "maule": "07", "biob": "08",
+                   "araucan": "09", "los lagos": "10", "metropolitana": "13", "los r": "14", "uble": "16"}
+
+
+def _regiones_excepcion(sec: dict[str, Any], datos: dict[str, Any]) -> tuple[tuple[str, ...], str]:
+    """Regiones donde el plan puede pedir menos que la OGUC (art. 2.6.3): clave
+    `regiones_plan_puede_exigir_menos` si existe; si no, se leen del texto literal; si no, la constante."""
+    for fuente_sec in (sec, datos.get("rasantes") or {}):
+        v = fuente_sec.get("regiones_plan_puede_exigir_menos") if isinstance(fuente_sec, dict) else None
+        if v:
+            return tuple(_region(x, "regiones_plan_puede_exigir_menos") for x in v), "oguc.json (clave)"  # type: ignore[misc]
+    for fuente_sec in (sec, datos.get("rasantes") or {}):
+        lit = str(fuente_sec.get("texto_literal") or "") if isinstance(fuente_sec, dict) else ""
+        mt = re.search(r"Excepcionalmente, para las Regiones (.+?) podrán disponer menores exigencias", lit, re.S)
+        if mt:
+            frase = normalizar(mt.group(1))
+            cods = [c for nombre, c in _NOMBRES_REGION.items() if normalizar(nombre) in frase]
+            if cods:
+                return tuple(sorted(set(cods), key=cods.index)), "texto literal del art. 2.6.3 en oguc.json"
+    return REGIONES_PLAN_MENOS_EXIGENTE_OGUC, "fijo en el código (OGUC art. 2.6.3)"
+
+
 def normativa_desde_dicts(oguc: Any, termicas: Any, sismicas: Any, avisos: list[str] | None = None) -> Normativa:
     """Normativa desde los tres JSON de `normativa/`. Un archivo que falta deja aviso y sus chequeos
     quedan sin dato; un archivo con forma desconocida lanza `ErrorDatos`."""
@@ -539,6 +678,7 @@ def normativa_desde_dicts(oguc: Any, termicas: Any, sismicas: Any, avisos: list[
         sec = _dict(_req(datos, "distanciamientos", f"{r}.datos"), w)  # type: ignore[arg-type]
         nv.tramos_distanciamiento = _tramos(sec, w)  # type: ignore[arg-type]
         nv.fuente_distanciamiento = _fuente(sec.get("fuente"), f"{w}.fuente")  # type: ignore[union-attr]
+        nv.regiones_plan_menos_exigente, nv.origen_regiones_excepcion = _regiones_excepcion(sec, datos)  # type: ignore[arg-type]
         w = f"{r}.datos.rasantes"
         sec = _dict(_req(datos, "rasantes", f"{r}.datos"), w)  # type: ignore[arg-type]
         grados = _dict(_req(sec, "grados_por_region", w), f"{w}.grados_por_region")  # type: ignore[arg-type]
@@ -571,7 +711,9 @@ def normativa_desde_dicts(oguc: Any, termicas: Any, sismicas: Any, avisos: list[
             nv.definiciones = _definiciones(_dict(datos["definiciones"], f"{r}.datos.definiciones"), f"{r}.datos.definiciones")  # type: ignore[index, arg-type]
         if "densificacion_predial_6_2_9" in datos:  # type: ignore[operator]
             w = f"{r}.datos.densificacion_predial_6_2_9"
-            nv.regimen_6_2_9 = _regimen_629(_dict(datos["densificacion_predial_6_2_9"], w), w)  # type: ignore[index, arg-type]
+            entrada = next((x for x in (datos.get("excepciones_vivienda_social") or [])  # type: ignore[union-attr]
+                            if isinstance(x, dict) and str(x.get("articulo")) == "6.2.9"), None)
+            nv.regimen_6_2_9 = _regimen_629(_dict(datos["densificacion_predial_6_2_9"], w), w, entrada)  # type: ignore[index, arg-type]
         else:
             avisos.append("oguc.json no trae densificacion_predial_6_2_9: el régimen art. 6.2.9 no se puede verificar.")
     if termicas is None:
@@ -589,6 +731,21 @@ def normativa_desde_dicts(oguc: Any, termicas: Any, sismicas: Any, avisos: list[
 
 
 UNIDADES_PRECIO = ("m", "m2", "m3", "un", "kg", "gl")
+# el estudio muestra las unidades en mayúscula (ML, M2, UN) en sus otras respuestas
+_UNIDAD_ALIAS = {"ml": "m"}
+
+
+def _unidad_precio(u: str | None) -> str | None:
+    if u is None:
+        return None
+    u = u.strip().lower()
+    return _UNIDAD_ALIAS.get(u, u)
+
+
+def _es_sintetico(fuentes: list[str]) -> bool:
+    """El estudio marca sus datos de demostración en el texto de cada fuente («(dato sintético)»)."""
+    return bool(fuentes) and all("sintétic" in f.lower() or "sintetic" in f.lower() or "ficticio" in f.lower()
+                                 for f in fuentes)
 
 
 def handoff_desde_dict(d: dict[str, Any], ruta: str | None = None) -> Handoff:
@@ -599,7 +756,7 @@ def handoff_desde_dict(d: dict[str, Any], ruta: str | None = None) -> Handoff:
     for i, p in enumerate(_lista(d.get("precios_uf"), f"{r}.precios_uf", opcional=True) or []):
         w = f"{r}.precios_uf[{i}]"
         p = _dict(p, w)
-        unidad = _txt(_req(p, "unidad", w), f"{w}.unidad")  # type: ignore[arg-type]
+        unidad = _unidad_precio(_txt(_req(p, "unidad", w), f"{w}.unidad"))  # type: ignore[arg-type]
         if unidad is not None and unidad not in UNIDADES_PRECIO:
             raise ErrorDatos(f"{w}.unidad: {unidad!r} no está en el vocabulario {UNIDADES_PRECIO}")
         fuentes = []
@@ -614,6 +771,7 @@ def handoff_desde_dict(d: dict[str, Any], ruta: str | None = None) -> Handoff:
             n_registros=_ent(p.get("n_registros"), f"{w}.n_registros"),  # type: ignore[union-attr]
             historia_insuficiente=bool(_bool(p.get("historia_insuficiente"), f"{w}.historia_insuficiente")),  # type: ignore[union-attr]
             fuentes=tuple(fuentes), fecha=_txt(p.get("fecha"), f"{w}.fecha"),  # type: ignore[union-attr]
+            ficticio=bool(_bool(p.get("ficticio"), f"{w}.ficticio")) or _es_sintetico(fuentes),  # type: ignore[union-attr]
         ))
     pesos = _dict(d.get("pesos_mandante"), f"{r}.pesos_mandante", opcional=True)  # type: ignore[union-attr]
     pesos_n = None
@@ -625,11 +783,73 @@ def handoff_desde_dict(d: dict[str, Any], ruta: str | None = None) -> Handoff:
     uf = _dict(d.get("uf_del_dia"), f"{r}.uf_del_dia", opcional=True)  # type: ignore[union-attr]
     if uf is not None:
         _num(_req(uf, "valor_clp", f"{r}.uf_del_dia"), f"{r}.uf_del_dia.valor_clp", opcional=False)
+        f_uf = _fuente(uf.get("fuente"), f"{r}.uf_del_dia.fuente")  # texto (contrato) u objeto {texto, url} (estudio)
+        uf = {**uf, "fuente": (f_uf.texto or f_uf.url) if f_uf else None}
     return Handoff(
         licitacion=_dict(d.get("licitacion"), f"{r}.licitacion", opcional=True) or {},  # type: ignore[union-attr]
         proyecto_tipo=_dict(d.get("proyecto_tipo"), f"{r}.proyecto_tipo", opcional=True) or {},  # type: ignore[union-attr]
         uf_del_dia=uf, precios=precios, pesos_mandante=pesos_n, ruta=ruta,  # type: ignore[arg-type]
+        ficticio=bool(_bool(d.get("ficticio"), f"{r}.ficticio")) or (bool(precios) and all(p.ficticio for p in precios)),
     )
+
+
+def combinar_handoff(vivo: Handoff, respaldo: Handoff | None) -> Handoff:
+    """Traspaso del estudio (pasos 01–06) completado con el archivo de ejemplo.
+
+    Del estudio salen la licitación, la UF, los pesos y los precios que tenga. Los códigos que el
+    estudio no trae se toman del archivo de ejemplo, que es ficticio: cada uno sigue marcado como tal.
+    """
+    if respaldo is None:
+        return vivo
+    import dataclasses
+
+    con_precio = {p.codigo_nb for p in vivo.precios}
+    # si todo el archivo es de ejemplo, cada precio que se toma de él lo dice
+    extra = [dataclasses.replace(p, ficticio=p.ficticio or respaldo.ficticio)
+             for p in respaldo.precios if p.codigo_nb not in con_precio]
+    return Handoff(
+        licitacion=vivo.licitacion or respaldo.licitacion,
+        proyecto_tipo=vivo.proyecto_tipo or respaldo.proyecto_tipo,
+        uf_del_dia=vivo.uf_del_dia or respaldo.uf_del_dia,
+        precios=[*vivo.precios, *extra],
+        pesos_mandante=vivo.pesos_mandante or respaldo.pesos_mandante,
+        ruta=f"{vivo.ruta} + {respaldo.ruta} (códigos que el estudio no trae)" if extra else vivo.ruta,
+        ficticio=vivo.ficticio,
+        origen=vivo.origen,
+        codigos_de_respaldo=tuple(sorted({p.codigo_nb for p in extra})),
+    )
+
+
+def handoff_desde_url(url: str, timeout: float = 8.0) -> Handoff:
+    """`GET` del contexto CAD del estudio (`/api/estudio/licitaciones/{id}/contexto-cad`)."""
+    import urllib.request
+
+    pedido = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "nextbrick-cad"})
+    with urllib.request.urlopen(pedido, timeout=timeout) as resp:  # noqa: S310 (URL dada por quien despliega)
+        cuerpo = json.loads(resp.read().decode("utf-8"))
+    h = handoff_desde_dict(cuerpo, url)
+    h.origen = "url"
+    return h
+
+
+def handoff_desde_estudio(licitacion: str | None = None, preset: str | None = None) -> Handoff | None:
+    """El mismo contexto, llamando al módulo del estudio en este proceso. None si no está instalado."""
+    import importlib
+    import importlib.util
+
+    if importlib.util.find_spec("nextbrick_estudio") is None:
+        return None
+    api = importlib.import_module("nextbrick_estudio.api")
+    if licitacion is None:
+        from nextbrick_estudio.config import LICITACION_DEMO  # type: ignore[import-not-found]
+
+        licitacion = Path(LICITACION_DEMO).name
+    preset = preset or PRESET_POR_OMISION
+    # lo mismo que entregaría por HTTP (el estudio devuelve tuplas y modelos donde el JSON tiene listas)
+    cuerpo = json.loads(json.dumps(api.servicio_por_defecto().contexto_cad(licitacion, preset), default=str))
+    h = handoff_desde_dict(cuerpo, f"estudio: licitación {licitacion}, preset {preset}")
+    h.origen = "estudio"
+    return h
 
 
 # --------------------------------------------------------------------------- Datos
@@ -642,9 +862,20 @@ class Datos:
     `ErrorDatos`; un archivo que falta deja un aviso en `avisos` y sus chequeos quedan sin dato.
     """
 
-    def __init__(self, raiz: str | Path | None = None):
+    def __init__(self, raiz: str | Path | None = None, *, handoff: str | Path | None = None,
+                 handoff_url: str | None = None, estudio: bool | None = None):
         self.raiz = directorio_datos(raiz)
         self.avisos: list[str] = []
+        # Traspaso de los pasos 01–06 (precios, pesos, UF), en este orden:
+        # 1. un archivo (argumento o $NEXTBRICK_CAD_HANDOFF), tal cual;
+        # 2. el contexto CAD del estudio por HTTP ($NEXTBRICK_CAD_HANDOFF_URL), o
+        # 3. llamando al módulo del estudio en este proceso, si está instalado ($NEXTBRICK_CAD_HANDOFF_ESTUDIO=0 lo apaga);
+        #    en 2 y 3, los códigos que el estudio no trae salen del archivo de ejemplo (ficticio);
+        # 4. el archivo de ejemplo en handoff/.
+        h = handoff or os.environ.get(ENV_HANDOFF)
+        self.ruta_handoff: Path | None = Path(h).expanduser().resolve() if h else None
+        self.handoff_url = handoff_url if handoff_url is not None else os.environ.get(ENV_HANDOFF_URL) or None
+        self.usar_estudio = estudio if estudio is not None else os.environ.get(ENV_HANDOFF_ESTUDIO, "1") != "0"
 
     def _rel(self, ruta: Path) -> str:
         try:
@@ -801,13 +1032,40 @@ class Datos:
     # -- Handoff
     @cached_property
     def _handoff(self) -> Handoff | None:
-        """Traspaso de los pasos 01–06: `handoff/ejemplo-pasos-01-06.json` o, si no está, el primer JSON."""
+        """Traspaso de los pasos 01–06 (ver el orden en `__init__`)."""
+        if self.ruta_handoff is not None:
+            if not self.ruta_handoff.exists():
+                raise ErrorDatos(f"No existe el archivo de traspaso {self.ruta_handoff} (NEXTBRICK_CAD_HANDOFF)")
+            return handoff_desde_dict(_leer_json(self.ruta_handoff), str(self.ruta_handoff))
+        respaldo = self._handoff_archivo()
+        vivo = self._handoff_vivo()
+        if vivo is not None:
+            return combinar_handoff(vivo, respaldo)
+        if respaldo is None:
+            self.avisos.append("No hay archivo en handoff/: los complementos quedan sin precio.")
+        return respaldo
+
+    def _handoff_archivo(self) -> Handoff | None:
+        """`handoff/ejemplo-pasos-01-06.json` o, si no está, el primer JSON de `handoff/`."""
         carpeta = self.raiz / "handoff"
         preferido = carpeta / "ejemplo-pasos-01-06.json"
         rutas = ([preferido] if preferido.exists() else []) + [p for p in sorted(carpeta.glob("*.json")) if p != preferido]
         for ruta in rutas:
             return handoff_desde_dict(_leer_json(ruta), self._rel(ruta))
-        self.avisos.append("No hay archivo en handoff/: los complementos quedan sin precio.")
+        return None
+
+    def _handoff_vivo(self) -> Handoff | None:
+        """El contexto CAD del estudio, por URL o en este proceso. Si falla, aviso y None (queda el archivo)."""
+        try:
+            if self.handoff_url:
+                return handoff_desde_url(self.handoff_url)
+            if self.usar_estudio:
+                return handoff_desde_estudio(os.environ.get(ENV_LICITACION) or None,
+                                             os.environ.get(ENV_PRESET) or None)
+        except Exception as e:  # noqa: BLE001 — el estudio es opcional: sin él se usa el archivo de ejemplo
+            donde = self.handoff_url or "el módulo del estudio"
+            self.avisos.append(f"No se pudo leer el traspaso desde {donde} ({type(e).__name__}: {e}); "
+                               "se usa el archivo de ejemplo.")
         return None
 
     def handoff(self) -> Handoff | None:
@@ -828,16 +1086,21 @@ class Datos:
             "regimen_6_2_9": nv.regimen_6_2_9 is not None,
             "fichas": [f.get("id") for f in self.fichas()],
             "handoff": self.handoff().ruta if self.handoff() else None,
+            "handoff_origen": self.handoff().origen if self.handoff() else None,
+            "handoff_codigos_de_respaldo": list(self.handoff().codigos_de_respaldo) if self.handoff() else [],
+            "precios_ficticios": bool(self.handoff() and self.handoff().ficticio),
             "avisos": list(dict.fromkeys(self.avisos)),
         }
 
 
-_CACHE: dict[Path, Datos] = {}
+_CACHE: dict[tuple, Datos] = {}
 
 
 def cargar_datos(raiz: str | Path | None = None, *, recargar: bool = False) -> Datos:
-    """Datos con caché por directorio. `recargar=True` vuelve a leer los archivos."""
+    """Datos con caché por directorio (y archivo de traspaso). `recargar=True` vuelve a leer los archivos."""
     ruta = directorio_datos(raiz)
-    if recargar or ruta not in _CACHE:
-        _CACHE[ruta] = Datos(ruta)
-    return _CACHE[ruta]
+    clave = (ruta, os.environ.get(ENV_HANDOFF), os.environ.get(ENV_HANDOFF_URL), os.environ.get(ENV_HANDOFF_ESTUDIO),
+             os.environ.get(ENV_LICITACION), os.environ.get(ENV_PRESET))
+    if recargar or clave not in _CACHE:
+        _CACHE[clave] = Datos(ruta)
+    return _CACHE[clave]

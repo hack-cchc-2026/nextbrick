@@ -12,8 +12,9 @@ Cuentas a mano usadas en los tests (vit-prueba: huella 8 × 10, 7,5 m, 3 viviend
 - prueba-02 (14 × 30): haría falta 8 + 4 + 4 = 16 m de ancho → no cabe.
 - prueba-03 + vit-baja (5 m, 2 pisos): 3 m al lado con ventanas, 2,5 m al ciego: 8 + 5,5 = 13,5 ≤ 13,8;
   en modo conservador 8 + 6 = 14 > 13,8.
-- angosto-629 (10,5 × 19 = 199,5 m²) bajo el art. 6.2.9: ciego adosado (0 m) + 2,5 m al lado con
-  ventanas = 10,5 m justo; 3 viviendas ≤ 4 (tramo 150–200 m²).
+- angosto-629 (11 × 18 = 198 m²) bajo el art. 6.2.9: ciego adosado (0 m, sin distanciamiento ni rasante
+  hacia ese deslinde) + 8 m de vivienda + 2,73 m de rasante de 70° (7,5 m de alto) al lado con ventanas
+  = 10,73 m ≤ 11 m; 3 viviendas ≤ 4 (tramo 150–200 m²).
 - fria-01: térmico 80 × 0,8 + 270 × 1,2 = 388 UF; fundación 25 + 80 × 2 = 185 UF; sanitario: fosa 60 UF;
   total 633 UF = 25.320.000 CLP a 40.000 CLP/UF.
 """
@@ -109,7 +110,7 @@ escribir("lotes/lotes-ejemplo.json", {"nota": "Lotes de prueba (fixture).", "lot
     lote("norte-01", "Lote 20 × 30 con la calle al norte", rect(20, 30), frente=2),
     lote("girado-01", "Lote 20 × 30 girado 30°", rotar(rect(20, 30), 30)),
     lote("quisco-ejemplo", "Lote del ejemplo de ESQUEMAS.md (15 × 25)", rect(15, 25), ancho=12.0),
-    lote("angosto-629", "Lote 10,5 × 19: solo cabe adosado (art. 6.2.9)", rect(10.5, 19)),
+    lote("angosto-629", "Lote 11 × 18: solo cabe adosado (art. 6.2.9)", rect(11, 18)),
     lote("alta-01", "Lote en comuna con zona térmica por altitud, a 2.300 msnm", rect(20, 30), altitud_m=2300, **ALTA),
     lote("alta-02", "Lote en comuna con zona térmica por altitud, sin altitud", rect(20, 30), **ALTA),
 ]})
@@ -211,11 +212,17 @@ escribir("normativa/oguc.json", {
             ],
             "pisos_max_hasta_4_unidades": 3,
             "adosamiento": {"porcentaje_max_deslinde": 60, "altura_max_m_por_pisos": {"1": 3.5, "2": 6.0, "3": 9.0}},
+            "adosamiento_distancia_max_m": 0.5,
+            "unidades_max_total": 12,
+            "densidad_neta_max_viv_ha": 220,
+            "pisos_max_hasta_12_unidades": 5,
+            "patio_min_m2_por_unidades": [{"desde": 1, "hasta": 4, "m2": 36}, {"desde": 5, "hasta": 8, "m2": 60},
+                                          {"desde": 9, "hasta": 12, "m2": 90}],
             "distanciamiento_m": {"con_vano": 2.5, "sin_vano": 1.4, "solo_hacia_predios_vecinos": True},
             "antejardin_min_m": 2.0,
             "patio_min_m2_hasta_4_viviendas": 36,
             "no_aplican_del_plan": ["cos", "cc", "altura_max", "densidad"],
-            "rasantes": "no mencionadas en el artículo: se calculan y quedan por_confirmar",
+            "rasantes": "no mencionadas en el artículo, que solo deja fuera normas del plan: rigen las de la OGUC",
             "condiciones": [
                 {"id": "uso_residencial", "texto": "El plan admite el uso residencial con destino vivienda.", "verificable": "motor"},
                 {"id": "superficie_min", "texto": "El predio mide al menos 100 m2.", "verificable": "motor"},
@@ -362,4 +369,30 @@ escribir("handoff/ejemplo-pasos-01-06.json", {
     ],
     "pesos_mandante": {"productividad": 40, "cadena_de_valor": 30, "seguridad": 10, "trabajadores": 10, "medio_ambiente": 10},
 })
+# ---------------------------------------------------------------- casos calculados a mano (forma de data/casos/casos-reales.json)
+
+escribir("casos/casos-reales.json", {"casos": [
+    {"id": "fx-cabe-20x30", "vit": "vit-prueba", "lote": "prueba-01", "regimen": "general", "veredicto_esperado": "cabe",
+     "chequeos_esperados": {
+         "ocupacion_suelo": {"estado": "cumple", "valor": 0.1333, "limite": 0.4, "tolerancia": 0.001},
+         "densidad": {"estado": "cumple", "valor": 120.0, "limite": 130.0, "tolerancia": 0.1},
+         "distanciamientos": {"estado": "cumple", "valor": 6.0, "limite": 4.0}},
+     "calculo": "COS = 80 m² / 600 m² = 0,1333. Densidad: 3 viv × 2,8 = 8,4 hab en 600 + 20 × 5 = 700 m² → 120 hab/ha. "
+                "Distanciamiento: (20 − 8) / 2 = 6 m; con 7,5 m de alto la OGUC exige 4 m.",
+     "por_que_importa": "Caso base: un lote holgado donde todo cumple."},
+    {"id": "fx-angosto-14", "vit": "vit-prueba", "lote": "prueba-02", "regimen": "general", "veredicto_esperado": "no_cabe",
+     "chequeos_esperados": {
+         "distanciamientos": {"estado": "no_cumple", "valor": 3.0, "limite": 4.0},
+         "densidad": {"estado": "no_cumple", "valor": 171.43, "limite": 130.0, "tolerancia": 0.1}},
+     "calculo": "(14 − 8) / 2 = 3 m < 4 m. Densidad: 8,4 hab en 420 + 14 × 5 = 490 m² → 171,43 hab/ha > 130.",
+     "por_que_importa": "Un lote angosto falla por distanciamiento y por densidad."},
+    {"id": "fx-629-angosto", "vit": "vit-prueba", "lote": "angosto-629", "regimen": "art_6_2_9",
+     "veredicto_esperado": "cabe_sujeto_a_confirmacion",
+     "chequeos_esperados": {
+         "antejardin": {"estado": "cumple", "valor": 2.0, "limite": 2.0},
+         "superficie_min": {"estado": "cumple", "valor": 198.0, "limite": 100.0},
+         "condicion-unidades_por_superficie": {"estado": "cumple", "valor": 3, "limite": 4}},
+     "calculo": "11 × 18 = 198 m² ≥ 100 m²; con ese tamaño el art. 6.2.9 permite hasta 4 viviendas; antejardín mín(3, 2) = 2 m; 0 + 8 + 2,73 = 10,73 m ≤ 11 m.",
+     "por_que_importa": "Con el art. 6.2.9 el mismo lote angosto pasa adosado, sujeto a confirmar beneficiarios."},
+]})
 print("fixtures en", RAIZ)

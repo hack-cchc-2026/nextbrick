@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "nextbrick-cad": {
+      "type": "stdio",
+      "command": "uv",
+      "args": ["run", "--directory", "/RUTA/AL/REPO/cad", "nextbrick-cad-mcp"],
+      "env": {
+        "NEXTBRICK_CAD_SALIDA": "/RUTA/AL/REPO/cad/salida"
+      }
+    }
+  }
+}

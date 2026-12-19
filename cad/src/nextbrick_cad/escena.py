@@ -10,10 +10,10 @@ from shapely.geometry import LineString, Point, Polygon, box, shape
 from shapely.geometry.base import BaseGeometry
 from shapely.ops import nearest_points
 
-from .emplazar import RequisitoArista, distancia_rasante
+from .emplazar import RequisitoArista
 from .formato import m as fm
 from .formato import num_es
-from .geometria import TOL, Marco, aristas, limpiar, partes, semiplano_marco
+from .geometria import TOL, Marco, aristas, limpiar, partes
 from .modelos import Punto
 from .motor import Evaluacion
 from .verificar import REGIMEN_TXT, condicion_dict
@@ -99,13 +99,15 @@ class Escena:
     adosamientos: list[LineString] = field(default_factory=list)  # muros adosados al deslinde (mundo)
     condiciones: list[dict[str, Any]] = field(default_factory=list)  # condiciones_regimen (art. 6.2.9)
     dudas: list[tuple[str, BaseGeometry]] = field(default_factory=list)  # zonas de chequeos «por confirmar»
+    titular: str = ""  # el veredicto en una línea, con complementos y datos faltantes
+    calles_extra: list[Polygon] = field(default_factory=list)  # lote esquina: las otras calles
 
 
 def _cota_retiro(e, r: RequisitoArista) -> Cota | None:
     huella = e.huella
     seg = r.segmento
     ret = e.retiro(r.arista)
-    if r.es_frente:
+    if r.es_frente and r.principal:
         # perpendicular a la línea oficial, desde el centro del borde más cercano de la huella
         hf = e.marco.a_marco(huella)
         y0 = hf.bounds[1]
@@ -181,10 +183,12 @@ def _corte(ev: Evaluacion, eje: str) -> Corte | None:
             continue
         s_or = s
         if r.es_frente:
-            if coord == 1:
+            if coord == 1 and r.principal:
                 anc = ev.verificacion.lote.ancho_calle_m
                 calle = (s - (anc if anc else ANCHO_CALLE_DIBUJO), s)
                 s_or = s - r.rasante_desfase_m
+            elif not r.principal:  # lote esquina: la otra calle, la rasante nace en su eje
+                s_or = s - sentido * r.rasante_desfase_m
             if r.exigido_m is not None:
                 marcas.append((s + sentido * r.exigido_m, f"antejardín {fm(r.exigido_m)}"))
         elif e.adosado(r.arista):
@@ -193,7 +197,7 @@ def _corte(ev: Evaluacion, eje: str) -> Corte | None:
             marcas.append((s + sentido * r.exigido_m, f"distanciamiento {fm(r.exigido_m)}"))
         if r.rasante_grados is not None and not e.adosado(r.arista):
             desde = "eje de la calle" if (r.es_frente and r.rasante_desfase_m) else "deslinde"
-            extra = " (por confirmar en el art. 6.2.9)" if en_629 else ""
+            extra = ""
             rasantes.append(Rasante(s_or, r.rasante_grados, sentido,
                                     f"rasante {num_es(r.rasante_grados, 1)}° desde el {desde}{extra}"))
     fallas: list[Polygon] = []
@@ -208,13 +212,13 @@ def _corte(ev: Evaluacion, eje: str) -> Corte | None:
             else:
                 permitido = Polygon([(ra.s0, 0), (ra.s0 - big, 0), (ra.s0 - big, big * tg), (ra.s0, 0)])
             exceso = limpiar(rect.difference(permitido), 1e-6)
-            (dudas if en_629 else fallas).extend(g for g in partes(exceso) if isinstance(g, Polygon))
+            fallas.extend(g for g in partes(exceso) if isinstance(g, Polygon))
         if altura_max is not None and h > altura_max + TOL:
             fallas.append(box(edif[0], altura_max, edif[1], h))
     titulo = "Corte de la calle al fondo" if coord == 1 else "Corte de lado a lado (mirando desde la calle)"
     izq, der = ("calle", "fondo") if coord == 1 else ("izquierda", "derecha")
     return Corte(eje, titulo, izq, der, suelo, calle, edif, h, altura_max, rasantes, marcas,
-                 fallas, not fallas, dudas, en_629)
+                 fallas, not fallas, dudas, False)
 
 
 def construir(ev: Evaluacion) -> Escena:
@@ -248,12 +252,24 @@ def construir(ev: Evaluacion) -> Escena:
     vit = v.vit
     titulo = f"¿Cabe «{vit.nombre or vit.id}» en «{lote.nombre or lote.id}»?"
     zona = v.zona
+    from .verificar import avisos_vit, origen_lote
+
+    alto_txt = fm(vit.altura_total_m) if vit.altura_total_m is not None else "altura no publicada"
     sub = " · ".join(x for x in [
         lote.comuna, f"zona {zona.zona}" if zona else "zona sin dato",
-        f"lote {num_es(e.lote.area, 1)} m²",
-        f"VIT {num_es(Polygon(vit.huella).area, 1)} m² de huella, {vit.pisos} pisos, {fm(vit.altura_total_m)}",
+        f"{origen_lote(lote)['etiqueta']} de {num_es(e.lote.area, 1)} m²",
+        f"VIT {num_es(Polygon(vit.huella).area, 1)} m² de huella, {vit.pisos} pisos, {alto_txt}",
+        *[a["texto"] for a in avisos_vit(vit) if a["id"] != "altura_no_publicada"],
     ] if x)
     notas = list(dict.fromkeys(v.observaciones + e.observaciones))
+    calles_extra = []
+    for r in e.requisitos:
+        if r.es_frente and not r.principal:
+            a_ = r.ancho_calle_m or ANCHO_CALLE_DIBUJO
+            lado = r.segmento.buffer(a_, cap_style="flat", single_sided=True)  # un lado del deslinde...
+            if lado.intersection(e.lote).area > 0.5 * lado.area:  # ...el que no es el lote
+                lado = r.segmento.buffer(-a_, cap_style="flat", single_sided=True)
+            calles_extra.append(lado.difference(e.lote))
     condiciones = [condicion_dict(c) for c in v.condiciones]
     estados = [c.estado for c in v.chequeos] + [c["estado"] for c in condiciones]
     if lote.ancho_calle_m is None:
@@ -266,4 +282,5 @@ def construir(ev: Evaluacion) -> Escena:
         cortes=cortes, chequeos=[c.a_dict() for c in v.chequeos], definiciones=ev.definiciones, notas=notas,
         resultado=ev.a_dict(), regimen=v.regimen, regimen_txt=REGIMEN_TXT.get(v.regimen, v.regimen),
         adosamientos=[g for _, g in e.adosamientos()], condiciones=condiciones, dudas=dudas,
+        titular=v.titular, calles_extra=[c for c in calles_extra if not c.is_empty],
     )

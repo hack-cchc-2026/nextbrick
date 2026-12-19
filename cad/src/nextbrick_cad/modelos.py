@@ -104,6 +104,11 @@ class Lote:
     sanitario: Sanitario = field(default_factory=Sanitario)
     pendiente_pct: float | None = None
     altitud_m: float | None = None  # resuelve la zona térmica en comunas que dependen de la altitud
+    # Lote esquina: aristas que dan a una calle (incluye `frente_arista`, el frente principal) y el
+    # ancho de cada calle (None = el de `ancho_calle_m`). Vacío = un solo frente.
+    frentes_aristas: tuple[int, ...] = ()
+    anchos_calle: dict[int, float | None] = field(default_factory=dict)
+    esquina: bool = False
     ficticio: bool = False
     nota_ficticio: str | None = None
     observaciones: list[str] = field(default_factory=list)
@@ -246,6 +251,23 @@ class Regimen629:
     rasantes: str | None = None
     fuente: Fuente | None = None
     version_norma: str | None = None
+    # Con más de 4 viviendas (programas de densificación del Minvu): tope de unidades, densidad neta,
+    # pisos y patio por tramo de viviendas. `origen_valores` dice de dónde salió cada número.
+    unidades_max_total: int = 12
+    densidad_neta_max_viv_ha: float = 220.0
+    pisos_max_hasta_12_unidades: int = 5
+    patio_min_m2_por_unidades: tuple[tuple[int, int, float], ...] = ((1, 4, 36.0), (5, 8, 60.0), (9, 12, 90.0))
+    adosamiento_distancia_max_m: float | None = 0.5  # N° 4: hasta 4 unidades, el muro puede quedar a ≤ 0,5 m
+    unidades_max_nuevas: int = 4  # inciso primero: hasta 4 viviendas nuevas por predio (3 si queda una existente)
+    origen_valores: dict[str, str] = field(default_factory=dict)
+
+    def patio_min_para(self, unidades: int | None) -> float:
+        if unidades is None:
+            return self.patio_min_m2
+        for desde, hasta, m2 in self.patio_min_m2_por_unidades:
+            if desde <= unidades <= hasta:
+                return m2
+        return self.patio_min_m2_por_unidades[-1][2]
 
 
 @dataclass(frozen=True)
@@ -288,6 +310,10 @@ class Normativa:
     tipos_suelo: list[str] = field(default_factory=lambda: list("ABCDEF"))
     regimen_6_2_9: Regimen629 | None = None
     version_oguc: str | None = None
+    # Art. 2.6.3: solo en estas regiones el plan puede pedir menos que las tablas de la OGUC
+    # (distanciamientos y rasantes); en las demás manda lo más exigente entre plan y OGUC.
+    regiones_plan_menos_exigente: tuple[str, ...] = ("15", "01", "02", "11", "12")
+    origen_regiones_excepcion: str = "fijo en el código (OGUC art. 2.6.3)"
     avisos: list[str] = field(default_factory=list)
 
 
@@ -304,6 +330,7 @@ class Precio:
     historia_insuficiente: bool = False
     fuentes: tuple[str, ...] = ()
     fecha: str | None = None
+    ficticio: bool = False  # precio de ejemplo, no una cotización real
 
 
 @dataclass
@@ -314,6 +341,9 @@ class Handoff:
     precios: list[Precio] = field(default_factory=list)
     pesos_mandante: dict[str, float] | None = None
     ruta: str | None = None
+    ficticio: bool = False  # todo el archivo es de ejemplo
+    origen: str = "archivo"  # "archivo", "url" o "estudio" (módulo de los pasos 01–06 en el mismo proceso)
+    codigos_de_respaldo: tuple[str, ...] = ()  # códigos sin precio en el estudio, tomados del archivo de ejemplo
 
 
 # --------------------------------------------------------------------------- Resultados
@@ -361,6 +391,16 @@ def veredicto(chequeos: list[Chequeo], condiciones: list[Chequeo] | None = None)
         return "cabe_sujeto_a_confirmacion"
     if "requiere_complemento" in estados:
         return "cabe_con_complementos"
-    if any(c.estado == "sin_dato" and c.grupo == "plan_regulador" for c in todos):
+    if any(falta_dato(c) for c in todos):
         return "faltan_datos"
     return "cabe"
+
+
+# Chequeos de la aprobación de la VIT que dependen del lote: si no se saben, no se puede decir «cabe».
+# (La región aprobada, si la aprobación no la publica, queda como nota: no depende del lote.)
+APROBACION_DEPENDE_DEL_LOTE = ("zona_termica", "zona_sismica", "suelo", "sanitario")
+
+
+def falta_dato(c: Chequeo) -> bool:
+    """¿Este «sin dato» impide decir «cabe»? Los del plan regulador y los de la aprobación que dependen del lote."""
+    return c.estado == "sin_dato" and (c.grupo == "plan_regulador" or c.id in APROBACION_DEPENDE_DEL_LOTE)

@@ -202,7 +202,19 @@ def traslaciones_factibles(figura: Polygon, region: BaseGeometry) -> BaseGeometr
                         piezas.append(q)
     suma = unary_union(piezas)
     dentro = box(minx - 2 * r, miny - 2 * r, maxx + 2 * r, maxy + 2 * r).difference(suma)
-    return affinity.translate(dentro, -c.x, -c.y)
+    # El redondeo de la unión puede dejar astillas sin área que no son traslaciones válidas: cada
+    # trozo se comprueba colocando la figura en un punto suyo (con 1 mm de holgura) y se descarta si no cabe.
+    holgada = region.buffer(1e-3, join_style="mitre")
+    buenos = []
+    for g in partes(dentro):
+        if g.is_empty:
+            continue
+        p = g.representative_point()
+        if holgada.contains(affinity.translate(f0, p.x, p.y)):
+            buenos.append(g)
+    if not buenos:
+        return GeometryCollection()
+    return affinity.translate(unary_union(buenos), -c.x, -c.y)
 
 
 def intervalos_en_y(geom: BaseGeometry, y: float) -> list[tuple[float, float]]:

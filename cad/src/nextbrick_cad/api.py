@@ -9,18 +9,24 @@ dentro del JSON y el DXF como descarga. Los datos se leen de NEXTBRICK_CAD_DATA 
     GET  /vit                       VIT disponibles
     GET  /lotes                     lotes disponibles
     GET  /lotes/{id}                un lote con su zona
-    POST /verificar                 {vit, lote, emplazamiento?, regimen?, ...} → resultado + svg
+    POST /verificar                 {vit, lote, emplazamiento?, regimen?, ...} → resultado + svg + svg_isometrico
+    POST /emplazar/sugerir          {vit, lote, regimen?, n?} → hasta n posiciones válidas, ordenadas
     POST /comparar                  {vit, lotes?, regimen?, pesos?} → filas ordenadas
     GET  /zonas/buscar?vit=&...     búsqueda inversa de zonas
+    GET  /svg?vit=&lote=&regimen=&vista=   el SVG solo (image/svg+xml), para un <img>
     GET  /dxf?vit=&lote=&regimen=   descarga del DXF
+    GET  /casos                     casos reales calculados a mano contra el motor
+    GET  /demo                      galería HTML de todas las VIT × lotes (pide los planos a esta API)
+
+Este módulo no importa `mcp` ni escribe a disco; el DXF, los SVG y la galería se importan al usarse.
 """
 
 from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Query
-from fastapi.responses import Response
+from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi.responses import HTMLResponse, Response
 from pydantic import BaseModel, Field
 
 from . import servicios as S
@@ -43,6 +49,15 @@ class PedidoVerificar(BaseModel):
     modo_distanciamiento: str = "por_fachada"
     incluir_verdes: bool = False
     svg: bool = Field(True, description="incluir el plano SVG regenerado en la respuesta")
+    isometrico: bool = Field(True, description="con svg: incluir también la vista 3D en `svg_isometrico`")
+
+
+class PedidoSugerir(BaseModel):
+    vit: str
+    lote: str
+    regimen: str = Field("general", description="general | art_6_2_9 | ambos")
+    n: int = Field(5, ge=1, le=20, description="cuántas posiciones distintas devolver, como máximo")
+    modo_distanciamiento: str = "por_fachada"
 
 
 class PedidoComparar(BaseModel):
@@ -89,7 +104,15 @@ def post_verificar(p: PedidoVerificar) -> dict[str, Any]:
     """Resultado del motor y, en la misma respuesta, el SVG regenerado (`svg`; con «ambos», uno por régimen)."""
     ev = _llamar(S.evaluar_ids, cargar_datos(), p.vit, p.lote, regimen=p.regimen, emplazamiento=_emp(p.emplazamiento),
                  modo_distanciamiento=p.modo_distanciamiento, incluir_verdes=p.incluir_verdes)
-    return S.resultado(ev, con_svg=p.svg)
+    return S.resultado(ev, con_svg=p.svg, isometrico=p.isometrico)
+
+
+@router.post("/emplazar/sugerir")
+def post_sugerir(p: PedidoSugerir) -> dict[str, Any]:
+    """Posiciones distintas donde la VIT cabe, verificadas y ordenadas; cada una trae su `emplazamiento`
+    para pedirla a /verificar."""
+    return _llamar(S.sugerir_emplazamientos, cargar_datos(), p.vit, p.lote, regimen=p.regimen, n=p.n,
+                   modo_distanciamiento=p.modo_distanciamiento)
 
 
 @router.post("/comparar")
@@ -119,3 +142,41 @@ def get_dxf(
     nombre = S.nombre_archivo(vit, lote, regimen, "dxf")
     return Response(content=contenido, media_type="application/dxf",
                     headers={"Content-Disposition": f'attachment; filename="{nombre}"'})
+
+
+@router.get("/svg")
+def get_svg(
+    vit: str, lote: str, regimen: str = Query("general", description="general | art_6_2_9"),
+    vista: str = Query("planta", description="planta | isometrica"),
+    x: float | None = None, y: float | None = None, rotacion_grados: float = 0.0,
+) -> Response:
+    emp = {"x": x, "y": y, "rotacion_grados": rotacion_grados} if x is not None and y is not None else None
+    contenido = _llamar(S.svg_ids, cargar_datos(), vit, lote, regimen=regimen, emplazamiento=emp, vista=vista)
+    return Response(content=contenido, media_type="image/svg+xml")
+
+
+@router.get("/casos")
+def get_casos() -> dict[str, Any]:
+    """Cada caso real (calculado a mano) con su veredicto esperado y el del motor: OK / DIFIERE / ERROR."""
+    from .casos import correr_casos
+
+    try:
+        return _llamar(correr_casos, cargar_datos())
+    except FileNotFoundError as e:
+        raise HTTPException(status_code=404, detail=str(e)) from e
+
+
+_DEMO: dict[tuple[str, str], str] = {}
+
+
+@router.get("/demo", response_class=HTMLResponse)
+def get_demo(request: Request) -> HTMLResponse:
+    """Galería de todas las VIT × lotes con semáforo por régimen; los planos se piden a esta misma API."""
+    from .galeria import generar_demo
+
+    base = request.url.path.rsplit("/demo", 1)[0] or ""
+    datos = cargar_datos()
+    clave = (str(datos.raiz), base)
+    if clave not in _DEMO:
+        _DEMO[clave] = _llamar(generar_demo, datos, modo="api", base_api=base)
+    return HTMLResponse(_DEMO[clave])

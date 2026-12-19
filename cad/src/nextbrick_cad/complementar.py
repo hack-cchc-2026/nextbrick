@@ -20,6 +20,8 @@ calzan, el costo queda en `null` y se dice por qué. Nunca se inventa un precio.
 
 from __future__ import annotations
 
+import math
+
 from typing import Any
 
 from .formato import num_es
@@ -69,30 +71,52 @@ _POR_INGENIERIA = "la define el proyecto de ingeniería"
 _SIN_VENTANAS = "la VIT no informa la superficie de ventanas"
 
 
-def cantidades(verif: Verificacion) -> dict[str, tuple[float | None, str | None]]:
-    """`cantidad_por` → (cantidad, nota si no se puede medir)."""
+# Cantidades que la VIT o el lote no informan: estimación de referencia, siempre marcada como supuesto.
+PCT_VENTANAS_SUPUESTO = 0.15
+
+
+def cantidades(verif: Verificacion) -> dict[str, tuple[float | None, str | None, str | None]]:
+    """`cantidad_por` → (cantidad, nota si no se puede medir, supuesto si la cantidad es estimada).
+
+    Lo que se mide de la VIT y el lote va sin supuesto. Lo que define el proyecto (ventanas,
+    excavación, hormigón, pilotes…) se estima con una regla simple y explícita, para dar un orden de
+    magnitud del costo: cada partida estimada lo dice (`cantidad_estimada`, `supuesto`).
+    """
     vit, lote = verif.vit, verif.lote
     h = poligono(vit.huella)
     alt = vit.altura_total_m
     red = lote.sanitario.distancia_red_m
+    area, per = h.area, h.length
+    fachada = per * alt if alt is not None else None
+    ventanas = fachada * PCT_VENTANAS_SUPUESTO if fachada is not None else None
+    hormigon = area * 0.20
+    u = vit.unidades or 1
+    sup_v = f"ventanas = {int(PCT_VENTANAS_SUPUESTO * 100)} % de la fachada (supuesto: {_SIN_VENTANAS})"
+
+    def est(q, supuesto, nota):
+        return (q, nota, supuesto) if q is not None else (None, nota, None)
+
     return {
-        "un_lote": (1.0, None),
-        "m2_cubierta": (h.area, None),  # cubierta plana: la huella
-        "m_perimetro_sobrecimiento": (h.length, None),
-        "m2_fachada": ((h.length * alt, None) if alt is not None else (None, "la VIT no informa su altura")),
-        "m_red": ((red, None) if red is not None else (None, "el lote no informa la distancia a la red")),
-        "m2_fachada_opaca": (None, _SIN_VENTANAS),
-        "m2_muro_exterior_interior": (None, _SIN_VENTANAS),
-        "m2_ventana": (None, _SIN_VENTANAS),
-        "m3_excavacion": (None, _POR_INGENIERIA),
-        "m3_relleno": (None, _POR_INGENIERIA),
-        "un_ensayo": (None, _POR_INGENIERIA),
-        "m3_hormigon": (None, _POR_INGENIERIA),
-        "kg_acero": (None, _POR_INGENIERIA),
-        "m_pilote": (None, _POR_INGENIERIA),
-        "m_dren": (None, _POR_INGENIERIA),
-        "un_camara": (None, _POR_INGENIERIA),
-        "m_red_interior": (None, "la define el proyecto sanitario"),
+        "un_lote": (1.0, None, None),
+        "m2_cubierta": (area, None, None),  # cubierta plana: la huella
+        "m_perimetro_sobrecimiento": (per, None, None),
+        "m2_fachada": ((fachada, None, None) if fachada is not None else (None, "la VIT no informa su altura", None)),
+        "m_red": ((red, None, None) if red is not None else (None, "el lote no informa la distancia a la red", None)),
+        "m2_fachada_opaca": est(fachada - ventanas if fachada is not None else None,
+                                f"fachada opaca = fachada − {sup_v}", _SIN_VENTANAS),
+        "m2_muro_exterior_interior": est(fachada - ventanas if fachada is not None else None,
+                                         f"muro a aislar por dentro = fachada opaca; {sup_v}", _SIN_VENTANAS),
+        "m2_ventana": est(ventanas, sup_v, _SIN_VENTANAS),
+        "m3_excavacion": est(area * 0.5, "excavación = huella × 0,5 m (supuesto; la define el proyecto de ingeniería)", _POR_INGENIERIA),
+        "m3_relleno": est(area * 0.4, "relleno = huella × 0,4 m (supuesto; lo define el proyecto de ingeniería)", _POR_INGENIERIA),
+        "un_ensayo": est(float(max(2, math.ceil(area / 50))), "1 ensayo cada 50 m² de huella, mínimo 2 (supuesto)", _POR_INGENIERIA),
+        "m3_hormigon": est(hormigon, "hormigón = huella × 0,20 m (losa de 20 cm, supuesto)", _POR_INGENIERIA),
+        "kg_acero": est(hormigon * 60, "acero = 60 kg por m³ de hormigón (supuesto)", _POR_INGENIERIA),
+        "m_pilote": est(math.ceil(area / 9) * 6.0, "un pilote de 6 m cada 9 m² de huella (supuesto)", _POR_INGENIERIA),
+        "m_dren": est(12.0 * u, "12 m de dren por vivienda (supuesto)", _POR_INGENIERIA),
+        "un_camara": est(float(max(2, math.ceil((red or 0) / 30) + 1)) if red is not None else None,
+                         "1 cámara cada 30 m de red, más la de arranque (supuesto)", _POR_INGENIERIA),
+        "m_red_interior": est(per, "red interior = perímetro de la huella (supuesto)", "la define el proyecto sanitario"),
     }
 
 
@@ -123,11 +147,14 @@ def costear_partida(p: dict[str, Any], cant: dict[str, tuple[float | None, str |
     if por not in cant:
         out["nota"] = f"el motor todavía no sabe medir «{por}»"
         return out
-    q, nota = cant[por]
+    q, nota, supuesto = (tuple(cant[por]) + (None,))[:3]
     if q is None:
         out["nota"] = f"falta la cantidad ({por}): {nota}"
         return out
     out["cantidad"] = round(q, 3)
+    if supuesto:
+        out["cantidad_estimada"] = True
+        out["supuesto"] = supuesto
     precio, otro = buscar_precio(handoff, cod, region)
     if precio is None:
         out["nota"] = (f"sin precio histórico en la región {region} todavía" if otro else "sin precio histórico todavía")
@@ -145,6 +172,8 @@ def costear_partida(p: dict[str, Any], cant: dict[str, tuple[float | None, str |
         return out
     out["uf_por_unidad"] = precio.uf_por_unidad
     out["costo_uf"] = round(q * precio.uf_por_unidad, 2)
+    if precio.ficticio or (handoff is not None and handoff.ficticio):
+        out["precio_ficticio"] = True
     return out
 
 
@@ -404,9 +433,36 @@ def complementar(verif: Verificacion, fichas: list[dict[str, Any]], handoff: Han
         nota = f"Suma de la combinación más barata de cada ficha: {num_es(total, 1)} UF."
     else:
         nota = None
+    usadas = [p for f in salida for p in _todas_partidas(f) if p.get("costo_uf") is not None]
+    ficticios = bool(handoff and handoff.ficticio) or any(p.get("precio_ficticio") for p in usadas)
+    estimadas = sorted({p["cantidad_por"] for p in usadas if p.get("cantidad_estimada")})
+    etiquetas = []
+    if ficticios and usadas:
+        etiquetas.append(ETIQUETA_FICTICIOS)
+    if estimadas:
+        etiquetas.append("incluye cantidades estimadas (" + ", ".join(estimadas) + ")")
+    if nota and etiquetas:
+        nota = f"{nota} {_mayus(' · '.join(etiquetas))}."
     return {
         "fichas": salida,
         "costo_complementos_uf": total,
         "costo_complementos_clp": round(total * uf_clp) if total is not None and uf_clp else None,
         "nota_costo": nota,
+        "precios_ficticios": ficticios,
+        "etiqueta_precios": ETIQUETA_FICTICIOS if ficticios else None,
+        "cantidades_estimadas": estimadas,
+        "fuente_precios": ({"origen": handoff.origen, "ruta": handoff.ruta,
+                            "codigos_de_respaldo": list(handoff.codigos_de_respaldo)} if handoff else None),
     }
+
+
+ETIQUETA_FICTICIOS = "precios de ejemplo (ficticios)"
+
+
+def _mayus(s: str) -> str:
+    return s[:1].upper() + s[1:]
+
+
+def _todas_partidas(f: dict[str, Any]) -> list[dict[str, Any]]:
+    out = [p for it in f["lo_que_agrega_el_lote"]["items"] for p in it["partidas"]]
+    return out + [p for a in f["alternativas"] for p in a["cuesta"]["partidas"]]

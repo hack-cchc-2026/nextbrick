@@ -8,7 +8,7 @@ from typing import Any
 from .complementar import complementar
 from .datos import Datos
 from .emplazar import Emplazamiento, Posicion, emplazar
-from .modelos import Lote, Vit, Zona
+from .modelos import Lote, Normativa, Vit, Zona
 from .verificar import Verificacion, frase_comparacion, verificar
 
 
@@ -17,6 +17,7 @@ class Evaluacion:
     verificacion: Verificacion
     complementos: dict[str, Any]
     definiciones: dict[str, str]
+    normativa: Normativa | None = None  # para los dibujos (p. ej. el tope de altura del art. 6.2.9 en la vista 3D)
 
     @property
     def veredicto(self) -> str:
@@ -38,6 +39,10 @@ class Evaluacion:
         d["costo_complementos_uf"] = self.complementos["costo_complementos_uf"]
         d["costo_complementos_clp"] = self.complementos.get("costo_complementos_clp")
         d["nota_costo"] = self.complementos.get("nota_costo")
+        d["precios_ficticios"] = self.complementos.get("precios_ficticios", False)
+        d["etiqueta_precios"] = self.complementos.get("etiqueta_precios")
+        d["cantidades_estimadas"] = self.complementos.get("cantidades_estimadas", [])
+        d["fuente_precios"] = self.complementos.get("fuente_precios")
         d["lote_poligono"] = [list(p) for p in v.lote.poligono]
         d["lote_frente_arista"] = v.lote.frente_arista
         d["ancho_calle_m"] = v.lote.ancho_calle_m
@@ -86,7 +91,7 @@ def evaluar_objetos(
                                  modo_distanciamiento=modo_distanciamiento)
     ver = verificar(vit, lote, zona, nv, emplazamiento, regimen=regimen, modo_distanciamiento=modo_distanciamiento)
     comp = complementar(ver, datos.fichas(), datos.handoff(), incluir_verdes=incluir_verdes)  # type: ignore[arg-type]
-    return Evaluacion(ver, comp, nv.definiciones)  # type: ignore[arg-type]
+    return Evaluacion(ver, comp, nv.definiciones, nv)  # type: ignore[arg-type]
 
 
 def evaluar(

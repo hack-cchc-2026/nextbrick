@@ -25,10 +25,13 @@ INSTRUCCIONES = (
     "Motor de «VIT en el lote»: pone una Vivienda Industrializada Tipo (VIT) aprobada en un lote y revisa si cabe "
     "según el plan regulador de la comuna, la OGUC y las condiciones de aprobación de la VIT. Flujo típico: "
     "listar_vit y listar_lotes (o buscar_lote) → verificar → dibujar_svg / exportar_dxf; para elegir entre lotes, "
-    "comparar_lotes; para saber dónde más cabe, buscar_zonas. «regimen» puede ser «general» (plan regulador + OGUC), "
+    "comparar_lotes; para saber dónde más cabe, buscar_zonas; para proponer dónde ponerla dentro de un lote, "
+    "sugerir_emplazamientos; para revisar el motor contra los casos calculados a mano, correr_casos; para una "
+    "galería con todas las VIT en todos los lotes, generar_demo. «regimen» puede ser «general» (plan regulador + OGUC), "
     "«art_6_2_9» (densificación predial, viviendas para programas del Estado) o «ambos». Cada chequeo trae una frase "
     "en castellano y su fuente: cítalas tal cual. Los veredictos son: cabe, cabe_con_complementos, "
-    "cabe_sujeto_a_confirmacion, faltan_datos y no_cabe."
+    "cabe_sujeto_a_confirmacion, faltan_datos y no_cabe. Además del veredicto, lee «titular» (una línea que no esconde "
+    "complementos ni datos faltantes), «tambien» y «no_revisado» (lo que el motor no revisa): «cabe» no es «cumple todo»."
 )
 
 mcp = _Servidor("nextbrick-cad", instructions=INSTRUCCIONES)
@@ -100,12 +103,42 @@ def buscar_zonas(vit_id: str, superficie_m2: float | None = None, frente_m: floa
                           fondo_m=fondo_m, ancho_calle_m=ancho_calle_m, comuna=comuna, incluir_no_cabe=incluir_no_cabe)
 
 
-@mcp.tool(description=f"Dibuja el plano para personas (SVG): planta con norte arriba y la calle abajo, antejardín, distancia a los vecinos, cotas, cortes con rasantes y la lista de chequeos. Lo escribe en `carpeta` y devuelve la ruta. {_REG} (sin «ambos»). {_EMP}.")
+@mcp.tool(description=f"Dibuja el plano para personas (SVG). vista «planta» (por omisión): planta con norte arriba y la calle abajo, antejardín, distancia a los vecinos, cotas, cortes con rasantes y la lista de chequeos; vista «isometrica»: la vivienda en 3D sobre el lote con el volumen permitido y las rasantes. Lo escribe en `carpeta` y devuelve la ruta. {_REG} (sin «ambos»). {_EMP}.")
 def dibujar_svg(vit_id: str, lote_id: str, regimen: str = "general", emplazamiento: dict[str, float] | None = None,
-                carpeta: str | None = None) -> dict[str, Any]:
-    svg = S.svg_ids(_datos(), vit_id, lote_id, regimen=regimen, emplazamiento=emplazamiento)
-    ruta = S.guardar(svg, _carpeta(carpeta), S.nombre_archivo(vit_id, lote_id, regimen, "svg"))
-    return {"ruta": str(ruta), "bytes": len(svg.encode("utf-8"))}
+                carpeta: str | None = None, vista: str = "planta") -> dict[str, Any]:
+    svg = S.svg_ids(_datos(), vit_id, lote_id, regimen=regimen, emplazamiento=emplazamiento, vista=vista)
+    nombre = S.nombre_archivo(vit_id, lote_id, regimen, "svg")
+    if vista != "planta":
+        nombre = nombre.removesuffix(".svg") + f"-{vista}.svg"
+    ruta = S.guardar(svg, _carpeta(carpeta), nombre)
+    return {"ruta": str(ruta), "vista": vista, "bytes": len(svg.encode("utf-8"))}
+
+
+@mcp.tool(description=f"Propone dónde poner la VIT dentro del lote: hasta n posiciones distintas (adelante, al fondo, a un lado, adosada; con giros de 0°, 90°, 180° y 270°), ordenadas de la mejor a la peor, cada una con su veredicto, retiros y patio. Nunca propone una posición que deje la vivienda fuera del lote; si no cabe en ninguna, la lista viene vacía y «nota» dice por qué. {_REG}.")
+def sugerir_emplazamientos(vit_id: str, lote_id: str, regimen: str = "general", n: int = 5,
+                           modo_distanciamiento: str = "por_fachada") -> dict[str, Any]:
+    return S.sugerir_emplazamientos(_datos(), vit_id, lote_id, regimen=regimen, n=n,
+                                    modo_distanciamiento=modo_distanciamiento)
+
+
+@mcp.tool(description="Arma la galería de demostración: un HTML con cada VIT en cada lote (dos semáforos por casilla, norma general y art. 6.2.9), el detalle con planta, vista 3D y frases, y los DXF para descargar. Lo escribe en `carpeta` (index.html + dxf/) y devuelve la ruta para abrirla en el navegador.")
+def generar_demo(carpeta: str | None = None) -> dict[str, Any]:
+    from .galeria import generar_demo as _generar_demo
+
+    salida = _carpeta(carpeta) / "demo"
+    html = _generar_demo(_datos(), salida)
+    return {"ruta": str(salida / "index.html"), "bytes": len(html.encode("utf-8")),
+            "dxf": len(list((salida / "dxf").glob("*.dxf"))) if (salida / "dxf").exists() else 0}
+
+
+@mcp.tool(description="Corre los casos reales calculados a mano (cad/data/casos/casos-reales.json) contra el motor y devuelve, caso por caso, si coincide (OK), en qué difiere (DIFIERE, con la cifra esperada y la del motor) o si falló (ERROR). caso_id opcional para correr uno solo.")
+def correr_casos(caso_id: str | None = None) -> dict[str, Any]:
+    from .casos import correr_casos as _correr
+
+    res = _correr(_datos(), ids=[caso_id] if caso_id else None)
+    if caso_id is not None and not res["casos"]:
+        raise ValueError(f"No existe el caso {caso_id!r}.")
+    return S.a_json(res)
 
 
 @mcp.tool(description=f"Exporta el plano para CAD (DXF R2010, metros) con capas NB-LOTE, NB-ANTEJARDIN, NB-DISTANCIAMIENTO, NB-RASANTE, NB-HUELLA, NB-FALLA, NB-COTA y NB-NOTA. Lo escribe en `carpeta` y devuelve la ruta. {_REG} (sin «ambos»). {_EMP}.")

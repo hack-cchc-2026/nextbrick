@@ -24,7 +24,8 @@ def test_cli_verificar_ambos(tmp_path):
     assert main(["--datos", str(FIXTURES), "verificar", "--vit", "vit-prueba", "--lote", "angosto-629",
                  "--salida", str(tmp_path), "--regimen", "ambos"]) == 0
     assert {p.name for p in tmp_path.iterdir()} == {"resultado.json", "plano-general.svg", "plano-general.dxf",
-                                                    "plano-art_6_2_9.svg", "plano-art_6_2_9.dxf"}
+                                                    "plano-iso-general.svg", "plano-art_6_2_9.svg",
+                                                    "plano-art_6_2_9.dxf", "plano-iso-art_6_2_9.svg"}
 
 
 def test_cli_comparar_y_errores(capsys):
@@ -47,13 +48,31 @@ def test_servidor_mcp_tiene_las_herramientas(monkeypatch, tmp_path):
 
     nombres = {t.name for t in asyncio.run(servidor.mcp.list_tools())}
     assert nombres == {"listar_vit", "cargar_vit", "listar_lotes", "buscar_lote", "emplazar", "verificar", "complementar",
-                       "comparar_lotes", "buscar_zonas", "exportar_dxf", "dibujar_svg", "verificar_dxf"}
+                       "comparar_lotes", "buscar_zonas", "exportar_dxf", "dibujar_svg", "verificar_dxf",
+                       "sugerir_emplazamientos", "generar_demo", "correr_casos"}
     r = servidor.verificar("vit-prueba", "prueba-01", regimen="ambos")
     assert r["veredictos"]["general"] == "cabe"
     ruta = servidor.dibujar_svg("vit-prueba", "prueba-01", carpeta=str(tmp_path))["ruta"]
     ET.parse(ruta)
     ruta = servidor.exportar_dxf("vit-prueba", "prueba-01", carpeta=str(tmp_path))["ruta"]
     assert servidor.verificar_dxf(ruta)["veredicto"] == "cabe"
+
+
+def test_servidor_mcp_herramientas_nuevas(monkeypatch, tmp_path):
+    monkeypatch.setenv("NEXTBRICK_CAD_DATA", str(FIXTURES))
+    from nextbrick_cad import servidor
+
+    iso = servidor.dibujar_svg("vit-prueba", "prueba-01", carpeta=str(tmp_path), vista="isometrica")
+    assert iso["ruta"].endswith("-isometrica.svg") and ET.parse(iso["ruta"]).getroot().get("class").startswith("nb-svg")
+    sug = servidor.sugerir_emplazamientos("vit-prueba", "prueba-01", n=3)
+    assert 1 <= len(sug["sugerencias"]) <= 3
+    casos = servidor.correr_casos()
+    assert casos["total"] >= 3 and casos["difieren"] == 0 and casos["errores"] == 0
+    assert servidor.correr_casos("fx-cabe-20x30")["total"] == 1
+    with pytest.raises(ValueError):
+        servidor.correr_casos("no-existe")
+    demo = servidor.generar_demo(carpeta=str(tmp_path))
+    assert demo["ruta"].endswith("index.html") and demo["dxf"] > 0
 
 
 @pytest.fixture

@@ -10,7 +10,13 @@ distanciamiento a cada otro deslinde. Lo que se exige a cada deslinde depende de
 - `art_6_2_9` (condominio de densificación predial): antejardín del plan rebajado al mínimo del
   artículo; distanciamientos propios (con vano / sin vano, en toda la altura, solo hacia vecinos);
   un muro sin ventanas puede ir pegado al deslinde (adosamiento) si su largo y su alto caben en el
-  tope del artículo. Las rasantes se calculan pero el artículo no las menciona: no mandan.
+  tope del artículo; con hasta 4 viviendas, a 0,5 m o menos del deslinde (N° 4). Las rasantes son
+  de la OGUC, no del plan: el artículo no las deja fuera, así que rigen (criterio a confirmar con la DOM).
+
+En los dos regímenes, la parte adosada no tiene distanciamiento ni rasante en ese deslinde (art.
+2.6.2, inciso final). La vivienda tiene que quedar dentro del lote: los retiros se miden con signo
+(negativos si la huella cruza el deslinde) y un muro solo cuenta como adosado si queda por dentro.
+Un lote esquina (`frentes_aristas`) tiene antejardín y rasante desde el eje de la calle en cada frente.
 
 Con un volumen prismático de altura H y ángulo α, la rasante pide H / tan α de distancia.
 """
@@ -19,10 +25,11 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
+from functools import cached_property
 from typing import Any
 
 from shapely import affinity
-from shapely.geometry import LineString, Polygon
+from shapely.geometry import LineString, Point, Polygon
 from shapely.geometry.base import BaseGeometry
 from shapely.ops import unary_union
 
@@ -36,11 +43,13 @@ from .modelos import REGIMENES, Fuente, Lote, Normativa, Punto, ReglaAdosamiento
 MODOS_DISTANCIAMIENTO = ("por_fachada", "conservador")
 ROTACIONES = (0.0, 90.0, 270.0, 180.0)  # orden de preferencia, relativo al frente
 ADOSADO_TOL = 0.01  # m: a menos de 1 cm del deslinde, el muro se considera adosado
+DENTRO_TOL = 1e-3  # m: la huella puede pasar el deslinde a lo más 1 mm (redondeo de dibujo)
 
 # Pasadas de la búsqueda automática: (exigir rasantes, permitir adosamiento). La primera que cabe gana.
+# Las rasantes rigen en los dos regímenes (el art. 6.2.9 solo deja fuera normas del plan regulador).
 PASADAS = {
     "general": ((True, False), (True, True)),
-    "art_6_2_9": ((True, False), (True, True), (False, False), (False, True)),
+    "art_6_2_9": ((True, False), (True, True)),
 }
 
 
@@ -77,6 +86,7 @@ class RequisitoArista:
     tope_m: float | None = None  # art. 6.2.9: el antejardín no puede exigir más que esto
     rasante_grados: float | None = None  # None = sin dato
     rasante_origen: str = "sin_dato"
+    rasante_plan_grados: float | None = None  # lo que fija el plan, si fija algo (aunque no mande)
     rasante_m: float | None = None  # distancia que pide la rasante a un volumen de altura H
     rasante_desfase_m: float = 0.0  # frente: la rasante nace en el eje de la calle (ancho/2 afuera)
     adosable: bool = False
@@ -84,6 +94,11 @@ class RequisitoArista:
     fuente: Fuente | None = None
     fuente_rasante: Fuente | None = None
     nota: str | None = None
+    principal: bool = True  # frente principal (el del marco); en un lote esquina los otros frentes van en False
+    ancho_calle_m: float | None = None  # frentes: ancho de su calle
+    adosado_max_m: float = ADOSADO_TOL  # a esta distancia o menos del deslinde el muro cuenta como adosado
+    oguc_max_sin_altura_m: float | None = None  # sin altura de la VIT: lo más que podría pedir la OGUC
+    fuente_adosamiento: Fuente | None = None  # art. 2.6.2 (general) o 6.2.9 N° 4
 
     @property
     def segmento(self) -> LineString:
@@ -119,27 +134,87 @@ class Emplazamiento:
     modo_distanciamiento: str = "por_fachada"
     observaciones: list[str] = field(default_factory=list)
 
+    @cached_property
+    def fuera(self) -> BaseGeometry:
+        """Parte de la huella que queda fuera del lote (vacía si está dentro, con 1 mm de tolerancia)."""
+        if self.lote.buffer(DENTRO_TOL, join_style="mitre").contains(self.huella):
+            return Polygon()
+        return limpiar(self.huella.difference(self.lote), 1e-6)
+
+    @property
+    def dentro(self) -> bool:
+        return self.fuera.is_empty
+
+    @cached_property
+    def _penetracion(self) -> dict[int, float]:
+        """Deslinde → cuánto lo cruza la huella (m), según los vértices de la huella que quedan fuera."""
+        out: dict[int, float] = {}
+        if self.dentro:
+            return out
+        borde = self.lote.exterior
+        holgado = self.lote.buffer(DENTRO_TOL, join_style="mitre")
+        for x, y in list(self.huella.exterior.coords)[:-1]:
+            p = Point(x, y)
+            if holgado.contains(p):
+                continue
+            d = p.distance(borde)
+            r = min(self.requisitos, key=lambda q: q.segmento.distance(p))
+            out[r.arista] = max(out.get(r.arista, 0.0), d)
+        return out
+
     def retiro(self, i: int) -> float:
-        """Distancia medida de la huella al deslinde i (frente: a la línea oficial, con signo)."""
+        """Distancia de la huella al deslinde i, con signo: negativa si la huella lo cruza (sale del lote).
+        Frente principal: a la línea oficial medida perpendicular al frente."""
         r = self.requisitos[i]
-        if r.es_frente:
+        if r.es_frente and r.principal:
             return self.marco.a_marco(self.huella).bounds[1]
+        pen = self._penetracion.get(i)
+        if pen:
+            return -pen
         return self.huella.distance(r.segmento)
 
     def adosado(self, i: int) -> bool:
+        """Muro pegado al deslinde por dentro del lote (o a lo más a `adosado_max_m`, art. 6.2.9 N° 4)."""
         r = self.requisitos[i]
-        return not r.es_frente and self.retiro(i) <= ADOSADO_TOL
+        if r.es_frente:
+            return False
+        ret = self.retiro(i)
+        return -DENTRO_TOL <= ret <= r.adosado_max_m + 1e-9 and self.dentro
+
+    def muro_adosado(self, r: RequisitoArista) -> LineString | None:
+        """El muro de la VIT que va contra el deslinde: los tramos de aristas de la huella paralelas al
+        deslinde y a no más de `adosado_max_m`, recortados al largo del deslinde (sin contar los
+        arranques de los muros perpendiculares)."""
+        seg = r.segmento
+        (ax, ay), (bx, by) = r.p0, r.p1
+        lg = seg.length or 1.0
+        ux, uy = (bx - ax) / lg, (by - ay) / lg
+        mejores: list[LineString] = []
+        pts = list(self.huella.exterior.coords)
+        for p, q in zip(pts, pts[1:]):
+            el = math.dist(p, q)
+            if el < 1e-6:
+                continue
+            ex, ey = (q[0] - p[0]) / el, (q[1] - p[1]) / el
+            if abs(ex * uy - ey * ux) > math.sin(math.radians(1.0)):
+                continue  # no es paralela al deslinde
+            if max(seg.distance(Point(p)), seg.distance(Point(q))) > r.adosado_max_m + ADOSADO_TOL:
+                continue
+            t = sorted(((x - ax) * ux + (y - ay) * uy) for x, y in (p, q))
+            t0, t1 = max(t[0], 0.0), min(t[1], lg)
+            if t1 - t0 > ADOSADO_TOL:
+                mejores.append(LineString([(ax + ux * t0, ay + uy * t0), (ax + ux * t1, ay + uy * t1)]))
+        return max(mejores, key=lambda g: g.length) if mejores else None
 
     def adosamientos(self) -> list[tuple[RequisitoArista, LineString]]:
-        """Muros pegados al deslinde: (requisito del deslinde, tramo del muro sobre el deslinde)."""
+        """Muros pegados al deslinde: (requisito del deslinde, tramo del muro proyectado sobre el deslinde)."""
         out = []
         for r in self.requisitos:
             if not self.adosado(r.arista):
                 continue
-            tramo = self.huella.boundary.intersection(r.segmento.buffer(ADOSADO_TOL * 2, cap_style="flat"))
-            lineas = [g for g in getattr(tramo, "geoms", [tramo]) if g.geom_type == "LineString" and g.length > ADOSADO_TOL]
-            if lineas:
-                out.append((r, max(lineas, key=lambda g: g.length)))
+            muro = self.muro_adosado(r)
+            if muro is not None:
+                out.append((r, muro))
         return out
 
     def retiros_m(self) -> dict[str, float]:
@@ -160,6 +235,8 @@ class Emplazamiento:
             "regimen": self.regimen,
             "modo_distanciamiento": self.modo_distanciamiento,
             "cabe_en_area_edificable": self.cabe,
+            "dentro_del_lote": self.dentro,
+            "fuera_del_lote_m2": round(self.fuera.area, 3) + 0.0,
             "retiros_m": self.retiros_m(),
             "retiros_por_arista": [
                 {
@@ -270,11 +347,18 @@ def requisitos(
     if len(con_vano) != len(h_ar):
         con_vano = [None] * len(h_ar)
 
-    # rasante: bajo la norma general, la de la zona o la OGUC por región; bajo el 6.2.9 no rige
-    # el plan, así que se calcula con la OGUC (y queda por confirmar)
+    # rasante: bajo la norma general, la de la zona o la OGUC por región. El plan solo puede ser más
+    # exigente (ángulo menor), salvo en las regiones donde el art. 2.6.3 le deja pedir menos. Bajo el
+    # 6.2.9 no rige el plan: se usa la OGUC (rige: el artículo solo deja fuera normas del plan).
     ras_oguc = rasante_oguc(normativa, lote.region_codigo)
+    plan_menos = lote.region_codigo in normativa.regiones_plan_menos_exigente
+    ras_plan = None
     if regimen == "general" and zona is not None and zona.rasante is not None and zona.rasante.tipo == "valor":
-        ras_grados, ras_origen, ras_fuente = zona.rasante.grados, "plan_regulador", zona.fuente
+        ras_plan = zona.rasante.grados
+        if ras_oguc is None or plan_menos or ras_plan <= ras_oguc + 1e-9:
+            ras_grados, ras_origen, ras_fuente = ras_plan, "plan_regulador", zona.fuente
+        else:
+            ras_grados, ras_origen, ras_fuente = ras_oguc, "oguc_sobre_plan", normativa.fuente_rasante
     elif regimen == "general" and zona is not None and zona.rasante is not None:
         ras_grados, ras_origen, ras_fuente = ras_oguc, "oguc", normativa.fuente_rasante
     else:
@@ -282,13 +366,20 @@ def requisitos(
     if ras_grados is None:
         ras_origen = "sin_dato"
     ras_m = distancia_rasante(h, ras_grados)
+    frentes = set(lote.frentes_aristas) or {lote.frente_arista}
+    ados_629_max = ADOSADO_TOL
+    if (regimen == "art_6_2_9" and r629 is not None and r629.adosamiento_distancia_max_m is not None
+            and vit.unidades is not None and vit.unidades <= 4):
+        ados_629_max = max(ADOSADO_TOL, r629.adosamiento_distancia_max_m)
 
     out = []
     for i, (p0, p1) in enumerate(aristas(pts)):
         n_mundo = normal_exterior(p0, p1)
         fp0, fp1 = marco.punto_a_marco(*p0), marco.punto_a_marco(*p1)
-        es_frente = i == lote.frente_arista
-        lado = "frente" if es_frente else _lado(normal_exterior(fp0, fp1))
+        es_frente = i in frentes
+        principal = i == lote.frente_arista
+        lado = "frente" if principal else _lado(normal_exterior(fp0, fp1))
+        ancho_i = lote.anchos_calle.get(i, lote.ancho_calle_m) if es_frente else None
         fachadas = [j for j, nm in enumerate(h_normales) if nm[0] * n_mundo[0] + nm[1] * n_mundo[1] > 1e-6]
         vanos = [con_vano[j] for j in fachadas]
         if any(v is True for v in vanos):
@@ -301,7 +392,7 @@ def requisitos(
         frontal = [j for j in fachadas if h_normales[j][0] * n_mundo[0] + h_normales[j][1] * n_mundo[1] > 0.999]
         largo_muro = max((h_largos[j] for j in frontal), default=0.0)
         nota = None
-        plan_m = oguc_m = tope = None
+        plan_m = oguc_m = tope = oguc_peor = None
         adosable, ados = False, None
         if es_frente:
             plan_m = zona.antejardin_m if zona else None
@@ -325,8 +416,15 @@ def requisitos(
                 plan_m = reg.metros
             if oguc_m is None and plan_m is None:
                 exigido, origen, fuente = None, "sin_dato", zona.fuente if zona else None
-            elif plan_m is not None and (oguc_m is None or plan_m >= oguc_m - 1e-9):
+            elif plan_m is not None and (oguc_m is None or plan_m >= oguc_m - 1e-9 or plan_menos):
                 exigido, origen, fuente = plan_m, "plan_regulador", zona.fuente if zona else None
+                if h is None and not plan_menos and normativa.tramos_distanciamiento:
+                    peor = max(t.sin_vano_m if cv is False else t.con_vano_m for t in normativa.tramos_distanciamiento)
+                    if plan_m < peor - 1e-9:  # sin la altura no se sabe si la OGUC pide más que el plan
+                        origen, oguc_peor = "plan_sin_altura", peor
+                if oguc_m is not None and plan_m < oguc_m - 1e-9:
+                    nota = (f"el plan fija {fm(plan_m)}, menos que los {fm(oguc_m)} de la OGUC: en la región "
+                            f"{lote.region_codigo} el art. 2.6.3 permite que el plan pida menos")
             else:
                 exigido, fuente = oguc_m, normativa.fuente_distanciamiento
                 if plan_m is not None:
@@ -341,12 +439,21 @@ def requisitos(
             exigido = (sin if cv is False else con) if modo == "por_fachada" else max(con, sin)
             origen, fuente, emplazar_m = "art_6_2_9", r629.fuente, exigido  # type: ignore[union-attr]
             adosable, ados = _adosable(r629.adosamiento, vit, cv, largo_muro, math.dist(p0, p1), modo)  # type: ignore[union-attr]
+        if ras_origen == "oguc_sobre_plan" and nota is None and not es_frente:
+            nota = (f"el plan fija una rasante de {ras_plan:g}°, menos exigente que los {ras_oguc:g}° de la OGUC en la "
+                    f"región {lote.region_codigo}: manda la OGUC (art. 2.6.3)")
+        ados_fuente = None
+        if not es_frente:
+            regla_ados = normativa.adosamiento if regimen == "general" else (r629.adosamiento if r629 else None)
+            ados_fuente = regla_ados.fuente if regla_ados else None
         out.append(RequisitoArista(
             arista=i, lado=lado, p0=p0, p1=p1, es_frente=es_frente, exigido_m=exigido, origen=origen,
             emplazar_m=emplazar_m, con_vano=cv, fachadas=fachadas, plan_m=plan_m, oguc_m=oguc_m, tope_m=tope,
-            rasante_grados=ras_grados, rasante_origen=ras_origen, rasante_m=ras_m,
-            rasante_desfase_m=((lote.ancho_calle_m or 0.0) / 2 if es_frente else 0.0),
+            rasante_grados=ras_grados, rasante_origen=ras_origen, rasante_m=ras_m, rasante_plan_grados=ras_plan,
+            rasante_desfase_m=((ancho_i or 0.0) / 2 if es_frente else 0.0),
             adosable=adosable, adosamiento=ados, fuente=fuente, fuente_rasante=ras_fuente, nota=nota,
+            principal=principal, ancho_calle_m=ancho_i, oguc_max_sin_altura_m=oguc_peor,
+            adosado_max_m=(ados_629_max if regimen == "art_6_2_9" else ADOSADO_TOL), fuente_adosamiento=ados_fuente,
         ))
     return out
 
@@ -360,11 +467,15 @@ def _franjas(lote_pol: Polygon, marco: Marco, reqs: list[RequisitoArista], *, co
 
     `adosar`: True = todo deslinde adosable va a 0; un conjunto = solo esas aristas (las adosadas).
     """
-    frente = next(r for r in reqs if r.es_frente)
+    frente = next(r for r in reqs if r.es_frente and r.principal)
     a = frente.distancia_ubicar(con_rasante, False)
     lote_f = marco.a_marco(lote_pol)
     ante_f = lote_f.intersection(semiplano_marco(-1e5, a)) if a > 0 else Polygon()
     ante = marco.a_mundo(ante_f) if not ante_f.is_empty else Polygon()
+    otros = [r.segmento.buffer(r.distancia_ubicar(con_rasante, False), cap_style="flat")
+             for r in reqs if r.es_frente and not r.principal and r.distancia_ubicar(con_rasante, False) > 0]
+    if otros:  # lote esquina: franja de antejardín también a lo largo de los otros frentes
+        ante = lote_pol.intersection(unary_union([ante, *otros]))
     bandas = []
     for r in reqs:
         if r.es_frente:
@@ -509,11 +620,16 @@ def emplazar(
             sol = (_objetivo_x(lote_f, f, ty), ty)
             modo_final = modo or "mejor_esfuerzo"
             obs.append("La vivienda no cabe en el área edificable con ninguna orientación: se muestra centrada sobre la línea de antejardín.")
+            if all(traslaciones_factibles(_huella_marco(vit, rr), lote_f.buffer(EPS, join_style="mitre")).is_empty
+                   for rr in ROTACIONES):
+                fx0, _, fx1, _ = f.bounds
+                lx0, _, lx1, _ = lote_f.bounds
+                obs.append(f"El lote ({fm(lx1 - lx0)} de ancho) es más angosto que la vivienda ({fm(fx1 - fx0)} de ancho): "
+                           "no cabe ni pegada a los deslindes, con ninguna orientación.")
         else:
             rot, f, sol, con_rasante, adosar = elegido
             modo_final = modo or "automatico"
-            if not con_rasante:
-                obs.append("Solo cabe sin respetar las rasantes, que el art. 6.2.9 no menciona: queda por confirmar con la Dirección de Obras Municipales.")
+    
         huella = marco.a_mundo(affinity.translate(f, sol[0], sol[1]))
         rot_abs = norm_angulo(theta - phi + rot)
         origen = marco.punto_a_mundo(sol[0], sol[1])  # el (0,0) de la huella rotada queda en la traslación
@@ -531,8 +647,77 @@ def emplazar(
     )
     adosadas = {r.arista for r in reqs if emp.adosado(r.arista) and r.adosable}
     # «cabe» = dentro de lo que el régimen exige: bajo el 6.2.9 las rasantes no mandan
-    _, _, libre = _franjas(lote_pol, marco, reqs, con_rasante=(regimen == "general"), adosar=adosadas)
+    _, _, libre = _franjas(lote_pol, marco, reqs, con_rasante=True, adosar=adosadas)
     emp.cabe = bool(libre.buffer(TOL, join_style="mitre").contains(huella))
     ante, franja, edificable = _franjas(lote_pol, marco, reqs, con_rasante=False, adosar=adosadas)
     emp.antejardin, emp.franja_distanciamiento, emp.area_edificable = limpiar(ante), limpiar(franja), limpiar(edificable)
     return emp
+
+
+# --------------------------------------------------------------------------- sugerencias
+
+
+@dataclass(frozen=True)
+class Candidata:
+    """Una posición posible para sugerir: `posicion` en coordenadas del lote y cómo se describe."""
+
+    posicion: Posicion
+    rotacion_respecto_frente_grados: float
+    ubicacion: str  # adelante_centrada | al_fondo | a_la_izquierda | a_la_derecha | al_centro
+    con_rasante: bool
+    adosar: bool
+
+
+def _extremo_en_y(t: BaseGeometry, y: float, objetivo: float) -> float | None:
+    ivs = intervalos_en_y(t, y)
+    return mas_cercano_en(ivs, objetivo) if ivs else None
+
+
+def candidatas(
+    vit: Vit, lote: Lote, zona: Zona | None, normativa: Normativa, *, regimen: str = "general",
+    modo_distanciamiento: str = "por_fachada", rotaciones: tuple[float, ...] = ROTACIONES,
+) -> list[Candidata]:
+    """Posiciones distintas donde la huella queda dentro del área libre, para cada rotación y pasada:
+    pegada al antejardín y centrada, al fondo, a la izquierda, a la derecha y al centro del lote.
+    No verifica (eso lo hace quien llama); solo arma las posiciones geométricamente posibles."""
+    validar_regimen(regimen)
+    lote_pol = poligono(lote.poligono)
+    pts = lote.poligono
+    marco = Marco.desde_frente(pts[lote.frente_arista], pts[(lote.frente_arista + 1) % len(pts)])
+    lote_f = marco.a_marco(lote_pol)
+    phi, theta = _angulo_frente_vit(vit), marco.angulo_grados
+    vanos = list(vit.con_vano)
+    out: list[Candidata] = []
+    for con_rasante, adosar in PASADAS[regimen]:
+        for rot in rotaciones:
+            f = _huella_marco(vit, rot)
+            reqs = requisitos(vit, lote, zona, normativa, marco.a_mundo(f), vanos, modo_distanciamiento, regimen)
+            if adosar and _hacia(reqs) is None:
+                continue
+            _, _, libre = _franjas(lote_pol, marco, reqs, con_rasante=con_rasante, adosar=adosar)
+            libre_f = marco.a_marco(libre)
+            if libre_f.is_empty:
+                continue
+            t = traslaciones_factibles(f, libre_f.buffer(EPS, join_style="mitre"))
+            if t.is_empty:
+                continue
+            x0, y0, x1, y1 = t.bounds
+            puntos: list[tuple[str, tuple[float, float] | None]] = []
+            puntos.append(("adelante_centrada", _buscar(f, libre_f, lote_f)))
+            if adosar:
+                puntos.append(("adosada", _buscar(f, libre_f, lote_f, _hacia(reqs))))
+            for nombre, hacia in (("a_la_izquierda", -1.0), ("a_la_derecha", 1.0)):
+                tx = _extremo_en_y(t, y0 + 1e-6, hacia * 1e6)
+                puntos.append((nombre, (tx, y0 + 1e-6) if tx is not None else None))
+            yf = y1 - 1e-6
+            tx = _extremo_en_y(t, yf, _objetivo_x(lote_f, f, yf))
+            puntos.append(("al_fondo", (tx, yf) if tx is not None else None))
+            c = t.representative_point() if not t.centroid.within(t) else t.centroid
+            puntos.append(("al_centro", (c.x, c.y)))
+            for nombre, sol in puntos:
+                if sol is None:
+                    continue
+                origen = marco.punto_a_mundo(sol[0], sol[1])
+                rot_abs = norm_angulo(theta - phi + rot)
+                out.append(Candidata(Posicion(origen[0], origen[1], rot_abs), norm_angulo(rot), nombre, con_rasante, adosar))
+    return out
