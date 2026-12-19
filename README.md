@@ -12,6 +12,8 @@ El agente decide solo qué revisar: usa herramientas (leer, comparar, consultar 
 
 **Producción:** <https://nextbrick-tawny.vercel.app> · estado en [`/api/salud`](https://nextbrick-tawny.vercel.app/api/salud)
 
+**API para el front:** [`docs/contratos.md`](docs/contratos.md) (cada endpoint de `/api/estudio` por flujo de uso, con entrada, salida, errores y curl) · Swagger en [`/api/estudio/docs`](https://nextbrick-tawny.vercel.app/api/estudio/docs)
+
 ## Cómo está armado
 
 | Carpeta | Qué tiene | Detalle |

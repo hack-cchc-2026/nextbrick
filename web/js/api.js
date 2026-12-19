@@ -136,7 +136,20 @@
 
    Errores: {detail} con 404 (VIT o lote desconocido), 422 (régimen inválido) o 500 (datos mal formados).
    Si el módulo no cargó, toda ruta /api/cad responde 503 {estado: 'pendiente', modulo: 'cad'}.
-   El mock de cad (mock/cad/) tiene la misma forma, recortada a lo que usa la escena, y solo un lote. */
+   El mock de cad (mock/cad/) tiene la misma forma, recortada a lo que usa la escena, y solo un lote.
+
+   Cady y AutoCAD: el puente local (cad/autocad/puente.py; contrato completo en cad/autocad/LEEME.md). Es otro origen,
+   http://127.0.0.1:8765, y solo existe en el computador que tiene AutoCAD abierto: no pasa por la API y es igual con
+   ?mock=1. Si no responde (no está, o el navegador bloquea https → http://127.0.0.1, como Safari), Cady no lo ofrece.
+
+   GET  /autocad/estado  →  {ok, puente, autocad_cargado, ultimo: null | {vit, lote, regimen, veredicto, veredicto_txt, hora},
+                             modo: 'manual'|'teclas', escuchando}
+   POST /autocad/dibujar {vit, lote, regimen}  →  {ok, pendiente_id, modo, instruccion}
+     instruccion: lo que hay que hacer en AutoCAD («Escribe NBRUN en AutoCAD»), o que ya lo toma solo (NBESCUCHA)
+   POST /autocad/verificar  →  igual que dibujar, con la casa tal como quedó dibujada (el front no lo usa)
+   GET  /autocad/pendiente/{id}  →  {ok, id, estado: 'pendiente'|'dibujado'|'error', resultado, error}
+
+   Errores: {ok: false, error} con 400 (id fuera del catálogo), 403 (origen no permitido), 404 (pedido desconocido). */
 
 const params = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();
 export const MOCK = params.get('mock') === '1';
@@ -456,3 +469,24 @@ export const olvidarSinonimo = sid => fuente.olvidarSinonimo(sid);
 export const cargarHistorico = (tipo, archivo, modo) => fuente.cargarHistorico(tipo, archivo, modo);
 export const historico = () => fuente.historico();
 export const borrarHistorico = () => fuente.borrarHistorico();
+
+/* ---------- AutoCAD: el puente local (otro origen; no depende del backend ni del mock) ---------- */
+
+const PUENTE = 'http://127.0.0.1:8765/autocad';
+/* Si no hay respuesta en ms (no está, o el navegador lo bloqueó): ErrorApi con status 0. Si responde mal, su error. */
+async function puente(metodo, ruta, cuerpo, ms = 3000) {
+  let r, j = null;
+  try {
+    r = await fetch(PUENTE + ruta, { method: metodo, signal: AbortSignal.timeout(ms),
+      headers: cuerpo ? { 'Content-Type': 'application/json' } : undefined, body: cuerpo ? JSON.stringify(cuerpo) : undefined });
+    j = await r.json();
+  } catch {
+    if (!r) throw new ErrorApi('AutoCAD no responde.', 0);
+  }
+  if (!r.ok || !j?.ok) throw new ErrorApi(j?.error || `AutoCAD respondió ${r.status}.`, r.status, j?.error ?? null);
+  return j;
+}
+/* Una pregunta corta: si no contesta en menos de un segundo, se da por que no está. */
+export const autocadEstado = () => puente('GET', '/estado', undefined, 800);
+export const autocadDibujar = (vit, lote, regimen) => puente('POST', '/dibujar', { vit, lote, regimen });
+export const autocadPendiente = id => puente('GET', `/pendiente/${enc(id)}`);

@@ -28,6 +28,7 @@ from nextbrick_estudio.lectura import (
     total_declarado,
 )
 from nextbrick_estudio.llm import ClienteLLM, crear_cliente, pedir_con_tope
+from nextbrick_estudio.llm_fallas import timeout_pdf_s
 from nextbrick_estudio.modelos import LineaCruda, Origen, TipoLinea
 from nextbrick_estudio.numeros import normalizar_unidad
 
@@ -178,7 +179,8 @@ def _a_lineas_crudas(archivo: Path, leidas: Sequence[LineaPDFLLM]) -> tuple[tupl
 def leer_con_modelo(archivo: Path, cliente: ClienteLLM | None, tolerancia_pct: float,
                     modelo: str = MODELO) -> LecturaPDF:
     """`cliente` permite inyectar un proveedor; si no viene, el activo según `llm`."""
-    cliente = cliente if cliente is not None else crear_cliente(modelo)
+    cliente = (cliente if cliente is not None
+               else crear_cliente(modelo, timeout=timeout_pdf_s()))  # 45 s: subida deliberada
     if cliente is None:
         aviso = (f"{AVISO_SIN_MODELO} {archivo.name}: no trae una tabla legible y no hay "
                  "clave del modelo (ANTHROPIC_API_KEY u OPENAI_API_KEY). Pide la cotización en "

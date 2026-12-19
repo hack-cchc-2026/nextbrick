@@ -40,12 +40,28 @@ def recursos_con_aprendidos(servicio: Servicio) -> Recursos:
         update={"diccionario": {**servicio.recursos.diccionario, **aprendidos}})
 
 
-def _usos(servicio: Servicio) -> Counter[str]:
+def _textos_por_licitacion(servicio: Servicio) -> dict[str, list[str]]:
+    """Por licitación cargada: la descripción cruda de cada línea de cotización."""
+    return {i: _descripciones(servicio, i) for i in (lic["id"] for lic in servicio.licitaciones())}
+
+
+def _descripciones(servicio: Servicio, licitacion_id: str) -> list[str]:
+    return [linea.cruda.descripcion for cot in servicio.resultado(licitacion_id).cotizaciones
+            for linea in cot.lineas]
+
+
+def _usos(textos: dict[str, list[str]]) -> Counter[str]:
     """Cuántas líneas de las licitaciones cargadas (con subidas) traen cada texto."""
-    ids = [lic["id"] for lic in servicio.licitaciones()]
-    return Counter(normalizar_texto(linea.cruda.descripcion)
-                   for i in ids for cot in servicio.resultado(i).cotizaciones
-                   for linea in cot.lineas)
+    return Counter(normalizar_texto(t) for lista in textos.values() for t in lista)
+
+
+def _original_de_lineas(textos: dict[str, list[str]]) -> dict[str, str]:
+    """Primera forma escrita por el oferente de cada texto normalizado."""
+    vistos: dict[str, str] = {}
+    for lista in textos.values():
+        for t in lista:
+            vistos.setdefault(normalizar_texto(t), t.strip())
+    return vistos
 
 
 def _nombre(servicio: Servicio, codigo: str) -> str | None:
@@ -54,9 +70,12 @@ def _nombre(servicio: Servicio, codigo: str) -> str | None:
 
 
 def listar(servicio: Servicio) -> Json:
-    usos = _usos(servicio)
+    textos = _textos_por_licitacion(servicio)
+    usos, originales = _usos(textos), _original_de_lineas(textos)
     aprendidos = [
         {"id": id_sinonimo(d["texto_normalizado"]), "texto_normalizado": d["texto_normalizado"],
+         "texto_original": d.get("texto_original") or originales.get(d["texto_normalizado"]),
+         "licitacion_origen": d.get("licitacion_origen"),
          "codigo": d["codigo"], "partida_nombre": _nombre(servicio, d["codigo"]),
          "autor": d["autor"], "creado_en": d["creado_en"],
          "usos": usos.get(d["texto_normalizado"], 0), "origen": "aprendido"}
@@ -103,3 +122,17 @@ def borrar(servicio: Servicio, sinonimo_id: str, autor: str) -> Json:
                         autor=autor)
     return {"ok": True, "id": sinonimo_id, "texto_normalizado": previo["texto_normalizado"],
             "codigo": previo["codigo"]}
+
+
+ACCIONES_SINONIMO = ("agregar_sinonimo", "borrar_sinonimo")
+
+
+def eventos_de_licitacion(servicio: Servicio, licitacion_id: str) -> list[Json]:
+    """Auditoría de una licitación: sus eventos más los de sinónimos (que se guardan una sola
+    vez, sin licitación) cuyo texto aparece en alguna de sus líneas, en orden cronológico."""
+    propios = auditoria.eventos(servicio.repo, licitacion_id)
+    textos = {normalizar_texto(t) for t in _descripciones(servicio, licitacion_id)}
+    de_sinonimos = [e for e in auditoria.eventos(servicio.repo)
+                    if e["licitacion_id"] is None and e["accion"] in ACCIONES_SINONIMO
+                    and e["objetivo"] in textos]
+    return sorted([*propios, *de_sinonimos], key=lambda e: e["fecha"])

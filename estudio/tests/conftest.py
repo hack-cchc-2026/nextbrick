@@ -34,7 +34,8 @@ def sin_red(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("urllib.request.urlopen", prohibido)
     for nombre in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY", "LLM_PROVIDER", "OPENAI_MODEL",
                    "LLM_MAX_LLAMADAS_DIA", "LLM_PRECIO_ENTRADA_USD_MTOK",
-                   "LLM_PRECIO_SALIDA_USD_MTOK", "LLM_PRECIO_CACHE_USD_MTOK", "LLM_TIMEOUT_S"):
+                   "LLM_PRECIO_SALIDA_USD_MTOK", "LLM_PRECIO_CACHE_USD_MTOK", "LLM_TIMEOUT_S",
+                   "LLM_TIMEOUT_AGENTE_S", "LLM_TIMEOUT_PDF_S"):
         monkeypatch.delenv(nombre, raising=False)
 
 

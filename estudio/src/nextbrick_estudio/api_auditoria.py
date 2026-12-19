@@ -1,6 +1,7 @@
 """Rutas de auditoría y sinónimos. `api.crear_router` las incluye bajo `/api/estudio`.
 
-  GET    /licitaciones/{id}/auditoria   eventos de esa licitación, en orden cronológico
+  GET    /licitaciones/{id}/auditoria   eventos de esa licitación más los de sinónimos
+                                        que afectan sus líneas, en orden cronológico
   GET    /auditoria                     todos los eventos (los de sinónimos no tienen
                                         licitación); los últimos `MAX_EVENTOS_GLOBAL`
   GET    /sinonimos                     {aprendidos: [...], catalogo: [...]}
@@ -43,7 +44,7 @@ def crear_router_auditoria(obtener: Callable[[], Servicio]) -> APIRouter:
             servicio.resultado_base(licitacion_id)
         except NoEncontrado as e:
             raise _404(e) from e
-        return auditoria.eventos(servicio.repo, licitacion_id)
+        return sinonimos.eventos_de_licitacion(servicio, licitacion_id)
 
     @router.get("/auditoria")
     def get_auditoria_global() -> list[dict[str, Any]]:

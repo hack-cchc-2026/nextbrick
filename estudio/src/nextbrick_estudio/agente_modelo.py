@@ -25,7 +25,7 @@ from typing import Any, Protocol
 
 from nextbrick_estudio import costo
 from nextbrick_estudio.llm import MAX_RETRIES, MODELO_ANTHROPIC, MODELO_OPENAI, proveedor_activo
-from nextbrick_estudio.llm_fallas import timeout_s
+from nextbrick_estudio.llm_fallas import timeout_agente_s
 
 logger = logging.getLogger("nextbrick.estudio.agente")
 
@@ -185,12 +185,12 @@ def crear_motor(system: str, pedido: str, herramientas: tuple[dict[str, Any], ..
     try:
         if proveedor == "openai":
             import openai
-            cliente = openai.OpenAI(max_retries=MAX_RETRIES, timeout=timeout_s())
+            cliente = openai.OpenAI(max_retries=MAX_RETRIES, timeout=timeout_agente_s())
             modelo = os.environ.get("OPENAI_MODEL") or MODELO_OPENAI
             return MotorOpenAI(cliente, modelo, system, pedido, herramientas)
         if proveedor == "anthropic":
             import anthropic
-            cliente = anthropic.Anthropic(max_retries=MAX_RETRIES, timeout=timeout_s())
+            cliente = anthropic.Anthropic(max_retries=MAX_RETRIES, timeout=timeout_agente_s())
             return MotorAnthropic(cliente, modelo_anthropic, system, pedido, herramientas)
     except ImportError:
         logger.warning("SDK de %s no instalado; el agente corre el guion", proveedor)
