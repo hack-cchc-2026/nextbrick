@@ -72,6 +72,8 @@ def cifras(h: Json) -> list[Json]:
         lista = [_cifra("anticipo_pct", v, "{n}%")]
     elif tipo == "plazo_mayor":
         lista = [_cifra("plazo_ofertado", v, "{n} días"), _cifra("plazo_estudio", ref, "{n} días")]
+    elif tipo == "iva_o_moneda":
+        lista = []  # la pregunta es si trae IVA o en qué moneda viene: sin cifras que citar
     else:
         raise SinConsulta(f"El hallazgo {h['id']} ({tipo}) no amerita consulta al oferente")
     return [c for c in lista if c is not None]
@@ -154,12 +156,28 @@ def plantilla(h: Json) -> tuple[str, str]:
                  "esta partida. ¿Pueden confirmarlo e indicar qué incluye?")
     elif tipo in PLANTILLAS_CONDICIONES:
         asunto, texto = PLANTILLAS_CONDICIONES[tipo](h, c, partida)
+    elif tipo == "iva_o_moneda":
+        asunto, texto = _plantilla_iva_o_moneda(h, donde)
     else:  # codigo_dudoso
         asunto = f"Consulta por la línea «{h.get('texto_original')}»"
         texto = (f"En su cotización{donde} aparece la línea «{h.get('texto_original')}» por "
                  f"{c['cantidad_cotizada']}. ¿Nos confirman que corresponde a {partida}? Si es otro "
                  "material o diámetro, les pedimos indicarlo.")
     return asunto, f"Estimados {h['oferente']}:\n\n{texto}\n\n{FIRMA}"
+
+
+def _plantilla_iva_o_moneda(h: Json, donde: str) -> tuple[str, str]:
+    m = h.get("moneda_iva") or {}
+    if h.get("motivo") == "sospecha_iva" or m.get("iva_original") == "desconocido":
+        return ("Consulta: ¿su cotización incluye IVA?",
+                f"En su cotización{donde} no encontramos si los valores incluyen IVA. ¿Nos "
+                "confirman si son netos o si traen el IVA incluido?")
+    partes = (["valores en UF"] if m.get("moneda_original") == "UF" else []) + (
+        ["precios con IVA incluido"] if m.get("iva_original") == "incluido" else [])
+    leido = " y ".join(partes) or "su moneda e IVA"
+    return ("Confirmación de moneda e IVA de su cotización",
+            f"Leímos su cotización{donde} con {leido} y la llevamos a pesos netos para "
+            "compararla. ¿Nos confirman que es correcto?")
 
 
 def _instruccion(h: Json, citables: list[Json]) -> str:

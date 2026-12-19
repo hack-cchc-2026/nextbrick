@@ -247,3 +247,18 @@ def test_ciclo_e_invitados_roto_da_422(cliente: TestClient) -> None:
         "ciclo": {"estado": "adjudicada"}, "invitados": []}}}
     r = cliente.post(f"{BASE}/licitaciones/respaldo?sobre_demo=1", json=roto)
     assert r.status_code == 422 and "estado" in r.json()["detail"]
+
+
+def test_respaldo_trae_la_correccion_de_moneda_e_iva(cliente: TestClient) -> None:
+    lic = "alto-maule-electricas"
+    cliente.post(f"{BASE}/licitaciones/{lic}/cotizaciones/Voltamar/normalizacion",
+                 json={"iva": "incluido"})
+    respaldo = cliente.get(f"{BASE}/licitaciones/{lic}/respaldo").json()
+    assert respaldo["secciones"]["normalizaciones"] == {
+        "voltamar instalaciones": {"moneda": None, "iva": "incluido"}}
+    cliente.post(f"{BASE}/licitaciones/{lic}/reiniciar")
+    r = cliente.post(f"{BASE}/licitaciones/respaldo?sobre_demo=1", json=respaldo)
+    assert r.status_code == 201, r.text
+    voltamar = next(c for c in cliente.get(f"{BASE}/licitaciones/{lic}").json()["cotizaciones"]
+                    if c["oferente_corto"] == "Voltamar")
+    assert (voltamar["iva_original"], voltamar["normalizacion_manual"]) == ("incluido", True)

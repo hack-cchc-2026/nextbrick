@@ -138,6 +138,34 @@ class Condiciones(Inmutable):
     interpretado_por: InterpretadoPor | None = None
 
 
+class ValorUF(Inmutable):
+    fecha: str
+    valor_clp: float
+    fuente: Fuente
+    ficticio: bool
+
+
+Moneda = Literal["CLP", "UF"]
+EstadoIVA = Literal["incluido", "neto", "exento", "desconocido"]
+
+
+class NormalizacionMoneda(Inmutable):
+    """Moneda e IVA con que vino la cotización y lo que se hizo para llevarla a neto en CLP.
+
+    Las líneas, el neto y el total declarado de la `Cotizacion` ya están normalizados;
+    `neto_original` es el neto tal como venía (en su moneda y con su IVA).
+    `factor_aplicado` multiplica las partidas: UF usada × (1 / 1,19 si traía IVA)."""
+
+    moneda_original: Moneda = "CLP"
+    iva_original: EstadoIVA = "desconocido"
+    factor_aplicado: float = 1.0
+    uf_usada: ValorUF | None = None
+    neto_original: float | None = None
+    evidencias: tuple[Fuente, ...] = ()
+    aviso: str | None = None
+    manual: bool = False
+
+
 class Cotizacion(Inmutable):
     recepcion: Recepcion
     lineas: tuple[Linea, ...]
@@ -145,6 +173,7 @@ class Cotizacion(Inmutable):
     neto_ofertado: float
     avisos_lectura: tuple[str, ...] = ()
     condiciones: Condiciones | None = None  # None: no se leyeron (cotizaciones guardadas antes)
+    normalizacion: NormalizacionMoneda | None = None  # None: guardada antes de normalizar
 
     @property
     def oferente(self) -> str:
@@ -161,13 +190,6 @@ class Licitacion(Inmutable):
     especialidad: str | None = None  # mismo texto libre que guarda `POST /licitaciones`
     plazo_dias: int | None = None  # plazo de ejecución que pide el estudio (si lo fija)
     adjudicacion_probable: str | None = None  # fecha ISO en que se espera adjudicar
-
-
-class ValorUF(Inmutable):
-    fecha: str
-    valor_clp: float
-    fuente: Fuente
-    ficticio: bool
 
 
 OrigenDato = Literal["demo", "cargado", "mixto"]
@@ -195,6 +217,7 @@ class RegistroPrecio(Inmutable):
 
 
 class TipoAlerta(StrEnum):
+    IVA_O_MONEDA = "iva_o_moneda"
     CODIGO_DUDOSO = "codigo_dudoso"
     CANTIDAD_BAJA = "cantidad_baja"
     CANTIDAD_ALTA = "cantidad_alta"
@@ -243,6 +266,8 @@ class Alerta(Inmutable):
     texto_original: str | None = None
     confianza: float | None = None
     origen_dato: OrigenDato | None = None  # precio fuera de rango: de dónde viene la historia
+    normalizacion: NormalizacionMoneda | None = None  # solo en `iva_o_moneda`
+    motivo: str | None = None  # `iva_o_moneda`: normalizada | sospecha_iva
 
 
 class PrecioUF(Inmutable):

@@ -17,7 +17,9 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from fpdf import FPDF, FontFace
 
 from nextbrick_estudio import agente
-from nextbrick_estudio.exportar import PIE_DEMO, TIPO_DE, _ahora, _cl, _detalle, _fuente
+from nextbrick_estudio.exportar import (
+    NOTA_MONEDA_IVA, PIE_DEMO, TIPO_DE, _ahora, _cl, _detalle, _fuente, moneda_iva_texto,
+)
 from nextbrick_estudio.servicio import Servicio
 from nextbrick_estudio.uf import uf_respaldo
 
@@ -91,6 +93,7 @@ def informe_pdf(servicio: Servicio, licitacion_id: str, criterio: str) -> bytes:
     _recomendacion(pdf, lic, rk)
     _ranking(pdf, rk, lic.get("adjudicacion"))
     _presupuesto(pdf, pp)
+    _moneda_iva(pdf, lic)
     _mas_barato(pdf, rk, hallazgos)
     _hallazgos(pdf, hallazgos)
     _condiciones(pdf, servicio.condiciones(licitacion_id))
@@ -117,6 +120,13 @@ def _parrafo(pdf: FPDF, texto: str, estilo: str = "", tam: float = 9.5) -> None:
     pdf.set_font(FUENTE, estilo, tam)
     pdf.multi_cell(0, 5, _txt(texto), new_x="LMARGIN", new_y="NEXT")
     pdf.set_font(FUENTE, "", 9.5)
+
+
+def _moneda_iva(pdf: FPDF, lic: Json) -> None:
+    """Nota con la moneda y el IVA con que llegó cada cotización (todo se compara neto en CLP)."""
+    _parrafo(pdf, NOTA_MONEDA_IVA, "I", 8.5)
+    for c in lic["cotizaciones"]:
+        _parrafo(pdf, f"{c['oferente']}: {moneda_iva_texto(c)}", tam=8.5)
 
 
 def _titulo(pdf: FPDF, lic: Json) -> None:

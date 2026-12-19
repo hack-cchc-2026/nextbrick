@@ -140,6 +140,55 @@ def por_secciones(ruta: Path, oferente: dict, lineas: Sequence[Linea]) -> None:
     _guardar(libro, ruta)
 
 
+def limpia_con_iva(ruta: Path, oferente: dict, lineas: Sequence[Linea]) -> None:
+    """Faradio (Alto Maule): como `limpia`, pero los precios vienen con IVA incluido y al final
+    el desglose neto, IVA y total. Mismos montos netos: el motor divide por 1,19."""
+    libro = Workbook()
+    hoja = libro.active
+    hoja.title = "Cotización"
+    hoja.append(["Item", "Descripción", "Unidad", "Cantidad", "P. Unitario (IVA incl.)",
+                 "Total (IVA incl.)"])
+    for i, l in enumerate(lineas, start=1):
+        hoja.append([i, l.descripcion, l.unidad, l.cantidad, round(l.pu * (1 + IVA_PCT), 2),
+                     round(l.total * (1 + IVA_PCT), 2)])
+    neto = _neto(lineas)
+    iva = round(neto * IVA_PCT, 2)
+    for texto, valor in (("Total neto", neto), ("IVA 19%", iva), ("Total", round(neto + iva, 2))):
+        hoja.append([None, texto, None, None, None, valor])
+    _con_notas(hoja, oferente)
+    _guardar(libro, ruta)
+
+
+def por_secciones_uf(ruta: Path, oferente: dict, lineas: Sequence[Linea]) -> None:
+    """Ampere (Alto Maule): como `por_secciones`, pero en UF (con la UF de `uf_clp`).
+    Mismos montos netos: el motor los pasa a pesos con la UF del día de recepción."""
+    uf = oferente["uf_clp"]
+    en_uf = [Linea(l.descripcion, l.unidad, l.cantidad, round(l.pu / uf, 8),
+                   round(l.total / uf, 8)) for l in lineas]
+    libro = Workbook()
+    resumen = libro.active
+    resumen.title = "Resumen"
+    resumen.append([oferente.get("razon_social", "Aqua Montaje Ltda."), "Presupuesto v2",
+                    "Valores netos expresados en UF"])
+    resumen.append(["Total neto ofertado (UF)", round(_neto(en_uf), 8)])
+    _con_notas(resumen, oferente)
+    hoja = libro.create_sheet("Detalle")
+    hoja.append(["Código interno", "Detalle", "Unid", "Cant.", "Valor unitario UF",
+                 "Valor total UF"])
+    mitad = len(en_uf) // 2
+    for nombre, grupo in zip(oferente["secciones"], (en_uf[:mitad], en_uf[mitad:])):
+        hoja.append([None, nombre])
+        for i, l in enumerate(grupo, start=1):
+            hoja.append([f"AM-{i:02d}", l.descripcion, l.unidad, l.cantidad, l.pu, l.total])
+        hoja.append([None, f"Subtotal {nombre.lower()}", None, None, None,
+                     round(_neto(grupo), 8)])
+    hoja.append([None, "Total neto", None, None, None, round(_neto(en_uf), 8)])
+    for fila in hoja.iter_rows(min_row=2, min_col=5, max_col=6):
+        for celda in fila:
+            celda.number_format = "#,##0.0000"
+    _guardar(libro, ruta)
+
+
 def escribir_itemizado(ruta: Path, partidas: Sequence[tuple], obra: str = OBRA,
                        especialidad: str = ESPECIALIDAD,
                        sin_codigo: frozenset[str] = SIN_CODIGO) -> None:
@@ -160,6 +209,7 @@ ESCRITORES: dict[str, Callable[[Path, dict, Sequence[Linea]], None]] = {
 FORMATOS: dict[str, Callable[[Path, dict, Sequence[Linea]], None]] = {
     "limpia": limpia, "con_titulos": con_titulos, "csv_chileno": csv_chileno,
     "con_recargos": con_recargos, "por_secciones": por_secciones,
+    "limpia_con_iva": limpia_con_iva, "por_secciones_uf": por_secciones_uf,
 }
 
 
