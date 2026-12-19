@@ -48,6 +48,14 @@ Todas las llamadas al modelo pasan por `llm.py` (salida estructurada). El provee
 (`claude-opus-5-5`) o `OPENAI_API_KEY` (modelo en `OPENAI_MODEL`, por defecto `gpt-6.3-astra`).
 Sin clave, o si la llamada falla o el modelo se niega, la línea queda dudosa para una persona. La demo funciona sin modelo: todo está en el diccionario.
 
+Tope de gasto (`gasto.py`; la app es pública): cada llamada real reserva un cupo del día (UTC) en
+el repositorio (tabla `estudio_llm_uso`, global entre instancias); el tope es
+`LLM_MAX_LLAMADAS_DIA` (por defecto 200) y, al pasarlo, se sigue sin modelo. Las respuestas ya
+pagadas se guardan (`estudio_llm_respuestas`) y los borradores de consulta escritos por el modelo
+también (`estudio_consultas`; `reiniciar` no los borra). `/consulta` acepta 10 pedidos por minuto
+por IP (en memoria de cada instancia; 429 al pasarse). `/api/salud` muestra `llm_llamadas_hoy` y
+`llm_tope_dia`.
+
 ## Estado
 
 `repositorio.py`: decisiones, adjudicación y sinónimos aprendidos detrás de `Repositorio`. Hoy en

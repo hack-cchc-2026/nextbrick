@@ -2,6 +2,40 @@
 
 <p align="center"><img src="docs/marca/nextbrick-marca.png" alt="Paleta y tipografías de NextBrick" width="900"></p>
 
+## Qué es
+
+NextBrick es un agente para el área de Estudios y Subcontratos de una constructora. Hack CChC 2026, Track 01: Agentes para el desarrollo del proyecto.
+
+Cuando llega una cotización, el agente la lee tal como viene (Excel, CSV o PDF) y lleva cada línea a un código único de partidas, el código NextBrick. Después la compara contra dos verdades: lo que cotizaron los demás oferentes (¿midió lo mismo?) y lo que la empresa ya pagó, en UF del día (¿el precio es real?). Suma la ficha del proveedor y pondera con los criterios del mandante. Cada hallazgo trae su fuente. **El agente no adjudica**: una persona confirma o descarta cada hallazgo y elige al oferente.
+
+**Producción:** <https://nextbrick-tawny.vercel.app> · estado en [`/api/salud`](https://nextbrick-tawny.vercel.app/api/salud)
+
+## Cómo está armado
+
+| Carpeta | Qué tiene | Detalle |
+|---|---|---|
+| `web/` | El front «la cuadrilla»: cada integrante es un paso del agente y muestra un hallazgo a la vez, con su evidencia y una decisión. **Uni** ordena y codifica (pasos 02–03), **Compi** compara cantidades y **Billi** precios (paso 04), **Archi** recuerda al proveedor (05) y **Dell** pondera y recomienda (06) | HTML + JS estático, personajes 3D con Three.js en `web/vendor/` (sin CDN); banco de pruebas en `web/dev/mono.html` |
+| `estudio/` | Motor y API de los pasos 01–06: lectura, código NextBrick, las dos verdades, ficha del proveedor, ponderación y consulta al oferente | [`estudio/README.md`](estudio/README.md) |
+| `cad/` | Pasos 07–10, «VIT en el lote»: pone una vivienda industrializada tipo (catálogo Minvu) en un lote y la verifica contra el plan regulador, la OGUC y el art. 6.2.9, con complementos (fundación, térmico, sanitario). Salidas SVG, vista 3D, DXF por capas, servidor MCP y puente con AutoCAD para Mac | [`cad/README.md`](cad/README.md) · [nota de diseño](datawarehouse/notes/2026-12-18-diseno-vit-en-el-lote.md) |
+| `api/` | FastAPI que monta `/api/estudio` y `/api/cad` y sirve `web/` | sección *Correr y desplegar* |
+| `datawarehouse/` | Notas de investigación y marca de la CChC | `notes/`, `assets/` |
+| `docs/marca/` | Logo y marca de NextBrick | |
+
+## Estado
+
+| Módulo | Estado | PR |
+|---|---|---|
+| Front «la cuadrilla» con personajes 3D | En `main` con datos de ejemplo; la conexión a la API real está en curso (`felipe/web-api-real`) | #1, #4 |
+| Deploy (Vercel + FastAPI) | En producción | #2, #3, #6 |
+| Motor de estudio, pasos 01–06 | En producción, con base de datos (Neon) | #5 |
+| Precios públicos MINVU/SERVIU como respaldo | En producción; no entran al cálculo | #7 |
+| Partida dudosa en la demo (el agente pregunta y aprende) | En producción | #8, #12 |
+| Borrador de consulta al oferente | En `main`; una persona lo aprueba, nada se envía solo | #9 |
+| Proveedor del modelo configurable (Anthropic u OpenAI), con caché y tope de gasto diario | En producción | #10, #13 |
+| CAD, pasos 07–10 («VIT en el lote») | En `main` con 357 tests; `/api/cad` se activa con el próximo deploy (dependencias en #14). El sexto integrante de la cuadrilla, en curso | merge directo `6c774c3`, #14 |
+
+**Datos.** La licitación de la demo (Edificio Mirador del Puerto) es **ficticia**. En `cad/`, los lotes de ejemplo incluyen 4 reales (OpenStreetMap); el suelo, la factibilidad sanitaria y los precios de los complementos son ficticios y van rotulados. Los precios públicos son reales, cada uno con su URL, pero son precios de vivienda social sin gastos generales ni utilidades: se muestran como referencia, no como precio de mercado.
+
 ## Equipo
 
 | Nombre | GitHub |

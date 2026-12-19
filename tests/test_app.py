@@ -17,6 +17,14 @@ def test_salud_sin_modulos(monkeypatch):
     assert set(datos["modulos"]) == {"estudio", "cad"}
 
 
+def test_salud_informa_el_uso_del_modelo(monkeypatch):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.setenv("LLM_MAX_LLAMADAS_DIA", "7")
+    datos = TestClient(crear_app()).get("/api/salud").json()
+    assert datos["llm_tope_dia"] == 7
+    assert isinstance(datos["llm_llamadas_hoy"], int)
+
+
 def test_modulo_faltante_responde_pendiente(monkeypatch):
     monkeypatch.setitem(sys.modules, "nextbrick_cad", None)  # fuerza ImportError
     monkeypatch.setitem(sys.modules, "nextbrick_cad.api", None)

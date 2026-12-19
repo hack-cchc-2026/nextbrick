@@ -25,7 +25,7 @@ from nextbrick_estudio.lectura import (
     neto_ofertado,
     total_declarado,
 )
-from nextbrick_estudio.llm import ClienteLLM, crear_cliente
+from nextbrick_estudio.llm import ClienteLLM, crear_cliente, pedir_con_tope
 from nextbrick_estudio.modelos import LineaCruda, Origen, TipoLinea
 from nextbrick_estudio.numeros import normalizar_unidad
 
@@ -141,8 +141,8 @@ def validar_pdf(lineas: Sequence[LineaCruda], declarado: float | None,
 
 def _pedir_al_modelo(archivo: Path, llm: ClienteLLM) -> tuple[LecturaPDFLLM | None, str]:
     """Devuelve la transcripción o (None, motivo). Nunca lanza."""
-    respuesta = llm.pedir(None, INSTRUCCION, LecturaPDFLLM, archivo, esfuerzo="medium",
-                          max_tokens=MAX_TOKENS)
+    respuesta = pedir_con_tope(llm, None, INSTRUCCION, LecturaPDFLLM, archivo, esfuerzo="medium",
+                               max_tokens=MAX_TOKENS)
     if respuesta.salida is None:
         logger.warning("El modelo no pudo leer %s: %s", archivo.name, respuesta.motivo)
         return None, respuesta.motivo

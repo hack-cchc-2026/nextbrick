@@ -176,7 +176,7 @@ def test_confirmar_la_partida_dudosa_la_aprende_y_reiniciar_la_olvida(cliente: T
     r = cliente.post(f"{BASE}/hallazgos/{h['id']}/decision", json={"decision": "confirmar"}).json()
     assert r["estado"] == "confirmada"
     assert r["sinonimo_aprendido"]["codigo"] == "NB-ALC-PVC-075"
-    assert r["sinonimo_aprendido"]["texto"] == "Tubería sanitaria 75 tipo pesado"
+    assert r["sinonimo_aprendido"]["texto"] == "Tubería sanitaria tipo pesado"
     assert _dudoso(cliente)["sinonimo_aprendido"]["codigo"] == "NB-ALC-PVC-075"
 
     cliente.post(f"{BASE}/licitaciones/{LICITACION}/reiniciar")

@@ -3,7 +3,8 @@
 Rutas (contrato en `web/js/api.js`):
   GET  /licitaciones/{id}                      licitación y estado de los pasos
   GET  /licitaciones/{id}/hallazgos            hallazgos de los pasos 03, 04 y 05
-  POST /licitaciones/{id}/hallazgos/{hid}/consulta  borrador de consulta al oferente (no envía)
+  POST /licitaciones/{id}/hallazgos/{hid}/consulta  borrador de consulta al oferente (no envía;
+                                               se guarda; máx. 10 por minuto por IP -> 429)
   POST /hallazgos/{id}/decision                {decision: confirmar|descartar}
   GET  /licitaciones/{id}/ranking?preset=      ranking del paso 06
   POST /licitaciones/{id}/adjudicacion         {oferente}: registra la decisión de la persona
@@ -20,13 +21,14 @@ from collections.abc import Callable
 from functools import lru_cache
 from typing import Any
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
-from nextbrick_estudio import precios_publicos
+from nextbrick_estudio import gasto, precios_publicos
 from nextbrick_estudio.consultas import RedactorLLM, SinConsulta, crear_redactor
 from nextbrick_estudio.config import LICITACION_DEMO
 from nextbrick_estudio.interprete import Interprete, crear_interprete
+from nextbrick_estudio.limite import LimitePorIP, ip_de
 from nextbrick_estudio.modelos import ValorUF
 from nextbrick_estudio.pipeline import cargar_recursos, procesar
 from nextbrick_estudio.ponderar import PresetDesconocido
@@ -61,16 +63,33 @@ def crear_servicio_demo(uf: ValorUF | None = None, interprete: Interprete | None
 
 
 @lru_cache(maxsize=1)
+def repositorio_por_defecto() -> Repositorio:
+    """Singleton perezoso: elige el repositorio una sola vez (Postgres o, si no responde, memoria)
+    y lo usa también para contar las llamadas al modelo y guardar sus respuestas (`gasto`)."""
+    repo = crear_repositorio()
+    gasto.usar_almacen(repo)
+    return repo
+
+
+@lru_cache(maxsize=1)
 def servicio_por_defecto() -> Servicio:
-    """Singleton perezoso: elige el repositorio una sola vez (Postgres o, si no responde, memoria)."""
+    """Procesa la demo una vez por instancia; las respuestas del modelo salen de la caché."""
+    repo = repositorio_por_defecto()  # antes de cualquier llamada al modelo
     config = cargar_recursos().config
-    return crear_servicio_demo(interprete=crear_interprete(config.modelo), repo=crear_repositorio())
+    return crear_servicio_demo(interprete=crear_interprete(config.modelo), repo=repo)
 
 
 @lru_cache(maxsize=1)
 def redactor_por_defecto() -> RedactorLLM | None:
     """Con clave del modelo (Anthropic u OpenAI) redacta las consultas; sin ella, plantilla."""
+    repositorio_por_defecto()
     return crear_redactor(cargar_recursos().config.modelo)
+
+
+def uso_llm() -> dict[str, int | None]:
+    """Llamadas al modelo de hoy y tope diario, para `/api/salud`."""
+    repositorio_por_defecto()
+    return gasto.uso()
 
 
 def _no_encontrado(e: LookupError) -> HTTPException:
@@ -78,8 +97,10 @@ def _no_encontrado(e: LookupError) -> HTTPException:
 
 
 def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
-                 redactor: Callable[[], RedactorLLM | None] = redactor_por_defecto) -> APIRouter:
+                 redactor: Callable[[], RedactorLLM | None] = redactor_por_defecto,
+                 limite: LimitePorIP | None = None) -> APIRouter:
     router = APIRouter(tags=["estudio"])
+    limite_consultas = limite or LimitePorIP()
 
     @router.get("/licitaciones/{licitacion_id}")
     def get_licitacion(licitacion_id: str) -> dict[str, Any]:
@@ -96,7 +117,11 @@ def crear_router(obtener: Callable[[], Servicio] = servicio_por_defecto,
             raise _no_encontrado(e) from e
 
     @router.post("/licitaciones/{licitacion_id}/hallazgos/{hallazgo_id}/consulta")
-    def post_consulta(licitacion_id: str, hallazgo_id: str) -> dict[str, Any]:
+    def post_consulta(licitacion_id: str, hallazgo_id: str, request: Request) -> dict[str, Any]:
+        if not limite_consultas.permitir(ip_de(request)):
+            raise HTTPException(status_code=429, headers={"Retry-After": "60"}, detail=(
+                f"Demasiadas consultas desde tu conexión (máximo {limite_consultas.maximo} por "
+                "minuto). Espera un minuto y vuelve a intentarlo."))
         try:
             return obtener().consulta(licitacion_id, hallazgo_id, redactor())
         except NoEncontrado as e:

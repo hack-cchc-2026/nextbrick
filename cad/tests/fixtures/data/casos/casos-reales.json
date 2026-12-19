@@ -1,0 +1,80 @@
+{
+  "casos": [
+    {
+      "id": "fx-cabe-20x30",
+      "vit": "vit-prueba",
+      "lote": "prueba-01",
+      "regimen": "general",
+      "veredicto_esperado": "cabe",
+      "chequeos_esperados": {
+        "ocupacion_suelo": {
+          "estado": "cumple",
+          "valor": 0.1333,
+          "limite": 0.4,
+          "tolerancia": 0.001
+        },
+        "densidad": {
+          "estado": "cumple",
+          "valor": 120.0,
+          "limite": 130.0,
+          "tolerancia": 0.1
+        },
+        "distanciamientos": {
+          "estado": "cumple",
+          "valor": 6.0,
+          "limite": 4.0
+        }
+      },
+      "calculo": "COS = 80 m² / 600 m² = 0,1333. Densidad: 3 viv × 2,8 = 8,4 hab en 600 + 20 × 5 = 700 m² → 120 hab/ha. Distanciamiento: (20 − 8) / 2 = 6 m; con 7,5 m de alto la OGUC exige 4 m.",
+      "por_que_importa": "Caso base: un lote holgado donde todo cumple."
+    },
+    {
+      "id": "fx-angosto-14",
+      "vit": "vit-prueba",
+      "lote": "prueba-02",
+      "regimen": "general",
+      "veredicto_esperado": "no_cabe",
+      "chequeos_esperados": {
+        "distanciamientos": {
+          "estado": "no_cumple",
+          "valor": 3.0,
+          "limite": 4.0
+        },
+        "densidad": {
+          "estado": "no_cumple",
+          "valor": 171.43,
+          "limite": 130.0,
+          "tolerancia": 0.1
+        }
+      },
+      "calculo": "(14 − 8) / 2 = 3 m < 4 m. Densidad: 8,4 hab en 420 + 14 × 5 = 490 m² → 171,43 hab/ha > 130.",
+      "por_que_importa": "Un lote angosto falla por distanciamiento y por densidad."
+    },
+    {
+      "id": "fx-629-angosto",
+      "vit": "vit-prueba",
+      "lote": "angosto-629",
+      "regimen": "art_6_2_9",
+      "veredicto_esperado": "cabe_sujeto_a_confirmacion",
+      "chequeos_esperados": {
+        "antejardin": {
+          "estado": "cumple",
+          "valor": 2.0,
+          "limite": 2.0
+        },
+        "superficie_min": {
+          "estado": "cumple",
+          "valor": 198.0,
+          "limite": 100.0
+        },
+        "condicion-unidades_por_superficie": {
+          "estado": "cumple",
+          "valor": 3,
+          "limite": 4
+        }
+      },
+      "calculo": "11 × 18 = 198 m² ≥ 100 m²; con ese tamaño el art. 6.2.9 permite hasta 4 viviendas; antejardín mín(3, 2) = 2 m; 0 + 8 + 2,73 = 10,73 m ≤ 11 m.",
+      "por_que_importa": "Con el art. 6.2.9 el mismo lote angosto pasa adosado, sujeto a confirmar beneficiarios."
+    }
+  ]
+}

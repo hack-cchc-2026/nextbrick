@@ -51,6 +51,8 @@ def precio_uf(codigo: str, unidad: str, region: str, historicos: Sequence[Regist
         uf_por_unidad=None if insuficiente else round(mediana(r.precio_uf for r in registros), 4),
         n_registros=len(registros), historia_insuficiente=insuficiente,
         fuentes=tuple(fuente_de(r) for r in registros),
+        fecha=max((r.fecha for r in registros), default=None),
+        ficticio=any(r.ficticio for r in registros),
     )
 
 
@@ -59,3 +61,16 @@ def precios_uf(codigos_unidades: Iterable[tuple[str, str]], region: str,
     return tuple(
         precio_uf(c, u, region, historicos, min_registros) for c, u in codigos_unidades
     )
+
+
+def precios_referencia_clp(historicos: Sequence[RegistroPrecio], region: str,
+                           uf_clp: float) -> dict[str, float]:
+    """P.U. de referencia por código (mediana histórica de la región, en CLP de hoy).
+
+    Solo orienta la sugerencia de código de una línea dudosa (paso 03); no compara precios.
+    """
+    codigos = {r.codigo for r in historicos if r.region == region}
+    return {
+        c: round(mediana(r.precio_uf for r in registros_de(historicos, c, region)) * uf_clp)
+        for c in sorted(codigos)
+    }

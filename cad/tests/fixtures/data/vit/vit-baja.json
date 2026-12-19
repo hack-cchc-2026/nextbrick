@@ -1,0 +1,81 @@
+{
+  "id": "vit-baja",
+  "nombre": "Casa de prueba 2 pisos",
+  "fabricante": "Fixture",
+  "programa": "DS49",
+  "codigo_aprobacion": null,
+  "huella": [
+    [
+      0,
+      0
+    ],
+    [
+      8,
+      0
+    ],
+    [
+      8,
+      10
+    ],
+    [
+      0,
+      10
+    ]
+  ],
+  "fachadas": [
+    {
+      "arista": 0,
+      "con_vano": true
+    },
+    {
+      "arista": 1,
+      "con_vano": true
+    },
+    {
+      "arista": 2,
+      "con_vano": true
+    },
+    {
+      "arista": 3,
+      "con_vano": false
+    }
+  ],
+  "frente_arista": 0,
+  "pisos": 2,
+  "altura_piso_m": 2.5,
+  "altura_total_m": 5.0,
+  "unidades": 2,
+  "sup_unidad_m2": 80.0,
+  "sup_edificada_total_m2": 160,
+  "habitantes_por_unidad": 2.8,
+  "sistema_constructivo": "Paneles (fixture)",
+  "aprobacion": {
+    "zonas_termicas": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "zona_sismica": 2,
+    "suelo_tipo": "C",
+    "cobertura_regiones": [
+      "05",
+      "10",
+      "13"
+    ],
+    "fundacion_tipo": "zapata corrida",
+    "pisos_max": 3
+  },
+  "fuentes": [
+    {
+      "texto": "Ficha de prueba (fixture)",
+      "url": "https://example.org/vit-baja"
+    }
+  ],
+  "observaciones": [
+    "fixture"
+  ],
+  "ficticio": true,
+  "nota_ficticio": "Dato de prueba para los tests del motor; no es un dato real.",
+  "clave_desconocida": 123
+}

@@ -1,0 +1,74 @@
+{
+  "id": "promet-1-piso",
+  "nombre": "VIT DS49 1 piso Promet (casa de 1 piso en dos módulos)",
+  "fabricante": "Promet Servicios SpA",
+  "programa": "DS49",
+  "codigo_aprobacion": "00 – DITEC –PROMET – 02 – 51,28",
+  "huella": [
+    [3.73, 0],
+    [11.28, 0],
+    [11.28, 3.28],
+    [8.33, 3.28],
+    [8.33, 6.46],
+    [0, 6.46],
+    [0, 3.28],
+    [3.73, 3.28]
+  ],
+  "fachadas": [
+    {"arista": 0, "con_vano": null},
+    {"arista": 1, "con_vano": true},
+    {"arista": 2, "con_vano": null},
+    {"arista": 3, "con_vano": null},
+    {"arista": 4, "con_vano": true},
+    {"arista": 5, "con_vano": true},
+    {"arista": 6, "con_vano": true},
+    {"arista": 7, "con_vano": true}
+  ],
+  "frente_arista": 0,
+  "pisos": 1,
+  "altura_piso_m": null,
+  "altura_total_m": null,
+  "unidades": 1,
+  "sup_unidad_m2": 51.28,
+  "sup_edificada_total_m2": 51.28,
+  "habitantes_por_unidad": 2.8,
+  "sistema_constructivo": "Acero y paneles prefabricados Metalcon (dos módulos)",
+  "dimensiones_inferidas": true,
+  "aprobacion": {
+    "zonas_termicas": ["C", "D"],
+    "zona_sismica": 3,
+    "suelo_tipo": "E",
+    "cobertura_regiones": null,
+    "fundacion_tipo": null,
+    "pisos_max": 1
+  },
+  "aprobacion_detalle": {
+    "documento": "ORD. N° 2575, Ditec Minvu, Santiago, 17 diciembre 2024 (oficio electrónico)",
+    "nombre_en_aprobacion": "VIT DS49 1 PISO PROMET",
+    "propietario_proyecto": "Ministerio de Vivienda y Urbanismo",
+    "empresa_industrializadora": "Promet Servicios SpA (autorizada por Res. Ex. N° 679 de 27.03.2023)",
+    "programa": "DS49",
+    "tipologia": "Vivienda Unifamiliar",
+    "zonas_termicas": "Zonas C-D",
+    "itemizado_tecnico": "Res. Ex. N° 7713 del 16.06.2017",
+    "cuadro_normativo": "Res. Ex. N° 7712 del 16.06.2017",
+    "superficie": "51,28 m2 base + 9,66 m2 ampliación proyectada",
+    "sistema_constructivo": "Acero y Paneles Prefabricados METALCON",
+    "suelo_y_zona_sismica": "Suelo Tipo E - Zona Sísmica 3",
+    "pisos": "1 Piso",
+    "codigo": "00 – DITEC –PROMET – 02 – 51,28"
+  },
+  "fuentes": [
+    {"texto": "Minvu, ficha VIT N° 23 «VIT DS49 1 piso Promet», con el ORD. N° 2575 de 17-12-2024 (aprobación, zonas, suelo, pisos, código; planta amoblada sin cotas)", "url": "https://www.minvu.gob.cl/wp-content/uploads/2025/10/23-Ficha-Vivienda-PROMET-1-PISO-2025.pdf"}
+  ],
+  "observaciones": [
+    "INFERIDO (medidas; la ficha no publica cotas): la planta del afiche muestra dos módulos rectangulares desplazados (adelante estar-comedor, cocina y baño; atrás los dos dormitorios). Medidos con la escala gráfica del afiche dan 5,98 × 2,29 m y 5,42 × 2,36 m, en total 26,4 m², pero la ficha declara 51,28 m²: la escala gráfica no corresponde al dibujo. Se conservan las proporciones medidas y se escala todo por √(51,28 / 26,43) = 1,393 para que el área calce con la superficie declarada. Resultado: módulo del estar 8,33 × 3,18 m y módulo de dormitorios 7,55 × 3,28 m, desplazado 3,73 m; área 51,25 m². Error probable de cada medida: ±0,3 m. Si Promet publica la planta acotada, reemplazar.",
+    "INFERIDO (orientación): x a lo largo de los módulos, y hacia el fondo. El módulo de dormitorios queda hacia la calle (aristas 0 a 2 y 7) y el del estar detrás (aristas 3 a 6). El acceso es por la arista 6 (tramo del módulo del estar que da hacia la calle, con terraza de madera delante); el lavadero exterior queda en la arista 4 (fondo), lo que sugiere que esa es la parte de atrás. Frente = arista 0.",
+    "LEÍDO EN EL DIBUJO (vanos): ventana del estar en la arista 5 (costado oeste), puerta de acceso en la arista 6, puerta al lavadero en la arista 4, ventana del dormitorio 2 en la arista 7 y del dormitorio 1 en la arista 1: con vano. En las aristas 0, 2 y 3 el dibujo no deja ver si hay ventana: null (el motor las trata como con vano).",
+    "SIN DATO: altura total y altura de piso (no hay elevaciones ni cortes en la ficha). Quedan null: el motor no revisa rasantes ni la altura en metros, ni da los distanciamientos de la OGUC.",
+    "LEÍDO DIRECTO (ORD 2575): 1 piso; vivienda unifamiliar; 51,28 m² base + 9,66 m² de ampliación (60,94 m²); suelo tipo E, zona sísmica 3; zonas térmicas C y D solamente.",
+    "INFERIDO: sup_edificada_total_m2 = 51,28 (la base aprobada, sin la ampliación).",
+    "NORMATIVO, no es dato de la ficha: habitantes_por_unidad = 2,8 (OGUC art. 2.1.22, D.S. 68 de 2026)."
+  ],
+  "ficticio": false
+}

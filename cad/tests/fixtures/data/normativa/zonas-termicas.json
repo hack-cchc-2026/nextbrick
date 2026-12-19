@@ -1,0 +1,44 @@
+{
+  "version": "fixture",
+  "fuente": {
+    "texto": "Zonificación térmica (fixture)",
+    "url": "https://example.org/fixture"
+  },
+  "datos": {
+    "comunas": {
+      "Comuna Prueba": {
+        "region_codigo": "05",
+        "zona": "C",
+        "posibles_zonas": null,
+        "regla": null,
+        "fuente": {
+          "texto": "ZT Comuna Prueba (fixture)",
+          "url": "https://example.org/fixture"
+        }
+      },
+      "Comuna Fría": {
+        "region_codigo": "10",
+        "zona": "F",
+        "posibles_zonas": null,
+        "regla": null,
+        "fuente": {
+          "texto": "ZT Comuna Fría (fixture)",
+          "url": "https://example.org/fixture"
+        }
+      },
+      "Comuna Alta": {
+        "region_codigo": "13",
+        "zona": null,
+        "posibles_zonas": [
+          "D",
+          "H"
+        ],
+        "regla": "Por altitud: D si altitud < 2.000 msnm; H si altitud ≥ 2.000 msnm (fixture)",
+        "fuente": {
+          "texto": "ZT Comuna Alta (fixture)",
+          "url": "https://example.org/fixture"
+        }
+      }
+    }
+  }
+}

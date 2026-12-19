@@ -1,0 +1,197 @@
+{
+  "version": "NCh433.Of1996 Mod.2009 + DS 61/2011 (V. y U.) — régimen aplicable al 2026-12-18. NCh433:2026 ya fue declarada oficial (DE 28 exento V. y U., DO 2026-08-10), pero no rige hasta cumplirse 6 meses desde la publicación (LeyChile registra el fin de vigencia de la NCh433 Mod.2009 / DE 406 el 2027-02-10). Números de tabla y página según la 3a edición INN 2012 (NCh433.Of1996 'Modificada en 2012', texto refundido Mod.2009 + DS 61).",
+  "fuente": {
+    "texto": "DS 61/2011 (V. y U.) en LeyChile (idNorma 1034101) y PDF del decreto tramitado en minvu.gob.cl; NCh433.Of1996 Mod.2012, 3a edición INN (© INN, se vende en INN), copia en un espejo de terceros (ingenieria-civil.github.io, no oficial); DE 406/2010 y DE 28/2026 en LeyChile y en el Diario Oficial. Ver observaciones para cada URL.",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=1034101"
+  },
+  "datos": {
+    "comunas": {
+      "Lo Barnechea": {
+        "region_codigo": "13",
+        "zona_sismica": 2,
+        "origen": "tabla",
+        "fuente": {
+          "texto": "NCh433 (ed. INN 2012) Tabla 4.1 'Zonificación sísmica por comunas para las Regiones Cuarta a Novena' (continuación), p. 15 (PDF p. 25), fila 'Metropolitana', columna 'Zona 2'",
+          "url": "https://ingenieria-civil.github.io/chile/normas/00-NCh-433-Of-1996-Mod-2009-DS-61-2011-refundido.pdf"
+        },
+        "observaciones": "Fila: Región 'Metropolitana', Zona 2: '... La Reina / Las Condes / Lo Barnechea / Lo Espejo ...'. La RM no tiene comunas en Zona 1 en esa tabla. Según la cláusula 4.1, la tabla prevalece sobre la Figura 4.1 b) en la RM, así que toda la comuna es zona 2 aunque llegue a la cordillera. Coincide con la tabla reproducida en la tesis USM 2020 (fuente secundaria)."
+      },
+      "El Quisco": {
+        "region_codigo": "05",
+        "zona_sismica": 3,
+        "origen": "tabla",
+        "fuente": {
+          "texto": "NCh433 (ed. INN 2012) Tabla 4.1, p. 14 (PDF p. 24), fila '5a.', columna 'Zona 3'",
+          "url": "https://ingenieria-civil.github.io/chile/normas/00-NCh-433-Of-1996-Mod-2009-DS-61-2011-refundido.pdf"
+        },
+        "observaciones": "Fila: Región '5a.', Zona 3: '... Concón / El Quisco / El Tabo ...'. En la V Región solo Calle Larga, Los Andes y San Esteban son Zona 2, y ninguna es Zona 1. Coincide con la tesis USM 2020 (fuente secundaria)."
+      },
+      "Puerto Varas": {
+        "region_codigo": "10",
+        "zona_sismica": 2,
+        "origen": "figura",
+        "fuente": {
+          "texto": "NCh433 (ed. INN 2012) Figura 4.1 b) 'Zonificación sísmica de las Regiones IV, V, VI, VII, VIII, IX, X, XIV y Región Metropolitana', p. 12 (PDF p. 22)",
+          "url": "https://ingenieria-civil.github.io/chile/normas/00-NCh-433-Of-1996-Mod-2009-DS-61-2011-refundido.pdf"
+        },
+        "observaciones": "La X Región no está en la tabla por comunas, así que manda la figura. Puerto Varas no aparece rotulado en el mapa. Lo ubiqué con las coordenadas de la estación DMC 410004 'Puerto Varas' (-41.320554, -72.989444, 'Sector urbano, 1 km al este Lago Llanquihue'; https://climatologia.meteochile.gob.cl/application/informacion/fichaDeEstacion/410004) contra la grilla de la figura. El área urbana cae entre el límite 3/2 (unos 0,6° al oeste) y el límite 2/1 (unos 0,25° al este, alrededor de 20 km), en la misma franja que el marcador 'PUERTO MONTT'. Es una lectura aproximada sobre un mapa escaneado. La franja depende de la longitud, no de la comuna: si el territorio comunal se extiende hacia la cordillera (no lo verifiqué), sus sectores orientales podrían quedar en Zona 1. Se recomienda clasificar por coordenadas del lote."
+      },
+      "Nueva Imperial": {
+        "region_codigo": "09",
+        "zona_sismica": 3,
+        "origen": "tabla",
+        "fuente": {
+          "texto": "NCh433 (ed. INN 2012) Tabla 4.1 (conclusión), p. 17 (PDF p. 27), fila '9a.', columna 'Zona 3'",
+          "url": "https://ingenieria-civil.github.io/chile/normas/00-NCh-433-Of-1996-Mod-2009-DS-61-2011-refundido.pdf"
+        },
+        "observaciones": "Fila: Región '9a.', Zona 3: '... Lumaco / Nueva Imperial / Padre Las Casas ...'. Coincide con la tesis USM 2020 (fuente secundaria)."
+      },
+      "Valparaíso": {
+        "region_codigo": "05",
+        "zona_sismica": 3,
+        "origen": "tabla",
+        "fuente": {
+          "texto": "NCh433 (ed. INN 2012) Tabla 4.1, p. 14 (PDF p. 24), fila '5a.', columna 'Zona 3'",
+          "url": "https://ingenieria-civil.github.io/chile/normas/00-NCh-433-Of-1996-Mod-2009-DS-61-2011-refundido.pdf"
+        },
+        "observaciones": "Fila: Región '5a.', Zona 3: '... Santo Domingo / Valparaíso / Villa Alemana ...'. Es la comuna continental. La tabla no lista Isla de Pascua ni Juan Fernández (en las Figuras 4.1 a) y b) los recuadros insulares de la V Región aparecen como zona 1). Coincide con la tesis USM 2020 (fuente secundaria)."
+      },
+      "Santiago": {
+        "region_codigo": "13",
+        "zona_sismica": 2,
+        "origen": "tabla",
+        "fuente": {
+          "texto": "NCh433 (ed. INN 2012) Tabla 4.1 (continuación), p. 15 (PDF p. 25), fila 'Metropolitana', columna 'Zona 2'",
+          "url": "https://ingenieria-civil.github.io/chile/normas/00-NCh-433-Of-1996-Mod-2009-DS-61-2011-refundido.pdf"
+        },
+        "observaciones": "Fila: Región 'Metropolitana', Zona 2: '... San Ramón / Santiago / Talagante ...'. En la RM son Zona 3 solo Alhué, Curacaví, El Monte, Lampa, María Pinto, Melipilla, San Pedro y Tiltil. Coincide con la tesis USM 2020 (fuente secundaria)."
+      },
+      "Temuco": {
+        "region_codigo": "09",
+        "zona_sismica": 2,
+        "origen": "tabla",
+        "fuente": {
+          "texto": "NCh433 (ed. INN 2012) Tabla 4.1 (conclusión), p. 17 (PDF p. 27), fila '9a.', columna 'Zona 2'",
+          "url": "https://ingenieria-civil.github.io/chile/normas/00-NCh-433-Of-1996-Mod-2009-DS-61-2011-refundido.pdf"
+        },
+        "observaciones": "Fila: Región '9a.', Zona 2: '... Pitrufquén / Temuco / Victoria ...'. Ojo: la comuna vecina de Padre Las Casas, al otro lado del río Cautín, figura en Zona 3 en la misma tabla, así que dos lotes cercanos pueden quedar en zonas distintas. Temuco en Zona 2 coincide con la tesis USM 2020 (fuente secundaria), que no incluye Padre Las Casas."
+      },
+      "Punta Arenas": {
+        "region_codigo": "12",
+        "zona_sismica": null,
+        "origen": "figura",
+        "fuente": {
+          "texto": "NCh433 (ed. INN 2012) Figura 4.1 c) 'Zonificación sísmica de las Regiones XI y XII', p. 13 (PDF p. 23)",
+          "url": "https://ingenieria-civil.github.io/chile/normas/00-NCh-433-Of-1996-Mod-2009-DS-61-2011-refundido.pdf"
+        },
+        "observaciones": "NULL A PROPÓSITO. La XII Región no está en la tabla por comunas, así que manda la figura. En la Figura 4.1 c), la línea segmentada que separa la Zona 1 (al NE) de la Zona 2 (al SW) pasa justo sobre el marcador 'PUNTA ARENAS'; lo revisé con zoom a la resolución nativa del escaneo, de unos 390 dpi. En Magallanes las franjas son, de NE a SW, 1 / 2 / 3 / 2 / 1 (rótulos junto a Puerto Natales y al sur del Estrecho); la Zona 3 sigue la falla Estrecho de Magallanes–seno Almirantazgo–lago Fagnano (Anexo D, D.4.1, p. 50). El mapa no permite asignar la ciudad a la Zona 1 o a la Zona 2, y la norma no da una regla para puntos sobre el límite. Es 1 o 2; si hay que elegir, lo conservador es 2. Conviene confirmarlo con la copia oficial INN o con la DOM o el SERVIU de Magallanes.",
+        "posibles_zonas": [
+          1,
+          2
+        ]
+      },
+      "Antofagasta": {
+        "region_codigo": "02",
+        "zona_sismica": 3,
+        "origen": "figura",
+        "fuente": {
+          "texto": "NCh433 (ed. INN 2012) Figura 4.1 a) 'Zonificación sísmica de las Regiones I, II, III y XV', p. 11 (PDF p. 21)",
+          "url": "https://ingenieria-civil.github.io/chile/normas/00-NCh-433-Of-1996-Mod-2009-DS-61-2011-refundido.pdf"
+        },
+        "observaciones": "La II Región no está en la tabla por comunas, así que manda la figura. El marcador 'ANTOFAGASTA' en la costa queda claramente al oeste del límite 3/2 (unos 0,8° al este en el mapa): la ciudad está en Zona 3. Las franjas son longitudinales y no siguen límites comunales, así que el interior de la comuna podría cruzar a Zona 2 (no verifiqué la extensión comunal). Se recomienda clasificar por coordenadas del lote."
+      }
+    },
+    "tipos_suelo": {
+      "A": {
+        "nombre": "Roca, suelo cementado",
+        "descripcion": "Roca o suelo cementado. Hay que justificar Vs30, más RQD en roca y qu en suelo cementado, con un mínimo de 5 mediciones; si todo el perfil de los 15 m superiores tiene Vs > 900 m/s, no hace falta justificar RQD ni qu.",
+        "parametros": "Vs30 (m/s) ≥ 900; RQD ≥ 50%; qu (MPa) ≥10 (εqu≤2%); N1: —; Su: —",
+        "fuente": {
+          "texto": "DS 61/2011 (V. y U.), Art. 6° 'Clasificación Sísmica del Terreno', 'TABLA. CLASIFICACIÓN SÍSMICA DEL TERRENO DE FUNDACIÓN' y párrafo '- SUELO TIPO A' (p. 9 del decreto tramitado; PDF MINVU p. 10). En LeyChile la tabla está como imagen en el Art. 6°.",
+          "url": "https://www.minvu.gob.cl/wp-content/uploads/2019/05/DECRETO-61-2011-DISEN%CC%83O-SISMICO-DE-EDIFICIOS.pdf"
+        }
+      },
+      "B": {
+        "nombre": "Roca blanda o fracturada, suelo muy denso o muy firme",
+        "descripcion": "Roca blanda o fracturada, o suelo muy denso o muy firme. Hay que justificar Vs30, más N1 en arenas y qu en suelos finos. Las gravas fluviales de 30 m o más de espesor clasifican como B sin medir Vs.",
+        "parametros": "Vs30 (m/s) ≥ 500; RQD: —; qu (MPa) ≥ 0,40 (εqu≤2%); N1 (golpes/pie) ≥ 50; Su: —",
+        "fuente": {
+          "texto": "DS 61/2011 (V. y U.), Art. 6°, TABLA (p. 9) y párrafo '- SUELO TIPO B' (p. 10 del decreto tramitado; PDF MINVU pp. 10-11)",
+          "url": "https://www.minvu.gob.cl/wp-content/uploads/2019/05/DECRETO-61-2011-DISEN%CC%83O-SISMICO-DE-EDIFICIOS.pdf"
+        }
+      },
+      "C": {
+        "nombre": "Suelo denso o firme",
+        "descripcion": "Suelo denso o firme. Hay que justificar Vs30, más N1 en arenas y qu en suelos finos. Si solo hay perfil de Vs monótonamente creciente y Vs30 > 500 m/s, se puede clasificar automáticamente como C.",
+        "parametros": "Vs30 (m/s) ≥ 350; RQD: —; qu (MPa) ≥ 0,30 (εqu≤2%); N1 (golpes/pie) ≥ 40; Su: —",
+        "fuente": {
+          "texto": "DS 61/2011 (V. y U.), Art. 6°, TABLA (p. 9) y párrafo '- SUELO TIPO C' (p. 10 del decreto tramitado)",
+          "url": "https://www.minvu.gob.cl/wp-content/uploads/2019/05/DECRETO-61-2011-DISEN%CC%83O-SISMICO-DE-EDIFICIOS.pdf"
+        }
+      },
+      "D": {
+        "nombre": "Suelo medianamente denso, o firme",
+        "descripcion": "Suelo medianamente denso, o firme. Hay que justificar Vs30, más N1 en arenas y Su en suelos finos. En arenas con N1 ≥ 30 golpes/pie cada metro en los 30 m superiores clasifica automáticamente como D (se aceptan hasta 5 m con N1 de 20-29). Con solo un perfil de Vs creciente y Vs30 > 350 m/s, se puede clasificar automáticamente como D.",
+        "parametros": "Vs30 (m/s) ≥ 180; RQD: —; qu: —; N1 (golpes/pie) ≥ 30; Su (MPa) ≥0,05",
+        "fuente": {
+          "texto": "DS 61/2011 (V. y U.), Art. 6°, TABLA (p. 9) y párrafo '- SUELO TIPO D' (pp. 10-11 del decreto tramitado)",
+          "url": "https://www.minvu.gob.cl/wp-content/uploads/2019/05/DECRETO-61-2011-DISEN%CC%83O-SISMICO-DE-EDIFICIOS.pdf"
+        }
+      },
+      "E": {
+        "nombre": "Suelo de compacidad, o consistencia mediana",
+        "descripcion": "Suelo de compacidad o consistencia mediana, el de mayor exigencia sísmica entre los clasificables por Vs30. Hay que justificar Vs30, más N1 en arenas y Su en suelos finos. Con solo un perfil de Vs creciente y Vs30 > 180 m/s, se puede clasificar automáticamente como E.",
+        "parametros": "Vs30 (m/s) < 180; RQD: —; qu: —; N1 (golpes/pie) ≥ 20; Su (MPa) <0,05",
+        "fuente": {
+          "texto": "DS 61/2011 (V. y U.), Art. 6°, TABLA (p. 9) y párrafos '- SUELO TIPO D' / '- SUELO TIPO E' (p. 11 del decreto tramitado)",
+          "url": "https://www.minvu.gob.cl/wp-content/uploads/2019/05/DECRETO-61-2011-DISEN%CC%83O-SISMICO-DE-EDIFICIOS.pdf"
+        }
+      },
+      "F": {
+        "nombre": "Suelos Especiales",
+        "descripcion": "Suelos especiales: 'aquellos que presentan singularidades en su comportamiento mecánico y por tanto requieren estudios geotécnicos especiales. Como ejemplo se pueden citar: suelos licuables, suelos colapsables, suelos orgánicos, suelos sensitivos, turba, entre otros.'",
+        "parametros": "Todas las columnas de la tabla tienen '*' (Vs30, RQD, qu, N1 y Su no aplican). El Art. 6° lista como suelos que no pueden clasificarse solo por Vs30: potencialmente licuables (arenas, arenas limosas o limos saturados con N1 < 20 golpes/pie); susceptibles de densificación por vibración; colapsables; orgánicos; finos saturados con LL > 80 y espesor > 20 m; finos saturados con sensitividad > 10. También quedan fuera de la clasificación los terrenos de topografía irregular.",
+        "fuente": {
+          "texto": "DS 61/2011 (V. y U.), Art. 6°, TABLA (p. 9), lista de suelos singulares (p. 8) y párrafo '- SUELO TIPO F' (p. 11 del decreto tramitado)",
+          "url": "https://www.minvu.gob.cl/wp-content/uploads/2019/05/DECRETO-61-2011-DISEN%CC%83O-SISMICO-DE-EDIFICIOS.pdf"
+        }
+      }
+    },
+    "norma": {
+      "nch433": "NCh433.Of1996 'Modificada en 2009', declarada Norma Oficial por DE N° 406 exento (V. y U.), del 8-jun-2010, publicado en el DO el 12-jun-2010 (https://www.bcn.cl/leychile/navegar?idNorma=1014474). Reemplazó a la NCh433.Of1996 (DS 172/1996). Es una norma INN de venta pagada. LeyChile la registra como 'Versión: Única - de 12-JUN-2010 a 10-FEB-2027' con 'Derogación Diferida' desde el 2027-02-11, por efecto del DE 28/2026. Las tablas y páginas citadas aquí corresponden a la 3a edición INN 2012 ('Modificada en 2012', refundido Mod.2009 + DS 61), que no encontré declarada oficial por ningún decreto. En la 2a edición (2009), la tabla por comunas sería la 'Tabla 4.2' según una fuente secundaria; no lo verifiqué contra una copia 2009.",
+      "ds61": {
+        "numero": "61",
+        "anio": 2011,
+        "publicacion_diario_oficial": "2011-12-13",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=1034101"
+      },
+      "modificaciones_posteriores": [
+        "Ninguna para el DS 61. LeyChile lo muestra como 'Promulgación: 02-NOV-2011 | Publicación: 13-DIC-2011 | Versión: Única - 13-DIC-2011', con derogado=false, sin derogación diferida, sin eventos pendientes y sin normas modificatorias (consultado el 2026-12-18).",
+        "DE N° 28 exento (V. y U.), del 31-jul-2026, publicado en el DO N° 44.521 del 10-ago-2026 (CVE 2850138; https://www.diariooficial.interior.gob.cl/publicaciones/2026/08/10/44521/01/2850138.pdf; LeyChile https://www.bcn.cl/leychile/navegar?idNorma=1226873). Aprueba y declara oficial la 'NCh433:2026 Diseño sísmico de edificios'. Resuelvo 2: las normas 'tendrán vigencia una vez cumplido el plazo de seis meses a partir de la fecha de dicha publicación'. Resuelvo 3: 'déjase sin efecto la declaración como Norma Oficial ... de la NCh433:2010 Diseño sísmico de edificios, declarada ... por decreto exento N° 406 ...', con efecto al cumplirse ese plazo. No menciona el DS 61.",
+        "El DS 61 tiene una cláusula de término propia. Art. 18 (texto del decreto tramitado, MINVU): 'Derógase el D.S. N° 117, (V. y U.), de 2010, a contar de la fecha de publicación en el Diario Oficial del presente decreto, el que se aplicará hasta que el Instituto Nacional de Normalización confeccione la norma técnica correspondiente y ésta sea declarada norma oficial de la República de Chile por decreto supremo del Ministerio de Vivienda y Urbanismo.' Es una interpretación jurídica, no verificada, que esto haga caer el DS 61 cuando entre en vigencia la NCh433:2026. Además, la NCh433:2026 se declaró por decreto exento y no por un 'decreto supremo' ordinario, y LeyChile no registra efecto alguno sobre el DS 61.",
+        "Revisé otros decretos MINVU de 2026 en LeyChile y ninguno toca el DS 61 ni la NCh433: DE 36/2026 (NCh2369, DO 2026-09-10; idNorma 1228017) y DS 68/2026, que modifica la OGUC (DO 2026-10-02; idNorma 1228860)."
+      ]
+    },
+    "aceleracion_efectiva_por_zona_g": {
+      "1": 0.2,
+      "2": 0.3,
+      "3": 0.4,
+      "fuente": {
+        "texto": "NCh433 (ed. INN 2012, texto refundido Mod.2009 + DS 61) Tabla 6.2, p. 35; copia no oficial en espejo de terceros",
+        "url": "https://ingenieria-civil.github.io/chile/normas/00-NCh-433-Of-1996-Mod-2009-DS-61-2011-refundido.pdf"
+      }
+    }
+  },
+  "observaciones": [
+    "Fuente del texto NCh433: no encontré una copia oficial gratuita en INN ni en MINVU, pese a que el DE 28/2026 (Considerando 3) cita la LGUC art. 2: 'Las normas técnicas de aplicación obligatoria deberán publicarse en internet y mantenerse a disposición de cualquier interesado de forma gratuita'. Usé 'NORMA CHILENA OFICIAL NCh 433.Of1996 Modificada en 2012', Tercera edición 2012, 'COPYRIGHT © 2012: INSTITUTO NACIONAL DE NORMALIZACION - INN', descargada de un espejo de terceros no oficial: https://ingenieria-civil.github.io/chile/normas/00-NCh-433-Of-1996-Mod-2009-DS-61-2011-refundido.pdf (SHA-256 840642193e0a1117eb96dc012226a4840b56140636526e13650101a1696b7a01, 77 pp.). La copia oficial la vende INN.",
+    "Cláusula 4.1 (ed. 2012, p. 6): 'Se distinguen tres zonas sísmicas en el territorio nacional, tal como se indica en Figuras 4.1 a), 4.1 b) y 4.1 c). Para la zonificación sísmica de las regiones IV, V, VI, VII, VIII, IX y Metropolitana, debe prevalecer la zonificación basada en la división política por comunas que se indica en Tabla 4.1.' Por eso RM, Valparaíso y Araucanía salen de la tabla, y Antofagasta, Los Lagos y Magallanes de las figuras. Los mapas fueron autorizados por Resolución DIFROL N° 171 del 07-may-2009 (p. X), es decir, son los mapas de la Mod.2009.",
+    "Según el preámbulo 'MODIFICACION 2012' (p. VIII), la edición 2012 solo reúne en un documento la Mod.2009 y el DS 61. El DS 61 no toca la zonificación: el Art. 3° remite figuras y tablas a la NCh433 Of.1996 mod.2009, y ningún artículo menciona zona, zonificación, comuna ni Tabla o Figura 4.1. Lo confirmé en el texto LeyChile y en el escaneo MINVU.",
+    "Contraste secundario: la tesis USM 2020 'Edificios resistentes a los terremotos en Chile' (https://repositorio.usm.cl/bitstreams/6bb1c8f3-99eb-4c0b-aecd-358302af78eb/download) reproduce una tabla por comunas más antigua (incluye 'Mincha' y no incluye Padre Las Casas, Hualpén ni Cholchol). La llama Tabla 4.2 de la 'NCh 433 Of. 96 modificada en 2009'. Coincide en las 6 comunas por tabla de este borrador.",
+    "Discrepancia que llama la atención (fuera de las 9 comunas): en la edición INN 2012, Pinto está en Zona 3 y Penco en Zona 2 (8a. Región, p. 17). La tabla antigua de la tesis USM tiene lo inverso (Penco en Zona 3, Pinto en Zona 2), que es lo geográficamente coherente: Penco es costero y Pinto cordillerano. Puede ser un error de la edición 2012 o de la Mod.2009. No lo verifiqué contra la 2a edición 2009.",
+    "Aceleración efectiva por zona, NCh433 Tabla 6.2 (ed. 2012, p. 35), a la que remite el DS 61 Art. 12 vía la cláusula 6.2.3: Zona 1 = 0,20 g; Zona 2 = 0,30 g; Zona 3 = 0,40 g.",
+    "NCh433:2026: no pude ver si cambia la zonificación o los tipos de suelo, porque el texto es de venta en INN. Las notas de prensa disponibles (U. de Chile 2026-09-02; Portal Innova 2026-04-13, entrevista AICE) hablan de fallas activas, período del suelo y espectros, y describen la norma como principalmente un 'refundido' del DS 61 con la NCh433 Mod.2009; ninguna describe un cambio de zonas. Hay que revalidar este dataset contra la NCh433:2026 antes de su entrada en vigencia, alrededor del 2027-02-10/11.",
+    "En el PDF de MINVU, el enlace publicado en https://www.minvu.gob.cl/elementos-tecnicos/decretos/d-s-n-61-v-y-u-2011 (con 'Ñ' precompuesta) devuelve 404. Funciona con la 'Ñ' descompuesta (N + U+0303): https://www.minvu.gob.cl/wp-content/uploads/2019/05/DECRETO-61-2011-DISEN%CC%83O-SISMICO-DE-EDIFICIOS.pdf (SHA-256 7de90adbb4c377a9f62ef26c707416b49ab0bf71359942e83a65066a675eed6e; escaneo de 19 pp. sin capa de texto).",
+    "La cabecera de LeyChile para el DE 406/2010 muestra 'Última modificación: 21-SEP-2015 - 580 EXENTO', pero el JSON de LeyChile no tiene ninguna referencia a '580' ni a 2015. No identifiqué ese decreto.",
+    "Revisión del coordinador (2026-12-18): se volvió a leer la Tabla 4.1 renderizada (pp. 15 y 17 de la ed. 2012): Lo Barnechea y Santiago en Zona 2 (Metropolitana), Nueva Imperial en Zona 3 y Temuco en Zona 2 (9a.). Coincide con este archivo."
+  ]
+}

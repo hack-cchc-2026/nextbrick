@@ -96,6 +96,16 @@ def _llm_activo() -> str | None:
     return proveedor_activo()
 
 
+def _uso_llm() -> dict:
+    """Llamadas al modelo de hoy y tope diario; None si el módulo del estudio no responde."""
+    try:
+        from nextbrick_estudio.api import uso_llm
+        return uso_llm()
+    except Exception:
+        logger.warning("No se pudo consultar el uso del modelo", exc_info=True)
+        return {"llm_llamadas_hoy": None, "llm_tope_dia": None}
+
+
 def crear_app() -> FastAPI:
     app = FastAPI(title="NextBrick", docs_url="/api/docs", openapi_url="/api/openapi.json")
 
@@ -114,6 +124,7 @@ def crear_app() -> FastAPI:
             "version": _version(),
             "base_datos": any(os.environ.get(n) for n in DB_ENV_VARS),
             "llm": _llm_activo(),
+            **_uso_llm(),
         }
 
     app.frontend("/", directory=FRONTEND_DIR)

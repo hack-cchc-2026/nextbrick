@@ -1,0 +1,279 @@
+{
+  "vit": "baumax-pequeno-condominio-3p",
+  "lote": "el-quisco-01",
+  "regimen": "ambos",
+  "general": {
+    "vit": "baumax-pequeno-condominio-3p",
+    "lote": "el-quisco-01",
+    "regimen": "general",
+    "modo_distanciamiento": "por_fachada",
+    "veredicto_automatico": "cabe",
+    "revisadas": 20,
+    "sugerencias": [
+      {
+        "rango": 1,
+        "emplazamiento": {
+          "x": 6.21,
+          "y": 2.0,
+          "rotacion_grados": 0.0
+        },
+        "rotacion_respecto_frente_grados": 0.0,
+        "ubicacion": "adelante_centrada",
+        "descripcion": "Pegada a la línea de antejardín y centrada, con la fachada principal hacia la calle.",
+        "veredicto": "cabe",
+        "por_confirmar": [],
+        "patio_m2": 530.49,
+        "retiros_m": {
+          "frente": 2.0,
+          "fondo": 20.83,
+          "izquierda": 6.21,
+          "derecha": 6.21
+        },
+        "adosada": false,
+        "respeta_rasantes": true,
+        "huella": [
+          [
+            6.21,
+            2.0
+          ],
+          [
+            13.79,
+            2.0
+          ],
+          [
+            13.79,
+            11.17
+          ],
+          [
+            6.21,
+            11.17
+          ]
+        ]
+      },
+      {
+        "rango": 2,
+        "emplazamiento": {
+          "x": 14.585,
+          "y": 2.0,
+          "rotacion_grados": 90.0
+        },
+        "rotacion_respecto_frente_grados": 90.0,
+        "ubicacion": "adelante_centrada",
+        "descripcion": "Pegada a la línea de antejardín y centrada, girada 90°: un costado hacia la calle.",
+        "veredicto": "cabe",
+        "por_confirmar": [],
+        "patio_m2": 530.49,
+        "retiros_m": {
+          "frente": 2.0,
+          "fondo": 22.42,
+          "izquierda": 5.415,
+          "derecha": 5.415
+        },
+        "adosada": false,
+        "respeta_rasantes": true,
+        "huella": [
+          [
+            14.585,
+            2.0
+          ],
+          [
+            14.585,
+            9.58
+          ],
+          [
+            5.415,
+            9.58
+          ],
+          [
+            5.415,
+            2.0
+          ]
+        ]
+      },
+      {
+        "rango": 3,
+        "emplazamiento": {
+          "x": 6.21,
+          "y": 18.829999,
+          "rotacion_grados": 0.0
+        },
+        "rotacion_respecto_frente_grados": 0.0,
+        "ubicacion": "al_fondo",
+        "descripcion": "Al fondo del lote (deja más espacio adelante), con la fachada principal hacia la calle.",
+        "veredicto": "cabe",
+        "por_confirmar": [],
+        "patio_m2": 530.49,
+        "retiros_m": {
+          "frente": 18.83,
+          "fondo": 4.0,
+          "izquierda": 6.21,
+          "derecha": 6.21
+        },
+        "adosada": false,
+        "respeta_rasantes": true,
+        "huella": [
+          [
+            6.21,
+            18.83
+          ],
+          [
+            13.79,
+            18.83
+          ],
+          [
+            13.79,
+            28.0
+          ],
+          [
+            6.21,
+            28.0
+          ]
+        ]
+      }
+    ],
+    "nota": null
+  },
+  "art_6_2_9": {
+    "vit": "baumax-pequeno-condominio-3p",
+    "lote": "el-quisco-01",
+    "regimen": "art_6_2_9",
+    "modo_distanciamiento": "por_fachada",
+    "veredicto_automatico": "cabe_sujeto_a_confirmacion",
+    "revisadas": 24,
+    "sugerencias": [
+      {
+        "rango": 1,
+        "emplazamiento": {
+          "x": 6.21,
+          "y": 2.0,
+          "rotacion_grados": 0.0
+        },
+        "rotacion_respecto_frente_grados": 0.0,
+        "ubicacion": "adelante_centrada",
+        "descripcion": "Pegada a la línea de antejardín y centrada, con la fachada principal hacia la calle.",
+        "veredicto": "cabe_sujeto_a_confirmacion",
+        "por_confirmar": [
+          "beneficiarios",
+          "financiamiento",
+          "predio_elegible"
+        ],
+        "patio_m2": 530.49,
+        "retiros_m": {
+          "frente": 2.0,
+          "fondo": 20.83,
+          "izquierda": 6.21,
+          "derecha": 6.21
+        },
+        "adosada": false,
+        "respeta_rasantes": true,
+        "huella": [
+          [
+            6.21,
+            2.0
+          ],
+          [
+            13.79,
+            2.0
+          ],
+          [
+            13.79,
+            11.17
+          ],
+          [
+            6.21,
+            11.17
+          ]
+        ]
+      },
+      {
+        "rango": 2,
+        "emplazamiento": {
+          "x": 14.585,
+          "y": 2.0,
+          "rotacion_grados": 90.0
+        },
+        "rotacion_respecto_frente_grados": 90.0,
+        "ubicacion": "adelante_centrada",
+        "descripcion": "Pegada a la línea de antejardín y centrada, girada 90°: un costado hacia la calle.",
+        "veredicto": "cabe_sujeto_a_confirmacion",
+        "por_confirmar": [
+          "beneficiarios",
+          "financiamiento",
+          "predio_elegible"
+        ],
+        "patio_m2": 530.49,
+        "retiros_m": {
+          "frente": 2.0,
+          "fondo": 22.42,
+          "izquierda": 5.415,
+          "derecha": 5.415
+        },
+        "adosada": false,
+        "respeta_rasantes": true,
+        "huella": [
+          [
+            14.585,
+            2.0
+          ],
+          [
+            14.585,
+            9.58
+          ],
+          [
+            5.415,
+            9.58
+          ],
+          [
+            5.415,
+            2.0
+          ]
+        ]
+      },
+      {
+        "rango": 3,
+        "emplazamiento": {
+          "x": 6.21,
+          "y": 19.841803,
+          "rotacion_grados": 0.0
+        },
+        "rotacion_respecto_frente_grados": 0.0,
+        "ubicacion": "al_fondo",
+        "descripcion": "Al fondo del lote (deja más espacio adelante), con la fachada principal hacia la calle.",
+        "veredicto": "cabe_sujeto_a_confirmacion",
+        "por_confirmar": [
+          "beneficiarios",
+          "financiamiento",
+          "predio_elegible"
+        ],
+        "patio_m2": 530.49,
+        "retiros_m": {
+          "frente": 19.842,
+          "fondo": 2.988,
+          "izquierda": 6.21,
+          "derecha": 6.21
+        },
+        "adosada": false,
+        "respeta_rasantes": true,
+        "huella": [
+          [
+            6.21,
+            19.8418
+          ],
+          [
+            13.79,
+            19.8418
+          ],
+          [
+            13.79,
+            29.0118
+          ],
+          [
+            6.21,
+            29.0118
+          ]
+        ]
+      }
+    ],
+    "nota": null
+  }
+}
