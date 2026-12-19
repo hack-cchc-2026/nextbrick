@@ -31,8 +31,8 @@ export default async function versiones(t) {
     await aDell(); await espera(80);
     check(!E().querySelector('[data-accion=ver-version]'), 'modo ejemplo: Dell no ofrece «ver qué cambió»');
     check(await A.versiones(LIC, 'Redes') === null, 'modo ejemplo: versiones() da null');
-    for (const [fn, msg] of [[() => A.diffVersiones(LIC, 'Redes', 1, 2), 'En modo ejemplo no hay versiones que comparar: eso necesita la API.'],
-      [() => A.volverVersion(LIC, 'Redes', 1), 'En modo ejemplo no se puede volver a otra versión: eso necesita la API.']]) {
+    for (const [fn, msg] of [[() => A.diffVersiones(LIC, 'Redes', 1, 2), 'En modo ejemplo no hay versiones que comparar: para eso hace falta la versión conectada.'],
+      [() => A.volverVersion(LIC, 'Redes', 1), 'En modo ejemplo no se puede volver a otra versión: para eso hace falta la versión conectada.']]) {
       let e1; try { await fn(); } catch (e) { e1 = e; }
       check(e1?.message === msg, `modo ejemplo: «${msg}»`);
     }

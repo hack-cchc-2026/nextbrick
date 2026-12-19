@@ -31,8 +31,8 @@ export default async function ronda(t) {
     await aDell(false); await espera(80);
     check(rondaP() === '' && !boton('Pedirles una mejor oferta'), 'modo ejemplo: Dell no ofrece ronda');
     check(await A.rondas(LIC) === null, 'modo ejemplo: rondas() da null');
-    for (const [fn, msg] of [[() => A.abrirRonda(LIC, { fecha_limite: '2026-12-22' }), 'En modo ejemplo no se pueden abrir rondas de mejor oferta: eso necesita la API.'],
-      [() => A.cerrarRonda(LIC, 1), 'En modo ejemplo no se pueden cerrar rondas de mejor oferta: eso necesita la API.']]) {
+    for (const [fn, msg] of [[() => A.abrirRonda(LIC, { fecha_limite: '2026-12-22' }), 'En modo ejemplo no se pueden abrir rondas de mejor oferta: para eso hace falta la versión conectada.'],
+      [() => A.cerrarRonda(LIC, 1), 'En modo ejemplo no se pueden cerrar rondas de mejor oferta: para eso hace falta la versión conectada.']]) {
       let e1; try { await fn(); } catch (e) { e1 = e; }
       check(e1?.message === msg, `modo ejemplo: «${msg}»`);
     }

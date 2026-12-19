@@ -45,7 +45,7 @@ export default async function respaldo(t) {
     check(A.respaldo(LIC) === null, 'mock: respaldo() da null');
     let e;
     try { await A.restaurarRespaldo({}, true); } catch (x) { e = x; }
-    check(e?.message === 'En modo ejemplo no se pueden recuperar copias: eso necesita la API.', 'mock: recuperar avisa');
+    check(e?.message === 'En modo ejemplo no se pueden recuperar copias: para eso hace falta la versión conectada.', 'mock: recuperar avisa');
     await panelDe('archi');
     check(!$('como').textContent.includes('Una copia de esta licitación') && !$('como').querySelector('a[download]') && !enPanel('Recuperar una copia'),
       'modo ejemplo: Archi no ofrece copias');

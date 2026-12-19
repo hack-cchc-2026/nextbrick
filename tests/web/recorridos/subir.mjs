@@ -92,7 +92,7 @@ export default async function subir(t) {
   if (MOCK) {
     enviar();
     await hasta(() => aviso('envio'), 3000, 'rechazo del modo ejemplo');
-    check(aviso('envio') === 'En modo ejemplo no se pueden subir cotizaciones: eso necesita la API.', `modo ejemplo: «${aviso('envio')}»`);
+    check(aviso('envio') === 'En modo ejemplo no se pueden subir cotizaciones: para eso hace falta la versión conectada.', `modo ejemplo: «${aviso('envio')}»`);
     check(!pedidos.some(p => p.includes('/api/')), 'modo ejemplo: no llama a la API');
     check($('sOferente').value === '  Montajes   Quebrada Verde ' && zona().textContent.includes('cotizacion-ejemplo.csv'), 'tras el error, nombre y archivo siguen elegidos');
     check(submitAct(), 'el foco queda en «Leer la cotización»');

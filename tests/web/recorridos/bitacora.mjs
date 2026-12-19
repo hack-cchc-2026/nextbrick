@@ -75,7 +75,7 @@ export default async function bitacora(t) {
     const e3 = pinta(k({ estado: 'cargando', datos: null }), { ...ctx, ultima: mala });
     check(e3.querySelectorAll('.bit > li').length === 2 && div.querySelector('.hace').textContent === 'Buscando en mis notas…', 'puro: la última se cuenta mientras llegan las anteriores');
     check(B.duracionTxt(0.4) === 'menos de un segundo' && B.duracionTxt(1) === 'un segundo' && B.duracionTxt(65) === 'un minuto y 5 segundos' && B.duracionTxt(null) === '', 'puro: cuánto tardó, en palabras');
-    check(B.modoTxt({ modo: 'guion', aviso_modelo: 'x' }).startsWith('El modelo de lenguaje no respondió') && B.modoTxt({ modo: 'modelo', terminado_por: 'max_iteraciones' }).includes('Se me acabaron los turnos')
+    check(B.modoTxt({ modo: 'guion', aviso_modelo: 'x' }).startsWith('La inteligencia artificial no respondió') && B.modoTxt({ modo: 'modelo', terminado_por: 'max_iteraciones' }).includes('Se me acabaron los turnos')
       && !/openai|gpt|guion/i.test(B.modoTxt({ modo: 'modelo', proveedor: 'openai', modelo: 'gpt-x' })), 'puro: con o sin modelo, sin nombres de proveedor');
     const css = (await import('node:fs')).readFileSync(t.WEB + 'css/app.css', 'utf8');
     check(/\.bit li\{/.test(css) && !/\.bit[^{]*\{[^}]*sticky/.test(css), 'puro: el CSS de la escena es corto y sin sticky');
@@ -95,8 +95,8 @@ export default async function bitacora(t) {
     await bitListo('Revisé toda la licitación.');
     check(!pedidos.slice(n0).some(p => p.includes('/api/')), 'modo ejemplo: no pide nada a la API');
     completa(c, 'modo ejemplo', { gatillo: 'Revisé toda la licitación.', cotizaciones: esperado.lic.n_cotizaciones, sigue: false });
-    check(E().querySelector('#bDice .bit ~ .fu').textContent.includes('Un modelo de lenguaje eligió qué revisar'), 'modo ejemplo: la corrida capturada usó modelo y lo dice sin nombrarlo');
-    check(E().querySelector('#bDice h2 + .fu')?.textContent === 'En modo ejemplo solo está la última revisión: las anteriores necesitan la API.' && !bitAnteriores().length, 'modo ejemplo: avisa que las anteriores necesitan la API');
+    check(E().querySelector('#bDice .bit ~ .fu').textContent.includes('La inteligencia artificial eligió qué revisar'), 'modo ejemplo: la corrida capturada usó modelo y lo dice sin nombrarlo');
+    check(E().querySelector('#bDice h2 + .fu')?.textContent === 'En modo ejemplo solo está la última revisión: para ver las anteriores hace falta la versión conectada.' && !bitAnteriores().length, 'modo ejemplo: avisa que las anteriores necesitan la API');
     boton('Volver →').click();
     await hasta(() => E().querySelector('.lado .nom')?.textContent === 'Dell' && !E().querySelector('#bDice'), 5000, 'volver a Dell en modo ejemplo');
     return;

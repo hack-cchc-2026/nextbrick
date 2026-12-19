@@ -7,7 +7,7 @@
    En modo ejemplo, el mock que no se puede leer una vez; contra la API, la carga, el 500/404/red y el HTML de la API. */
 export default async function condiciones(t) {
   const { check, hasta, espera, $, E, h1, prog, boton, muelleBtn, pendTxt, antes, fondo, MOCK, LIC, apiDirecta, mockJson, pedidos } = t;
-  t.esperables(MOCK ? /No pude leer mock\/condiciones\.json \(500\)/
+  t.esperables(MOCK ? /No pude abrir los datos de ejemplo/
     : /Algo falló al leer las condiciones|La API no responde \(fetch failed\)|No existe la licitación/);
   await t.arrancar();
   const { F, P, esperado } = t;
@@ -135,7 +135,7 @@ export default async function condiciones(t) {
     t.falla(RE_COND, { status: 500, cuerpo: {} });
     panel.querySelector('[data-accion=condiciones]').click();
     await hasta(() => E().querySelector('.dice [role=alert]'), 5000, 'error del mock');
-    check(E().querySelector('[role=alert]').textContent === 'No pude leer mock/condiciones.json (500).' && !!boton('Reintentar'), `modo ejemplo: si no puede leer el mock, lo dice («${E().querySelector('[role=alert]').textContent}»)`);
+    check(E().querySelector('[role=alert]').textContent === 'No pude abrir los datos de ejemplo. Vuelve a intentarlo.' && !!boton('Reintentar'), `modo ejemplo: si no puede leer el mock, lo dice («${E().querySelector('[role=alert]').textContent}»)`);
     boton('Reintentar').click();
   } else {
     t.falla(RE_COND, { demora: 400 });

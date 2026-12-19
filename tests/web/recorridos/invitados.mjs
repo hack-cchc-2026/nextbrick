@@ -78,7 +78,7 @@ export default async function invitados(t) {
     check(!pedidos.some(p => p.includes('/api/')), 'ejemplo: no llama a la API');
     botonEn(lineaDe(MQV), 'Recordarle').click();
     await hasta(() => lineaDe(MQV).querySelector('.consulta[role=alert]'), 3000, 'recordatorio (ejemplo)');
-    check(lineaDe(MQV).querySelector('.consulta p').textContent === 'No pude redactar el recordatorio. En modo ejemplo no se redactan recordatorios: eso necesita la API.', 'ejemplo: el recordatorio avisa que necesita la API');
+    check(lineaDe(MQV).querySelector('.consulta p').textContent === 'No pude redactar el recordatorio. En modo ejemplo no se redactan recordatorios: para eso hace falta la versión conectada.', 'ejemplo: el recordatorio avisa que necesita la API');
     botonEn(lineaDe(MQV), 'Dijo que no va').click();
     await hasta(() => hechoTxt() === `Anoté que ${MQV} no va.`, 3000, 'declino (ejemplo)');
     boton('＋ Invitar a otro').click();

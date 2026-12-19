@@ -275,8 +275,8 @@ export default async function crear(t) {
     let e1, e2;
     try { await A.crearLicitacion({ nombre: 'x', region: '05' }, new File(['a'], 'a.csv')); } catch (e) { e1 = e; }
     try { await A.borrarLicitacion(LIC); } catch (e) { e2 = e; }
-    check(e1?.message === 'En modo ejemplo no se pueden crear licitaciones: eso necesita la API.', `mock: crearLicitacion avisa («${e1?.message}»)`);
-    check(e2?.status === 403 && e2.message === `${LIC} es una licitación demo: no se puede borrar.`, `mock: borrarLicitacion de la demo da 403 («${e2?.message}»)`);
+    check(e1?.message === 'En modo ejemplo no se pueden crear licitaciones: para eso hace falta la versión conectada.', `mock: crearLicitacion avisa («${e1?.message}»)`);
+    check(e2?.status === 403 && e2.message === 'Esta es una licitación de ejemplo: no se puede borrar.', `mock: borrarLicitacion de la demo da 403 («${e2?.message}»)`);
     check((await A.licitaciones()).every(l => l.demo === true), 'mock: licitaciones() marca la suya como demo');
     check(!$('rep').hidden && !E().querySelector('[data-accion=borrar]'), 'mock: «Repetir la llegada» sigue y no hay borrar');
   }
@@ -375,7 +375,7 @@ export default async function crear(t) {
     check(await A.novedades(LIC) === null, 'mock: novedades() da null');
     let e1;
     try { await A.copiarLicitacion(LIC, { nombre: 'Copia' }); } catch (e) { e1 = e; }
-    check(e1?.message === 'En modo ejemplo no se pueden copiar licitaciones: eso necesita la API.', `mock: copiarLicitacion avisa («${e1?.message}»)`);
+    check(e1?.message === 'En modo ejemplo no se pueden copiar licitaciones: para eso hace falta la versión conectada.', `mock: copiarLicitacion avisa («${e1?.message}»)`);
     check(!t.w.document.body.textContent.includes('Copiar esta licitación'), 'modo ejemplo: no se ofrece copiar');
     check($('rep').textContent === '↻ Repetir' && !!t.w.document.querySelector('.top .logo'), 'modo ejemplo: la misma cabecera');
   }

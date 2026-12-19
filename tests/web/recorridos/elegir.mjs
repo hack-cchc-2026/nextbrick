@@ -97,13 +97,13 @@ export default async function elegir(t) {
     check(E().querySelector('.resp').textContent === F.frasesDe(hd, hs0).rno, `modo ejemplo: Uni responde como antes («${E().querySelector('.resp').textContent}»)`);
     let e1;
     try { await A.decidir(hd.id, 'confirmar', LIC, 'NB-ALC-PVC-110'); } catch (e) { e1 = e; }
-    check(e1?.message === 'En modo ejemplo no se puede elegir otra partida: eso necesita la API.', `mock: decidir con codigo avisa («${e1?.message}»)`);
+    check(e1?.message === 'En modo ejemplo no se puede elegir otra partida: para eso hace falta la versión conectada.', `mock: decidir con codigo avisa («${e1?.message}»)`);
     check(await A.partidasLicitacion(LIC) === null, 'mock: partidasLicitacion da null (no se ofrece)');
     await espera(1700);
     await rutSubida();
     enviar();
     await hasta(() => $('s-envio-aviso'), 3000, 'mock: subir');
-    check($('s-envio-aviso').textContent === 'En modo ejemplo no se pueden subir cotizaciones: eso necesita la API.', 'modo ejemplo: con un RUT válido, la subida avisa que necesita la API');
+    check($('s-envio-aviso').textContent === 'En modo ejemplo no se pueden subir cotizaciones: para eso hace falta la versión conectada.', 'modo ejemplo: con un RUT válido, la subida avisa que necesita la API');
     boton('Volver sin subir').click();
     return;
   }

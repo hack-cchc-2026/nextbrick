@@ -123,7 +123,7 @@ export default async function cierre(t) {
       check(!$('kA0Partida'), 'mock: sin partidas, no pregunta la partida');
       enviarK();
       await hasta(() => avisoK(), 3000, 'aviso del modo ejemplo');
-      check(avisoK() === 'En modo ejemplo no se puede cerrar el contrato: eso necesita la API.', `mock: «${avisoK()}»`);
+      check(avisoK() === 'En modo ejemplo no se puede cerrar el contrato: para eso hace falta la versión conectada.', `mock: «${avisoK()}»`);
       check($('kMonto').value === F.num(M, 0) && $('kA0Descripcion').value === 'Más cañería de 110' && t.w.document.activeElement === E().querySelector('#kForm [type=submit]'), 'mock: el formulario conserva lo escrito y el foco vuelve a «Guardar»');
       boton('Volver sin cerrar').click(); await espera(30);
       check(h1() === desde, `«Volver sin cerrar» regresa a donde estaba («${h1().slice(0, 40)}»)`);

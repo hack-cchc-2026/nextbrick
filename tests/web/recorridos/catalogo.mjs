@@ -259,10 +259,10 @@ export default async function catalogo(t) {
     const panel = await abrirPanelUni();
     check(!panel.textContent.includes('Las partidas que conozco') && !botonEn(panel, 'Ver las partidas que conozco') && !!panel.querySelector('#aprendi'),
       'modo ejemplo: el panel de Uni no ofrece el catálogo');
-    for (const [f, args, msj] of [['catalogo', [], 'En modo ejemplo no está el catálogo de partidas: eso necesita la API.'],
-      ['agregarPartida', [{}], 'En modo ejemplo no se agregan partidas: eso necesita la API.'],
-      ['corregirPartida', ['X', {}], 'En modo ejemplo no se corrigen partidas: eso necesita la API.'],
-      ['quitarPartida', ['X'], 'En modo ejemplo no se quitan partidas: eso necesita la API.']]) {
+    for (const [f, args, msj] of [['catalogo', [], 'En modo ejemplo no está el catálogo de partidas: para eso hace falta la versión conectada.'],
+      ['agregarPartida', [{}], 'En modo ejemplo no se agregan partidas: para eso hace falta la versión conectada.'],
+      ['corregirPartida', ['X', {}], 'En modo ejemplo no se corrigen partidas: para eso hace falta la versión conectada.'],
+      ['quitarPartida', ['X'], 'En modo ejemplo no se quitan partidas: para eso hace falta la versión conectada.']]) {
       let e1;
       try { await A[f](...args); } catch (e) { e1 = e; }
       check(e1?.message === msj, `mock: ${f} avisa («${e1?.message}»)`);

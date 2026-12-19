@@ -36,7 +36,7 @@ export default async function sinonimos(t) {
     check(!botonEn(panel, 'Enseñarle uno') && !!panel.querySelector('#aprendi'), 'modo ejemplo: el panel de Uni no ofrece enseñar');
     let e1;
     try { await A.ensenarSinonimo('x', 'X'); } catch (e) { e1 = e; }
-    check(e1?.message === 'En modo ejemplo no se le enseñan sinónimos a Uni: eso necesita la API.', `mock: ensenarSinonimo avisa («${e1?.message}»)`);
+    check(e1?.message === 'En modo ejemplo no se le enseñan sinónimos a Uni: para eso hace falta la versión conectada.', `mock: ensenarSinonimo avisa («${e1?.message}»)`);
     check(!posts.length, 'mock: no manda nada');
     return;
   }

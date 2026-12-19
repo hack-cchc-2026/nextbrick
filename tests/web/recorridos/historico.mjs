@@ -54,7 +54,7 @@ export default async function historico(t) {
     elegir(new File([PRECIOS], 'historico-precios-ejemplo.csv', { type: 'text/csv' }));
     enviar();
     await hasta(() => aviso('envio'), 3000, 'aviso del modo ejemplo');
-    check(aviso('envio') === 'En modo ejemplo no se puede cargar el histórico: eso necesita la API.', `modo ejemplo: «${aviso('envio')}»`);
+    check(aviso('envio') === 'En modo ejemplo no se puede cargar el histórico: para eso hace falta la versión conectada.', `modo ejemplo: «${aviso('envio')}»`);
     check(nCargas() === 0, 'modo ejemplo: no se pide nada a la API');
     boton('Volver sin cargar').click(); await espera(30);
     check(h1() === 'Revisé todo y no encontré nada que necesite tu decisión.', 'Volver sin cargar: de vuelta en la escena de Billi');

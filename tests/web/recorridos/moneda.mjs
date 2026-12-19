@@ -25,7 +25,7 @@ export default async function moneda(t) {
 
   if (MOCK) {
     let e1; try { await A.corregirMoneda(t.LIC, 'Redes', { iva: 'neto' }); } catch (e) { e1 = e; }
-    check(e1?.message === 'En modo ejemplo no se puede corregir la moneda ni el IVA: eso necesita la API.', `modo ejemplo: «${e1?.message}»`);
+    check(e1?.message === 'En modo ejemplo no se puede corregir la moneda ni el IVA: para eso hace falta la versión conectada.', `modo ejemplo: «${e1?.message}»`);
     check(!E().querySelector('#normP') && !pedidos.some(p => /\/normalizacion$/.test(p)), 'modo ejemplo: sin hallazgos de moneda, no se ofrece ni se pide nada');
     return;
   }

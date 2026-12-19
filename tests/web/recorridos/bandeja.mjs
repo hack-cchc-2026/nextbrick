@@ -116,11 +116,11 @@ export default async function bandeja(t) {
   check(!E().querySelector('.correos') && !boton('Asignar'), 'vacía: sin lista ni «Asignar»');
   check(E().querySelector('.lado .nom')?.textContent === 'Uni' && fondo() === P.integrante('uni').fondo && muelleBtn('uni').getAttribute('aria-current') === 'true', 'la bandeja la cuenta Uni, con su color y marcado en el muelle');
   check(!$('como').querySelector('[data-accion=bandeja]'), 'en la bandeja, el panel de Uni no se ofrece a sí mismo');
-  const mockTxt = [...E().querySelectorAll('.pesos')].some(p => p.textContent === 'En modo ejemplo no llegan correos: eso necesita la API.');
+  const mockTxt = [...E().querySelectorAll('.pesos')].some(p => p.textContent === 'En modo ejemplo no llegan correos: para eso hace falta la versión conectada.');
   check(mockTxt === MOCK, `modo ejemplo: ${MOCK ? 'avisa que necesita la API' : 'no dice nada del modo ejemplo'}`);
   sinNativosB('bandeja vacía'); accionesAlFinal('bandeja vacía');
   check(MOCK ? pedidos.filter(p => p.includes('/ingesta/')).length === 0 : pedidos.filter(p => p === 'GET /api/estudio/ingesta/bandeja').length === gets0 + 1, MOCK ? 'modo ejemplo: no pide nada a la API' : 'abrirla pide GET /ingesta/bandeja');
-  if (MOCK) check(await A.asignarCorreo('x', LIC, 'y').then(() => false, e => e.message === 'En modo ejemplo no llegan correos: eso necesita la API.'), 'modo ejemplo: asignar avisa que necesita la API');
+  if (MOCK) check(await A.asignarCorreo('x', LIC, 'y').then(() => false, e => e.message === 'En modo ejemplo no llegan correos: para eso hace falta la versión conectada.'), 'modo ejemplo: asignar avisa que necesita la API');
   boton('Volver →').click(); await espera(30);
   check(h1() === desde, `«Volver →» regresa a donde estaba («${h1().slice(0, 40)}»)`);
   // En modo ejemplo api.js no pide la bandeja (siempre vacía) ni deja a Uni sin hallazgos: hasta aquí.

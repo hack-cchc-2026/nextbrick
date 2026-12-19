@@ -46,8 +46,8 @@ export default async function presupuesto(t) {
     let e1, e2;
     try { await A.cargarPresupuesto(LIC, new File(['x'], 'p.csv')); } catch (e) { e1 = e; }
     try { await A.quitarPresupuesto(LIC); } catch (e) { e2 = e; }
-    check(e1?.message === 'En modo ejemplo no se puede cargar el presupuesto: eso necesita la API.'
-      && e2?.message === 'En modo ejemplo no se puede quitar el presupuesto: eso necesita la API.', 'mock: cargar y quitar avisan');
+    check(e1?.message === 'En modo ejemplo no se puede cargar el presupuesto: para eso hace falta la versión conectada.'
+      && e2?.message === 'En modo ejemplo no se puede quitar el presupuesto: para eso hace falta la versión conectada.', 'mock: cargar y quitar avisan');
     await panelDe('billi');
     check(h1() === F.frasesDe(hp, hs).titular, 'Billi: su hallazgo de precio');
     check(!$('como').textContent.includes('Tu presupuesto') && !enPanel('Pásame tu presupuesto'), 'modo ejemplo: Billi no ofrece el presupuesto');

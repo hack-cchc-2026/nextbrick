@@ -393,9 +393,9 @@ export class ErrorApi extends Error {
 function detalle(cuerpo) {
   const d = cuerpo?.detail;
   if (typeof d === 'string') return d;
-  if (Array.isArray(d)) return d.map(x => x?.msg).filter(Boolean).join('; ');
+  if (Array.isArray(d)) return 'Faltan datos o alguno no es válido. Revisa lo que escribiste y vuelve a intentarlo';   // la lista de FastAPI, en inglés
   if (typeof d?.mensaje === 'string') return d.mensaje;
-  if (cuerpo?.estado === 'pendiente' && cuerpo.modulo) return `El módulo ${cuerpo.modulo} todavía no está disponible en la API`;
+  if (cuerpo?.estado === 'pendiente' && cuerpo.modulo) return 'Esta parte todavía no está disponible. Vuelve a intentarlo más tarde';
   return null;
 }
 
@@ -420,6 +420,18 @@ export function fijarAutor(t) {
 /* Una cabecera solo lleva latin-1: el nombre va en sus bytes UTF-8 y la API lo recupera (auditoria._de_cabecera). */
 const cabeceraAutor = () => String.fromCharCode(...new TextEncoder().encode(autorActual));
 
+/* Lo que ve la persona cuando no hubo respuesta, o cuando la respuesta no trae un detail (un 413, 429 o 5xx de la
+   plataforma, o un cuerpo que no es JSON): en palabras y con qué puede hacer, sin códigos ni rutas. */
+export const SIN_RED = 'No logro conectarme: revisa tu conexión a internet y vuelve a intentarlo.';
+export const FALLO_NUESTRO = 'Algo falló de este lado y no alcancé a terminar. Vuelve a intentarlo en un momento.';
+function sinDetalle(status) {
+  if (status === 413) return 'El archivo pesa demasiado para subirlo.';
+  if (status === 429) return 'Hubo demasiados pedidos seguidos. Espera un minuto y vuelve a intentarlo.';
+  if (status >= 500) return FALLO_NUESTRO;
+  if (status === 404) return 'No encontré lo que buscaba: puede que ya no exista.';
+  return 'No pude hacerlo. Vuelve a intentarlo en un momento.';
+}
+
 /* cuerpo: un objeto (va como JSON) o un FormData (multipart: el navegador pone el Content-Type con su boundary). */
 async function http(metodo, ruta, cuerpo) {
   const form = cuerpo instanceof FormData;
@@ -433,7 +445,7 @@ async function http(metodo, ruta, cuerpo) {
       body: form ? cuerpo : cuerpo ? JSON.stringify(cuerpo) : undefined
     });
   } catch (e) {
-    throw new ErrorApi(`La API no responde (${e?.message || 'sin conexión'}).`, 0);
+    throw Object.assign(new ErrorApi(SIN_RED, 0), { cause: e });   // la causa, para la consola
   }
   if (!r.ok) {
     let d = null, datos = null;
@@ -442,7 +454,7 @@ async function http(metodo, ruta, cuerpo) {
       d = detalle(c);
       if (c?.detail && typeof c.detail === 'object' && !Array.isArray(c.detail)) datos = c.detail;
     } catch { /* cuerpo no JSON */ }
-    throw new ErrorApi(d ? `${d}.`.replace(/\.\.$/, '.') : `${metodo} ${ruta} respondió ${r.status}.`, r.status, d, datos);
+    throw new ErrorApi(d ? `${d}.`.replace(/\.\.$/, '.') : sinDetalle(r.status), r.status, d, datos);
   }
   return r.status === 204 ? null : r.json();
 }
@@ -456,8 +468,9 @@ const estado = { decisiones: {}, adjudicacion: {}, eventos: {}, olvidados: new S
 
 async function leer(nombre) {
   if (!cache[nombre]) {
-    const r = await fetch(`mock/${nombre}.json`);
-    if (!r.ok) throw new ErrorApi(`No pude leer mock/${nombre}.json (${r.status}).`, r.status);
+    const NO = 'No pude abrir los datos de ejemplo. Vuelve a intentarlo.';
+    const r = await fetch(`mock/${nombre}.json`).catch(e => { throw Object.assign(new ErrorApi(NO, 0), { cause: e }); });
+    if (!r.ok) throw new ErrorApi(NO, r.status);
     cache[nombre] = await r.json();
   }
   return structuredClone(cache[nombre]);
@@ -483,7 +496,7 @@ function anotar(id, accion, objetivo, antes, despues) {
 
 async function licitacionMock(id) {
   const l = await leer('licitacion');
-  if (id !== l.id) throw new ErrorApi(`No existe la licitación ${id}.`, 404);
+  if (id !== l.id) throw new ErrorApi('No encontré esa licitación: puede que la hayan borrado o que el enlace esté incompleto.', 404);
   return l;
 }
 
@@ -523,7 +536,7 @@ function derivarMock(id) {
 const cicloMock = async id => ({ ...derivarMock(id), invitados_pendientes: (await listaMock(id)).resumen.faltan });
 async function invitadoMock(id, iid) {
   const i = (await invitadosDe(id)).find(x => x.id === iid);
-  if (!i) throw new ErrorApi(`No existe el invitado ${iid} en ${id}.`, 404);
+  if (!i) throw new ErrorApi('Ese invitado ya no está en la licitación.', 404);
   return i;
 }
 
@@ -542,10 +555,10 @@ const mock = {
   },
   async decidir(hallazgoId, decision, id, codigo) {
     if (decision !== 'confirmar' && decision !== 'descartar')
-      throw new ErrorApi("decision: debe ser uno de: 'confirmar' or 'descartar'.", 422);
-    if (codigo) throw new ErrorApi('En modo ejemplo no se puede elegir otra partida: eso necesita la API.', 404);
+      throw new ErrorApi('La decisión tiene que ser confirmar o descartar.', 422);
+    if (codigo) throw new ErrorApi('En modo ejemplo no se puede elegir otra partida: para eso hace falta la versión conectada.', 404);
     const h = (await leer('hallazgos')).find(x => x.id === hallazgoId);
-    if (!h) throw new ErrorApi(`No existe el hallazgo ${hallazgoId}.`, 404);
+    if (!h) throw new ErrorApi('Ese hallazgo ya no está en la licitación.', 404);
     const previo = conDecision(h, id);
     (estado.decisiones[id] ??= {})[hallazgoId] = decision === 'confirmar' ? 'confirmada' : 'descartada';
     estado.olvidados.delete(hallazgoId);   // confirmar de nuevo vuelve a aprender
@@ -559,9 +572,9 @@ const mock = {
   async consulta(id, hallazgoId) {
     await licitacionMock(id);
     const h = (await leer('hallazgos')).find(x => x.id === hallazgoId);
-    if (!h) throw new ErrorApi(`No existe el hallazgo ${hallazgoId} en ${id}.`, 404);
+    if (!h) throw new ErrorApi('Ese hallazgo ya no está en la licitación.', 404);
     const c = (await leer('consultas'))[hallazgoId];
-    if (!c) throw new ErrorApi(`El hallazgo ${hallazgoId} (${h.tipo}) no amerita consulta al oferente.`, 422);
+    if (!c) throw new ErrorApi('Este hallazgo no amerita una consulta al oferente.', 422);
     return c;
   },
   async consultas(id) {
@@ -583,92 +596,92 @@ const mock = {
   },
   async responderConsulta(id) {
     await licitacionMock(id);
-    throw new ErrorApi('En modo ejemplo no se registran respuestas del oferente: recalcular el hallazgo y el ranking necesita la API.', 404);
+    throw new ErrorApi('En modo ejemplo no se registran respuestas del oferente: para eso hace falta la versión conectada.', 404);
   },
   /* El ranking del mock es el capturado sin decisiones: no recalcula al descartar cantidades. */
   async condiciones(id) { await licitacionMock(id); return leer('condiciones'); },
   async getRanking(id, preset) {
     await licitacionMock(id);
     const todos = await leer('ranking');
-    if (!todos[preset]) throw new ErrorApi(`Preset desconocido: ${preset}. Usa uno de ${Object.keys(todos).join(', ')}.`, 422);
+    if (!todos[preset]) throw new ErrorApi(`No conozco el criterio «${preset}». Elige uno de estos: ${Object.keys(todos).join(', ')}.`, 422);
     return todos[preset];
   },
   cuadro: () => null,
   informe: () => null,
   async adjudicar(id, oferente) {
     const l = await licitacionMock(id);
-    if (!l.cotizaciones.some(c => c.oferente === oferente)) throw new ErrorApi(`${oferente} no cotizó en ${id}.`, 404);
+    if (!l.cotizaciones.some(c => c.oferente === oferente)) throw new ErrorApi(`${oferente} no cotizó en esta licitación.`, 404);
     anotar(id, 'adjudicar', oferente, { oferente: estado.adjudicacion[id]?.oferente ?? null }, { oferente });
     estado.adjudicacion[id] = { licitacion: id, oferente, registrada_en: new Date().toISOString().slice(0, 19) + '+00:00' };
     return { ...estado.adjudicacion[id] };
   },
   async subirCotizacion(id) {
     await licitacionMock(id);
-    throw new ErrorApi('En modo ejemplo no se pueden subir cotizaciones: eso necesita la API.', 404);
+    throw new ErrorApi('En modo ejemplo no se pueden subir cotizaciones: para eso hace falta la versión conectada.', 404);
   },
   async crearLicitacion() {
-    throw new ErrorApi('En modo ejemplo no se pueden crear licitaciones: eso necesita la API.', 404);
+    throw new ErrorApi('En modo ejemplo no se pueden crear licitaciones: para eso hace falta la versión conectada.', 404);
   },
   async copiarLicitacion(id) {
     await licitacionMock(id);
-    throw new ErrorApi('En modo ejemplo no se pueden copiar licitaciones: eso necesita la API.', 404);
+    throw new ErrorApi('En modo ejemplo no se pueden copiar licitaciones: para eso hace falta la versión conectada.', 404);
   },
   /* En modo ejemplo no hay historia de la licitación: no hay novedades que contar. */
   novedades: async () => null,
   async borrarLicitacion(id) {
     await licitacionMock(id);
-    throw new ErrorApi(`${id} es una licitación demo: no se puede borrar.`, 403);
+    throw new ErrorApi('Esta es una licitación de ejemplo: no se puede borrar.', 403);
   },
   async cierre(id) {
     await licitacionMock(id);
-    throw new ErrorApi(`${id} aún no tiene cierre de contrato.`, 404);
+    throw new ErrorApi('Esta licitación aún no tiene cierre de contrato.', 404);
   },
   async cerrarContrato(id) {
     await licitacionMock(id);
-    throw new ErrorApi('En modo ejemplo no se puede cerrar el contrato: eso necesita la API.', 404);
+    throw new ErrorApi('En modo ejemplo no se puede cerrar el contrato: para eso hace falta la versión conectada.', 404);
   },
   async partidasContrato(id) { await licitacionMock(id); return []; },
   /* Sin presupuesto ni respaldos en modo ejemplo: no se ofrecen, y si se piden, avisan. */
   presupuesto: async () => null,
   async cargarPresupuesto(id) {
     await licitacionMock(id);
-    throw new ErrorApi('En modo ejemplo no se puede cargar el presupuesto: eso necesita la API.', 404);
+    throw new ErrorApi('En modo ejemplo no se puede cargar el presupuesto: para eso hace falta la versión conectada.', 404);
   },
   async quitarPresupuesto(id) {
     await licitacionMock(id);
-    throw new ErrorApi('En modo ejemplo no se puede quitar el presupuesto: eso necesita la API.', 404);
+    throw new ErrorApi('En modo ejemplo no se puede quitar el presupuesto: para eso hace falta la versión conectada.', 404);
   },
   respaldo: () => null,
   async restaurarRespaldo() {
-    throw new ErrorApi('En modo ejemplo no se pueden recuperar copias: eso necesita la API.', 404);
+    throw new ErrorApi('En modo ejemplo no se pueden recuperar copias: para eso hace falta la versión conectada.', 404);
   },
   /* Sin historia de subidas ni rondas: null (no se ofrecen); lo que escribe avisa que necesita la API. */
   versiones: async () => null,
   async diffVersiones(id) {
     await licitacionMock(id);
-    throw new ErrorApi('En modo ejemplo no hay versiones que comparar: eso necesita la API.', 404);
+    throw new ErrorApi('En modo ejemplo no hay versiones que comparar: para eso hace falta la versión conectada.', 404);
   },
   async volverVersion(id) {
     await licitacionMock(id);
-    throw new ErrorApi('En modo ejemplo no se puede volver a otra versión: eso necesita la API.', 404);
+    throw new ErrorApi('En modo ejemplo no se puede volver a otra versión: para eso hace falta la versión conectada.', 404);
   },
   rondas: async () => null,
   async abrirRonda(id) {
     await licitacionMock(id);
-    throw new ErrorApi('En modo ejemplo no se pueden abrir rondas de mejor oferta: eso necesita la API.', 404);
+    throw new ErrorApi('En modo ejemplo no se pueden abrir rondas de mejor oferta: para eso hace falta la versión conectada.', 404);
   },
   async cerrarRonda(id) {
     await licitacionMock(id);
-    throw new ErrorApi('En modo ejemplo no se pueden cerrar rondas de mejor oferta: eso necesita la API.', 404);
+    throw new ErrorApi('En modo ejemplo no se pueden cerrar rondas de mejor oferta: para eso hace falta la versión conectada.', 404);
   },
   async corregirMoneda(id) {
     await licitacionMock(id);
-    throw new ErrorApi('En modo ejemplo no se puede corregir la moneda ni el IVA: eso necesita la API.', 404);
+    throw new ErrorApi('En modo ejemplo no se puede corregir la moneda ni el IVA: para eso hace falta la versión conectada.', 404);
   },
   /* En modo ejemplo no llega correo: la bandeja está vacía y no hay nada que asignar. */
   bandeja: async () => [],
   async asignarCorreo() {
-    throw new ErrorApi('En modo ejemplo no llegan correos: eso necesita la API.', 404);
+    throw new ErrorApi('En modo ejemplo no llegan correos: para eso hace falta la versión conectada.', 404);
   },
   /* Sin el itemizado ni el catálogo en el mock: Uni no ofrece elegir otra partida (null). */
   async partidasLicitacion(id) { await licitacionMock(id); return null; },
@@ -709,7 +722,7 @@ const mock = {
   cadInicio: async () => null,
   async verificar(vit, lote) {
     const r = await leer('cad/verificar');
-    if (lote !== r.lote) throw new ErrorApi(`En modo ejemplo solo está El Quisco (${r.lote}): los demás lotes necesitan la API.`, 404);
+    if (lote !== r.lote) throw new ErrorApi(`En modo ejemplo solo está El Quisco (${r.lote}): para ver los demás lotes hace falta la versión conectada.`, 404);
     if (vit !== r.vit) throw new ErrorApi(`En modo ejemplo solo está la VIT ${r.vit}.`, 404);
     return r;
   },
@@ -721,7 +734,7 @@ const mock = {
   async correrAgente(id) { await new Promise(ok => setTimeout(ok, 1500)); return { ...(await mock.agente(id)), desde_cache: false }; },
   /* El histórico del mock es el de demostración (GET /historico capturado sin nada cargado): no se carga ni se borra. */
   async cargarHistorico() {
-    throw new ErrorApi('En modo ejemplo no se puede cargar el histórico: eso necesita la API.', 404);
+    throw new ErrorApi('En modo ejemplo no se puede cargar el histórico: para eso hace falta la versión conectada.', 404);
   },
   historico: () => leer('historico'),
   borrarHistorico: async () => ({ ok: true, precios_borrados: 0, proveedores_borrados: 0 }),
@@ -730,7 +743,7 @@ const mock = {
     const l = await licitacionMock(id), guardados = await invitadosDe(id), agregados = [], repetidos = [];
     for (const x of lista) {
       const nombre = String(x.nombre ?? '').split(/\s+/).filter(Boolean).join(' ').slice(0, 120);
-      if (nombre.length < 2) throw new ErrorApi('Cada invitado necesita «nombre» (la empresa, mínimo 2 letras).', 422);
+      if (nombre.length < 2) throw new ErrorApi('Cada invitado necesita el nombre de la empresa, de al menos 2 letras.', 422);
       if (guardados.some(i => normalizar(i.nombre) === normalizar(nombre))) { repetidos.push(nombre); continue; }
       const base = normalizar(nombre).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'invitado';
       let iid = base;
@@ -753,25 +766,25 @@ const mock = {
   },
   async recordatorio(id, iid) {
     await invitadoMock(id, iid);
-    throw new ErrorApi('En modo ejemplo no se redactan recordatorios: eso necesita la API.', 404);
+    throw new ErrorApi('En modo ejemplo no se redactan recordatorios: para eso hace falta la versión conectada.', 404);
   },
   async cambiarCiclo(id, cambios) {
     await licitacionMock(id);
     const c = cicloDe(id);
     if ('estado' in cambios && !['abierta', 'cerrada'].includes(cambios.estado))
-      throw new ErrorApi('estado debe ser «abierta» o «cerrada».', 422);
+      throw new ErrorApi('La licitación solo puede quedar abierta o cerrada.', 422);
     if ('fecha_cierre' in cambios && cambios.fecha_cierre != null && !/^\d{4}-\d{2}-\d{2}$/.test(cambios.fecha_cierre))
-      throw new ErrorApi(`fecha_cierre no es una fecha ISO válida: ${cambios.fecha_cierre}.`, 422);
+      throw new ErrorApi(`La fecha de cierre no es válida: ${cambios.fecha_cierre}.`, 422);
     if ('fecha_cierre' in cambios) c.fecha_cierre = cambios.fecha_cierre ? cierreEl(cambios.fecha_cierre) : null;
     if ('estado' in cambios) c.estado = cambios.estado;
     return mock.getLicitacion(id);
   },
   /* El catálogo de partidas y enseñarle un sinónimo a Uni necesitan la API: catalogo.js no los ofrece en modo ejemplo. */
-  async catalogo() { throw new ErrorApi('En modo ejemplo no está el catálogo de partidas: eso necesita la API.', 404); },
-  async agregarPartida() { throw new ErrorApi('En modo ejemplo no se agregan partidas: eso necesita la API.', 404); },
-  async corregirPartida() { throw new ErrorApi('En modo ejemplo no se corrigen partidas: eso necesita la API.', 404); },
-  async quitarPartida() { throw new ErrorApi('En modo ejemplo no se quitan partidas: eso necesita la API.', 404); },
-  async ensenarSinonimo() { throw new ErrorApi('En modo ejemplo no se le enseñan sinónimos a Uni: eso necesita la API.', 404); },
+  async catalogo() { throw new ErrorApi('En modo ejemplo no está el catálogo de partidas: para eso hace falta la versión conectada.', 404); },
+  async agregarPartida() { throw new ErrorApi('En modo ejemplo no se agregan partidas: para eso hace falta la versión conectada.', 404); },
+  async corregirPartida() { throw new ErrorApi('En modo ejemplo no se corrigen partidas: para eso hace falta la versión conectada.', 404); },
+  async quitarPartida() { throw new ErrorApi('En modo ejemplo no se quitan partidas: para eso hace falta la versión conectada.', 404); },
+  async ensenarSinonimo() { throw new ErrorApi('En modo ejemplo no se le enseñan sinónimos a Uni: para eso hace falta la versión conectada.', 404); },
   cadMatch: () => null
 };
 

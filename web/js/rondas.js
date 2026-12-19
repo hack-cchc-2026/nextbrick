@@ -86,7 +86,7 @@ export function solicitud(k, nombres) {
       <div class="consulta-t">Borrador de la solicitud. NextBrick no envía nada: lo revisas, lo copias y lo mandas tú a cada uno.</div>
       <dl><dt>Para</dt><dd>${esc(para.join(', '))}</dd><dt>Asunto</dt><dd>${esc(s.asunto)}</dd></dl>
       <div class="consulta-c">${esc(s.cuerpo)}</div>
-      <div class="consulta-n">${s.generado_por === 'modelo' ? 'Lo redactó el modelo; revisa que diga lo que quieres.' : 'Plantilla con la fecha límite de la ronda.'}</div>
+      <div class="consulta-n">${s.generado_por === 'modelo' ? 'Lo redactó la inteligencia artificial; revisa que diga lo que quieres.' : 'Plantilla con la fecha límite de la ronda.'}</div>
       <div class="acc"><button class="si" data-accion="ronda-copiar">Copiar</button><span class="copiado" id="mCopiado" role="status"></span></div>
     </section>
     <div class="acc"><button class="si" data-accion="salir-ronda">Volver a la recomendación →</button></div></div>`;

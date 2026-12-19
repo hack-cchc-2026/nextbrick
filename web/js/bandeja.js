@@ -82,7 +82,7 @@ export function lista(b, ctx) {
   if (!b.correos) return '<p class="hace">Buscando lo que llegó…</p>';
   const f = bandejaTxt(b.correos, b.correos.filter(esperando).length, ctx.id);
   return `<p>${esc(f.detalle)}</p>${b.correos.length ? `<ul class="chq reg correos">${ordenados(b.correos).map(c => lineaHTML(c, b, ctx)).join('')}</ul>` : ''}
-    ${f.ruta ? `<div class="pesos">${esc(f.ruta)}</div>` : ''}${ctx.mock ? '<div class="pesos">En modo ejemplo no llegan correos: eso necesita la API.</div>' : ''}`;
+    ${f.ruta ? `<div class="pesos">${esc(f.ruta)}</div>` : ''}${ctx.mock ? '<div class="pesos">En modo ejemplo no llegan correos: para eso hace falta la versión conectada.</div>' : ''}`;
 }
 
 /* La escena entera. b: S.bandeja; ctx: {licitaciones: [{id, nombre, obra}], id: la licitación abierta, mock}. */
