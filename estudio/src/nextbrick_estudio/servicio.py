@@ -18,9 +18,13 @@ from nextbrick_estudio import consultas, precios_publicos, respuesta_oferente, r
 from nextbrick_estudio import licitaciones_creadas as creadas
 from nextbrick_estudio.ajuste import ajustados
 from nextbrick_estudio.correccion_oferente import con_correcciones
+from nextbrick_estudio.historico_almacen import AlmacenHistorico, AlmacenHistoricoMemoria
+from nextbrick_estudio.historico_vigente import recursos_con_cargado
 from nextbrick_estudio.modelos import Cotizacion, Resultado, TipoAlerta, ValorUF
 from nextbrick_estudio.numeros import normalizar_texto
-from nextbrick_estudio.pipeline import Recursos, clave_oferente, con_subidas, id_ficha, slug
+from nextbrick_estudio.pipeline import (
+    Recursos, armar, clave_oferente, con_subidas, id_ficha, slug,
+)
 from nextbrick_estudio.ponderar import pesos_indicadores, pesos_pilares, ranking
 from nextbrick_estudio.repositorio import Adjudicacion, EstadoHallazgo, Repositorio
 from nextbrick_estudio.uf import uf_respaldo
@@ -53,16 +57,51 @@ def _aprendido(h: respuestas.Json, aprendidos: Mapping[str, str]) -> respuestas.
 
 class Servicio:
     def __init__(self, recursos: Recursos, repo: Repositorio,
-                 resultados: Mapping[str, Resultado]) -> None:
+                 resultados: Mapping[str, Resultado],
+                 historico: AlmacenHistorico | None = None) -> None:
         self._recursos = recursos
         self._repo = repo
         self._resultados = dict(resultados)
         self._combinados: dict[str, tuple[str, Resultado]] = {}
         self._creadas: dict[str, tuple[str, Resultado]] = {}
+        self._historico = historico or AlmacenHistoricoMemoria()
+        self._vigentes: tuple[int, Recursos] | None = None
 
     @property
     def recursos(self) -> Recursos:
+        """La memoria vigente: la de demo más el histórico que cargó la empresa."""
+        return self._recursos_vigentes()[1]
+
+    @property
+    def recursos_demo(self) -> Recursos:
         return self._recursos
+
+    @property
+    def uf(self) -> ValorUF:
+        """La UF con que se procesaron las licitaciones demo (o el respaldo si no hay demo)."""
+        return self._uf() or uf_respaldo(self._recursos.config.uf)
+
+    @property
+    def historico(self) -> AlmacenHistorico:
+        return self._historico
+
+    def _recursos_vigentes(self) -> tuple[int, Recursos]:
+        """(versión del histórico cargado, recursos). Si el almacén falla, la demo."""
+        try:
+            version = self._historico.version()
+            if version == 0:
+                return 0, self._recursos
+            if self._vigentes is not None and self._vigentes[0] == version:
+                return self._vigentes
+            vigentes = recursos_con_cargado(self._recursos, self._historico.precios(),
+                                            self._historico.proveedores(),
+                                            self._historico.modos())
+        except Exception:
+            logger.warning("No se pudo leer el histórico cargado: se usa el de demo",
+                           exc_info=True)
+            return 0, self._recursos
+        self._vigentes = (version, vigentes)
+        return self._vigentes
 
     @property
     def repo(self) -> Repositorio:
@@ -70,22 +109,31 @@ class Servicio:
 
     def resultado(self, licitacion_id: str) -> Resultado:
         """Salida de los pasos 01–05 (solo lectura: los modelos son inmutables), con las
-        cotizaciones subidas desde la web sumadas y las cifras que los oferentes corrigieron
-        al responder una consulta. Se recalcula solo si cambian las subidas o correcciones."""
+        cotizaciones subidas desde la web sumadas, las cifras que los oferentes corrigieron
+        al responder una consulta y el histórico que cargó la empresa. Se recalcula solo si
+        cambian las subidas, las correcciones o el histórico."""
         base = self.resultado_base(licitacion_id)
         subidas = self._subidas(licitacion_id)
         corregidas = respuesta_oferente.correcciones(
             respuesta_oferente.registros(self._repo, licitacion_id))
-        if not subidas and not corregidas:
+        version, recursos = self._recursos_vigentes()
+        if not subidas and not corregidas and recursos is self._recursos:
             return base
-        huella = hashlib.sha256(json.dumps([subidas, [c.model_dump() for c in corregidas]],
-                                           sort_keys=True, default=str).encode()).hexdigest()
+        huella = hashlib.sha256(json.dumps(
+            [subidas, [c.model_dump() for c in corregidas], version, id(base)],
+            sort_keys=True, default=str).encode()).hexdigest()
         guardado = self._combinados.get(licitacion_id)
         if guardado is not None and guardado[0] == huella:
             return guardado[1]
         cots = tuple(Cotizacion.model_validate(d) for d in subidas)
-        combinado = con_correcciones(con_subidas(base, cots, self._recursos), corregidas,
-                                     self._recursos)
+        if cots:
+            con_cargado = con_subidas(base, cots, recursos)
+        elif recursos is not self._recursos:
+            con_cargado = armar(base.licitacion, base.cotizaciones, base.itemizado, recursos,
+                                base.uf)
+        else:
+            con_cargado = base
+        combinado = con_correcciones(con_cargado, corregidas, recursos)
         self._combinados = {**self._combinados, licitacion_id: (huella, combinado)}
         return combinado
 
