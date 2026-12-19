@@ -1,0 +1,75 @@
+{
+  "id_licitacion": "1116003-5-LE25",
+  "nombre": "MANTENIMIENTO DE INFRAESTRUCTURA Y NORMALIZACION ELECTRICA",
+  "organismo": "DIRECCION GENERAL DE AERONAUTICA CIVIL",
+  "unidad_compra": "RED SECUNDARIA Y PEQUEÑOS AD Z NORTE",
+  "comuna": "Antofagasta",
+  "region": "Región de Antofagasta",
+  "region_codigo": "02",
+  "tipo": "LE",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2025-06-04",
+  "fecha_cierre": "2025-06-19",
+  "fecha_adjudicacion": "2025-07-04",
+  "monto_estimado_total": 14500000.0,
+  "monto_estimado_visible": true,
+  "numero_oferentes_declarado": "2",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=1116003-5-LE25",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2025-6.zip",
+  "archivo_mensual": "lic_2025-6.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "electricas",
+  "numero_en_kit": 105,
+  "lineas": 15,
+  "ofertas": [
+    {
+      "archivo": "cot-1-iscimax-limitada.xlsx",
+      "oferente": "ISCIMAX LIMITADA",
+      "rut": "76.323.214-k",
+      "persona_natural": false,
+      "fecha_envio": "2025-06-18",
+      "nombre_oferta": "MANTENIMIENTO DE INFRAESTRUCTURA Y NORMALIZACION ELECTRICA",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 15,
+      "lineas_licitacion": 15,
+      "total_ofertado": 13750000.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10"
+      ]
+    },
+    {
+      "archivo": "cot-2-semitec-industrial-spa.csv",
+      "oferente": "SEMITEC INDUSTRIAL SPA",
+      "rut": "77.910.604-7",
+      "persona_natural": false,
+      "fecha_envio": "2025-06-19",
+      "nombre_oferta": "MANTENIMIENTO DE INFRAESTRUCTURA Y NORMALIZACIÓN DE INSTALACIONES ELÉCTRICAS",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 15,
+      "lineas_licitacion": 15,
+      "total_ofertado": 18684717.0,
+      "lineas_adjudicadas": []
+    }
+  ],
+  "adjudicados": [
+    "ISCIMAX LIMITADA"
+  ],
+  "personas_naturales_anonimizadas": 0,
+  "adjudicado_por_oferente": {
+    "ISCIMAX LIMITADA": 12150000.0
+  },
+  "archivos": {
+    "fuente": "https://transparenciachc.blob.core.windows.net/lic-da/2025-6.zip",
+    "ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=1116003-5-LE25"
+  }
+}

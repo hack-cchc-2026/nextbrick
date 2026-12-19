@@ -1,0 +1,24 @@
+# 892-6-LE25 · CONSERVACIÓN DE ESTACIONES HIDROMÉTRICAS.
+
+
+
+- **Organismo:** MINISTERIO DE OBRAS PUBLICAS DIREC CION GRAL DE OO PP DCYF (Dirección General de Aguas - VII Región), Talca, Región del Maule.
+- **Tipo:** LE · moneda Peso Chileno · 26 líneas · monto estimado total $37.815.126 (no visible en la ficha).
+- **Fechas:** publicada 2025-07-31, cierre 2025-08-20, adjudicada 2025-09-24.
+- **Adjudicado (suma de líneas, datos abiertos):** CONSTRUCTORA LOS ARRAYANES SPA $27.984.675.
+- **Ficha:** https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=892-6-LE25
+
+## De dónde sale cada archivo
+
+- `fuente-datos-abiertos.csv`: filas de esta licitación copiadas del archivo masivo de datos abiertos de ChileCompra `lic_2025-7.csv` (https://transparenciachc.blob.core.windows.net/lic-da/2025-7.zip, portal https://datos-abiertos.chilecompra.cl/; accedido el 2026-12-19). Una fila por línea y oferente. Personas naturales y empresas individuales o con nombre de persona van anonimizadas (1), sin su texto libre; correos y teléfonos, borrados.
+- `itemizado.csv` y `catalogo.csv`: las líneas que publicó el mandante (descripción, unidad, cantidad), con `scripts/datos_reales/armar_licitacion_seguro.py`. Código propio `NB-RL-L<n>-<línea>` («RL» = real). Unidades sin equivalente quedan como `un` con la original entre corchetes.
+- `cot-*`: la oferta de cada oferente **reconstruida** desde esas filas (ítem = línea, descripción del mandante, cantidad ofertada, P.U., total y lo que escribió el oferente). Cifras reales; el formato (xlsx o csv alternados) es nuestro: los archivos originales de las ofertas están en el «cuadro de ofertas», que pide iniciar sesión.
+- No hay `presupuesto.csv`: los datos abiertos solo traen el monto estimado total.
+
+## Ofertas
+
+| Archivo | Oferente | Líneas | Total ofertado (neto declarado) | Qué tiene | Qué pasó al subirla |
+|---|---|---|---|---|---|
+| `cot-1-constructora-los-arrayanes-s.xlsx` | CONSTRUCTORA LOS ARRAYANES SPA (77.741.822-K) | 26/26 | $27.984.675 | 3 líneas con P.U. a ≥3x o ≤1/3 de la mediana de los demás (L25 0.2x, L13 0.2x, L19 0.2x); adjudicada en 26 líneas | no probada |
+| `cot-2-empresa-individual-1.csv` | Empresa individual 1 (XX.XXX.XXX-X) | 26/26 | $31.431.929 | sin nada llamativo frente a los demás | no probada |
+| `cot-3-simetria-construccion-y-dise.xlsx` | SIMETRIA CONSTRUCCION Y DISEÑO SPA (77.161.774-3) | 26/26 | $23.330.848 | 2 líneas con P.U. a ≥3x o ≤1/3 de la mediana de los demás (L25 3.5x, L3 0.3x) | no probada |

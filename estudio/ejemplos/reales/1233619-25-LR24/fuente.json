@@ -1,0 +1,99 @@
+{
+  "id_licitacion": "1233619-25-LR24",
+  "nombre": "CONVENIO DE SUMINISTRO MANTENCIÓN Y REPARACIÓN",
+  "organismo": "SERVICIO LOCAL DE EDUCACIÓN PÚBLICA MAULE COSTA",
+  "unidad_compra": "SERVICIO LOCAL DE EDUCACIÓN PÚBLICA MAULE COSTA",
+  "comuna": "Cauquenes",
+  "region": "Región del Maule",
+  "region_codigo": "07",
+  "tipo": "LR",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2024-11-28",
+  "fecha_cierre": "2024-12-30",
+  "fecha_adjudicacion": "2025-01-15",
+  "monto_estimado_total": 520000000.0,
+  "monto_estimado_visible": true,
+  "numero_oferentes_declarado": "4",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=1233619-25-LR24",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2024-11.zip",
+  "archivo_mensual": "lic_2024-11.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "terminaciones",
+  "numero_en_kit": 131,
+  "lineas": 9,
+  "ofertas": [
+    {
+      "archivo": "cot-1-grupo-estudio-abierto-spa.xlsx",
+      "oferente": "GRUPO ESTUDIO ABIERTO SPA",
+      "rut": "78.078.137-8",
+      "persona_natural": false,
+      "fecha_envio": "2024-12-30",
+      "nombre_oferta": "Propuesta CONVENIO DE SUMINISTRO PARA LA MANTENCIÓN Y REPARACIÓN DE LOS ESTABLECIMIENTOS EDUCACIONALES Y JARDINES DEL ESTADO DEL SLEP MAULE COSTA",
+      "estado_oferta": "Rechazada",
+      "lineas_ofertadas": 3,
+      "lineas_licitacion": 9,
+      "total_ofertado": 315862827.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-2-innovatep-spa.csv",
+      "oferente": "INNOVATEP SPA",
+      "rut": "77.143.608-0",
+      "persona_natural": false,
+      "fecha_envio": "2024-12-30",
+      "nombre_oferta": "reparacion y servicios para SLEP",
+      "estado_oferta": "Rechazada",
+      "lineas_ofertadas": 3,
+      "lineas_licitacion": 9,
+      "total_ofertado": 129411764.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-3-inversiones-empresa-construc.xlsx",
+      "oferente": "INVERSIONES, EMPRESA CONSTRUCTORA E INMOBILIARIA SANTA TRINIDAD SPA",
+      "rut": "77.031.656-1",
+      "persona_natural": false,
+      "fecha_envio": "2024-12-30",
+      "nombre_oferta": "CONVENIO DE SUMINISTRO MANTENCIÓN Y REPARACIÓN",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 9,
+      "lineas_licitacion": 9,
+      "total_ofertado": 294595650.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ]
+    },
+    {
+      "archivo": "cot-4-oferente-persona-natural-1.csv",
+      "oferente": "Oferente persona natural 1",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural": true,
+      "fecha_envio": "2024-12-30",
+      "nombre_oferta": "[texto libre omitido: oferente persona natural]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 9,
+      "lineas_licitacion": 9,
+      "total_ofertado": 528413859.0,
+      "lineas_adjudicadas": []
+    }
+  ],
+  "adjudicados": [
+    "INVERSIONES, EMPRESA CONSTRUCTORA E INMOBILIARIA SANTA TRINIDAD SPA"
+  ],
+  "personas_naturales_anonimizadas": 1,
+  "adjudicado_por_oferente": {
+    "INVERSIONES, EMPRESA CONSTRUCTORA E INMOBILIARIA SANTA TRINIDAD SPA": 261862800.0
+  },
+  "archivos": {
+    "fuente": "https://transparenciachc.blob.core.windows.net/lic-da/2024-11.zip",
+    "ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=1233619-25-LR24"
+  }
+}

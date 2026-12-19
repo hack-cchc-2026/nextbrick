@@ -1,0 +1,124 @@
+{
+  "id_licitacion": "2179-8-LE25",
+  "nombre": "SUMINISTRO E INSTALACION EQUIPOS AIRE ACONDICIONAD",
+  "organismo": "CORP ADMINISTRATIVA DEL PODER JUDICIAL",
+  "unidad_compra": "Corp. Adm. del Poder Judicial - Temuco",
+  "comuna": "Temuco",
+  "region": "Región de la Araucanía",
+  "region_codigo": "09",
+  "tipo": "LE",
+  "moneda": "Peso Chileno",
+  "estado": "Adjudicada",
+  "fecha_publicacion": "2025-05-15",
+  "fecha_cierre": "2025-05-28",
+  "fecha_adjudicacion": "2025-06-18",
+  "monto_estimado_total": 12300000.0,
+  "monto_estimado_visible": false,
+  "numero_oferentes_declarado": "6",
+  "url_ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=2179-8-LE25",
+  "url_archivo_masivo": "https://transparenciachc.blob.core.windows.net/lic-da/2025-5.zip",
+  "archivo_mensual": "lic_2025-5.csv",
+  "fecha_descarga": "2026-12-19",
+  "especialidad_asignada": "climatizacion",
+  "numero_en_kit": 126,
+  "lineas": 7,
+  "ofertas": [
+    {
+      "archivo": "cot-1-cafas-spa.xlsx",
+      "oferente": "CAFAS SPA",
+      "rut": "76.591.835-9",
+      "persona_natural": false,
+      "fecha_envio": "2025-05-28",
+      "nombre_oferta": "SUMINISTRO E INSTALACION E.A.A. TECNOLOGIA INVERTER",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 7,
+      "lineas_licitacion": 7,
+      "total_ofertado": 13546928.0,
+      "lineas_adjudicadas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ]
+    },
+    {
+      "archivo": "cot-2-construccion-servicios-integ.csv",
+      "oferente": "CONSTRUCCIÓN, SERVICIOS INTEGRALES, INGENIERÍA Y CONSULTORÍA OPPORTUNI",
+      "rut": "76.891.489-3",
+      "persona_natural": false,
+      "fecha_envio": "2025-05-27",
+      "nombre_oferta": "SUMINISTRO E INSTALACION DE EQUIPOS DE AIRE ACONDICIONADO EN TRIBUNALES DE LA JURISDICCION IX REGIÓN",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 7,
+      "lineas_licitacion": 7,
+      "total_ofertado": 19500000.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-3-constructora-socomel-spa.xlsx",
+      "oferente": "CONSTRUCTORA SOCOMEL SPA",
+      "rut": "76.915.810-3",
+      "persona_natural": false,
+      "fecha_envio": "2025-05-28",
+      "nombre_oferta": "PODER JUDICIAL",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 7,
+      "lineas_licitacion": 7,
+      "total_ofertado": 17651868.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-4-mundo-servi-ingenieria-y-man.csv",
+      "oferente": "MUNDO SERVI INGENIERÍA Y MANTENCIÓN LIMITADA",
+      "rut": "77.120.379-5",
+      "persona_natural": false,
+      "fecha_envio": "2025-05-28",
+      "nombre_oferta": "SUMINISTRO E INSTALACION DE EQUIPOS DE AIRE ACONDICIONADO EN TRIBUNALES DE LA JURISDICCION IX REGIÓN.",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 7,
+      "lineas_licitacion": 7,
+      "total_ofertado": 14797000.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-5-oferente-persona-natural-1.xlsx",
+      "oferente": "Oferente persona natural 1",
+      "rut": "XX.XXX.XXX-X",
+      "persona_natural": true,
+      "fecha_envio": "2025-05-27",
+      "nombre_oferta": "[texto libre omitido: oferente persona natural]",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 7,
+      "lineas_licitacion": 7,
+      "total_ofertado": 11937000.0,
+      "lineas_adjudicadas": []
+    },
+    {
+      "archivo": "cot-6-servicios-industriales-spa.csv",
+      "oferente": "SERVICIOS INDUSTRIALES SPA",
+      "rut": "76.536.974-6",
+      "persona_natural": false,
+      "fecha_envio": "2025-05-28",
+      "nombre_oferta": "SUMINISTRO E INSTALACION DE EQUIPOS DE AIRE ACONDICIONADO EN TRIBUNALES DE LA JURISDICCION IX REGIÓN",
+      "estado_oferta": "Aceptada",
+      "lineas_ofertadas": 7,
+      "lineas_licitacion": 7,
+      "total_ofertado": 13894220.0,
+      "lineas_adjudicadas": []
+    }
+  ],
+  "adjudicados": [
+    "CAFAS SPA"
+  ],
+  "personas_naturales_anonimizadas": 1,
+  "adjudicado_por_oferente": {
+    "CAFAS SPA": 13546928.0
+  },
+  "archivos": {
+    "fuente": "https://transparenciachc.blob.core.windows.net/lic-da/2025-5.zip",
+    "ficha": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=2179-8-LE25"
+  }
+}
