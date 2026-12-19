@@ -177,7 +177,7 @@ def test_post_cotizaciones_sigue_igual(cliente: TestClient) -> None:
     assert r.status_code == 200
     assert set(r.json()) == {"oferente", "partidas_leidas", "reemplazada", "avisos_lectura",
                              "hallazgos_nuevos", "corrida_agente",
-                             "version", "version_anterior"}  # claves nuevas (versiones)
+                             "version", "version_anterior", "ronda"}  # claves nuevas (versiones)
     assert r.json()["corrida_agente"]["corrida_id"]
 
 
@@ -261,3 +261,46 @@ def test_enmascarar_correo() -> None:
     assert enmascarar_correo("ana@lumen.cl") == "a***@lumen.cl"
     assert enmascarar_correo("Sin correo") == "***"
     assert enmascarar_correo("") == "" and enmascarar_correo(None) == ""
+
+
+def test_descartar_un_correo_sin_licitacion_o_con_error(cliente: TestClient) -> None:
+    sin = cliente.post(WEBHOOK, json=_correo(asunto="Hola"), headers=CABECERA).json()
+    malo = [{"nombre": "c.csv", "tipo": "text/csv",
+             "contenido_base64": base64.b64encode(b"hola;mundo\n1;2\n").decode()}]
+    err = cliente.post(WEBHOOK, json=_correo(adjuntos=malo), headers=CABECERA).json()
+    assert (sin["estado"], err["estado"]) == ("sin_licitacion", "error")
+
+    r = cliente.post(f"{BANDEJA}/{sin['id']}/descartar", json={"motivo": "Spam", "autor": "Ana"})
+    assert r.status_code == 200, r.text
+    d = r.json()
+    assert (d["estado"], d["motivo"], d["estado_anterior"]) == ("descartado", "Spam",
+                                                                 "sin_licitacion")
+    assert d["descartado_en"] and "descartado_por" not in d
+    sin_cuerpo = cliente.post(f"{BANDEJA}/{err['id']}/descartar")
+    assert sin_cuerpo.status_code == 200 and sin_cuerpo.json()["estado"] == "descartado"
+    estados = {c["id"]: c["estado"] for c in cliente.get(BANDEJA).json()}
+    assert estados[sin["id"]] == estados[err["id"]] == "descartado"
+
+    # descartado ya no se asigna ni se vuelve a descartar; nada se cargó
+    asignar = cliente.post(f"{BANDEJA}/{sin['id']}/asignar",
+                           json={"licitacion_id": LICITACION, "oferente": OFERENTE})
+    assert asignar.status_code == 409
+    assert cliente.post(f"{BANDEJA}/{sin['id']}/descartar").status_code == 409
+    assert _n_cotizaciones(cliente) == 5
+    eventos = cliente.get(f"{BASE}/auditoria").json()
+    lista = eventos["eventos"] if isinstance(eventos, dict) else eventos
+    ev = next(e for e in lista if e["accion"] == "descartar_correo" and e["objetivo"] == sin["id"])
+    assert ev["autor"] == "Ana" and ev["antes"]["estado"] == "sin_licitacion"
+
+
+def test_no_se_descarta_un_correo_procesado_ni_uno_que_no_existe(cliente: TestClient) -> None:
+    ok = cliente.post(WEBHOOK, json=_correo(), headers=CABECERA).json()
+    assert ok["estado"] == "procesado" and ok["corrida_agente_id"]
+    assert cliente.post(f"{BANDEJA}/{ok['id']}/descartar").status_code == 409
+    assert cliente.post(f"{BANDEJA}/no-existe/descartar").status_code == 404
+
+
+def test_la_corrida_de_un_correo_lleva_canal_correo(cliente: TestClient) -> None:
+    ok = cliente.post(WEBHOOK, json=_correo(), headers=CABECERA).json()
+    corrida = cliente.get(f"{BASE}/licitaciones/{LICITACION}/corridas/{ok['corrida_agente_id']}")
+    assert corrida.status_code == 200 and corrida.json()["canal"] == "correo"

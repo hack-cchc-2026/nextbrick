@@ -20,7 +20,7 @@ LIC = f"{BASE}/licitaciones/{LICITACION}"
 EJEMPLO = Path(__file__).resolve().parents[1] / "ejemplos" / "cotizacion-ejemplo.csv"
 OFERENTE = "Montajes Quebrada Verde"
 CLAVES_SUBIDA = {"oferente", "partidas_leidas", "reemplazada", "avisos_lectura",
-                 "hallazgos_nuevos", "corrida_agente", "version", "version_anterior"}
+                 "hallazgos_nuevos", "corrida_agente", "version", "version_anterior", "ronda"}
 MANANA = (date.today() + timedelta(days=2)).isoformat()
 
 
@@ -253,3 +253,48 @@ def test_ronda_con_preset_integral(cliente: TestClient) -> None:
     r = cliente.post(f"{LIC}/rondas", json={"fecha_limite": MANANA, "preset": "integral"})
     assert r.status_code == 200, r.text
     assert r.json()["preset"] == "integral" and r.json()["oferentes"] == top3
+
+
+# --- campos aditivos para el front: versiones por oferente y ronda de la subida -----------
+
+
+def test_detalle_y_ranking_traen_el_resumen_de_versiones_por_oferente(
+        cliente: TestClient) -> None:
+    _subir(cliente)
+    _subir(cliente, contenido=_v2())
+    cliente.post(f"{LIC}/cotizaciones/{OFERENTE}/versiones/1/vigente")
+    for cuerpo in (cliente.get(LIC).json(), cliente.get(f"{LIC}/ranking").json()):
+        filas = {f["oferente"]: f for f in cuerpo["versiones_por_oferente"]}
+        assert set(filas) == {c["oferente"] for c in cliente.get(LIC).json()["cotizaciones"]}
+        assert (filas[OFERENTE]["n_versiones"], filas[OFERENTE]["vigente"]) == (2, 1)
+        otro = next(f for o, f in filas.items() if o != OFERENTE)
+        assert (otro["n_versiones"], otro["vigente"]) == (1, 1)
+        assert set(otro) == {"oferente", "oferente_corto", "n_versiones", "vigente"}
+
+
+def test_la_subida_dice_si_entro_a_una_ronda_abierta(cliente: TestClient) -> None:
+    assert _subir(cliente)["ronda"] is None
+    cliente.post(f"{LIC}/rondas", json={"fecha_limite": MANANA, "oferentes": [OFERENTE]})
+    assert _subir(cliente, contenido=_v2())["ronda"] == 1
+    otro = next(o["oferente"] for o in cliente.get(f"{LIC}/ranking").json()["oferentes"]
+                if o["oferente"] != OFERENTE)
+    assert _subir(cliente, oferente=otro)["ronda"] is None  # no fue invitado a la ronda
+
+
+def test_fecha_limite_sin_hora_vence_a_las_23_59_de_chile() -> None:
+    from datetime import datetime, timezone
+
+    from nextbrick_estudio import rondas
+
+    ronda = {"fecha_limite": "2026-12-24"}  # verano: Chile es UTC-3
+    chile_20_59 = datetime(2026, 12, 24, 23, 59, tzinfo=timezone.utc)
+    chile_23_58 = datetime(2026, 12, 25, 2, 58, tzinfo=timezone.utc)
+    chile_00_00 = datetime(2026, 12, 25, 3, 0, tzinfo=timezone.utc)
+    assert rondas.fuera_de_plazo(ronda, chile_20_59) is False
+    assert rondas.fuera_de_plazo(ronda, chile_23_58) is False
+    assert rondas.fuera_de_plazo(ronda, chile_00_00) is True
+    invierno = {"fecha_limite": "2026-07-10"}  # UTC-4
+    assert rondas.fuera_de_plazo(invierno, datetime(2026, 7, 11, 3, 30, tzinfo=timezone.utc)) is False
+    assert rondas.fuera_de_plazo(invierno, datetime(2026, 7, 11, 4, 0, tzinfo=timezone.utc)) is True
+    con_hora = {"fecha_limite": "2026-12-24T12:00"}  # sin zona: hora de Chile
+    assert rondas.fuera_de_plazo(con_hora, datetime(2026, 12, 24, 14, 0, tzinfo=timezone.utc)) is False

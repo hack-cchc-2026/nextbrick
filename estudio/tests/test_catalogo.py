@@ -134,13 +134,15 @@ def test_codigo_dado_y_validaciones(cliente: TestClient) -> None:
     assert sin_esp.status_code == 422
 
 
-def test_generar_codigo_salta_los_ocupados(recursos: Recursos) -> None:
+def test_generar_codigo_sin_medida_toma_el_siguiente_correlativo_libre(
+        recursos: Recursos) -> None:
     cfg = recursos.config
     catalogo = dict(recursos.catalogo)
     primero = generar_codigo("Losa de hormigón", "estructura", catalogo, cfg)
-    assert primero == "NB-EST-LOS-000"
+    assert primero == "NB-EST-LOS-001"  # nunca 000
     catalogo = {**catalogo, primero: recursos.catalogo["NB-ALC-PVC-110"]}
-    assert generar_codigo("Losa de hormigón", "estructura", catalogo, cfg) == "NB-EST-LOS-001"
+    assert generar_codigo("Losa de hormigón", "estructura", catalogo, cfg) == "NB-EST-LOS-002"
+    assert generar_codigo("Cámara de inspección", "sanitarias", catalogo, cfg).endswith("-001")
     assert generar_codigo("Ducto 250 mm", "Climatización", catalogo, cfg) == "NB-CLI-DUC-250"
 
 
@@ -228,13 +230,13 @@ def test_importar_csv_con_filas_malas(cliente: TestClient) -> None:
     assert [d["fila"] for d in cuerpo["dudosas"]] == [4, 6]
     assert "Unidad" in cuerpo["dudosas"][0]["motivo"]
     partidas = {p["codigo"]: p for p in cliente.get(f"{BASE}/catalogo").json()["partidas"]}
-    assert partidas["NB-TER-PIN-000"]["origen"] == "agregada"
+    assert partidas["NB-TER-PIN-001"]["origen"] == "agregada"
     assert partidas["NB-EST-HOR-025"]["especialidad"] == "estructura"
     assert partidas["NB-ALC-PVC-110"]["nombre"] == "Tubo PVC 110"
     assert partidas["NB-ALC-PVC-110"]["origen"] == "base"
     sinonimos = {s["texto_normalizado"]: s["codigo"]
                  for s in cliente.get(f"{BASE}/sinonimos").json()["aprendidos"]}
-    assert sinonimos["pintura muros interiores"] == "NB-TER-PIN-000"
+    assert sinonimos["pintura muros interiores"] == "NB-TER-PIN-001"
     assert sinonimos["hormigon g25"] == "NB-EST-HOR-025"
 
 

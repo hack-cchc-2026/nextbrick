@@ -211,13 +211,15 @@ def test_cache_no_vuelve_a_correr_sin_nueva(app_agente) -> None:
     json.dumps(nueva)  # serializable para Postgres
 
 
-def test_reiniciar_no_borra_las_corridas(app_agente) -> None:
+def test_reiniciar_borra_las_corridas(app_agente) -> None:
     cliente, motores, _ = app_agente
     url = f"{BASE}/licitaciones/{LICITACION}/agente"
     corrida = cliente.post(url).json()
     assert cliente.post(f"{BASE}/licitaciones/{LICITACION}/reiniciar").status_code == 200
-    assert cliente.get(url).json()["corrida_id"] == corrida["corrida_id"]
-    assert cliente.post(url).json()["desde_cache"] is True and len(motores) == 1
+    assert cliente.get(url).status_code == 404
+    nueva = cliente.post(url).json()
+    assert nueva["desde_cache"] is False and nueva["corrida_id"] != corrida["corrida_id"]
+    assert len(motores) == 2
 
 
 def test_nueva_tiene_limite_por_ip_y_404_si_no_existe(app_agente) -> None:

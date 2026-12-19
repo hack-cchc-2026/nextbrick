@@ -142,6 +142,26 @@ def numero_vigente(servicio: Servicio, licitacion_id: str, oferente: str) -> int
                            historial(servicio, licitacion_id, clave))
 
 
+def resumen_oferentes(servicio: Servicio, licitacion_id: str) -> list[Json] | None:
+    """`versiones_por_oferente` del detalle y del ranking: por cada oferente que cotizó,
+    `{oferente, oferente_corto, n_versiones, vigente}` (así el front no pide una vez por
+    oferente). None si no se pudo leer (no frena la respuesta que lo lleva)."""
+    try:
+        filas = []
+        for c in servicio.resultado(licitacion_id).cotizaciones:
+            clave = clave_oferente(c.oferente)
+            versiones = historial(servicio, licitacion_id, clave)
+            filas.append({"oferente": c.oferente, "oferente_corto": c.recepcion.corto,
+                          "n_versiones": len(versiones),
+                          "vigente": _numero_vigente(servicio, licitacion_id, clave,
+                                                     versiones)})
+        return filas
+    except Exception:
+        logger.warning("No se pudieron resumir las versiones de %s", licitacion_id,
+                       exc_info=True)
+        return None
+
+
 # --- consulta y vuelta atrás -----------------------------------------------------------------
 
 def _ubicar(servicio: Servicio, licitacion_id: str, oferente: str) -> tuple[str, list[Json]]:

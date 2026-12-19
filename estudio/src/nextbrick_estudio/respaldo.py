@@ -303,7 +303,7 @@ def _exp_presupuesto(s: Servicio, lic: str) -> Json | None:
     """El presupuesto que cargó la persona (la base ficticia o del itemizado no se respalda:
     sale de la demo o de la definición)."""
     cargado = s.repo.presupuesto_cargado(lic)
-    return dict(cargado) if cargado is not None else None
+    return dict(cargado) if cargado is not None and cargado.get("partidas") else None
 
 
 def _val_presupuesto(_: Servicio, datos: Any) -> None:
