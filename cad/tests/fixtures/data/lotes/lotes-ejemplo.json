@@ -1,0 +1,501 @@
+{
+  "nota": "Lotes de prueba (fixture).",
+  "lotes": [
+    {
+      "id": "prueba-01",
+      "nombre": "Lote 20 × 30, cabe",
+      "ficticio": true,
+      "nota_ficticio": "Dato de prueba para los tests del motor; no es un dato real.",
+      "comuna": "Comuna Prueba",
+      "region_codigo": "05",
+      "centro": {
+        "lon": -71.695,
+        "lat": -33.395
+      },
+      "zona": "ZP1",
+      "poligono": [
+        [
+          0,
+          0
+        ],
+        [
+          20,
+          0
+        ],
+        [
+          20,
+          30
+        ],
+        [
+          0,
+          30
+        ]
+      ],
+      "frente_arista": 0,
+      "ancho_calle_m": 10.0,
+      "suelo": {
+        "tipo": "C",
+        "ficticio": true
+      },
+      "sanitario": {
+        "agua_potable_red": true,
+        "alcantarillado_red": true,
+        "distancia_red_m": 0,
+        "ficticio": true
+      },
+      "pendiente_pct": 2.0,
+      "historia": "fixture"
+    },
+    {
+      "id": "prueba-02",
+      "nombre": "Lote 14 × 30, angosto",
+      "ficticio": true,
+      "nota_ficticio": "Dato de prueba para los tests del motor; no es un dato real.",
+      "comuna": "Comuna Prueba",
+      "region_codigo": "05",
+      "centro": {
+        "lon": -71.695,
+        "lat": -33.395
+      },
+      "zona": "ZP1",
+      "poligono": [
+        [
+          0,
+          0
+        ],
+        [
+          14,
+          0
+        ],
+        [
+          14,
+          30
+        ],
+        [
+          0,
+          30
+        ]
+      ],
+      "frente_arista": 0,
+      "ancho_calle_m": 10.0,
+      "suelo": {
+        "tipo": "C",
+        "ficticio": true
+      },
+      "sanitario": {
+        "agua_potable_red": true,
+        "alcantarillado_red": true,
+        "distancia_red_m": 0,
+        "ficticio": true
+      },
+      "pendiente_pct": 2.0,
+      "historia": "fixture"
+    },
+    {
+      "id": "prueba-03",
+      "nombre": "Lote 13,8 × 30: cabe solo mirando fachada por fachada (vit-baja)",
+      "ficticio": true,
+      "nota_ficticio": "Dato de prueba para los tests del motor; no es un dato real.",
+      "comuna": "Comuna Prueba",
+      "region_codigo": "05",
+      "centro": {
+        "lon": -71.695,
+        "lat": -33.395
+      },
+      "zona": "ZP1",
+      "poligono": [
+        [
+          0,
+          0
+        ],
+        [
+          13.8,
+          0
+        ],
+        [
+          13.8,
+          30
+        ],
+        [
+          0,
+          30
+        ]
+      ],
+      "frente_arista": 0,
+      "ancho_calle_m": 10.0,
+      "suelo": {
+        "tipo": "C",
+        "ficticio": true
+      },
+      "sanitario": {
+        "agua_potable_red": true,
+        "alcantarillado_red": true,
+        "distancia_red_m": 0,
+        "ficticio": true
+      },
+      "pendiente_pct": 2.0,
+      "historia": "fixture"
+    },
+    {
+      "id": "fria-01",
+      "nombre": "Lote en zona fría, sin alcantarillado",
+      "ficticio": true,
+      "nota_ficticio": "Dato de prueba para los tests del motor; no es un dato real.",
+      "comuna": "Comuna Fría",
+      "region_codigo": "10",
+      "centro": {
+        "lon": -72.995,
+        "lat": -41.315
+      },
+      "zona": "ZF1",
+      "poligono": [
+        [
+          0,
+          0
+        ],
+        [
+          20,
+          0
+        ],
+        [
+          20,
+          30
+        ],
+        [
+          0,
+          30
+        ]
+      ],
+      "frente_arista": 0,
+      "ancho_calle_m": 10.0,
+      "suelo": {
+        "tipo": "D",
+        "ficticio": true
+      },
+      "sanitario": {
+        "agua_potable_red": true,
+        "alcantarillado_red": false,
+        "distancia_red_m": 180,
+        "ficticio": true
+      },
+      "pendiente_pct": 8.0,
+      "historia": "fixture"
+    },
+    {
+      "id": "sindato-01",
+      "nombre": "Lote en zona con datos incompletos",
+      "ficticio": true,
+      "nota_ficticio": "Dato de prueba para los tests del motor; no es un dato real.",
+      "comuna": "Comuna Prueba",
+      "region_codigo": "05",
+      "centro": {
+        "lon": -71.685,
+        "lat": -33.395
+      },
+      "zona": "ZS1",
+      "poligono": [
+        [
+          0,
+          0
+        ],
+        [
+          20,
+          0
+        ],
+        [
+          20,
+          30
+        ],
+        [
+          0,
+          30
+        ]
+      ],
+      "frente_arista": 0,
+      "ancho_calle_m": 10.0,
+      "suelo": {
+        "tipo": "C",
+        "ficticio": true
+      },
+      "sanitario": {
+        "agua_potable_red": true,
+        "alcantarillado_red": true,
+        "distancia_red_m": 0,
+        "ficticio": true
+      },
+      "pendiente_pct": 2.0,
+      "historia": "fixture"
+    },
+    {
+      "id": "norte-01",
+      "nombre": "Lote 20 × 30 con la calle al norte",
+      "ficticio": true,
+      "nota_ficticio": "Dato de prueba para los tests del motor; no es un dato real.",
+      "comuna": "Comuna Prueba",
+      "region_codigo": "05",
+      "centro": {
+        "lon": -71.695,
+        "lat": -33.395
+      },
+      "zona": "ZP1",
+      "poligono": [
+        [
+          0,
+          0
+        ],
+        [
+          20,
+          0
+        ],
+        [
+          20,
+          30
+        ],
+        [
+          0,
+          30
+        ]
+      ],
+      "frente_arista": 2,
+      "ancho_calle_m": 10.0,
+      "suelo": {
+        "tipo": "C",
+        "ficticio": true
+      },
+      "sanitario": {
+        "agua_potable_red": true,
+        "alcantarillado_red": true,
+        "distancia_red_m": 0,
+        "ficticio": true
+      },
+      "pendiente_pct": 2.0,
+      "historia": "fixture"
+    },
+    {
+      "id": "girado-01",
+      "nombre": "Lote 20 × 30 girado 30°",
+      "ficticio": true,
+      "nota_ficticio": "Dato de prueba para los tests del motor; no es un dato real.",
+      "comuna": "Comuna Prueba",
+      "region_codigo": "05",
+      "centro": {
+        "lon": -71.695,
+        "lat": -33.395
+      },
+      "zona": "ZP1",
+      "poligono": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          17.320508076,
+          10.0
+        ],
+        [
+          2.320508076,
+          35.980762114
+        ],
+        [
+          -15.0,
+          25.980762114
+        ]
+      ],
+      "frente_arista": 0,
+      "ancho_calle_m": 10.0,
+      "suelo": {
+        "tipo": "C",
+        "ficticio": true
+      },
+      "sanitario": {
+        "agua_potable_red": true,
+        "alcantarillado_red": true,
+        "distancia_red_m": 0,
+        "ficticio": true
+      },
+      "pendiente_pct": 2.0,
+      "historia": "fixture"
+    },
+    {
+      "id": "quisco-ejemplo",
+      "nombre": "Lote del ejemplo de ESQUEMAS.md (15 × 25)",
+      "ficticio": true,
+      "nota_ficticio": "Dato de prueba para los tests del motor; no es un dato real.",
+      "comuna": "Comuna Prueba",
+      "region_codigo": "05",
+      "centro": {
+        "lon": -71.695,
+        "lat": -33.395
+      },
+      "zona": "ZP1",
+      "poligono": [
+        [
+          0,
+          0
+        ],
+        [
+          15,
+          0
+        ],
+        [
+          15,
+          25
+        ],
+        [
+          0,
+          25
+        ]
+      ],
+      "frente_arista": 0,
+      "ancho_calle_m": 12.0,
+      "suelo": {
+        "tipo": "C",
+        "ficticio": true
+      },
+      "sanitario": {
+        "agua_potable_red": true,
+        "alcantarillado_red": true,
+        "distancia_red_m": 0,
+        "ficticio": true
+      },
+      "pendiente_pct": 2.0,
+      "historia": "fixture"
+    },
+    {
+      "id": "angosto-629",
+      "nombre": "Lote 10,5 × 19: solo cabe adosado (art. 6.2.9)",
+      "ficticio": true,
+      "nota_ficticio": "Dato de prueba para los tests del motor; no es un dato real.",
+      "comuna": "Comuna Prueba",
+      "region_codigo": "05",
+      "centro": {
+        "lon": -71.695,
+        "lat": -33.395
+      },
+      "zona": "ZP1",
+      "poligono": [
+        [
+          0,
+          0
+        ],
+        [
+          10.5,
+          0
+        ],
+        [
+          10.5,
+          19
+        ],
+        [
+          0,
+          19
+        ]
+      ],
+      "frente_arista": 0,
+      "ancho_calle_m": 10.0,
+      "suelo": {
+        "tipo": "C",
+        "ficticio": true
+      },
+      "sanitario": {
+        "agua_potable_red": true,
+        "alcantarillado_red": true,
+        "distancia_red_m": 0,
+        "ficticio": true
+      },
+      "pendiente_pct": 2.0,
+      "historia": "fixture"
+    },
+    {
+      "id": "alta-01",
+      "nombre": "Lote en comuna con zona térmica por altitud, a 2.300 msnm",
+      "ficticio": true,
+      "nota_ficticio": "Dato de prueba para los tests del motor; no es un dato real.",
+      "comuna": "Comuna Alta",
+      "region_codigo": "13",
+      "centro": {
+        "lon": -70.305,
+        "lat": -33.355
+      },
+      "zona": "ZA1",
+      "poligono": [
+        [
+          0,
+          0
+        ],
+        [
+          20,
+          0
+        ],
+        [
+          20,
+          30
+        ],
+        [
+          0,
+          30
+        ]
+      ],
+      "frente_arista": 0,
+      "ancho_calle_m": 10.0,
+      "suelo": {
+        "tipo": "C",
+        "ficticio": true
+      },
+      "sanitario": {
+        "agua_potable_red": true,
+        "alcantarillado_red": true,
+        "distancia_red_m": 0,
+        "ficticio": true
+      },
+      "pendiente_pct": 2.0,
+      "historia": "fixture",
+      "altitud_m": 2300
+    },
+    {
+      "id": "alta-02",
+      "nombre": "Lote en comuna con zona térmica por altitud, sin altitud",
+      "ficticio": true,
+      "nota_ficticio": "Dato de prueba para los tests del motor; no es un dato real.",
+      "comuna": "Comuna Alta",
+      "region_codigo": "13",
+      "centro": {
+        "lon": -70.305,
+        "lat": -33.355
+      },
+      "zona": "ZA1",
+      "poligono": [
+        [
+          0,
+          0
+        ],
+        [
+          20,
+          0
+        ],
+        [
+          20,
+          30
+        ],
+        [
+          0,
+          30
+        ]
+      ],
+      "frente_arista": 0,
+      "ancho_calle_m": 10.0,
+      "suelo": {
+        "tipo": "C",
+        "ficticio": true
+      },
+      "sanitario": {
+        "agua_potable_red": true,
+        "alcantarillado_red": true,
+        "distancia_red_m": 0,
+        "ficticio": true
+      },
+      "pendiente_pct": 2.0,
+      "historia": "fixture"
+    }
+  ]
+}

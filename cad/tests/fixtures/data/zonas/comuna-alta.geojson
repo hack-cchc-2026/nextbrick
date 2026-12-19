@@ -1,0 +1,66 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "comuna": "Comuna Alta",
+        "region_codigo": "13",
+        "zona": "ZA1",
+        "nombre": "Zona alta 1",
+        "usos_permitidos_txt": "Residencial: vivienda. Equipamiento.",
+        "usos_prohibidos_txt": "Industria.",
+        "vivienda_permitida": true,
+        "sdpm_m2": 150.0,
+        "cos": 0.4,
+        "cc": 1.2,
+        "altura_max_m": 10.5,
+        "altura_max_pisos": null,
+        "antejardin_m": 3.0,
+        "distanciamiento": {
+          "tipo": "oguc"
+        },
+        "rasante": {
+          "tipo": "oguc"
+        },
+        "agrupamiento": "aislado",
+        "densidad_hab_ha": 130.0,
+        "fuente": {
+          "texto": "Plan regulador de prueba · interpretación de los planos oficiales (fixture)",
+          "url": "https://example.org/prc-prueba"
+        },
+        "crudo": {
+          "ZONA": "ZA1"
+        },
+        "observaciones": []
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -70.31,
+              -33.36
+            ],
+            [
+              -70.3,
+              -33.36
+            ],
+            [
+              -70.3,
+              -33.35
+            ],
+            [
+              -70.31,
+              -33.35
+            ],
+            [
+              -70.31,
+              -33.36
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

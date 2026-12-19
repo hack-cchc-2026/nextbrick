@@ -1,0 +1,135 @@
+"""Servidor MCP «nextbrick-cad» (stdio): el motor de «VIT en el lote» como herramientas para un agente.
+
+    claude mcp add nextbrick-cad -- uv run --directory /ruta/a/cad nextbrick-cad-mcp
+
+Todas las herramientas devuelven JSON. Los planos (SVG y DXF) se escriben en una carpeta
+(`carpeta`, o la variable NEXTBRICK_CAD_SALIDA, o ./nextbrick-cad-salida) y se devuelve la ruta.
+Los datos se leen de NEXTBRICK_CAD_DATA (por omisión, cad/data junto al paquete).
+"""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+from typing import Any
+
+try:  # mcp ≥ 2: la clase se llama MCPServer
+    from mcp.server.mcpserver import MCPServer as _Servidor
+except ImportError:  # mcp 1.x
+    from mcp.server.fastmcp import FastMCP as _Servidor
+
+from . import servicios as S
+from .datos import cargar_datos
+
+INSTRUCCIONES = (
+    "Motor de «VIT en el lote»: pone una Vivienda Industrializada Tipo (VIT) aprobada en un lote y revisa si cabe "
+    "según el plan regulador de la comuna, la OGUC y las condiciones de aprobación de la VIT. Flujo típico: "
+    "listar_vit y listar_lotes (o buscar_lote) → verificar → dibujar_svg / exportar_dxf; para elegir entre lotes, "
+    "comparar_lotes; para saber dónde más cabe, buscar_zonas. «regimen» puede ser «general» (plan regulador + OGUC), "
+    "«art_6_2_9» (densificación predial, viviendas para programas del Estado) o «ambos». Cada chequeo trae una frase "
+    "en castellano y su fuente: cítalas tal cual. Los veredictos son: cabe, cabe_con_complementos, "
+    "cabe_sujeto_a_confirmacion, faltan_datos y no_cabe."
+)
+
+mcp = _Servidor("nextbrick-cad", instructions=INSTRUCCIONES)
+
+_REG = "régimen: «general» (plan regulador + OGUC, por omisión), «art_6_2_9» (densificación predial) o «ambos»"
+_EMP = ("emplazamiento opcional {\"x\", \"y\", \"rotacion_grados\"}: lleva el (0,0) de la huella de la VIT al punto "
+        "(x, y) del lote, en metros, girada en grados antihorarios; sin él, el motor busca la mejor posición")
+
+
+def _datos():
+    return cargar_datos()
+
+
+def _carpeta(carpeta: str | None) -> Path:
+    return Path(carpeta or os.environ.get("NEXTBRICK_CAD_SALIDA") or (Path.cwd() / "nextbrick-cad-salida"))
+
+
+@mcp.tool(description="Lista las VIT disponibles: id, nombre, pisos, altura, unidades y medidas de la huella.")
+def listar_vit() -> dict[str, Any]:
+    return {"vit": S.listar_vit(_datos())}
+
+
+@mcp.tool(description="Carga la ficha completa de una VIT: huella, fachadas con o sin ventanas, altura y su aprobación (zonas térmicas, sísmica, suelo, regiones).")
+def cargar_vit(vit_id: str) -> dict[str, Any]:
+    return S.cargar_vit(_datos(), vit_id)
+
+
+@mcp.tool(description="Lista los lotes cargados: id, comuna, zona del plan regulador, centro (lon, lat), ancho de calle y la historia que se espera de cada uno.")
+def listar_lotes() -> dict[str, Any]:
+    return {"lotes": S.listar_lotes(_datos())}
+
+
+@mcp.tool(description="Busca un lote por id (devuelve el lote y su zona con las normas del plan regulador) o, con lon y lat (WGS84), la zona del plan regulador en ese punto y los lotes cercanos.")
+def buscar_lote(lote_id: str | None = None, lon: float | None = None, lat: float | None = None) -> dict[str, Any]:
+    return S.buscar_lote(_datos(), lote_id, lon, lat)
+
+
+@mcp.tool(description=f"Pone la VIT en el lote y devuelve dónde quedó: huella, retiros por lado, distancias exigidas por arista y si cabe. {_REG} (aquí sin «ambos»). {_EMP}.")
+def emplazar(vit_id: str, lote_id: str, regimen: str = "general", emplazamiento: dict[str, float] | None = None,
+             modo_distanciamiento: str = "por_fachada") -> dict[str, Any]:
+    return S.emplazar_ids(_datos(), vit_id, lote_id, regimen=regimen, emplazamiento=emplazamiento,
+                          modo_distanciamiento=modo_distanciamiento)
+
+
+@mcp.tool(description=f"Verifica la VIT en el lote: cada chequeo del plan regulador y de la aprobación de la VIT con estado, frase en castellano y fuente; el veredicto; las fichas de complemento y su costo. {_REG}; con «ambos» devuelve los dos y una frase que los compara. {_EMP}. modo_distanciamiento: «por_fachada» (por omisión) o «conservador».")
+def verificar(vit_id: str, lote_id: str, regimen: str = "general", emplazamiento: dict[str, float] | None = None,
+              modo_distanciamiento: str = "por_fachada", incluir_verdes: bool = False) -> dict[str, Any]:
+    ev = S.evaluar_ids(_datos(), vit_id, lote_id, regimen=regimen, emplazamiento=emplazamiento,
+                       modo_distanciamiento=modo_distanciamiento, incluir_verdes=incluir_verdes)
+    return S.resultado(ev)
+
+
+@mcp.tool(description="Lo que el lote le agrega a la VIT: fichas de complemento (térmico, fundación, sanitario) con alternativas, la más barata y su costo con precios históricos. incluir_verdes=true agrega las alternativas más verdes opcionales aunque el lote no las exija.")
+def complementar(vit_id: str, lote_id: str, regimen: str = "general", incluir_verdes: bool = False) -> dict[str, Any]:
+    return S.complementar_ids(_datos(), vit_id, lote_id, regimen=regimen, incluir_verdes=incluir_verdes)
+
+
+@mcp.tool(description=f"Compara la misma VIT en varios lotes (todos si no se indican): semáforo, puntaje según los pesos del mandante (o pesos dados, que suman 100) y el motivo de cada falla. {_REG}.")
+def comparar_lotes(vit_id: str, lote_ids: list[str] | None = None, regimen: str = "general",
+                   pesos: dict[str, float] | None = None) -> dict[str, Any]:
+    return S.comparar_lotes(_datos(), vit_id, lote_ids, regimen=regimen, pesos=pesos)
+
+
+@mcp.tool(description=f"Búsqueda inversa: ¿en qué zonas de los planes reguladores cargados cabría la VIT en un lote rectangular de este tamaño? Indique superficie_m2 (proporción 1:2) o frente_m y fondo_m. {_REG}.")
+def buscar_zonas(vit_id: str, superficie_m2: float | None = None, frente_m: float | None = None,
+                 fondo_m: float | None = None, ancho_calle_m: float | None = None, comuna: str | None = None,
+                 regimen: str = "general", incluir_no_cabe: bool = False) -> dict[str, Any]:
+    return S.buscar_zonas(_datos(), vit_id, regimen=regimen, superficie_m2=superficie_m2, frente_m=frente_m,
+                          fondo_m=fondo_m, ancho_calle_m=ancho_calle_m, comuna=comuna, incluir_no_cabe=incluir_no_cabe)
+
+
+@mcp.tool(description=f"Dibuja el plano para personas (SVG): planta con norte arriba y la calle abajo, antejardín, distancia a los vecinos, cotas, cortes con rasantes y la lista de chequeos. Lo escribe en `carpeta` y devuelve la ruta. {_REG} (sin «ambos»). {_EMP}.")
+def dibujar_svg(vit_id: str, lote_id: str, regimen: str = "general", emplazamiento: dict[str, float] | None = None,
+                carpeta: str | None = None) -> dict[str, Any]:
+    svg = S.svg_ids(_datos(), vit_id, lote_id, regimen=regimen, emplazamiento=emplazamiento)
+    ruta = S.guardar(svg, _carpeta(carpeta), S.nombre_archivo(vit_id, lote_id, regimen, "svg"))
+    return {"ruta": str(ruta), "bytes": len(svg.encode("utf-8"))}
+
+
+@mcp.tool(description=f"Exporta el plano para CAD (DXF R2010, metros) con capas NB-LOTE, NB-ANTEJARDIN, NB-DISTANCIAMIENTO, NB-RASANTE, NB-HUELLA, NB-FALLA, NB-COTA y NB-NOTA. Lo escribe en `carpeta` y devuelve la ruta. {_REG} (sin «ambos»). {_EMP}.")
+def exportar_dxf(vit_id: str, lote_id: str, regimen: str = "general", emplazamiento: dict[str, float] | None = None,
+                 carpeta: str | None = None) -> dict[str, Any]:
+    dxf = S.dxf_ids(_datos(), vit_id, lote_id, regimen=regimen, emplazamiento=emplazamiento)
+    ruta = S.guardar(dxf, _carpeta(carpeta), S.nombre_archivo(vit_id, lote_id, regimen, "dxf"))
+    return {"ruta": str(ruta), "bytes": len(dxf)}
+
+
+@mcp.tool(description="Vuelve a verificar un DXF editado en CAD: lee el lote (capa NB-LOTE) y la huella movida (capa NB-HUELLA) y repite todos los chequeos con la huella donde quedó. La VIT, el lote y el régimen salen de los metadatos del DXF si no se indican.")
+def verificar_dxf(ruta: str, vit_id: str | None = None, lote_id: str | None = None,
+                  regimen: str | None = None) -> dict[str, Any]:
+    from .dxf import verificar_dxf as _verificar_dxf
+
+    if regimen is not None:
+        S.validar_regimen(regimen, permitir_ambos=False)
+    ev = _verificar_dxf(_datos(), Path(ruta).expanduser(), vit_id=vit_id, lote_id=lote_id, regimen=regimen)
+    return S.resultado(ev)
+
+
+def main() -> None:
+    mcp.run()
+
+
+if __name__ == "__main__":
+    main()

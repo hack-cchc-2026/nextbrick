@@ -1,0 +1,77 @@
+{
+  "id": "baumax-ejemplo",
+  "nombre": "Pequeño Condominio 3 pisos (ejemplo de ESQUEMAS.md)",
+  "fabricante": "Fixture",
+  "programa": "DS49",
+  "codigo_aprobacion": null,
+  "huella": [
+    [
+      0,
+      0
+    ],
+    [
+      8.2,
+      0
+    ],
+    [
+      8.2,
+      8.1
+    ],
+    [
+      0,
+      8.1
+    ]
+  ],
+  "fachadas": [
+    {
+      "arista": 0,
+      "con_vano": true
+    },
+    {
+      "arista": 1,
+      "con_vano": true
+    },
+    {
+      "arista": 2,
+      "con_vano": true
+    },
+    {
+      "arista": 3,
+      "con_vano": false
+    }
+  ],
+  "frente_arista": 0,
+  "pisos": 3,
+  "altura_piso_m": 2.5,
+  "altura_total_m": 7.5,
+  "unidades": 3,
+  "sup_unidad_m2": 56.419999999999995,
+  "sup_edificada_total_m2": 169.26,
+  "habitantes_por_unidad": 2.8,
+  "sistema_constructivo": "Paneles (fixture)",
+  "aprobacion": {
+    "zonas_termicas": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "zona_sismica": 2,
+    "suelo_tipo": null,
+    "cobertura_regiones": null,
+    "fundacion_tipo": null,
+    "pisos_max": null
+  },
+  "fuentes": [
+    {
+      "texto": "Ficha de prueba (fixture)",
+      "url": "https://example.org/baumax-ejemplo"
+    }
+  ],
+  "observaciones": [
+    "fixture"
+  ],
+  "ficticio": true,
+  "nota_ficticio": "Dato de prueba para los tests del motor; no es un dato real.",
+  "clave_desconocida": 123
+}
