@@ -598,7 +598,7 @@ function seguirAcad(p) {
 
 /* ---------- quién decidió qué (Archi) y lo que aprendió Uni ---------- */
 
-const ctxRegistro = () => ({ hallazgos: S.hallazgos, yo: api.autor() });
+const ctxRegistro = () => ({ hallazgos: S.hallazgos, yo: api.autor(), licitaciones: S.licitaciones || [] });
 
 /* foco: id del control que queda enfocado (el nombre, si se llegó desde «¿Quién decide?»). */
 function abrirRegistro(foco = null) {
