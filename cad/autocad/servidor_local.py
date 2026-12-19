@@ -13,6 +13,11 @@ Contrato (estable; ver LEEME.md):
     POST /autocad/mover           {dx_m, dy_m} | {direccion: "izquierda"|"derecha"|"fondo"|"calle", metros?} |
                                   {mejor: true}                    → {ok, pendiente_id, modo, instruccion}
     GET  /autocad/pendiente/{id}  {ok, id, estado: "pendiente"|"dibujado"|"error", resultado, error}
+    GET  /autocad/abrir?vit=…&lote=…&regimen=…[&posicion=x,y,giro][&volver=URL]
+                                  un enlace: lo dibuja en AutoCAD según su estado (ver abrir.py); contesta una
+                                  página (Accept: text/html) o JSON (Accept: application/json o ?formato=json)
+    POST /autocad/abrir           {vit, lote, regimen?, posicion?} → {ok, pendiente_id, estado_autocad, accion,
+                                   instruccion, archivo, vit_nombre, lote_nombre, veredicto, veredicto_txt, …}
 
 Errores: {ok: false, error: "…"} con 400 (pedido inválido), 403 (origen no permitido), 404 o 413.
 
@@ -29,11 +34,13 @@ import re
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from typing import TYPE_CHECKING, Any
+from pathlib import Path
+from typing import TYPE_CHECKING, Any, Callable
 
 from nextbrick_cad.escena import VEREDICTO_TXT
 
 
+import abrir as AB
 import mover as MV
 import puente as P
 import teclas as T
@@ -48,8 +55,9 @@ _LOCAL = re.compile(r"^http://(localhost|127\.0\.0\.1)(:\d{1,5})?$")
 _HOST = re.compile(r"^(localhost|127\.0\.0\.1)(:\d{1,5})?$")
 _ID = re.compile(r"^[0-9A-Za-z-]{1,64}$")
 CLAVES = {"dibujar": {"vit", "lote", "regimen", "posicion"}, "verificar": set(),
-          "mover": {"dx_m", "dy_m", "direccion", "metros", "mejor"}}
-RUTAS_POST = ("/autocad/dibujar", "/autocad/verificar", "/autocad/mover")
+          "mover": {"dx_m", "dy_m", "direccion", "metros", "mejor"}, "abrir": {"vit", "lote", "regimen", "posicion"}}
+RUTAS_POST = ("/autocad/dibujar", "/autocad/verificar", "/autocad/mover", "/autocad/abrir")
+DESTINOS_ENLACE = ("document", "iframe", "frame", "empty")  # Sec-Fetch-Dest: un clic, un iframe o fetch; no <img>
 INSTRUCCION_MANUAL = "Escribe NBRUN en AutoCAD"
 
 
@@ -68,9 +76,17 @@ class Servidor(ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = False  # que un segundo puente en el mismo puerto falle en vez de compartirlo
 
-    def __init__(self, puente: "Puente", puerto: int = PUERTO, *, teclas: bool = False) -> None:
+    def __init__(self, puente: "Puente", puerto: int = PUERTO, *, teclas: bool = False,
+                 abridor: Callable[[Path], str | None] | None = None,
+                 autocad_desde: Callable[[], float | None] | None = None) -> None:
         self.puente = puente
         self.teclas = teclas
+        # el enlace /autocad/abrir: quién abre el DXF en AutoCAD y desde cuándo corre AutoCAD (las pruebas los
+        # reemplazan: nunca abren AutoCAD de verdad)
+        self.abridor = abridor or AB.abrir_con_autocad
+        self.autocad_desde = autocad_desde or AB.autocad_desde
+        self._ultimo_abrir: tuple[tuple, float, dict[str, Any]] | None = None
+        self._cerrojo_abrir = threading.Lock()
         super().__init__(("127.0.0.1", puerto), Manejador)
 
     # ---- lo que contesta
@@ -131,23 +147,7 @@ class Servidor(ThreadingHTTPServer):
         args: list[str] = []
         datos: dict[str, Any] = {}
         if accion == "dibujar":
-            vit, lote, regimen = cuerpo.get("vit"), cuerpo.get("lote"), cuerpo.get("regimen") or "general"
-            if not isinstance(vit, str) or vit not in p.datos.vits():
-                raise ErrorHttp(400, "VIT desconocida: use un id del catálogo.")
-            if not isinstance(lote, str) or lote not in p.datos.lotes():
-                raise ErrorHttp(400, "Lote desconocido: use un id del catálogo.")
-            if regimen not in P.REGIMENES:
-                raise ErrorHttp(400, "Régimen desconocido: use general o art_6_2_9.")
-            try:
-                pos = P.posicion_de(cuerpo.get("posicion"))
-            except P.ErrorPedido as e:
-                raise ErrorHttp(400, str(e)) from e
-            args = [vit, lote, regimen]
-            if pos is not None:
-                args += [f"{pos.x:.4f}", f"{pos.y:.4f}", f"{pos.rotacion_grados:.4f}"]
-            datos = {"vit": vit, "lote": lote, "regimen": regimen,
-                     "posicion": None if pos is None else {"x": pos.x, "y": pos.y,
-                                                           "rotacion_grados": pos.rotacion_grados}}
+            args, datos = self.validar_dibujo(cuerpo)
         elif accion == "mover":  # mueve la casa dibujada y la verifica (lo mismo que un paso de NBMUEVE)
             try:
                 args, datos = MV.args_pendiente(cuerpo)
@@ -166,6 +166,74 @@ class Servidor(ThreadingHTTPServer):
             instruccion = INSTRUCCION_MANUAL
         p.anotar(f"{'app web':<15} {accion} {' '.join(args[:3])} → pendiente {id_} · {instruccion}")
         return {"ok": True, "pendiente_id": id_, "modo": modo, "instruccion": instruccion}
+
+    def validar_dibujo(self, cuerpo: dict[str, Any]) -> tuple[list[str], dict[str, Any]]:
+        """{vit, lote, regimen?, posicion?} → los argumentos de pendiente.lsp y lo que se anota. Solo ids del catálogo."""
+        p = self.puente
+        vit, lote, regimen = cuerpo.get("vit"), cuerpo.get("lote"), cuerpo.get("regimen") or "general"
+        if not isinstance(vit, str) or vit not in p.datos.vits():
+            raise ErrorHttp(400, "VIT desconocida: use un id del catálogo.")
+        if not isinstance(lote, str) or lote not in p.datos.lotes():
+            raise ErrorHttp(400, "Lote desconocido: use un id del catálogo.")
+        if regimen not in P.REGIMENES:
+            raise ErrorHttp(400, "Régimen desconocido: use general o art_6_2_9.")
+        try:
+            pos = P.posicion_de(cuerpo.get("posicion"))
+        except P.ErrorPedido as e:
+            raise ErrorHttp(400, str(e)) from e
+        args = [vit, lote, regimen]
+        if pos is not None:
+            args += [f"{pos.x:.4f}", f"{pos.y:.4f}", f"{pos.rotacion_grados:.4f}"]
+        datos = {"vit": vit, "lote": lote, "regimen": regimen,
+                 "posicion": None if pos is None else {"x": pos.x, "y": pos.y, "rotacion_grados": pos.rotacion_grados}}
+        return args, datos
+
+    def abrir(self, cuerpo: dict[str, Any], nota: str | None = None) -> dict[str, Any]:
+        """El enlace «Abrir en AutoCAD» (ver abrir.py): según AutoCAD, deja el pedido (escuchando, cargado) o abre
+        la lámina en un DXF (cerrado). El mismo enlace dos veces en 3 s cuenta una vez."""
+        p = self.puente
+        extra = set(cuerpo) - CLAVES["abrir"]
+        if extra:
+            raise ErrorHttp(400, f"Campos desconocidos: {', '.join(sorted(extra))}.")
+        args, datos = self.validar_dibujo(cuerpo)
+        clave = tuple(args)
+        with self._cerrojo_abrir:
+            u = self._ultimo_abrir
+            if u is not None and u[0] == clave and time.time() - u[1] < AB.REPETIDO_S:
+                return {**u[2], "repetido": True}
+            vit, lote, regimen = datos["vit"], datos["lote"], datos["regimen"]
+            try:
+                ev, otro, _ = p.evaluar_dibujo({"vit": vit, "lote": lote, "posicion": datos["posicion"]}, regimen)
+            except P.ErrorPedido as e:
+                raise ErrorHttp(400, str(e)) from e
+            estado = AB.estado_autocad(p, self.autocad_desde())
+            archivo = None
+            if estado == "cerrado":
+                with p.cerrojo:
+                    id_ = P.dejar_pendiente(p.carpeta, "dibujar", *args)
+                    p.nuevo_pedido_app(id_, "dibujar", datos)
+                ruta = AB.escribir_dxf(p.carpeta, ev, otro, id_)
+                AB.nota_para_lisp(p.carpeta, id_, ruta)
+                archivo = str(ruta)
+                err = self.abridor(ruta)
+                accion = "abierto" if err is None else "error_al_abrir"
+                instruccion = ("Abriendo AutoCAD con la lámina ya dibujada" if err is None else
+                               f"{err} El archivo con la lámina quedó en {ruta}")
+                p.anotar(f"{'enlace':<15} abrir {vit} {lote} {regimen} → {ruta.name} · {instruccion}")
+                r = {"ok": True, "pendiente_id": id_, "modo": "teclas" if self.teclas else "manual",
+                     "instruccion": instruccion}
+            else:
+                AB.borrar_nota(p.carpeta)
+                r = self.pedir("dibujar", {k: v for k, v in cuerpo.items() if v is not None})
+                accion = "teclas" if (estado == "cargado" and self.teclas and "Enviado" in r["instruccion"]) else "pendiente"
+            vit_nombre, lote_nombre = AB.nombres(p, vit, lote)
+            r.update(estado_autocad=estado, accion=accion, archivo=archivo, vit=vit, lote=lote, regimen=regimen,
+                     vit_nombre=vit_nombre, lote_nombre=lote_nombre, veredicto=ev.veredicto,
+                     veredicto_txt=AB.veredicto_txt(ev.veredicto))
+            if nota:
+                r["nota"] = nota
+            self._ultimo_abrir = (clave, time.time(), r)
+            return r
 
     def pendiente(self, id_: str) -> dict[str, Any]:
         p = self.puente
@@ -194,6 +262,51 @@ class Manejador(BaseHTTPRequestHandler):
             self.send_header("Access-Control-Allow-Origin", origen)
         self.send_header("Vary", "Origin")
 
+    def _html(self, codigo: int, texto: str) -> None:
+        datos = texto.encode("utf-8")
+        self.send_response(codigo)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(datos)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; "
+                                                    "style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'")
+        self._cors()
+        self.end_headers()
+        self.wfile.write(datos)
+
+    def _abrir_get(self, consulta: str) -> None:
+        """GET /autocad/abrir: un enlace. Solo desde este Mac, solo como clic (no <img> ni <script>)."""
+        if self.client_address[0] not in ("127.0.0.1", "::1"):
+            raise ErrorHttp(403, "Solo desde este Mac.")
+        destino = (self.headers.get("Sec-Fetch-Dest") or "").lower()
+        if destino and destino not in DESTINOS_ENLACE:
+            raise ErrorHttp(403, "Este enlace se abre con un clic, no como imagen ni script.")
+        formato = re.search(r"(?:^|&)formato=(json|html)(?:&|$)", consulta)
+        html_ = AB.quiere_html(self.headers.get("Accept"), formato.group(1) if formato else None)
+        try:
+            try:
+                cuerpo, otros = AB.cuerpo_de_enlace(consulta)
+            except AB.ErrorEnlace as e:
+                raise ErrorHttp(400, str(e)) from e
+            r = self.server.abrir(cuerpo, otros.get("nota"))
+        except ErrorHttp as e:
+            if html_:
+                self._html(e.codigo, f"<!DOCTYPE html><html lang=es><meta charset=utf-8><title>NextBrick</title>"
+                                     f"<p>No se pudo abrir en AutoCAD: {AB.html.escape(str(e))}</p></html>")
+                return
+            raise
+        if not html_:
+            self._json(200, r)
+            return
+        host = self.headers.get("Host", "127.0.0.1")
+        enlace = f"http://{host}/autocad/abrir?" + "&".join(
+            f"{k}={AB.quote(str(r[k]))}" for k in ("vit", "lote", "regimen"))
+        if cuerpo.get("posicion"):
+            q = cuerpo["posicion"]
+            enlace += f"&posicion={q['x']:g},{q['y']:g},{q['rotacion_grados']:g}"
+        self._html(200, AB.pagina(r, AB.volver_seguro(otros.get("volver"), _volver_permitido), enlace))
+
     def _json(self, codigo: int, cuerpo: dict[str, Any]) -> None:
         datos = json.dumps(cuerpo, ensure_ascii=False).encode("utf-8")
         self.send_response(codigo)
@@ -214,8 +327,12 @@ class Manejador(BaseHTTPRequestHandler):
     def _atender(self, metodo: str) -> None:
         try:
             self._revisar()
-            ruta = self.path.split("?", 1)[0]
-            if metodo == "GET" and ruta == "/autocad/estado":
+            ruta, _, consulta = self.path.partition("?")
+            if metodo == "GET" and ruta == "/autocad/abrir":
+                self._abrir_get(consulta)
+            elif metodo == "POST" and ruta == "/autocad/abrir":
+                self._json(200, self.server.abrir(self._cuerpo()))
+            elif metodo == "GET" and ruta == "/autocad/estado":
                 self._json(200, self.server.estado())
             elif metodo == "GET" and ruta.startswith("/autocad/pendiente/"):
                 id_ = ruta[len("/autocad/pendiente/"):]
@@ -228,7 +345,7 @@ class Manejador(BaseHTTPRequestHandler):
                 raise ErrorHttp(405, "Método no permitido.")
             else:
                 raise ErrorHttp(404, "No existe: use /autocad/estado, /autocad/dibujar, /autocad/verificar, "
-                                     "/autocad/mover o /autocad/pendiente/{id}.")
+                                     "/autocad/mover, /autocad/abrir o /autocad/pendiente/{id}.")
         except ErrorHttp as e:
             self._json(e.codigo, {"ok": False, "error": str(e)})
         except Exception as e:  # noqa: BLE001 - el servidor no se cae por un pedido
@@ -285,8 +402,14 @@ class Manejador(BaseHTTPRequestHandler):
         self._atender("DELETE")
 
 
-def iniciar(puente: "Puente", puerto: int = PUERTO, *, teclas: bool = False) -> Servidor:
+def _volver_permitido(origen: str) -> bool:
+    return origen != "null" and origen_permitido(origen)
+
+
+def iniciar(puente: "Puente", puerto: int = PUERTO, *, teclas: bool = False,
+            abridor: Callable[[Path], str | None] | None = None,
+            autocad_desde: Callable[[], float | None] | None = None) -> Servidor:
     """Arranca el servidor en un hilo aparte (127.0.0.1:puerto; 0 = uno libre). `shutdown()` lo detiene."""
-    s = Servidor(puente, puerto, teclas=teclas)
+    s = Servidor(puente, puerto, teclas=teclas, abridor=abridor, autocad_desde=autocad_desde)
     threading.Thread(target=s.serve_forever, kwargs={"poll_interval": 0.1}, name="nextbrick-http", daemon=True).start()
     return s

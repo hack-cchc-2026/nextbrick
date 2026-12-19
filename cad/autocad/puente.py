@@ -585,7 +585,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--teclas", action="store_true",
                     help="modo teclas: escribe NBRUN en AutoCAD cuando la app pide algo (necesita permiso de "
                          "Accesibilidad; también con NEXTBRICK_AUTOCAD_TECLAS=1)")
+    ap.add_argument("--autocad-app", help="la app que abre el enlace /autocad/abrir cuando AutoCAD está cerrado (por "
+                                          "omisión, la versión más nueva en /Applications/Autodesk, o "
+                                          "NEXTBRICK_AUTOCAD_APP)")
     a = ap.parse_args(argv)
+    if a.autocad_app:
+        os.environ["NEXTBRICK_AUTOCAD_APP"] = a.autocad_app
     p = Puente(a.carpeta, cargar_datos(a.datos))
     p.preparar()
     if a.una_vez:
@@ -609,7 +614,13 @@ def main(argv: list[str] | None = None) -> int:
                        "corriendo? Use --puerto o --sin-http.", "rojo"))
         else:
             modo = "teclas (escribe NBRUN en AutoCAD)" if servidor.teclas else "manual (NBRUN o NBESCUCHA en AutoCAD)"
-            print(f"  app web:                http://127.0.0.1:{servidor.server_address[1]}/autocad/estado · modo {modo}")
+            puerto = servidor.server_address[1]
+            print(f"  app web:                http://127.0.0.1:{puerto}/autocad/estado · modo {modo}")
+            import abrir as AB
+
+            app = AB.buscar_autocad()
+            print(f"  enlace:                 http://127.0.0.1:{puerto}/autocad/abrir?vit=…&lote=…  (abre "
+                  f"{app.name if app else 'AutoCAD: no lo encontré; use --autocad-app'})")
     print("  Ctrl+C para salir.\n", flush=True)
     try:
         p.bucle(a.intervalo)

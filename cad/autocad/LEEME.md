@@ -51,7 +51,7 @@ app web (navegador) ──HTTP 127.0.0.1:8765──▶ puente.py ──pendiente
      ubicaciones de confianza (Preferencias de AutoCAD, Archivos de aplicación, Ubicaciones de
      confianza; es la variable `TRUSTEDPATHS`) y repita el paso.
    - Para no repetir APPLOAD en cada dibujo, agregue `nextbrick.lsp` al «Conjunto de inicio» de
-     APPLOAD (opcional).
+     APPLOAD (opcional; ver «Cargar NextBrick al abrir AutoCAD»).
 
    Si todo va bien, la línea de comandos dice:
    `NextBrick 1.1 cargado. Escriba NBAYUDA para ver los comandos (puente corriendo).`
@@ -217,6 +217,9 @@ El puente abre un pequeño servidor solo para este Mac (`127.0.0.1`, puerto 8765
 4. En AutoCAD, Esc sale de `NBESCUCHA`; mueva la casa con `NBMUEVE` (o a mano y `NBVERIFICA`), y la app lo ve
    en unos segundos.
 
+**Con un enlace** (sin botón ni NBRUN): `http://127.0.0.1:8765/autocad/abrir?vit=…&lote=…` abre la
+lámina en AutoCAD, esté como esté (ver «El enlace "Abrir en AutoCAD"» más abajo).
+
 Tres maneras de que AutoCAD tome el pedido:
 
 | Modo | Cómo | Límites |
@@ -235,6 +238,8 @@ Base `http://127.0.0.1:8765` (`--puerto N` lo cambia; `--sin-http` lo apaga). To
 | `POST /autocad/dibujar` con `{vit, lote, regimen?, posicion?}` | `{ok, pendiente_id, modo, instruccion}`; en modo manual `instruccion` es «Escribe NBRUN en AutoCAD» |
 | `POST /autocad/verificar` (sin cuerpo o `{}`) | igual que dibujar: verifica la casa tal como está dibujada |
 | `POST /autocad/mover` con `{direccion, metros?}`, `{dx_m, dy_m}` o `{mejor: true}` | igual que dibujar: mueve la casa dibujada y la verifica donde queda, como un paso de `NBMUEVE` |
+| `GET /autocad/abrir?vit=…&lote=…&regimen=…[&posicion=x,y,giro][&volver=URL]` | un enlace: la lámina en AutoCAD según su estado (ver «El enlace»). Con `Accept: text/html` (un clic en el navegador), una página; con `Accept: application/json` o `&formato=json`, JSON como el de abajo |
+| `POST /autocad/abrir` con `{vit, lote, regimen?, posicion?}` | `{ok, pendiente_id, modo, instruccion, estado_autocad: "escuchando" \| "cargado" \| "cerrado", accion: "pendiente" \| "teclas" \| "abierto" \| "error_al_abrir", archivo, vit, lote, regimen, vit_nombre, lote_nombre, veredicto, veredicto_txt, repetido?, nota?}` |
 | `GET /autocad/pendiente/{id}` | `{ok, id, accion, estado: "pendiente" \| "dibujado" \| "error", resultado: {vit, lote, regimen, veredicto, veredicto_txt, no_cumple, hora, linea?} \| null, error}` |
 
 - `regimen`: `general` (por omisión) o `art_6_2_9`. `posicion`: `{x, y, rotacion_grados}` en metros y
@@ -252,6 +257,11 @@ Base `http://127.0.0.1:8765` (`--puerto N` lo cambia; `--sin-http` lo apaga). To
 - Errores: `{ok: false, error}` con 400 (id fuera del catálogo, campo desconocido, posición inválida, no
   es JSON), 403 (origen u Host no permitido), 404, 405 o 413 (más de 4 KB). Un pedido rechazado no deja
   nada en la carpeta.
+
+- `abrir`: `posicion` va como `x,y,giro` (tres números con punto decimal). `licitacion` y `preset` se
+  aceptan pero el puente todavía no los usa (lo dice en `nota`). El mismo enlace dos veces en 3 s cuenta
+  una vez (`repetido: true`, el mismo `pendiente_id`). `volver` solo se muestra si es http(s) de un origen
+  permitido (abajo). Un `<img>` o `<script>` que apunte al enlace se rechaza (403, por `Sec-Fetch-Dest`).
 
 **Navegadores (CORS):** se aceptan `https://nextbrick-tawny.vercel.app`, `http://localhost:*`,
 `http://127.0.0.1:*` y `null` (una página abierta como archivo, como la galería). Responde el preflight
@@ -271,6 +281,58 @@ rutas ni código, y lo único que hace es dejar un pedido que AutoCAD ejecuta cu
 `NBRUN` (o está en `NBESCUCHA`). Aceptar el origen `null` permite que cualquier archivo HTML local o
 iframe aislado pida un dibujo: es el precio de que funcione la galería abierta como archivo. Con
 `--teclas`, eso incluye traer AutoCAD al frente y escribir NBRUN: por eso viene apagado.
+
+### El enlace «Abrir en AutoCAD»
+
+Una dirección que se puede poner en cualquier parte del Mac del presentador: una página, una lámina de
+Keynote o PowerPoint, un correo. Por ejemplo:
+
+```
+http://127.0.0.1:8765/autocad/abrir?vit=baumax-pequeno-condominio-3p&lote=el-quisco-01&regimen=general
+```
+
+Al hacer clic, el navegador muestra «Enviado a AutoCAD: Pequeño Condominio 3 pisos en El Quisco … · CABE»,
+en qué quedó AutoCAD y qué hacer si no pasa nada; cuando AutoCAD lo dibuja, cambia a «Ya está dibujado».
+Lo que hace depende de AutoCAD (el puente tiene que estar corriendo):
+
+| AutoCAD | Qué hace el enlace | Sin «Cargar al inicio» | Con «Cargar al inicio» |
+|---|---|---|---|
+| en `NBESCUCHA` | deja el pedido, como «Abrir en AutoCAD» | se dibuja solo | igual |
+| abierto, con `nextbrick.lsp` cargado | deja el pedido | hay que escribir `NBRUN` (con `--teclas`, lo escribe el puente) | igual |
+| cerrado, o abierto sin `nextbrick.lsp` | arma la lámina en un DXF (`~/nextbrick-cad/abrir/`) y se lo pasa a AutoCAD (`open -a`) | AutoCAD se abre con la lámina dibujada (es la de la web: se ve, se imprime, se mide). Con `APPLOAD` → `nextbrick.lsp` queda viva: `NBMUEVE`, `NBVERIFICA` y `NBMEJOR` funcionan sin redibujar, porque el DXF trae la VIT, el lote, el régimen y la marca de la casa | además, `nextbrick.lsp` atiende solo el pedido del enlace en ese dibujo: queda viva sin escribir nada y la página dice «Ya está dibujado». Para seguir atendiendo la app: `NBESCUCHA` |
+
+- AutoCAD se busca en `/Applications/Autodesk` (la versión más nueva); otra app: `puente.py
+  --autocad-app "/ruta/AutoCAD 2027.app"` o `NEXTBRICK_AUTOCAD_APP`. «Abierto» se sabe con `ps`; «con
+  nextbrick.lsp» quiere decir que se cargó después de abrir AutoCAD (lo anota `lisp.txt`).
+- El pedido que deja el enlace con AutoCAD cerrado lleva una nota (`abrir.txt`): `nextbrick.lsp` lo
+  atiende solo si se carga en **ese** dibujo y antes de 3 minutos. En otro dibujo, o más tarde, queda para
+  `NBRUN`. Para apagarlo: `(setq nb:*no-atender-al-cargar* T)` antes de cargar.
+- **AutoCAD no puede quedar escuchando solo:** en AutoCAD para Mac no hay reactores ni ActiveX (probado
+  en AcCoreConsole: `vl-load-com` falla y `vlr-*`, `vla-*` no existen), y un bucle al cargar congelaría la
+  línea de comandos. Por eso `nextbrick.lsp` solo atiende el pedido que ya está y dice «escriba
+  NBESCUCHA».
+- **Seguridad:** el enlace hace algo con un GET, así que solo responde en 127.0.0.1, solo acepta ids del
+  catálogo (nunca rutas de archivo), no se dispara como imagen o script, y el mismo enlace dos veces en 3 s
+  cuenta una. Aun así, **cualquier página abierta en este Mac puede usarlo**: lo peor que logra es abrir
+  AutoCAD y dibujar un par VIT × lote del catálogo.
+- En la galería y en el recorrido, el botón «Abrir en AutoCAD» usa el pedido de siempre si AutoCAD está en
+  `NBESCUCHA`, y si no, `abrir`. Debajo del botón, «o copie este enlace» trae la dirección.
+
+### Cargar NextBrick al abrir AutoCAD
+
+Es un ajuste de su AutoCAD (NextBrick no lo cambia por usted). Se hace una vez:
+
+1. En AutoCAD, escriba `APPLOAD` y Enter.
+2. En la ventana «Cargar/descargar aplicaciones», busque el **Conjunto de inicio** (en inglés, *Startup
+   Suite*; en Mac puede aparecer como un botón «Contenido…» o «Conjunto de inicio»).
+3. Agregue `<carpeta del repo>/cad/autocad/nextbrick.lsp` (botón «Agregar…» o «+») y cierre.
+4. Si la carpeta no es de confianza, AutoCAD preguntará al abrir cada dibujo (o dirá «Carga de archivos
+   cancelada»): agregue `cad/autocad` a las ubicaciones de confianza (paso 2 de «Puesta en marcha»).
+5. Pruebe: cierre AutoCAD, ábralo con un dibujo nuevo; la línea de comandos debe decir
+   `NextBrick 1.1 cargado…`.
+
+Otra forma, para quien ya usa archivos de inicio: un `acaddoc.lsp` en una carpeta de la ruta de soporte
+con la línea `(load "<carpeta del repo>/cad/autocad/nextbrick.lsp")`.
 
 ### Cliente de referencia
 
@@ -309,6 +371,20 @@ var A = {
   },
   verificar: function(){ return pedir('POST', '/autocad/verificar', {}); },
   mover: function(m){ return pedir('POST', '/autocad/mover', m); },
+  /* abrir: como dibujar, pero si AutoCAD no está escuchando lo abre con la lámina (ver «El enlace»). */
+  abrir: function(vit, lote, regimen, posicion){
+    var c = {vit: vit, lote: lote};
+    if(regimen) c.regimen = regimen;
+    if(posicion) c.posicion = posicion;
+    return pedir('POST', '/autocad/abrir', c);
+  },
+  /* enlace: lo mismo como dirección, para un <a href>, una presentación o un correo (GET /autocad/abrir). */
+  enlace: function(vit, lote, regimen){
+    var u = base() + '/autocad/abrir?vit=' + encodeURIComponent(vit) + '&lote=' + encodeURIComponent(lote);
+    if(regimen) u += '&regimen=' + encodeURIComponent(regimen);
+    if(/^https?:/.test(String(g.location && g.location.href))) u += '&volver=' + encodeURIComponent(g.location.href);
+    return u;
+  },
   pendiente: function(id){ return pedir('GET', '/autocad/pendiente/' + encodeURIComponent(id)); },
   esperar: function(id, max){
     var t0 = Date.now();
@@ -331,36 +407,54 @@ var A = {
     if(!el) return null;
     el.innerHTML = '<button type="button" class="boton nb-acad-abrir" disabled>Abrir en AutoCAD</button> ' +
       '<span class="nb-acad-pill" data-estado="apagado" title="Inicie el puente: cd cad &amp;&amp; uv run python autocad/puente.py">puente apagado</span>' +
-      '<span class="nb-acad-ahora" aria-live="polite"></span>';
+      '<span class="nb-acad-ahora" aria-live="polite"></span>' +
+      '<a class="nb-acad-enlace" hidden target="_blank" rel="noopener">o copie este enlace</a>';
     var boton = el.querySelector('.nb-acad-abrir'), pill = el.querySelector('.nb-acad-pill');
-    var ahora = el.querySelector('.nb-acad-ahora'), esperando = null;
+    var ahora = el.querySelector('.nb-acad-ahora'), enlace = el.querySelector('.nb-acad-enlace');
+    var esperando = null, escuchando = false;
     function pill_(estado, txt){ pill.setAttribute('data-estado', estado); pill.textContent = txt; }
+    function poner_enlace(){
+      var q = obtener && obtener();
+      enlace.hidden = !q;
+      if(q) enlace.href = A.enlace(q.vit, q.lote, q.regimen);
+    }
     function refrescar(){
       if(document.hidden || el.offsetParent === null) return;
       A.estado().then(function(s){
-        boton.disabled = false;
+        boton.disabled = false; escuchando = !!s.escuchando; poner_enlace();
         if(!esperando) pill_(s.ultimo ? 'dibujado' : 'listo', s.ultimo ? 'dibujado: ' + A.veredicto(s.ultimo.veredicto) : 'puente listo');
         ahora.textContent = s.ultimo ? 'AutoCAD muestra ahora: ' + A.texto(s.ultimo) :
           (s.autocad_cargado ? 'AutoCAD todavía no muestra nada de NextBrick.' : 'Falta cargar nextbrick.lsp en AutoCAD (APPLOAD).');
       }, function(){
         boton.disabled = true; esperando = null; pill_('apagado', 'puente apagado'); ahora.textContent = '';
+        enlace.hidden = true;
       });
     }
     boton.addEventListener('click', function(){
       var q = obtener && obtener();
       if(!q) return;
       boton.disabled = true;
-      A.dibujar(q.vit, q.lote, q.regimen, q.posicion).then(function(r){
+      /* AutoCAD escuchando: el pedido de siempre; si no, abrir (que abre AutoCAD con la lámina si hace falta) */
+      (escuchando ? A.dibujar : A.abrir)(q.vit, q.lote, q.regimen, q.posicion).then(function(r){
+        var abierto = r.estado_autocad === 'cerrado';
         esperando = r.pendiente_id;
-        pill_('esperando', /NBESCUCHA|Enviado/.test(r.instruccion) ? 'enviado a AutoCAD' : 'esperando NBRUN');
+        pill_('esperando', abierto ? 'abriendo AutoCAD' :
+              (/NBESCUCHA|Enviado/.test(r.instruccion) ? 'enviado a AutoCAD' : 'esperando NBRUN'));
         ahora.textContent = r.instruccion + '.';
         boton.disabled = false;
-        return A.esperar(r.pendiente_id).then(function(p){
+        return A.esperar(r.pendiente_id, abierto ? 90000 : 300000).then(function(p){
           if(esperando !== r.pendiente_id) return;
           esperando = null;
           if(p.estado === 'dibujado') pill_('dibujado', 'dibujado: ' + A.veredicto((p.resultado || {}).veredicto));
           else { pill_('error', 'no se dibujó'); ahora.textContent = p.error || ''; }
           refrescar();
+        }, function(e){
+          if(esperando !== r.pendiente_id) return;
+          esperando = null;
+          if(!abierto) throw e;
+          pill_('dibujado', 'abierto en AutoCAD');
+          ahora.textContent = 'AutoCAD abrió la lámina (' + A.veredicto(r.veredicto) + '). Para moverla y verificarla ahí, ' +
+            'cargue nextbrick.lsp (APPLOAD) y use NBMUEVE.';
         });
       }).catch(function(e){ boton.disabled = false; esperando = null; pill_('error', 'error'); ahora.textContent = e.message; });
     });
@@ -417,6 +511,9 @@ claude mcp add nextbrick-autocad -- uv run --directory <carpeta del repo>/cad py
 | La app dice «esperando NBRUN» y no avanza | Escriba `NBRUN` en AutoCAD, o deje AutoCAD en `NBESCUCHA`. |
 | «NBESCUCHA necesita el comando DELAY» | Use `NBRUN` por cada pedido. |
 | Quedó la franja naranja de NBDEMO | `NBDEMO` y `S`: la borra. O cualquier `NBDIBUJA`. |
+| El enlace dice «Abriendo AutoCAD…» y AutoCAD no aparece | Mire la Terminal del puente (dice qué app abrió). Abra a mano el archivo que muestra la página (`~/nextbrick-cad/abrir/…dxf`), o indique la app con `--autocad-app`. |
+| AutoCAD abrió la lámina, pero NBMUEVE dice «Comando desconocido» | Falta cargar `nextbrick.lsp` en ese dibujo: `APPLOAD` (o déjelo en «Cargar al inicio»). Después NBMUEVE funciona sobre esa misma lámina. |
+| La página del enlace se queda en «Abriendo AutoCAD…» | Normal sin «Cargar al inicio»: la lámina está en AutoCAD, pero nadie le avisa al puente. Con NextBrick cargado, `NBRUN` la deja viva y la página pasa a «Ya está dibujado». |
 | NBMUEVE: «Primero dibuje con NBDIBUJA» | El dibujo no tiene una lámina de NextBrick (o se abrió uno nuevo): `NBDIBUJA` y después `NBMUEVE`. |
 | NBMUEVE: «el puente no da señales» | El puente no corre: iniciarlo (paso 1) y repetir `NBMUEVE`. Si se apaga a mitad, el paso espera unos segundos, lo dice y NBMUEVE termina; la casa queda donde estaba. |
 | NBMUEVE: «no encuentro la vivienda» o «hay 2 polilíneas…» | La casa se borró o se copió: `M` (Mejor) dentro de NBMUEVE la vuelve a poner, y desde ahí se puede mover. |
@@ -483,6 +580,13 @@ Son dos grupos:
   - deja AutoCAD en NBESCUCHA y, por HTTP como la app, pide dos dibujos y una verificación: los tres
     se dibujan solos (menos de un segundo cada uno) y `/autocad/estado` dice lo que AutoCAD muestra;
   - verifica en AutoCAD una casa movida en un lote de esquina (dos calles).
+- `test_abrir.py` (sin AutoCAD; el «abrir AutoCAD» es un grabador): los tres estados, la validación y sus
+  400, HTML o JSON, la repetición en 3 s, `volver`, `Sec-Fetch-Dest`, y que el DXF es la lámina del motor
+  con el estado de NextBrick.
+- `test_accore_abrir.py`, en AutoCAD sin ventana (unos 20 s): AcCoreConsole abre el DXF del enlace y
+  carga `nextbrick.lsp` (AcCoreConsole no hace la carga de inicio, así que la carga el guion): el pedido
+  se atiende solo, la lámina queda como la de NBDIBUJA y NBMUEVE la mueve; con la nota vieja o en otro
+  dibujo no se atiende, pero NBMUEVE igual funciona sobre el DXF.
 - `test_accore_mueve.py`, también en AutoCAD sin ventana (unos 30 s):
   - NBMUEVE en El Quisco: `I` y tres Enter (cada paso, una línea, y al cuarto el veredicto del motor
     con la casa 4 m a la izquierda); U después de dos pasos vuelve uno, y dos U vuelven dos; `M`, `G`,
@@ -512,7 +616,11 @@ Son dos grupos:
   Esc a mitad de una consulta;
 - en NBESCUCHA: que Esc corte enseguida, que el dibujo se refresque mientras escucha y que se pueda
   hacer zoom con la rueda;
-- la app publicada (https) llamando al puente en Chrome y en Safari.
+- la app publicada (https) llamando al puente en Chrome y en Safari;
+- el enlace: que `open -a` abra AutoCAD cuando está cerrado y que, abierto, traiga el DXF como un dibujo
+  más; que «Cargar al inicio» cargue `nextbrick.lsp` en ese dibujo y que `S::STARTUP` lo atienda solo
+  (AcCoreConsole no hace la carga de inicio); el aviso de seguridad al abrir el DXF; el enlace desde
+  Keynote o PowerPoint y desde Safari.
 
 ## Archivos
 
@@ -520,6 +628,7 @@ Son dos grupos:
 - `puente.py` · el puente: vigila la carpeta, llama al motor y escribe la respuesta.
 - `demo.py` · las escenas de NBDEMO (la lista `ESCENAS`), la franja y la hoja de miniaturas.
 - `mover.py` · NBMUEVE del lado del puente: las direcciones del lote, el paso, la línea y `POST /autocad/mover`.
+- `abrir.py` · el enlace `/autocad/abrir`: el estado de AutoCAD, el DXF con estado, `open -a` y la página.
 - `servidor_local.py` · el servidor HTTP de 127.0.0.1 para la app web.
 - `teclas.py` · el modo teclas (osascript), compartido por el puente y el MCP.
 - `vivo.py` · arma el dibujo en vivo: la lámina del DXF del motor, entidad por entidad, y el detalle.

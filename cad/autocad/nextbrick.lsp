@@ -1204,6 +1204,48 @@
   (princ))
 
 ;;; ---------------------------------------------------------------------------
+;;;  El enlace «Abrir en AutoCAD» (GET /autocad/abrir): el dibujo que abrió, al cargar
+;;; ---------------------------------------------------------------------------
+;;; Con AutoCAD cerrado, el enlace abre un DXF con la lámina (y el estado de NextBrick) y deja el pedido en
+;;; pendiente.lsp con una nota, abrir.txt: la hora, el id del pedido y el nombre del DXF. Si nextbrick.lsp se
+;;; carga en ESE dibujo antes de 3 minutos (por ejemplo, desde «Cargar al inicio»), lo atiende como NBRUN: la
+;;; lámina queda viva y la app ve «dibujado». En otro dibujo, o más tarde, no hace nada (queda para NBRUN).
+;;; AutoCAD para Mac no tiene reactores (vlr-*) ni ActiveX: nada puede quedar escuchando sin bloquear la línea
+;;; de comandos; para seguir atendiendo la app, NBESCUCHA. (setq nb:*no-atender-al-cargar* T) lo apaga.
+
+(defun nb:abrir-pendiente-p (/ l p)
+  (setq l (nb:leer-lineas (nb:ruta "abrir.txt")) p (nb:pendiente-leer))
+  (and l p (cadr l) (caddr l)
+       (= (cadr p) (cadr l))
+       (= (strcase (getvar "DWGNAME")) (strcase (caddr l)))
+       (< (abs (- (nb:segundos (getvar "CDATE")) (nb:segundos (atof (car l))))) 180)))
+
+(defun nb:al-cargar ()
+  (if (and (not nb:*no-atender-al-cargar*) (nb:abrir-pendiente-p) (nb:puente-vivo-p))
+    (progn
+      (nb:borrar (nb:ruta "abrir.txt"))
+      (princ "\nNextBrick: este dibujo lo abrió el enlace de la app; el motor lo deja vivo (NBMUEVE, NBVERIFICA).")
+      (c:NBRUN)
+      (princ "\nNextBrick: para que AutoCAD siga atendiendo la app solo, escriba NBESCUCHA.")))
+  (princ))
+
+(defun-q nb:al-cargar-q () (nb:al-cargar))   ; lo que se agrega a S::STARTUP (una lista: defun-q)
+
+(defun nb:al-cargar-despues ()
+  ;; Al cargar desde «Cargar al inicio» o acaddoc.lsp, el dibujo todavía no termina de abrirse y AutoCAD pide no
+  ;; usar comandos: se deja para S::STARTUP, que AutoCAD llama después. En un guion (CMDACTIVE 4: así lo prueba
+  ;; AcCoreConsole) o si S::STARTUP no se puede extender, se atiende ya. Con APPLOAD a mano, S::STARTUP no
+  ;; vuelve a correr: se avisa que NBRUN lo dibuja.
+  (cond
+    (nb:*no-atender-al-cargar* nil)
+    ((= 4 (logand 4 (getvar "CMDACTIVE"))) (nb:al-cargar))
+    ((not (nb:abrir-pendiente-p)))
+    ((or (null S::STARTUP) (= (type S::STARTUP) 'LIST))
+     (setq S::STARTUP (append S::STARTUP nb:al-cargar-q))
+     (princ "\nNextBrick: este dibujo lo abrió el enlace de la app: si no queda vivo solo, escriba NBRUN."))
+    (T (nb:al-cargar))))
+
+;;; ---------------------------------------------------------------------------
 ;;;  Al cargar
 ;;; ---------------------------------------------------------------------------
 
@@ -1213,4 +1255,5 @@
                        " " (rtos (getvar "CDATE") 2 6))))
 (princ (strcat "\nNextBrick " nb:*version* " cargado. Escriba NBAYUDA para ver los comandos ("
                (if (nb:puente-vivo-p) "puente corriendo" "el puente aún no da señales") ")."))
+(nb:al-cargar-despues)
 (princ)

@@ -492,6 +492,7 @@ dl.glosario dd{margin:2px 0 0 0}
 .nb-acad-pill[data-estado=error]{background:var(--rojo)}
 .nb-acad-ahora{flex-basis:100%;font-size:13.5px;color:var(--suave)}
 .nb-acad-ahora:empty{display:none}
+.nb-acad-enlace{font-size:13px;color:var(--suave)}
 """
 
 CLIENTE_AUTOCAD_JS = r"""
@@ -524,6 +525,20 @@ var A = {
   },
   verificar: function(){ return pedir('POST', '/autocad/verificar', {}); },
   mover: function(m){ return pedir('POST', '/autocad/mover', m); },
+  /* abrir: como dibujar, pero si AutoCAD no está escuchando lo abre con la lámina (ver «El enlace»). */
+  abrir: function(vit, lote, regimen, posicion){
+    var c = {vit: vit, lote: lote};
+    if(regimen) c.regimen = regimen;
+    if(posicion) c.posicion = posicion;
+    return pedir('POST', '/autocad/abrir', c);
+  },
+  /* enlace: lo mismo como dirección, para un <a href>, una presentación o un correo (GET /autocad/abrir). */
+  enlace: function(vit, lote, regimen){
+    var u = base() + '/autocad/abrir?vit=' + encodeURIComponent(vit) + '&lote=' + encodeURIComponent(lote);
+    if(regimen) u += '&regimen=' + encodeURIComponent(regimen);
+    if(/^https?:/.test(String(g.location && g.location.href))) u += '&volver=' + encodeURIComponent(g.location.href);
+    return u;
+  },
   pendiente: function(id){ return pedir('GET', '/autocad/pendiente/' + encodeURIComponent(id)); },
   esperar: function(id, max){
     var t0 = Date.now();
@@ -546,36 +561,54 @@ var A = {
     if(!el) return null;
     el.innerHTML = '<button type="button" class="boton nb-acad-abrir" disabled>Abrir en AutoCAD</button> ' +
       '<span class="nb-acad-pill" data-estado="apagado" title="Inicie el puente: cd cad &amp;&amp; uv run python autocad/puente.py">puente apagado</span>' +
-      '<span class="nb-acad-ahora" aria-live="polite"></span>';
+      '<span class="nb-acad-ahora" aria-live="polite"></span>' +
+      '<a class="nb-acad-enlace" hidden target="_blank" rel="noopener">o copie este enlace</a>';
     var boton = el.querySelector('.nb-acad-abrir'), pill = el.querySelector('.nb-acad-pill');
-    var ahora = el.querySelector('.nb-acad-ahora'), esperando = null;
+    var ahora = el.querySelector('.nb-acad-ahora'), enlace = el.querySelector('.nb-acad-enlace');
+    var esperando = null, escuchando = false;
     function pill_(estado, txt){ pill.setAttribute('data-estado', estado); pill.textContent = txt; }
+    function poner_enlace(){
+      var q = obtener && obtener();
+      enlace.hidden = !q;
+      if(q) enlace.href = A.enlace(q.vit, q.lote, q.regimen);
+    }
     function refrescar(){
       if(document.hidden || el.offsetParent === null) return;
       A.estado().then(function(s){
-        boton.disabled = false;
+        boton.disabled = false; escuchando = !!s.escuchando; poner_enlace();
         if(!esperando) pill_(s.ultimo ? 'dibujado' : 'listo', s.ultimo ? 'dibujado: ' + A.veredicto(s.ultimo.veredicto) : 'puente listo');
         ahora.textContent = s.ultimo ? 'AutoCAD muestra ahora: ' + A.texto(s.ultimo) :
           (s.autocad_cargado ? 'AutoCAD todavía no muestra nada de NextBrick.' : 'Falta cargar nextbrick.lsp en AutoCAD (APPLOAD).');
       }, function(){
         boton.disabled = true; esperando = null; pill_('apagado', 'puente apagado'); ahora.textContent = '';
+        enlace.hidden = true;
       });
     }
     boton.addEventListener('click', function(){
       var q = obtener && obtener();
       if(!q) return;
       boton.disabled = true;
-      A.dibujar(q.vit, q.lote, q.regimen, q.posicion).then(function(r){
+      /* AutoCAD escuchando: el pedido de siempre; si no, abrir (que abre AutoCAD con la lámina si hace falta) */
+      (escuchando ? A.dibujar : A.abrir)(q.vit, q.lote, q.regimen, q.posicion).then(function(r){
+        var abierto = r.estado_autocad === 'cerrado';
         esperando = r.pendiente_id;
-        pill_('esperando', /NBESCUCHA|Enviado/.test(r.instruccion) ? 'enviado a AutoCAD' : 'esperando NBRUN');
+        pill_('esperando', abierto ? 'abriendo AutoCAD' :
+              (/NBESCUCHA|Enviado/.test(r.instruccion) ? 'enviado a AutoCAD' : 'esperando NBRUN'));
         ahora.textContent = r.instruccion + '.';
         boton.disabled = false;
-        return A.esperar(r.pendiente_id).then(function(p){
+        return A.esperar(r.pendiente_id, abierto ? 90000 : 300000).then(function(p){
           if(esperando !== r.pendiente_id) return;
           esperando = null;
           if(p.estado === 'dibujado') pill_('dibujado', 'dibujado: ' + A.veredicto((p.resultado || {}).veredicto));
           else { pill_('error', 'no se dibujó'); ahora.textContent = p.error || ''; }
           refrescar();
+        }, function(e){
+          if(esperando !== r.pendiente_id) return;
+          esperando = null;
+          if(!abierto) throw e;
+          pill_('dibujado', 'abierto en AutoCAD');
+          ahora.textContent = 'AutoCAD abrió la lámina (' + A.veredicto(r.veredicto) + '). Para moverla y verificarla ahí, ' +
+            'cargue nextbrick.lsp (APPLOAD) y use NBMUEVE.';
         });
       }).catch(function(e){ boton.disabled = false; esperando = null; pill_('error', 'error'); ahora.textContent = e.message; });
     });
