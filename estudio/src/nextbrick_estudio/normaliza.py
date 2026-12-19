@@ -138,28 +138,33 @@ def candidato_local(cruda: LineaCruda, diccionario: Diccionario, catalogo: Catal
 
 def _acotar_ambigua(cruda: LineaCruda, propuesta: Propuesta, diccionario: Diccionario,
                     catalogo: Catalogo, precios_ref: PreciosReferencia | None,
-                    confianza_minima: float) -> Propuesta:
+                    confianza_minima: float) -> tuple[Propuesta, bool]:
     """Sin dimensión en el texto, ninguna propuesta del modelo alcanza la confianza mínima.
 
     El candidato lo elige la sugerencia local (precio de referencia) si la hay dentro de la
     misma familia; si no, queda el del modelo. Así la línea siempre espera a una persona.
+    Devuelve la propuesta y si la medida la eligió la sugerencia local.
     """
     codigo, confianza = propuesta
     if codigo is None or not ambigua_por_medida(cruda, codigo, catalogo):
-        return propuesta
+        return propuesta, False
     local = candidato_local(cruda, diccionario, catalogo, precios_ref)
-    if local and local[0] and _familia(local[0]) == _familia(codigo):
+    usa_local = bool(local and local[0] and _familia(local[0]) == _familia(codigo)
+                     and local[0] != codigo)
+    if usa_local:
         codigo = local[0]
-    return codigo, min(confianza, round(confianza_minima * FACTOR_CONFIANZA_LOCAL, 2))
+    return (codigo, min(confianza, round(confianza_minima * FACTOR_CONFIANZA_LOCAL, 2))), usa_local
 
 
-def _dudosa(cruda: LineaCruda, propuesta: Propuesta | None, catalogo: Catalogo) -> Linea:
+def _dudosa(cruda: LineaCruda, propuesta: Propuesta | None, catalogo: Catalogo,
+            metodo: Metodo) -> Linea:
+    """`metodo` dice de dónde salió el candidato: modelo, modelo acotado o sugerencia local."""
     codigo, confianza = propuesta or (None, 0.0)
     candidato = codigo if codigo in catalogo else None
     return Linea(
         cruda=cruda, codigo=candidato, unidad=cruda.unidad,
         confianza=confianza if candidato else 0.0,
-        metodo=Metodo.MODELO if candidato else Metodo.SIN_CODIGO, dudosa=True,
+        metodo=metodo if candidato else Metodo.SIN_CODIGO, dudosa=True,
     )
 
 
@@ -185,14 +190,17 @@ def normalizar_linea(cruda: LineaCruda, diccionario: Diccionario, catalogo: Cata
     if codigo in catalogo:
         return _con_codigo(cruda, codigo, catalogo, 1.0, Metodo.DICCIONARIO)
     propuesta = _proponer_seguro(proponer, cruda, catalogo)
+    metodo = Metodo.MODELO
     if propuesta and propuesta[0] in catalogo:
-        propuesta = _acotar_ambigua(cruda, propuesta, diccionario, catalogo, precios_ref,
-                                    confianza_minima)
+        propuesta, usa_local = _acotar_ambigua(cruda, propuesta, diccionario, catalogo,
+                                               precios_ref, confianza_minima)
+        metodo = Metodo.MODELO_ACOTADO if usa_local else Metodo.MODELO
     if propuesta and propuesta[0] in catalogo and propuesta[1] >= confianza_minima:
         return _con_codigo(cruda, propuesta[0], catalogo, propuesta[1], Metodo.MODELO)
     if not (propuesta and propuesta[0] in catalogo):
         propuesta = candidato_local(cruda, diccionario, catalogo, precios_ref)
-    return _dudosa(cruda, propuesta, catalogo)
+        metodo = Metodo.SUGERENCIA_LOCAL
+    return _dudosa(cruda, propuesta, catalogo, metodo)
 
 
 def normalizar(lineas: Sequence[LineaCruda], diccionario: Diccionario, catalogo: Catalogo,

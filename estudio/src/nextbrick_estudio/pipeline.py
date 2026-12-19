@@ -22,7 +22,8 @@ from nextbrick_estudio.interprete import Interprete
 from nextbrick_estudio.lectura import leer_cotizacion, leer_itemizado, neto_ofertado
 from nextbrick_estudio.lectura_pdf import leer_pdf
 from nextbrick_estudio.modelos import (
-    Alerta, Cotizacion, Fuente, Inmutable, Licitacion, Linea, PrecioUF, Recepcion, RegistroPrecio,
+    Alerta, Cotizacion, Fuente, Inmutable, Licitacion, Linea, Metodo, PrecioUF, Recepcion,
+    RegistroPrecio,
     Resultado, TipoAlerta, ValorUF,
 )
 from nextbrick_estudio.normaliza import (
@@ -87,6 +88,22 @@ def leer_y_normalizar(carpeta: Path, recepcion: Recepcion, recursos: Recursos,
                       neto_ofertado=round(neto_ofertado(crudas)), avisos_lectura=avisos)
 
 
+_SIN_SINONIMO = "Diccionario de sinónimos NextBrick: sin coincidencia exacta"
+FUENTES_DUDOSA = {
+    Metodo.MODELO: f"{_SIN_SINONIMO}; candidato propuesto por el modelo",
+    Metodo.MODELO_ACOTADO: f"{_SIN_SINONIMO}; el modelo propuso el material y la sugerencia "
+                           "local eligió la medida por precio de referencia",
+    Metodo.SUGERENCIA_LOCAL: f"{_SIN_SINONIMO}; candidato por sugerencia local "
+                             "(texto más parecido del diccionario y el catálogo)",
+    Metodo.SIN_CODIGO: f"{_SIN_SINONIMO}; sin candidato, lo resuelve una persona",
+}
+
+
+def fuente_dudosa(metodo: Metodo) -> Fuente:
+    """Dice lo que realmente pasó con la línea dudosa: de dónde salió (o no) el candidato."""
+    return Fuente(texto=FUENTES_DUDOSA.get(metodo, FUENTES_DUDOSA[Metodo.SIN_CODIGO]))
+
+
 def alertas_dudosas(cotizaciones: Sequence[Cotizacion]) -> tuple[Alerta, ...]:
     """Paso 03: líneas sin código confiable; las resuelve una persona (paso 08)."""
     alertas = []
@@ -99,7 +116,7 @@ def alertas_dudosas(cotizaciones: Sequence[Cotizacion]) -> tuple[Alerta, ...]:
                 delta_pct=delta_pct(l.cruda.cantidad, ref) if ref and l.cruda.cantidad else None,
                 unidad=l.unidad, origen=l.cruda.origen, texto_original=l.cruda.descripcion,
                 confianza=l.confianza,
-                fuentes=(Fuente(texto="Diccionario de sinónimos NextBrick y propuesta del modelo"),),
+                fuentes=(fuente_dudosa(l.metodo),),
             ))
     return tuple(alertas)
 

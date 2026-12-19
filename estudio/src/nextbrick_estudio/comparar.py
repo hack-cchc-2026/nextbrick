@@ -30,10 +30,13 @@ class Comparador(Protocol):
                  config: Config) -> tuple[Alerta, ...]: ...
 
 
-def _comparacion(cotizaciones: Sequence[Cotizacion], codigo: str) -> tuple[CantidadOferente, ...]:
+def _comparacion(cotizaciones: Sequence[Cotizacion], codigo: str,
+                 omitio: str | None = None) -> tuple[CantidadOferente, ...]:
+    """Cantidades de quienes cotizaron el código; `omitio` agrega al que no lo cotizó (0)."""
     return tuple(
         CantidadOferente(oferente=c.oferente, cantidad=partidas(c)[codigo].cantidad)
-        for c in cotizaciones if codigo in partidas(c)
+        if codigo in partidas(c) else CantidadOferente(oferente=c.oferente, cantidad=0.0, omitio=True)
+        for c in cotizaciones if codigo in partidas(c) or c.oferente == omitio
     )
 
 
@@ -75,7 +78,8 @@ def _omision(cot: Cotizacion, item: Linea, cotizaciones: Sequence[Cotizacion],
         origen=Origen(archivo=cot.recepcion.archivo),
         fuentes=(Fuente(texto=f"Itemizado del estudio, fila {item.cruda.origen.fila}"),
                  _fuente_oferentes(len(de_los_otros(cotizaciones, cot.oferente, item.codigo)))),
-        pilar=pilares.get(item.codigo), comparacion=_comparacion(cotizaciones, item.codigo),
+        pilar=pilares.get(item.codigo),
+        comparacion=_comparacion(cotizaciones, item.codigo, omitio=cot.oferente),
         ajuste_clp=valorizado or 0.0, diferencia_clp=valorizado,
     )
 

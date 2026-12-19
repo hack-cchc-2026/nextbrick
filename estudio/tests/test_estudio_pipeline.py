@@ -56,6 +56,17 @@ def test_la_demo_tiene_una_partida_dudosa_sin_modelo(resultado: Resultado) -> No
     assert (d.paso, d.oferente, d.codigo) == ("03", "Aqua Montaje", "NB-ALC-PVC-075")
     assert d.texto_original == "Tubería sanitaria tipo pesado"
     assert d.confianza is not None and 0 < d.confianza < 0.75
+    assert [f.texto for f in d.fuentes] == [
+        "Diccionario de sinónimos NextBrick: sin coincidencia exacta; candidato por sugerencia "
+        "local (texto más parecido del diccionario y el catálogo)"]
+    assert "modelo" not in d.fuentes[0].texto
+
+
+def test_omision_incluye_al_que_omitio_en_la_comparacion(resultado: Resultado) -> None:
+    om = next(a for a in resultado.alertas if a.tipo == TipoAlerta.OMISION)
+    suyo = [c for c in om.comparacion if c.oferente == om.oferente]
+    assert len(suyo) == 1 and suyo[0].omitio and suyo[0].cantidad == 0
+    assert all(not c.omitio and c.cantidad > 0 for c in om.comparacion if c.oferente != om.oferente)
 
 
 def test_la_partida_dudosa_no_mueve_los_totales(resultado: Resultado, recursos: Recursos) -> None:
