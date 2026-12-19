@@ -74,7 +74,7 @@ export function zona(f, t = COTIZACION, invalido = '') {
       <input type="file" id="${t.id}" data-accion="${t.accion}" accept="${t.extensiones.join(',')}" aria-labelledby="${t.id}-e ${t.id}-z"${invalido}>
       <label for="${t.id}" id="${t.id}-z">${f
         ? `<b class="una">${esc(f.name)}</b><small>${esc(peso(f.size))} · Cambiar archivo</small>`
-        : `<b>Suelta aquí el archivo o haz clic para elegirlo</b><small>${t.formatos}, hasta ${MAX_MB} MB</small>`}</label></div>`;
+        : `<b><span class="solo-mouse">Suelta aquí el archivo o haz clic para elegirlo</span><span class="solo-dedo">Toca aquí para elegir el archivo</span></b><small>${t.formatos}, hasta ${MAX_MB} MB</small>`}</label></div>`;
 }
 
 /* Lo de adentro del formulario: se vuelve a pintar solo, sin repetir la entrada de la escena. */

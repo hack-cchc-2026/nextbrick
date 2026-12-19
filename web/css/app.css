@@ -320,6 +320,58 @@ body.espera3d .mono>svg,body.espera3d .muelle svg{visibility:hidden}
 
 /* Pantalla angosta: la cabecera pasa a dos líneas y el muelle reparte el ancho entre los seis, para que nada desborde hacia el lado. */
 @media (max-width:760px){.top{flex-wrap:wrap;gap:4px 16px;padding:12px 16px}.top>span{min-width:0}.top>span:last-child{flex-wrap:wrap;gap:4px 16px;white-space:normal}#prog{flex:1 1 100%}.top button{margin-left:0;white-space:nowrap}.escena{padding:8px 16px 16px}.muelle{gap:0;padding:8px 6px 10px}.muelle .m{flex:1 1 0;min-width:0;max-width:72px;padding:6px 2px;font-size:12px}.muelle .m svg,.muelle .m img{width:38px;height:38px}.escena{grid-template-columns:1fr;align-items:start}.lado{position:static;height:auto}.lado .mono{width:120px}.lado .nom{font-size:28px}.ev-f{grid-template-columns:96px 1fr auto}.f{grid-template-columns:26px 1fr 44px}.f .m{display:none}}
+/* Teléfono y ventanas chicas. La columna de la página nunca es más ancha que la pantalla: sin esto, un texto que no se
+   parte (la licitación de la cabecera) ensanchaba la página entera y la escena quedaba cortada a la derecha. */
+body{grid-template-columns:minmax(0,1fr)}
+/* En el teléfono, el alto que de verdad se ve (con o sin la barra del navegador): el muelle no queda bajo ella. */
+html,body{height:100dvh}
+@media (max-width:760px){
+  /* El integrante en una fila: el mono chico a la izquierda y, al lado, quién es; el panel «¿De dónde saca esto…?» abre
+     debajo, a todo el ancho. Así el titular queda a la vista sin bajar. */
+  .lado,.lado:has(.como:not([hidden])){grid-template-columns:72px minmax(0,1fr);justify-items:start;align-items:center;gap:0 14px;text-align:left;min-height:auto}
+  .lado .mono{grid-row:1/4;width:72px}
+  .lado>:not(.mono){grid-column:2}
+  .lado .nom{font-size:26px}
+  .lado>button{padding-inline:0;text-align:left}
+  .lado .como{grid-column:1/-1;max-width:none;margin-top:10px}
+  /* lo que no llena la pantalla queda arriba, sin un hueco entre el integrante y lo que dice */
+  .escena{align-content:start}
+  .dice h1{font-size:clamp(25px,7vw,30px)}
+  .carga h1{font-size:clamp(26px,7.4vw,30px)}
+  .dice>p{font-size:17px}
+  /* la llegada: los seis caben a lo ancho */
+  .fila-m{gap:6px}
+  .fila-m .mono{width:min(54px,calc((100vw - 64px)/6))}
+  /* la evidencia: la etiqueta de cada barra se lee entera; en el historial, las cifras no se parten */
+  .ev-f{grid-template-columns:124px minmax(0,1fr) auto}
+  .ev-hist th,.ev-hist td{padding-right:12px}
+  .ev-hist td{white-space:nowrap}
+  /* Dell: el monto va bajo el historial del oferente en vez de perderse */
+  .f{grid-template-columns:26px minmax(0,1fr) auto}
+  .f .m{display:block;grid-column:2;text-align:left;font-size:14px}
+  .f .m s{display:inline;margin-right:8px}
+  .f .pt{grid-column:3;grid-row:1}
+  /* Cady: el plano se ve del mismo porte que en el computador y se recorre de lado */
+  .plano{overflow-x:auto;overscroll-behavior-x:contain}
+  .plano img{width:620px;max-width:none;max-height:none}
+  .pesos.una{white-space:normal}
+  /* lo que cumple, plegado: una fuente larga sin espacios (una ruta) se parte en vez de ensanchar la lista */
+  .refpub .chq{grid-template-columns:minmax(0,1fr)}
+  .chq small{overflow-wrap:anywhere}
+}
+/* La zona de un archivo habla de soltar y hacer clic con el mouse; con el dedo, de tocar (js/subir.js). */
+.solo-dedo{display:none}
+@media (pointer:coarse){.solo-mouse{display:none}.solo-dedo{display:inline}}
+/* Con el dedo, todo lo que se toca mide al menos 44 px de alto (los enlaces dentro de una frase quedan como texto). */
+@media (max-width:760px),(pointer:coarse) and (max-width:1099px){
+  .acc .saltar,.acc button.chica,.inv .acc button,.consulta .acc button,.acad .acc button,#kAgregar,.crit button,.crit .sel-b,.lado>button,.refpub summary{min-height:44px}
+  .sel-l [role=option]{padding-block:12px;min-height:44px}
+  .sel-l [aria-selected=true]::before{top:calc(12px + .65em - 4px)}
+  /* la cabecera: el área que se toca crece hasta 44 px sin agrandar la barra */
+  .top button{position:relative;z-index:1;padding-block:12px;margin-block:-12px}
+  .top .sel-b{position:relative}
+  .top .sel-b::before{content:'';position:absolute;inset:-8px -4px}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* «Es otra» (js/elegir.js): Uni pide la partida correcta en la misma escena, bajo los botones del hallazgo */
 .elige{margin-top:22px;max-width:560px;padding-left:14px;border-left:4px solid var(--c)}
