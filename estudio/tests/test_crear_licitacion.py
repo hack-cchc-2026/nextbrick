@@ -132,7 +132,8 @@ def test_otra_instancia_ve_la_licitacion_creada(uf: ValorUF, repo: RepositorioMe
 def test_borrar_solo_las_creadas(cliente: TestClient) -> None:
     lic = _crear(cliente).json()["id"]
     _subir(cliente, lic, "Montajes Quebrada Verde")
-    assert cliente.delete(f"{BASE}/licitaciones/{lic}").json() == {"ok": True, "id": lic}
+    assert cliente.delete(f"{BASE}/licitaciones/{lic}").json() == {"ok": True, "id": lic,
+                                                                "borro_cierre": False}
     assert cliente.get(f"{BASE}/licitaciones/{lic}").status_code == 404
     assert lic not in {l["id"] for l in cliente.get(f"{BASE}/licitaciones").json()}
     assert cliente.delete(f"{BASE}/licitaciones/{lic}").status_code == 404
