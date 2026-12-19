@@ -268,7 +268,7 @@ const TIPOS = {
   },
 
   omision(h) {
-    const dif = h.diferencia_clp ? ` A los precios de los demás son ${clp(h.diferencia_clp)}, que se pagan aparte si queda fuera.`
+    const dif = h.diferencia_clp ? ` A los precios de los demás, son ${clp(h.diferencia_clp)} que se pagarían aparte si queda fuera.`
       : ' Si queda fuera, se paga aparte.';
     /* Cuántos sí la cotizan y si todos piden lo mismo (entonces la cifra va sin «unos»). */
     const otros = (h.comparacion || []).filter(f => !f.omitio && f.oferente !== h.oferente);

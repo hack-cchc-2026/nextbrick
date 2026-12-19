@@ -1204,11 +1204,11 @@ async function pintarDell(id, { l = null, conf = null, aviso = '' } = {}) {
     : `${n ? `<p class="aviso-pend" role="note"><b>${n === 1 ? 'Queda 1 decisión' : `Quedan ${n} decisiones`} sin revisar.</b> La recomendación puede cambiar cuando las resuelvas. <a href="${esc(urlPend(id, cola(l)[0]))}">Revisarlas primero →</a></p>` : ''}
        <form class="rc-adj" novalidate>
          <div class="campo">${selector({ id: 'rcQuien', etiqueta: 'Oferente a adjudicar', accion: 'rc-quien',
-           opciones: os.map(o => ({ valor: o.oferente, texto: `${o.posicion}.º · ${o.oferente}` })),
+           opciones: os.map(o => ({ valor: o.oferente, texto: `${o.posicion}.º · ${corto(o)}` })),
            valor: conf || os.find(o => o.posicion === 1)?.oferente })}</div>
          <button type="submit" class="fm-si"${conf ? ' disabled' : ''}>Adjudicar</button>
        </form>
-       ${conf ? `<div class="conf-adj" role="alertdialog" aria-labelledby="rcConfT"><p id="rcConfT"><b>¿Adjudicar a ${esc(conf)}?</b> Queda registrada${quien ? ` a nombre de ${esc(quien)}` : ''}${n ? ` con ${n === 1 ? '1 decisión pendiente' : `${n} decisiones pendientes`}` : ''}.</p>
+       ${conf ? `<div class="conf-adj" role="alertdialog" aria-labelledby="rcConfT"><p id="rcConfT"><b>¿Adjudicar a ${esc(corto({ oferente: conf }))}?</b> Queda registrada${quien ? ` a nombre de ${esc(quien)}` : ''}${n ? ` con ${n === 1 ? '1 decisión pendiente' : `${n} decisiones pendientes`}` : ''}.</p>
          <div class="fm-acc"><button type="button" class="fm-si" data-adj="si">Sí, adjudicar</button><button type="button" class="fm-no" data-adj="no">Cancelar</button></div></div>` : ''}
        ${aviso ? `<p class="fm-resp fm-error" role="alert">${esc(aviso)}</p>` : ''}
        <p class="rc-nota">Adjudicas tú. Los Brickies no adjudican ni le escriben a ningún oferente.</p>`;
