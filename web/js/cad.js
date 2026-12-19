@@ -63,14 +63,17 @@ export function espera() {
 }
 
 /* Lote y régimen: el lote en un selector (son muchos), el régimen con los botones de los presets de Dell. Debajo, lo que
-   dice /inicio de los lotes (un aviso si la región de la licitación no tiene) y, con el resultado r, si el lote es de otra región. */
+   dice /inicio de los lotes (un aviso si la región de la licitación no tiene), cómo los ordena si parte del criterio no
+   se mide en un lote (pesos.frase, con el «integral») y, con el resultado r, si el lote es de otra región. */
 function selectores(k, r = null) {
   const l = k.lotes?.find(x => x.id === k.lote), m = k.inicio?.lotes, otra = r?.licitacion?.aviso_region;
+  const pesos = k.inicio?.pesos?.no_aplican?.length ? k.inicio.pesos.frase : '';
   return `<div class="crit" role="group" aria-label="Lote y régimen">${selector({ id: 'cLote', etiqueta: 'Lote', accion: 'lote', valor: k.lote,
       opciones: (k.lotes || []).map(x => ({ valor: x.id, texto: nombreLote(x) })) })}
       ${Object.entries(REGIMENES).map(([r, txt]) =>
         `<button id="cR-${esc(r)}" data-accion="regimen" data-r="${esc(r)}" aria-pressed="${r === k.regimen}">${esc(txt)}</button>`).join('')}</div>
     ${m?.mensaje ? `<p class="lotes ${m.hay_en_region === false ? 'aviso' : 'pesos'}">${esc(m.mensaje)}</p>` : ''}
+    ${pesos ? `<p class="lotes pesos">${esc(pesos)}</p>` : ''}
     ${l?.historia ? `<div class="pesos una" title="${esc(l.historia)}">${esc(primera(l.historia))}</div>` : ''}
     ${otra ? `<div class="pesos">${esc(otra)}</div>` : ''}`;
 }
@@ -88,9 +91,13 @@ export function fallo(k, e) {
     <div class="acc" role="alert"><p>${esc(e?.message || 'Error desconocido')}</p><button class="si" data-accion="reintentar">Reintentar</button></div></div>`;
 }
 
+/* La región aprobada trae sus códigos en valor y limite, y su nombre en valor_texto y limite_texto (si vienen). */
+const regiones = c => [c.valor_texto && `Lote: ${c.valor_texto}`, c.limite_texto && `aprobada para: ${c.limite_texto}`]
+  .filter(Boolean).join(' · ');
+
 function chequeo(c) {
   const v = medida(c.valor, c.unidad), lim = medida(c.limite, c.unidad);
-  const cifras = v && lim ? `${v} · límite ${lim}` : c.unidad ? v : '';   // un valor suelto sin unidad (un código) no dice nada
+  const cifras = regiones(c) || (v && lim ? `${v} · límite ${lim}` : c.unidad ? v : '');   // un valor suelto sin unidad (un código) no dice nada
   const fuente = c.fuente?.texto ? `Fuente: ${enlace(c.fuente.texto, c.fuente.url)}` : '';
   return `<li><span class="est ${esc(c.estado)}">${esc(ESTADOS[c.estado] || c.estado)}</span><b>${esc(c.titulo || c.texto)}</b>
     <p>${esc(c.frase)}</p>${cifras || fuente ? `<small>${[esc(cifras), fuente].filter(Boolean).join(' · ')}</small>` : ''}</li>`;
@@ -124,7 +131,7 @@ function complementos(g) {
 /* Abrir en AutoCAD: lo que va pasando con el pedido, en palabras de Cady. p: S.autocad.pedido (null: nada que decir).
    estado: enviando | esperando (falta NBRUN, o AutoCAD lo toma solo) | pasos (el modo un clic del puente: p.paso) |
    abierto (el puente abrió AutoCAD con la lámina ya dibujada) | sin_abrir (no pudo abrirlo: p.error, lo que dijo) |
-   dibujado (p.escucha: si AutoCAD quedó atento a lo próximo; null: no se sabe) | tarde | error (p.error).
+   dibujado (p.escucha: si AutoCAD quedó atento a lo próximo; 'libre': dibuja y suelta; null: no se sabe) | tarde | error (p.error).
    p.movido: lo último que AutoCAD verificó después (NBMUEVE o NBVERIFICA), si el puente lo cuenta.
    La instrucción del puente solo se muestra si hay que escribir un comando: con NBESCUCHA (o teclas) AutoCAD lo toma solo. */
 const SOLO = /NBESCUCHA|Enviado/;
@@ -137,37 +144,74 @@ const PASOS = {
   dibujando: 'Lo estoy dibujando en AutoCAD…',
   escuchando: 'Ya está dibujado. Estoy dejando AutoCAD atento a lo próximo que mandes…'
 };
-/* Lo que dice el puente cuando un paso del modo un clic falla, en lo que hay que hacer. El primero que calza. */
-const FALLAS = [
+/* Lo que hay que hacer cuando falla cada paso del modo un clic (o de dibuja y suelta). */
+const POR_PASO = {
+  abriendo: 'AutoCAD no terminó de abrir la lámina. Cuando esté abierto, vuelve a intentarlo.',
+  cargando: 'No pude cargar NextBrick en AutoCAD. Si apareció un aviso de seguridad, elige «Cargar»; si no, cárgalo tú (APPLOAD → nextbrick.lsp) y vuelve a intentarlo.',
+  dibujando: 'AutoCAD no terminó de dibujarlo. Escribe NBRUN en AutoCAD.',
+  escuchando: 'Ya está dibujado en AutoCAD, pero AutoCAD no quedó atento a lo próximo: para eso, escribe NBESCUCHA en AutoCAD.'
+};
+/* Por qué falló, si el puente lo dice: vale para cualquier paso. El primero que calza. */
+const CAUSAS = [
   [/hace un momento/, 'El intento anterior falló hace un momento. Espera unos segundos y vuelve a intentarlo.'],
   [/Accesibilidad/, 'Este computador no me deja escribir en AutoCAD. Dale permiso en Ajustes del Sistema → Privacidad y seguridad → Accesibilidad a la app donde corre el programa que me conecta con AutoCAD, y vuelve a intentarlo.'],
   [/diálogo|aviso abierto/, 'AutoCAD tiene una ventana de aviso abierta y no escribí nada. Ciérrala y vuelve a intentarlo.'],
   [/no quedó al frente/, 'AutoCAD no quedó al frente y no escribí nada. Déjalo a la vista y vuelve a intentarlo.'],
-  [/confirmó que cargó/, 'No pude cargar NextBrick en AutoCAD. Si apareció un aviso de seguridad, elige «Cargar»; si no, cárgalo tú (APPLOAD → nextbrick.lsp) y vuelve a intentarlo.'],
-  [/no terminó de abrir/, 'AutoCAD no terminó de abrir la lámina. Cuando esté abierto, vuelve a intentarlo.'],
-  [/no terminó de dibujar/, 'AutoCAD no terminó de dibujarlo. Escribe NBRUN en AutoCAD.'],
   [/no está abierto|ninguna ventana/, 'AutoCAD se cerró antes de terminar. Ábrelo y vuelve a intentarlo.']
 ];
-export const fallaUnClic = txt => {
+/* Un puente anterior a la 1.4 no dice qué paso falló: se deduce de su texto. */
+const PASO_EN_TEXTO = [[/confirmó que cargó/, 'cargando'], [/no terminó de abrir/, 'abriendo'], [/no terminó de dibujar/, 'dibujando']];
+/* txt: el paso_txt del puente; fallido: su paso_fallido (puente 1.4), o null para deducirlo del texto. */
+export const fallaUnClic = (txt, fallido = null) => {
   const t = String(txt || '');
-  const f = FALLAS.find(([re]) => re.test(t));
-  return f ? f[1] : `No pude terminar en AutoCAD. ${punto(t.replace(/^No se pudo \([^)]*\):\s*/, '')) || 'AutoCAD no lo dibujó.'}`;
+  const causa = CAUSAS.find(([re]) => re.test(t));
+  if (causa) return causa[1];
+  const paso = fallido ?? PASO_EN_TEXTO.find(([re]) => re.test(t))?.[1];
+  const dijo = /no lo dibujó:\s*(.+)/.exec(t)?.[1];   // AutoCAD respondió con un error propio: se dice tal cual
+  if (paso === 'dibujando' && dijo && !/no terminó de dibujar/.test(t)) return punto(dijo);   // autocadTxt antepone «No lo pude dibujar…»
+  return POR_PASO[paso] || `No pude terminar en AutoCAD. ${punto(t.replace(/^No se pudo \([^)]*\):\s*/, '')) || 'AutoCAD no lo dibujó.'}`;
 };
+/* El paso en que va el pedido: en el puente 1.4, el de su lista que está en curso; si no, el que dice. */
+export const pasoEnCurso = r => (r.pasos || []).find(x => x.estado === 'en_curso')?.id || r.paso;
+/* Si AutoCAD quedó atento tras dibujar. Puente 1.4: escuchando y modo (en dibuja y suelta queda libre, y es lo esperado);
+   uno anterior: su texto. true | false | 'libre' | null (no se sabe, o el modo manual, que nunca lo deja atento). */
+export const escuchaTras = (r, v14) => v14
+  ? r.escuchando ? true : r.modo === 'teclas' ? 'libre' : r.modo === 'un_clic' ? false : null
+  : /no quedó escuchando/.test(r.paso_txt || '') ? false : /quedó escuchando/.test(r.paso_txt || '') ? true : null;
+/* El puente cuenta su versión del contrato desde la 1.4 (version_puente en /autocad/estado). */
+export const puente14 = info => parseFloat(info?.version_puente) >= 1.4;
 /* Con AutoCAD cerrado, el puente intentó abrirlo y no pudo (no está instalado donde lo busca, o macOS no lo abrió). */
 const sinAbrir = err => /No encontré AutoCAD/.test(String(err || ''))
   ? 'No encontré AutoCAD en este computador. Ábrelo y vuelve a intentarlo; si igual no lo encuentro, descarga el DXF y ábrelo en AutoCAD.'
   : 'No pude abrir AutoCAD. Ábrelo y vuelve a intentarlo.';
 const AHORA = { cabe: 'cabe', cabe_con_complementos: 'cabe, con complementos', cabe_sujeto_a_confirmacion: 'cabe, pero hay cosas por confirmar',
   faltan_datos: 'me faltan datos para saber si cabe', no_cabe: 'no cabe' };
+/* «4 m a la izquierda», «girada 90°», «desplazada 3 m», «a la mejor posición»: el paso, como lo hizo la persona. */
+const movida = mov => {
+  const g = /^girada (.+)/.exec(mov), d = /^desplazada (.+)/.exec(mov);
+  return g ? `Giraste la casa ${g[1]}` : d ? `Moviste la casa ${d[1]}` : `Moviste la casa ${mov}`;
+};
+/* Dónde quedó respecto de la mejor posición: lo último de la línea de NBMUEVE («… · quedó a 4 m a la izquierda de la
+   mejor posición»), si lo trae. */
+const dondeQuedo = linea => {
+  const cola = String(linea || '').split(' · ').slice(2).pop() || '';
+  return /mejor posición|ninguna posición/.test(cola) ? punto(cola.charAt(0).toUpperCase() + cola.slice(1)) : '';
+};
+/* m: ultimo del puente. Tras mover (puente 1.4), movimiento, cambio y linea dicen el paso y qué cambió; sin ellos (una
+   verificación, o un puente anterior), lo que no cumple. */
 const movidoTxt = m => {
-  const que = m.accion === 'mover' ? 'Moviste la casa en AutoCAD' : 'Revisé la casa tal como quedó en AutoCAD';
-  const det = m.cambio ? ` Lo que cambió: ${punto(m.cambio)}` : m.no_cumple?.length ? ` No cumple: ${punto(m.no_cumple.join(', '))}` : '';
-  return `${que}: ahora ${AHORA[m.veredicto] || m.veredicto_txt || m.veredicto}.${det}`;
+  const que = m.accion !== 'mover' ? 'Revisé la casa tal como quedó en AutoCAD'
+    : m.movimiento ? `${movida(m.movimiento)} en AutoCAD` : 'Moviste la casa en AutoCAD';
+  const det = m.cambio ? `Lo que cambió: ${punto(m.cambio)}`
+    : m.movimiento ? 'Con ese paso no cambió ninguna medida.'
+    : m.no_cumple?.length ? `No cumple: ${punto(m.no_cumple.join(', '))}` : '';
+  return [`${que}: ahora ${AHORA[m.veredicto] || m.veredicto_txt || m.veredicto}.`, det, dondeQuedo(m.linea)].filter(Boolean).join(' ');
 };
 export function autocadTxt(p) {
   if (!p) return '';
   if (p.movido) return movidoTxt(p.movido);
   if (p.estado === 'dibujado') return p.escucha === true ? 'Ya está dibujado en AutoCAD, y AutoCAD quedó atento: lo próximo que mandes se dibuja solo.'
+    : p.escucha === 'libre' ? 'Ya está dibujado en AutoCAD, y AutoCAD quedó libre: puedes seguir usándolo.'
     : p.escucha === false ? 'Ya está dibujado en AutoCAD, pero AutoCAD no quedó atento a lo próximo: para eso, escribe NBESCUCHA en AutoCAD.'
     : 'Ya está dibujado en AutoCAD.';
   if (p.estado === 'abierto') return 'Abrí AutoCAD con la lámina ya dibujada. Si estaba cerrado, tarda unos segundos en aparecer.';

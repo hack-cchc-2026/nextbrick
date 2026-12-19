@@ -4,7 +4,7 @@
    informe de cada lote (lo que no cumple primero, normas que cumplen plegadas, comparación entre regímenes, complementos
    y su costo, DXF), el selector de lote con teclado y clic, régimen y vista 3D sin otro /verificar, respuestas viejas
    descartadas, errores 404/422/500 legibles, salir mientras calcula, y cambiar de criterio en Dell. Contra la API,
-   además: Eléctricas (sin lotes en la región 07) y una licitación creada desde la web, cada una en una página nueva. */
+   además: Eléctricas (sin lotes en la Región del Maule) y una licitación creada desde la web, cada una en una página nueva. */
 import { ayudantesCady, LOTE0, primeraOracion, sinRutas, textoLote } from '../lib/cady.mjs';
 
 export default async function cady(t) {
@@ -36,6 +36,10 @@ export default async function cady(t) {
     check(img().getAttribute('loading') === 'lazy' && img().getAttribute('decoding') === 'async', `${etiqueta}: <img> lazy y async`);
     check([...E().querySelectorAll('svg')].every(s => s.closest('.mono')), `${etiqueta}: no se inyecta SVG del motor`);
     const items = [...E().querySelectorAll('.dice > .chq li')];
+    // la región aprobada, con su nombre (valor_texto), y ningún código de región a la vista
+    const cob = [...(g.chequeos || [])].find(c => c.id === 'cobertura_regional' && c.valor_texto);
+    if (cob) check([...E().querySelectorAll('.dice .chq li')].some(li => li.textContent.includes(`Lote: ${cob.valor_texto}`)), `${etiqueta}: región aprobada con su nombre («${cob.valor_texto}»)`);
+    check(!/región \d\d/i.test(E().textContent), `${etiqueta}: ningún «región 05» a la vista`);
     const nc = noCumple(g);
     check(items.length >= nc.length && nc.every((c, i) => items[i].textContent.includes(c.frase)), `${etiqueta}: primero los ${nc.length} que no cumplen, con su frase`);
     check(nc.every((c, i) => items[i].querySelector('.est')?.textContent.length > 2), `${etiqueta}: estado con palabra`);
@@ -70,6 +74,9 @@ export default async function cady(t) {
       const m = k.ini.lotes, mm = [...dice.querySelectorAll('.crit ~ p')].find(x => x.textContent === sinRutas(m.mensaje));
       check(!!mm && mm.classList.contains(m.hay_en_region ? 'pesos' : 'aviso') && !mm.textContent.includes('/comparar') && antes(dice.querySelector('.crit'), mm),
         `${etiqueta}: lotes.mensaje bajo el selector, como ${m.hay_en_region ? 'nota' : 'aviso'} y sin rutas de la API («${mm?.textContent.slice(0, 70)}…»)`);
+      // cómo ordena los lotes: pesos.frase, solo si parte del criterio no se mide en un lote (el «integral»)
+      const pf = k.ini.pesos?.no_aplican?.length ? k.ini.pesos.frase : null, pv = [...dice.querySelectorAll('.crit ~ p')].some(x => x.textContent === k.ini.pesos?.frase);
+      check(pf ? pv : !pv, `${etiqueta}: pesos.frase ${pf ? 'a la vista' : 'ausente (todo el criterio se mide en el lote)'}`);
       const av = r.licitacion?.aviso_region;
       check(av ? [...dice.querySelectorAll('.pesos')].some(x => x.textContent === av) : !E().textContent.includes('El lote está en la región'),
         `${etiqueta}: aviso_region ${av ? 'a la vista' : 'ausente (el lote es de la región)'}`);
@@ -315,7 +322,7 @@ export default async function cady(t) {
     await t.abrirPagina(`${BASE}?licitacion=${LE}`);
     await hasta(() => muelleBtn('cady') && !muelleBtn('cady').disabled, 10000, 'Eléctricas cargada');
     const iniE = await inicioDirecto(LE), lotesE = await lotesDe(iniE);
-    check(iniE.lotes.hay_en_region === false && iniE.lotes.mensaje.startsWith('No hay lotes cargados para la región 07 (Maule)'), `Eléctricas: /inicio dice «${iniE.lotes.mensaje.slice(0, 60)}…»`);
+    check(iniE.lotes.hay_en_region === false && iniE.lotes.mensaje.startsWith('No hay lotes cargados para la Región del Maule'), `Eléctricas: /inicio dice «${iniE.lotes.mensaje.slice(0, 60)}…»`);
     check(lotesE.length > 0 && lotesE.every(l => l.fuera_de_region), `Eléctricas: ${lotesE.length} lotes, todos de otra región`);
     const kE = { lote: iniE.lotes.lote_inicial, regimen: 'general', vista: 'planta', ini: iniE, lotes: lotesE, lic: LE };
     muelleBtn('cady').click();

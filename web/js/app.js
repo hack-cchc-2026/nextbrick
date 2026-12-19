@@ -610,12 +610,13 @@ function soltarAcad() {
   pintarAcad();
 }
 
-/* Lo que contestó el puente al pedido, como estado del pedido. Con el puente anterior (/autocad/dibujar), siempre esperando. */
-function trasPedir(r, abrir) {
+/* Lo que contestó el puente al pedido, como estado del pedido. Con el puente anterior (/autocad/dibujar), siempre esperando.
+   v14: el puente cuenta qué paso falló (paso_fallido) y en cuál va (pasos). */
+function trasPedir(r, abrir, v14) {
   if (!abrir) return { estado: 'esperando' };
   if (r.accion === 'error_al_abrir') return { estado: 'sin_abrir', error: r.instruccion };
-  if (r.paso === 'error') return { estado: 'error', error: cad.fallaUnClic(r.paso_txt) };
-  if (r.un_clic || (r.paso && r.paso !== 'esperando')) return { estado: 'pasos', paso: r.paso, unClic: true };
+  if (r.paso === 'error') return { estado: 'error', error: cad.fallaUnClic(r.paso_txt, v14 ? r.paso_fallido : null) };
+  if (r.un_clic || (r.paso && r.paso !== 'esperando')) return { estado: 'pasos', paso: v14 ? cad.pasoEnCurso(r) : r.paso, unClic: true };
   if (r.accion === 'abierto') return { estado: 'abierto' };   // sin modo un clic: AutoCAD abre el DXF y ahí termina
   return { estado: 'esperando' };
 }
@@ -627,7 +628,7 @@ async function abrirEnAutocad() {
   const k = S.cady, a = S.autocad;
   if (!a.hay || !k.r || a.pedido?.estado === 'enviando') return;
   soltarAcad();
-  const p = { vit: k.vitId, lote: k.lote, regimen: k.regimen, estado: 'enviando', cortes: 0 };
+  const p = { vit: k.vitId, lote: k.lote, regimen: k.regimen, estado: 'enviando', cortes: 0, v14: cad.puente14(a.info) };
   a.pedido = p;
   pintarAcad();
   let abrir = a.info?.estado_autocad != null;
@@ -640,7 +641,7 @@ async function abrirEnAutocad() {
       abrir = false;   // se reinició con una versión anterior, sin el enlace
       r = await api.autocadDibujar(p.vit, p.lote, p.regimen);
     }
-    Object.assign(p, { id: r.pendiente_id, instruccion: r.instruccion, desde: Date.now(), nuevo: abrir }, trasPedir(r, abrir));
+    Object.assign(p, { id: r.pendiente_id, instruccion: r.instruccion, desde: Date.now(), nuevo: abrir }, trasPedir(r, abrir, p.v14));
   } catch (e) {
     Object.assign(p, { estado: 'error', error: acadFallo(e) });
   }
@@ -660,16 +661,17 @@ function seguirAcad(p) {
     if (fallo?.status === 0 && ++p.cortes < ACAD_CORTES) return seguirAcad(p);
     if (fallo) Object.assign(p, { estado: 'error', error: fallo.status === 404 ? ACAD_REINICIO : acadFallo(fallo) });
     else if (r.estado === 'error') Object.assign(p, { estado: 'error', error: r.error || 'AutoCAD no lo dibujó.' });
-    else if (r.paso === 'error') Object.assign(p, { estado: 'error', error: cad.fallaUnClic(r.paso_txt) });
-    else if (r.estado === 'dibujado' && (!r.paso || r.paso === 'dibujado' || !p.unClic)) {
-      const t = String(r.paso_txt || '');
-      Object.assign(p, { estado: 'dibujado', escucha: /no quedó escuchando/.test(t) ? false : /quedó escuchando/.test(t) ? true : null });
+    else if (r.paso === 'error' && !(p.v14 && r.estado === 'dibujado' && r.paso_fallido === 'escuchando'))
+      Object.assign(p, { estado: 'error', error: cad.fallaUnClic(r.paso_txt, p.v14 ? r.paso_fallido : null) });
+    else if (r.estado === 'dibujado' && (!r.paso || r.paso === 'dibujado' || r.paso === 'error' || !p.unClic)) {
+      Object.assign(p, { estado: 'dibujado', escucha: cad.escuchaTras(r, p.v14) });   // un paso «escuchando» fallido: dibujado, sin quedar atento
       pintarAcad();
       if (p.nuevo) vigilarAcad(p);
       return;
     } else {
       p.cortes = 0;
-      if (p.unClic && r.paso && r.paso !== 'esperando' && r.paso !== 'dibujado') Object.assign(p, { estado: 'pasos', paso: r.paso });
+      const paso = p.v14 ? cad.pasoEnCurso(r) : r.paso;
+      if (p.unClic && paso && paso !== 'esperando' && paso !== 'dibujado') Object.assign(p, { estado: 'pasos', paso });
       const tope = p.estado === 'pasos' ? ACAD_TOPE_PASOS_MS : ACAD_TOPE_MS;
       if (Date.now() - p.desde <= tope) { pintarAcad(); return seguirAcad(p); }
       p.estado = 'tarde';

@@ -365,7 +365,12 @@
      «Match casa ↔ lote»): todas las VIT y los lotes, mover la casa y AutoCAD. Cady la abre en otra pestaña con lo que tiene a
      la vista («Probar otra vivienda u otro predio»). El mock no la trae (cadMatch() da null)
 
-   Errores: {detail} con 404 (VIT o lote desconocido), 422 (régimen inválido) o 500 (datos mal formados).
+   Errores: {detail} con 404 (VIT o lote desconocido), 422 (régimen inválido) o 500 (datos mal formados). El detail
+   viene en español, en una frase («No existe la vivienda tipo «x». Las que hay: …»): se muestra tal cual.
+   Los textos para personas nombran la región («Región de Valparaíso»), nunca su código; la fila cobertura_regional
+   trae además valor_texto y limite_texto (valor y limite siguen siendo códigos). /inicio trae pesos: {valores,
+   usados, no_aplican: [{criterio, peso, motivo}], frase}: con el criterio «integral», frase dice que las condiciones
+   comerciales no se miden en un lote y cómo quedan los pesos con que ordena los lotes.
    Si el módulo no cargó, toda ruta /api/cad responde 503 {estado: 'pendiente', modulo: 'cad'}.
    El mock de cad (mock/cad/) tiene la misma forma, recortada a lo que usa la escena, y solo un lote.
 
@@ -374,8 +379,10 @@
    ?mock=1. Si no responde (no está, o el navegador bloquea https → http://127.0.0.1, como Safari), Cady no lo ofrece.
 
    GET  /autocad/estado  →  {ok, puente, autocad_cargado, ultimo: null | {vit, lote, regimen, veredicto, veredicto_txt, hora,
-                             accion, no_cumple, cambio?}, modo: 'manual'|'teclas'|'un_clic', escuchando,
-                             estado_autocad?: 'cerrado'|'abierto_sin_nextbrick'|'cargado'|'escuchando', …}
+                             accion, no_cumple, linea, cambio, movimiento}, modo: 'manual'|'teclas'|'un_clic', escuchando,
+                             estado_autocad?: 'cerrado'|'abierto_sin_nextbrick'|'cargado'|'escuchando', version_puente?, …}
+     linea, cambio y movimiento («4 m a la izquierda»): solo tras mover la casa (NBMUEVE); si no, null. Desde la 1.4.
+     modo 'teclas' es «dibuja y suelta»: el puente dibuja y AutoCAD queda libre (nunca escuchando).
      Un puente sin estado_autocad es de la versión anterior: no tiene /autocad/abrir y se usa /autocad/dibujar.
    POST /autocad/abrir {vit, lote, regimen}  →  {ok, pendiente_id, estado_autocad, instruccion, un_clic?, paso?, paso_txt?,
                              accion: 'abierto' (abrió AutoCAD con la lámina ya dibujada) | 'error_al_abrir' (no pudo
@@ -384,8 +391,11 @@
    POST /autocad/dibujar {vit, lote, regimen}  →  {ok, pendiente_id, modo, instruccion}   (el puente anterior)
      instruccion: lo que hay que hacer en AutoCAD («Escribe NBRUN en AutoCAD»), o que ya lo toma solo (NBESCUCHA)
    POST /autocad/verificar, /autocad/mover  →  igual que dibujar, con la casa tal como quedó dibujada (el front no los usa)
-   GET  /autocad/pendiente/{id}  →  {ok, id, estado: 'pendiente'|'dibujado'|'error', resultado, error, paso?, paso_txt?}
+   GET  /autocad/pendiente/{id}  →  {ok, id, estado: 'pendiente'|'dibujado'|'error', resultado, error, paso?, paso_txt?,
+                             paso_fallido?, pasos?: [{id, estado: hecho|en_curso|error|pendiente|omitido}], modo?, escuchando?}
      paso (modo un clic): 'abriendo'|'cargando'|'dibujando'|'escuchando'|'dibujado'|'error'|'esperando'
+     Desde la 1.4 (version_puente en /estado): paso_fallido dice qué paso falló, pasos en cuál va y escuchando si AutoCAD
+     quedó atento; antes, solo el texto de paso_txt. En dibuja y suelta, pasos nunca trae 'escuchando'.
 
    Errores: {ok: false, error} con 400 (id fuera del catálogo), 403 (origen no permitido), 404 (pedido desconocido: el
    puente se reinició). */
