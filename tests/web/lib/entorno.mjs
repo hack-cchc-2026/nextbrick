@@ -32,6 +32,14 @@ const LIMITES = [
   { grupo: 'borradores', max: 10, re: /^POST \/api\/estudio\/licitaciones\/[^/]+\/hallazgos\/[^/]+\/consulta$/ },
   { grupo: 'respuestas', max: 10, re: /^POST \/api\/estudio\/licitaciones\/[^/]+\/hallazgos\/[^/]+\/consulta\/(enviada|respuesta)$/ },
   { grupo: 'historico', max: 5, re: /^(POST|DELETE) \/api\/estudio\/historico/ },
+  { grupo: 'agente', max: 3, re: /^POST \/api\/estudio\/licitaciones\/[^/]+\/agente$/ },   // solo ?nueva=1 cuenta; se cuenta igual
+  { grupo: 'invitados', max: 10, re: /^POST \/api\/estudio\/licitaciones\/[^/]+\/invitados(\/[^/]+\/recordatorio)?$/ },
+  { grupo: 'rondas', max: 10, re: /^POST \/api\/estudio\/licitaciones\/[^/]+\/rondas$/ },
+  { grupo: 'presupuesto', max: 5, re: /^PUT \/api\/estudio\/licitaciones\/[^/]+\/presupuesto$/ },
+  { grupo: 'respaldo', max: 5, re: /^POST \/api\/estudio\/licitaciones\/respaldo$/ },
+  { grupo: 'catalogo', max: 10, re: /^(POST|PATCH|DELETE) \/api\/estudio\/catalogo(\/.*)?$/ },
+  { grupo: 'correos', max: 20, re: /^POST \/api\/estudio\/ingesta\/correo$/ },
+  { grupo: 'asignar', max: 3, re: /^POST \/api\/estudio\/ingesta\/bandeja\/[^/]+\/asignar$/ },
 ];
 const VENTANA = 61500;
 
