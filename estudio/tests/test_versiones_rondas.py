@@ -9,6 +9,7 @@ import pytest
 from conftest import LICITACION
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from nextbrick_estudio import textos
 from nextbrick_estudio.agente_herramientas import Herramientas
 from nextbrick_estudio.api import crear_router, crear_servicio_demo
 from nextbrick_estudio.limite import LimitePorIP
@@ -141,7 +142,7 @@ def test_ronda_por_omision_toma_los_3_primeros_del_ranking(cliente: TestClient) 
     assert ronda["numero"] == 1 and ronda["estado"] == "abierta"
     assert ronda["oferentes"] == top3 and ronda["preset"] == "equilibrado"
     assert ronda["solicitud"]["generado_por"] == "plantilla"
-    assert MANANA in ronda["solicitud"]["cuerpo"]
+    assert textos.fecha(MANANA) in ronda["solicitud"]["cuerpo"]
     assert cliente.post(f"{LIC}/rondas", json={"fecha_limite": MANANA}).status_code == 409
     assert [x["numero"] for x in cliente.get(f"{LIC}/rondas").json()] == [1]
 
@@ -243,7 +244,7 @@ def test_solicitud_usa_el_modelo_y_cae_a_plantilla_si_inventa_cifras() -> None:
     assert ok["generado_por"] == "modelo"
     inventa = rondas.solicitud("Otra obra", 1, MANANA, None,  # otra pregunta: sin caché
                                _ModeloFalso("Bajen 5% como hizo el otro oferente."))
-    assert inventa["generado_por"] == "plantilla" and MANANA in inventa["cuerpo"]
+    assert inventa["generado_por"] == "plantilla" and textos.fecha(MANANA) in inventa["cuerpo"]
     assert rondas.solicitud("Mirador", 2, MANANA, None, None)["generado_por"] == "plantilla"
 
 

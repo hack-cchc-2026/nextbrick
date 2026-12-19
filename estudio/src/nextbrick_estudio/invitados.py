@@ -234,11 +234,21 @@ def exigir_abierta(servicio: Any, licitacion_id: str) -> None:
     """Lanza `LicitacionCerrada` si ya no recibe cotizaciones (cerrada o adjudicada)."""
     actual = estado(servicio, licitacion_id)["estado"]
     if actual in ("cerrada", "adjudicada"):
+        nombre = _nombre(servicio, licitacion_id)
         raise LicitacionCerrada(
-            f"La licitación {licitacion_id} está {actual}: ya no recibe cotizaciones. "
-            "Para recibir otra, reábrela (estado «abierta»)."
+            f"La licitación «{nombre}» está cerrada: ya no recibe cotizaciones. "
+            "Para recibir otra, vuelve a abrir la recepción."
             if actual == "cerrada" else
-            f"La licitación {licitacion_id} está adjudicada: ya no recibe cotizaciones.")
+            f"La licitación «{nombre}» está adjudicada: ya no recibe cotizaciones.")
+
+
+def _nombre(servicio: Any, licitacion_id: str) -> str:
+    """El nombre de la licitación para los mensajes; el id si no se puede leer."""
+    try:
+        return servicio.resultado_base(licitacion_id).licitacion.nombre or licitacion_id
+    except Exception:  # el mensaje nunca rompe por el nombre
+        logger.warning("No se pudo leer el nombre de %s", licitacion_id, exc_info=True)
+        return licitacion_id
 
 
 def cambiar(servicio: Any, licitacion_id: str, cambios: Mapping[str, Any]) -> tuple[Json, Json]:
@@ -441,8 +451,8 @@ def para_recordatorio(servicio: Any, licitacion_id: str,
     inv = _invitado(servicio, licitacion_id, invitado_id)
     ciclo = estado(servicio, licitacion_id)
     if ciclo["estado"] in ("cerrada", "adjudicada"):
-        raise LicitacionCerrada(f"La licitación {licitacion_id} está {ciclo['estado']}: "
-                                "no corresponde enviar recordatorios.")
+        raise LicitacionCerrada(f"La licitación «{_nombre(servicio, licitacion_id)}» está "
+                                f"{ciclo['estado']}: no corresponde enviar recordatorios.")
     vista = _vista(inv, _indice_cotizaciones(servicio, licitacion_id))
     if vista["estado"] != "invitado":
         raise InvitadoYaRespondio(f"{vista['nombre']} ya {vista['estado']}: no hace falta "

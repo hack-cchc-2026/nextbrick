@@ -180,6 +180,8 @@ def test_cerrada_no_recibe_cotizaciones_y_se_puede_reabrir(cliente: TestClient) 
     assert cliente.patch(LIC, json={"estado": "cerrada"}).json()["estado"] == "cerrada"
     r = _subir(cliente, FALTANTE)
     assert r.status_code == 409 and "cerrada" in r.json()["detail"]
+    nombre = cliente.get(LIC).json()["nombre"]
+    assert f"«{nombre}»" in r.json()["detail"] and LICITACION not in r.json()["detail"]
     assert cliente.patch(LIC, json={"estado": "abierta"}).json()["estado"] == "abierta"
     assert _subir(cliente, FALTANTE).status_code == 200
 

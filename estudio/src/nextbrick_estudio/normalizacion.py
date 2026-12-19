@@ -41,6 +41,7 @@ from nextbrick_estudio.moneda_iva import (
     factor_partidas,
 )
 from nextbrick_estudio.numeros import mediana
+from nextbrick_estudio.textos import cifra, fecha
 from nextbrick_estudio.uf import obtener_uf
 from nextbrick_estudio.uf_historica import UFEnFecha, uf_por_fecha_por_defecto
 
@@ -103,8 +104,9 @@ def proveedor_uf(config: ConfigUF, uf_motor: ValorUF | None = None,
         if encontrada is not None:
             return encontrada, None
         respaldo = uf_motor or obtener_uf(config)
-        cuando = dia.isoformat() if dia else "la recepción"
-        return respaldo, (f"No se obtuvo la UF del {cuando}: se usó la del {respaldo.fecha} "
+        cuando = fecha(dia) if dia else "día de la recepción"
+        return respaldo, (f"No se obtuvo la UF del {cuando}: se usó la del "
+                          f"{fecha(respaldo.fecha)} "
                           f"({_uf_cl(respaldo.valor_clp)}).")
 
     return uf_para
@@ -118,7 +120,8 @@ def _avisos_con_suma(avisos: Sequence[str], lineas: Sequence[LineaCruda],
     otros = tuple(a for a in avisos if not a.startswith(AVISO_SUMA))
     suma = neto_ofertado(lineas)
     if declarado and abs(suma - declarado) > tolerancia_pct / 100 * declarado:
-        return (*otros, f"{AVISO_SUMA} ({suma:,.0f}) no da el neto declarado ({declarado:,.0f})")
+        return (*otros, f"{AVISO_SUMA} ({cifra(suma)}) no da el neto declarado "
+                        f"({cifra(declarado)})")
     return otros
 
 

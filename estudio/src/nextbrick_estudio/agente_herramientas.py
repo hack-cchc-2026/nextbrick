@@ -17,6 +17,7 @@ from nextbrick_estudio.consultas import RedactorLLM, SinConsulta
 from nextbrick_estudio.historicos import precio_uf
 from nextbrick_estudio.licitaciones_creadas import OFERENTE_ITEMIZADO
 from nextbrick_estudio.servicio import NoEncontrado, Servicio
+from nextbrick_estudio.textos import plural, tipo_hallazgo
 
 Json = dict[str, Any]
 
@@ -459,16 +460,20 @@ def resumir(nombre: str, resultado: Json) -> str:
     r = resultado
     if nombre == "listar_cotizaciones":
         item = sum(1 for d in r.get("itemizado_dudosas") or [] if d["estado"] == "pendiente")
-        extra = f"; {item} línea(s) dudosa(s) del itemizado" if item else ""
-        return f"{len(r['cotizaciones'])} cotizaciones en {r['licitacion']}{_faltan(r)}{extra}"
+        extra = (f"; {plural(item, 'línea dudosa', 'líneas dudosas')} del itemizado"
+                 if item else "")
+        cots = plural(len(r["cotizaciones"]), "cotización", "cotizaciones")
+        return f"{cots} en {r['licitacion']}{_faltan(r)}{extra}"
     if nombre == "leer_cotizacion":
         cuadra = {True: "cuadra", False: "no cuadra", None: "sin total declarado"}[r["cuadra"]]
         neto = f"{r['neto_ofertado_clp']:,.0f}".replace(",", ".")
-        return (f"{r['oferente']}: {r['n_lineas']} líneas, neto ${neto}, {cuadra}, "
-                f"{len(r['lineas_dudosas'])} dudosas")
+        return (f"{r['oferente']}: {plural(r['n_lineas'], 'línea')}, neto ${neto}, {cuadra}, "
+                f"{plural(len(r['lineas_dudosas']), 'dudosa')}")
     if nombre == "comparar_con_oferentes":
-        tipos = ", ".join(sorted({a["tipo"] for a in r["alertas"]})) or "sin alertas"
-        return f"{r['oferente']}: {r['n_alertas']} alertas ({tipos})"
+        if not r["alertas"]:
+            return f"{r['oferente']}: sin alertas"
+        tipos = ", ".join(sorted({tipo_hallazgo(a["tipo"]) for a in r["alertas"]}))
+        return f"{r['oferente']}: {plural(r['n_alertas'], 'alerta')}: {tipos}"
     if nombre == "condiciones_comerciales":
         return _resumir_condiciones(r)
     if nombre == "precio_historico":
@@ -488,11 +493,13 @@ def resumir(nombre: str, resultado: Json) -> str:
         return f"Borrador ({r['generado_por']}): {r['asunto']}"
     if nombre == "consultas_registradas":
         respondidas = sum(1 for c in r["consultas"] if c["estado"] == "respondida")
-        return f"{len(r['consultas'])} consultas registradas, {respondidas} respondidas"
+        return (f"{plural(len(r['consultas']), 'consulta registrada', 'consultas registradas')}, "
+                f"{respondidas} respondida{'' if respondidas == 1 else 's'}")
     if nombre == "versiones_cotizacion":
         c = r["cambios"]
         if c is None:
-            return f"{r['oferente']}: {len(r['versiones'])} versión(es), vigente v{r['vigente']}"
+            return (f"{r['oferente']}: {plural(len(r['versiones']), 'versión', 'versiones')}, "
+                    f"vigente v{r['vigente']}")
         pct = c["total"]["diferencia_pct"]
         return (f"{r['oferente']}: v{c['a']} vs v{c['de']}, "
                 f"{sum(c['resumen'][k] for k in ('agregadas', 'quitadas', 'modificadas'))} "
@@ -509,6 +516,6 @@ def resumir(nombre: str, resultado: Json) -> str:
                 f"{len(r['alertas_presupuesto'])} partidas con presupuesto bajo")
     if nombre == "ranking":
         top = r["oferentes"][0] if r["oferentes"] else None
-        return (f"Preset {r['preset']}: lidera {top['oferente']} ({top['puntaje']} pts)"
-                if top else f"Preset {r['preset']}: sin oferentes")
+        return (f"Criterio {r['preset']}: lidera {top['oferente']} ({top['puntaje']} pts)"
+                if top else f"Criterio {r['preset']}: sin oferentes")
     return "Revisión cerrada"

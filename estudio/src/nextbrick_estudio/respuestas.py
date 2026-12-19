@@ -15,6 +15,7 @@ from nextbrick_estudio.modelos import Alerta, FichaProveedor, Fuente, PrecioUF, 
 from nextbrick_estudio.normalizacion import json_normalizacion
 from nextbrick_estudio.ponderar import Ranking
 from nextbrick_estudio.repositorio import Adjudicacion
+from nextbrick_estudio.textos import plural
 
 PASOS = pasos_flujo.PASOS
 MARGEN_PPC = 10  # un PPC bajo la referencia por más de esto vuelve la ficha un hallazgo
@@ -84,7 +85,7 @@ def hallazgo_ficha(f: FichaProveedor, id_: str, estado: str) -> Json:
         "contratos": [{"obra": c.obra, "aumento_pct": num(c.aumento_pct), "atraso_dias": c.atraso_dias,
                        "partidas_con_aumento": list(c.partidas_con_aumento)} for c in f.contratos],
         "ppc": num(f.ppc), "semanas_registradas": f.semanas_registradas,
-        "cnc": [f"{c.causa} ({c.semanas} semanas)" for c in f.cnc],
+        "cnc": [f"{c.causa} ({plural(c.semanas, 'semana')})" for c in f.cnc],
         "cnc_detalle": [c.model_dump() for c in f.cnc],
         "indicadores": [i.model_dump() for i in f.indicadores],
         "fuentes": _fuentes([x for x in (f.fuente_contratos,) if x]

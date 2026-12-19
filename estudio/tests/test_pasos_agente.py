@@ -131,7 +131,7 @@ def test_resumen_cuenta_solo_las_lineas_dudosas_pendientes(cliente: TestClient,
     dudosa = next(h for h in servicio.hallazgos(LICITACION) if h["tipo"] == "codigo_dudoso")
     cliente.post(f"{BASE}/hallazgos/{dudosa['id']}/decision", json={"decision": "confirmar"})
     c = agente.correr(servicio, LICITACION)
-    assert "0 líneas dudosas pendientes" in c["resumen"]
+    assert "ninguna línea dudosa pendiente" in c["resumen"]
     assert "redactar_consulta" not in {p["herramienta"] for p in c["pasos"]}
 
 
