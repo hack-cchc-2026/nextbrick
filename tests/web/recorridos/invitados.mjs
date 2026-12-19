@@ -90,10 +90,10 @@ export default async function invitados(t) {
     await hasta(() => !lineaDe('Otra Constructora'), 3000, 'quitar (ejemplo)');
     boton('Cambiar la fecha').click();
     t.escribir('iFecha', campoFecha(isoEn(3))); enviarI('iPlazoForm');
-    await hasta(() => hechoTxt().startsWith('Listo.'), 3000, 'fecha (ejemplo)');
-    check(hechoTxt() === `Listo. Cierra en 3 días (el ${diaLargo(isoEn(3))}).`, `ejemplo, fecha: «${hechoTxt()}»`);
+    await hasta(() => hechoTxt().startsWith('Listo: la fecha'), 3000, 'fecha (ejemplo)');
+    check(hechoTxt() === I.hecho.fecha({ fecha_cierre: `${isoEn(3)}T18:00:00-03:00`, estado: 'abierta' }) && hechoTxt().includes(String(Number(isoEn(3).slice(8, 10)))), `ejemplo, fecha: «${hechoTxt()}»`);
     boton('Cerrar la recepción').click();
-    await hasta(() => hechoTxt().startsWith('Cerré'), 3000, 'cerrar (ejemplo)');
+    await hasta(() => hechoTxt() === I.hecho.cerrar(), 3000, 'cerrar (ejemplo)');
     check($('sumar').hidden && (await A.getLicitacion(LIC)).estado === 'cerrada', 'ejemplo: cerrada, sin «＋ Sumar»');
     boton('Volver a abrirla').click();
     await hasta(() => hechoTxt() === 'Volví a abrir la recepción.', 3000, 'reabrir (ejemplo)');
@@ -251,10 +251,10 @@ export default async function invitados(t) {
   await hasta(() => $('i-fecha-aviso'), 3000, 'PATCH 422');
   check($('i-fecha-aviso').textContent === 'No me gusta esa fecha.' && $('iFecha').value === campoFecha(en2), 'PATCH 422: el detail junto a la fecha');
   enviarI('iPlazoForm');
-  await hasta(() => hechoTxt().startsWith('Listo.'), 4000, 'cambiar la fecha');
+  await hasta(() => hechoTxt().startsWith('Listo: la fecha'), 4000, 'cambiar la fecha');
   let l = await apiDirecta(`/licitaciones/${LIC}`);
   check(JSON.stringify(ultimoPatch()) === JSON.stringify({ fecha_cierre: en2 }) && l.fecha_cierre.startsWith(`${en2}T18:00`) && l.dias_para_cierre === 2, `PATCH {fecha_cierre: '${en2}'}: la API cierra el ${l.fecha_cierre}`);
-  check(hechoTxt() === `Listo. Cierra en 2 días (el ${diaLargo(en2)}).` && !$('iPlazoForm') && enfocado($('iCambiar')), `nueva fecha: «${hechoTxt()}»`);
+  check(hechoTxt() === I.hecho.fecha(l) && hechoTxt().includes(String(Number(en2.slice(8, 10)))) && !$('iPlazoForm') && enfocado($('iCambiar')), `nueva fecha: «${hechoTxt()}»`);
   await escenaInv('tras cambiar la fecha');
 
   // Cerrar la recepción (un 500 simulado y de verdad): sin «＋ Sumar», sin invitar; Dell lo dice
@@ -263,7 +263,7 @@ export default async function invitados(t) {
   await hasta(() => E().querySelector('#iDice > .aviso'), 3000, 'cerrar 500');
   check(E().querySelector('#iDice > .aviso').textContent === 'La API no alcanzó a responder (500). Vuelve a intentarlo en un momento.' && enfocado(boton('Cerrar la recepción')), 'cerrar 500: aviso en el plazo');
   boton('Cerrar la recepción').click();
-  await hasta(() => hechoTxt().startsWith('Cerré'), 4000, 'cerrar');
+  await hasta(() => hechoTxt() === I.hecho.cerrar(), 4000, 'cerrar');
   l = await apiDirecta(`/licitaciones/${LIC}`);
   check(l.estado === 'cerrada' && JSON.stringify(ultimoPatch()) === JSON.stringify({ estado: 'cerrada' }), 'la API quedó cerrada');
   check($('sumar').hidden, 'cerrada: la cabecera ya no ofrece sumar una cotización');

@@ -93,7 +93,7 @@ export default async function catalogo(t) {
     check(antes.partidas.filter(p => p.origen === 'base').every(p => !botonEn(filaDe(p.codigo), 'Quitar') && !!botonEn(filaDe(p.codigo), 'Corregir')),
       'las base se corrigen pero no se quitan');
     check(E().textContent.includes('Las licitaciones de demostración se leen con mi catálogo base'), 'avisa que las demo no cambian');
-    check(antes.persistencia !== 'memoria' || E().textContent.includes('si se reinicia, vuelvo a mi catálogo base'), 'avisa que los cambios duran lo que la API (persistencia memoria)');
+    check(antes.persistencia !== 'memoria' || E().textContent.includes('si me apagan, vuelvo a mi catálogo base'), 'avisa que los cambios duran lo que la API (persistencia memoria)');
     const acc = [...E().querySelectorAll('.dice > .acc')].at(-1);
     check(!!botonEn(acc, 'Volver →') && acc === E().querySelector('.dice').lastElementChild, 'las acciones al final de la escena');
     const css = fs.readFileSync(WEB + 'css/app.css', 'utf8');

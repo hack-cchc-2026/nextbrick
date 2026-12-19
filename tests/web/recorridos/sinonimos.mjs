@@ -88,7 +88,7 @@ export default async function sinonimos(t) {
     const sin1 = await apiDirecta('/sinonimos');
     const ap = sin1.aprendidos.find(x => x.texto_original === TEXTO);
     check(ap?.codigo === pvc.codigo && ap.autor === AUTOR, 'la API lo aprendió');
-    check(h1() === `Listo. Cuando un oferente escriba «${TEXTO}», lo leo como ${pvc.nombre}.` && enfocado() === E().querySelector('h1'), `«${h1()}»`);
+    check(h1() === `Listo. Cuando un oferente escriba «${TEXTO}», lo leo como ${pvc.nombre.charAt(0).toLowerCase() + pvc.nombre.slice(1)}.` && enfocado() === E().querySelector('h1'), `«${h1()}»`);
     check(!E().textContent.includes('Antes lo llevaba'), 'texto nuevo: no dice «antes»');
     // uno que ya reconocía, llevado a otra partida
     boton('Enseñarle otro').click();

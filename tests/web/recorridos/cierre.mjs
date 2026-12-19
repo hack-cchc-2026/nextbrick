@@ -43,7 +43,7 @@ export default async function cierre(t) {
     const ins = [...E().querySelectorAll('#kForm input')];
     check(ins.length === 5 && $('kPpc') && ins.every(i => i.type === 'text'), `campos propios de texto, con el PPC opcional (${ins.map(i => i.type).join(',')})`);
     check(['kMonto', 'kFecha', 'kAtraso', 'kPpc'].every(id => $(id).getAttribute('inputmode') === 'numeric'), 'monto, fecha, atraso y PPC con teclado numérico');
-    check(E().querySelector('label[for=kPpc]')?.textContent === 'De lo que prometía hacer cada semana, ¿cuánto cumplía? (de 0 a 100 %, opcional)' && $('kPpc').value === '', `PPC: la pregunta, en blanco («${E().querySelector('label[for=kPpc]')?.textContent}»)`);
+    check(E().querySelector('label[for=kPpc]')?.textContent === 'De lo que prometía hacer cada semana, ¿cuánto cumplía? (opcional)' && /0 a 100 %/.test($('kPpc').closest('.campo').textContent) && $('kPpc').value === '', `PPC: la pregunta, en blanco («${E().querySelector('label[for=kPpc]')?.textContent}»)`);
     check($('kAtraso').closest('.campo').nextElementSibling === $('kPpc').closest('.campo'), 'el PPC va después de los días de atraso');
     sinNativos('formulario de cierre');
     check($('kMonto-n').textContent === `Adjudicaste ${F.clp(cot.neto_ofertado)}. En pesos, con los aumentos incluidos.`, `el monto adjudicado a la vista: «${$('kMonto-n').textContent}»`);
