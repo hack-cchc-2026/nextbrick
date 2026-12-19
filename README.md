@@ -14,9 +14,9 @@ Cuando llega una cotización, el agente la lee tal como viene (Excel, CSV o PDF)
 
 | Carpeta | Qué tiene | Detalle |
 |---|---|---|
-| `web/` | El front «la cuadrilla»: cada integrante de la cuadrilla es un paso del agente y muestra un hallazgo a la vez, con su evidencia y una decisión | HTML + JS estático |
+| `web/` | El front «la cuadrilla»: cada integrante es un paso del agente y muestra un hallazgo a la vez, con su evidencia y una decisión. **Uni** ordena y codifica (pasos 02–03), **Compi** compara cantidades y **Billi** precios (paso 04), **Archi** recuerda al proveedor (05) y **Dell** pondera y recomienda (06) | HTML + JS estático, personajes 3D con Three.js en `web/vendor/` (sin CDN); banco de pruebas en `web/dev/mono.html` |
 | `estudio/` | Motor y API de los pasos 01–06: lectura, código NextBrick, las dos verdades, ficha del proveedor, ponderación y consulta al oferente | [`estudio/README.md`](estudio/README.md) |
-| `cad/` | Pasos 07–10: emplazar una vivienda industrializada en un lote y verificar la normativa (en desarrollo, rama `vicente/vit-cad`) | [nota de diseño](datawarehouse/notes/2026-12-18-diseno-vit-en-el-lote.md) |
+| `cad/` | Pasos 07–10, «VIT en el lote»: pone una vivienda industrializada tipo (catálogo Minvu) en un lote y la verifica contra el plan regulador, la OGUC y el art. 6.2.9, con complementos (fundación, térmico, sanitario). Salidas SVG, vista 3D, DXF por capas, servidor MCP y puente con AutoCAD para Mac | [`cad/README.md`](cad/README.md) · [nota de diseño](datawarehouse/notes/2026-12-18-diseno-vit-en-el-lote.md) |
 | `api/` | FastAPI que monta `/api/estudio` y `/api/cad` y sirve `web/` | sección *Correr y desplegar* |
 | `datawarehouse/` | Notas de investigación y marca de la CChC | `notes/`, `assets/` |
 | `docs/marca/` | Logo y marca de NextBrick | |
@@ -25,16 +25,16 @@ Cuando llega una cotización, el agente la lee tal como viene (Excel, CSV o PDF)
 
 | Módulo | Estado | PR |
 |---|---|---|
-| Front «la cuadrilla» | En `main` con datos de ejemplo; personajes 3D y conexión a la API en curso | #1, #4 |
+| Front «la cuadrilla» con personajes 3D | En `main` con datos de ejemplo; la conexión a la API real está en curso (`felipe/web-api-real`) | #1, #4 |
 | Deploy (Vercel + FastAPI) | En producción | #2, #3, #6 |
 | Motor de estudio, pasos 01–06 | En producción, con base de datos (Neon) | #5 |
 | Precios públicos MINVU/SERVIU como respaldo | En producción; no entran al cálculo | #7 |
-| Partida dudosa en la demo (el agente pregunta y aprende) | En producción | #8 |
+| Partida dudosa en la demo (el agente pregunta y aprende) | En producción | #8, #12 |
 | Borrador de consulta al oferente | En `main`; una persona lo aprueba, nada se envía solo | #9 |
-| Proveedor del modelo configurable (Anthropic u OpenAI) | En `main` | #10 |
-| CAD, pasos 07–10 | En desarrollo | — |
+| Proveedor del modelo configurable (Anthropic u OpenAI), con caché y tope de gasto diario | En producción | #10, #13 |
+| CAD, pasos 07–10 («VIT en el lote») | En `main` con 357 tests; `/api/cad` se activa con el próximo deploy (dependencias en #14). El sexto integrante de la cuadrilla, en curso | merge directo `6c774c3`, #14 |
 
-**Datos.** La licitación de la demo (Edificio Mirador del Puerto) es **ficticia**. Los precios públicos son reales, cada uno con su URL, pero son precios de vivienda social sin gastos generales ni utilidades: se muestran como referencia, no como precio de mercado.
+**Datos.** La licitación de la demo (Edificio Mirador del Puerto) es **ficticia**. En `cad/`, los lotes de ejemplo incluyen 4 reales (OpenStreetMap); el suelo, la factibilidad sanitaria y los precios de los complementos son ficticios y van rotulados. Los precios públicos son reales, cada uno con su URL, pero son precios de vivienda social sin gastos generales ni utilidades: se muestran como referencia, no como precio de mercado.
 
 ## Equipo
 
