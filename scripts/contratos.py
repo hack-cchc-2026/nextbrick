@@ -36,7 +36,7 @@ SECRETO_FALSO = "secreto-de-ejemplo"  # solo vive en este proceso, para capturar
 
 # Flujo de uso: título de cada etapa y las áreas (tags) que la forman.
 FLUJO = (
-    ("1. Crear la licitación", ("licitaciones",)),
+    ("1. Crear la licitación", ("licitaciones", "presupuesto")),
     ("2. Invitar oferentes", ("invitados",)),
     ("3. Recibir cotizaciones", ("cotizaciones", "ingesta")),
     ("4. Revisar hallazgos", ("hallazgos", "agente")),
@@ -69,6 +69,8 @@ CURL_AJUSTES: dict[str, dict[str, Any]] = {
         "cuerpo": {"de": "ventas@proveedor.cl", "asunto": "Cotización [NB:mirador-sanitarias]",
                    "adjuntos": [{"nombre": "cotizacion.csv", "tipo": "text/csv",
                                  "contenido_base64": "<base64>"}]}},
+    "PUT /licitaciones/{licitacion_id}/presupuesto": {
+        "cuerpo": [{"codigo": "<codigo_nb>", "pu_estimado_clp": 15900}]},
     "GET /licitaciones/{licitacion_id}/cuadro.xlsx": {"salida": "cuadro.xlsx"},
     "GET /licitaciones/{licitacion_id}/informe.pdf": {"salida": "informe.pdf"},
 }
@@ -165,6 +167,12 @@ def capturar() -> dict[str, Any]:
     if primero:
         guardar("POST /licitaciones/{licitacion_id}/adjudicacion", lambda: c.post(
             f"{PREFIJO}{lic}/adjudicacion", json={"oferente": primero, "autor": "Ana"}))
+        guardar("POST /licitaciones/{licitacion_id}/cierre", lambda: c.post(
+            f"{PREFIJO}{lic}/cierre", json={"monto_final_clp": 98_500_000,
+                                            "fecha_termino": "2026-11-30", "atraso_dias": 12}))
+        guardar("GET /licitaciones/{licitacion_id}/cierre", lambda: c.get(f"{PREFIJO}{lic}/cierre"))
+    guardar("GET /licitaciones/{licitacion_id}/presupuesto",
+            lambda: c.get(f"{PREFIJO}{lic}/presupuesto"))
     guardar("POST /licitaciones/{licitacion_id}/agente", lambda: c.post(f"{PREFIJO}{lic}/agente"))
     guardar("GET /licitaciones/{licitacion_id}/agente", lambda: c.get(f"{PREFIJO}{lic}/agente"))
     guardar("GET /licitaciones/{licitacion_id}/contexto-cad",
@@ -310,7 +318,7 @@ def _curl(metodo: str, ruta: str, relativa: str, schema: dict, op: dict) -> str:
                 partes.append(f"-F \"{campo}=@estudio/ejemplos/{archivos[campo]}\"")
             elif campo in CAMPOS_MULTIPART:
                 partes.append(f"-F \"{campo}={CAMPOS_MULTIPART[campo]}\"")
-    elif tipo:
+    elif tipo or "cuerpo" in ajuste:
         muestra = ajuste.get("cuerpo") or {
             n: _valor_muestra(n, cuerpo["properties"][n]) for n in cuerpo.get("required", [])}
         if muestra:

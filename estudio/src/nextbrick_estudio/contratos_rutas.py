@@ -19,6 +19,7 @@ from types import MappingProxyType
 # Áreas en el orden del flujo de uso; el doc para el front las recorre en este orden.
 AREAS: MappingProxyType[str, str] = MappingProxyType({
     "licitaciones": "Crear, listar, ver, reiniciar y borrar licitaciones.",
+    "presupuesto": "Presupuesto del estudio (P.U. estimado) para comparar las ofertas.",
     "invitados": "Oferentes invitados a cotizar, plazos y recordatorios.",
     "cotizaciones": "Subir la cotización de un oferente; el agente la revisa al llegar.",
     "ingesta": "Cotizaciones que llegan por correo: webhook, bandeja y asignación.",
@@ -88,6 +89,19 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "Borra decisiones, adjudicación, sinónimos aprendidos y cotizaciones subidas: la "
         "licitación vuelve a como partió. No toca el histórico. " + AUTOR,
         e404=E404_LICITACION),
+    # --- presupuesto ---
+    "GET /licitaciones/{licitacion_id}/presupuesto": _r(
+        "presupuesto", "Ver el presupuesto del estudio contra las ofertas",
+        "Total del presupuesto, comparación por oferente y por partida, y "
+        "`alertas_presupuesto` (ofertas bajo el presupuesto).", e404=E404_LICITACION),
+    "PUT /licitaciones/{licitacion_id}/presupuesto": _r(
+        "presupuesto", "Cargar el presupuesto del estudio",
+        "Multipart `archivo` (xlsx o csv: código o descripción y «P.U. presupuesto» en $ o UF; "
+        "`autor` opcional) o JSON `[{codigo, pu_estimado_clp}]`. Reemplaza lo cargado; `[]` lo "
+        "borra. Devuelve `partidas_cargadas` e `ignoradas`. Máx. 5 por minuto por IP. " + AUTOR,
+        e400="Falta el archivo, JSON inválido o extensión no válida.", e404=E404_LICITACION,
+        e413=E413, e422="Presupuesto inválido (códigos o precios).", e429=E429,
+        e503=E503_BASE),
     # --- cotizaciones ---
     "POST /licitaciones/{licitacion_id}/cotizaciones": _r(
         "cotizaciones", "Subir la cotización de un oferente",
@@ -184,6 +198,18 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "exportes", "Contexto de la licitación para CAD",
         "Contrato con `/api/cad` (pasos 07-10): adjudicación, precios de complementos y "
         "ranking según `preset`.", e404=E404_LICITACION, e422=E422_CRITERIO),
+    # --- cierre ---
+    "POST /licitaciones/{licitacion_id}/cierre": _r(
+        "cierre", "Registrar el cierre del contrato",
+        "Paso 11. Cuerpo `{monto_final_clp, fecha_termino, atraso_dias, aumentos?, ppc?, nota?, "
+        "autor?}`. Compara lo adjudicado con lo pagado (en UF de cada fecha) y alimenta la "
+        "ficha del proveedor y el histórico. " + AUTOR,
+        e400="Datos del cierre inválidos.", e404=E404_LICITACION,
+        e409="La licitación aún no está adjudicada.", e503=E503_BASE),
+    "GET /licitaciones/{licitacion_id}/cierre": _r(
+        "cierre", "Ver el cierre del contrato",
+        "El cierre guardado, con desvíos de monto y plazo.",
+        e404="La licitación no existe o aún no tiene cierre."),
     # --- histórico ---
     "GET /historico": _r(
         "histórico", "Resumen del histórico vigente",
