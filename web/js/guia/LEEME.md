@@ -5,8 +5,8 @@ persona. El mecanismo vive en `web/js/armando.js`; el guion de cada uno, en **su
 `uni.js`, `compi.js`, `billi.js`, `archi.js`, `dell.js`, `cady.js`. No hace falta tocar `armando.js` para cambiar
 lo que dice un Brickie.
 
-Orden del recorrido: Uni → Compi → Billi → Archi → Dell → Cady, cada uno con sus 1 o 2 globos, y al final un globo
-de cierre de Armando. Sin saludo inicial: parte directo en Uni.
+Orden del recorrido: Uni → Compi → Billi → Archi → Dell → Cady, **un globo cada uno** (la flecha pasa al siguiente
+Brickie), y al final un globo de cierre de Armando: 7 pasos. Sin saludo inicial: parte directo en Uni.
 
 Mientras habla un Brickie, el personaje grande junto al globo es él en 3D (camina hasta lo que explica, lo mira y hace
 su gesto) y la cabecera del globo dice su nombre, con su color, y su oficio. Eso lo pone la base: el guion solo dice
@@ -25,11 +25,15 @@ qué decir y qué iluminar.
 
 Cada módulo exporta por omisión `{ id, pasos(ctx) }`.
 
-`pasos(ctx)` devuelve un arreglo de **1 o 2** pasos (si devuelve más, se usan los 2 primeros; si falla o devuelve
-nada, el Brickie se presenta con lo básico: «Hola, soy X.» y su oficio). Cada paso:
+`pasos(ctx)` devuelve un arreglo de **un solo** paso, en todas sus variantes (si devuelve más, se usa el primero; si
+falla o devuelve nada, el Brickie se presenta con lo básico: «Hola, soy X.» y su oficio). El paso:
 
-- `titulo`: string o función que devuelve string. Corto (máx. ~40 caracteres). El primero empieza con «Hola, soy X.».
-- `texto`: string o función que devuelve string. Máx. ~230 caracteres.
+- `titulo`: string o función que devuelve string. Su oficio en primera persona, corto (máx. ~40 caracteres):
+  «Ordeno y codifico.», «Comparo cantidades.», «Comparo precios.», «Recuerdo a cada proveedor.», «Pondero y recomiendo.»,
+  «Dibujo y verifico.».
+- `texto`: string o función que devuelve string. Máx. ~300 caracteres, en este orden: «Hola, soy X.»; una frase de
+  qué hago y de dónde lo saco; el caso real que se ve, con sus cifras (lo más valioso: «Aquí, Multifer cobra…»); y una
+  frase corta de que decide la persona. Sin caso (desde la ficha), lo que dice su tarjeta.
 - `buscar` (opcional): función que devuelve los elementos a iluminar (un arreglo, un NodeList o un elemento; los
   `null` y los que no se ven se ignoran). Si falta, se ilumina lo de siempre de ese Brickie en esa página
   (`util.sector(id, pag)`). Para no iluminar nada: `buscar: () => []`.
@@ -38,9 +42,8 @@ nada, el Brickie se presenta con lo básico: «Hola, soy X.» y su oficio). Cada
 
 Reglas:
 
-- **El número de pasos se decide al armar el plan** (al apretar «Tutorial»), y el plan queda fijo en sessionStorage.
-  `pasos(ctx)` se vuelve a llamar con el mismo `ctx` cada vez que se muestra o se repinta el globo, así que debe
-  devolver **el mismo número de pasos** y depender solo de `ctx`, no de la pantalla. Lo que lee la pantalla
+- **El plan se arma al apretar «Tutorial»** y queda fijo en sessionStorage. `pasos(ctx)` se vuelve a llamar con el
+  mismo `ctx` cada vez que se muestra o se repinta el globo, así que debe depender solo de `ctx`, no de la pantalla. Lo que lee la pantalla
   (`util.$`, `util.ranking()`, `util.rv`, `util.prueba`, `util.fuenteDe`…) va **dentro** de las funciones `titulo`,
   `texto` y `buscar`: al armar el plan la página puede ser otra.
 - `pasos` es barato y sin efectos (se llama a menudo): nada de `fetch`, timers ni cambios en la página.
@@ -99,20 +102,15 @@ Para `accion`/`deshacer`: `apretar(el, { clic, mirar })` (el mono mira el contro
 /* Billi se presenta en el tutorial (contrato en web/js/guia/LEEME.md). */
 export default {
   id: 'billi',
-  pasos: ({ pag, h, obra, util: u }) => {
-    const hola = {
-      titulo: 'Hola, soy Billi.',
-      texto: h && u.contraOferentes(h)
-        ? 'Comparo cada precio con el de los otros oferentes de esta compra.'
-        : 'Comparo cada precio con lo que ya pagaste en otras obras.'
-    };
-    if (pag !== 'pendiente' || !h) return [hola];          // sin pendiente: un solo globo, desde su tarjeta
-    return [hola, {
-      titulo: 'Esto encontré.',
-      texto: () => `${u.oferenteDe(h)} cobra ${u.clp(h.pu_ofertado ?? h.valor)} por ${u.partida(h)}. Tú decides si pesa.`,
-      buscar: () => u.$$('#inicio .rv-main :is(.rv-ev, .fm-de)')
-    }];
-  }
+  pasos: ({ pag, h, util: u }) => [{
+    titulo: 'Comparo precios.',
+    texto: () => {
+      const hola = 'Hola, soy Billi. Comparo cada precio unitario con el de los demás oferentes.';
+      if (pag !== 'pendiente' || !h) return `${hola} En esta obra no encontré precios fuera de rango.`;
+      return `${hola} Aquí, ${u.oferenteDe(h)} cobra ${u.clp(h.pu_ofertado ?? h.valor)}. Tú eliges qué hacer.`;
+    },
+    buscar: () => pag === 'pendiente' ? u.$$('#inicio .rv-main :is(.rv-ev, .rv-acc)') : u.sector('billi', pag)
+  }]
 };
 ```
 
@@ -120,4 +118,4 @@ export default {
 
 `?guia=1` arma el plan desde cero (en «Tus obras», con la obra `lota-807-respaldo` cargada). → / Espacio / Enter
 avanzan, ← retrocede, Escape cierra; F5 a mitad sigue donde iba. Para ver un guion nuevo sin el plan viejo, vuelve a
-abrir con `?guia=1` (el plan guardado tiene el número de pasos de cuando se armó).
+abrir con `?guia=1` (el plan guardado es el de cuando se armó).

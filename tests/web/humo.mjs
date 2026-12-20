@@ -72,7 +72,7 @@ export default async function humo(t) {
   t.sinNativos('recomendación');
 
   // El tutorial: ?guia=1 arma el recorrido en que cada Brickie se presenta (web/js/guia/<id>.js): parte directo en Uni
-  // (sin saludo, «Tus obras» ni ficha), cada uno con su voz y sus globos, y cierra Armando; el plan queda guardado
+  // (sin saludo, «Tus obras» ni ficha), cada uno con su voz y un globo, y cierra Armando; el plan queda guardado
   const antes = t.pedidos.length;
   await t.abrir('&guia=1');
   await t.modulo('armando');
@@ -80,7 +80,7 @@ export default async function humo(t) {
   const r = await hasta(() => leeR()?.plan?.length && leeR(), 8000, 'el plan de Armando');
   const voces = [...new Set(r.plan.map(e => e.voz))].join(), N = r.plan.length;
   check(voces === 'uni,compi,billi,archi,dell,cady,armando' && r.plan.slice(0, -1).every(e => e.voz === e.b && e.id === 'voz'), `tutorial: cada Brickie se presenta en orden y cierra Armando (${voces})`);
-  check(N >= 7 && N <= 13, `tutorial: 1 o 2 globos por Brickie más el cierre (${N} pasos)`);
+  check(N === 7 && r.plan.slice(0, -1).every(e => !e.k), `tutorial: un globo por Brickie más el cierre (${N} pasos)`);
   check(r.i === 0 && r.plan[0].voz === 'uni' && !r.plan.some(e => ['hola', 'obra', 'linea', 'equipo'].includes(e.id)), 'tutorial: parte directo en Uni, sin la ficha');
   check(new URL(r.plan.find(e => e.voz === 'cady').url, 'http://x').searchParams.get('etapa') === 'lote' && r.plan.at(-1).voz === 'armando', 'tutorial: Cady en su etapa y Armando al final');
   await t.abrir(new URL(r.plan[0].url, 'http://x').search.replace(/^\?mock=1/, ''));
