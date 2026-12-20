@@ -1,10 +1,11 @@
 /* Armando, el guía. Con el botón «Tutorial» (o ?guia=1) presenta a los seis Brickies sobre una obra de verdad: la compra
-   de materiales de Lota (3017-14-LE26) si está y tiene cotizaciones; si no, Conjunto Los Coigües; si no, la obra con
-   más Brickies con pendientes. Sigue el camino real de la obra: el saludo, el correo que la creó (si llegó por correo),
-   «Tus obras», la ficha, un pendiente de Uni, Compi, Billi y Archi (el más ilustrativo de cada uno), la recomendación
-   de Dell, la adjudicación, Cady y el cierre. Cada paso es un titular y una frase, dichos por Armando en un globo:
-   camina hasta el sector que explica, lo mira y hace un gesto al llegar. Cuenta el caso con las cifras de la obra
-   (oferente, ítem, precio, archivo y fila), leídas de la pantalla o de la API (solo GET), sin inventar.
+   de materiales de Lota (3017-14-LE26) si está y tiene cotizaciones; si no, la obra con más Brickies con pendientes.
+
+   RECORRIDO CORTO (seis pasos, uno por Brickie): parte directo en Uni, sin saludo, correo, «Tus obras» ni ficha. Cada
+   paso es UN globo que dice qué hace ese Brickie y de dónde saca la información; la flecha lleva al siguiente: Uni,
+   Compi, Billi, Archi (cada uno sobre un pendiente suyo, el más ilustrativo), Dell (la recomendación) y Cady (su etapa).
+   Los pasos largos de antes (hola, correo, obra, linea, equipo, hace, fuente, decide, pregunta, dell, barata, criterio,
+   adjudica, cady…) siguen definidos en PASOS por si se quiere volver al recorrido completo: basta armarlo en armarPlan.
 
    En algunos pasos ACCIONA la interfaz para mostrarla (se ve el control apretado): abre el borrador de «Preguntarle
    al oferente» sin enviarlo, cambia el criterio de Dell y lo devuelve, abre la lista de oferentes a adjudicar sin
@@ -261,6 +262,16 @@ const HACE_FICHA = {
   archi: 'Recuerda cómo le fue antes a cada oferente.'
 };
 
+/* El recorrido corto: qué hace y de dónde saca la información, en un solo globo (h: el pendiente a la vista, si lo hay). */
+const UNO = {
+  uni: () => 'Lee cada cotización como llega y empareja cada línea con el itemizado. Lo saca del archivo de cada oferente y del itemizado de la obra; lo que no reconoce, te lo pregunta.',
+  compi: () => 'Compara lo que cotiza cada oferente con lo que pide el itemizado y avisa lo que falta o no calza. Lo saca del itemizado y de cada cotización, con su archivo y su fila.',
+  billi: h => h && contraOferentes(h) ? 'Compara cada precio con el de los otros oferentes. Lo saca de las cotizaciones de esta misma compra, porque aquí no hay precios pagados antes.'
+    : 'Compara cada precio con lo que la empresa ya pagó o con el de los otros oferentes. Lo saca de tus contratos anteriores y de las cotizaciones de esta obra.',
+  archi: h => h && readjudicadas(h).n ? 'Mira el historial de cada oferente. Lo saca de las adjudicaciones públicas de Mercado Público y de tus contratos anteriores.'
+    : 'Recuerda cómo le fue antes a cada oferente. Lo saca de tus contratos anteriores y de los datos públicos de Mercado Público.'
+};
+
 /* La prueba que muestra (el paso «de dónde lo saca»). */
 function prueba(h) {
   const barras = !!$('#inicio .rv-main .rv-ev .ev-barras');
@@ -493,6 +504,20 @@ const PASOS = {
       ? 'Uni ordena, Compi y Billi comparan, Archi recuerda y Dell recomienda; Cady entra cuando hay una vivienda. Tú decides. Si me necesitas, estoy aquí arriba.'
       : 'Uni ordena, Compi y Billi comparan, Archi recuerda, Dell recomienda y Cady revisa el lote. Tú decides. Si me necesitas, estoy aquí arriba.' }),
 
+  /* El recorrido corto: un solo globo por Brickie, con qué hace y de dónde saca la información. La flecha lleva al
+     siguiente Brickie. Los que revisan se muestran sobre un pendiente suyo; si no tienen, sobre su tarjeta de la ficha. */
+  uno: (c, R, e) => ({ buscar: () => e.pag === 'ficha' ? [$(`#inicio #ap-${c.id}`)] : rv.suyo(c) ? $$('#inicio .rv-main :is(.fm-cod, h1, .rv-det, .rv-ev, .fm-de)') : [$('#inicio .rv-lado')],
+    titulo: oficio(c), texto: () => UNO[c.id](e.pag === 'ficha' ? null : hActual()) }),
+  dellUno: () => ({ buscar: () => [$('#inicio .rc-caja:not(.rc-lat) .rc-banda'), $('#inicio #rcT'), $('#inicio .rc-rk')], titulo: oficio(quien('dell')),
+    texto: () => {
+      const rk = ranking(), uno = rk.find(o => o.pos === 1)?.nombre;
+      return `Ordena las ofertas y recomienda una${uno ? `: aquí, ${sinPunto(uno)}` : ''}. Lo saca de lo que encontraron Uni, Compi, Billi y Archi, con el criterio que tú eliges. Adjudicas tú.`;
+    } }),
+  cadyUno: () => ({ buscar: () => $('#inicio .lt-demos') ? [$('#inicio .lt-demos')] : $('#inicio .lt-plano') ? [$('#inicio .rc-c > h1'), $('#inicio .lt-plano')] : [$('#inicio .rc .rc-caja:last-child')],
+    titulo: oficio(quien('cady')),
+    texto: () => $('#inicio .lt-plano') ? 'Pone la vivienda del proyecto en su lote y revisa la norma. Lo saca del plan regulador, la OGUC y la aprobación Minvu, y te deja el plano en DXF para AutoCAD.'
+      : 'Toma el detalle constructivo de un edificio y propone alternativas más económicas o más ecológicas. Lo saca de los planos del proyecto y de fuentes públicas (Minvu, Diario Oficial), y lo abre en AutoCAD. Aquí, dos edificios de demostración.' }),
+
   /* Los guiones cortos de «Crear» y «Correos». */
   partir: () => ({ buscar: () => [$('#inicio .cr-modo')], titulo: 'Partes de un itemizado o de otra obra.',
     texto: 'Si se parece a una que ya tienes, la copias y te ahorras el itemizado.' }),
@@ -624,21 +649,17 @@ async function armarPlan() {
 
   const f = url({ obra: id }), rc = url({ obra: id, etapa: 'recomendacion' }), lt = url({ obra: id, etapa: 'lote' });
   const P = (pid, pag, u, extra = {}) => ({ id: pid, pag, url: u, ...(pag === 'obras' || pag === 'correos' ? {} : { obra: id }), ...extra });
-  const plan = [P('hola', 'obras', o)];
-  if (correo) plan.push(P('correo', 'correos', url({ correos: '1' })));
-  plan.push(P('obra', 'obras', o), P('linea', 'ficha', f), P('equipo', 'ficha', f));
+  /* Recorrido corto (pedido de Vicente, para no gastar tiempo de la presentación): parte directo en Uni, sin el
+     saludo, el correo, «Tus obras» ni la ficha, y es un paso por Brickie. La flecha pasa al siguiente. */
+  const plan = [];
   const elegidos = elegir(x.hs, uno), hs = {};
   for (const b of REVISAN) {
     const h = elegidos[b];
-    if (!h) { plan.push(P('tarjeta', 'ficha', f, { b })); continue; }
+    if (!h) { plan.push(P('uno', 'ficha', f, { b })); continue; }
     hs[h.id] = compacto(h);
-    const u = url({ obra: id, p: h.id });
-    plan.push(...['hace', 'fuente', 'decide'].map(s => P(s, 'pendiente', u, { b, p: h.id })));
-    if (b === 'compi' && h.estado === 'pendiente') plan.push(P('pregunta', 'pendiente', u, { b, p: h.id }));
+    plan.push(P('uno', 'pendiente', url({ obra: id, p: h.id }), { b, p: h.id }));
   }
-  plan.push(...['dell', 'barata', 'criterio', 'adjudica'].map(s => P(s, 'recomendacion', rc)));
-  if (obra.material) plan.push(P('cadyNo', 'recomendacion', rc), P('fin', 'recomendacion', rc));
-  else plan.push(...(l.adjudicada ? ['cady', 'norma', 'dxf', 'fin'] : ['cady', 'fin']).map(s => P(s, 'lote', lt)));
+  plan.push(P('dellUno', 'recomendacion', rc, { b: 'dell' }), P('cadyUno', 'lote', lt, { b: 'cady' }));
   return { obra, plan, hs, correo };
 }
 

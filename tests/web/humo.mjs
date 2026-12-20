@@ -71,26 +71,29 @@ export default async function humo(t) {
   check($('#rcQuien')?.getAttribute('role') === 'combobox', 'recomendación: a quién adjudicar, con el selector propio');
   t.sinNativos('recomendación');
 
-  // Armando: ?guia=1 arranca el recorrido de los seis Brickies; → avanza y, al pasar de página, el paso queda guardado
+  // Armando: ?guia=1 arma el recorrido corto: parte directo en Uni (sin saludo, «Tus obras» ni ficha) y es un paso por
+  // Brickie; el plan queda guardado y, al llegar a la página del paso, sale un solo globo con qué hace y de dónde lo saca
   const antes = t.pedidos.length;
   await t.abrir('&guia=1');
   await t.modulo('armando');
-  const n0 = await hasta(() => /^1 de \d+$/.test(texto('#armando .arm-n')) && texto('#armando .arm-n'), 8000, 'el saludo de Armando');
-  const total = +n0.split(' de ')[1];
-  check(total >= 10, `Armando: el recorrido tiene ${total} pasos`);
-  const tecla = k => t.w.document.dispatchEvent(new t.w.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
-  tecla('ArrowRight');
-  await hasta(() => texto('#armando .arm-n') === `2 de ${total}`, 6000, 'el paso 2 con →');
-  check(texto('#armT').includes(lic.obra || lic.nombre), `Armando: con → señala la obra («${texto('#armT')}»)`);
+  const leeR = () => JSON.parse(t.w.sessionStorage.getItem('nb.armando.recorrido.v2') || 'null');
+  const r = await hasta(() => leeR()?.plan?.length && leeR(), 8000, 'el plan de Armando');
+  check(r.plan.length === 6 && r.plan.map(e => e.b).join() === 'uni,compi,billi,archi,dell,cady', `Armando: seis pasos, uno por Brickie (${r.plan.map(e => e.b)})`);
+  check(r.i === 0 && r.plan[0].b === 'uni' && !r.plan.some(e => ['hola', 'obra', 'linea', 'equipo'].includes(e.id)), 'Armando: parte directo en Uni, sin la ficha');
+  check(new URL(r.plan[5].url, 'http://x').searchParams.get('etapa') === 'lote', 'Armando: el último paso es Cady, en su etapa');
+  await t.abrir(new URL(r.plan[0].url, 'http://x').search.replace(/^\?mock=1/, ''));
+  await import(new URL('../../web/js/armando.js?otra=1', import.meta.url).href);
+  await hasta(() => texto('#armando .arm-n') === '1 de 6' && /^Uni /.test(texto('#armT')) && /Lo saca de/.test(texto('#armando .arm-globo')), 10000, 'el globo de Uni');
+  check(/Lo saca de/.test(texto('#armando .arm-globo')), `Armando: el globo de Uni dice de dónde saca la información («${texto('#armT')}»)`);
   check(!/undefined|null|NaN|\[object/.test(texto('#armando .arm-globo')), 'Armando: el globo no muestra undefined, null ni NaN');
   check(!/cuadrilla/i.test(texto('#armando .arm-globo')), 'Armando: el globo no dice «cuadrilla»');
   check(!!$('#armando .arm-tapa'), 'Armando: lo oscuro es una tapa aparte (el sector iluminado deja pasar los clics)');
-  await new Promise(r => setTimeout(r, 400));
-  tecla('PageDown');
-  const r = await hasta(() => JSON.parse(t.w.sessionStorage.getItem('nb.armando.recorrido.v2') || 'null')?.i === 2
-    && JSON.parse(t.w.sessionStorage.getItem('nb.armando.recorrido.v2')), 4000, 'el paso guardado al cambiar de página');
-  check(new URL(r.plan[2].url, 'http://x').searchParams.get('obra') === ID, 'Armando: con AvPág sigue a la ficha de la obra');
-  check(['uni', 'compi', 'billi', 'archi'].every(b => r.plan.some(e => e.b === b)) && ['dell', 'fin'].every(id => r.plan.some(e => e.id === id)) && r.plan.some(e => /^cady/.test(e.id)),
-    'Armando: el plan presenta a los seis Brickies');
+  const tecla = k => t.w.document.dispatchEvent(new t.w.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+  globalThis.PopStateEvent = t.w.PopStateEvent; globalThis.dispatchEvent = e => t.w.dispatchEvent(e);   // entre pendientes no recarga
+  await new Promise(r => setTimeout(r, 500));
+  tecla('ArrowRight');
+  await hasta(() => leeR()?.i === 1, 6000, 'con → pasa al siguiente Brickie');
+  await hasta(() => texto('#armando .arm-n') === '2 de 6' && /^Compi /.test(texto('#armT')), 10000, 'el globo de Compi');
+  check(/Lo saca de/.test(texto('#armando .arm-globo')), 'Armando: la flecha lleva de Uni a Compi, con su único globo');
   check(!t.pedidos.slice(antes).some(p => /^(POST|PUT|PATCH|DELETE)/.test(p)), 'Armando: no escribe nada en la API');
 }
