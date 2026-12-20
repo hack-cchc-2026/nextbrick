@@ -1,4 +1,9 @@
-<p align="center"><img src="docs/marca/brickies-logo.svg" alt="Brickies by NextBrick" width="420"></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/marca/brickies-logo-blanco.svg">
+    <img src="docs/marca/brickies-logo.svg" alt="Brickies by NextBrick" width="420">
+  </picture>
+</p>
 
 ## Qué es
 
