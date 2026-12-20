@@ -4,7 +4,8 @@
    CADA BRICKIE SE PRESENTA: parte directo en Uni, sin saludo, correo, «Tus obras» ni ficha. Cada paso tiene una VOZ (un
    Brickie o Armando): el personaje grande junto al globo es esa voz en 3D, y la cabecera del globo dice su nombre, con su
    color, y su oficio. Orden: Uni, Compi, Billi, Archi (cada uno sobre un pendiente suyo, el más ilustrativo; si no tiene,
-   desde su tarjeta de la ficha), Dell (la recomendación) y Cady (su etapa), con 1 o 2 globos cada uno; cierra Armando.
+   desde su tarjeta de la ficha), Dell (la recomendación) y Cady (su etapa), con un globo cada uno (la flecha pasa al
+   siguiente Brickie); cierra Armando: 7 pasos.
    El guion de cada Brickie vive en SU archivo, web/js/guia/<id>.js (contrato en web/js/guia/LEEME.md); aquí solo se
    cargan, se arma el plan y se muestran. Los pasos largos de antes (hola, correo, obra, linea, equipo, hace, fuente,
    decide, pregunta, dell, barata, criterio, adjudica, cady…) siguen en PASOS, con la voz de Armando.
@@ -561,11 +562,11 @@ function ctxDe(id, pag, h, obra = G.R?.obra) {
 /* Si el guion de un Brickie no cargó o falló: se presenta con su nombre y su oficio. */
 const respaldo = id => { const c = quien(id); return { titulo: `Hola, soy ${c.nombre}.`, texto: `${c.rol}. ${c.mira}` }; };
 
-/* Los pasos (1 o 2) del guion de un Brickie con ese ctx. */
+/* El paso (uno solo) del guion de un Brickie con ese ctx. */
 function pasosDe(id, ctx) {
   let ps = null;
   try { ps = GUION[id]?.pasos(ctx); } catch (e) { console.warn(`El guion de ${id} falló.`, e); }
-  ps = (Array.isArray(ps) ? ps : ps ? [ps] : []).filter(p => p && typeof p === 'object' && (p.titulo || p.texto)).slice(0, 2);
+  ps = (Array.isArray(ps) ? ps : ps ? [ps] : []).filter(p => p && typeof p === 'object' && (p.titulo || p.texto)).slice(0, 1);
   return ps.length ? ps : [respaldo(id)];
 }
 
@@ -709,7 +710,7 @@ async function armarPlan() {
   const f = url({ obra: id }), rc = url({ obra: id, etapa: 'recomendacion' }), lt = url({ obra: id, etapa: 'lote' });
   const P = (pid, pag, u, extra = {}) => ({ id: pid, pag, url: u, ...(pag === 'obras' || pag === 'correos' ? {} : { obra: id }), ...extra });
   /* Cada Brickie se presenta (parte directo en Uni, sin saludo, correo, «Tus obras» ni ficha, para no gastar tiempo de
-     la presentación): sus 1 o 2 globos, en su página, con su voz. Cierra Armando en la página de Cady. */
+     la presentación): su globo, en su página, con su voz. Cierra Armando en la página de Cady. */
   await cargarGuiones();
   const plan = [];
   const elegidos = elegir(x.hs, uno), hs = {};
