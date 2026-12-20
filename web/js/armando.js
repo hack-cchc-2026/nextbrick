@@ -13,16 +13,17 @@
    al oferente» sin enviarlo, cambia el criterio de Dell y lo devuelve, abre la lista de oferentes a adjudicar sin
    confirmar. Al dejar el paso (con → o ←, Escape o al salir) lo deshace. Nunca decide, descarta, adjudica, envía ni
    reinicia: eso lo hace la persona, que puede hacer clic dentro del sector iluminado en medio del recorrido; si la
-   página cambia por eso, Armando se reubica en el paso que corresponde.
+   página cambia por eso, la guía se reubica en el paso que corresponde.
 
    El plan (qué pasos y en qué página) se arma una vez al partir y queda en sessionStorage con el paso actual: el
-   «3 de 24» no cambia y la guía sigue al pasar de página o al recargar. Se avanza con →, Espacio, Enter o AvPág y se
-   retrocede con ← o RePág, también de una página a otra; sirve con un pasador de diapositivas. Al cambiar de página,
-   Armando aprieta el enlace que lleva allá y dice adónde va mientras carga; una tecla que llega mientras tanto queda
-   guardada (una sola) y se aplica al llegar. Escape cierra.
+   «3 de 7» no cambia y la guía sigue al pasar de página o al recargar (F5 a mitad: vuelve el mismo paso, con su voz).
+   Se avanza con →, Espacio, Enter o AvPág y se retrocede con ← o RePág, también de una página a otra; sirve con un
+   pasador de diapositivas. Al cambiar de página, quien habla aprieta el enlace que lleva allá y dice adónde va («Te
+   dejo con Compi.»); en la página nueva ya está el que sigue. Una tecla que llega mientras tanto queda guardada (una
+   sola) y se aplica al llegar. Escape cierra.
 
-   En «Crear» y «Correos» el botón muestra el guion corto de esa página (GUIONES). La primera vez, en «Tus obras», solo
-   ASOMA en una esquina y ofrece el recorrido; si nadie le hace caso, se va solo.
+   En «Crear» y «Correos» el botón muestra el guion corto de esa página (GUIONES), con Armando. La primera vez, en «Tus
+   obras», Armando solo ASOMA en una esquina y ofrece el recorrido; si nadie le hace caso, se va solo.
 
    Armando y los Brickies son monos 3D (web/js/monos/<id>.js, el renderer de monos3d.js); si el 3D no está, se usa su
    dibujo plano de personajes.js. Hay un solo mono a la vez: al cambiar de voz, el anterior se va (se encoge) y se
@@ -896,7 +897,7 @@ const perdidoHTML = (i, total) => `${cabHTML(i + 1, total)}
       <button type="button" class="arm-si" data-arm="sig">Seguir →</button></div>`;
 
 const asomaHTML = () => `<h2 id="armT" tabindex="-1">Hola, soy Armando.</h2>
-    <p id="armX">¿Te presento a los seis Brickies con una obra de verdad?</p>
+    <p id="armX">Los seis Brickies se presentan con una obra de verdad. ¿Te los muestro?</p>
     <div class="arm-pie"><button type="button" class="arm-salto" data-arm="fin">Ahora no</button>
       <button type="button" class="arm-si" data-arm="guia">Muéstrame →</button></div>`;
 
@@ -1013,7 +1014,7 @@ function ubicar({ gesto = false } = {}) {
   /* La tapa cubre todo menos el sector: ahí los clics llegan a la página. */
   tapa.style.clipPath = r ? `path(evenodd, "M0 0H${W}V${H}H0Z M${Math.round(r.x)} ${Math.round(r.y)}h${Math.round(r.w)}v${Math.round(r.h)}h${-Math.round(r.w)}Z")` : 'none';
 
-  const A = tel ? 92 : H < 820 ? 140 : W >= 1600 ? 200 : 176;   // proyectado a 1280×720 cabe; a 1920×1080, más grande
+  const A = tel ? 96 : H < 820 ? 156 : W >= 1600 ? 220 : 184;   // el que habla se luce: a 1280×720 cabe junto al globo; a 1920×1080, más grande
   v.style.setProperty('--a', `${A}px`);
   b.style.width = `${tel ? W - 2 * M - A - 6 : W >= 1600 ? 420 : 350}px`;
   const bw = b.offsetWidth, bh = b.offsetHeight;
@@ -1420,7 +1421,7 @@ function boton() {
   const b = document.createElement('button');
   b.id = 'armandoBtn';
   b.type = 'button';
-  b.setAttribute('aria-label', 'Tutorial: Armando te presenta a los seis Brickies');
+  b.setAttribute('aria-label', 'Tutorial: los seis Brickies se presentan');
   b.innerHTML = `<span class="arm-mini" aria-hidden="true">${svg('armando')}</span>Tutorial`;
   b.addEventListener('click', abrir);
   $('.top > span:last-child')?.append(b);
