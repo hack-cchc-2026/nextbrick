@@ -1,6 +1,9 @@
-<p align="center"><img src="docs/marca/nextbrick-logo.svg" alt="Brickies by NextBrick" width="480"></p>
-
-<p align="center"><img src="docs/marca/nextbrick-marca.png" alt="Paleta y tipografías de Brickies by NextBrick" width="900"></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/marca/brickies-logo-blanco.svg">
+    <img src="docs/marca/brickies-logo.svg" alt="Brickies by NextBrick" width="420">
+  </picture>
+</p>
 
 ## Qué es
 
@@ -119,20 +122,27 @@ node tests/web/correr.mjs          # o: npm --prefix tests/web run humo
 
 | Color | HEX | Uso |
 |---|---|---|
-| Terracota | `#C4502F` | Color de marca: «Brick» y acentos |
-| Grafito | `#1E2227` | Textos y fondos oscuros |
-| Mortero | `#F4EFE8` | Fondo claro |
-| Alerta | `#F2B134` | Señales y avisos |
-| Plano | `#2F6FDE` | Enlaces y detalle técnico |
+| Tinta | `#101014` | Textos, Dell y el ladrillo oscuro del logo |
+| Texto suave | `#4B4B55` | Textos secundarios y «by NextBrick» |
+| Fondo | `#F2F1EC` | Fondo de la app |
+| Blanco | `#FFFFFF` | Tarjetas y ojos del logo |
+| Naranjo | `#FF5A36` | Uni (ordena y codifica) |
+| Amarillo | `#F2A900` | Compi (compara cantidades) y avisos |
+| Verde | `#149E5C` | Billi (compara precios) |
+| Azul | `#2F6BFF` | Archi (recuerda al proveedor) |
+| Rojo | `#C8102E` | Cady (dibuja y verifica el lote) |
+| Terracota | `#C4502F` | Armando, el guía del tutorial |
+
+Los seis ladrillos del logo usan los colores de los Brickies (Uni, Compi, Billi, Archi, Cady y Dell).
 
 ## Tipografías
 
 | Uso | Fuente | Dónde |
 |---|---|---|
 | Logo y títulos | **JetBrains Mono ExtraBold** | [Google Fonts](https://fonts.google.com/specimen/JetBrains+Mono) · licencia OFL |
-| Textos | **Inter** | [Google Fonts](https://fonts.google.com/specimen/Inter) · licencia OFL |
+| Textos y «by NextBrick» | **Instrument Sans** | [Google Fonts](https://fonts.google.com/specimen/Instrument+Sans) · licencia OFL |
 
-El logo está en trazos (`docs/marca/`): se ve igual aunque la fuente no esté instalada.
+El logo está en `docs/marca/` (`brickies-logo.svg` para fondo claro y `brickies-logo-blanco.svg` para fondo oscuro), con el texto en trazos: se ve igual aunque la fuente no esté instalada.
 
 ---
 
