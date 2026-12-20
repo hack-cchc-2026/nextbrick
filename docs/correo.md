@@ -29,9 +29,9 @@ Plan gratis: 10.000 correos al mes, hasta 512 KB por mensaje, sin tarjeta, direc
 que el límite lo rechaza CloudMailin antes de llamarnos.
 
 1. Crear una cuenta gratis en https://www.cloudmailin.com. Nuestra dirección es
-   `bea451aa98e9d8257ebc@cloudmailin.net`.
+   `<buzón>@cloudmailin.net`.
 2. Destino (target) de la dirección:
-   `https://nextbrick-tawny.vercel.app/api/estudio/ingesta/correo?proveedor=cloudmailin&secreto=<INGESTA_SECRETO>`
+   `https://brickies.app/api/estudio/ingesta/correo?proveedor=cloudmailin&secreto=<INGESTA_SECRETO>`
    (reemplazar `<INGESTA_SECRETO>` por el valor real, solo en el panel). CloudMailin rechaza
    usuario y contraseña en la URL («Target cannot set username and password via URL, use the
    headers instead») y no permite cabeceras propias como `X-Ingesta-Secreto`.
@@ -130,13 +130,15 @@ llamadas extra al modelo y el agente corre una vez por correo. Cada adjunto trae
 («Licitación creada», «Cotización de X», «No reconocido…» o «No se cargó…»), también en la
 bandeja pública. El mismo `message_id` no se procesa dos veces.
 
-**Obra de demo (Conjunto Los Coigües).** Si el itemizado adjunto es el de la demo
-(`estudio/ejemplos/obra-coigues/correo-demo/itemizado-coigues.xlsx`: mismo nombre de archivo y
-mismos códigos que el respaldo `cero`), no se arma una licitación distinta: se restaura el
-respaldo `cero` (`reinicio_demo.crear_desde_correo`) con el mismo id
-`climatizacion-y-envolvente-termica-conjunto-los-2518f1`, su nombre, obra, región, presupuesto e
-invitados, y `origen: "correo"`. Si esa licitación ya existe no se toca. Para dejarla sin crear:
-«Reiniciar demo» con el punto `sin_licitacion`. Guion: `correo-demo/GUION-CORREO.md`.
+**Obra de demo (Lota, 3017-14-LE26).** Un correo con `[NB:nueva]` en el asunto y 7 adjuntos
+(`estudio/ejemplos/obra-lota/correo-demo/itemizado-lota.xlsx` y las 6 cotizaciones de la misma
+carpeta) crea la licitación real de Lota. Si el itemizado es el de la demo (mismo nombre de
+archivo y mismas filas que el respaldo `cero`), no se arma una licitación distinta: se restaura
+el respaldo `cero` (`reinicio_demo.crear_desde_correo`) con el id fijo
+`licitacion-materiales-proyecto-807-pmu-e-lota-66b9ac`, su nombre, región y `origen: "correo"`,
+y después se cargan las 6 cotizaciones. Si esa licitación ya existe no se toca: para mandar el
+correo otra vez, antes «Limpiar demo» (`POST /api/estudio/demo/reiniciar`), que la borra.
+Guion: [`GUION-CORREO.md`](../estudio/ejemplos/obra-lota/correo-demo/GUION-CORREO.md).
 
 ## Clasificación
 

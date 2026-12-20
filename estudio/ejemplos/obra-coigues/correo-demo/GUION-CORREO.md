@@ -26,7 +26,7 @@ Hay dos formas de hacer la demo:
 
    | | Correo 0 |
    |---|---|
-   | Para | `bea451aa98e9d8257ebc@cloudmailin.net` |
+   | Para | `<buzón>@cloudmailin.net` |
    | Asunto | `[NB:nueva] Licitación Climatización y envolvente térmica · Conjunto Los Coigües` |
    | Adjunto | `itemizado-coigues.xlsx` (de esta carpeta; no cambiarle el nombre) |
    | Texto | libre |
@@ -50,7 +50,7 @@ la licitación queda «sin licitación» en la bandeja: se asigna a mano o se vu
 Lo que haría una empresa que porta su historia: un solo correo con todo adjunto.
 
 1. **Reiniciar demo** con el punto `sin_licitacion` (comando del paso 0).
-2. Mandar UN correo a `bea451aa98e9d8257ebc@cloudmailin.net`, asunto
+2. Mandar UN correo a `<buzón>@cloudmailin.net`, asunto
    `[NB:nueva] Licitación Climatización y envolvente térmica · Conjunto Los Coigües`, con estos 6
    adjuntos de esta carpeta: `itemizado-coigues.xlsx`, `cot-a-climatermica-cautin.xlsx`,
    `cot-b-termica-llaima.csv`, `cot-c-aislaciones-nielol-uf.xlsx`,
@@ -84,14 +84,14 @@ con los dos adjuntos se lee como UNA sola cotización partida de un oferente, as
 
 | | Correo 1 | Correo 2 |
 |---|---|---|
-| Para | `bea451aa98e9d8257ebc@cloudmailin.net` | `bea451aa98e9d8257ebc@cloudmailin.net` |
+| Para | `<buzón>@cloudmailin.net` | `<buzón>@cloudmailin.net` |
 | Asunto | `[NB:climatizacion-y-envolvente-termica-conjunto-los-2518f1] Cotización Aislaciones Ñielol` | `[NB:climatizacion-y-envolvente-termica-conjunto-los-2518f1] Cotización Ventanas del Imperial` |
 | Adjunto | `cot-c-aislaciones-nielol-uf.xlsx` | `cot-d-ventanas-imperial.xlsx` |
 | Texto | libre, p. ej. «Adjuntamos nuestra cotización.» | libre |
 
 Si escribir el código en el asunto es incómodo (por ejemplo desde el teléfono), sirve igual
 mandarlo **a la dirección con el id** y con cualquier asunto:
-`bea451aa98e9d8257ebc+climatizacion-y-envolvente-termica-conjunto-los-2518f1@cloudmailin.net`.
+`<buzón>+climatizacion-y-envolvente-termica-conjunto-los-2518f1@cloudmailin.net`.
 
 El oferente sale del adjunto (cada Excel trae su razón social), así que da lo mismo desde qué
 casilla se mande. Lo único que no puede faltar es el código (en el asunto o en la dirección).

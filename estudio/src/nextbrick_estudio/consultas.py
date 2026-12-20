@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import logging
 import re
-from collections import defaultdict
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field
@@ -18,6 +17,7 @@ from pydantic import BaseModel, Field
 from nextbrick_estudio import datos_terceros
 from nextbrick_estudio.llm import ClienteLLM, Respuesta, crear_cliente, pedir_estructurado
 from nextbrick_estudio.numeros import a_numero
+from nextbrick_estudio.textos import por_unidad
 
 logger = logging.getLogger("nextbrick.estudio.consultas")
 
@@ -46,7 +46,8 @@ def _cl(valor: float, decimales: int = 1) -> str:
 def _cifra(etiqueta: str, valor: float | None, formato: str = "{n} {u}", u: str = "") -> Json | None:
     if valor is None:
         return None
-    return {"etiqueta": etiqueta, "valor": valor, "texto": formato.format(n=_cl(valor), u=u)}
+    texto = " ".join(formato.format(n=_cl(valor), u=u).split())  # sin unidad: «38», no «38 »
+    return {"etiqueta": etiqueta, "valor": valor, "texto": texto}
 
 
 def cifras(h: Json) -> list[Json]:
@@ -61,7 +62,7 @@ def cifras(h: Json) -> list[Json]:
     elif tipo == "global_sin_desglose":
         lista = [_cifra("monto_global", v, "${n}"), _cifra("cantidad_itemizado", ref, u=u)]
     elif tipo == "precio_fuera_de_rango":
-        lista = [_cifra("precio_unitario_cotizado", h.get("pu_ofertado", v), "${n} por {u}", u)]
+        lista = [_cifra("precio_unitario_cotizado", h.get("pu_ofertado", v), "${n} {u}", por_unidad(u))]
     elif tipo == "codigo_dudoso":
         lista = [_cifra("cantidad_cotizada", v, u=u)]
     elif tipo == "exclusion":
@@ -106,64 +107,94 @@ def citadas(cuerpo: str, citables: list[Json]) -> list[Json]:
     return [c for c in citables if any(_calza(n, c["valor"]) for n in nums)]
 
 
+def _con(prefijo: str, valor: str | None, sufijo: str = "") -> str:
+    """«prefijo valor sufijo» si hay valor; si no, nada (el borrador no deja huecos)."""
+    return f"{prefijo}{valor}{sufijo}" if valor else ""
+
+
 PLANTILLAS_CONDICIONES = {  # hallazgos de condiciones comerciales (`condiciones_hallazgos`)
     "exclusion": lambda h, c, partida: (
         f"Consulta por exclusión: {partida}",
         f"En las condiciones de su cotización indican «{h.get('texto_original')}», y el "
-        f"itemizado pide la partida {partida} ({c['cantidad_itemizado']}). ¿Pueden confirmar si "
-        "la partida queda fuera de su oferta o si está incluida?"),
+        f"itemizado pide la partida {partida}{_con(' (', c.get('cantidad_itemizado'), ')')}. "
+        "¿Pueden confirmar si la partida queda fuera de su oferta o si está incluida?"),
     "validez_corta": lambda h, c, partida: (
         "Consulta por validez de la oferta",
-        f"Su cotización indica una validez de {c['validez_dias']}, que vence antes de la fecha en "
-        "que esperamos adjudicar. ¿Pueden extender la validez de la oferta?"),
+        f"Su cotización indica una validez{_con(' de ', c.get('validez_dias'))} que vence antes "
+        "de la fecha en que esperamos adjudicar. ¿Pueden extender la validez de la oferta?"),
     "anticipo_alto": lambda h, c, partida: (
         "Consulta por anticipo",
-        f"Su cotización pide un anticipo de {c['anticipo_pct']}. ¿Pueden evaluar un anticipo "
-        "menor o indicar qué garantía lo respalda?"),
+        f"Su cotización pide un anticipo{_con(' de ', c.get('anticipo_pct'))}. ¿Pueden evaluar "
+        "un anticipo menor o indicar qué garantía lo respalda?"),
     "plazo_mayor": lambda h, c, partida: (
         "Consulta por plazo de ejecución",
-        f"Su cotización indica un plazo de {c['plazo_ofertado']} y el estudio considera "
-        f"{c['plazo_estudio']}. ¿Pueden ajustarse a ese plazo o indicar qué lo condiciona?"),
+        f"Su cotización indica un plazo{_con(' de ', c.get('plazo_ofertado'))} mayor que el que "
+        f"considera el estudio{_con(' (', c.get('plazo_estudio'), ')')}. ¿Pueden ajustarse a "
+        "ese plazo o indicar qué lo condiciona?"),
 }
 
 
+def _pulir(texto: str) -> str:
+    """Sin espacios dobles ni antes de la puntuación, ni paréntesis vacíos."""
+    texto = re.sub(r"\(\s*\)", "", texto)
+    texto = re.sub(r"[ \t]+([,.;:?!)])", r"\1", texto)
+    return re.sub(r"[ \t]{2,}", " ", texto)
+
+
 def plantilla(h: Json) -> tuple[str, str]:
-    """Texto determinista por tipo: lo que se usa sin modelo o si el modelo no pasa la revisión."""
-    c = defaultdict(lambda: "(sin dato)", {x["etiqueta"]: x["texto"] for x in cifras(h)})
+    """Texto determinista por tipo: lo que se usa sin modelo o si el modelo no pasa la revisión.
+    Una cifra que falta no deja hueco: la frase se arma sin ella."""
+    c: dict[str, str] = {x["etiqueta"]: x["texto"] for x in cifras(h)}
     partida = h.get("partida_nombre") or h.get("codigo") or "la partida"
     f = h.get("fuente") or {}
     donde = f" ({f['archivo']}, fila {f['fila']})" if f.get("archivo") and f.get("fila") else ""
     tipo = h["tipo"]
     if tipo in ("cantidad_baja", "cantidad_alta"):
         asunto = f"Consulta por cantidad en {partida}"
-        texto = (f"En la partida {partida}{donde} cotizaron {c['cantidad_cotizada']} y la mediana "
-                 f"de los demás oferentes es {c['mediana_otros_oferentes']}. ¿Pueden confirmar la "
-                 "cantidad o indicar si la diferencia está considerada en otra partida?")
+        cotizada = c.get("cantidad_cotizada") or "una cantidad distinta a la de los demás"
+        texto = (f"En la partida {partida}{donde} cotizaron {cotizada}"
+                 f"{_con(' y la mediana de los demás oferentes es ', c.get('mediana_otros_oferentes'))}"
+                 ". ¿Pueden confirmar la cantidad o indicar si la diferencia está considerada en "
+                 "otra partida?")
     elif tipo == "omision":
         asunto = f"Consulta por partida no cotizada: {partida}"
         texto = (f"En su cotización no encontramos la partida {partida}, que los demás oferentes "
-                 f"cotizaron con una mediana de {c['mediana_otros_oferentes']}. ¿Pueden indicar si "
-                 "está incluida en otra partida o si quedó fuera de su oferta?")
+                 f"cotizaron{_con(' con una cantidad mediana de ', c.get('mediana_otros_oferentes'))}. "
+                 "¿Pueden indicar si está incluida en otra partida o si quedó fuera de su oferta?")
     elif tipo == "global_sin_desglose":
         asunto = f"Solicitud de desglose: {partida}"
-        texto = (f"La partida {partida}{donde} viene cotizada como global por {c['monto_global']}, "
-                 f"sin desglose, y el itemizado pide {c['cantidad_itemizado']}. ¿Nos pueden enviar "
-                 "el desglose con cantidades y precios unitarios?")
+        texto = (f"La partida {partida}{donde} viene cotizada como global"
+                 f"{_con(' por ', c.get('monto_global'))}, sin desglose"
+                 f"{_con(', y el itemizado pide ', c.get('cantidad_itemizado'))}. ¿Nos pueden "
+                 "enviar el desglose con cantidades y precios unitarios?")
     elif tipo == "precio_fuera_de_rango":
         asunto = f"Consulta por precio unitario en {partida}"
-        texto = (f"En la partida {partida}{donde} cotizaron un precio unitario de "
-                 f"{c['precio_unitario_cotizado']}, que queda sobre el rango que manejamos para "
-                 "esta partida. ¿Pueden confirmarlo e indicar qué incluye?")
+        texto = (f"En la partida {partida}{donde} cotizaron un precio unitario"
+                 f"{_con(' de ', c.get('precio_unitario_cotizado'), ',')} que queda "
+                 f"{_lado_del_rango(h)} el rango que manejamos para esta partida. ¿Pueden "
+                 "confirmarlo e indicar qué incluye?")
     elif tipo in PLANTILLAS_CONDICIONES:
         asunto, texto = PLANTILLAS_CONDICIONES[tipo](h, c, partida)
     elif tipo == "iva_o_moneda":
         asunto, texto = _plantilla_iva_o_moneda(h, donde)
     else:  # codigo_dudoso
         asunto = f"Consulta por la línea «{h.get('texto_original')}»"
-        texto = (f"En su cotización{donde} aparece la línea «{h.get('texto_original')}» por "
-                 f"{c['cantidad_cotizada']}. ¿Nos confirman que corresponde a {partida}? Si es otro "
-                 "material o diámetro, les pedimos indicarlo.")
-    return asunto, f"Estimados {h['oferente']}:\n\n{texto}\n\n{FIRMA}"
+        pregunta = (f"¿Nos confirman que corresponde a {partida}?"
+                    if h.get("partida_nombre") or h.get("codigo")
+                    else "¿Nos confirman a qué partida del itemizado corresponde?")
+        texto = (f"En su cotización{donde} aparece la línea «{h.get('texto_original')}»"
+                 f"{_con(' por ', c.get('cantidad_cotizada'))}. {pregunta} Si es otro material o "
+                 "diámetro, les pedimos indicarlo.")
+    return _pulir(asunto), f"Estimados {h['oferente']}:\n\n{_pulir(texto)}\n\n{FIRMA}"
+
+
+def _lado_del_rango(h: Json) -> str:
+    """«bajo» si el P.U. es menor que la referencia (desvío negativo), «sobre» si es mayor."""
+    d = h.get("delta_pct")
+    if d is None:
+        pu, ref = h.get("pu_ofertado", h.get("valor")), h.get("referencia")
+        d = (pu - ref) if pu is not None and ref is not None else 0
+    return "bajo" if d < 0 else "sobre"
 
 
 def _plantilla_iva_o_moneda(h: Json, donde: str) -> tuple[str, str]:
@@ -190,6 +221,8 @@ def _instruccion(h: Json, citables: list[Json]) -> str:
              "partida": h.get("partida_nombre"), "texto_en_su_cotizacion": h.get("texto_original"),
              "archivo": f.get("archivo"), "fila": f.get("fila"),
              "cifras": {c["etiqueta"]: c["texto"] for c in citables}}
+    if h["tipo"] == "precio_fuera_de_rango":
+        datos["precio_respecto_al_rango"] = f"{_lado_del_rango(h)} el rango"
     return (
         "Eres analista de estudio de propuestas de una constructora en Chile. Redacta un correo "
         "breve y cordial, en español de Chile y trato de usted, para pedir al oferente que aclare "

@@ -176,8 +176,10 @@ def ranking(rk: Ranking, nota_pilares: str) -> Json:
             "posicion_por_precio": f.posicion_por_precio, "posicion_ajustado": f.posicion_ajustado,
             "posicion": f.posicion, "historial": f.historial, "sin_historia": f.sin_historia,
             "por_criterio": f.por_criterio, "por_pilar": f.por_pilar,
+            "criterios_sin_dato": dict(f.criterios_sin_dato),
         } for f in rk.filas],
         "sin_datos": [s.model_dump() for s in rk.sin_datos],
+        "criterios_sin_dato": dict(rk.criterios_sin_dato),
     }
 
 

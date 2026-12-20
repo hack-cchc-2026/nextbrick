@@ -121,3 +121,11 @@ def test_kit_con_origen_web_tambien_se_borra(cliente: TestClient) -> None:
     assert kit in {b["id"] for b in vista["borradas"]}
     assert cliente.post(f"{BASE}/demo/reiniciar").status_code == 200
     assert kit not in _ids(cliente)
+
+
+def test_obra_que_no_existe_lleva_el_nombre_de_su_manifiesto(cliente: TestClient) -> None:
+    """Sin la licitación creada, el nombre sale del manifiesto (`demo.json`), no de la carpeta."""
+    d = cliente.get(f"{BASE}/demo/reiniciar").json()
+    nombres = {r["id"]: r["nombre"] for r in d["reiniciadas"]}
+    assert nombres[LOTA] == "Licitación Materiales proyecto 807 PMU-E · Lota"
+    assert not {"obra-coigues", "obra-lota", "respaldos"} & set(nombres.values())

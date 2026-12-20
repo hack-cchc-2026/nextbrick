@@ -145,7 +145,8 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "ficticias, como Coigües y el kit, y las creadas en la demo). "
         "Los correos de la bandeja que apuntaban a una licitación borrada quedan con "
         "`archivado: true`, `licitacion_id: null` y `licitacion_borrada: <id>`, y "
-        "`GET /ingesta/bandeja` ya no los muestra (la bandeja no se borra). Devuelve la misma "
+        "`GET /ingesta/bandeja` ya no los muestra (la bandeja no se borra; si después llega el "
+        "mismo correo, se procesa como nuevo y se ve). Devuelve la misma "
         "forma que el GET, con lo que hizo. Idempotente: repetirlo es seguro (la segunda vez "
         "`borradas` y `correos_archivados` vienen vacíos). Sin modelo. " + AUTOR,
         e500="No se pudo terminar; es seguro repetirlo."),
@@ -334,20 +335,25 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "`por_clasificar` con la clasificación sugerida y el motivo «Parece una licitación; "
         "para crearla, reenvíala con [NB:nueva] en el asunto.». "
         "`otro` o sin modelo para decidir: `por_clasificar`. El mismo `message_id` nunca crea "
-        "dos licitaciones. Máx. 20 por minuto por IP.",
+        "dos licitaciones. El correo entra a la bandeja como `procesando` apenas llega; un "
+        "reintento con el mismo `message_id` es duplicado, salvo que el anterior esté archivado "
+        "por «Limpiar demo» (se procesa como correo nuevo) o lleve más de 5 minutos en "
+        "`procesando` (quedó a medias: se procesa de nuevo). Máx. 20 por minuto por IP.",
         e400="`?proveedor=` desconocido.",
         e401="Secreto de ingesta inválido.", e422="Correo con formato inválido.", e429=E429,
         e503="Ingesta no configurada (falta INGESTA_SECRETO) o no se pudo procesar."),
     "GET /ingesta/bandeja": _r(
         "ingesta", "Ver la bandeja de correos recibidos",
-        "Correos recibidos con su estado (procesado, sin_licitacion, por_clasificar, "
-        "sin_adjunto, error o descartado), motivo, `clasificacion` {etiqueta, metodo, razon} y "
+        "Correos recibidos con su estado (procesando, procesado, sin_licitacion, "
+        "por_clasificar, sin_adjunto, error o descartado), motivo, `clasificacion` {etiqueta, metodo, razon} y "
         "`licitacion_creada` (true si el correo creó la licitación de `licitacion_id`). Es "
         "pública, así que el `remitente` va enmascarado (`v***@dominio.cl`), el `asunto` "
         "recortado a 80 caracteres y cada adjunto trae solo `{nombre, tipo, estado, resultado}` "
         "(`resultado`: «Licitación creada», «Cotización de X» o «No reconocido…»); nunca "
         "el cuerpo ni el contenido. Los procesados traen `resumen` "
-        "`{adjuntos_cargados, partidas, hallazgos_nuevos}` (solo conteos; null en los demás). "
+        "`{adjuntos_cargados, partidas, hallazgos_nuevos}` (solo conteos; null en los demás; "
+        "`hallazgos_nuevos`: los que aparecieron en la licitación con este correo, también los "
+        "de un oferente que recién se pudieron comparar con las ofertas que trajo). "
         "Para asignar se usa el `id` del correo. No muestra los correos archivados por "
         "`POST /demo/reiniciar`."),
     "POST /ingesta/bandeja/{correo_id}/asignar": _r(
@@ -459,7 +465,9 @@ RUTAS: MappingProxyType[str, Ruta] = MappingProxyType({
         "pondera además el criterio `condiciones` (condiciones comerciales y desvío contra el "
         "presupuesto). Cada oferente trae `alertas_comerciales: [{tipo, texto, impacto, puntos}]` "
         "en todo preset (`puntos` restan solo si el preset pondera `condiciones`). Trae "
-        "`versiones_por_oferente` como `GET /licitaciones/{id}`.",
+        "`versiones_por_oferente` como `GET /licitaciones/{id}`. Un criterio sin dato no se "
+        "inventa: queda null y se explica en `criterios_sin_dato` `{criterio: texto}`, a nivel "
+        "del ranking (nadie tiene dato) y de cada oferente (a él le falta y a otros no).",
         e404=E404_LICITACION, e422=E422_CRITERIO),
     "POST /licitaciones/{licitacion_id}/rondas": _r(
         "adjudicación", "Abrir una ronda de mejor oferta",

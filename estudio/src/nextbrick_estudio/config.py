@@ -101,6 +101,10 @@ class Config(BaseModel):
     indicadores: dict[str, str]
     criterios: dict[str, dict[str, float]]
     presets: dict[str, dict[str, float]]
+    # criterio -> indicador que lo puntúa SOLO para el oferente sin ningún dato del criterio
+    # (Lota: sin PPC, aumentos ni F30-1, pero con adjudicaciones públicas readjudicadas o no).
+    # No toca a quien tiene dato: su puntaje y su orden quedan iguales.
+    respaldos: dict[str, str] = {}
     nota_pilares: str
     # Partida con TODOS los oferentes sobre el P.U. estimado por más de esto -> alerta de
     # presupuesto bajo (`presupuesto.alertas_presupuesto`).

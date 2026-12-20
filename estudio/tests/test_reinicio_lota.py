@@ -122,3 +122,82 @@ def test_otro_itemizado_sin_codigos_no_cae_en_lota(tmp_path: Path) -> None:
     cambiado = tmp_path / gen.ITEMIZADO
     libro.save(cambiado)
     assert reinicio_demo.obra_del_itemizado(cambiado.name, cambiado.read_bytes()) is None
+
+
+def test_resumen_cuenta_todos_los_hallazgos_nuevos_del_correo(cliente: TestClient) -> None:
+    """La cotización de un oferente también levanta hallazgos de los otros (con tres ofertas
+    recién se comparan precios): el resumen del correo los cuenta todos, no solo los propios."""
+    d = _enviar(cliente, "<lota-conteo@gmail.example>")
+    hallazgos = cliente.get(f"{BASE}/licitaciones/{LID}/hallazgos").json()
+    assert d["hallazgos_nuevos_correo"] == len(hallazgos) > 0
+
+
+def _bandeja(c: TestClient) -> list[dict]:
+    return c.get(f"{BASE}/ingesta/bandeja").json()
+
+
+def test_tras_limpiar_demo_el_correo_nuevo_aparece_en_la_bandeja(cliente: TestClient) -> None:
+    """Limpiar, correo, limpiar, correo: el segundo correo se ve en la bandeja (el archivado no
+    lo tapa), aunque traiga el mismo Message-ID que el archivado."""
+    for message_id in ("<lota-a@gmail.example>", "<lota-b@gmail.example>",
+                       "<lota-b@gmail.example>"):
+        assert cliente.post(f"{BASE}/demo/reiniciar").status_code == 200
+        assert not [c for c in _bandeja(cliente) if c.get("licitacion_id") == LID]
+        d = _enviar(cliente, message_id)
+        assert d["estado"] == "procesado" and not d.get("duplicado"), d
+        visibles = [c for c in _bandeja(cliente) if c.get("licitacion_id") == LID]
+        assert [c["id"] for c in visibles] == [d["id"]]
+        assert visibles[0]["resumen"]["hallazgos_nuevos"] > 0
+
+
+def test_reenvio_del_mismo_mensaje_sigue_siendo_duplicado(cliente: TestClient) -> None:
+    primero = _enviar(cliente, "<lota-dup@gmail.example>")
+    otra = _enviar(cliente, "<lota-dup@gmail.example>")
+    assert otra["duplicado"] and otra["id"] == primero["id"]
+    assert len([c for c in _bandeja(cliente) if c.get("licitacion_id") == LID]) == 1
+
+
+def test_el_correo_se_ve_como_procesando_mientras_se_carga(cliente: TestClient,
+                                                           monkeypatch: pytest.MonkeyPatch
+                                                           ) -> None:
+    from nextbrick_estudio import ingesta_correo
+
+    vistos: list[list[str]] = []
+    original = ingesta_correo._clasificar_y_cargar
+
+    def espiar(*args: object, **kwargs: object) -> dict:
+        vistos.append([c["estado"] for c in _bandeja(cliente)])
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(ingesta_correo, "_clasificar_y_cargar", espiar)
+    _enviar(cliente, "<lota-procesando@gmail.example>")
+    assert vistos == [["procesando"]]
+
+
+class _Corte(BaseException):
+    """La función de Vercel se corta a medias (no es una excepción que el código atrape)."""
+
+
+def test_correo_cortado_a_medias_se_reprocesa_con_el_reintento(cliente: TestClient,
+                                                               monkeypatch: pytest.MonkeyPatch
+                                                               ) -> None:
+    """Si el proceso muere después de crear la licitación pero antes de cerrar el correo, el
+    correo queda visible como `procesando`; vencido ese plazo, el reintento del proveedor (mismo
+    Message-ID) lo procesa de nuevo en el mismo registro en vez de tomarlo por duplicado."""
+    from nextbrick_estudio import ingesta_correo
+
+    original = ingesta_correo._clasificar_y_cargar
+
+    def cortar(*args: object, **kwargs: object) -> dict:
+        raise _Corte
+
+    monkeypatch.setattr(ingesta_correo, "_clasificar_y_cargar", cortar)
+    with pytest.raises(_Corte):
+        _enviar(cliente, "<lota-corte@gmail.example>")
+    [colgado] = _bandeja(cliente)
+    assert colgado["estado"] == "procesando"
+    monkeypatch.setattr(ingesta_correo, "_clasificar_y_cargar", original)
+    monkeypatch.setattr(ingesta_correo, "PROCESANDO_VENCE_S", -1)
+    d = _enviar(cliente, "<lota-corte@gmail.example>")
+    assert d["estado"] == "procesado" and not d.get("duplicado") and d["id"] == colgado["id"]
+    assert [c["id"] for c in _bandeja(cliente)] == [colgado["id"]]

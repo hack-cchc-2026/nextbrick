@@ -88,7 +88,7 @@ def resumen_carga(correo: Mapping[str, Any]) -> dict[str, int] | None:
     cargados = [a for a in correo.get("adjuntos") or [] if a.get("estado") == "cargado"]
     return {"adjuntos_cargados": len(cargados),
             "partidas": sum(int(a.get("partidas_leidas") or 0) for a in cargados),
-            "hallazgos_nuevos": sum(int(a.get("hallazgos_nuevos") or 0) for a in cargados)}
+            "hallazgos_nuevos": ingesta_correo.hallazgos_del_correo(correo)}
 
 
 def vista_publica(correo: Mapping[str, Any]) -> dict[str, Any]:

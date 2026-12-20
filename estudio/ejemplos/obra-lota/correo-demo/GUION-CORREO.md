@@ -1,16 +1,19 @@
-# Guion · crear la obra real de Lota con UN correo (Camino B)
+# Guion · crear la obra real de Lota con UN correo
 
 Todo es real menos el formato y 3 descripciones editadas (ver `../LEEME.md`): licitación
 3017-14-LE26 de la I. Municipalidad de Lota, con 6 oferentes.
 
-0. Una vez, antes del correo: cargar el historial de adjudicaciones (sin esto, Archi no habla):
+0. Historial de adjudicaciones (lo que necesita Archi): ya viene cargado. Al sembrar o
+   reiniciar la obra base `lota-807-respaldo` se suma `../historico-proveedores.csv` (modo
+   `sumar`, no duplica), y el historial es de la empresa, no de una licitación. Solo en una
+   instancia sin obras base hace falta cargarlo a mano (opcional, se puede repetir):
 
    ```bash
-   curl -s -X POST "https://nextbrick-tawny.vercel.app/api/estudio/historico/proveedores?modo=sumar" \
+   curl -s -X POST "https://brickies.app/api/estudio/historico/proveedores?modo=sumar" \
      -F "archivo=@estudio/ejemplos/obra-lota/historico-proveedores.csv"
    ```
 
-1. Mandar UN correo a `bea451aa98e9d8257ebc@cloudmailin.net`:
+1. Mandar UN correo a `<buzón>@cloudmailin.net`:
 
    | | |
    |---|---|
@@ -23,20 +26,24 @@ Todo es real menos el formato y 3 descripciones editadas (ver `../LEEME.md`): li
 3. Revisión, según la prueba local: Uni 1, Compi 6, Billi 16 y Archi 1. Dell deja primera a
    Comercializadora Nuevo Día, la misma empresa a la que Lota adjudicó.
 
-## Reiniciar para repetir la demo
+## Limpiar para repetir la demo
 
-La obra tiene id fijo `licitacion-materiales-proyecto-807-pmu-e-lota-66b9ac` y «Reiniciar demo»
-(como Los Coigües). Antes de cada demo, y al terminarla, dejarla sin licitación:
+La obra tiene id fijo `licitacion-materiales-proyecto-807-pmu-e-lota-66b9ac`. Antes de cada demo,
+y al terminarla, usar «Limpiar demo»: borra esta licitación (y todo lo creado durante la demo) y
+deja las obras base en `inicial`.
 
 ```bash
-curl -s -X POST "https://nextbrick-tawny.vercel.app/api/estudio/licitaciones/licitacion-materiales-proyecto-807-pmu-e-lota-66b9ac/reiniciar-demo?punto=sin_licitacion"
+curl -s -X POST "https://brickies.app/api/estudio/demo/reiniciar"
 ```
 
+(`GET` en la misma ruta muestra la vista previa sin cambiar nada.) Para mover solo esta obra a
+un punto conocido existe además
+`POST /api/estudio/licitaciones/licitacion-materiales-proyecto-807-pmu-e-lota-66b9ac/reiniciar-demo?punto=...`.
 Puntos: `sin_licitacion` (por omisión: la borra con todo lo que cuelga de ella), `cero` (solo
 el itemizado, sin cotizaciones) y `completa` (con las 6 cotizaciones, sin decisiones). El
 botón responde aunque la licitación no exista.
 
-Después de `sin_licitacion`, el correo de arriba vuelve a crearla con el **mismo id**: la app
+Después de «Limpiar demo» (o `sin_licitacion`), el correo de arriba vuelve a crearla con el **mismo id**: la app
 reconoce `itemizado-lota.xlsx` (mismo nombre y mismas filas: ítem, descripción y cantidad;
 este itemizado no trae códigos) y restaura el respaldo `cero` (nombre, región 08, comuna Lota,
 origen `correo`); después carga las 6 cotizaciones del mismo correo. Se puede repetir cuantas

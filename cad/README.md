@@ -223,7 +223,7 @@ Preguntas que se le pueden hacer a Claude con el servidor conectado:
 4. «Ordena todos los lotes para el Pequeño Condominio según los pesos del mandante y dime por qué falla el último.»
 5. «¿En qué zonas de los planes cargados cabría el Edificio 5 pisos en un terreno de 800 m² con calle de 12 m?»
 6. «Corre los casos calculados a mano y explícame cualquier diferencia con el motor.»
-7. «Parte de la licitación alto-maule-electricas: ¿qué lote me propones y con qué precios?»
+7. «Parte de la licitación lota-807-respaldo: ¿qué lote me propones y con qué precios?»
 
 ## 3D y materiales: del juego de planos al edificio
 
@@ -390,23 +390,27 @@ nada a disco.
 
 Cady ya no parte de un ejemplo fijo: cada pedido puede traer la licitación del estudio (pasos 01–06).
 
+`lota-807-respaldo` es una de las obras base que la app siembra al arrancar (Lota, Región del Biobío).
+Las licitaciones ficticias `mirador-sanitarias` y `alto-maule-electricas` solo existen en los tests del
+estudio; la app no las carga.
+
 ```http
-GET  /api/cad/inicio?licitacion=alto-maule-electricas&preset=equilibrado
-POST /api/cad/verificar  {"vit": "…", "lote": "…", "regimen": "ambos", "licitacion": "alto-maule-electricas", "preset": "equilibrado"}
-GET  /api/cad/svg?vit=…&lote=…&regimen=general&licitacion=alto-maule-electricas&preset=equilibrado
+GET  /api/cad/inicio?licitacion=lota-807-respaldo&preset=equilibrado
+POST /api/cad/verificar  {"vit": "…", "lote": "…", "regimen": "ambos", "licitacion": "lota-807-respaldo", "preset": "equilibrado"}
+GET  /api/cad/svg?vit=…&lote=…&regimen=general&licitacion=lota-807-respaldo&preset=equilibrado
 ```
 
 - **Qué toma Cady de la licitación**: región, UF del día, pesos del mandante y precios de partidas. **La
   vivienda tipo y el lote se eligen en Cady.** El estudio manda `proyecto_tipo: null` a propósito (no sabe qué
   VIT se va a construir): `inicio` lo dice («la licitación no nombra una vivienda tipo: se elige aquí») y
-  propone la VIT por omisión. Las dos licitaciones demo son paquetes de subcontrato (sanitarias y
-  eléctricas), no proyectos de vivienda: `inicio.relacion` lo dice tal cual.
+  propone la VIT por omisión. Las licitaciones de la demo son paquetes de subcontrato o compras de
+  materiales, no proyectos de vivienda: `inicio.relacion` lo dice tal cual.
 - **`GET /inicio`** (lee de nuevo cada vez): la licitación (nombre, obra, región, comuna, especialidad, y si
   está adjudicada y a quién: de `contexto-cad.adjudicacion` cuando viene, si no del detalle
   `GET /licitaciones/{id}`), la VIT propuesta, los lotes candidatos de su región ordenados como `/comparar`,
   la UF, los pesos que se usarán y `fuente_precios` (cuántos precios son reales —tablas públicas SERVIU— y
-  cuántos de ejemplo). Si la región no tiene lotes cargados (hoy la 07, Maule) lo dice («No hay lotes
-  cargados para la Región del Maule: se muestran lotes de otras regiones como referencia, y los precios de
+  cuántos de ejemplo). Si la región no tiene lotes cargados (p. ej. la 08, Biobío, la de Lota) lo dice («No hay lotes
+  cargados para la Región del Biobío: se muestran lotes de otras regiones como referencia, y los precios de
   los complementos no corresponden a la región») y cada lote va con `fuera_de_region: true`. Si la región
   sí tiene lotes, solo se muestran esos: las regiones nunca se mezclan calladas.
 - **Cada resultado con licitación** trae `licitacion` {id, nombre, region, comuna, preset, adjudicada,

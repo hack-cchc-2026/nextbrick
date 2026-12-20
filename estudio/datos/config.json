@@ -32,6 +32,7 @@
     "atraso": "cadena_de_valor",
     "accidentabilidad": "seguridad",
     "f30_1": "trabajadores",
+    "readjudicaciones": "cadena_de_valor",
     "residuos": "medio_ambiente",
     "condiciones_comerciales": "condiciones",
     "desvio_presupuesto": "condiciones"
@@ -43,6 +44,7 @@
     "seguridad_y_residuos": {"accidentabilidad": 0.5, "residuos": 0.5},
     "condiciones": {"condiciones_comerciales": 0.8, "desvio_presupuesto": 0.2}
   },
+  "respaldos": {"cumplimiento": "readjudicaciones"},
   "presets": {
     "precio": {"precio_ajustado": 70, "cumplimiento": 15, "plazo": 10, "seguridad_y_residuos": 5},
     "equilibrado": {"precio_ajustado": 40, "cumplimiento": 30, "plazo": 20, "seguridad_y_residuos": 10},

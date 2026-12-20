@@ -45,6 +45,7 @@ import re
 import uuid
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from email.utils import parseaddr
 from types import MappingProxyType
 from typing import Any, Literal
@@ -68,7 +69,11 @@ from nextbrick_estudio.servicio import NoEncontrado, Servicio
 
 Json = dict[str, Any]
 Estado = Literal["procesado", "sin_licitacion", "sin_adjunto", "error", "descartado",
-                 "por_clasificar"]
+                 "por_clasificar", "procesando"]
+# Un correo `procesando` más viejo que esto quedó a medias (la función se cortó): un reintento
+# del proveedor lo vuelve a procesar en vez de tomarlo por duplicado.
+PROCESANDO_VENCE_S = 300
+MOTIVO_FALLA = "Falló el procesamiento del correo; reenvíalo o asígnalo a mano."
 ASIGNABLES = ("sin_licitacion", "error", "por_clasificar")
 MOTIVO_SUGERIDA = ("Parece una licitación; para crearla, reenvíala con [NB:nueva] en el "
                    "asunto.")
@@ -406,6 +411,16 @@ def _cargar_combinados(ctx: Contexto, licitacion_id: str, oferente: str,
     return salida
 
 
+def hallazgos_del_correo(correo: Mapping[str, Any]) -> int:
+    """Hallazgos nuevos que dejó el correo entero. Los correos guardados antes de contarlo así
+    solo traen el conteo por adjunto: se suma ese."""
+    total = correo.get("hallazgos_nuevos_correo")
+    if isinstance(total, int):
+        return total
+    return sum(int(a.get("hallazgos_nuevos") or 0) for a in correo.get("adjuntos") or []
+               if a.get("estado") == "cargado")
+
+
 def _cerrar(registro: Json, estado: Estado, motivo: str | None) -> Json:
     return {**registro, "estado": estado, "motivo": motivo}
 
@@ -419,7 +434,7 @@ def _auditar(ctx: Contexto, registro: Json, accion: str, autor: str,
         despues={"estado": registro["estado"], "motivo": registro["motivo"],
                  "oferente": registro.get("oferente"), "adjuntos_cargados": len(cargados),
                  "partidas_leidas": sum(a["partidas_leidas"] for a in cargados),
-                 "hallazgos_nuevos": sum(a["hallazgos_nuevos"] for a in cargados)},
+                 "hallazgos_nuevos": hallazgos_del_correo(registro)},
         autor=autor)
 
 
@@ -479,9 +494,17 @@ def _resultado(resumen: Mapping[str, Any], oferente: str) -> str:
     return f"No se cargó: {resumen.get('motivo') or 'sin motivo'}"[:MAX_LARGO_CAMPO]
 
 
+def _ids_hallazgos(ctx: Contexto, licitacion_id: str) -> set[str]:
+    return {h["id"] for h in ctx.servicio.hallazgos(licitacion_id)}
+
+
 def _cargar_grupos(ctx: Contexto, licitacion_id: str,
-                   grupos: Sequence[Grupo]) -> tuple[list[Json], list[str]]:
-    """(resumen de cada adjunto, oferentes con alguna cotización cargada)."""
+                   grupos: Sequence[Grupo]) -> tuple[list[Json], list[str], int]:
+    """(resumen de cada adjunto, oferentes con alguna cotización cargada, hallazgos nuevos del
+    correo). Los hallazgos nuevos se cuentan sobre la licitación entera, antes y después de
+    todos los adjuntos: la cotización de un oferente también levanta hallazgos de los otros
+    (con tres ofertas recién se compara el precio), y por adjunto esos no se contaban."""
+    antes = _ids_hallazgos(ctx, licitacion_id)
     resumenes: list[Json] = []
     focos: list[str] = []
     for oferente, adjuntos in grupos:
@@ -501,7 +524,8 @@ def _cargar_grupos(ctx: Contexto, licitacion_id: str,
             focos.append(foco)
         resumenes += [{**r, "oferente": foco, "resultado": _resultado(r, foco)}
                       for r, _ in cargas]
-    return resumenes, focos
+    nuevos = len(_ids_hallazgos(ctx, licitacion_id) - antes) if focos else 0
+    return resumenes, focos, nuevos
 
 
 def _motivo_errores(resumenes: Sequence[Json]) -> str | None:
@@ -532,9 +556,10 @@ def _procesar(ctx: Contexto, bandeja: Bandeja, registro: Json, licitacion_id: st
                 for a in adjuntos]}, "error", f"No se pudo saber el oferente: {e}")
             bandeja.guardar(cerrado, adjuntos)
             return cerrado
-    resumenes, focos = _cargar_grupos(ctx, licitacion_id, grupos)
+    resumenes, focos, nuevos = _cargar_grupos(ctx, licitacion_id, grupos)
     registro = {**registro, "oferente": "; ".join(focos)[:MAX_LARGO_CAMPO] or registro["oferente"],
-                "adjuntos": omitidos + resumenes, "procesado_en": ahora_iso()}
+                "adjuntos": omitidos + resumenes, "hallazgos_nuevos_correo": nuevos,
+                "procesado_en": ahora_iso()}
     if not focos:
         motivos = "; ".join(f"{r['nombre']}: {r['motivo']}" for r in resumenes)
         cerrado = _cerrar(registro, "error", motivos[:1000])
@@ -627,16 +652,18 @@ def _crear_licitacion(ctx: Contexto, bandeja: Bandeja, registro: Json, correo: C
     cotizaciones = [a for a in resto if a not in otros_itemizados]
     resumenes: list[Json] = []
     focos: list[str] = []
+    nuevos = 0
     if cotizaciones:
         grupos = _grupos_por_oferente(ctx, correo.de, creada.licitacion_id, cotizaciones)
-        resumenes, focos = _cargar_grupos(ctx, creada.licitacion_id, grupos)
+        resumenes, focos, nuevos = _cargar_grupos(ctx, creada.licitacion_id, grupos)
     corrida = _correr_agente(ctx, creada.licitacion_id, focos) if focos else {}
     cerrado = _cerrar({**registro, "licitacion_id": creada.licitacion_id,
                        "licitacion_creada": True,
                        "oferente": "; ".join(focos)[:MAX_LARGO_CAMPO] or None,
                        "corrida_agente_id": corrida.get("corrida_id"),
                        "adjuntos": omitidos + [itemizado] + no_reconocidos + resumenes,
-                       "procesado_en": ahora_iso()}, "procesado", _motivo_errores(resumenes))
+                       "hallazgos_nuevos_correo": nuevos, "procesado_en": ahora_iso()},
+                      "procesado", _motivo_errores(resumenes))
     bandeja.guardar(cerrado, None)
     return cerrado
 
@@ -655,19 +682,49 @@ def _por_clasificar(bandeja: Bandeja, registro: Json, adjuntos: list[Json],
     return cerrado
 
 
+def _procesando_vencido(registro: Mapping[str, Any]) -> bool:
+    if registro.get("estado") != "procesando":
+        return False
+    try:
+        desde = datetime.fromisoformat(str(registro.get("recibido_en")))
+    except ValueError:
+        return True
+    return (datetime.now(timezone.utc) - desde).total_seconds() > PROCESANDO_VENCE_S
+
+
 def recibir(ctx: Contexto, bandeja: Bandeja, correo: CorreoEntrante) -> Json:
-    """Procesa un correo entrante y lo deja en la bandeja con su estado."""
-    if correo.id_mensaje:
-        ya = bandeja.por_mensaje(correo.id_mensaje)
-        if ya is not None:
-            return {**ya, "duplicado": True}
+    """Procesa un correo entrante y lo deja en la bandeja con su estado.
+
+    El correo entra a la bandeja como `procesando` apenas llega (crear la licitación, cargar
+    las cotizaciones y correr el agente toma su tiempo, y la licitación aparece antes que el
+    correo). Un reintento con el mismo Message-ID es duplicado, salvo que el registro anterior
+    esté archivado («Limpiar demo») o haya quedado `procesando` a medias."""
+    ya = bandeja.por_mensaje(correo.id_mensaje) if correo.id_mensaje else None
+    if ya is not None and not ya.get("archivado") and not _procesando_vencido(ya):
+        return {**ya, "duplicado": True}
     registro = _registro_base(correo)
+    if ya is not None and not ya.get("archivado"):  # procesando a medias: mismo registro
+        registro = {**registro, "id": ya["id"]}
     adjuntos, omitidos = _aceptables(correo.adjuntos)
+    if adjuntos:
+        bandeja.guardar(_cerrar(_pendientes(registro, adjuntos, omitidos), "procesando", None),
+                        None)
+    try:
+        cerrado = _clasificar_y_cargar(ctx, bandeja, correo, registro, adjuntos, omitidos)
+    except Exception:
+        bandeja.guardar(_cerrar(_pendientes(registro, adjuntos, omitidos), "error", MOTIVO_FALLA),
+                        adjuntos or None)
+        raise
+    _auditar(ctx, cerrado, "ingesta_correo", AUTOR_CORREO)
+    return cerrado
+
+
+def _clasificar_y_cargar(ctx: Contexto, bandeja: Bandeja, correo: CorreoEntrante,
+                         registro: Json, adjuntos: list[Json], omitidos: list[Json]) -> Json:
     if not adjuntos:
         cerrado = _cerrar({**registro, "adjuntos": omitidos}, "sin_adjunto",
                           "El correo no trae adjuntos xlsx, csv ni pdf.")
         bandeja.guardar(cerrado, None)
-        _auditar(ctx, cerrado, "ingesta_correo", AUTOR_CORREO)
         return cerrado
     codigo = codigo_licitacion(correo)
     clasif, lecturas = _clasificar(ctx, correo, codigo, adjuntos)
@@ -692,7 +749,6 @@ def recibir(ctx: Contexto, bandeja: Bandeja, correo: CorreoEntrante) -> Json:
         else:
             grupos = _grupos_por_oferente(ctx, correo.de, licitacion_id, adjuntos)
             cerrado = _procesar(ctx, bandeja, registro, licitacion_id, grupos, omitidos)
-    _auditar(ctx, cerrado, "ingesta_correo", AUTOR_CORREO)
     return cerrado
 
 

@@ -6,7 +6,7 @@
 **Criterios de evaluación:** comportamiento contractual anterior, plazo de entrega, oferta económica y calidad técnica.
 
 **Archivo:** `lota-pmu-2026_27-licitaciones_ofertas-por-linea.csv` (UTF-8, 11.088 filas). Cada fila es una oferta de un oferente para una línea. Trae la cantidad pedida y la ofertada, el precio unitario, el total, la cantidad y el monto adjudicados, y si la oferta fue seleccionada.
-- Se quitaron 32 filas que el CSV de origen trae corridas por saltos de línea dentro de los campos.
+- Se quitaron 32 filas que el CSV de origen trae corridas por saltos de línea dentro de los campos. Quedan al menos 2 filas corridas más, que parecen cantidades imposibles: «MALLA MEDESTUK…» de 3017-15-LE26 (27 pedidas → 55.000) y «CONCRETO ASFÁLTICO CA24» de 3017-29-R126 (1 pedido → 292.522). Se reconocen por los campos desplazados (el estado «Acep27;Peso Chileno», o el nombre de la licitación pegado a la razón social y el precio repetido en la columna de cantidad): no son errores de los oferentes y no se deben usar. Las ofertas válidas de esas mismas líneas sí son reales (por ejemplo, el asfalto a $292.522 el m³ que ofertó Mosil).
 - Hay 3 personas naturales; su nombre y RUT se reemplazaron por «[persona natural omitida]».
 - Hay 2 empresas individuales (E.I.R.L. o con nombre de persona); su RUT se reemplazó por «XX.XXX.XXX-X» y su nombre y razón social por «Empresa individual N».
 
@@ -16,7 +16,6 @@
 
 **Compi (cantidades y condiciones):**
 - En 3017-31-LE26, Comercializadora Nuevo Día ofertó **118 líneas a $1**, y las 118 quedaron como «Aceptada». No se adjudicó ninguna, pero ese precio no es real: Compi debería marcarlo como una oferta incompleta o un precio global repartido.
-- Hay filas con la cantidad ofertada fuera de toda proporción. En 3017-15-LE26, la «MALLA MEDESTUK…» tiene 27 unidades pedidas y 55.000 ofertadas, lo que parece un precio escrito en la columna de la cantidad. En 3017-29-R126, el «CONCRETO ASFÁLTICO CA24» tiene 1 pedido y 292.522 ofertados.
 
 **Billi (precios):** la misma línea se repite en 11 a 25 licitaciones del mismo mandante en menos de 3 semanas.
 
@@ -46,8 +45,8 @@ Con esto Archi puede decir: «este proveedor ganó 13 veces, pero en 3 hubo que 
 
 **Dell (decisión):** el criterio «comportamiento contractual anterior» es real en estas bases. Las 3 readjudicaciones muestran lo que cuesta adjudicar solo por precio.
 
-## Ojo antes de usarlo
+## Antes de usarlo
 
 - Son **compras de materiales de un municipio**, no cotizaciones de subcontratistas a una constructora. Sirven para Uni, Compi, Billi y Archi porque traen **precio por línea y por oferente**. Pero no traen los nombres que cada oferente le pone a sus partidas, ni partidas cotizadas «en global».
 - Para probar a Uni con documentos de oferentes de verdad (PDF o Excel), sigue haciendo falta bajar a mano los anexos económicos de una licitación de obra, por ejemplo 3693-61-LQ24 (alcantarillado de El Quisco). La página de anexos de Mercado Público pide reCAPTCHA.
-- **No verifiqué el motivo de las readjudicaciones.** Puede ser que el proveedor no aceptó la orden de compra, que no entregó la garantía u otra causa. Está en el acta de cada R1 de la ficha.
+- **No se verificó el motivo de las readjudicaciones.** Puede ser que el proveedor no aceptó la orden de compra, que no entregó la garantía u otra causa. Está en el acta de cada R1 de la ficha.

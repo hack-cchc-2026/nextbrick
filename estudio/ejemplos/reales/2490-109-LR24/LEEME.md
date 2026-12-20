@@ -30,4 +30,4 @@
 
 ## Prueba contra el backend local
 
-Backend en memoria, sin presupuesto ni histórico cargados, el 2026-12-19. Catálogo: 4 partidas agregadas. Itemizado: None partidas, None dudosas. Hallazgos vigentes al final: 0 (ninguno). Detalle en `resultado.json`.
+Backend en memoria, sin presupuesto ni histórico cargados, el 2026-12-19. Catálogo: 4 partidas agregadas. Itemizado: no se pudo crear (la carga falló). Hallazgos vigentes al final: 0 (ninguno). Detalle en `resultado.json`.
