@@ -1664,7 +1664,7 @@
     "origen": "web",
     "recepcion": {
      "archivo": "cot-1-construcciones-benmarti-spa.xlsx",
-     "corto": "CONSTRUCCIONES BENMARTI SPA",
+     "corto": "Construcciones Benmarti",
      "hash": "7d0e600499b6ecb14fa7df9abf5b14daa0ad7114442ad0ba283151471685551c",
      "licitacion_id": "base-aeropuerto-el-tepual",
      "oferente": "CONSTRUCCIONES BENMARTI SPA",
@@ -2599,7 +2599,7 @@
     "origen": "web",
     "recepcion": {
      "archivo": "cot-2-constructora-c-vigal-spa.csv",
-     "corto": "CONSTRUCTORA C.VIGAL SPA",
+     "corto": "Constructora C.Vigal",
      "hash": "64a8e4f14a245098def277c6db8e65e3d2cfb2a6c1e8992759854a7ed782e77f",
      "licitacion_id": "base-aeropuerto-el-tepual",
      "oferente": "CONSTRUCTORA C.VIGAL SPA",
@@ -3534,7 +3534,7 @@
     "origen": "web",
     "recepcion": {
      "archivo": "cot-3-constructora-e-inmobiliaria-.xlsx",
-     "corto": "CONSTRUCTORA E INMOBILIARIA EGC SPA",
+     "corto": "Constructora e Inmobiliaria EGC",
      "hash": "9cea50e232488532afffa128f4f25fb0dd452b887cd4c3c48779ae269b98f698",
      "licitacion_id": "base-aeropuerto-el-tepual",
      "oferente": "CONSTRUCTORA E INMOBILIARIA EGC SPA",
@@ -5404,7 +5404,7 @@
     "origen": "web",
     "recepcion": {
      "archivo": "cot-5-soluciones-origen-austral-sp.xlsx",
-     "corto": "SOLUCIONES ORIGEN AUSTRAL SPA",
+     "corto": "Soluciones Origen Austral",
      "hash": "e1e632e69c2db11c185155bab7952d2c0de8c0ade92658d1246fdb6822aab889",
      "licitacion_id": "base-aeropuerto-el-tepual",
      "oferente": "SOLUCIONES ORIGEN AUSTRAL SPA",
@@ -6349,7 +6349,7 @@
       },
       "recepcion": {
        "archivo": "cot-1-construcciones-benmarti-spa.xlsx",
-       "corto": "CONSTRUCCIONES BENMARTI SPA",
+       "corto": "Construcciones Benmarti",
        "hash": "7d0e600499b6ecb14fa7df9abf5b14daa0ad7114442ad0ba283151471685551c",
        "licitacion_id": "base-aeropuerto-el-tepual",
        "oferente": "CONSTRUCCIONES BENMARTI SPA",
@@ -7292,7 +7292,7 @@
       },
       "recepcion": {
        "archivo": "cot-2-constructora-c-vigal-spa.csv",
-       "corto": "CONSTRUCTORA C.VIGAL SPA",
+       "corto": "Constructora C.Vigal",
        "hash": "64a8e4f14a245098def277c6db8e65e3d2cfb2a6c1e8992759854a7ed782e77f",
        "licitacion_id": "base-aeropuerto-el-tepual",
        "oferente": "CONSTRUCTORA C.VIGAL SPA",
@@ -8235,7 +8235,7 @@
       },
       "recepcion": {
        "archivo": "cot-3-constructora-e-inmobiliaria-.xlsx",
-       "corto": "CONSTRUCTORA E INMOBILIARIA EGC SPA",
+       "corto": "Constructora e Inmobiliaria EGC",
        "hash": "9cea50e232488532afffa128f4f25fb0dd452b887cd4c3c48779ae269b98f698",
        "licitacion_id": "base-aeropuerto-el-tepual",
        "oferente": "CONSTRUCTORA E INMOBILIARIA EGC SPA",
@@ -10121,7 +10121,7 @@
       },
       "recepcion": {
        "archivo": "cot-5-soluciones-origen-austral-sp.xlsx",
-       "corto": "SOLUCIONES ORIGEN AUSTRAL SPA",
+       "corto": "Soluciones Origen Austral",
        "hash": "e1e632e69c2db11c185155bab7952d2c0de8c0ade92658d1246fdb6822aab889",
        "licitacion_id": "base-aeropuerto-el-tepual",
        "oferente": "SOLUCIONES ORIGEN AUSTRAL SPA",

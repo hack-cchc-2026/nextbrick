@@ -613,7 +613,7 @@
     "origen": "web",
     "recepcion": {
      "archivo": "cot-a-climatermica-cautin.xlsx",
-     "corto": "Climatérmica Cautín SpA",
+     "corto": "Climatérmica Cautín",
      "hash": "292cad3b195ccc2ad43263812cecdfac04ae93e071c8d8560683857d0540ef53",
      "licitacion_id": "climatizacion-y-envolvente-termica-conjunto-los-2518f1",
      "oferente": "Climatérmica Cautín SpA",
@@ -957,7 +957,7 @@
     "origen": "web",
     "recepcion": {
      "archivo": "cot-b-termica-llaima.csv",
-     "corto": "Térmica Llaima Ltda.",
+     "corto": "Térmica Llaima",
      "hash": "c1fde967adef507c05ad8b52691125b7c7c9b0751755d71aeb9015c7389219b2",
      "licitacion_id": "climatizacion-y-envolvente-termica-conjunto-los-2518f1",
      "oferente": "Térmica Llaima Ltda.",
@@ -1285,7 +1285,7 @@
     "origen": "web",
     "recepcion": {
      "archivo": "cot-e-envolventes-tolten.pdf",
-     "corto": "Envolventes Toltén SpA",
+     "corto": "Envolventes Toltén",
      "hash": "2349ca3a2a0d338c28c14fcf121d26a550123b04b5e1ec7d76553c3603c76058",
      "licitacion_id": "climatizacion-y-envolvente-termica-conjunto-los-2518f1",
      "oferente": "Envolventes Toltén SpA",
@@ -1643,7 +1643,7 @@
       },
       "recepcion": {
        "archivo": "cot-a-climatermica-cautin.xlsx",
-       "corto": "Climatérmica Cautín SpA",
+       "corto": "Climatérmica Cautín",
        "hash": "292cad3b195ccc2ad43263812cecdfac04ae93e071c8d8560683857d0540ef53",
        "licitacion_id": "climatizacion-y-envolvente-termica-conjunto-los-2518f1",
        "oferente": "Climatérmica Cautín SpA",
@@ -1979,7 +1979,7 @@
       },
       "recepcion": {
        "archivo": "cot-e-envolventes-tolten.pdf",
-       "corto": "Envolventes Toltén SpA",
+       "corto": "Envolventes Toltén",
        "hash": "2349ca3a2a0d338c28c14fcf121d26a550123b04b5e1ec7d76553c3603c76058",
        "licitacion_id": "climatizacion-y-envolvente-termica-conjunto-los-2518f1",
        "oferente": "Envolventes Toltén SpA",
@@ -2331,7 +2331,7 @@
       },
       "recepcion": {
        "archivo": "cot-b-termica-llaima.csv",
-       "corto": "Térmica Llaima Ltda.",
+       "corto": "Térmica Llaima",
        "hash": "c1fde967adef507c05ad8b52691125b7c7c9b0751755d71aeb9015c7389219b2",
        "licitacion_id": "climatizacion-y-envolvente-termica-conjunto-los-2518f1",
        "oferente": "Térmica Llaima Ltda.",
