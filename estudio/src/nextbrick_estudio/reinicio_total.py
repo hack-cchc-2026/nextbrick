@@ -17,8 +17,9 @@ Deja SOLO las obras base (`ejemplos/obras-base/*`: 3 obras reales y el respaldo 
      demo (`correo`, `web`, `api`).
   5. Los correos de la bandeja que apuntaban a una licitación borrada (en 2 o 4) quedan
      archivados (`archivado: true`, `licitacion_id: null`, `licitacion_borrada: <id>`) y
-     `GET /ingesta/bandeja` deja de mostrarlos. La bandeja no se borra; el Message-ID sigue ahí,
-     así un reintento del mismo correo no se procesa de nuevo.
+     `GET /ingesta/bandeja` deja de mostrarlos. La bandeja no se borra. Un correo que llega
+     después (otro, o el mismo Message-ID reenviado) no hereda el archivado: se procesa como
+     nuevo, vuelve a crear la obra y se ve en la bandeja (`ingesta_correo.recibir`).
 Repetirlo es seguro: la segunda vez no hay nada que borrar ni archivar. No gasta modelo. Cada
 paso deja su evento en la auditoría (`reiniciar_demo`, `reiniciar`, `borrar_licitacion`).
 """
@@ -59,7 +60,7 @@ def _plan(s: Servicio, bandeja: Bandeja) -> Json:
     todas = _creadas(s)
     nombres = {c["id"]: c["nombre"] for c in todas}
     creadas = [c for c in todas if c["id"] not in obras]
-    con_respaldo = [{"id": i, "nombre": nombres.get(i) or o.carpeta.parent.name,
+    con_respaldo = [{"id": i, "nombre": nombres.get(i) or o.nombre_visible,
                      "punto": o.punto_limpiar, "base": o.base,
                      "existe": i in nombres} for i, o in obras.items()]
     incorporadas = [{"id": i, "nombre": s.resultado(i).licitacion.nombre,
