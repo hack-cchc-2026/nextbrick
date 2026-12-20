@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Documentación · Brickies by NextBrick</title>
+<link rel="icon" href="../logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="marca" href="#inicio"><img class="logo" src="../logo.svg" alt="" width="36" height="36"><b>Brickies</b> <span class="por">by NextBrick</span></a>
+  <span class="sub">Documentación de apoyo · Hack CChC 2026 · Track 01</span>
+</header>
+
+<div class="cuerpo">
+<nav class="indice" aria-label="Índice">
+  <ol>
+    <li><a href="#inicio">En una frase</a></li>
+    <li><a href="#arquitectura">Arquitectura</a></li>
+    <li><a href="#agente">El agente</a></li>
+    <li><a href="#numeros">Números que importan</a></li>
+    <li><a href="#datos">Datos y privacidad</a></li>
+    <li><a href="#escala">Escalabilidad</a></li>
+    <li><a href="#falta">Lo que falta</a></li>
+    <li><a href="#faq">Preguntas frecuentes</a>
+      <ol>
+        <li><a href="#faq-producto">Producto</a></li>
+        <li><a href="#faq-datos">Datos y privacidad</a></li>
+        <li><a href="#faq-tecnicas">Técnicas</a></li>
+        <li><a href="#faq-escala">Escalabilidad</a></li>
+        <li><a href="#faq-cad">CAD</a></li>
+      </ol>
+    </li>
+  </ol>
+</nav>
+
+<main>
+
+<section id="inicio">
+  <p class="kick">01 · En una frase</p>
+  <h1>Un agente que lee las cotizaciones tal como llegan, las compara contra los demás oferentes y contra lo que la empresa ya pagó, y deja que la persona adjudique con cada hallazgo respaldado por su fuente.</h1>
+  <p>Cuando llega una cotización (Excel, CSV o PDF, por correo o subida en la web), el agente la lee, lleva cada línea a un código común de partidas (el código Brickies), compara cantidades y precios, arma la ficha del proveedor y propone un ranking según los criterios del mandante. Los números salen de código y se pueden reproducir. El modelo de lenguaje interpreta y decide qué revisar. <strong>El agente no adjudica.</strong></p>
+
+  <ol class="flujo" aria-label="Flujo">
+    <li style="--c:#101014"><em>0</em>Correo<small>llega la cotización</small></li>
+    <li style="--c:#FF5A36"><em>1</em>Uni<small>lee y codifica</small></li>
+    <li style="--c:#F2A900"><em>2</em>Compi<small>cantidades</small></li>
+    <li style="--c:#149E5C"><em>3</em>Billi<small>precios</small></li>
+    <li style="--c:#2F6BFF"><em>4</em>Archi<small>proveedor</small></li>
+    <li style="--c:#101014"><em>5</em>Dell<small>recomienda</small></li>
+    <li style="--c:#4b4b55" class="persona"><em>6</em>Persona<small>decide</small></li>
+    <li style="--c:#C8102E"><em>7</em>Cady<small>el lote (CAD)</small></li>
+  </ol>
+
+  <table class="brickies">
+    <thead><tr><th>Brickie</th><th>Qué hace</th><th>De dónde saca la información</th></tr></thead>
+    <tbody>
+      <tr><td><b style="--c:#FF5A36">Uni</b></td><td>Lleva cada línea al código Brickies, pide confirmar lo dudoso y pasa UF o IVA a pesos netos.</td><td>El itemizado, las cotizaciones y el diccionario de sinónimos, que crece con cada corrección.</td></tr>
+      <tr><td><b style="--c:#F2A900">Compi</b></td><td>Compara cantidades, omisiones y condiciones comerciales entre oferentes.</td><td>Las mismas cotizaciones; sirve desde la primera licitación.</td></tr>
+      <tr><td><b style="--c:#149E5C">Billi</b></td><td>Compara precios unitarios y avisa los que se salen de rango.</td><td>Lo que la empresa ya pagó, en UF de hoy; si no hay historia, la mediana de los demás oferentes.</td></tr>
+      <tr><td><b style="--c:#2F6BFF">Archi</b></td><td>Recuerda al proveedor: aumentos, atrasos y readjudicaciones, con texto neutro.</td><td>Cierres de contratos anteriores y datos públicos de Mercado Público.</td></tr>
+      <tr><td><b style="--c:#101014">Dell</b></td><td>Pondera y recomienda, explicando por qué. Nunca adjudica.</td><td>Los hallazgos de los demás y los criterios del mandante.</td></tr>
+      <tr><td><b style="--c:#C8102E">Cady</b></td><td>Verifica la vivienda industrializada en su lote y propone alternativas constructivas.</td><td>Plan regulador, OGUC, catálogo Minvu y precios con su fuente.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="arquitectura">
+  <p class="kick">02 · Arquitectura</p>
+  <h2>Cinco piezas, un solo despliegue</h2>
+  <figure class="diagrama">
+    <svg viewBox="0 0 960 445" role="img" aria-labelledby="dg-t dg-d">
+      <title id="dg-t">Arquitectura de Brickies</title>
+      <desc id="dg-d">El navegador carga el front estático y llama a una app FastAPI en Vercel, que monta /api/estudio y /api/cad, guarda el estado en Postgres (Neon) y llama al modelo de lenguaje. Un servicio de correo entra por webhook. En el equipo con AutoCAD corre un puente local.</desc>
+      <defs>
+        <marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#101014"/></marker>
+      </defs>
+      <g class="caja"><rect x="20" y="40" width="190" height="96" rx="10"/><text x="115" y="72" class="t">Navegador</text><text x="115" y="96">front estático web/</text><text x="115" y="116">HTML + JS, sin framework</text></g>
+      <g class="caja"><rect x="20" y="270" width="190" height="96" rx="10"/><text x="115" y="302" class="t">Correo entrante</text><text x="115" y="326">CloudMailin / Postmark</text><text x="115" y="346">webhook con secreto</text></g>
+
+      <g class="caja app"><rect x="300" y="20" width="360" height="370" rx="14"/><text x="480" y="52" class="t">FastAPI en Vercel (serverless)</text><text x="480" y="74">api/index.py · sirve web/ y la API</text></g>
+      <g class="caja mod" style="--c:#FF5A36"><rect x="326" y="96" width="308" height="112" rx="10"/><text x="480" y="126" class="t">/api/estudio · pasos 01–06</text><text x="480" y="150">lectura, código Brickies, comparación,</text><text x="480" y="170">ficha, ranking, agente, correo</text><text x="480" y="190">PDF y Excel</text></g>
+      <g class="caja mod" style="--c:#C8102E"><rect x="326" y="224" width="308" height="76" rx="10"/><text x="480" y="254" class="t">/api/cad · pasos 07–10</text><text x="480" y="278">vivienda en el lote, norma, SVG, 3D, DXF</text></g>
+      <g class="caja mod" style="--c:#149E5C"><rect x="326" y="316" width="308" height="56" rx="10"/><text x="480" y="340" class="t">/api/salud</text><text x="480" y="360">módulos, versión, uso del modelo, métricas</text></g>
+
+      <g class="caja" style="--c:#2F6BFF"><rect x="750" y="40" width="190" height="96" rx="10"/><text x="845" y="72" class="t">Postgres (Neon)</text><text x="845" y="96">decisiones, corridas,</text><text x="845" y="116">correos, tope, métricas</text></g>
+      <g class="caja" style="--c:#F2A900"><rect x="750" y="162" width="190" height="96" rx="10"/><text x="845" y="194" class="t">Modelo de lenguaje</text><text x="845" y="218">OpenAI (producción)</text><text x="845" y="238">o Anthropic</text></g>
+      <g class="caja punteada"><rect x="750" y="290" width="190" height="96" rx="10"/><text x="845" y="322" class="t">Puente AutoCAD</text><text x="845" y="346">local, 127.0.0.1:8765</text><text x="845" y="366">complemento AutoLISP</text></g>
+
+      <line x1="210" y1="88" x2="300" y2="88" marker-end="url(#fl)"/>
+      <line x1="210" y1="318" x2="300" y2="318" marker-end="url(#fl)"/>
+      <line x1="660" y1="88" x2="750" y2="88" marker-end="url(#fl)" marker-start="url(#fl)"/>
+      <line x1="660" y1="210" x2="750" y2="210" marker-end="url(#fl)"/>
+      <path d="M115 136 V200 H232 V408 H845 V390" class="punteada" marker-end="url(#fl)"/>
+      <text x="705" y="80" class="lbl">SQL</text>
+      <text x="705" y="202" class="lbl">solo lo dudoso</text>
+      <text x="255" y="80" class="lbl">HTTPS</text>
+      <text x="268" y="310" class="lbl">JSON</text>
+      <text x="550" y="432" class="lbl">la web habla con el puente solo en el equipo que tiene AutoCAD</text>
+    </svg>
+  </figure>
+  <ul class="puntos">
+    <li><b>Front estático</b> en <code>web/</code>: HTML y JS sin framework ni build; los personajes 3D usan Three.js incluido en el repo, sin CDN.</li>
+    <li><b>Una sola app FastAPI</b> en Vercel monta <code>/api/estudio</code> y <code>/api/cad</code> como dos routers. Si uno no carga, la app arranca igual y esa ruta responde «pendiente».</li>
+    <li><b>Postgres en Neon</b> guarda el estado (decisiones, adjudicaciones, sinónimos, corridas del agente, correos, tope diario y métricas). Sin base configurada, cae a memoria.</li>
+    <li><b>El modelo</b> (OpenAI en producción; también soporta Anthropic) se usa solo para leer lo que no tiene estructura, interpretar y redactar. Todo pasa por una sola puerta con caché, cupo diario y cortacircuito.</li>
+    <li><b>Afuera</b> quedan el buzón de correo (webhook con secreto, idempotente por Message-ID) y el puente local con AutoCAD.</li>
+  </ul>
+</section>
+
+<section id="agente">
+  <p class="kick">03 · El agente</p>
+  <h2>El modelo elige qué revisar; el código hace las cuentas</h2>
+  <div class="dos">
+    <div>
+      <h3>Cómo funciona</h3>
+      <ul class="puntos">
+        <li><b>Loop de herramientas:</b> el modelo pide herramientas, el código las ejecuta y le devuelve JSON, hasta que llama <code>terminar</code>.</li>
+        <li><b>13 herramientas:</b> listar y leer cotizaciones, comparar con oferentes, condiciones comerciales, precio histórico, ficha del proveedor, presupuesto, versiones, consultas registradas, redactar consulta, preguntar a la persona, ranking y terminar.</li>
+        <li><b>Actúa solo</b> cuando llega una cotización: corre una revisión enfocada en ese oferente, más corta y barata. La corrida completa revisa la licitación.</li>
+        <li><b>Bitácora:</b> cada paso queda con su motivo, la herramienta, los argumentos y el resultado. Es lo que cuenta cada Brickie en pantalla.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Topes</h3>
+      <dl class="topes">
+        <div><dt>15</dt><dd>turnos por corrida</dd></div>
+        <div><dt>50 s</dt><dd>por corrida completa (20 s por turno)</dd></div>
+        <div><dt>200</dt><dd>llamadas al modelo por día</dd></div>
+        <div><dt>1</dt><dd>reintento rápido; luego cortacircuito</dd></div>
+      </dl>
+    </div>
+  </div>
+  <div class="tres">
+    <div class="nota" style="--c:#C8102E"><h3>Qué no puede hacer</h3><p>No tiene herramientas para confirmar, descartar ni adjudicar. No envía correos, no contacta proveedores y no escribe en el ERP. Las consultas al oferente quedan en borrador hasta que la persona las aprueba.</p></div>
+    <div class="nota" style="--c:#F2A900"><h3>Sin modelo</h3><p>Si no hay modelo, se cae o se acaba el cupo, corre el <em>modo guion</em>: las mismas herramientas en orden fijo. La revisión nunca queda vacía y la pantalla avisa.</p></div>
+    <div class="nota" style="--c:#149E5C"><h3>Números e inyección</h3><p>Las cifras salen solo de las herramientas y se citan con su fuente; la salida es estructurada. Todo texto de un oferente entra como dato dentro de un bloque <code>&lt;datos_terceros&gt;</code> escapado, que el sistema trata como dato y nunca como instrucción. Hay tests de inyección.</p></div>
+  </div>
+</section>
+
+<section id="numeros">
+  <p class="kick">04 · Números que importan</p>
+  <h2>Cifras con su fuente</h2>
+  <div class="cifras">
+    <div class="cifra" style="--c:#FF5A36"><b>191</b><span>cotizaciones de <b>42</b> licitaciones reales de Mercado Público probadas contra el backend: 189 leídas con todas sus líneas y 2 rechazadas.</span><small>scripts/datos_reales/indice_cabecera.md</small></div>
+    <div class="cifra" style="--c:#2F6BFF"><b>3017-14-LE26</b><span>Lota, materiales PMU-E: 6 oferentes y 69 líneas reales. Dell deja primero al mismo oferente que adjudicó la municipalidad.</span><small>estudio/ejemplos/obra-lota/LEEME.md</small></div>
+    <div class="cifra" style="--c:#F2A900"><b>±25 % / ±35 %</b><span>Umbral de cantidad contra la mediana de los demás oferentes (mín. 3 ofertas) y de precio contra la mediana histórica en UF (mín. 3 registros) o, sin histórico, contra los demás oferentes.</span><small>estudio/datos/config.json</small></div>
+    <div class="cifra" style="--c:#149E5C"><b>~1.480</b><span>funciones de test (pytest) en el repo: motor, API, casos borde, formatos públicos reales, fallas del modelo, inyección, rendimiento y repositorio Postgres. Más una prueba de humo del front y otra contra producción tras cada despliegue.</span><small>conteo de «def test_»; scripts/humo.py; tests/web/</small></div>
+    <div class="cifra" style="--c:#101014"><b>~7 s</b><span>para 200 partidas con 15 oferentes. El itemizado admite hasta 2.500 partidas y cada archivo hasta 5 MB.</span><small>estudio/ejemplos/bordes/informe.md; licitaciones_creadas.py</small></div>
+    <div class="cifra" style="--c:#C8102E"><b>0 → 5.313</b><span>líneas comparables en 13 licitaciones reales cuyo itemizado no calzaba con el catálogo, gracias al código local NB-LOC.</span><small>docs/historial.md (#206)</small></div>
+  </div>
+  <p class="aparte">El porcentaje de acierto de la codificación contra un etiquetado humano está <strong>por medir</strong>. El costo del modelo sí está medido: una corrida completa del agente sobre una licitación con 5 cotizaciones (Materiales CET, Copiapó) usó 7 llamadas a GPT-6.2 Sol, unos 29 mil tokens, <strong>cerca de US$0,05</strong> al precio estándar de Sol (US$2 entrada, US$0,10 cacheados y US$10 salida por millón de tokens).</p>
+</section>
+
+<section id="datos">
+  <p class="kick">05 · Datos y privacidad</p>
+  <h2>Qué es real y qué no</h2>
+  <div class="dos">
+    <div class="nota" style="--c:#149E5C">
+      <h3>Real</h3>
+      <ul>
+        <li>Licitaciones, oferentes, líneas, cantidades y precios de Mercado Público (las cuatro obras base y la de Lota que llega por correo).</li>
+        <li>La UF del día (mindicador.cl) y los datos de zonificación del Minvu.</li>
+        <li>9 precios de complementos CAD, públicos del SERVIU, con su URL.</li>
+      </ul>
+    </div>
+    <div class="nota" style="--c:#F2A900">
+      <h3>Ilustrativo y rotulado</h3>
+      <ul>
+        <li>El formato de los archivos de oferta (los originales no son públicos sin cuenta) y 3 descripciones editadas en Lota.</li>
+        <li>Jorge es un caso ilustrativo.</li>
+        <li>En CAD: los dos edificios del detalle constructivo, el suelo, la factibilidad y el resto de los precios de complementos.</li>
+      </ul>
+    </div>
+  </div>
+  <p>Las ofertas públicas son de contratistas a un mandante público, no de subcontratistas a una constructora: esas son privadas. El problema y el motor son los mismos; el siguiente paso es probarlo con cotizaciones reales de una constructora.</p>
+  <h3>Privacidad</h3>
+  <ul class="puntos">
+    <li><b>Anonimización:</b> si el RUT del oferente es menor a 50 millones se trata como persona natural; las EIRL y razones sociales con nombre de persona, como empresa individual. En ambos casos el RUT se enmascara y su texto libre se borra.</li>
+    <li><b>Dónde se guardan:</b> en Postgres (Neon); la app corre en Vercel. La bandeja de correo no guarda el cuerpo del mensaje. Los secretos viven solo en las variables de entorno de Vercel.</li>
+    <li><b>Modelo externo:</b> en producción el modelo es de OpenAI y recibe trozos de las cotizaciones (solo lo dudoso). Se puede cambiar de proveedor por configuración.</li>
+    <li><b>Para una empresa real</b> queda por definir la base de licitud, el plazo de retención y la transferencia internacional de datos (Ley 21.719).</li>
+  </ul>
+</section>
+
+<section id="escala">
+  <p class="kick">06 · Escalabilidad</p>
+  <h2>El motor escala; lo que falta es producto</h2>
+  <ul class="puntos">
+    <li><b>No depende de una obra ni de una especialidad:</b> se probó con licitaciones reales de edificación menor, eléctricas, sanitarias y gas, pavimentos y materiales; el repo trae 125 licitaciones reales.</li>
+    <li><b>Lo caro lo hace código:</b> leer Excel y CSV, emparejar, comparar y rankear es determinista y no consume modelo. El modelo mira solo lo dudoso, con caché de respuestas, tope de turnos y tope diario.</li>
+    <li><b>Mejora con el uso, sin reentrenar:</b> cada código que la persona confirma queda como sinónimo; cada adjudicación y cierre de contrato alimenta el histórico de precios y la ficha del proveedor; los descartes quedan registrados para calibrar umbrales.</li>
+    <li><b>Configurable por empresa:</b> umbrales, presets de ponderación (precio, equilibrado, cumplimiento, integral), catálogo propio e histórico por API.</li>
+    <li><b>Cuello de botella técnico conocido:</b> el tiempo máximo de las funciones serverless (45 s para un PDF sin tabla, 50 s para el agente). Se resuelve con una cola de trabajos.</li>
+  </ul>
+</section>
+
+<section id="falta">
+  <p class="kick">07 · Lo que falta y próximos pasos</p>
+  <h2>Del prototipo al piloto</h2>
+  <ol class="pasos">
+    <li><b>Piloto de un mes</b> en el área de Estudios de una constructora: sus cotizaciones reales, el export de órdenes de compra pagadas y el cierre de contratos.</li>
+    <li><b>Precisión medida:</b> acierto de la codificación contra un etiquetado humano, tiempo para armar el cuadro comparativo y porcentaje de hallazgos confirmados o descartados (ya se registra).</li>
+    <li><b>Login y multiempresa:</b> autenticación con roles y separación de datos por empresa. La demo es abierta a propósito.</li>
+    <li><b>Pantallas para lo que ya está en la API:</b> carga de histórico, catálogo, versiones y rondas de mejor oferta, cierre de contrato.</li>
+    <li><b>Más formatos:</b> fotos y PDF escaneados (hoy se rechazan con un mensaje claro, sin adivinar).</li>
+    <li><b>Operación:</b> integración continua, pruebas contra una base real en cada cambio, costo por licitación en el tablero de salud y AutoCAD en Windows.</li>
+  </ol>
+</section>
+
+<section id="faq">
+  <p class="kick">08 · Preguntas frecuentes</p>
+  <h2>Preguntas frecuentes</h2>
+  <div class="buscar">
+    <label for="q">Buscar</label>
+    <input id="q" type="search" placeholder="Ej.: privacidad, costo, escala, arquitectura" autocomplete="off">
+    <button type="button" id="abrir">Abrir todas</button>
+    <span id="conteo" aria-live="polite"></span>
+  </div>
+
+  <div class="grupo" id="faq-producto">
+    <h3>Producto</h3>
+    <details><summary>¿Dónde está la constructora comparando a sus subcontratistas, si la demo muestra un municipio comparando ofertas?</summary><p>Las cotizaciones de subcontratista a constructora son privadas; lo único real y público línea por línea son las ofertas de Mercado Público. El problema es el mismo (varias ofertas, mismo itemizado, cantidades y precios que no cuadran) y el motor es el mismo. El siguiente paso es probarlo con cotizaciones reales de una constructora socia.</p></details>
+    <details><summary>Billi «compara con lo que ya pagaste». Si una pyme no tiene ese histórico ordenado, ¿de dónde sale?</summary><p>En la demo no hay histórico de la empresa: Billi compara contra la mediana de los demás oferentes y lo dice en pantalla. El histórico se carga con un Excel o CSV de órdenes de compra o contratos (la API existe, aún sin pantalla), y con cada adjudicación y cierre de contrato crece solo. Para una pyme sin datos, la comparación entre oferentes sirve desde la primera licitación.</p></details>
+    <details><summary>¿Qué haría falta para validarlo en terreno? ¿Con qué indicador se sabría que funciona?</summary><p>Un piloto de un mes en el área de Estudios de una constructora socia, con sus cotizaciones reales, el export de órdenes de compra pagadas y el cierre de contratos. Indicadores: tiempo para armar el cuadro comparativo, porcentaje de hallazgos que la persona confirma o descarta (ya se registra) y precisión de la codificación. Además, login y separación de datos por empresa.</p></details>
+    <details><summary>¿Qué se construyó durante la hackathon y cómo se ve en el repo?</summary><p>El repo parte con el README inicial del 17-12-2026. Desde ahí hay más de 800 commits y un historial por PR en <code>docs/historial.md</code>. Todo lo de la demo (motor, agente, correo, front, CAD) está en ese historial.</p></details>
+    <details><summary>¿Se usó IA para programar? ¿El equipo puede explicar el código?</summary><p>Sí, se usaron asistentes de IA para programar, como permiten las bases, y está declarado. Las decisiones de diseño son del equipo: el modelo interpreta y el código calcula, no se escribe en el ERP, la persona adjudica y se usan datos públicos con su fuente.</p></details>
+    <details><summary>¿Cómo se integra con lo que ya se usa: ERP, Excel, Mercado Público, el correo?</summary><p>Correo: las cotizaciones y licitaciones llegan a un buzón y se clasifican solas. Excel: entran el itemizado y el histórico, y sale el cuadro comparativo en Excel y el informe en PDF. ERP: no escribe en él; lee sus exportaciones. Mercado Público: se usan los datos abiertos masivos de ChileCompra fuera de línea; no hay conexión en vivo a la API.</p></details>
+    <details><summary>Los subcontratistas chicos cotizan con una foto o un PDF escaneado. ¿Eso lo lee?</summary><p>Hoy lee Excel (también .xls antiguo), CSV y PDF digital; un PDF sin tabla lo interpreta el modelo. Una foto o un PDF escaneado se rechaza con un mensaje claro, sin adivinar. Leer fotos es uno de los próximos pasos para pymes.</p></details>
+    <details><summary>¿En qué se diferencia de ChatGPT o del cuadro comparativo de un ERP?</summary><p>Un chat general no sabe cuánto pagó la empresa, no conoce la historia del proveedor, no se activa solo y no deja trazabilidad. Un cuadro de ERP ordena lo que uno digita; Brickies lee el archivo tal como llega, lo lleva a un código común y avisa la cantidad baja o el precio fuera de rango con su fuente.</p></details>
+    <details><summary>En una pyme no hay «área de Estudios». ¿Quién usa Brickies ahí?</summary><p>Quien recibe las cotizaciones y adjudica: en una pyme, el jefe de proyectos; en una constructora grande, el jefe de Estudios y Subcontratos, que además mantiene el catálogo de códigos y los pesos del mandante.</p></details>
+    <details><summary>¿Cuándo actúa exactamente y hasta dónde llega solo?</summary><p>Actúa apenas llega una cotización, por correo o subida en la web. Lee, codifica, compara, arma la ficha del proveedor, propone el ranking y redacta consultas. No envía nada, no contacta a proveedores, no escribe en el ERP y no adjudica.</p></details>
+    <details><summary>Archi muestra readjudicaciones de un proveedor. ¿No es injusto? ¿Y si el proveedor es nuevo?</summary><p>Usa texto neutro, por ejemplo: «3 de sus 13 adjudicaciones se readjudicaron a otro proveedor (el motivo no está en el dato público)». Nunca dice «incumplió». Un proveedor sin historia aparece como «sin historia», sin premio ni castigo.</p></details>
+    <details><summary>¿Las consultas al oferente se envían solas?</summary><p>No. El agente redacta el borrador, la persona lo aprueba y lo envía. Luego se registra la respuesta y se ve cómo cambian el hallazgo y el ranking.</p></details>
+    <details><summary>¿Qué pasa con las rondas de mejor oferta o una segunda versión de una cotización?</summary><p>Cada cotización tiene versiones (v1, v2…), con las diferencias por código y la opción de volver a una anterior, y hay rondas de mejor oferta. Hoy está disponible en la API; la pantalla es un próximo paso.</p></details>
+    <details><summary>Si las pymes se demoran más en obra, ¿Brickies les acorta el plazo?</summary><p>No es lo que se promete. Brickies actúa en la compra: que la pyme adjudique con la misma información que una grande y no se lleve después el aumento de obra. El dato de plazos de la presentación son medianas de 303 obras con plazo de contrato declarado (datos abiertos de ChileCompra 2024–2025); es el plazo que fija la licitación, no el de término real, y se usa como contexto. El efecto en plazo de obra está por medir en un piloto.</p></details>
+    <details><summary>¿Se puede usar desde el teléfono?</summary><p>Sí, la app se revisó de 390 a 1.440 px de ancho. La revisión fina de un cuadro comparativo es más cómoda en un computador.</p></details>
+    <details><summary>¿Qué se haría con más tiempo?</summary><p>Un piloto con cotizaciones reales de subcontratos y la precisión medida. Después, pantallas para lo que ya existe en la API (histórico, catálogo, versiones y rondas, cierre de contrato), lectura de fotos, login por empresa y AutoCAD en Windows. Más adelante: del plano al presupuesto.</p></details>
+  </div>
+
+  <div class="grupo" id="faq-datos">
+    <h3>Datos y privacidad</h3>
+    <details><summary>¿Cuánto acierta? ¿Con cuántas licitaciones reales se probó?</summary><p>Se subieron 191 cotizaciones de 42 licitaciones reales: 189 se leyeron con todas sus líneas y 2 se rechazaron. En las obras de la demo, Dell deja primero al mismo oferente que adjudicó el organismo (Lota, El Tepual) o al que más líneas se adjudicó (Copiapó, Rancagua). El porcentaje de acierto de la codificación contra un etiquetado humano está por medir: es lo primero que se mediría en un piloto.</p></details>
+    <details><summary>¿Cómo se tratan los datos? Ley 19.628 y 21.719, ¿dónde se guardan? ¿Van a un modelo en el extranjero?</summary><p>En la demo solo hay datos públicos de Mercado Público. Las personas naturales y empresas individuales van anonimizadas y la bandeja de correo no guarda el cuerpo del mensaje. Los datos quedan en Postgres (Neon) y la app corre en Vercel; en producción el modelo es de OpenAI y recibe trozos de las cotizaciones. Para una empresa real queda por definir la base de licitud, el plazo de retención y la transferencia internacional (Ley 21.719).</p></details>
+    <details><summary>¿Qué es real y qué es ficticio en la demo?</summary><p>Reales: licitaciones, oferentes, cantidades y precios de Mercado Público (cinco obras), la UF del día y los datos de zonificación del Minvu. Propios: el formato de los archivos de oferta, 3 descripciones editadas en Lota, el caso ilustrativo de Jorge y, en CAD, los dos edificios, el suelo y la factibilidad. De los precios de complementos, 9 son públicos del SERVIU y el resto sintéticos; todo va rotulado.</p></details>
+    <details><summary>¿Detecta errores gruesos, como una oferta diez veces más cara?</summary><p>Sí, y se probó con datos reales: en El Tepual un oferente ofertó $416 millones contra unos $40 millones de los otros cuatro. Al comparar cada precio unitario contra la mediana de los demás oferentes, la obra levanta esos hallazgos aunque no haya histórico.</p></details>
+    <details><summary>¿Cómo sabe si una cotización viene con IVA o en UF?</summary><p>El código busca las señales (IVA incluido, UF, total con impuestos), lleva todo a pesos netos con la UF del día y deja un hallazgo para que la persona lo revise. Una oferta en dólares se avisa y no se compara.</p></details>
+    <details><summary>¿Por qué UF y de dónde se obtiene?</summary><p>Para comparar precios de distintas fechas en la misma moneda. La UF del día viene de mindicador.cl; si el servicio no responde, se usa un valor de respaldo rotulado como tal. El histórico se convierte con la UF de su fecha.</p></details>
+  </div>
+
+  <div class="grupo" id="faq-tecnicas">
+    <h3>Técnicas</h3>
+    <details><summary>La arquitectura en un minuto.</summary><p>Cinco piezas. (1) Un front estático en HTML y JS, sin framework, en <code>web/</code>. (2) Una sola app FastAPI en Vercel que monta <code>/api/estudio</code> (pasos 01–06) y <code>/api/cad</code> (pasos 07–10) como dos routers; si uno no carga, la app arranca igual. (3) Postgres en Neon para todo el estado. (4) El modelo (OpenAI o Anthropic), solo para leer, interpretar y redactar. (5) Afuera, el buzón de correo (webhook) y, en el equipo con AutoCAD, un puente local.</p></details>
+    <details><summary>¿Cómo está hecho el agente? ¿Qué herramientas tiene y cuándo para?</summary><p>Es un loop de tool calling: el modelo pide herramientas, el código las ejecuta y le devuelve JSON, hasta que llama «terminar», se cumplen 15 turnos o pasan 50 segundos. Tiene 13 herramientas; ninguna confirma, descarta ni adjudica. Cada paso queda en la bitácora con su motivo.</p></details>
+    <details><summary>Casi todo es código determinista. ¿Por qué es un agente y no un script?</summary><p>Lo que se puede calcular lo calcula código: es más barato, repetible y auditable. El modelo entra donde hace falta criterio o lenguaje: decide qué revisar primero y en qué orden, lee un PDF sin tabla, sugiere el código de una línea dudosa, clasifica los correos y redacta la consulta al oferente. Y actúa solo cuando llega una cotización. Sin modelo, corren las mismas herramientas en orden fijo.</p></details>
+    <details><summary>Si el modelo inventa un número o una alerta, ¿cómo se sabe de dónde salió cada cosa?</summary><p>Los números no los pone el modelo: cantidades, precios, ajustes y ranking salen de código y se pueden reproducir. Cada hallazgo cita archivo, hoja y fila. Decide la persona, y queda registrado quién decidió qué y cuándo. El informe PDF de adjudicación incluye los hallazgos, la decisión y la bitácora del agente.</p></details>
+    <details><summary>¿Cómo se evita que el modelo invente números o que una cotización le inyecte instrucciones?</summary><p>El prompt de sistema exige que los números salgan solo de las herramientas, con su fuente, y prohíbe confirmar o adjudicar; la salida es estructurada y las cifras de los hallazgos las calcula código. Todo texto de un oferente (descripciones, respuestas, nombres de archivo) entra como JSON dentro de una etiqueta <code>&lt;datos_terceros&gt;</code>, con &lt; y &gt; escapados, y el sistema lo trata como dato. En el correo, aunque el modelo «obedezca» una inyección, la salida solo puede ser una etiqueta válida, y hay un test que lo comprueba.</p></details>
+    <details><summary>Vercel es serverless: ¿dónde vive el estado y qué pasa con dos usuarios a la vez?</summary><p>Con base configurada, todo va a Postgres (Neon); sin ella cae a memoria y lo registra en el log. Las escrituras usan UPSERT (ON CONFLICT), así que dos personas a la vez no duplican filas; si deciden lo mismo, gana la última. Los límites por IP viven en memoria de cada instancia y son aproximados.</p></details>
+    <details><summary>¿Qué falta para producción en lo técnico?</summary><p>Login y separación por empresa; pantallas para funciones que hoy están solo en la API; un índice único por Message-ID en la deduplicación de correos con test contra base real; límites por IP compartidos entre instancias; integración continua en el despliegue; y umbrales calibrados con datos reales.</p></details>
+    <details><summary>¿Qué pasa si el modelo se cae o tarda en plena licitación?</summary><p>La app sigue: cada turno del agente tiene 20 segundos y la corrida completa 50, hay un reintento y, si el modelo viene fallando, un cortacircuito que ni lo intenta. Sin modelo corren las mismas herramientas en orden fijo y la pantalla avisa. Las líneas dudosas quedan para una persona.</p></details>
+    <details><summary>¿Cómo aprende? ¿Se reentrena un modelo con los datos del cliente?</summary><p>No se reentrena nada. Cuando la persona confirma o corrige un código, ese texto queda como sinónimo y la próxima vez se resuelve sin modelo. Las alertas descartadas quedan con su motivo para calibrar umbrales. Todo registra quién lo hizo y cuándo.</p></details>
+    <details><summary>¿De dónde salen los umbrales (25 % y 35 %) y los pesos del ranking?</summary><p>Están en un archivo de configuración y la empresa los cambia. Hoy son criterio del equipo, aún sin calibrar con datos reales; los descartes quedan registrados para calibrarlos. El ranking tiene presets (precio, equilibrado, cumplimiento, integral) porque el criterio depende del mandante, y se apoya en los pilares de Compromiso PRO de la CChC.</p></details>
+    <details><summary>¿Qué es el código Brickies? ¿Por qué no un estándar de partidas existente?</summary><p>Un código de partida con forma SISTEMA-MATERIAL-DIMENSIÓN (por ejemplo, NB-ALC-PVC-110). Las partidas que no calzan reciben un código local NB-LOC y se emparejan por número de ítem o por descripción con la misma unidad. La empresa puede cargar su propio catálogo; mapearlo a un estándar es un paso posterior.</p></details>
+    <details><summary>¿Qué modelo se usa? ¿Se puede cambiar de proveedor?</summary><p>En producción, OpenAI (Responses API con function tools en modo strict); también soporta Anthropic (Messages API con tools). Se elige por configuración. Todo pasa por un solo módulo que revisa primero la caché de respuestas, después el cortacircuito y el cupo diario de 200 llamadas.</p></details>
+    <details><summary>¿Cómo se leen archivos tan distintos? ¿Se usa el modelo para leer Excel?</summary><p>No: Excel, .xls y CSV los lee código. Ubica el encabezado, clasifica cada fila (partida, subtotal, recargo o global) y valida que cantidad por precio unitario dé el total y que la suma dé el neto. Los PDF digitales con tabla también los lee código; solo un PDF sin tabla va al modelo, con corte de 45 segundos. Se valida el contenido además de la extensión, con límites de tamaño, hojas, filas y columnas.</p></details>
+    <details><summary>¿Cómo se empareja la misma partida escrita de cinco formas distintas?</summary><p>Primero el código declarado y después el diccionario de sinónimos, exacto y sin costo. Lo que no calza queda dudoso para una persona; en cotizaciones subidas el modelo puede sugerir un código (máximo 20 por archivo), que nunca se aplica solo. Si el itemizado no calza con el catálogo, cada partida recibe un código local y las ofertas se emparejan por ítem o descripción con la misma unidad.</p></details>
+    <details><summary>¿Cómo se calcula un hallazgo? Por ejemplo, ¿«cantidad baja» contra qué?</summary><p>Cantidad: contra la mediana de los otros oferentes, con un mínimo de 3 ofertas; sobre 25 % de desvío hay alerta. Precio: contra la mediana histórica en UF (mínimo 3 registros) o, sin histórico, contra la mediana de los demás oferentes; el umbral es 35 %. El precio ajustado completa la oferta con la cantidad de referencia a su propio precio unitario. Todo es determinista y sale en el JSON con su fuente.</p></details>
+    <details><summary>¿Cómo funciona la entrada por correo? ¿Qué pasa si el webhook se reintenta?</summary><p>El servicio de correo reenvía el mensaje como JSON a un webhook que exige un secreto. Se clasifica como licitación, cotización u otro, primero por reglas en el asunto y solo si hay duda con el modelo. Es idempotente por Message-ID: un reintento devuelve el registro existente. Un correo que quedó «procesando» más de 300 segundos se vuelve a procesar.</p></details>
+    <details><summary>¿Qué cubren los tests? ¿Cómo se sabe que producción está bien tras un despliegue?</summary><p>Hay unas 1.480 funciones de test en pytest: motor y API del estudio, casos borde, formatos públicos reales, fallas del modelo, inyección, rendimiento, repositorio Postgres (contra una base de test, nunca la de producción) y el motor de CAD. Tras cada despliegue corre una prueba de humo de solo lectura contra producción. El front tiene una prueba de humo en jsdom.</p></details>
+    <details><summary>¿Cómo se monitorea?</summary><p><code>/api/salud</code> muestra los módulos cargados, la versión (el commit), si hay base de datos, el proveedor del modelo y su estado, llamadas y tokens del día, y métricas diarias (requests, errores 5xx con detalle y rutas lentas) guardadas en Postgres. Cada respuesta trae <code>X-Duracion-ms</code> y <code>Server-Timing</code>.</p></details>
+    <details><summary>¿Qué medidas de seguridad tiene?</summary><p>Archivos validados por contenido, con límites de tamaño, hojas, filas y columnas. Límites por IP en las rutas que escriben o llaman al modelo. El webhook exige un secreto comparado en tiempo constante. La API envía <code>nosniff</code> y <code>X-Frame-Options: DENY</code>. Los secretos viven solo en las variables de Vercel. Login y separación por empresa son un próximo paso: la demo es abierta a propósito.</p></details>
+    <details><summary>¿Y si llega un archivo malicioso o un correo de cualquiera?</summary><p>Los archivos se validan por contenido y no solo por extensión. El buzón es público, así que solo crea una licitación un correo con el asunto o la dirección explícitos; lo demás queda por clasificar para una persona.</p></details>
+    <details><summary>¿Cómo se despliega? ¿Hay CI/CD?</summary><p>El despliegue a producción es manual y solo desde <code>main</code> actualizado, con el commit registrado para que <code>/api/salud</code> lo muestre; después corre la prueba de humo. Las ramas van solo a preview. Conectar integración continua es un próximo paso.</p></details>
+    <details><summary>¿Por qué un front sin framework y no React?</summary><p>Por tiempo y simplicidad: HTML y JS estático servido por la misma app, sin build ni CDN. Se despliega con el backend en un solo proyecto. Para un producto con más pantallas se evaluaría un framework.</p></details>
+    <details><summary>¿Por qué el agente corre solo al llegar una cotización? ¿No sale caro?</summary><p>Así actúa sin que nadie lo abra. Para contener el costo, tras una subida corre una versión enfocada solo en esa cotización, con menos turnos y menos razonamiento; la corrida completa queda para la licitación. Pasado el tope diario, sigue sin modelo.</p></details>
+  </div>
+
+  <div class="grupo" id="faq-escala">
+    <h3>Escalabilidad</h3>
+    <details><summary>¿Esto escala como proyecto, más allá de la demo?</summary><p>El motor sí: no depende de una obra ni de una especialidad, y se probó con licitaciones reales de rubros distintos. Lo caro lo hace código, repetible y sin costo de modelo; el modelo entra poco y con tope. Lo que falta para escalar es de producto: login y datos separados por empresa, precisión medida en un piloto y conexión con los datos privados de cada empresa (órdenes de compra y cierres de contrato).</p></details>
+    <details><summary>¿Cuál es hoy el cuello de botella para escalar?</summary><p>(1) La precisión aún no está medida contra un etiquetado humano. (2) Los datos que más valor dan (precios pagados y cierres de contrato) son privados de cada empresa y hay que integrarlos. (3) En lo técnico, el tiempo máximo de las funciones serverless: 45 s para un PDF sin tabla y 50 s para el agente; y los límites por IP son por instancia. Lo primero se resuelve con un piloto y lo tercero con una cola de trabajos.</p></details>
+    <details><summary>¿Cuánto cuesta operar el modelo por licitación?</summary><p>Medido en producción el 20-12-2026: una corrida completa del agente sobre Materiales CET (5 cotizaciones) hizo 7 llamadas a GPT-6.2 Sol, con 13.141 tokens de entrada, 14.041 cacheados y 1.784 de salida: <strong>unos US$0,046</strong> al precio estándar de Sol. Una licitación que llega por correo hace una corrida corta por cotización; con 6 cotizaciones se estima bajo US$0,30. El modelo mira poco: encabezados dudosos, hasta 20 líneas dudosas por archivo, PDF sin tabla y el loop del agente con tope de 15 turnos. La demo también corre sin modelo.</p></details>
+    <details><summary>Si el volumen crece mucho, ¿no se dispara el costo del modelo?</summary><p>El diseño apunta a que no. Leer, emparejar, comparar y rankear lo hace código. El modelo mira solo lo dudoso, las respuestas ya obtenidas quedan en caché, cada corrida tiene tope de turnos, tras una subida corre una versión enfocada y más barata, y hay un tope diario.</p></details>
+    <details><summary>¿Aguanta licitaciones grandes? ¿200 partidas, 15 oferentes, 1.000 filas?</summary><p>200 partidas con 15 oferentes se procesan en unos 7 segundos. Una cotización de 1.000 filas se lee en unos 8 segundos; el exceso de hallazgos en ese caso borde está identificado como mejora. Límites actuales: 5 MB por archivo y 2.500 partidas por itemizado.</p></details>
+    <details><summary>La app es pública y no tiene login. ¿Cómo se separa una empresa de otra?</summary><p>Es una decisión para la demo: no hay login y todo es público a propósito. Hay límites por IP, el webhook de correo exige un secreto y solo un asunto explícito crea una licitación. Para una empresa real se agregan autenticación y separación de datos por empresa.</p></details>
+    <details><summary>¿Qué haría falta para que lo usen 100 empresas?</summary><p>Login con roles y separación de datos por empresa. Que cada empresa cargue su catálogo, su histórico y sus pesos (ya existe en la API, falta la pantalla). Calibrar los umbrales con sus decisiones (los descartes ya quedan registrados). Y un despliegue con integración continua y pruebas contra base real en cada cambio.</p></details>
+    <details><summary>¿Sirve para otras especialidades o rubros?</summary><p>Sí: se probaron 191 cotizaciones de 42 licitaciones reales de rubros distintos (edificación menor, eléctricas, sanitarias y gas, pavimentos, materiales), y el repo trae 125 licitaciones reales. Cuando el itemizado no calza con el catálogo, el código local NB-LOC permite comparar: en 13 licitaciones reales las líneas comparables pasaron de 0 a 5.313. Las especialidades del catálogo son configurables.</p></details>
+    <details><summary>¿Brickies mejora con el uso o hay que configurarlo siempre?</summary><p>Mejora solo, sin reentrenar. Cada código confirmado queda como sinónimo. Cada adjudicación y cada cierre de contrato (monto final, aumentos y atraso) alimentan el histórico de precios y la ficha del proveedor. Los descartes quedan registrados para calibrar los umbrales.</p></details>
+  </div>
+
+  <div class="grupo" id="faq-cad">
+    <h3>CAD</h3>
+    <details><summary>¿Qué hace Cady en un agente de subcontratos? ¿Qué tan real es la verificación normativa?</summary><p>Es la etapa siguiente, la del proyecto: verifica una vivienda industrializada tipo contra el plan regulador y la OGUC, y propone complementos con su fuente. Se probó contra 34 casos calculados a mano. Frente a 17 decisiones reales de DOM y SEREMI, 1 coincide, 1 no (riesgo de tsunami, una capa que no se tiene) y 15 no son comparables, cada una con su razón. Es un adelanto de «del plano al presupuesto», no un revisor de permisos.</p></details>
+    <details><summary>¿AutoCAD en Mac? La mayoría de las oficinas usa Windows.</summary><p>AutoCAD para Mac no permite que otro programa lo controle, así que se hizo un complemento AutoLISP y un puente local que se comunican por una carpeta. Funciona en el equipo que tiene AutoCAD y el puente encendido. Windows está por probar; el DXF por capas se abre en cualquier CAD.</p></details>
+    <details><summary>¿Qué es el MCP en Cady y cómo habla con AutoCAD?</summary><p>El motor de CAD es Python (ezdxf): verifica la vivienda contra la norma y exporta SVG, 3D y DXF. Tiene un servidor MCP por stdio para que un asistente de IA use sus herramientas: dibujar una vivienda en un lote, verificar lo dibujado, leer la huella y ver el estado del enlace. La web habla con el puente local en 127.0.0.1:8765.</p></details>
+  </div>
+  <p id="sin" hidden>No hay preguntas que coincidan.</p>
+</section>
+
+<footer class="pie">Brickies by NextBrick · Hack CChC 2026 · Track 01 · Las cifras de esta página corresponden al repositorio del proyecto al 20-12-2026.</footer>
+</main>
+</div>
+<script src="docs.js"></script>
+</body>
+</html>
