@@ -15,7 +15,7 @@ El agente decide solo qué revisar: usa herramientas (leer, comparar, consultar 
 <https://brickies.app> (también <https://nextbrick-tawny.vercel.app>) · estado en [`/api/salud`](https://brickies.app/api/salud)
 
 1. **Tus obras** abre con cuatro obras base, todas licitaciones reales: Aeropuerto El Tepual (Puerto Montt), Materiales CET (Copiapó), Cubiertas de colegios (Rancagua) y una copia de respaldo de la obra de Lota.
-2. Cada obra lleva de las cotizaciones a la revisión de cada Brickie, la recomendación de Dell, la adjudicación (la decide la persona) y el lote o detalle constructivo con Cady.
+2. Al abrir una obra, su ficha muestra la línea de tiempo: Cotizaciones → Revisión → Recomendación → Adjudicación → Lote. Cada pendiente de un Brickie se abre en su propia página, con su evidencia, «Confirmar» o «Descartar» y la opción de preguntarle al oferente; Dell recomienda y la persona adjudica. El botón «Tutorial» de la cabecera abre a Armando.
 3. **Una licitación llega por correo en vivo**: un correo con asunto `[NB:nueva] …`, el itemizado y las cotizaciones como adjuntos crea la obra con sus cotizaciones y hallazgos. En la demo es la licitación real de Lota (3017-14-LE26, materiales). Detalle en [`docs/correo.md`](docs/correo.md) y guion en [`estudio/ejemplos/obra-lota/correo-demo/`](estudio/ejemplos/obra-lota/correo-demo/).
 4. **Limpiar demo**, en «Tus obras», deja todo en su inicio: las obras base vuelven a su estado inicial y la obra que llegó por correo se borra para poder mandarla otra vez.
 
