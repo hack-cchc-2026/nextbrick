@@ -36,7 +36,8 @@ class Bandeja(Protocol):
     def adjuntos_pendientes(self, correo_id: str) -> list[Json]: ...
 
     def por_mensaje(self, id_mensaje: str) -> Json | None:
-        """El correo con ese Message-ID (los proveedores reintentan el webhook)."""
+        """El correo con ese Message-ID (los proveedores reintentan el webhook). Si hay varios
+        (uno archivado por «Limpiar demo» y el reenvío), el no archivado más nuevo."""
         ...
 
     def listar(self, limite: int = MAX_LISTADO) -> list[Json]:
@@ -71,10 +72,11 @@ class BandejaMemoria:
 
     def por_mensaje(self, id_mensaje: str) -> Json | None:
         with self._candado:
-            for correo in self._correos.values():
-                if correo.get("id_mensaje") == id_mensaje:
-                    return copy.deepcopy(correo)
-        return None
+            iguales = [c for c in self._correos.values() if c.get("id_mensaje") == id_mensaje]
+        nuevos_primero = sorted(iguales, key=lambda c: c["recibido_en"], reverse=True)
+        elegido = next((c for c in nuevos_primero if not c.get("archivado")),
+                       nuevos_primero[0] if nuevos_primero else None)
+        return copy.deepcopy(elegido) if elegido else None
 
     def listar(self, limite: int = MAX_LISTADO) -> list[Json]:
         with self._candado:
@@ -172,7 +174,8 @@ class BandejaPostgres:
     def por_mensaje(self, id_mensaje: str) -> Json | None:
         with self._conectar() as conexion:
             fila = conexion.execute(
-                "SELECT datos FROM estudio_ingesta_correos WHERE id_mensaje = %s LIMIT 1",
+                "SELECT datos FROM estudio_ingesta_correos WHERE id_mensaje = %s ORDER BY"
+                " COALESCE((datos->>'archivado')::boolean, false), recibido_en DESC LIMIT 1",
                 (id_mensaje,)).fetchone()
         return dict(fila[0]) if fila else None
 

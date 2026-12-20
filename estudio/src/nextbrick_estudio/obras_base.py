@@ -47,12 +47,8 @@ def _existe(s: Servicio, licitacion_id: str) -> bool:
 
 def estado(s: Servicio, obras: Mapping[str, reinicio_demo.ObraDemo] | None = None) -> list[Json]:
     """`{id, nombre, existe}` de cada obra base."""
-    return [{"id": i, "nombre": _nombre(o), "existe": _existe(s, i)}
+    return [{"id": i, "nombre": o.nombre_visible, "existe": _existe(s, i)}
             for i, o in registradas(obras).items()]
-
-
-def _nombre(obra: reinicio_demo.ObraDemo) -> str:
-    return obra.nombre or obra.carpeta.parent.name
 
 
 def sembrar(s: Servicio, autor: str, reiniciar: bool = False,

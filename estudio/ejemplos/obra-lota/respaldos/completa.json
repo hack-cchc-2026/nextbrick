@@ -3759,7 +3759,7 @@
     "origen": "correo",
     "recepcion": {
      "archivo": "cot-a-mosil.xlsx",
-     "corto": "MOSIL LIMITADA",
+     "corto": "Mosil",
      "hash": "f92e7f9a65ecc5bfc9badc553676c31fe81e5e018a941d31e16bd5c8922b1967",
      "licitacion_id": "licitacion-materiales-proyecto-807-pmu-e-lota-66b9ac",
      "oferente": "MOSIL LIMITADA",
@@ -5853,7 +5853,7 @@
     "origen": "correo",
     "recepcion": {
      "archivo": "cot-b-proac.csv",
-     "corto": "PROAC SPA",
+     "corto": "PROAC",
      "hash": "f788c57501d5722b36f80cea95465b7380b7f01273959370fa9e2444ce883940",
      "licitacion_id": "licitacion-materiales-proyecto-807-pmu-e-lota-66b9ac",
      "oferente": "PROAC SPA",
@@ -7982,7 +7982,7 @@
     "origen": "correo",
     "recepcion": {
      "archivo": "cot-c-osan.xlsx",
-     "corto": "OSAN SPA",
+     "corto": "OSAN",
      "hash": "549edb9298522246428f65a5a0416549fa3fc77af5f582d50c8764db29a38394",
      "licitacion_id": "licitacion-materiales-proyecto-807-pmu-e-lota-66b9ac",
      "oferente": "OSAN SPA",
@@ -10082,7 +10082,7 @@
     "origen": "correo",
     "recepcion": {
      "archivo": "cot-d-transportes-concepcion.xlsx",
-     "corto": "TRANSPORTES LOGISTICOS CONCEPCION LIMITADA",
+     "corto": "Transportes Logísticos Concepción",
      "hash": "e0d51ea2a659dd27f424f2bd3715758403bbf3f0e26f7f9670a94b4171d88e6f",
      "licitacion_id": "licitacion-materiales-proyecto-807-pmu-e-lota-66b9ac",
      "oferente": "TRANSPORTES LOGISTICOS CONCEPCION LIMITADA",
@@ -12182,7 +12182,7 @@
     "origen": "correo",
     "recepcion": {
      "archivo": "cot-e-multifer.csv",
-     "corto": "MULTIFER SPA",
+     "corto": "Multifer",
      "hash": "0adbc1dba55ed52604f2a646430068700e1dd2ffc5e75db25a4bb458c0cb145e",
      "licitacion_id": "licitacion-materiales-proyecto-807-pmu-e-lota-66b9ac",
      "oferente": "MULTIFER SPA",
@@ -14253,7 +14253,7 @@
     "origen": "correo",
     "recepcion": {
      "archivo": "cot-f-nuevo-dia.csv",
-     "corto": "COMERCIALIZADORA NUEVO DÍA SPA",
+     "corto": "Nuevo Día",
      "hash": "be4786aab6af594b652ef170ef414c06f2943f57fba17197c26b2d0618877441",
      "licitacion_id": "licitacion-materiales-proyecto-807-pmu-e-lota-66b9ac",
      "oferente": "COMERCIALIZADORA NUEVO DÍA SPA",
@@ -16334,7 +16334,7 @@
       },
       "recepcion": {
        "archivo": "cot-f-nuevo-dia.csv",
-       "corto": "COMERCIALIZADORA NUEVO DÍA SPA",
+       "corto": "Nuevo Día",
        "hash": "be4786aab6af594b652ef170ef414c06f2943f57fba17197c26b2d0618877441",
        "licitacion_id": "licitacion-materiales-proyecto-807-pmu-e-lota-66b9ac",
        "oferente": "COMERCIALIZADORA NUEVO DÍA SPA",
@@ -18471,7 +18471,7 @@
       },
       "recepcion": {
        "archivo": "cot-a-mosil.xlsx",
-       "corto": "MOSIL LIMITADA",
+       "corto": "Mosil",
        "hash": "f92e7f9a65ecc5bfc9badc553676c31fe81e5e018a941d31e16bd5c8922b1967",
        "licitacion_id": "licitacion-materiales-proyecto-807-pmu-e-lota-66b9ac",
        "oferente": "MOSIL LIMITADA",
@@ -20579,7 +20579,7 @@
       },
       "recepcion": {
        "archivo": "cot-e-multifer.csv",
-       "corto": "MULTIFER SPA",
+       "corto": "Multifer",
        "hash": "0adbc1dba55ed52604f2a646430068700e1dd2ffc5e75db25a4bb458c0cb145e",
        "licitacion_id": "licitacion-materiales-proyecto-807-pmu-e-lota-66b9ac",
        "oferente": "MULTIFER SPA",
@@ -22716,7 +22716,7 @@
       },
       "recepcion": {
        "archivo": "cot-c-osan.xlsx",
-       "corto": "OSAN SPA",
+       "corto": "OSAN",
        "hash": "549edb9298522246428f65a5a0416549fa3fc77af5f582d50c8764db29a38394",
        "licitacion_id": "licitacion-materiales-proyecto-807-pmu-e-lota-66b9ac",
        "oferente": "OSAN SPA",
@@ -24818,7 +24818,7 @@
       },
       "recepcion": {
        "archivo": "cot-b-proac.csv",
-       "corto": "PROAC SPA",
+       "corto": "PROAC",
        "hash": "f788c57501d5722b36f80cea95465b7380b7f01273959370fa9e2444ce883940",
        "licitacion_id": "licitacion-materiales-proyecto-807-pmu-e-lota-66b9ac",
        "oferente": "PROAC SPA",
@@ -26926,7 +26926,7 @@
       },
       "recepcion": {
        "archivo": "cot-d-transportes-concepcion.xlsx",
-       "corto": "TRANSPORTES LOGISTICOS CONCEPCION LIMITADA",
+       "corto": "Transportes Logísticos Concepción",
        "hash": "e0d51ea2a659dd27f424f2bd3715758403bbf3f0e26f7f9670a94b4171d88e6f",
        "licitacion_id": "licitacion-materiales-proyecto-807-pmu-e-lota-66b9ac",
        "oferente": "TRANSPORTES LOGISTICOS CONCEPCION LIMITADA",

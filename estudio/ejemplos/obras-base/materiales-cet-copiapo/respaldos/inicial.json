@@ -2080,7 +2080,7 @@
     "origen": "web",
     "recepcion": {
      "archivo": "cot-1-alma-inversiones-spa.xlsx",
-     "corto": "ALMA INVERSIONES SPA",
+     "corto": "Alma Inversiones",
      "hash": "012b2b1e0e4ac23f04ca3bd8cb39e15f649e8370d607e7e109977828e23fa572",
      "licitacion_id": "base-materiales-cet-copiapo",
      "oferente": "ALMA INVERSIONES SPA",
@@ -3247,7 +3247,7 @@
     "origen": "web",
     "recepcion": {
      "archivo": "cot-2-delmar-chile-spa.csv",
-     "corto": "DELMAR CHILE SPA",
+     "corto": "Delmar Chile",
      "hash": "715684b450189daa7c230ec2b13b8d50c4a81ccfd0d3bddb19e598b61c9a61f1",
      "licitacion_id": "base-materiales-cet-copiapo",
      "oferente": "DELMAR CHILE SPA",
@@ -6458,7 +6458,7 @@
     "origen": "web",
     "recepcion": {
      "archivo": "cot-5-harro-ingenieria-consultores.xlsx",
-     "corto": "HARRO INGENIERIA & CONSULTORES LIMITADA",
+     "corto": "Harro Ingeniería & Consultores",
      "hash": "84709d47b26dfdc7554c19772baf0dc55777b6d6953f3e91671439640ee8a51c",
      "licitacion_id": "base-materiales-cet-copiapo",
      "oferente": "HARRO INGENIERIA & CONSULTORES LIMITADA",
@@ -7635,7 +7635,7 @@
       },
       "recepcion": {
        "archivo": "cot-1-alma-inversiones-spa.xlsx",
-       "corto": "ALMA INVERSIONES SPA",
+       "corto": "Alma Inversiones",
        "hash": "012b2b1e0e4ac23f04ca3bd8cb39e15f649e8370d607e7e109977828e23fa572",
        "licitacion_id": "base-materiales-cet-copiapo",
        "oferente": "ALMA INVERSIONES SPA",
@@ -8810,7 +8810,7 @@
       },
       "recepcion": {
        "archivo": "cot-2-delmar-chile-spa.csv",
-       "corto": "DELMAR CHILE SPA",
+       "corto": "Delmar Chile",
        "hash": "715684b450189daa7c230ec2b13b8d50c4a81ccfd0d3bddb19e598b61c9a61f1",
        "licitacion_id": "base-materiales-cet-copiapo",
        "oferente": "DELMAR CHILE SPA",
@@ -12045,7 +12045,7 @@
       },
       "recepcion": {
        "archivo": "cot-5-harro-ingenieria-consultores.xlsx",
-       "corto": "HARRO INGENIERIA & CONSULTORES LIMITADA",
+       "corto": "Harro Ingeniería & Consultores",
        "hash": "84709d47b26dfdc7554c19772baf0dc55777b6d6953f3e91671439640ee8a51c",
        "licitacion_id": "base-materiales-cet-copiapo",
        "oferente": "HARRO INGENIERIA & CONSULTORES LIMITADA",

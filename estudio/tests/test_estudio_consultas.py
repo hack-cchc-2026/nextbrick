@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
+import pytest
 from conftest import LICITACION
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -117,3 +118,48 @@ def test_consulta_no_cambia_el_estado_de_los_hallazgos(uf: ValorUF) -> None:
 
 def test_sin_clave_no_hay_redactor() -> None:
     assert crear_redactor("claude-opus-5-5") is None
+
+
+def _precio(**extra: object) -> dict:
+    return {"id": "H-1", "tipo": "precio_fuera_de_rango", "oferente": "Multifer",
+            "partida_nombre": "Cemento", "valor": 1200.0, "pu_ofertado": 1200.0,
+            "referencia": 6000.0, "delta_pct": -80.0, "unidad": None, **extra}
+
+
+def test_plantilla_de_precio_bajo_el_rango_y_sin_unidad() -> None:
+    from nextbrick_estudio.consultas import plantilla
+
+    _, cuerpo = plantilla(_precio())
+    assert "bajo el rango" in cuerpo and "sobre el rango" not in cuerpo
+    assert "por ," not in cuerpo and "$1.200," in cuerpo
+    _, cuerpo = plantilla(_precio(valor=9000.0, pu_ofertado=9000.0, delta_pct=50.0, unidad="saco"))
+    assert "$9.000 por saco, que queda sobre el rango" in cuerpo
+
+
+def test_plantilla_sin_unidad_no_deja_espacio_antes_del_punto() -> None:
+    from nextbrick_estudio.consultas import plantilla
+
+    h = {"id": "H-2", "tipo": "omision", "oferente": "Nuevo Día", "partida_nombre": "Clavos",
+         "referencia": 38.0, "unidad": ""}
+    _, cuerpo = plantilla(h)
+    assert "mediana de 38." in cuerpo
+
+
+@pytest.mark.parametrize("h", [
+    {"tipo": "precio_fuera_de_rango", "valor": None, "referencia": None, "delta_pct": -40.0},
+    {"tipo": "omision", "referencia": None},
+    {"tipo": "cantidad_baja", "valor": None, "referencia": None, "delta_pct": None},
+    {"tipo": "global_sin_desglose", "valor": None, "referencia": None},
+    {"tipo": "codigo_dudoso", "valor": None, "texto_original": "Huincha 8 m"},
+    {"tipo": "exclusion", "referencia": None, "texto_original": "No incluye flete"},
+    {"tipo": "plazo_mayor", "valor": 60.0, "referencia": None},
+])
+def test_plantilla_sin_cifras_no_deja_huecos(h: dict) -> None:
+    import re
+
+    from nextbrick_estudio.consultas import plantilla
+
+    asunto, cuerpo = plantilla({"id": "H-9", "oferente": "OSAN SPA", "partida_nombre": None, **h})
+    assert not re.search(r"\(sin dato\)|None| [,.;:?!]|\(\)|  |por ,", asunto + cuerpo), cuerpo
+    if h["tipo"] == "precio_fuera_de_rango":
+        assert "bajo el rango" in cuerpo

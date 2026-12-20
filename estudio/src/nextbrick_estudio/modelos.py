@@ -11,7 +11,9 @@ from collections.abc import Iterable
 from enum import StrEnum
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, model_validator
+
+from nextbrick_estudio.nombre_corto import nombre_corto
 
 UNIDADES = ("m", "m2", "m3", "un", "kg", "gl")
 
@@ -102,10 +104,17 @@ class Recepcion(Inmutable):
     licitacion_id: str
     oferente: str
     rut: str
-    corto: str
+    corto: str  # igual a `oferente` (subidas, correos, respaldos viejos): se deriva el corto
     archivo: str
     hash: str
     recibido_en: str
+
+    @model_validator(mode="after")
+    def _corto_derivado(self) -> Recepcion:
+        if self.corto.strip() and self.corto != self.oferente:
+            return self
+        object.__setattr__(self, "corto", nombre_corto(self.oferente))  # aún en construcción
+        return self
 
 
 class Dato(Inmutable):

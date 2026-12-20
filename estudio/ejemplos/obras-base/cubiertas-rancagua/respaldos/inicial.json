@@ -416,7 +416,7 @@
     "origen": "web",
     "recepcion": {
      "archivo": "cot-1-comercial-e-inversiones-jana.xlsx",
-     "corto": "COMERCIAL E INVERSIONES JAÑA SPA",
+     "corto": "Inversiones Jaña",
      "hash": "f3ee9d44617fc5a71be9e790dd5bbc5a5e12591a28e70b7e1910312634a703c5",
      "licitacion_id": "base-cubiertas-rancagua",
      "oferente": "COMERCIAL E INVERSIONES JAÑA SPA",
@@ -746,7 +746,7 @@
     "origen": "web",
     "recepcion": {
      "archivo": "cot-3-mt-servicios-spa.xlsx",
-     "corto": "MT SERVICIOS SPA",
+     "corto": "MT Servicios",
      "hash": "6c96149bcbc3f84f2cb9a32c6f161a9a7299dd64c0bf34d6ac404e1716671d2f",
      "licitacion_id": "base-cubiertas-rancagua",
      "oferente": "MT SERVICIOS SPA",
@@ -985,7 +985,7 @@
     "origen": "web",
     "recepcion": {
      "archivo": "cot-4-n-n-servicios-industrial-spa.csv",
-     "corto": "N&N SERVICIOS INDUSTRIAL SPA",
+     "corto": "N&N Servicios Industrial",
      "hash": "48eacddbfd5e430a4307f901c331f94f2203f025549306ec3f609f19f090cd2f",
      "licitacion_id": "base-cubiertas-rancagua",
      "oferente": "N&N SERVICIOS INDUSTRIAL SPA",
@@ -1473,7 +1473,7 @@
       },
       "recepcion": {
        "archivo": "cot-1-comercial-e-inversiones-jana.xlsx",
-       "corto": "COMERCIAL E INVERSIONES JAÑA SPA",
+       "corto": "Inversiones Jaña",
        "hash": "f3ee9d44617fc5a71be9e790dd5bbc5a5e12591a28e70b7e1910312634a703c5",
        "licitacion_id": "base-cubiertas-rancagua",
        "oferente": "COMERCIAL E INVERSIONES JAÑA SPA",
@@ -1819,7 +1819,7 @@
       },
       "recepcion": {
        "archivo": "cot-3-mt-servicios-spa.xlsx",
-       "corto": "MT SERVICIOS SPA",
+       "corto": "MT Servicios",
        "hash": "6c96149bcbc3f84f2cb9a32c6f161a9a7299dd64c0bf34d6ac404e1716671d2f",
        "licitacion_id": "base-cubiertas-rancagua",
        "oferente": "MT SERVICIOS SPA",
@@ -2066,7 +2066,7 @@
       },
       "recepcion": {
        "archivo": "cot-4-n-n-servicios-industrial-spa.csv",
-       "corto": "N&N SERVICIOS INDUSTRIAL SPA",
+       "corto": "N&N Servicios Industrial",
        "hash": "48eacddbfd5e430a4307f901c331f94f2203f025549306ec3f609f19f090cd2f",
        "licitacion_id": "base-cubiertas-rancagua",
        "oferente": "N&N SERVICIOS INDUSTRIAL SPA",
