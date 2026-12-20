@@ -26,7 +26,7 @@
 
 ## Prueba contra el backend local
 
-Backend en memoria, sin presupuesto ni histórico, el 2026-12-19. Catálogo: 0 partidas agregadas. Itemizado: None partidas, None dudosas. Hallazgos vigentes al final: 0 (ninguno). Detalle en `resultado.json`.
+Backend en memoria, sin presupuesto ni histórico, el 2026-12-19. Catálogo: 0 partidas agregadas. Itemizado: no se pudo crear (la carga falló). Hallazgos vigentes al final: 0 (ninguno). Detalle en `resultado.json`.
 
 **No se pudo crear la licitación** (HTTP 422): {'detail': 'No se pudo leer itemizado.csv: revisa que sea un Excel o un CSV (UTF-8, separado por ; o ,) válido.'}
 

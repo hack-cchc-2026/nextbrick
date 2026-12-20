@@ -26,4 +26,4 @@
 
 ## Prueba contra el backend local
 
-Backend en memoria, sin presupuesto ni histórico cargados, el 2026-12-19. Catálogo: None partidas agregadas. Itemizado: 0 partidas, 6 dudosas. Hallazgos vigentes al final: 30 (codigo_dudoso: 30). Detalle en `resultado.json`.
+Backend en memoria, sin presupuesto ni histórico cargados, el 2026-12-19. Catálogo: no se pudo importar (HTTP 422). Itemizado: 0 partidas, 6 dudosas. Hallazgos vigentes al final: 30 (codigo_dudoso: 30). Detalle en `resultado.json`.

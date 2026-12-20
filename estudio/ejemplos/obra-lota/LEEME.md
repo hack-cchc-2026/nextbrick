@@ -1,6 +1,6 @@
 # Obra de demo REAL · Lota, materiales del proyecto 807 PMU-E (3017-14-LE26)
 
-Una licitación de verdad, armada con los datos abiertos de ChileCompra que dejó Gaba en
+Una licitación de verdad, armada con los datos abiertos de ChileCompra que reunió el equipo en
 `estudio/datos/publicos/licitaciones/lota-pmu-2026/`. Sirve para decirle al jurado «esta demo es
 real»: el mandante, las líneas, las cantidades, los oferentes y los precios son los de Mercado
 Público. Lo nuestro es el formato de los archivos y **3 descripciones editadas** (ver abajo).
@@ -74,10 +74,11 @@ persona.
 
 ## Cómo probarla
 
-1. Cargar el historial (una vez, modo «sumar»: no toca lo que ya hay):
+1. Historial: ya viene cargado, porque se suma al sembrar la obra base `lota-807-respaldo`. Solo en
+   una instancia sin obras base hace falta cargarlo a mano (modo «sumar»: no toca lo que ya hay):
 
    ```bash
-   curl -s -X POST "https://nextbrick-tawny.vercel.app/api/estudio/historico/proveedores?modo=sumar" \
+   curl -s -X POST "https://brickies.app/api/estudio/historico/proveedores?modo=sumar" \
      -F "archivo=@estudio/ejemplos/obra-lota/historico-proveedores.csv"
    ```
 
