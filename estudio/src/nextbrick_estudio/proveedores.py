@@ -75,6 +75,22 @@ def texto_readjudicaciones(contratos: tuple[Contrato, ...]) -> str | None:
     return f"{n} de {sus} {verbo} a otro proveedor (el motivo no está en el dato público)"
 
 
+def indicador_readjudicaciones(contratos: tuple[Contrato, ...], fuente: Fuente | None,
+                               config: Config) -> Indicador:
+    """Respaldo del criterio cumplimiento (`config.respaldos`): la parte de sus adjudicaciones
+    públicas que el mandante NO readjudicó a otro. Solo pesa para quien no tiene PPC, aumentos
+    ni F30-1. Neutra: el dato público no dice por qué se readjudicó."""
+    con_dato = adjudicaciones(contratos)
+    if not con_dato:
+        return _ind("readjudicaciones", config, None,
+                    "Sin adjudicaciones públicas con dato de readjudicación", None)
+    n = sum(1 for c in con_dato if c.readjudicada)
+    texto = texto_readjudicaciones(contratos) or (
+        "Su única adjudicación no se readjudicó" if len(con_dato) == 1
+        else f"Ninguna de sus {len(con_dato)} adjudicaciones se readjudicó")
+    return _ind("readjudicaciones", config, _acotar(1 - n / len(con_dato)), texto, fuente)
+
+
 def indicador_aumentos(contratos: tuple[Contrato, ...], fuente: Fuente | None,
                        config: Config) -> Indicador:
     contratos = tuple(c for c in contratos if c.ejecutado)  # solo adjudicados: sin dato
@@ -145,6 +161,8 @@ def ficha(recepcion: Recepcion, reg: Mapping[str, Any] | None, cotizo_residuos: 
             indicador_atraso(contratos, fuente_contratos, config),
             indicador_accidentabilidad(reg, config),
             indicador_f30(reg, config),
+            *((indicador_readjudicaciones(contratos, fuente_contratos, config),)
+              if "readjudicaciones" in config.indicadores else ()),
             indicador_residuos(cotizo_residuos, recepcion.archivo, config),
         ),
         fuente_contratos=fuente_contratos,
