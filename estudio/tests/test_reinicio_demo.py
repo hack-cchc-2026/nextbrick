@@ -189,8 +189,8 @@ def test_correo_desde_cualquier_casilla_por_la_direccion(cliente: TestClient) ->
         d = _enviar(cliente, _correo(
             of, f"<vivo-{of['clave']}@gmail.example>", From="demo.brickies@gmail.com",
             FromName="Persona de la demo", Subject="Cotización",
-            To=f"bea451aa98e9d8257ebc+{LID}@cloudmailin.net",
-            OriginalRecipient=f"bea451aa98e9d8257ebc+{LID}@cloudmailin.net"))
+            To=f"buzon-de-prueba+{LID}@cloudmailin.net",
+            OriginalRecipient=f"buzon-de-prueba+{LID}@cloudmailin.net"))
         assert d["estado"] == "procesado" and d["oferente"] == of["oferente"], d
     assert sorted((t, of) for _, t, of, _ in _vista(cliente)["hallazgos"]) == HALLAZGOS_LEEME
     assert _ganadores(cliente) == GANADORES
@@ -200,8 +200,8 @@ def _correo_nueva(message_id: str, archivo: Path = COI / "correo-demo" / "itemiz
                   ) -> dict:
     """Lo que manda la persona en vivo: `[NB:nueva]` con el itemizado de la demo adjunto."""
     return {"From": "demo.brickies@gmail.com", "FromName": "Persona de la demo",
-            "To": "bea451aa98e9d8257ebc@cloudmailin.net",
-            "OriginalRecipient": "bea451aa98e9d8257ebc@cloudmailin.net",
+            "To": "buzon-de-prueba@cloudmailin.net",
+            "OriginalRecipient": "buzon-de-prueba@cloudmailin.net",
             "Subject": "[NB:nueva] Licitación Climatización y envolvente térmica · "
                        "Conjunto Los Coigües",
             "MessageID": message_id, "Date": "Sat, 19 Dec 2026 09:00:00 -0300",

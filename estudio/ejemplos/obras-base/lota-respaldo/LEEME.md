@@ -8,11 +8,11 @@ entera para poder mandarla otra vez).
 
 «Limpiar demo» la deja con sus 6 cotizaciones, sin decisiones ni adjudicación, y nunca la borra.
 Al crearla o reiniciarla se suma el historial de proveedores de Lota
-(`../obra-lota/historico-proveedores.csv`, modo `sumar`: no duplica), así Archi dice lo mismo que en
+(`../../obra-lota/historico-proveedores.csv`, modo `sumar`: no duplica), así Archi dice lo mismo que en
 la del correo.
 
 Qué es real, la fuente (archivo `lic-da/2026-3.zip` de ChileCompra, revisado el 19-12-2026) y qué
-es nuestro: ver [`../obra-lota/LEEME.md`](../obra-lota/LEEME.md). Es el mismo respaldo que genera
+es nuestro: ver [`../../obra-lota/LEEME.md`](../../obra-lota/LEEME.md). Es el mismo respaldo que genera
 `scripts/generar_respaldos_lota.py` (el mismo correo del guion), con otro nombre e id.
 
 ## Lo que dicen los Brickies (los mismos que la del correo)
