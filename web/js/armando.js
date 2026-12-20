@@ -631,11 +631,14 @@ function cerrarConsulta() {
 /* Lo que se guarda de un hallazgo para contar su caso. */
 const CAMPOS_H = ['id', 'paso', 'tipo', 'codigo', 'oferente', 'oferente_corto', 'partida_nombre', 'valor', 'referencia', 'unidad', 'fuente',
   'fuentes', 'estado', 'texto_original', 'confianza', 'pu_ofertado', 'pu_mediana_oferentes', 'pu_historico_mediana', 'moneda_iva', 'motivo',
-  'diferencia_clp', 'readjudicadas', 'resumen_readjudicaciones'];
+  'diferencia_clp', 'readjudicadas', 'resumen_readjudicaciones', 'delta_pct'];
 function compacto(h) {
   const x = {};
   for (const k of CAMPOS_H) if (h[k] != null) x[k] = h[k];
-  if (h.comparacion) x.comparacion = h.comparacion.map(c => ({ oferente: c.oferente, omitio: !!c.omitio }));
+  if (h.comparacion) x.comparacion = h.comparacion.map(c => ({ oferente: c.oferente, omitio: !!c.omitio, ...(c.cantidad != null ? { cantidad: c.cantidad } : {}) }));
+  /* contratos_referencia: solo cuántos son (la API trae la lista). */
+  const cr = h.contratos_referencia;
+  if (cr != null) x.contratos_referencia = Array.isArray(cr) ? cr.length : Number(cr) || 0;
   if (h.adjudicaciones) x.adjudicaciones = h.adjudicaciones.map(a => ({ readjudicada: !!a.readjudicada }));
   if (h.contratos) x.contratos = h.contratos.map(c => ({ aumento_pct: c.aumento_pct, atraso_dias: c.atraso_dias }));
   return x;
@@ -802,6 +805,8 @@ function capa() {
     <div class="arm-yo" aria-hidden="true"><div class="arm-mono"></div></div>
     <div class="arm-globo" role="dialog" aria-labelledby="armQ armT" aria-describedby="armX"></div>`;
   document.body.append(v);
+  /* Si el globo cambia de tamaño (el texto se relee, llega la letra), se vuelve a acomodar: nunca queda texto afuera. */
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { if (G.modo === 'guia') reubicar(); }).observe(v.querySelector('.arm-globo'));
   /* Lo oscuro (la tapa) recibe los clics y avanza; el sector iluminado los deja pasar a la página: quien presenta puede
      confirmar, adjudicar o abrir algo en medio del recorrido. */
   v.addEventListener('click', e => {
@@ -922,29 +927,48 @@ function formas(A, bw, bh) {
 
 const choque = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
 
-/* Busca dónde ponerse junto al sector sin taparlo: abajo, arriba, a la derecha o a la izquierda, con Armando lo más
-   cerca posible del centro del sector. Si nada calza, se queda con lo que menos tape. */
-function lugar(r, A, bw, bh) {
+/* Busca dónde ponerse junto al sector sin taparlo: abajo, arriba, a la derecha o a la izquierda, con el mono lo más
+   cerca posible del centro del sector y, si cabe, bajo la barra de arriba (sin tapar el logo). Si nada calza, se queda
+   con lo que menos tape. choca: cuánto del sector tapan el globo y el mono (px²). Si ninguna forma cabe en la pantalla,
+   usa la más baja, pegada arriba. */
+function lugar(r, A, bw, bh, { sobreBarra = false } = {}) {
   const W = innerWidth, H = innerHeight, M = 12, mejor = { pts: Infinity };
-  for (const f of formas(A, bw, bh)) {
-    if (f.w > W - 2 * M || f.h > H - 2 * M) continue;
+  const barra = sobreBarra ? 0 : Math.round($('.top')?.getBoundingClientRect().bottom || 0);
+  const fs = formas(A, bw, bh), caben = fs.filter(f => f.w <= W - 2 * M && f.h <= H - 2 * M);
+  for (const f of caben.length ? caben : [fs.filter(f => f.w <= W - 2 * M).sort((x, y) => x.h - y.h)[0] || fs[0]]) {
     const cx = f.a.x + A / 2, cy = f.a.y + A / 2;
+    const arriba = barra > M && f.h <= H - M - barra - 4 ? barra + 4 : M;
     const lados = r ? [
       [r.x + r.w / 2 - cx, r.y + r.h + M], [r.x + r.w / 2 - cx, r.y - M - f.h],
       [r.x + r.w + M, r.y + r.h / 2 - cy], [r.x - M - f.w, r.y + r.h / 2 - cy]
     ] : [[(W - f.w) / 2, (H - f.h) / 2]];
     for (const [x0, y0] of lados) {
-      const x = Math.max(M, Math.min(x0, W - f.w - M)), y = Math.max(M, Math.min(y0, H - f.h - M));
+      const x = Math.max(M, Math.min(x0, W - f.w - M)), y = Math.max(arriba, Math.min(y0, H - f.h - M));
       const a = { x: x + f.a.x, y: y + f.a.y, w: A, h: A }, b = { x: x + f.b.x, y: y + f.b.y, w: bw, h: bh };
-      let pts = 0;
+      let pts = 0, choca = 0;
       if (r) {
         const dx = Math.max(r.x - (a.x + A), 0, a.x - (r.x + r.w)), dy = Math.max(r.y - (a.y + A), 0, a.y - (r.y + r.h));
-        pts = (choque(a, r) + choque(b, r)) * 4 + Math.hypot(dx, dy);
+        choca = choque(a, r) + choque(b, r);
+        pts = choca * 4 + Math.hypot(dx, dy);
       }
-      if (pts < mejor.pts) Object.assign(mejor, { pts, f, a, b });
+      if (pts < mejor.pts) Object.assign(mejor, { pts, choca, f, a, b });
     }
   }
   return mejor.f ? mejor : null;
+}
+
+/* El sector sin la parte que tapan el globo y el mono: se recorta por el lado donde están (arriba, abajo o a un lado),
+   dejando lo más grande que quede libre. */
+function recortar(r, l, A) {
+  const g = { x: Math.min(l.a.x, l.b.x), y: Math.min(l.a.y, l.b.y) };
+  g.r = Math.max(l.a.x + A, l.b.x + l.b.w); g.b = Math.max(l.a.y + A, l.b.y + l.b.h);
+  const ops = [
+    { x: r.x, y: Math.max(r.y, g.b + 8), w: r.w, h: r.y + r.h - Math.max(r.y, g.b + 8) },   // queda lo de abajo
+    { x: r.x, y: r.y, w: r.w, h: Math.min(r.y + r.h, g.y - 8) - r.y },                     // queda lo de arriba
+    { x: Math.max(r.x, g.r + 8), y: r.y, w: r.x + r.w - Math.max(r.x, g.r + 8), h: r.h },   // queda lo de la derecha
+    { x: r.x, y: r.y, w: Math.min(r.x + r.w, g.x - 8) - r.x, h: r.h }                      // queda lo de la izquierda
+  ].filter(o => o.w >= 60 && o.h >= 40 && !choque(o, l.b) && !choque(o, { ...l.a, w: A, h: A }));
+  return ops.sort((p, q) => q.w * q.h - p.w * p.h)[0] || r;
 }
 
 /* Lleva a Armando a (x, y): si es lejos, trota hacia allá girado hacia donde camina; al llegar, hace su gesto. */
@@ -1006,20 +1030,30 @@ function ubicar({ gesto = false } = {}) {
     return;
   }
 
-  const r = sectorAhora();
+  let r = sectorAhora();
+  const A = tel ? 96 : H < 820 ? 156 : W >= 1600 ? 220 : 184;   // el que habla se luce: a 1280×720 cabe junto al globo; a 1920×1080, más grande
+  v.style.setProperty('--a', `${A}px`);
+  /* El globo, de su ancho normal y bajo la barra de arriba; si así tapa el sector, más ancho (y más bajo) y, si hace
+     falta, también sobre la barra, hasta que no lo tape. */
+  const base = tel ? W - 2 * M - A - 6 : W >= 1600 ? 420 : 350;
+  const anchos = tel ? [base] : [base, base + 100, base + 190].filter((w, k) => !k || w + A + 6 + 2 * M <= W);
+  let l = null, ancho = base;
+  probar: for (const sobreBarra of [false, true]) for (const w of anchos) {
+    b.style.width = `${w}px`;
+    const x = lugar(r, A, b.offsetWidth, b.offsetHeight, { sobreBarra });
+    if (x && (!l || x.choca < l.choca - 400)) { l = x; ancho = w; }
+    if (l && l.choca < 400) break probar;
+  }
+  if (b.style.width !== `${ancho}px`) b.style.width = `${ancho}px`;
+  if (!l) return;
+  /* Si igual tapa algo (el sector es más grande que el espacio libre), ilumina solo lo que queda a la vista. */
+  if (r && l.choca >= 400) r = recortar(r, l, A);
   Object.assign(f.style, r
     ? { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` }
     : { left: `${W / 2}px`, top: `${H / 2}px`, width: '0px', height: '0px' });
   v.classList.toggle('sin-sector', !r);
   /* La tapa cubre todo menos el sector: ahí los clics llegan a la página. */
   tapa.style.clipPath = r ? `path(evenodd, "M0 0H${W}V${H}H0Z M${Math.round(r.x)} ${Math.round(r.y)}h${Math.round(r.w)}v${Math.round(r.h)}h${-Math.round(r.w)}Z")` : 'none';
-
-  const A = tel ? 96 : H < 820 ? 156 : W >= 1600 ? 220 : 184;   // el que habla se luce: a 1280×720 cabe junto al globo; a 1920×1080, más grande
-  v.style.setProperty('--a', `${A}px`);
-  b.style.width = `${tel ? W - 2 * M - A - 6 : W >= 1600 ? 420 : 350}px`;
-  const bw = b.offsetWidth, bh = b.offsetHeight;
-  const l = lugar(r, A, bw, bh);
-  if (!l) return;
   const cambia = b.classList.contains('cambia');
   b.className = `arm-globo cola-${l.f.cola}` + (cambia ? ' cambia' : '');
   Object.assign(b.style, { left: `${Math.round(l.b.x)}px`, top: `${Math.round(l.b.y)}px` });
@@ -1070,9 +1104,13 @@ async function mostrar(i, { sinAccion = false } = {}) {
   if (pedido !== G.pidiendo || G.modo !== 'guia') return;
   G.i = i;
   guardarR();
-  const v = capa(), b = v.querySelector('.arm-globo'), p = paso(e);
+  const v = capa(), b = v.querySelector('.arm-globo');
   b.classList.add('cambia');
+  /* El paso se lee DESPUÉS de tener el hallazgo que se ve (si se llegó directo a otro pendiente del mismo Brickie, su
+     guion necesita ese hallazgo para decir lo que corresponde a este globo). */
   if (e.pag === 'pendiente') await asegurarH();
+  if (pedido !== G.pidiendo || G.modo !== 'guia') return;
+  const p = paso(e);
   /* La página puede seguir pintando lo que se explica (el ranking, el plano): se espera un poco. */
   if (p.buscar) await hasta(() => objetivos(p).length > 0, 1500);
   if (pedido !== G.pidiendo || G.modo !== 'guia') return;

@@ -85,8 +85,8 @@ export default async function humo(t) {
   check(new URL(r.plan.find(e => e.voz === 'cady').url, 'http://x').searchParams.get('etapa') === 'lote' && r.plan.at(-1).voz === 'armando', 'tutorial: Cady en su etapa y Armando al final');
   await t.abrir(new URL(r.plan[0].url, 'http://x').search.replace(/^\?mock=1/, ''));
   await import(new URL('../../web/js/armando.js?otra=1', import.meta.url).href);
-  await hasta(() => texto('#armando .arm-n') === `1 de ${N}` && texto('#armQ') === 'Uni' && /^Hola, soy Uni\b/.test(texto('#armT')), 10000, 'el globo de Uni');
-  check(texto('#armQ') === 'Uni' && /^Hola, soy Uni\b/.test(texto('#armT')), `tutorial: Uni se presenta con su voz («${texto('#armQ')}: ${texto('#armT')}»)`);
+  await hasta(() => texto('#armando .arm-n') === `1 de ${N}` && texto('#armQ') === 'Uni' && /^Hola, soy Uni\b/.test(texto('#armX')), 10000, 'el globo de Uni');
+  check(texto('#armQ') === 'Uni' && /^Hola, soy Uni\b/.test(texto('#armX')) && texto('#armT').length > 3, `tutorial: Uni se presenta con su voz en el texto del globo («${texto('#armQ')}: ${texto('#armT')} ${texto('#armX').slice(0, 40)}…»)`);
   check($('#armando')?.dataset.voz === 'uni' && /Ordena/.test(texto('#armando .arm-rol')), 'tutorial: la cabecera del globo lleva el oficio de quien habla');
   check(!/undefined|null|NaN|\[object/.test(texto('#armando .arm-globo')), 'Armando: el globo no muestra undefined, null ni NaN');
   check(!/cuadrilla/i.test(texto('#armando .arm-globo')), 'Armando: el globo no dice «cuadrilla»');
@@ -99,6 +99,6 @@ export default async function humo(t) {
   const j = r.plan.findIndex(e => e.voz === 'compi');
   for (let k = 1; k < j; k++) { await new Promise(r => setTimeout(r, 900)); tecla('ArrowRight'); await hasta(() => leeR()?.i === k + 1, 6000, 'con → sigue'); }
   await hasta(() => texto('#armando .arm-n') === `${j + 1} de ${N}` && texto('#armQ') === 'Compi', 10000, 'el globo de Compi');
-  check(/^Hola, soy Compi\b/.test(texto('#armT')) && $('#armando')?.dataset.voz === 'compi', 'tutorial: la flecha lleva de Uni a Compi, que se presenta con su voz');
+  check(/^Hola, soy Compi\b/.test(texto('#armX')) && $('#armando')?.dataset.voz === 'compi', 'tutorial: la flecha lleva de Uni a Compi, que se presenta con su voz');
   check(!t.pedidos.slice(antes).some(p => /^(POST|PUT|PATCH|DELETE)/.test(p)), 'Armando: no escribe nada en la API');
 }

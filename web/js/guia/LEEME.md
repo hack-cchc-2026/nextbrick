@@ -54,7 +54,7 @@ Reglas:
 | `id` | el id del Brickie (`'uni'`…) |
 | `yo` | su ficha de `personajes.js` (`nombre`, `rol`, `color`, `mira`, `fuente`, `avisa`…) |
 | `pag` | `'pendiente'`, `'ficha'`, `'recomendacion'` o `'lote'` |
-| `h` | el hallazgo que se muestra (en `'pendiente'`), compacto: `id, paso, tipo, codigo, oferente, oferente_corto, partida_nombre, valor, referencia, unidad, fuente, fuentes, estado, texto_original, confianza, pu_ofertado, pu_mediana_oferentes, pu_historico_mediana, moneda_iva, motivo, diferencia_clp, readjudicadas, resumen_readjudicaciones`, más `comparacion[{oferente, omitio}]`, `adjudicaciones[{readjudicada}]`, `contratos[{aumento_pct, atraso_dias}]`; si no, `null` |
+| `h` | el hallazgo que se muestra (en `'pendiente'`), compacto: `id, paso, tipo, codigo, oferente, oferente_corto, partida_nombre, valor, referencia, unidad, fuente, fuentes, estado, texto_original, confianza, pu_ofertado, pu_mediana_oferentes, pu_historico_mediana, moneda_iva, motivo, diferencia_clp, readjudicadas, resumen_readjudicaciones, delta_pct`, `contratos_referencia` (solo cuántos son, un número), más `comparacion[{oferente, omitio, cantidad?}]` (`cantidad`: lo cotizado por ese oferente, si la API la trae), `adjudicaciones[{readjudicada}]`, `contratos[{aumento_pct, atraso_dias}]`; si no, `null`. Si la persona llega directo a otro pendiente del mismo Brickie, `h` es ese otro (la base lo trae antes de mostrar el globo) |
 | `obra` | `{ id, nombre, lota, material }`: `lota` es la compra real de la Municipalidad de Lota; `material`, una compra de materiales (sin vivienda) |
 | `util` | ayudas para redactar (abajo) |
 

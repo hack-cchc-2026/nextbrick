@@ -272,6 +272,9 @@ html,body{height:100dvh}
 #armando .arm-rol{font-size:12.5px;font-weight:600;color:var(--suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 #armando .arm-globo{box-shadow:inset 0 6px 0 var(--voz,var(--ladrillo)),0 14px 40px rgba(16,16,20,.22)}
 #armando .arm-mono{transition:opacity .2s ease,transform .22s var(--curva);transform-origin:50% 92%}
+/* El personaje siempre delante del globo. */
+#armando .arm-globo{z-index:1}
+#armando .arm-yo{z-index:2}
 #armando .arm-yo.muda .arm-mono{opacity:0;transform:scale(.3)}
 /* Proyectado en pantalla grande (1920×1080): el globo y la letra, más grandes. */
 @media (min-width:1600px){
