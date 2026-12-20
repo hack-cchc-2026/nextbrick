@@ -97,6 +97,11 @@ class ObraDemo:
     historial: Path | None = None  # CSV de proveedores que se suma (modo `sumar`) al reiniciarla
 
     @property
+    def nombre_visible(self) -> str:
+        """El nombre del manifiesto; la carpeta solo si el manifiesto no trae nombre."""
+        return self.nombre or self.carpeta.parent.name
+
+    @property
     def punto_limpiar(self) -> str:
         """Adónde la deja «Limpiar demo» (`reinicio_total`)."""
         return PUNTO_INICIAL if self.base else PUNTO_SIN_LICITACION
