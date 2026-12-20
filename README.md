@@ -5,6 +5,12 @@
   </picture>
 </p>
 
+## El problema
+
+Cuando una constructora licita una partida, recibe cotizaciones de subcontratistas y proveedores cada una en su formato (Excel, CSV o PDF), con nombres, unidades y desgloses distintos. Compararlas se hace a mano en planillas, y ahí se escapan cantidades mal medidas, partidas omitidas y precios fuera de mercado, que después se pagan como aumentos de obra.
+
+Afecta al área de Estudios y Subcontratos, y sobre todo a las pymes: el 97 % de las constructoras de Chile son pymes ([evidencia](docs/evidencia/cifras-lamina-3/)), no tienen un área de estudios, y su jefe de proyectos hace este trabajo entre muchas otras tareas.
+
 ## Qué es
 
 **Brickies** <sub>by NextBrick</sub> es un agente para el área de Estudios y Subcontratos de una constructora. Hack CChC 2026, Track 01: Agentes para el desarrollo del proyecto.
@@ -46,6 +52,12 @@ Cada Brickie es un paso del agente y muestra un hallazgo a la vez, con su eviden
 - Licitaciones y cotizaciones también entran por correo y se clasifican solas.
 - Cuadro comparativo en Excel e informe de adjudicación en PDF, exportables desde Dell.
 - CAD: la vivienda industrializada tipo (VIT) en su lote, verificada contra la norma, y el detalle constructivo de dos edificios con alternativas más económicas o más ecológicas; salida en SVG, 3D, DXF y AutoCAD.
+
+## Qué tenemos y qué falta
+
+**Hecho:** en producción en [brickies.app](https://brickies.app), probado con 191 cotizaciones de 42 licitaciones reales de Mercado Público. En la demo, una licitación real de la Municipalidad de Lota llega por correo con sus 6 cotizaciones y el agente la deja revisada, con ranking, cuadro comparativo en Excel e informe de adjudicación en PDF. Revisar una licitación completa cuesta unos 45 pesos de modelo (US$0,046 por corrida con GPT-6.2 Sol, medido en producción el 20-12-2026).
+
+**Falta:** un piloto con una constructora y sus cotizaciones privadas para medir la precisión contra su equipo de Estudios; login y separación de datos por empresa; pantallas para funciones que ya están en la API (histórico, versiones, cierre de contrato); y leer cotizaciones en foto o por WhatsApp.
 
 ## Datos
 
