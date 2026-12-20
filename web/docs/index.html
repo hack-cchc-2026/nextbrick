@@ -151,7 +151,7 @@
     <div class="cifra" style="--c:#101014"><b>~7 s</b><span>para 200 partidas con 15 oferentes. El itemizado admite hasta 2.500 partidas y cada archivo hasta 5 MB.</span><small>estudio/ejemplos/bordes/informe.md; licitaciones_creadas.py</small></div>
     <div class="cifra" style="--c:#C8102E"><b>0 → 5.313</b><span>líneas comparables en 13 licitaciones reales cuyo itemizado no calzaba con el catálogo, gracias al código local NB-LOC.</span><small>docs/historial.md (#206)</small></div>
   </div>
-  <p class="aparte">El porcentaje de acierto de la codificación contra un etiquetado humano y el costo en pesos por licitación están <strong>por medir</strong>: el uso del modelo ya se registra en tokens por día.</p>
+  <p class="aparte">El porcentaje de acierto de la codificación contra un etiquetado humano está <strong>por medir</strong>. El costo del modelo sí está medido: una corrida completa del agente sobre una licitación con 5 cotizaciones (Materiales CET, Copiapó) usó 7 llamadas a GPT-6.2 Sol, unos 29 mil tokens, <strong>cerca de US$0,05</strong> al precio estándar de Sol (US$2 entrada, US$0,10 cacheados y US$10 salida por millón de tokens).</p>
 </section>
 
 <section id="datos">
@@ -206,7 +206,7 @@
     <li><b>Login y multiempresa:</b> autenticación con roles y separación de datos por empresa. La demo es abierta a propósito.</li>
     <li><b>Pantallas para lo que ya está en la API:</b> carga de histórico, catálogo, versiones y rondas de mejor oferta, cierre de contrato.</li>
     <li><b>Más formatos:</b> fotos y PDF escaneados (hoy se rechazan con un mensaje claro, sin adivinar).</li>
-    <li><b>Operación:</b> integración continua, pruebas contra una base real en cada cambio, costo en pesos por licitación y AutoCAD en Windows.</li>
+    <li><b>Operación:</b> integración continua, pruebas contra una base real en cada cambio, costo por licitación en el tablero de salud y AutoCAD en Windows.</li>
   </ol>
 </section>
 
@@ -281,7 +281,7 @@
     <h3>Escalabilidad</h3>
     <details><summary>¿Esto escala como proyecto, más allá de la demo?</summary><p>El motor sí: no depende de una obra ni de una especialidad, y se probó con licitaciones reales de rubros distintos. Lo caro lo hace código, repetible y sin costo de modelo; el modelo entra poco y con tope. Lo que falta para escalar es de producto: login y datos separados por empresa, precisión medida en un piloto y conexión con los datos privados de cada empresa (órdenes de compra y cierres de contrato).</p></details>
     <details><summary>¿Cuál es hoy el cuello de botella para escalar?</summary><p>(1) La precisión aún no está medida contra un etiquetado humano. (2) Los datos que más valor dan (precios pagados y cierres de contrato) son privados de cada empresa y hay que integrarlos. (3) En lo técnico, el tiempo máximo de las funciones serverless: 45 s para un PDF sin tabla y 50 s para el agente; y los límites por IP son por instancia. Lo primero se resuelve con un piloto y lo tercero con una cola de trabajos.</p></details>
-    <details><summary>¿Cuánto cuesta operar el modelo por licitación?</summary><p>El uso del modelo se registra en llamadas y tokens por día; el costo en pesos por licitación está por medir. El modelo mira poco: encabezados dudosos, hasta 20 líneas dudosas por archivo, PDF sin tabla y el loop del agente con tope de 15 turnos. La demo también corre sin modelo.</p></details>
+    <details><summary>¿Cuánto cuesta operar el modelo por licitación?</summary><p>Medido en producción el 20-12-2026: una corrida completa del agente sobre Materiales CET (5 cotizaciones) hizo 7 llamadas a GPT-6.2 Sol, con 13.141 tokens de entrada, 14.041 cacheados y 1.784 de salida: <strong>unos US$0,046</strong> al precio estándar de Sol. Una licitación que llega por correo hace una corrida corta por cotización; con 6 cotizaciones se estima bajo US$0,30. El modelo mira poco: encabezados dudosos, hasta 20 líneas dudosas por archivo, PDF sin tabla y el loop del agente con tope de 15 turnos. La demo también corre sin modelo.</p></details>
     <details><summary>Si el volumen crece mucho, ¿no se dispara el costo del modelo?</summary><p>El diseño apunta a que no. Leer, emparejar, comparar y rankear lo hace código. El modelo mira solo lo dudoso, las respuestas ya obtenidas quedan en caché, cada corrida tiene tope de turnos, tras una subida corre una versión enfocada y más barata, y hay un tope diario.</p></details>
     <details><summary>¿Aguanta licitaciones grandes? ¿200 partidas, 15 oferentes, 1.000 filas?</summary><p>200 partidas con 15 oferentes se procesan en unos 7 segundos. Una cotización de 1.000 filas se lee en unos 8 segundos; el exceso de hallazgos en ese caso borde está identificado como mejora. Límites actuales: 5 MB por archivo y 2.500 partidas por itemizado.</p></details>
     <details><summary>La app es pública y no tiene login. ¿Cómo se separa una empresa de otra?</summary><p>Es una decisión para la demo: no hay login y todo es público a propósito. Hay límites por IP, el webhook de correo exige un secreto y solo un asunto explícito crea una licitación. Para una empresa real se agregan autenticación y separación de datos por empresa.</p></details>
