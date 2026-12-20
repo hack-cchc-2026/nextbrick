@@ -265,12 +265,21 @@ html,body{height:100dvh}
 #armando .arm-va i:nth-child(2){animation-delay:.2s}#armando .arm-va i:nth-child(3){animation-delay:.4s}
 @keyframes arm-punto{0%,100%{opacity:.2}40%{opacity:1}}
 #armando .arm-n{margin-left:auto;font-size:13px;font-weight:600;color:var(--suave);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* Quién habla (cada Brickie se presenta; Armando cierra): su nombre con su color, su oficio, y el borde de arriba del
+   globo en su color. --voz y --voz-txt (blanco o tinta, lo que se lea mejor) los pone armando.js. Al cambiar de
+   personaje, el que se va se encoge (.muda) y el que llega crece en su lugar. */
+#armando .arm-cab .arm-quien{background:var(--voz,var(--ladrillo));color:var(--voz-txt,#fff);padding:3px 10px 2px;border-radius:999px;line-height:1.25;flex:none}
+#armando .arm-rol{font-size:12.5px;font-weight:600;color:var(--suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#armando .arm-globo{box-shadow:inset 0 6px 0 var(--voz,var(--ladrillo)),0 14px 40px rgba(16,16,20,.22)}
+#armando .arm-mono{transition:opacity .2s ease,transform .22s var(--curva);transform-origin:50% 92%}
+#armando .arm-yo.muda .arm-mono{opacity:0;transform:scale(.3)}
 /* Proyectado en pantalla grande (1920×1080): el globo y la letra, más grandes. */
 @media (min-width:1600px){
   #armando .arm-globo{padding:18px 22px 16px}
   #armando .arm-globo h2{font-size:26px}
   #armando .arm-globo p{font-size:19px}
   #armando .arm-cab b,#armando .arm-n{font-size:15px}
+  #armando .arm-rol{font-size:14px}
   #armando .arm-pie button{font-size:16px}
 }
 #armando.asoma .arm-globo h2{font-size:18px}

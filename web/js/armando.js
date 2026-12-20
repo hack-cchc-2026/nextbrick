@@ -1,11 +1,13 @@
-/* Armando, el guía. Con el botón «Tutorial» (o ?guia=1) presenta a los seis Brickies sobre una obra de verdad: la compra
-   de materiales de Lota (3017-14-LE26) si está y tiene cotizaciones; si no, la obra con más Brickies con pendientes.
+/* El tutorial. Con el botón «Tutorial» (o ?guia=1) cada Brickie se presenta a sí mismo sobre una obra de verdad: la
+   compra de materiales de Lota (3017-14-LE26) si está y tiene cotizaciones; si no, la obra con más Brickies con pendientes.
 
-   RECORRIDO CORTO (seis pasos, uno por Brickie): parte directo en Uni, sin saludo, correo, «Tus obras» ni ficha. Cada
-   paso es UN globo que dice qué hace ese Brickie y de dónde saca la información; la flecha lleva al siguiente: Uni,
-   Compi, Billi, Archi (cada uno sobre un pendiente suyo, el más ilustrativo), Dell (la recomendación) y Cady (su etapa).
-   Los pasos largos de antes (hola, correo, obra, linea, equipo, hace, fuente, decide, pregunta, dell, barata, criterio,
-   adjudica, cady…) siguen definidos en PASOS por si se quiere volver al recorrido completo: basta armarlo en armarPlan.
+   CADA BRICKIE SE PRESENTA: parte directo en Uni, sin saludo, correo, «Tus obras» ni ficha. Cada paso tiene una VOZ (un
+   Brickie o Armando): el personaje grande junto al globo es esa voz en 3D, y la cabecera del globo dice su nombre, con su
+   color, y su oficio. Orden: Uni, Compi, Billi, Archi (cada uno sobre un pendiente suyo, el más ilustrativo; si no tiene,
+   desde su tarjeta de la ficha), Dell (la recomendación) y Cady (su etapa), con 1 o 2 globos cada uno; cierra Armando.
+   El guion de cada Brickie vive en SU archivo, web/js/guia/<id>.js (contrato en web/js/guia/LEEME.md); aquí solo se
+   cargan, se arma el plan y se muestran. Los pasos largos de antes (hola, correo, obra, linea, equipo, hace, fuente,
+   decide, pregunta, dell, barata, criterio, adjudica, cady…) siguen en PASOS, con la voz de Armando.
 
    En algunos pasos ACCIONA la interfaz para mostrarla (se ve el control apretado): abre el borrador de «Preguntarle
    al oferente» sin enviarlo, cambia el criterio de Dell y lo devuelve, abre la lista de oferentes a adjudicar sin
@@ -22,16 +24,34 @@
    En «Crear» y «Correos» el botón muestra el guion corto de esa página (GUIONES). La primera vez, en «Tus obras», solo
    ASOMA en una esquina y ofrece el recorrido; si nadie le hace caso, se va solo.
 
-   Armando es un mono 3D como los Brickies (web/js/monos/armando.js, mismo renderer de monos3d.js); si el 3D no está, usa
-   su dibujo plano de personajes.js. No tiene pendientes. */
+   Armando y los Brickies son monos 3D (web/js/monos/<id>.js, el renderer de monos3d.js); si el 3D no está, se usa su
+   dibujo plano de personajes.js. Hay un solo mono a la vez: al cambiar de voz, el anterior se va (se encoge) y se
+   desmonta antes de que entre el siguiente. Armando no tiene pendientes. */
 
 import * as monos from './monos3d.js';
 import * as api from './api.js';
 import { corto } from './frases.js';
-import { svg, CUADRILLA, integranteDe } from './personajes.js';
+import { svg, CUADRILLA, GUIA, integranteDe } from './personajes.js';
+
+/* Los guiones de cada Brickie (web/js/guia/<id>.js). Se cargan aparte: si uno falla, ese Brickie se presenta con lo
+   básico (su nombre y su oficio) y el resto sigue. */
+const VOCES = ['uni', 'compi', 'billi', 'archi', 'dell', 'cady'];
+const CARGAR = {
+  uni: () => import('./guia/uni.js'), compi: () => import('./guia/compi.js'), billi: () => import('./guia/billi.js'),
+  archi: () => import('./guia/archi.js'), dell: () => import('./guia/dell.js'), cady: () => import('./guia/cady.js')
+};
+const GUION = {};
+let guionesListos = null;
+const cargarGuiones = () => guionesListos ??= Promise.all(VOCES.map(async id => {
+  try {
+    const m = (await CARGAR[id]()).default;
+    if (!m || typeof m.pasos !== 'function') throw new Error(`guia/${id}.js no exporta { id, pasos(ctx) }`);
+    GUION[id] = m;
+  } catch (e) { console.warn(`El guion de ${id} no cargó: se presenta con lo básico.`, e); }
+}));
 
 const VISTO = 'nb.armando.visto.v1';
-const RECORRE = 'nb.armando.recorrido.v2';   // {obra, plan, i, cola, pos, hs, correo, hecho, preset0, presetX, antes}
+const RECORRE = 'nb.armando.recorrido.v3';   // {obra, plan, i, cola, pos, hs, correo, hecho, preset0, presetX, antes}
 const PRESET = 'nb.preset';                  // el criterio de Dell (inicio.js)
 const LOTA = 'licitacion-materiales-proyecto-807-pmu-e-lota-66b9ac';
 const LOTA_RESPALDO = 'lota-807-respaldo';   // copia ya cargada, por si falla el correo en vivo   // id fijo de la obra real (reinicio_demo)
@@ -55,11 +75,14 @@ const presetActual = () => { try { return sessionStorage.getItem(PRESET) || 'equ
 /* Tiempos (ms): deben calzar con app.css (#armando). MIRA: lo mínimo que se ve un paso antes de aplicar una tecla
    guardada (si se aprieta → dos veces rápido, el paso del medio alcanza a verse). APRIETA: lo que dura el gesto de
    apretar un control. */
-const CAMINA = 700, CAMBIA = 150, ASOMA_SE_VA = 20000, MIRA = 320, APRIETA = 280;
+const CAMINA = 700, CAMBIA = 150, ASOMA_SE_VA = 20000, MIRA = 320, APRIETA = 280, MUDA = 220;
 
 const GESTOS = ['salta', 'si'];
 const REVISAN = ['uni', 'compi', 'billi', 'archi'];
 const quien = id => CUADRILLA.find(c => c.id === id);
+/* Quién habla en un paso: un Brickie o Armando (por omisión). */
+const vozDe = e => (e?.voz && (e.voz === GUIA.id || quien(e.voz)) ? e.voz : GUIA.id);
+const fichaVoz = id => quien(id) || GUIA;
 /* «Uni ordena y codifica.»: el nombre y su oficio, como una frase. */
 const oficio = c => `${c.nombre} ${c.rol.charAt(0).toLowerCase()}${c.rol.slice(1)}.`;
 
@@ -260,16 +283,6 @@ const HACE_FICHA = {
   compi: 'Pone lado a lado lo que cotiza cada oferente contra lo que pide el itemizado.',
   billi: 'Compara cada precio con el de los demás o con lo que ya pagaste.',
   archi: 'Recuerda cómo le fue antes a cada oferente.'
-};
-
-/* El recorrido corto: qué hace y de dónde saca la información, en un solo globo (h: el pendiente a la vista, si lo hay). */
-const UNO = {
-  uni: () => 'Lee cada cotización como llega y empareja cada línea con el itemizado. Lo saca del archivo de cada oferente y del itemizado de la obra; lo que no reconoce, te lo pregunta.',
-  compi: () => 'Compara lo que cotiza cada oferente con lo que pide el itemizado y avisa lo que falta o no calza. Lo saca del itemizado y de cada cotización, con su archivo y su fila.',
-  billi: h => h && contraOferentes(h) ? 'Compara cada precio con el de los otros oferentes. Lo saca de las cotizaciones de esta misma compra, porque aquí no hay precios pagados antes.'
-    : 'Compara cada precio con lo que la empresa ya pagó o con el de los otros oferentes. Lo saca de tus contratos anteriores y de las cotizaciones de esta obra.',
-  archi: h => h && readjudicadas(h).n ? 'Mira el historial de cada oferente. Lo saca de las adjudicaciones públicas de Mercado Público y de tus contratos anteriores.'
-    : 'Recuerda cómo le fue antes a cada oferente. Lo saca de tus contratos anteriores y de los datos públicos de Mercado Público.'
 };
 
 /* La prueba que muestra (el paso «de dónde lo saca»). */
@@ -499,24 +512,11 @@ const PASOS = {
     texto: 'Lo que no cumple sale primero, con la norma de donde viene. Al lado, lo que el lote le pide a la vivienda.' }),
   dxf: () => ({ buscar: () => [$('#inicio .rc-c > .fm-acc a[download]')], titulo: 'Y te lo llevas en DXF.',
     texto: 'Lo abres en AutoCAD con la vivienda en su lote.' }),
-  fin: (c, R) => ({ buscar: () => [$('#armandoBtn')], titulo: 'Esos son los seis Brickies.',
-    texto: R?.obra?.material
-      ? 'Uni ordena, Compi y Billi comparan, Archi recuerda y Dell recomienda; Cady entra cuando hay una vivienda. Tú decides. Si me necesitas, estoy aquí arriba.'
-      : 'Uni ordena, Compi y Billi comparan, Archi recuerda, Dell recomienda y Cady revisa el lote. Tú decides. Si me necesitas, estoy aquí arriba.' }),
+  fin: () => ({ buscar: () => [$('#armandoBtn')], titulo: 'Esos son los seis Brickies.',
+    texto: 'Uni ordena, Compi y Billi comparan, Archi recuerda, Dell recomienda y Cady dibuja. Cada uno te muestra de dónde lo saca. Tú decides. Si me necesitas, estoy aquí arriba.' }),
 
-  /* El recorrido corto: un solo globo por Brickie, con qué hace y de dónde saca la información. La flecha lleva al
-     siguiente Brickie. Los que revisan se muestran sobre un pendiente suyo; si no tienen, sobre su tarjeta de la ficha. */
-  uno: (c, R, e) => ({ buscar: () => e.pag === 'ficha' ? [$(`#inicio #ap-${c.id}`)] : rv.suyo(c) ? $$('#inicio .rv-main :is(.fm-cod, h1, .rv-det, .rv-ev, .fm-de)') : [$('#inicio .rv-lado')],
-    titulo: oficio(c), texto: () => UNO[c.id](e.pag === 'ficha' ? null : hActual()) }),
-  dellUno: () => ({ buscar: () => [$('#inicio .rc-caja:not(.rc-lat) .rc-banda'), $('#inicio #rcT'), $('#inicio .rc-rk')], titulo: oficio(quien('dell')),
-    texto: () => {
-      const rk = ranking(), uno = rk.find(o => o.pos === 1)?.nombre;
-      return `Ordena las ofertas y recomienda una${uno ? `: aquí, ${sinPunto(uno)}` : ''}. Lo saca de lo que encontraron Uni, Compi, Billi y Archi, con el criterio que tú eliges. Adjudicas tú.`;
-    } }),
-  cadyUno: () => ({ buscar: () => $('#inicio .lt-demos') ? [$('#inicio .lt-demos')] : $('#inicio .lt-plano') ? [$('#inicio .rc-c > h1'), $('#inicio .lt-plano')] : [$('#inicio .rc .rc-caja:last-child')],
-    titulo: oficio(quien('cady')),
-    texto: () => $('#inicio .lt-plano') ? 'Pone la vivienda del proyecto en su lote y revisa la norma. Lo saca del plan regulador, la OGUC y la aprobación Minvu, y te deja el plano en DXF para AutoCAD.'
-      : 'Toma el detalle constructivo de un edificio y propone alternativas más económicas o más ecológicas. Lo saca de los planos del proyecto y de fuentes públicas (Minvu, Diario Oficial), y lo abre en AutoCAD. Aquí, dos edificios de demostración.' }),
+  /* Un Brickie se presenta: el paso k de su guion (web/js/guia/<id>.js), leído cada vez con lo que hay en pantalla. */
+  voz: (c, R, e) => pasoDeGuion(e),
 
   /* Los guiones cortos de «Crear» y «Correos». */
   partir: () => ({ buscar: () => [$('#inicio .cr-modo')], titulo: 'Partes de un itemizado o de otra obra.',
@@ -530,9 +530,64 @@ const PASOS = {
 };
 const GUIONES = { crear: ['partir', 'campos'], correos: ['correos', 'asignar'] };
 
-/* Adónde va Armando cuando cambia de página (lo dice mientras carga). */
+/* ---------- los guiones de los Brickies (web/js/guia/<id>.js; contrato en web/js/guia/LEEME.md) ---------- */
+
+/* Lo que se ilumina por omisión cuando habla un Brickie en esa página. */
+function sector(id, pag) {
+  if (pag === 'ficha') return [$(`#inicio #ap-${id}`)];
+  if (pag === 'pendiente') return rv.suyo(quien(id)) ? $$('#inicio .rv-main :is(.fm-cod, h1, .rv-det, .rv-ev, .fm-de)') : [$('#inicio .rv-lado')];
+  if (pag === 'recomendacion') return [$('#inicio .rc-caja:not(.rc-lat) .rc-banda'), $('#inicio #rcT'), $('#inicio .rc-rk')];
+  if (pag === 'lote') return $('#inicio .lt-demos') ? [$('#inicio .lt-demos')] : $('#inicio .lt-plano') ? [$('#inicio .rc-c > h1'), $('#inicio .lt-plano')] : [$('#inicio .rc .rc-caja:last-child')];
+  return [];
+}
+
+/* Las ayudas que reciben los guiones en ctx.util (documentadas en web/js/guia/LEEME.md). */
+const UTIL = Object.freeze({
+  $, $$, txt, esc, clp, num, sinPunto, lista, mayus, cita, cantidad,
+  oferenteDe, partida, readjudicadas, contraOferentes, nOtros,
+  encontro: (h, id) => encontro(h, quien(id)),
+  fuenteDe, prueba, ranking, masBarata, criterio: () => txt(presetEn()), sinCotizaciones,
+  rv, suyo: id => rv.suyo(quien(id)), sector, quien, integranteDe,
+  apretar, hasta, espera, abrirDetalles
+});
+
+/* Lo que recibe pasos(ctx): igual al armar el plan (para contar los pasos) y al mostrar cada globo. */
+function ctxDe(id, pag, h, obra = G.R?.obra) {
+  const o = obra ? { id: obra.id, nombre: obra.nombre, lota: !!obra.lota, material: !!obra.material } : null;
+  return { id, yo: quien(id), pag, h: h || null, obra: o, util: UTIL };
+}
+
+/* Si el guion de un Brickie no cargó o falló: se presenta con su nombre y su oficio. */
+const respaldo = id => { const c = quien(id); return { titulo: `Hola, soy ${c.nombre}.`, texto: `${c.rol}. ${c.mira}` }; };
+
+/* Los pasos (1 o 2) del guion de un Brickie con ese ctx. */
+function pasosDe(id, ctx) {
+  let ps = null;
+  try { ps = GUION[id]?.pasos(ctx); } catch (e) { console.warn(`El guion de ${id} falló.`, e); }
+  ps = (Array.isArray(ps) ? ps : ps ? [ps] : []).filter(p => p && typeof p === 'object' && (p.titulo || p.texto)).slice(0, 2);
+  return ps.length ? ps : [respaldo(id)];
+}
+
+/* Un texto del guion (string o función) sin que un error rompa el globo. */
+const leer = (x, otro = '') => { try { const v = val(x); return v == null || v === '' ? otro : String(v); } catch (e) { console.warn(e); return otro; } };
+const elementos = r => (r == null ? [] : r instanceof Element ? [r] : typeof r[Symbol.iterator] === 'function' ? [...r] : []).filter(Boolean);
+
+/* El paso de un Brickie: el k de su guion, leído con lo que hay en pantalla. */
+function pasoDeGuion(e) {
+  const id = e.b, ctx = ctxDe(id, e.pag, e.pag === 'pendiente' ? hActual() : null);
+  const ps = pasosDe(id, ctx), p = ps[Math.min(e.k || 0, ps.length - 1)], r = respaldo(id);
+  return {
+    titulo: () => leer(p.titulo, r.titulo), texto: () => leer(p.texto, r.texto),
+    buscar: () => { try { return p.buscar ? elementos(p.buscar()) : sector(id, e.pag); } catch (err) { console.warn(err); return sector(id, e.pag); } },
+    ...(p.accion ? { accion: p.accion } : {}), ...(p.deshacer ? { deshacer: p.deshacer } : {})
+  };
+}
+
+/* Qué dice quien habla cuando cambia de página (mientras carga): si es otro el que sigue, se lo deja. */
 function destino(e) {
   if (!e) return 'Un momento.';
+  const sigue = vozDe(e);
+  if (sigue !== GUIA.id) return sigue === G.voz ? 'Ya llego.' : `Te dejo con ${quien(sigue).nombre}.`;
   if (e.pag === 'pendiente' && e.b) return `Vamos con ${quien(e.b).nombre}.`;
   return { obras: 'Vamos a «Tus obras».', correos: 'Vamos a los correos.', ficha: 'Vamos a la ficha de la obra.',
     recomendacion: 'Vamos con Dell.', lote: 'Vamos con Cady.' }[e.pag] || 'Un momento.';
@@ -625,7 +680,7 @@ function elegir(hs, uno) {
 }
 
 async function armarPlan() {
-  const x = await laObra(), o = url();
+  const [x] = await Promise.all([laObra(), cargarGuiones()]), o = url();
   if (!x) return { obra: null, plan: [{ id: 'hola', pag: 'obras', url: o }, { id: 'sinobras', pag: 'obras', url: o }], hs: {} };
   const l = x.l, id = l.id;
   const porCorreo = l.origen === 'correo' || (l.cotizaciones_por_origen?.correo > 0);
@@ -649,22 +704,29 @@ async function armarPlan() {
 
   const f = url({ obra: id }), rc = url({ obra: id, etapa: 'recomendacion' }), lt = url({ obra: id, etapa: 'lote' });
   const P = (pid, pag, u, extra = {}) => ({ id: pid, pag, url: u, ...(pag === 'obras' || pag === 'correos' ? {} : { obra: id }), ...extra });
-  /* Recorrido corto (pedido de Vicente, para no gastar tiempo de la presentación): parte directo en Uni, sin el
-     saludo, el correo, «Tus obras» ni la ficha, y es un paso por Brickie. La flecha pasa al siguiente. */
+  /* Cada Brickie se presenta (parte directo en Uni, sin saludo, correo, «Tus obras» ni ficha, para no gastar tiempo de
+     la presentación): sus 1 o 2 globos, en su página, con su voz. Cierra Armando en la página de Cady. */
+  await cargarGuiones();
   const plan = [];
   const elegidos = elegir(x.hs, uno), hs = {};
+  const suyos = (b, pag, u, extra = {}, h = null) => {
+    const n = pasosDe(b, ctxDe(b, pag, h, obra)).length;
+    for (let k = 0; k < n; k++) plan.push(P('voz', pag, u, { b, voz: b, k, ...extra }));
+  };
   for (const b of REVISAN) {
     const h = elegidos[b];
-    if (!h) { plan.push(P('uno', 'ficha', f, { b })); continue; }
+    if (!h) { suyos(b, 'ficha', f); continue; }
     hs[h.id] = compacto(h);
-    plan.push(P('uno', 'pendiente', url({ obra: id, p: h.id }), { b, p: h.id }));
+    suyos(b, 'pendiente', url({ obra: id, p: h.id }), { p: h.id }, hs[h.id]);
   }
-  plan.push(P('dellUno', 'recomendacion', rc, { b: 'dell' }), P('cadyUno', 'lote', lt, { b: 'cady' }));
+  suyos('dell', 'recomendacion', rc);
+  suyos('cady', 'lote', lt);
+  plan.push(P('fin', 'lote', lt, { voz: GUIA.id }));
   return { obra, plan, hs, correo };
 }
 
 function leerR() {
-  try { const R = JSON.parse(sessionStorage.getItem(RECORRE)); return R && Array.isArray(R.plan) && R.plan.every(e => e.pag) ? R : null; }
+  try { const R = JSON.parse(sessionStorage.getItem(RECORRE)); return R && Array.isArray(R.plan) && R.plan.every(e => e.pag && PASOS[e.id]) ? R : null; }
   catch { return null; }
 }
 function guardarR() {
@@ -680,9 +742,12 @@ const olvidarR = () => { try { sessionStorage.removeItem(RECORRE); } catch { /* 
    vista: 'paso' (un paso del plan), 'yendo' (cambiando de página o armando el plan) o 'perdido' (la persona fue a una
    página sin pasos). R: el recorrido (null en un guion corto). plan: los pasos. hs: los hallazgos que cuenta.
    ocupado: mostrando un paso, accionando o cambiando de página (las teclas se guardan en cola, una sola).
-   hecho: el paso cuya acción está a la vista (para deshacerla al irse). apunta: el control que va a apretar. */
+   hecho: el paso cuya acción está a la vista (para deshacerla al irse). apunta: el control que va a apretar.
+   voz: quién habla ahora (un Brickie o 'armando'); monoId: de quién es el mono montado; salto: el próximo movimiento
+   del mono es sin caminar (acaba de entrar otro personaje). */
 const G = { modo: null, vista: 'paso', i: 0, R: null, plan: [], hs: {}, cola: 0, ocupado: false, esperando: false, navegando: false,
-  foco: null, pidiendo: 0, hecho: null, apunta: null, url: '', mono: null, pos: null, gesto: 0, reloj: 0, chao: 0, asomaT: 0 };
+  foco: null, pidiendo: 0, hecho: null, apunta: null, url: '', mono: null, monoId: null, voz: 'armando', salto: false, pos: null,
+  gesto: 0, reloj: 0, chao: 0, asomaT: 0 };
 
 const paso = e => PASOS[e.id](quien(e.b), G.R, e);
 
@@ -734,7 +799,7 @@ function capa() {
   v.hidden = true;
   v.innerHTML = `<div class="arm-foco" aria-hidden="true"></div><div class="arm-tapa" aria-hidden="true"></div>
     <div class="arm-yo" aria-hidden="true"><div class="arm-mono"></div></div>
-    <div class="arm-globo" role="dialog" aria-labelledby="armT" aria-describedby="armX"></div>`;
+    <div class="arm-globo" role="dialog" aria-labelledby="armQ armT" aria-describedby="armX"></div>`;
   document.body.append(v);
   /* Lo oscuro (la tapa) recibe los clics y avanza; el sector iluminado los deja pasar a la página: quien presenta puede
      confirmar, adjudicar o abrir algo en medio del recorrido. */
@@ -753,23 +818,64 @@ function capa() {
   return v;
 }
 
-/* Armando en 3D (el mismo renderer de los Brickies) o, si no hay, su dibujo plano. */
-async function montarMono() {
+/* El mono de quien habla (Armando o un Brickie) en 3D, con el mismo renderer de los Brickies, o, si no hay, su dibujo
+   plano. Uno solo a la vez: el anterior se desmonta (libera su escena) antes de montar el siguiente. */
+async function montarMono(id = G.voz) {
   const caja = $('#armando .arm-mono');
-  if (G.mono || caja.firstChild) return;
-  caja.innerHTML = svg('armando');
+  if (G.monoId === id && caja.firstChild) return;
+  try { G.mono?.destruir(); } catch (e) { console.warn(e); }
+  G.mono = null;
+  G.monoId = id;
+  caja.innerHTML = svg(id);
   let ok = false;
   try { ok = await Promise.race([monos.preparar(), espera(3000).then(() => false)]); } catch { ok = false; }
-  if (!ok || !G.modo || G.mono) return;
-  try { G.mono = monos.montar(caja, 'armando', { guia: true }); } catch (e) { console.warn('Armando sigue en plano.', e); G.mono = null; }
-  if (!G.mono) caja.innerHTML = svg('armando');
+  if (!ok || !G.modo || G.monoId !== id || G.mono) return;
+  try { G.mono = monos.montar(caja, id, { guia: true }); } catch (e) { console.warn(`${fichaVoz(id).nombre} sigue en plano.`, e); G.mono = null; }
+  if (!G.mono) caja.innerHTML = svg(id);
+}
+
+/* Texto sobre un color: blanco si se lee bien (contraste 4,5:1), si no, tinta. */
+function sobre(hex) {
+  const l = c => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+  const [r, g, b] = [1, 3, 5].map(k => parseInt(String(hex).slice(k, k + 2), 16) || 0);
+  const L = 0.2126 * l(r) + 0.7152 * l(g) + 0.0722 * l(b);
+  return 1.05 / (L + 0.05) >= 4.5 ? '#fff' : '#101014';
+}
+/* El color de quien habla: la cabecera y el borde del globo. */
+function pintarVoz(id) {
+  const v = capa(), c = fichaVoz(id);
+  v.style.setProperty('--voz', c.color);
+  v.style.setProperty('--voz-txt', sobre(c.color));
+  v.dataset.voz = id;
+}
+
+/* Cambia quién habla. Si había otro personaje, se va (se encoge) y entra el nuevo en el lugar del paso: nunca hay dos
+   monos a la vez. */
+async function ponerVoz(id) {
+  const v = capa(), yo = v.querySelector('.arm-yo'), caja = v.querySelector('.arm-mono');
+  pintarVoz(id);
+  if (G.monoId === id && caja.firstChild) { G.voz = id; return; }
+  const habia = !!caja.firstChild && !!G.monoId && !!G.pos;
+  G.voz = id;
+  if (habia) {
+    if (!quieto()) { yo.classList.add('muda'); await espera(MUDA); }
+    if (G.voz !== id) return;
+    G.salto = true;
+  }
+  await Promise.race([montarMono(id), espera(700)]);
 }
 
 const mono = (f, ...a) => { try { G.mono?.[f]?.(...a); } catch (e) { console.warn(e); } };
 
+/* La cabecera del globo: quién habla (su nombre con su color y su oficio) y en qué paso va. */
+function cabHTML(n, total) {
+  const c = fichaVoz(G.voz);
+  return `<div class="arm-cab"><b id="armQ" class="arm-quien">${esc(c.nombre)}</b><span class="arm-rol">${esc(c.rol)}</span>${n && total > 1 ? `<span class="arm-n" aria-label="Paso ${n} de ${total}">${n} de ${total}</span>` : ''}</div>`;
+}
+
 function globoHTML(p, n, total) {
   const primero = n === 1 && p.saludo, ultimo = n === total;
-  return `<div class="arm-cab"><b>Armando</b>${total > 1 ? `<span class="arm-n" aria-label="Paso ${n} de ${total}">${n} de ${total}</span>` : ''}</div>
+  return `${cabHTML(n, total)}
     <h2 id="armT" tabindex="-1">${esc(val(p.titulo))}</h2>
     <p id="armX">${esc(val(p.texto))}</p>
     <div class="arm-pie">
@@ -779,13 +885,13 @@ function globoHTML(p, n, total) {
     </div>`;
 }
 /* Mientras cambia de página o arma el plan: adónde va, sin botones de avanzar (la tecla queda guardada). */
-const yendoHTML = (titulo, n, total) => `<div class="arm-cab"><b>Armando</b>${n && total > 1 ? `<span class="arm-n">${n} de ${total}</span>` : ''}</div>
+const yendoHTML = (titulo, n, total) => `${cabHTML(n, total)}
     <h2 id="armT" tabindex="-1">${esc(titulo)}</h2>
     <p id="armX" class="arm-va">Un momento<span aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></p>
     <div class="arm-pie"><button type="button" class="arm-salto" data-arm="fin">Salir</button><span class="arm-hueco"></span></div>`;
-const perdidoHTML = (i, total) => `<div class="arm-cab"><b>Armando</b><span class="arm-n">${i + 1} de ${total}</span></div>
+const perdidoHTML = (i, total) => `${cabHTML(i + 1, total)}
     <h2 id="armT" tabindex="-1">Aquí no tengo qué mostrarte.</h2>
-    <p id="armX">Íbamos en el paso ${i + 1}. ${esc(destino(G.plan[i]).replace(/^Vamos/, 'Volvamos'))}</p>
+    <p id="armX">Íbamos en el paso ${i + 1}${G.plan[i]?.voz && G.plan[i].voz !== GUIA.id ? `, con ${esc(quien(G.plan[i].voz).nombre)}` : ''}. ¿Volvemos?</p>
     <div class="arm-pie"><button type="button" class="arm-salto" data-arm="fin">Salir</button>
       <button type="button" class="arm-si" data-arm="sig">Seguir →</button></div>`;
 
@@ -844,6 +950,19 @@ function lugar(r, A, bw, bh) {
 function caminar(x, y, { gesto = true } = {}) {
   const yo = $('#armando .arm-yo'), antes = G.pos;
   G.pos = { x, y };
+  if (G.salto) {   // acaba de cambiar el personaje: aparece ya en su lugar y vuelve a crecer
+    G.salto = false;
+    clearTimeout(G.reloj);
+    yo.style.transition = 'none';
+    yo.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    void yo.offsetWidth;
+    yo.style.transition = '';
+    requestAnimationFrame(() => yo.classList.remove('muda'));
+    mono('estado', 'espera');
+    if (gesto) setTimeout(() => mono('reaccionar', 'salta'), quieto() ? 0 : MUDA + 120);
+    return;
+  }
+  yo.classList.remove('muda');
   yo.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
   if (!antes || quieto()) return;
   const d = Math.hypot(x - antes.x, y - antes.y);
@@ -957,7 +1076,7 @@ async function mostrar(i, { sinAccion = false } = {}) {
   if (p.buscar) await hasta(() => objetivos(p).length > 0, 1500);
   if (pedido !== G.pidiendo || G.modo !== 'guia') return;
   encuadrar(objetivos(p));
-  await espera(quieto() ? 0 : CAMBIA);
+  await Promise.all([espera(quieto() ? 0 : CAMBIA), ponerVoz(vozDe(e))]);
   if (pedido !== G.pidiendo || G.modo !== 'guia') return;
   b.setAttribute('aria-modal', 'true');
   b.innerHTML = globoHTML(p, i + 1, G.plan.length);
@@ -1036,6 +1155,7 @@ function yendo(titulo, i = null, { hacia = 0, apunta = null } = {}) {
   const v = capa(), b = v.querySelector('.arm-globo');
   G.vista = 'yendo';
   G.ocupado = true;
+  pintarVoz(G.voz);
   b.removeAttribute('aria-modal');
   b.innerHTML = yendoHTML(titulo, i == null ? 0 : i + 1, G.plan.length);
   G.apunta = apunta && visible(apunta) ? apunta : null;
@@ -1167,7 +1287,7 @@ async function empezar(desde = 0) {
     if (G.modo === 'guia') return;
     G.R = null;
     G.plan = corto.map(id => ({ id, pag: pagina(), url: aqui() }));
-    G.cola = 0; G.i = 0; G.hecho = null;
+    G.cola = 0; G.i = 0; G.hecho = null; G.voz = GUIA.id;
     abrirCapa();
     return mostrar(0);
   }
@@ -1175,6 +1295,7 @@ async function empezar(desde = 0) {
   G.cola = 0;
   clearTimeout(G.asomaT);
   G.plan = [];
+  if (!venia) G.voz = 'uni';   // el recorrido parte en Uni: es quien aparece mientras se arma (desde la esquina sigue Armando)
   abrirCapa();
   yendo('Déjame ver tus obras.');
   let R;
@@ -1200,6 +1321,8 @@ async function seguirRecorrido(R) {
   G.R = R; G.plan = R.plan; G.hs = { ...(R.hs || {}) }; G.cola = Math.sign(R.cola || 0); G.hecho = R.hecho ?? null;
   let i = Math.min(R.i ?? 0, G.plan.length - 1);
   G.i = i;
+  G.voz = vozDe(G.plan[i]);   // llega ya el que va a hablar
+  cargarGuiones();
   abrirCapa(R.pos);
   yendo(destino(G.plan[i]), i);
   await hasta(paginaLista, 30000);
@@ -1212,6 +1335,7 @@ async function seguirRecorrido(R) {
     if (!ks.length) return perdido(i);
     i = ks.reduce((a, k) => (Math.abs(k - i) < Math.abs(a - i) ? k : a));
   }
+  await cargarGuiones();
   const e = G.plan[i], p = new URLSearchParams(location.search).get('p');
   if (e.pag === 'pendiente' && p && p !== e.p) for (const y of G.plan) if (y.b === e.b && y.pag === 'pendiente') Object.assign(y, { p, url: aqui() });
   await mostrar(i);
@@ -1222,7 +1346,9 @@ async function asomar() {
   await hasta(paginaLista, 30000);
   await espera(900);
   if (G.modo || G.esperando || !enInicio()) return;
+  G.voz = GUIA.id;
   const v = activar('asoma'), b = v.querySelector('.arm-globo');
+  pintarVoz(G.voz);
   b.removeAttribute('aria-modal');
   b.classList.add('cambia');
   b.innerHTML = asomaHTML();
@@ -1264,7 +1390,8 @@ export function cerrar() {
     if (chao !== G.chao) return;
     v.hidden = true;
     v.classList.remove('chao', 'asoma', 'sin-sector');
-    G.mono?.destruir(); G.mono = null; G.pos = null;
+    G.mono?.destruir(); G.mono = null; G.monoId = null; G.pos = null; G.salto = false;
+    v.querySelector('.arm-yo').classList.remove('muda');
     v.querySelector('.arm-mono').replaceChildren();
   };
   if (quieto() || !G.pos) limpiar();

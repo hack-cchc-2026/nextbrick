@@ -71,20 +71,23 @@ export default async function humo(t) {
   check($('#rcQuien')?.getAttribute('role') === 'combobox', 'recomendación: a quién adjudicar, con el selector propio');
   t.sinNativos('recomendación');
 
-  // Armando: ?guia=1 arma el recorrido corto: parte directo en Uni (sin saludo, «Tus obras» ni ficha) y es un paso por
-  // Brickie; el plan queda guardado y, al llegar a la página del paso, sale un solo globo con qué hace y de dónde lo saca
+  // El tutorial: ?guia=1 arma el recorrido en que cada Brickie se presenta (web/js/guia/<id>.js): parte directo en Uni
+  // (sin saludo, «Tus obras» ni ficha), cada uno con su voz y sus globos, y cierra Armando; el plan queda guardado
   const antes = t.pedidos.length;
   await t.abrir('&guia=1');
   await t.modulo('armando');
-  const leeR = () => JSON.parse(t.w.sessionStorage.getItem('nb.armando.recorrido.v2') || 'null');
+  const leeR = () => JSON.parse(t.w.sessionStorage.getItem('nb.armando.recorrido.v3') || 'null');
   const r = await hasta(() => leeR()?.plan?.length && leeR(), 8000, 'el plan de Armando');
-  check(r.plan.length === 6 && r.plan.map(e => e.b).join() === 'uni,compi,billi,archi,dell,cady', `Armando: seis pasos, uno por Brickie (${r.plan.map(e => e.b)})`);
-  check(r.i === 0 && r.plan[0].b === 'uni' && !r.plan.some(e => ['hola', 'obra', 'linea', 'equipo'].includes(e.id)), 'Armando: parte directo en Uni, sin la ficha');
-  check(new URL(r.plan[5].url, 'http://x').searchParams.get('etapa') === 'lote', 'Armando: el último paso es Cady, en su etapa');
+  const voces = [...new Set(r.plan.map(e => e.voz))].join(), N = r.plan.length;
+  check(voces === 'uni,compi,billi,archi,dell,cady,armando' && r.plan.slice(0, -1).every(e => e.voz === e.b && e.id === 'voz'), `tutorial: cada Brickie se presenta en orden y cierra Armando (${voces})`);
+  check(N >= 7 && N <= 13, `tutorial: 1 o 2 globos por Brickie más el cierre (${N} pasos)`);
+  check(r.i === 0 && r.plan[0].voz === 'uni' && !r.plan.some(e => ['hola', 'obra', 'linea', 'equipo'].includes(e.id)), 'tutorial: parte directo en Uni, sin la ficha');
+  check(new URL(r.plan.find(e => e.voz === 'cady').url, 'http://x').searchParams.get('etapa') === 'lote' && r.plan.at(-1).voz === 'armando', 'tutorial: Cady en su etapa y Armando al final');
   await t.abrir(new URL(r.plan[0].url, 'http://x').search.replace(/^\?mock=1/, ''));
   await import(new URL('../../web/js/armando.js?otra=1', import.meta.url).href);
-  await hasta(() => texto('#armando .arm-n') === '1 de 6' && /^Uni /.test(texto('#armT')) && /Lo saca de/.test(texto('#armando .arm-globo')), 10000, 'el globo de Uni');
-  check(/Lo saca de/.test(texto('#armando .arm-globo')), `Armando: el globo de Uni dice de dónde saca la información («${texto('#armT')}»)`);
+  await hasta(() => texto('#armando .arm-n') === `1 de ${N}` && texto('#armQ') === 'Uni' && /^Hola, soy Uni\b/.test(texto('#armT')), 10000, 'el globo de Uni');
+  check(texto('#armQ') === 'Uni' && /^Hola, soy Uni\b/.test(texto('#armT')), `tutorial: Uni se presenta con su voz («${texto('#armQ')}: ${texto('#armT')}»)`);
+  check($('#armando')?.dataset.voz === 'uni' && /Ordena/.test(texto('#armando .arm-rol')), 'tutorial: la cabecera del globo lleva el oficio de quien habla');
   check(!/undefined|null|NaN|\[object/.test(texto('#armando .arm-globo')), 'Armando: el globo no muestra undefined, null ni NaN');
   check(!/cuadrilla/i.test(texto('#armando .arm-globo')), 'Armando: el globo no dice «cuadrilla»');
   check(!!$('#armando .arm-tapa'), 'Armando: lo oscuro es una tapa aparte (el sector iluminado deja pasar los clics)');
@@ -92,8 +95,10 @@ export default async function humo(t) {
   globalThis.PopStateEvent = t.w.PopStateEvent; globalThis.dispatchEvent = e => t.w.dispatchEvent(e);   // entre pendientes no recarga
   await new Promise(r => setTimeout(r, 500));
   tecla('ArrowRight');
-  await hasta(() => leeR()?.i === 1, 6000, 'con → pasa al siguiente Brickie');
-  await hasta(() => texto('#armando .arm-n') === '2 de 6' && /^Compi /.test(texto('#armT')), 10000, 'el globo de Compi');
-  check(/Lo saca de/.test(texto('#armando .arm-globo')), 'Armando: la flecha lleva de Uni a Compi, con su único globo');
+  await hasta(() => leeR()?.i === 1, 6000, 'con → pasa al paso siguiente');
+  const j = r.plan.findIndex(e => e.voz === 'compi');
+  for (let k = 1; k < j; k++) { await new Promise(r => setTimeout(r, 900)); tecla('ArrowRight'); await hasta(() => leeR()?.i === k + 1, 6000, 'con → sigue'); }
+  await hasta(() => texto('#armando .arm-n') === `${j + 1} de ${N}` && texto('#armQ') === 'Compi', 10000, 'el globo de Compi');
+  check(/^Hola, soy Compi\b/.test(texto('#armT')) && $('#armando')?.dataset.voz === 'compi', 'tutorial: la flecha lleva de Uni a Compi, que se presenta con su voz');
   check(!t.pedidos.slice(antes).some(p => /^(POST|PUT|PATCH|DELETE)/.test(p)), 'Armando: no escribe nada en la API');
 }
